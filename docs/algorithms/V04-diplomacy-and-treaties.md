@@ -113,9 +113,10 @@ Out-of-bounds writes and their corruption are **excluded bugs** under
 [X01](X01-classic-compatibility-contract.md#out-of-bounds-writes-are-excluded-bugs),
 including invalid civilization, region, unit and text writes. Reject earlier or
 stop before the invalid write; do not emulate corruption through adjacent fields.
-Unrecovered reads require supplied backing/evidence or a bounded stop after the
-valid prefix. In particular, an uninitialized AI attitude input is not recovered
-by inventing zero or by requiring one replay's stack preset.
+Unrecovered reads without a defined repair require evidence or a bounded stop
+after the valid prefix. The relation-review delta has an explicit
+[A08 zero-start repair](A08-ai-research-government-and-diplomacy.md#zero-start-relation-review-repair);
+it never requires original stack state as a production input.
 
 ## 2. Shared attitude and hostility
 
@@ -638,10 +639,12 @@ If c is AI after the first scan, enter the whole following block:
    autoplay gate and no alive test.
 
 Do not re-test whether c is AI before every loop/body after entering this block.
-Child policy decisions are not supplied by this document. In particular, the
-original relation review's uninitialized attitude-delta path needs its incoming
-value or a bounded stop; a fixture adapter does not establish deterministic
-original AI behavior or complete turn conformance.
+A08 owns the child policy decisions. Its relation-review operation initializes
+delta to zero on every call before border processing, then preserves all
+defined assignments, modifiers and effects. Ordinary local review and the
+corresponding authoritative network handling must not require an incoming
+original delta or stop solely because the original omitted its initializer.
+A fixture adapter still does not establish complete turn conformance.
 
 
 ### Global reputation maintenance
@@ -791,10 +794,11 @@ Representation details belong to validation and F06/N02 serialization:
   no border incident initializes it. The primary classic preset `6715d7a0`
   hexadecimal describes one replay; the independent notes record a different
   prior-stack value. Neither is a universal original default.
-  [A08](A08-ai-research-government-and-diplomacy.md#7-periodic-relation-review)
-  specifies supplied input or a bounded stop, and the final no-Contact overwrite
-  that establishes zero independently of the incoming value. Initializing zero
-  instead is a separate repair. This read issue is distinct from excluded writes.
+  [A08](A08-ai-research-government-and-diplomacy.md#zero-start-relation-review-repair)
+  now requires a per-review zero initializer, with border assignments and later
+  modifiers preserved. Supplied values, unknown propagation and bounded stops
+  remain optional original-comparison diagnostics. The final no-Contact overwrite
+  still runs in production. This read issue is distinct from excluded writes.
 - Native sprite alternatives, pointer/record arithmetic and compiler scaffolding
   do not prescribe cleanroom representation. Arbitrary adjacent memory is not
   valid relation, region or notification-array storage.

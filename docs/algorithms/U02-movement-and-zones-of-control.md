@@ -95,9 +95,11 @@ The backed center direction, 8, is also consumed without a special denial.
 Inputs also include live game/session mode, local observer, autoplay, human and
 alive sets, technology/wonder predicates, treaties, type flags and terrain costs;
 UI choices, Shift-key samples, timer samples and callback/network events; the
-implementation random context or controlled choices; and, on the branches identified below, incoming temporary
-values not initialized by the original routine. A fixture must supply these
-values or stop at their first observable use after preserving earlier effects.
+implementation random context or controlled choices; and explicitly defined
+semantic retained inputs. The viewer and expulsion repairs below replace
+original uninitialized locals; those locals are not production inputs.
+Original-value injection or unknown-input stops belong only to optional
+comparison diagnostics, with their prior effects preserved.
 
 Observe the full return integer, units/stacks and tile state, orders and counters,
 knowledge, regional military counts, shared scratch values, random draws,
@@ -222,10 +224,12 @@ For the procedure below, `stop` means go to **Cleanup** with the current result
 exception. `finish` means enter **Common finish** and skip ordinary arrival.
 
 Per-call state starts with `attackDone = false`, `unlockPending = false`, lock
-argument 1, and shared local Boolean `workFlag = false`. The visibility arrays
-and expulsion choice have no original general initialization; see **Temporary
-input boundaries**. Each restart initializes the remaining captured state as
-specified below. A restart does not repeat the outer UI-message flush.
+argument 1, and shared local Boolean `workFlag = false`. Original visibility
+arrays and expulsion choice lack general initialization; production uses the
+[viewer repairs](#supported-viewer-and-landing-repairs) and
+[expulsion repair](#autoplay-expulsion-repair) below. Each restart initializes
+the remaining captured state as specified below. A restart does not repeat the
+outer UI-message flush.
 
 1. If movement is already in progress, the unit identity is absent, or either
    unit coordinate is negative, return 0 immediately. The original does not
@@ -375,13 +379,15 @@ or not owned by `c`, autoplay-disabled human `c` sees NOEXPEL: set text argument
 subsequent live role read is no longer Diplomacy. Movement then continues to
 fatigue/combat. NOEXPEL is not a denial of attack.
 
-Otherwise fill text arguments 0..2 with target civilization adjective, target
-unit name and mover civilization plural name. If no Alliance and `c` is human,
-ask EXPEL only when autoplay is disabled, assigning its result to `choice`.
-When autoplay is enabled this branch consumes the original incoming choice.
-For the other branches set choice=0. Restore original unit. Choice 2 stops;
-choice 0 performs the following expulsion and stops; any other value continues
-to combat.
+Otherwise initialize this expulsion decision's `choice=0` (Expel), then fill
+text arguments 0..2 with target civilization adjective, target unit name and
+mover civilization plural name. If no Alliance and `c` is human, ask EXPEL only
+when autoplay is disabled and replace `choice` with that actual reply. Autoplay
+therefore selects Expel without prompting; AI/allied branches retain their
+existing Expel default. Restore original unit. Choice 2 stops; choice 0 performs
+the following expulsion and stops; any other reply continues to combat.
+The [autoplay repair](#autoplay-expulsion-repair) defines this decision's lifetime
+and the effects retained when no prompt is shown.
 
 If either civilization is human, perform the entry animation at the mover's
 origin with 10 ticks and synchronized lift/return. Here the network DrawArea
@@ -422,10 +428,12 @@ There is no direct movement exhaustion here; cleanup can exhaust Automated units
 
 Invoke [U05 landfall selection](U05-transport-and-special-movement.md#landfall-selection)
 with original ship, mutable current actor, captured origin, mutable captured
-unit bound and shared answer. Stop on its refusal/failure result. On acceptance,
+unit bound and landfall answer. Stop on its refusal/failure result. On acceptance,
 restart this dispatcher's iteration at step 3 with its selected passenger,
 recapturing domain, owner, bound and destination state. Do not flush window
-messages again or reset retained options, lock state, workFlag or answer.
+messages again or reset retained options, lock state, workFlag or landfall answer.
+A landfall reply selects only that U05 decision. It is not a reply to a later
+expulsion; the expulsion choice is initialized at its own decision boundary.
 The helper's bound-zero mutation persists even on failure; cleanup uses it.
 
 ### Foreign city
@@ -814,12 +822,56 @@ suppression, defined arithmetic and required notification failure prefixes remai
 unchanged. Saved-human membership for autoplay is real caller-owned state and
 remains required when that branch consumes it.
 
-The human nonallied-expulsion branch under autoplay still has a distinct gameplay
-choice gap: a suppressed prompt may retain a prior landfall answer or consume an
-uninitialized choice. That affects expulsion, cancellation or combat. It is not
-resolved by the cosmetic viewer repairs. The caller must retain an actual prior
-choice or reject the unresolved entry; do not silently choose expulsion. The
-separate optional caravan/city-entry selector gap also remains explicit above.
+### Autoplay expulsion repair
+
+**Trigger:** an otherwise eligible expulsion against a lone Diplomacy-role unit,
+with the required Ceasefire/Peace and nearest city owned by the mover, reaches
+the choice stage with a human mover, no Alliance and autoplay enabled. The
+original suppresses EXPEL without assigning its local choice. An unrelated
+landfall reply can occupy the same private slot; it is not semantic consent to
+expulsion, cancellation or combat.
+
+**Required continuation:** initialize `choice=0` (Expel) for each admitted
+expulsion decision, after eligibility/nearest-city checks and before any EXPEL
+prompt. This extends the already defined AI/allied default to the promptless
+autoplay path. A real EXPEL reply replaces it; it remains that decision's reply
+across suspension even if autoplay subsequently changes. Every later expulsion
+decision starts afresh, including one reached after a movement/landfall restart.
+There is no incoming original-choice argument in the production operation.
+
+Execute the existing choice-0 branch: preserve mover lift/return and stack
+effects, victim destination selection and relocation/visibility effects when a
+city is found, the redraw/state publications, and the selected notification
+branch's attitude or treaty escalation even when autoplay suppresses its text.
+No selected victim city still follows the existing no-relocation continuation.
+Stop through normal movement cleanup; do not additionally exhaust movement or
+fall through to combat. The repair introduces no choice-selection RNG draw;
+the existing attitude draw still occurs when its branch requires it.
+
+**Downstream difference:** autoplay can now expel where an arbitrary local or
+unrelated earlier answer would have cancelled or fought. This deterministic
+default is a production repair under X01, not a recovered original reply.
+Eligibility failures still continue to fatigue/combat; prompted choices 0, 2
+and other replies retain their specified outcomes. Apply the repair in every
+supported mode, without a separate network or local-observer gate. Optional
+supplied-choice diagnostics do not determine production outcomes or justify a
+missing-input exception.
+
+| Repair fixture | Required production result |
+| --- | --- |
+| Eligible human/nonallied expulsion, autoplay enabled, no earlier choice | Select Expel, perform its stack/relocation effects and stop without a prompt or combat. No missing-choice exception. |
+| Same state after prior landfall replies 0, 1 or 2, or a previous expulsion | Same Expel decision; earlier answers are scoped to their own operations. |
+| Same state, victim has no eligible destination city | No victim relocation/visibility clear; still complete the existing expulsion aftermath and normal cleanup. |
+| Autoplay enabled, human mover, raceBehind(victim)=false | Suppress autoplay-gated notices but consume the existing one modulo-4 attitude sample and apply it. No random choice between expulsion and combat. |
+| Autoplay disabled, real EXPEL reply 0 / 2 / 1 | Expel / cancel / continue to fatigue-combat, respectively. Retain a received reply across suspension. |
+| Target not Diplomacy, stack count not 1, missing Ceasefire/Peace, or nearest city absent/foreign | Repair does not admit expulsion; preserve the ordinary failure continuation. |
+| Eligible autoplay expulsion in local and network authority paths | Same Expel default; preserve each path's existing synchronization, stack effects and cleanup. |
+
+These are specification-derived repair expectations, not original-game
+observations. Existing supplied-choice and missing-choice-stop tests are
+diagnostics; production and joined movement tests must use the default above.
+The [land-entry selectors](#land-checks) are separately defined and need no
+caller-supplied optional selector.
 
 ## Appendix A. Reference encodings and operation mapping
 
@@ -854,6 +906,16 @@ semantics are N02/N05 obligations, not inferred from a successful local send.
 > contracts and declared formats; do not consult or reuse reconstruction code
 > or source-derived harnesses for implementation or tests. Missing behavior is
 > a specification gap. This boundary does not make file/wire encodings optional.
+
+Repair definition, 2026-11-24: at OpenCiv2 revision
+`0629e37fb9252ac5ff3788a6807baf1777aee414`, the decompiled
+[`0059062c` expulsion choice](https://github.com/PeterJohnson/openciv2/blob/0629e37fb9252ac5ff3788a6807baf1777aee414/re/decomp.c#L147783) has no assignment
+in the human/nonallied/autoplay branch; its AI/allied alternative assigns zero.
+The [landfall prompt](https://github.com/PeterJohnson/openciv2/blob/0629e37fb9252ac5ff3788a6807baf1777aee414/re/decomp.c#L148031) writes the same private
+local, confirming incidental answer reuse. This read-only evidence establishes
+the defect, not a semantic input. The choice-0 continuation is the explicit
+production repair above. No original-game execution or repaired implementation
+test was run for this update; historical harness results below are unchanged.
 
 Gap closure, 2026-11-24: OpenCiv2 revision
 `0629e37fb9252ac5ff3788a6807baf1777aee414`, decompiled

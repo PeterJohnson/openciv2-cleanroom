@@ -569,17 +569,46 @@ not bypass the real grant's knowledge, announcement, research and wonder effects
 
 ## 7. Periodic relation review
 
-`review(C,A)` is V04's AI review of another civilization. Its incoming signed32
-attitude delta is **not initialized by the original entry**. Border processing
-can assign it; otherwise the original reads retained private state. Supply that
-value or use the explicit missing-input handling below. The primary replay
-constant and a zero-initialization repair are not universal classic inputs.
+`review(C,A)` is V04's AI review of another civilization. **Production repair:
+initialize the signed32 attitude delta to zero at the start of each review,
+before the border phase.** The original entry omits this initializer; the
+zero-start rule is an explicit repair under
+[X01](X01-classic-compatibility-contract.md#fresh-game-isolation-and-supported-bug-repairs),
+not a claim about the original's stack value. No incoming attitude-delta argument
+or previous review result is a production input. Retain the working delta across
+this review's suspended decisions; do not reinitialize it on each resume.
 
-Call the border phase first. If it returns KeepMarkers=false, scan all live
+Call the border phase next. If it returns KeepMarkers=false, scan all live
 units ascending and clear BorderIntruder, regardless of owner. KeepMarkers=true
 skips that scan; it does not skip attitude review. Apply the adjustment sequence
 below, then V04 AdjustAttitude(C,A,delta). For network mode, send the civilization
 state difference to all peers and flush with the normal 5000-unit service timeout.
+
+### Zero-start relation-review repair
+
+The repair is observable when the border phase does not assign delta: no
+qualifying intrusion (including Alliance or War), a recent-peace early return,
+the recent-contact early return under Peace, or either repeated-violation reply.
+In those cases, use the initial zero as the base for the **entire** attitude-delta
+sequence. A border assignment to `intruderWeight` or `intruderWeight-1` replaces
+that base, including when the assigned value is zero or negative. Do not infer
+whether an assignment occurred from the value's sign or magnitude.
+
+Zero means no unexplained border contribution; it does not freeze attitude or
+skip review. Keep the specified intruder scan, marker retention/cleanup,
+warnings, withdrawal/war/government effects, all subsequent modifiers, V04
+AdjustAttitude and network publication. In particular, the repeated-violation
+controller's direct +50 adjustment remains separate from the outer delta.
+The initializer introduces no random draw and no new mode gate.
+
+Compared with an arbitrary original local, the repair can change the final
+attitude, delta-dependent caps/halving and later diplomatic decisions. Paths
+with a border assignment retain their defined behavior. The no-Contact final
+overwrite still yields zero, but remains the last step rather than an early
+exit. An otherwise valid review must not throw or stop solely because the
+original local was uninitialized, including when Contact is present. Optional
+original-comparison diagnostics may supply a historical value or report unknown;
+those modes and their stop assertions are outside the production contract.
 
 ### Border incident phase
 
@@ -645,7 +674,8 @@ still follows this controller's return.
 
 ### Attitude-delta sequence
 
-Start from the assigned or supplied delta. Scan k=1…7, without excluding C/A:
+Start from the border-assigned delta, or the review's initialized zero if the
+border phase did not assign it. Scan k=1…7, without excluding C/A:
 count ahead when advances(k)>advances(A); count hostile(C,k); and accumulate
 warPressure by 1 for k→A War, plus another within that War gate when
 strength(k)>strength(A).
@@ -684,15 +714,10 @@ Apply these steps in order, retaining each signed32 result:
 12. If C→A lacks Contact, replace delta with zero. Return it to the outer
     AdjustAttitude call. This final overwrite is not an early return.
 
-If delta was never assigned and no actual incoming value is available, its
-private arithmetic may be tracked as unknown while preserving all independent
-queries/effects. The no-Contact overwrite establishes a known zero for every
-incoming value. Otherwise stop before publishing the unknown result through
-AdjustAttitude; do not use the replay preset. No earlier delta-dependent branch
-here performs a gameplay mutation or variable child call. A stricter bounded
-implementation can stop at its first unknown read, documenting that earlier
-stop; neither policy initializes the original value to zero. Appendix A records
-the independent reconstruction's separately declared zero-start repair.
+The zero-start repair makes this sequence defined without original stack
+inputs. Historical unknown propagation and missing-input stops in Appendix A
+describe optional original-comparison diagnostics only; they are not a
+production fallback for a no-assignment border path.
 
 ## 8. Military aid and its contradictory admission gate
 
@@ -815,11 +840,35 @@ still be joined for original-program conformance.
 | C→D Aggressor in security query | Immediate true, without regional/security comparison. |
 | AI exchange with one technology each way | Draw before each valuation; first strict tie wins; grant forward then reverse with selections retained. |
 | One-way allied catch-up qualifies | Set Tribute bilaterally before invoking the grant. |
-| Review without a border-produced delta | Use supplied original input or an unknown-input stop. With final no-Contact, the result is zero for every incoming value. |
-| First peace intrusion warning | Set delta from the scan, keep markers, and still run outer attitude adjustment. |
+| Review without a border-produced delta, Contact present | Start delta at zero, run all modifiers and publish through AdjustAttitude; no missing-input stop. |
+| Same review, Contact absent | Run the sequence, overwrite delta with zero at its final step, then invoke AdjustAttitude and required synchronization. |
+| First peace intrusion warning | Replace the initialized zero with intruderWeight−1, keep markers, and still run outer attitude adjustment. |
 | Military aid candidate inside or outside bounds | Both fail the combined original bounds/city-owner gates; no transfer. |
 | Accepted paid war request with sender gold 0 | Minimum payment is 50, so sender becomes -50 and partner gains 50. |
 | War request returns after emissary refusal or any reply | Reset session and return before per-enemy Fighting cleanup. |
+
+### Relation-review repair verification
+
+Use local mode, C=2 and A=1, turn 100, Contact and Peace from C→A, equal positive
+military strengths, rank(C)=3, rank(A)=4, equal advance counts, no civilization ahead of A in
+advances, no wars/Alliance/nuclear units/wonders, neutral C leader traits and
+no border assignment unless varied. The modifier sequence adds −2 for Peace,
+−1 for no War, and +1 for no civilization ahead, giving final delta −2.
+
+| Case | Required production result |
+| --- | --- |
+| No intrusion, stored attitude 50 | Complete review with delta −2 and stored attitude 48. Apply normal marker cleanup and V04 evaluation-attitude effects; no original delta is supplied. |
+| Recent-peace or recent-contact early return | Keep markers as specified, then compute delta from zero; with the baseline modifiers the result is −2. |
+| First peace warning with intruderWeight 4 | Border assigns 3, then modifiers produce delta 1; marker retention and warning effects still occur. |
+| Non-Peace intrusion with intruderWeight 4 | Use the border-assigned base 4, not the initialized zero, then apply the remaining live modifiers. Preserve the branch's normal random choices. |
+| Repeated violation, either withdrawal or refusal | Retain that controller's relocation, +50/war/government and session effects as applicable; afterwards run the outer modifiers from zero against the resulting live state. |
+| New no-intrusion review after one with a nonzero border delta | Start the new review at zero. The earlier working delta is not retained across calls. |
+| Review suspended for an emissary or border decision | Resume the same review without resetting its working delta or repeating earlier effects. |
+| Any preceding case under supported network authority | Reach the normal civilization-state publication and flush; missing original stack state is not a denial. |
+
+These are specification-derived repair requirements. Historical supplied-delta
+harness results below do not validate the repaired production path; joined
+implementation/turn tests must replace missing-delta exception expectations.
 
 ## Appendix A. Original representation and evidence distinctions
 
@@ -858,14 +907,18 @@ without claiming the original flag was initialized. The independent reconstructi
 records this exact distinction; neither a supplied random flag nor a zero-start
 policy is needed for this value-independent case.
 
-By contrast, relation review's EBP-30 delta can affect AdjustAttitude. The
-primary classic preset `6715d7a0` hexadecimal is sampled replay state, not a
-default. Its B3 fix and the independent reconstruction's BF-002 policy explicitly
-initialize zero; that is a separate repair. The independent implementation also
-tracks an unknown delta until publication: its final no-Contact store at
+Relation review's original EBP-30 delta can affect AdjustAttitude. The primary
+classic preset `6715d7a0` hexadecimal is sampled replay state, not a default.
+Its B3 fix and the independent reconstruction's BF-002 policy initialize zero.
+The [production repair](#zero-start-relation-review-repair) now explicitly adopts
+a zero base while preserving the specified border assignments and modifiers.
+
+For optional original-comparison diagnostics, the independent implementation
+also tracks an unknown delta until publication: the final no-Contact store at
 `00561fb6` establishes zero regardless of earlier private arithmetic, while
-Contact can require supplied state or a stop before `00561fbd`. Keep prior border,
-marker, query and presentation effects; do not recreate arbitrary stack bytes.
+Contact can require supplied state or a diagnostic stop before `00561fbd`.
+Those historical diagnostics do not impose a production input or stop. Preserve
+prior border, marker, query and presentation effects under the repaired contract.
 
 The original security query reads signed leader attack at `0055cff3` and
 subtracts it from its working security score at `0055cfff`, before initializing
@@ -913,6 +966,16 @@ would still be excluded bugs, never corruption to reproduce.
 > contracts and declared formats; do not consult or reuse reconstruction code
 > or source-derived harnesses for implementation or tests. Missing behavior is
 > a specification gap. This boundary does not make file/wire encodings optional.
+
+Repair definition, 2026-11-24: read-only inspection of OpenCiv2 revision
+`0629e37fb9252ac5ff3788a6807baf1777aee414`, decompiled
+[`diplo_ai_review_relations`, original `00560d95`](https://github.com/PeterJohnson/openciv2/blob/0629e37fb9252ac5ff3788a6807baf1777aee414/re/decomp.c#L130391),
+confirms that only the non-Peace intrusion and first Peace warning assign the
+base before the modifier sequence; other paths reach it without assignment.
+This corroborates the bug trigger. The mandatory zero initializer is the
+documented production policy, not an observed universal original value.
+No original-game execution or repaired implementation test was run for this
+specification update; the historical harness below retains its recorded scope.
 
 Primary evidence is OpenCiv2 at
 `a71e8aefffe04e6f719e0e213b027b128a747711`; the selected bodies are unchanged

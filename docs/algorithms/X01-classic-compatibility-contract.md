@@ -287,6 +287,8 @@ The following repairs are already specified by this profile:
 | C07, commodity road accumulator without an initializer | Start the accumulator at zero, then apply the specified tile increments and scoring. This deliberately changes stack-dependent demand outcomes. |
 | C07, full routes with no selected replacement | Keep existing routes; do not replace through an unset slot. Preserve valid preceding delivery effects. |
 | A02, rivalry lookup for non-wonder production | Rivalry contribution is zero outside the 28 wonder entries; do not read adjacent locals. |
+| [A08, relation review without a border-assigned attitude delta](A08-ai-research-government-and-diplomacy.md#zero-start-relation-review-repair) | Initialize delta to zero for each review before border processing; preserve border assignments, all modifiers and valid effects. No original-delta input or missing-input stop in production. |
+| [U02, autoplay suppresses a human nonallied EXPEL prompt](U02-movement-and-zones-of-control.md#autoplay-expulsion-repair) | Initialize each eligible expulsion choice to Expel (0); only a real EXPEL reply overrides it. Unrelated landfall/previous answers do not carry over. Preserve eligibility, expulsion aftermath and cleanup. |
 | C05/P06, undefined famine redraw coordinates | Redraw the affected city/view and perform the following window update; no original coordinate input is required. |
 | F05/P04, cancelled portrait selection with no result | Keep the current portrait. |
 | C08, invalid remote notification recipient | Suppress the undeliverable notice and continue valid work; do not access another record as backing. |
@@ -749,7 +751,8 @@ owner's contract states the applicable behavior and unresolved inputs.
 | Evidence | Difference or unresolved input | Owning specifications |
 | --- | --- | --- |
 | B1 | Commodity road count starts at zero in every OpenCiv2 mode. The original starts from a stale local; zero was common in Wine recordings, but other values affected demand. | [C07 original-input boundary](C07-trade-and-commodities.md#original-inputs-not-initialized-locally); F02 for captured backing state. |
-| B3, B13, B19 and other preset locals | Classic uses recorded/preset values for otherwise uninitialized reads. Do not generalize those values to all original histories or hosts. | A08 for B3's attitude change; A05 for B13/B19's transport choices; F02 for entry-state requirements. |
+| B3 | Classic's attitude-delta preset is replay-specific. Production now requires the documented zero-start review repair; historical supplied-value/unknown-stop cases are diagnostics only. | [A08 relation-review repair](A08-ai-research-government-and-diplomacy.md#zero-start-relation-review-repair), V04. |
+| B13, B19 and other preset locals | Classic uses recorded/preset values for otherwise uninitialized reads. Do not generalize those values to all original histories or hosts; production follows the owning repair policy. | A05 for B13/B19's transport choices; F02 for entry-state requirements. |
 | B21 | Wonder scoring bounds an index that originally could read adjacent locals. This can change AI production scores. | A02. |
 | B22 | Ordinary hotseat movement retains a reconstructed layout of the original adjacent locals, but paradrop visibility with no active human uses an always-on repair. | U02/U05, N04, P02. |
 | B26 | Cancelling a custom portrait preserves the existing portrait, replacing an original stale result. | F05, P04. |
