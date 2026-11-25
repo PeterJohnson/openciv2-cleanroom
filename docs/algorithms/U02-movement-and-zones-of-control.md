@@ -282,11 +282,13 @@ Evaluate these in order; only the captured Land domain reaches this phase:
    and show the ZOC tutorial if tutorial mode is enabled; then call W03 adjacent
    unit revelation at `(to,c)`. Restore original unit and exhaust if Automated.
    A destination unit of any ownership bypasses this particular ZOC denial.
-2. If the live role is Trade and a city is captured, optionally show entry into
-   a foreign human owner's city for 10 ticks, then call [C07 caravan entry](C07-trade-and-commodities.md#entering-a-city-with-a-caravan)
-   `(u,city)`. Restore original unit; nonzero return stops.
+2. If the live role is Trade and a city is captured, show entry for 10 ticks
+   exactly when captured `d != c` and `d` belongs to the live human set. Then
+   call [C07 caravan entry](C07-trade-and-commodities.md#entering-a-city-with-a-caravan)
+   `(u,city)`, whether or not entry was shown. Restore original unit; nonzero
+   return stops.
 3. If live role is Diplomacy and `d` is present and foreign: with a city,
-   optionally show entry for 20 ticks when its captured owner is human, call
+   show entry for 20 ticks exactly when `d` belongs to the live human set, call
    V06 city mission `(u,city)`, restore original unit and always stop. Without
    a city call V06 unit mission `(u,v,c)`, restore original unit and stop on
    nonzero. On zero reload `d` from the tile city-or-unit query only; do not
@@ -308,15 +310,20 @@ although the unit returns to its original coordinates. It precedes the mission.
 The original's other-domain allied-repair branches are unreachable through this
 captured-Land gate and are not extra Sea/Air permissions.
 
-**Unresolved entry selector:** the two “optionally show entry” branches above
-name the foreign-human condition but do not fully define the optional selector.
-Lift and single-unit relocation can change stack order, so this is not safely
-resolved by choosing a rendering preference or assuming a prompt/autoplay gate.
-Until the selector is established through the behavioral contract or independent
-original-game observations, a supported isolated land-check call supplies the
-caravan-entry and city-mission-entry selectors explicitly. A production dispatcher
-must resolve them before claiming this phase complete. Cosmetic display failure
-or skipped frames do not cancel a selected entry's required lift/return effects.
+These ownership/human-set tests are the complete entry selectors once the
+corresponding land-check branch is reached. `d` is the destination owner captured
+in dispatcher step 7, where the captured city's owner takes precedence over a
+destination unit's owner; membership in the human set is read at the test.
+There is no additional prompt, execute, autoplay, local-observer, mover-human,
+visibility, alliance or animation-preference condition. Networking gates only
+the broadcasts inside the selected sequence. A foreign AI-owned city skips the
+entry sequence but still receives the applicable caravan or city-mission call;
+an own city can receive caravan entry but does not enter this diplomacy branch.
+
+The selected sequence's U01 lift/return effects precede the mission even when
+cosmetic frames or waits are omitted. They can change stack order/cargo grouping
+and remain committed if the mission subsequently cancels or returns zero.
+Implementations may omit redundant work only when those effects are preserved.
 
 ### Foreign unit
 
@@ -732,6 +739,19 @@ orders None and no special flags. Neighbor directions are W01's directions.
 | Any child changes upper unit bound before cleanup | Return 0 after network cleanup, regardless of earlier result; no failure-order/timer cleanup or final second sync. |
 | Negative direction, without relocation publication | Exhaust, common revelation/city-window continuation and finish effects; no ordinary charge, Moved write or hut entry. Last direction retains the negative selector modulo 256. |
 
+Entry-selector fixtures must reach Land checks after any ZOC stop has been
+excluded, with finite stacks and a captured city:
+
+| Fixture | Required result/effects before the mission |
+| --- | --- |
+| Trade mover, foreign human city | Select the 10-tick entry sequence and its U01 lift/return, then C07. |
+| Diplomacy mover, foreign human city | Select the 20-tick entry sequence and its U01 lift/return, then V06; stop after the city mission. |
+| Either preceding case with autoplay on, prompt/execute bits clear, AI mover, nonowner observer or animation disabled | Same entry selection and stack effects on reaching the branch; network mode adds the specified broadcasts. |
+| Foreign AI city, either role | Skip entry lift/return; still call the applicable mission. |
+| Own human city | Trade calls C07 without entry lift/return; Diplomacy skips this city-mission branch. |
+| Destination unit owner differs from captured city owner | Use captured city owner for the selector. |
+| Selected entry from a multi-unit origin stack, mission then cancels | Preserve U01's resulting stack/cargo links and order; do not restore the pre-entry stack merely because coordinates are unchanged. |
+
 These are local contract fixtures. Rows using child adapters require the named
 response/state trace as an explicit fixture input. Joined cases must exercise
 the owning algorithms before claiming coverage of those integrations.
@@ -834,6 +854,15 @@ semantics are N02/N05 obligations, not inferred from a successful local send.
 > contracts and declared formats; do not consult or reuse reconstruction code
 > or source-derived harnesses for implementation or tests. Missing behavior is
 > a specification gap. This boundary does not make file/wire encodings optional.
+
+Gap closure, 2026-11-24: OpenCiv2 revision
+`0629e37fb9252ac5ff3788a6807baf1777aee414`, decompiled
+[`unit_move_dir`, original `0059062c`](https://github.com/PeterJohnson/openciv2/blob/0629e37fb9252ac5ff3788a6807baf1777aee414/re/decomp.c#L147560),
+captures city ownership before the two Land-role branches. The Trade and
+Diplomacy branches select entry directly from foreign ownership and human-set
+membership; the inlined lift/return precedes each mission. No additional optional
+selector exists there. This read-only source check closes the entry-selector
+gap; the new contract fixtures have not been run against the original game.
 
 Primary evidence is OpenCiv2 revision
 `a71e8aefffe04e6f719e0e213b027b128a747711`, targeting the classic build above.

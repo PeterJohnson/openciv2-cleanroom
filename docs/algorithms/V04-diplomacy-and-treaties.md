@@ -155,6 +155,18 @@ last case. There is no reciprocity or alive test.
 the established read aliases for its unloading call with an absent unit owner;
 that caller does not create a dummy civilization or authorize an invalid write.
 
+### Report contact appraisal
+
+`contactAppraisal(actor,target)` runs
+[A08 §4 `evaluate(actor,target)`](A08-ai-research-government-and-diplomacy.md#4-diplomatic-stance)
+in full, including its game mutations and guarded evaluation context, then
+returns the signed display category above for the resulting `E.attitude`.
+The initial stored attitude belongs to target→actor. This is distinct from
+the read-only `attitude(actor,target)` query and does not open or reset a V05
+negotiation. P07 owns [report admission, preparation frequency and captured
+categories](P07-advisors-reports-and-history.md#embassy-and-foreign-report-contact-appraisal).
+Its Appendix D records the direct-call evidence establishing this alias.
+
 ## 3. Bilateral flag primitives
 
 `clearRelation(a,b,F)` performs these recursive steps in order, testing the

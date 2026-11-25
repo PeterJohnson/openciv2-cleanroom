@@ -103,17 +103,48 @@ classic viewport/font inputs to select a city prefix. Other report formulas and
 game operations above remain unchanged. Random flavor choices and authored
 conditional content are resolved for an interaction, not on each repaint.
 
-### Open specification gap: embassy and foreign-report appraisal
+### Embassy and foreign-report contact appraisal
 
-The attitude preparation in §§9–10 names a V04 “contact appraisal” whose inputs,
-effects and resulting attitude are not defined by V04. V04 §2 defines stored
-attitude queries and signed display categories; A08 §4 defines a separate,
-mutating diplomatic-stance evaluation. Neither is specified as this report's
-appraisal. Before implementing that preparation, establish its meaning through
-the behavioral contract or independent original-game observations. Do not
-silently invoke the full A08 evaluation or assume a stored-attitude lookup is
-equivalent. This gap concerns report preparation, not the already specified
-V05 emissary evaluation and greeting category.
+For report actor A and reported civilization B, “contact appraisal” is
+[V04 contactAppraisal(A,B)](V04-diplomacy-and-treaties.md#report-contact-appraisal):
+run the **full A08 §4 diplomatic-stance evaluation `evaluate(A,B)`**, then use
+V04's signed category of its resulting `E.attitude`. The argument order is
+actor first, reported civilization second. The evaluation starts from B's
+stored attitude toward A, applies all A08 regional, strategic, reputation,
+treaty, wonder and scenario modifiers and final caps, and can differ from a
+category of that stored byte. The resulting `E.attitude` is not itself written
+back to the stored attitude byte.
+
+Run this operation once per semantic opening/refresh: once for the captured
+Embassy Intelligence actor/target, or once for each civilization admitted by
+§10's Foreign Minister filters in ascending civilization-slot order. It applies
+to admitted human as well as AI targets. Capture each resulting category for
+that report model before evaluating the next target; later evaluations replace
+the shared result. Evaluate before reading that target's treaty suffix and
+remaining report facts. Display sorting, pagination, hidden rows and repaints
+do not change the admitted scan or repeat the evaluation. Cancelling the report
+does not undo completed preparation.
+
+Preserve the evaluation's full game effects under A08/V04, including:
+
+- Add B→A NuclearThreat when B has Nuclear Missiles.
+- With A's active Great Wall or United Nations, bilaterally clear Incident.
+- Reset B's aggression counter toward A when it exceeds 9.
+- When A08's other-civilization scan finds no B→k Aggressor among k other than
+  A/B, bilaterally clear Mercenary.
+- Preserve the required evaluation outputs and guarded retained inputs.
+  In particular, the report does not start a V05 meeting, reset
+  `openingEvaluationActive`/`initialEvaluationDone`, or initialize retained
+  `E.lastContact`/`E.declareWar` outside A08's guards. If an admitted active
+  opening evaluation satisfies A08's government-choice gate, its restricted
+  choice and V02 transition effects also run. With `openingEvaluationActive`
+  false that branch cannot run. The stance body has no direct random draw;
+  its government-choice child may consume randomness.
+
+These are preparation effects. Rendering consumes the prepared result without
+changing diplomacy. Preparation does not restore the incoming evaluation after
+capturing its category. No war is declared merely because `E.declareWar` is set,
+and no emissary greeting or negotiation is implied by opening a report.
 
 ## Original-file input contract
 
@@ -136,6 +167,18 @@ identities, not UI buffers or callback traces. Qualitative play review checks
 the familiar map/city/turn/advisor feel; pixel or original-navigation matching
 is not an acceptance gate. Historical checks below are reference evidence,
 not evidence that the new UI or a documented bug repair has been validated.
+
+Contact-appraisal verification must include these discriminating cases; these
+are required contract fixtures, not a claim of executed original-game tests:
+
+| Fixture | Required observation |
+| --- | --- |
+| Actor A, target B, asymmetric stored attitudes; B→A Alliance, stored B→A attitude 50; other modifiers neutral, no declaration retained | Evaluation starts from 50, applies −25 and yields category 2 for attitude 25; A→B's stored byte is not the source. Stored B→A remains 50. |
+| B has Nuclear Missiles; A has active Great Wall or United Nations; Incident exists in both directions | Set B→A NuclearThreat and clear bilateral Incident during preparation, including for an admitted human target. |
+| B→A aggression counter 10, bilateral Mercenary, no other B Aggressor relation | Reset counter and clear bilateral Mercenary. A counter of 9 stays 9. |
+| Foreign Minister admits multiple targets, with others filtered out | Evaluate admitted targets only, ascending by slot, and retain each category before the next evaluation. Reordering visible rows leaves effects/categories unchanged. |
+| Retained declaration with `initialEvaluationDone` true and distrust <=6; or active opening evaluation meeting the government-choice gate | Apply A08's retained-declaration or government-choice behavior; do not reset the context as if this were a new emissary meeting. |
+| Same prepared report repainted, resized, paginated, sorted or cancelled | No repeat evaluation or rollback of completed effects. An explicit semantic refresh performs a new preparation. |
 
 ## Original behavior reference
 
@@ -465,9 +508,11 @@ reenable input using fresh parent state, clear parent loop and set retry1.
 Destroy Prompt. This button never opens the selected city window itself.
 
 Capture actor and target before preparation. Present title336, ruler title/name,
-label140, civilization name and parenthesized V04 attitude. Run contact appraisal
-after name composition and use its resulting category. Treaty suffix priority:
-War144, Alliance141, Peace142, Ceasefire143, otherwise none. Append trait labels
+label140, civilization name and parenthesized V04 attitude. Run
+`contactAppraisal(actor,target)` after name composition and use its resulting
+category (production performs it at report preparation as defined above).
+Treaty suffix priority: War144, Alliance141, Peace142, Ceasefire143, otherwise
+none. Append trait labels
 in order: aggression+1/−1→146/147, civilization+1/−1→150/151,
 expansion+1/−1→148/149; other values append nothing.
 
@@ -502,9 +547,10 @@ Capture `hasIntelligence = actor has United Nations OR Marco Polo`;
 Scan others1..7, skipping actor and dead civilizations. A human contact requires
 both human membership and (signed multiplayer option word nonzero OR difficulty0).
 Admit allContacts OR human contact OR directed Contact. Compose ruler title/name,
-label140,civilization name, then run V04 contact appraisal and append parenthesized
-attitude. Treaty suffix uses §9's priority. With neither Embassy nor captured
-hasIntelligence append No Embassy145; otherwise append treasury and, on
+label140,civilization name, then run `contactAppraisal(actor,other)` and append
+its parenthesized category. Treaty suffix uses §9's priority. With neither
+Embassy nor captured hasIntelligence append No Embassy145; otherwise append
+treasury and, on
 difficulty<2, military count plus label25. Options retain civilization ID.
 No eligible options shows `NOFOREIGN`, destroys Prompt and returns.
 
@@ -1628,6 +1674,18 @@ excluded irrespective of whether the source read was recovered.
 > or source-derived harnesses for implementation or tests. Missing behavior is
 > a specification gap. This boundary does not make file/wire encodings optional.
 
+Gap closure, 2026-11-24: read-only inspection of OpenCiv2 revision
+`0629e37fb9252ac5ff3788a6807baf1777aee414` checked decompiled
+[Embassy Intelligence `0042f293`](https://github.com/PeterJohnson/openciv2/blob/0629e37fb9252ac5ff3788a6807baf1777aee414/re/decomp.c#L17940) and
+[Foreign Minister `004308ae`](https://github.com/PeterJohnson/openciv2/blob/0629e37fb9252ac5ff3788a6807baf1777aee414/re/decomp.c#L18570).
+Both directly call the same [stance evaluator `0045705e`](https://github.com/PeterJohnson/openciv2/blob/0629e37fb9252ac5ff3788a6807baf1777aee414/re/decomp.c#L35153)
+with actor then target and categorize its evaluation attitude. The evaluator's
+treaty/counter mutations and guarded government-choice path were inspected too.
+This establishes the A08 equivalence and V04 alias, closing the appraisal gap.
+The production once-per-preparation rule is the documented paint-dependence
+repair, not a claim that the original draw loop was read-only. No original
+executable or new gameplay harness was run for this closure.
+
 Target: Civilization II Multiplayer Gold Edition5.4.0f,patch3. Primary reference
 is OpenCiv2 revision`a71e8aefffe04e6f719e0e213b027b128a747711`; the selected
 source files are identical in the inspected checkout at
@@ -2634,9 +2692,10 @@ nonzero. Clear selection after the loop.
 
 Redraw captures actor and target before shared preparation. Center label336 at
 clientY+2 using heading font37/18,offset2/1; next line ruler title/name, label140,
-civilization name and parenthesized V04 attitude. Run V04 contact appraisal after
-the name composition and use its resulting category. Append a treaty label in
-priority order: War144,Alliance141,Peace142,Ceasefire143, or none. Use target
+civilization name and parenthesized V04 attitude. Run
+`contactAppraisal(actor,target)` after name composition and use its resulting
+category; the production preparation boundary is defined above. Append a treaty
+label in priority order: War144,Alliance141,Peace142,Ceasefire143, or none. Use target
 label color. Next line appends leader trait labels, each with trailing space:
 first aggression+1/−1 =>146/147; then civilization+1/−1 =>150/151; then
 expansion+1/−1 =>148/149. Other trait values append nothing. Advance height+6.

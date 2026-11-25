@@ -370,12 +370,13 @@ through later callbacks and city-destruction suppression.
 
 ## Viewer publication and start presentation
 
-**Specification gap — scenario visibility selector:** this section names a
-scenario option that shows combat, but its concrete selector and mode gate are
-not specified here or in S01's option definitions. Do not infer that it aliases
-WholeMapReveal. Viewer integration must obtain an explicit behavioral mapping
-or an independent original-game observation before enabling this scenario path.
-The charge/confirmation/treaty/difficulty stages do not depend on that selector.
+The scenario visibility alternative is exactly **Scenario status AND
+WholeMapReveal**, the `0x0008` bit of S01/F06's scenario option word. It is
+evaluated only in the nonnetwork branch (`multiplayerMode < 3`, including
+single-player 0, hotseat 1 and the dormant mode-2 path). The bit alone without
+Scenario status does not qualify. This is a direct combat-viewer use of the
+scenario option, distinct from the separate full-revelation input below;
+it does not require first revealing tiles or setting that input.
 
 
 Scan v=1..7 and clear each seen entry, including ineligible entries. Entry zero
@@ -385,9 +386,11 @@ and current alive and human membership.
 
 In network mode only the two captured participants can become seen. In
 nonnetwork mode set seen for either captured participant, full revelation,
-either unit's live seen-by membership or live ownership, or the scenario option
-that shows combat. Return whether any entry became true. Full revelation does
-not add network spectators to this producer.
+either unit's live seen-by membership or live ownership, or
+`Scenario AND WholeMapReveal`. Return whether any entry became true. Neither
+full revelation nor the scenario alternative adds network spectators when
+`multiplayerMode >= 3`. All alternatives retain the alive/human/observer
+eligibility gate; autoplay does not add a separate exclusion here.
 
 When any viewer exists, start presentation performs:
 
@@ -761,6 +764,10 @@ are explicit boundary inputs; F01 owns raw generator vectors.
 | Attacker loses from a Land stack with another ordinary Land member | Lift singles out attacker; other origin member survives. Sea cargo grouping can give a different lifted group. |
 | Defending city size 2, no Walls/Great Wall, attack from land | Defender dies and population becomes 1. Attack from Ocean leaves size 2. |
 | Network observer is a third civilization with full revelation | Viewer producer still selects only human participants. |
+| Mode 0, 1 or 2; alive human local observer is neither participant; both units unseen, full revelation off; Scenario and WholeMapReveal set | Observer becomes seen and triggers the viewer-dependent start effects, including attacker lift. |
+| Same setup, but Scenario absent or WholeMapReveal clear | Scenario alternative does not select the observer. Other visibility alternatives can still qualify independently. |
+| Same scenario setup in mode >=3 | Third-party observer remains unseen, even with full revelation; only eligible captured participants qualify. |
+| Scenario and WholeMapReveal set, but local observer dead/nonhuman, or a different nonnetwork human slot | Eligibility still fails; the scenario option does not create an extra viewer. |
 | Casualty event changes loser's next link | Whole-stack casualty scan follows its pre-event cached next, not the changed link. |
 
 Fixtures must include incoming shared cache/arrays, actual callback outcomes,
@@ -805,6 +812,15 @@ backing contracts. Intentional scalar and ring wrap are not excluded by that rul
 > contracts and declared formats; do not consult or reuse reconstruction code
 > or source-derived harnesses for implementation or tests. Missing behavior is
 > a specification gap. This boundary does not make file/wire encodings optional.
+
+Gap closure, 2026-11-24: read-only inspection of OpenCiv2 revision
+`0629e37fb9252ac5ff3788a6807baf1777aee414`, decompiled
+[`unit_resolve_attack`, original `00580341`, viewer loop](https://github.com/PeterJohnson/openciv2/blob/0629e37fb9252ac5ff3788a6807baf1777aee414/re/decomp.c#L142321),
+establishes the conjunction of game Scenario bit `0x0080` and scenario option
+`0x0008`, inside the mode-less-than-3 branch. S01 identifies that option as
+WholeMapReveal. This closes the selector/mode gap without inferring it from the
+option's name. The added viewer fixtures are requirements, not new original-game
+observations or executed conformance results.
 
 Primary evidence is OpenCiv2 revision
 `a71e8aefffe04e6f719e0e213b027b128a747711`, inspected in reference checkout

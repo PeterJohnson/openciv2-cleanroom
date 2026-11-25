@@ -288,8 +288,9 @@ results mean and any order changes made during search.
 
 Flush UI input, then capture shared active slot. Short-circuit this disjunction:
 
-- Captured unit has nonzero spent, full Goto, no hold, and either role is not
-  Naval-superiority or U02 adjacent-nonallied-civilization query is false.
+- Captured unit has nonzero spent, full Goto, zero type carrying capacity,
+  and either role is not Naval-superiority or U02's
+  adjacent-nonallied-civilization query is false.
 - Otherwise call [A04 choose-active-orders](A04-ai-ground-tactics.md#2-shared-entry-and-recovery-dispatch)
   (no unit argument, using the live active slot); require its return zero, then
   nonzero movement left on the earlier captured unit.
@@ -299,13 +300,22 @@ returns zero, exhaust that captured unit. Do not re-query the live active slot
 for this execution. A nonzero AI-choice return bypasses it, and the first branch
 bypasses the AI chooser entirely, including its callbacks/random consumption.
 
-The automated continuation exposes `hold` as an explicit logical input. Its
-producer and lifetime are not identified by this specification: it must not be
-silently equated with Waiting, Garrison, a tactical context's Hold, a keyboard
-modifier or an original address. Standalone callers must supply it explicitly;
-full F04/desktop composition must resolve this producer gap before claiming
-complete activation coverage. Tests cover both values without callback-driven
-mutation of this input.
+Here `hold` means the **carrying-capacity rule of the captured unit's live
+type**, as defined by [F03 unit rows](F03-rules-and-configuration.md#unit-rows).
+The first branch tests that rule for equality to zero. Any nonzero rule value,
+including a byte value above 127, sends this decision through the AI chooser;
+it does not by itself prevent order execution through the second branch.
+Neither current cargo count nor remaining transport space enters this test.
+It applies to every domain and role, including custom nontransport types.
+
+F03's unit-rule loader produces the value from the carrying-capacity field of
+each `@UNITS` row, with `u8` conversion; unused rows receive zero. The value
+belongs to the installed type rules and persists until those rules are replaced,
+reloaded or changed by an accepted unit-rule edit. A unit type change selects
+that new type's capacity on the next read. Loading/unloading cargo, Waiting,
+activation, input modifiers and turn reset do not set or clear this rule.
+Fresh games establish fresh installed rules under X01. There is no independent
+per-unit or per-call hold latch to initialize, retain or supply to this operation.
 
 ### Long-move handling
 
@@ -698,6 +708,9 @@ where a full subsystem fixture is not yet supplied.
 | SetGoto on timer 31, then accepted coordinate Goto | Both retain timer until their later children change it; coordinate command runs one goto step immediately. Goto City only installs the order. |
 | Goto child direction negative / 8 / valid move returning zero | Negative clears orders and resets path owner; 8 retains orders and resets path owner; move return zero leaves captured path owner installed. |
 | Automated active-order helper satisfies its first disjunct | AI chooser is not called; existing order executes even without a fresh left test at that branch. |
+| Spent 1, full Goto, non-Naval-superiority role, type capacity 0 | Existing order executes through the first branch, irrespective of Waiting or cargo occupancy. |
+| Same unit with type capacity 1 or 255 | AI chooser runs even with no cargo. Execute only if chooser returns zero and captured unit has movement left. |
+| Accepted rule edit changes capacity 0→2, or unit changes to a capacity-2 type, before the next continuation | Next continuation uses capacity 2. No activation/turn reset is needed; unloading does not restore the zero-capacity shortcut. |
 | Active-unit cycle with 21 automated iterations, inert chooser and still selectable actor | The 21st iteration exhausts captured actor. No input pump means return 0. A nonhandled normal order that pumps input sets return 1. |
 | Return home: two own cities at equal ordinary distance | Lower city slot wins, unlike the higher-slot tie in the weighted nearest-city query. Equidistant carrier loses to selected city. |
 | Land unit on Ocean raw region 7; own city on land region 2, with no own city whose raw region is 7 | goHome finds no eligible city and installs no Goto. Removing the raw-region gate changes this original behavior. |
@@ -791,6 +804,15 @@ omits the invalid write and retains the established valid continuation.
 > contracts and declared formats; do not consult or reuse reconstruction code
 > or source-derived harnesses for implementation or tests. Missing behavior is
 > a specification gap. This boundary does not make file/wire encodings optional.
+
+Gap closure, 2026-11-24: read-only inspection of OpenCiv2 revision
+`0629e37fb9252ac5ff3788a6807baf1777aee414` directly checked the decompiled
+[continuation `00543b80`](https://github.com/PeterJohnson/openciv2/blob/0629e37fb9252ac5ff3788a6807baf1777aee414/re/decomp.c#L120346),
+[rule loader `0041a5c4`](https://github.com/PeterJohnson/openciv2/blob/0629e37fb9252ac5ff3788a6807baf1777aee414/re/decomp.c#L9341) and
+[unit-rule editor `005af140`](https://github.com/PeterJohnson/openciv2/blob/0629e37fb9252ac5ff3788a6807baf1777aee414/re/decomp.c#L158786).
+The continuation indexes the unit type's carrying capacity; the loader and
+editor write that rule. This closes the `hold` producer/lifetime gap. The added
+capacity cases are contract requirements, not newly executed original-game tests.
 
 The View-mode entry added with P05 is `view_map_pieces` (original `004897fa`)
 in independent `src/map_input.cpp` at revision

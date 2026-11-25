@@ -325,6 +325,9 @@ its result. Appendix A records the original full-width local and store boundary.
 
 `evaluate(A,B)` publishes an ordered, mutable evaluation; it does not declare
 war merely by setting E.declareWar. V05/V04 own the consuming operation.
+[V04 report contact appraisal](V04-diplomacy-and-treaties.md#report-contact-appraisal)
+also invokes this full evaluation, with A=report actor and B=reported
+civilization; P07 schedules it at semantic preparation rather than repaint.
 
 ### Initial state and regional pressure
 
