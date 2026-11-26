@@ -740,7 +740,7 @@ public static partial class LocalPlayCommands
             var orders = CreateProductionOrders(context);
             return new(world, rules, CreateUnitProduction(context), orders, CreateResearch(context), CreateWonders(context),
                 new(world, rules, values.Spaceship, values.Calendar),
-                new(world, rules, values.Spaceship, values.Calendar, city => orders.Set(city, 99), effects),
+                new(world, context.Process.Rules, values.Spaceship, values.Calendar, city => orders.Set(city, 99), effects),
                 values.Spaceship, new(world, context.Process.Rules, new(world, new(5_000_000, 64))), effects);
         }
 
@@ -748,7 +748,7 @@ public static partial class LocalPlayCommands
         {
             var values = GameplayContent.Builtin.Values;
             var orders = CreateProductionOrders(context);
-            return new(context.World, context.Process.Rules.Definitions, values.Spaceship, values.Calendar,
+            return new(context.World, context.Process.Rules, values.Spaceship, values.Calendar,
                 city => orders.Set(city, 99), new AuthoredProductionEffects(() => context));
         }
 
@@ -896,7 +896,7 @@ public static partial class LocalPlayCommands
                     var loss = new UnitLoss(world, rules, stacks, new(world, rules, stacks), deletion, this);
                     var escape = new SpyEscape(world, rules, stacks, loss, context.Gameplay,
                         (_, _) => throw new InvalidOperationException("The authored profile has no foreign espionage path"), this);
-                    elimination = new(world, deletion, escape,
+                    elimination = new(world, context.Process.Rules, deletion, escape,
                         _ => throw new InvalidOperationException("The authored profile has no AI restart path"), this);
                 }
                 return elimination;

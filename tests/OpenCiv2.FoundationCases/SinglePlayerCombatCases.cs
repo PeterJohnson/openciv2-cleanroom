@@ -31,7 +31,7 @@ public static partial class FoundationSuite
             World.Globals.HumanPlayers = CivilizationSet.Only(1).With(2); World.Multiplayer.LocalHuman = 1;
             World.Globals.Turn = 41; World.Globals.RevealMap = 0; World.Events.Loaded = false;
             var capture = F.F.Drop.Capture;
-            Services = new(World, Data.Rules, Life.Random, Data.Stacks, new(World, Data.Rules, Data.Stacks),
+            Services = new(World, Data.Process.Rules, Life.Random, Data.Stacks, new(World, Data.Rules, Data.Stacks),
                 Life.Services, Life.Diplomacy.Grant.Services, Life.Diplomacy.Services, Life.Diplomacy.Production,
                 new(World, Data.Rules, capture.Upgrades.Add, capture.Redraw),
                 presentation ?? new(capture, capture, capture, F.F.Drop, F.F, F.F, new RoundEffects(), F.F, F, F.F,

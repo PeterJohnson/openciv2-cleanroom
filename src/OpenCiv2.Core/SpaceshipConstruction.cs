@@ -23,10 +23,10 @@ public interface ISpaceshipConstructionEffects
 
 /// <summary>V07 §§5–6 local assembly and launch, with actual performance/calendar and V04 relation
 /// mutations. The A02/C06 city-selection policy and player presentation remain required children.</summary>
-public sealed partial class SpaceshipConstruction(GameState world, RuleTables rules, SpaceshipValues values,
+public sealed partial class SpaceshipConstruction(GameState world, RuleState ruleState, SpaceshipValues values,
     CalendarValues calendar, Action<CitySlot> reconsiderProduction, ISpaceshipConstructionEffects effects)
 {
-    private readonly SpaceshipPerformance performance = new(world, rules, values, calendar);
+    private readonly SpaceshipPerformance performance = new(world, ruleState.Definitions, values, calendar);
     private bool Human(int owner) => world.Globals.HumanPlayers.Contains(owner);
     private int Count(int owner, int part) => world.Civilizations[owner].SpaceshipParts[part];
     private bool Maxed(int owner, int part) => Count(owner, part) >= values.Parts[part].MaximumCount;
@@ -225,7 +225,7 @@ public sealed partial class SpaceshipConstruction(GameState world, RuleTables ru
             world.Globals.FirstLaunchTurn = world.Globals.Turn;
         }
 
-        var notice = new SpaceshipLaunchNotice(owner, world.Names[owner].Tribe, world.Civilizations[owner].SpaceshipArrivalYear);
+        var notice = new SpaceshipLaunchNotice(owner, CivilizationText.Plural(world, ruleState, owner), world.Civilizations[owner].SpaceshipArrivalYear);
         if (!Human(owner))
         {
             effects.Launched(notice);

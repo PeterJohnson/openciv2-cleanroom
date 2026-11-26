@@ -9953,3 +9953,44 @@ open; browser and cross-platform work remain deferred.
 | `m4-diplomatic-names-identity.json` | `54d0ed4544625077562043c4661eedd21c3a3af085315333995dcb144b858f34` |
 | `m4-diplomatic-names-application.json` | `56de29b13804a73a9ca57726f69074bdb56737eead4d4c72e8630ef84266f981` |
 | `m4-diplomatic-names-generated.json` | `0a4db7c981540bb3b2a06177b5ce16e3de61b7355b8a8c39ddce272f22a709e8` |
+
+## Resolve installed names in lifecycle, capture and spaceship effects
+
+Elimination destruction/ship-loss notices and defeated-civilization history now
+resolve installed/custom names at their original capture points. Civil war resolves
+the rebel identity after actual creation selects its tribe. Spaceship launch/loss
+and city-capture/Palace notices use the same resolver. Their production callers pass
+live rule state explicitly; saved custom-name fields remain unchanged.
+
+Four new shared groups cover history under autoplay suppression, absent-killer
+reset without negative-owner lookup, actual creation-to-schism identities, actual
+ship launch/loss/reset, and a retained Palace decision followed by ship loss and
+capture notices. They distinguish captured strings from subsequent live identities.
+Existing authored custom-name fixtures explicitly mark their saved fields as custom.
+Remaining Core mission, combat and city production/trade notice producers still
+need migration. The fresh research-target clarification and the previously deferred
+P07 option remain open; no setup/research algorithm changed.
+
+Root/App formatting and verification passed. Both Release builds passed with zero
+warnings/errors. Native tests passed **2080/2082**, with the two existing
+platform/audio skips. All **2045 shared groups** passed across **242 families**;
+foundation identity verified **1011 compiled inputs**. The 43-project graph,
+eight identity tests and three coverage tests passed.
+
+The actual Alder Valley native-game driver passed **34 checks**, including
+spaceship launch/decline/save/reload, last-settler defeat, retirement/history/Hall
+reports and scheduled end-game continuation. An initial attempt stopped because
+the driver could not locate the native file picker. The successful rerun used
+isolated Xvfb plus `env -u WAYLAND_DISPLAY -u WAYLAND_SOCKET
+DBUS_SESSION_BUS_ADDRESS=unix:path=/tmp/oc2-no-session-bus` before
+`python3 tools/dotnet/run_local_play_native.py`; the native picker opened and all
+checks completed. This run omitted optional SQLite and Lua hosts. No Lua source
+changed. These authored integration checks do not establish complete generated
+human/AI games or original-game equivalence. Full M4 desktop gates remain open;
+browser and cross-platform work remain deferred.
+
+| Receipt under `build/test-results/` | SHA-256 |
+| --- | --- |
+| `m4-lifecycle-names-native.json` | `2629b5e619951f01d65a25c6eb1de36adae2f8bfc5deb8b9753c32f9792faab6` |
+| `m4-lifecycle-names-identity.json` | `8b9e7382620535da093787beae5a1f10c4f155adb2694655c99cd9070daf919c` |
+| `m4-lifecycle-names-local-play.json` | `63cd967f5037a7715cf2d0bb12ad9c71e4b6785d8ec3d7957509c8cf10c93d10` |

@@ -72,7 +72,10 @@ and completion, human espionage pretexts, treaty appraisal and negotiated map sh
 They distinguish captured warning/completion text from later live notices, ordinary
 local completion from foreign acquisition, and negative Library sources from
 civilization identities. Existing custom-name, private-session, failure and replay
-cases run alongside these installed-name cases.
+cases run alongside these installed-name cases. Lifecycle-name groups cover
+elimination history with autoplay and absent-killer gates, actual creation-to-schism
+identities, spaceship launch/loss/reset, and a Palace reply followed by ship loss
+and captured-city notices. Captured text survives subsequent installed-name changes.
 
 City-window cases now exercise actual generated founding through its retained
 P06 report, with civilization-four routing, same-seat automation, immutable

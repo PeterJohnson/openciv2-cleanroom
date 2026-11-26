@@ -15,20 +15,20 @@ public interface ICivilWarEffects
 
 /// <summary>V01 §§9–11 local civil war with actual creation, C01 transfer, C09 central selection and U01 stacks.
 /// Scenario action dispatch is required when NoSchism matches; no events-loaded gate or default execution is supplied.</summary>
-public sealed class CivilWar(GameState world, StackOperations stacks, Func<int, string, CivilizationCreation> create,
+public sealed class CivilWar(GameState world, RuleState rules, StackOperations stacks, Func<int, string, CivilizationCreation> create,
     Action<Event> executeEvent, ICivilWarEffects effects)
 {
     private readonly ScenarioPermissionActions? retainedEvents;
-    public CivilWar(GameState world, StackOperations stacks, Func<int, CivilizationCreation> create,
+    public CivilWar(GameState world, RuleState rules, StackOperations stacks, Func<int, CivilizationCreation> create,
         Action<Event> executeEvent, ICivilWarEffects effects)
-        : this(world, stacks, (owner, _) => create(owner), executeEvent, effects) { }
-    public CivilWar(GameState world, StackOperations stacks, Func<int, string, CivilizationCreation> create,
+        : this(world, rules, stacks, (owner, _) => create(owner), executeEvent, effects) { }
+    public CivilWar(GameState world, RuleState rules, StackOperations stacks, Func<int, string, CivilizationCreation> create,
         ScenarioPermissionActions events, ICivilWarEffects effects)
-        : this(world, stacks, create, _ => throw new InvalidOperationException("Retained scenario events require their continuation"), effects)
+        : this(world, rules, stacks, create, _ => throw new InvalidOperationException("Retained scenario events require their continuation"), effects)
     { retainedEvents = events; }
-    public CivilWar(GameState world, StackOperations stacks, Func<int, CivilizationCreation> create,
+    public CivilWar(GameState world, RuleState rules, StackOperations stacks, Func<int, CivilizationCreation> create,
         ScenarioPermissionActions events, ICivilWarEffects effects)
-        : this(world, stacks, create, _ => throw new InvalidOperationException("Retained scenario events require their continuation"), effects)
+        : this(world, rules, stacks, create, _ => throw new InvalidOperationException("Retained scenario events require their continuation"), effects)
     { retainedEvents = events; }
     private GameState World => world;
     public Operation Begin(int parent, string call = "civil-war") => new(this, parent, call);
@@ -153,7 +153,7 @@ public sealed class CivilWar(GameState world, StackOperations stacks, Func<int, 
         if (creation.Result == 0)
         { complete(0); yield break; }
         world.Globals.CivsAlive = world.Globals.CivsAlive.With(rebel);
-        effects.Schism(new(parent, rebel, world.Names[parent].Adjective, world.Names[rebel].Adjective));
+        effects.Schism(new(parent, rebel, CivilizationText.Adjective(world, rules, parent), CivilizationText.Adjective(world, rules, rebel)));
         InitializeRebel(parent, rebel);
         int loyalPopulation = regions[capitalRegion], rebelPopulation = 0;
         for (int region = 0; region < regions.Length; ++region)

@@ -1,3 +1,4 @@
+using OpenCiv2.Core.Rules;
 using OpenCiv2.Core.State;
 using OpenCiv2.Core.Units;
 
@@ -16,11 +17,11 @@ public static class SpaceshipLifecycle
         civ.SpaceshipParts = default;
     }
 
-    public static void Lost(GameState world, int civilization, Action<SpaceshipLossNotice> notice)
+    public static void Lost(GameState world, RuleState rules, int civilization, Action<SpaceshipLossNotice> notice)
     {
         MapKnowledge.RequireLocal(world);
         ref var civ = ref world.Civilizations[civilization];
-        string adjective = world.Names[civilization].Adjective;
+        string adjective = CivilizationText.Adjective(world, rules, civilization);
         if (civ.SpaceshipFlags.Launched || civ.SpaceshipFlags.Exists)
         {
             notice(new(civilization, adjective, civ.SpaceshipFlags.Launched));

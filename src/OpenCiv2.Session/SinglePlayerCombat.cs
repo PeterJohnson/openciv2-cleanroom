@@ -44,11 +44,12 @@ public sealed class SinglePlayerCombat
     public CombatContinuation Continuation { get; }
     public CombatExecution Execution { get; }
 
-    public SinglePlayerCombat(GameState world, RuleTables rules, GameplayRandom random,
+    public SinglePlayerCombat(GameState world, RuleState ruleState, GameplayRandom random,
         StackOperations stacks, UnitCargo cargo, SinglePlayerLifecycle lifecycle,
         SinglePlayerResearch research, SinglePlayerDiplomacy diplomacy, ProductionOrders production,
         WonderEffects wonders, SinglePlayerCombatEffects effects, WonderBuildRestrictions? restrictions = null)
     {
+        var rules = ruleState.Definitions;
         Strength = new(world, rules, stacks, State);
         Preparation = new(world, rules, stacks, State);
         var capture = new CityCaptureServices(diplomacy.War, lifecycle.CivilWar,
@@ -58,7 +59,7 @@ public sealed class SinglePlayerCombat
             new(world, rules, lifecycle.Units, random, effects.Partisans),
             diplomacy.CapturedTechnology, lifecycle.Elimination, lifecycle.Incidents, production,
             wonders, new(world, rules));
-        Capture = new(world, rules, stacks, random, capture, lifecycle.Triggers, effects.Capture);
+        Capture = new(world, ruleState, stacks, random, capture, lifecycle.Triggers, effects.Capture);
         Paradrop = new(world, rules, stacks, cargo, lifecycle.Revelation, Capture, diplomacy.Attacks, random, effects.Paradrop);
         Response = new(world, rules, stacks, Paradrop);
         Nuclear = new(world, random, stacks, lifecycle.Loss, lifecycle.Elimination, lifecycle.Incidents, effects.Nuclear);

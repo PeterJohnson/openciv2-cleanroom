@@ -1,5 +1,6 @@
 using OpenCiv2.Contracts;
 using OpenCiv2.Core.City;
+using OpenCiv2.Core.Rules;
 using OpenCiv2.Core.State;
 using OpenCiv2.Core.Units;
 
@@ -17,12 +18,12 @@ public interface ICivilizationEliminationEffects
 
 /// <summary>V01 §6 local last-city check, using real U01 deletion, V06 escape, V07 loss and V01 recreation.
 /// Forced retirement and civil war are separate operations. Network request orchestration belongs to the session.</summary>
-public sealed class CivilizationElimination(GameState world, UnitDeletion deletion, SpyEscape escape,
+public sealed class CivilizationElimination(GameState world, RuleState rules, UnitDeletion deletion, SpyEscape escape,
     Func<int, string, CivilizationCreation> recreate, ICivilizationEliminationEffects effects)
 {
-    public CivilizationElimination(GameState world, UnitDeletion deletion, SpyEscape escape,
+    public CivilizationElimination(GameState world, RuleState rules, UnitDeletion deletion, SpyEscape escape,
         Func<int, CivilizationCreation> recreate, ICivilizationEliminationEffects effects)
-        : this(world, deletion, escape, (owner, _) => recreate(owner), effects) { }
+        : this(world, rules, deletion, escape, (owner, _) => recreate(owner), effects) { }
 
     public int Check(int civilization, int killer, string call)
     {
@@ -340,8 +341,8 @@ public sealed class CivilizationElimination(GameState world, UnitDeletion deleti
     {
         if (!world.Multiplayer.Saved.AutoplayActive)
         {
-            effects.Destroyed(new(civilization, killer, world.Names[civilization].Adjective,
-                world.Names[killer].Tribe, world.Civilizations[civilization].LeaderPortrait));
+            effects.Destroyed(new(civilization, killer, CivilizationText.Adjective(world, rules, civilization),
+                CivilizationText.Plural(world, rules, killer), world.Civilizations[civilization].LeaderPortrait));
         }
         ref var history = ref world.Eliminations;
         if (history.Count < EliminationHistory.Capacity)
@@ -351,9 +352,9 @@ public sealed class CivilizationElimination(GameState world, UnitDeletion deleti
             history.Killers[index] = unchecked((byte)killer);
             history.Portraits[index] = world.Civilizations[civilization].LeaderPortrait;
             var names = history.Names.ToArray();
-            names[index] = world.Names[civilization].Tribe;
+            names[index] = CivilizationText.Plural(world, rules, civilization);
             history.Names = new(names);
         }
-        SpaceshipLifecycle.Lost(world, civilization, effects.SpaceshipLost);
+        SpaceshipLifecycle.Lost(world, rules, civilization, effects.SpaceshipLost);
     }
 }

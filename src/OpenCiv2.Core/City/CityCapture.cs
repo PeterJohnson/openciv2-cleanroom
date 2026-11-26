@@ -40,13 +40,14 @@ public sealed record CityCaptureServices(DiplomaticWar War, CivilWar CivilWar, C
 
 /// <summary>C09 ordered local capture parent. Actual children own gameplay; the required CityTaken dispatcher
 /// owns S02 matching/actions when events are loaded. Admission belongs to movement/mission callers.</summary>
-public sealed partial class CityCapture(GameState world, RuleTables rules, StackOperations stacks, GameplayRandom random,
+public sealed partial class CityCapture(GameState world, RuleState ruleState, StackOperations stacks, GameplayRandom random,
     CityCaptureServices services, Action<CitySlot, int, int> cityTaken, ICityCaptureEffects effects)
 {
     private readonly ScenarioTriggers? retainedEvents;
-    public CityCapture(GameState world, RuleTables rules, StackOperations stacks, GameplayRandom random,
+    private RuleTables rules => ruleState.Definitions;
+    public CityCapture(GameState world, RuleState ruleState, StackOperations stacks, GameplayRandom random,
         CityCaptureServices services, ScenarioTriggers events, ICityCaptureEffects effects)
-        : this(world, rules, stacks, random, services,
+        : this(world, ruleState, stacks, random, services,
             (_, _, _) => throw new InvalidOperationException("Retained scenario events require their continuation"), effects)
     { retainedEvents = events; }
     private GameState World => world;
@@ -135,7 +136,7 @@ public sealed partial class CityCapture(GameState world, RuleTables rules, Stack
             if (world.Globals.RevealMap != 0 || City(city).KnownTo.Contains(Local) || City(city).Owner.Value == Local)
             { effects.EnsureVisible(City(city).Position, unchecked((sbyte)City(city).Owner.Value)); }
             effects.Notice(Notice(op, CaptureNoticeKind.Incited, city, n, o, Local) with
-            { CityName = City(city).Name, WinnerName = world.Names[n].Adjective, LoserName = world.Names[o].Tribe });
+            { CityName = City(city).Name, WinnerName = CivilizationText.Adjective(world, ruleState, n), LoserName = CivilizationText.Plural(world, ruleState, o) });
         }
         for (int i = world.Entities.Units.End - 1; i >= 0; --i)
         {

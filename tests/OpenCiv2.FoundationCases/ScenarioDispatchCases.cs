@@ -54,7 +54,7 @@ public static partial class FoundationSuite
             Data.Rules.Units[10] = Data.Rules.Units[0] with { Role = RuleRole.Attack, Domain = RuleDomain.Land };
             Presentation = new(World, Media, lines => { var prepared = prepareText?.Invoke(lines) ?? lines; Texts.Add(prepared); return prepared; }, () => ++Suppressed);
             RebindDispatcher();
-            CivilWar = new(World, Data.Stacks, Create, Permissions, this);
+            CivilWar = new(World, Data.Process.Rules, Data.Stacks, Create, Permissions, this);
         }
         private CivilizationCreation Create(int owner) { ++Created; return (Recreate ?? throw new InvalidOperationException("Unexpected civilization reset"))(owner); }
         public void RebindDispatcher(DiplomaticContact? contact = null, ResearchGrants? grants = null, DiplomaticWar? war = null)

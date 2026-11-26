@@ -87,7 +87,7 @@ public sealed class SinglePlayerGameplay
         var presentation = new ScenarioPresentationActions(world, content.Media, content.PrepareScenarioText, effects.SuppressWonders);
         Lifecycle = lifecycle = new(world, process, random, Stacks, Cargo, Deletion, content.Starts, Governments,
             Research, Diplomacy, permissions, new ScenarioTerrainEncoding(world.Map, content.MapCompatibility), presentation, effects.Lifecycle);
-        Combat = new(world, rules, random, Stacks, Cargo, Lifecycle, Research, Diplomacy, Production, Wonders, effects.Combat,
+        Combat = new(world, process.Rules, random, Stacks, Cargo, Lifecycle, Research, Diplomacy, Production, Wonders, effects.Combat,
             content.WonderRestrictions);
         Missions = new(world, rules, random, Stacks, Lifecycle, Research, Diplomacy, Combat,
             content.MissionOptions, content.RevoltOptions, effects.Missions);

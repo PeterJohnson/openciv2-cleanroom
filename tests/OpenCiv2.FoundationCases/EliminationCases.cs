@@ -37,6 +37,7 @@ public static partial class FoundationSuite
             World.Globals.Turn = 20; World.Globals.CivsAlive = CivilizationSet.Only(1);
             World.Names[1] = new() { Tribe = "Alderfolk", Adjective = "Alder" };
             World.Names[2] = new() { Tribe = "Birchfolk", Adjective = "Birch" };
+            CustomCivilizationNames(World, Data.Process.Rules, 1); CustomCivilizationNames(World, Data.Process.Rules, 2);
             Data.Rules.Units[4] = Data.Rules.Units[0] with { Role = RuleRole.Attack };
             Data.Rules.Units[47] = Data.Rules.Units[0] with { Role = RuleRole.Diplomacy, Identity = new("agent", "Renamed agent") };
             Deletion = new(World, Data.Rules, new(5_000_000, 64), this);
@@ -45,7 +46,7 @@ public static partial class FoundationSuite
             {
                 Order.Add("incident"); Incidents.Add((a, b));
             }, this);
-            Elimination = new(World, Deletion, Escape, owner =>
+            Elimination = new(World, Data.Process.Rules, Deletion, Escape, owner =>
             {
                 ++Restarts;
                 return (Recreate ?? throw new InvalidOperationException("Unexpected restart"))(owner);

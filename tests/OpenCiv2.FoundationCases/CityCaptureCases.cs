@@ -45,7 +45,7 @@ public static partial class FoundationSuite
             var orders = new ProductionOrders(World, rules, slot => policy.Choose(slot, "capture-choice"), _ => { });
             var removal = new CityRemoval(World, rules, Data.Stacks, Life.Loss, _ => Order.Add("removed"));
             var incidents = Theft.Damage.Incidents.Incidents;
-            var war = new CivilWar(World, Data.Stacks, owner => Creation(Data, owner, Life.Random),
+            var war = new CivilWar(World, Data.Process.Rules, Data.Stacks, owner => Creation(Data, owner, Life.Random),
                 _ => throw new InvalidOperationException("Unexpected NoSchism action"), this);
             var services = new CityCaptureServices(FoundationSuite.War(Data, new(), Life.Random), war,
                 new(World, Life.Random, removal, Life.Elimination, incidents),
@@ -54,9 +54,9 @@ public static partial class FoundationSuite
                 Theft.Captured, Life.Elimination, incidents, orders, new(World, rules, Upgrades.Add, Redraw),
                 new(World, rules, new MovementGoalQueries(World, rules)));
             Capture = events is null
-                ? new(World, rules, Data.Stacks, Life.Random, services, (city, n, o) =>
+                ? new(World, Data.Process.Rules, Data.Stacks, Life.Random, services, (city, n, o) =>
                 { Order.Add("event"); (OnTaken ?? throw new InvalidOperationException("Required CityTaken dispatcher unavailable"))(city, n, o); }, this)
-                : new(World, rules, Data.Stacks, Life.Random, services, events, this);
+                : new(World, Data.Process.Rules, Data.Stacks, Life.Random, services, events, this);
         }
         public CityCapture.Operation Begin(int mode = 1, int owner = 1, bool incited = false, CitySlot? city = null) =>
             incited ? Capture.BeginIncited(city ?? new(0), owner, mode, 77, "capture") : Capture.Begin(city ?? new(0), owner, mode, 77, "capture");

@@ -364,8 +364,10 @@ points. Prepared reports retain their captured strings across later rule/name
 changes. Diplomacy, attack permission, negotiated maps, expulsion, human incident
 pretexts and research acquisition/completion now use the same resolver in Core.
 Their constructors receive live rule state where definitions alone could not
-resolve custom markers. Core mission, combat, city production/trade, spaceship
-and lifecycle messages still need the same audit. General load/setup UI, full
+resolve custom markers. Elimination history/destruction, actual rebel creation,
+spaceship launch/loss and city-capture/Palace messages also resolve installed names
+at their original capture points. Core mission, combat and city production/trade
+messages still need the same audit. General load/setup UI, full
 city/advisor controls and automation binding remain separate work.
 
 `SinglePlayerSession.Units` binds ordinary unit orders to the existing Core

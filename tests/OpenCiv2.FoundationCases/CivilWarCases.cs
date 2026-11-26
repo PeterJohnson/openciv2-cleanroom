@@ -29,7 +29,7 @@ public static partial class FoundationSuite
             for (int i = 1; i < 8; ++i) World.Civilizations[i].CityCount = 1;
             World.Civilizations[2].CityCount = World.Civilizations[candidate].CityCount = 0;
             Data.Process.Rules.Leaders[candidate].Color = (byte)candidate;
-            War = new(World, Data.Stacks, owner => { Created = owner; return Creation(Data, owner, Random); }, e => Events.Add(e.Identity), this);
+            War = new(World, Data.Process.Rules, Data.Stacks, owner => { Created = owner; return Creation(Data, owner, Random); }, e => Events.Add(e.Identity), this);
         }
         public void City(int slot, MapPoint point, int size, int region = 1, bool palace = false, int owner = 2)
         {

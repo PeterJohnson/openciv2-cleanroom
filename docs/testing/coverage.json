@@ -7260,9 +7260,9 @@
     },
     {
       "id": "civilization-display-names",
-      "contract": "F02/F03 logical installed/custom names; V03 acquisition/completion; V04/V05 diplomacy and W03 negotiated maps; V06 incident decisions; P07 report preparation; P04 scoped notices",
-      "publicSurface": "CivilizationText; report preparation, diplomacy/research/incident/expulsion services; SinglePlayer presentation and projection",
-      "review": "Display text resolves explicit per-field custom markers against selected tribe rules, including government and gender titles. Empty custom strings remain meaningful; saved fields are not filled. Reports, attack warnings and human pretexts retain captured identities while later notices resolve current text. Actual acquisition/completion, treaty appraisal, map exchange and retained emissary cases exercise installed names; native regression cases retain custom names and private reply behavior. Remaining Core mission, combat, city production/trade, spaceship and lifecycle notice producers still require migration; the Foreign Minister human-contact option remains deferred.",
+      "contract": "F02/F03 logical installed/custom names; V03 acquisition/completion; V04/V05 diplomacy and W03 negotiated maps; V06 incident decisions; P07 report preparation; P04 scoped notices; V01 elimination history/schism; V07 launch/loss; C09 capture/Palace",
+      "publicSurface": "CivilizationText; report preparation, diplomacy/research/incident/expulsion services; SinglePlayer presentation and projection; CivilizationElimination, CivilWar, SpaceshipConstruction/Lifecycle and CityCapture",
+      "review": "Display text resolves explicit per-field custom markers against selected tribe rules, including government and gender titles. Empty custom strings remain meaningful; saved fields are not filled. Reports, attack warnings and human pretexts retain captured identities while later notices resolve current text. Actual acquisition/completion, treaty appraisal, map exchange and retained emissary cases exercise installed names; native regression cases retain custom names and private reply behavior. Elimination history, actual rebel creation, launch/loss and retained Palace replies additionally verify installed identities without rewriting saved custom fields. Remaining Core mission, combat and city production/trade notice producers still require migration; the Foreign Minister human-contact option remains deferred.",
       "status": "partial",
       "sources": [
         "src/OpenCiv2.Core/AdvisorReports.Demographics.cs",
@@ -7272,6 +7272,10 @@
         "src/OpenCiv2.Core/AllyHelp.cs",
         "src/OpenCiv2.Core/AttackConfirmation.cs",
         "src/OpenCiv2.Core/CapturedTechnology.cs",
+        "src/OpenCiv2.Core/City/CityCapture.Notices.cs",
+        "src/OpenCiv2.Core/City/CityCapture.cs",
+        "src/OpenCiv2.Core/CivilWar.cs",
+        "src/OpenCiv2.Core/CivilizationElimination.cs",
         "src/OpenCiv2.Core/CivilizationText.cs",
         "src/OpenCiv2.Core/DiplomaticAudience.cs",
         "src/OpenCiv2.Core/DiplomaticContact.cs",
@@ -7289,14 +7293,19 @@
         "src/OpenCiv2.Core/OpeningTreaties.cs",
         "src/OpenCiv2.Core/ResearchFlow.cs",
         "src/OpenCiv2.Core/ResearchGrants.cs",
+        "src/OpenCiv2.Core/SpaceshipConstruction.cs",
+        "src/OpenCiv2.Core/SpaceshipLifecycle.cs",
         "src/OpenCiv2.Core/TreatyNegotiation.cs",
         "src/OpenCiv2.Core/Units/NegotiatedMaps.cs",
         "src/OpenCiv2.Core/Units/UnitExpulsion.cs",
         "src/OpenCiv2.Session/LocalPlayCommands.Turn.cs",
         "src/OpenCiv2.Session/OutcomeOperations.cs",
         "src/OpenCiv2.Session/SinglePlayerCityPresentation.cs",
+        "src/OpenCiv2.Session/SinglePlayerCityTurns.cs",
+        "src/OpenCiv2.Session/SinglePlayerCombat.cs",
         "src/OpenCiv2.Session/SinglePlayerCombatPresentation.cs",
         "src/OpenCiv2.Session/SinglePlayerDiplomacy.cs",
+        "src/OpenCiv2.Session/SinglePlayerGameplay.cs",
         "src/OpenCiv2.Session/SinglePlayerGameplayPresentation.cs",
         "src/OpenCiv2.Session/SinglePlayerLifecycle.cs",
         "src/OpenCiv2.Session/SinglePlayerMovement.cs",
@@ -7308,17 +7317,22 @@
       ],
       "tests": [
         "tests/OpenCiv2.FoundationCases/CivilizationTextCases.cs",
-        "tests/OpenCiv2.FoundationCases/GameplayNameCases.cs"
+        "tests/OpenCiv2.FoundationCases/GameplayNameCases.cs",
+        "tests/OpenCiv2.FoundationCases/LifecycleNameCases.cs"
       ],
       "sharedGroups": [
+        "C09.installed-palace-capture-names",
         "P04.civilization-text-markers-reload",
         "P07.advisor-installed-names",
         "P07.diplomatic-installed-names",
+        "V01.installed-elimination-history-names",
+        "V01.installed-schism-names",
         "V03.installed-research-names",
         "V04.installed-attack-names",
         "V04.installed-treaty-map-names",
         "V05.emissary-installed-names",
-        "V06.installed-pretext-names"
+        "V06.installed-pretext-names",
+        "V07.installed-launch-loss-names"
       ]
     }
   ]

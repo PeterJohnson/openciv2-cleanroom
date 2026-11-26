@@ -19,6 +19,10 @@ public static partial class FoundationSuite
 {
     private static readonly (string Name, Action Run)[] Cases =
     [
+        ("V01.installed-elimination-history-names", EliminationInstalledHistoryNames),
+        ("V01.installed-schism-names", CivilWarInstalledNames),
+        ("V07.installed-launch-loss-names", SpaceshipInstalledLaunchAndLossNames),
+        ("C09.installed-palace-capture-names", CityCaptureInstalledNamesAfterPalaceReply),
         ("V04.installed-attack-names", AttackInstalledNamesAndLiveNotice),
         ("V03.installed-research-names", ResearchInstalledNamesAndRetainedCompletion),
         ("V06.installed-pretext-names", IncidentInstalledNamesAndRetainedPretext),

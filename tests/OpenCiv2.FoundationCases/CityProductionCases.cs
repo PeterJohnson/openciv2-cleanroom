@@ -33,7 +33,7 @@ public static partial class FoundationSuite
             Production = new(World, Rules, Units.Production, orders, Research.Flow,
                 new(World, Rules, n => Events.Add("upgrade"), p => Events.Add("redraw")),
                 new(World, Rules, ClassicShip, ClassicCalendar),
-                new(World, Rules, ClassicShip, ClassicCalendar, c => orders.Set(c, 99), this),
+                new(World, Units.Data.Process.Rules, ClassicShip, ClassicCalendar, c => orders.Set(c, 99), this),
                 ClassicShip, new(World, Units.Data.Process.Rules, Units.Data.Stacks), this);
         }
         public CityProduction.Operation Start(int improvement, short stock = 40)

@@ -62,10 +62,10 @@ public sealed class SinglePlayerLifecycle
         Incidents = new(world, process.Rules, random, diplomacy.War, research.Stance, governments, effects.Incident);
         creation = new(Units, deletion, research.Grants,
             (owner, type) => UnitAvailability.CanBuild(world, rules, owner, null, type));
-        Elimination = new(world, deletion, Escape, Create, effects.Elimination);
+        Elimination = new(world, process.Rules, deletion, Escape, Create, effects.Elimination);
         Cities = new(world, rules, stacks, Loss, effects.CityRemoved);
         Civilizations = new(world, rules, stacks, Elimination, Incidents, Create, effects.RedrawMaps);
-        CivilWar = new(world, stacks, Create, permissions, effects.CivilWar);
+        CivilWar = new(world, process.Rules, stacks, Create, permissions, effects.CivilWar);
         Terrain = new(world, stacks, Cities, Elimination, Incidents, Create, terrain,
             effects.RedrawTile, (_, _) => effects.RedrawMaps());
         Events = new(world, new(world, rules, Units), Terrain, new(world, diplomacy.War, research.Grants),

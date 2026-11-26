@@ -37,7 +37,7 @@ public static partial class FoundationSuite
             Data.Rules.Cosmic = Data.Rules.Cosmic with { SpaceshipMassThrustParadigm = 75 };
             for (int i = 35; i <= 37; ++i) Data.Rules.Improvements[i] = Data.Rules.Improvements[i] with { Prerequisite = AdvanceReference.None };
             Performance = new(World, Data.Rules, Values, ClassicCalendar);
-            Construction = new(World, Data.Rules, Values, ClassicCalendar,
+            Construction = new(World, Data.Process.Rules, Values, ClassicCalendar,
                 city => { Reselections.Add(city); OnReselect?.Invoke(city); }, this);
         }
         public void Parts(params short[] parts)
@@ -246,6 +246,7 @@ public static partial class FoundationSuite
     private static void SpaceshipLaunchMutationsAndCallbacks()
     {
         var f = new ShipFixture(false); f.World.Globals.Turn = 100; f.World.Names[1].Tribe = "Alders";
+        CustomCivilizationNames(f.World, f.Data.Process.Rules, 1);
         f.World.Civilizations[1].SpaceshipLaunchYear = 111; f.World.Civilizations[1].SpaceshipArrivalYear = 222;
         f.Data.AddCity(0, 1, new(10, 10)); f.Data.AddCity(1, 2, new(12, 10)); f.Data.AddCity(2, 1, new(14, 10));
         f.OnReselect = city => { if (city.Value == 0) f.Data.AddCity(3, 1, new(16, 10)); };

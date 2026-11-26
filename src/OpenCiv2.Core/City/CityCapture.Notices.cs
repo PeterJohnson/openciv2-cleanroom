@@ -9,8 +9,8 @@ public sealed partial class CityCapture
 {
     private CaptureNotice Notice(Operation op, CaptureNoticeKind kind, CitySlot? city, int n, int o, int viewer,
         int? improvement = null, bool scoped = false) => new(kind, city, n, o, viewer, op.Name,
-            world.Names[n].Tribe, kind is CaptureNoticeKind.LoserAlly or CaptureNoticeKind.AbandonedWonder or CaptureNoticeKind.StillOneWonder or CaptureNoticeKind.StillWonders
-                ? world.Names[o].Tribe : world.Names[o].Adjective,
+            CivilizationText.Plural(world, ruleState, n), kind is CaptureNoticeKind.LoserAlly or CaptureNoticeKind.AbandonedWonder or CaptureNoticeKind.StillOneWonder or CaptureNoticeKind.StillWonders
+                ? CivilizationText.Plural(world, ruleState, o) : CivilizationText.Adjective(world, ruleState, o),
             op.Number, op.Restored, improvement, improvement is { } i ? rules.Improvements[i].Identity.Name : null, scoped);
 
     private IEnumerable<CityCaptureDecision?> Palace(Operation op, CitySlot city, int n, int o, MapPoint center, CitySlot? replacement)
@@ -43,7 +43,7 @@ public sealed partial class CityCapture
             op.Number = 1000;
             if (Human(o) && Local == o && !Autoplay)
             {
-                yield return new CityCaptureDecision.Palace(new(o, destination, City(destination).Name, world.Names[o].Adjective, 1000));
+                yield return new CityCaptureDecision.Palace(new(o, destination, City(destination).Name, CivilizationText.Adjective(world, ruleState, o), 1000));
                 decision = op.TakeReply()!.Value.Selected;
             }
             else if (world.Globals.Difficulty > Difficulty.Prince && (world.Civilizations[o].SpaceshipFlags.Exists
@@ -60,7 +60,7 @@ public sealed partial class CityCapture
         }
         else
         {
-            SpaceshipLifecycle.Lost(world, o, effects.SpaceshipLost);
+            SpaceshipLifecycle.Lost(world, ruleState, o, effects.SpaceshipLost);
             if (replacement is { } capital)
             { City(capital).Production = -BuildingIds.Palace; }
         }

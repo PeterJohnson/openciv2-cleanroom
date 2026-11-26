@@ -134,7 +134,7 @@ public static partial class FoundationSuite
         f.Data.AddCity(1, 2, new(4, 4), 9); w.Civilizations[2].TotalCitySize = 9; w.Civilizations[2].Gold = 101;
         BuildingQueries.SetBuilding(w, new(1), BuildingIds.Palace, true);
         var effects = new RestartWarEffects();
-        var war = new CivilWar(w, f.Data.Stacks, _ => f.Create(), _ => throw new InvalidOperationException("No matching event"), effects);
+        var war = new CivilWar(w, f.Data.Process.Rules, f.Data.Stacks, _ => f.Create(), _ => throw new InvalidOperationException("No matching event"), effects);
         using var operation = war.Begin(2);
         Equal(null, operation.Advance()); f.Pending(operation.Pending);
         Equal(101, w.Civilizations[2].Gold); Equal(0, effects.Notices); Equal(0, effects.Redraws);
