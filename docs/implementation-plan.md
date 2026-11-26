@@ -643,8 +643,9 @@ and preserve RNG/state during pure reads. Run the same authored message/choice
 flow headlessly and through the frontend, with shared native/browser Lua tests.
 Cover wrong-recipient, stale and duplicate replies, task cancellation/error,
 deadline/default handling, changed targets, bounded payloads and continued session
-service while awaiting input. These extensions remain open even where the initial
-production-policy tests already pass.
+service while awaiting input. The desktop acceptance audit records concrete cases
+and native evidence for these extensions separately from the initial production
+policy; the user-deferred browser qualification is not implied by those receipts.
 
 ## M5 — Complete scenarios, editors, UI, and hotseat
 

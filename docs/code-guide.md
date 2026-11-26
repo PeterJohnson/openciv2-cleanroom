@@ -419,8 +419,9 @@ at their original capture points. Mission, combat/movement, production and trade
 messages, stack rows and foreign commodity-report rows now follow the same policy.
 Cargo/search providers receive live rule state; undisclosed commodity rows are
 filtered before looking up an owner name. Remaining raw name-field accesses are
-storage/naming internals or explicit custom-marker resolution. Premade/scenario setup and general load, full
-city/advisor controls and automation binding remain separate work.
+storage/naming internals or explicit custom-marker resolution. Premade setup,
+ordinary load, city management and player automation are integrated. Full scenario
+setup/resources and graphical advisor panels remain M5 work.
 
 `SinglePlayerSession.Units` binds ordinary unit orders to the existing Core
 services and retained Session interactions. U04 selectable-actor admission guards

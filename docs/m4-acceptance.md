@@ -286,6 +286,24 @@ optional solution formatting and verification pass. Native UI runs used isolated
 Xvfb. These are own-engine acceptance results, not original-game observations.
 Full scenario resource capture remains outside this capsule's supported profiles.
 
+## Desktop caller and milestone boundary review
+
+The review at `b608f11` distinguishes missing M4 gameplay information/decisions
+from the full presentation and scenario work explicitly assigned to M5:
+
+| Surface | Inspected path and disposition |
+| --- | --- |
+| Ordinary setup and replacement | `GeneratedGameSetup` supplies size/custom parameters, difficulty, opponents, barbarian activity, advanced rules, acceleration, names/titles, tribe and style choices to actual F05 setup. `SeamApp.SinglePlayer` installs only ready candidates and retains the old game on cancellation/failure. G01 and native setup/replacement receipts cover these paths. Portrait and style previews, plus new-scenario setup, remain M5 presentation/scenario work. |
+| Commands and retained decisions | `SinglePlayerView` binds movement/orders, city management, rates, revolution, research goals and outcome/report controls to `SessionPanel`. Its descriptor console exposes additional admitted commands. `InteractionDialogView` displays the operation's choices/text/city information and submits scoped replies; the UI does not supply replacement mechanics. Native gameplay, city, outcome and dialog receipts cover these bindings. |
+| Turn and city information | `SinglePlayerTurnPresentation` publishes war, border, barbarian, warming and casualty notices before optional view/history callbacks. `SinglePlayerCityPresentation` publishes production, support, mood and pollution notices. The empty desktop drawing/sound/movie callbacks do not discard those notices. Broader media presentation remains M5. |
+| Spaceships and endings | A null graphical ship factory selects `SpaceshipPresentationOperation`'s actual `SpaceshipStatusOperation` text fallback, including retained launch decisions. It does not skip spaceship reporting. Native ship/outcome receipts separately cover reports, continuation, Hall and cleanup. |
+| Advisor information | `advisor.prepare` performs explicit preparation and publishes observer-filtered reports; Lua and capability reads expose the retained values. The general desktop view does **not** yet display all nine prepared advisor models: the descriptor command alone is not a graphical report. Full advisor/report presentation is explicitly M5; existing city, diplomacy, science-goal, score/history/Hall and spaceship callers retain their current semantic interactions. No full P07 UI qualification is claimed. |
+| Scenario loading and replay | `LoadedGame` has F06/S02 loading hooks and scenario text/media selection, but this does not establish complete scenario support. The desktop capsule explicitly rejects scenario status/events and alternative selection because those resources are not captured. Ordinary generated/loaded/setup/replacement player replay satisfies the current M4 profiles. Complete scenario resource loading/capture, scenario authority and durable script continuation follow the explicit M5 scope. The C06 scenario wonder mapping remains a separate unresolved mechanics contract. |
+
+This closes the remaining **scope reconciliation**, not M5 implementation or
+original-game conformance. No additional M4 caller dependency was identified in
+these paths. The unresolved contracts below still prevent unconditional M4 closure.
+
 ## Remaining decisions and evidence
 
 1. **Fresh research target:** `NewGameInitialization.Reset` writes `Researching=0`.
@@ -298,11 +316,10 @@ Full scenario resource capture remains outside this capsule's supported profiles
    `AllowManhattan` still lack a declared S01/F06 mapping. W02 independent
    original-target reconciliation remains an evidence gap, not proof of a bad
    cleanroom implementation.
-3. **Desktop coverage:** reconcile remaining setup/presentation controls and
-   scenario replay limitations with the owning milestone requirements.
-   New-scenario setup, broader UI and scenario authority are named M5 work, but
-   any missing information/decision required by an M4 caller still belongs here.
-   Do not silently remove such a dependency from M4.
+3. **Later milestone limits:** the caller review above records the full advisor
+   UI and scenario-resource/replay work under the plan's existing M5 scope.
+   These features remain unimplemented or unqualified; they are not newly
+   discovered contract questions or hidden M4 acceptance claims.
 
 ## Current native acceptance receipts
 

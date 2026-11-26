@@ -107,9 +107,10 @@ remain available. These options bypass the graphical wizard for a reproducible p
 The general view provides owned-unit/city selection, movement and common orders,
 retained decisions, city information/production, civilization reports and a
 descriptor-driven command console. **Save game** writes `Generated.SAV` in the
-selected storage directory. Generated-game loading and the remaining graphical
-city/advisor controls are not yet connected. The authored automation launcher
-still accepts Alder Valley only.
+selected storage directory. Ordinary saves can be loaded through **New / load
+game…**; loaded games save to `Loaded.SAV`. Owned-city management is connected;
+the full set of graphical advisor panels remains M5 work. The optional automation
+launcher also accepts generated and loaded full sessions, as described below.
 
 Reproduce the native generated-game checks with Xvfb, XTest and ImageMagick:
 
@@ -662,7 +663,9 @@ storage in memory, and require the same build/runtime. Close with gameplay settl
 pending commands or storage failures invalidate export. `--record TRACE --game new`
 also records graphical random/custom/premade setup or an ordinary load selected in
 the wizard. Failed/cancelled candidates can retry. Loaded recording rejects scenario
-status/events and scenario alternatives. Scenario and replacement recording remain open. See [replay scope](automation.md) and the
+status/events and scenario alternatives. Successful replacements are recorded as
+a bounded sequence of accepted games; replay checks every game and exports the
+last save. Full scenario-resource recording remains open. See [replay scope](automation.md) and the
 [capsule layout](replay-format.md#desktop-generated-capsule).
 
 Native integration checks use `run_generated_desktop.py --record-replay` or
