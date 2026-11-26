@@ -16,7 +16,7 @@ public sealed partial class SeamApp
     private static bool showNewGame;
     private NewGameView? setupView;
     private SinglePlayerDesktopGame? pendingSinglePlayer;
-    public static void ConfigureNewGames(NewGameFactory factory, bool initially)
+    public static void ConfigureNewGames(NewGameFactory? factory, bool initially)
     { newGameFactory = factory; showNewGame = initially; }
 
     private void StartSinglePlayerDesktop(IClassicDesktopStyleApplicationLifetime desktop, MapPainter renderer,

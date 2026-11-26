@@ -318,8 +318,23 @@ command. Replay needs the journal and the matching game profile. It never
 loads the script. Journal export stops at its size or step limit and reports
 the error without interrupting the game. Both outputs require a new path.
 
-General-session replay recording remains open; `--record` rejects new/generated modes
-rather than writing an Alder Valley journal for a different game.
+For generated presets, add `--record TRACE` before `--game generated` and the
+normal content/setup options. The launcher captures selected classic text,
+preset values, seeds, initial preferences/Hall/save files and the full owner journal
+in a [desktop replay capsule](replay-format.md#desktop-generated-capsule).
+Recording uses frozen input reads and normal native output writes. Replay checks
+this build/runtime identity, reconstructs private content, and keeps storage in
+memory; it does not open the original installation or storage directory. It does
+not execute Lua. A successful replay exports a new classic save.
+
+This profile records one generated preset owner. New/load replacement controls
+are unavailable while recording, and graphical/custom/premade setup and loaded
+recordings remain open. Close only after gameplay commands and dialogs settle;
+closing with pending work reports an export failure. Storage failures, unsupported
+paths or resource limits also invalidate export while ordinary game effects remain.
+No truncated successful recording is produced. Capsules include selected local data
+and existing `.SAV` files needed for backup rotation; they are not classic saves
+or portable task checkpoints.
 
 Live task checkpoint restoration remains M5 work. Browser resource isolation and
 Windows/macOS qualification of the desktop worker are deferred.

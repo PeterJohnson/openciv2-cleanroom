@@ -7199,12 +7199,16 @@
       "id": "generated-single-player-owner",
       "contract": "F05 real generated setup; F04 shared single-player round lifetime/autosave; F06 settled saves; architecture fresh-game isolation and scoped player authority",
       "publicSurface": "SinglePlayerGame.StartGenerated, Player, Bind/Revoke, AdvanceOne, RetireCommand, RequestStop, SaveClassic, Preferences and Dispose; BeginReplayRecording, SinglePlayerReplay.Run, SinglePlayerReplayRecorder.Capture",
-      "review": "Production owner constructs a fresh runtime, actual generated setup and full SinglePlayerSession graph. It rejects supplied gameplay children, carries selected values/start hints and wires actual autosave. Exactly one human seat owns frontend/automation bindings regardless of civilization number. Shared integration cases cover civilization four, private founding, actual saved bytes, rounds, command retirement after all controller queues drain, independent failed/cancelled candidates and host cancellation before generation with successful retry, binding revocation and pending-command disposal, plus actual autosave storage failure and settled export. New-scenario desktop setup, panels and production replay remain open; browser and cross-platform execution are deferred. Owner-only full-session input replay now covers generated/loaded initialization with bound owner-supplied identity, exact controller lifetimes, command receipts, RNG positions and attempted manual-save bytes. The versioned binary codec binds a canonical initialization manifest and preserves exact input values under bounded decoding, with real generated/loaded owner replay after file round trips. It is not a restorable checkpoint; actual desktop initialization capture, profile validation and launcher integration remain open. Per-input host cursor/selected-city context now survives version 2 serialization and replay, including view changes during presentation callbacks, changed initial host state and rejected/missing host handling. Version 1 tapes remain admitted without view metadata.",
+      "review": "Production owner constructs a fresh runtime, actual generated setup and full SinglePlayerSession graph. It rejects supplied gameplay children, carries selected values/start hints and wires actual autosave. Exactly one human seat owns frontend/automation bindings regardless of civilization number. Shared integration cases cover civilization four, private founding, actual saved bytes, rounds, command retirement after all controller queues drain, independent failed/cancelled candidates and host cancellation before generation with successful retry, binding revocation and pending-command disposal, plus actual autosave storage failure and settled export. New-scenario desktop setup and remaining panels remain open; browser and cross-platform execution are deferred. Owner-only full-session input replay now covers generated/loaded initialization with bound owner-supplied identity, exact controller lifetimes, command receipts, RNG positions and attempted manual-save bytes. The versioned binary codec binds a canonical initialization manifest and preserves exact input values under bounded decoding, with real generated/loaded owner replay after file round trips. It is not a restorable checkpoint; desktop profiles must capture and validate their actual initialization inputs. Per-input host cursor/selected-city context now survives version 2 serialization and replay, including view changes during presentation callbacks, changed initial host state and rejected/missing host handling. Version 1 tapes remain admitted without view metadata. Desktop generated-preset capture now freezes selected text and initial storage with native write-through, binds setup/build/runtime, and replays on private text plus memory-only storage. Native input drivers compare actual saved bytes after moving away the original storage directory, including Lua-issued commands and frontend replies. Failure drivers reject export after failed native storage or pending gameplay at close. The launcher rejection driver checks integrity, canonical/profile bounds, initialization mismatches and existing-output protection. Graphical/custom/premade, loaded and replacement recording remain open.",
       "status": "partial",
       "sources": [
         "src/OpenCiv2.App/SinglePlayerDesktopGame.cs",
         "src/OpenCiv2.App/SinglePlayerDesktopPresentation.cs",
         "src/OpenCiv2.Contracts/SinglePlayerReplay.cs",
+        "src/OpenCiv2.Desktop.Automation/Program.cs",
+        "src/OpenCiv2.Desktop/DesktopGameStorage.cs",
+        "src/OpenCiv2.Desktop/DesktopReplayRecording.cs",
+        "src/OpenCiv2.Desktop/ReplayGameStorage.cs",
         "src/OpenCiv2.Formats/SinglePlayerReplayCodec.cs",
         "src/OpenCiv2.Session/ClassicAutosave.cs",
         "src/OpenCiv2.Session/ClassicWorldEntry.cs",
@@ -7219,7 +7223,10 @@
         "tests/OpenCiv2.FoundationCases/SinglePlayerGameCases.cs",
         "tests/OpenCiv2.FoundationCases/SinglePlayerReplayCases.cs",
         "tests/OpenCiv2.FoundationCases/SinglePlayerReplayCodecCases.cs",
-        "tests/OpenCiv2.FoundationCases/SinglePlayerReplayViewCases.cs"
+        "tests/OpenCiv2.FoundationCases/SinglePlayerReplayViewCases.cs",
+        "tests/desktop_replay.py",
+        "tools/dotnet/run_generated_desktop.py",
+        "tools/dotnet/run_single_player_automation.py"
       ],
       "sharedGroups": [
         "F04.generated-owner-autosave-failure",

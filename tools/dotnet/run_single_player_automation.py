@@ -26,10 +26,14 @@ def main():
     parser.add_argument('--dialogs', action='store_true', help='Exercise authored message, choice, text, wait, cancel and timeout')
     parser.add_argument('--observations', action='store_true', help='Exercise the full-session bounded observation example')
     parser.add_argument('--interaction', action='store_true', help='Exercise a task-owned score interaction and cancellation instead of the production policy')
+    parser.add_argument('--record-replay', action='store_true', help='Record generated interaction checks and replay after a settled save')
+    parser.add_argument('--record-pending-close', action='store_true', help='Require pending gameplay on close to reject recording export')
     parser.add_argument('--adapter', nargs=argparse.REMAINDER, required=True)
     args = parser.parse_args()
     if (args.observations or args.dialogs) and (args.interaction or args.generated): parser.error('--observations/--dialogs require the loaded-game mode')
     if args.observations and args.dialogs: parser.error('Choose --observations or --dialogs')
+    if args.record_pending_close and args.record_replay: parser.error('Choose successful replay or pending-close rejection')
+    if (args.record_replay or args.record_pending_close) and not args.generated: parser.error('--record-replay currently requires --generated --interaction')
     if args.generated and not args.interaction: parser.error('--generated requires --interaction')
     args.output.parent.mkdir(parents=True, exist_ok=True)
     leaves = {'rules.txt', 'labels.txt', 'city.txt', 'citypref.txt', 'game.txt'}
@@ -53,7 +57,8 @@ def main():
             script.write_text("local c = game.command('civilization.score')\nwhile c.status == 'Pending' or c.status == 'AwaitingInteraction' do\n game.wait(); c = game.result(c.id)\nend\nassert(c.status == 'Completed', c.code)\ngame.log('Score acknowledged')\n")
             inputs[str(script)] = identity.sha(script)
         mode = ['--game', 'generated', '--classic-content', str(args.content.resolve()), '--seed', '99', '--world-size', '0', '--opponents', '2', '--barbarians', '0'] if args.generated else ['--game', 'new']
-        command = [*args.adapter, '--script', str(script), *mode, '--observe', str(observation), '--storage-directory', str(root / 'storage'),
+        capsule = root / 'game.oc2replay'
+        command = [*args.adapter, '--script', str(script), *(['--record', str(capsule)] if args.record_replay or args.record_pending_close else []), *mode, '--observe', str(observation), '--storage-directory', str(root / 'storage'),
                    '--renderer-settings', str(root / 'renderer.json')]
         process = subprocess.Popen(command, stdout=log, stderr=subprocess.STDOUT); driver = X11()
         try:
@@ -157,8 +162,13 @@ def main():
                 state = wait(lambda s: task(s).get('Status') in ['Completed', 'Failed'])
                 assert task(state)['Status'] == 'Completed' and task(state)['Detail'] == 'Score acknowledged', task(state)
                 note('frontend-replies-to-task-command', state)
-                click('script.start'); wait(lambda s: spec(s) is not None)
-                note('close-during-task-interaction')
+                if args.record_replay:
+                    click('save'); wait(lambda s: s.get('message', '').startswith('Saved to '))
+                    Path(str(args.output) + '.SAV').write_bytes((root / 'storage' / 'Generated.SAV').read_bytes())
+                    note('settled-save-for-replay')
+                else:
+                    click('script.start'); wait(lambda s: spec(s) is not None)
+                    note('close-during-task-interaction')
             else:
                 click('script.start'); wait(task_is('Running'))
                 click('script.pause'); state = wait(task_is('Paused')); note('pause-waiting-policy', state)
@@ -212,8 +222,23 @@ def main():
                 note('successful-load-replaces-task', state)
                 click('script.start'); wait(task_is('Running')); note('replacement-task-started')
             build = json.loads(Path(str(observation) + '.identity.json').read_text()); compiled = validate(build, desktop_automation=True)
-            driver.close_window(window); assert process.wait(timeout=10) == 0
-            checks.append({'name': 'close-running-task', 'exitCode': 0})
+            driver.close_window(window)
+            exit_code = process.wait(timeout=10)
+            assert exit_code == (2 if args.record_pending_close else 0), exit_code
+            checks.append({'name': 'close-running-task', 'exitCode': exit_code})
+            if args.record_pending_close:
+                assert not capsule.exists(), 'Pending gameplay produced a successful recording'
+                assert 'Replay recording was not completed' in Path(str(args.output) + '.log').read_text()
+                checks.append({'name': 'pending-gameplay-invalidates-export'})
+            if args.record_replay:
+                retained = Path(str(args.output) + '.oc2replay'); retained.write_bytes(capsule.read_bytes())
+                (root / 'storage').rename(root / 'original-storage')
+                replayed = root / 'replayed.SAV'
+                subprocess.run([*args.adapter, '--replay', str(retained), '--output', str(replayed)], check=True, stdout=log, stderr=subprocess.STDOUT, timeout=120)
+                if replayed.read_bytes() != Path(str(args.output) + '.SAV').read_bytes(): raise RuntimeError('Replayed script/manual save differs')
+                if (root / 'storage').exists(): raise RuntimeError('Replay touched original storage')
+                checks.append({'name': 'script-input-replay-without-lua', 'capsuleSha256': identity.sha(retained), 'saveSha256': identity.sha(replayed)})
+
             if any(identity.sha(Path(p)) != h for p, h in {**inputs, **artifacts}.items()) or any(identity.sha(identity.ROOT / p) != h for p, h in reporting.items()):
                 raise RuntimeError('Inputs changed during run')
             args.output.write_text(json.dumps({'format': 'openciv2-single-player-automation-desktop/1', 'checks': checks, 'identity': build,

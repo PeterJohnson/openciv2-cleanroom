@@ -1955,8 +1955,8 @@ codec groups cover exact full-width IDs and UTF-16 values, rejected target/argum
 values, canonical manifest ordering and identity changes, damaged and rehashed
 malformed input, unsupported versions/variants, trailing bytes, text/frame/manifest
 limits, documents above 16 MiB and aggregate decoded-object limits. The codec has
-no filesystem access. Desktop initialization capture and replay launch remain open;
-[the format contract](../replay-format.md) defines this native envelope.
+no filesystem access. Desktop generated-preset capture now wraps this document in a bounded native capsule;
+[the format contract](../replay-format.md) defines both envelopes.
 
 Full-session view-context groups add actual generated-game input replay with host
 cursor and selected-city changes between inputs and inside a real presentation
@@ -1967,3 +1967,26 @@ rejected before inputs; throwing/null capture invalidates export while the game
 continues. Format tests cover version 2 view values, malformed presence flags,
 unsupported versions and unchanged version 1 output for tapes without view data.
 These are host-port integration checks, not desktop replay-launch acceptance.
+
+
+The optional native launcher records generated presets with `--record TRACE` before
+`--game generated`. `run_generated_desktop.py --record-replay` seeds authored existing
+backup files, founds a city, completes human/AI rounds, saves and closes, then replays
+with the original storage directory moved away. It compares exact classic bytes and
+rejects any recreation of the original storage path. Add `--record-storage-failure`
+to instead turn the manual save destination into a directory: the ordinary save
+reports failure and closing must reject recording export without producing a capsule.
+
+`run_single_player_automation.py --generated --interaction --record-replay` records
+actual Lua-issued score commands, pause/cancel, frontend replies and a settled save,
+then checks the same isolated headless replay without Lua. Use
+`--record-pending-close` instead of `--record-replay` to close during the final
+pending score command and require an explicit export failure. The ordinary driver
+still covers successful closing during a task interaction when recording is off.
+
+`tests/desktop_replay.py ASSEMBLY CAPSULE` uses a retained native capsule against the
+actual launcher to check truncation, trailing data, inner/outer integrity, invalid
+document lengths, rehashed profile/engine/seed mismatches, duplicate/unknown
+resources, count/per-file/aggregate limits, oversized files and existing-output
+preservation. These are implementation integration cases, not original-game
+observations or browser/cross-platform qualification.

@@ -1008,8 +1008,15 @@ selected-city context. The recorder samples it before dispatch; the runner requi
 a trusted restore/capture adapter and verifies the value before applying an input.
 This accounts for view reads in real human movement and unit/diplomacy presentation
 callbacks, including selections changed between inputs. A failed capture invalidates
-export without stopping play. Desktop manifest capture, native replay launch and replacement
-session composition remain open; the existing Alder Valley file journal is separate.
+export without stopping play. The desktop-generated/1 profile now captures selected
+text, preset setup and initial storage inputs in a bounded native capsule, using
+real generated startup and frozen reads with native write-through during recording.
+Headless replay verifies the implementation identity, materializes allowlisted text
+in private temporary storage and supplies memory-only game storage. Recorded paths
+are identities, not filesystem capabilities. Settled capture runs after task cleanup
+and before game disposal; pending work or storage divergence invalidates export.
+Graphical/custom/premade, loaded and replacement recording remain open. The existing
+Alder Valley file journal is separate.
 
 ### Shared Lua dialog API
 

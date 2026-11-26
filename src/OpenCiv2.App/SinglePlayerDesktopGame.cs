@@ -8,6 +8,8 @@ public sealed class SinglePlayerDesktopGame(SinglePlayerGame game, Func<CoreSave
     SinglePlayerDesktopPresentation presentation, Action? release = null) : IDisposable
 {
     private bool disposed;
+    /// <summary>Owner-only final capture, after controllers stop but before game disposal.</summary>
+    public event Action? Disposing;
     public SinglePlayerGame Game { get; } = game;
     public string SavePath { get; } = savePath;
     /// <summary>Attach before the first input, retaining view changes that callbacks can read.</summary>
@@ -30,7 +32,11 @@ public sealed class SinglePlayerDesktopGame(SinglePlayerGame game, Func<CoreSave
         { return; }
         disposed = true;
         try
-        { Game.Dispose(); }
+        {
+            try
+            { Disposing?.Invoke(); }
+            finally { Game.Dispose(); }
+        }
         finally { release?.Invoke(); }
     }
 }

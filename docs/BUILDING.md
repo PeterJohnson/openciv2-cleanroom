@@ -653,10 +653,21 @@ Scripts attach to the human participant after loading completes. Start, pause,
 resume and cancel controls sit above the map/dialog area; replacing a game
 stops its task. Without `--game`, the launcher retains the Alder Valley default.
 
-Add `--record TRACE` immediately after the script path to record the local
-Alder Valley session (`--record` rejects full-session modes). Replay the journal with the same optional launcher and
-`--replay TRACE --output SAVE`. The trace includes imported save bytes and
-the commands issued by the player and the script. Both output paths must be new.
+Add `--record TRACE` immediately after the script path to record Alder Valley
+or a `--game generated` preset. Replay with the same optional launcher and
+`--replay TRACE --output SAVE`. Both output paths must be new. Generated replay
+capsules retain selected text, initial storage files and setup inputs, reconstruct
+storage in memory, and require the same build/runtime. Close with gameplay settled;
+pending commands or storage failures invalidate export. Graphical setup, load and
+replacement recording remain open. See [replay scope](automation.md) and the
+[capsule layout](replay-format.md#desktop-generated-capsule).
+
+Native integration checks use `run_generated_desktop.py --record-replay` or
+`run_single_player_automation.py --generated --interaction --record-replay` with
+the optional launcher. They retain a `.oc2replay` beside the report, move the
+original storage directory, and compare the headless output with the native save.
+Run `python3 tests/desktop_replay.py ASSEMBLY CAPSULE` against the retained capsule
+to check malformed inputs, initialization mismatches and existing-output protection.
 
 ## Independent CLI and conformance checks
 

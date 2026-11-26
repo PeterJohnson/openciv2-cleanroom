@@ -6,9 +6,10 @@ classic file formats and the Alder Valley `LocalReplayCodec` formats. It contain
 no Lua VM state or serialized world. The decoder has no file or execution access.
 The digest detects damage; it does not authenticate the author or authorize play.
 
-Desktop initialization capture, profile-specific reconstruction, isolated output
-storage, replacement-session handling and launcher integration are still required.
-The generic codec does not establish that a manifest is complete. A replay owner
+The desktop-generated/1 capsule below supplies initialization capture, isolated
+reconstruction and launcher integration for generated presets. Other profiles and
+replacement-session handling remain open. The generic codec does not establish
+that a manifest is complete. A replay owner
 must support the exact profile, verify its engine and selected input identities,
 reconstruct initialization with the declared parameters, and compare the initial
 execution audit before applying any recorded input. Unknown profiles cannot be
@@ -159,3 +160,56 @@ A named value is name text, value tag u8, then payload:
 Request argument order, duplicates, invalid target slots and zero tokens remain
 intact. The codec validates representation and resource bounds; the session
 validates gameplay requests and reproduces their receipts and effects.
+
+
+## Desktop generated capsule
+
+The optional desktop launcher uses a separate native `OC2CAPS1` envelope for the
+`desktop-generated/1` initialization profile. All integers are little-endian:
+
+| Field | Encoding |
+| --- | --- |
+| Magic | 8 ASCII bytes `OC2CAPS1` |
+| Document length | nonnegative i32, bounded by `SinglePlayerReplayCodec.MaximumBytes` |
+| Document | exact full-session document bytes defined above |
+| Resources | raw blobs in the canonical manifest's ordinal file-name order, with its declared lengths |
+| Integrity | SHA-256 of all preceding capsule bytes |
+
+The capsule is at most 144 MiB. There are at most 128 resources totaling 64 MiB;
+each text input is at most 4 MiB and each storage input at most 32 MiB. The reader
+checks the outer digest, bounded document, canonical manifest, all resource lengths
+and the aggregate payload length before allocating resource arrays. It verifies
+each resource hash. No compression, directory records, executable payload loading
+or archive extraction is involved. Hashes detect damage; they do not authenticate
+a recording. Unknown resources or parameters are rejected by the profile.
+
+`content/` resources permit only `RULES.TXT`, `LABELS.TXT`, `CITY.TXT`,
+`CITYPREF.TXT`, and `GAME.TXT`. Missing files stay absent. These selected inputs
+are frozen before actual preset setup and copied only to an owned temporary
+content directory. `storage/NNNN` resources map through `storage-name/NNNN` text
+parameters to initial `CIV2.DAT`, `HALLFAME.DAT` and root-level `.SAV` leaves.
+Names preserve spelling and reject ambiguous ASCII-case aliases. Existing saves
+are retained because backup rotation consumes their presence and bytes.
+
+Scalar parameters bind canonical unsigned-decimal `seed` text, integer `size`,
+`difficulty`, `opponents`, `barbarians`, `tribe`, Boolean `flat`, absolute text
+`storage-root` and optional text `leader`. The real generated-preset setup applies
+the same validation as ordinary startup. The engine identity binds profile, runtime,
+runtime identifier, cultures, loaded implementation assembly MVIDs and build/source
+identities. This profile intentionally rejects different builds/runtimes.
+
+Recording serves frozen storage reads and forwards native writes, removals and
+renames, retaining their results in bounded shadow storage. Failure, unexpected
+results or undeclared paths invalidate export without hiding the native result.
+Replay treats `storage-root` as a logical identity only; it never creates or opens
+that directory. All replay storage stays in memory, including autosaves, preferences
+and Hall updates. A separate in-memory export produces the final classic save.
+Only the user's explicit output path is written, using a new-file atomic rename.
+Replay applies recorded inputs and timeout decisions without loading the script.
+
+Capture occurs after task disposal and before owner disposal, and requires settled
+commands and dialogs. A busy close, exceeded limit or failed recording produces an
+explicit error, not a partial successful capsule. This profile supports one initial
+generated preset; graphical/custom/premade setup, loaded games, replacement owners
+and arbitrary external I/O failure timelines are not yet captured. The existing
+Alder Valley replay format remains separate.

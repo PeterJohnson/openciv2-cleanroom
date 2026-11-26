@@ -22,7 +22,8 @@ public static class DesktopHost
 {
     public static int Run(string[] args, Func<LocalGame, SessionPanel, IDesktopAutomation>? automation = null,
         LocalReplayRecorder? replay = null,
-        Func<SinglePlayerGame, SessionPanel, IDesktopAutomation>? singlePlayerAutomation = null, params Assembly[] optionalAssemblies)
+        Func<SinglePlayerGame, SessionPanel, IDesktopAutomation>? singlePlayerAutomation = null,
+        DesktopReplayRecording? singlePlayerReplay = null, params Assembly[] optionalAssemblies)
     {
         try
         {
@@ -162,6 +163,7 @@ public static class DesktopHost
 
             if (gameMode is not null && showcase is not null || generatedGame != (classicContent is not null)
                 || generatedOptions && !generatedGame || !localGame && replay is not null
+                || singlePlayerReplay is not null && !generatedGame
                 || size is not null && showcase is null || coldView is not null &&
                 (coldView is not ("full" or "half" or "overview") || showcase != "Mixed" || size is null
                     || observation is null
@@ -215,7 +217,9 @@ public static class DesktopHost
                 string dataDirectory = Path.GetFullPath(classicContent!);
                 string saveDirectory = Path.GetFullPath(storageDirectory ?? Path.Combine(
                     Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "OpenCiv2", "storage"));
-                SeamApp.ConfigureSinglePlayer(presentation => generated.Start(dataDirectory, saveDirectory, presentation));
+                SeamApp.ConfigureSinglePlayer(presentation => singlePlayerReplay is null
+                    ? generated.Start(dataDirectory, saveDirectory, presentation)
+                    : singlePlayerReplay.Start(generated, dataDirectory, saveDirectory, presentation));
             }
 
             if (!localGame && showcase is null && gameMode != "riverbend")
@@ -223,19 +227,26 @@ public static class DesktopHost
                 string saveDirectory = Path.GetFullPath(storageDirectory ?? Path.Combine(
                     Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "OpenCiv2", "storage"));
                 SeamApp.ConfigureSinglePlayerAutomation(singlePlayerAutomation);
-                SeamApp.ConfigureNewGames((request, presentation, ask, cancellation) => Task.Run(() =>
+                if (singlePlayerReplay is not null)
                 {
-                    if (request.LoadPath is { } path)
+                    SeamApp.ConfigureNewGames(null, initially: false);
+                }
+                else
+                {
+                    SeamApp.ConfigureNewGames((request, presentation, ask, cancellation) => Task.Run(() =>
                     {
-                        return LoadedGame.Start(Path.GetFullPath(request.Directory), Path.GetFullPath(path), saveDirectory,
-                        request.Seed, presentation, cancellation);
-                    }
-                    var choices = new GeneratedGameSetup(ask, cancellation);
-                    return new GeneratedGameOptions(request.Seed).Start(Path.GetFullPath(request.Directory), saveDirectory,
-                        presentation, choices, choices, choices.Parameter,
-                        request.MapPath is not null ? NewWorldChoice.Premade : request.Customize ? NewWorldChoice.Customize : NewWorldChoice.Random,
-                        choices.Introduce, cancellation, request.MapPath is { } map ? Path.GetFullPath(map) : null, choices.MapChoices);
-                }, cancellation), initially: !generatedGame);
+                        if (request.LoadPath is { } path)
+                        {
+                            return LoadedGame.Start(Path.GetFullPath(request.Directory), Path.GetFullPath(path), saveDirectory,
+                            request.Seed, presentation, cancellation);
+                        }
+                        var choices = new GeneratedGameSetup(ask, cancellation);
+                        return new GeneratedGameOptions(request.Seed).Start(Path.GetFullPath(request.Directory), saveDirectory,
+                            presentation, choices, choices, choices.Parameter,
+                            request.MapPath is not null ? NewWorldChoice.Premade : request.Customize ? NewWorldChoice.Customize : NewWorldChoice.Random,
+                            choices.Introduce, cancellation, request.MapPath is { } map ? Path.GetFullPath(map) : null, choices.MapChoices);
+                    }, cancellation), initially: !generatedGame);
+                }
             }
 
             if (showcase is not null)

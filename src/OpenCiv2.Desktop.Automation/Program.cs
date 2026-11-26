@@ -18,8 +18,9 @@ internal static class Program
         {
             if (args is ["--replay", var trace, "--output", var output])
             {
-                byte[] recording = ReadBounded(trace, LocalReplayCodec.MaximumBytes);
-                WriteNew(output, LocalReplay.Run(LocalReplayCodec.Decode(recording)));
+                byte[] recording = ReadBounded(trace, DesktopReplayRecording.MaximumBytes);
+                WriteNew(output, recording.AsSpan().StartsWith("OC2CAPS1"u8)
+                    ? DesktopReplayRecording.Replay(recording) : LocalReplay.Run(LocalReplayCodec.Decode(recording)));
                 return 0;
             }
             if (args is not ["--script", var path, ..])
@@ -31,7 +32,8 @@ internal static class Program
             return RunScript(path, args[2..]);
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or ArgumentException
-            or InvalidOperationException or ContentException or InvalidDataException)
+            or InvalidOperationException or ContentException or InvalidDataException
+            or OpenCiv2.Formats.Classic.TextException or ComparisonUnavailableException)
         {
             System.Console.Error.WriteLine(error.Message);
             return 2;
@@ -43,26 +45,28 @@ internal static class Program
         byte[] bytes = ReadBounded(path, 65536);
         int start = bytes.AsSpan().StartsWith(Encoding.UTF8.Preamble) ? Encoding.UTF8.Preamble.Length : 0;
         string source = new UTF8Encoding(false, true).GetString(bytes.AsSpan(start));
-        var recorder = options is ["--record", _, ..] ? new LocalReplayRecorder(ContentIdentity.Sha256(bytes)) : null;
-        string? recordPath = recorder is not null ? options[1] : null;
+        bool record = options is ["--record", _, ..];
+        string? recordPath = record ? options[1] : null;
         if (recordPath is not null && File.Exists(recordPath))
         {
             throw new IOException("The replay output already exists.");
         }
-        string[] desktopOptions = recorder is null ? options : options[2..];
+        string[] desktopOptions = record ? options[2..] : options;
         if (!desktopOptions.Contains("--game"))
         { desktopOptions = ["--game", "alder-valley", .. desktopOptions]; }
         int mode = Array.IndexOf(desktopOptions, "--game");
         if (mode + 1 >= desktopOptions.Length || desktopOptions[mode + 1] is not ("alder-valley" or "new" or "generated")
-            || recorder is not null && desktopOptions[mode + 1] != "alder-valley")
-        { throw new ArgumentException("Scripts support --game alder-valley, new or generated; --record currently requires alder-valley."); }
+            || record && desktopOptions[mode + 1] == "new")
+        { throw new ArgumentException("Scripts support --game alder-valley, new or generated; recording currently requires alder-valley or a generated preset."); }
+        var recorder = record && desktopOptions[mode + 1] == "alder-valley" ? new LocalReplayRecorder(ContentIdentity.Sha256(bytes)) : null;
+        using var fullRecorder = record && desktopOptions[mode + 1] == "generated" ? new DesktopReplayRecording(ContentIdentity.Sha256(bytes)) : null;
         int result = DesktopHost.Run(desktopOptions,
             (game, panel) => new DesktopScript(game, panel, source, Path.GetFileName(path)), recorder,
-            (game, panel) => new DesktopScript(game, panel, source, Path.GetFileName(path)),
+            (game, panel) => new DesktopScript(game, panel, source, Path.GetFileName(path)), fullRecorder,
             typeof(Program).Assembly, typeof(ScriptTask).Assembly);
-        if (result == 0 && recorder is not null && recordPath is not null)
+        if (result == 0 && recordPath is not null)
         {
-            WriteNew(recordPath, LocalReplayCodec.Encode(recorder.Capture()));
+            WriteNew(recordPath, fullRecorder is not null ? fullRecorder.Capture() : LocalReplayCodec.Encode(recorder!.Capture()));
         }
         return result;
     }

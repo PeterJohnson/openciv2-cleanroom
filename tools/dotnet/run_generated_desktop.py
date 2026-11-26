@@ -25,10 +25,14 @@ def main():
     parser.add_argument('--resume', type=Path, help='Diagnose/continue a classic save; this is a resumed segment, not a complete new game')
     parser.add_argument('--rounds', type=int, help='Maximum human/AI rounds (default: 4, or 1000 with --until-end)')
     parser.add_argument('--until-end', action='store_true', help='Require a normal game outcome and retain every settled classic save')
+    parser.add_argument('--record-replay', action='store_true', help='Use the optional launcher to record and replay this generated game')
+    parser.add_argument('--record-storage-failure', action='store_true', help='Require a failed native save to invalidate recording export')
     parser.add_argument('--adapter', nargs=argparse.REMAINDER, required=True)
     args = parser.parse_args()
     args.rounds = args.rounds if args.rounds is not None else 1000 if args.until_end else 4
     if args.rounds < 1: parser.error('--rounds must be positive')
+    if args.record_storage_failure and not args.record_replay: parser.error('--record-storage-failure requires --record-replay')
+    if args.record_replay and args.resume: parser.error('--record-replay currently requires generated preset startup')
     args.output.parent.mkdir(parents=True, exist_ok=True)
     saves = Path(str(args.output) + '.saves')
     if args.until_end: saves.mkdir(exist_ok=False)
@@ -46,8 +50,15 @@ def main():
     checks = []; decisions = []; ended = False
     with tempfile.TemporaryDirectory(prefix='oc2-generated-input-') as directory, open(str(args.output) + '.log', 'w') as log:
         root = Path(directory); snapshot = root / 'state.json'
-        command = [*args.adapter, *([] if args.resume else ['--game', 'generated', '--classic-content', str(args.content.resolve()),
-                   '--seed', '99', '--world-size', '0', '--opponents', '2', '--barbarians', '0', '--topology', args.topology]),
+        capsule = root / 'game.oc2replay'
+        if args.record_replay:
+            (root / 'storage').mkdir()
+            # Authored opaque existing saves exercise actual F04 backup rotation/case lookup.
+            for name, value in [('re_auto.sav', b'previous current save'), ('Re_Auto2.SAV', b'previous backup save')]:
+                (root / 'storage' / name).write_bytes(value)
+        recording = ['--script', str(identity.ROOT / 'examples/automation/next-production.lua'), '--record', str(capsule)] if args.record_replay else []
+        command = [*args.adapter, *recording, *([] if args.resume else ['--game', 'generated', '--classic-content', str(args.content.resolve()),
+                   '--seed', '99', '--world-size', '0', '--opponents', '2', '--barbarians', '0', '--topology', args.topology, *(['--leader', 'Replay'] if args.record_replay else [])]),
                    '--storage-directory', str(root / 'storage'), '--observe', str(snapshot), '--renderer-settings', str(root / 'renderer.json')]
         save_path = root / 'storage' / ('Loaded.SAV' if args.resume else 'Generated.SAV')
         process = subprocess.Popen(command, stdout=log, stderr=subprocess.STDOUT)
@@ -203,10 +214,31 @@ def main():
             checks.append({'name': 'settled-classic-save', 'sha256': identity.sha(saved), 'bytes': saved.stat().st_size})
             Path(str(args.output) + '.SAV').write_bytes(saved.read_bytes())
             build = json.loads(Path(str(snapshot) + '.identity.json').read_text())
-            compiled = validate(build)
+            compiled = validate(build, desktop_automation=args.record_replay)
+            if args.record_storage_failure:
+                saved.unlink(); saved.mkdir()
+                click('save'); wait(lambda s: s.get('message') == 'Could not save the game.')
+                checks.append({'name': 'native-save-failure-retained'})
             driver.close_window(window)
-            if process.wait(timeout=10) != 0: raise RuntimeError('Desktop did not close cleanly')
-            checks.append({'name': 'native-close', 'exitCode': 0})
+            exit_code = process.wait(timeout=10)
+            if exit_code != (2 if args.record_storage_failure else 0): raise RuntimeError('Unexpected desktop exit: ' + str(exit_code))
+            checks.append({'name': 'native-close', 'exitCode': exit_code})
+            if args.record_storage_failure:
+                if capsule.exists(): raise RuntimeError('Storage failure produced a successful recording')
+                if 'Storage changed, failed or exceeded replay limits' not in Path(str(args.output) + '.log').read_text():
+                    raise RuntimeError('Missing storage recording failure diagnostic')
+                checks.append({'name': 'failed-storage-invalidates-export'})
+            elif args.record_replay:
+                expected = Path(str(args.output) + '.SAV').read_bytes()
+                retained = Path(str(args.output) + '.oc2replay'); retained.write_bytes(capsule.read_bytes())
+                # The original storage path becomes unavailable. Replay may not recreate it.
+                (root / 'storage').rename(root / 'original-storage')
+                replayed = root / 'replayed.SAV'
+                subprocess.run([*args.adapter, '--replay', str(retained), '--output', str(replayed)], check=True, stdout=log, stderr=subprocess.STDOUT, timeout=120)
+                if replayed.read_bytes() != expected: raise RuntimeError('Replayed save differs from native manual save')
+                if (root / 'storage').exists(): raise RuntimeError('Replay touched the original storage path')
+                checks.append({'name': 'native-record-replay-save-equality', 'capsuleSha256': identity.sha(retained), 'saveSha256': identity.sha(replayed)})
+
             if selected_content() != content or any(identity.sha(Path(p)) != h for p, h in save_inputs.items()):
                 raise RuntimeError('Selected content changed during run')
             if any(identity.sha(Path(path)) != digest for path, digest in artifacts.items()) or any(

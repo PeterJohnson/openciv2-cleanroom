@@ -752,9 +752,15 @@ its actual `SinglePlayerDesktopPresentation` capture/restore port. This is owner
 metadata, not a player/script capability. Missing or incorrectly restored context
 fails replay before the affected input; failed capture leaves play running and
 invalidates export. Tapes without view data retain version 1.
-It binds a canonical initialization manifest, but desktop capture and profile-specific
-reconstruction/launcher integration are still required. The journal is not a general
-serialization of world state.
+It binds a canonical initialization manifest. `DesktopReplayRecording` captures the
+`desktop-generated/1` preset profile and its bounded binary capsule for the optional
+launcher. `DesktopGameStorage` permits injection into the actual generated factory;
+`ReplayGameStorage` freezes reads, forwards recording writes and supplies entirely
+in-memory replay storage. Capture observes the owner's pre-disposal event after
+tasks stop. Private text materialization uses only fixed allowlisted leaves, and
+replay never opens recorded storage paths. Graphical/custom/premade, loaded and
+replacement recording remain open. The journal is not a general world-state
+serialization or durable task checkpoint.
 
 The optional launcher can record local inputs as a separate replay journal.
 `LocalReplayRecorder` observes the existing command and file boundaries.

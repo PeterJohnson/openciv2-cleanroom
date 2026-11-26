@@ -21,7 +21,7 @@ queue. The implementation plan's full M4 exit gates still apply.
 | Unit, world and civilization interactions | The generated session uses actual movement, combat, lifecycle, missions, transport, work, contact and event children with retained player decisions. Native controls expose ordinary commands and city windows. Current gameplay display consumers resolve installed/custom civilization names. Complete graphical interaction/report coverage and full-game combinations remain open. |
 | Classic AI | The session's civilization and unit passes use the implemented A01–A08 policies with real children. Generated human/AI runs exercise the joined scheduler. One 470-round native generated game now reaches scheduled retirement. Other long/full games, complete snapshots and outstanding integration/failure variants remain required; do not replace policies or infer compatibility from successful short runs. |
 | Outcomes | Score, retirement, history, Hall and spaceship/end-game services are joined to the session. A generated human/AI game reaches scheduled retirement with history, score, rating and Hall reports. Other complete outcome paths and required failure variants remain open. |
-| Automation | Authored, generated and loaded desktop games host player-seat Lua tasks with heap-limited workers. Full-session production choices/events and the example policy are integrated, with pause/cancel, retained interactions and task replacement. The desktop replay file workflow remains authored-game only; an owner API also replays separately reconstructed full games. Bounded own-city/unit/map/status/notice and prepared city/advisor queries are integrated; private authored dialogs with text/defaults are integrated; general-session replay and remaining initial-Lua acceptance cases are open. Durable task restoration stays in M5; browser qualification is deferred. |
+| Automation | Authored, generated and loaded desktop games host player-seat Lua tasks with heap-limited workers. Full-session production choices/events and the example policy are integrated, with pause/cancel, retained interactions and task replacement. The desktop replay file workflow now supports authored games and generated presets with frozen initialization inputs; an owner API also replays separately reconstructed loaded games. Bounded own-city/unit/map/status/notice and prepared city/advisor queries are integrated; private authored dialogs with text/defaults are integrated; graphical/custom/premade, loaded and replacement recording plus remaining initial-Lua acceptance cases are open. Durable task restoration stays in M5; browser qualification is deferred. |
 | Desktop acceptance | Selected-content flat/cylindrical native input runs cover founding, city information, four human/AI rounds and saving. Graphical generated/premade setup, general save loading and owned-city worker/specialist/production management are integrated; a 470-round generated retirement run is verified. New-scenario setup, remaining panels and other complete-game profiles remain open. Native integration, generated regression snapshots and structural save checks do not establish original-game equivalence. |
 
 Continue from the newest increments below and the current source/coverage inventory.
@@ -10705,3 +10705,76 @@ Evidence under `build/test-results/`:
 | --- | --- |
 | `m4-replay-view-native.json` | `83e229ea2b34a25eee678f1f1f62ca0a9692982eb567b460700f6dc9454ee789` |
 | `m4-replay-view-identity.json` | `821f451bdb2a43869d4f5128df382ac55d4e37e502ba08f123a2de12a080fc27` |
+
+
+## Native generated-preset replay launch
+
+The optional desktop launcher now accepts `--record TRACE` for generated presets.
+`DesktopReplayRecording` freezes the five permitted classic text inputs, setup
+values/seeds and initial preferences, Hall and root save files before calling the
+real generated-game factory. Storage reads use that snapshot; native writes,
+removals and backup renames retain their real results. A bounded shadow tracks
+subsequent reads. Unexpected storage results, unsupported paths and exceeded limits
+invalidate export while gameplay continues.
+
+The `desktop-generated/1` capsule binds the canonical initialization manifest,
+implementation/runtime/culture identity, selected script hash and full owner tape.
+The `OC2CAPS1` envelope stores the bounded document and ordered raw resources with
+an outer integrity hash; it has no archive extraction or compressed-entry index.
+All resource counts/lengths and aggregate payload bounds are checked before resource
+allocation. The [format contract](replay-format.md#desktop-generated-capsule)
+defines its bytes, input domains and limits.
+
+Headless `--replay TRACE --output SAVE` reconstructs temporary allowlisted text
+and entirely in-memory storage. Recorded filesystem paths are logical identities;
+replay does not open or recreate them. It restores per-input view state, applies
+normal inputs and recorded timeout decisions without Lua, verifies receipts/RNG
+boundaries and attempted save hashes, then exports a new classic save. Existing
+output paths are preserved. Task disposal precedes settled capture and owner
+disposal. Pending gameplay at close is an explicit export failure, not a silently
+truncated successful recording.
+
+Native isolated-display validation covers four scenarios: generated founding,
+city preparation and four human/AI rounds with preexisting case-aliased backups
+(**10 checks**); actual Lua-issued score commands, pause/cancel and frontend replies
+(**8 checks**); a native save blocked by a directory at its destination, retaining
+the ordinary save error and refusing export (**11 checks**); and closing during a
+pending task-owned score interaction, refusing export (**8 checks**). Both successful
+recordings replay to byte-identical native manual saves after the original storage
+directory is moved away; replay does not recreate it. A separate actual-launcher
+driver passes **16** malformed-input/identity/bounds/existing-output checks.
+These are implementation integration checks using selected original text data,
+not observations of original-game execution.
+
+The native foundation host passes all **2,071 groups**, with **1,027 compiled inputs**
+verified. Core tests pass **2,106/2,108**, retaining the existing native-audio and
+Windows sharing skips. Root, Automation and Desktop.Automation Release builds pass
+without warnings/errors. Root and Desktop.Automation formatting verification passes;
+project boundaries/locks cover 43 projects and coverage inventories 244 families.
+The native Lua worker passes reply/framing/instruction/heap checks, and all **22**
+shared Lua groups and complete production outcomes agree on native and Chromium
+145.0.7632.6. Browser publication uses the existing cached SDK overlay and reports
+its existing optional wasm-tools warning; no AOT/performance claim is made. The
+shared browser run is repository-required adapter regression maintenance, not M4
+browser qualification.
+
+This profile supports one initial generated preset with nominal external I/O.
+Graphical/custom/premade, loaded and replacement recording, arbitrary storage-failure
+timelines and the remaining M4 gameplay/outcome acceptance stay open. New/load
+replacement controls are disabled during this recording profile. Capsules contain
+selected local text and initial saves used by backup rotation; no original executable
+is captured or run. P07's unnamed option and the other recorded contract/evidence
+gaps retain their scopes; M4 remains active for desktop only.
+
+Evidence under `build/test-results/`:
+
+| Artifact | SHA-256 |
+| --- | --- |
+| `m4-replay-desktop-native.json` | `358351c0a161943c6ca626209631c4b9723c8425d94b223471cbdf4c87d4d40a` |
+| `m4-replay-desktop-identity.json` | `999eb37c9547bca179191cc002672cd7ba36c948fa84c962fa69bd6d7cf474fa` |
+| `m4-replay-desktop-generated.json` | `e26df56e9d603a2d5b26bea35c279c9f9ab90c1f68c3e915cbec7ff8a15ac960` |
+| `m4-replay-desktop-script.json` | `99f829f21e7209b2678f7e9f6451edc47bb372a989a49a43d7a463b999c19d4e` |
+| `m4-replay-desktop-storage-failure.json` | `df528a708f7dafd509666829f04225219027df97a886dfff077a4a14a49550a2` |
+| `m4-replay-desktop-pending.json` | `5a223a182ca2cff6e99fb2e04720a188dadbbc7f4f856d9bb814bfc99c0f3e8d` |
+| `m4-replay-desktop-lua-native.json` | `6cf7b3ba805a726931623a7565a9df744d01d2cf1dfbf9e6abf9950ab259fcea` |
+| `m4-replay-desktop-lua-browser.json` | `21118a3b7a6092a506f93b982dd84ddc2be911b07c479149cbbddc652b5a7229` |

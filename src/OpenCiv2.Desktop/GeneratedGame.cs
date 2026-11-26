@@ -43,21 +43,21 @@ internal sealed record GeneratedGameOptions(ulong Seed, int Size = 1, int Diffic
     public int ChooseCityStyle(short tribeStyle, short currentOverride) => tribeStyle;
     public SetupNumericChoice ChooseOpponentTribe(CivilizationSlot civilization, OwnedList<SetupTribeOption> options) => new SetupNumericChoice.Random();
 
-    public SinglePlayerDesktopGame Start(string contentDirectory, string saveDirectory, SinglePlayerDesktopPresentation presentation)
+    public SinglePlayerDesktopGame Start(string contentDirectory, string saveDirectory, SinglePlayerDesktopPresentation presentation,
+        DesktopGameStorage? suppliedStorage = null)
         => Start(contentDirectory, saveDirectory, presentation, this, this, (_, _) => new WorldParameterChoice.Random(),
-            NewWorldChoice.Random, (_, _) => { }) ?? throw new InvalidOperationException("Generated setup was cancelled");
+            NewWorldChoice.Random, (_, _) => { }, suppliedStorage: suppliedStorage) ?? throw new InvalidOperationException("Generated setup was cancelled");
 
     public SinglePlayerDesktopGame? Start(string contentDirectory, string saveDirectory, SinglePlayerDesktopPresentation presentation,
         IWorldSizeInteraction size, IPlayerSetupInteraction players, Func<WorldParameter, short, WorldParameterChoice> parameter,
         NewWorldChoice choice, Action<CivilizationSlot, string> introduce, CancellationToken cancellation = default,
-        string? mapPath = null, PremadeWorldChoices? mapChoices = null)
+        string? mapPath = null, PremadeWorldChoices? mapChoices = null, DesktopGameStorage? suppliedStorage = null)
     {
         Validate();
         var data = new ClassicStorage(contentDirectory);
-        Directory.CreateDirectory(saveDirectory);
-        var storage = new ClassicStorage(saveDirectory);
+        var storage = suppliedStorage ?? DesktopGameStorage.Native(saveDirectory);
         var preferenceState = new ProcessContext();
-        if (PreferenceFiles.Load(preferenceState, new(1024, true), storage) == PreferenceLoadStatus.Input)
+        if (PreferenceFiles.Load(preferenceState, new(1024, true), storage.Files) == PreferenceLoadStatus.Input)
         { throw new IOException("Could not read gameplay preferences"); }
         var directories = new TextDirectories(data.Working, data.Working, data.Working);
         var text = new TextFiles(new ClassicTextFiles(data).Open);
@@ -70,7 +70,7 @@ internal sealed record GeneratedGameOptions(ulong Seed, int Size = 1, int Diffic
             content = new(new RuleLoader(reader, TextCase.Ascii).Load("RULES"), labels);
         }
         var values = GameplayContent.Builtin.Values;
-        var preferences = new ClassicPreferenceWriter(storage);
+        var preferences = new ClassicPreferenceWriter(storage.Files);
         OpenCiv2.Core.City.NameCatalog names;
         using (var reader = Reader())
         { names = ClassicCityContent.LoadNames(reader, directories, TextCase.Ascii); }
@@ -88,13 +88,13 @@ internal sealed record GeneratedGameOptions(ulong Seed, int Size = 1, int Diffic
                 new ClassicGameplayContent(workspace, directories, text, TextCase.Ascii).Load(runtime.Process.Rules,
                     new(), starts, values, mapSource?.MapBytes ?? new(runtime.World.Map), media, lines => lines, "Food", " (Spy)"),
                 new(new(false), 0, 0, "", "Diplomat", ""), new ClassicRansomText(Reader()), presentation.Create,
-                new(storage), new(storage.Working, new(storage, storage.Rename, storage.ChangeDirectory, () => "Auto")));
+                new(storage.Files), new(storage.Working, new(storage.Files, storage.Rename, storage.ChangeDirectory, () => "Auto")));
             var game = SinglePlayerGame.StartNew(NextRuntime(), new(Seed, Seed ^ 0x9e3779b97f4a7c15UL),
                 PreferenceFiles.Capture(preferenceState), choice, services);
             if (game is null)
             { media.Dispose(); return null; }
             string path = Path.Combine(storage.Working, "Generated.SAV");
-            return new(game, () => game.SaveClassic(path, storage), path, presentation, media.Dispose);
+            return new(game, () => game.SaveClassic(path, storage.Files), path, presentation, media.Dispose);
         }
         catch { media.Dispose(); throw; }
     }
