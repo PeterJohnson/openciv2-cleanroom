@@ -22,10 +22,13 @@ public static class PlayerMovementCommands
 {
     public const string Move = "unit.move";
     public static void Register(SessionRuntime runtime, Func<Func<OperationContext>, PlayerMovementBinding> bind) =>
-        runtime.RegisterCommand(new(new(1, Move, "Move an owned unit one step, including combat, missions and transport.",
+        runtime.RegisterCommand(Define(bind));
+
+    public static CommandDefinition Define(Func<Func<OperationContext>, PlayerMovementBinding> bind) =>
+        new(new(1, Move, "Move an owned unit one step, including combat, missions and transport.",
             AccessClass.Player, new([new("unit", ValueKind.Unit), new("direction")]),
             new([new("unit", ValueKind.Unit), new("result", ValueKind.Integer)])),
-            (actor, request, world) => new(Validate(actor, request, world)), request => new Operation(request, bind)));
+            (actor, request, world) => new(Validate(actor, request, world)), request => new Operation(request, bind));
 
     private static UnitTarget Target(CommandRequest request) => ((CommandValue.Unit)CommandDescriptor.Value(request.Arguments, "unit")).Value;
     private static int Direction(CommandRequest request) => ((CommandValue.Integer)CommandDescriptor.Value(request.Arguments, "direction")).Value;

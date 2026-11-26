@@ -14,7 +14,7 @@ public sealed partial class SessionRuntime
         {
             var (current, grant) = Checked();
             var observer = grant.Identity.Observer;
-            if (!current.LocalPlay || observer.Value != LocalGameRules.Owner)
+            if (!current.AuthoredLocalProjection || observer.Value != LocalGameRules.Owner)
             {
                 return null;
             }

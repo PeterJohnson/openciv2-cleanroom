@@ -248,6 +248,13 @@ custom names, failure prefixes and AI upkeep after a failed casualty history vie
 See [TurnPresentationCases.cs](../../tests/OpenCiv2.FoundationCases/TurnPresentationCases.cs).
 General desktop binding and complete generated games remain open.
 
+The `single-player-session` family covers [shared session ownership](../../src/OpenCiv2.Session/SinglePlayerSession.cs)
+and actual player commands over the complete gameplay service graph. Tests cover
+retained private decisions, multiple rounds, execution-time admission, context
+lifetimes and failed autosave prefixes. See
+[SinglePlayerSessionCases.cs](../../tests/OpenCiv2.FoundationCases/SinglePlayerSessionCases.cs).
+Additional commands, general desktop wiring and generated-game acceptance remain open.
+
 The `civilization-autosave-boundary` family covers [F04 autosave](../../src/OpenCiv2.Session/ClassicAutosave.cs)
 through the ordinary F06 writer. [Shared cases](../../tests/OpenCiv2.FoundationCases/AutosaveCases.cs)
 exercise rotation, byte names, local gating, failure prefixes, command ownership,

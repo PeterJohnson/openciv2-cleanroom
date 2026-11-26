@@ -9224,3 +9224,51 @@ changed; browser and cross-platform execution remain deferred.
 | --- | --- |
 | `m4-shared-turn-presentation-native.json` | `04b6a01c47238ea45361e9717f5ad1de478f9cc00379b623ccc85d70fda3fea5` |
 | `m4-shared-turn-presentation-identity.json` | `390953407385259ced49a836dd9047a50be1bb68b6d113949eeb654577eac6aa` |
+
+## Own the shared gameplay graph through a player session
+
+`SinglePlayerSession` now constructs gameplay, unit execution, city and civilization
+upkeep, scoring and global turns from configured state and content. It registers
+selection, movement, turn continuation and end-turn commands before starting the
+client session, then pins the world through the actual round host. Report and
+view ports remain presentation; no gameplay children are supplied by the host.
+
+Every command borrows the shared presentation context only during `Resume`.
+Local-seat, input-phase and entity-identity checks run again when execution begins.
+Commands finish at input/round boundaries while the round's retained state and
+world pin survive. Actual movement and selection signal handled input to the next
+segment. End-turn exhausts the human units through U04 before continuing the
+remaining civilization scan. Fatal round failures reject further commands while
+preserving completed gameplay effects and releasing resources.
+
+The local command lane and Alder Valley's authored observation projection now
+have separate flags. The new session uses general observer-scoped player queries;
+it does not expose the authored profile's restricted production choices, first-city
+founding assumptions or simplified city calculations. General phase/city-view and
+replay integration remain open.
+
+Four shared groups construct the entire service graph with concrete presentation.
+They drive actual selection/movement and AI upkeep, then a fresh global advance,
+human upkeep and second completed round. Further cases retain private tutorial
+replies, reject stale unit identities and a changed local seat, verify world-pin
+and borrowed-context lifetimes, and retain the complete civilization prefix after
+an autosave failure. General own-city queries preserve owner separation, while
+the authored projection stays unavailable in this session.
+
+This is a session ownership and command-integration checkpoint, not complete M4.
+Remaining commands, desktop window/setup/load binding, generated human/AI games,
+full acceptance families and the initial Lua extensions remain open. P07's
+Foreign Minister option-word mapping remains deferred; browser and cross-platform
+work remain deferred.
+
+Root/App formatting and verification passed. Both Release builds completed with
+zero warnings/errors. Native tests passed **1998/2000**, with the two existing
+platform/audio skips. All **1963 shared groups** passed across **228 coverage
+families**; compiled identity verified **976 inputs**. The 43-project graph,
+eight identity tests and three coverage tests passed. No Lua or widget behavior
+changed; browser and cross-platform execution remain deferred.
+
+| Receipt under `build/test-results/` | SHA-256 |
+| --- | --- |
+| `m4-shared-session-native.json` | `769da0ba044a780cbb0f5efda89014e94f8ca1d4ca33160d70efa6bfc170983a` |
+| `m4-shared-session-identity.json` | `f79791be25a4899486a6e277a36cab153a44c119ada3f1bb31b04cb97b4c94f5` |

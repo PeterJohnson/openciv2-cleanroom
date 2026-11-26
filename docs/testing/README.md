@@ -66,6 +66,13 @@ and completed withdrawal; history failure still allows AI upkeep and the round
 tail after the local casualty count advances. General desktop binding and full
 generated-game acceptance remain open.
 
+Shared session-host cases construct all gameplay services from content and concrete
+presentation, then run normal selection, movement and turn commands across retained
+input boundaries. They cover AI upkeep, a second full round, private tutorial
+replies, stale unit/seat rejection and autosave failure with a committed upkeep
+prefix. The world pin and borrowed context have explicit lifetimes. These cases
+do not qualify generated maps or general desktop view/command acceptance.
+
 P07 embassy cases execute actual A08 appraisal, preserving directed stored
 attitudes, nuclear/incident/mercenary effects, aggression-counter boundaries,
 retained declarations and reached government changes. Immutable report facts

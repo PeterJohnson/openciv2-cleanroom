@@ -18,6 +18,7 @@ public static partial class FoundationSuite
     {
         public SinglePlayerMovementFixture F { get; }
         public SinglePlayerGameplay Services { get; }
+        public SinglePlayerGameplayContent Content { get; }
         public SelectionEffects Selection { get; } = new();
         public RevelationFixture Data => F.Data;
         public GameState World => F.World;
@@ -31,12 +32,12 @@ public static partial class FoundationSuite
             var demands = conversation.F; var treaties = demands.F; var theft = audience.T.T;
             var combat = F.Combat.F; var capture = combat.F.Drop.Capture;
             var mission = F.Missions.F; var move = F.F;
-            Services = new(World, Data.Process, life.Random,
-                content?.Invoke(this) ?? new(NamingCatalog(["First", "Second"]), new(), new(), GameplayContent.Builtin.Values,
+            Content = content?.Invoke(this) ?? new(NamingCatalog(["First", "Second"]), new(), new(), GameplayContent.Builtin.Values,
                     new(World.Map), events.Media, lines => { events.Texts.Add(lines); return lines; },
                     () => { using var reader = mission.Text.Reader(); return ClassicCityMissionOptions.Read(reader, "missions", " (Spy authored)"); },
                     () => { using var reader = mission.Revolt.Text.Reader(); return ClassicRevoltOptions.Read(reader, "revolt"); }, "Food",
-                    WonderRestrictions: restrictions),
+                    WonderRestrictions: restrictions);
+            Services = new(World, Data.Process, life.Random, Content,
                 presentation ?? new(grant, grant.G, grant,
                     new(treaties.WarEffects, events.Contact, audience.T, audience, treaties, demands, conversation, conversation,
                         demands, conversation, audience, theft, _ => { }, treaties.Agreements.Add,

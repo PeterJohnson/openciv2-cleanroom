@@ -6883,6 +6883,29 @@
         "F04.turn-presentation-war-ended",
         "F04.turn-presentation-warming"
       ]
+    },
+    {
+      "id": "single-player-session",
+      "contract": "F04 single-player rounds; P05 player command admission; U02 movement and U04 selection; X01 world/session ownership",
+      "publicSurface": "SinglePlayerSession; SinglePlayerSessionPresentation; PlayerMovementCommands.Define",
+      "review": "Constructs actual gameplay, unit execution, city/civilization upkeep, score and global-turn services from installed content, then registers local player commands, starts the runtime session and pins its world through the round host. Commands borrow presentation context only during Resume and recheck local seat, input phase and entity lifetimes. Concrete tests drive selection/movement, AI upkeep and a fresh round through Session, retain private tutorial replies, reject stale commands and preserve completed upkeep after autosave failure. A fatal round rejects further commands. General desktop window wiring, remaining player commands, generated complete games and M4 acceptance remain open; browser/cross-platform work is deferred. The authored Alder Valley projection is separately gated; this host uses general observer-scoped player queries. General observation/view and replay integration remain open.",
+      "status": "partial",
+      "sources": [
+        "src/OpenCiv2.Session/LocalPlayProjection.cs",
+        "src/OpenCiv2.Session/PlayerMovementCommands.cs",
+        "src/OpenCiv2.Session/RuntimeState.cs",
+        "src/OpenCiv2.Session/SessionRuntime.cs",
+        "src/OpenCiv2.Session/SinglePlayerSession.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.FoundationCases/SinglePlayerSessionCases.cs"
+      ],
+      "sharedGroups": [
+        "F04.single-player-session-admission-recheck",
+        "F04.single-player-session-commands-rounds",
+        "F04.single-player-session-failure-stop",
+        "F04.single-player-session-retained-notices"
+      ]
     }
   ]
 }

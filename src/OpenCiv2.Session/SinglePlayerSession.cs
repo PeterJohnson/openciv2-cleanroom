@@ -1,0 +1,196 @@
+using OpenCiv2.Base;
+using OpenCiv2.Base.Randomness;
+using OpenCiv2.Contracts;
+using OpenCiv2.Core;
+using OpenCiv2.Core.City;
+using OpenCiv2.Core.State;
+using OpenCiv2.Core.Units;
+
+namespace OpenCiv2.Session;
+
+/// <summary>Presentation and retained report windows for a local session. All gameplay
+/// services are constructed by SinglePlayerSession; these ports own no gameplay choices.</summary>
+public sealed record SinglePlayerSessionPresentation(SinglePlayerGameplayPresentation Gameplay,
+    SinglePlayerCityPresentation Cities, SinglePlayerUnitExecutionPresentation Units,
+    SinglePlayerCivilizationTurnEffects Civilization, SinglePlayerRoundEffects Rounds,
+    Func<HumanMovementView> View, Func<CityEspionageVisit, InteractionSpec> Visit,
+    Func<EmissaryIntelligence, InteractionSpec> Intelligence,
+    Func<CaptureCityVisit, InteractionSpec> Capture, Func<HutCityVisit, InteractionSpec> Hut);
+
+/// <summary>Owns the complete shared local service graph and round lifetime over an already
+/// configured, inactive runtime. Registers commands, starts the client session and then pins
+/// the world. Setup/load and runtime disposal remain with the outer desktop owner.
+/// Recreate after replacing the world or installed rules. This is not a setup wizard.</summary>
+public sealed class SinglePlayerSession : IDisposable
+{
+    public const string Advance = "turn.advance", EndTurn = "turn.end", Select = "unit.select";
+    private readonly SessionRuntime runtime;
+    private readonly SinglePlayerSessionPresentation presentation;
+    private readonly SinglePlayerRoundHost rounds;
+    private OperationContext? current;
+    private bool inputHandled, disposed, failed;
+    public SinglePlayerGameplay Gameplay { get; }
+    public SinglePlayerUnitExecution Units { get; }
+    public SinglePlayerCityTurns Cities { get; }
+    public SinglePlayerCivilizationTurns Civilization { get; }
+    public CivilizationScore Score { get; }
+    public GlobalTurn Global { get; }
+    public bool NeedsInput => rounds.NeedsInput;
+    public bool Stopped => failed || rounds.Stopped;
+    public long CompletedRounds => rounds.CompletedRounds;
+    private OperationContext Current() => current ?? throw new InvalidOperationException("No active single-player session step");
+
+    public SinglePlayerSession(SessionRuntime runtime, GameplayRandom random, PresentationRandom presentationRandom,
+        SinglePlayerGameplayContent content, MovementDispatchInputs inputs, IBarbarianRansomText ransomText,
+        Func<Func<OperationContext>, SinglePlayerSessionPresentation> present,
+        Func<int, ParticipantId> recipient, IPreferenceWriter preferences, RateDecisionPreferences rateChoices,
+        HallOfFame hall, short accelerationSelection, string call)
+    {
+        if (runtime.Active)
+        { throw new InvalidOperationException("Configure a new inactive runtime before starting single-player play"); }
+        ArgumentException.ThrowIfNullOrEmpty(call);
+        var world = runtime.World;
+        var process = runtime.Process;
+        var rules = process.Rules.Definitions;
+        if (world.Globals.Multiplayer != GameMode.SinglePlayer)
+        { throw new InvalidOperationException("This host requires single-player mode"); }
+        this.runtime = runtime;
+        presentation = present(Current);
+        Gameplay = new(world, process, random, content, presentation.Gameplay.Effects, call + "/gameplay");
+        Units = new(world, process, random, Gameplay, content.Values.Calendar, ransomText, presentation.Units.Effects);
+        Cities = new(world, process, random, Gameplay, content.Values, content.FoodName, presentation.Cities.Effects);
+        Civilization = new(world, process, random, Gameplay, Cities, content.Values,
+            presentation.Civilization, preferences, rateChoices);
+        var performance = new SpaceshipPerformance(world, rules, content.Values.Spaceship, content.Values.Calendar);
+        Score = new(world, content.Values.Scoring, performance, Gameplay.Economy);
+        var life = Gameplay.Lifecycle;
+        var spawning = new BarbarianSpawning(world, rules, random, life.Units, Gameplay.Stacks,
+            life.Loss, life.Elimination, life.Incidents, presentation.Gameplay.Turns, content.ExtraAdvancePresence);
+        Global = new(world, rules, random, content.Values.Calendar, spawning,
+            new(world, presentation.Gameplay.Turns.Notice, presentation.Gameplay.Turns.Redraw), new(world, random),
+            new(world, Score), new(world, rules, life.Elimination, life.Incidents));
+        var movement = PlayerMovementCommands.Define(_ => new(Gameplay.Movement, Gameplay.Focus, inputs,
+            () => presentation.View().Cursor, hall, recipient, presentation.Visit, presentation.Intelligence,
+            presentation.Capture, presentation.Hut));
+        runtime.RegisterCommand(movement with
+        {
+            Admit = (actor, request, state) => new(PlayerAdmission(actor) ?? movement.Admit(actor, request, state).Rejection),
+            Execute = request => new Scoped(this, context => PlayerAdmission(context.Actor)
+                ?? movement.Admit(context.Actor, request, context.World).Rejection,
+                _ => movement.Execute(request), true)
+        });
+        runtime.RegisterCommand(new(new(1, Select, "Activate an owned unit with retained contact handling.", AccessClass.Player,
+            new([new("unit", ValueKind.Unit)]), new([])),
+            (actor, request, _) => new(SelectionAdmission(actor, request)), request => new Scoped(this,
+                context => SelectionAdmission(context.Actor, request), context =>
+                {
+                    var unit = Target(request);
+                    var selection = new UnitStackSelection(world, rules, Gameplay.Stacks, Gameplay.Focus, Gameplay.Lifecycle.Revelation);
+                    return new UnitStackSelectionOperation(selection.BeginSelected(unit.Slot,
+                        world.Entities.Units.At(unit.Slot).Position, world.Multiplayer.LocalHuman,
+                        FormattableString.Invariant($"select/{context.Correlation.Session.Value}/{context.Correlation.Command.Value}")),
+                        recipient, presentation.Intelligence);
+                }, true)));
+        RegisterRoundCommand(Advance, false);
+        RegisterRoundCommand(EndTurn, true);
+        runtime.EnableLocalPlay(authoredProjection: false);
+        runtime.BeginClientSession(random, presentationRandom);
+        rounds = new(runtime, Global, Gameplay, Civilization, Units, random, content.Starts, inputs, hall,
+            accelerationSelection, call + "/round", presentation.Rounds, presentation.View, recipient,
+            presentation.Visit, presentation.Intelligence, presentation.Capture, presentation.Hut);
+    }
+
+    private static UnitTarget Target(CommandRequest request) =>
+        ((CommandValue.Unit)CommandDescriptor.Value(request.Arguments, "unit")).Value;
+    private string? OwnerAdmission(CommandActor actor)
+    {
+        if (disposed || failed || rounds is null || rounds.Stopped)
+        { return "session_stopped"; }
+        var world = runtime.World;
+        return actor.Source is not null || actor.Civilization.Value != world.Multiplayer.LocalHuman ? "local_player_required" : null;
+    }
+    private string? PlayerAdmission(CommandActor actor) => OwnerAdmission(actor)
+        ?? (!rounds.NeedsInput ? "player_input_required" : LocalPlayCommands.ValidatePhase(actor, runtime.World));
+    private string? SelectionAdmission(CommandActor actor, CommandRequest request)
+    {
+        if (PlayerAdmission(actor) is { } error)
+        { return error; }
+        var target = Target(request);
+        var units = runtime.World.Entities.Units;
+        return !units.Live(target.Slot) || units.At(target.Slot).Token != target.Token
+            || units.At(target.Slot).Owner != actor.Civilization ? "unit_not_available" : null;
+    }
+    private void RegisterRoundCommand(string name, bool endTurn) => runtime.RegisterCommand(new(
+        new(1, name, endTurn ? "End the human phase and continue the civilization round." : "Continue to the next player input or round boundary.",
+            AccessClass.Player, new([]), SinglePlayerRoundHost.ResultSchema),
+        (actor, _, _) => new(endTurn ? PlayerAdmission(actor) : OwnerAdmission(actor)),
+        _ => new Scoped(this, context => endTurn ? PlayerAdmission(context.Actor) : OwnerAdmission(context.Actor), context =>
+        {
+            bool handled = inputHandled;
+            if (endTurn)
+            {
+                UnitPlayerOrders.EndPlayerTurn(context.World, context.Process.Rules.Definitions);
+                context.World.PlayerPhaseActive = false;
+                handled = true;
+                context.Publish();
+            }
+            var segment = rounds.BeginSegment(handled);
+            inputHandled = false;
+            return segment;
+        }, false)));
+
+    public void RequestStop() { ObjectDisposedException.ThrowIf(disposed, this); if (!failed) { rounds.RequestStop(); } }
+    public void Dispose() { if (disposed) { return; } disposed = true; rounds.Dispose(); }
+
+    private sealed class Scoped(SinglePlayerSession host, Func<OperationContext, string?> validate,
+        Func<OperationContext, IContinuation> create, bool handlesInput) : IContinuation
+    {
+        private IContinuation? child;
+        private OperationStep? completed;
+        private bool disposed, faulted;
+        public OperationStep Resume(OperationContext context, OperationInput input)
+        {
+            ObjectDisposedException.ThrowIf(disposed, this);
+            if (faulted)
+            { throw new InvalidOperationException("A failed session command cannot resume"); }
+            if (completed is not null)
+            { return completed; }
+            ObjectDisposedException.ThrowIf(host.disposed, host);
+            if (!ReferenceEquals(context.World, host.runtime.World) || !ReferenceEquals(context.Process, host.runtime.Process))
+            { throw new InvalidOperationException("The command belongs to its original session world"); }
+            host.current = context;
+            try
+            {
+                if (child is null)
+                {
+                    if (input.Kind is OperationInputKind.Cancel or OperationInputKind.Timeout)
+                    { return completed = new(CommandStatus.Cancelled, Code: "cancelled"); }
+                    if (validate(context) is { } error)
+                    { return completed = new(CommandStatus.Failed, Code: error); }
+                    child = create(context);
+                }
+                var step = child.Resume(context, input);
+                if (step.Status.Terminal())
+                {
+                    if (handlesInput)
+                    { host.inputHandled = true; }
+                    completed = step;
+                }
+                return step;
+            }
+            catch
+            {
+                faulted = true;
+                if (!handlesInput)
+                { host.failed = true; }
+                if (handlesInput && child is not null)
+                { host.inputHandled = true; }
+                child?.Dispose();
+                context.Publish();
+                throw;
+            }
+            finally { host.current = null; }
+        }
+        public void Dispose() { if (disposed) { return; } disposed = true; child?.Dispose(); }
+    }
+}

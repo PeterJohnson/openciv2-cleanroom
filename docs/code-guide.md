@@ -314,6 +314,16 @@ civilization and round factories retain required view, timer, history and storag
 ports while supplying the shared informational behavior. Core retains disclosure
 gates; the presenter does not infer recipients from command ownership.
 
+`SinglePlayerSession` constructs the shared gameplay, unit execution, city,
+civilization, score and global-turn services over configured inactive state. It
+registers player movement/selection and turn commands, starts the client session,
+then owns the round pin. Its command scope borrows presentation context only while
+resuming, rechecks admission at execution and rejects further commands after a
+fatal round failure. Setup/load, additional commands and desktop view wiring
+remain outer-host work; the existing Alder Valley profile is unchanged.
+The local command lane is independent of the authored projection flag, so the
+general session does not publish Alder Valley-specific choices or calculations.
+
 `BuildingMaintenance` owns C08's quote and ordered payment/forced-loss pass.
 The desktop city turn calls it through `CityHumanMaintenance` after research and
 actual pollution/meltdown. The wrapper tests the captured owner's current human

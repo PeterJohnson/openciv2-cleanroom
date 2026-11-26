@@ -93,9 +93,10 @@ public sealed partial class SessionRuntime : IDisposable
         }
     }
 
-    internal void EnableLocalPlay(LocalReplayRecorder? replay = null)
+    internal void EnableLocalPlay(LocalReplayRecorder? replay = null, bool authoredProjection = true)
     {
         state.LocalPlay = true;
+        state.AuthoredLocalProjection = authoredProjection;
         state.Replay = replay;
     }
 
