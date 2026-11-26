@@ -30,9 +30,9 @@ public sealed class ForeignUnitMovement(GameState world, RuleTables rules, Stack
     private UnitRule Rule(UnitSlot slot) => rules.Units[Unit(slot).Type.Value];
     private bool Human(int owner) => world.Globals.HumanPlayers.Contains(owner);
     public Operation Begin(UnitSlot original, UnitSlot target, MovementContinuation movement, MovementStep step, bool sourceOcean,
-        string incomingCityName, string genericDiplomatName, int? incomingExpulsionChoice, string incomingCombatArgument,
+        string incomingCityName, string genericDiplomatName, string incomingCombatArgument,
         string call, bool? scenarioShowsCombat = null, int roundBudget = 64) =>
-        new(this, original, target, movement, step, sourceOcean, incomingCityName, genericDiplomatName, incomingExpulsionChoice,
+        new(this, original, target, movement, step, sourceOcean, incomingCityName, genericDiplomatName,
             incomingCombatArgument, call, scenarioShowsCombat, roundBudget);
 
     public sealed class Operation : IDisposable
@@ -47,7 +47,7 @@ public sealed class ForeignUnitMovement(GameState world, RuleTables rules, Stack
         public ForeignUnitDecision? Pending { get; private set; }
         public IReadOnlyList<Exception> PresentationFailures => presentationFailures.AsReadOnly();
         internal Operation(ForeignUnitMovement parent, UnitSlot original, UnitSlot target, MovementContinuation movement,
-            MovementStep step, bool sourceOcean, string incomingCityName, string genericDiplomatName, int? incomingChoice,
+            MovementStep step, bool sourceOcean, string incomingCityName, string genericDiplomatName,
             string argument, string call, bool? scenarioShowsCombat, int roundBudget)
         {
             ArgumentException.ThrowIfNullOrEmpty(call);
@@ -57,7 +57,7 @@ public sealed class ForeignUnitMovement(GameState world, RuleTables rules, Stack
             ArgumentOutOfRangeException.ThrowIfNegativeOrZero(roundBudget);
             this.parent = parent;
             steps = parent.Execute(this, original, target, movement, step, sourceOcean, incomingCityName, genericDiplomatName,
-                incomingChoice, argument, call, scenarioShowsCombat, roundBudget).GetEnumerator();
+                argument, call, scenarioShowsCombat, roundBudget).GetEnumerator();
         }
         internal ResearchReply? TakeReply() { var value = reply; reply = null; return value; }
         internal void Report(IEnumerable<Exception> errors) => presentationFailures.AddRange(errors);
@@ -96,7 +96,7 @@ public sealed class ForeignUnitMovement(GameState world, RuleTables rules, Stack
 
     private IEnumerable<ForeignUnitDecision?> Execute(Operation operation, UnitSlot original, UnitSlot target,
         MovementContinuation movement, MovementStep step, bool sourceOcean, string incomingCityName, string genericDiplomatName,
-        int? incomingChoice, string argument, string call, bool? scenarioShowsCombat, int roundBudget)
+        string argument, string call, bool? scenarioShowsCombat, int roundBudget)
     {
         // Zero is the stop result; only the diplomat and no-execute combat branches replace it.
         int value = 0, owner = step.Owner, victim = Unit(target).Owner.Value;
@@ -136,7 +136,7 @@ public sealed class ForeignUnitMovement(GameState world, RuleTables rules, Stack
         }
         else
         {
-            using var expelled = expulsion.Begin(original, target, movement, step, victim, incomingCityName, genericDiplomatName, incomingChoice, call + "/expel");
+            using var expelled = expulsion.Begin(original, target, movement, step, victim, incomingCityName, genericDiplomatName, call + "/expel");
             while (!expelled.Completed)
             {
                 if (expelled.Resume(operation.TakeReply()?.Selected) is { } pending)

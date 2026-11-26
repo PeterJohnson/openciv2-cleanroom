@@ -7,7 +7,7 @@ namespace OpenCiv2.Core.Units;
 
 public sealed record MovementDispatchInputs(MovementViewerInputs Viewers, LandEntrySelection? EntrySelection,
     int CityArgument, int CaptureNumber, string CityName, string DiplomatName,
-    string CombatArgument, int? ExpulsionChoice = null, bool? ScenarioShowsCombat = null, int RoundBudget = 64);
+    string CombatArgument, bool? ScenarioShowsCombat = null, int RoundBudget = 64);
 public sealed record MovementDispatchServices(LandEntry Land, ForeignUnitMovement ForeignUnit,
     TransportMovement Transport, ForeignCityMovement ForeignCity, MovementCharge Charge,
     MovementRelocation Relocation, MovementCompletion Completion);
@@ -91,7 +91,6 @@ public sealed class MovementDispatcher(GameState world, RuleTables rules, StackO
         {
             var movement = new MovementContinuation(initial, 0, default) { Options = options };
             operation.Movement = movement;
-            int? choice = inputs.ExpulsionChoice;
             for (int iteration = 0; ; ++iteration)
             {
                 UnitSlot original = movement.Unit;
@@ -161,7 +160,7 @@ public sealed class MovementDispatcher(GameState world, RuleTables rules, StackO
                     if (target is { } foreign && unchecked((sbyte)Unit(foreign).Owner.Value) != owner)
                     {
                         using var entry = services.ForeignUnit.Begin(original, foreign, movement, step, originOcean,
-                            inputs.CityName, inputs.DiplomatName, choice, inputs.CombatArgument, iterationCall + "/foreign-unit", inputs.ScenarioShowsCombat, inputs.RoundBudget);
+                            inputs.CityName, inputs.DiplomatName, inputs.CombatArgument, iterationCall + "/foreign-unit", inputs.ScenarioShowsCombat, inputs.RoundBudget);
                         while (!entry.Completed)
                         {
                             if (entry.Resume(operation.TakeReply()) is { } pending)
@@ -181,8 +180,6 @@ public sealed class MovementDispatcher(GameState world, RuleTables rules, StackO
                         while (!landfall.Completed)
                         {
                             var reply = operation.TakeReply();
-                            if (reply is { } answered)
-                            { choice = answered.Selected; }
                             if (landfall.Resume(reply?.Selected) is { } pending)
                             { yield return new MovementDecision.Landfall(pending); }
                         }

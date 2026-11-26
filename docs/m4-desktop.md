@@ -8828,3 +8828,41 @@ informational rules/view-civilization diagnostics. F04 records these finite
 constraints without promoting them to general formulas: stage boundaries,
 zero/shortage/disorder cases and other-government effects remain unobserved.
 No gameplay code changed. Full F04 integration, generated games and M4 remain open.
+
+## Apply the relation-review and autoplay-expulsion repairs
+
+The resolved A08/U02/X01 contracts now drive production. Relation review starts
+its signed attitude delta at zero once per review before the border phase;
+reached assignments replace the base and retained decisions preserve it. All
+modifiers, final no-Contact overwrite and V04 attitude publication still run.
+The API no longer accepts an original-local delta. Repeated violations and
+no-intrusion reviews now complete through actual diplomacy-turn children rather
+than stopping before publication.
+
+Each eligible expulsion initializes its own choice to Expel after admission.
+A real prompt reply replaces that choice and survives an autoplay change while
+waiting. Promptless autoplay follows the existing relocation/visibility,
+notification-gated attitude/treaty and cleanup path. No incoming choice remains
+in UnitExpulsion, ForeignUnitMovement or MovementDispatchInputs, and a landfall
+reply is no longer forwarded to a later expulsion. Regression cases cover
+no-destination aftermath, retained replies, unchanged attitude sampling and
+actual dispatcher expulsion following landfall replies 0, 1 and 2.
+
+The earlier F04 and six behavior gaps are resolved at specification level.
+Implementation of the F04 arithmetic, live carrying-capacity activation test,
+land-entry selectors, scenario combat visibility and report appraisal remains
+next work, followed by complete desktop composition and full-game acceptance.
+These local-mode repairs do not add network authority; browser and cross-platform
+execution remain deferred. M4 remains active and incomplete.
+
+Root/App formatting and verification passed. Both Release builds completed with
+zero warnings/errors. Native tests passed **1959/1961**, with the two existing platform/audio skips. All **1924 shared
+groups** passed across **222 coverage families**; compiled identity verified
+**959 inputs**. The 43-project graph, eight identity tests and three coverage
+tests passed. These are specification-derived repair cases, not new original-game
+observations or full-game acceptance. Lua and widget sources are unchanged.
+
+| Receipt under `build/test-results/` | SHA-256 |
+| --- | --- |
+| `m4-relation-expulsion-repairs-native.json` | `071b79f69272ffc372b1ea31c9055323b1ddf17b53d22b533cc4b2d3b888f74a` |
+| `m4-relation-expulsion-repairs-identity.json` | `65a42ee1f76ef66e7135f6e8fd043ab672e4e23603959fa991e0b0c6b3ac4e47` |

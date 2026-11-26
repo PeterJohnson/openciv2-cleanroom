@@ -115,7 +115,7 @@ public static partial class FoundationSuite
         }
     }
 
-    private static void DiplomacyContactFailureAndUnknownReview()
+    private static void DiplomacyContactFailureAndRepairedReview()
     {
         var f = new ContactTurnFixture(); var w = f.World; w.Globals.RevealMap = 1;
         f.F.Hostile(2, 4, true); f.F.Hostile(6, 4); w.Globals.PowerRank[4] = 5;
@@ -124,13 +124,13 @@ public static partial class FoundationSuite
         Equal(true, w.Civilizations[2].Treaties[6].RecentContact && w.Civilizations[2].Treaties[6].Contact);
         Equal(false, w.Civilizations[2].Treaties[6].Alliance); Equal(false, w.Civilizations[6].Treaties[4].War);
         Equal(true, w.Civilizations[2].Treaties[7].ChangedThisTurn); f.F.F.T.T.Random.RequireChoicesConsumed();
-        var unknown = new ContactTurnFixture(); w = unknown.World; w.Civilizations[2].Treaties[1].Contact = true;
+        var repaired = new ContactTurnFixture(); w = repaired.World; w.Civilizations[2].Treaties[1].Contact = true;
         foreach (ref var unit in w.Entities.Units.Scanned) { if (unit.Token.Occupied) { unit.Owner = new(3); } }
-        using var review = unknown.Begin(); Throws<InvalidOperationException>(() => review.Resume());
-        // Contact completed and its stale tail ran before the unresolved A08 input was needed.
+        using var review = repaired.Begin(); review.Resume(); repaired.Done(review);
+        // Contact and the later AI review both complete with actual children.
         Equal(false, w.Civilizations[2].Treaties[6].Contact); Equal(true, w.Civilizations[6].Treaties[2].RecentContact);
-        Equal((byte)20, w.Civilizations[2].Attitude[1]); Equal(0, unknown.Borders.Count);
-        unknown.F.F.T.T.Random.RequireChoicesConsumed();
+        Equal((byte)18, w.Civilizations[2].Attitude[1]); Equal(0, repaired.Borders.Count);
+        repaired.F.F.T.T.Random.RequireChoicesConsumed();
     }
 
     private static void DiplomacyContactRetainedAllyHelp()

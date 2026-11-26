@@ -44,9 +44,9 @@ public static partial class FoundationSuite
             World.Entities.Cities.Storage[1].Name = "Return city";
             Data.Unit(1).Visibility = CivilizationSet.Only(1).With(3);
         }
-        public UnitExpulsion.Operation Expel(int? incoming = null) => Expulsion.Begin(new(0), new(1), Movement, Step, 2, "retained city", "Diplomat", incoming, "expel");
-        public ForeignUnitMovement.Operation Begin(bool ocean = false, int? incoming = null) =>
-            Foreign.Begin(new(0), new(1), Movement, Step, ocean, "retained city", "Diplomat", incoming, "", "foreign", roundBudget: 1);
+        public UnitExpulsion.Operation Expel() => Expulsion.Begin(new(0), new(1), Movement, Step, 2, "retained city", "Diplomat", "expel");
+        public ForeignUnitMovement.Operation Begin(bool ocean = false) =>
+            Foreign.Begin(new(0), new(1), Movement, Step, ocean, "retained city", "Diplomat", "", "foreign", roundBudget: 1);
         public void Complete(ForeignUnitMovement.Operation op)
         {
             for (int i = 0; i < 100 && !op.Completed; ++i) Equal(null, op.Resume());
@@ -83,8 +83,8 @@ public static partial class FoundationSuite
         }
         foreach (int answer in new[] { 0, 1, 2, -1 })
         {
-            var f = new ForeignFixture(); f.Diplomat(); using var op = f.Expel(99);
-            var pending = op.Resume(0); Equal(true, pending is not null); Equal(pending, op.Resume()); Equal(99, op.Choice);
+            var f = new ForeignFixture(); f.Diplomat(); using var op = f.Expel();
+            var pending = op.Resume(0); Equal(true, pending is not null); Equal(pending, op.Resume()); Equal(0, op.Choice);
             Equal(null, op.Resume(answer)); Equal(true, op.Completed); Equal(answer, f.Movement.Answer);
             Equal(answer == 0 || answer == 2, op.Stopped); Equal(answer == 0, op.Expelled);
             Equal(answer == 0 ? f.World.Entities.Cities.Storage[1].Position : f.Step.To, f.Data.Unit(1).Position);
@@ -128,16 +128,27 @@ public static partial class FoundationSuite
 
     private static void ExpulsionAutoplayAndNotifications()
     {
-        var missing = new ForeignFixture(); missing.Diplomat(); missing.World.Multiplayer.Saved.AutoplayActive = true;
-        using var unknown = missing.Expel(); Throws<InvalidOperationException>(() => unknown.Resume());
-        Equal(0, missing.Lifted.Count); Equal(false, unknown.Completed);
+        foreach (bool destination in new[] { false, true })
+        {
+            var f = new ForeignFixture([ExpulsionRoll()]); f.Diplomat(); f.World.Multiplayer.Saved.AutoplayActive = true;
+            if (!destination) f.World.Entities.Cities.Storage[1].Owner = new(1);
+            var visibility = f.Data.Unit(1).Visibility;
+            using var op = f.Expel(); Equal(null, op.Resume(2)); Equal(true, op.Expelled && op.Stopped && op.Completed);
+            Equal(0, op.Choice); Equal(0, f.Movement.Answer); Equal(0, f.ExpulsionNotices.Count);
+            Equal(destination ? f.World.Entities.Cities.Storage[1].Position : f.Step.To, f.Data.Unit(1).Position);
+            Equal(destination ? default : visibility, f.Data.Unit(1).Visibility);
+            Equal((byte)3, f.World.Civilizations[2].Attitude[1]); Equal((byte)0, f.Data.Unit(0).MovesUsed);
+            Equal(f.Step.From, f.Data.Unit(0).Position); Equal(2, f.Lifted.Count); Equal(1, f.Redraws.Count);
+            Equal(null, op.Resume(1)); Equal(1, f.Redraws.Count); f.E.F.Life.Random.RequireChoicesConsumed();
+        }
+        // A prompted reply remains authoritative even if autoplay changes while it waits.
         foreach (int answer in new[] { 0, 1, 2 })
         {
-            var f = new ForeignFixture(answer == 0 ? [ExpulsionRoll()] : []); f.Diplomat(); f.World.Multiplayer.Saved.AutoplayActive = true;
-            using var op = f.Expel(answer); Equal(null, op.Resume()); Equal(answer == 0, op.Expelled);
-            Equal(answer != 1, op.Stopped); Equal(0, f.ExpulsionNotices.Count);
-            if (answer == 0) Equal((byte)3, f.World.Civilizations[2].Attitude[1]);
-            f.E.F.Life.Random.RequireChoicesConsumed();
+            var f = new ForeignFixture(answer == 0 ? [ExpulsionRoll()] : []); f.Diplomat();
+            using var op = f.Expel(); var prompt = op.Resume(); Equal(true, prompt is not null);
+            f.World.Multiplayer.Saved.AutoplayActive = true; Equal(prompt, op.Resume());
+            op.Resume(answer); Equal(answer, op.Choice); Equal(answer == 0, op.Expelled); Equal(answer != 1, op.Stopped);
+            Equal(0, f.ExpulsionNotices.Count); f.E.F.Life.Random.RequireChoicesConsumed();
         }
         foreach (int mode in new[] { 0, 1, 2 })
         {

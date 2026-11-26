@@ -156,6 +156,48 @@ public static partial class FoundationSuite
             if (capacity == 1) { Equal(UnitOrder.Sleeping, f.Data.Unit(0).Orders); Equal((UnitSlot?)new UnitSlot(2), f.World.Globals.ActiveUnit); Equal((byte)6, f.Data.Unit(0).MovesUsed); }
         }
     }
+    // U02/X01: a prior landfall reply never supplies the next expulsion decision.
+    private static void MovementDispatcherAutoplayExpulsion()
+    {
+        foreach (int priorReply in new[] { -1, 0, 1, 2 })
+        {
+            int iteration = priorReply > 0 ? 1 : 0;
+            var f = new DispatcherFixture([ExpulsionRoll() with
+            { Key = new("U02.expulsion-attitude", $"move/{iteration}/foreign-unit/expel") }]);
+            f.Data.Stacks.Relocate(1, new(30, 20), false);
+            f.Data.Rules.Units[0] = f.Data.Rules.Units[0] with { Abilities = new() { Amphibious = true } };
+            MovementDispatcher.Operation? operation = null;
+            try
+            {
+                int mover = 0;
+                if (priorReply >= 0)
+                {
+                    mover = 2; f.Data.Unit(0).Type = new(1);
+                    f.World.Map.TileAt(new(18, 12)).Terrain = Terrain.Ocean;
+                    f.Data.AddUnit(2, 1, 0, new(18, 12)); f.Data.Unit(2).Orders = UnitOrder.Sleeping; f.Data.Unit(2).Carrier = new(0);
+                    operation = f.Begin(); Equal(true, operation.Resume() is MovementDecision.Landfall);
+                    Equal(null, operation.Resume(new(priorReply)));
+                    if (priorReply == 0)
+                    { Equal(true, operation.Completed); Equal(0, operation.Result); operation.Dispose(); operation = null; }
+                    else
+                    { Equal(false, operation.Completed); Equal(new UnitSlot(2), operation.Movement!.Unit); }
+                }
+                // An admitted world change at the retained boundary supplies the foreign unit.
+                f.Foreign.Diplomat(); f.Data.Stacks.Relocate(1, new(20, 12), false);
+                f.Data.AddCity(2, 1, new(22, 12)); f.World.Multiplayer.Saved.AutoplayActive = true;
+                operation ??= f.Begin(unit: new((ushort)mover));
+                f.Complete(operation);
+                Equal(0, operation.Result); Equal(0, operation.Movement!.Answer); Equal(false, operation.Movement.AttackDone);
+                Equal(new MapPoint(18, 12), f.Data.Unit(mover).Position); Equal((byte)0, f.Data.Unit(mover).MovesUsed);
+                Equal(f.World.Entities.Cities.Storage[1].Position, f.Data.Unit(1).Position);
+                Equal(default(CivilizationSet), f.Data.Unit(1).Visibility); Equal((byte)3, f.World.Civilizations[2].Attitude[1]);
+                Equal(0, f.Foreign.ExpulsionNotices.Count); Equal(0, f.Relocation.Publications.Count);
+                Equal(false, f.World.UnitMovementActive);
+            }
+            finally { operation?.Dispose(); }
+        }
+    }
+
     private static void MovementDispatcherMissionsAndCapture()
     {
         var f = new DispatcherFixture(); f.Data.Stacks.Relocate(0, new(10, 8), false); f.Data.Unit(0).Type = new(47);

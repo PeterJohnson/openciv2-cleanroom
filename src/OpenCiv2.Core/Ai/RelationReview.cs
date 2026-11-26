@@ -23,14 +23,14 @@ public interface IRelationReviewEffects
 }
 
 /// <summary>A08 §7 local relation review with actual border, stance, knowledge,
-/// relocation, government and war children. An absent incoming delta is unknown.</summary>
+/// relocation, government and war children. Each review starts its working delta at zero.</summary>
 public sealed partial class RelationReview(GameState world, RuleState rules, GameplayRandom random,
     BorderIntrusions borders, DiplomaticStance stance, EmissaryReception emissaries,
     StackOperations stacks, GovernmentChanges governments, DiplomaticWar war, IRelationReviewEffects effects)
 {
     private GameState World => world;
     private DiplomaticParty Party(int owner) => new(owner, world.Names[owner].Tribe, world.Names[owner].Adjective);
-    public Operation Begin(int owner, int other, string call, int? incomingDelta = null) => new(this, owner, other, call, incomingDelta);
+    public Operation Begin(int owner, int other, string call) => new(this, owner, other, call);
 
     public sealed class Operation : IDisposable
     {
@@ -41,14 +41,14 @@ public sealed partial class RelationReview(GameState world, RuleState rules, Gam
         private bool faulted, disposed;
         public bool Completed { get; private set; }
         public bool KeepMarkers { get; internal set; }
-        public int? Delta { get; internal set; }
+        public int Delta { get; internal set; }
         public RelationReviewDecision? Pending { get; private set; }
         public IReadOnlyList<Exception> PresentationFailures => failures.AsReadOnly();
-        internal Operation(RelationReview parent, int owner, int other, string call, int? incoming)
+        internal Operation(RelationReview parent, int owner, int other, string call)
         {
             ArgumentException.ThrowIfNullOrEmpty(call);
             this.parent = parent;
-            Delta = incoming;
+            Delta = 0;
             steps = parent.Execute(this, owner, other, call).GetEnumerator();
         }
         internal int? TakeAnswer() { var result = answer; answer = null; return result; }
@@ -90,9 +90,7 @@ public sealed partial class RelationReview(GameState world, RuleState rules, Gam
             { if (unit.Token.Occupied) { unit.Flags.BorderIntruder = false; } }
         }
         operation.Delta = AdjustedDelta(owner, other, operation.Delta);
-        if (operation.Delta is not { } delta)
-        { throw new InvalidOperationException("A08 relation review requires an established incoming attitude delta on this path"); }
-        DiplomaticAttitudes.Adjust(world, owner, other, delta);
+        DiplomaticAttitudes.Adjust(world, owner, other, operation.Delta);
     }
 
     private IEnumerable<RelationReviewDecision> Border(Operation operation, int owner, int other, string call)

@@ -12,9 +12,9 @@ public sealed partial class RelationReview
     private bool Nuclear(int c) => world.Civilizations[c].UnitsActive[UnitTypeIds.NuclearMissile] != 0;
     private bool Wonder(int c, int wonder) => BuildingQueries.HasWonder(world, rules.Definitions, c, wonder);
 
-    // A08 §7: null propagates an unknown incoming value. Every independent query
-    // is still evaluated; the final no-Contact overwrite can establish zero.
-    private int? AdjustedDelta(int c, int a, int? delta)
+    // A08 §7: the per-review zero base or a reached border assignment receives
+    // every modifier; the no-Contact overwrite remains the final step.
+    private int AdjustedDelta(int c, int a, int delta)
     {
         unchecked
         {

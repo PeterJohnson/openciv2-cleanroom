@@ -19,7 +19,7 @@ public interface IUnitExpulsionEffects
 }
 
 /// <summary>U02 foreign-unit expulsion, using actual nearest-city/Palace, U01 cargo/placement and
-/// V07 race queries. The dispatcher owns stop cleanup. Suppressed unassigned choices are explicit inputs.</summary>
+/// V07 race queries. Each admitted decision defaults to Expel; the dispatcher owns stop cleanup.</summary>
 public sealed class UnitExpulsion(GameState world, RuleTables rules, StackOperations stacks, UnitCargo cargo,
     GameplayRandom random, IUnitExpulsionEffects effects)
 {
@@ -31,8 +31,8 @@ public sealed class UnitExpulsion(GameState world, RuleTables rules, StackOperat
         new(owner, victim, new(mover, Unit(mover).Token), new(target, Unit(target).Token), world.Names[victim].Adjective,
             targetName ?? Rule(target).Identity.Name, world.Names[owner].Tribe);
     public Operation Begin(UnitSlot original, UnitSlot target, MovementContinuation movement, MovementStep step, int victim,
-        string incomingCityName, string genericDiplomatName, int? incomingChoice, string call) =>
-        new(this, original, target, movement, step, victim, incomingCityName, genericDiplomatName, incomingChoice, call);
+        string incomingCityName, string genericDiplomatName, string call) =>
+        new(this, original, target, movement, step, victim, incomingCityName, genericDiplomatName, call);
 
     public sealed class Operation : IDisposable
     {
@@ -48,13 +48,12 @@ public sealed class UnitExpulsion(GameState world, RuleTables rules, StackOperat
         public ExpulsionOffer? Pending { get; private set; }
         public IReadOnlyList<Exception> PresentationFailures => presentationFailures.AsReadOnly();
         internal Operation(UnitExpulsion parent, UnitSlot original, UnitSlot target, MovementContinuation movement, MovementStep step,
-            int victim, string incomingCityName, string genericDiplomatName, int? incomingChoice, string call)
+            int victim, string incomingCityName, string genericDiplomatName, string call)
         {
             ArgumentException.ThrowIfNullOrEmpty(call);
             ArgumentNullException.ThrowIfNull(incomingCityName);
             ArgumentNullException.ThrowIfNull(genericDiplomatName);
             this.parent = parent;
-            Choice = incomingChoice;
             steps = parent.Execute(this, original, target, movement, step, victim, incomingCityName, genericDiplomatName, call).GetEnumerator();
         }
         internal int TakeReply() { int value = reply!.Value; reply = null; return value; }
@@ -103,6 +102,8 @@ public sealed class UnitExpulsion(GameState world, RuleTables rules, StackOperat
             }
             yield break;
         }
+        // U02/X01: initialize once after admission, never from another operation's reply.
+        operation.Choice = 0;
         var offer = Offer(original, target, owner, victim);
         if (!world.Civilizations[owner].Treaties[victim].Alliance && Human(owner))
         {
@@ -112,10 +113,8 @@ public sealed class UnitExpulsion(GameState world, RuleTables rules, StackOperat
                 operation.Choice = operation.TakeReply();
             }
         }
-        else
-        { operation.Choice = 0; }
         movement.Unit = original;
-        int choice = operation.Choice ?? throw new InvalidOperationException("Autoplay expulsion requires the retained incoming choice");
+        int choice = operation.Choice!.Value;
         movement.Answer = choice;
         if (choice == 2)
         { operation.Stopped = true; yield break; }

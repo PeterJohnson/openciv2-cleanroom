@@ -1311,8 +1311,10 @@ from common finish and returns the captured destination required by that route.
 The outer dispatcher still owns finish and cleanup; this phase does not charge
 ordinary terrain movement. `UnitExpulsion` composes actual nearest-city/Palace,
 cargo lift/return, placement, visibility, attitude and spaceship-race queries.
-It requires explicit incoming scratch for suppressed autoplay choice and refuses
-an undefined absent-city read after a target role change. `ForeignUnitOperation`
+Each admitted expulsion initializes its choice to Expel after eligibility checks;
+a real EXPEL reply replaces it and survives suspension. Autoplay uses that default,
+never an earlier landfall answer or supplied scratch value. It still refuses an
+undefined absent-city read after a target role change. `ForeignUnitOperation`
 routes expulsion, fatigue and nested combat decisions through the private session
 interaction boundary. Presentation adapters report cosmetic failures separately
 from required semantic notice failures. Neither service admits remote authority.
@@ -1465,12 +1467,14 @@ The caller owns civilization/AI scheduling and subsequent resume clearing.
 
 `Core/Ai/RelationReview` implements A08 §7 with actual border measurement, retained
 emissary/warning/violation decisions, city knowledge, U01 relocation, V02 Anarchy
-and V04 war/attitude effects. Its nullable incoming delta remains unknown unless
-the border phase assigns it or the final no-contact rule resolves it. Unknown
-contacted results fail before attitude publication while retaining earlier effects.
+and V04 war/attitude effects. Each review initializes its signed working delta to
+zero before border processing under A08/X01. Reached border assignments replace
+that base; suspension retains it and later modifiers use the resulting live state.
+The final no-contact overwrite still occurs after the complete modifier sequence.
+There is no original-local input or missing-delta failure in production.
 The full retained `DiplomacyTurn` composition invokes this child before actual
 military aid and war-ally requests. Session routes review choices to the intruder.
-Full V05 audiences and the original missing-delta producer remain open.
+Generated desktop human/AI game acceptance remains open.
 
 `Core/DiplomaticTechnology` implements V05 §3's survey, cached-price sale and
 repeated exchange controller. Shared best/second/wanted choices live in

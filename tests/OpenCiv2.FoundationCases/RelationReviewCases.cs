@@ -50,35 +50,31 @@ public static partial class FoundationSuite
         public void RedrawTile(MapPoint point)
         { Tiles.Add(point); if (FailRedraw) { throw new InvalidOperationException("Missing map presentation"); } }
         public void RedrawMaps(int observer) => Maps.Add(observer);
-        public RelationReview.Operation Begin(int? delta = null) => Review.Begin(2, 1, "review", delta);
+        public RelationReview.Operation Begin() => Review.Begin(2, 1, "review");
     }
 
     private static Choice BorderDraw(string site, int code, int? modulo = 2) =>
         Choice.Create(new(site, "review"), modulo is { } n ? new SamplingLaw.PrimaryModulo(n) : new SamplingLaw.PrimaryCode(), ChoiceCode.Primary(code));
 
-    private static void ReviewUnknownAndSuppliedDelta()
+    // A08 §7 zero-start repair: no original local or preceding result is an input.
+    private static void ReviewZeroStartAndContact()
     {
         var f = new ReviewFixture(); var w = f.World;
         f.Data.AddUnit(0, 3, 0, new(20, 8)); f.Data.Unit(0).Flags.BorderIntruder = true;
         w.Diplomacy.SelectedPair = (2, 1); w.Diplomacy.Attitude = 77;
-        using var unknown = f.Begin();
-        Throws<InvalidOperationException>(() => unknown.Resume());
-        Equal(false, f.Data.Unit(0).Flags.BorderIntruder); Equal((byte)50, w.Civilizations[2].Attitude[1]);
-        Equal(77, w.Diplomacy.Attitude); Equal(false, unknown.Completed); Equal((int?)null, unknown.Delta);
-        Throws<InvalidOperationException>(() => unknown.Resume(0));
-        w.Civilizations[2].Treaties[1].Contact = false;
-        using var absent = f.Begin(); Equal(null, absent.Resume()); Equal(true, absent.Completed); Equal(0, absent.Delta);
-        Equal((byte)50, w.Civilizations[2].Attitude[1]); Equal(77, w.Diplomacy.Attitude);
-        w.Civilizations[2].Treaties[1].Contact = true;
-        using var supplied = f.Begin(10); supplied.Resume(); Equal(7, supplied.Delta);
-        Equal((byte)57, w.Civilizations[2].Attitude[1]); Equal(84, w.Diplomacy.Attitude);
-        supplied.Resume(); Equal((byte)57, w.Civilizations[2].Attitude[1]);
-        using var wrap = f.Begin(int.MinValue); wrap.Resume(); Equal(2147483645, wrap.Delta);
-        Equal((byte)0, w.Civilizations[2].Attitude[1]);
+        w.Globals.PowerRank[1] = 4;
+        w.Civilizations[1].MilitaryStrength = w.Civilizations[2].MilitaryStrength = 10;
+        using var first = f.Begin(); Equal(0, first.Delta); Equal(null, first.Resume());
+        Equal(true, first.Completed); Equal(-2, first.Delta);
+        Equal(false, f.Data.Unit(0).Flags.BorderIntruder); Equal((byte)48, w.Civilizations[2].Attitude[1]);
+        Equal(75, w.Diplomacy.Attitude); first.Resume(0); Equal((byte)48, w.Civilizations[2].Attitude[1]);
+        using var next = f.Begin(); Equal(0, next.Delta); next.Resume(); Equal(-2, next.Delta);
+        Equal((byte)46, w.Civilizations[2].Attitude[1]); Equal(73, w.Diplomacy.Attitude);
         w.Civilizations[2].Treaties[1].Contact = false; w.Civilizations[2].Attitude[1] = 200;
-        using var zero = f.Begin(); zero.Resume(); Equal(0, zero.Delta); Equal((byte)100, w.Civilizations[2].Attitude[1]);
+        using var absent = f.Begin(); absent.Resume(); Equal(true, absent.Completed); Equal(0, absent.Delta);
+        Equal((byte)100, w.Civilizations[2].Attitude[1]); Equal(73, w.Diplomacy.Attitude);
         w.Globals.Multiplayer = GameMode.Tcp;
-        using var remote = f.Begin(0); Throws<InvalidOperationException>(() => remote.Resume());
+        using var remote = f.Begin(); Throws<InvalidOperationException>(() => remote.Resume());
         f.Aid.Random.RequireChoicesConsumed();
     }
 
@@ -89,7 +85,7 @@ public static partial class FoundationSuite
             var f = new ReviewFixture(); f.Intruder(); f.FailRedraw = cosmeticFailure;
             var w = f.World;
             w.Map.TileAt(new(10, 8)).Features |= MapFeatures.Road;
-            using var op = f.Begin(999);
+            using var op = f.Begin();
             var prompt = (RelationReviewDecision.Border)op.Resume()!;
             Equal(false, prompt.Request.Repeated); Equal(1, prompt.Request.Recipient); Equal("Border Town", prompt.Request.City);
             Equal(prompt, op.Resume()); Equal(true, f.Data.Unit(0).Flags.BorderWarned && f.Data.Unit(0).Flags.BorderIntruder);
@@ -104,9 +100,9 @@ public static partial class FoundationSuite
         foreach (int age in new[] { 0, 1, 2, 3 })
         {
             var f = new ReviewFixture(); f.Intruder(); f.World.Civilizations[1].LastContactTurn[2] = (short)(100 - age);
-            using var op = f.Begin(10); var prompt = op.Resume();
+            using var op = f.Begin(); var prompt = op.Resume();
             if (age is 1 or 2)
-            { Equal(null, prompt); Equal(7, op.Delta); Equal(0, f.Tiles.Count); }
+            { Equal(null, prompt); Equal(-2, op.Delta); Equal(0, f.Tiles.Count); }
             else
             { Equal(true, prompt is RelationReviewDecision.Border); op.Resume(0); Equal(-2, op.Delta); }
             Equal(true, op.Completed && op.KeepMarkers);
@@ -115,8 +111,8 @@ public static partial class FoundationSuite
         {
             var f = new ReviewFixture(); f.Intruder(); f.World.Civilizations[2].Treaties[1].Peace = peace;
             f.World.Diplomacy.RecentPeace[1] = true;
-            using var op = f.Begin(10); Equal(null, op.Resume()); Equal(true, op.KeepMarkers);
-            Equal(peace ? 7 : 9, op.Delta); Equal(peace ? 1 : 0, f.Notices.Count);
+            using var op = f.Begin(); Equal(null, op.Resume()); Equal(true, op.KeepMarkers);
+            Equal(peace ? -2 : 0, op.Delta); Equal(peace ? 1 : 0, f.Notices.Count);
             if (peace) { Equal(BorderNoticeKind.Terms, f.Notices.Single().Kind); }
             Equal(0, f.Tiles.Count); f.Aid.Random.RequireChoicesConsumed();
         }
@@ -147,11 +143,11 @@ public static partial class FoundationSuite
         Equal(0, skipped.Aid.Closed); skipped.Aid.Random.RequireChoicesConsumed();
     }
 
-    private static void ReviewWithdrawalAndMissingDeltaPrefix()
+    private static void ReviewWithdrawalAndZeroStart()
     {
-        foreach (bool knownDelta in new[] { false, true })
+        foreach (bool cosmeticFailure in new[] { false, true })
         {
-            var f = new ReviewFixture(); f.Intruder(true); var w = f.World;
+            var f = new ReviewFixture { FailRedraw = cosmeticFailure }; f.Intruder(true); var w = f.World;
             f.Data.AddCity(1, 1, new(20, 8));
             f.Data.Rules.Units[4] = f.Data.Rules.Units[0] with { Range = 2 };
             f.Data.AddUnit(1, 1, 4, new(11, 7));
@@ -159,10 +155,11 @@ public static partial class FoundationSuite
             f.Data.AddUnit(3, 1, 0, new(20, 8)); f.Data.Unit(3).Visibility = CivilizationSet.Only(3);
             for (int i = 0; i < 2; ++i)
             { f.Data.Unit(i).Orders = UnitOrder.Fortified; f.Data.Unit(i).Counter = 9; f.Data.Unit(i).Visibility = CivilizationSet.Only(2); }
-            using var op = f.Begin(knownDelta ? 10 : null);
+            using var op = f.Begin();
             Equal(true, ((RelationReviewDecision.Border)op.Resume()!).Request.Repeated);
-            if (knownDelta) { op.Resume(0); Equal(true, op.Completed); Equal(7, op.Delta); }
-            else { Throws<InvalidOperationException>(() => op.Resume(0)); Equal(false, op.Completed); }
+            Equal(0, op.Delta); Equal(op.Pending, op.Resume());
+            op.Resume(0); Equal(true, op.Completed); Equal(-2, op.Delta);
+            Equal((byte)48, w.Civilizations[2].Attitude[1]); Equal(cosmeticFailure ? 1 : 0, op.PresentationFailures.Count);
             for (int i = 0; i < 2; ++i)
             {
                 Equal(new MapPoint(20, 8), f.Data.Unit(i).Position); Equal(UnitOrder.None, f.Data.Unit(i).Orders);
@@ -174,7 +171,7 @@ public static partial class FoundationSuite
             Equal(1, f.Maps.Single()); Equal(1, f.Aid.Closed); f.Aid.Random.RequireChoicesConsumed();
         }
         var stranded = new ReviewFixture(); stranded.Intruder(true); stranded.Data.Unit(0).Orders = UnitOrder.Fortified;
-        using var noCity = stranded.Begin(10); noCity.Resume(); noCity.Resume(0);
+        using var noCity = stranded.Begin(); noCity.Resume(); noCity.Resume(0);
         Equal(new MapPoint(11, 7), stranded.Data.Unit(0).Position); Equal(UnitOrder.Fortified, stranded.Data.Unit(0).Orders);
         Equal(false, stranded.Data.Unit(0).Flags.BorderIntruder);
     }
@@ -188,73 +185,76 @@ public static partial class FoundationSuite
                     var f = new ReviewFixture(government == Government.Democracy ? [] : [BorderDraw("A08.border-senate", roll)]);
                     f.Intruder(true); var w = f.World; w.Civilizations[1].Government = government;
                     w.Globals.Status.Scenario = prohibit; w.Scenario.Flags.RevolutionRestriction = true;
-                    using var op = f.Begin(10); op.Resume(); op.Resume(9);
+                    using var op = f.Begin(); op.Resume(); op.Resume(9);
                     bool scandal = !prohibit && (government == Government.Democracy || government == Government.Republic && roll == 1);
                     Equal(scandal ? Government.Anarchy : government, w.Civilizations[1].Government);
                     Equal(true, w.Civilizations[1].Treaties[2].War && w.Civilizations[2].Treaties[1].War);
-                    Equal((byte)100, w.Civilizations[2].Attitude[1]); Equal(10, op.Delta);
+                    Equal((byte)100, w.Civilizations[2].Attitude[1]); Equal(1, op.Delta);
                     Equal(false, f.Data.Unit(0).Flags.BorderIntruder); Equal(1, f.Aid.Closed);
                     Equal(scandal ? 2 : 1, f.Notices.Count); Equal(BorderNoticeKind.Violate, f.Notices[^1].Kind);
                     f.Aid.Random.RequireChoicesConsumed();
                 }
         var failed = new ReviewFixture(); failed.Intruder(true); failed.World.Civilizations[1].Government = Government.Democracy;
         failed.FailNotice = BorderNoticeKind.SenateScandal;
-        using var operation = failed.Begin(10); operation.Resume(); Throws<InvalidOperationException>(() => operation.Resume(1));
+        using var operation = failed.Begin(); operation.Resume(); Throws<InvalidOperationException>(() => operation.Resume(1));
         Equal(Government.Democracy, failed.World.Civilizations[1].Government); Equal(false, failed.World.Civilizations[1].Treaties[2].War);
         Equal(true, failed.Data.Unit(0).Flags.BorderIntruder); Equal(0, failed.Aid.Closed);
         Throws<InvalidOperationException>(() => operation.Resume(0));
         var stopped = new ReviewFixture(); stopped.Intruder(true);
-        using var disposed = stopped.Begin(10); disposed.Resume(); disposed.Dispose();
+        using var disposed = stopped.Begin(); disposed.Resume(); disposed.Dispose();
         Throws<ObjectDisposedException>(() => disposed.Resume(1)); Equal(false, stopped.World.Civilizations[1].Treaties[2].War);
     }
 
     private static void ReviewAttitudeArithmetic()
     {
-        static int Delta(int seed, Action<ReviewFixture> configure)
+        static int Delta(Action<ReviewFixture> configure)
         {
             var f = new ReviewFixture(); f.World.Civilizations[2].Treaties[1].Peace = false;
             f.World.Civilizations[2].UnitsActive[UnitTypeIds.NuclearMissile] = 1;
-            configure(f); using var op = f.Begin(seed); op.Resume(); Equal(true, op.Completed);
-            f.Aid.Random.RequireChoicesConsumed(); return op.Delta!.Value;
+            configure(f); using var op = f.Begin(); op.Resume(); Equal(true, op.Completed);
+            f.Aid.Random.RequireChoicesConsumed(); return op.Delta;
         }
-        Equal(10, Delta(10, _ => { }));
-        Equal(9, Delta(10, f => f.World.Civilizations[2].UnitsActive[UnitTypeIds.NuclearMissile] = 0));
-        Equal(9, Delta(10, f => f.World.Globals.PowerRank[2] = 6)); // -3/2 truncates toward zero.
-        Equal(8, Delta(10, f => f.World.Globals.Turn = 201));
+        Equal(0, Delta(_ => { }));
+        Equal(0, Delta(f => f.World.Civilizations[2].UnitsActive[UnitTypeIds.NuclearMissile] = 0));
+        Equal(-1, Delta(f => f.World.Globals.PowerRank[2] = 6)); // -3/2 truncates toward zero.
+        Equal(-2, Delta(f => f.World.Globals.Turn = 201));
         foreach (bool distrusted in new[] { false, true })
         {
-            Equal(distrusted ? 12 : 11, Delta(10, f =>
+            Equal(distrusted ? 2 : 1, Delta(f =>
             {
                 f.World.Globals.Turn = 201; f.World.Globals.Difficulty = Difficulty.King;
                 f.World.Globals.PowerRank[1] = f.World.Globals.PowerRank[2] = 7;
                 f.World.Civilizations[1].CityCount = 4; f.World.Civilizations[1].Reputation = (byte)(distrusted ? 2 : 0);
             }));
         }
-        Equal(6, Delta(10, f => f.World.Globals.Turn = 400));
-        Equal(9, Delta(10, f => { f.World.Globals.Turn = 400; f.World.Globals.WonderCity[WonderIds.Apollo] = -2; }));
-        Equal(7, Delta(10, f => { f.World.Civilizations[2].MilitaryStrength = 10; f.World.Civilizations[1].MilitaryStrength = 50; }));
-        Equal(10, Delta(10, f =>
+        Equal(-4, Delta(f => f.World.Globals.Turn = 400));
+        Equal(-1, Delta(f => { f.World.Globals.Turn = 400; f.World.Globals.WonderCity[WonderIds.Apollo] = -2; }));
+        Equal(-3, Delta(f => { f.World.Civilizations[2].MilitaryStrength = 10; f.World.Civilizations[1].MilitaryStrength = 50; }));
+        Equal(0, Delta(f =>
         {
             f.World.Civilizations[2].MilitaryStrength = 10; f.World.Civilizations[1].MilitaryStrength = 50;
             f.World.Globals.Status.AiCoordination = true; f.World.Civilizations[1].Reputation = 1;
         }));
-        Equal(12, Delta(10, f => f.World.Civilizations[2].MilitaryStrength = 41));
-        Equal(8, Delta(10, f => { f.World.Civilizations[1].UnitsActive[UnitTypeIds.NuclearMissile] = 1; f.World.Civilizations[2].UnitsActive[UnitTypeIds.NuclearMissile] = 0; }));
-        Equal(1, Delta(2, f => { f.World.Civilizations[1].UnitsActive[UnitTypeIds.NuclearMissile] = 1; f.World.Civilizations[2].UnitsActive[UnitTypeIds.NuclearMissile] = 0; }));
-        Equal(14, Delta(10, f =>
+        Equal(2, Delta(f => f.World.Civilizations[2].MilitaryStrength = 41));
+        Equal(-1, Delta(f => { f.World.Civilizations[1].UnitsActive[UnitTypeIds.NuclearMissile] = 1; f.World.Civilizations[2].UnitsActive[UnitTypeIds.NuclearMissile] = 0; }));
+        Equal(4, Delta(f =>
         {
             f.World.Civilizations[2].Treaties[1].Alliance = true; f.World.Civilizations[2].Gold = 0;
             f.World.Civilizations[1].Gold = 1; f.World.Civilizations[1].NumAdvances = 20;
         }));
-        foreach (int wonder in new[] { WonderIds.GreatWall, WonderIds.UnitedNations })
+        foreach (int wonder in new[] { WonderIds.GreatWall, WonderIds.UnitedNations, WonderIds.EiffelTower })
         {
-            void Build(ReviewFixture f) { f.Data.AddCity(0, 1, new(20, 8)); f.World.Globals.WonderCity[wonder] = 0; }
-            Equal(5, Delta(10, Build)); Equal(-1, Delta(0, Build));
+            foreach (bool aggressive in new[] { false, true })
+            {
+                Equal(aggressive ? wonder == WonderIds.EiffelTower ? 1 : 3 : -1, Delta(f =>
+                {
+                    f.Data.AddCity(0, 1, new(20, 8)); f.World.Globals.WonderCity[wonder] = 0;
+                    f.Data.Process.Rules.Leaders[2].Attack = (sbyte)(aggressive ? 2 : 0);
+                }));
+            }
         }
-        void Eiffel(ReviewFixture f) { f.Data.AddCity(0, 1, new(20, 8)); f.World.Globals.WonderCity[WonderIds.EiffelTower] = 0; }
-        Equal(3, Delta(10, Eiffel)); Equal(-1, Delta(1, Eiffel));
-        Equal(-2147483646, Delta(int.MaxValue, f => f.Data.Process.Rules.Leaders[2].Attack = 1));
-        Equal(0, Delta(-10, f => f.World.Civilizations[2].Treaties[1].War = true));
+        Equal(-2, Delta(f => f.Data.Process.Rules.Leaders[2].Attack = -128));
+        Equal(0, Delta(f => { f.World.Civilizations[2].Treaties[1].War = true; f.Data.Process.Rules.Leaders[2].Attack = -1; }));
     }
 
     private static void ReviewTurnPrivateBorder()
@@ -285,7 +285,7 @@ public static partial class FoundationSuite
                 Equal(false, actor.Reply(prompt, 0).Accepted);
                 if (cancel) { Equal(true, human.Cancel(command).Accepted); }
                 else { Equal(true, human.Reply(prompt, 0).Accepted); }
-                runtime.AdvanceOne(); Equal(repeated ? CommandStatus.Failed : CommandStatus.Completed, RequiredResult(actor, command).Status);
+                runtime.AdvanceOne(); Equal(CommandStatus.Completed, RequiredResult(actor, command).Status);
                 Equal(false, effects.Calls.Any(c => c.StartsWith("review/") || c.StartsWith("seek/")));
                 Equal(!repeated, f.Data.Unit(0).Flags.BorderIntruder);
                 Equal(repeated ? new MapPoint(20, 8) : new MapPoint(11, 7), f.Data.Unit(0).Position);

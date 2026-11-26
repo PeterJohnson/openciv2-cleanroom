@@ -917,11 +917,13 @@ U02 foreign-unit groups cover ordered amphibious/submarine/diplomat/zero-attack
 and aircraft gates, signed-range aggregates, full civilization bits and private
 fatigue decisions. Expulsion cases use actual nearest-city/Palace selection,
 cargo lift/return, visibility clearing, attitude sampling and directed race treaty
-changes. They cover strict ties, negative sizes, suppressed autoplay input,
+changes. They cover strict ties, negative sizes, default autoplay expulsion,
 retained city text, role changes across a decision, cosmetic failures and terminal
 semantic/random failures. Combat joins verify actual losses and promotion,
 charge-before-permission, no-execute result inversion and common-finish routing
 to the origin. Runtime cases retain private expulsion/fatigue/attack decisions.
+The joined dispatcher repair case also covers earlier landfall replies 0, 1 and 2
+without reusing them as expulsion choices, preserving normal cleanup and movement.
 These tests cover the foreign-unit phase; full movement dispatch, common finish,
 cleanup and desktop input acceptance remain open.
 
@@ -1341,11 +1343,12 @@ bounds gates, including a city-marked fallback tile, and verify no transfers on
 flat or cylindrical maps. V04 and war-ally Session cases now use the actual aid
 scan instead of a gameplay callback. Full relation review and audience remain open.
 
-A08 relation-review cases cover missing/supplied attitude deltas, final no-contact
-resolution, border marker retention/cleanup, first warnings, recent peace/contact
-gates, emissary refusal/acceptance, bilateral intrusion flags, actual withdrawal
-and missing-delta failures after relocation, senate draws and Anarchy/war effects.
-Arithmetic cases distinguish signed division from shifts and test wrapped scores,
+A08 relation-review cases cover the per-call zero-start repair, final no-contact
+overwrite, border marker retention/cleanup, first warnings, recent peace/contact
+gates, emissary refusal/acceptance, bilateral intrusion flags, actual withdrawal,
+retained decisions, senate draws and Anarchy/war effects. Joined diplomacy turns
+now complete after repeated violations and no-intrusion reviews.
+Arithmetic cases distinguish signed division from shifts and test signed scores,
 wonder transforms, race/rank gates, nuclear pressure and AI-coordination behavior.
 The V04/Session case uses actual review, military aid and war-ally policies and
 checks private warning routing and cancellation. Full audiences and generated
@@ -1559,7 +1562,8 @@ nested elimination decisions before census completion or finance, without creati
 an AI participant. Explicit financial cases recheck live gates after population
 acknowledgment and retain milestone/preview effects on cancellation or failure.
 Private/stale replies and disposal at each stage preserve ordering. The lifecycle
-case excludes A08's recorded missing incoming-delta path; that gap remains open.
+case predates the A08 zero-start repair; the relation-review and contact-turn
+families now exercise that production continuation.
 
 F04 autosave cases cover each rotation residue, CP1252 byte-prefix names, local
 civilization gating within directory scope, retained ordinary-writer effects and
