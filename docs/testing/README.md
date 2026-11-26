@@ -121,6 +121,15 @@ and required reports. These checks include command admission, private replies,
 queued phase changes and retained effects without substituting gameplay children.
 Remaining advisor views, desktop binding and complete generated games stay open.
 
+P07 advisor preparation cases cover stored signed city yields/custom production
+costs, one-time mood requests and all-owned-city C03, stable global Top Cities
+ranking, disorder-specific Trade/Science sums and research estimates, actual C08
+upkeep, stored military census/custom abilities, directed embassy and active-wonder
+loss disclosure, and destroyed/unknown wonder locations. Private immutable reads
+preserve revisions and RNG; preparation, failure and session end enforce report
+lifetimes. These shared command cases do not claim desktop panels or complete
+P07 coverage; demographics and remaining report interactions are still open.
+
 P07 embassy cases execute actual A08 appraisal, preserving directed stored
 attitudes, nuclear/incident/mercenary effects, aggression-counter boundaries,
 retained declarations and reached government changes. Immutable report facts

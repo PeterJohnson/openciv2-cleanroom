@@ -7086,6 +7086,36 @@
         "V08.session-quit-retire",
         "V08.session-report-commands"
       ]
+    },
+    {
+      "id": "advisor-report-preparation",
+      "contract": "P07 required layout-independent preparation and \u00a7\u00a73\u20134,6\u20138,11 city/attitude/top-city/military/trade/science/wonder facts; C03/C08/V03 owning calculations",
+      "publicSurface": "AdvisorReports.Prepare, advisor.prepare, immutable AdvisorReport models and IPlayerClient.ObserveAdvisor",
+      "review": "Actual shared-session preparation uses stored city values for Status/Trade/Science, consumes AttitudeDirty and runs full C03 for all owned Republic/Democracy cities, and preserves required global Top Cities/wonder information and military intelligence predicates. Models retain identities, signed custom values, stored counts, upkeep and distinct Trade/Science estimate rules. Pure reads are private and immutable, invalidated by gameplay publication and session end. Shared tests exercise actual gameplay services, admission, cancellation, required failure prefixes, disclosure and retained report lifetime. Demographics, remaining report interactions, desktop bindings and generated-game M4 acceptance remain open; browser and cross-platform execution remain deferred.",
+      "status": "partial",
+      "sources": [
+        "src/OpenCiv2.Contracts/AdvisorReports.cs",
+        "src/OpenCiv2.Contracts/Clients.cs",
+        "src/OpenCiv2.Core/AdvisorReports.cs",
+        "src/OpenCiv2.Session/AdvisorReportPublication.cs",
+        "src/OpenCiv2.Session/RuntimeState.cs",
+        "src/OpenCiv2.Session/SessionRuntime.cs",
+        "src/OpenCiv2.Session/SinglePlayerSession.Advisors.cs",
+        "src/OpenCiv2.Session/SinglePlayerSession.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.FoundationCases/AdvisorReportCases.cs"
+      ],
+      "sharedGroups": [
+        "P07.advisor-admission-failure-lifetime",
+        "P07.advisor-attitude-preparation",
+        "P07.advisor-city-status",
+        "P07.advisor-military",
+        "P07.advisor-science",
+        "P07.advisor-top-cities",
+        "P07.advisor-trade",
+        "P07.advisor-wonders"
+      ]
     }
   ]
 }

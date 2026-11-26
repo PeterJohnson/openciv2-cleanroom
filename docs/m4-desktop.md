@@ -9522,3 +9522,45 @@ changed; browser and cross-platform execution remain deferred.
 | --- | --- |
 | `m4-civ-commands-native.json` | `752ad81fb514bc6ba468b9433279b3c0c019430335aca8b3bac46cb6c38ee72b` |
 | `m4-civ-commands-identity.json` | `3e424780a4fc13ef815903d6d126a1df8dcb6d312ce1a44c4549ebc194440fb3` |
+
+## Prepare shared advisor reports independently of rendering
+
+`AdvisorReports` now prepares P07 City Status, Attitudes, Top Cities, military
+census/losses, Trade, Science and Wonders as immutable Contracts models.
+`advisor.prepare` performs this work in the general session command lane;
+`IPlayerClient.ObserveAdvisor` reads only the current observer's published report.
+Gameplay publication and session end invalidate prepared reports. Retained models
+remain immutable, so repainting, sorting or pagination performs no game work.
+
+Status preserves stored signed yields and configured production costs without
+C03. Attitudes consumes the refresh request once and, for Republic/Democracy,
+runs actual full C03 over every live owned city in ascending slot order. Top
+Cities ranks all live cities using the specified strict comparison and five-city
+limit; wonder information includes destroyed and backed unknown locations.
+Military reports use stored census/loss counts, signed custom statistics and
+the prescribed directed embassy/active-wonder disclosure, without an alive gate.
+Trade uses actual C08 upkeep and excludes disorder income; Science includes that
+stored science. Both use actual V03 cost, with their distinct estimate arithmetic.
+
+Eight shared groups cover those differences, custom content, signed values,
+stable ties, private immutable reads, RNG/revision preservation, phase admission,
+queued cancellation, consumed mood requests and calculation-failure prefixes.
+These are specification-derived integration checks, not original-game evidence.
+
+Demographics and remaining report interactions, desktop panels/bindings, general
+phase observations/replay, generated setup/load, complete human/AI games, full M4
+acceptance families and initial Lua extensions remain open. P07's Foreign Minister
+option mapping remains deferred. Browser and cross-platform work remain deferred;
+M4 remains active.
+
+Root/App formatting and verification passed. Both Release builds completed with
+zero warnings/errors. Native tests passed **2047/2049**, with the two existing
+platform/audio skips. All **2012 shared groups** passed across **235 coverage
+families**; compiled identity verified **997 inputs**. The 43-project graph,
+eight identity tests and three coverage tests passed. No Lua or widget behavior
+changed; browser and cross-platform execution remain deferred.
+
+| Receipt under `build/test-results/` | SHA-256 |
+| --- | --- |
+| `m4-advisors-native.json` | `8c261c7a5139fd889e9f81eeabed511c20d221573fb0bf0179527787e01482bc` |
+| `m4-advisors-identity.json` | `e565a3181a4b1e85e700254e123fa36eee0fa76730e040d24831f8f3fa64a519` |

@@ -106,6 +106,7 @@ internal sealed class RuntimeState(ProcessContext process, RuntimeId identity)
     public Queue<Work> Ready { get; } = new();
     public Dictionary<CivilizationSlot, PlayerNoticeHistory> Notices { get; } = new();
     public Dictionary<CityTarget, PreparedCityReport> CityReports { get; } = new();
+    public Dictionary<(CivilizationSlot, AdvisorKind), PreparedAdvisorReport> AdvisorReports { get; } = new();
     public List<RoutedRequest> Requests { get; } = [];
     public List<RoutedReply> Replies { get; } = [];
     public Dictionary<(ConnectionId, CommandCorrelation), CommandId> Received { get; } = new();
@@ -161,6 +162,7 @@ internal sealed class RuntimeState(ProcessContext process, RuntimeId identity)
 
         ++Revision;
         CityReports.Clear();
+        AdvisorReports.Clear();
     }
 
     /// <summary>

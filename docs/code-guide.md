@@ -375,6 +375,16 @@ flow. Reports use the session's selected content, and spaceship launch uses its
 actual `Cities.Spaceship` service. All commands recheck the local input phase and
 retain their private decisions through the common player outcome tail.
 
+`Core/AdvisorReports` explicitly prepares P07 city status/attitudes, Top Cities,
+military census/losses, trade, science and wonders. It uses actual C03, C08 and
+V03 operations where specified; stored-value reports never run C03. Attitudes
+consume the refresh request once and refresh every owned city for Republic or
+Democracy. `advisor.prepare` publishes an immutable Contracts report through
+`AdvisorReportPublication`; `IPlayerClient.ObserveAdvisor` reads only that
+observer's prepared model. Publication and session end invalidate cached reports.
+Views may sort, page or repaint retained models without repeating gameplay work.
+Demographics, remaining report interactions and desktop view binding remain open.
+
 `BuildingMaintenance` owns C08's quote and ordered payment/forced-loss pass.
 The desktop city turn calls it through `CityHumanMaintenance` after research and
 actual pollution/meltdown. The wrapper tests the captured owner's current human

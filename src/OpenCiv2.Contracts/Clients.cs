@@ -44,6 +44,10 @@ public interface IPlayerClient
     /// game change until city.prepare prepares the current revision again.</summary>
     PreparedCityReport? ObserveCity(CityTarget city) => null;
 
+    /// <summary>Reads an explicitly prepared, private advisor report at the current published
+    /// revision. Returns null until advisor.prepare runs, or after a published gameplay change.</summary>
+    PreparedAdvisorReport? ObserveAdvisor(AdvisorKind kind) => null;
+
     /// <summary>Returns this observer's recent informational notices without consuming another controller's view.</summary>
     PlayerNotices? ObserveNotices() => null;
 

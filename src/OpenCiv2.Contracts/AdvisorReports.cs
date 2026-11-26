@@ -1,0 +1,53 @@
+using OpenCiv2.Base;
+
+namespace OpenCiv2.Contracts;
+
+public enum AdvisorKind { CityStatus, Attitudes, TopCities, Military, MilitaryLosses, Trade, Science, Wonders }
+public enum CityAttitude { Ordinary, Content, Unhappy }
+public enum MilitaryAbility
+{
+    AirToAir, Air, SeeTwo, IgnoreZonesOfControl, IgnoreWalls, Amphibious, CarryMissiles,
+    CarryAircraft, Paradrop, Alpine, AntiHorseDefense, AntiAirDefense, CoastBound,
+    FundamentalismFreeSupport, SubmarineCharacteristics
+}
+public sealed record AdvisorHeading(CivilizationSlot Actor, string Civilization, string RulerTitle,
+    string Ruler, string Government, int Year);
+/// <summary>P07 owned report facts. Explicit preparation may calculate gameplay; reading,
+/// sorting or rendering this immutable model never does.</summary>
+public abstract record AdvisorReport(AdvisorHeading Heading)
+{
+    public abstract AdvisorKind Kind { get; }
+}
+public sealed record CityStatusRow(CityTarget City, string Name, int Food, int Shields, int Trade,
+    int Production, string ProductionName, int ShieldStock, int ShieldCost);
+public sealed record CityStatusReport(AdvisorHeading Heading, OwnedList<CityStatusRow> Cities) : AdvisorReport(Heading)
+{ public override AdvisorKind Kind => AdvisorKind.CityStatus; }
+public sealed record CityAttitudeRow(CityTarget City, CivilizationSlot Owner, string Name, int Size,
+    CityAttitude Attitude, int Happy, int Ordinary, int Unhappy, OwnedList<int> Specialists);
+public sealed record CityAttitudesReport(AdvisorHeading Heading, OwnedList<CityAttitudeRow> Cities) : AdvisorReport(Heading)
+{ public override AdvisorKind Kind => AdvisorKind.Attitudes; }
+public sealed record TopCityRow(CityAttitudeRow City, int Score, OwnedList<int> Wonders);
+public sealed record TopCitiesReport(AdvisorHeading Heading, OwnedList<TopCityRow> Cities) : AdvisorReport(Heading)
+{ public override AdvisorKind Kind => AdvisorKind.TopCities; }
+public sealed record MilitaryUnitRow(int Type, string Name, int Attack, int Defense, int Movement,
+    int HitPoints, int Firepower, int Capacity, OwnedList<MilitaryAbility> Abilities, int Owned, int InProduction);
+public sealed record MilitaryReport(AdvisorHeading Heading, OwnedList<MilitaryUnitRow> Units) : AdvisorReport(Heading)
+{ public override AdvisorKind Kind => AdvisorKind.Military; }
+public sealed record CivilizationLoss(CivilizationSlot Civilization, string Name, int Count);
+public sealed record MilitaryLossRow(int Type, string Name, OwnedList<CivilizationLoss> Losses);
+public sealed record MilitaryLossReport(AdvisorHeading Heading, OwnedList<MilitaryLossRow> Units) : AdvisorReport(Heading)
+{ public override AdvisorKind Kind => AdvisorKind.MilitaryLosses; }
+public sealed record TradeCityRow(CityTarget City, string Name, bool Disorder, int? Tax, int? Science);
+public sealed record TradeBuildingRow(int Building, string Name, int Count, int Upkeep);
+public sealed record TradeAdvisorReport(AdvisorHeading Heading, OwnedList<TradeCityRow> Cities,
+    OwnedList<TradeBuildingRow> Buildings, int Tax, int Science, int Upkeep, int ResearchTurns) : AdvisorReport(Heading)
+{ public override AdvisorKind Kind => AdvisorKind.Trade; }
+public sealed record ScienceAdvanceRow(int Advance, string Name, int Category, int Epoch, bool FirstDiscoverer);
+public sealed record ScienceAdvisorReport(AdvisorHeading Heading, int? Research, string? ResearchName,
+    int Cost, int Progress, int Science, int? ResearchTurns, OwnedList<ScienceAdvanceRow> Advances) : AdvisorReport(Heading)
+{ public override AdvisorKind Kind => AdvisorKind.Science; }
+public sealed record WonderReportRow(int Wonder, int Era, string Name, bool Destroyed, CitySlot? Location,
+    string? CityName, CivilizationSlot Owner, string OwnerAdjective);
+public sealed record WondersReport(AdvisorHeading Heading, OwnedList<WonderReportRow> Wonders) : AdvisorReport(Heading)
+{ public override AdvisorKind Kind => AdvisorKind.Wonders; }
+public sealed record PreparedAdvisorReport(LiveObservation Observation, AdvisorReport Report);

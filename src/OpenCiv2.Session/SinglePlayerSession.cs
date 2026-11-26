@@ -99,6 +99,7 @@ public sealed partial class SinglePlayerSession : IDisposable
         RegisterUnitCommands(inputs, recipient, hall);
         RegisterCityCommands(recipient, hall, content.WonderRestrictions);
         RegisterCivilizationCommands(preferences, rateChoices, hall, recipient, content);
+        RegisterAdvisorCommands();
         runtime.EnableLocalPlay(authoredProjection: false);
         runtime.BeginClientSession(random, presentationRandom);
         rounds = new(runtime, Global, Gameplay, Civilization, Units, random, content.Starts, inputs, hall,
