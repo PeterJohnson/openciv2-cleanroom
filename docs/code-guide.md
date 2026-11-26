@@ -350,6 +350,13 @@ and private notices. `Paradrop.BeginPlayer` shares `Enter`'s entry checks with
 the actual target operation without changing cursor state. Direct `Begin` keeps
 AI target semantics. Both paths share capture and revelation continuations.
 
+`SinglePlayerSession.Cities` binds full production selection, direct changes,
+purchases, sales and explicit advice/automation to `PlayerProductionOperation`.
+The adapter retains actual C06 transactions and the opening switch snapshot
+across private decisions. A02 advice is an explicit mutating operation; polling
+does not repeat it. Automation uses the selected content's city preferences and
+the actual chooser. City commands share the player-command outcome tail.
+
 `BuildingMaintenance` owns C08's quote and ordered payment/forced-loss pass.
 The desktop city turn calls it through `CityHumanMaintenance` after research and
 actual pollution/meltdown. The wrapper tests the captured owner's current human

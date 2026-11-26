@@ -1,0 +1,178 @@
+using OpenCiv2.Base;
+using OpenCiv2.Contracts;
+using OpenCiv2.Core.Ai;
+using OpenCiv2.Core.City;
+using OpenCiv2.Core.State;
+
+namespace OpenCiv2.Session;
+
+public enum PlayerProductionAction { Choose, Set, Buy, Sell, Advice, Automate }
+
+/// <summary>C06 player transactions over the shared actual economy/production/A02 graph.
+/// The caller admits the city and input phase. Selection owns one opening stock snapshot;
+/// retained confirmation uses the actual PlayerProduction transaction and semantic target.</summary>
+public sealed class PlayerProductionOperation(SinglePlayerGameplay gameplay, CityTarget city,
+    PlayerProductionAction action, int operand, Func<int, ParticipantId> recipient,
+    WonderBuildRestrictions? restrictions = null) : IContinuation, IPlayerProductionEffects
+{
+    private PlayerProduction? service;
+    private PlayerProduction.Purchase? purchase;
+    private PlayerProduction.Sale? sale;
+    private PlayerProduction.Change? change;
+    private IReadOnlyList<ProductionOption>? options;
+    private InteractionSpec? decision;
+    private OperationStep? completed;
+    private OperationContext? current;
+    private bool started, choosing, faulted, disposed;
+    private OperationContext Current => current ?? throw new InvalidOperationException("No active player production operation");
+    private GameState World => Current.World;
+    private bool Live => World.Entities.Cities.Live(city.Slot) && World.Entities.Cities.At(city.Slot).Token == city.Token;
+    private OwnedList<NamedValue> CityValue => new([new("city", new CommandValue.City(city))]);
+
+    public OperationStep Resume(OperationContext context, OperationInput input)
+    {
+        ObjectDisposedException.ThrowIf(disposed, this);
+        if (faulted)
+        { throw new InvalidOperationException("Failed player production cannot resume"); }
+        if (completed is not null)
+        { return completed; }
+        current = context;
+        try
+        {
+            if (input.Kind is OperationInputKind.Cancel or OperationInputKind.Timeout)
+            {
+                purchase?.Complete(false);
+                sale?.Complete(false);
+                change?.Complete(false);
+                return Finish(false);
+            }
+            if (!started)
+            {
+                started = true;
+                if (!Live)
+                { return Fail("city_not_available"); }
+                service = new(World, context.Process.Rules.Definitions, gameplay.Economy, gameplay.Production, this);
+                if (action == PlayerProductionAction.Buy)
+                { return BeginPurchase(); }
+                if (action == PlayerProductionAction.Sell)
+                { return BeginSale(); }
+                if (action == PlayerProductionAction.Advice)
+                {
+                    var recommendation = Advice();
+                    context.Publish();
+                    return completed = new(Result: recommendation);
+                }
+                gameplay.Economy.Calculate(city.Slot, false);
+                gameplay.Production.SaveBuildState(city.Slot);
+                if (World.Globals.GameOptions.Advice)
+                { Advice(); }
+                if (action == PlayerProductionAction.Automate)
+                {
+                    ref var record = ref World.Entities.Cities.At(city.Slot);
+                    record.Flags.Autobuild = true;
+                    record.Flags.UnitsOnlyAutomation = operand == 1;
+                    record.Flags.ImprovementsOnlyAutomation = operand == 2;
+                    gameplay.Production.Set(city.Slot, 99);
+                    context.Effect("city.production.automated", CityValue);
+                    return Finish(true);
+                }
+                options = gameplay.Production.Options(city.Slot, restrictions);
+                if (action == PlayerProductionAction.Set)
+                { return BeginChange(operand); }
+                if (options.Count == 0)
+                { return Fail("production_not_available"); }
+                choosing = true;
+                decision = new("Choose production for " + World.Entities.Cities.At(city.Slot).Name,
+                    recipient(World.Entities.Cities.At(city.Slot).Owner.Value), new CommandValue.City(city), new(options.Select(o => o.Item)))
+                {
+                    Options = new(options.Select(o => new InteractionOption(o.Item, o.Name,
+                        $"{o.Turns} turns · {o.Stock} shields" + (o.ExpiredWonder ? " · Expired wonder" : ""))))
+                };
+                context.Publish();
+                return new(CommandStatus.AwaitingInteraction, Interaction: decision);
+            }
+            if (input.Kind != OperationInputKind.Choice)
+            { return new(CommandStatus.AwaitingInteraction, Interaction: decision); }
+            if (choosing)
+            {
+                choosing = false;
+                if (!Live)
+                { return Fail("city_not_available"); }
+                return BeginChange(input.Choice ?? throw new InvalidOperationException("Missing production choice"));
+            }
+            bool accepted = input.Choice == 1;
+            return Finish(change is not null ? change.Complete(accepted)
+                : sale is not null ? sale.Complete(accepted) : purchase!.Complete(accepted));
+        }
+        catch { faulted = true; context.Publish(); throw; }
+        finally { current = null; }
+    }
+    private OwnedList<NamedValue> Advice()
+    {
+        var unit = new ProductionRecommendation();
+        var building = new ProductionRecommendation();
+        int choice = gameplay.ProductionChoice.Choose(city.Slot,
+            FormattableString.Invariant($"production/{Current.Correlation.Session.Value}/{Current.Correlation.Command.Value}/advice"), unit, building);
+        var result = new OwnedList<NamedValue>([.. CityValue,
+            new("choice", new CommandValue.Integer(choice)), new("unit", new CommandValue.Integer(unit.Value)),
+            new("building", new CommandValue.Integer(building.Value))]);
+        Current.Effect("city.production.advice", result);
+        return result;
+    }
+    private OperationStep BeginChange(int item)
+    {
+        if (!options!.Any(o => o.Item == item))
+        { return Fail("production_not_available"); }
+        change = service!.BeginChange(city.Slot, item);
+        if (change is null)
+        { return Fail("production_not_available"); }
+        var quote = change.Quote;
+        if (!quote.ConfirmationRequired)
+        { return Finish(change.Complete(true)); }
+        return Ask($"Change {quote.PreviousName} to {quote.Name}? The {quote.PenaltyPercent}% category penalty leaves {quote.Stock} shields.",
+            quote.Owner, "Change production");
+    }
+    private OperationStep BeginPurchase()
+    {
+        purchase = service!.BeginPurchase(city.Slot);
+        if (purchase is null)
+        { return Fail("purchase_not_available"); }
+        var quote = purchase.Quote;
+        string prompt = quote.Availability switch
+        {
+            ProductionPurchaseAvailability.Disorder => "Units cannot be purchased while this city is in disorder.",
+            ProductionPurchaseAvailability.InsufficientFunds => $"Buying {quote.Name} costs {quote.Price} gold; treasury has {quote.Treasury}.",
+            _ => $"Buy shields for {quote.Name} for {quote.Price} gold? Treasury: {quote.Treasury}. Production completes during the city turn."
+        };
+        return Ask(prompt, quote.Owner, "Buy shields", quote.Availability == ProductionPurchaseAvailability.Available);
+    }
+    private OperationStep BeginSale()
+    {
+        sale = service!.BeginSale(city.Slot, operand);
+        if (sale is null)
+        { return Fail("sale_not_available"); }
+        return Ask($"Sell {sale.Quote.Name} for {sale.Quote.Price} gold?", World.Entities.Cities.At(city.Slot).Owner.Value, "Sell improvement");
+    }
+    private OperationStep Ask(string text, int owner, string accept, bool permitted = true)
+    {
+        decision = new(text, recipient(owner), new CommandValue.City(city), new(permitted ? [0, 1] : [0]))
+        { Options = new(permitted ? [new(0, "Cancel"), new(1, accept)] : new InteractionOption[] { new(0, "Close") }) };
+        Current.Publish();
+        return new(CommandStatus.AwaitingInteraction, Interaction: decision);
+    }
+    private OperationStep Finish(bool accepted)
+    { Current.Publish(); return completed = new(accepted ? CommandStatus.Completed : CommandStatus.Cancelled, CityValue, accepted ? "" : "cancelled"); }
+    private OperationStep Fail(string code)
+    { Current.Publish(); return completed = new(CommandStatus.Failed, Code: code); }
+    public void Sound(ProductionTransactionSound sound) => Current.Effect("city.transaction_sound",
+        new([new("sound", new CommandValue.Text(sound.ToString()))]));
+    public void SaleDenied(CityTarget target, ProductionSaleDenial reason) => Current.Effect("city.sale_denied",
+        new([new("city", new CommandValue.City(target)), new("reason", new CommandValue.Text(reason.ToString()))]));
+    public void Purchased(ProductionPurchaseQuote quote) => Current.Effect("city.production_bought",
+        new([new("city", new CommandValue.City(quote.City)), new("price", new CommandValue.Integer(quote.Price))]));
+    public void Sold(ProductionSaleQuote quote) => Current.Effect("city.improvement_sold",
+        new([new("city", new CommandValue.City(quote.City)), new("improvement", new CommandValue.Integer(quote.Improvement)),
+            new("price", new CommandValue.Integer(quote.Price))]));
+    public void Changed(ProductionChangeQuote quote, bool accepted) => Current.Effect(accepted ? "city.production" : "city.production_rejected", CityValue);
+    public void Dispose() => disposed = true;
+}

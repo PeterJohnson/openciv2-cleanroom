@@ -7001,6 +7001,33 @@
         "U05.session-paradrop-landing",
         "U05.session-unload"
       ]
+    },
+    {
+      "id": "session-city-production",
+      "contract": "C06 player selection, purchase, sale, switch snapshots and A02 advice/automation; P05 owned-city command scope",
+      "publicSurface": "SinglePlayerSession city production commands and PlayerProductionOperation",
+      "review": "Owned-city commands use actual shared economy, eligibility, transactions and A02 chooser. Selection retains opening stock across private switching confirmation; purchases fill shields without creating an item until actual city upkeep; sale and refusal effects preserve their ordering. Advice executes once per preparation and automation keeps human control. Private replies, cancellation, stale identity, queued ownership changes, insufficient funds, selected semantic scenario restrictions and effect-failure payment prefixes are covered. General desktop city windows, worker commands, generated games and full M4 acceptance remain open. Browser/cross-platform execution is deferred.",
+      "status": "partial",
+      "sources": [
+        "src/OpenCiv2.Core/City/PlayerProduction.cs",
+        "src/OpenCiv2.Core/City/ProductionOrders.cs",
+        "src/OpenCiv2.Session/PlayerProductionOperation.cs",
+        "src/OpenCiv2.Session/SinglePlayerSession.Cities.cs",
+        "src/OpenCiv2.Session/SinglePlayerSession.Units.cs",
+        "src/OpenCiv2.Session/SinglePlayerSession.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.FoundationCases/SessionProductionCases.cs"
+      ],
+      "sharedGroups": [
+        "C06.player-production-adapter-failure",
+        "C06.session-advice-automation",
+        "C06.session-production-admission",
+        "C06.session-production-scenario",
+        "C06.session-production-selection",
+        "C06.session-purchase-turn",
+        "C06.session-sale"
+      ]
     }
   ]
 }

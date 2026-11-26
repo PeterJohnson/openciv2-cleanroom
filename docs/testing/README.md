@@ -97,6 +97,13 @@ without movement exhaustion, and actual treaty/capture windows. The player entry
 path avoids cursor callbacks; AI/direct target semantics remain separate. Desktop
 targeting/menu binding and generated-game transport/air acceptance remain open.
 
+Shared city-production cases cover full eligibility lists, retained switch stock
+and counters, private confirmation/cancellation, purchases followed by actual
+human upkeep, sale refusals, explicit A02 advice and all automation modes. They
+also exercise ownership/token admission, queued ownership changes, insufficient
+funds and a presentation failure after committed payment. Desktop city windows,
+worker commands and generated-game acceptance remain open.
+
 P07 embassy cases execute actual A08 appraisal, preserving directed stored
 attitudes, nuclear/incident/mercenary effects, aggression-counter boundaries,
 retained declarations and reached government changes. Immutable report facts

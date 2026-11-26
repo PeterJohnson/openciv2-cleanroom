@@ -9396,3 +9396,41 @@ changed; browser and cross-platform execution remain deferred.
 | --- | --- |
 | `m4-session-air-native.json` | `b80b24fd7f05f873fb46f0ef2dc914a6c63f5af7d340e390804b5e75d16f12f6` |
 | `m4-session-air-identity.json` | `209ac5e24ad172ab85400d563915406d8a5069dd3f7e3a0ef137d9d14de869a6` |
+
+## Bind player city production to the shared session
+
+The shared session now registers full production selection and direct changes,
+purchases, sales, explicit advice and three automation modes. These commands use
+the actual C06 economy, eligibility and retained transaction services. Selection
+owns an opening stock snapshot across its private penalty confirmation; accepted
+changes preserve counters and rejected changes retain cleared automation flags.
+Purchases fill shields immediately and complete through the following city turn.
+
+Advice runs the real A02 chooser once per preparation, including its gameplay
+effects. Polling retained results does not repeat it. Automation uses the selected
+content's city preferences and preserves human control. Semantic scenario wonder
+restrictions reach the full production list; their classic-file bit mapping
+remains an open contract question. Untimed dialogs require explicit replies.
+
+Seven shared groups cover these joined paths, private replies/cancellation,
+ownership and token admission, queued ownership changes, insufficient funds,
+scenario eligibility and an effect failure after payment that cannot debit twice.
+These are specification-derived integration checks, not original-game captures.
+
+Worker/specialist commands, city windows, remaining civilization/report commands,
+general views/replay, generated setup/load and desktop binding, complete human/AI
+games, full M4 acceptance families and initial Lua extensions remain open. P07's
+Foreign Minister option mapping remains deferred. Browser and cross-platform
+work remain deferred; M4 remains active.
+
+Root/App formatting and verification passed. Both Release builds completed with
+zero warnings/errors. Native tests passed **2023/2025**, with the two existing
+platform/audio skips. All **1988 shared groups** passed across **232 coverage
+families**; compiled identity verified **983 inputs**. The 43-project graph,
+eight identity tests and three coverage tests passed. No Lua or widget behavior
+changed; browser and cross-platform execution remain deferred.
+
+| Receipt under `build/test-results/` | SHA-256 |
+| --- | --- |
+| `m4-session-production-native.json` | `eabe96ab13b622a0ed1ba0e7813cc8ce4f2ff795c1f372cf64b2e7f5bce9fef3` |
+| `m4-session-production-identity.json` | `0b81944967f40c742692ead32b455349b90e373069cfbbeae8e9bd8c13d39e28` |
