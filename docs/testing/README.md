@@ -78,8 +78,16 @@ terrain work across a real round reset, accepted-coordinate Goto and Skip. Actua
 founding retains private naming and city-window replies, pillage retains its
 improvement choice, and disband retains confirmation, shield credit and last-settler
 defeat through the real report tail. Adapter failure cases preserve applied
-movement/pillage while returning a failed command. General custom-value outcome
-binding, remaining commands and desktop/generated-game acceptance remain open.
+movement/pillage while returning a failed command. Remaining commands and
+desktop/generated-game acceptance remain open.
+
+Custom report-content cases run the shared session's selected score service and
+calendar through movement, Skip, ordinary orders, last-settler defeat, round tails
+and scheduled retirement. They verify custom scores/ratings, history and conquest
+dates, retained reads without recalculation, selected retirement equality gates
+and the final continuation choice. Explicit retirement retains its prepared values
+and closes play after a Hall storage failure. General report menu/command binding,
+generated desktop games and replay integration remain open.
 
 P07 embassy cases execute actual A08 appraisal, preserving directed stored
 attitudes, nuclear/incident/mercenary effects, aggression-counter boundaries,

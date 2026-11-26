@@ -262,6 +262,13 @@ pillage, disband credit and the last-settler defeat/report tail. See
 [SinglePlayerSessionOrderCases.cs](../../tests/OpenCiv2.FoundationCases/SinglePlayerSessionOrderCases.cs).
 General desktop integration, remaining commands and generated-game acceptance remain open.
 
+The `session-report-content` family runs selected scoring and calendar operands
+through actual shared-session command and round outcomes. It covers custom
+history/conquest dates, totals/ratings, retained report reads, last-settler defeat,
+retirement equality/continuation gates and failed Hall output. See
+[SessionReportContentCases.cs](../../tests/OpenCiv2.FoundationCases/SessionReportContentCases.cs).
+General report command/menu binding, desktop generated games and replay remain open.
+
 The `civilization-autosave-boundary` family covers [F04 autosave](../../src/OpenCiv2.Session/ClassicAutosave.cs)
 through the ordinary F06 writer. [Shared cases](../../tests/OpenCiv2.FoundationCases/AutosaveCases.cs)
 exercise rotation, byte names, local gating, failure prefixes, command ownership,

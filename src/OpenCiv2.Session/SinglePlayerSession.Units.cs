@@ -62,7 +62,8 @@ public sealed partial class SinglePlayerSession
                 recipient, presentation.Intelligence), requiresSelectable: false);
 
         var skip = PlayerMovementCommands.DefineSkip(_ => new(Gameplay.Movement, Gameplay.Focus, inputs,
-            () => presentation.View().Cursor, hall, recipient, presentation.Visit, presentation.Intelligence, presentation.Capture, presentation.Hut));
+            () => presentation.View().Cursor, hall, recipient, presentation.Visit, presentation.Intelligence, presentation.Capture, presentation.Hut)
+        { Reports = Reports });
         runtime.RegisterCommand(skip with
         {
             Admit = (actor, request, _) => new(UnitOrderAdmission(actor, request)),
@@ -82,7 +83,7 @@ public sealed partial class SinglePlayerSession
                     {
                         world.Globals.ActiveUnit = Target(request).Slot;
                         world.MovementMode = MovementMode.MoveUnits;
-                        return new UnitActionTail(create(context, request), hall);
+                        return new UnitActionTail(create(context, request), hall, Reports);
                     }, true)));
         }
     }
@@ -117,7 +118,7 @@ public sealed partial class SinglePlayerSession
 
     // Commands can remove the final unit or reach another end condition. Complete the actual
     // outcome before releasing the command, preserving the original command's typed result.
-    private sealed class UnitActionTail(IContinuation action, HallOfFame hall) : IContinuation
+    private sealed class UnitActionTail(IContinuation action, HallOfFame hall, GameReportServices reports) : IContinuation
     {
         private OperationStep? actionResult, completed;
         private PendingOutcomeOperation? outcome;
@@ -134,7 +135,7 @@ public sealed partial class SinglePlayerSession
                 action.Dispose();
                 input = new();
                 if (context.World.PendingEndReason != EndReason.None)
-                { outcome = new(hall); }
+                { outcome = new(hall, reports); }
             }
             if (outcome is not null)
             {

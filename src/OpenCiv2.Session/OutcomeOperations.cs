@@ -38,8 +38,9 @@ internal static class OutcomeText
 }
 
 /// <summary>V08 §5 single-player equality check. No one-shot or autoplay suppression; completion follows the notice.</summary>
-public sealed class ScheduledRetirementOperation : IContinuation
+public sealed class ScheduledRetirementOperation(CalendarValues? calendar = null) : IContinuation
 {
+    private readonly CalendarValues calendar = calendar ?? GameplayContent.Builtin.Values.Calendar;
     private bool checkedSchedule, ending;
     private InteractionSpec? notice;
     public OperationStep Resume(OperationContext context, OperationInput input)
@@ -53,16 +54,16 @@ public sealed class ScheduledRetirementOperation : IContinuation
             if (world.Globals.Status.Won || world.PendingEndReason != EndReason.None)
             { return new(); }
             bool scenario = world.Globals.Status.Scenario && world.Scenario.MaximumTurns != 0;
-            bool warning = scenario ? world.Globals.Turn == world.Scenario.MaximumTurns - 5 : world.Globals.Year == 2000;
-            ending = !warning && (scenario ? world.Globals.Turn == world.Scenario.MaximumTurns : world.Globals.Year == 2020);
+            bool warning = scenario ? world.Globals.Turn == world.Scenario.MaximumTurns - calendar.ScenarioWarningLeadTurns : world.Globals.Year == calendar.WarningYear;
+            ending = !warning && (scenario ? world.Globals.Turn == world.Scenario.MaximumTurns : world.Globals.Year == calendar.EndYear);
             if (!warning && !ending)
             { return new(); }
             int owner = world.Multiplayer.LocalHuman;
             string ruler = (OutcomeText.Title(context, owner) + " " + OutcomeText.Leader(context, owner)).Trim();
             string heading = ending ? scenario ? "Scenario ended" : "Scheduled retirement" : scenario ? "Scenario warning" : "Retirement warning";
             notice = OutcomeText.Notice(heading + "\n" + ruler + "\n" +
-                (scenario ? ending ? "The scenario turn limit has been reached." : "The scenario ends in five turns."
-                    : ending ? "The year is 2020. Your civilization's final results are ready." : "The year is 2000. Retirement is scheduled for 2020."));
+                (scenario ? ending ? "The scenario turn limit has been reached." : $"The scenario ends in {calendar.ScenarioWarningLeadTurns} turns."
+                    : ending ? $"The year is {calendar.EndYear}. Your civilization's final results are ready." : $"The year is {calendar.WarningYear}. Retirement is scheduled for {calendar.EndYear}."));
             context.Effect(ending ? "game.retirement.notice" : "game.retirement.warning", OwnedList<NamedValue>.Empty);
         }
         else if (notice is not null && OutcomeText.Acknowledged(input))
@@ -109,7 +110,8 @@ public sealed class SpaceshipArrivalOperation : IContinuation
 }
 
 /// <summary>P10 semantic ending information. This desktop profile has no authored ending text or movie provider.</summary>
-public sealed class OutcomePresentationOperation(EndReason reason, int owner, bool competing = false) : IContinuation
+public sealed class OutcomePresentationOperation(EndReason reason, int owner, bool competing = false,
+    CalendarValues? calendar = null) : IContinuation
 {
     private InteractionSpec? notice;
     public OperationStep Resume(OperationContext context, OperationInput input)
@@ -134,7 +136,7 @@ public sealed class OutcomePresentationOperation(EndReason reason, int owner, bo
                 {
                     if (history.Killers[i] == owner)
                     {
-                        int year = Calendar.Year(history.Turns[i], world.Globals, world.Scenario, GameplayContent.Builtin.Values.Calendar);
+                        int year = Calendar.Year(history.Turns[i], world.Globals, world.Scenario, calendar ?? GameplayContent.Builtin.Values.Calendar);
                         lines.Add($"{history.Names[i]} · {OutcomeText.Date(world, year)}");
                     }
                 }
@@ -155,7 +157,7 @@ public sealed class OutcomePresentationOperation(EndReason reason, int owner, bo
 }
 
 /// <summary>V08 §6 pending-outcome dispatch. The caller acts on Quit; this operation clears only the pending reason.</summary>
-public sealed class PendingOutcomeOperation(HallOfFame hall) : IContinuation
+public sealed class PendingOutcomeOperation(HallOfFame hall, GameReportServices? services = null) : IContinuation
 {
     private IContinuation? child;
     private int stage;
@@ -164,6 +166,7 @@ public sealed class PendingOutcomeOperation(HallOfFame hall) : IContinuation
     public bool Quit { get; private set; }
     public OperationStep Resume(OperationContext context, OperationInput input)
     {
+        services ??= GameReportServices.Classic(context);
         while (stage < 2 || child is not null)
         {
             if (child is null)
@@ -173,10 +176,10 @@ public sealed class PendingOutcomeOperation(HallOfFame hall) : IContinuation
                 int winner = world.SpaceshipWinner, local = world.Multiplayer.LocalHuman;
                 child = stage++ == 0 ? reason switch
                 {
-                    EndReason.LocalSpace or EndReason.OtherSpace => new OutcomePresentationOperation(reason, winner, winner != 0 && winner != local),
-                    EndReason.Conquest or EndReason.Defeat => new OutcomePresentationOperation(reason, local),
+                    EndReason.LocalSpace or EndReason.OtherSpace => new OutcomePresentationOperation(reason, winner, winner != 0 && winner != local, services.Calendar),
+                    EndReason.Conquest or EndReason.Defeat => new OutcomePresentationOperation(reason, local, calendar: services.Calendar),
                     _ => null
-                } : new EndGameReports(hall);
+                } : new EndGameReports(hall, services);
                 input = new();
                 if (child is null)
                 { continue; }
@@ -203,7 +206,7 @@ public sealed class PendingOutcomeOperation(HallOfFame hall) : IContinuation
             if (world.Globals.Multiplayer != GameMode.SinglePlayer)
             { Quit = true; }
             else if (reason is EndReason.LocalSpace or EndReason.OtherSpace or EndReason.Conquest or EndReason.Defeat
-                || reason == EndReason.Retirement && world.Globals.Year == 2020)
+                || reason == EndReason.Retirement && world.Globals.Year == services.Calendar.EndYear)
             {
                 if (reason == EndReason.Defeat)
                 { Quit = world.Globals.Status.Scored = true; }
@@ -225,7 +228,7 @@ public sealed class PendingOutcomeOperation(HallOfFame hall) : IContinuation
 
 /// <summary>Post-global retirement/outcome presentation. F04 global advancement owns
 /// arrival processing; scanning again here would admit two ships in the same turn.</summary>
-public sealed class TurnOpeningOperation(HallOfFame hall) : IContinuation
+public sealed class TurnOpeningOperation(HallOfFame hall, GameReportServices? services = null) : IContinuation
 {
     private IContinuation? child;
     private int stage;
@@ -233,14 +236,15 @@ public sealed class TurnOpeningOperation(HallOfFame hall) : IContinuation
     public bool Quit { get; private set; }
     public OperationStep Resume(OperationContext context, OperationInput input)
     {
+        services ??= GameReportServices.Classic(context);
         while (true)
         {
             if (child is null)
             {
                 child = stage++ switch
                 {
-                    0 => new ScheduledRetirementOperation(),
-                    1 when context.World.PendingEndReason != EndReason.None => new PendingOutcomeOperation(hall),
+                    0 => new ScheduledRetirementOperation(services.Calendar),
+                    1 when context.World.PendingEndReason != EndReason.None => new PendingOutcomeOperation(hall, services),
                     _ => null
                 };
                 input = new();

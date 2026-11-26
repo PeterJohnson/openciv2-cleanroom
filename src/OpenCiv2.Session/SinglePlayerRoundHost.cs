@@ -38,6 +38,7 @@ public sealed class SinglePlayerRoundHost : IDisposable
     private readonly StartingPositions starts;
     private readonly MovementDispatchInputs inputs;
     private readonly HallOfFame hall;
+    private readonly GameReportServices? reports;
     private readonly short accelerationSelection;
     private readonly string call;
     private readonly SinglePlayerRoundEffects effects;
@@ -67,7 +68,7 @@ public sealed class SinglePlayerRoundHost : IDisposable
         string call, SinglePlayerRoundEffects effects, Func<HumanMovementView> view,
         Func<int, ParticipantId> recipient, Func<CityEspionageVisit, InteractionSpec> visit,
         Func<EmissaryIntelligence, InteractionSpec> intelligence, Func<CaptureCityVisit, InteractionSpec> capture,
-        Func<HutCityVisit, InteractionSpec> hut)
+        Func<HutCityVisit, InteractionSpec> hut, GameReportServices? reports = null)
     {
         ArgumentException.ThrowIfNullOrEmpty(call);
         this.runtime = runtime;
@@ -82,6 +83,7 @@ public sealed class SinglePlayerRoundHost : IDisposable
         this.starts = starts;
         this.inputs = inputs;
         this.hall = hall;
+        this.reports = reports;
         this.accelerationSelection = accelerationSelection;
         this.call = call;
         this.effects = effects;
@@ -219,7 +221,7 @@ public sealed class SinglePlayerRoundHost : IDisposable
                     fallback = false;
                     nextCivilization = 0;
                     child = new SinglePlayerTurnEntryOperation(global, () => gameplay.Lifecycle.Triggers,
-                        hall, recipient, accelerationSelection, RoundCall, intelligence);
+                        hall, recipient, accelerationSelection, RoundCall, intelligence, reports);
                     stage = Stage.Scan;
                     break;
                 case Stage.Scan:
@@ -286,12 +288,12 @@ public sealed class SinglePlayerRoundHost : IDisposable
                     { return Stop(context); }
                     stage = Stage.Scan;
                     if (world.PendingEndReason != EndReason.None)
-                    { child = new PendingOutcomeOperation(hall); }
+                    { child = new PendingOutcomeOperation(hall, reports); }
                     break;
                 case Stage.AfterFallback:
                     stage = Stage.Boundary;
                     if (world.PendingEndReason != EndReason.None)
-                    { child = new PendingOutcomeOperation(hall); }
+                    { child = new PendingOutcomeOperation(hall, reports); }
                     break;
                 case Stage.Boundary:
                     for (int c = 0; c < EntityLimits.Civilizations; ++c)

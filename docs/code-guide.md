@@ -334,6 +334,14 @@ tail preserves the command result while handling any resulting end condition.
 The unit presenter also supplies home/disband view ports. Goto and pillage adapters
 return reported presentation failures after preserving their committed effects.
 
+`GameReportServices` carries the session's actual score service and selected
+calendar into report/outcome continuations. `SinglePlayerSession.Reports` shares
+that service with global turns, command tails and round opening/completion.
+History and conquest dates use the selected calendar; scheduled retirement and
+its post-report continuation share the selected end year. Explicit score/rating
+operations accept the same score service. Classic-profile callers retain their
+default construction; general session callers supply their owned services.
+
 `BuildingMaintenance` owns C08's quote and ordered payment/forced-loss pass.
 The desktop city turn calls it through `CityHumanMaintenance` after research and
 actual pollution/meltdown. The wrapper tests the captured owner's current human

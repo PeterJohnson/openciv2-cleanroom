@@ -8,7 +8,7 @@ namespace OpenCiv2.Session;
 /// finish in order; the caller then owns civilization upkeep/movement and resume-field clearing.</summary>
 public sealed class SinglePlayerTurnEntryOperation(GlobalTurn global, Func<ScenarioTriggers> events,
     HallOfFame hall, Func<int, ParticipantId> recipient, short accelerationSelection, string call,
-    Func<EmissaryIntelligence, InteractionSpec>? intelligence = null) : IContinuation
+    Func<EmissaryIntelligence, InteractionSpec>? intelligence = null, GameReportServices? reports = null) : IContinuation
 {
     private IContinuation? child;
     private ScenarioTriggers? triggers;
@@ -42,7 +42,7 @@ public sealed class SinglePlayerTurnEntryOperation(GlobalTurn global, Func<Scena
                             { child = new GlobalTurnOperation(global.Begin(accelerationSelection, call), recipient, intelligence); }
                             break;
                         case 1:
-                            child = new TurnOpeningOperation(hall);
+                            child = new TurnOpeningOperation(hall, reports);
                             break;
                         case 2:
                             if (!world.Events.Loaded || world.Multiplayer.ResumeCiv != 0 && world.Multiplayer.ResumeEvent == 0)

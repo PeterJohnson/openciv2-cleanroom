@@ -4,7 +4,7 @@ using OpenCiv2.Contracts;
 namespace OpenCiv2.Session;
 
 /// <summary>V08 §7 explicit single-player Quit/Retire. Does not award Won, mark Scored or post an outcome.</summary>
-public sealed class RetireGameOperation(bool retire, HallOfFame hall) : IContinuation
+public sealed class RetireGameOperation(bool retire, HallOfFame hall, GameReportServices? services = null) : IContinuation
 {
     private bool confirmed, asked, finished;
     private EndGameReports? reports;
@@ -26,7 +26,7 @@ public sealed class RetireGameOperation(bool retire, HallOfFame hall) : IContinu
             }
             confirmed = true;
             if (retire)
-            { reports = new(hall); }
+            { reports = new(hall, services); }
             input = new();
         }
         OperationStep result = reports?.Resume(context, input) ?? new();

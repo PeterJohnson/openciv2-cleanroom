@@ -8,7 +8,8 @@ using OpenCiv2.Formats.Content;
 namespace OpenCiv2.Session;
 
 /// <summary>V08 §3 explicit score preparation on the session lane, retained across presentation.</summary>
-public sealed class CivilizationScoreOperation(int? civilization = null, bool includeRating = true) : IContinuation
+public sealed class CivilizationScoreOperation(int? civilization = null, bool includeRating = true,
+    CivilizationScore? scoreService = null) : IContinuation
 {
     private ScoreReport? report;
     private bool prepared;
@@ -28,7 +29,7 @@ public sealed class CivilizationScoreOperation(int? civilization = null, bool in
 
         if (!prepared)
         {
-            report = CreateScore(context).Prepare(civilization ?? context.Actor.Civilization.Value, includeRating);
+            report = (scoreService ?? CreateScore(context)).Prepare(civilization ?? context.Actor.Civilization.Value, includeRating);
             prepared = true;
             if (report is not null)
             {

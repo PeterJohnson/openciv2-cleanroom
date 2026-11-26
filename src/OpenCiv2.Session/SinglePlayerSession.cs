@@ -30,6 +30,7 @@ public sealed partial class SinglePlayerSession : IDisposable
     private OperationContext? current;
     private bool inputHandled, disposed, failed;
     public SinglePlayerGameplay Gameplay { get; }
+    public GameReportServices Reports { get; }
     public SinglePlayerUnitExecution Units { get; }
     public SinglePlayerCityTurns Cities { get; }
     public SinglePlayerCivilizationTurns Civilization { get; }
@@ -63,6 +64,7 @@ public sealed partial class SinglePlayerSession : IDisposable
             presentation.Civilization, preferences, rateChoices);
         var performance = new SpaceshipPerformance(world, rules, content.Values.Spaceship, content.Values.Calendar);
         Score = new(world, content.Values.Scoring, performance, Gameplay.Economy);
+        Reports = new(Score, content.Values.Calendar);
         var life = Gameplay.Lifecycle;
         var spawning = new BarbarianSpawning(world, rules, random, life.Units, Gameplay.Stacks,
             life.Loss, life.Elimination, life.Incidents, presentation.Gameplay.Turns, content.ExtraAdvancePresence);
@@ -71,7 +73,8 @@ public sealed partial class SinglePlayerSession : IDisposable
             new(world, Score), new(world, rules, life.Elimination, life.Incidents));
         var movement = PlayerMovementCommands.Define(_ => new(Gameplay.Movement, Gameplay.Focus, inputs,
             () => presentation.View().Cursor, hall, recipient, presentation.Visit, presentation.Intelligence,
-            presentation.Capture, presentation.Hut));
+            presentation.Capture, presentation.Hut)
+        { Reports = Reports });
         runtime.RegisterCommand(movement with
         {
             Admit = (actor, request, state) => new(PlayerAdmission(actor) ?? movement.Admit(actor, request, state).Rejection),
@@ -98,7 +101,7 @@ public sealed partial class SinglePlayerSession : IDisposable
         runtime.BeginClientSession(random, presentationRandom);
         rounds = new(runtime, Global, Gameplay, Civilization, Units, random, content.Starts, inputs, hall,
             accelerationSelection, call + "/round", presentation.Rounds, presentation.View, recipient,
-            presentation.Visit, presentation.Intelligence, presentation.Capture, presentation.Hut);
+            presentation.Visit, presentation.Intelligence, presentation.Capture, presentation.Hut, Reports);
     }
 
     private static UnitTarget Target(CommandRequest request) =>

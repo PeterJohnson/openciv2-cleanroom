@@ -13,7 +13,10 @@ public sealed record PlayerMovementBinding(SinglePlayerMovement Movement, UnitFo
     MovementDispatchInputs Inputs, Func<MapPoint> Cursor, HallOfFame Hall,
     Func<int, ParticipantId> Recipient, Func<CityEspionageVisit, InteractionSpec> Visit,
     Func<EmissaryIntelligence, InteractionSpec> Intelligence,
-    Func<CaptureCityVisit, InteractionSpec> Capture, Func<HutCityVisit, InteractionSpec> Hut);
+    Func<CaptureCityVisit, InteractionSpec> Capture, Func<HutCityVisit, InteractionSpec> Hut)
+{
+    public GameReportServices? Reports { get; init; }
+}
 
 /// <summary>Player admission for U02 followed by actual U04 focus and pending game outcomes.
 /// The graph factory is called only after execution-time validation. Its context accessor is
@@ -103,7 +106,7 @@ public static class PlayerMovementCommands
                     {
                         case 0:
                             if (context.World.PendingEndReason != EndReason.None)
-                            { child = outcome = new(binding.Hall); }
+                            { child = outcome = new(binding.Hall, binding.Reports); }
                             break;
                         case 1:
                             if (outcome?.Quit == true)

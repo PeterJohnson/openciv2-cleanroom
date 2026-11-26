@@ -28,7 +28,8 @@ public static partial class FoundationSuite
         public List<CaptureCityVisit> CityVisits { get; } = [];
         public bool FailSave;
         public GameState World => Runtime.World;
-        public PlaySessionFixture((int Round, int Owner)[]? upkeeps = null, Action<CityPassFixture>? prepare = null)
+        public PlaySessionFixture((int Round, int Owner)[]? upkeeps = null, Action<CityPassFixture>? prepare = null,
+            GameplayValues? values = null)
         {
             List<Choice> choices = [];
             foreach (var (round, owner) in upkeeps ?? [(0, 2)])
@@ -61,7 +62,7 @@ public static partial class FoundationSuite
             w.UnitTotals[1] = 1; w.Civilizations[1].UnitsActive[4] = 1; w.Civilizations[1].MilitaryCount = 1;
             prepare?.Invoke(F);
             var text = new ClassicTextInput(); text.Files["scenario/CITY.TXT"] = "@BARBARIANS\n1\nPay the ransom\n";
-            Session = new(Runtime, F.Game.F.Life.Random, new(3, "play"), F.Game.Content, F.Game.F.F.Inputs,
+            Session = new(Runtime, F.Game.F.Life.Random, new(3, "play"), F.Game.Content with { Values = values ?? F.Game.Content.Values }, F.Game.F.F.Inputs,
                 new ClassicRansomText(text.Reader()), current =>
                 {
                     Presentation = new(current, () => w.Multiplayer.LocalHuman, _ => 197,

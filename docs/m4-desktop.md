@@ -9313,3 +9313,43 @@ changed; browser and cross-platform execution remain deferred.
 | --- | --- |
 | `m4-shared-orders-native.json` | `c5b73c771ccca059b84fe2e436ef3cee1b270c775030a0b7064528288992c3a3` |
 | `m4-shared-orders-identity.json` | `ca83228c7dacff6a0a661dfafbf697d483fcc604126918fc799ac1e8d73980d6` |
+
+## Preserve selected content through reports and outcomes
+
+The shared session now passes its actual `CivilizationScore` service and selected
+calendar through `GameReportServices`. Movement and Skip, ordinary unit commands,
+round completion and turn opening all use the same services for pending outcomes.
+Score preparation uses the selected scoring/spaceship values and shared city
+economy; rating consumes that prepared score, and Hall insertion records it.
+History and conquest dates use the selected calendar.
+
+Scheduled retirement now consumes the content-defined warning/end years and
+scenario warning lead. Its final post-report continuation uses the same end year,
+including scenario outcomes. Equality checks and retained acknowledgment timing
+remain intact. Explicit retirement also accepts the selected services. Existing
+classic-profile callers retain their defaults.
+
+Five shared groups exercise actual session commands and rounds with altered
+calendar/scoring values, including last-settler defeat and scheduled retirement.
+They verify exact totals/ratings and dates, immutable retained report reads,
+preserved command results, quit/continue behavior and custom boundary equalities.
+Explicit retirement retains prepared score/rating and closes play after failed
+Hall output. These are specification-derived integration checks.
+
+General report menu/command binding, remaining gameplay commands, general views
+and replay, desktop setup/load integration, generated human/AI games, full M4
+acceptance families and initial Lua extensions remain open. P07's Foreign Minister
+option mapping stays deferred. Browser and cross-platform work remain deferred;
+M4 remains active.
+
+Root/App formatting and verification passed. Both Release builds completed with
+zero warnings/errors. Native tests passed **2010/2012**, with the two existing
+platform/audio skips. All **1975 shared groups** passed across **230 coverage
+families**; compiled identity verified **979 inputs**. The 43-project graph,
+eight identity tests and three coverage tests passed. No Lua or widget behavior
+changed; browser and cross-platform execution remain deferred.
+
+| Receipt under `build/test-results/` | SHA-256 |
+| --- | --- |
+| `m4-report-content-native.json` | `abd970365bed62f36ae7b85abc58466f860b34c7ded7409b0873e32ccae752bd` |
+| `m4-report-content-identity.json` | `f6ed1bafb23a4bf336433757746b92a8d6810d519fb227fb1c5e02fbb7f80cfe` |
