@@ -35,6 +35,8 @@ internal sealed class SinglePlayerView : UserControl
     private readonly ComboBox units = new() { HorizontalAlignment = HorizontalAlignment.Stretch };
     private readonly ComboBox cities = new() { HorizontalAlignment = HorizontalAlignment.Stretch };
     private readonly CityReportView cityReport = new();
+    private readonly CityManagementView cityManagement;
+    private bool cityOpen, cityDirty;
     private readonly StackPanel actions = new() { Spacing = 8 };
     private readonly Button save;
     private readonly Control main;
@@ -54,6 +56,8 @@ internal sealed class SinglePlayerView : UserControl
         map = new(painter, clock: () => checked((long)SeamApp.Clock.Milliseconds));
         map.Display = new(FollowActive: true);
         dialog = new(panel, pinnedFonts, consoleReplies: true);
+        cityManagement = new((name, city, arguments) => Submit(name, [new("city", new CommandValue.City(city)), .. arguments]),
+            () => { cityOpen = false; cityManagement!.Close(); Refresh(); });
         AutomationProperties.SetAutomationId(this, "single-player");
         AutomationProperties.SetAutomationId(input, "single-player.command");
         AutomationProperties.SetAutomationId(units, "single-player.units");
@@ -100,12 +104,13 @@ internal sealed class SinglePlayerView : UserControl
         save = Button("save", "Save game", Save);
         controls.Add("console", console);
         controls.Add("input", input);
+        controls.Add("cities", cities);
         var sidebar = new StackPanel
         {
             Spacing = 10,
             Margin = new(12),
             Children =
-        { status, new TextBlock { Text = "Units" }, units, new TextBlock { Text = "Cities" }, cities, selection, save, console, actions,
+        { status, new TextBlock { Text = "Units" }, units, new TextBlock { Text = "Cities" }, cities, Button("city.manage", "Manage selected city…", OpenCity), selection, save, console, actions,
             message, cityReport,
             new Expander { Header = "Messages", IsExpanded = true, Content = notices } }
         };
@@ -115,7 +120,7 @@ internal sealed class SinglePlayerView : UserControl
         var scroll = new ScrollViewer { Content = sidebar };
         Grid.SetColumn(scroll, 1);
         ((Grid)main).Children.Add(scroll);
-        Content = new Grid { Children = { main, dialog } };
+        Content = new Grid { Children = { main, cityManagement, dialog } };
         if (cancelLoad is not null)
         {
             var cancel = Button("cancel-load", "Cancel loading", cancelLoad);
@@ -147,7 +152,7 @@ internal sealed class SinglePlayerView : UserControl
             presentation.Cursor = selected.Position;
             map.Select(new(selected.Position, MapPickKind.City));
             map.Recenter(selected.Position);
-            PrepareCity();
+            OpenCity();
         };
         map.SelectionChanged += Pick;
         map.OrderRequested += PrepareCity;
@@ -170,9 +175,13 @@ internal sealed class SinglePlayerView : UserControl
     }
     private void Issue(CommandRequest request)
     {
-        if (panel.Submit(request) && request.Name == SinglePlayerSession.PrepareCity
+        if (!panel.Submit(request))
+        { return; }
+        if (request.Name == SinglePlayerSession.PrepareCity
             && request.Arguments.FirstOrDefault(argument => argument.Name == "city")?.Value is CommandValue.City city)
-        { presentation.SelectedCity = city.Value; }
+        { presentation.SelectedCity = city.Value; cityDirty = false; }
+        else
+        { cityDirty = true; }
     }
     private void UnitCommand(string name, params NamedValue[] arguments)
     {
@@ -189,13 +198,18 @@ internal sealed class SinglePlayerView : UserControl
     private void Destination(string name) => UnitCommand(name, new("x", new CommandValue.Integer(presentation.Cursor.X)),
         new("y", new CommandValue.Integer(presentation.Cursor.Y)));
     private void PrepareCity() => CityCommand(SinglePlayerSession.PrepareCity);
+    private void OpenCity()
+    {
+        cityOpen = true;
+        PrepareCity();
+    }
     private void Pick(MapPick? pick)
     {
         if (pick is not { } selected)
         { return; }
         presentation.Cursor = selected.Position;
         if (selected.Kind == MapPickKind.City && panel.View.Cities?.Records.FirstOrDefault(city => city.Position == selected.Position) is { } city)
-        { presentation.SelectedCity = new(city.Slot, city.Token); PrepareCity(); }
+        { presentation.SelectedCity = new(city.Slot, city.Token); OpenCity(); }
         else if (selected.Kind == MapPickKind.Unit && map.Scene?.Objects(selected.Position).Unit?.Target is { } target)
         { unit = target; UnitCommand(SinglePlayerSession.Select); }
         Refresh();
@@ -240,6 +254,15 @@ internal sealed class SinglePlayerView : UserControl
         var play = panel.View.SinglePlayer;
         if (resume && play is { CanAct: true } && presentation.PendingCity is { } city)
         { presentation.SelectedCity = city; presentation.PendingCity = null; PrepareCity(); }
+        else if (resume && play is { CanAct: true } && cityOpen && cityDirty && presentation.SelectedCity is { } selectedCity
+            && panel.View.Cities?.Records.Any(value => value.Slot == selectedCity.Slot && value.Token == selectedCity.Token) == true)
+        {
+            if (panel.View.Command is { Status: CommandStatus.Failed or CommandStatus.Rejected } error)
+            { feedback = error.Code; }
+            // P06 relevant state changes require a new preparation on the command lane.
+            // Painting and pure observation never schedule this operation.
+            Issue(new(SinglePlayerSession.PrepareCity, new([new("city", new CommandValue.City(selectedCity))])));
+        }
         else if (resume && play is { CanAct: true } && presentation.PendingShip is not null)
         { presentation.PendingShip = null; Submit(SinglePlayerSession.Spaceship); }
         else if ((resume || !owner.Game.Ready) && play is { CanAdvance: true, InputRequired: false, Stopped: false })
@@ -273,7 +296,7 @@ internal sealed class SinglePlayerView : UserControl
             {
                 cities.SelectedIndex = view.Cities!.Records.ToList().FindIndex(value => value.Slot == city.Slot && value.Token == city.Token);
                 if (cities.SelectedIndex < 0)
-                { presentation.SelectedCity = null; }
+                { presentation.SelectedCity = null; cityOpen = false; cityManagement.Close(); }
             }
             updating = false;
             revision = view.Units?.Observation.Revision;
@@ -293,8 +316,12 @@ internal sealed class SinglePlayerView : UserControl
         message.Text = feedback.Length != 0 ? feedback : view.Command is { Status: CommandStatus.Failed or CommandStatus.Rejected } error
             ? error.Code : play?.Stopped == true ? "The game has stopped." : owner.Game.Busy ? "Resolving command…" : "";
         notices.Text = string.Join('\n', view.Notices?.Items.Select(notice => notice.Text) ?? []);
-        cityReport.Show(presentation.SelectedCity is { } own ? owner.Game.Player.ObserveCity(own)?.City : null);
-        main.IsEnabled = view.Command?.Interaction is null;
+        var report = presentation.SelectedCity is { } own ? owner.Game.Player.ObserveCity(own)?.City : null;
+        cityReport.Show(cityDirty ? null : report);
+        cityManagement.Show(report, cityOpen, play?.CanAct == true && !cityDirty, message.Text ?? "");
+        controls["city.manage"].IsEnabled = play?.CanAct == true && presentation.SelectedCity is not null;
+        main.IsEnabled = !cityManagement.IsVisible && view.Command?.Interaction is null;
+        cityManagement.IsEnabled = view.Command?.Interaction is null;
         dialog.Refresh(map);
     }
     public void RestoreModalFocus() => dialog.RestoreFocus();
@@ -313,6 +340,8 @@ internal sealed class SinglePlayerView : UserControl
         message = message.Text,
         city = presentation.SelectedCity is { } city ? owner.Game.Player.ObserveCity(city) : null,
         mapDrawn = map.LastDraw is not null,
+        cityOpen = cityManagement.IsVisible,
+        cityControls = cityManagement.Controls.ToDictionary(item => item.Key, item => Box(item.Value)),
         controls = controls.ToDictionary(item => item.Key, item => Box(item.Value)),
         choices = dialog.Choices.ToDictionary(item => item.Key, item => Box(item.Value)),
         textInput = Box(dialog.TextEditor)

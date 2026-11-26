@@ -68,6 +68,18 @@ then starts another game with the same inputs and compares exact classic save by
 The acceleration switch drives the actual F05 acceleration children. This is native
 implementation evidence; premade/scenario/load and complete-game qualification remain open.
 
+`run_city_management_desktop.py` loads an authored larger-city variant of a real
+implementation-generated save through the full desktop owner. X11 input selects
+the owned city and exercises rename/draft cancellation, worker assignment,
+specialist cycling, three automation modes, manual production, sale accept/decline
+and the one-sale-per-turn limit. Buy cancellation preserves stock/funds and confirmation purchases actual shields. Idle
+report rendering leaves the observation revision unchanged. The command console
+is unused. Its receipt binds the original save, fixture command/hash, selected
+classic text, compiled inputs, invoked artifacts and reporting sources. Run with
+`--content`, `--save`, `--probe`, `--output` and `--adapter` arguments matching the
+load driver below, under isolated Xvfb. These are implementation integration
+checks, not original-game observations or complete-game acceptance.
+
 Civilization-name cases distinguish installed text from explicit custom markers,
 including empty custom fields, gender titles and replacement rule content. Actual
 advisor/intelligence reports and retained emissary offers preserve captured names;

@@ -22,7 +22,7 @@ queue. The implementation plan's full M4 exit gates still apply.
 | Classic AI | The session's civilization and unit passes use the implemented A01–A08 policies with real children. Generated human/AI runs exercise the joined scheduler. Long/full games, complete snapshots and outstanding integration/failure variants remain required; do not replace policies or infer compatibility from successful short runs. |
 | Outcomes | Score, retirement, history, Hall and spaceship/end-game services are joined to the session. Complete generated human/AI games reaching supported end conditions, with the required reports and failure variants, remain an exit gate. |
 | Automation | The authored desktop game hosts player-seat Lua tasks with heap-limited worker processes and recorded input replay. General generated-game automation/replay, expanded bounded queries, shared authored dialogs and the remaining initial-Lua acceptance cases are open. Durable task restoration stays in M5; browser qualification is deferred. |
-| Desktop acceptance | Selected-content flat/cylindrical native input runs cover founding, city information, four human/AI rounds and saving. Graphical generated/premade setup and general save loading are integrated; new-scenario setup, remaining panels and complete games remain open. Native integration, generated regression snapshots and structural save checks do not establish original-game equivalence. |
+| Desktop acceptance | Selected-content flat/cylindrical native input runs cover founding, city information, four human/AI rounds and saving. Graphical generated/premade setup, general save loading and owned-city worker/specialist/production management are integrated; new-scenario setup, remaining panels and complete games remain open. Native integration, generated regression snapshots and structural save checks do not establish original-game equivalence. |
 
 Continue from the newest increments below and the current source/coverage inventory.
 Keep P07's unnamed multiplayer Foreign Minister option explicitly deferred; do not
@@ -10230,3 +10230,55 @@ Wayland/session-bus isolation. Full M4 desktop gates remain open.
 | `m4-setup-desktop-0.json.SAV` | `7a5666cfd1c1097c02a48cf7441828f5901a22165a1a323dfcc593ec912cccf4` |
 | `m4-premade-flat.json.failure.json` | `31c54c7e7f6686ce724b2eb2f138c652fc658293e29ee6af5e944119d87c188a` |
 | `m4-premade-flat.json.failure.png` | `3e0d53b454b15eed0c5e2c7d3a9cd1bb06c50b78b699a4256914bdc014393d4f` |
+
+
+## Owned-city desktop management
+
+`App/CityManagementView` adds a dedicated P06 panel to the general single-player
+view. Selecting an owned city or choosing Manage opens its explicitly prepared
+report. Worker tiles, automatic assignment, specialist cycling, rename, production
+choice/advice, the three production automation modes, shield purchase and
+improvement sale submit the existing full-session commands. Purchases, sales and
+production-category changes retain their actual C06 interactions. Palace and
+wonder rows remain informational, and the one-sale-per-turn flag disables further
+sale controls. Foreign investigation continues to use the read-only report view.
+
+Command callbacks capture stable city targets. Relevant accepted commands mark
+the displayed report for explicit preparation after the operation returns to
+player input; the normal command lane performs that calculation. Repainting,
+resizing and tab changes only read published facts. Closing discards a name draft
+without undoing accepted work. Failed actions retain their diagnostic through the
+subsequent report preparation. A native reopen check caught a control-parent
+lifetime error in the retained name field; its row now retains the same parent
+and detaches old children before rebuilding.
+
+The new `run_city_management_desktop.py` driver uses actual F06 loading and X11
+input, without console commands. Its authored save derives from the generated
+save below, enlarging owned cities to size five, supplying two improvements and
+funds. The final run covers **19 checks**: opening/reopening and discarded drafts,
+renaming, tile/specialist transitions, all specialist roles, three automation modes,
+manual production, declined/accepted sales and purchases, the sale limit, idle
+report purity, a classic save and native close. The final panel screenshot was
+visually inspected. These are authored implementation checks, not independent
+original-game observations. Intermediate driver corrections wait for combo-box
+selection, submitted command identity and completed control layout, and capture
+purchase stock before the command invalidates the prepared report.
+
+Root/App formatting and verification passed; both Release builds completed with
+zero warnings/errors. Native tests passed **2093/2095**, with the two existing
+platform/audio skips. All **2058 shared groups** passed across **244 families**;
+**1016 compiled inputs** were verified. The 43-project graph, eight identity tests
+and three coverage tests passed. The generated desktop regression passed its
+**9 checks**, including four actual human/AI rounds. Native input runs used isolated
+Xvfb with Wayland/session-bus isolation. No Lua source changed. Complete games,
+remaining controls/panels and expanded automation are still open; the recorded
+contract/evidence gaps and browser/cross-platform deferrals are unchanged.
+
+| Receipt/input under `build/test-results/` | SHA-256 |
+| --- | --- |
+| `m4-city-native.json` | `8a9b69dee458473381c5ef7cc6267f0fb432fa89e429ddf7d9644b8cfc972edb` |
+| `m4-city-identity.json` | `187f65bdce8f559b13b89ee948690a9ec118bd6c389acd9a3ada00dbd8f93cf6` |
+| `m4-city-management.json` | `aab01f40edbc14f2f0285c9fa5ebdea5118cc80738889077f4ace98988b31910` |
+| `m4-city-management.json.png` | `51b1bdbc60b32f028210deea203b2b678ada093adbd01fb0ad87b50835b6f85b` |
+| `m4-city-generated.json` | `dfbf9d59fa113e819402be20b6ca853c505ebec39e5a0a499ea4e1ba87f21104` |
+| `m4-load-generated.json.SAV` | `e6ef9459d9ecada03bb0d005ddac17f34f129f95f88e13d462096cbf15134f58` |

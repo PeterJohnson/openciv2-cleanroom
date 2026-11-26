@@ -382,6 +382,13 @@ presenters and retained windows; `SinglePlayerDesktopGame` owns release/save por
 `App/SinglePlayerView` pumps bounded session slices, binds the shared map and
 decisions, and submits player commands through `SessionPanel`. The command console
 submits on key release so its Enter cannot accept a newly focused naming dialog.
+`App/CityManagementView` adds owned-city worker/specialist, rename, production,
+automation and improvement-sale controls over those same commands. Its callbacks
+capture the report’s stable city target. Opening or refreshing prepares explicitly;
+a completed action while the panel is open schedules a new preparation on the
+command lane. Closed stale reports are hidden. Paint/layout consume reports only.
+Closing discards the name draft without cancelling accepted work; investigation
+continues to use the separate read-only `CityReportView`.
 `Core/CivilizationText` resolves each installed/custom civilization-name marker,
 including current-government and gender titles, without filling saved fields.
 Advisor/intelligence preparation, emissary offers/greetings, the general status

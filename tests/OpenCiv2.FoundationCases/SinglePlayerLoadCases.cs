@@ -10,6 +10,28 @@ namespace OpenCiv2.FoundationCases;
 
 public static partial class FoundationSuite
 {
+    /// <summary>Authored P06 desktop controls fixture, retaining a generated map and
+    /// opponents. Larger owned cities and funds expose specialist, sale and buy actions.</summary>
+    public static byte[] DesktopCityManagement(byte[] input)
+    {
+        var saved = ClassicFiles.DecodeStoredSave(input);
+        int human = saved.Globals.SavedCurrentCiv;
+        return ClassicFiles.EncodeStoredSave(saved with
+        {
+            Civilizations = new(saved.Civilizations.Select((civ, index) => index == human ? civ with { Gold = 2000 } : civ)),
+            Cities = new(saved.Cities.Select(stored =>
+            {
+                if (stored.Owner.Value != human) { return stored; }
+                var city = StateConversion.ToLive(stored);
+                city.Size = 5;
+                city.Improvements = city.Improvements.With(4).With(6);
+                city.Flags.ImprovementSold = false;
+                city.ShieldBox = 1;
+                return StateConversion.ToStored(city);
+            }))
+        });
+    }
+
     /// <summary>Authored F06/S02 native-input fixture derived from a real generated
     /// desktop save. The driver supplies EVENTS.TXT and answers its actual decision.</summary>
     public static byte[] LoadDesktopScenario(byte[] input)

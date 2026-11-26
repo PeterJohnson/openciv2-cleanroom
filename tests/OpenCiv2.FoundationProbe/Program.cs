@@ -1,6 +1,13 @@
 using System.Text.Json;
 using OpenCiv2.FoundationCases;
 
+if (args is ["--desktop-city-management", string citySource, string cityOutput])
+{
+    using var output = new FileStream(cityOutput, FileMode.CreateNew);
+    output.Write(FoundationSuite.DesktopCityManagement(File.ReadAllBytes(citySource)));
+    return 0;
+}
+
 if (args is ["--desktop-premade-map", string savedTerrain, string mapOutput])
 {
     using var output = new FileStream(mapOutput, FileMode.CreateNew);
