@@ -9697,3 +9697,52 @@ cross-platform execution remain deferred.
 | --- | --- |
 | `m4-generated-play-native.json` | `d29cf1fc97bd65e71c8c45588bad69dc960ace43682c69a24d15eb5573123f43` |
 | `m4-generated-play-identity.json` | `6e637320badd0a6413dec623568e9ff093aeb28e9796bcca862d97da6334c7c9` |
+
+## Own generated single-player setup and play
+
+`SinglePlayerGame.StartGenerated` now owns a fresh runtime, actual F05/W02/V01
+setup and the complete shared session. Its trusted inputs supply selected content,
+preferences, storage, view adapters and setup choices. Supplied gameplay children
+are rejected. The same selected values and generated start hints feed setup and
+play, and the owner binds actual F04 autosave to the configured directory/services.
+
+Successful setup creates exactly one human participant and a frontend binding.
+Additional console/automation bindings share that seat; civilization numbers are
+resolved independently of participant IDs. The owner exposes cooperative command
+pumping, terminal-command retirement, settled classic saves, preference capture,
+stop requests and deterministic disposal without exposing mutable state through
+player capabilities. Pending commands and round pins are both released on disposal.
+
+Setup returns no candidate on cancellation. A content/presentation failure disposes
+the new candidate without replacing or revoking an existing game's clients. The
+outer desktop selects the new owner only after success. Initial setup still uses
+the synchronous F05 interaction lane; gameplay advances cooperatively afterward.
+
+Four shared groups exercise civilization-four routing, private automation founding,
+actual autosave and manual F06 output, complete rounds, command retirement after
+controller queues drain, stop, auxiliary binding revocation, pending naming/save
+admission, teardown and stale clients. Cancelled/content-failed/presentation-failed
+candidates preserve a separate active game. Actual autosave provider failure stops
+advancement, restores the directory and leaves committed state exportable.
+
+The existing generated-run cases share their authored rules configuration with
+these owner cases. They remain specification-derived custom-rule integration and
+regression checks, not independent original-game evidence.
+
+The desktop shell still needs general wizard/content selection, startup/load and
+panel binding. General production replay, acceleration-to-play acceptance, other
+outcomes, remaining G01/G04–G12 coverage and Lua extensions remain open. P07's
+Foreign Minister option mapping, browser and cross-platform work remain deferred.
+M4 remains active.
+
+Root/App formatting and verification passed. Both Release builds completed with
+zero warnings/errors. Native tests passed **2066/2068**, with the two existing
+platform/audio skips. All **2031 shared groups** passed across **239 coverage
+families**; compiled identity verified **1005 inputs**. The 43-project graph,
+eight identity tests and three coverage tests passed. No Lua or widget behavior
+changed; browser and cross-platform execution remain deferred.
+
+| Receipt under `build/test-results/` | SHA-256 |
+| --- | --- |
+| `m4-generated-owner-native.json` | `6e270fb20e8620d89578a4405420de4af4a467a7d8da0ff674a740f941197d87` |
+| `m4-generated-owner-identity.json` | `f0093271caaf91161d800a62dcc329b087e48c438a7034b3fb647a6999690cd1` |

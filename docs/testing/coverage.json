@@ -7192,6 +7192,28 @@
         "G04.generated-play-recorded-commands",
         "G04.generated-play-rounds"
       ]
+    },
+    {
+      "id": "generated-single-player-owner",
+      "contract": "F05 real generated setup; F04 shared single-player round lifetime/autosave; F06 settled saves; architecture fresh-game isolation and scoped player authority",
+      "publicSurface": "SinglePlayerGame.StartGenerated, Player, Bind/Revoke, AdvanceOne, RetireCommand, RequestStop, SaveClassic, Preferences and Dispose",
+      "review": "Production owner constructs a fresh runtime, actual generated setup and full SinglePlayerSession graph. It rejects supplied gameplay children, carries selected values/start hints and wires actual autosave. Exactly one human seat owns frontend/automation bindings regardless of civilization number. Shared integration cases cover civilization four, private founding, actual saved bytes, rounds, command retirement after all controller queues drain, independent failed/cancelled candidates, binding revocation and pending-command disposal, plus actual autosave storage failure and settled export. Desktop setup UI, load, panels and production replay remain open; browser and cross-platform execution are deferred.",
+      "status": "partial",
+      "sources": [
+        "src/OpenCiv2.Session/ClassicAutosave.cs",
+        "src/OpenCiv2.Session/ClassicWorldEntry.cs",
+        "src/OpenCiv2.Session/SinglePlayerGame.cs",
+        "src/OpenCiv2.Session/SinglePlayerSession.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.FoundationCases/SinglePlayerGameCases.cs"
+      ],
+      "sharedGroups": [
+        "F04.generated-owner-autosave-failure",
+        "F04.generated-owner-bindings-disposal",
+        "F05.generated-owner-candidate-isolation",
+        "F05.generated-owner-play-files"
+      ]
     }
   ]
 }

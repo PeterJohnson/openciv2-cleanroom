@@ -157,6 +157,16 @@ advancement; disposal permits fresh-world replacement and revokes old clients.
 These bounded runs do not establish stock-rules complete games, independent
 original-game equivalence, general desktop binding or production replay.
 
+Generated-owner cases use the production `SinglePlayerGame` path with the human
+in civilization slot four, private automation founding, actual autosave/manual
+F06 bytes and complete rounds. They check controller revocation, update-drain
+requirements for command retirement, stop/teardown, a pending naming decision,
+save rejection while busy and stale-client access. Cancelled or failed setup
+candidates leave an existing game unchanged. Actual autosave provider failure
+stops the host while retaining exportable state and restoring its directory.
+The owner is ready for host composition; these cases do not claim desktop wizard,
+load dialog or general panel acceptance.
+
 P07 embassy cases execute actual A08 appraisal, preserving directed stored
 attitudes, nuclear/incident/mercenary effects, aggression-counter boundaries,
 retained declarations and reached government changes. Immutable report facts

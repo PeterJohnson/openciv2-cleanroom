@@ -324,6 +324,20 @@ remain outer-host work; the existing Alder Valley profile is unchanged.
 The local command lane is independent of the authored projection flag, so the
 general session does not publish Alder Valley-specific choices or calculations.
 
+`SinglePlayerGame.StartGenerated` is the outer owner for actual F05/W02/V01 setup
+and the complete shared session. It creates a fresh runtime from selected
+preferences, rejects supplied generation/initialization/acceleration children,
+uses one selected values bundle and generated start hints, and installs the real
+F04 autosave port. Setup cancellation returns no candidate; content/presentation
+failure disposes only the candidate. The host supplies unique runtime identity,
+content and presentation factories, storage and synchronous setup choices.
+Player-facing consumers get frontend/console/automation bindings to the single
+human seat. Participant routing does not assume that seat IDs equal civilization
+numbers. The owner pumps commands, supports settled F06 saves, captures preferences
+for later games and tears down pending commands and the round pin. General desktop
+wizard/panel composition and load remain separate work; it does not replace the
+authored `LocalGame` profile yet.
+
 `SinglePlayerSession.Units` binds ordinary unit orders to the existing Core
 services and retained Session interactions. U04 selectable-actor admission guards
 ordinary orders; Disband retains P05's separate admission for exhausted units.

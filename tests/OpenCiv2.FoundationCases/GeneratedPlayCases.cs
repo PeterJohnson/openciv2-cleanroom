@@ -14,6 +14,76 @@ namespace OpenCiv2.FoundationCases;
 
 public static partial class FoundationSuite
 {
+    private static NameCatalog ConfigureGeneratedPlay(EntryFixture entry, bool flat)
+    {
+        var rules = entry.Input.Definitions;
+        var terrain = GenerationRules().Terrain.Select(t => t with
+        { Food = 2, Shields = 2, Trade = 1, MovementCost = 1 }).ToArray();
+        var units = Enumerable.Range(0, RuleLimits.UnitTypes).Select(i => new UnitRule
+        { Identity = new("unit" + i, "Unit " + i), HitPoints = 10, Firepower = 1 }).ToArray();
+        units[0] = units[0] with
+        {
+            Role = RuleRole.Settle,
+            Movement = 3,
+            Defense = 1,
+            CostRows = 4,
+            Prerequisite = AdvanceReference.None
+        };
+        units[2] = units[2] with
+        {
+            Role = RuleRole.Defend,
+            Movement = 3,
+            Attack = 1,
+            Defense = 1,
+            CostRows = 1,
+            Prerequisite = AdvanceReference.None
+        };
+        units[33] = units[33] with { Domain = RuleDomain.Sea };
+        entry.Input = entry.Input with
+        {
+            MovementPoints = new(units.Select(u => (int)u.Movement / 3)),
+            Definitions = rules with
+            {
+                Cosmic = new()
+                {
+                    RoadMovementMultiplier = 3,
+                    FoodPerCitizen = 2,
+                    FoodBoxRows = 10,
+                    ShieldBoxRows = 10,
+                    AqueductSize = 8,
+                    SewerSize = 12,
+                    TechnologyCostParadigm = 10,
+                    UnhappinessCitySize = 6,
+                    UnhappinessEmpireSize = 10,
+                    TriremeLossDenominator = 2
+                },
+                Terrain = new(terrain),
+                Units = new(units),
+                Tribes = new(rules.Tribes.Select((t, i) => t with { PreferredColor = (byte)(i % 7 + 1) })),
+                Advances = new(Enumerable.Range(0, RuleLimits.Advances).Select(i => new AdvanceRule
+                {
+                    Identity = new("advance" + i, "Advance " + i),
+                    Enabled = true,
+                    AiValue = 10,
+                    Prerequisites = new([AdvanceReference.None, AdvanceReference.None])
+                })),
+                Improvements = new(rules.Improvements.Select(i => i with { Prerequisite = AdvanceReference.Never }))
+            }
+        };
+        entry.Players.CustomRules(new(FlatWorld: flat, NoRestart: true));
+        entry.Players.Barbarians = _ => new SetupNumericChoice.Selected(0);
+        var names = NamingCatalog(["First", "Second"], Enumerable.Range(0, 100).Select(i => "Town " + i).ToArray());
+        entry.Services = entry.Services with
+        {
+            GenerateWorld = null,
+            Generation = new(91),
+            Initialize = null,
+            Accelerate = null,
+            Acceleration = new(names)
+        };
+        return names;
+    }
+
     // G01/G04/G08: authored custom rules, real F05/W02 startup and complete local
     // gameplay children. The driver supplies only setup choices and human replies.
     private sealed class GeneratedPlayFixture : IDisposable
@@ -32,72 +102,8 @@ public static partial class FoundationSuite
         public bool ObserveBetweenSteps;
         public GeneratedPlayFixture(bool flat, ulong seed = 99)
         {
-            var rules = Entry.Input.Definitions;
-            var terrain = GenerationRules().Terrain.Select(t => t with
-            { Food = 2, Shields = 2, Trade = 1, MovementCost = 1 }).ToArray();
-            var units = Enumerable.Range(0, RuleLimits.UnitTypes).Select(i => new UnitRule
-            { Identity = new("unit" + i, "Unit " + i), HitPoints = 10, Firepower = 1 }).ToArray();
-            units[0] = units[0] with
-            {
-                Role = RuleRole.Settle,
-                Movement = 3,
-                Defense = 1,
-                CostRows = 4,
-                Prerequisite = AdvanceReference.None
-            };
-            units[2] = units[2] with
-            {
-                Role = RuleRole.Defend,
-                Movement = 3,
-                Attack = 1,
-                Defense = 1,
-                CostRows = 1,
-                Prerequisite = AdvanceReference.None
-            };
-            units[33] = units[33] with { Domain = RuleDomain.Sea };
-            Entry.Input = Entry.Input with
-            {
-                MovementPoints = new(units.Select(u => (int)u.Movement / 3)),
-                Definitions = rules with
-                {
-                    Cosmic = new()
-                    {
-                        RoadMovementMultiplier = 3,
-                        FoodPerCitizen = 2,
-                        FoodBoxRows = 10,
-                        ShieldBoxRows = 10,
-                        AqueductSize = 8,
-                        SewerSize = 12,
-                        TechnologyCostParadigm = 10,
-                        UnhappinessCitySize = 6,
-                        UnhappinessEmpireSize = 10,
-                        TriremeLossDenominator = 2
-                    },
-                    Terrain = new(terrain),
-                    Units = new(units),
-                    Tribes = new(rules.Tribes.Select((t, i) => t with { PreferredColor = (byte)(i % 7 + 1) })),
-                    Advances = new(Enumerable.Range(0, RuleLimits.Advances).Select(i => new AdvanceRule
-                    {
-                        Identity = new("advance" + i, "Advance " + i),
-                        Enabled = true,
-                        AiValue = 10,
-                        Prerequisites = new([AdvanceReference.None, AdvanceReference.None])
-                    })),
-                    Improvements = new(rules.Improvements.Select(i => i with { Prerequisite = AdvanceReference.Never }))
-                }
-            };
-            Entry.Players.CustomRules(new(FlatWorld: flat, NoRestart: true));
-            Entry.Players.Barbarians = _ => new SetupNumericChoice.Selected(0);
+            var names = ConfigureGeneratedPlay(Entry, flat);
             var random = new GameplayRandom(seed, "generated-play");
-            var names = NamingCatalog(["First", "Second"], Enumerable.Range(0, 100).Select(i => "Town " + i).ToArray());
-            Entry.Services = Entry.Services with
-            {
-                GenerateWorld = null,
-                Generation = new(91),
-                Initialize = null,
-                Accelerate = null,
-                Acceleration = new(names)
-            };
             Equal(true, Entry.Run(random));
             Equal(0, World.Entities.Cities.End);
             Equal(3, World.Globals.CivsAlive.Except(CivilizationSet.Only(0)).Count);

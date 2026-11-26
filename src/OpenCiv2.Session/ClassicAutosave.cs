@@ -8,7 +8,7 @@ namespace OpenCiv2.Session;
 public sealed record ClassicAutosaveServices(IFileStorage Storage, Func<string, string, bool> Rename,
     Action<string> ChangeDirectory, Func<string> Label);
 
-/// <summary>The authored desktop profile imports files from memory and saves in this host directory.</summary>
+/// <summary>Selected host directory and file services for local desktop autosaves.</summary>
 public sealed record LocalAutosaveTarget(string Directory, ClassicAutosaveServices Services);
 
 /// <summary>F04 §9, synchronous on the trusted session lane after upkeep and before movement.</summary>

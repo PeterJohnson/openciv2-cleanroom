@@ -1,0 +1,148 @@
+using OpenCiv2.Base;
+using OpenCiv2.Base.Randomness;
+using OpenCiv2.Contracts;
+using OpenCiv2.Core;
+using OpenCiv2.Core.State;
+using OpenCiv2.Core.Units;
+using OpenCiv2.IO;
+
+namespace OpenCiv2.Session;
+
+/// <summary>Trusted content, presentation and storage inputs for generated desktop play.
+/// Setup supplies player choices, never generation/initialization/acceleration children.
+/// The owner uses Values and the generated Starts for both setup and gameplay, and
+/// supplies the real autosave operation. Factories run on the serialized host lane;
+/// they must not expose their runtime or operation context to player controllers.</summary>
+public sealed record GeneratedSinglePlayerServices(WorldEntryServices Setup, GameplayValues Values,
+    Func<SessionRuntime, StartingPositions, SinglePlayerGameplayContent> LoadGameplay,
+    MovementDispatchInputs Movement, IBarbarianRansomText Ransom,
+    Func<SessionRuntime, Func<OperationContext>, Func<int, ParticipantId>, SinglePlayerSessionPresentation> Present,
+    HallOfFame Hall, LocalAutosaveTarget Autosave);
+
+/// <summary>Owns one generated local game, its full service graph and its human seat.
+/// UI, console and automation receive player bindings rather than mutable world access.
+/// Create a candidate game separately and install it in the desktop only after setup
+/// succeeds; cancellation/failure does not dispose another game. Calls are serialized.</summary>
+public sealed class SinglePlayerGame : IDisposable
+{
+    private readonly SessionRuntime runtime;
+    private readonly SinglePlayerSession session;
+    private readonly ClassicFileState files;
+    private readonly ParticipantId participant;
+    private bool disposed;
+    public IPlayerClient Player { get; }
+    public bool Busy { get { CheckAlive(); return runtime.HasPendingCommands; } }
+    public bool Stopped { get { CheckAlive(); return session.Stopped; } }
+    public bool NeedsInput { get { CheckAlive(); return session.NeedsInput; } }
+    public long CompletedRounds { get { CheckAlive(); return session.CompletedRounds; } }
+    public PreferenceSnapshot Preferences { get { CheckAlive(); return PreferenceFiles.Capture(runtime.Process); } }
+
+    private SinglePlayerGame(SessionRuntime runtime, SinglePlayerSession session, ClassicFileState files,
+        ParticipantId participant, IPlayerClient player)
+    {
+        this.runtime = runtime;
+        this.session = session;
+        this.files = files;
+        this.participant = participant;
+        Player = player;
+    }
+
+    /// <summary>Runs actual F05/W02/V01 setup and optional acceleration before admitting
+    /// the client session. Returns null for a cancelled wizard. The host owns the synchronous
+    /// setup interaction lane; the resulting gameplay is cooperatively pumped with AdvanceOne.
+    /// Each candidate requires a fresh, host-assigned runtime identity.</summary>
+    public static SinglePlayerGame? StartGenerated(RuntimeId identity, Seeds seeds,
+        PreferenceSnapshot preferences, NewWorldChoice choice, GeneratedSinglePlayerServices services,
+        string call = "single-player")
+    {
+        ArgumentNullException.ThrowIfNull(services);
+        ArgumentException.ThrowIfNullOrEmpty(call);
+        if (choice is not (NewWorldChoice.Random or NewWorldChoice.Customize))
+        { throw new ArgumentOutOfRangeException(nameof(choice), "Generated play requires random or customized world setup"); }
+        ArgumentNullException.ThrowIfNull(services.Setup);
+        services.Setup.Validate(choice);
+        if (services.Setup.GenerateWorld is not null || services.Setup.Initialize is not null || services.Setup.Accelerate is not null)
+        { throw new ArgumentException("Generated play constructs its actual gameplay children", nameof(services)); }
+        ArgumentNullException.ThrowIfNull(services.Values);
+        ArgumentNullException.ThrowIfNull(services.LoadGameplay);
+        ArgumentNullException.ThrowIfNull(services.Movement);
+        ArgumentNullException.ThrowIfNull(services.Ransom);
+        ArgumentNullException.ThrowIfNull(services.Present);
+        ArgumentNullException.ThrowIfNull(services.Hall);
+        ArgumentNullException.ThrowIfNull(services.Autosave);
+        ArgumentNullException.ThrowIfNull(services.Autosave.Services);
+        ArgumentNullException.ThrowIfNull(services.Autosave.Services.Storage);
+        ArgumentNullException.ThrowIfNull(services.Autosave.Services.Rename);
+        ArgumentNullException.ThrowIfNull(services.Autosave.Services.ChangeDirectory);
+        ArgumentNullException.ThrowIfNull(services.Autosave.Services.Label);
+        ArgumentException.ThrowIfNullOrEmpty(services.Autosave.Directory);
+        var process = new ProcessContext
+        { OrdinaryPreferences = preferences.Ordinary, MultiplayerPreferences = preferences.Multiplayer };
+        PreferenceFiles.ReplaceImported(process, preferences.ImportedOrdinary);
+        var runtime = new SessionRuntime(process, identity);
+        SinglePlayerSession? session = null;
+        try
+        {
+            var files = new ClassicFileState();
+            files.Text.Home = files.Text.Working = files.Text.Search = services.Autosave.Directory;
+            var random = new GameplayRandom(seeds.Gameplay, call);
+            if (!ClassicWorldEntry.Enter(runtime, files, random, call + "/setup", choice, services.Values.Calendar, services.Setup))
+            { runtime.Dispose(); return null; }
+            int human = runtime.World.Multiplayer.LocalHuman;
+            if (human is < 1 or >= EntityLimits.Civilizations || runtime.World.Globals.HumanPlayers != CivilizationSet.Only(human))
+            { throw new InvalidOperationException("Generated single-player play requires exactly one human civilization"); }
+            var content = services.LoadGameplay(runtime, files.Starts) with { Values = services.Values, Starts = files.Starts };
+            files.ScenarioDirectory = services.Autosave.Directory;
+            ParticipantId? participant = null;
+            ParticipantId Recipient(int civilization) => civilization == human && participant is { } seat
+                ? seat : throw new InvalidOperationException("No human participant owns this recipient");
+            runtime.World.TurnLoopActive = true;
+            session = new(runtime, random, new(seeds.PresentationContent, call), content, services.Movement, services.Ransom,
+                current =>
+                {
+                    var presentation = services.Present(runtime, current, Recipient);
+                    return presentation with
+                    {
+                        Civilization = presentation.Civilization with
+                        { Autosave = (context, civilization) => ClassicAutosave.Run(context, files, services.Autosave.Services, civilization) }
+                    };
+                }, Recipient, services.Setup.Parameters.Preferences, new(), services.Hall,
+                process.OrdinaryPreferences.AcceleratedStart, call + "/play");
+            participant = runtime.AddParticipant(new((byte)human));
+            var player = runtime.Bind(participant.Value, ControllerKind.Frontend);
+            return new(runtime, session, files, participant.Value, player);
+        }
+        catch
+        {
+            try
+            { runtime.Dispose(); }
+            finally { session?.Dispose(); }
+            throw;
+        }
+    }
+
+    private void CheckAlive() => ObjectDisposedException.ThrowIf(disposed, this);
+    public IPlayerClient Bind(ControllerKind kind) { CheckAlive(); return runtime.Bind(participant, kind); }
+    public void Revoke(ClientIdentity identity)
+    {
+        CheckAlive();
+        var primary = Player.Identity;
+        if (identity.Runtime == primary.Runtime && identity.Session == primary.Session
+            && identity.Participant == participant && identity.Controller != primary.Controller)
+        { runtime.Revoke(identity.Controller); }
+    }
+    public bool AdvanceOne() { CheckAlive(); return runtime.AdvanceOne(); }
+    public bool RetireCommand(CommandId command) { CheckAlive(); return runtime.RetireCommand(command); }
+    public void RequestStop() { CheckAlive(); session.RequestStop(); }
+    public CoreSaveStatus SaveClassic(string path, IFileStorage storage)
+    { CheckAlive(); return ClassicGameFiles.Save(runtime, files, path, false, storage); }
+    public void Dispose()
+    {
+        if (disposed)
+        { return; }
+        disposed = true;
+        try
+        { runtime.Dispose(); }
+        finally { session.Dispose(); }
+    }
+}
