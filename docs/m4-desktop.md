@@ -9746,3 +9746,54 @@ changed; browser and cross-platform execution remain deferred.
 | --- | --- |
 | `m4-generated-owner-native.json` | `6e270fb20e8620d89578a4405420de4af4a467a7d8da0ff674a740f941197d87` |
 | `m4-generated-owner-identity.json` | `f0093271caaf91161d800a62dcc329b087e48c438a7034b3fb647a6999690cd1` |
+
+## Prepare retained city windows for desktop display
+
+`SinglePlayerWindows` now supplies actual P06 city preparation for founding,
+capture, hut and investigation visits, and reuses the actual P07 intelligence
+presenter for embassy/emissary visits. The generated owner's presentation factory
+can resolve its completed gameplay graph when a retained operation reaches a
+window; it no longer needs a second graph or a name-only report callback.
+
+City preparation checks the captured city token and declared owner before C03
+calculation and production snapshotting. The resulting immutable report travels
+in the private interaction. Investigation reports keep owned-unit and route-target
+fields relative to the recipient, preserve P06 home-linked support markers, and
+neither reveal map tiles nor populate the ordinary owned-city query cache.
+
+The desktop dialog now displays the city report through `CityReportView`: citizen
+moods/specialists, resources and stocks, production, worked tiles, improvements,
+present/supported units and trade information. Commodity names come from selected
+rules. Rendering and expanding details use the prepared model without gameplay
+access or repeated calculation. General city command-panel binding remains open.
+
+The generated-owner fixture now uses these production presenters. A new case
+runs actual generated founding through naming, retained city information and
+completion, with civilization-four routing, same-seat automation, unchanged
+state during repeated reads and immutable data after disposal. A separate
+explicitly authorized investigation case verifies foreign-unit projection,
+private replies, custom commodity names, support markers, unchanged map/query
+visibility and stale city/owner rejection before calculation. These are
+specification-derived checks, not independent original-game observations.
+
+General desktop wizard/content selection, startup/load and command panels,
+production replay, acceleration-to-play acceptance, other supported outcomes,
+remaining G01/G04–G12 coverage and Lua extensions remain open. The P07 Foreign
+Minister option mapping remains an explicitly deferred contract question.
+Browser and cross-platform execution remain deferred; M4 remains active.
+
+Root/App formatting and verification passed. Both Release builds completed with
+zero warnings/errors. Native tests passed **2068/2070**, with the two existing
+platform/audio skips. All **2033 shared groups** passed across **240 coverage
+families**; compiled identity verified **1007 inputs**. The 43-project graph,
+eight identity tests and three coverage tests passed. All **16 native Avalonia
+input checks** passed using the existing locally unpacked Xvfb; their receipt
+binds 782 compiled inputs and 494 application artifacts. Those existing input
+checks qualify dialog regressions, not general generated-game UI acceptance.
+No Lua source changed; browser and cross-platform execution remain deferred.
+
+| Receipt under `build/test-results/` | SHA-256 |
+| --- | --- |
+| `m4-city-windows-native.json` | `bbb242f426f64487fa75ae36fcdb09630de39e513c793d3e0e9b24543e74a78c` |
+| `m4-city-windows-identity.json` | `90b38fc840f518d57f7da453592f0d032e9b0179c053203a566d03413c8c9f0f` |
+| `m4-city-windows-application.json` | `2f2c3b8410efa632f7effac02d0a6ad9e48bad0c0988b76e3b72410964dad29e` |

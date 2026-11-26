@@ -16,13 +16,16 @@ public sealed record CitySupportedUnitInfo(UnitTarget Target, UnitType Type, Civ
     MapPoint Position, string Name, OwnUnit? Owned);
 public sealed record CityRouteInfo(CityTarget? Partner, string PartnerName, int Commodity, int Trade);
 
-/// <summary>P06 information explicitly prepared by city.prepare. All values are owned and
+/// <summary>P06 information explicitly prepared by city.prepare or a retained city visit. All values are owned and
 /// immutable. Client reads never calculate economy, yields, advice or production choices.</summary>
 public sealed record CityManagementReport(CityTarget City, CivilizationSlot Owner, string Name, MapPoint Position,
     int Size, int FoodStock, bool Disorder, bool Celebrating, bool ImprovementSold,
     CityResourceInfo Resources, PlayRates Rates, CityCitizenInfo Citizens, CityProductionInfo Production,
     OwnedList<CityTileInfo> Tiles, OwnedList<CityFacilityInfo> Facilities,
     OwnedList<CityUnitInfo> PresentUnits, OwnedList<CitySupportedUnitInfo> SupportedUnits,
-    OwnedList<CityRouteInfo> Routes, OwnedList<int> Supplies, OwnedList<int> Demands);
+    OwnedList<CityRouteInfo> Routes, OwnedList<int> Supplies, OwnedList<int> Demands)
+{
+    public OwnedList<string> CommodityNames { get; init; } = OwnedList<string>.Empty;
+}
 
 public sealed record PreparedCityReport(LiveObservation Observation, CityManagementReport City);

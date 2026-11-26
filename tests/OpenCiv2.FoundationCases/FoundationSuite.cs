@@ -842,6 +842,8 @@ public static partial class FoundationSuite
         ("C02.session-city-specialists", SessionCitySpecialistActions),
         ("C02.session-city-specialist-boundaries", SessionCitySpecialistBoundaries),
         ("P06.session-city-information", SessionCityPreparedInformation),
+        ("P06.generated-city-window", GeneratedOwnerCityWindow),
+        ("P06.investigation-window", SinglePlayerInvestigationWindow),
         ("P06.session-city-admission-rename", SessionCityManagementAdmissionAndRename),
         ("P06.session-city-failure-lifetime", SessionCityPreparationFailureAndLifetime),
         ("V02.session-rates", SessionCivilizationRates),

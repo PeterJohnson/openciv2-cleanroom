@@ -7214,6 +7214,29 @@
         "F05.generated-owner-candidate-isolation",
         "F05.generated-owner-play-files"
       ]
+    },
+    {
+      "id": "single-player-city-windows",
+      "contract": "P06 explicit city preparation and authorized investigation information; P07 embassy appraisal; V06 retained visit privacy; F05 generated founding",
+      "publicSurface": "SinglePlayerWindows, InteractionSpec.CityReport, CityManagementReport.CommodityNames and desktop CityReportView",
+      "review": "Generated owner presentation can resolve the completed gameplay graph for actual city/intelligence preparation. Retained founding, capture and hut windows carry immutable city information; explicit investigation uses recipient-relative owned-unit/route fields and never publishes an owned-city cache or reveals the map. City identities and declared ownership are checked before C03 preparation. Shared cases exercise actual generated founding, same-seat private reports, retained read-only display, disposal, custom commodity names, foreign supported-unit markers, unauthorized replies, stale identities and ownership changes. The desktop dialog renders the report without gameplay access. General desktop launch/panels, full M4 acceptance and the deferred Foreign Minister option mapping remain open; browser/cross-platform execution is deferred.",
+      "status": "partial",
+      "sources": [
+        "src/OpenCiv2.App/CityReportView.cs",
+        "src/OpenCiv2.App/InteractionDialogView.cs",
+        "src/OpenCiv2.Contracts/CityManagementReport.cs",
+        "src/OpenCiv2.Contracts/Commands.cs",
+        "src/OpenCiv2.Session/CityInformation.cs",
+        "src/OpenCiv2.Session/SinglePlayerGame.cs",
+        "src/OpenCiv2.Session/SinglePlayerWindows.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.FoundationCases/SinglePlayerWindowCases.cs"
+      ],
+      "sharedGroups": [
+        "P06.generated-city-window",
+        "P06.investigation-window"
+      ]
     }
   ]
 }

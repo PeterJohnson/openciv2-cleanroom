@@ -11,11 +11,13 @@ namespace OpenCiv2.Session;
 /// the returned report is immutable and its consumers never repeat these operations.</summary>
 internal static class CityInformation
 {
-    public static CityManagementReport Prepare(GameState world, RuleTables rules, SinglePlayerGameplay gameplay, CitySlot slot)
+    public static CityManagementReport Prepare(GameState world, RuleTables rules, SinglePlayerGameplay gameplay, CitySlot slot,
+        int? observer = null)
     {
         gameplay.Economy.Calculate(slot);
         gameplay.Production.SaveBuildState(slot);
         var city = world.Entities.Cities.At(slot);
+        int viewer = observer ?? city.Owner.Value;
         var work = world.Calculation;
         var working = new CityWorking(world, rules, gameplay.Stacks);
         var resource = new CityResourceInfo(work.Food, working.FoodRequirement(slot),
@@ -60,12 +62,12 @@ internal static class CityInformation
             var unit = units[i];
             if (!unit.Token.Occupied)
             { continue; }
-            OwnUnit? own = unit.Owner == city.Owner
+            OwnUnit? own = unit.Owner.Value == viewer
                 ? new(new(i), unit.Token, unit.Position, unit.Type, unit.MovesUsed, unit.Damage, unit.Orders, unit.Home) : null;
             // P06 support membership is the home link, including imported foreign-supported units.
             if (unit.Home == slot)
             { supported.Add(new(new(new(i), unit.Token), unit.Type, unit.Owner, unit.Position, rules.Units[unit.Type.Value].Identity.Name, own)); }
-            if (unit.Position == city.Position && (own is not null || unit.Visibility.Contains(city.Owner.Value)
+            if (unit.Position == city.Position && (unit.Owner == city.Owner || unit.Visibility.Contains(city.Owner.Value)
                 && world.Map.IsRevealedTo(city.Position, city.Owner.Value)))
             { present.Add(new(own is null ? null : new(new(i), unit.Token), unit.Type, unit.Owner, rules.Units[unit.Type.Value].Identity.Name, own)); }
         }
@@ -74,7 +76,7 @@ internal static class CityInformation
         {
             var partner = city.RoutePartners[i] ?? throw new InvalidOperationException("A city route requires its partner");
             var other = world.Entities.Cities.At(partner);
-            routes.Add(new(other.Owner == city.Owner ? new(partner, other.Token) : null, other.Name, city.RouteGoods[i], work.RouteTrade[i]));
+            routes.Add(new(other.Owner.Value == viewer ? new(partner, other.Token) : null, other.Name, city.RouteGoods[i], work.RouteTrade[i]));
         }
         var civ = world.Civilizations[city.Owner.Value];
         var rates = new PlayRates(civ.TaxRate, civ.ScienceRate, 10 - civ.TaxRate - civ.ScienceRate,
@@ -84,6 +86,7 @@ internal static class CityInformation
             city.Flags.Disorder, city.Flags.Celebrating, city.Flags.ImprovementSold, resource, rates, citizens, production,
             new(tiles), new(facilities), new(present), new(supported), new(routes),
             new(Enumerable.Range(0, trade ? CityLimits.TradeRoutes : 0).Select(i => (int)city.Supplies[i])),
-            new(Enumerable.Range(0, trade ? CityLimits.TradeRoutes : 0).Select(i => (int)city.Demands[i])));
+            new(Enumerable.Range(0, trade ? CityLimits.TradeRoutes : 0).Select(i => (int)city.Demands[i])))
+        { CommodityNames = new(rules.Commodities.Select(commodity => commodity.Name)) };
     }
 }

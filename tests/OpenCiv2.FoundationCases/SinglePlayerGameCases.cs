@@ -47,22 +47,19 @@ public static partial class FoundationSuite
                 return new(names, new(), starts, GameplayContent.Builtin.Values, new(runtime.World.Map),
                     new ScenarioMedia(), lines => lines, () => null, () => null, "Food");
             }, new(new(false), 0, 0, "", "Diplomat", ""), new ClassicRansomText(text.Reader()),
-            (runtime, current, recipient) =>
+            (runtime, current, recipient, gameplay) =>
             {
                 if (FailPresentation) { throw new IOException("Presentation unavailable"); }
                 var world = runtime.World;
                 var view = new SinglePlayerGameplayPresentation(current, () => world.Multiplayer.LocalHuman,
                     _ => 197, _ => throw new InvalidOperationException("Unexpected paradrop"), () => { });
-                InteractionSpec Visit(int owner, string name, CityTarget? city = null) =>
-                    new("Report: " + name, recipient(owner), city is { } target ? new CommandValue.City(target) : null, new([0]))
-                    { Options = new([new(0, "Continue")]) };
+                var windows = new SinglePlayerWindows(current, gameplay, recipient);
                 return new(view, view.Cities(() => false, (_, _) => { }, _ => { }, _ => { }),
                     new(current, () => world.Multiplayer.LocalHuman, () => null, () => { }, _ => { }),
                     view.Turns.Civilization((_, _) => null, (_, _) => throw new InvalidOperationException("Owner must supply actual autosave")),
                     view.Turns.Rounds(() => { }, Views.Add, _ => { }, () => { }, _ => { }, () => ++TimerStops),
                     () => new(world.Views[world.Multiplayer.LocalHuman].Center, null),
-                    visit => Visit(visit.Actor, visit.CityName, visit.City), visit => Visit(visit.Observer, "Intelligence"),
-                    visit => Visit(visit.Owner, visit.Name, visit.City), visit => Visit(visit.Actor, visit.Name, visit.City));
+                    windows.Espionage, windows.Emissary, windows.Capture, windows.Hut);
             }, new(new BufferedHallStorage()), new("saves", new(Storage, (from, to) =>
             {
                 if (!Files.Remove(from, out var bytes)) { return false; }

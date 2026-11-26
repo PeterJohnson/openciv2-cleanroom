@@ -24,6 +24,7 @@ internal sealed class InteractionDialogView : UserControl
     private readonly Dictionary<int, DialogChoiceButton> buttons = [];
     private readonly StackPanel body;
     private readonly PowerHistoryView history = new();
+    private readonly CityReportView city = new();
     private readonly TextBox? replyInput;
     private readonly TextBox textInput = new() { IsVisible = false };
     private readonly TextBlock textLabel = new() { IsVisible = false };
@@ -58,7 +59,7 @@ internal sealed class InteractionDialogView : UserControl
                 && model.View?.Spec.TextInput is { } field)
             { Respond(identity, field.SubmitChoice); args.Handled = true; }
         };
-        body = new StackPanel { Spacing = 14, Children = { title, prompt, history, target, textLabel, textInput, choices, Cancel } };
+        body = new StackPanel { Spacing = 14, Children = { title, prompt, history, city, target, textLabel, textInput, choices, Cancel } };
         if (consoleReplies)
         {
             var entry = replyInput = new() { PlaceholderText = "reply <choice> or cancel" };
@@ -127,6 +128,7 @@ internal sealed class InteractionDialogView : UserControl
             displayed = null;
             prompt.Text = target.Text = "";
             history.Show(null);
+            city.Show(null);
             textInput.Text = "";
             textInput.IsVisible = textLabel.IsVisible = false;
             foreach (var button in buttons.Values)
@@ -200,6 +202,7 @@ internal sealed class InteractionDialogView : UserControl
 
         prompt.Text = view.Spec.Prompt;
         history.Show(view.Spec.PowerHistory);
+        city.Show(view.Spec.CityReport);
         target.Text = view.Submitted ? "Waiting for the command to finish…" : session.View.Message == "text_too_long"
             && view.Spec.TextInput is { } field ? $"Use at most {field.MaximumLength} characters." : DescribeTarget(view.Spec.Target);
         textInput.IsEnabled = !view.Submitted;

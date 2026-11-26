@@ -16,7 +16,7 @@ namespace OpenCiv2.Session;
 public sealed record GeneratedSinglePlayerServices(WorldEntryServices Setup, GameplayValues Values,
     Func<SessionRuntime, StartingPositions, SinglePlayerGameplayContent> LoadGameplay,
     MovementDispatchInputs Movement, IBarbarianRansomText Ransom,
-    Func<SessionRuntime, Func<OperationContext>, Func<int, ParticipantId>, SinglePlayerSessionPresentation> Present,
+    Func<SessionRuntime, Func<OperationContext>, Func<int, ParticipantId>, Func<SinglePlayerGameplay>, SinglePlayerSessionPresentation> Present,
     HallOfFame Hall, LocalAutosaveTarget Autosave);
 
 /// <summary>Owns one generated local game, its full service graph and its human seat.
@@ -100,7 +100,8 @@ public sealed class SinglePlayerGame : IDisposable
             session = new(runtime, random, new(seeds.PresentationContent, call), content, services.Movement, services.Ransom,
                 current =>
                 {
-                    var presentation = services.Present(runtime, current, Recipient);
+                    var presentation = services.Present(runtime, current, Recipient,
+                        () => session?.Gameplay ?? throw new InvalidOperationException("Gameplay is available only after session construction"));
                     return presentation with
                     {
                         Civilization = presentation.Civilization with

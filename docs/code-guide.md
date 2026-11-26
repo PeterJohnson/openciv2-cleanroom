@@ -338,6 +338,16 @@ for later games and tears down pending commands and the round pin. General deskt
 wizard/panel composition and load remain separate work; it does not replace the
 authored `LocalGame` profile yet.
 
+The generated presentation factory receives a deferred provider for the completed
+gameplay graph. `SinglePlayerWindows` uses it on the operation lane for actual
+P06 city preparation and P07 embassy appraisal. Founding/capture/hut and explicit
+investigation windows retain an immutable `InteractionSpec.CityReport`. Foreign
+investigation keeps its recipient-relative owned-unit fields and does not reveal
+the map or populate the owned-city query cache. City identity and declared owner
+are checked before calculation. `App/CityReportView` displays the prepared facts
+and authored commodity names without gameplay access; repeated rendering does
+not recalculate economy or production.
+
 `SinglePlayerSession.Units` binds ordinary unit orders to the existing Core
 services and retained Session interactions. U04 selectable-actor admission guards
 ordinary orders; Disband retains P05's separate admission for exhausted units.

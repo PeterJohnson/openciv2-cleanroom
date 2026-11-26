@@ -32,7 +32,8 @@ public static partial class FoundationSuite
         public RateDecisionPreferences RateChoices { get; } = new();
         public GameState World => Runtime.World;
         public PlaySessionFixture((int Round, int Owner)[]? upkeeps = null, Action<CityPassFixture>? prepare = null,
-            GameplayValues? values = null, WonderBuildRestrictions? restrictions = null, IPreferenceWriter? preferences = null)
+            GameplayValues? values = null, WonderBuildRestrictions? restrictions = null, IPreferenceWriter? preferences = null,
+            Action<SessionRuntime>? register = null)
         {
             List<Choice> choices = [];
             foreach (var (round, owner) in upkeeps ?? [(0, 2)])
@@ -65,6 +66,7 @@ public static partial class FoundationSuite
             w.UnitTotals[1] = 1; w.Civilizations[1].UnitsActive[4] = 1; w.Civilizations[1].MilitaryCount = 1;
             prepare?.Invoke(F);
             var text = new ClassicTextInput(); text.Files["scenario/CITY.TXT"] = "@BARBARIANS\n1\nPay the ransom\n";
+            register?.Invoke(Runtime);
             Session = new(Runtime, F.Game.F.Life.Random, new(3, "play"), F.Game.Content with
             { Values = values ?? F.Game.Content.Values, WonderRestrictions = restrictions ?? F.Game.Content.WonderRestrictions }, F.Game.F.F.Inputs,
                 new ClassicRansomText(text.Reader()), current =>

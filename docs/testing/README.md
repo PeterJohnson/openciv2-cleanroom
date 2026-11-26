@@ -50,6 +50,14 @@ failure, inactive fallback, stop gates and disposal retain their distinct prefix
 These are specification-derived composition checks; complete generated games and
 general desktop command/presentation acceptance remain open.
 
+City-window cases now exercise actual generated founding through its retained
+P06 report, with civilization-four routing, same-seat automation, immutable
+repeated reads and disposal. Authorized foreign investigation checks private
+report delivery, recipient-relative unit fields, custom commodity names, support
+markers, unchanged map knowledge and owned-city caches, and stale city/owner
+rejection before calculation. These checks do not qualify the still-unbound
+general desktop launcher or complete generated games.
+
 City-turn presentation cases run actual shared food, construction and maintenance
 with scoped notices and custom rule names. They separate the city owner, local
 viewer and command initiator, including public foreign-wonder information and

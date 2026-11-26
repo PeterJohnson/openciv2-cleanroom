@@ -130,6 +130,7 @@ public sealed record InteractionSpec(string Prompt, ParticipantId? Recipient, Co
 {
     public OwnedList<InteractionOption> Options { get; init; } = OwnedList<InteractionOption>.Empty;
     public PowerHistoryReport? PowerHistory { get; init; }
+    public CityManagementReport? CityReport { get; init; }
     public InteractionTextInput? TextInput { get; init; }
 }
 public sealed record Interaction(
