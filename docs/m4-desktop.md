@@ -21,7 +21,7 @@ queue. The implementation plan's full M4 exit gates still apply.
 | Unit, world and civilization interactions | The generated session uses actual movement, combat, lifecycle, missions, transport, work, contact and event children with retained player decisions. Native controls expose ordinary commands and city windows. Current gameplay display consumers resolve installed/custom civilization names. Complete graphical interaction/report coverage and full-game combinations remain open. |
 | Classic AI | The session's civilization and unit passes use the implemented A01–A08 policies with real children. Generated human/AI runs exercise the joined scheduler. One 470-round native generated game now reaches scheduled retirement. Other long/full games, complete snapshots and outstanding integration/failure variants remain required; do not replace policies or infer compatibility from successful short runs. |
 | Outcomes | Score, retirement, history, Hall and spaceship/end-game services are joined to the session. A generated human/AI game reaches scheduled retirement with history, score, rating and Hall reports. Other complete outcome paths and required failure variants remain open. |
-| Automation | Authored, generated and loaded desktop games host player-seat Lua tasks with heap-limited workers. Full-session production choices/events and the example policy are integrated, with pause/cancel, retained interactions and task replacement. Recorded input replay remains authored-game only. Bounded own-city/unit/map/status/notice and prepared city/advisor queries are integrated; general-session replay, shared authored dialogs and remaining initial-Lua acceptance cases are open. Durable task restoration stays in M5; browser qualification is deferred. |
+| Automation | Authored, generated and loaded desktop games host player-seat Lua tasks with heap-limited workers. Full-session production choices/events and the example policy are integrated, with pause/cancel, retained interactions and task replacement. Recorded input replay remains authored-game only. Bounded own-city/unit/map/status/notice and prepared city/advisor queries are integrated; private authored dialogs with text/defaults are integrated; general-session replay and remaining initial-Lua acceptance cases are open. Durable task restoration stays in M5; browser qualification is deferred. |
 | Desktop acceptance | Selected-content flat/cylindrical native input runs cover founding, city information, four human/AI rounds and saving. Graphical generated/premade setup, general save loading and owned-city worker/specialist/production management are integrated; a 470-round generated retirement run is verified. New-scenario setup, remaining panels and other complete-game profiles remain open. Native integration, generated regression snapshots and structural save checks do not establish original-game equivalence. |
 
 Continue from the newest increments below and the current source/coverage inventory.
@@ -10488,3 +10488,65 @@ Evidence under `build/test-results/`:
 | `m4-observations-lua-browser.json` | `908a9029cfa45fabc3dfb736e9ec560bc708e95958a353ca33aa520d01819584` |
 | `m4-observations-desktop.json` | `e4947eaca209572455de8af162f29020ccec6f80d327a782c3f7cb2fb25da908` |
 | `m4-observations-desktop.json.png` | `4dfcdb0a8d48c9a65a1893a963d5710baba65fb5b11a956be9752b044a89145e` |
+
+## Authored Lua player dialogs
+
+Lua API 1 now implements `ui.message` and `ui.choose` through the ordinary Session
+command/interaction lane in authored, generated and loaded single-player hosts.
+The schema supplies stable option IDs, labels/details, one bounded optional text
+field, and optional timed defaults. Session binds content to the player recipient,
+rejects automation replies to authored prompts, and handles stale/duplicate input
+through its existing interaction identities. No script-controlled recipient or
+scenario capability is introduced.
+
+The host retains the pending command while Lua is suspended. Human wait time does
+not consume interpreter resumes or an isolated-worker exchange deadline. Pausing
+preserves an outstanding dialog and deadline; stopping or revoking an unanswered
+prompt cleans it up. An already accepted input still settles once. Dialog requests
+remain bounded by the task command budget and cannot compete with another pending
+local operation. Subsequent gameplay requests use normal target validation.
+
+Authored-game input replay format 3 records timeout decisions explicitly, in
+addition to command content, replies and cancellation. Replay drives those inputs
+with no Lua VM or live clock; version 1/2 journals remain supported. This does not
+close general-session replay or durable task restoration. The scenario profile
+and its nested-operation decision boundaries remain M5 work. Browser execution
+below is maintenance of the required shared Lua tests, not M4 browser qualification.
+
+Validation: all **22 shared Lua groups** pass on native and Chromium, with matching
+production command outcomes. Four new groups cover authored flow, lifetime,
+bounds and replay, including the same `choose-plan.lua` exercised by the desktop
+driver. They verify private routing, forbidden automation replies, invalid and
+stale/duplicate replies, Unicode text limits, sparse option rejection, 500 host
+polls with a two-resume budget, cancellation, revocation before/after accepted
+input, pause, deadlines with/without defaults, script errors after acknowledgement,
+retained-target revalidation, competing local requests, and versioned replay.
+
+The native loaded-game run passes **8 checks** through actual X11 input: initial
+readiness, authored message presentation, a six-second human wait past the worker's
+five-second exchange limit, choice/text submission while paused, timeout default
+completion, task cancellation, close with a prompt pending, and clean process exit.
+The rendered choice dialog was inspected. Its report binds **813 compiled inputs**;
+the native Lua report binds **735 inputs/20 artifacts**, and browser binds **737
+inputs/658 artifacts** (Chromium 145.0.7632.6, pinned Playwright 1.58.2).
+
+Root and affected optional Release builds pass without warnings/errors; formatting
+and verification pass for the root, Automation and Desktop.Automation solutions.
+The native core suite passes **2,095/2,097 tests**, with the two existing native-audio
+and Windows sharing skips. The isolated-worker framing/instruction/heap/admission
+checks and all six report-validator checks pass. Project boundaries/package locks
+pass for 43 projects; the unchanged foundation inventory remains 244 families and
+2,060 shared groups. Browser publication uses the previously documented temporary
+SDK pack overlay and produces its pinned notices; no packaging/performance claim
+is added.
+
+Evidence under `build/test-results/`:
+
+| Artifact | SHA-256 |
+| --- | --- |
+
+| `m4-dialog-lua-native.json` | `896db05d4d160c583da6027dca14e2e5562f1096e8f0288fb7c489ae45c3dd3d` |
+| `m4-dialog-lua-browser.json` | `20477293e3e949c0c0e643408d54ef745e3badcbf5b056e2e334ca60507e07c6` |
+| `m4-dialog-desktop.json` | `d4be1bed70b6899434d41271e8456f11b2a5e8b7d6b45318bdf05e1c90d4f3d8` |
+| `m4-dialog-desktop.json.dialog.png` | `6821fc57541172450ff272af08ee7af8405c34f1076f99cc8a4f14c8f242aaca` |
+| `m4-dialog-desktop.json.png` | `9633b445b75d7bc89b9b80d1dc8bce067a284b46dac17c4cc7671bb0aeab189a` |

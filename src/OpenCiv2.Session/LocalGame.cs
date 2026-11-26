@@ -23,6 +23,7 @@ public sealed class LocalGame : IDisposable
     private ulong nextRuntime = 1;
     private ParticipantId participant;
     private readonly LocalReplayRecorder? replay;
+    private readonly IPlatformClock dialogClock;
     private readonly IPreferenceWriter preferences;
     private readonly HallOfFame hall;
     private readonly LocalAutosaveTarget autosave;
@@ -35,8 +36,9 @@ public sealed class LocalGame : IDisposable
     public LocalGame() : this(null) { }
 
     public LocalGame(LocalReplayRecorder? replay, IPreferenceWriter? preferences = null,
-        PreferenceSnapshot? initialPreferences = null, IFileStorage? hallStorage = null, LocalAutosaveTarget? autosave = null)
+        PreferenceSnapshot? initialPreferences = null, IFileStorage? hallStorage = null, LocalAutosaveTarget? autosave = null, IPlatformClock? dialogClock = null)
     {
+        this.dialogClock = dialogClock ?? new SystemPlatformClock();
         this.replay = replay;
         if (autosave is null)
         {
@@ -66,6 +68,7 @@ public sealed class LocalGame : IDisposable
         }
     }
 
+    internal void ReplayTimeout(InteractionId interaction) => runtime.ReplayTimeout(interaction);
     public bool AdvanceOne() => runtime.AdvanceOne();
     public bool RetireCommand(CommandId command) => runtime.RetireCommand(command);
 
@@ -95,6 +98,7 @@ public sealed class LocalGame : IDisposable
 
         var candidate = new SessionRuntime(process, new(nextRuntime++));
         candidate.EnableLocalPlay(replay);
+        candidate.RegisterPlayerDialogs(dialogClock);
         LocalPlayCommands.Register(candidate, preferences, rateChoices, hall,
             (context, owner) => ClassicAutosave.Run(context, files, autosave.Services, owner));
         candidate.BeginClientSession(SessionSeeds);

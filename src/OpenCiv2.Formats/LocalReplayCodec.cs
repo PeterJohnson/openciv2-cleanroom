@@ -12,6 +12,7 @@ public static class LocalReplayCodec
 {
     public const string Format = "openciv2-local-replay/1";
     public const string TextFormat = "openciv2-local-replay/2";
+    public const string TimeoutFormat = "openciv2-local-replay/3";
     public const int MaximumBytes = 2 * MaximumPayload + 1024;
     private const string Profile = "alder-valley/1";
 
@@ -25,8 +26,9 @@ public static class LocalReplayCodec
             ["scriptSha256"] = tape.ScriptSha256,
             ["steps"] = new JsonArray(tape.Steps.Select(step => (JsonNode)Write(step, budget)).ToArray())
         };
-        bool textReplies = tape.Steps.Any(step => step is LocalReplayStep.TextReply);
-        _ = Payload(new(root, "local-replay/payload"), textReplies);
+        bool timeouts = tape.Steps.Any(step => step is LocalReplayStep.Timeout);
+        bool textReplies = timeouts || tape.Steps.Any(step => step is LocalReplayStep.TextReply);
+        _ = Payload(new(root, "local-replay/payload"), textReplies, timeouts);
         byte[] payload = ContentJson.CanonicalBytes(root);
         if (payload.Length > MaximumPayload)
         {
@@ -34,7 +36,7 @@ public static class LocalReplayCodec
         }
         return ContentJson.CanonicalBytes(new JsonObject
         {
-            ["format"] = textReplies ? TextFormat : Format,
+            ["format"] = timeouts ? TimeoutFormat : textReplies ? TextFormat : Format,
             ["payload"] = Encoding.UTF8.GetString(payload),
             ["sha256"] = ContentIdentity.Sha256(payload)
         });
@@ -49,7 +51,7 @@ public static class LocalReplayCodec
         var envelope = new ContentReader(ContentJson.Parse(encoded, "local-replay"), "local-replay");
         envelope.Fields(["format", "payload", "sha256"]);
         string format = envelope.At("format").Text();
-        if (format != Format && format != TextFormat)
+        if (format != Format && format != TextFormat && format != TimeoutFormat)
         {
             envelope.At("format").Error("unsupported replay format");
         }
@@ -64,10 +66,10 @@ public static class LocalReplayCodec
         {
             throw new ArgumentException("Replay payload integrity failure");
         }
-        return Payload(new(ContentJson.Parse(bytes, "local-replay/payload"), "local-replay/payload"), format == TextFormat);
+        return Payload(new(ContentJson.Parse(bytes, "local-replay/payload"), "local-replay/payload"), format != Format, format == TimeoutFormat);
     }
 
-    private static LocalReplayTape Payload(ContentReader root, bool textReplies)
+    private static LocalReplayTape Payload(ContentReader root, bool textReplies, bool timeouts)
     {
         root.Fields(["profile", "scriptSha256", "steps"]);
         root.At("profile").Constant(Profile);
@@ -75,7 +77,7 @@ public static class LocalReplayCodec
         var values = new LocalReplayStep[Count(steps)];
         for (int i = 0; i < values.Length; ++i)
         {
-            values[i] = Read(steps.Element(i), textReplies);
+            values[i] = Read(steps.Element(i), textReplies, timeouts);
         }
         return new(root.At("scriptSha256").Sha256(), new(values));
     }
@@ -131,6 +133,7 @@ public static class LocalReplayCodec
                 ["interaction"] = v.Interaction is { } i ? Number(i.Value) : null,
                 ["effects"] = Number(v.Effects)
             },
+            LocalReplayStep.Timeout v => new() { ["kind"] = "timeout", ["interaction"] = Number(v.Interaction.Value) },
             LocalReplayStep.Retire v => new() { ["kind"] = "retire", ["command"] = Number(v.Command.Value) },
             LocalReplayStep.Save v => new() { ["kind"] = "save", ["sha256"] = v.Sha256 },
             LocalReplayStep.Load v => new() { ["kind"] = "load", ["bytes"] = budget.Blob(v.Bytes), ["status"] = v.Status },
@@ -148,7 +151,7 @@ public static class LocalReplayCodec
         return value;
     }
 
-    private static LocalReplayStep Read(ContentReader row, bool textReplies)
+    private static LocalReplayStep Read(ContentReader row, bool textReplies, bool timeouts)
     {
         ControllerKind Controller() => Enumeration<ControllerKind>(row.At("controller"));
         CommandStatus Status() => Enumeration<CommandStatus>(row.At("status"));
@@ -180,6 +183,9 @@ public static class LocalReplayCodec
                 }
                 return new LocalReplayStep.Advance(new(Id(row.At("command"))), Status(), Code(),
                     row.At("interaction").Value is null ? null : new(Id(row.At("interaction"))), effects);
+            case "timeout" when timeouts:
+                row.Fields(["kind", "interaction"]);
+                return new LocalReplayStep.Timeout(new(Id(row.At("interaction"))));
             case "retire":
                 row.Fields(["kind", "command"]);
                 return new LocalReplayStep.Retire(new(Id(row.At("command"))));

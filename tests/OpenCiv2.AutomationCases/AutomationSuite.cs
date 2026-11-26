@@ -18,7 +18,8 @@ public static partial class AutomationSuite
         ("revoked-authority", RevokedAuthority), ("task-command-ownership", TaskCommandOwnership),
         ("stale-target", StaleTarget), ("sandbox-and-limits", SandboxAndLimits), ("error-preserves-effects", ErrorPreservesEffects),
         ("city-production-policy-replay", CityProductionPolicyReplay), ("text-replies", TextReplies), ("observation-pages", ObservationPages),
-        ("observation-page-bounds", ObservationPageBounds), ("observation-reports", ObservationReports)
+        ("observation-page-bounds", ObservationPageBounds), ("observation-reports", ObservationReports), ("authored-dialog-flow", DialogFlow), ("authored-dialog-lifetime", DialogLifetime),
+        ("authored-dialog-bounds", DialogBounds), ("authored-dialog-replay", DialogReplay)
     ];
     public static IReadOnlyList<string> Names => cases.Select(c => c.Name).ToArray();
     public static void Run(string name) => cases.Single(c => c.Name == name).Run();
@@ -28,8 +29,9 @@ public static partial class AutomationSuite
         internal readonly SessionRuntime Runtime = new(new(), new(701));
         internal readonly IPlayerClient Client;
         internal readonly ParticipantId Participant;
-        internal Fixture(CommandDefinition? extra = null)
+        internal Fixture(CommandDefinition? extra = null, IPlatformClock? dialogClock = null)
         {
+            if (dialogClock is not null) Runtime.RegisterPlayerDialogs(dialogClock);
             if (extra is not null) Runtime.RegisterCommand(extra);
             Runtime.RegisterCommand(LocalUnitCommands.StackBottom()); Runtime.BeginClientSession(new(17, 23));
             Runtime.World.Map.Allocate(new(8, 6)); Runtime.World.Entities.Units.SetEnd(4); Runtime.World.Globals.UnitEnd = 4;

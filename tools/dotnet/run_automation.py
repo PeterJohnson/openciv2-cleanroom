@@ -15,7 +15,8 @@ HOSTS = {'OpenCiv2.AutomationProbe', 'OpenCiv2.AutomationBrowser'}
 CASES = ['command-equivalence', 'observer-and-descriptor', 'instruction-budget', 'lua-csharp-runtime',
          'host-output-command-budgets', 'script-errors', 'cancel-before-and-after-effects', 'disposal-and-gc',
          'revoked-authority', 'task-command-ownership', 'stale-target', 'sandbox-and-limits', 'error-preserves-effects',
-         'city-production-policy-replay', 'text-replies', 'observation-pages', 'observation-page-bounds', 'observation-reports']
+         'city-production-policy-replay', 'text-replies', 'observation-pages', 'observation-page-bounds', 'observation-reports',
+         'authored-dialog-flow', 'authored-dialog-lifetime', 'authored-dialog-bounds', 'authored-dialog-replay']
 OUTCOME = {'Stack': '2,-1,100,1;-1,2,101,1;1,0,102,1;-1,-1,103,2', 'Effects': 1, 'Changed': True, 'Output': 'completed\n'}
 
 
@@ -25,7 +26,7 @@ def expected_inputs(name):
     if name == 'OpenCiv2.Automation':
         extra = ['docs/automation.md', 'src/OpenCiv2.Automation/Prelude.lua']
     if name == 'OpenCiv2.AutomationCases':
-        extra = ['examples/automation/next-production.lua']
+        extra = ['examples/automation/next-production.lua', 'examples/automation/choose-plan.lua']
     expected.update({p: identity.sha(ROOT / p) for p in extra})
     return expected
 

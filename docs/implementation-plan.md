@@ -557,7 +557,11 @@ including the production policy's current owned-city choices and normal commands
 General-session replay remains open (the existing recorder is Alder Valley only).
 Current player observations are bound to Lua with 32-row pages, exact revisions,
 filtered map facts, private notice cursors and explicit city/advisor report reads.
-Script-authored dialogs and scenario bindings remain unimplemented.
+Player-authored message/choice dialogs now use Session interactions with bounded
+content, typed outcomes, text input, deadlines/defaults, and host-side waiting.
+The same example runs headlessly and through native desktop input. Authored-game
+replay includes replies and timeout decisions; general-session replay and scenario
+bindings remain open.
 
 - Extend the optional `OpenCiv2.Automation` integration; pin the Lua-CSharp
   runtime and binding API for native/WASM through central NuGet versions and locks. Keep

@@ -17,6 +17,7 @@ public abstract record LocalReplayStep
     public sealed record Cancel(ControllerKind Controller, CommandId Command, InputReceipt Receipt) : LocalReplayStep;
     public sealed record Advance(CommandId Command, CommandStatus Status, string Code,
         InteractionId? Interaction, int Effects) : LocalReplayStep;
+    public sealed record Timeout(InteractionId Interaction) : LocalReplayStep;
     public sealed record Retire(CommandId Command) : LocalReplayStep;
     public sealed record Save(string Sha256) : LocalReplayStep;
     public sealed record Load(OwnedList<byte> Bytes, string Status) : LocalReplayStep;

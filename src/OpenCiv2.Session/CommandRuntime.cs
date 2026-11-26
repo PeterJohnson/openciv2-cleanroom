@@ -407,6 +407,11 @@ public sealed partial class SessionRuntime
             throw new InvalidOperationException("Continuation execution cannot recursively advance the runtime");
         }
 
+        if (dialogClock is not null)
+        {
+            ExpireInteractions(dialogClock.Milliseconds);
+        }
+
         if (!state.Ready.TryDequeue(out var work))
         {
             return false;
@@ -557,13 +562,31 @@ public sealed partial class SessionRuntime
         {
             if (record.Update.Interaction is { Spec.Deadline: { } deadline } interaction && now >= deadline)
             {
-                QueueInput(state, record, new(OperationInputKind.Timeout, interaction.Spec.DefaultChoice,
-                    Text: interaction.Spec.TextInput is { } text && text.SubmitChoice == interaction.Spec.DefaultChoice ? text.InitialText : null));
+                QueueTimeout(record, interaction);
                 ++count;
             }
         }
 
         return count;
+    }
+
+    private void QueueTimeout(CommandRecord record, Interaction interaction)
+    {
+        QueueInput(state, record, new(OperationInputKind.Timeout, interaction.Spec.DefaultChoice,
+            Text: interaction.Spec.TextInput is { } text && text.SubmitChoice == interaction.Spec.DefaultChoice ? text.InitialText : null));
+        state.Replay?.Record(new LocalReplayStep.Timeout(interaction.Id));
+    }
+
+    internal void ReplayTimeout(InteractionId id)
+    {
+        state.RequireActive();
+        var record = state.Commands.Values.SingleOrDefault(r => r.Update.Interaction?.Id == id);
+        if (record?.Update.Interaction is not { Spec.Deadline: not null } interaction)
+        {
+            throw new InvalidDataException("Recorded timeout has no pending deadline.");
+        }
+
+        QueueTimeout(record, interaction);
     }
 
     /// <summary>
@@ -802,6 +825,11 @@ public sealed partial class SessionRuntime
                 if (record.Update.Interaction is { } pending && pending.Id == interaction
                     && DecisionAccess(grant, record))
                 {
+                    if (record.Request.Name == PlayerDialog.CommandName && grant.Identity.Kind == ControllerKind.Automation)
+                    {
+                        return new(false, "dialog_reply_requires_recipient_controller");
+                    }
+
                     if (!pending.Spec.Choices.Contains(choice))
                     {
                         return new(false, "choice_not_allowed");

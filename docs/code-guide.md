@@ -725,10 +725,23 @@ heap-limited worker process and asynchronous, deadline-bounded pipe exchanges;
 `LuaWorker` implements the private protocol. The worker receives no session
 reference. The default `LuaMachine` remains portable and runs inline.
 
+`Contracts/PlayerDialog` validates the versioned authored-content schema using a
+generated JSON serializer. `Session/PlayerDialogOperation` registers the opt-in
+`ui.dialog` command, enforces the creating automation lease and host's seat
+admission, and produces ordinary private interactions and typed results. Session
+pumps its host clock while waiting, records timeout decisions, and withdraws an
+unanswered authored prompt when its creating binding is revoked. Accepted inputs
+remain committed to the queue. Automation controllers cannot answer authored
+prompts; frontend and headless recipient controllers use ordinary replies.
+`ScriptTask.WaitingForDialog` suspends interpreter resumes until the retained
+result becomes terminal. The worker has no pending exchange during a human wait.
+`choose-plan.lua` is exercised by shared Lua tests and the native desktop driver.
+
 The optional launcher can record local inputs as a separate replay journal.
 `LocalReplayRecorder` observes the existing command and file boundaries.
 `LocalReplayCodec` owns the bounded, versioned representation: text replies use
-version 2; journals containing only existing input types retain version 1.
+version 2, timeout decisions use version 3, and journals containing only older
+input types retain their older format.
 `LocalReplay.Run` drives a fresh authored game through the recorded inputs and
 checks receipts and save digests before returning the result.
 

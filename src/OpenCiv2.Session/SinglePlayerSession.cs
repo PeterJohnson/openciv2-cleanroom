@@ -68,6 +68,7 @@ public sealed partial class SinglePlayerSession : IDisposable
         if (world.Globals.Multiplayer != GameMode.SinglePlayer)
         { throw new InvalidOperationException("This host requires single-player mode"); }
         this.runtime = runtime;
+        runtime.RegisterPlayerDialogs(admit: PlayerAdmission);
         ProductionRestrictions = content.WonderRestrictions;
         this.initialize = initialize;
         presentation = present(Current);

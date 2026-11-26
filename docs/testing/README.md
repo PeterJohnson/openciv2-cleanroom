@@ -1927,3 +1927,14 @@ already admitted immutable contracts; existing Session tests own preparation and
 privacy semantics. Run `run_single_player_automation.py --observations` with the
 same arguments above to execute `inspect-player.lua` against actual full-session
 city preparation and all nine advisor providers, including cache invalidation.
+
+The shared Lua groups `authored-dialog-flow`, `authored-dialog-lifetime`,
+`authored-dialog-bounds`, and `authored-dialog-replay` exercise private recipient
+routing, duplicate/stale/invalid input, bounded text, long waits without interpreter
+resumes, pause/cancel/revocation, deadline defaults, accepted inputs retained after
+revocation, script error after acknowledgement, local busy admission, and versioned
+replay without Lua. The same embedded `choose-plan.lua` runs through headless
+recipient replies and native `run_single_player_automation.py --dialogs` (using
+the same loaded-game arguments as `--observations`). The native driver waits past
+the worker exchange deadline, types a plan name, answers while the task is paused,
+allows a default timeout, cancels another prompt, and closes with a prompt pending.

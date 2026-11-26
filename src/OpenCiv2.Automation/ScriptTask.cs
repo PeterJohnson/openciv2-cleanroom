@@ -38,6 +38,8 @@ public sealed partial class ScriptTask : IDisposable
     private readonly StringBuilder output = new();
     private int outputBytes, attempts;
     private JsonNode? reply;
+    private CommandId? waitingDialog;
+    public bool WaitingForDialog => waitingDialog is not null;
     private bool disposed;
     public ScriptStatus Status { get; private set; }
     public string Error { get; private set; } = "";
@@ -83,6 +85,23 @@ public sealed partial class ScriptTask : IDisposable
         {
             _ = client.Identity; // Even pure waits must stop on revoked/session-ended authority.
             client.Updates(); // Dedicated binding; authoritative results remain in the session.
+            if (waitingDialog is { } dialog)
+            {
+                var update = client.Result(dialog) ?? throw new InvalidOperationException("command_unavailable");
+                if (!update.Status.Terminal())
+                {
+                    return;
+                }
+
+                waitingDialog = null;
+                if (update.Status != CommandStatus.Completed)
+                {
+                    throw new InvalidOperationException("dialog_failed:" + update.Code);
+                }
+
+                var w = new ReplyBuilder();
+                reply = w.Object(update.Result.Select(item => (item.Name, (JsonNode?)WriteValue(w, item.Value))).ToArray());
+            }
             var result = machine.Resume(reply);
             switch (result.State)
             {
@@ -162,6 +181,24 @@ public sealed partial class ScriptTask : IDisposable
                     ("revision", w.Text(Decimal(choices.Observation.Revision))),
                     ("options", w.Array(choices.Options.Select(option => w.Object(
                         ("id", w.Integer(option.Id)), ("name", w.Text(option.Name)))))));
+            case "dialog":
+                if (attempts++ >= limits.Commands)
+                {
+                    throw new InvalidOperationException("command_budget");
+                }
+
+                _ = PlayerDialog.Parse(argument);
+                var dialogRequest = PlayerDialog.Request(argument);
+                var admitted = client.Submit(dialogRequest);
+                commandAttempts.Add(new(dialogRequest, admitted.Correlation, admitted.Status, admitted.Code));
+                if (admitted.Status == CommandStatus.Rejected)
+                {
+                    throw new InvalidOperationException("dialog_rejected:" + admitted.Code);
+                }
+
+                commands.Add(admitted.Correlation.Command);
+                waitingDialog = admitted.Correlation.Command;
+                return null;
             case "command":
                 if (attempts++ >= limits.Commands)
                 {
@@ -290,6 +327,7 @@ public sealed partial class ScriptTask : IDisposable
         Error = error;
         machine.Dispose();
         reply = null;
+        waitingDialog = null;
         // Cancellation uses the ordinary command protocol. The owner must continue
         // pumping accepted cancellations/required replies; already committed effects survive.
         foreach (var id in commands)

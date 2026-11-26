@@ -1,3 +1,4 @@
+using OpenCiv2.Base;
 using OpenCiv2.Contracts;
 
 namespace OpenCiv2.Session;
@@ -8,7 +9,7 @@ public static class LocalReplay
     public static byte[] Run(LocalReplayTape tape)
     {
         var observed = new LocalReplayRecorder(tape.ScriptSha256);
-        using var game = new LocalGame(observed);
+        using var game = new LocalGame(observed, dialogClock: new ManualPlatformClock(DateTimeOffset.UnixEpoch));
         Dictionary<ControllerKind, IPlayerClient> clients = [];
         IPlayerClient Client(ControllerKind kind)
         {
@@ -43,6 +44,9 @@ public static class LocalReplay
                     break;
                 case LocalReplayStep.Advance:
                     game.AdvanceOne();
+                    break;
+                case LocalReplayStep.Timeout v:
+                    game.ReplayTimeout(v.Interaction);
                     break;
                 case LocalReplayStep.Retire v:
                     game.RetireCommand(v.Command);

@@ -23,11 +23,13 @@ def main():
     parser.add_argument('--probe', type=Path, required=True)
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--generated', action='store_true', help='Start a generated game for the interaction checks')
+    parser.add_argument('--dialogs', action='store_true', help='Exercise authored message, choice, text, wait, cancel and timeout')
     parser.add_argument('--observations', action='store_true', help='Exercise the full-session bounded observation example')
     parser.add_argument('--interaction', action='store_true', help='Exercise a task-owned score interaction and cancellation instead of the production policy')
     parser.add_argument('--adapter', nargs=argparse.REMAINDER, required=True)
     args = parser.parse_args()
-    if args.observations and (args.interaction or args.generated): parser.error('--observations requires the loaded-game mode')
+    if (args.observations or args.dialogs) and (args.interaction or args.generated): parser.error('--observations/--dialogs require the loaded-game mode')
+    if args.observations and args.dialogs: parser.error('Choose --observations or --dialogs')
     if args.generated and not args.interaction: parser.error('--generated requires --interaction')
     args.output.parent.mkdir(parents=True, exist_ok=True)
     leaves = {'rules.txt', 'labels.txt', 'city.txt', 'citypref.txt', 'game.txt'}
@@ -36,7 +38,7 @@ def main():
     artifacts = {str(p.resolve()): identity.sha(p) for parent in [Path(args.adapter[-1]).resolve().parent, args.probe.resolve().parent]
                  for p in parent.rglob('*') if p.is_file() and p.suffix != '.pdb'}
     reporting = {str(p.relative_to(identity.ROOT)): identity.sha(p) for p in (identity.ROOT / 'tools/dotnet').glob('*.py')}
-    script = identity.ROOT / ('examples/automation/inspect-player.lua' if args.observations else 'examples/automation/next-production.lua')
+    script = identity.ROOT / ('examples/automation/choose-plan.lua' if args.dialogs else 'examples/automation/inspect-player.lua' if args.observations else 'examples/automation/next-production.lua')
     inputs[str(script)] = identity.sha(script)
     checks = []
     with tempfile.TemporaryDirectory(prefix='oc2-city-input-') as directory, open(str(args.output) + '.log', 'w') as log:
@@ -103,7 +105,36 @@ def main():
                 return wait(lambda s: s.get('ready') and (s.get('play') or {}).get('CanAct'))
             state = load(); note('full-session-ready', state)
             assert task(state)['Status'] == 'Ready'
-            if args.observations:
+            if args.dialogs:
+                click('script.start')
+                state = wait(lambda s: spec(s) and spec(s)['Prompt'] == 'Choose a plan for the next turn.')
+                note('authored-message-visible', state)
+                # Exceed the worker's five-second exchange deadline while the human thinks.
+                time.sleep(6)
+                state = read(); assert task(state)['Status'] == 'Running' and spec(state)
+                note('human-wait-does-not-time-out-worker', state)
+                reply(0); wait(lambda s: spec(s) and spec(s)['Prompt'] == 'Choose your plan')
+                click('script.pause'); wait(task_is('Paused'))
+                state = read(); assert state.get('textInput')
+                driver.click(window, state['textInput']); driver.chord('Control_L', 'a')
+                for char in 'Harbors':
+                    if char.isupper(): driver.chord('Shift_L', char.lower())
+                    else: driver.key(char)
+                subprocess.run(['import', '-window', str(window), str(args.output) + '.dialog.png'], check=True, timeout=10)
+                reply(1); state = wait(lambda s: not spec(s)); assert task(state)['Status'] == 'Paused'
+                note('frontend-choice-and-text-while-paused', state)
+                click('script.pause')
+                wait(lambda s: spec(s) and spec(s)['Prompt'] == 'This reminder expires automatically')
+                state = wait(lambda s: task(s).get('Status') in ['Completed', 'Failed'])
+                assert task(state)['Status'] == 'Completed', task(state)
+                assert task(state)['Detail'] == 'Selected improve: Harbors\nReminder default recorded', task(state)
+                assert state['play']['CanAct']; note('deadline-default-resumes-task', state)
+                subprocess.run(['import', '-window', str(window), str(args.output) + '.png'], check=True, timeout=10)
+                click('script.start'); wait(lambda s: spec(s) is not None)
+                click('script.cancel'); state = wait(lambda s: task(s)['Status'] == 'Cancelled' and not spec(s) and s['play']['CanAct'])
+                note('task-cancel-clears-authored-message', state)
+                click('script.start'); wait(lambda s: spec(s) is not None); note('close-during-authored-message')
+            elif args.observations:
                 click('script.start')
                 state = wait(lambda s: task(s).get('Status') in ['Completed', 'Failed'], seconds=90)
                 assert task(state)['Status'] == 'Completed', task(state)

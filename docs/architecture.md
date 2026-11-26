@@ -902,8 +902,9 @@ local play observations and notices. Lua API 1 binds bounded owned-unit/city and
 filtered-map pages, full-session status, notice cursors, and explicitly prepared
 city/advisor report reads, plus production events/choices, command results and
 replies including bounded text replies.
-It cannot create dialogs or use a scenario client. `InteractionSpec` and the
-dialog models already support private recipients and labelled choices. S02 has
+Player `ui.message` and `ui.choose` create bounded private dialogs through Session,
+with typed outcomes and host-side waiting. A scenario client remains unimplemented.
+`InteractionSpec` and the dialog models support private recipients and labelled choices. S02 has
 retained trigger/action execution and Session interaction adapters; these are
 foundations for the extension, not a Lua binding or complete scenario integration.
 See [current Lua API](automation.md) and [project ownership](code-guide.md).
@@ -977,15 +978,16 @@ hotseat handoff, and revalidate pending work on resume/reconnect.
 
 ### Shared Lua dialog API
 
-Both profiles use the same planned `ui.message(spec)` and `ui.choose(spec)` API.
+The player profile implements `ui.message(spec)` and `ui.choose(spec)`; the later
+scenario profile will reuse their semantic schema.
 `ui.message` presents authored information and waits for acknowledgement;
 `ui.choose` presents ordered options with stable identifiers, labels and optional
 detail. A typed outcome carries the selected identifier or acknowledgement and
 distinguishes accepted input, cancellation and timeout, including whether a
 declared default was used.
 Text, option counts and optional bounded text input use explicit payload limits.
-These names describe the intended API; finalize its versioned schema when binding
-it. `game.log` remains diagnostic output, not an information popup.
+[Lua API 1](automation.md#authored-player-dialogs) defines the implemented versioned
+player schema and limits. `game.log` remains diagnostic output, not an information popup.
 
 Route requests through Session's correlated interaction machinery and reuse
 `InteractionSpec`, `InteractionDialogModel` and the existing frontend. Lua supplies

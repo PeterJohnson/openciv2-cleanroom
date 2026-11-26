@@ -167,6 +167,72 @@ Each call reads the provider's bounded game snapshot (the map admits at most
 32767 tiles), then serializes at most 32 selected rows. No mutable world or provider
 reference crosses into Lua, and no cross-call snapshot cache retains a replaced game.
 
+## Authored player dialogs
+
+`ui.message(spec)` waits for acknowledgement; `ui.choose(spec)` waits for an
+ordered labelled option. Both return `{outcome, default_used, choice?, text?}`.
+`outcome` is `Accepted`, `Cancelled`, or `TimedOut`. A message's accepted `choice`
+is `ack`; a choice returns the author's stable string ID, independent of its label.
+Cancellation has no choice/text. Timeout returns the declared default, if any,
+with `default_used=true`; a text default uses the declared initial text. Without a
+default, timeout has no choice or text. Missing human input never invents a choice.
+
+```lua
+local result = ui.choose{
+    prompt='Choose a plan',
+    options={{id='expand',label='Expand',detail='Prepare another settlement'},
+             {id='improve',label='Improve'}},
+    text={label='Plan name',initial='Next turn',max_length=40,submit='improve'},
+    timeout_ms=60000, default='improve'
+}
+if result.outcome == 'Accepted' then game.log(result.choice) end
+```
+
+`prompt` is required. `options` is required only for choices; messages supply one
+`OK` acknowledgement and reject options/text. `detail` and text `initial` default
+to empty strings. `text`, `timeout_ms`, and `default` are optional. Text is required
+only when replying with its `submit` option; other options cannot carry text.
+No recipient field is accepted: the recipient is the creating player's participant.
+Unknown fields, duplicate IDs, invalid defaults, and malformed payloads fail
+explicitly. All authored prompts are cancellable.
+
+Limits: 1–16 options; IDs are 1–64 ASCII letters/digits or `_.-`; prompt up to
+4,096 Unicode scalars; labels 256; details 1,024; text label 128; initial/reply text
+up to its declared 1–256 scalar limit. Required prompt/labels cannot be blank.
+NUL is rejected. The encoded version-1 JSON content has a 32 KiB UTF-8 limit,
+inside the existing 64 KiB host request budget. Timeouts are integer milliseconds,
+1–3,600,000, measured by Session's host-owned monotonic clock from presentation.
+A default must name an option and requires a timeout. Human wait time consumes
+neither Lua resumes nor worker exchange deadlines. Pausing a task leaves its
+interaction and deadline serviced; the reply is consumed when the task resumes.
+
+Session admits `ui.dialog` only for automation bindings in hosts that explicitly
+register it (Alder Valley and full single-player play). A pending local command or
+dialog rejects another submission. It does not create nested decisions inside a
+pending gameplay operation. Session validates both admission and execution;
+frontend/headless recipient controllers answer via the normal interaction API.
+Automation controllers cannot answer authored dialogs, including through a forged
+`game.reply` or a direct `ui.dialog` command. A task may still answer its ordinary
+gameplay-command questions under the existing rules.
+
+Every prompt consumes one command from the task budget. The task retains its
+command/result and waits on the host side. Invalid requests or rejected admission
+fail the task with an explicit diagnostic. Stop/error requests ordinary cleanup;
+revoking its creating lease cancels an unanswered authored prompt. An already
+accepted reply/timeout settles once, even if the task is subsequently stopped.
+Replaced sessions invalidate the old command and interaction lifetimes. Dialogs
+carry no engine targets; later gameplay commands revalidate their own retained
+unit/city targets normally.
+
+The [choose-plan example](../examples/automation/choose-plan.lua) demonstrates a
+message, labelled choice, text field, and timeout default. The shared headless
+suite and desktop input driver execute this same script. Authored-game replay
+records normal submitted content/replies and explicit timeout decisions; format 3
+adds timeout entries while preserving format 1/2 decoding. Replay uses a fixed
+clock and recorded decisions, without human input or rerunning Lua. Full-session
+replay, scenario recipients, saved task restoration and hotseat remain separate
+work in their owning milestones.
+
 ## Limits and lifetime
 
 Default limits are 100,000 instructions per resume, 200 resumes, 64 command
@@ -190,7 +256,7 @@ string-keyed objects), with at most 4,096 entries per container. The fixed API
 shapes bound nesting. Reply accounting charges one byte per scalar tag, four bytes
 per integer/string length/container count, and UTF-8 text bytes, retaining the
 previous API's payload budget independently of the interpreter transport. Oversize query responses
-fail explicitly; pagination remains a later API addition.
+fail explicitly; the bounded page APIs above avoid unbounded list replies.
 
 The managed host binding yields its Lua-CSharp coroutine before session dispatch.
 The default machine resumes inline with the pending reply on the next owner
@@ -266,7 +332,7 @@ the Lua-CSharp runtime, annotations and source generator, with their pinned MIT
 license attribution under `packaging/notices/`. Ordinary console/core builds
 remain independent of these packages.
 
-`OpenCiv2.AutomationCases` contains 18 portable groups shared by native and browser
+`OpenCiv2.AutomationCases` contains 22 portable groups shared by native and browser
 hosts: command equivalence, observer filtering/descriptors, instruction limits,
 managed runtime/UTF-8 and suspension behavior, host/output/command bounds, script
 errors, cancellation before and after effects, GC/disposal, revoked authority,
@@ -286,7 +352,7 @@ stalls a worker during a visible interaction, then continues playing.
 locked dependency graphs, runner inputs and invoked artifacts before/after
 execution. Report format `openciv2-production-lua/2` distinguishes this runtime
 from the retired native bridge. `compare_automation.py` validates identities and
-compares all 18 results and actual production stack links, effect count, changed
+compares all 22 results and actual production stack links, effect count, changed
 flag and output. Evidence tests reject missing/duplicate cases, failures, changed
 outcomes, stale assemblies/locks and old bridge reports. Browser runs have a
 process watchdog and reject page errors. Full automation UI and subscriptions

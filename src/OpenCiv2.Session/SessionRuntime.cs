@@ -336,6 +336,7 @@ public sealed partial class SessionRuntime : IDisposable
         if (state.Leases.Remove(controller.Value, out var lease))
         {
             lease.Active = false;
+            CancelAuthoredDialogs(controller);
         }
     }
 
@@ -349,6 +350,7 @@ public sealed partial class SessionRuntime : IDisposable
         {
             state.Leases[id].Active = false;
             state.Leases.Remove(id);
+            CancelAuthoredDialogs(new(id));
         }
     }
 
