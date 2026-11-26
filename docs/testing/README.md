@@ -50,6 +50,14 @@ failure, inactive fallback, stop gates and disposal retain their distinct prefix
 These are specification-derived composition checks; complete generated games and
 general desktop command/presentation acceptance remain open.
 
+City-turn presentation cases run actual shared food, construction and maintenance
+with scoped notices and custom rule names. They separate the city owner, local
+viewer and command initiator, including public foreign-wonder information and
+private unit production. They retain famine/removal and maintenance loss/credit
+prefixes on notice failure, real spaceship part replies, and completion facts
+after final-settler city removal and later slot reuse. Native graphical binding
+and generated-game acceptance remain open.
+
 P07 embassy cases execute actual A08 appraisal, preserving directed stored
 attitudes, nuclear/incident/mercenary effects, aggression-counter boundaries,
 retained declarations and reached government changes. Immutable report facts

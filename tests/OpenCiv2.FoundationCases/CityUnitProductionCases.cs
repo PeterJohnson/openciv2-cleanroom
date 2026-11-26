@@ -18,6 +18,7 @@ public static partial class FoundationSuite
         public List<(UnitType Old, UnitType New)> Upgrades { get; } = [];
         public List<CityTarget> Removed { get; } = [];
         public List<UnitType> BuiltTypes { get; } = [];
+        public List<UnitCompletionNotice> BuiltNotices { get; } = [];
         public List<string> Order { get; } = [];
         public bool Abandon;
         public int AbandonRequests, Checks, Choices, CargoSelections;
@@ -48,7 +49,7 @@ public static partial class FoundationSuite
         public int CheckCivilization(int owner, int killer) { ++Checks; Order.Add("eliminate"); return Lifecycle.Elimination.Check(owner, killer, "production-elimination"); }
         public bool AbandonCity(CitySlot city, UnitType type) { ++AbandonRequests; return Abandon; }
         public void Upgraded(CitySlot city, UnitType oldType, UnitType newType) => Upgrades.Add((oldType, newType));
-        public void Built(CityTarget city, UnitType type) { BuiltTypes.Add(type); Order.Add("built"); }
+        public void Built(UnitCompletionNotice notice) { BuiltNotices.Add(notice); BuiltTypes.Add(notice.Type); Order.Add("built"); }
         public void Redraw(MapPoint position) => Order.Add("draw");
         public void AlmostWonder(AlmostWonderNotice notice) => AlmostWonders.Add(notice);
     }

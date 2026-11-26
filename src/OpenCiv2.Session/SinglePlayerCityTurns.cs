@@ -198,11 +198,20 @@ public sealed class SinglePlayerCityTurns
             CityTarget target = new(city, World.Entities.Cities.At(city).Token);
             if (result.Unit is { Outcome: UnitProductionOutcome.Completed, Unit: { } unit })
             {
-                context.Effect("unit.produced", new([new("unit", new CommandValue.Unit(unit)), new("city", new CommandValue.City(target))]));
+                if (context.Actor.Civilization.Value == World.Entities.Cities.At(city).Owner.Value
+                    && context.Actor.Civilization == World.Entities.Units.At(unit.Slot).Owner)
+                { context.Effect("unit.produced", new([new("unit", new CommandValue.Unit(unit)), new("city", new CommandValue.City(target))])); }
+                else
+                { context.Publish(); }
                 context.CityProductionCompleted?.Invoke(target, World.Entities.Units.At(unit.Slot).Type.Value);
             }
             else if (result.Unit?.Outcome == UnitProductionOutcome.CreationFailed)
-            { context.Effect("city.production_spent", new([new("city", new CommandValue.City(target))])); }
+            {
+                if (context.Actor.Civilization.Value == World.Entities.Cities.At(city).Owner.Value)
+                { context.Effect("city.production_spent", new([new("city", new CommandValue.City(target))])); }
+                else
+                { context.Publish(); }
+            }
             else if (result is { Outcome: CityProductionOutcome.Completed, Improvement: { } improvement })
             { context.CityProductionCompleted?.Invoke(target, -improvement); }
         }

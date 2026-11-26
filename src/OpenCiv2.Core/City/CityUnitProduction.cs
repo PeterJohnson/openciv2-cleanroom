@@ -12,6 +12,7 @@ public enum UnitProductionOutcome
 }
 
 public sealed record UnitProductionResult(UnitProductionOutcome Outcome, UnitTarget? Unit = null);
+public sealed record UnitCompletionNotice(CityTarget City, int Owner, string CityName, UnitType Type);
 
 /// <summary>Owning C06/A02/C07/V01 children. These must execute their real policies or suspend for
 /// accepted player choices; merely recording a request does not implement the complete city turn.</summary>
@@ -26,7 +27,7 @@ public interface ICityUnitProductionContinuations
 public interface ICityUnitProductionEffects
 {
     void Upgraded(CitySlot city, UnitType oldType, UnitType newType);
-    void Built(CityTarget city, UnitType type);
+    void Built(UnitCompletionNotice notice);
     void Redraw(MapPoint position);
     void AlmostWonder(AlmostWonderNotice notice);
 }
@@ -103,6 +104,7 @@ public sealed partial class CityUnitProduction(GameState world, RuleTables rules
         world.Production.CompletedImprovement = null;
         int owner = unchecked((sbyte)CityAt(slot).Owner.Value);
         CityTarget target = new(slot, CityAt(slot).Token);
+        string cityName = CityAt(slot).Name;
         int net = CityAt(slot).Flags.Disorder ? 0 : Math.Max(0, unchecked(Work.Shields - Work.ShieldSupport));
         CityAt(slot).ShieldBox = unchecked((short)(CityAt(slot).ShieldBox + (short)net));
         if (owner == 0 && world.Civilizations[0].ContinentMilitary[world.Map.TileAt(CityAt(slot).Position).Region] > 16
@@ -202,7 +204,7 @@ public sealed partial class CityUnitProduction(GameState world, RuleTables rules
 
                     if (!world.Globals.MessageOptions.UnitBuilt)
                     {
-                        effects.Built(target, new((byte)type));
+                        effects.Built(new(target, owner, cityName, new((byte)type)));
                     }
 
                     effects.Redraw(position);
@@ -248,7 +250,7 @@ public sealed partial class CityUnitProduction(GameState world, RuleTables rules
                 }
                 else if (!world.Globals.MessageOptions.UnitBuilt)
                 {
-                    effects.Built(target, new((byte)type));
+                    effects.Built(new(target, owner, cityName, new((byte)type)));
                 }
             }
             CityAt(slot).ShieldBox = 0;

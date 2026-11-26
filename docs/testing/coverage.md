@@ -234,6 +234,13 @@ boundaries. A pinned world survives command completion at input and round
 boundaries. General desktop presentation/command binding and complete generated
 human/AI games remain open; these checks do not establish original-game parity.
 
+The `single-player-city-presentation` family covers [scoped city-turn information](../../src/OpenCiv2.Session/SinglePlayerCityPresentation.cs)
+and [actual service cases](../../tests/OpenCiv2.FoundationCases/CityTurnPresentationCases.cs).
+Private owner notices, public wonder announcements, retained part choices,
+famine/removal, failed upkeep notices and completed-unit facts after city deletion
+are checked separately from desktop graphical acceptance. Foreign production
+does not expose its private entity identities in the initiator's command effects.
+
 The `civilization-autosave-boundary` family covers [F04 autosave](../../src/OpenCiv2.Session/ClassicAutosave.cs)
 through the ordinary F06 writer. [Shared cases](../../tests/OpenCiv2.FoundationCases/AutosaveCases.cs)
 exercise rotation, byte names, local gating, failure prefixes, command ownership,

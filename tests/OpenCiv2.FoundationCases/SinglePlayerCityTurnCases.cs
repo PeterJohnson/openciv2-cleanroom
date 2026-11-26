@@ -29,7 +29,7 @@ public static partial class FoundationSuite
         public void FoodShortage(CitySlot city) => Events.Add("food:" + city.Value);
         public void RedrawCity(CitySlot city) { }
         public void Upgraded(CitySlot city, UnitType oldType, UnitType newType) => Events.Add("upgrade:" + city.Value);
-        public void Built(CityTarget city, UnitType type) => Events.Add("unit:" + city.Slot.Value);
+        public void Built(UnitCompletionNotice notice) => Events.Add("unit:" + notice.City.Slot.Value);
         public void Redraw(MapPoint point) { }
         public void AlmostWonder(AlmostWonderNotice notice) => Events.Add("almost");
         public void DrawProduction(CitySlot city) { }
@@ -66,13 +66,14 @@ public static partial class FoundationSuite
         public OperationContext Context { get; }
         public List<int> Produced { get; } = [];
         private readonly string call;
-        public CityPassFixture(bool human = true, int[]? maintenance = null, RevelationFixture? data = null, List<Choice>? additional = null, string call = "pass")
+        public CityPassFixture(bool human = true, int[]? maintenance = null, RevelationFixture? data = null, List<Choice>? additional = null, string call = "pass",
+            SinglePlayerGameplayEffects? presentation = null)
         {
             this.call = call;
             var choices = (maintenance ?? (human ? new[] { 2, 0 } : [])).Select(city => Choice.Create(
                 new("W05.city-risk", $"{call}/city/{city}/maintenance"), new SamplingLaw.PrimaryModulo(256), ChoiceCode.Primary(255))).ToList();
             if (additional is not null) { choices.InsertRange(0, additional); }
-            Game = new(choices, data: data);
+            Game = new(choices, data: data, presentation: presentation);
             var w = World; var rules = Data.Rules;
             w.Entities.InvalidateForNewSession();
             foreach (ref var tile in w.Map.Tiles)

@@ -16,6 +16,10 @@ public sealed class SinglePlayerGameplayPresentation
     public SinglePlayerResearchPresentation Research { get; }
     public SinglePlayerGameplayEffects Effects { get; }
 
+    public SinglePlayerCityPresentation Cities(Func<bool> windowShown, Action<CityTarget, bool> completed,
+        Action<int> showShip, Action<int> wonderMovie) =>
+        new(current, viewer, Research, windowShown, completed, showShip, wonderMovie);
+
     public SinglePlayerGameplayPresentation(Func<OperationContext> current, Func<int> viewer,
         Func<int, int> secondaryColor, Action<UnitSlot> targetParadrop, Action suppressWonders,
         Func<CitySlot?>? selectedCity = null, int researchNoticeMode = 0)

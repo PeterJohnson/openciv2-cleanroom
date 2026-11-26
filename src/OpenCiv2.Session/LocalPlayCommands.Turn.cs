@@ -861,8 +861,8 @@ public static partial class LocalPlayCommands
                 throw new InvalidOperationException("The authored profile cannot build settlers");
             public void Upgraded(CitySlot city, UnitType oldType, UnitType newType) => context.Effect("city.production_upgraded", new([
                 CityValue(city), new("oldType", new CommandValue.Integer(oldType.Value)), new("newType", new CommandValue.Integer(newType.Value))]));
-            public void Built(CityTarget city, UnitType type) => context.Effect("unit.built", new([
-                new("city", new CommandValue.City(city)), new("type", new CommandValue.Integer(type.Value))]));
+            public void Built(UnitCompletionNotice notice) => context.Effect("unit.built", new([
+                new("city", new CommandValue.City(notice.City)), new("type", new CommandValue.Integer(notice.Type.Value))]));
             public void AlmostWonder(AlmostWonderNotice notice) => context.Effect("city.wonder_almost", new([
                 CityValue(notice.City), new("owner", new CommandValue.Integer(notice.Owner)),
                 new("wonder", new CommandValue.Integer(notice.Wonder))]));

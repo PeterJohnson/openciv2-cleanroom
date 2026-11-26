@@ -9148,3 +9148,45 @@ are unchanged; no browser or cross-platform execution is claimed.
 | --- | --- |
 | `m4-shared-round-scheduler-native.json` | `28182968dfcc6be73e3a527a083470f3a93150c1a97ef4cab3a5e7f6978245ab` |
 | `m4-shared-round-scheduler-identity.json` | `792c400cca218063e57e80121542710f867014145785aba1211e4257fa909606` |
+
+## Bind shared city-turn information and preserve production privacy
+
+`SinglePlayerCityPresentation`, constructed through the shared gameplay
+presentation bundle, supplies food, construction, support, mood, pollution,
+building-upkeep and spaceship information. Ordinary city notices use the owner;
+explicit wonder, capital and spaceship announcements use the local viewer,
+independently of the command initiator. Installed rule names flow into the text.
+The host supplies window/media presentation while actual spaceship part choices
+remain in the retained production operation. City-completion view callbacks are
+limited to the viewer's current city identity.
+
+Unit completion now carries the producing city's captured name and owner along
+with its identity and type. Final-settler production can remove the city before
+announcing completion, so looking up that information later could read a reused
+slot. The retained notice preserves the original facts. Shared city production
+also filters private unit/city identities out of another initiator's command
+effects. Trusted production-event publication retains its runtime observer gate.
+
+Five joined groups exercise actual shared city passes and production with the
+concrete presenter. Cases cover custom building names, unit production privacy,
+famine before removal, forced building loss and credit despite a failed notice,
+foreign wonder versus ordinary completion, and private retained component
+selection. A final-settler production case captures its completion after removal
+and renders it after a later slot replacement without disclosing the new city.
+
+These are specification-derived integration checks. General desktop host/view
+binding, generated human/AI games and the remaining M4 acceptance work remain
+open. P07's deferred Foreign Minister option mapping is unchanged. Browser,
+cross-platform and network execution remain deferred. M4 remains active.
+
+Root/App formatting and verification passed. Both Release builds completed with
+zero warnings/errors. Native tests passed **1989/1991**, with the two existing
+platform/audio skips. All **1954 shared groups** passed across **226 coverage
+families**; compiled identity verified **972 inputs**. The 43-project graph,
+eight identity tests and three coverage tests passed. No Lua or widget behavior
+changed; browser and cross-platform execution remain deferred.
+
+| Receipt under `build/test-results/` | SHA-256 |
+| --- | --- |
+| `m4-shared-city-presentation-native.json` | `9a90ccb77d7d8ff0599690ac30e2a007bc545268c983bbdb148e7bcdd2a0fe85` |
+| `m4-shared-city-presentation-identity.json` | `5bd5626de877223581a424a35c44d808128f7c66531d98e8ad5de702739f9659` |

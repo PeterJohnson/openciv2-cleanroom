@@ -300,6 +300,14 @@ preparation, casualty-report snapshots, resume clearing, fallback movement and
 explicit stop gates. `SinglePlayerRoundEffects` supplies presentation only.
 The general desktop profile still needs to bind its commands and presentation
 and qualify generated games.
+`SinglePlayerGameplayPresentation.Cities` constructs the city-turn presenter with
+the same scoped research presentation. `SinglePlayerCityPresentation` routes
+ordinary city information to its owner and explicit wonder/capital/space
+announcements to the viewer. Window and media callbacks remain presentation;
+spaceship part selection stays in the retained operation. `UnitCompletionNotice`
+retains the producing city's owner/name through final-settler removal, avoiding
+later reads from a reused slot. Shared city production withholds private unit/city
+effect identities from another command initiator.
 
 `BuildingMaintenance` owns C08's quote and ordered payment/forced-loss pass.
 The desktop city turn calls it through `CityHumanMaintenance` after research and

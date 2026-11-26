@@ -6839,6 +6839,29 @@
         "F04.shared-round-resume",
         "F04.shared-round-session-commands"
       ]
+    },
+    {
+      "id": "single-player-city-presentation",
+      "contract": "F04 \u00a76, C04\u2013C06/C08/W05/V07 city-turn information and retained unit-completion facts; P06/X01 presentation and Session observer boundaries",
+      "publicSurface": "SinglePlayerCityPresentation; SinglePlayerGameplayPresentation.Cities; UnitCompletionNotice; SinglePlayerCityTurns production publication",
+      "review": "The concrete presenter binds city food, production, mood, support, building maintenance, pollution and spaceship information to scoped notices. Ordinary city information routes to its owner; explicit wonder, capital and spaceship announcements route to the viewer. Host window/media callbacks do not choose gameplay. Actual shared city passes test private building/unit output, famine removal, upkeep loss and credit after notice failure, foreign wonder versus ordinary completion and retained spaceship part selection. Unit completion retains the producing city name/owner through removal and slot reuse. Unit entity effects are withheld from another initiator while trusted production publication remains available to its observer-filtering runtime. General desktop host binding, broader graphical acceptance and complete generated games remain open. Browser/cross-platform execution is deferred.",
+      "status": "partial",
+      "sources": [
+        "src/OpenCiv2.Core/City/CityUnitProduction.cs",
+        "src/OpenCiv2.Session/SinglePlayerCityPresentation.cs",
+        "src/OpenCiv2.Session/SinglePlayerCityTurns.cs",
+        "src/OpenCiv2.Session/SinglePlayerGameplayPresentation.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.FoundationCases/CityTurnPresentationCases.cs"
+      ],
+      "sharedGroups": [
+        "F04.city-presentation-famine-maintenance",
+        "F04.city-presentation-foreign-completion",
+        "F04.city-presentation-production-privacy",
+        "F04.city-presentation-removed-city",
+        "F04.city-presentation-spaceship-choice"
+      ]
     }
   ]
 }
