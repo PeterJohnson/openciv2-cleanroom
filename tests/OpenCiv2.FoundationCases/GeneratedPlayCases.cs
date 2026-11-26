@@ -256,6 +256,7 @@ public static partial class FoundationSuite
             Equal(true, checkpoints.Any(c => c.Paths.CachedGoal.HasValue && c.Paths.Costs.Any(cost => cost != 0)));
             Equal(true, checkpoints.Any(c => c.Production.SavedStock > 0));
             Equal(true, checkpoints.Any(c => c.City.Totals.Any(total => total > 0)));
+            Equal(true, checkpoints.Any(c => c.Score.Citizens > 0));
             // Replay exact emitted commands/replies with additional complete observation
             // reads between steps. No human policy runs in this second driver.
             using var replay = new GeneratedPlayFixture(flat) { ObserveBetweenSteps = true };
@@ -297,9 +298,36 @@ public static partial class FoundationSuite
         int Pollution, int ShieldWaste, int TradeCorruption, OwnedList<int> RouteTrade,
         int Luxury, int Science, int Tax, int BuildingContent, int ExcessUnhappy, int MartialLaw,
         OwnedList<byte> HistoryHappy, OwnedList<byte> HistoryUnhappy, OwnedList<byte> HistoryExcess);
+    // V04/A08 retain evaluation/meeting inputs; V06 reads the last city mission.
+    // V07 retains launched-ship preview fields and V08 consumes the calculated
+    // score in later report/rating stages. These are not in the classic save.
+    private sealed record GeneratedDiplomacySnapshot((int From, int To)? SelectedPair,
+        int Attitude, CivilizationArray<bool> RecentPeace, BorderIntrusionSummary Intrusions,
+        bool OpeningEvaluationActive, bool InitialEvaluationDone, bool MeetingActive,
+        bool AskedEmissary, bool AiMeetingActive, int EmissaryResponse, bool RaceThreat,
+        bool OutranksTarget, bool TargetIsLeader, bool Aggressive, bool InitiallyAggressive,
+        bool SuppressedAggression, bool DeclareWar, int Fear, int Demand, int RequestMode,
+        int PeaceInclination, int LastContact, int NearbyUnits, int CapturedCities,
+        int? WarTarget, int? StrongestEnemy, int? WeakestEnemy, int? BestTechnology,
+        int? SecondTechnology, int? WantedTechnology, int GiftsThisMeeting, bool HadCeasefire,
+        CityMission? LastMission);
+    private sealed record GeneratedSpaceshipSnapshot(int Mass, int Support, int Energy,
+        int Fuel, int FlightTime, int Success, int ProjectedArrival);
+    private sealed record GeneratedScoreSnapshot(int Citizens, int Wonders, int SpaceshipInFlight,
+        int SpaceshipArrived, int Pollution, int Peace, int FutureTechs, int BarbarianBonus,
+        int Total, int ConquestBonus, int ScenarioPoints, int TotalObjectives, int ObjectiveCivValue,
+        int CivObjectives, ObjectiveOutcome ObjectiveOutcome, int TitleIndex, int Rating);
+    // Local guards affect later admission, including after a failed command.
+    // Remote-only stack/deletion replies belong to network coverage.
+    private sealed record GeneratedLifecycleSnapshot(int Suppression, bool AnimationActive,
+        bool DetachActive, bool AttachActive, bool RelocateActive, bool BottomActive,
+        bool CargoActive, bool LiftActive, bool DeletionActive, bool CargoDeletionActive,
+        bool DestroyActive, bool CityDeletionActive);
     private sealed record GeneratedContinuationSnapshot(OwnedList<byte> ClassicSave,
         GeneratedPathSnapshot Paths, GeneratedProductionSnapshot Production,
         GeneratedCitySnapshot City, Fixed4<int> HumanWonderMinimum, Fixed4<int> HumanWonderMaximum,
+        GeneratedDiplomacySnapshot Diplomacy, GeneratedSpaceshipSnapshot Spaceship,
+        GeneratedScoreSnapshot Score, GeneratedLifecycleSnapshot Lifecycle,
         CivilizationArray<int> UnitTotals, EndReason PendingEndReason, int SpaceshipWinner,
         bool TurnLoopActive, bool PlayerPhaseActive, bool UnitMovementActive,
         MovementMode MovementMode, uint NextUnit, uint NextCity,
@@ -311,6 +339,11 @@ public static partial class FoundationSuite
         var production = f.World.Production;
         var city = f.World.Calculation;
         var mood = f.World.Mood;
+        var diplomacy = f.World.Diplomacy;
+        var ship = f.World.Spaceship;
+        var score = f.World.Score;
+        var stacks = f.World.UnitStacks;
+        var deletion = f.World.UnitDeletion;
         return new(new(f.Save()),
             new(paths.CachedGoal, paths.Goal, paths.CoarseStart, paths.GridCenter,
                 paths.SelectedUnitType, paths.ResultCost, paths.Owner, paths.UniformCost,
@@ -329,6 +362,23 @@ public static partial class FoundationSuite
                 city.Luxury, city.Science, city.Tax, city.BuildingContent, city.ExcessUnhappy, city.MartialLaw,
                 new(city.HistoryHappy), new(city.HistoryUnhappy), new(city.HistoryExcess)),
             f.World.HumanWonders.Minimum, f.World.HumanWonders.Maximum,
+            new(diplomacy.SelectedPair, diplomacy.Attitude, diplomacy.RecentPeace, diplomacy.Intrusions,
+                diplomacy.OpeningEvaluationActive, diplomacy.InitialEvaluationDone, diplomacy.MeetingActive,
+                diplomacy.AskedEmissary, diplomacy.AiMeetingActive, diplomacy.EmissaryResponse, diplomacy.RaceThreat,
+                diplomacy.OutranksTarget, diplomacy.TargetIsLeader, diplomacy.Aggressive, diplomacy.InitiallyAggressive,
+                diplomacy.SuppressedAggression, diplomacy.DeclareWar, diplomacy.Fear, diplomacy.Demand, diplomacy.RequestMode,
+                diplomacy.PeaceInclination, diplomacy.LastContact, diplomacy.NearbyUnits, diplomacy.CapturedCities,
+                diplomacy.WarTarget, diplomacy.StrongestEnemy, diplomacy.WeakestEnemy, diplomacy.BestTechnology,
+                diplomacy.SecondTechnology, diplomacy.WantedTechnology, diplomacy.GiftsThisMeeting, diplomacy.HadCeasefire,
+                f.World.Espionage.LastMission),
+            new(ship.Mass, ship.Support, ship.Energy, ship.Fuel, ship.FlightTime, ship.Success, ship.ProjectedArrival),
+            new(score.Citizens, score.Wonders, score.SpaceshipInFlight, score.SpaceshipArrived,
+                score.Pollution, score.Peace, score.FutureTechs, score.BarbarianBonus,
+                score.Total, score.ConquestBonus, score.ScenarioPoints, score.TotalObjectives, score.ObjectiveCivValue,
+                score.CivObjectives, score.ObjectiveOutcome, score.TitleIndex, score.Rating),
+            new(stacks.Suppression, stacks.AnimationActive, stacks.DetachActive, stacks.AttachActive,
+                stacks.RelocateActive, stacks.BottomActive, stacks.CargoActive, stacks.LiftActive,
+                deletion.Active, deletion.CargoActive, deletion.DestroyActive, f.World.CityDeletionActive),
             f.World.UnitTotals, f.World.PendingEndReason, f.World.SpaceshipWinner,
             f.World.TurnLoopActive, f.World.PlayerPhaseActive, f.World.UnitMovementActive,
             f.World.MovementMode, f.Runtime.Process.Tokens.NextUnit, f.Runtime.Process.Tokens.NextCity,

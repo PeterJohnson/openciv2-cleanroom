@@ -19,9 +19,9 @@ an independent original-game observation.
 | Plan requirement | Actual composition inspected | Evidence and remaining qualification |
 | --- | --- | --- |
 | 1. F05 setup, W02 generation, V01 placement/compensation | `SinglePlayerGame.StartGenerated`/`StartNew`, `GeneratedInitialization`, `WorldEntry`, `StartingSiteSearch`; desktop `GeneratedGameOptions` and `GeneratedGameSetup` | Presets, size/retry boundaries, custom parameters, both topologies, retained maps, acceleration and fresh-world isolation have shared cases and native setup runs. The fresh research-target reset is still an unresolved contract question; see below. W02's original-target evidence gap remains explicit. |
-| 2. City/civilization/global economy and F04 | `SinglePlayerSession` constructs `SinglePlayerGameplay`, `SinglePlayerCityTurns`, `SinglePlayerCivilizationTurns` and `GlobalTurn`; `SinglePlayerRoundHost` schedules them | Actual city passes include both recalculations, food/support, production, research, mood, upkeep and pollution. Shared cases cover private decisions, removed cities, scan order and failures. Complete native retirement runs exercise the joined human/AI scheduler. Full-turn observation closure still needs the explicit review below. |
+| 2. City/civilization/global economy and F04 | `SinglePlayerSession` constructs `SinglePlayerGameplay`, `SinglePlayerCityTurns`, `SinglePlayerCivilizationTurns` and `GlobalTurn`; `SinglePlayerRoundHost` schedules them | Actual city passes include both recalculations, food/support, production, research, mood, upkeep and pollution. Shared cases cover private decisions, removed cities, scan order and failures. Complete native retirement runs exercise the joined human/AI scheduler. The G04 review below records turn ordering, retained-state observations and failure coverage. |
 | 3. Movement, combat, capture, lifecycle, diplomacy, missions and world mechanics | `SinglePlayerGameplay` constructs shared research/diplomacy/lifecycle/combat/mission/movement services; `SinglePlayerUnitExecution` adds actual orders, work, huts, barbarians and tactical callers | The G05–G10 rows identify real integration cases. Recent full-owner/native cases add conquest, AI defeat and both nuclear delivery routes. Do not interpret those encounters as complete from-start war games or qualification of all event/failure combinations. |
-| 4. Classic A01–A08 policies and advice | Actual `UnitTactics`, `AutomatedOrders`, `AiUnitPasses`, city production and government/research/diplomacy policies are constructed on the shared graph | Controlled policy cases retain scan/tie/random laws and state changes; generated rounds and full games use those policies. `C06.session-advice-automation` covers actual production advice and human automation admission. The G11 policy/variant case review is recorded below. The remaining full-turn observation and desktop acceptance work remains explicit. |
+| 4. Classic A01–A08 policies and advice | Actual `UnitTactics`, `AutomatedOrders`, `AiUnitPasses`, city production and government/research/diplomacy policies are constructed on the shared graph | Controlled policy cases retain scan/tie/random laws and state changes; generated rounds and full games use those policies. `C06.session-advice-automation` covers actual production advice and human automation admission. The G11 policy/variant case review is recorded below. The G04 observation review and remaining desktop acceptance work are recorded below. |
 | 5. Spaceship, score, victory, retirement, history and Hall | `SinglePlayerSession`, `SinglePlayerTurnEntryOperation`, player movement outcome tails, `PendingOutcomeOperation` and actual report/Hall services | Generated retirement, human/rival spaceship arrival, Continue/End, conquest and unconditional AI defeat have concrete full-owner cases and native receipts. Custom flight timing and Hall failure have shared owner cases. The recorded distinction between complete new games and loaded near-outcome encounters remains. |
 
 ## Required G01/G04–G12 cases
@@ -33,7 +33,7 @@ not establish absence of an economy integration case.
 | Family and required joins | Concrete inspected cases | Review disposition and scope |
 | --- | --- | --- |
 | G01: setup → generation/path/regions → starts; second game | [WorldSetupCases](../tests/OpenCiv2.FoundationCases/WorldSetupCases.cs), [WorldEntryCases](../tests/OpenCiv2.FoundationCases/WorldEntryCases.cs), [GeneratedInitializationCases](../tests/OpenCiv2.FoundationCases/GeneratedInitializationCases.cs), [PremadeOwnerCases](../tests/OpenCiv2.FoundationCases/PremadeOwnerCases.cs); native random/custom/premade setup/replay | The reviewed setup matrix is detailed below. Remaining contract/evidence items are the F05 reset resolution and W02 independent evidence gap. |
-| G04: entire human/AI turn, city passes, diplomacy/census and movement | [SinglePlayerRoundCases](../tests/OpenCiv2.FoundationCases/SinglePlayerRoundCases.cs), [SinglePlayerCityTurnCases](../tests/OpenCiv2.FoundationCases/SinglePlayerCityTurnCases.cs), [SinglePlayerCivilizationTurnCases](../tests/OpenCiv2.FoundationCases/SinglePlayerCivilizationTurnCases.cs), [GeneratedPlayCases](../tests/OpenCiv2.FoundationCases/GeneratedPlayCases.cs) | Complete-game saves and input/RNG audits are supplemented by per-command path/production, phase, token and RNG comparisons on both topologies. Reconcile the remaining retained workspaces with their consumers; they are not advertised as a restorable full-engine checkpoint. |
+| G04: entire human/AI turn, city passes, diplomacy/census and movement | [SinglePlayerRoundCases](../tests/OpenCiv2.FoundationCases/SinglePlayerRoundCases.cs), [SinglePlayerCityTurnCases](../tests/OpenCiv2.FoundationCases/SinglePlayerCityTurnCases.cs), [SinglePlayerCivilizationTurnCases](../tests/OpenCiv2.FoundationCases/SinglePlayerCivilizationTurnCases.cs), [GeneratedPlayCases](../tests/OpenCiv2.FoundationCases/GeneratedPlayCases.cs) | Desktop concrete-case gate satisfied by the G04 review below: full human/AI rounds, custom rules, failures and per-command classic/retained-workspace/RNG comparisons on both topologies. This observation projection is not a restorable full-engine checkpoint. |
 | G05: movement/goto/orders/transport/air with visibility/contact | [SinglePlayerUnitExecutionCases](../tests/OpenCiv2.FoundationCases/SinglePlayerUnitExecutionCases.cs), [SinglePlayerMovementCases](../tests/OpenCiv2.FoundationCases/SinglePlayerMovementCases.cs), [SessionAirTransportCases](../tests/OpenCiv2.FoundationCases/SessionAirTransportCases.cs) | Desktop integration-case requirement satisfied by the G05 review below: real movement/order/transport/air joins plus controlled cost, visibility, cancellation and failure cases. Native land movement is supplementary evidence. |
 | G06: combat → capture → elimination/civil war, events and treaties | [SinglePlayerCombatCases](../tests/OpenCiv2.FoundationCases/SinglePlayerCombatCases.cs), [CivilWarCases](../tests/OpenCiv2.FoundationCases/CivilWarCases.cs), [SinglePlayerConquestCases](../tests/OpenCiv2.FoundationCases/SinglePlayerConquestCases.cs), [SinglePlayerDefeatCases](../tests/OpenCiv2.FoundationCases/SinglePlayerDefeatCases.cs) | Desktop integration-case requirement satisfied by the G06 review below, including Palace/partisan/civil-war/custom/failure cases. Full-owner/native conquest and defeat add outcome integration. Remote execution remains a later network requirement. |
 | G07: delivery or meltdown → blast → deletion/population/pollution | [NuclearCases](../tests/OpenCiv2.FoundationCases/NuclearCases.cs), [SinglePlayerCombatCases](../tests/OpenCiv2.FoundationCases/SinglePlayerCombatCases.cs), [SinglePlayerNuclearCases](../tests/OpenCiv2.FoundationCases/SinglePlayerNuclearCases.cs) | Desktop integration-case requirement satisfied by the G07 review below: actual weapon and meltdown callers, controlled damage/ordering and failure cases, plus the native SDI/blast delivery matrix. |
@@ -76,6 +76,68 @@ The current suite already exercises the required setup matrix:
 
 These cases establish concrete G01 integration coverage. They do not resolve
 F05's research-reset ambiguity or supply independent original-game W02 evidence.
+
+## G04 full-turn and retained-state review
+
+`GeneratedPlayRounds` and `GeneratedPlayRecordedCommands` use actual F05/W02
+setup and the complete local session graph with authored custom rules on both
+topologies. The replay runs the recorded commands/replies without running the
+human policy again, inserts extra pure observations, and compares every command
+boundary through founding, production choices, four human/AI rounds and retirement.
+The complete native retirement runs below provide separate long-session evidence.
+
+| Required comparison | Inspected evidence |
+| --- | --- |
+| Old/new turn and year | `GlobalTurnOldTurnAndThrone` retains the old turn/year while actual warming, history and throne work run; only the completed choice permits advancement/reset. `GlobalTurnCalendarAndPeaceWrap` checks the new year under custom scenario timing and signed wrap. `GlobalTurnRequiredFailurePrefixes` distinguishes failures before and after advancement. |
+| Civilization order and live admission | `SinglePlayerRoundGlobalAndRepeat` checks repeated global advancement, barbarian-first then ascending civilization order, human wonder refresh and one autosave per processed civilization. `SinglePlayerRoundResume` skips the first ordinary resumed upkeep while still admitting input. `SinglePlayerRoundLiveEligibility` checks a changed live set and dead resume target at real input boundaries. |
+| City passes and deleted exits | `SinglePlayerCityPassActualEconomy` processes descending cities through real food, production and the second support calculation, then publishes remembered size and shield surplus. `SinglePlayerCityPassAiAndPresentationFailure` covers both controllers and completed tails after presentation failure. `SinglePlayerCityPassFamineAndDisposal` checks a removed city skips its tail while retaining the declared calculation state, and disposal prevents later city work. |
+| Diplomacy, census and autosave | `SinglePlayerCivilizationUpkeepOrder` runs real recovery/city/research/diplomacy/assessment, asserting their ordering and delayed autosave for both controllers. `SinglePlayerCivilizationUpkeepSpaceship` and `SinglePlayerCivilizationUpkeepPrivateFinance` retain private decisions before autosave without duplicate processing. `SinglePlayerCivilizationUpkeepFailureAndDisposal` distinguishes cosmetic failure, disposal and required storage failure. |
+| Events, notices and player commands | `SinglePlayerRoundReprocessEvents` executes the actual S02 turn text/one-shot event before resumed upkeep. `SinglePlayerRoundSessionCommands` routes a private tutorial, then executes a real player order between scheduler segments. `SinglePlayerRoundFailuresAndDisposal` preserves completed rounds and autosaves after cursor/history failure, owns the casualty snapshot, and releases the session pin on disposal. |
+| Saved and retained observations | `GeneratedPlayRecordedCommands` compares exact classic bytes, U03 path cache/selection inputs, C06 production/notices, C02–C04 calculation/mood/jobs, human wonder summaries, V04/A08 diplomacy, V06 last mission, V07 performance, V08 scoring, local lifecycle guards, unit totals, phase/outcome/token state and both RNG checkpoints. It requires populated path costs, production stock, city yields and score citizens. `GeneratedPlayFailurePrefix` compares the same projection after stopped-session command rejection. |
+
+The retained-state selection follows actual consumers, not original private
+memory layout:
+
+- C03's cached path reads the retained mood; A03 `CityTerrainGoals.Publish`
+  reads the job; A02 wonder choice and C06 purchase budgets read the F04 human
+  wonder summary. `CityFullCalculationAndCachedState`,
+  `CityTerrainCalculationAndBoundary` and `HumanWonderSummaryRetention` exercise
+  these dependencies with controlled values. Arrays in the replay projection are
+  copied so later passes cannot alter an earlier observation.
+- V04/A08 later evaluation and relation review consume selected attitude,
+  opening/meeting state, recent peace and intrusion results. G09/G11's retained
+  cases and `DiplomaticReportRetainedEffects` exercise non-default values and
+  their actual effects. `IncidentLeniencyLiveWorkspaceAndAlliance` distinguishes
+  the V06 last-mission consumer and its real treaty/attitude result.
+- V07 retains projected arrival across launched calculations and ship loss;
+  `SpaceshipPreviewRetentionAndCalendar` distinguishes those fields from stored
+  short years. V08's report/rating stages consume the score workspace;
+  `ScoreComponentsAndRawWonders` checks deliberately retained objective/rating
+  values, while `ScoreReportPreparation` checks real recalculation and an owned
+  report snapshot. G12 supplies populated ship/outcome continuations separately.
+- Local stack suppression and lifecycle activity affect later admission and
+  validation, so the projection includes them. Remote reply fields have no local
+  consumer. U03 queue/head/tail are reset before the next flood; its cached costs
+  are included because cache hits read them. Operation-local continuation state
+  is exercised at retained decisions in the owning cases; the settled snapshots
+  do not pretend to serialize a running continuation.
+
+The 27 named review cases are registered and passed in
+`build/test-results/m4-workspace-snapshot-native.json` (all 2,079 groups pass;
+SHA-256 `b6e748ec89cce19f8dbbb1731acbf5bc9da068cfe44cdef2554cbbbf7aeaec3e`).
+All 1,032 compiled inputs were verified. Root build and formatting verification
+pass; the native suite passes 2,114 tests with its two existing platform/device
+skips. The case index `build/test-results/m4-turn-audit.json` has SHA-256
+`dbd4e2261014b82d5d5780f3d2783192ea28f681aeaf67f4da795ea9fe651799`.
+Earlier receipts keep their original source bindings.
+
+This satisfies G04's desktop concrete-case and full-turn observation requirement.
+It does not turn classic saves, replay journals or player-filtered observations
+into full-engine checkpoints. Typed report values have the owning report tests;
+the replay journal's documented omissions remain explicit. These are
+specification-derived and own-engine reproducibility results, not independent
+original-game observations. The remaining contract and desktop delivery items
+below still prevent M4 closure.
 
 ## G05–G07 integration-case review
 
@@ -164,8 +226,8 @@ the reviewed `97e6229` sources. The method/registry/file index is
 `e79ce3f2424b2f3735c220e8dd905997257fbe1ffe99ecd9a044610fa297752d`.
 This closes G11's desktop concrete-case review, including the required variant
 categories; it does not claim an exhaustive cross-product or independent original
-AI equivalence. No new unresolved contract was identified. Remaining M4 contract,
-full-turn observation and desktop replay requirements are listed below.
+AI equivalence. No new unresolved contract was identified. Remaining M4 contract
+and desktop replay requirements are listed below.
 
 ## Initial player Lua requirements
 
@@ -203,42 +265,7 @@ in the plan's M5 scope.
    `AllowManhattan` still lack a declared S01/F06 mapping. W02 independent
    original-target reconciliation remains an evidence gap, not proof of a bad
    cleanroom implementation.
-3. **Full-turn closure:** classic saves plus replay audits cover external saved
-   state, input results, phases and RNG positions. The replay contract explicitly
-   excludes some hidden workspaces/report bodies. Identify relevant retained
-   fields and their later consumers before claiming the complete observation
-   scope required by G04/G11; add only missing meaningful observations.
-   The generated command replay now compares `GenerationPathWorkspace`'s
-   goal/cost cache and selection inputs, `ProductionWorkspace`'s saved
-   category/stock and wonder notices, cached unit totals, outcome/phase state,
-   token counters and both RNG states at every command boundary, alongside
-   classic bytes. It runs both topologies and real production choices with
-   accumulated stock; a stopped failure-prefix check uses the same projection.
-   This closes the identified path/production observation omission. The remaining
-   retained-state review must reconcile other workspaces with their real consumers
-   and existing owner cases. The observer-filtered `SinglePlayerSnapshot` and this
-   deliberately selected test projection are not full-engine checkpoints.
-   The next increment also compares copied city calculation results, cached mood,
-   terrain-job inputs and human wonder minimum/maximum summaries. C03's cached
-   calculation reads the retained mood; A03 `CityTerrainGoals.Publish` reads the
-   retained job; A02 wonder choice and C06 purchase budgets read the F04 summary.
-   `CityFullCalculationAndCachedState`, `CityTerrainCalculationAndBoundary` and
-   `HumanWonderSummaryRetention` separately establish these dependencies with
-   controlled values. Generated replay checks them after every command on both
-   topologies, requires nonempty city yields, and checks that stopped-session
-   rejection preserves them. Arrays are copied so later city passes cannot change
-   previous observations. This extends observation coverage without changing
-   gameplay or claiming original-game equivalence.
-   `build/test-results/m4-city-snapshot-native.json` passes all 2,079 groups
-   (SHA-256 `0d1a6babb6ee93cdd7e1ae305f9a30afe75f729769ad3a0e8cc3d47607477001`),
-   with all 1,032 compiled inputs verified. Root build and formatting verification
-   pass; the native suite passes 2,114 tests with its two existing platform/device
-   skips. The earlier case-review receipts retain their original source bindings.
-4. **Matrix closeout:** G01 and G05–G12 case reviews are recorded above,
-   with their explicit contract/evidence limits. Complete G04 retained-state review.
-   Existing custom-rule/failure cases must be assessed for the required join;
-   aggregate test counts or a successful ordinary run are not substitutes.
-5. **Desktop coverage:** reconcile remaining setup/presentation controls and
+3. **Desktop coverage:** reconcile remaining setup/presentation controls and
    scenario/replacement replay limitations with the owning milestone requirements.
    New-scenario setup, broader UI and scenario authority are named M5 work, but
    any missing information/decision required by an M4 caller still belongs here.
