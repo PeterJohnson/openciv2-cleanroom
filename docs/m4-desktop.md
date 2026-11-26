@@ -1,6 +1,6 @@
 # M4 desktop work record
 
-M4 is in progress. The delivery target is the complete single-player mechanics,
+M4 is complete for the desktop scope as of 2026-11-26. The delivered scope is the single-player mechanics,
 classic AI and initial Lua automation specified in the
 [implementation plan](implementation-plan.md#m4--complete-single-player-mechanics-and-ai),
 integrated into the desktop game. Browser work, WASM execution and cross-platform
@@ -8,11 +8,11 @@ qualification are deferred for this workstream. Linux is the available execution
 host; no new Windows/macOS acceptance is claimed. M2's existing deferrals remain
 in the [M2 closeout](m2-closeout.md).
 
-## Dependency groups and remaining work
+## Delivered groups and later scope
 
 This table describes the current integration state. The dated increments below
 retain historical scopes; their older “remaining” lists are not the current task
-queue. The implementation plan's full M4 exit gates still apply.
+queue. The acceptance audit records how the desktop M4 exit gates were satisfied.
 
 | Group | Current state and remaining scope |
 | --- | --- |
@@ -22,12 +22,12 @@ queue. The implementation plan's full M4 exit gates still apply.
 | Classic AI | The session's civilization and unit passes use the implemented A01–A08 policies with real children. Generated human/AI runs exercise the joined scheduler. Cylindrical and flat 470-round native generated games reach scheduled retirement; the flat game also passes compact audited replay. The acceptance audit records G11 variant/failure coverage and G04 retained-state comparisons. These establish their stated domains, not exhaustive strategy or original-game equivalence. |
 | Outcomes | Score, retirement, history, Hall and spaceship/end-game services are joined to the session. Generated cylindrical and flat human/AI games reach scheduled retirement with history, score, rating and Hall reports. Authored loaded fixtures now cover human/rival spaceship arrival, Continue/End and isolated replay through native controls; shared full-owner cases add custom flight timing and Hall failure. Two-city loaded encounters also join movement/combat, capture, elimination and conquest reports with both continuation choices and native replay. Inverse encounters let actual AI turns take the human last city through defeat reports and unconditional quit, with native replay. The acceptance audit records the completed G12 concrete-case review and preserves the distinction between complete new games and loaded near-outcome cases. |
 | Automation | Authored, generated and loaded desktop games host player-seat Lua tasks with heap-limited workers. Full-session production choices/events and the example policy are integrated, with pause/cancel, retained interactions and task replacement. The desktop replay file workflow now supports authored games and generated presets and ordinary loaded saves with frozen initialization inputs; an owner API also replays separately reconstructed scenario games. Bounded own-city/unit/map/status/notice and prepared city/advisor queries are integrated; private authored dialogs with text/defaults are integrated; graphical random/custom/premade setup is now captured through exact replies and explicit pattern-clock inputs; accepted replacements now record and replay as a bounded sequence. The acceptance audit records the initial-Lua cases and native evidence; full scenario-resource capture remains M5 work. Durable task restoration stays in M5; browser qualification is deferred. |
-| Desktop acceptance | Selected-content flat/cylindrical native input runs cover founding, city information, four human/AI rounds and saving. Graphical generated/premade setup, general save loading and owned-city worker/specialist/production management are integrated; 470-round cylindrical and flat retirement runs are verified, with isolated full-input replay on the flat run. New-scenario setup and full advisor/media presentation remain M5. The acceptance audit records the completed M4 caller/scope review and the remaining contract questions. Native integration, generated regression snapshots and structural save checks do not establish original-game equivalence. |
+| Desktop acceptance | Selected-content flat/cylindrical native input runs cover founding, city information, four human/AI rounds and saving. Graphical generated/premade setup, general save loading and owned-city worker/specialist/production management are integrated; 470-round cylindrical and flat retirement runs are verified, with isolated full-input replay on the flat run. New-scenario setup and full advisor/media presentation remain M5. The acceptance audit records the completed M4 caller/scope review and resolved contract questions. Native integration, generated regression snapshots and structural save checks do not establish original-game equivalence. |
 
 The [acceptance audit](m4-acceptance.md) maps the explicit M4/G01/G04–G12 and
-initial Lua requirements to inspected code, concrete cases and remaining decisions.
+initial Lua requirements to inspected code, concrete cases and retained evidence limits.
 
-Continue from the newest increments below and the current source/coverage inventory.
+The newest increments below and the source/coverage inventory record the delivered implementation.
 The 2026-11-26 contract clarification resolves P07's previously unnamed Foreign
 Minister option as live `ShowHumanStarts`, requiring both actor and target Human
 membership and the documented nonzero/Chieftain test. Its admission implementation
@@ -36,7 +36,7 @@ target `−1` for all slots before creation/compensation; actual V03/A08 first-g
 regressions are recorded in the acceptance audit. C06 reads the existing S01 scenario
 settings. W02 evidence retains its scope. Older increments below retain their
 historical statements and do not reopen these resolved contract questions.
-Browser and cross-platform qualification remain deferred. None of these bounded checks establishes full M4 completion.
+Browser and cross-platform qualification remain deferred. The acceptance audit closes desktop M4 using the combined implementation review, concrete integration cases and complete native game/replay evidence.
 
 ## Implemented start-selection and research operations
 
@@ -11317,3 +11317,18 @@ Both solution builds and formatting verification pass; 2,082 foundation groups a
 2,117 native xUnit tests pass (two existing skips). The refreshed foundation
 receipt, compiled identity and scope are in the acceptance audit. Full native
 game/replay refresh follows this implementation increment.
+
+
+## 2026-11-26 — Desktop M4 closeout
+
+The final generated flat game completes 470 human/AI rounds to AD 2020 retirement;
+all 478 native checks pass. Isolated replay reproduces the final save exactly,
+and the CLI validates all 471 settled saves. The revised defended AI encounter
+also passes native input and exact replay. The acceptance audit records receipt
+hashes, compiled identities, the complete gate review and retained limits.
+
+Desktop M4 is complete. Browser and cross-platform qualification stay deferred;
+W02 independent original-target reconciliation remains reported evidence work.
+Full advisor/media presentation, scenarios and their replay, durable Lua tasks
+and hotseat remain M5 as already scheduled. This closeout does not claim those
+features or original-game equivalence.

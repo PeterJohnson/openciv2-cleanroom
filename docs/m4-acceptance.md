@@ -1,6 +1,6 @@
 # M4 desktop acceptance audit
 
-M4 is **not yet closed**. This audit follows the complete desktop objective in
+M4 is **complete for the desktop scope as of 2026-11-26**. This audit follows the objective in
 [the implementation plan](implementation-plan.md#m4--complete-single-player-mechanics-and-ai).
 Browser delivery and cross-platform qualification remain deferred. The
 [work record](m4-desktop.md) retains individual implementation increments and
@@ -21,7 +21,7 @@ an independent original-game observation.
 | 1. F05 setup, W02 generation, V01 placement/compensation | `SinglePlayerGame.StartGenerated`/`StartNew`, `GeneratedInitialization`, `WorldEntry`, `StartingSiteSearch`; desktop `GeneratedGameOptions` and `GeneratedGameSetup` | Presets, size/retry boundaries, custom parameters, both topologies, retained maps, acceleration and fresh-world isolation have shared cases and native setup runs. F05 now initializes an absent research target (`−1`) before creation/compensation; all-slot reset and actual first-grant regression cases cover the clarified contract. W02's original-target evidence gap remains explicit. |
 | 2. City/civilization/global economy and F04 | `SinglePlayerSession` constructs `SinglePlayerGameplay`, `SinglePlayerCityTurns`, `SinglePlayerCivilizationTurns` and `GlobalTurn`; `SinglePlayerRoundHost` schedules them | Actual city passes include both recalculations, food/support, production, research, mood, upkeep and pollution. Shared cases cover private decisions, removed cities, scan order and failures. Complete native retirement runs exercise the joined human/AI scheduler. The G04 review below records turn ordering, retained-state observations and failure coverage. |
 | 3. Movement, combat, capture, lifecycle, diplomacy, missions and world mechanics | `SinglePlayerGameplay` constructs shared research/diplomacy/lifecycle/combat/mission/movement services; `SinglePlayerUnitExecution` adds actual orders, work, huts, barbarians and tactical callers | The G05–G10 rows identify real integration cases. Recent full-owner/native cases add conquest, AI defeat and both nuclear delivery routes. Do not interpret those encounters as complete from-start war games or qualification of all event/failure combinations. |
-| 4. Classic A01–A08 policies and advice | Actual `UnitTactics`, `AutomatedOrders`, `AiUnitPasses`, city production and government/research/diplomacy policies are constructed on the shared graph | Controlled policy cases retain scan/tie/random laws and state changes; generated rounds and full games use those policies. `C06.session-advice-automation` covers actual production advice and human automation admission. The G11 policy/variant case review is recorded below. The G04 observation review and remaining desktop acceptance work are recorded below. |
+| 4. Classic A01–A08 policies and advice | Actual `UnitTactics`, `AutomatedOrders`, `AiUnitPasses`, city production and government/research/diplomacy policies are constructed on the shared graph | Controlled policy cases retain scan/tie/random laws and state changes; generated rounds and full games use those policies. `C06.session-advice-automation` covers actual production advice and human automation admission. The G11 policy/variant case review is recorded below. The G04 observation review and desktop closeout evidence are recorded below. |
 | 5. Spaceship, score, victory, retirement, history and Hall | `SinglePlayerSession`, `SinglePlayerTurnEntryOperation`, player movement outcome tails, `PendingOutcomeOperation` and actual report/Hall services | Generated retirement, human/rival spaceship arrival, Continue/End, conquest and unconditional AI defeat have concrete full-owner cases and native receipts. Custom flight timing and Hall failure have shared owner cases. The recorded distinction between complete new games and loaded near-outcome encounters remains. |
 
 ## Required G01/G04–G12 cases
@@ -194,8 +194,8 @@ The audit receipt `build/test-results/m4-economy-world-audit.json` binds 61 revi
 registered cases to that passing foundation report and 1,032 compiled inputs.
 Its SHA-256 is `c4591205f393a035246bb0d23fb55143a1c0efdcc81bfdb0eacd3a1a8a6cd437`.
 This is a review index, not a new test run or original-game evidence.
-No new unresolved contract was found. The existing G08 mapping and deferred P07
-question remain outside the satisfied case dispositions.
+No new unresolved contract was found in that review. The later C06 and P07
+contract/implementation closures are recorded below.
 
 ## G11 AI integration-case review
 
@@ -303,9 +303,9 @@ from the full presentation and scenario work explicitly assigned to M5:
 
 This closes the remaining **scope reconciliation**, not M5 implementation or
 original-game conformance. No additional M4 caller dependency was identified in
-these paths. The implementation and evidence work below still prevents unconditional M4 closure.
+these paths. The final contract implementations and desktop closeout evidence are recorded below.
 
-## Remaining decisions and evidence
+## Resolved contracts and retained limits
 
 1. **Fresh research target — implemented:**
    [F05 §5](algorithms/F05-game-setup-and-starting-positions.md#5-new-game-reset-and-initialization-order)
@@ -328,10 +328,10 @@ these paths. The implementation and evidence work below still prevents unconditi
    These features remain unimplemented or unqualified; they are not newly
    discovered contract questions or hidden M4 acceptance claims.
 
-## Current native acceptance receipts
+## Earlier native acceptance receipts
 
 All runs below used the unchanged compiled inputs at `78a1417`. Their identities
-were checked against current sources, invoked artifacts and reporting tools.
+were checked against the sources, invoked artifacts and reporting tools at that revision.
 The three automation input receipts each bind 823 compiled inputs.
 
 | Receipt under `build/test-results/` | Observed result | SHA-256 |
@@ -348,7 +348,7 @@ classic save (`fe61951c7a88a6aaa43ccc123b0309fc385aecf1651c3ae826382fffe2496ec7`
 The CLI verifies every settled save with its declared available structural checks.
 This refresh covers the current ending-cleanup implementation; it remains a
 passive-human, no-barbarian retirement game and does not prove other AI strategies
-or original-game equivalence. M4 remains active with the specific work above.
+or original-game equivalence. The final refresh below supersedes this run for the current implementation.
 
 ## C06 scenario wonder contract resolution
 
@@ -403,3 +403,44 @@ inputs; SHA-256 `433b057b9660db6f0475ac3ed2aa580141c44deacfa99e6658b5748f0c116de
 Native xUnit passes 2,117 tests with two existing platform/audio skips. Coverage
 validation accounts for all 2,082 groups in 244 families; its three validator
 tests pass. These are specification/regression checks, not original-game evidence.
+
+
+The revised defended AI encounter also passes all six native input checks and
+isolated exact-save replay in `m4-final-defeat-desktop.json` (824 compiled inputs;
+SHA-256 `aad45eba1b8c55c9787154778e8b9da150e79cb231f13ffbdfe9850f84a931ac`).
+The receipt's compiled identity, selected inputs, invoked artifacts and reporting
+sources were verified. The ordinary AI completes the last-city defeat in one
+round; ending reports retain their required order and the desktop closes cleanly.
+
+
+## Desktop M4 closeout — 2026-11-26
+
+The five implementation groups, G01/G04–G12 concrete-case requirements and initial
+Lua desktop slice meet the plan's desktop exit gates. F04, F05, P07 and C06's
+recorded contract questions are resolved. The final F05/P07 implementation is
+`7c8223a`, following the specification review commit `a37c0f8` and C06's `2f72aa8`.
+The foundation receipt above re-runs all registered cases against that final code.
+
+The fresh flat generated game uses actual F05/W02 setup and the complete local
+human/AI scheduler. It completes 470 rounds through AD 2020 scheduled retirement,
+shows Power history, score, rating and Hall in order, declines Keep playing and
+closes cleanly. Its isolated script-free replay reproduces the final save exactly.
+The checker verifies every one of the 471 settled saves with the CLI's available
+structural checks, plus compiled identity, inputs/artifacts, ending order and replay.
+
+| Final receipt under `build/test-results/` | Result | SHA-256 |
+| --- | --- | --- |
+| `m4-final-complete-flat.json` | 478 native checks; 470 complete rounds; 824 compiled inputs; exact replay | `604f5335a84bb622c863f8373163ce76682fbfa58c1075d9202210466d343724` |
+| `m4-final-complete-flat-check.json` | All 471 saves, ending, Hall, clean exit and replay verified | `191d8f111795b4e67f4a89778f366f3929929b3b322d38176852e3ad95d7cd92` |
+
+Final and replayed save SHA-256:
+`2810ad571f18480bf31b2319cb4b57e57b68e9c761fab66feca3dbeb41830f2e`.
+
+This closes **desktop M4**, not whole-game original equivalence or every strategy.
+The full run uses a passive human policy with barbarians disabled; controlled
+mechanic/AI cases and loaded outcomes supply the separately stated variants.
+W02's independent original-target reconciliation remains an explicit evidence
+gap under the exit gate's reporting rule. Browser/WASM and cross-platform
+qualification remain user-deferred. Full advisor/media UI, scenario resources
+and replay, scenario-authority Lua, durable task restoration and hotseat remain
+M5; original-peer desktop networking remains M6. Existing M2 deferrals are unchanged.

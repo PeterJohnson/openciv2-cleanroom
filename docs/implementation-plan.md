@@ -17,7 +17,7 @@ transport bridge are outside the delivery plan.
 | M1 | Finite portable foundations, classic codecs, content/inspection CLI, session ownership and bounded checkpoints | Implemented; current test families and exclusions are in the coverage and validation guides |
 | M2 | Map renderer, Avalonia interaction, platform menus/storage and content installation | Development closed with explicit M2-F01–F08 deferrals; full performance/platform acceptance remains open. See the [closeout](m2-closeout.md). |
 | M3 | First playable local game slice | Alder Valley delivers the bounded Linux playable loop. Full cross-platform M3 acceptance is pending. |
-| M4 | Complete single-player mechanics, AI and expanded automation | In progress for desktop; browser and cross-platform work deferred. See the [desktop work record](m4-desktop.md). |
+| M4 | Complete single-player mechanics, AI and expanded automation | Complete for desktop (2026-11-26); browser and cross-platform qualification deferred. See the [acceptance audit](m4-acceptance.md). |
 | M5 | Scenarios, editors, complete UI and hotseat | Planned |
 | M6 | Desktop original-peer multiplayer | Planned |
 | M7 | Complete conformance evidence and distributable releases | Planned |
@@ -121,7 +121,7 @@ Owners: P01–P05 foundations, P10 service boundary; F03/P03 content lookup.
 
 **Development closed with tracked deferrals.** The [M2 closeout](m2-closeout.md)
 records the accepted Mac/Windows review, resolved findings, delivered scope and
-M2-F01–F08 follow-ups. M4 desktop is the current implementation workstream. The functional,
+M2-F01–F08 follow-ups. M4 desktop is closed in its [acceptance audit](m4-acceptance.md). The functional,
 performance and full-acceptance criteria below remain technical obligations;
 the user-approved closeout changes milestone scheduling, not pass/fail results.
 The following slice history retains its original evidence boundaries.
@@ -493,15 +493,16 @@ inputs without leaking an earlier game's view or duplicating a completed action.
 Owners: all F/W/U/C/V/A mechanics, with S02 and presentation hooks integrated
 as their callers require them.
 
-The current workstream targets desktop. Earlier implementation checks ran on
-Linux; the current Windows host supplies original-game F04 observations through
+The desktop scope is complete as of 2026-11-26. Final desktop qualification ran
+on Linux; original-game F04 observations are tracked through
 the [capture procedure](testing/f04-original-observations.md). Browser
 integration/WASM execution and cross-platform qualification are
 deferred; this does not reduce the mechanics or AI scope below. The
 [desktop work record](m4-desktop.md) tracks delivered operations, remaining
-dependencies and acceptance evidence without claiming complete M4 from leaf tests.
-The [acceptance audit](m4-acceptance.md) maps the exit gates to current cases,
-refreshed native receipts and remaining contract/evidence work.
+dependencies and acceptance evidence. The [acceptance audit](m4-acceptance.md)
+maps the exit gates to concrete cases, refreshed native receipts and the retained
+W02 independent-evidence gap. The final 470-round game, all 471 settled saves and
+exact replay pass after the F05/P07 contract implementation.
 
 Implement in dependency groups, with real parent/child integration in each:
 
