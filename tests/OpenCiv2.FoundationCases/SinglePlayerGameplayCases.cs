@@ -22,7 +22,7 @@ public static partial class FoundationSuite
         public SelectionEffects Selection { get; } = new();
         public RevelationFixture Data => F.Data;
         public GameState World => F.World;
-        public GameplayFixture(List<Choice>? choices = null, WonderBuildRestrictions? restrictions = null,
+        public GameplayFixture(List<Choice>? choices = null,
             RevelationFixture? data = null, SinglePlayerGameplayEffects? presentation = null,
             Func<GameplayFixture, SinglePlayerGameplayContent>? content = null)
         {
@@ -35,8 +35,7 @@ public static partial class FoundationSuite
             Content = content?.Invoke(this) ?? new(NamingCatalog(["First", "Second"]), new(), new(), GameplayContent.Builtin.Values,
                     new(World.Map), events.Media, lines => { events.Texts.Add(lines); return lines; },
                     () => { using var reader = mission.Text.Reader(); return ClassicCityMissionOptions.Read(reader, "missions", " (Spy authored)"); },
-                    () => { using var reader = mission.Revolt.Text.Reader(); return ClassicRevoltOptions.Read(reader, "revolt"); }, "Food",
-                    WonderRestrictions: restrictions);
+                    () => { using var reader = mission.Revolt.Text.Reader(); return ClassicRevoltOptions.Read(reader, "revolt"); }, "Food");
             Services = new(World, Data.Process, life.Random, Content,
                 presentation ?? new(grant, grant.G, grant,
                     new(treaties.WarEffects, events.Contact, audience.T, audience, treaties, demands, conversation, conversation,
@@ -109,12 +108,12 @@ public static partial class FoundationSuite
     {
         foreach (bool scenario in new[] { false, true })
         {
-            var f = new GameplayFixture([CaptureParity(0) with { Key = new("C09.capture.building-parity", "move/0/finish/capture") }],
-                scenario ? new(true, false) : null);
+            var f = new GameplayFixture([CaptureParity(0) with { Key = new("C09.capture.building-parity", "move/0/finish/capture") }]);
             f.F.AtBirch(); var entry = f.F.Combat.Event(EventTrigger.CityTaken);
             if (scenario)
             {
                 f.World.Globals.Status.Scenario = true;
+                f.World.Scenario.Flags.WonderObjectives = true;
                 f.F.F.Capture.City.Production = -40;
                 f.Data.Rules.Units[61] = f.Data.Rules.Units[4] with
                 { Role = RuleRole.Defend, Defense = 1, CostRows = 2, Prerequisite = AdvanceReference.None };

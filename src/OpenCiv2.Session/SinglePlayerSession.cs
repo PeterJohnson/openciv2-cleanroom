@@ -40,7 +40,6 @@ public sealed partial class SinglePlayerSession : IDisposable
     private bool initializationStarted;
     public bool Initialized => initialize is null;
     public SinglePlayerGameplay Gameplay { get; }
-    internal WonderBuildRestrictions? ProductionRestrictions { get; }
     public GameReportServices Reports { get; }
     public SinglePlayerUnitExecution Units { get; }
     public SinglePlayerCityTurns Cities { get; }
@@ -71,7 +70,6 @@ public sealed partial class SinglePlayerSession : IDisposable
         { throw new InvalidOperationException("This host requires single-player mode"); }
         this.runtime = runtime;
         runtime.RegisterPlayerDialogs(admit: PlayerAdmission);
-        ProductionRestrictions = content.WonderRestrictions;
         this.initialize = initialize;
         presentation = present(Current);
         Gameplay = new(world, process, random, content, presentation.Gameplay.Effects, call + "/gameplay", stackBudget);
@@ -114,7 +112,7 @@ public sealed partial class SinglePlayerSession : IDisposable
         RegisterRoundCommand(Advance, false);
         RegisterRoundCommand(EndTurn, true);
         RegisterUnitCommands(inputs, recipient, hall);
-        RegisterCityCommands(recipient, hall, content.WonderRestrictions);
+        RegisterCityCommands(recipient, hall);
         RegisterCivilizationCommands(preferences, rateChoices, hall, recipient, content);
         RegisterAdvisorCommands();
         runtime.EnableLocalPlay(authoredProjection: false);

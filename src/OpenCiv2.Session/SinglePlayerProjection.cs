@@ -36,7 +36,7 @@ public sealed partial class SessionRuntime
             { return null; }
             return new(new(current.Identity, current.Session, current.Revision, grant.Identity.Observer), target,
                 !current.Pending && host.CanAct(Actor(grant)),
-                new(host.Gameplay.Production.EligibleItems(target.Slot, host.ProductionRestrictions)));
+                new(host.Gameplay.Production.EligibleItems(target.Slot)));
         }
 
         public SinglePlayerObservation? ObserveSinglePlayer()

@@ -29,9 +29,9 @@ initial Lua requirements to inspected code, concrete cases and remaining decisio
 
 Continue from the newest increments below and the current source/coverage inventory.
 Keep P07's unnamed multiplayer Foreign Minister option explicitly deferred; do not
-infer it from `ShowHumanStarts`. Scenario `NoNewWonders`/`AllowManhattan` mapping and
-W02 evidence retain their recorded scopes. Browser and cross-platform qualification
-remain deferred. None of these bounded checks establishes full M4 completion.
+infer it from `ShowHumanStarts`. C06 now reads the existing S01 scenario settings;
+the acceptance audit records the resolved mapping. W02 evidence retains its scope.
+Browser and cross-platform qualification remain deferred. None of these bounded checks establishes full M4 completion.
 
 ## Implemented start-selection and research operations
 

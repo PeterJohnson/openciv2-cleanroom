@@ -136,20 +136,37 @@ public static partial class FoundationSuite
         Equal("city_not_available", f.Drive(queued.Correlation.Command).Code); f.Done();
     }
 
-    // C06 semantic restrictions are selected content; their classic flag mapping stays deferred.
+    // C06 restrictions read the live S01 settings through the full player production graph.
     private static void SessionProductionScenarioRestrictions()
     {
         foreach (bool prohibited in new[] { false, true })
         {
-            using var f = new PlaySessionFixture([], restrictions: new(prohibited, false));
+            using var f = new PlaySessionFixture([]);
             BeginOrders(f); ProductionRules(f, 39 + WonderIds.Pyramids);
+            int manhattan = 39 + WonderIds.Manhattan;
+            f.F.Data.Rules.Improvements[manhattan] = f.F.Data.Rules.Improvements[manhattan] with
+            { Identity = new("manhattan", "Manhattan Project"), Prerequisite = AdvanceReference.None, CostRows = 2 };
             f.World.Globals.Status.Scenario = true;
+            f.World.Scenario.Flags.WonderObjectives = prohibited;
             f.World.Globals.WonderCity[WonderIds.Pyramids] = BuildingQueries.Unbuilt;
+            f.World.Globals.WonderCity[WonderIds.Manhattan] = BuildingQueries.Unbuilt;
+            var target = new CityTarget(new(0), f.World.Entities.Cities.Storage[0].Token);
+            bool Offered(int item) => f.Player.ObserveProductionChoices(target)!.Options.Any(option => option.Id == -item);
+            Equal(!prohibited, Offered(39 + WonderIds.Pyramids));
+            Equal(!prohibited, Offered(manhattan));
+            // Mutate after construction to prove all callers use live settings.
+            f.World.Scenario.Flags.HistoricalAi = true;
+            Equal(true, Offered(manhattan));
             var step = f.Run(CityRequest(f, SinglePlayerSession.ChooseProduction));
             Equal(CommandStatus.AwaitingInteraction, step.Status);
             Equal(!prohibited, step.Interaction!.Spec.Choices.Contains(-(39 + WonderIds.Pyramids)));
+            Equal(true, step.Interaction.Spec.Choices.Contains(-manhattan));
             Equal(true, f.Player.Cancel(step.Correlation.Command).Accepted);
             Equal(CommandStatus.Cancelled, f.Drive(step.Correlation.Command).Status);
+            f.World.Scenario.Flags.HistoricalAi = false;
+            Equal(!prohibited, Offered(manhattan));
+            f.World.Globals.RevealMap = 1;
+            Equal(true, Offered(39 + WonderIds.Pyramids));
             f.Done();
         }
     }

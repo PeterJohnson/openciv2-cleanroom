@@ -11,7 +11,7 @@ namespace OpenCiv2.Core;
 /// retain decisions. The enclosing negotiation owns admission and its final civilization checks.</summary>
 public sealed class DiplomaticCities(GameState world, RuleTables rules, CivilizationElimination lifecycle,
     UnitLoss loss, EspionageIncidents incidents, ScenarioTriggers events, WonderEffects wonders,
-    ICaptureProductionEffects effects, WonderBuildRestrictions? scenario = null)
+    ICaptureProductionEffects effects)
 {
     private GameState World => world;
     public Operation Begin(OwnedList<CityToken> offered, int recipient, string call) => new(this, offered, recipient, call);
@@ -141,7 +141,7 @@ public sealed class DiplomaticCities(GameState world, RuleTables rules, Civiliza
             { TransferUnit(op, slot, recipient, old); }
         }
         var repaired = op.RequireCity();
-        TransferredCityProduction.Repair(world, rules, repaired, recipient, scenario);
+        TransferredCityProduction.Repair(world, rules, repaired, recipient);
         op.Present(() => effects.RedrawNeighbors(world.Entities.Cities.At(repaired).Position));
         Reveal(center);
         foreach (var offset in MapNeighborhoods.Directions)

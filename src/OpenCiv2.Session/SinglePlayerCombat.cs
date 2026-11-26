@@ -47,7 +47,7 @@ public sealed class SinglePlayerCombat
     public SinglePlayerCombat(GameState world, RuleState ruleState, GameplayRandom random,
         StackOperations stacks, UnitCargo cargo, SinglePlayerLifecycle lifecycle,
         SinglePlayerResearch research, SinglePlayerDiplomacy diplomacy, ProductionOrders production,
-        WonderEffects wonders, SinglePlayerCombatEffects effects, WonderBuildRestrictions? restrictions = null)
+        WonderEffects wonders, SinglePlayerCombatEffects effects)
     {
         var rules = ruleState.Definitions;
         Strength = new(world, rules, stacks, State);
@@ -55,7 +55,7 @@ public sealed class SinglePlayerCombat
         var capture = new CityCaptureServices(diplomacy.War, lifecycle.CivilWar,
             new(world, random, lifecycle.Cities, lifecycle.Elimination, lifecycle.Incidents),
             new(world, rules, stacks, lifecycle.Cities, lifecycle.Elimination, lifecycle.Incidents,
-                production, effects.Production, restrictions),
+                production, effects.Production),
             new(world, ruleState, lifecycle.Units, random, effects.Partisans),
             diplomacy.CapturedTechnology, lifecycle.Elimination, lifecycle.Incidents, production,
             wonders, new(world, rules));

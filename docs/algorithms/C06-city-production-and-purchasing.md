@@ -156,6 +156,18 @@ is a scenario, its NoNewWonders flag is set, and reveal-map/editor mode is off,
 reject unless its AllowManhattan exception is set and this is Manhattan.
 Then require raw wonder location=Unbuilt and a successful advance query for the
 corresponding improvement's prerequisite. Destroyed wonders cannot be rebuilt.
+
+These names describe effects of existing S01 settings, not extra options:
+`NoNewWonders` is `WonderObjectives` (mask `0x0004`), and `AllowManhattan` is
+`HistoricalAi` (mask `0x8000`). F06 stores these in the little-endian u16 at
+offset `0x00` of its 100-byte scenario-parameters block. Read the live settings
+when checking eligibility. The gate uses the active `Scenario` status, not
+`ScenarioExport` alone; it does not require `ObjectiveVictory`. The reveal bypass
+uses the separate `RevealMap` value, not the `WholeMapReveal` scenario flag.
+The historical exception applies only to Manhattan (wonder index 23), and never
+bypasses the Unbuilt or prerequisite checks. This mapping was supplied as a
+behavioral-contract clarification on 2026-11-26; it is not new independent
+original-game evidence from this repository.
 Expiration does not itself forbid building a wonder.
 
 ### Improvement availability

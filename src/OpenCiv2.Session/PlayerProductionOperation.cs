@@ -12,8 +12,7 @@ public enum PlayerProductionAction { Choose, Set, Buy, Sell, Advice, Automate }
 /// The caller admits the city and input phase. Selection owns one opening stock snapshot;
 /// retained confirmation uses the actual PlayerProduction transaction and semantic target.</summary>
 public sealed class PlayerProductionOperation(SinglePlayerGameplay gameplay, CityTarget city,
-    PlayerProductionAction action, int operand, Func<int, ParticipantId> recipient,
-    WonderBuildRestrictions? restrictions = null) : IContinuation, IPlayerProductionEffects
+    PlayerProductionAction action, int operand, Func<int, ParticipantId> recipient) : IContinuation, IPlayerProductionEffects
 {
     private PlayerProduction? service;
     private PlayerProduction.Purchase? purchase;
@@ -76,7 +75,7 @@ public sealed class PlayerProductionOperation(SinglePlayerGameplay gameplay, Cit
                     context.Effect("city.production.automated", CityValue);
                     return Finish(true);
                 }
-                options = gameplay.Production.Options(city.Slot, restrictions);
+                options = gameplay.Production.Options(city.Slot);
                 if (action == PlayerProductionAction.Set)
                 { return BeginChange(operand); }
                 if (options.Count == 0)

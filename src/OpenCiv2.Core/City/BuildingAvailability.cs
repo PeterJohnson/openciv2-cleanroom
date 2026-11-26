@@ -4,19 +4,18 @@ using OpenCiv2.Core.State;
 
 namespace OpenCiv2.Core.City;
 
-/// <summary>C06 semantic scenario inputs. Their original-file bit binding remains an S01/F06 gap.</summary>
-public readonly record struct WonderBuildRestrictions(bool NoNewWonders, bool AllowManhattan);
-
 /// <summary>C06 wonder and nonunit eligibility. A missing city skips every city-specific gate;
 /// availability never substitutes active effects for stored facility presence.</summary>
 public static class BuildingAvailability
 {
-    public static bool Wonder(GameState world, RuleTables rules, int owner, int wonder, WonderBuildRestrictions? scenario = null)
+    public static bool Wonder(GameState world, RuleTables rules, int owner, int wonder)
     {
-        if (world.Globals.Status.HasScenario && world.Globals.RevealMap == 0)
+        // C06: these are effects of existing S01 settings, independent of
+        // ObjectiveVictory and the scenario WholeMapReveal flag.
+        if (world.Globals.Status.Scenario && world.Globals.RevealMap == 0
+            && world.Scenario.Flags.WonderObjectives)
         {
-            var restrictions = scenario ?? throw new InvalidOperationException("Scenario wonder eligibility requires explicit C06 restrictions; the classic flag binding is unspecified.");
-            if (restrictions.NoNewWonders && !(restrictions.AllowManhattan && wonder == WonderIds.Manhattan))
+            if (!(world.Scenario.Flags.HistoricalAi && wonder == WonderIds.Manhattan))
             {
                 return false;
             }
@@ -25,12 +24,11 @@ public static class BuildingAvailability
             && CivilizationKnowledge.KnowsAdvance(world.Civilizations, owner, (int)rules.Improvements[39 + wonder].Prerequisite);
     }
 
-    public static bool Improvement(GameState world, RuleTables rules, int owner, CitySlot? city, int item,
-        WonderBuildRestrictions? scenario = null)
+    public static bool Improvement(GameState world, RuleTables rules, int owner, CitySlot? city, int item)
     {
         if (item > BuildingIds.Capitalization)
         {
-            return Wonder(world, rules, owner, item - 39, scenario);
+            return Wonder(world, rules, owner, item - 39);
         }
 
         bool Knows(int building) => CivilizationKnowledge.KnowsAdvance(world.Civilizations, owner, (int)rules.Improvements[building].Prerequisite);

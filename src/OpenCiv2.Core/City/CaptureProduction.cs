@@ -21,7 +21,7 @@ public interface ICaptureProductionEffects
 /// transferred the city. Human completion requires the actual P06 city window to close.</summary>
 public sealed class CaptureProduction(GameState world, RuleTables rules, StackOperations stacks,
     CityRemoval removal, CivilizationElimination lifecycle, EspionageIncidents incidents,
-    ProductionOrders production, ICaptureProductionEffects effects, WonderBuildRestrictions? scenario = null)
+    ProductionOrders production, ICaptureProductionEffects effects)
 {
     private GameState World => world;
     public Operation Begin(CitySlot city, int newOwner, int oldOwner, MapPoint capturedCenter, string call) =>
@@ -53,7 +53,7 @@ public sealed class CaptureProduction(GameState world, RuleTables rules, StackOp
             return null;
         }
         effects.RedrawNeighbors(city.Position);
-        TransferredCityProduction.Repair(world, rules, slot, newOwner, scenario);
+        TransferredCityProduction.Repair(world, rules, slot, newOwner);
         foreach (var offset in MapNeighborhoods.Directions)
         {
             var point = MapNeighborhoods.Offset(world.Map.Geometry, center, offset, world.Globals.Rules.FlatWorld);

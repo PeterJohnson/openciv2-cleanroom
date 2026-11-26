@@ -797,9 +797,10 @@ input types retain their older format.
 checks receipts and save digests before returning the result.
 
 `BuildingAvailability` owns C06 nonunit eligibility with actual knowledge,
-stored facilities and active wonder effects. Scenario NoNewWonders/AllowManhattan
-are explicit semantic inputs while their original-file binding remains a gap;
-missing inputs stop scenario queries rather than defaulting to permissive rules.
+stored facilities and active wonder effects. C06's NoNewWonders/AllowManhattan
+effects read the live S01 WonderObjectives/HistoricalAi flags. They are not
+separate content inputs. The active Scenario status and separate RevealMap value
+gate the restriction; ObjectiveVictory and WholeMapReveal do not gate it.
 `ProductionOrders.Options` lists units, facilities and wonders in contract order,
 using retained stock/turn forecasts and an expiration marker.
 

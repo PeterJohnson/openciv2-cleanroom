@@ -16,8 +16,7 @@ public sealed record SinglePlayerGameplayContent(NameCatalog Names, CityPreferen
     IScenarioMedia Media, Func<OwnedList<string>, OwnedList<string>> PrepareScenarioText,
     Func<CityMissionText?> MissionOptions, Func<RevoltOptionText?> RevoltOptions, string FoodName,
     IReadOnlyDictionary<int, string>? ExtraCommodityNames = null,
-    IReadOnlyDictionary<int, CivilizationSet>? ExtraAdvancePresence = null,
-    WonderBuildRestrictions? WonderRestrictions = null);
+    IReadOnlyDictionary<int, CivilizationSet>? ExtraAdvancePresence = null);
 
 /// <summary>Basic deletion's presentation only. Civilization checks belong to the actual
 /// lifecycle graph. AI production airlift uses the same deletion service.</summary>
@@ -79,7 +78,7 @@ public sealed class SinglePlayerGameplay
             effects.ResearchGovernment, effects.ResearchGrant, effects.Emissary);
         ProductionChoice = new(world, process.Rules, content.CityPreferences, Economy, Stacks,
             new(world, rules, content.Values.Spaceship, content.Values.Calendar),
-            new(world, rules, Stacks, Deletion, random, effects.Airlift), content.WonderRestrictions);
+            new(world, rules, Stacks, Deletion, random, effects.Airlift));
         Production = new(world, process.Rules, city => ProductionChoice.Choose(city, Next("production")), effects.Production);
         var permissions = new ScenarioPermissionActions(world,
             () => (lifecycle ?? throw new InvalidOperationException("Gameplay construction is incomplete")).Events);
@@ -87,8 +86,7 @@ public sealed class SinglePlayerGameplay
         var presentation = new ScenarioPresentationActions(world, content.Media, content.PrepareScenarioText, effects.SuppressWonders);
         Lifecycle = lifecycle = new(world, process, random, Stacks, Cargo, Deletion, content.Starts, Governments,
             Research, Diplomacy, permissions, new ScenarioTerrainEncoding(world.Map, content.MapCompatibility), presentation, effects.Lifecycle);
-        Combat = new(world, process.Rules, random, Stacks, Cargo, Lifecycle, Research, Diplomacy, Production, Wonders, effects.Combat,
-            content.WonderRestrictions);
+        Combat = new(world, process.Rules, random, Stacks, Cargo, Lifecycle, Research, Diplomacy, Production, Wonders, effects.Combat);
         Missions = new(world, process.Rules, random, Stacks, Lifecycle, Research, Diplomacy, Combat,
             content.MissionOptions, content.RevoltOptions, effects.Missions);
         Movement = new(world, process, random, Stacks, Cargo, content.Names, Economy, Lifecycle, Research,

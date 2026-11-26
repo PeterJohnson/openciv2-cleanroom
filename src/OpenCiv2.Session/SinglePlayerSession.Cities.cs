@@ -11,7 +11,7 @@ public sealed partial class SinglePlayerSession
         Buy = "city.buy", Sell = "city.sell";
     public const string Worker = "city.worker", Citizen = "city.citizen", RenameCity = "city.rename", PrepareCity = "city.prepare";
 
-    private void RegisterCityCommands(Func<int, ParticipantId> recipient, HallOfFame hall, WonderBuildRestrictions? restrictions)
+    private void RegisterCityCommands(Func<int, ParticipantId> recipient, HallOfFame hall)
     {
         Register(Production, "Choose an eligible production item for an owned city.", PlayerProductionAction.Set, "type");
         Register(ChooseProduction, "Open the full production list with retained switching confirmation.", PlayerProductionAction.Choose);
@@ -82,7 +82,7 @@ public sealed partial class SinglePlayerSession
                     ? new ValueSchema[] { new("choice"), new("unit"), new("building") } : []])),
                 (actor, request, _) => new(Check(actor, request)), request => new Scoped(this,
                     context => Check(context.Actor, request), _ => new PlayerActionTail(new PlayerProductionOperation(Gameplay,
-                        CityArgument(request), action, argument is null ? 0 : Number(request, argument), recipient, restrictions), hall, Reports), true)));
+                        CityArgument(request), action, argument is null ? 0 : Number(request, argument), recipient), hall, Reports), true)));
         }
     }
     private static OperationStep CityResult(OperationContext context, CityTarget target, string effect)

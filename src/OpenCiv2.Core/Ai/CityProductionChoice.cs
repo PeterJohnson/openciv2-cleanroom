@@ -12,8 +12,7 @@ public sealed class ProductionRecommendation { public int Value { get; set; } }
 /// <summary>A02 local city production policy, using actual city calculation, eligibility, terrain,
 /// spaceship and airlift children. A01 owns the retained census/policies consumed here.</summary>
 public sealed partial class CityProductionChoice(GameState world, RuleState installed, CityPreferences preferences,
-    CityEconomy economy, StackOperations stacks, SpaceshipPerformance spaceship, AiProductionAirlift airlift,
-    WonderBuildRestrictions? scenario = null)
+    CityEconomy economy, StackOperations stacks, SpaceshipPerformance spaceship, AiProductionAirlift airlift)
 {
     private readonly GameState world = world;
     private readonly RuleState installed = installed;
@@ -22,7 +21,6 @@ public sealed partial class CityProductionChoice(GameState world, RuleState inst
     private readonly StackOperations stacks = stacks;
     private readonly SpaceshipPerformance spaceship = spaceship;
     private readonly AiProductionAirlift airlift = airlift;
-    private readonly WonderBuildRestrictions? scenario = scenario;
 
     public int Choose(CitySlot city, string call, ProductionRecommendation? unit = null, ProductionRecommendation? building = null)
     {
@@ -70,7 +68,7 @@ public sealed partial class CityProductionChoice(GameState world, RuleState inst
         private bool Wonder(int wonder) => BuildingQueries.HasWonder(World, Rules, C, wonder);
         private bool Knows(int advance) => Knows(C, advance);
         private bool Knows(int owner, int advance) => CivilizationKnowledge.KnowsAdvance(World.Civilizations, owner, advance);
-        private bool Build(int item) => BuildingAvailability.Improvement(World, Rules, C, slot, item, parent.scenario);
+        private bool Build(int item) => BuildingAvailability.Improvement(World, Rules, C, slot, item);
         private bool Unit(int type) => UnitAvailability.CanBuild(World, Rules, C, slot, new((byte)type));
         private static bool IsWonder(int production) => production < -BuildingIds.Capitalization;
         private static int Div(int value, int denominator) => Arithmetic.Divide32(value, denominator);

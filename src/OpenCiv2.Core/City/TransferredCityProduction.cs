@@ -9,14 +9,13 @@ namespace OpenCiv2.Core.City;
 /// scan even if its signed score is nonpositive. This does not update production counters.</summary>
 public static class TransferredCityProduction
 {
-    public static void Repair(GameState world, RuleTables rules, CitySlot slot, int owner,
-        WonderBuildRestrictions? scenario = null)
+    public static void Repair(GameState world, RuleTables rules, CitySlot slot, int owner)
     {
         MapKnowledge.RequireLocal(world);
         ref var city = ref world.Entities.Cities.At(slot);
         bool eligible = city.Production >= 0
             ? UnitAvailability.CanBuild(world, rules, owner, slot, new((byte)city.Production))
-            : BuildingAvailability.Improvement(world, rules, owner, slot, -city.Production, scenario);
+            : BuildingAvailability.Improvement(world, rules, owner, slot, -city.Production);
         if (eligible)
         { return; }
         city.Production = UnitTypeIds.Settlers;

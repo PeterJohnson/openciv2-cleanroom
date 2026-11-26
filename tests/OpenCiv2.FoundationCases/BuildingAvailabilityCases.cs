@@ -2,6 +2,7 @@ using OpenCiv2.Contracts;
 using OpenCiv2.Core;
 using OpenCiv2.Core.City;
 using OpenCiv2.Core.Rules;
+using OpenCiv2.Formats;
 
 namespace OpenCiv2.FoundationCases;
 
@@ -97,13 +98,39 @@ public static partial class FoundationSuite
             d.World.Civilizations[1].SpaceshipFlags.Launched = false; d.World.Globals.Status.Scenario = false;
         }
         d.World.Globals.Status.Scenario = true;
-        Throws<InvalidOperationException>(() => f.Can(39));
-        Equal(false, BuildingAvailability.Wonder(d.World, d.Rules, 1, 0, new(true, true)));
-        Equal(true, BuildingAvailability.Wonder(d.World, d.Rules, 1, 23, new(true, true)));
-        Equal(false, BuildingAvailability.Wonder(d.World, d.Rules, 1, 23, new(true, false)));
-        Equal(true, BuildingAvailability.Wonder(d.World, d.Rules, 1, 0, new(false, false)));
-        d.World.Globals.RevealMap = 1; Equal(true, f.Can(39));
-        d.World.Globals.WonderCity[0] = -2; Equal(false, f.Can(39));
+        // C06 / S01 / F06: decode the actual 100-byte parameter block, including
+        // combinations without ObjectiveVictory and with WholeMapReveal set.
+        foreach (var (flags, pyramids, manhattan) in new (ushort, bool, bool)[]
+        {
+            (0, true, true), (0x8000, true, true), (0x0004, false, false),
+            (0x8004, false, true), (0x0006, false, false), (0x8006, false, true),
+            (0x000c, false, false), (0x800c, false, true)
+        })
+        {
+            var bytes = new byte[100]; bytes[0] = (byte)(flags & 255); bytes[1] = (byte)(flags >> 8);
+            d.World.Scenario = StateConversion.ToLive(ClassicRecords.DecodeScenarioParameters(bytes));
+            Equal(pyramids, f.Can(39)); Equal(manhattan, f.Can(39 + WonderIds.Manhattan));
+            Sequence(bytes, ClassicRecords.Encode(StateConversion.ToStored(d.World.Scenario)));
+        }
+        foreach (byte reveal in new byte[] { 1, 255 })
+        {
+            d.World.Globals.RevealMap = reveal;
+            Equal(true, f.Can(39)); Equal(true, f.Can(39 + WonderIds.Manhattan));
+        }
+        d.World.Globals.RevealMap = 0;
+        d.World.Globals.Status.Scenario = false; d.World.Globals.Status.ScenarioExport = true;
+        Equal(true, f.Can(39)); // An exported scenario marker alone does not activate this gate.
+        d.World.Globals.Status.Scenario = true;
+        int item = 39 + WonderIds.Manhattan;
+        d.Rules.Improvements[item] = d.Rules.Improvements[item] with { Prerequisite = (AdvanceReference)5 };
+        Equal(false, f.Can(item));
+        d.World.Civilizations[1].Advances = default(AdvanceSet).With(5); Equal(true, f.Can(item));
+        foreach (short location in new short[] { 0, -2 })
+        {
+            d.World.Globals.WonderCity[WonderIds.Manhattan] = location;
+            Equal(false, f.Can(item));
+            d.World.Globals.RevealMap = 1; Equal(false, f.Can(item)); d.World.Globals.RevealMap = 0;
+        }
     }
 
     private static void ProductionOptionsOrderedSnapshotAndExpiration()

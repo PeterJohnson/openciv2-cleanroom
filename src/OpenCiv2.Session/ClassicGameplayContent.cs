@@ -22,8 +22,7 @@ public sealed class ClassicGameplayContent(TextWorkspace workspace, TextDirector
         IScenarioMedia media, Func<OwnedList<string>, OwnedList<string>> prepareScenarioText,
         string foodName, string spyAnnotation, string missionFilename = "GAME",
         IReadOnlyDictionary<int, string>? extraCommodityNames = null,
-        IReadOnlyDictionary<int, CivilizationSet>? extraAdvancePresence = null,
-        WonderBuildRestrictions? wonderRestrictions = null)
+        IReadOnlyDictionary<int, CivilizationSet>? extraAdvancePresence = null)
     {
         NameCatalog names;
         using (var reader = Reader())
@@ -44,6 +43,6 @@ public sealed class ClassicGameplayContent(TextWorkspace workspace, TextDirector
         }
 
         return new(names, preferences, starts, values, mapCompatibility, media, prepareScenarioText,
-            Missions, Revolt, foodName, extraCommodityNames, extraAdvancePresence, wonderRestrictions);
+            Missions, Revolt, foodName, extraCommodityNames, extraAdvancePresence);
     }
 }
