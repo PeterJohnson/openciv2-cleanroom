@@ -21,6 +21,24 @@ public sealed partial class SessionRuntime
     }
     private sealed partial class PlayerClient
     {
+        public CityProductionChoices? ObserveProductionChoices(CityTarget target)
+        {
+            var (current, grant) = Checked();
+            if (current.SinglePlayer is not { } host)
+            {
+                var play = ObserveLocalPlay();
+                return play?.City is { } local && local.Target == target
+                    ? new(play.Observation, target, play.PlayerPhase, local.Production) : null;
+            }
+            var cities = current.World.Entities.Cities;
+            if (!cities.Live(target.Slot) || cities.At(target.Slot).Token != target.Token
+                || cities.At(target.Slot).Owner != grant.Identity.Observer)
+            { return null; }
+            return new(new(current.Identity, current.Session, current.Revision, grant.Identity.Observer), target,
+                !current.Pending && host.CanAct(Actor(grant)),
+                new(host.Gameplay.Production.EligibleItems(target.Slot, host.ProductionRestrictions)));
+        }
+
         public SinglePlayerObservation? ObserveSinglePlayer()
         {
             var (current, grant) = Checked();

@@ -21,7 +21,8 @@ internal static class Program
 public static class DesktopHost
 {
     public static int Run(string[] args, Func<LocalGame, SessionPanel, IDesktopAutomation>? automation = null,
-        LocalReplayRecorder? replay = null, params Assembly[] optionalAssemblies)
+        LocalReplayRecorder? replay = null,
+        Func<SinglePlayerGame, SessionPanel, IDesktopAutomation>? singlePlayerAutomation = null, params Assembly[] optionalAssemblies)
     {
         try
         {
@@ -160,7 +161,7 @@ public static class DesktopHost
             }
 
             if (gameMode is not null && showcase is not null || generatedGame != (classicContent is not null)
-                || generatedOptions && !generatedGame || generatedGame && (automation is not null || replay is not null)
+                || generatedOptions && !generatedGame || !localGame && replay is not null
                 || size is not null && showcase is null || coldView is not null &&
                 (coldView is not ("full" or "half" or "overview") || showcase != "Mixed" || size is null
                     || observation is null
@@ -221,6 +222,7 @@ public static class DesktopHost
             {
                 string saveDirectory = Path.GetFullPath(storageDirectory ?? Path.Combine(
                     Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "OpenCiv2", "storage"));
+                SeamApp.ConfigureSinglePlayerAutomation(singlePlayerAutomation);
                 SeamApp.ConfigureNewGames((request, presentation, ask, cancellation) => Task.Run(() =>
                 {
                     if (request.LoadPath is { } path)

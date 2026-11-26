@@ -1888,3 +1888,10 @@ research choices. The load operation preserves its world pin until completion,
 failure or disposal and publishes at yields. `Load` keeps the synchronous
 compatibility path. A trusted host must own the cooperative mutation lane and
 route pending decisions to their participants; desktop UI composition is pending.
+
+The optional desktop automation launcher also attaches `DesktopScript` to a full
+`SinglePlayerGame`. `SeamApp.SinglePlayer` owns task replacement, and
+`SinglePlayerView` pumps it and preserves its retained command results.
+`ObserveProductionChoices` uses the pure C06 eligibility list shared with the
+actual production menu; calculation/advice and switching confirmation remain
+inside the production command.

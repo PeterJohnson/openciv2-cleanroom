@@ -65,29 +65,30 @@ public sealed class ProductionOrders(GameState world, RuleState ruleState, Func<
     /// opening snapshot. The caller runs cached calculation/advice before constructing this list.</summary>
     public IReadOnlyList<ProductionOption> Options(CitySlot slot, WonderBuildRestrictions? scenario = null)
     {
-        int owner = unchecked((sbyte)world.Entities.Cities.At(slot).Owner.Value);
-        var result = new List<ProductionOption>();
-        void Add(int item, string name, bool expired = false)
+        return EligibleItems(slot, scenario).Select(option =>
         {
-            int stock = ShieldsAfterChange(item);
-            result.Add(new(item, name, stock, BuildTurns(item, stock), expired));
-        }
+            int stock = ShieldsAfterChange(option.Id);
+            return new ProductionOption(option.Id, option.Name, stock, BuildTurns(option.Id, stock),
+                option.Id < -BuildingIds.Capitalization && BuildingQueries.Expired(world, rules, -option.Id - 39));
+        }).ToArray();
+    }
+
+    /// <summary>Pure C06 eligibility in menu order. No calculation, advice or opening stock
+    /// snapshot is performed; a later production command revalidates its selected item.</summary>
+    public IReadOnlyList<PlayOption> EligibleItems(CitySlot slot, WonderBuildRestrictions? scenario = null)
+    {
+        int owner = unchecked((sbyte)world.Entities.Cities.At(slot).Owner.Value);
+        var result = new List<PlayOption>();
         for (int i = 0; i < RuleLimits.UnitTypes; ++i)
         {
             if (UnitAvailability.CanBuild(world, rules, owner, slot, new((byte)i)))
-            {
-                Add(i, rules.Units[i].Identity.Name);
-            }
+            { result.Add(new(i, rules.Units[i].Identity.Name)); }
         }
-
         for (int i = 1; i < rules.Improvements.Length; ++i)
         {
             if (BuildingAvailability.Improvement(world, rules, owner, slot, i, scenario))
-            {
-                Add(-i, rules.Improvements[i].Identity.Name, i > BuildingIds.Capitalization && BuildingQueries.Expired(world, rules, i - 39));
-            }
+            { result.Add(new(-i, rules.Improvements[i].Identity.Name)); }
         }
-
         return result;
     }
 

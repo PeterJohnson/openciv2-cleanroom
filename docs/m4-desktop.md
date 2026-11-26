@@ -21,7 +21,7 @@ queue. The implementation plan's full M4 exit gates still apply.
 | Unit, world and civilization interactions | The generated session uses actual movement, combat, lifecycle, missions, transport, work, contact and event children with retained player decisions. Native controls expose ordinary commands and city windows. Current gameplay display consumers resolve installed/custom civilization names. Complete graphical interaction/report coverage and full-game combinations remain open. |
 | Classic AI | The session's civilization and unit passes use the implemented A01–A08 policies with real children. Generated human/AI runs exercise the joined scheduler. One 470-round native generated game now reaches scheduled retirement. Other long/full games, complete snapshots and outstanding integration/failure variants remain required; do not replace policies or infer compatibility from successful short runs. |
 | Outcomes | Score, retirement, history, Hall and spaceship/end-game services are joined to the session. A generated human/AI game reaches scheduled retirement with history, score, rating and Hall reports. Other complete outcome paths and required failure variants remain open. |
-| Automation | The authored desktop game hosts player-seat Lua tasks with heap-limited worker processes and recorded input replay. General generated-game automation/replay, expanded bounded queries, shared authored dialogs and the remaining initial-Lua acceptance cases are open. Durable task restoration stays in M5; browser qualification is deferred. |
+| Automation | Authored, generated and loaded desktop games host player-seat Lua tasks with heap-limited workers. Full-session production choices/events and the example policy are integrated, with pause/cancel, retained interactions and task replacement. Recorded input replay remains authored-game only; general-session replay, expanded bounded queries, shared authored dialogs and remaining initial-Lua acceptance cases are open. Durable task restoration stays in M5; browser qualification is deferred. |
 | Desktop acceptance | Selected-content flat/cylindrical native input runs cover founding, city information, four human/AI rounds and saving. Graphical generated/premade setup, general save loading and owned-city worker/specialist/production management are integrated; a 470-round generated retirement run is verified. New-scenario setup, remaining panels and other complete-game profiles remain open. Native integration, generated regression snapshots and structural save checks do not establish original-game equivalence. |
 
 Continue from the newest increments below and the current source/coverage inventory.
@@ -10366,3 +10366,70 @@ scope remain explicit; it is not counted as another complete new game.
 | `m4-complete-game-fixed.json.HALLFAME.DAT` | `dcf17460f2c7cf36cf789b957ecf3af09a929d833ed1a82e2f0a1037f6f02003` |
 | `m4-complete-game-fixed.json.ending-084.png` | `618f5062653f0852ecabc571a4a5d98067e64474587baf0a77c2da6829f0dd30` |
 | `m4-complete-game-fixed.json.ending-086.png` | `31eaf67477643de2c518986bb72e6b4637e02f21e94e1b38c6ff0acd9122b682` |
+
+## Full-session desktop automation
+
+The optional launcher accepts `--game new` and `--game generated`, retaining
+Alder Valley as its default. Each ready game gets a fresh task owner and an
+exclusive automation binding on the existing human participant. The general
+view advances tasks on the session lane and retains their command results until
+the task releases them. Start/pause/cancel and diagnostics remain accessible above
+city windows and private command dialogs. Opening setup suspends the old game/task;
+a failed load or returning to the game retains them. Successful replacement and
+application close dispose the task before its game. Open city information is
+explicitly prepared again after script-published changes, without calculation
+from repaint or pure queries.
+
+`ObserveProductionChoices` returns current owned-city eligibility and revision.
+The full-session provider shares C06's ordered eligibility predicates with the
+production menu, but does not calculate economy, save opening stock, run A02
+advice or advance RNG. Stale, missing and foreign cities return no observation.
+The later normal command revalidates eligibility and performs actual production
+work. The example policy waits through retained confirmations/reports for the
+player to answer. `--record` explicitly rejects new/generated modes; general
+session replay remains unfinished.
+
+Native tests pass **2095/2097**, with the two existing audio/Windows-specific
+skips. All **2060 foundation groups** pass, with **244** coverage families and
+**1016** compiled inputs. Root and affected optional solutions pass Release builds
+and formatting verification. Shared Lua tests pass **15/15** on native and Chromium, with identical production
+stack/effect outcomes; the isolated
+worker resource/framing checks and evidence rejection tests pass. The new pure
+query regression uses the established production fixture and verifies privacy,
+revision/readiness, unchanged calculation/stock/RNG and agreement with the real
+production menu.
+
+The final isolated Linux X11 runs pass **26 native checks**: 12 for the actual
+production policy and task lifetime in a loaded full game, seven for task-owned
+score interaction pause/cancel/reply/close in a loaded game, and seven for those
+interactions in a newly generated game. The production fixture enlarges the owned
+city and supplies funds, then real controls choose and buy a build; actual F04
+human/AI progression completes it while the task is paused. Resuming Lua selects
+Settlers through the ordinary production command. Candidate failure preserves the
+old task; successful replacement presents a fresh task. Four unsupported
+mode/replay combinations reject before GUI startup. These are implementation
+integration checks, not original-game observations or full replay qualification.
+
+Evidence files under `build/test-results/` bind current inputs and invoked artifacts:
+
+| File | SHA-256 |
+| --- | --- |
+| `m4-full-automation-native.json` | `ea46e374160d6c996d71b7a01eb564fbed53f88276a9751c7732db2ce82650ec` |
+| `m4-full-automation-identity.json` | `adfcfa913956bbaf3424ab58c9967acd578894908e524f7e53c81d41fccf8e0f` |
+| `m4-full-automation.json` | `3ed34b682e728509bb301113f29fdf6ccf4453ea738a8677fc9d4de7eb513152` |
+| `m4-full-automation-interaction.json` | `142c275f9bed4b4e9f555ce780c3a0b8a0dd18509e2e944146d245b6cc2422c0` |
+| `m4-full-automation-generated.json` | `a847b8c39f472484bf5b390b8be8142377c62ec111f329fa1448de8078cbd60e` |
+| `m4-full-lua-native.json` | `71b8332d0d9491dfa18a6ea251a166cd916c4d8409b15d703b580ee6ae3b5c24` |
+| `m4-full-automation-options.json` | `bcacf6c6d7da74edde05a4c104fc1bf5bdaf03902c1f76f4f16a11e356c9b974` |
+| `m4-full-automation.json.SAV` | `d6039a9a4ed5fd2e3efd76ad0db67727ab39d283c15c7e46bf176f7232fcc215` |
+| `m4-full-automation.json.png` | `f01c1790b868dfa2847e919478e6addf9cdd3c450dc45b260d98299fca54d0da` |
+
+The required shared browser regression is a maintenance check for the Lua-CSharp
+changes, not M4 browser qualification. The host's browser publication completed
+its bundle but its notice hook could not find the runtime archive under the SDK
+`packs` path. Notices were then generated with the same repository script using
+the restored NuGet archive through a temporary directory; the existing SHA-512
+runtime pin passed. No SDK files or dependency pins were changed. The pinned
+Playwright 1.58.2/Chromium 145.0.7632.6 runner passed all shared cases.
+
+Browser receipt: `m4-full-lua-browser.json`, SHA-256 `2e31763817e1e64f6eab7a70e2195b32c7ce88c259bad3e917634e218608783e`.

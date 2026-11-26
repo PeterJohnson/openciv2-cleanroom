@@ -2,11 +2,16 @@ using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Threading;
 using OpenCiv2.MapRendering;
+using OpenCiv2.Session;
+using OpenCiv2.ViewModels;
 
 namespace OpenCiv2.App;
 
 public sealed partial class SeamApp
 {
+    private static Func<SinglePlayerGame, SessionPanel, IDesktopAutomation>? singlePlayerAutomation;
+    public static void ConfigureSinglePlayerAutomation(Func<SinglePlayerGame, SessionPanel, IDesktopAutomation>? factory) =>
+        singlePlayerAutomation = factory;
     private static NewGameFactory? newGameFactory;
     private static bool showNewGame;
     private NewGameView? setupView;
@@ -23,6 +28,9 @@ public sealed partial class SeamApp
         desktop.MainWindow = window;
         void Finish(SinglePlayerDesktopGame candidate, SinglePlayerView next)
         {
+            var nextAutomation = next.AttachAutomation(singlePlayerAutomation);
+            automation?.Dispose();
+            automation = nextAutomation;
             singlePlayer?.Dispose();
             singlePlayer = candidate;
             gameView = next;

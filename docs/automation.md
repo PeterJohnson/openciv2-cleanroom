@@ -20,7 +20,9 @@ The optional native/browser test hosts supply the production session as their
 composition root.
 The normal headless solution, CLI, console and Avalonia host do not require Lua.
 The [optional desktop launcher](BUILDING.md#optional-sqlite-and-lua) loads one
-explicitly selected script for Alder Valley.
+explicitly selected script for Alder Valley or a full generated/loaded single-player game.
+Use `--game new` for the setup/load screen or `--game generated` with the ordinary
+classic-content and generation options; the default remains Alder Valley.
 
 ## API 1
 
@@ -33,7 +35,11 @@ The prelude exposes these explicit operations; dispatch never uses reflection:
   slot and token, signed production `item`, and decimal strings for the revision
   and originating command ID (`cause`).
 - `game.production_choices(city)` returns `ready` and current `options` for a
-  matching owned city token. Each option has an item `id` and `name`. The query
+  matching owned city token, with a decimal-string `revision`. Each option has an item `id` and `name`.
+  Full sessions use pure C06 eligibility; querying does not calculate city economy,
+  run AI advice or save a production-opening snapshot. The normal command revalidates
+  the choice and may ask for the category-switch stock penalty confirmation.
+  The example keeps waiting while the player answers that retained dialog. The query
   returns nil for unavailable cities and games without this observation.
 - `game.commands()` returns descriptor help strings.
 - `game.command(text)` uses the ordinary bounded console grammar and typed
@@ -135,7 +141,11 @@ script up to 64 KiB. Its sidebar starts, pauses, resumes and cancels that
 script. Each start uses a fresh automation binding on the human seat. The
 session keeps advancing during a pause, and visible script interactions use
 the same dialog and replies as player commands. A successful reload stops the
-old task. Start the script again to attach it to the loaded game.
+old task. Start the script again to attach it to the loaded game. In the full
+single-player host, setup suspends ticking the old game and task; cancelling setup
+returns to that task. Failed/cancelled load candidates retain it. Successful
+replacement disposes the old task before its game, then presents fresh script controls.
+Pause/cancel controls remain accessible while a command interaction is visible.
 
 Use `--script PATH --record TRACE` in the optional launcher to write a local
 replay journal on close. The journal starts with the fresh Alder Valley
@@ -149,6 +159,9 @@ save hashes, and writes a new classic save if the journal ends with no pending
 command. Replay needs the journal and the matching game profile. It never
 loads the script. Journal export stops at its size or step limit and reports
 the error without interrupting the game. Both outputs require a new path.
+
+General-session replay recording remains open; `--record` rejects new/generated modes
+rather than writing an Alder Valley journal for a different game.
 
 Live task checkpoint restoration remains M5 work. Browser resource isolation and
 Windows/macOS qualification of the desktop worker are deferred.

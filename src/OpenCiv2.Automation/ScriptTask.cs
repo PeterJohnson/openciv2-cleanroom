@@ -146,13 +146,12 @@ public sealed class ScriptTask : IDisposable
                 {
                     throw new ArgumentException("invalid_city_target");
                 }
-                var play = client.ObserveLocalPlay();
-                if (play?.City is not { } city || city.Target.Slot.Value != slot || city.Target.Token.Value != token)
-                {
-                    return w.Nil();
-                }
-                return w.Object(("ready", w.Boolean(play.PlayerPhase)),
-                    ("options", w.Array(city.Production.Select(option => w.Object(
+                var choices = client.ObserveProductionChoices(new(new((ushort)slot), new((uint)token)));
+                if (choices is null)
+                { return w.Nil(); }
+                return w.Object(("ready", w.Boolean(choices.Ready)),
+                    ("revision", w.Text(Decimal(choices.Observation.Revision))),
+                    ("options", w.Array(choices.Options.Select(option => w.Object(
                         ("id", w.Integer(option.Id)), ("name", w.Text(option.Name)))))));
             case "command":
                 if (attempts++ >= limits.Commands)

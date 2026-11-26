@@ -80,6 +80,50 @@ public static partial class FoundationSuite
         Equal("Custom Research", snapshot.Play.Research.Name); f.Done();
     }
 
+    // C06 eligibility is a pure, revisioned own-city query; changing production still uses
+    // the normal command lane, including economy/advice and any retained confirmation.
+    private static void SinglePlayerProductionChoices()
+    {
+        using var f = new PlaySessionFixture([]);
+        var own = f.Player.OwnCities().Records.First();
+        var target = new CityTarget(own.Slot, own.Token);
+        Equal(false, f.Player.ObserveProductionChoices(target)!.Ready);
+        BeginOrders(f); ProductionRules(f); ExistingUnitProduction(f, 40);
+        var terrain = f.F.Data.Rules.Terrain[(int)Terrain.Plains];
+        NoAdvisorCalculation(f);
+        f.World.Calculation.JobPriority = 57;
+        f.World.Production.SavedStock = 123;
+        var snapshot = SinglePlayerSnapshot.Capture(f.Player);
+        var random = f.Runtime.GameplayRandom.Capture();
+        var presentation = f.Runtime.PresentationRandom.Capture();
+        var choices = f.Player.ObserveProductionChoices(target)!;
+        Equal(true, choices.Ready); Equal(target, choices.City);
+        Equal(snapshot.Cities.Observation, choices.Observation);
+        Equal(true, choices.Options.Count > 0);
+        for (int i = 0; i < 4; ++i) { Equal(choices, f.Player.ObserveProductionChoices(target)); }
+        Equal(null, f.Other.ObserveProductionChoices(target));
+        Equal(null, f.Player.ObserveProductionChoices(new(target.Slot, new(99999))));
+        Equal(null, f.Player.ObserveProductionChoices(new(new(65535), target.Token)));
+        var foreign = f.Other.OwnCities().Records.First();
+        Equal(null, f.Player.ObserveProductionChoices(new(foreign.Slot, foreign.Token)));
+        Equal(snapshot, SinglePlayerSnapshot.Capture(f.Player));
+        Equal((CitySlot?)null, f.World.Mood.City); Equal(57, f.World.Calculation.JobPriority);
+        Equal(123, f.World.Production.SavedStock);
+        Equal(random, f.Runtime.GameplayRandom.Capture()); Equal(presentation, f.Runtime.PresentationRandom.Capture());
+        // Restore the fixture's calculation inputs before the actual production command.
+        f.F.Data.Rules.Terrain[(int)Terrain.Plains] = terrain;
+        var pending = f.Player.Submit(new(SinglePlayerSession.ChooseProduction, new([new("city", new CommandValue.City(target))])));
+        Equal(false, f.Player.ObserveProductionChoices(target)!.Ready);
+        var menu = f.Drive(pending.Correlation.Command);
+        Equal(CommandStatus.AwaitingInteraction, menu.Status);
+        Sequence(choices.Options.Select(o => o.Id), menu.Interaction!.Spec.Choices);
+        Sequence(choices.Options.Select(o => o.Name), menu.Interaction.Spec.Options!.Select(o => o.Label));
+        Equal(true, f.Player.Cancel(menu.Correlation.Command).Accepted);
+        Equal(CommandStatus.Cancelled, f.Drive(menu.Correlation.Command).Status);
+        var client = f.Player; f.Runtime.Dispose();
+        Throws<AccessException>(() => client.ObserveProductionChoices(target));
+    }
+
     private static void SinglePlayerObservationMovementAndTargets()
     {
         using var f = new PlaySessionFixture([]); BeginOrders(f);

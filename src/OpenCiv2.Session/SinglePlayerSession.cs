@@ -40,6 +40,7 @@ public sealed partial class SinglePlayerSession : IDisposable
     private bool initializationStarted;
     public bool Initialized => initialize is null;
     public SinglePlayerGameplay Gameplay { get; }
+    internal WonderBuildRestrictions? ProductionRestrictions { get; }
     public GameReportServices Reports { get; }
     public SinglePlayerUnitExecution Units { get; }
     public SinglePlayerCityTurns Cities { get; }
@@ -67,6 +68,7 @@ public sealed partial class SinglePlayerSession : IDisposable
         if (world.Globals.Multiplayer != GameMode.SinglePlayer)
         { throw new InvalidOperationException("This host requires single-player mode"); }
         this.runtime = runtime;
+        ProductionRestrictions = content.WonderRestrictions;
         this.initialize = initialize;
         presentation = present(Current);
         Gameplay = new(world, process, random, content, presentation.Gameplay.Effects, call + "/gameplay", stackBudget);

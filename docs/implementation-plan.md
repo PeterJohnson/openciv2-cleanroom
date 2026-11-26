@@ -552,6 +552,9 @@ automation from scenario authority. This M4 slice delivers the player profile an
 shared dialog foundation; the scenario profile and durable continuation follow in
 M5, with desktop network qualification in M6. Current API 1 already has bounded
 player commands, production events/choices and interaction replies, including text.
+The optional desktop launcher attaches tasks to generated/loaded full sessions,
+including the production policy's current owned-city choices and normal commands.
+General-session replay remains open (the existing recorder is Alder Valley only).
 Own-city/map queries exist in `IPlayerClient` but are not generally bound to Lua;
 script-authored dialogs and scenario bindings remain unimplemented.
 

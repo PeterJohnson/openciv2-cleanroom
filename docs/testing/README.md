@@ -1896,3 +1896,24 @@ input wait does not reset the counter. Session cases release the command lane
 for actual fortification, preserve private/stale reply rules, block world
 replacement while held and release pins on completion/disposal. General native
 admission remains open; these are not complete human-turn runs.
+
+`C06.single-player-production-choices` exercises full-session pure eligibility:
+owned/current tokens, foreign/stale/missing targets, input readiness, immutable
+revisioned values, unchanged RNG/calculation/stock snapshot, and agreement with
+the actual retained production menu. The optional native driver tests the example
+policy against a loaded full game, plus pause/cancel and replacement:
+
+```sh
+python3 tools/dotnet/run_xvfb.py --xvfb /path/to/Xvfb \
+  env -u WAYLAND_DISPLAY -u WAYLAND_SOCKET \
+  python3 tools/dotnet/run_single_player_automation.py \
+  --content /path/to/classic-text --save /path/to/generated-city.SAV \
+  --probe tests/OpenCiv2.FoundationProbe/bin/Release/net11.0/OpenCiv2.FoundationProbe.dll \
+  --output build/test-results/single-player-automation.json \
+  --adapter dotnet src/OpenCiv2.Desktop.Automation/bin/Release/net11.0/OpenCiv2.Desktop.Automation.dll
+```
+
+Repeat with `--interaction` before `--adapter` to test pausing/cancelling a task
+with its score interaction visible, a frontend reply to that task command, and
+closing during an interaction. This is implementation integration evidence using
+an authored larger-city/funds fixture, not independent original-game evidence.

@@ -20,6 +20,9 @@ namespace OpenCiv2.App;
 /// replies use SessionPanel; rendering consumes observations and explicitly prepared reports.</summary>
 internal sealed class SinglePlayerView : UserControl
 {
+    private IDesktopAutomation? automation;
+    private readonly StackPanel automationBar = new() { Orientation = Orientation.Horizontal, Spacing = 6, IsVisible = false };
+    private readonly TextBlock automationStatus = new() { MaxWidth = 650, MaxLines = 2, TextWrapping = TextWrapping.Wrap };
     private readonly SinglePlayerDesktopGame owner;
     private readonly SinglePlayerDesktopPresentation presentation;
     private readonly SessionPanel panel = new(observeMap: true);
@@ -120,13 +123,19 @@ internal sealed class SinglePlayerView : UserControl
         var scroll = new ScrollViewer { Content = sidebar };
         Grid.SetColumn(scroll, 1);
         ((Grid)main).Children.Add(scroll);
-        Content = new Grid { Children = { main, cityManagement, dialog } };
+        automationBar.Children.Add(Button("script.start", "Start script", () => { automation?.Start(); Refresh(); }));
+        automationBar.Children.Add(Button("script.pause", "Pause script", () => { automation?.TogglePause(); Refresh(); }));
+        automationBar.Children.Add(Button("script.cancel", "Cancel script", () => { automation?.Cancel(); Refresh(); }));
+        automationBar.Children.Add(automationStatus);
+        var body = new Grid { Children = { main, cityManagement, dialog } };
+        Grid.SetRow(body, 1);
+        Content = new Grid { RowDefinitions = new("Auto,*"), Children = { automationBar, body } };
         if (cancelLoad is not null)
         {
             var cancel = Button("cancel-load", "Cancel loading", cancelLoad);
             cancel.HorizontalAlignment = HorizontalAlignment.Left;
             cancel.VerticalAlignment = VerticalAlignment.Top;
-            ((Grid)Content).Children.Add(cancel);
+            body.Children.Add(cancel);
         }
         commands.ItemsSource = panel.View.Commands.Select(command => command.Name).ToArray();
         commands.SelectionChanged += (_, _) => ChooseCommand();
@@ -157,6 +166,16 @@ internal sealed class SinglePlayerView : UserControl
         map.SelectionChanged += Pick;
         map.OrderRequested += PrepareCity;
         Refresh();
+    }
+
+    public IDesktopAutomation? AttachAutomation(Func<SinglePlayerGame, SessionPanel, IDesktopAutomation>? factory)
+    {
+        if (automation is not null || !owner.Game.Ready)
+        { throw new InvalidOperationException("Attach automation once, after loading finishes"); }
+        automation = factory?.Invoke(owner.Game, panel);
+        automationBar.IsVisible = automation is not null;
+        Refresh();
+        return automation;
     }
 
     private Button Button(string id, string label, Action action)
@@ -249,12 +268,15 @@ internal sealed class SinglePlayerView : UserControl
         for (int i = 0; i < 64 && Stopwatch.GetElapsedTime(start).TotalMilliseconds < 8 && owner.Game.AdvanceOne(); ++i)
         { }
         panel.Refresh();
-        if (panel.View.Command is { } completed && completed.Status.Terminal())
+        if (panel.View.Command is { } completed && completed.Status.Terminal() && automation?.Retains(completed.Correlation.Command) != true)
         { owner.Game.RetireCommand(completed.Correlation.Command); }
+        automation?.Tick();
+        panel.Refresh();
         var play = panel.View.SinglePlayer;
         if (resume && play is { CanAct: true } && presentation.PendingCity is { } city)
         { presentation.SelectedCity = city; presentation.PendingCity = null; PrepareCity(); }
-        else if (resume && play is { CanAct: true } && cityOpen && cityDirty && presentation.SelectedCity is { } selectedCity
+        else if (resume && play is { CanAct: true } && cityOpen && presentation.SelectedCity is { } selectedCity
+            && (cityDirty || owner.Game.Player.ObserveCity(selectedCity) is null)
             && panel.View.Cities?.Records.Any(value => value.Slot == selectedCity.Slot && value.Token == selectedCity.Token) == true)
         {
             if (panel.View.Command is { Status: CommandStatus.Failed or CommandStatus.Rejected } error)
@@ -322,6 +344,15 @@ internal sealed class SinglePlayerView : UserControl
         controls["city.manage"].IsEnabled = play?.CanAct == true && presentation.SelectedCity is not null;
         main.IsEnabled = !cityManagement.IsVisible && view.Command?.Interaction is null;
         cityManagement.IsEnabled = view.Command?.Interaction is null;
+        if (automation is not null)
+        {
+            var task = automation.State;
+            automationStatus.Text = task.Status + " · " + task.Detail;
+            controls["script.start"].IsEnabled = task.CanStart;
+            controls["script.pause"].IsEnabled = task.CanPause;
+            ((Button)controls["script.pause"]).Content = task.Paused ? "Resume script" : "Pause script";
+            controls["script.cancel"].IsEnabled = task.CanCancel;
+        }
         dialog.Refresh(map);
     }
     public void RestoreModalFocus() => dialog.RestoreFocus();
@@ -330,6 +361,7 @@ internal sealed class SinglePlayerView : UserControl
     {
         kind = "generated-single-player",
         ready = owner.Game.Ready,
+        automation = automation?.State,
         play = panel.View.SinglePlayer,
         cities = panel.View.Cities,
         selectedUnit = unit,

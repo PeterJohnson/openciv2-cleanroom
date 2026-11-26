@@ -3,6 +3,10 @@ using OpenCiv2.Base;
 namespace OpenCiv2.Contracts;
 
 public sealed record PlayOption(int Id, string Name);
+/// <summary>Pure, current owned-city eligibility. Ready indicates the command input boundary;
+/// a later command revalidates availability and performs calculation/advice/confirmation.</summary>
+public sealed record CityProductionChoices(LiveObservation Observation, CityTarget City, bool Ready, OwnedList<PlayOption> Options);
+
 public sealed record PlayRates(int Tax, int Science, int Luxury, int Maximum);
 
 /// <summary>A completed city build. Item uses the same signed ID as the city.production command.</summary>

@@ -55,6 +55,10 @@ public interface IPlayerClient
     /// <summary>Returns this observer's recent informational notices without consuming another controller's view.</summary>
     PlayerNotices? ObserveNotices() => null;
 
+    /// <summary>Reads eligible production IDs/names for a current owned city without preparing
+    /// economy or AI advice. Returns null for unavailable/stale/foreign targets.</summary>
+    CityProductionChoices? ObserveProductionChoices(CityTarget city) => null;
+
     /// <summary>Drains this automation binding's own-city production completions.</summary>
     CityProductionEvents TakeCityProductionEvents() => CityProductionEvents.Empty;
 

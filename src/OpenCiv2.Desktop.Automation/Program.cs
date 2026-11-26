@@ -22,7 +22,7 @@ internal static class Program
                 WriteNew(output, LocalReplay.Run(LocalReplayCodec.Decode(recording)));
                 return 0;
             }
-            if (args is not ["--script", var path, ..] || args.Skip(2).Contains("--game"))
+            if (args is not ["--script", var path, ..])
             {
                 System.Console.Error.WriteLine("Usage: OpenCiv2.Desktop.Automation --script PATH [--record TRACE] [desktop options]");
                 System.Console.Error.WriteLine("       OpenCiv2.Desktop.Automation --replay TRACE --output SAVE");
@@ -49,9 +49,17 @@ internal static class Program
         {
             throw new IOException("The replay output already exists.");
         }
-        int result = DesktopHost.Run(["--game", "alder-valley", .. (recorder is null ? options : options[2..])],
+        string[] desktopOptions = recorder is null ? options : options[2..];
+        if (!desktopOptions.Contains("--game"))
+        { desktopOptions = ["--game", "alder-valley", .. desktopOptions]; }
+        int mode = Array.IndexOf(desktopOptions, "--game");
+        if (mode + 1 >= desktopOptions.Length || desktopOptions[mode + 1] is not ("alder-valley" or "new" or "generated")
+            || recorder is not null && desktopOptions[mode + 1] != "alder-valley")
+        { throw new ArgumentException("Scripts support --game alder-valley, new or generated; --record currently requires alder-valley."); }
+        int result = DesktopHost.Run(desktopOptions,
+            (game, panel) => new DesktopScript(game, panel, source, Path.GetFileName(path)), recorder,
             (game, panel) => new DesktopScript(game, panel, source, Path.GetFileName(path)),
-            recorder, typeof(Program).Assembly, typeof(ScriptTask).Assembly);
+            typeof(Program).Assembly, typeof(ScriptTask).Assembly);
         if (result == 0 && recorder is not null && recordPath is not null)
         {
             WriteNew(recordPath, LocalReplayCodec.Encode(recorder.Capture()));

@@ -832,6 +832,7 @@ public static partial class FoundationSuite
         ("F04.single-player-session-admission-recheck", SinglePlayerSessionAdmissionRecheck),
         ("F04.single-player-session-retained-notices", SinglePlayerSessionRetainedNotices),
         ("F04.single-player-session-stack-slices", SinglePlayerSessionStackSlices),
+        ("C06.single-player-production-choices", SinglePlayerProductionChoices),
         ("F04.single-player-session-failure-stop", SinglePlayerSessionFailureAndStop),
         ("U04.session-basic-orders", SinglePlayerSessionBasicOrders),
         ("U04.session-home-automation", SinglePlayerSessionHomeAndAutomation),

@@ -7163,6 +7163,7 @@
         "tests/OpenCiv2.FoundationCases/SinglePlayerObservationCases.cs"
       ],
       "sharedGroups": [
+        "C06.single-player-production-choices",
         "F04.single-player-observation-failure-view",
         "F04.single-player-observation-host-boundary",
         "F04.single-player-observation-phase",

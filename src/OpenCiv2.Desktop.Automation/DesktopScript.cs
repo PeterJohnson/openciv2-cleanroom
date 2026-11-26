@@ -6,8 +6,19 @@ using OpenCiv2.Contracts;
 using OpenCiv2.Session;
 using OpenCiv2.ViewModels;
 
-internal sealed class DesktopScript(LocalGame game, SessionPanel panel, string source, string name) : IDesktopAutomation
+internal sealed class DesktopScript(Func<IPlayerClient> player, Func<bool> busy,
+    Func<IPlayerClient> bind, Action<ClientIdentity> revoke, Func<CommandId, bool> retire,
+    SessionPanel panel, string source, string name, Func<bool>? available = null) : IDesktopAutomation
 {
+    public DesktopScript(LocalGame game, SessionPanel panel, string source, string name)
+        : this(() => game.Player, () => game.Busy, () => game.Bind(ControllerKind.Automation), game.Revoke,
+            game.RetireCommand, panel, source, name)
+    { }
+    public DesktopScript(SinglePlayerGame game, SessionPanel panel, string source, string name)
+        : this(() => game.Player, () => game.Busy,
+            () => game.Bind(ControllerKind.Automation), game.Revoke, game.RetireCommand, panel, source, name, () => game.Ready && !game.Stopped)
+    { }
+
     private ScriptTask? task;
     private ClientIdentity? binding;
     private CommandId? followed;
@@ -20,17 +31,17 @@ internal sealed class DesktopScript(LocalGame game, SessionPanel panel, string s
         {
             bool paused = task?.Status == ScriptStatus.Paused;
             bool alive = paused || task?.Status == ScriptStatus.Running;
-            return new(status, detail ?? name, task is null && !game.Busy, alive, alive, paused);
+            return new(status, detail ?? name, task is null && !busy() && available?.Invoke() != false, alive, alive, paused);
         }
     }
 
     public void Start()
     {
-        if (task is not null || game.Busy)
+        if (task is not null || busy() || available?.Invoke() == false)
         {
             return;
         }
-        var client = game.Bind(ControllerKind.Automation);
+        var client = bind();
         binding = client.Identity;
         try
         {
@@ -71,7 +82,7 @@ internal sealed class DesktopScript(LocalGame game, SessionPanel panel, string s
         {
             return;
         }
-        if (binding?.Runtime != game.Player.Identity.Runtime)
+        if (binding?.Runtime != player().Identity.Runtime)
         {
             Release();
             status = "Stopped";
@@ -86,7 +97,7 @@ internal sealed class DesktopScript(LocalGame game, SessionPanel panel, string s
             panel.Follow(commands[^1]);
         }
         UpdateStatus();
-        if (task.Status is not (ScriptStatus.Running or ScriptStatus.Paused) && !game.Busy)
+        if (task.Status is not (ScriptStatus.Running or ScriptStatus.Paused) && !busy())
         {
             Release();
         }
@@ -106,13 +117,13 @@ internal sealed class DesktopScript(LocalGame game, SessionPanel panel, string s
     private void Release()
     {
         task?.Dispose();
-        if (binding is { } identity && identity.Runtime == game.Player.Identity.Runtime)
+        if (binding is { } identity && identity.Runtime == player().Identity.Runtime)
         {
             foreach (var command in task?.SubmittedCommands ?? OwnedList<CommandId>.Empty)
             {
-                game.RetireCommand(command);
+                retire(command);
             }
-            game.Revoke(identity);
+            revoke(identity);
         }
         task = null;
         binding = null;

@@ -647,8 +647,14 @@ Run the private worker protocol/resource checks without a display:
 python3 tests/desktop_automation_worker.py src/OpenCiv2.Desktop.Automation/bin/Release/net11.0/OpenCiv2.Desktop.Automation.dll
 ```
 
+Use `--game new` after the script path for the full setup/load screen, or
+`--game generated --classic-content PATH` with the regular generation options.
+Scripts attach to the human participant after loading completes. Start, pause,
+resume and cancel controls sit above the map/dialog area; replacing a game
+stops its task. Without `--game`, the launcher retains the Alder Valley default.
+
 Add `--record TRACE` immediately after the script path to record the local
-session. Replay the journal with the same optional launcher and
+Alder Valley session (`--record` rejects full-session modes). Replay the journal with the same optional launcher and
 `--replay TRACE --output SAVE`. The trace includes imported save bytes and
 the commands issued by the player and the script. Both output paths must be new.
 

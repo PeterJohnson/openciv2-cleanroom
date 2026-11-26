@@ -1,0 +1,191 @@
+#!/usr/bin/env python3
+"""Exercise full-session Lua task lifetime and production policy through isolated X11 input.
+
+The input save and enlarged city fixture are authored integration inputs, not
+independent original-game evidence. Run only under run_xvfb.py.
+"""
+import argparse
+import json
+from pathlib import Path
+import subprocess
+import tempfile
+import time
+
+from run_application_native import X11
+from run_application import validate
+import write_identity as identity
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--content', type=Path, required=True)
+    parser.add_argument('--save', type=Path, required=True)
+    parser.add_argument('--probe', type=Path, required=True)
+    parser.add_argument('--output', type=Path, required=True)
+    parser.add_argument('--generated', action='store_true', help='Start a generated game for the interaction checks')
+    parser.add_argument('--interaction', action='store_true', help='Exercise a task-owned score interaction and cancellation instead of the production policy')
+    parser.add_argument('--adapter', nargs=argparse.REMAINDER, required=True)
+    args = parser.parse_args()
+    if args.generated and not args.interaction: parser.error('--generated requires --interaction')
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    leaves = {'rules.txt', 'labels.txt', 'city.txt', 'citypref.txt', 'game.txt'}
+    inputs = {str(p.resolve()): identity.sha(p) for p in args.content.iterdir() if p.is_file() and p.name.lower() in leaves}
+    inputs[str(args.save.resolve())] = identity.sha(args.save)
+    artifacts = {str(p.resolve()): identity.sha(p) for parent in [Path(args.adapter[-1]).resolve().parent, args.probe.resolve().parent]
+                 for p in parent.rglob('*') if p.is_file() and p.suffix != '.pdb'}
+    reporting = {str(p.relative_to(identity.ROOT)): identity.sha(p) for p in (identity.ROOT / 'tools/dotnet').glob('*.py')}
+    script = identity.ROOT / 'examples/automation/next-production.lua'
+    inputs[str(script)] = identity.sha(script)
+    checks = []
+    with tempfile.TemporaryDirectory(prefix='oc2-city-input-') as directory, open(str(args.output) + '.log', 'w') as log:
+        root = Path(directory); observation = root / 'state.json'; fixture = root / 'city.SAV'
+        fixture_command = ['dotnet', str(args.probe), '--desktop-city-management', str(args.save), str(fixture)]
+        if not args.generated:
+            subprocess.run(fixture_command, check=True, stdout=log, stderr=subprocess.STDOUT)
+        fixture_hash = None if args.generated else identity.sha(fixture)
+        if args.generated: fixture_command = None
+        if args.interaction:
+            script = root / 'pending.lua'
+            script.write_text("local c = game.command('civilization.score')\nwhile c.status == 'Pending' or c.status == 'AwaitingInteraction' do\n game.wait(); c = game.result(c.id)\nend\nassert(c.status == 'Completed', c.code)\ngame.log('Score acknowledged')\n")
+            inputs[str(script)] = identity.sha(script)
+        mode = ['--game', 'generated', '--classic-content', str(args.content.resolve()), '--seed', '99', '--world-size', '0', '--opponents', '2', '--barbarians', '0'] if args.generated else ['--game', 'new']
+        command = [*args.adapter, '--script', str(script), *mode, '--observe', str(observation), '--storage-directory', str(root / 'storage'),
+                   '--renderer-settings', str(root / 'renderer.json')]
+        process = subprocess.Popen(command, stdout=log, stderr=subprocess.STDOUT); driver = X11()
+        try:
+            def read():
+                try: return json.loads(observation.read_text())
+                except (FileNotFoundError, json.JSONDecodeError): return {}
+
+            def wait(test, seconds=45):
+                deadline = time.monotonic() + seconds
+                while time.monotonic() < deadline:
+                    if process.poll() is not None: raise RuntimeError('Desktop exited: ' + str(process.returncode))
+                    state = read()
+                    if test(state): return state
+                    time.sleep(.03)
+                raise RuntimeError('City desktop timeout; see failure.json')
+
+            wait(lambda s: (s.get('play') or {}).get('CanAct') if args.generated else s.get('kind') == 'new-game-setup' and s.get('controls', {}).get('load'))
+            window = driver.window_for(process.pid)
+            if window is None: raise RuntimeError('No owned desktop window')
+            driver.wait_placement(window)
+
+            def click(name, group='controls'):
+                previous = None; since = time.monotonic()
+                def stable(state):
+                    nonlocal previous, since
+                    box = state.get(group, {}).get(name)
+                    if box != previous: previous = box; since = time.monotonic()
+                    return box and box.get('enabled') and box['height'] > 0 and time.monotonic() - since > .12
+                state = wait(stable); driver.click(window, state[group][name])
+
+            def enter(name, value, group='controls'):
+                click(name, group); driver.chord('Control_L', 'a')
+                for char in value:
+                    if char == '_': driver.chord('Shift_L', 'minus')
+                    elif char.isupper(): driver.chord('Shift_L', char.lower())
+                    else: driver.key({' ': 'space', '.': 'period', '-': 'minus', '/': 'slash'}.get(char, char))
+
+            def report(state): return (state.get('city') or {}).get('City') or {}
+            def ready(state):
+                return state.get('cityOpen') and (state.get('play') or {}).get('CanAct') and (state.get('cityControls', {}).get('refresh') or {}).get('enabled') and (state.get('cityControls', {}).get('refresh') or {}).get('height', 0) > 0
+            def spec(state): return ((state.get('command') or {}).get('Interaction') or {}).get('Spec')
+            def reply(value): click(str(value), 'choices')
+            def task(state): return state.get('automation') or {}
+            def task_is(value): return lambda s: task(s).get('Status') == value
+            def note(name, state=None): checks.append({'name': name, 'state': state or read()})
+            def load():
+                if args.generated: return wait(lambda s: s.get('ready') and (s.get('play') or {}).get('CanAct'))
+                enter('directory', str(args.content.resolve())); enter('load-path', str(fixture.resolve())); click('load')
+                return wait(lambda s: s.get('ready') and (s.get('play') or {}).get('CanAct'))
+            state = load(); note('full-session-ready', state)
+            assert task(state)['Status'] == 'Ready'
+            if args.interaction:
+                click('script.start')
+                state = wait(lambda s: spec(s) and spec(s)['Prompt'].startswith('Civilization score'))
+                note('task-owned-score-interaction', state)
+                click('script.pause'); state = wait(task_is('Paused'))
+                assert spec(state) and state['controls']['script.cancel']['enabled']
+                note('pause-with-visible-interaction', state)
+                click('script.cancel'); state = wait(lambda s: task(s).get('Status') == 'Cancelled' and not spec(s) and s['play']['CanAct'])
+                note('cancel-unwinds-interaction', state)
+                click('script.start'); wait(lambda s: spec(s) and spec(s)['Prompt'].startswith('Civilization score'))
+                reply(0)
+                state = wait(lambda s: task(s).get('Status') in ['Completed', 'Failed'])
+                assert task(state)['Status'] == 'Completed' and task(state)['Detail'] == 'Score acknowledged', task(state)
+                note('frontend-replies-to-task-command', state)
+                click('script.start'); wait(lambda s: spec(s) is not None)
+                note('close-during-task-interaction')
+            else:
+                click('script.start'); wait(task_is('Running'))
+                click('script.pause'); state = wait(task_is('Paused')); note('pause-waiting-policy', state)
+                click('new-game'); wait(lambda s: s.get('kind') == 'new-game-setup')
+                time.sleep(.3); click('return'); state = wait(task_is('Paused')); note('setup-return-retains-task', state)
+                click('script.pause'); wait(task_is('Running')); click('script.cancel')
+                state = wait(task_is('Cancelled')); note('cancel-waiting-policy', state)
+                click('script.start'); wait(task_is('Running')); click('script.pause'); wait(task_is('Paused'))
+                # Buy a real build, then leave the task paused while the human/AI round commits it.
+                click('cities'); driver.key('Down'); driver.key('Return'); wait(ready)
+                click('production-tab', 'cityControls'); click('production', 'cityControls')
+                state = wait(lambda s: spec(s) and spec(s)['Prompt'].startswith('Choose production'))
+                produced = next(item for item in spec(state)['Choices'] if item >= 0 and item != 0); reply(produced)
+                state = wait(lambda s: ready(s) or spec(s) and spec(s)['Prompt'].startswith('Change '))
+                if spec(state): reply(1)
+                wait(ready); click('buy', 'cityControls'); wait(lambda s: spec(s) and 1 in spec(s)['Choices']); reply(1)
+                state = wait(ready); assert report(state)['Production']['Stock'] >= report(state)['Production']['Cost']
+                click('close', 'cityControls'); wait(lambda s: not s.get('cityOpen'))
+                rounds = read()['play']['CompletedRounds']; click('end')
+                for _ in range(100):
+                    state = wait(lambda s: spec(s) or (s.get('play') or {}).get('CanAct') and s['play']['CompletedRounds'] > rounds)
+                    if not spec(state): break
+                    question = spec(state); selected = question.get('DefaultChoice')
+                    if selected is None: selected = question['Choices'][0]
+                    interaction = state['command']['Interaction']['Id']; reply(selected)
+                    wait(lambda s: ((s.get('command') or {}).get('Interaction') or {}).get('Id') != interaction)
+                else: raise RuntimeError('Round did not settle')
+                assert task(state)['Status'] == 'Paused'; note('paused-task-does-not-block-round', state)
+                click('script.pause')
+                state = wait(lambda s: task(s).get('Status') in ['Completed', 'Failed'], seconds=60)
+                assert task(state)['Status'] == 'Completed', task(state)
+                assert task(state)['Detail'].startswith('Selected '), task(state)
+                note('actual-production-policy-completed', state)
+                click('city.manage'); state = wait(ready)
+                assert report(state)['Production']['Item'] != produced
+                note('policy-changed-production', state)
+                subprocess.run(['import', '-window', str(window), str(args.output) + '.png'], check=True, timeout=10)
+                click('close', 'cityControls'); click('save'); wait(lambda s: s.get('message', '').startswith('Saved to '))
+                saved = root / 'storage' / 'Loaded.SAV'; Path(str(args.output) + '.SAV').write_bytes(saved.read_bytes())
+                note('settled-save')
+                # A failed candidate cannot discard the existing task; a successful replacement must.
+                click('script.start'); wait(task_is('Running')); click('script.pause'); wait(task_is('Paused'))
+                old_runtime = read()['play']['Observation']['Runtime']
+                click('new-game'); wait(lambda s: s.get('kind') == 'new-game-setup')
+                enter('directory', str(args.content.resolve())); enter('load-path', str(root / 'missing.SAV')); click('load')
+                wait(lambda s: s.get('kind') == 'new-game-setup' and s.get('message'))
+                click('return'); state = wait(task_is('Paused')); assert state['play']['Observation']['Runtime'] == old_runtime
+                note('failed-load-retains-task', state)
+                click('new-game'); wait(lambda s: s.get('kind') == 'new-game-setup'); state = load()
+                assert task(state)['Status'] == 'Ready' and state['play']['Observation']['Runtime'] != old_runtime
+                note('successful-load-replaces-task', state)
+                click('script.start'); wait(task_is('Running')); note('replacement-task-started')
+            build = json.loads(Path(str(observation) + '.identity.json').read_text()); compiled = validate(build, desktop_automation=True)
+            driver.close_window(window); assert process.wait(timeout=10) == 0
+            checks.append({'name': 'close-running-task', 'exitCode': 0})
+            if any(identity.sha(Path(p)) != h for p, h in {**inputs, **artifacts}.items()) or any(identity.sha(identity.ROOT / p) != h for p, h in reporting.items()):
+                raise RuntimeError('Inputs changed during run')
+            args.output.write_text(json.dumps({'format': 'openciv2-single-player-automation-desktop/1', 'checks': checks, 'identity': build,
+                'compiledSources': compiled, 'inputs': inputs, 'fixtureCommand': fixture_command, 'fixtureSha256': fixture_hash,
+                'command': command, 'reportingSources': reporting, 'invokedArtifacts': artifacts}, indent=2) + '\n')
+            print(f'{len(checks)} single-player automation checks passed.')
+        except BaseException:
+            Path(str(args.output) + '.failure.json').write_text(json.dumps(read(), indent=2))
+            if process.poll() is None:
+                subprocess.run(['import', '-window', str(window), str(args.output) + '.failure.png'], timeout=10)
+            raise
+        finally:
+            if process.poll() is None: process.terminate(); process.wait(timeout=10)
+            driver.close()
+
+
+if __name__ == '__main__': main()
