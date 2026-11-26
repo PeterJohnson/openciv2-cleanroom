@@ -1,6 +1,13 @@
 using System.Text.Json;
 using OpenCiv2.FoundationCases;
 
+if (args is ["--desktop-load-scenario", string sourceSave, string scenarioSave])
+{
+    using var output = new FileStream(scenarioSave, FileMode.CreateNew);
+    output.Write(FoundationSuite.LoadDesktopScenario(File.ReadAllBytes(sourceSave)));
+    return 0;
+}
+
 if (args is ["--local-spaceship-reference", string shipInitial, string shipLaunched])
 {
     var reference = FoundationSuite.LocalSpaceshipReference();

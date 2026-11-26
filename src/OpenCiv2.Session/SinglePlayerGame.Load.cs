@@ -1,0 +1,94 @@
+using OpenCiv2.Base;
+using OpenCiv2.Base.Randomness;
+using OpenCiv2.Contracts;
+using OpenCiv2.Core;
+using OpenCiv2.Core.State;
+using OpenCiv2.Core.Units;
+
+namespace OpenCiv2.Session;
+
+/// <summary>Selected-file content and native presentation ports for F06 local play.
+/// Actual scenario and deletion children are owned by the session; this does not
+/// implement S01's separate new-scenario setup/briefing workflow.</summary>
+public sealed record LoadedSinglePlayerServices(string HomeDirectory,
+    Func<SessionRuntime, ClassicFileState, LoadDialogServices> Input,
+    GameplayValues Values, Func<SessionRuntime, ClassicFileState, SinglePlayerGameplayContent> LoadGameplay,
+    MovementDispatchInputs Movement, IBarbarianRansomText Ransom,
+    Func<SessionRuntime, Func<OperationContext>, Func<int, ParticipantId>, Func<SinglePlayerGameplay>, SinglePlayerSessionPresentation> Present,
+    IPreferenceWriter Preferences, HallOfFame Hall, LocalAutosaveTarget Autosave);
+
+public sealed partial class SinglePlayerGame
+{
+    /// <summary>Read a classic save into a separate candidate and compose its full
+    /// gameplay graph. The first turn.advance completes F06 events and unit cleanup
+    /// through normal private interactions. Ready then permits installation and F04
+    /// resumption. Until then the host must retain its previous game and may dispose
+    /// the candidate to cancel. Classic files carry no RNG continuation metadata;
+    /// the caller explicitly supplies a fresh reproducible F01 stream.</summary>
+    public static (CoreLoadStatus Status, SinglePlayerGame? Game) LoadClassic(RuntimeId identity, Seeds seeds,
+        PreferenceSnapshot preferences, string path, LoadedSinglePlayerServices services, string call = "loaded-single-player")
+    {
+        ArgumentNullException.ThrowIfNull(services);
+        ArgumentException.ThrowIfNullOrEmpty(path);
+        ArgumentException.ThrowIfNullOrEmpty(call);
+        ArgumentException.ThrowIfNullOrEmpty(services.HomeDirectory);
+        var process = new ProcessContext
+        { OrdinaryPreferences = preferences.Ordinary, MultiplayerPreferences = preferences.Multiplayer };
+        PreferenceFiles.ReplaceImported(process, preferences.ImportedOrdinary);
+        var runtime = new SessionRuntime(process, identity);
+        SinglePlayerSession? session = null;
+        try
+        {
+            var files = new ClassicFileState();
+            files.Text.Home = files.Text.Working = files.Text.Search = services.HomeDirectory;
+            var random = new GameplayRandom(seeds.Gameplay, call);
+            var presentationRandom = new PresentationRandom(seeds.PresentationContent, call);
+            runtime.BeginClientSession(random, presentationRandom);
+            var input = services.Input(runtime, files);
+            input.Validate(selected: true, showTitle: false, retained: true);
+            path = ClassicLoadDialog.SelectPath(runtime, path, input, call + "/selection");
+            var status = ClassicGameFiles.Load(runtime, files, path, input.Input, call + "/read");
+            if (status != CoreLoadStatus.Success)
+            { runtime.Dispose(); return (status, null); }
+            int human = runtime.World.Multiplayer.LocalHuman;
+            if (runtime.World.Globals.Multiplayer != GameMode.SinglePlayer || human is < 1 or >= EntityLimits.Civilizations
+                || runtime.World.Globals.HumanPlayers.Except(CivilizationSet.Only(human)).Count != 0)
+            { throw new NotSupportedException("This desktop host requires a single-player save with one local human seat"); }
+            runtime.EndClientSession();
+            var content = services.LoadGameplay(runtime, files) with { Values = services.Values, Starts = files.Starts };
+            ParticipantId? participant = null;
+            ParticipantId Recipient(int civilization) => civilization == human && participant is { } seat
+                ? seat : throw new InvalidOperationException("No human participant owns this recipient");
+            SinglePlayerSessionPresentation? presentation = null;
+            runtime.World.TurnLoopActive = true;
+            session = new(runtime, random, presentationRandom, content, services.Movement, services.Ransom,
+                current =>
+                {
+                    presentation = services.Present(runtime, current, Recipient,
+                        () => session?.Gameplay ?? throw new InvalidOperationException("Gameplay is available only after session construction"));
+                    return presentation with
+                    {
+                        Civilization = presentation.Civilization with
+                        { Autosave = (context, civilization) => ClassicAutosave.Run(context, files, services.Autosave.Services, civilization) }
+                    };
+                }, Recipient, services.Preferences, new(), services.Hall,
+                process.OrdinaryPreferences.AcceleratedStart, call + "/play", gameplay =>
+                {
+                    var life = gameplay.Lifecycle;
+                    return new ClassicLoadCompletionOperation(ClassicLoadDialog.BeginInstalled(runtime, files, new(),
+                        path, false, input, new(1_000_000, 64), call + "/finish", () => new(life.Triggers,
+                            new(runtime.World, gameplay.Stacks, life.Elimination, life.Incidents))), Recipient, presentation!.Intelligence);
+                });
+            participant = runtime.AddParticipant(new((byte)human));
+            var player = runtime.Bind(participant.Value, ControllerKind.Frontend);
+            return (status, new(runtime, session, files, participant.Value, player));
+        }
+        catch
+        {
+            try
+            { runtime.Dispose(); }
+            finally { session?.Dispose(); }
+            throw;
+        }
+    }
+}

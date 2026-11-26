@@ -132,6 +132,15 @@ public static class ClassicLoadDialog
         return directory + "\\" + name;
     }
 
+    internal static string SelectPath(SessionRuntime runtime, string selectedPath, LoadDialogServices services, string call)
+    {
+        if (selectedPath.Contains('\0') || !selectedPath.Contains('\\'))
+        { throw new ArgumentException("Load dialog requires a qualified path without NUL", nameof(selectedPath)); }
+        for (int index = 1; index < EntityLimits.Civilizations; ++index)
+        { Publish(runtime); services.CloseMapWindow(index); }
+        return Alternative(runtime, selectedPath, services, call);
+    }
+
     /// <summary>Actual post-load children are constructed after content/world installation.
     /// Their ports must refer to the newly loaded map, rules and compatibility state.</summary>
     public sealed record RetainedChildren(ScenarioTriggers Events, ClassicLoadedUnitCleanup Units);
@@ -142,6 +151,17 @@ public static class ClassicLoadDialog
     {
         ArgumentNullException.ThrowIfNull(children);
         return new(runtime, files, dialog, selectedPath, showTitle, services, budget, call, children);
+    }
+
+    /// <summary>Complete F06's accepted-file workflow after a successful core read into
+    /// a candidate world. The caller has already selected the final path and installed
+    /// content; this entry never reopens the file or repeats scenario-variant selection.</summary>
+    public static Operation BeginInstalled(SessionRuntime runtime, ClassicFileState files, ClassicLoadDialogState dialog,
+        string selectedPath, bool showTitle, LoadDialogServices services, StackBudget budget, string call,
+        Func<RetainedChildren> children)
+    {
+        ArgumentNullException.ThrowIfNull(children);
+        return new(runtime, files, dialog, selectedPath, showTitle, services, budget, call, children, installed: true);
     }
 
     /// <summary>F06 §11 synchronous compatibility path. Retained gameplay callers use Begin;
@@ -164,6 +184,7 @@ public static class ClassicLoadDialog
     {
         private readonly SessionRuntime runtime;
         private readonly ClassicLoadOperation? loader;
+        private readonly SessionActivity? installedPin;
         private readonly IEnumerator<LifecycleDecision?> steps;
         private readonly List<Exception> failures = [];
         private ResearchReply? reply;
@@ -174,7 +195,7 @@ public static class ClassicLoadDialog
         public IReadOnlyList<Exception> PresentationFailures => failures.AsReadOnly();
         internal Operation(SessionRuntime runtime, ClassicFileState files, ClassicLoadDialogState dialog,
             string? selectedPath, bool showTitle, LoadDialogServices services, StackBudget budget, string call,
-            Func<RetainedChildren>? children)
+            Func<RetainedChildren>? children, bool installed = false)
         {
             ArgumentNullException.ThrowIfNull(runtime);
             ArgumentNullException.ThrowIfNull(files);
@@ -187,8 +208,17 @@ public static class ClassicLoadDialog
                 ArgumentException.ThrowIfNullOrEmpty(call);
             }
             this.runtime = runtime;
-            loader = selectedPath is null ? null : new ClassicLoadOperation(runtime, files, services.Input);
-            steps = Execute(this, runtime, files, dialog, selectedPath, showTitle, services, budget, call, children).GetEnumerator();
+            if (installed)
+            {
+                ArgumentException.ThrowIfNullOrEmpty(selectedPath);
+                installedPin = runtime.PinWorld();
+                steps = Finish(this, runtime, files, dialog, selectedPath, showTitle, services, budget, call, children).GetEnumerator();
+            }
+            else
+            {
+                loader = selectedPath is null ? null : new ClassicLoadOperation(runtime, files, services.Input);
+                steps = Execute(this, runtime, files, dialog, selectedPath, showTitle, services, budget, call, children).GetEnumerator();
+            }
         }
         internal ResearchReply? TakeReply() { var value = reply; reply = null; return value; }
         internal void Report(IEnumerable<Exception> errors) => failures.AddRange(errors);
@@ -222,30 +252,20 @@ public static class ClassicLoadDialog
                 throw;
             }
         }
-        private void Release() { try { steps.Dispose(); } finally { loader?.Dispose(); } }
+        private void Release() { try { steps.Dispose(); } finally { loader?.Dispose(); installedPin?.Dispose(); } }
         public void Dispose() { disposed = true; Release(); }
     }
     private static IEnumerable<LifecycleDecision?> Execute(Operation op, SessionRuntime runtime,
         ClassicFileState files, ClassicLoadDialogState dialog, string? selectedPath, bool showTitle,
         LoadDialogServices services, StackBudget budget, string call, Func<RetainedChildren>? children)
     {
-        void Home()
-        {
-            files.Text.Working = files.Text.Home;
-            Publish(runtime);
-            services.Input.ChangeDirectory(files.Text.Working);
-        }
         if (selectedPath is null)
         {
-            Home();
+            Home(runtime, files, services);
             Publish(runtime);
             yield break;
         }
-        if (selectedPath.Contains('\0') || !selectedPath.Contains('\\'))
-        { throw new ArgumentException("Load dialog requires a qualified path without NUL", nameof(selectedPath)); }
-        for (int index = 1; index < EntityLimits.Civilizations; ++index)
-        { Publish(runtime); services.CloseMapWindow(index); }
-        selectedPath = Alternative(runtime, selectedPath, services, call);
+        selectedPath = SelectPath(runtime, selectedPath, services, call);
         var status = op.Load(selectedPath, call);
         if (status != CoreLoadStatus.Success)
         {
@@ -256,6 +276,19 @@ public static class ClassicLoadDialog
             op.Result = status;
             yield break;
         }
+        foreach (var pending in Finish(op, runtime, files, dialog, selectedPath, showTitle, services, budget, call, children))
+        { yield return pending; }
+    }
+    private static void Home(SessionRuntime runtime, ClassicFileState files, LoadDialogServices services)
+    {
+        files.Text.Working = files.Text.Home;
+        Publish(runtime);
+        services.Input.ChangeDirectory(files.Text.Working);
+    }
+    private static IEnumerable<LifecycleDecision?> Finish(Operation op, SessionRuntime runtime,
+        ClassicFileState files, ClassicLoadDialogState dialog, string selectedPath, bool showTitle,
+        LoadDialogServices services, StackBudget budget, string call, Func<RetainedChildren>? children)
+    {
         Publish(runtime);
         services.Input.Flush();
         var world = runtime.World;
@@ -304,7 +337,7 @@ public static class ClassicLoadDialog
         services.SynchronizeMusic();
         if (showTitle)
         { Publish(runtime); services.PresentTitle!(); }
-        Home();
+        Home(runtime, files, services);
         if (retained is null)
         {
             Action? placement = services.Placement is null ? null : () =>
@@ -325,6 +358,6 @@ public static class ClassicLoadDialog
         }
         dialog.ChosenPath = selectedPath;
         Publish(runtime);
-        op.Result = status;
+        op.Result = CoreLoadStatus.Success;
     }
 }

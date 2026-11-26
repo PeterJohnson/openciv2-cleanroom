@@ -10,7 +10,7 @@ using Avalonia.Threading;
 
 namespace OpenCiv2.App;
 
-public sealed record NewGameRequest(string Directory, ulong Seed, bool Customize);
+public sealed record NewGameRequest(string Directory, ulong Seed, bool Customize, string? LoadPath = null);
 public sealed record SetupOption(int Id, string Label);
 public sealed record SetupField(string Id, string Label, string Value, int? MaximumLength = null);
 public sealed record SetupCheck(string Id, string Label, bool Value);
@@ -28,6 +28,7 @@ internal sealed class NewGameView : UserControl
     private readonly TextBox directory = new() { PlaceholderText = "Folder containing RULES.TXT and classic game text" };
     private readonly TextBox seed = new() { Text = unchecked((ulong)DateTime.UtcNow.Ticks).ToString(CultureInfo.InvariantCulture) };
     private readonly CheckBox customize = new() { Content = "Customize world parameters" };
+    private readonly TextBox loadPath = new() { PlaceholderText = "Path to a classic saved game" };
     private readonly TextBlock message = new() { TextWrapping = TextWrapping.Wrap };
     private readonly StackPanel body = new() { Spacing = 12 };
     private readonly Dictionary<string, Control> controls = [];
@@ -38,7 +39,7 @@ internal sealed class NewGameView : UserControl
     private TaskCompletionSource<SetupReply>? answer;
     private SetupPrompt? prompt;
     private string feedback = "";
-    private bool closed;
+    private bool closed, loading;
 
     public NewGameView(NewGameFactory factory,
         Action<SinglePlayerDesktopGame, SinglePlayerDesktopPresentation> install, Action? back = null)
@@ -84,16 +85,37 @@ internal sealed class NewGameView : UserControl
     private void Home()
     {
         prompt = null;
-        Reset("New single-player game", "Choose your Civilization II content folder, then set up your world and civilization.");
+        Reset("Single-player game", "Choose your Civilization II content folder to create a world or load a saved game.");
         Add("directory", "Classic content folder", directory);
         Button("browse", "Browse…", async () => await Browse());
-        Add("seed", "World seed", seed);
+        Add("seed", "Random seed (new world or resumed play)", seed);
         Add("customize", "", customize);
         message.Text = feedback;
         body.Children.Add(message);
         Button("start", "Set up game", async () => await Start());
+        Add("load-path", "Classic saved game", loadPath);
+        Button("browse-save", "Browse saved games…", async () => await BrowseSave());
+        Button("load", "Load game", async () => await Start(load: true));
         if (back is not null)
         { Button("return", "Return to game", back); }
+    }
+    private async Task BrowseSave()
+    {
+        var storage = TopLevel.GetTopLevel(this)?.StorageProvider;
+        if (storage is null || !storage.CanOpen)
+        { return; }
+        try
+        {
+            var files = await storage.OpenFilePickerAsync(new()
+            {
+                Title = "Load a classic saved game",
+                AllowMultiple = false,
+                FileTypeFilter = [new("Classic saved games") { Patterns = ["*.sav", "*.SAV"] }]
+            });
+            if (!closed && files.Count > 0)
+            { loadPath.Text = files[0].TryGetLocalPath(); }
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException) { message.Text = error.Message; }
     }
     private async Task Browse()
     {
@@ -111,13 +133,16 @@ internal sealed class NewGameView : UserControl
         { message.Text = error.Message; }
         finally { if (controls.TryGetValue("browse", out var button)) { button.IsEnabled = true; } }
     }
-    private async Task Start()
+    private async Task Start(bool load = false)
     {
         if (cancellation is not null)
         { return; }
         if (string.IsNullOrWhiteSpace(directory.Text) || !ulong.TryParse(seed.Text, NumberStyles.None, CultureInfo.InvariantCulture, out ulong number))
         { message.Text = "Choose a content folder and enter a whole-number seed from 0 to 18446744073709551615."; return; }
-        var request = new NewGameRequest(directory.Text, number, customize.IsChecked == true);
+        if (load && string.IsNullOrWhiteSpace(loadPath.Text))
+        { message.Text = "Choose a saved game to load."; return; }
+        var request = new NewGameRequest(directory.Text, number, customize.IsChecked == true, load ? loadPath.Text : null);
+        loading = load;
         using var attempt = new CancellationTokenSource();
         cancellation = attempt;
         var presentation = new SinglePlayerDesktopPresentation();
@@ -146,7 +171,7 @@ internal sealed class NewGameView : UserControl
     private void Working()
     {
         prompt = null;
-        Reset("Preparing your game", "Loading content and creating the world…");
+        Reset("Preparing your game", loading ? "Reading the saved game and its content…" : "Loading content and creating the world…");
         Button("cancel-setup", "Cancel setup", () => cancellation?.Cancel());
     }
     private async Task<SetupReply> Ask(SetupPrompt question, CancellationTokenSource attempt)
@@ -224,6 +249,7 @@ internal sealed class NewGameView : UserControl
         Dispatcher.UIThread.Post(() => { if (!closed && ReferenceEquals(prompt, question)) { focus.Focus(); } });
     }
     public void Close() { closed = true; cancellation?.Cancel(); }
+    public void ReturnFromCandidate(string text) { feedback = text; Home(); }
     public string Snapshot() => JsonSerializer.Serialize(new
     {
         kind = "new-game-setup",

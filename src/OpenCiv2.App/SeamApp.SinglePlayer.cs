@@ -10,6 +10,7 @@ public sealed partial class SeamApp
     private static NewGameFactory? newGameFactory;
     private static bool showNewGame;
     private NewGameView? setupView;
+    private SinglePlayerDesktopGame? pendingSinglePlayer;
     public static void ConfigureNewGames(NewGameFactory factory, bool initially)
     { newGameFactory = factory; showNewGame = initially; }
 
@@ -17,17 +18,45 @@ public sealed partial class SeamApp
         bool pinnedFonts, Func<SinglePlayerDesktopPresentation, SinglePlayerDesktopGame>? start)
     {
         SinglePlayerView? gameView = null;
+        SinglePlayerView? pendingView = null;
         var window = new Window { Title = "OpenCiv2", Width = 1200, Height = 850, MinWidth = 800, MinHeight = 600 };
         desktop.MainWindow = window;
-        void Install(SinglePlayerDesktopGame candidate, SinglePlayerDesktopPresentation presentation)
+        void Finish(SinglePlayerDesktopGame candidate, SinglePlayerView next)
         {
-            var next = new SinglePlayerView(candidate, presentation, renderer, pinnedFonts, newGameFactory is null ? null : ShowSetup);
             singlePlayer?.Dispose();
             singlePlayer = candidate;
             gameView = next;
+            pendingSinglePlayer = null;
+            pendingView = null;
+            setupView?.Close();
             setupView = null;
             window.Content = next;
             window.Title = "OpenCiv2 · Single player";
+        }
+        void Discard(string reason)
+        {
+            pendingSinglePlayer?.Dispose();
+            pendingSinglePlayer = null;
+            pendingView = null;
+            if (setupView is null)
+            { ShowSetup(); }
+            setupView!.ReturnFromCandidate(reason);
+            window.Content = setupView;
+            window.Title = "OpenCiv2 · New / load game";
+        }
+        void Install(SinglePlayerDesktopGame candidate, SinglePlayerDesktopPresentation presentation)
+        {
+            var next = new SinglePlayerView(candidate, presentation, renderer, pinnedFonts,
+                newGameFactory is null ? null : ShowSetup, () => Discard("Loading cancelled."));
+            if (candidate.Game.Ready)
+            { Finish(candidate, next); }
+            else
+            {
+                pendingSinglePlayer = candidate;
+                pendingView = next;
+                window.Content = next;
+                window.Title = "OpenCiv2 · Loading game";
+            }
         }
         void ShowSetup()
         {
@@ -36,7 +65,7 @@ public sealed partial class SeamApp
             setupView = new(newGameFactory, Install, gameView is null ? null : () =>
             { setupView?.Close(); setupView = null; window.Content = gameView; window.Title = "OpenCiv2 · Single player"; });
             window.Content = setupView;
-            window.Title = "OpenCiv2 · New game";
+            window.Title = "OpenCiv2 · New / load game";
         }
         if (start is not null)
         {
@@ -49,12 +78,34 @@ public sealed partial class SeamApp
         else
         { ShowSetup(); }
         window.Activated += (_, _) =>
-        { if (setupView is null) { Dispatcher.UIThread.Post(() => gameView?.RestoreModalFocus(), DispatcherPriority.Input); } };
+        {
+            Dispatcher.UIThread.Post(() =>
+            {
+                if (pendingView is { } pending)
+                { pending.RestoreModalFocus(); }
+                else if (setupView is null)
+                { gameView?.RestoreModalFocus(); }
+            }, DispatcherPriority.Input);
+        };
         desktop.Exit += (_, _) => Stop();
         timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(25) };
         timer.Tick += (_, _) =>
         {
-            if (setupView is { } setup)
+            if (pendingSinglePlayer is { } candidate && pendingView is { } loading)
+            {
+                try
+                {
+                    loading.Tick(resume: false);
+                    if (candidate.Game.Ready)
+                    { Finish(candidate, loading); }
+                    else if (candidate.Game.Stopped)
+                    { Discard("Could not complete loading: " + loading.Failure); }
+                    if (pendingView is not null || gameView == loading)
+                    { Observe?.Invoke(loading.Snapshot()); }
+                }
+                catch (Exception error) { Discard("Could not complete loading: " + error.Message); }
+            }
+            else if (setupView is { } setup)
             { Observe?.Invoke(setup.Snapshot()); }
             else if (gameView is { } game)
             { game.Tick(); Observe?.Invoke(game.Snapshot()); }

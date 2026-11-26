@@ -68,8 +68,13 @@ world-parameter and player choices, including custom sizes, advanced rules,
 accelerated starts, custom names/titles and selected opponents. Back follows the
 setup contract; **Cancel setup** discards the candidate. **New game…** in a running
 generated game pauses it during setup, with **Return to game** available after
-cancellation. A successful candidate replaces the previous game. Premade maps,
-scenario setup, general load and portrait/style previews remain separate work.
+cancellation. A successful candidate replaces the previous game. The same screen's
+**Load game** action accepts a classic save and selected content folder. Loading
+uses the entered seed for a fresh reproducible RNG stream; classic saves do not
+contain this engine's RNG metadata. Scenario-loaded decisions and unit cleanup
+finish before replacement. **Cancel loading** discards a pending candidate.
+Manual saves from this path go to `Loaded.SAV` in the selected storage directory.
+Premade maps, new-scenario setup and portrait/style previews remain separate work.
 
 Launch the Alder Valley playable profile with the desktop host. The pinned
 graphics and font arguments are optional and use the same renderer as Riverbend.

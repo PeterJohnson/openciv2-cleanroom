@@ -211,8 +211,27 @@ requirements for command retirement, stop/teardown, a pending naming decision,
 save rejection while busy and stale-client access. Cancelled or failed setup
 candidates leave an existing game unchanged. Actual autosave provider failure
 stops the host while retaining exportable state and restoring its directory.
-The owner is ready for host composition; these cases do not claim desktop wizard,
-load dialog or general panel acceptance.
+The graphical setup driver separately checks the native wizard and replacement.
+
+`SinglePlayerLoadCases` imports actual generated saves into the general owner and
+checks F06 completion before F04 resumption. The initial command retains a private
+scenario-loaded message before invalid-unit cleanup; premature save/gameplay and
+concurrent advance are rejected. Cancellation, presentation failure, malformed
+input and retry preserve the previous game. The subsequent advance reaches human
+input without repeating upkeep or changing the saved turn/gold. The native load
+driver uses selected classic text, an implementation-generated save and an authored
+scenario fixture with an actual parsed EVENTS message. It exercises candidate
+failure/cancellation, replacement, cleanup, consumed-event persistence and resumed
+human/AI play. These are integration checks, not original-game interoperability
+evidence. Run on an isolated native display:
+
+```sh
+python3 tools/dotnet/run_load_desktop.py --content /path/to/classic-text \
+  --save build/test-results/generated.json.SAV \
+  --probe tests/OpenCiv2.FoundationProbe/bin/Release/net11.0/OpenCiv2.FoundationProbe.dll \
+  --output build/test-results/load-desktop.json \
+  --adapter dotnet src/OpenCiv2.Desktop/bin/Release/net11.0/OpenCiv2.Desktop.dll
+```
 
 P07 embassy cases execute actual A08 appraisal, preserving directed stored
 attitudes, nuclear/incident/mercenary effects, aggression-counter boundaries,

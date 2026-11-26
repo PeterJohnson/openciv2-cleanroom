@@ -365,6 +365,8 @@ public sealed partial class SeamApp : Application
     private void Stop()
     {
         setupView?.Close();
+        pendingSinglePlayer?.Dispose();
+        pendingSinglePlayer = null;
         timer?.Stop();
         CurrentView?.StopServices();
         owner?.Dispose();

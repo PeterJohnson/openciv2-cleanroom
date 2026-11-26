@@ -16,13 +16,13 @@ queue. The implementation plan's full M4 exit gates still apply.
 
 | Group | Current state and remaining scope |
 | --- | --- |
-| F05 generated setup and starts | `SinglePlayerGame.StartGenerated` joins actual W02/F05/V01 setup, placement and compensation to the session. Desktop offers graphical random/custom setup with selected classic text content, custom sizes, advanced rules, names/titles and opponents; preset command-line launch remains available. Premade/scenario setup, general load and portrait/style previews remain open. Starting-research reset semantics require clarification; W02 independent-original-target reconciliation remains an explicit evidence gap. |
+| F05 generated setup and starts | `SinglePlayerGame.StartGenerated` joins actual W02/F05/V01 setup, placement and compensation to the session. Desktop offers graphical random/custom setup with selected classic text content, custom sizes, advanced rules, names/titles and opponents; preset command-line launch remains available. General classic saves load through actual F06 events/cleanup before F04 resumption. Premade/scenario setup and portrait/style previews remain open. Starting-research reset semantics require clarification; W02 independent-original-target reconciliation remains an explicit evidence gap. |
 | City, civilization and turn economy | `SinglePlayerGameplay`, `SinglePlayerCityTurns`, `SinglePlayerCivilizationTurns` and `GlobalTurn` compose the actual economy, production, research, government, diplomacy and outcome children. Generated human/AI rounds and settled/autosave output run through `SinglePlayerSession`. Full-game and G01/G04–G12 custom-rule/failure qualification remain open; service coverage is not proof of every gameplay combination. |
 | Unit, world and civilization interactions | The generated session uses actual movement, combat, lifecycle, missions, transport, work, contact and event children with retained player decisions. Native controls expose ordinary commands and city windows. Current gameplay display consumers resolve installed/custom civilization names. Complete graphical interaction/report coverage and full-game combinations remain open. |
 | Classic AI | The session's civilization and unit passes use the implemented A01–A08 policies with real children. Generated human/AI runs exercise the joined scheduler. Long/full games, complete snapshots and outstanding integration/failure variants remain required; do not replace policies or infer compatibility from successful short runs. |
 | Outcomes | Score, retirement, history, Hall and spaceship/end-game services are joined to the session. Complete generated human/AI games reaching supported end conditions, with the required reports and failure variants, remain an exit gate. |
 | Automation | The authored desktop game hosts player-seat Lua tasks with heap-limited worker processes and recorded input replay. General generated-game automation/replay, expanded bounded queries, shared authored dialogs and the remaining initial-Lua acceptance cases are open. Durable task restoration stays in M5; browser qualification is deferred. |
-| Desktop acceptance | Selected-content flat/cylindrical native input runs cover founding, city information, four human/AI rounds and saving. Graphical generated setup is integrated; premade/scenario setup, general load, remaining panels and complete games remain open. Native integration, generated regression snapshots and structural save checks do not establish original-game equivalence. |
+| Desktop acceptance | Selected-content flat/cylindrical native input runs cover founding, city information, four human/AI rounds and saving. Graphical generated setup and general save loading are integrated; premade/scenario setup, remaining panels and complete games remain open. Native integration, generated regression snapshots and structural save checks do not establish original-game equivalence. |
 
 Continue from the newest increments below and the current source/coverage inventory.
 Keep P07's unnamed multiplayer Foreign Minister option explicitly deferred; do not
@@ -10100,3 +10100,70 @@ observations or complete-game acceptance. Full M4 desktop gates remain open.
 | `m4-setup-desktop-2.json` | `ed1ce9315ada04956c1ccfcad1badc30cd9ae3e51ba0b3af5f72ede2a6e7ac55` |
 | `m4-setup-application.json` | `4ad478c5db1b40cf50875d930a6572ffd9a2dd4284bfadfbbfce62f031f9e24f` |
 | `m4-setup-generated.json` | `16479fc891548e9eff7f3e4a6bfc2457e63622a62fdcfb87941a67a39ef2be13` |
+
+
+## General desktop save loading and retained completion
+
+The desktop setup screen now loads a selected classic save using the chosen
+content folder and an explicit fresh RNG seed. `SinglePlayerGame.LoadClassic`
+reads into a separate runtime, selects scenario/home content and constructs the
+complete gameplay graph. Its first advance runs F06’s accepted-file completion:
+preference options, conditional scenario-loaded events and actual retained unit
+cleanup. Private decisions use the ordinary gameplay dialog lane. Only after
+completion does the desktop install the candidate and enter F04 on a later advance,
+retaining the imported skip-upkeep/resume fields.
+
+The current game stays paused and owned during reading and private load decisions.
+Failed input, cancelled setup and **Cancel loading** discard only the candidate;
+returning to the old game preserves its exact exported save. Gameplay and saving
+are unavailable while completion is pending. Failed initialization cannot advance
+turns. The loaded game saves to `Loaded.SAV` in the selected storage directory.
+The initial map center waits for cleanup, then uses an owned unit or city; a
+city-only save no longer centers on a soon-to-be-deleted imported unit.
+
+Three shared groups cover generated-save import, the human seat in slot four,
+post-load events before invalid-unit removal, blocked concurrent advancement and
+premature saving, cancellation/presentation failure, malformed input and retry,
+then actual F04 resumption without a changed turn or repeated upkeep. The native
+fixture adds an explicitly named scenario and a parsed EVENTS message to a real
+desktop-generated save. An initial comparison exposed the fixture’s blank stored
+tribe name: F06 correctly used that scenario name rather than the normal-game
+rule name. The corrected fixture explicitly supplies **Loaded People** and checks
+that separate name restoration alongside unchanged gameplay values. No gameplay
+name or load formula was changed to satisfy the fixture.
+
+Full M4 desktop gates remain open, including premade/new-scenario setup, remaining
+panels, complete human/AI games and expanded automation. The known contract and
+original-evidence gaps retain their scopes. Browser/cross-platform work remains
+deferred. These checks do not establish independent original-game interoperability.
+
+Root/App formatting and verification passed. Both Release builds completed with
+zero warnings/errors. Native tests passed **2091/2093**, with the two existing
+platform/audio skips. All **2056 shared groups** passed across **243 families**;
+**1015 compiled inputs** were verified. The 43-project graph, eight identity tests
+and three coverage tests passed. No Lua source changed.
+
+The final native runs passed **9 load checks** and **8 graphical setup checks**.
+They verify exact old-save preservation after failed/cancelled candidates,
+scenario name restoration, private event reply before cleanup, unchanged turn,
+gold, research, city food/shields/production and units at resumed input, city-only
+map centering, consumed-event save/reload and a subsequent human/AI round. The
+new-game regression retains invalid-size/Back, custom names/titles, cancellation
+and exact repeated-setup saves. The load receipt binds 794 compiled inputs and
+510 invoked artifacts (including its fixture probe); setup binds 794 inputs and
+493 artifacts. Screenshots were inspected for the pending and completed load.
+
+The generated desktop driver also passed **9 checks**, producing the real input
+save with four human/AI rounds. That run preceded the final camera-only desktop
+fix and authored-fixture correction; the final load/setup receipts bind the later
+build. All native runs used isolated Xvfb with Wayland/session-bus isolation.
+
+| Receipt under `build/test-results/` | SHA-256 |
+| --- | --- |
+| `m4-load-native.json` | `d458882eaa447578ea2c132040ccf5298e75b28b627da704e485769dcbf84159` |
+| `m4-load-identity.json` | `1e9e50ce88a1d21211488cc3340e17ae49bf0804ad75cbb9583058f3e28594cd` |
+| `m4-load-generated.json` | `98db19f49c8c49e0c98e659c1a2907bca302f096efe64ab4579f275ad6765d91` |
+| `m4-load-desktop.json` | `5bd1f85b76ad9d53284e8409d6a2fc88c0996cff4b61ff4ff07f4cbdb0e87f9b` |
+| `m4-load-setup.json` | `f75dfc35387a5b5a4f49810e32ce3c515e9edc4e9cdc5f72840bd3cc499e0f36` |
+| `m4-load-desktop.json.difference.json` | `0632ac517ea0def56b8db9f513e0b72e91d9ad28e0159d66dd83c28660dee65a` |
+| `m4-load-desktop.json.failure.json` | `d284a02d98487700c6be6fa89a603eb2c27435596fcbfa1a6c13e9d7c83303c4` |

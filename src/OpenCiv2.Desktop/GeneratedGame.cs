@@ -19,6 +19,7 @@ internal sealed record GeneratedGameOptions(ulong Seed, int Size = 1, int Diffic
     : IWorldSizeInteraction, IPlayerSetupInteraction
 {
     private static long nextRuntime;
+    internal static RuntimeId NextRuntime() => new(checked((ulong)Interlocked.Increment(ref nextRuntime)));
     public void Validate()
     {
         if (Size is < 0 or > 2 || Difficulty is < 0 or > 5 || Opponents is < 2 or > 6
@@ -75,7 +76,7 @@ internal sealed record GeneratedGameOptions(ulong Seed, int Size = 1, int Diffic
         var setup = new WorldEntryServices(() => { }, () => content, size, null, null,
             new(parameter, preferences), players, () => { }, null, null, null,
             introduce, new(unchecked((uint)Seed)), new(names), cancellation);
-        var media = new GeneratedMedia(data);
+        var media = new ClassicGameMedia(data, data.Working, data.Working);
         try
         {
             var services = new GeneratedSinglePlayerServices(setup, values, (runtime, starts) =>
@@ -83,7 +84,7 @@ internal sealed record GeneratedGameOptions(ulong Seed, int Size = 1, int Diffic
                     new(), starts, values, new(runtime.World.Map), media, lines => lines, "Food", " (Spy)"),
                 new(new(false), 0, 0, "", "Diplomat", ""), new ClassicRansomText(Reader()), presentation.Create,
                 new(storage), new(storage.Working, new(storage, storage.Rename, storage.ChangeDirectory, () => "Auto")));
-            var game = SinglePlayerGame.StartGenerated(new(checked((ulong)Interlocked.Increment(ref nextRuntime))), new(Seed, Seed ^ 0x9e3779b97f4a7c15UL),
+            var game = SinglePlayerGame.StartGenerated(NextRuntime(), new(Seed, Seed ^ 0x9e3779b97f4a7c15UL),
                 PreferenceFiles.Capture(preferenceState), choice, services);
             if (game is null)
             { media.Dispose(); return null; }
@@ -93,26 +94,4 @@ internal sealed record GeneratedGameOptions(ulong Seed, int Size = 1, int Diffic
         catch { media.Dispose(); throw; }
     }
 
-    private sealed class GeneratedMedia(ClassicStorage storage) : IScenarioMedia, IDisposable
-    {
-        private readonly NativeAudio audio = new();
-        private readonly CancellationTokenSource cancellation = new();
-        public string ScenarioDirectory => storage.Working;
-        public string HomeDirectory => storage.Working;
-        public bool WaveExists(string path) => storage.Exists(storage.Working, path);
-        public void PlayWave(string path)
-        {
-            using var input = storage.OpenReadStream(storage.Working, path, out _)
-                ?? throw new IOException("Selected wave is unavailable");
-            if (input.Length > 64 * 1024 * 1024)
-            { throw new InvalidDataException("Wave exceeds the desktop media limit"); }
-            using var bytes = new MemoryStream();
-            input.CopyTo(bytes);
-            _ = audio.PlayAsync(new(path, Path.GetFileName(path), WaveAudio.Decode(bytes.ToArray())), cancellation.Token);
-        }
-        public int CdTrackCount() => 0; // This host has no CD drive provider.
-        public void CloseCd() { }
-        public void PlayCdTrack(int track, bool forced) => throw new NotSupportedException("No CD drive provider");
-        public void Dispose() { cancellation.Cancel(); cancellation.Dispose(); }
-    }
 }

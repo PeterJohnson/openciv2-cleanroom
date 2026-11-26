@@ -7197,7 +7197,7 @@
       "id": "generated-single-player-owner",
       "contract": "F05 real generated setup; F04 shared single-player round lifetime/autosave; F06 settled saves; architecture fresh-game isolation and scoped player authority",
       "publicSurface": "SinglePlayerGame.StartGenerated, Player, Bind/Revoke, AdvanceOne, RetireCommand, RequestStop, SaveClassic, Preferences and Dispose",
-      "review": "Production owner constructs a fresh runtime, actual generated setup and full SinglePlayerSession graph. It rejects supplied gameplay children, carries selected values/start hints and wires actual autosave. Exactly one human seat owns frontend/automation bindings regardless of civilization number. Shared integration cases cover civilization four, private founding, actual saved bytes, rounds, command retirement after all controller queues drain, independent failed/cancelled candidates and host cancellation before generation with successful retry, binding revocation and pending-command disposal, plus actual autosave storage failure and settled export. Premade/scenario desktop setup, load, panels and production replay remain open; browser and cross-platform execution are deferred.",
+      "review": "Production owner constructs a fresh runtime, actual generated setup and full SinglePlayerSession graph. It rejects supplied gameplay children, carries selected values/start hints and wires actual autosave. Exactly one human seat owns frontend/automation bindings regardless of civilization number. Shared integration cases cover civilization four, private founding, actual saved bytes, rounds, command retirement after all controller queues drain, independent failed/cancelled candidates and host cancellation before generation with successful retry, binding revocation and pending-command disposal, plus actual autosave storage failure and settled export. Premade/scenario desktop setup, panels and production replay remain open; browser and cross-platform execution are deferred.",
       "status": "partial",
       "sources": [
         "src/OpenCiv2.Session/ClassicAutosave.cs",
@@ -7213,6 +7213,31 @@
         "F04.generated-owner-bindings-disposal",
         "F05.generated-owner-candidate-isolation",
         "F05.generated-owner-play-files"
+      ]
+    },
+    {
+      "id": "loaded-single-player-owner",
+      "contract": "F06 accepted-file completion and F04 skip-upkeep resumption; S02 scenario-loaded hooks; U01/V01 retained cleanup",
+      "publicSurface": "SinglePlayerGame.LoadClassic/Ready, ClassicLoadDialog.BeginInstalled, first-advance initialization and native load candidate replacement",
+      "review": "Actual generated saves load into separate owned runtimes. The first advance retains private scenario-loaded decisions before actual unit cleanup, and only a later advance enters F04 with imported resume fields. Tests cover civilization four, unchanged turn/gold during skip-upkeep resumption, blocked premature save/gameplay, retained invalid units until event reply, cancellation, presentation failure, malformed input and successful retry with an unaffected active game. Native input tests exercise selected classic data, load failure/cancellation, successful replacement and consumed-event persistence. New-scenario setup/briefing, complete-game interoperability evidence, browser and cross-platform qualification remain open.",
+      "status": "partial",
+      "sources": [
+        "src/OpenCiv2.App/NewGameView.cs",
+        "src/OpenCiv2.App/SeamApp.SinglePlayer.cs",
+        "src/OpenCiv2.Desktop/LoadedGame.cs",
+        "src/OpenCiv2.Session/ClassicLoadCompletionOperation.cs",
+        "src/OpenCiv2.Session/ClassicLoadDialog.cs",
+        "src/OpenCiv2.Session/SinglePlayerGame.Load.cs",
+        "src/OpenCiv2.Session/SinglePlayerGame.cs",
+        "src/OpenCiv2.Session/SinglePlayerSession.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.FoundationCases/SinglePlayerLoadCases.cs"
+      ],
+      "sharedGroups": [
+        "F06.loaded-owner-failure-cancel",
+        "F06.loaded-owner-private-cleanup",
+        "F06.loaded-owner-resume"
       ]
     },
     {

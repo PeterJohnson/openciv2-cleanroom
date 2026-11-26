@@ -223,6 +223,11 @@ public static class DesktopHost
                     Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "OpenCiv2", "storage"));
                 SeamApp.ConfigureNewGames((request, presentation, ask, cancellation) => Task.Run(() =>
                 {
+                    if (request.LoadPath is { } path)
+                    {
+                        return LoadedGame.Start(Path.GetFullPath(request.Directory), Path.GetFullPath(path), saveDirectory,
+                        request.Seed, presentation, cancellation);
+                    }
                     var choices = new GeneratedGameSetup(ask, cancellation);
                     return new GeneratedGameOptions(request.Seed).Start(Path.GetFullPath(request.Directory), saveDirectory,
                         presentation, choices, choices, choices.Parameter,

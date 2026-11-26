@@ -334,9 +334,17 @@ content and presentation factories, storage and synchronous setup choices.
 Player-facing consumers get frontend/console/automation bindings to the single
 human seat. Participant routing does not assume that seat IDs equal civilization
 numbers. The owner pumps commands, supports settled F06 saves, captures preferences
-for later games and tears down pending commands and the round pin. General desktop
-wizard/panel composition and load remain separate work; it does not replace the
-authored `LocalGame` profile yet.
+for later games and tears down pending commands and the round pin. It does not
+replace the authored `LocalGame` profile.
+
+`SinglePlayerGame.LoadClassic` stages F06 file selection/read into a fresh candidate,
+then constructs the same complete graph using installed rules, starts and map
+compatibility. The first advance runs `ClassicLoadDialog.BeginInstalled` through
+the normal private decision lane: S02 loaded events precede retained U01/V01 cleanup.
+It does not enter F04 until a subsequent advance. `Ready` gates installation and
+save admission; a failed/cancelled initializer cannot advance gameplay. Imported
+resume fields control F04's skip-upkeep branch. Classic saves receive an explicit
+fresh RNG stream without requiring extra file metadata.
 
 The generated presentation factory receives a deferred provider for the completed
 gameplay graph. `SinglePlayerWindows` uses it on the operation lane for actual
@@ -357,6 +365,10 @@ worker lane while the UI awaits replies; after completion its ownership transfer
 to the UI lane. `SeamApp.SinglePlayer` pauses the old game while setup is visible
 and disposes it only after a successful replacement. World-entry cancellation is
 checked before generation and between bounded initialization/acceleration polls.
+`Desktop/LoadedGame` selects scenario/home classic resources and the same media
+adapter. A loaded candidate transfers to the UI lane for private load decisions;
+the old game remains paused until `Ready`. Cancellation or failure disposes only
+the candidate and returns to the setup/load screen.
 `App/SinglePlayerDesktopPresentation` binds actual semantic
 presenters and retained windows; `SinglePlayerDesktopGame` owns release/save ports.
 `App/SinglePlayerView` pumps bounded session slices, binds the shared map and

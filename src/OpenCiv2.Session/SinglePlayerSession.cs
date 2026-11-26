@@ -34,6 +34,9 @@ public sealed partial class SinglePlayerSession : IDisposable
     private readonly SinglePlayerRoundHost rounds;
     private OperationContext? current;
     private bool inputHandled, disposed, failed;
+    private Func<SinglePlayerGameplay, IContinuation>? initialize;
+    private bool initializationStarted;
+    public bool Initialized => initialize is null;
     public SinglePlayerGameplay Gameplay { get; }
     public GameReportServices Reports { get; }
     public SinglePlayerUnitExecution Units { get; }
@@ -50,7 +53,8 @@ public sealed partial class SinglePlayerSession : IDisposable
         SinglePlayerGameplayContent content, MovementDispatchInputs inputs, IBarbarianRansomText ransomText,
         Func<Func<OperationContext>, SinglePlayerSessionPresentation> present,
         Func<int, ParticipantId> recipient, IPreferenceWriter preferences, RateDecisionPreferences rateChoices,
-        HallOfFame hall, short accelerationSelection, string call)
+        HallOfFame hall, short accelerationSelection, string call,
+        Func<SinglePlayerGameplay, IContinuation>? initialize = null)
     {
         if (runtime.Active)
         { throw new InvalidOperationException("Configure a new inactive runtime before starting single-player play"); }
@@ -61,6 +65,7 @@ public sealed partial class SinglePlayerSession : IDisposable
         if (world.Globals.Multiplayer != GameMode.SinglePlayer)
         { throw new InvalidOperationException("This host requires single-player mode"); }
         this.runtime = runtime;
+        this.initialize = initialize;
         presentation = present(Current);
         Gameplay = new(world, process, random, content, presentation.Gameplay.Effects, call + "/gameplay");
         Units = new(world, process, random, Gameplay, content.Values.Calendar, ransomText, presentation.Units.Effects);
@@ -119,11 +124,13 @@ public sealed partial class SinglePlayerSession : IDisposable
     {
         if (disposed || failed || rounds is null || rounds.Stopped)
         { return "session_stopped"; }
+        if (!Initialized && initializationStarted)
+        { return "load_pending"; }
         var world = runtime.World;
         return actor.Source is not null || actor.Civilization.Value != world.Multiplayer.LocalHuman ? "local_player_required" : null;
     }
     private string? PlayerAdmission(CommandActor actor) => OwnerAdmission(actor)
-        ?? (!rounds.NeedsInput ? "player_input_required" : LocalPlayCommands.ValidatePhase(actor, runtime.World));
+        ?? (!Initialized ? "load_pending" : !rounds.NeedsInput ? "player_input_required" : LocalPlayCommands.ValidatePhase(actor, runtime.World));
     internal bool CanAct(CommandActor actor) => PlayerAdmission(actor) is null;
     internal bool CanAdvance(CommandActor actor) => OwnerAdmission(actor) is null;
     private string? SelectionAdmission(CommandActor actor, CommandRequest request)
@@ -141,6 +148,11 @@ public sealed partial class SinglePlayerSession : IDisposable
         (actor, _, _) => new(endTurn ? PlayerAdmission(actor) : OwnerAdmission(actor)),
         _ => new Scoped(this, context => endTurn ? PlayerAdmission(context.Actor) : OwnerAdmission(context.Actor), context =>
         {
+            if (initialize is { } start)
+            {
+                initializationStarted = true;
+                return new Initialization(this, start(Gameplay));
+            }
             bool handled = inputHandled;
             if (endTurn)
             {
@@ -153,6 +165,39 @@ public sealed partial class SinglePlayerSession : IDisposable
             inputHandled = false;
             return segment;
         }, false)));
+
+    // F06 completion owns the first advance. F04 starts only in a later command;
+    // pending load decisions cannot admit gameplay or another initialization.
+    private sealed class Initialization(SinglePlayerSession host, IContinuation child) : IContinuation
+    {
+        private bool completed;
+        public OperationStep Resume(OperationContext context, OperationInput input)
+        {
+            var step = input.Kind is OperationInputKind.Cancel or OperationInputKind.Timeout
+                ? new OperationStep(CommandStatus.Cancelled, Code: "load_cancelled") : child.Resume(context, input);
+            if (!step.Status.Terminal())
+            { return step; }
+            completed = true;
+            if (step.Status == CommandStatus.Completed)
+            { host.initialize = null; }
+            else
+            { host.failed = true; }
+            context.Publish();
+            return step with
+            {
+                Result = new([
+                new("input_required", new CommandValue.Boolean(false)),
+                new("round_complete", new CommandValue.Boolean(false)),
+                new("session_stopped", new CommandValue.Boolean(host.failed))])
+            };
+        }
+        public void Dispose()
+        {
+            if (!completed)
+            { host.failed = true; }
+            child.Dispose();
+        }
+    }
 
     public void RequestStop() { ObjectDisposedException.ThrowIf(disposed, this); if (!failed) { rounds.RequestStop(); } }
     public void Dispose()

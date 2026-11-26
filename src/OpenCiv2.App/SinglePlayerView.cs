@@ -46,7 +46,7 @@ internal sealed class SinglePlayerView : UserControl
     private readonly Dictionary<string, Control> controls = [];
 
     public SinglePlayerView(SinglePlayerDesktopGame owner, SinglePlayerDesktopPresentation presentation,
-        MapPainter painter, bool pinnedFonts, Action? newGame = null)
+        MapPainter painter, bool pinnedFonts, Action? newGame = null, Action? cancelLoad = null)
     {
         this.owner = owner;
         this.presentation = presentation;
@@ -110,12 +110,19 @@ internal sealed class SinglePlayerView : UserControl
             new Expander { Header = "Messages", IsExpanded = true, Content = notices } }
         };
         if (newGame is not null)
-        { sidebar.Children.Insert(0, Button("new-game", "New game…", newGame)); }
+        { sidebar.Children.Insert(0, Button("new-game", "New / load game…", newGame)); }
         main = new Grid { ColumnDefinitions = new("*,370"), Children = { map } };
         var scroll = new ScrollViewer { Content = sidebar };
         Grid.SetColumn(scroll, 1);
         ((Grid)main).Children.Add(scroll);
         Content = new Grid { Children = { main, dialog } };
+        if (cancelLoad is not null)
+        {
+            var cancel = Button("cancel-load", "Cancel loading", cancelLoad);
+            cancel.HorizontalAlignment = HorizontalAlignment.Left;
+            cancel.VerticalAlignment = VerticalAlignment.Top;
+            ((Grid)Content).Children.Add(cancel);
+        }
         commands.ItemsSource = panel.View.Commands.Select(command => command.Name).ToArray();
         commands.SelectionChanged += (_, _) => ChooseCommand();
         // Complete the console keystroke before a newly opened naming dialog takes focus.
@@ -222,7 +229,7 @@ internal sealed class SinglePlayerView : UserControl
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or InvalidOperationException) { feedback = error.Message; }
         Refresh();
     }
-    public void Tick()
+    public void Tick(bool resume = true)
     {
         long start = Stopwatch.GetTimestamp();
         for (int i = 0; i < 64 && Stopwatch.GetElapsedTime(start).TotalMilliseconds < 8 && owner.Game.AdvanceOne(); ++i)
@@ -231,11 +238,11 @@ internal sealed class SinglePlayerView : UserControl
         if (panel.View.Command is { } completed && completed.Status.Terminal())
         { owner.Game.RetireCommand(completed.Correlation.Command); }
         var play = panel.View.SinglePlayer;
-        if (play is { CanAct: true } && presentation.PendingCity is { } city)
+        if (resume && play is { CanAct: true } && presentation.PendingCity is { } city)
         { presentation.SelectedCity = city; presentation.PendingCity = null; PrepareCity(); }
-        else if (play is { CanAct: true } && presentation.PendingShip is not null)
+        else if (resume && play is { CanAct: true } && presentation.PendingShip is not null)
         { presentation.PendingShip = null; Submit(SinglePlayerSession.Spaceship); }
-        else if (play is { CanAdvance: true, InputRequired: false, Stopped: false })
+        else if ((resume || !owner.Game.Ready) && play is { CanAdvance: true, InputRequired: false, Stopped: false })
         { Submit(SinglePlayerSession.Advance); }
         Refresh();
         map.AdvancePresentation(checked((long)SeamApp.Clock.Milliseconds));
@@ -246,8 +253,12 @@ internal sealed class SinglePlayerView : UserControl
         var view = panel.View;
         var play = view.SinglePlayer;
         map.Show(view.Map);
-        if (!positioned && map.Bounds.Width > 0 && map.Bounds.Height > 0 && play?.Units.FirstOrDefault() is { } first)
-        { presentation.Cursor = first.Unit.Position; map.Recenter(first.Unit.Position); positioned = true; }
+        if (!positioned && owner.Game.Ready && map.Bounds.Width > 0 && map.Bounds.Height > 0)
+        {
+            MapPoint? center = play?.Units.FirstOrDefault()?.Unit.Position ?? view.Cities?.Records.FirstOrDefault()?.Position;
+            if (center is { } point)
+            { presentation.Cursor = point; map.Recenter(point); positioned = true; }
+        }
         if (view.Units?.Observation.Revision != revision)
         {
             updating = true;
@@ -274,9 +285,11 @@ internal sealed class SinglePlayerView : UserControl
             (unit is { } selected && play?.Units.FirstOrDefault(value => value.Unit.Slot == selected.Slot && value.Unit.Token == selected.Token) is { } info
                 ? $"\n{info.Name}: {info.HitPoints}/{info.MaximumHitPoints} hit points, {info.MovesLeft} movement remaining" : "");
         actions.IsEnabled = play?.CanAct == true;
-        save.IsEnabled = !owner.Game.Busy;
+        save.IsEnabled = owner.Game.Ready && !owner.Game.Busy;
         if (controls.TryGetValue("new-game", out var newGame))
-        { newGame.IsEnabled = !owner.Game.Busy; }
+        { newGame.IsEnabled = owner.Game.Ready && !owner.Game.Busy; }
+        if (controls.TryGetValue("cancel-load", out var cancelLoad))
+        { cancelLoad.IsVisible = !owner.Game.Ready; }
         message.Text = feedback.Length != 0 ? feedback : view.Command is { Status: CommandStatus.Failed or CommandStatus.Rejected } error
             ? error.Code : play?.Stopped == true ? "The game has stopped." : owner.Game.Busy ? "Resolving command…" : "";
         notices.Text = string.Join('\n', view.Notices?.Items.Select(notice => notice.Text) ?? []);
@@ -285,13 +298,16 @@ internal sealed class SinglePlayerView : UserControl
         dialog.Refresh(map);
     }
     public void RestoreModalFocus() => dialog.RestoreFocus();
+    public string Failure => panel.View.Command?.Code ?? "load_failed";
     public string Snapshot() => JsonSerializer.Serialize(new
     {
         kind = "generated-single-player",
+        ready = owner.Game.Ready,
         play = panel.View.SinglePlayer,
         cities = panel.View.Cities,
         selectedUnit = unit,
         selectedCity = presentation.SelectedCity,
+        cursor = presentation.Cursor,
         command = panel.View.Command,
         prompt = dialog.Model?.Spec.Prompt,
         message = message.Text,

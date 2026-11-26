@@ -23,7 +23,7 @@ public sealed record GeneratedSinglePlayerServices(WorldEntryServices Setup, Gam
 /// UI, console and automation receive player bindings rather than mutable world access.
 /// Create a candidate game separately and install it in the desktop only after setup
 /// succeeds; cancellation/failure does not dispose another game. Calls are serialized.</summary>
-public sealed class SinglePlayerGame : IDisposable
+public sealed partial class SinglePlayerGame : IDisposable
 {
     private readonly SessionRuntime runtime;
     private readonly SinglePlayerSession session;
@@ -32,6 +32,7 @@ public sealed class SinglePlayerGame : IDisposable
     private bool disposed;
     public IPlayerClient Player { get; }
     public bool Busy { get { CheckAlive(); return runtime.HasPendingCommands; } }
+    public bool Ready { get { CheckAlive(); return session.Initialized; } }
     public bool Stopped { get { CheckAlive(); return session.Stopped; } }
     public bool NeedsInput { get { CheckAlive(); return session.NeedsInput; } }
     public long CompletedRounds { get { CheckAlive(); return session.CompletedRounds; } }
@@ -136,7 +137,12 @@ public sealed class SinglePlayerGame : IDisposable
     public bool RetireCommand(CommandId command) { CheckAlive(); return runtime.RetireCommand(command); }
     public void RequestStop() { CheckAlive(); session.RequestStop(); }
     public CoreSaveStatus SaveClassic(string path, IFileStorage storage)
-    { CheckAlive(); return ClassicGameFiles.Save(runtime, files, path, false, storage); }
+    {
+        CheckAlive();
+        if (!Ready)
+        { throw new InvalidOperationException("Complete loading before saving the game"); }
+        return ClassicGameFiles.Save(runtime, files, path, false, storage);
+    }
     public void Dispose()
     {
         if (disposed)
