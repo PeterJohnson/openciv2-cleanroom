@@ -1,0 +1,36 @@
+using OpenCiv2.Base;
+
+namespace OpenCiv2.Contracts;
+
+public enum ReplaySaveStatus { Success, Output }
+
+/// <summary>Owner-side replay inputs, including controller lifetime and persistence. These
+/// are not script capabilities or classic file fields.</summary>
+public abstract record SinglePlayerReplayInput
+{
+    private protected SinglePlayerReplayInput() { }
+    public sealed record Command(ControllerId? Controller, LocalReplayStep Step) : SinglePlayerReplayInput;
+    public sealed record Bind(ControllerId Controller, ControllerKind Kind) : SinglePlayerReplayInput;
+    public sealed record Revoke(ControllerId Controller) : SinglePlayerReplayInput;
+    public sealed record Save(string Path, ReplaySaveStatus Status, string? AttemptedSha256) : SinglePlayerReplayInput;
+    public sealed record Stop : SinglePlayerReplayInput;
+}
+
+/// <summary>Execution audit, not a restorable world checkpoint. Initial content/setup/storage
+/// must be reconstructed by the owner from the initialization manifest bound by the tape.</summary>
+public sealed record SinglePlayerReplayBoundary(ulong Session, byte Observer, ulong Revision,
+    ulong NextCommand, ulong NextInteraction, ulong NextController, string GameplaySha256,
+    string PresentationSha256, string CommandsSha256, bool Ready, bool NeedsInput, bool Stopped, long CompletedRounds);
+public sealed record SinglePlayerReplayFrame(SinglePlayerReplayInput Input, SinglePlayerReplayBoundary After);
+public sealed record SinglePlayerReplayTape(string InitializationSha256, string ScriptSha256,
+    SinglePlayerReplayBoundary Initial, OwnedList<SinglePlayerReplayFrame> Frames);
+
+/// <summary>Opaque resource identity. A codec never opens this name as a path.</summary>
+public sealed record ReplayFileIdentity(string Name, long Length, string Sha256);
+
+/// <summary>Versioned owner profile, exact implementation identity, selected input files and
+/// scalar setup parameters. The profile defines required entries and their interpretation.</summary>
+public sealed record SinglePlayerReplayInitialization(string Profile, string EngineSha256,
+    OwnedList<ReplayFileIdentity> Files, OwnedList<NamedValue> Parameters);
+public sealed record SinglePlayerReplayDocument(SinglePlayerReplayInitialization Initialization,
+    SinglePlayerReplayTape Tape);

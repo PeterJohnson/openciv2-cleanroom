@@ -1,0 +1,643 @@
+using System.Security.Cryptography;
+using System.Text;
+using OpenCiv2.Base;
+using OpenCiv2.Contracts;
+using OpenCiv2.IO;
+
+namespace OpenCiv2.Formats;
+
+/// <summary>Native full-session replay format 1. Hashes detect damage and bind inputs;
+/// they do not authenticate a recording or grant access to files, controllers or commands.</summary>
+public static class SinglePlayerReplayCodec
+{
+    public const int MaximumFrames = 65536;
+    public const int MaximumText = 65536;
+    public const int MaximumManifestBytes = 4 * 1024 * 1024;
+    public const int MaximumTapeBytes = 64 * 1024 * 1024;
+    public const int MaximumBytes = MaximumManifestBytes + MaximumTapeBytes + 48;
+    private static ReadOnlySpan<byte> Magic => "OC2REPLY"u8;
+
+    public static string InitializationSha256(SinglePlayerReplayInitialization initialization) =>
+        Convert.ToHexStringLower(SHA256.HashData(ManifestBytes(initialization)));
+
+    public static byte[] Encode(SinglePlayerReplayDocument document)
+    {
+        ArgumentNullException.ThrowIfNull(document);
+        byte[] manifest = ManifestBytes(document.Initialization);
+        if (document.Tape.InitializationSha256 != Convert.ToHexStringLower(SHA256.HashData(manifest)))
+        {
+            throw new ArgumentException("Replay initialization identity does not match.");
+        }
+
+        var tape = new Writer(MaximumTapeBytes);
+        WriteTape(tape, document.Tape);
+        var output = new Writer(MaximumBytes);
+        output.Raw(Magic);
+        output.U32(1);
+        output.I32(manifest.Length);
+        output.Raw(manifest);
+        output.Raw(tape.Bytes());
+        output.Raw(SHA256.HashData(output.Bytes()));
+        return output.Bytes();
+    }
+
+    public static SinglePlayerReplayDocument Decode(ReadOnlySpan<byte> encoded)
+    {
+        try
+        { return DecodeCore(encoded); }
+        catch (DecodeException error) { throw new ArgumentException("Truncated full-session replay.", error); }
+    }
+
+    private static SinglePlayerReplayDocument DecodeCore(ReadOnlySpan<byte> encoded)
+    {
+        if (encoded.Length is < 48 or > MaximumBytes)
+        {
+            throw new ArgumentException("Replay document length is invalid.");
+        }
+
+        var payload = encoded[..^32];
+        if (!SHA256.HashData(payload).AsSpan().SequenceEqual(encoded[^32..]))
+        {
+            throw new ArgumentException("Replay integrity failure.");
+        }
+
+        var reader = new Reader(payload);
+        if (!reader.Raw(8).SequenceEqual(Magic) || reader.U32() != 1)
+        {
+            throw new ArgumentException("Unsupported full-session replay format.");
+        }
+
+        int length = reader.Count(MaximumManifestBytes);
+        var manifest = reader.Raw(length);
+        var manifestReader = new Reader(manifest);
+        var initialization = ReadManifest(ref manifestReader);
+        manifestReader.End();
+        // Strict canonical ordering ensures one identity for a logical manifest.
+        if (!ManifestBytes(initialization).AsSpan().SequenceEqual(manifest))
+        {
+            throw new ArgumentException("Noncanonical replay initialization.");
+        }
+
+        if (reader.Remaining > MaximumTapeBytes)
+        {
+            throw new ArgumentException("Replay tape exceeds limit.");
+        }
+
+        var tape = ReadTape(ref reader);
+        reader.End();
+        if (tape.InitializationSha256 != Convert.ToHexStringLower(SHA256.HashData(manifest)))
+        {
+            throw new ArgumentException("Replay initialization identity does not match.");
+        }
+
+        return new(initialization, tape);
+    }
+
+    private static byte[] ManifestBytes(SinglePlayerReplayInitialization value)
+    {
+        ArgumentNullException.ThrowIfNull(value);
+        var writer = new Writer(MaximumManifestBytes);
+        string profile = Name(value.Profile);
+        int slash = profile.LastIndexOf('/');
+        if (slash < 1 || slash == profile.Length - 1 || profile[slash + 1] is < '1' or > '9' ||
+            profile[(slash + 1)..].Any(c => c is < '0' or > '9'))
+        {
+            throw new ArgumentException("Replay profile needs a positive decimal version suffix.");
+        }
+
+        writer.Text(profile);
+        writer.Hash(value.EngineSha256);
+        writer.Count(value.Files.Count, 256);
+        var names = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var file in value.Files.OrderBy(f => f.Name, StringComparer.Ordinal))
+        {
+            if (!names.Add(Name(file.Name)) || file.Length < 0)
+            {
+                throw new ArgumentException("Invalid replay resource identity.");
+            }
+
+            writer.Text(file.Name);
+            writer.U64((ulong)file.Length);
+            writer.Hash(file.Sha256);
+        }
+        names.Clear();
+        writer.Count(value.Parameters.Count, 256);
+        foreach (var parameter in value.Parameters.OrderBy(p => p.Name, StringComparer.Ordinal))
+        {
+            if (!names.Add(Name(parameter.Name)) || parameter.Value is not
+                (CommandValue.Integer or CommandValue.Boolean or CommandValue.Text))
+            {
+                throw new ArgumentException("Invalid replay initialization parameter.");
+            }
+
+            WriteValue(writer, parameter);
+        }
+        return writer.Bytes();
+    }
+
+    private static string Name(string value)
+    {
+        if (string.IsNullOrEmpty(value) || value.Length > 256 || value.Any(c =>
+            c is not (>= 'a' and <= 'z' or >= 'A' and <= 'Z' or >= '0' and <= '9' or '.' or '_' or '-' or '/')))
+        {
+            throw new ArgumentException("Invalid replay identity name.");
+        }
+
+        return value;
+    }
+
+    private static SinglePlayerReplayInitialization ReadManifest(ref Reader reader)
+    {
+        string profile = reader.Text(), engine = reader.Hash();
+        var files = new ReplayFileIdentity[reader.Count(256)];
+        for (int i = 0; i < files.Length; ++i)
+        {
+            string name = reader.Text();
+            ulong length = reader.U64();
+            if (length > long.MaxValue)
+            {
+                throw new ArgumentException("Invalid replay resource length.");
+            }
+
+            files[i] = new(name, (long)length, reader.Hash());
+        }
+        var parameters = new NamedValue[reader.Count(256)];
+        for (int i = 0; i < parameters.Length; ++i)
+        {
+            parameters[i] = ReadValue(ref reader);
+        }
+
+        return new(profile, engine, new(files), new(parameters));
+    }
+
+    private static void WriteTape(Writer writer, SinglePlayerReplayTape tape)
+    {
+        writer.Hash(tape.InitializationSha256);
+        writer.Hash(tape.ScriptSha256);
+        WriteBoundary(writer, tape.Initial);
+        writer.Count(tape.Frames.Count, MaximumFrames);
+        var budget = new FrameBudget();
+        foreach (var frame in tape.Frames)
+        {
+            budget.Spend(frame.Input);
+            switch (frame.Input)
+            {
+                case SinglePlayerReplayInput.Command command:
+                    writer.U8(0);
+                    writer.Bool(command.Controller.HasValue);
+                    if (command.Controller is { } controller)
+                    {
+                        writer.Id(controller.Value);
+                    }
+
+                    bool playerInput = command.Step is LocalReplayStep.Submit or LocalReplayStep.Reply or LocalReplayStep.TextReply or LocalReplayStep.Cancel;
+                    if (playerInput != command.Controller.HasValue)
+                    {
+                        throw new ArgumentException("Invalid replay controller context.");
+                    }
+
+                    WriteStep(writer, command.Step);
+                    break;
+                case SinglePlayerReplayInput.Bind bind:
+                    writer.U8(1);
+                    writer.Id(bind.Controller.Value);
+                    writer.Enum(bind.Kind);
+                    break;
+                case SinglePlayerReplayInput.Revoke revoke:
+                    writer.U8(2);
+                    writer.Id(revoke.Controller.Value);
+                    break;
+                case SinglePlayerReplayInput.Save save:
+                    writer.U8(3);
+                    writer.Text(save.Path);
+                    writer.Enum(save.Status);
+                    writer.Bool(save.AttemptedSha256 is not null);
+                    if (save.AttemptedSha256 is { } hash)
+                    {
+                        writer.Hash(hash);
+                    }
+
+                    break;
+                case SinglePlayerReplayInput.Stop:
+                    writer.U8(4);
+                    break;
+                default:
+                    throw new ArgumentException("Unknown replay input.");
+            }
+            WriteBoundary(writer, frame.After);
+        }
+    }
+
+    private static SinglePlayerReplayTape ReadTape(ref Reader reader)
+    {
+        string initialization = reader.Hash(), script = reader.Hash();
+        var initial = ReadBoundary(ref reader);
+        int count = reader.Count(MaximumFrames);
+        // Each frame contains at least its one-byte discriminant and 148-byte boundary.
+        if (count > reader.Remaining / 149)
+        {
+            throw new ArgumentException("Truncated replay frames.");
+        }
+
+        var frames = new SinglePlayerReplayFrame[count];
+        var budget = new FrameBudget();
+        for (int i = 0; i < frames.Length; ++i)
+        {
+            SinglePlayerReplayInput input;
+            switch (reader.U8())
+            {
+                case 0:
+                    ControllerId? controller = reader.Bool() ? new(reader.Id()) : null;
+                    var step = ReadStep(ref reader);
+                    bool playerInput = step is LocalReplayStep.Submit or LocalReplayStep.Reply or LocalReplayStep.TextReply or LocalReplayStep.Cancel;
+                    if (playerInput != controller.HasValue)
+                    {
+                        throw new ArgumentException("Invalid replay controller context.");
+                    }
+
+                    input = new SinglePlayerReplayInput.Command(controller, step);
+                    break;
+                case 1:
+                    input = new SinglePlayerReplayInput.Bind(new(reader.Id()), reader.Enum<ControllerKind>());
+                    break;
+                case 2:
+                    input = new SinglePlayerReplayInput.Revoke(new(reader.Id()));
+                    break;
+                case 3:
+                    string path = reader.Text();
+                    var status = reader.Enum<ReplaySaveStatus>();
+                    input = new SinglePlayerReplayInput.Save(path, status, reader.Bool() ? reader.Hash() : null);
+                    break;
+                case 4:
+                    input = new SinglePlayerReplayInput.Stop();
+                    break;
+                default:
+                    throw new ArgumentException("Unknown replay input.");
+            }
+            budget.Spend(input);
+            frames[i] = new(input, ReadBoundary(ref reader));
+        }
+        return new(initialization, script, initial, new(frames));
+    }
+
+    private static void WriteBoundary(Writer w, SinglePlayerReplayBoundary b)
+    {
+        w.Id(b.Session);
+        w.U8(b.Observer);
+        w.U64(b.Revision);
+        w.Id(b.NextCommand);
+        w.Id(b.NextInteraction);
+        w.Id(b.NextController);
+        w.Hash(b.GameplaySha256);
+        w.Hash(b.PresentationSha256);
+        w.Hash(b.CommandsSha256);
+        w.Bool(b.Ready);
+        w.Bool(b.NeedsInput);
+        w.Bool(b.Stopped);
+        if (b.CompletedRounds < 0)
+        {
+            throw new ArgumentException("Negative replay round count.");
+        }
+
+        w.U64((ulong)b.CompletedRounds);
+    }
+
+    private static SinglePlayerReplayBoundary ReadBoundary(ref Reader r)
+    {
+        ulong session = r.Id();
+        byte observer = r.U8();
+        ulong revision = r.U64();
+        ulong command = r.Id(), interaction = r.Id(), controller = r.Id();
+        string gameplay = r.Hash(), presentation = r.Hash(), commands = r.Hash();
+        bool ready = r.Bool(), needsInput = r.Bool(), stopped = r.Bool();
+        ulong rounds = r.U64();
+        if (rounds > long.MaxValue)
+        {
+            throw new ArgumentException("Invalid replay round count.");
+        }
+
+        return new(session, observer, revision, command, interaction, controller, gameplay, presentation, commands,
+            ready, needsInput, stopped, (long)rounds);
+    }
+
+    private static void WriteStep(Writer w, LocalReplayStep step)
+    {
+        switch (step)
+        {
+            case LocalReplayStep.Submit s:
+                w.U8(0);
+                w.Enum(s.Controller);
+                w.Text(s.Request.Name);
+                w.Count(s.Request.Arguments.Count, 256);
+                foreach (var value in s.Request.Arguments)
+                {
+                    WriteValue(w, value);
+                }
+
+                w.Id(s.Command.Value);
+                w.Enum(s.Status);
+                w.Text(s.Code);
+                break;
+            case LocalReplayStep.Reply s:
+                w.U8(1);
+                w.Enum(s.Controller);
+                w.U64(s.Interaction.Value);
+                w.I32(s.Choice);
+                WriteReceipt(w, s.Receipt);
+                break;
+            case LocalReplayStep.TextReply s:
+                w.U8(2);
+                w.Enum(s.Controller);
+                w.U64(s.Interaction.Value);
+                w.I32(s.Choice);
+                w.Text(s.Text);
+                WriteReceipt(w, s.Receipt);
+                break;
+            case LocalReplayStep.Cancel s:
+                w.U8(3);
+                w.Enum(s.Controller);
+                w.U64(s.Command.Value);
+                WriteReceipt(w, s.Receipt);
+                break;
+            case LocalReplayStep.Advance s:
+                w.U8(4);
+                w.Id(s.Command.Value);
+                w.Enum(s.Status);
+                w.Text(s.Code);
+                w.Bool(s.Interaction.HasValue);
+                if (s.Interaction is { } interaction)
+                {
+                    w.Id(interaction.Value);
+                }
+
+                w.Count(s.Effects, int.MaxValue);
+                break;
+            case LocalReplayStep.Timeout s:
+                w.U8(5);
+                w.Id(s.Interaction.Value);
+                break;
+            case LocalReplayStep.Retire s:
+                w.U8(6);
+                w.Id(s.Command.Value);
+                break;
+            default:
+                throw new ArgumentException("Unsupported full-session replay step.");
+        }
+    }
+
+    private static LocalReplayStep ReadStep(ref Reader r)
+    {
+        switch (r.U8())
+        {
+            case 0:
+                var controller = r.Enum<ControllerKind>();
+                string name = r.Text();
+                var arguments = new NamedValue[r.Count(256)];
+                for (int i = 0; i < arguments.Length; ++i)
+                {
+                    arguments[i] = ReadValue(ref r);
+                }
+
+                return new LocalReplayStep.Submit(controller, new(name, new(arguments)), new(r.Id()), r.Enum<CommandStatus>(), r.Text());
+            case 1:
+                return new LocalReplayStep.Reply(r.Enum<ControllerKind>(), new(r.U64()), r.I32(), ReadReceipt(ref r));
+            case 2:
+                return new LocalReplayStep.TextReply(r.Enum<ControllerKind>(), new(r.U64()), r.I32(), r.Text(), ReadReceipt(ref r));
+            case 3:
+                return new LocalReplayStep.Cancel(r.Enum<ControllerKind>(), new(r.U64()), ReadReceipt(ref r));
+            case 4:
+                var command = new CommandId(r.Id());
+                var status = r.Enum<CommandStatus>();
+                string code = r.Text();
+                InteractionId? interaction = r.Bool() ? new(r.Id()) : null;
+                return new LocalReplayStep.Advance(command, status, code, interaction, r.Count(int.MaxValue));
+            case 5:
+                return new LocalReplayStep.Timeout(new(r.Id()));
+            case 6:
+                return new LocalReplayStep.Retire(new(r.Id()));
+            default:
+                throw new ArgumentException("Unsupported full-session replay step.");
+        }
+    }
+
+    private static void WriteReceipt(Writer w, InputReceipt receipt) { w.Bool(receipt.Accepted); w.Text(receipt.Code); }
+    private static InputReceipt ReadReceipt(ref Reader r) => new(r.Bool(), r.Text());
+
+    private static void WriteValue(Writer w, NamedValue value)
+    {
+        w.Text(value.Name);
+        switch (value.Value)
+        {
+            case CommandValue.Integer v:
+                w.U8(0);
+                w.I32(v.Value);
+                break;
+            case CommandValue.Boolean v:
+                w.U8(1);
+                w.Bool(v.Value);
+                break;
+            case CommandValue.Text v:
+                w.U8(2);
+                w.Text(v.Value);
+                break;
+            case CommandValue.Civilization v:
+                w.U8(3);
+                w.U8(v.Value.Value);
+                break;
+            case CommandValue.Unit v:
+                w.U8(4);
+                w.U16(v.Value.Slot.Value);
+                w.U32(v.Value.Token.Value);
+                break;
+            case CommandValue.City v:
+                w.U8(5);
+                w.U16(v.Value.Slot.Value);
+                w.U32(v.Value.Token.Value);
+                break;
+            default:
+                throw new ArgumentException("Unknown replay command value.");
+        }
+    }
+
+    private static NamedValue ReadValue(ref Reader r)
+    {
+        string name = r.Text();
+        CommandValue value = r.U8() switch
+        {
+            0 => new CommandValue.Integer(r.I32()),
+            1 => new CommandValue.Boolean(r.Bool()),
+            2 => new CommandValue.Text(r.Text()),
+            3 => new CommandValue.Civilization(new(r.U8())),
+            4 => new CommandValue.Unit(new(new(r.U16()), new(r.U32()))),
+            5 => new CommandValue.City(new(new(r.U16()), new(r.U32()))),
+            _ => throw new ArgumentException("Unknown replay command value.")
+        };
+        return new(name, value);
+    }
+
+    // Match the live journal's conservative retained-object accounting as well as the
+    // wire byte limit. Small encoded arguments must not amplify into unbounded objects.
+    private sealed class FrameBudget
+    {
+        private long remaining = MaximumTapeBytes;
+        public void Spend(SinglePlayerReplayInput input)
+        {
+            long bytes = 1024;
+            void Text(string value)
+            {
+                if (value is null || value.Length > MaximumText)
+                {
+                    throw new ArgumentException("Replay text budget exceeded.");
+                }
+
+                bytes += 32L + Encoding.UTF8.GetByteCount(value) * 2L;
+            }
+            switch (input)
+            {
+                case SinglePlayerReplayInput.Command { Step: LocalReplayStep.Submit submit }:
+                    if (submit.Request.Arguments.Count > 256)
+                    {
+                        throw new ArgumentException("Replay argument budget exceeded.");
+                    }
+
+                    Text(submit.Request.Name);
+                    Text(submit.Code);
+                    foreach (var argument in submit.Request.Arguments)
+                    {
+                        bytes += 128;
+                        Text(argument.Name);
+                        if (argument.Value is CommandValue.Text text)
+                        {
+                            Text(text.Value);
+                        }
+                    }
+                    break;
+                case SinglePlayerReplayInput.Command { Step: LocalReplayStep.TextReply reply }:
+                    Text(reply.Text);
+                    Text(reply.Receipt.Code);
+                    break;
+                case SinglePlayerReplayInput.Command { Step: LocalReplayStep.Reply reply }:
+                    Text(reply.Receipt.Code);
+                    break;
+                case SinglePlayerReplayInput.Command { Step: LocalReplayStep.Cancel cancel }:
+                    Text(cancel.Receipt.Code);
+                    break;
+                case SinglePlayerReplayInput.Command { Step: LocalReplayStep.Advance advance }:
+                    Text(advance.Code);
+                    break;
+                case SinglePlayerReplayInput.Save save:
+                    Text(save.Path);
+                    break;
+            }
+            if (bytes > remaining)
+            {
+                throw new ArgumentException("Replay retained-value budget exceeded.");
+            }
+
+            remaining -= bytes;
+        }
+    }
+
+    private sealed class Writer(int maximum)
+    {
+        private readonly ByteWriter writer = new();
+        private void Reserve(int count)
+        {
+            if (count < 0 || count > maximum - writer.Count)
+            {
+                throw new ArgumentException("Replay byte budget exceeded.");
+            }
+        }
+        public byte[] Bytes() => writer.ToArray();
+        public void Raw(ReadOnlySpan<byte> bytes) { Reserve(bytes.Length); writer.Append(bytes); }
+        public void U8(byte value) { Reserve(1); writer.U8(value); }
+        public void U16(ushort value) { Reserve(2); writer.U16(value); }
+        public void U32(uint value) { Reserve(4); writer.U32(value); }
+        public void U64(ulong value) { Reserve(8); writer.U64(value); }
+        public void I32(int value) { Reserve(4); writer.I32(value); }
+        public void Bool(bool value) => U8(value ? (byte)1 : (byte)0);
+        public void Id(ulong value) { if (value == 0) { throw new ArgumentException("Zero replay identity."); } U64(value); }
+        public void Count(int value, int limit)
+        {
+            if (value < 0 || value > limit)
+            {
+                throw new ArgumentException("Replay count exceeds limit.");
+            }
+
+            I32(value);
+        }
+        public void Enum<T>(T value) where T : struct, Enum
+        {
+            if (!System.Enum.IsDefined(value))
+            {
+                throw new ArgumentException("Unknown replay enum value.");
+            }
+
+            U8(Convert.ToByte(value));
+        }
+        public void Hash(string value)
+        {
+            if (value is not { Length: 64 } || value.Any(c => c is not (>= '0' and <= '9' or >= 'a' and <= 'f')))
+            {
+                throw new ArgumentException("Invalid replay hash.");
+            }
+
+            Raw(Convert.FromHexString(value));
+        }
+        public void Text(string value)
+        {
+            ArgumentNullException.ThrowIfNull(value);
+            Count(value.Length, MaximumText);
+            Reserve(value.Length * 2);
+            // Encode code units explicitly: rejected requests may contain lone surrogates.
+            foreach (char c in value)
+            {
+                writer.U16(c);
+            }
+        }
+    }
+
+    private ref struct Reader(ReadOnlySpan<byte> bytes)
+    {
+        private ByteReader reader = new(bytes);
+        public readonly int Remaining => reader.Remaining.Length;
+        public ReadOnlySpan<byte> Raw(int count) => reader.Take(count);
+        public byte U8() => reader.U8();
+        public ushort U16() => reader.U16();
+        public uint U32() => reader.U32();
+        public ulong U64() => reader.U64();
+        public int I32() => reader.I32();
+        public bool Bool() => U8() switch { 0 => false, 1 => true, _ => throw new ArgumentException("Invalid replay boolean.") };
+        public ulong Id() { ulong value = U64(); return value != 0 ? value : throw new ArgumentException("Zero replay identity."); }
+        public int Count(int limit)
+        {
+            int value = I32();
+            return value >= 0 && value <= limit ? value : throw new ArgumentException("Replay count exceeds limit.");
+        }
+        public T Enum<T>() where T : struct, Enum
+        {
+            var value = (T)System.Enum.ToObject(typeof(T), U8());
+            return System.Enum.IsDefined(value) ? value : throw new ArgumentException("Unknown replay enum value.");
+        }
+        public string Hash() => Convert.ToHexStringLower(Raw(32));
+        public string Text()
+        {
+            int count = Count(MaximumText);
+            var raw = new ByteReader(Raw(count * 2));
+            var chars = new char[count];
+            for (int i = 0; i < count; ++i)
+            {
+                chars[i] = (char)raw.U16();
+            }
+
+            return new(chars);
+        }
+        public readonly void End()
+        {
+            if (Remaining != 0)
+            {
+                throw new ArgumentException("Trailing replay bytes.");
+            }
+        }
+    }
+}

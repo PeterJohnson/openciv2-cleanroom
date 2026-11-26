@@ -1001,8 +1001,9 @@ close. A reported output failure is replayable with the matching supplied storag
 behavior; an exception invalidates export and retains ordinary F06 failure effects.
 Frame/byte exhaustion invalidates export while gameplay continues. A capture needs
 a live settled owner and the last recorded execution boundary. A full-session tape
-is not a classic save, VM checkpoint or durable task checkpoint. Desktop manifest
-capture, a versioned full-session file envelope, native replay launch and replacement
+is not a classic save, VM checkpoint or durable task checkpoint. The versioned
+[full-session file format](replay-format.md) now binds a canonical initialization
+manifest and exact input values. Desktop manifest capture, native replay launch and replacement
 session composition remain open; the existing Alder Valley file journal is separate.
 
 ### Shared Lua dialog API

@@ -10603,3 +10603,52 @@ Evidence under `build/test-results/`:
 | `m4-owner-replay-identity.json` | `21320280f3d8e2973791f768d0c62c3117fd780fcf2917262c458a6e7cd06642` |
 | `m4-owner-replay-lua-native.json` | `e6f4a8519c22dfc70dc86a3f2b2fa7bd2be164eeefd4fd6105d0110ca2d12930` |
 | `m4-owner-replay-lua-browser.json` | `379629856adb494afe42b3c2b661c37870082dde5e839a9b86d1edf972d22b1a` |
+
+## Full-session replay file foundation
+
+`SinglePlayerReplayCodec` now encodes and decodes the full owner's journal in a
+bounded version 1 binary format. Immutable replay records live in Contracts;
+Session translates its save result into the portable replay status. Formats has
+no Session dependency or filesystem access. The [format contract](replay-format.md)
+defines exact widths, closed discriminants, UTF-16 code units, canonical initialization
+metadata, resource limits and SHA-256 binding. Initialization records include a
+versioned owner profile, exact implementation identity, named resource lengths/hashes
+and scalar setup parameters. Their identity must match the recorded tape.
+
+The codec preserves rejected requests, duplicate arguments, invalid targets, zero
+reply/cancel identities and full-width values instead of changing them during
+serialization. Hashes cover the complete envelope and detect damage without
+claiming authentication. Both wire-byte bounds and the recorder's conservative
+retained-value budget apply; compact repeated arguments cannot bypass the latter.
+Files above the smaller JSON content parser's 16 MiB limit are supported.
+
+Generated/loaded replay fixtures now round-trip their tapes through the codec
+before independently reconstructing and driving their owners, retaining matching
+manual/autosave bytes and both random contexts. Four additional groups cover value
+precision, canonical manifest ordering/identity changes, truncation and rehashed
+malformation, versions/discriminants/enums/booleans, trailing bytes, and resource
+bounds. These are native format and integration regressions, not original-game
+observations or native UI acceptance.
+
+Validation: all **2,068 shared foundation groups** pass on the native host, with
+**1,026 compiled inputs** verified against the current checkout. The core test
+suite passes **2,103/2,105 tests** with the existing native-audio and Windows sharing
+skips. Root and Desktop.Automation Release builds pass with no warnings or errors,
+and formatting verification passes for both solutions. Project boundaries/locks
+pass for 43 projects and coverage inventories 244 families.
+No Lua-CSharp adapter behavior changed; browser execution and native UI acceptance
+were not rerun for this codec increment.
+
+Desktop capture still needs complete selected content, setup/load choices, seeds,
+preferences and external-service inputs, plus profile-specific validation and
+reconstruction. The generic codec does not establish that these inputs are complete.
+Native recording/replay launch and replacement sessions remain open. P07's unnamed
+multiplayer option stays explicitly deferred. M4 remains active, with browser and
+cross-platform qualification deferred.
+
+Evidence under `build/test-results/`:
+
+| Artifact | SHA-256 |
+| --- | --- |
+| `m4-replay-codec-native.json` | `b9c565faa52afa1e3aed58f8dc8ef657be3986f98e61f872703acf7504d04948` |
+| `m4-replay-codec-identity.json` | `eb9e4b8d7c04928dc58a48c45fd86897d0b34fd74dce4782229eb1713668e056` |

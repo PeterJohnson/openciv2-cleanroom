@@ -15,7 +15,7 @@ public static partial class FoundationSuite
     {
         using var source = new GeneratedOwnerFixture(4); using var game = source.Start()!;
         var clock = new ManualPlatformClock(DateTimeOffset.UnixEpoch);
-        var recording = game.BeginReplayRecording(ReplayInitialization, ReplayScript, clock);
+        var recording = game.BeginReplayRecording(ReplayOwnerInitialization, ReplayScript, clock);
         Equal(CommandStatus.Completed, OwnedCommand(game, SinglePlayerSession.Advance).Status);
         var first = game.Bind(ControllerKind.Automation); var second = game.Bind(ControllerKind.Automation);
         var pending = first.Submit(PlayerDialog.Request(ReplayMessage)); game.AdvanceOne();
@@ -35,9 +35,9 @@ public static partial class FoundationSuite
         Equal(CommandStatus.Completed, OwnedCommand(game, SinglePlayerSession.Advance).Status);
         Equal(CoreSaveStatus.Success, game.SaveClassic("after-turn.SAV", source.Storage));
         game.Revoke(second.Identity); game.RequestStop(); OwnedCommand(game, SinglePlayerSession.Advance);
-        var tape = recording.Capture(); Equal(true, tape.Frames.Count > 10);
+        var tape = RoundTripOwnerTape(recording.Capture()); Equal(true, tape.Frames.Count > 10);
         using var target = new GeneratedOwnerFixture(4); using var replayed = target.Start(999)!;
-        SinglePlayerReplay.Run(tape, replayed, ReplayInitialization, _ => target.Storage);
+        SinglePlayerReplay.Run(tape, replayed, ReplayOwnerInitialization, _ => target.Storage);
         foreach (var (name, bytes) in source.Files) { Equal(true, target.Files.ContainsKey(name)); BytesEqual(bytes, target.Files[name]); }
         Equal(true, replayed.Stopped); Equal(game.CompletedRounds, replayed.CompletedRounds);
         Equal(source.Loaded!.GameplayRandom.Capture(), target.Loaded!.GameplayRandom.Capture());
@@ -47,7 +47,7 @@ public static partial class FoundationSuite
     private static void LoadedOwnerInputReplay()
     {
         using var source = new LoadedOwnerFixture(); source.Scenario(); using var game = source.Load().Game!;
-        var recording = game.BeginReplayRecording(ReplayInitialization, ReplayScript);
+        var recording = game.BeginReplayRecording(ReplayOwnerInitialization, ReplayScript);
         Equal(false, game.Ready);
         Equal(CommandStatus.Completed, OwnedCommand(game, SinglePlayerSession.Advance).Status);
         Equal(true, game.Ready);
@@ -58,9 +58,9 @@ public static partial class FoundationSuite
         game.Revoke(automation.Identity); game.AdvanceOne();
         Equal(CommandStatus.Completed, game.Player.Result(command.Correlation.Command)!.Status);
         Equal(CoreSaveStatus.Success, game.SaveClassic("loaded-replay.SAV", source.Source.Storage));
-        var tape = recording.Capture();
+        var tape = RoundTripOwnerTape(recording.Capture());
         using var target = new LoadedOwnerFixture(); target.Scenario(); using var replayed = target.Load(999).Game!;
-        SinglePlayerReplay.Run(tape, replayed, ReplayInitialization, _ => target.Source.Storage);
+        SinglePlayerReplay.Run(tape, replayed, ReplayOwnerInitialization, _ => target.Source.Storage);
         BytesEqual(source.Source.Files["loaded-replay.SAV"], target.Source.Files["loaded-replay.SAV"]);
         Equal(source.Candidate!.GameplayRandom.Capture(), target.Candidate!.GameplayRandom.Capture());
         Equal(source.Candidate.PresentationRandom.Capture(), target.Candidate.PresentationRandom.Capture());
@@ -70,15 +70,15 @@ public static partial class FoundationSuite
     private static void SinglePlayerReplayRejectionsAndBounds()
     {
         using var source = new GeneratedOwnerFixture(); using var game = source.Start()!;
-        var recorder = game.BeginReplayRecording(ReplayInitialization, ReplayScript);
-        Throws<InvalidOperationException>(() => game.BeginReplayRecording(ReplayInitialization, ReplayScript));
+        var recorder = game.BeginReplayRecording(ReplayOwnerInitialization, ReplayScript);
+        Throws<InvalidOperationException>(() => game.BeginReplayRecording(ReplayOwnerInitialization, ReplayScript));
         OwnedCommand(game, SinglePlayerSession.Advance);
         var a = game.Bind(ControllerKind.Automation);
         var pending = a.Submit(PlayerDialog.Request(ReplayMessage)); game.AdvanceOne();
         Throws<InvalidOperationException>(() => recorder.Capture());
         game.Player.Cancel(pending.Correlation.Command); game.AdvanceOne();
         Equal(CoreSaveStatus.Success, game.SaveClassic("verified.SAV", source.Storage));
-        var tape = recorder.Capture();
+        var tape = RoundTripOwnerTape(recorder.Capture());
         using (var target = new GeneratedOwnerFixture())
         using (var replayed = target.Start()!)
             Throws<InvalidDataException>(() => SinglePlayerReplay.Run(tape, replayed, ReplayScript, _ => target.Storage));
@@ -86,7 +86,7 @@ public static partial class FoundationSuite
         using (var replayed = target.Start()!)
         {
             _ = target.Loaded!.GameplayRandom.PrimaryCode("test-different-position");
-            Throws<InvalidDataException>(() => SinglePlayerReplay.Run(tape, replayed, ReplayInitialization, _ => target.Storage));
+            Throws<InvalidDataException>(() => SinglePlayerReplay.Run(tape, replayed, ReplayOwnerInitialization, _ => target.Storage));
         }
         using (var target = new GeneratedOwnerFixture())
         using (var replayed = target.Start()!)
@@ -96,12 +96,12 @@ public static partial class FoundationSuite
                 Frames = new(tape.Frames.Select((frame, index) => index == 0
                 ? frame with { After = frame.After with { CommandsSha256 = ReplayScript } } : frame))
             };
-            Throws<InvalidDataException>(() => SinglePlayerReplay.Run(changed, replayed, ReplayInitialization, _ => target.Storage));
+            Throws<InvalidDataException>(() => SinglePlayerReplay.Run(changed, replayed, ReplayOwnerInitialization, _ => target.Storage));
         }
         using (var target = new GeneratedOwnerFixture())
         using (var replayed = target.Start()!)
         {
-            var bounded = replayed.BeginReplayRecording(ReplayInitialization, ReplayScript, maximumFrames: 1);
+            var bounded = replayed.BeginReplayRecording(ReplayOwnerInitialization, ReplayScript, maximumFrames: 1);
             Equal(CommandStatus.Completed, OwnedCommand(replayed, SinglePlayerSession.Advance).Status);
             Throws<InvalidOperationException>(() => bounded.Capture());
             Equal(true, replayed.NeedsInput); // Logging failure did not stop gameplay.
@@ -110,9 +110,9 @@ public static partial class FoundationSuite
         using (var replayed = target.Start()!)
         {
             var auxiliary = replayed.Bind(ControllerKind.Automation);
-            Throws<InvalidOperationException>(() => replayed.BeginReplayRecording(ReplayInitialization, ReplayScript));
+            Throws<InvalidOperationException>(() => replayed.BeginReplayRecording(ReplayOwnerInitialization, ReplayScript));
             replayed.Revoke(auxiliary.Identity);
-            Throws<InvalidOperationException>(() => replayed.BeginReplayRecording(ReplayInitialization, ReplayScript));
+            Throws<InvalidOperationException>(() => replayed.BeginReplayRecording(ReplayOwnerInitialization, ReplayScript));
         }
     }
 
@@ -123,19 +123,19 @@ public static partial class FoundationSuite
             using var late = new GeneratedOwnerFixture(); using var owner = late.Start()!;
             if (save) Equal(CoreSaveStatus.Success, owner.SaveClassic("before-recording.SAV", late.Storage));
             else owner.RequestStop();
-            Throws<InvalidOperationException>(() => owner.BeginReplayRecording(ReplayInitialization, ReplayScript));
+            Throws<InvalidOperationException>(() => owner.BeginReplayRecording(ReplayOwnerInitialization, ReplayScript));
         }
         using var source = new GeneratedOwnerFixture(); using var game = source.Start()!;
-        var recorder = game.BeginReplayRecording(ReplayInitialization, ReplayScript);
+        var recorder = game.BeginReplayRecording(ReplayOwnerInitialization, ReplayScript);
         OwnedCommand(game, SinglePlayerSession.Advance);
         var unavailable = new CallbackStorage { ReplaceFile = _ => null };
         Equal(CoreSaveStatus.Output, game.SaveClassic("failed.SAV", unavailable));
-        var tape = recorder.Capture();
+        var tape = RoundTripOwnerTape(recorder.Capture());
         using var target = new GeneratedOwnerFixture(); using var replayed = target.Start()!;
-        SinglePlayerReplay.Run(tape, replayed, ReplayInitialization, _ => unavailable);
+        SinglePlayerReplay.Run(tape, replayed, ReplayOwnerInitialization, _ => unavailable);
         // A failure cannot be silently replayed as a successful save.
         using var wrong = new GeneratedOwnerFixture(); using var wrongGame = wrong.Start()!;
-        Throws<InvalidDataException>(() => SinglePlayerReplay.Run(tape, wrongGame, ReplayInitialization, _ => wrong.Storage));
+        Throws<InvalidDataException>(() => SinglePlayerReplay.Run(tape, wrongGame, ReplayOwnerInitialization, _ => wrong.Storage));
         source.FailStorage = true;
         Throws<IOException>(() => game.SaveClassic("throw.SAV", source.Storage));
         Throws<InvalidOperationException>(() => recorder.Capture());

@@ -4,27 +4,6 @@ using OpenCiv2.IO;
 
 namespace OpenCiv2.Session;
 
-/// <summary>Owner-side replay inputs, including controller lifetime and persistence. These
-/// are not script capabilities or classic file fields.</summary>
-public abstract record SinglePlayerReplayInput
-{
-    private protected SinglePlayerReplayInput() { }
-    public sealed record Command(ControllerId? Controller, LocalReplayStep Step) : SinglePlayerReplayInput;
-    public sealed record Bind(ControllerId Controller, ControllerKind Kind) : SinglePlayerReplayInput;
-    public sealed record Revoke(ControllerId Controller) : SinglePlayerReplayInput;
-    public sealed record Save(string Path, CoreSaveStatus Status, string? AttemptedSha256) : SinglePlayerReplayInput;
-    public sealed record Stop : SinglePlayerReplayInput;
-}
-
-/// <summary>Execution audit, not a restorable world checkpoint. Initial content/setup/storage
-/// must be reconstructed by the owner from the initialization manifest bound by the tape.</summary>
-public sealed record SinglePlayerReplayBoundary(ulong Session, byte Observer, ulong Revision,
-    ulong NextCommand, ulong NextInteraction, ulong NextController, string GameplaySha256,
-    string PresentationSha256, string CommandsSha256, bool Ready, bool NeedsInput, bool Stopped, long CompletedRounds);
-public sealed record SinglePlayerReplayFrame(SinglePlayerReplayInput Input, SinglePlayerReplayBoundary After);
-public sealed record SinglePlayerReplayTape(string InitializationSha256, string ScriptSha256,
-    SinglePlayerReplayBoundary Initial, OwnedList<SinglePlayerReplayFrame> Frames);
-
 /// <summary>Replays an already reconstructed generated/loaded game. The caller verifies and
 /// supplies the complete initialization manifest, isolated external services and storage.
 /// No script executes; deadlines use recorded decisions. The caller owns the game lifetime.</summary>

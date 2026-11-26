@@ -554,7 +554,7 @@ M5, with desktop network qualification in M6. Current API 1 already has bounded
 player commands, production events/choices and interaction replies, including text.
 The optional desktop launcher attaches tasks to generated/loaded full sessions,
 including the production policy's current owned-city choices and normal commands.
-General-session replay remains open (the existing recorder is Alder Valley only).
+Desktop replay launch remains open (the existing launcher records Alder Valley only).
 Current player observations are bound to Lua with 32-row pages, exact revisions,
 filtered map facts, private notice cursors and explicit city/advisor report reads.
 Player-authored message/choice dialogs now use Session interactions with bounded
@@ -562,8 +562,10 @@ content, typed outcomes, text input, deadlines/defaults, and host-side waiting.
 The same example runs headlessly and through native desktop input. Authored-game
 replay includes replies and timeout decisions. A full-session owner API now journals
 and replays commands, controller lifetimes, saves and stop requests on separately
-reconstructed generated/loaded games. Desktop initialization manifests, full-session
-file encoding/launch, replacement sessions and scenario bindings remain open.
+reconstructed generated/loaded games. A bounded binary codec now binds canonical
+initialization metadata and round-trips those owner journals. Desktop initialization
+capture, full-session replay launch, replacement sessions and scenario bindings
+remain open.
 
 - Extend the optional `OpenCiv2.Automation` integration; pin the Lua-CSharp
   runtime and binding API for native/WASM through central NuGet versions and locks. Keep

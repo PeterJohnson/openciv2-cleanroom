@@ -745,8 +745,11 @@ actual controller identity, binding/revocation, stop and attempted-save events.
 it never reconstructs prior random draws on the live lane. `ReplaySaveStorage`
 observes the existing output calls. `SinglePlayerReplay.Run` drives a separately
 reconstructed owner with supplied isolated services and a fixed dialog clock.
-Its current tape is an in-memory owner API; desktop manifest/file integration is
-still required. The journal is not a general serialization of world state.
+The immutable tape and initialization records live in Contracts; Formats owns
+`SinglePlayerReplayCodec` and its bounded [version 1 binary format](replay-format.md).
+It binds a canonical initialization manifest, but desktop capture and profile-specific
+reconstruction/launcher integration are still required. The journal is not a general
+serialization of world state.
 
 The optional launcher can record local inputs as a separate replay journal.
 `LocalReplayRecorder` observes the existing command and file boundaries.

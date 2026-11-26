@@ -1949,4 +1949,11 @@ a human/AI round, command retirement, revocation while a prompt is pending, F06/
 loaded-event/deletion completion, stop requests, changed identity/RNG/audit rejection,
 pending/late capture rejection, bounded recording failure and storage failure.
 Initialization hashes here label authored fixtures; no original-game or desktop
-manifest/file qualification is implied. The new owner API is an in-memory journal.
+capture qualification is implied. These cases now encode/decode their journals through
+`SinglePlayerReplayCodec` before replay on the independent owner. Four additional
+codec groups cover exact full-width IDs and UTF-16 values, rejected target/argument
+values, canonical manifest ordering and identity changes, damaged and rehashed
+malformed input, unsupported versions/variants, trailing bytes, text/frame/manifest
+limits, documents above 16 MiB and aggregate decoded-object limits. The codec has
+no filesystem access. Desktop initialization capture and replay launch remain open;
+[the format contract](../replay-format.md) defines this native envelope.

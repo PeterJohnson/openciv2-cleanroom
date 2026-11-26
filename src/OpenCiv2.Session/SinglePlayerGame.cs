@@ -169,7 +169,12 @@ public sealed partial class SinglePlayerGame : IDisposable
         try
         {
             var result = ClassicGameFiles.Save(runtime, files, path, false, observed);
-            recorder.Record(new SinglePlayerReplayInput.Save(path, result, observed.AttemptedSha256()));
+            recorder.Record(new SinglePlayerReplayInput.Save(path, result switch
+            {
+                CoreSaveStatus.Success => ReplaySaveStatus.Success,
+                CoreSaveStatus.Output => ReplaySaveStatus.Output,
+                _ => throw new InvalidOperationException("Unknown replay save status.")
+            }, observed.AttemptedSha256()));
             return result;
         }
         catch { recorder.Invalidate(); throw; }
