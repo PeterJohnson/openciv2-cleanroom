@@ -8,7 +8,7 @@ historical receipts; an old paragraph saying a later-implemented join is missing
 is not a current task by itself.
 
 The initial source inventory was inspected at `78a1417`; the G05–G07 review below
-uses `6225eef`; the G08–G10/G12 review uses `3e30e41` and the same current
+uses `6225eef`; the G08–G10/G12 review uses `3e30e41` and the same
 2,079-group foundation report. A passing case proves its stated
 boundary, not every condition of its owning specification. Native runs are
 listed separately from shared service/session cases. None of these results is
@@ -98,7 +98,7 @@ not replacement gameplay results in the cited parent integrations.
 | G07 meltdown and failure distinction | `CityMeltdownActualBlast` joins W05 to the actual U07 damage-only operation: SDI does not prevent meltdown, units survive, population/pollution change and nuclear-war diplomacy is absent. `CityMeltdownGates`, `CityMeltdownSampling`, `CityMeltdownScenarioAutoplay` and `CityMeltdownRestoredMood` check eligibility, difficulty laws and prior mood effects. `CityPollutionCosmeticFailures`/`CityPollutionRequiredFailures` and `NuclearNestedLifecycleAndFailures` distinguish harmless presentation failures from committed prefixes and retained nested elimination. `NuclearSessionIncidentPrivacy` checks the correct human recipient. |
 
 All 45 enumerated review cases are registered and passed in
-`build/test-results/m4-retained-native.json`; its 1,032 compiled inputs still match
+`build/test-results/m4-retained-native.json`; its 1,032 compiled inputs matched
 the reviewed sources. The audit receipt `build/test-results/m4-integration-audit.json`
 records the method → registered-case → file mapping and the foundation report hash.
 The audit receipt's SHA-256 is
@@ -128,7 +128,7 @@ require every controlled branch to be repeated through native mouse input.
 | G12 reports, failure and later state | `PendingOutcomeContinuations` re-reads live reason/year/mode after report children and covers Hall failure. `PendingOutcomePresentations`, `EndGameReportOrder`, `ExplicitRetirementFailureAndFlags` and `ObjectiveScoringAndPerspective` check meaningful outcome text, report order, objectives, scoring/quit flags and failure behavior. `LoadedOwnerSpaceshipHallFailure` verifies the failed Hall tail through the full owner and replay. `OutcomePresentationOperation` explicitly reports unavailable ending artwork/narrative while preserving required information and completion; these tests qualify that fallback profile, not authored media playback. Broader authored media remains M5 in the implementation plan. |
 
 The audit receipt `build/test-results/m4-economy-world-audit.json` binds 61 reviewed
-registered cases to the current passing foundation report and 1,032 compiled inputs.
+registered cases to that passing foundation report and 1,032 compiled inputs.
 Its SHA-256 is `c4591205f393a035246bb0d23fb55143a1c0efdcc81bfdb0eacd3a1a8a6cd437`.
 This is a review index, not a new test run or original-game evidence.
 No new unresolved contract was found. The existing G08 mapping and deferred P07
@@ -185,6 +185,22 @@ in the plan's M5 scope.
    retained-state review must reconcile other workspaces with their real consumers
    and existing owner cases. The observer-filtered `SinglePlayerSnapshot` and this
    deliberately selected test projection are not full-engine checkpoints.
+   The next increment also compares copied city calculation results, cached mood,
+   terrain-job inputs and human wonder minimum/maximum summaries. C03's cached
+   calculation reads the retained mood; A03 `CityTerrainGoals.Publish` reads the
+   retained job; A02 wonder choice and C06 purchase budgets read the F04 summary.
+   `CityFullCalculationAndCachedState`, `CityTerrainCalculationAndBoundary` and
+   `HumanWonderSummaryRetention` separately establish these dependencies with
+   controlled values. Generated replay checks them after every command on both
+   topologies, requires nonempty city yields, and checks that stopped-session
+   rejection preserves them. Arrays are copied so later city passes cannot change
+   previous observations. This extends observation coverage without changing
+   gameplay or claiming original-game equivalence.
+   `build/test-results/m4-city-snapshot-native.json` passes all 2,079 groups
+   (SHA-256 `0d1a6babb6ee93cdd7e1ae305f9a30afe75f729769ad3a0e8cc3d47607477001`),
+   with all 1,032 compiled inputs verified. Root build and formatting verification
+   pass; the native suite passes 2,114 tests with its two existing platform/device
+   skips. The earlier case-review receipts retain their original source bindings.
 4. **Matrix closeout:** G01, G05–G10 and G12 case reviews are recorded above,
    with their explicit contract/evidence limits. Complete G04 retained-state and
    G11 policy/variant review.

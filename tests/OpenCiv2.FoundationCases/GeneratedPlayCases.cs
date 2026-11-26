@@ -255,6 +255,7 @@ public static partial class FoundationSuite
             Equal(true, first.Replies.Count > 0);
             Equal(true, checkpoints.Any(c => c.Paths.CachedGoal.HasValue && c.Paths.Costs.Any(cost => cost != 0)));
             Equal(true, checkpoints.Any(c => c.Production.SavedStock > 0));
+            Equal(true, checkpoints.Any(c => c.City.Totals.Any(total => total > 0)));
             // Replay exact emitted commands/replies with additional complete observation
             // reads between steps. No human policy runs in this second driver.
             using var replay = new GeneratedPlayFixture(flat) { ObserveBetweenSteps = true };
@@ -281,8 +282,24 @@ public static partial class FoundationSuite
     private sealed record GeneratedProductionSnapshot(ProductionCategory SavedCategory,
         int SavedStock, int? CompletedImprovement, bool CivilizationTurnInProgress,
         CivilizationArray<WonderArray<WonderNoticeStatus>> WonderNotices);
+    // C03's cached path reads Mood without recalculation; A03 consumes retained jobs,
+    // and city/report children consume these full-width results before narrowing.
+    // Copy arrays so later city passes cannot mutate an earlier checkpoint.
+    private sealed record GeneratedCitySnapshot(CitySlot? SelectedCity, int Happy, int Unhappy,
+        OwnedList<TileAvailability> Availability, OwnedList<int> TileYield, OwnedList<int> Totals,
+        int Unassigned, int SpecialistCount, bool WorkersOverflow,
+        int SupportedSettlers, int SettlerFood, int ShieldSupport,
+        bool Processing, bool Reallocating, bool ApplyYield, bool JobFound,
+        int JobPriority, MapPoint JobPosition, int FoodRows, int ShieldRows,
+        int SupportedUnits, int AggressiveUnits, int HomeAttackUnits,
+        CitySlot? CapitalCity, CitySlot? FoodPartner, int CapitalDistance, int CapitalLink,
+        int FoodOut, int FoodIn, int PollutionDivisor, int PopulationFactor,
+        int Pollution, int ShieldWaste, int TradeCorruption, OwnedList<int> RouteTrade,
+        int Luxury, int Science, int Tax, int BuildingContent, int ExcessUnhappy, int MartialLaw,
+        OwnedList<byte> HistoryHappy, OwnedList<byte> HistoryUnhappy, OwnedList<byte> HistoryExcess);
     private sealed record GeneratedContinuationSnapshot(OwnedList<byte> ClassicSave,
         GeneratedPathSnapshot Paths, GeneratedProductionSnapshot Production,
+        GeneratedCitySnapshot City, Fixed4<int> HumanWonderMinimum, Fixed4<int> HumanWonderMaximum,
         CivilizationArray<int> UnitTotals, EndReason PendingEndReason, int SpaceshipWinner,
         bool TurnLoopActive, bool PlayerPhaseActive, bool UnitMovementActive,
         MovementMode MovementMode, uint NextUnit, uint NextCity,
@@ -292,12 +309,26 @@ public static partial class FoundationSuite
     {
         var paths = f.World.Paths;
         var production = f.World.Production;
+        var city = f.World.Calculation;
+        var mood = f.World.Mood;
         return new(new(f.Save()),
             new(paths.CachedGoal, paths.Goal, paths.CoarseStart, paths.GridCenter,
                 paths.SelectedUnitType, paths.ResultCost, paths.Owner, paths.UniformCost,
                 paths.RoadsOnly, new(paths.Costs)),
             new(production.SavedCategory, production.SavedStock, production.CompletedImprovement,
                 production.CivilizationTurnInProgress, production.WonderNotices),
+            new(mood.City, mood.Happy, mood.Unhappy, new(city.Availability), new(city.TileYield),
+                new(city.Totals), city.Unassigned, city.SpecialistCount, city.WorkersOverflow,
+                city.SupportedSettlers, city.SettlerFood, city.ShieldSupport,
+                city.Processing, city.Reallocating, city.ApplyYield, city.JobFound,
+                city.JobPriority, city.JobPosition, city.FoodRows, city.ShieldRows,
+                city.SupportedUnits, city.AggressiveUnits, city.HomeAttackUnits,
+                city.CapitalCity, city.FoodPartner, city.CapitalDistance, city.CapitalLink,
+                city.FoodOut, city.FoodIn, city.PollutionDivisor, city.PopulationFactor,
+                city.Pollution, city.ShieldWaste, city.TradeCorruption, new(city.RouteTrade),
+                city.Luxury, city.Science, city.Tax, city.BuildingContent, city.ExcessUnhappy, city.MartialLaw,
+                new(city.HistoryHappy), new(city.HistoryUnhappy), new(city.HistoryExcess)),
+            f.World.HumanWonders.Minimum, f.World.HumanWonders.Maximum,
             f.World.UnitTotals, f.World.PendingEndReason, f.World.SpaceshipWinner,
             f.World.TurnLoopActive, f.World.PlayerPhaseActive, f.World.UnitMovementActive,
             f.World.MovementMode, f.Runtime.Process.Tokens.NextUnit, f.Runtime.Process.Tokens.NextCity,
