@@ -291,6 +291,15 @@ autosave. It retains private decisions, continues required tails after reported
 presentation failures, and clears its processing flag on completion/disposal.
 `SinglePlayerCityTurns.Spaceship` shares production’s actual construction service
 with the later ship status/launch interaction.
+`SinglePlayerRoundHost` retains F04's outer single-player loop across command
+segments. It joins actual global/outcome/scenario entry, civilization upkeep,
+human notices and human/AI movement. Input and round boundaries release command
+ownership while preserving the world pin; ordinary player commands run between
+input segments. It owns live civilization/resume admission, local view and timer
+preparation, casualty-report snapshots, resume clearing, fallback movement and
+explicit stop gates. `SinglePlayerRoundEffects` supplies presentation only.
+The general desktop profile still needs to bind its commands and presentation
+and qualify generated games.
 
 `BuildingMaintenance` owns C08's quote and ordered payment/forced-loss pass.
 The desktop city turn calls it through `CityHumanMaintenance` after research and

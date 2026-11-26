@@ -16,7 +16,7 @@ public static partial class FoundationSuite
     private sealed class UnitExecutionFixture : ITerrainWorkEffects, ICityFoundingEffects,
         IBarbarianOrderEffects, IBarbarianRansomEffects, ISettlerPopulationEffects, IHumanMovementPhaseEffects
     {
-        public GameplayFixture F { get; } = new();
+        public GameplayFixture F { get; }
         public RevelationFixture Data => F.Data;
         public GameState World => F.World;
         public SinglePlayerUnitExecution Services { get; }
@@ -26,8 +26,9 @@ public static partial class FoundationSuite
         public bool FailCursor, FailFocus;
         public int CursorRedraws;
         public CitySlot? CityToRefresh => null;
-        public UnitExecutionFixture()
+        public UnitExecutionFixture(GameplayFixture? game = null)
         {
+            F = game ?? new();
             Text.Files["scenario/CITY.TXT"] = "@BARBARIANS\n1\nSelected ransom message\n";
             Services = new(World, Data.Process, F.F.Life.Random, F.Services, GameplayContent.Builtin.Values.Calendar,
                 new ClassicRansomText(Text.Reader()), new(this, this, this, this, this, this,

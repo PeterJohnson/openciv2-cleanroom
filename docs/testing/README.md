@@ -41,6 +41,15 @@ population acknowledgment, report fallback, presentation/save failures and dispo
 Upkeep admission remains the round scheduler’s responsibility; these checks do
 not establish full generated rounds or desktop game acceptance.
 
+Shared round cases now join that upkeep with actual global/outcome/scenario entry
+and human/AI movement. They cover ascending live eligibility, barbarian-first
+order, repeated rounds, ordinary and scenario-style resume, dead resume targets,
+local view/timer preparation, private tutorial decisions and real player commands
+between input segments. Casualty snapshots, required tails after presentation
+failure, inactive fallback, stop gates and disposal retain their distinct prefixes.
+These are specification-derived composition checks; complete generated games and
+general desktop command/presentation acceptance remain open.
+
 P07 embassy cases execute actual A08 appraisal, preserving directed stored
 attitudes, nuclear/incident/mercenary effects, aggression-counter boundaries,
 retained declarations and reached government changes. Immutable report facts

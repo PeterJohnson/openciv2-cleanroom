@@ -9098,3 +9098,53 @@ are unchanged; no browser or cross-platform execution is claimed.
 | --- | --- |
 | `m4-shared-civilization-upkeep-native.json` | `e2442e59204448db01867d75eb0cf245770a3893ac0de16ac2efd69587cce088` |
 | `m4-shared-civilization-upkeep-identity.json` | `25cc139c2715f821883b4f6dcaad4ac9583d7f9b9669002a29dae08b06659461` |
+
+## Retain complete single-player rounds across command segments
+
+`SinglePlayerRoundHost` joins F04 §3's outer loop to actual global advancement,
+retirement/outcome handling, the four scenario trigger passes, complete shared
+civilization upkeep, human turn notices and human/AI unit execution. It scans
+living slots in ascending order, including barbarians, and rereads human control
+after upkeep. Runtime and saved resume fields clear after ordinary movement;
+ordinary mid-turn loads skip only the first eligible upkeep, while scenario-style
+resume processes events and that upkeep without another global advance.
+
+Human input and completed rounds release command ownership while the host retains
+its place and world pin. Actual player commands can run between input segments.
+Local view preparation preserves the selected input civilization and signed
+millisecond-to-second timer conversion. Casualty reporting advances the local
+reported count before publishing an owned history snapshot. The no-human-movement
+fallback and explicit session-stop gates retain their F04 ordering. Timer stop
+uses non-finalizing semantics; session teardown remains a separate caller action.
+
+Required child tails continue after reported presentation failures, and abandoned
+segments dispose their children and release world pins without completing upkeep
+or clearing a suspended resume prefix. Joining AI movement exposed a Session
+adapter that discarded its core presentation failures; it now returns those
+failures after the actual passes finish.
+
+Seven specification-derived joined groups cover repeated global rounds,
+barbarian-first order, ordinary and scenario resume, a dead resume target, live
+eligibility after player input, timer conversion, casualty snapshots, inactive
+fallback, ordinary movement stop, failure and disposal. A private resumed tutorial
+waits for its actual recipient, then releases the command lane for fortification
+and continues the retained round. The scenario-resume case retains actual S02 text
+before the civilization scan and completes all four selected trigger passes.
+
+These are actual-service composition checks, not complete generated-game or
+original-game evidence. General desktop command/presentation binding, generated
+human/AI games and the remaining M4 acceptance work are still open. P07's deferred
+Foreign Minister option mapping is unchanged. Browser, cross-platform and network
+execution remain deferred. M4 remains active.
+
+Root/App formatting and verification passed. Both Release builds completed with
+zero warnings/errors. Native tests passed **1984/1986**, with the two existing
+platform/audio skips. All **1949 shared groups** passed across **225 coverage
+families**; compiled identity verified **970 inputs**. The 43-project graph,
+eight identity tests and three coverage tests passed. Lua and widget sources
+are unchanged; no browser or cross-platform execution is claimed.
+
+| Receipt under `build/test-results/` | SHA-256 |
+| --- | --- |
+| `m4-shared-round-scheduler-native.json` | `28182968dfcc6be73e3a527a083470f3a93150c1a97ef4cab3a5e7f6978245ab` |
+| `m4-shared-round-scheduler-identity.json` | `792c400cca218063e57e80121542710f867014145785aba1211e4257fa909606` |

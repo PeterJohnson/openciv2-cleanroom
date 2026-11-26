@@ -225,6 +225,15 @@ gates, retained Library/elimination decisions and failure/disposal boundaries.
 The shared composition runs in the authored desktop turn; complete upkeep and
 generated-game acceptance remain open.
 
+The `single-player-round-scheduler` family covers the [retained F04 loop](../../src/OpenCiv2.Session/SinglePlayerRoundHost.cs)
+over actual global/outcome/events, complete civilization upkeep and human/AI unit
+execution. Its [joined cases](../../tests/OpenCiv2.FoundationCases/SinglePlayerRoundCases.cs)
+exercise repeated rounds, resume modes, live eligibility, private notices, real
+commands between input segments, casualty snapshots and stop/failure/disposal
+boundaries. A pinned world survives command completion at input and round
+boundaries. General desktop presentation/command binding and complete generated
+human/AI games remain open; these checks do not establish original-game parity.
+
 The `civilization-autosave-boundary` family covers [F04 autosave](../../src/OpenCiv2.Session/ClassicAutosave.cs)
 through the ordinary F06 writer. [Shared cases](../../tests/OpenCiv2.FoundationCases/AutosaveCases.cs)
 exercise rotation, byte names, local gating, failure prefixes, command ownership,

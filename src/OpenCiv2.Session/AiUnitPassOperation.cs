@@ -39,7 +39,8 @@ public sealed class AiUnitPassOperation(AiUnitPasses.Operation operation, Func<i
             if (!operation.Completed)
             { context.Publish(); return new(CommandStatus.Pending) { ReadyToContinue = true }; }
             context.Effect("ai.unit-passes.completed", new([]));
-            return completed = new();
+            return completed = operation.PresentationFailures.Count == 0 ? new()
+                : new(CommandStatus.Failed, Code: "ai_unit_pass_presentation_failed");
         }
         catch { faulted = true; operation.Dispose(); context.Publish(); throw; }
     }

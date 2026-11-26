@@ -14,7 +14,8 @@ public static partial class FoundationSuite
     {
         public List<string> Calls { get; } = [];
         public string? Fail;
-        public void Focus(UnitTarget unit, MapPoint position, int owner) { Call("focus"); Equal(1, owner); }
+        public int ExpectedOwner = 1;
+        public void Focus(UnitTarget unit, MapPoint position, int owner) { Call("focus"); Equal(ExpectedOwner, owner); }
         public void FlushInput() => Call("flush");
         public void RedrawMaps() => Call("empty");
         private void Call(string name) { Calls.Add(name); if (Fail == name) { throw new IOException(name); } }

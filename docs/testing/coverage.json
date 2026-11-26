@@ -6811,6 +6811,34 @@
         "F04.shared-upkeep-private-finance",
         "F04.shared-upkeep-spaceship"
       ]
+    },
+    {
+      "id": "single-player-round-scheduler",
+      "contract": "F04 \u00a7\u00a72\u20133 complete single-player round scheduling with actual global, upkeep, human and AI movement children",
+      "publicSurface": "SinglePlayerRoundHost.BeginSegment/RequestStop/NeedsInput/CompletedRounds; SinglePlayerRoundEffects; HumanTurnView; LocalCasualtyNotice",
+      "review": "The retained host releases command ownership at human input and round boundaries while pinning the world. It uses actual global/outcome/scenario entry, complete civilization upkeep, human notices and human/AI movement. Resume admission, ascending live eligibility, local view/timer preparation, casualty reporting, runtime/saved resume clearing, fallback movement and explicit stop gates follow F04. Required tails retain reported presentation failures, including AI cursor failure. Joined specification-derived cases cover repeated rounds, barbarian-first order, dead resume targets, live eligibility between input segments, retained private tutorial decisions, real player orders, casualty snapshots, failure and disposal. General desktop command/presentation binding, complete generated human/AI games and original-game evidence remain open. Browser/cross-platform execution is deferred.",
+      "status": "partial",
+      "sources": [
+        "src/OpenCiv2.Session/AiUnitPassOperation.cs",
+        "src/OpenCiv2.Session/HumanMovementPhaseHost.cs",
+        "src/OpenCiv2.Session/HumanTurnNoticesOperation.cs",
+        "src/OpenCiv2.Session/SinglePlayerCivilizationTurns.cs",
+        "src/OpenCiv2.Session/SinglePlayerRoundHost.cs",
+        "src/OpenCiv2.Session/SinglePlayerTurnEntryOperation.cs",
+        "src/OpenCiv2.Session/SinglePlayerUnitExecution.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.FoundationCases/SinglePlayerRoundCases.cs"
+      ],
+      "sharedGroups": [
+        "F04.shared-round-failure-dispose",
+        "F04.shared-round-fallback-stop",
+        "F04.shared-round-global-repeat",
+        "F04.shared-round-live-eligibility",
+        "F04.shared-round-reprocess-events",
+        "F04.shared-round-resume",
+        "F04.shared-round-session-commands"
+      ]
     }
   ]
 }
