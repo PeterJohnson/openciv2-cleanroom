@@ -308,6 +308,11 @@ spaceship part selection stays in the retained operation. `UnitCompletionNotice`
 retains the producing city's owner/name through final-settler removal, avoiding
 later reads from a reused slot. Shared city production withholds private unit/city
 effect identities from another command initiator.
+`SinglePlayerGameplayPresentation.Turns` binds border, uprising, warming,
+observed war and casualty information through scoped recipient notices. Its
+civilization and round factories retain required view, timer, history and storage
+ports while supplying the shared informational behavior. Core retains disclosure
+gates; the presenter does not infer recipients from command ownership.
 
 `BuildingMaintenance` owns C08's quote and ordered payment/forced-loss pass.
 The desktop city turn calls it through `CityHumanMaintenance` after research and

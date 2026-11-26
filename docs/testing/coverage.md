@@ -241,6 +241,13 @@ famine/removal, failed upkeep notices and completed-unit facts after city deleti
 are checked separately from desktop graphical acceptance. Foreign production
 does not expose its private entity identities in the initiator's command effects.
 
+The `single-player-turn-presentation` family binds [shared turn information](../../src/OpenCiv2.Session/SinglePlayerTurnPresentation.cs)
+to recipient-scoped notices and required host view/timer/history ports. Actual
+warming, uprising, border withdrawal, diplomacy and round cases check disclosure,
+custom names, failure prefixes and AI upkeep after a failed casualty history view.
+See [TurnPresentationCases.cs](../../tests/OpenCiv2.FoundationCases/TurnPresentationCases.cs).
+General desktop binding and complete generated games remain open.
+
 The `civilization-autosave-boundary` family covers [F04 autosave](../../src/OpenCiv2.Session/ClassicAutosave.cs)
 through the ordinary F06 writer. [Shared cases](../../tests/OpenCiv2.FoundationCases/AutosaveCases.cs)
 exercise rotation, byte names, local gating, failure prefixes, command ownership,

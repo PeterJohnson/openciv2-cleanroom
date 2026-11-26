@@ -58,6 +58,14 @@ prefixes on notice failure, real spaceship part replies, and completion facts
 after final-settler city removal and later slot reuse. Native graphical binding
 and generated-game acceptance remain open.
 
+Turn-presentation cases use actual warming, barbarian spawning, border withdrawal,
+AI diplomacy and round scheduling. They distinguish recipients from viewers and
+command initiators, preserve custom civilization/city names, and exercise Core
+disclosure gates. Notice failures preserve terrain transformation, spawned units
+and completed withdrawal; history failure still allows AI upkeep and the round
+tail after the local casualty count advances. General desktop binding and full
+generated-game acceptance remain open.
+
 P07 embassy cases execute actual A08 appraisal, preserving directed stored
 attitudes, nuclear/incident/mercenary effects, aggression-counter boundaries,
 retained declarations and reached government changes. Immutable report facts

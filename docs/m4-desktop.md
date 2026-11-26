@@ -9190,3 +9190,37 @@ changed; browser and cross-platform execution remain deferred.
 | --- | --- |
 | `m4-shared-city-presentation-native.json` | `9a90ccb77d7d8ff0599690ac30e2a007bc545268c983bbdb148e7bcdd2a0fe85` |
 | `m4-shared-city-presentation-identity.json` | `5bd5626de877223581a424a35c44d808128f7c66531d98e8ad5de702739f9659` |
+
+## Bind shared civilization and global-turn information
+
+`SinglePlayerGameplayPresentation.Turns` supplies the concrete turn presenter.
+Border and uprising notices retain their explicit recipients; warming and observed
+AI war announcements use the viewer, independently of the command initiator.
+Civilization and round factories bind those notices while retaining required host
+ports for views, timers, casualty history, spaceship windows and optional autosave.
+Gameplay admission and disclosure gates remain in Core.
+
+Five shared groups exercise actual warming, barbarian creation, border withdrawal,
+AI stale-contact diplomacy and round scheduling. They verify custom names and
+recipient privacy, suppression for undisclosed uprisings and autoplay, terrain
+transformation and spawned-unit retention on cosmetic notice failure, and the
+withdrawal prefix before a required notice failure. The scheduler case publishes
+the local casualty count and immutable history before AI upkeep; a failed history
+view still allows upkeep and the round tail to finish.
+
+These are specification-derived integration checks. General desktop binding,
+complete generated human/AI games and the remaining M4 acceptance work remain
+open. P07's Foreign Minister option mapping stays an explicitly deferred contract
+question. Browser and cross-platform work remain deferred; M4 remains active.
+
+Root/App formatting and verification passed, and both Release builds completed
+with zero warnings/errors. Native tests passed **1994/1996**, with the two existing
+platform/audio skips. All **1959 shared groups** passed across **227 coverage
+families**; compiled identity verified **974 inputs**. The 43-project graph,
+eight identity tests and three coverage tests passed. No Lua or widget behavior
+changed; browser and cross-platform execution remain deferred.
+
+| Receipt under `build/test-results/` | SHA-256 |
+| --- | --- |
+| `m4-shared-turn-presentation-native.json` | `04b6a01c47238ea45361e9717f5ad1de478f9cc00379b623ccc85d70fda3fea5` |
+| `m4-shared-turn-presentation-identity.json` | `390953407385259ced49a836dd9047a50be1bb68b6d113949eeb654577eac6aa` |

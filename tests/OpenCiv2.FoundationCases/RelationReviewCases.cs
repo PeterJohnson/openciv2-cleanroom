@@ -22,7 +22,7 @@ public static partial class FoundationSuite
         public List<int> Maps { get; } = [];
         public BorderNoticeKind? FailNotice;
         public bool FailRedraw;
-        public ReviewFixture(List<Choice>? choices = null, RevelationFixture? data = null)
+        public ReviewFixture(List<Choice>? choices = null, RevelationFixture? data = null, IRelationReviewEffects? presentation = null)
         {
             Aid = new(choices, data);
             var w = World;
@@ -37,7 +37,7 @@ public static partial class FoundationSuite
                 _ => throw new InvalidOperationException("Unexpected rates"), _ => { });
             var stance = new DiplomaticStance(w, Data.Process.Rules, new(w, Data.Process.Rules, government, Aid.Random));
             Review = new(w, Data.Process.Rules, Aid.Random, new(w, Data.Rules, Data.Stacks), stance,
-                Aid.Emissaries, Data.Stacks, government, War(Data, Aid.WarEffects, Aid.Random), this);
+                Aid.Emissaries, Data.Stacks, government, War(Data, Aid.WarEffects, Aid.Random), presentation ?? this);
         }
         public void Intruder(bool repeated = false)
         {

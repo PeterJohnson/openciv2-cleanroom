@@ -17,7 +17,7 @@ public static partial class FoundationSuite
             .. size > 1 ? new[] { SpawnDraw("size", size, count) } : [], SpawnDraw("mounted", 3, mounted)];
     private sealed class SpawnFixture : IBarbarianSpawningEffects
     {
-        public RevelationFixture Data { get; } = new();
+        public RevelationFixture Data { get; }
         public GameState World => Data.World;
         public EliminationFixture Life { get; }
         public GameplayRandom Random => Life.Random;
@@ -25,8 +25,10 @@ public static partial class FoundationSuite
         public List<BarbarianUprisingNotice> Notices { get; } = [];
         public List<MapPoint> Draws { get; } = [];
         public bool FailPresentation;
-        public SpawnFixture(List<Choice> choices, IReadOnlyDictionary<int, CivilizationSet>? backing = null)
+        public SpawnFixture(List<Choice> choices, IReadOnlyDictionary<int, CivilizationSet>? backing = null,
+            RevelationFixture? data = null, IBarbarianSpawningEffects? presentation = null)
         {
+            Data = data ?? new();
             Life = new(choices, Data);
             var incidents = new IncidentFixture(Random, Data);
             World.Globals.Turn = 30; World.Globals.Difficulty = Difficulty.Deity;
@@ -40,7 +42,7 @@ public static partial class FoundationSuite
             foreach (int i in new[] { 32, 33, 35 }) { Data.Rules.Units[i] = Data.Rules.Units[i] with { Domain = RuleDomain.Sea }; }
             Data.Rules.Units[22] = Data.Rules.Units[22] with { Prerequisite = (AdvanceReference)AdvanceIds.MobileWarfare };
             Spawning = new(World, Data.Rules, Random, new(World, Data.Process, Data.Stacks, Data), Data.Stacks,
-                Life.Loss, Life.Elimination, incidents.Incidents, this, backing);
+                Life.Loss, Life.Elimination, incidents.Incidents, presentation ?? this, backing);
         }
         public void City(int size = 8, MapPoint? position = null)
         {

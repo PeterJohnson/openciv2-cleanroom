@@ -20,8 +20,10 @@ public static partial class FoundationSuite
         public DiplomacyTurn Service { get; }
         public List<BorderNotice> Borders { get; } = [];
         public int WarEnds;
-        public ContactTurnFixture(List<Choice>? extra = null, RevelationFixture? data = null)
+        private readonly Action<int, int>? warEnded;
+        public ContactTurnFixture(List<Choice>? extra = null, RevelationFixture? data = null, Action<int, int>? warEnded = null)
         {
+            this.warEnded = warEnded;
             List<Choice> choices =
             [
                 Choice.Create(new("V04.turn-random", "turn"), new SamplingLaw.PrimaryModulo(100), ChoiceCode.Primary(42)),
@@ -61,7 +63,7 @@ public static partial class FoundationSuite
         public void Meet(int from, int to) => throw new InvalidOperationException("Actual contact must run");
         public void ReviewRelation(int from, int human) => throw new InvalidOperationException("Actual review must run");
         public void SeekWarAlly(int from, int human) => throw new InvalidOperationException("Actual ally requests must run");
-        public void WarEnded(int from, int to) => ++WarEnds;
+        public void WarEnded(int from, int to) { ++WarEnds; warEnded?.Invoke(from, to); }
         public void Notice(BorderNotice notice) => Borders.Add(notice);
         public void RedrawTile(MapPoint point) { }
         public void RedrawMaps(int observer) { }

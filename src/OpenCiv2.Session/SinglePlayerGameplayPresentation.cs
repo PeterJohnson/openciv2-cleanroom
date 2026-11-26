@@ -15,6 +15,7 @@ public sealed class SinglePlayerGameplayPresentation
     private readonly Func<int> viewer;
     public SinglePlayerResearchPresentation Research { get; }
     public SinglePlayerGameplayEffects Effects { get; }
+    public SinglePlayerTurnPresentation Turns { get; }
 
     public SinglePlayerCityPresentation Cities(Func<bool> windowShown, Action<CityTarget, bool> completed,
         Action<int> showShip, Action<int> wonderMovie) =>
@@ -26,6 +27,7 @@ public sealed class SinglePlayerGameplayPresentation
     {
         this.current = current;
         this.viewer = viewer;
+        Turns = new(current, viewer);
         Research = new(current, viewer, selectedCity, researchNoticeMode);
         var emissary = new SinglePlayerEmissaryPresentation(current);
         var diplomacy = new SinglePlayerDiplomacyPresentation(current, viewer);

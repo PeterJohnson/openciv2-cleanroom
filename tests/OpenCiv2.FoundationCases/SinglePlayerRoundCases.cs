@@ -27,8 +27,11 @@ public static partial class FoundationSuite
         public List<LocalCasualtyNotice> Casualties { get; } = [];
         public int Entered, TimerStops, ResumeRefreshes;
         public bool FailCasualties, InputHandled;
-        public RoundFixture((int Round, int Owner)[]? upkeeps = null, bool commands = false)
+        private OperationContext? current;
+        public RoundFixture((int Round, int Owner)[]? upkeeps = null, bool commands = false, bool presentation = false)
         {
+            var display = presentation ? new SinglePlayerTurnPresentation(
+                () => current ?? throw new InvalidOperationException("No turn scope"), () => World.Multiplayer.LocalHuman) : null;
             List<Choice> choices = [];
             foreach (var (round, owner) in upkeeps ?? [(0, 2)])
             {
@@ -63,30 +66,45 @@ public static partial class FoundationSuite
             }
             Cities.Data.AddUnit(0, 1, 4, new(8, 8));
             Units = new(game);
+            void Save(OperationContext _, int owner) { Saves.Add(owner); Events.Add("save:" + owner); }
             var turns = new SinglePlayerCivilizationTurns(World, Runtime.Process, random, game.Services, Cities.Turns,
-                GameplayContent.Builtin.Values, new(new UpkeepView(), (_, _) => { }, () => { }, _ => { }, (_, _) => null,
-                    (_, owner) => { Saves.Add(owner); Events.Add("save:" + owner); }), new BufferedPreferenceWriter(), new());
+                GameplayContent.Builtin.Values, display?.Civilization((_, _) => null, Save)
+                    ?? new(new UpkeepView(), (_, _) => { }, () => { }, _ => { }, (_, _) => null, Save), new BufferedPreferenceWriter(), new());
             var spawning = new BarbarianSpawning(World, rules, random, life.Units, game.Services.Stacks,
-                life.Loss, life.Elimination, life.Incidents, this);
+                life.Loss, life.Elimination, life.Incidents, (IBarbarianSpawningEffects?)display ?? this);
             var global = new GlobalTurn(World, rules, random, GameplayContent.Builtin.Values.Calendar, spawning,
-                new(World, _ => { }, _ => { }), new(World, random), new(World, ScoreFor(Cities.Data)),
+                new(World, notice => display?.Notice(notice), point => display?.Redraw(point)), new(World, random), new(World, ScoreFor(Cities.Data)),
                 new(World, rules, life.Elimination, life.Incidents));
             if (commands)
             {
                 Runtime.RegisterCommand(new(new(1, "test.round", "Drive round", AccessClass.Player, new([]), SinglePlayerRoundHost.ResultSchema),
-                    (_, _, _) => new(), _ => Host!.BeginSegment(InputHandled)));
+                    (_, _, _) => new(), _ =>
+                    {
+                        var segment = Host!.BeginSegment(InputHandled);
+                        return new TestContinuation((context, input) =>
+                        {
+                            current = context;
+                            try { return segment.Resume(context, input); }
+                            finally { current = null; }
+                        }, segment.Dispose);
+                    }));
                 Runtime.RegisterCommand(new(new(1, "test.fortify", "Fortify", AccessClass.Player, new([]), new([])),
                     (_, _, _) => new(), _ => new CycleFortify(new(0))));
             }
             Runtime.BeginClientSession(random, new(3, "round"));
+            void History(LocalCasualtyNotice notice)
+            {
+                Equal(World.Casualties[notice.Civilization].Count, World.Casualties[notice.Civilization].Reported);
+                Casualties.Add(notice); if (FailCasualties) { throw new IOException("History unavailable"); }
+            }
+            void Indicator(int owner) { Indicators.Add(owner); Events.Add("indicator:" + owner); }
+            var roundEffects = display?.Rounds(() => ++Entered, Views.Add, Indicator,
+                () => ++ResumeRefreshes, History, () => ++TimerStops)
+                ?? new SinglePlayerRoundEffects(() => ++Entered, Views.Add, Indicator,
+                    () => ++ResumeRefreshes, History, _ => { }, () => ++TimerStops);
             Host = new(Runtime, global, game.Services, turns, Units.Services, random, new(), game.F.F.Inputs,
                 new(new BufferedHallStorage()), 0, "round",
-                new(() => ++Entered, Views.Add, owner => { Indicators.Add(owner); Events.Add("indicator:" + owner); },
-                    () => ++ResumeRefreshes, notice =>
-                    {
-                        Equal(World.Casualties[notice.Civilization].Count, World.Casualties[notice.Civilization].Reported);
-                        Casualties.Add(notice); if (FailCasualties) { throw new IOException("History unavailable"); }
-                    }, _ => { }, () => ++TimerStops),
+                roundEffects,
                 () => new(new(8, 8), null), c => new((ulong)c), _ => throw new InvalidOperationException("Unexpected visit"),
                 _ => throw new InvalidOperationException("Unexpected intelligence"), _ => throw new InvalidOperationException("Unexpected capture"),
                 _ => throw new InvalidOperationException("Unexpected hut"));
@@ -97,7 +115,11 @@ public static partial class FoundationSuite
             input ??= new();
             for (int step = 0; step < 300; ++step)
             {
-                var result = segment.Resume(Context, input); input = new();
+                OperationStep result;
+                current = Context;
+                try { result = segment.Resume(Context, input); }
+                finally { current = null; }
+                input = new();
                 if (result.Status != CommandStatus.Pending) { return result; }
                 Equal(true, result.ReadyToContinue);
             }
