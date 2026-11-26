@@ -1018,9 +1018,12 @@ and before game disposal; pending work or storage divergence invalidates export.
 The desktop-loaded/1 profile adds ordinary single-player .SAV input, preserving
 home/save-relative text lookup in an owned temporary directory layout and driving
 actual F06 load completion before ordinary play. It rejects scenario status/events
-and .SCN alternative selection until their resources are captured. Graphical/custom/
-premade setup and replacement recording remain open. The existing Alder Valley
-file journal is separate.
+and .SCN alternative selection until their resources are captured. The desktop-setup/1
+profile also reconstructs graphical random/custom/premade setup through the same
+F05 wizard adapter, with bounded exact replies, question digests, selected map bytes
+and explicit pattern-clock inputs. Failed/cancelled candidates can retry from newly
+captured storage; one successful owner is recorded. Scenario and replacement
+recording remain open. The existing Alder Valley file journal is separate.
 
 ### Shared Lua dialog API
 

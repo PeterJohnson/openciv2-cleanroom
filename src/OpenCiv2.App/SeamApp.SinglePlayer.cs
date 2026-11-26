@@ -13,11 +13,11 @@ public sealed partial class SeamApp
     public static void ConfigureSinglePlayerAutomation(Func<SinglePlayerGame, SessionPanel, IDesktopAutomation>? factory) =>
         singlePlayerAutomation = factory;
     private static NewGameFactory? newGameFactory;
-    private static bool showNewGame;
+    private static bool showNewGame, allowReplacement = true;
     private NewGameView? setupView;
     private SinglePlayerDesktopGame? pendingSinglePlayer;
-    public static void ConfigureNewGames(NewGameFactory? factory, bool initially)
-    { newGameFactory = factory; showNewGame = initially; }
+    public static void ConfigureNewGames(NewGameFactory? factory, bool initially, bool replacements = true)
+    { newGameFactory = factory; showNewGame = initially; allowReplacement = replacements; }
 
     private void StartSinglePlayerDesktop(IClassicDesktopStyleApplicationLifetime desktop, MapPainter renderer,
         bool pinnedFonts, Func<SinglePlayerDesktopPresentation, SinglePlayerDesktopGame>? start)
@@ -55,7 +55,7 @@ public sealed partial class SeamApp
         void Install(SinglePlayerDesktopGame candidate, SinglePlayerDesktopPresentation presentation)
         {
             var next = new SinglePlayerView(candidate, presentation, renderer, pinnedFonts,
-                newGameFactory is null ? null : ShowSetup, () => Discard("Loading cancelled."));
+                newGameFactory is null || !allowReplacement ? null : ShowSetup, () => Discard("Loading cancelled."));
             if (candidate.Game.Ready)
             { Finish(candidate, next); }
             else

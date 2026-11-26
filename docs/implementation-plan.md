@@ -570,8 +570,10 @@ desktop owner binding its presentation state. A native generated-preset capsule
 captures selected text, setup and initial storage, reconstructs isolated services
 and replays without Lua. An ordinary loaded-save profile also captures home/save-relative
 text and actual F06 completion, rejecting scenario inputs whose resources are not yet
-captured. Graphical/custom/premade, scenario and replacement recording, remaining
-initial-Lua acceptance cases and scenario bindings remain open.
+captured. Graphical random/custom/premade setup now captures exact replies, selected
+map bytes and the external pattern clock value for actual F05 reconstruction.
+Scenario and replacement recording, remaining initial-Lua acceptance cases and
+scenario bindings remain open.
 
 - Extend the optional `OpenCiv2.Automation` integration; pin the Lua-CSharp
   runtime and binding API for native/WASM through central NuGet versions and locks. Keep

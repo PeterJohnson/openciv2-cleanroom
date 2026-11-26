@@ -29,12 +29,14 @@ def main():
     parser.add_argument('--record-replay', action='store_true', help='Record generated or loaded interaction checks and replay after a settled save')
     parser.add_argument('--record-pending-close', action='store_true', help='Require pending gameplay on close to reject recording export')
     parser.add_argument('--replay-load-location', choices=['outside', 'home', 'nested'], default='outside', help='Placement of a loaded replay source relative to copied home content')
+    parser.add_argument('--wizard-load', action='store_true', help='Record a failed load and retry through the setup screen')
     parser.add_argument('--adapter', nargs=argparse.REMAINDER, required=True)
     args = parser.parse_args()
     if (args.observations or args.dialogs) and (args.interaction or args.generated): parser.error('--observations/--dialogs require the loaded-game mode')
     if args.observations and args.dialogs: parser.error('Choose --observations or --dialogs')
     if args.record_pending_close and args.record_replay: parser.error('Choose successful replay or pending-close rejection')
     if (args.record_replay or args.record_pending_close) and not args.interaction: parser.error('Recording checks require --interaction')
+    if args.wizard_load and (args.generated or not args.record_replay): parser.error('--wizard-load requires loaded --record-replay')
     if args.generated and not args.interaction: parser.error('--generated requires --interaction')
     args.output.parent.mkdir(parents=True, exist_ok=True)
     leaves = {'rules.txt', 'labels.txt', 'city.txt', 'citypref.txt', 'game.txt'}
@@ -74,7 +76,7 @@ def main():
                 # Actual F06 must select the valid save-relative rules, not this invalid fallback.
                 rules.write_bytes(b'Authored invalid home rules; selected rules must win.\r\n')
             capture_inputs = {str(p): identity.sha(p) for directory in {content_directory, destination} for p in directory.iterdir() if p.is_file()}
-        mode = ['--game', 'generated', '--classic-content', str(args.content.resolve()), '--seed', '99', '--world-size', '0', '--opponents', '2', '--barbarians', '0'] if args.generated else ['--game', 'loaded', '--classic-content', str(content_directory), '--load-save', str(fixture), '--seed', '99'] if recording else ['--game', 'new']
+        mode = ['--game', 'generated', '--classic-content', str(args.content.resolve()), '--seed', '99', '--world-size', '0', '--opponents', '2', '--barbarians', '0'] if args.generated else ['--game', 'loaded', '--classic-content', str(content_directory), '--load-save', str(fixture), '--seed', '99'] if recording and not args.wizard_load else ['--game', 'new']
         capsule = root / 'game.oc2replay'
         command = [*args.adapter, '--script', str(script), *(['--record', str(capsule)] if args.record_replay or args.record_pending_close else []), *mode, '--observe', str(observation), '--storage-directory', str(root / 'storage'),
                    '--renderer-settings', str(root / 'renderer.json')]
@@ -93,7 +95,7 @@ def main():
                     time.sleep(.03)
                 raise RuntimeError('City desktop timeout; see failure.json')
 
-            wait(lambda s: (s.get('play') or {}).get('CanAct') if args.generated or recording else s.get('kind') == 'new-game-setup' and s.get('controls', {}).get('load'))
+            wait(lambda s: (s.get('play') or {}).get('CanAct') if args.generated or recording and not args.wizard_load else s.get('kind') == 'new-game-setup' and s.get('controls', {}).get('load'))
             window = driver.window_for(process.pid)
             if window is None: raise RuntimeError('No owned desktop window')
             driver.wait_placement(window)
@@ -123,9 +125,13 @@ def main():
             def task_is(value): return lambda s: task(s).get('Status') == value
             def note(name, state=None): checks.append({'name': name, 'state': state or read()})
             def load():
-                if args.generated or recording: return wait(lambda s: s.get('ready') and (s.get('play') or {}).get('CanAct'))
-                enter('directory', str(args.content.resolve())); enter('load-path', str(fixture.resolve())); click('load')
+                if args.generated or recording and not args.wizard_load: return wait(lambda s: s.get('ready') and (s.get('play') or {}).get('CanAct'))
+                enter('directory', str(content_directory)); enter('load-path', str(fixture.resolve())); click('load')
                 return wait(lambda s: s.get('ready') and (s.get('play') or {}).get('CanAct'))
+            if args.wizard_load:
+                enter('directory', str(content_directory)); enter('load-path', str(root / 'missing.SAV')); click('load')
+                wait(lambda s: s.get('kind') == 'new-game-setup' and not s.get('busy') and 'Could not start' in s.get('message', ''))
+                note('failed-recorded-load-retry')
             state = load(); note('full-session-ready', state)
             assert task(state)['Status'] == 'Ready'
             if args.dialogs:

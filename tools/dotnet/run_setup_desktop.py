@@ -22,8 +22,13 @@ def main():
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--map', type=Path, help='Authored classic raw map with a retained seed and tribe hints')
     parser.add_argument('--acceleration', type=int, choices=[0, 1, 2], default=0)
+    parser.add_argument('--record-replay', action='store_true', help='Record initial wizard setup and replay its saved game')
+    parser.add_argument('--new-map-pattern', action='store_true', help='Generate a new premade resource pattern using a captured clock input')
+    parser.add_argument('--random', action='store_true', help='Use random world parameters through the graphical wizard')
     parser.add_argument('--adapter', nargs=argparse.REMAINDER, required=True)
     args = parser.parse_args()
+    if args.random and args.map: parser.error('--random and --map are separate setup modes')
+    if args.new_map_pattern and not args.map: parser.error('--new-map-pattern requires --map')
     args.output.parent.mkdir(parents=True, exist_ok=True)
     leaves = {'rules.txt', 'labels.txt', 'city.txt', 'citypref.txt', 'game.txt'}
     content = {str(p.resolve()): identity.sha(p) for p in args.content.iterdir() if p.is_file() and p.name.lower() in leaves}
@@ -35,7 +40,17 @@ def main():
     checks = []
     with tempfile.TemporaryDirectory(prefix='oc2-setup-input-') as directory, open(str(args.output) + '.log', 'w') as log:
         root = Path(directory); observation = root / 'state.json'
-        command = [*args.adapter, '--observe', str(observation), '--storage-directory', str(root / 'storage'),
+        capsule = root / 'setup.oc2replay'
+        content_directory = args.content.resolve(); selected_map = args.map.resolve() if args.map else None
+        if args.record_replay:
+            content_directory = root / 'content'; content_directory.mkdir()
+            for source in args.content.iterdir():
+                if source.is_file() and source.name.lower() in leaves:
+                    (content_directory / source.name).write_bytes(source.read_bytes())
+            if args.map:
+                selected_map = root / 'selected.MP'; selected_map.write_bytes(args.map.read_bytes())
+        recording = ['--script', str(identity.ROOT / 'examples/automation/next-production.lua'), '--record', str(capsule), '--game', 'new'] if args.record_replay else []
+        command = [*args.adapter, *recording, '--observe', str(observation), '--storage-directory', str(root / 'storage'),
                    '--renderer-settings', str(root / 'renderer.json')]
         process = subprocess.Popen(command, stdout=log, stderr=subprocess.STDOUT)
         driver = X11()
@@ -99,12 +114,12 @@ def main():
 
             def start(custom=True):
                 wait(lambda s: s.get('kind') == 'new-game-setup' and not s.get('busy'))
-                enter('directory', str(args.content.resolve())); enter('seed', '99')
+                enter('directory', str(content_directory)); enter('seed', '99')
                 # Each launcher instance begins with Customize unchecked; subsequent cancelled attempts preserve it.
                 if args.map:
-                    enter('load-path', str(args.map.resolve())); click('premade'); question('map-pattern')
+                    enter('load-path', str(selected_map)); click('premade'); question('map-pattern')
                 else:
-                    if custom: click('customize')
+                    if custom and not args.random: click('customize')
                     click('start'); question('size')
 
             # Failed content admission returns to the same screen without a game.
@@ -114,7 +129,7 @@ def main():
 
             def wizard(exercise_back=False):
                 if args.map:
-                    choose('map-pattern', 1); choose('map-starts', 1)
+                    choose('map-pattern', 0 if args.new_map_pattern else 1); choose('map-starts', 1)
                     if exercise_back: checks.append({'name': 'premade-pattern-and-starts', 'map': map_input})
                 else:
                     choose('size', 3); question('custom-size')
@@ -125,8 +140,9 @@ def main():
                         click('back'); question('size'); choose('size', 3); question('custom-size')
                         checks.append({'name': 'custom-size-invalid-and-back', 'state': read()})
                     enter('width', '25'); enter('height', '41'); click('accept')
-                    for parameter in ('LandMass', 'LandForm', 'Climate', 'Temperature', 'Age'):
-                        choose('parameter.' + parameter, 1)
+                    if not args.random:
+                        for parameter in ('LandMass', 'LandForm', 'Climate', 'Temperature', 'Age'):
+                            choose('parameter.' + parameter, 1)
                 choose('difficulty', 2); question('opponents')
                 if exercise_back:
                     click('back'); state = question('difficulty'); assert state['prompt']['Selected'] == 2
@@ -179,32 +195,49 @@ def main():
                 if args.acceleration > 0: assert len(state['cities']['Records']) > 0
                 return state
 
-            start(); first = wizard(True)
+            if args.record_replay:
+                start(); click('cancel-setup')
+                wait(lambda s: s.get('kind') == 'new-game-setup' and not s.get('busy'))
+                checks.append({'name': 'cancelled-initial-setup-retry', 'state': read()})
+                start(False)
+            else: start()
+            first = wizard(True)
             checks.append({'name': 'custom-generated-entry', 'state': first})
             subprocess.run(['import', '-window', str(window), str(args.output) + '.game.png'], check=True, timeout=10)
             click('save'); wait(lambda s: s.get('message', '').startswith('Saved to '))
             save = root / 'storage' / 'Generated.SAV'; initial = save.read_bytes()
             Path(str(args.output) + '.SAV').write_bytes(initial)
-            old_identity = first['play']['Observation']['Runtime']
-            click('new-game'); start(False); click('cancel-setup')
-            wait(lambda s: s.get('kind') == 'new-game-setup' and not s.get('busy'))
-            click('return'); resumed = wait(lambda s: (s.get('play') or {}).get('CanAct'))
-            assert resumed['play']['Observation']['Runtime'] == old_identity
-            click('save'); wait(lambda s: s.get('message', '').startswith('Saved to ')); assert save.read_bytes() == initial
-            checks.append({'name': 'cancelled-candidate-preserves-game', 'state': resumed})
-            click('new-game'); start(); second = wizard()
-            assert second['play']['Observation']['Runtime'] != old_identity
-            click('save'); wait(lambda s: s.get('message', '').startswith('Saved to '))
-            assert save.read_bytes() == initial, 'Fresh setup after another game changed the classic save'
-            checks.append({'name': 'fresh-replacement-exact-save', 'sha256': identity.sha(save), 'state': second})
-            build = json.loads(Path(str(observation) + '.identity.json').read_text()); compiled = validate(build)
+            if not args.record_replay:
+                old_identity = first['play']['Observation']['Runtime']
+                click('new-game'); start(False); click('cancel-setup')
+                wait(lambda s: s.get('kind') == 'new-game-setup' and not s.get('busy'))
+                click('return'); resumed = wait(lambda s: (s.get('play') or {}).get('CanAct'))
+                assert resumed['play']['Observation']['Runtime'] == old_identity
+                click('save'); wait(lambda s: s.get('message', '').startswith('Saved to ')); assert save.read_bytes() == initial
+                checks.append({'name': 'cancelled-candidate-preserves-game', 'state': resumed})
+                click('new-game'); start(); second = wizard()
+                assert second['play']['Observation']['Runtime'] != old_identity
+                click('save'); wait(lambda s: s.get('message', '').startswith('Saved to '))
+                assert save.read_bytes() == initial, 'Fresh setup after another game changed the classic save'
+                checks.append({'name': 'fresh-replacement-exact-save', 'sha256': identity.sha(save), 'state': second})
+            build = json.loads(Path(str(observation) + '.identity.json').read_text()); compiled = validate(build, desktop_automation=args.record_replay)
             driver.close_window(window)
             assert process.wait(timeout=10) == 0
             checks.append({'name': 'native-close', 'exitCode': 0})
+            if args.record_replay:
+                retained = Path(str(args.output) + '.oc2replay'); retained.write_bytes(capsule.read_bytes())
+                (root / 'storage').rename(root / 'original-storage')
+                content_directory.rename(root / 'original-content')
+                if selected_map: selected_map.rename(root / 'original-map.MP')
+                replayed = root / 'replayed.SAV'
+                subprocess.run([*args.adapter, '--replay', str(retained), '--output', str(replayed)], check=True, stdout=log, stderr=subprocess.STDOUT, timeout=120)
+                assert replayed.read_bytes() == initial, 'Setup replay differs from native saved game'
+                assert not (root / 'storage').exists() and not content_directory.exists() and (not selected_map or not selected_map.exists())
+                checks.append({'name': 'setup-input-replay-save-equality', 'capsuleSha256': identity.sha(retained), 'saveSha256': identity.sha(replayed)})
             if any(identity.sha(Path(path)) != digest for path, digest in {**artifacts, **content, **map_input}.items()) or any(
                     identity.sha(identity.ROOT / path) != digest for path, digest in reporting.items()):
                 raise RuntimeError('Inputs changed during native run')
-            args.output.write_text(json.dumps({'format': 'openciv2-setup-desktop/1', 'acceleration': args.acceleration,
+            args.output.write_text(json.dumps({'format': 'openciv2-setup-desktop/1', 'acceleration': args.acceleration, 'newMapPattern': args.new_map_pattern, 'randomParameters': args.random,
                 'checks': checks, 'identity': build, 'compiledSources': compiled, 'contentInputs': content, 'mapInputs': map_input,
                 'command': command, 'reportingSources': reporting, 'invokedArtifacts': artifacts}, indent=2) + '\n')
             print(f'{len(checks)} graphical setup checks passed (acceleration {args.acceleration}).')

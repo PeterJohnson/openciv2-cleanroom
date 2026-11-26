@@ -5,7 +5,7 @@ using OpenCiv2.Session;
 
 /// <summary>F05 choices on the candidate's serialized worker lane. UI questions carry
 /// owned values; neither the UI nor another game can access this candidate.</summary>
-internal sealed class GeneratedGameSetup(Func<SetupPrompt, Task<SetupReply>> ask, CancellationToken cancellation)
+internal sealed class GeneratedGameSetup(Func<SetupPrompt, Task<SetupReply>> ask, CancellationToken cancellation, Func<uint>? patternSeed = null)
     : IWorldSizeInteraction, IPlayerSetupInteraction
 {
     private string plural = "", leader = "";
@@ -22,7 +22,7 @@ internal sealed class GeneratedGameSetup(Func<SetupPrompt, Task<SetupReply>> ask
     public PremadeWorldChoices MapChoices => new(
         () => Choose("map-pattern", "Special-resource pattern", ["Generate a new pattern", "Keep the map's pattern"], 1, ""),
         () => Choose("map-starts", "Civilization starting locations", ["Choose new locations", "Use the map's starting locations"], 1, ""),
-        () => unchecked((uint)Environment.TickCount));
+        () => patternSeed is null ? unchecked((uint)Environment.TickCount) : patternSeed());
 
     public WorldSizeChoice ChoosePreset(WorldSize rememberedPreset)
     {

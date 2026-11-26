@@ -169,7 +169,7 @@ public static class DesktopHost
             if (gameMode is not null && showcase is not null || (generatedGame || loadedGame) != (classicContent is not null)
                 || loadedGame != (selectedSave is not null) || seedOption && !generatedGame && !loadedGame
                 || generatedOptions && !generatedGame || !localGame && replay is not null
-                || singlePlayerReplay is not null && !generatedGame && !loadedGame
+                || singlePlayerReplay is not null && !generatedGame && !loadedGame && gameMode != "new"
                 || size is not null && showcase is null || coldView is not null &&
                 (coldView is not ("full" or "half" or "overview") || showcase != "Mixed" || size is null
                     || observation is null
@@ -244,7 +244,7 @@ public static class DesktopHost
                 string saveDirectory = Path.GetFullPath(storageDirectory ?? Path.Combine(
                     Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "OpenCiv2", "storage"));
                 SeamApp.ConfigureSinglePlayerAutomation(singlePlayerAutomation);
-                if (singlePlayerReplay is not null)
+                if (singlePlayerReplay is not null && gameMode != "new")
                 {
                     SeamApp.ConfigureNewGames(null, initially: false);
                 }
@@ -252,6 +252,8 @@ public static class DesktopHost
                 {
                     SeamApp.ConfigureNewGames((request, presentation, ask, cancellation) => Task.Run(() =>
                     {
+                        if (singlePlayerReplay is not null)
+                        { return singlePlayerReplay.StartSetup(request, saveDirectory, presentation, ask, cancellation); }
                         if (request.LoadPath is { } path)
                         {
                             return LoadedGame.Start(Path.GetFullPath(request.Directory), Path.GetFullPath(path), saveDirectory,
@@ -262,7 +264,7 @@ public static class DesktopHost
                             presentation, choices, choices, choices.Parameter,
                             request.MapPath is not null ? NewWorldChoice.Premade : request.Customize ? NewWorldChoice.Customize : NewWorldChoice.Random,
                             choices.Introduce, cancellation, request.MapPath is { } map ? Path.GetFullPath(map) : null, choices.MapChoices);
-                    }, cancellation), initially: !generatedGame && !loadedGame);
+                    }, cancellation), initially: !generatedGame && !loadedGame, replacements: singlePlayerReplay is null);
                 }
             }
 

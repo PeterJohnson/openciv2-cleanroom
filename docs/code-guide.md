@@ -761,8 +761,11 @@ tasks stop. Private text materialization uses only fixed allowlisted leaves, and
 replay never opens recorded storage paths. The loaded profile materializes home
 and save-relative text under its own root, injects storage into `LoadedGame.Start`,
 and records actual F06 completion. It rejects scenario status/events and alternative
-selection until their complete resource capture exists. Graphical/custom/premade,
-scenario and replacement recording remain open. The journal is not a general world-state
+selection until their complete resource capture exists. `DesktopSetupReplay`
+records bounded exact wizard replies and pattern-clock inputs, verifies regenerated
+question digests, and supplies `GeneratedGameSetup` during graphical random/custom/
+premade replay. Failed/cancelled candidate snapshots are released before retries.
+Scenario and replacement recording remain open. The journal is not a general world-state
 serialization or durable task checkpoint.
 
 The optional launcher can record local inputs as a separate replay journal.

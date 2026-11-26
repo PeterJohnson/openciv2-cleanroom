@@ -2005,3 +2005,28 @@ traversal, scenario-selection names, missing/invalid selected save bytes, and
 optionally an authored scenario save with `--scenario-save PATH`. The existing
 FoundationProbe `--desktop-load-scenario INPUT OUTPUT` supplies that fixture; it
 is not original-game behavioral evidence.
+
+
+`run_setup_desktop.py --record-replay` uses the optional launcher to capture the
+actual wizard. Failed content and cancelled initial setup must permit a fresh retry;
+the transcript retains invalid custom sizes, Back, advanced rules, names and title
+edit cancellation. The driver compares the final native save with headless replay
+after moving input/storage paths away. Add `--map PATH --new-map-pattern` to require
+capture of the original premade-pattern clock input; `--acceleration 1` or `2`
+exercises actual accelerated F05 initialization. Recording mode covers one successful
+owner; the ordinary driver keeps its existing replacement/fresh-save checks.
+
+The actual-launcher capsule rejection driver also admits setup fixtures. It mutates
+and rehashes transcript resources to verify counts, tags, flags, truncation, trailing
+bytes, duplicate/missing fields, changed questions, invalid choices, missing/unused
+steps and malformed selected-map data. These checks exercise the same F05 setup
+adapter used by capture; no gameplay child is supplied.
+
+
+The setup recording driver also accepts `--random` to exercise the graphical
+random-parameter branch (with the same custom dimensions and player choices).
+`run_single_player_automation.py --interaction --record-replay --wizard-load`
+selects ordinary loaded recording through the setup screen, checks a failed load
+and retry, and compares the subsequent recorded Lua/manual game with headless replay.
+Use `tests/desktop_replay.py ... --require-pattern-clock` with a new-pattern premade
+capsule to require the captured clock input and verify wrong-kind rejection.

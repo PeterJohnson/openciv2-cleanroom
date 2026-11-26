@@ -334,9 +334,15 @@ actual F06 completion inputs. The loaded profile rejects scenario status/events
 and `.SCN` alternative selection until those additional dependencies are captured.
 The ordinary loader remains available for them without recording.
 
-Each profile records one owner. New/load replacement controls are unavailable
-while recording; graphical/custom/premade setup, scenario and replacement
-recordings remain open. Close only after gameplay commands and dialogs settle;
+For graphical random/custom/premade setup, launch with
+`--script PATH --record TRACE --game new`. Exact setup replies and any premade
+pattern clock value are captured; failed or cancelled attempts may retry. Replay
+runs the same F05 setup using the transcript and selected raw map bytes. Ordinary
+loads selected from that screen use the loaded profile above.
+
+Each profile records one successful owner. New/load replacement controls are
+unavailable after installation while recording; scenario and replacement recording
+remain open. Close only after gameplay commands and dialogs settle;
 closing with pending work reports an export failure. Storage failures, unsupported
 paths or resource limits also invalidate export while ordinary game effects remain.
 No truncated successful recording is produced. Capsules include selected local data

@@ -87,6 +87,7 @@ def main():
     parser.add_argument('assembly', type=Path)
     parser.add_argument('capsule', type=Path)
     parser.add_argument('--scenario-save', type=Path, help='Authored scenario fixture to verify unsupported-input rejection')
+    parser.add_argument('--require-pattern-clock', action='store_true', help='Require a captured premade pattern clock step')
     args = parser.parse_args()
     encoded = args.capsule.read_bytes()
     assert encoded[:8] == b'OC2CAPS1' and hashlib.sha256(encoded[:-32]).digest() == encoded[-32:]
@@ -108,7 +109,7 @@ def main():
             run = subprocess.run(['dotnet', str(args.assembly.resolve()), '--replay', str(path), '--output', str(output)],
                                  capture_output=True, text=True, timeout=120)
             assert run.returncode == 2 and not output.exists(), (name, run.returncode, run.stdout, run.stderr)
-            assert message.lower() in run.stderr.lower(), (name, run.stderr)
+            assert any(part.lower() in run.stderr.lower() for part in (message if isinstance(message, tuple) else (message,))), (name, run.stderr)
             checks.append(name)
         reject('missing-resource-bytes', capsule(original, data[:-1]), 'payload length')
         reject('changed-resource', capsule(original, bytes([data[0] ^ 1]) + data[1:]), 'integrity')
@@ -120,7 +121,7 @@ def main():
         reject('document-length', b'OC2CAPS1' + struct.pack('<i', -1) + hashlib.sha256(b'OC2CAPS1' + struct.pack('<i', -1)).digest(), 'document exceeds')
         def profile(manifest):
             value, end = text(manifest, 0)
-            assert value in ('desktop-generated/1', 'desktop-loaded/1')
+            assert value in ('desktop-generated/1', 'desktop-loaded/1', 'desktop-setup/1')
             manifest[end - 2] = ord('2')
         def engine(manifest):
             _, end = text(manifest, 0)
@@ -162,10 +163,83 @@ def main():
             replace_resources(manifest, [('content/AAAA.TXT', count, digest), *entries[1:]])
         for name, mutate, message in [
             ('profile', profile, 'profile or engine'), ('engine', engine, 'profile or engine'),
-            ('seed', seed, 'initial execution boundary'), ('file-count', file_count, 'file count'),
+            ('seed', seed, ('initial execution boundary', 'question does not match')), ('file-count', file_count, 'file count'),
             ('duplicate-resource', duplicate, 'resource identity'), ('resource-limit', resource_limit, 'byte limit'),
             ('aggregate-limit', aggregate_limit, 'budget'), ('unknown-resource', unknown, 'unknown replay input')]:
             reject(name, capsule(rebind(original, mutate), data), message)
+        blobs, position = {}, 0
+        for name, count, _ in files:
+            blobs[name] = data[position:position + count]
+            position += count
+        def changed_blob(name, resource, value, message):
+            updated = dict(blobs)
+            if value is None:
+                del updated[resource]
+            else:
+                updated[resource] = value
+            entries = [(key, len(value), hashlib.sha256(value).digest()) for key, value in sorted(updated.items())]
+            changed = rebind(original, lambda m: replace_resources(m, entries))
+            reject(name, capsule(changed, b''.join(value for _, value in sorted(updated.items()))), message)
+        if text(manifest, 0)[0] == 'desktop-setup/1':
+            transcript = blobs['setup/choices']
+            changed_blob('missing-transcript', 'setup/choices', None, 'missing setup')
+            changed_blob('empty-transcript', 'setup/choices', b'OC2SETU1' + struct.pack('<i', 0), 'missing setup replay input')
+            changed_blob('truncated-transcript', 'setup/choices', transcript[:20], 'truncated setup')
+            changed_blob('trailing-transcript', 'setup/choices', transcript + b'x', 'trailing setup')
+            changed_blob('setup-byte-limit', 'setup/choices', bytes(4 * 1024 * 1024 + 1), 'resource exceeds')
+            def change(offset, value):
+                result = bytearray(transcript)
+                result[offset:offset + len(value)] = value
+                return bytes(result)
+            changed_blob('setup-step-limit', 'setup/choices', change(8, struct.pack('<i', 4097)), 'count exceeds')
+            changed_blob('setup-step-kind', 'setup/choices', change(12, b'\x02'), 'unknown setup')
+            changed_blob('setup-question', 'setup/choices', change(13, bytes([transcript[13] ^ 1])), 'question does not match')
+            changed_blob('setup-choice', 'setup/choices', change(45, struct.pack('<i', 2147483647)), 'invalid setup replay choice')
+            changed_blob('setup-value-count', 'setup/choices', change(49, struct.pack('<i', 33)), 'count exceeds')
+            count, = struct.unpack_from('<i', transcript, 8)
+            changed_blob('unused-setup-step', 'setup/choices', change(8, struct.pack('<i', count + 1)) + b'\x01\x00\x00\x00\x00', 'unused setup')
+            position = 12
+            field_case = check_case = clock_case = False
+            for _ in range(count):
+                kind = transcript[position]; position += 1
+                if kind == 1:
+                    if not clock_case:
+                        start = position - 1
+                        wrong = transcript[:start] + bytes(45) + transcript[position + 4:]
+                        changed_blob('setup-clock-kind', 'setup/choices', wrong, 'expected a pattern seed')
+                    clock_case = True
+                    position += 4
+                    continue
+                position += 36
+                field_start = position
+                values, = struct.unpack_from('<i', transcript, position); position += 4
+                names = []
+                for _ in range(values):
+                    start = position
+                    key, position = text(transcript, position)
+                    end = position
+                    _, position = text(transcript, position)
+                    names.append((key, start, end))
+                if len(names) >= 2 and not field_case:
+                    key, key_start, _ = names[0]
+                    changed_blob('setup-text-limit', 'setup/choices', change(key_start, struct.pack('<i', 16385)), 'count exceeds')
+                    _, start, end = names[1]
+                    duplicated = transcript[:start] + string(key) + transcript[end:]
+                    changed_blob('duplicate-setup-field', 'setup/choices', duplicated, 'duplicate setup')
+                    missing = transcript[:field_start] + struct.pack('<i', 0) + transcript[position:]
+                    changed_blob('missing-setup-fields', 'setup/choices', missing, 'reply fields do not match')
+                    field_case = True
+                values, = struct.unpack_from('<i', transcript, position); position += 4
+                for _ in range(values):
+                    _, position = text(transcript, position)
+                    if not check_case:
+                        changed_blob('setup-boolean', 'setup/choices', change(position, b'\x02'), 'invalid setup replay check')
+                        check_case = True
+                    position += 1
+            assert not args.require_pattern_clock or clock_case, 'Missing recorded pattern clock input'
+            assert field_case and check_case, 'Fixture must include real text and checkbox answers'
+            if 'map/source' in blobs:
+                changed_blob('malformed-selected-map', 'map/source', b'not a classic map', 'selected classic map')
         if text(manifest, 0)[0] == 'desktop-loaded/1':
             for name, target, value, message in [
                 ('load-name-traversal', 'load-name', '../escape.SAV', 'ordinary .SAV'),
@@ -175,19 +249,8 @@ def main():
                 ('load-alternative-location', 'load-location', 'home/game.SCN', 'resource location')]:
                 changed = rebind(original, lambda m: set_text_parameter(m, target, value))
                 reject(name, capsule(changed, data), message)
-            blobs, position = {}, 0
-            for name, count, _ in files:
-                blobs[name] = data[position:position + count]
-                position += count
             def changed_source(name, value, message):
-                updated = dict(blobs)
-                if value is None:
-                    del updated['save/source']
-                else:
-                    updated['save/source'] = value
-                entries = [(key, len(value), hashlib.sha256(value).digest()) for key, value in sorted(updated.items())]
-                changed = rebind(original, lambda m: replace_resources(m, entries))
-                reject(name, capsule(changed, b''.join(value for _, value in sorted(updated.items()))), message)
+                changed_blob(name, 'save/source', value, message)
             changed_source('missing-selected-save', None, 'missing selected')
             changed_source('malformed-selected-save', b'not a classic save', 'could not be read')
             if args.scenario_save:

@@ -249,3 +249,54 @@ load completion. This avoids silently omitting scenario alternatives, events and
 media; their complete capture is still open. Existing storage, private view state,
 settled-close requirements and new-output protection retain the generated profile's
 contracts. Replay neither reads the original save/content paths nor runs Lua.
+
+
+## Desktop graphical setup profile
+
+`desktop-setup/1` extends the same capsule with required `setup/choices` (at most
+4 MiB). Common parameters remain `seed` and `storage-root`; text `setup-kind` is
+exactly `random`, `custom` or `premade`. Only `premade` admits and requires
+`map/source` (at most 32 MiB). It is materialized as one fixed private raw-map file;
+no recorded map pathname is interpreted during replay. Text and storage inputs
+retain the generated-preset profile's allowlist and budgets.
+
+The transcript starts with eight ASCII bytes `OC2SETU1`, then i32 step count
+(0–4096), then steps without trailing bytes. All integers are little-endian.
+Text is i32 UTF-16 code-unit count followed by exact u16 units, bounded to 16,384
+units per value. Each step begins with a u8 tag:
+
+| Tag | Remaining fields |
+| --- | --- |
+| 0 | 32-byte question digest; i32 choice; fields map; checks map |
+| 1 | u32 premade resource-pattern clock value |
+
+Each map starts with an i32 count (0–32); fields contain key text/value text pairs
+and checks contain key text/bool pairs. Boolean bytes are exactly 0 or 1. Duplicate
+keys, invalid counts/tags/flags, truncation and trailing bytes are rejected.
+Capture writes maps in ordinal key order. Exact reply strings and signed choices
+preserve rejected custom sizes, Back and cancelled title edits. The replay checks
+field/check IDs and admitted choice IDs against the actual regenerated prompt.
+Missing, wrong-kind or unused transcript steps fail before gameplay replay.
+
+Question digests are SHA-256 of a bounded canonical image: ID/title/description
+texts, selected i32, cancel-label text; options and actions as i32 array counts
+(-1 for null) followed by each option's i32 ID and label text; fields as count then
+ID/label/default texts, presence bool and optional i32 maximum length; checks as
+count then ID/label text and default bool. Null fields/checks equal empty arrays.
+Option/action arrays admit at most 256 entries, fields/checks at most 32, and the
+whole image at most 256 KiB. The digest detects changed setup flow, including
+changed defaults or labels, before supplying a recorded reply.
+
+The actual `GeneratedGameSetup` and F05 factory run for capture and replay.
+Capture asks the frontend, and records the existing host clock only if the premade
+pattern operation requests it. Replay supplies retained values without frontend
+input or clock access, then verifies that every step was consumed. Setup continues
+normally if transcript recording exhausts a limit; final export fails explicitly.
+No partial transcript is presented as a successful recording.
+
+Use the optional launcher's `--script PATH --record TRACE --game new` to record the
+first successful graphical setup or ordinary load. Failed/cancelled attempts release
+their private snapshots; a retry captures current inputs and preferences anew.
+After installation, replacement controls remain unavailable for this one-owner
+recording. Capturing multiple replacement owners and full scenario dependencies
+remains open.

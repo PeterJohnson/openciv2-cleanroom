@@ -659,9 +659,10 @@ a `--game generated` preset, or an ordinary `--game loaded --classic-content HOM
 `--replay TRACE --output SAVE`. Both output paths must be new. Generated replay
 capsules retain selected text, initial storage files and setup inputs, reconstruct
 storage in memory, and require the same build/runtime. Close with gameplay settled;
-pending commands or storage failures invalidate export. Loaded recording rejects
-scenario status/events and scenario alternatives. Graphical setup, scenario and
-replacement recording remain open. See [replay scope](automation.md) and the
+pending commands or storage failures invalidate export. `--record TRACE --game new`
+also records graphical random/custom/premade setup or an ordinary load selected in
+the wizard. Failed/cancelled candidates can retry. Loaded recording rejects scenario
+status/events and scenario alternatives. Scenario and replacement recording remain open. See [replay scope](automation.md) and the
 [capsule layout](replay-format.md#desktop-generated-capsule).
 
 Native integration checks use `run_generated_desktop.py --record-replay` or
@@ -783,3 +784,11 @@ limits, cancellation semantics and isolated native/browser validation. For
 startup transfer measurements, run `node tools/dotnet/compress_browser_content.cjs BUNDLE`
 after staging content; serve `.br` files with `Content-Encoding: br` and the
 original MIME type. This changes transport bytes only, not decoded content pins.
+
+
+Graphical setup recording can be checked with `run_setup_desktop.py --record-replay`
+and the optional launcher. The driver covers failed/cancelled initial attempts,
+invalid custom size/Back, advanced choices and custom names/titles, then compares
+replayed save bytes after moving input and storage paths away. Add `--map PATH`
+for a classic raw-map fixture; `--new-map-pattern` exercises the captured pattern
+clock. `--acceleration 1` or `2` exercises real accelerated initialization.

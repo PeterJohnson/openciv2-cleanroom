@@ -17,14 +17,14 @@ using OpenCiv2.Session;
 public sealed class DesktopReplayRecording(string scriptSha256) : IDisposable
 {
     public const int MaximumBytes = 144 * 1024 * 1024;
-    private const string GeneratedProfile = "desktop-generated/1", LoadedProfile = "desktop-loaded/1";
+    private const string GeneratedProfile = "desktop-generated/1", LoadedProfile = "desktop-loaded/1", SetupProfile = "desktop-setup/1";
     private const int MaximumInputBytes = 64 * 1024 * 1024;
     private static readonly string[] ContentNames = ["RULES.TXT", "LABELS.TXT", "CITY.TXT", "CITYPREF.TXT", "GAME.TXT"];
     private readonly Dictionary<string, byte[]> inputs = new(StringComparer.Ordinal);
     private SinglePlayerReplayDocument? completed;
     private string? failure;
     private string? temporary;
-    private bool started, disposed;
+    private bool started, disposed, ownerDisposed;
     private long inputBytes;
 
     internal SinglePlayerDesktopGame Start(GeneratedGameOptions options, string contentDirectory,
@@ -70,6 +70,91 @@ public sealed class DesktopReplayRecording(string scriptSha256) : IDisposable
         temporary = materialized.Root;
         return Attach(LoadedGame.Start(materialized.Home, materialized.Selected, storage.Root, seed, presentation,
             CancellationToken.None, storage.Ports, ordinaryReplay: true), LoadedProfile, parameters, storage);
+    }
+
+    internal SinglePlayerDesktopGame? StartSetup(NewGameRequest request, string saveDirectory,
+        SinglePlayerDesktopPresentation presentation, Func<SetupPrompt, Task<SetupReply>> ask, CancellationToken cancellation)
+    {
+        ObjectDisposedException.ThrowIf(disposed, this);
+        if (started)
+        {
+            if (!ownerDisposed)
+            { throw new InvalidOperationException("This recording already owns a game."); }
+            ResetAttempt();
+        }
+        SinglePlayerDesktopGame? owner = null;
+        try
+        {
+            cancellation.ThrowIfCancellationRequested();
+            if (request.LoadPath is { } load)
+            {
+                owner = StartLoaded(Path.GetFullPath(request.Directory), Path.GetFullPath(load), saveDirectory, request.Seed, presentation);
+                return owner;
+            }
+            var (storage, parameters) = Initialize(Path.GetFullPath(request.Directory), saveDirectory, request.Seed);
+            string kind = request.MapPath is not null ? "premade" : request.Customize ? "custom" : "random";
+            parameters.Add(new("setup-kind", new CommandValue.Text(kind)));
+            temporary = MaterializeContent(inputs);
+            string? mapPath = null;
+            if (request.MapPath is { } map)
+            {
+                string selected = Path.GetFullPath(map);
+                var source = new ClassicStorage(Path.GetDirectoryName(selected)!);
+                using var stream = source.OpenReadStream(source.Working, Path.GetFileName(selected), out _)
+                    ?? throw new IOException("Could not snapshot the selected replay map.");
+                AddInput("map/source", Read(stream, ReplayGameStorage.MaximumFileBytes));
+                mapPath = Path.Combine(temporary, "selected.MP");
+                File.WriteAllBytes(mapPath, inputs["map/source"]);
+            }
+            var transcript = new DesktopSetupReplay();
+            var choices = new GeneratedGameSetup(prompt => transcript.Record(prompt, ask), cancellation, transcript.RecordSeed);
+            owner = new GeneratedGameOptions(request.Seed).Start(temporary, storage.Root, presentation,
+                choices, choices, choices.Parameter, SetupChoice(kind), choices.Introduce, cancellation,
+                mapPath, choices.MapChoices, storage.Ports);
+            if (owner is null)
+            { return null; }
+            // Setup may already have committed ordinary preference/world effects. An exhausted
+            // recording must not discard that successful game or fabricate a partial transcript.
+            try
+            { AddInput("setup/choices", transcript.Encode()); }
+            catch (Exception error) when (error is not OutOfMemoryException)
+            {
+                failure = error.Message;
+                owner.Disposing += () => ownerDisposed = true;
+                return owner;
+            }
+            return Attach(owner, SetupProfile, parameters, storage);
+        }
+        catch
+        {
+            owner?.Dispose();
+            owner = null;
+            throw;
+        }
+        finally
+        {
+            if (owner is null)
+            { ResetAttempt(); }
+        }
+    }
+
+    private static NewWorldChoice SetupChoice(string kind) => kind switch
+    {
+        "random" => NewWorldChoice.Random,
+        "custom" => NewWorldChoice.Customize,
+        "premade" => NewWorldChoice.Premade,
+        _ => throw new InvalidDataException("Unknown replay setup kind.")
+    };
+
+    private void ResetAttempt()
+    {
+        if (temporary is not null)
+        { Directory.Delete(temporary, recursive: true); temporary = null; }
+        inputs.Clear();
+        inputBytes = 0;
+        completed = null;
+        failure = null;
+        started = ownerDisposed = false;
     }
 
     private (ReplayGameStorage Storage, List<NamedValue> Parameters) Initialize(string contentDirectory, string saveDirectory, ulong seed)
@@ -130,6 +215,7 @@ public sealed class DesktopReplayRecording(string scriptSha256) : IDisposable
             var recorder = owner.BeginReplayRecording(SinglePlayerReplayCodec.InitializationSha256(initialization), scriptSha256);
             owner.Disposing += () =>
             {
+                ownerDisposed = true;
                 try
                 {
                     if (!storage.Valid)
@@ -160,7 +246,7 @@ public sealed class DesktopReplayRecording(string scriptSha256) : IDisposable
     {
         var (document, inputs) = Decode(bytes);
         string profile = document.Initialization.Profile;
-        if (profile is not (GeneratedProfile or LoadedProfile) || document.Initialization.EngineSha256 != EngineIdentity(profile))
+        if (profile is not (GeneratedProfile or LoadedProfile or SetupProfile) || document.Initialization.EngineSha256 != EngineIdentity(profile))
         {
             throw new InvalidDataException("Replay profile or engine identity does not match this desktop build.");
         }
@@ -180,7 +266,8 @@ public sealed class DesktopReplayRecording(string scriptSha256) : IDisposable
         if (!Path.IsPathFullyQualified(root))
         { throw new InvalidDataException("Replay storage identity must be absolute."); }
         GeneratedGameOptions? options = null;
-        string? location = null, loadedName = null;
+        string? location = null, loadedName = null, setupKind = null;
+        DesktopSetupReplay? setup = null;
         if (profile == GeneratedProfile)
         {
             int size = Number("size"), difficulty = Number("difficulty"), opponents = Number("opponents"), barbarians = Number("barbarians"), tribe = Number("tribe");
@@ -188,6 +275,14 @@ public sealed class DesktopReplayRecording(string scriptSha256) : IDisposable
             string? leader = parameters.ContainsKey("leader") ? Text("leader") : null;
             options = new(seed, size, difficulty, opponents, barbarians, tribe, flat, leader);
             options.Validate();
+        }
+        else if (profile == SetupProfile)
+        {
+            setupKind = Text("setup-kind");
+            _ = SetupChoice(setupKind);
+            if (!inputs.TryGetValue("setup/choices", out var transcript) || setupKind == "premade" && !inputs.ContainsKey("map/source"))
+            { throw new InvalidDataException("Missing setup replay inputs."); }
+            setup = DesktopSetupReplay.Decode(transcript);
         }
         else
         {
@@ -217,7 +312,8 @@ public sealed class DesktopReplayRecording(string scriptSha256) : IDisposable
                 }
             }
             else if (!ContentNames.Any(leaf => resource == "content/" + leaf)
-                && !(profile == LoadedProfile && (resource == "save/source" || location != "home" && ContentNames.Any(leaf => resource == "scenario/" + leaf))))
+                && !(profile == LoadedProfile && (resource == "save/source" || location != "home" && ContentNames.Any(leaf => resource == "scenario/" + leaf)))
+                && !(profile == SetupProfile && (resource == "setup/choices" || setupKind == "premade" && resource == "map/source")))
             {
                 throw new InvalidDataException("Unknown replay input resource.");
             }
@@ -232,8 +328,24 @@ public sealed class DesktopReplayRecording(string scriptSha256) : IDisposable
         string temporary = profile == LoadedProfile ? materialized.Root : MaterializeContent(inputs);
         try
         {
+            SinglePlayerDesktopGame Setup()
+            {
+                string? map = null;
+                if (setupKind == "premade")
+                {
+                    map = Path.Combine(temporary, "selected.MP");
+                    File.WriteAllBytes(map, inputs["map/source"]);
+                }
+                var transcript = setup ?? throw new InvalidDataException("Missing setup replay transcript.");
+                var choices = new GeneratedGameSetup(transcript.Reply, CancellationToken.None, transcript.Seed);
+                return new GeneratedGameOptions(seed).Start(temporary, root, new(), choices, choices, choices.Parameter,
+                    SetupChoice(setupKind!), choices.Introduce, mapPath: map, mapChoices: choices.MapChoices, suppliedStorage: storage.Ports)
+                    ?? throw new InvalidDataException("Replay setup was cancelled.");
+            }
             using var owner = profile == GeneratedProfile ? options!.Start(temporary, root, new(), storage.Ports)
+                : profile == SetupProfile ? Setup()
                 : LoadedGame.Start(materialized.Home, materialized.Selected, root, seed, new(), CancellationToken.None, storage.Ports, ordinaryReplay: true);
+            setup?.Complete();
             SinglePlayerReplay.Run(document.Tape, owner.Game, SinglePlayerReplayCodec.InitializationSha256(document.Initialization),
                 _ => storage, owner.ReplayViewHost);
             var export = new ReplayGameStorage(root, new Dictionary<string, byte[]>());
@@ -384,7 +496,7 @@ public sealed class DesktopReplayRecording(string scriptSha256) : IDisposable
         long total = 0;
         foreach (var resource in document.Initialization.Files)
         {
-            int limit = (resource.Name.StartsWith("content/", StringComparison.Ordinal) || resource.Name.StartsWith("scenario/", StringComparison.Ordinal)) ? 4 * 1024 * 1024 : ReplayGameStorage.MaximumFileBytes;
+            int limit = resource.Name == "setup/choices" ? DesktopSetupReplay.MaximumBytes : (resource.Name.StartsWith("content/", StringComparison.Ordinal) || resource.Name.StartsWith("scenario/", StringComparison.Ordinal)) ? 4 * 1024 * 1024 : ReplayGameStorage.MaximumFileBytes;
             if (resource.Length < 0 || resource.Length > limit)
             {
                 throw new InvalidDataException("Replay resource exceeds its byte limit.");
