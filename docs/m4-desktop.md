@@ -10652,3 +10652,56 @@ Evidence under `build/test-results/`:
 | --- | --- |
 | `m4-replay-codec-native.json` | `b9c565faa52afa1e3aed58f8dc8ef657be3986f98e61f872703acf7504d04948` |
 | `m4-replay-codec-identity.json` | `eb9e4b8d7c04928dc58a48c45fd86897d0b34fd74dce4782229eb1713668e056` |
+
+## Full-session replay host view context
+
+Desktop integration review found an additional real input: the host cursor and
+selected-city target are read by human movement, unit-selection and presentation
+callbacks. Replaying command text alone does not reconstruct these values after
+ordinary UI selection changes. The owner journal now samples an optional immutable
+`SinglePlayerReplayView` **before** every recorded input, including controller
+lifetime changes, replies/cancellation, timeout queueing, continuation advances,
+retirement, save and stop. Sampling after execution would incorrectly retain view
+changes made by the input's own presentation callbacks.
+
+The runner requires an explicit trusted capture/restore adapter for tapes with
+view metadata. It restores and verifies the view before executing each input and
+includes the sampled value in frame equality. Missing/mixed context is rejected
+before attaching the replay recorder; an incorrect restore fails before the
+corresponding input. A throwing/null capture invalidates export without changing
+ordinary gameplay effects. Metadata is not exposed as player or Lua authority.
+The desktop owner now retains its actual presentation instance and supplies this
+adapter when attaching a recording. Complete initialization capture and launcher
+recording/replay remain open.
+
+The binary codec adds version 2 for optional per-frame cursor coordinates and
+selected-city slot/token. Exact values, including stale targets, remain intact;
+ordinary player validation still owns command admission. Tapes without view data
+continue to encode as version 1. The existing frame budget covers this fixed-size
+metadata. The [format contract](replay-format.md) documents both versions.
+
+Three new shared groups run on the native host. A real generated owner changes
+view state between commands and inside a presentation callback, then serializes
+and replays on a separately constructed owner with a different initial view.
+Every input kind retains its pre-input state, and actual manual/autosave bytes and
+both random contexts match. Additional checks cover missing/mixed/incorrect host
+restoration, capture failures with continued play, exact codec values, malformed
+presence flags, unsupported versions and preserved version 1 output. These are
+native host-port/format regressions, not desktop replay-launch or original-game
+acceptance.
+
+Validation: **2,071 shared foundation groups** pass; the identity tool verifies
+**1,027 compiled inputs** against the current checkout. The native core suite passes
+**2,106/2,108 tests**, retaining the existing native-audio and Windows sharing skips.
+Root and Desktop.Automation Release builds pass with no warnings/errors, and both
+formatting verifications pass. Project boundaries/locks pass for 43 projects and
+coverage inventories 244 families. No Lua-CSharp adapter behavior changed; browser
+execution and native UI acceptance were not rerun for this increment. M4 remains
+active with its recorded contract/evidence gaps and platform deferrals unchanged.
+
+Evidence under `build/test-results/`:
+
+| Artifact | SHA-256 |
+| --- | --- |
+| `m4-replay-view-native.json` | `83e229ea2b34a25eee678f1f1f62ca0a9692982eb567b460700f6dc9454ee789` |
+| `m4-replay-view-identity.json` | `821f451bdb2a43869d4f5128df382ac55d4e37e502ba08f123a2de12a080fc27` |

@@ -319,12 +319,13 @@ public sealed partial class SessionRuntime : IDisposable
             throw new ArgumentException("Unknown controller kind or access class");
         }
 
+        var replayView = state.SingleReplay?.CaptureView();
         var observer = state.Participants[participant.Value].Civilization;
         var controller = new ControllerId(RuntimeState.Assign(ref state.NextController));
         var lease = new Lease(new(state.Identity, state.Session, participant, controller, observer, kind, access));
         RestorePendingUpdates(state, lease);
         state.Leases.Add(controller.Value, lease);
-        state.SingleReplay?.Record(new SinglePlayerReplayInput.Bind(controller, kind));
+        state.SingleReplay?.Record(new SinglePlayerReplayInput.Bind(controller, kind), replayView);
         return new PlayerClient(state, lease);
     }
 
@@ -334,11 +335,12 @@ public sealed partial class SessionRuntime : IDisposable
     public void Revoke(ControllerId controller)
     {
         CheckAlive();
+        var replayView = state.SingleReplay?.CaptureView();
         if (state.Leases.Remove(controller.Value, out var lease))
         {
             lease.Active = false;
             CancelAuthoredDialogs(controller);
-            state.SingleReplay?.Record(new SinglePlayerReplayInput.Revoke(controller));
+            state.SingleReplay?.Record(new SinglePlayerReplayInput.Revoke(controller), replayView);
         }
     }
 

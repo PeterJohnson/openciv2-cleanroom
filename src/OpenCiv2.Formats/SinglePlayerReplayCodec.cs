@@ -6,7 +6,7 @@ using OpenCiv2.IO;
 
 namespace OpenCiv2.Formats;
 
-/// <summary>Native full-session replay format 1. Hashes detect damage and bind inputs;
+/// <summary>Native full-session replay formats 1/2. Hashes detect damage and bind inputs;
 /// they do not authenticate a recording or grant access to files, controllers or commands.</summary>
 public static class SinglePlayerReplayCodec
 {
@@ -29,11 +29,12 @@ public static class SinglePlayerReplayCodec
             throw new ArgumentException("Replay initialization identity does not match.");
         }
 
+        bool views = document.Tape.Frames.Any(frame => frame.View is not null);
         var tape = new Writer(MaximumTapeBytes);
-        WriteTape(tape, document.Tape);
+        WriteTape(tape, document.Tape, views);
         var output = new Writer(MaximumBytes);
         output.Raw(Magic);
-        output.U32(1);
+        output.U32(views ? 2u : 1u);
         output.I32(manifest.Length);
         output.Raw(manifest);
         output.Raw(tape.Bytes());
@@ -62,7 +63,9 @@ public static class SinglePlayerReplayCodec
         }
 
         var reader = new Reader(payload);
-        if (!reader.Raw(8).SequenceEqual(Magic) || reader.U32() != 1)
+        bool magic = reader.Raw(8).SequenceEqual(Magic);
+        uint version = reader.U32();
+        if (!magic || version is not (1 or 2))
         {
             throw new ArgumentException("Unsupported full-session replay format.");
         }
@@ -83,7 +86,7 @@ public static class SinglePlayerReplayCodec
             throw new ArgumentException("Replay tape exceeds limit.");
         }
 
-        var tape = ReadTape(ref reader);
+        var tape = ReadTape(ref reader, version == 2);
         reader.End();
         if (tape.InitializationSha256 != Convert.ToHexStringLower(SHA256.HashData(manifest)))
         {
@@ -170,7 +173,7 @@ public static class SinglePlayerReplayCodec
         return new(profile, engine, new(files), new(parameters));
     }
 
-    private static void WriteTape(Writer writer, SinglePlayerReplayTape tape)
+    private static void WriteTape(Writer writer, SinglePlayerReplayTape tape, bool views)
     {
         writer.Hash(tape.InitializationSha256);
         writer.Hash(tape.ScriptSha256);
@@ -180,6 +183,11 @@ public static class SinglePlayerReplayCodec
         foreach (var frame in tape.Frames)
         {
             budget.Spend(frame.Input);
+            if (views)
+            {
+                WriteView(writer, frame.View);
+            }
+
             switch (frame.Input)
             {
                 case SinglePlayerReplayInput.Command command:
@@ -228,13 +236,13 @@ public static class SinglePlayerReplayCodec
         }
     }
 
-    private static SinglePlayerReplayTape ReadTape(ref Reader reader)
+    private static SinglePlayerReplayTape ReadTape(ref Reader reader, bool views)
     {
         string initialization = reader.Hash(), script = reader.Hash();
         var initial = ReadBoundary(ref reader);
         int count = reader.Count(MaximumFrames);
         // Each frame contains at least its one-byte discriminant and 148-byte boundary.
-        if (count > reader.Remaining / 149)
+        if (count > reader.Remaining / (views ? 150 : 149))
         {
             throw new ArgumentException("Truncated replay frames.");
         }
@@ -243,6 +251,7 @@ public static class SinglePlayerReplayCodec
         var budget = new FrameBudget();
         for (int i = 0; i < frames.Length; ++i)
         {
+            var view = views ? ReadView(ref reader) : null;
             SinglePlayerReplayInput input;
             switch (reader.U8())
             {
@@ -275,9 +284,39 @@ public static class SinglePlayerReplayCodec
                     throw new ArgumentException("Unknown replay input.");
             }
             budget.Spend(input);
-            frames[i] = new(input, ReadBoundary(ref reader));
+            frames[i] = new(input, ReadBoundary(ref reader)) { View = view };
         }
         return new(initialization, script, initial, new(frames));
+    }
+
+    private static void WriteView(Writer writer, SinglePlayerReplayView? view)
+    {
+        writer.Bool(view is not null);
+        if (view is null)
+        {
+            return;
+        }
+
+        writer.I32(view.Cursor.X);
+        writer.I32(view.Cursor.Y);
+        writer.Bool(view.SelectedCity.HasValue);
+        if (view.SelectedCity is { } city)
+        {
+            writer.U16(city.Slot.Value);
+            writer.U32(city.Token.Value);
+        }
+    }
+
+    private static SinglePlayerReplayView? ReadView(ref Reader reader)
+    {
+        if (!reader.Bool())
+        {
+            return null;
+        }
+
+        var cursor = new MapPoint(reader.I32(), reader.I32());
+        CityTarget? city = reader.Bool() ? new(new(reader.U16()), new(reader.U32())) : null;
+        return new(cursor, city);
     }
 
     private static void WriteBoundary(Writer w, SinglePlayerReplayBoundary b)

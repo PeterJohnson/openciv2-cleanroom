@@ -417,9 +417,10 @@ public sealed partial class SessionRuntime
             return false;
         }
 
+        var replayView = state.SingleReplay?.CaptureView();
         var record = state.Commands[work.Command.Value];
         void RecordAdvance() => state.RecordReplay(new LocalReplayStep.Advance(work.Command,
-            record.Update.Status, record.Update.Code, record.Update.Interaction?.Id, record.Effects.Count));
+            record.Update.Status, record.Update.Code, record.Update.Interaction?.Id, record.Effects.Count), view: replayView);
         if (record.Update.Status.Terminal())
         {
             RecordAdvance();
@@ -572,9 +573,10 @@ public sealed partial class SessionRuntime
 
     private void QueueTimeout(CommandRecord record, Interaction interaction)
     {
+        var replayView = state.SingleReplay?.CaptureView();
         QueueInput(state, record, new(OperationInputKind.Timeout, interaction.Spec.DefaultChoice,
             Text: interaction.Spec.TextInput is { } text && text.SubmitChoice == interaction.Spec.DefaultChoice ? text.InitialText : null));
-        state.RecordReplay(new LocalReplayStep.Timeout(interaction.Id));
+        state.RecordReplay(new LocalReplayStep.Timeout(interaction.Id), view: replayView);
     }
 
     internal void ReplayTimeout(InteractionId id)
@@ -614,6 +616,7 @@ public sealed partial class SessionRuntime
             return false;
         }
 
+        var replayView = state.SingleReplay?.CaptureView();
         var retained = state.Ready.Where(w => w.Command != command).ToArray();
         state.Ready.Clear();
         foreach (var work in retained)
@@ -627,7 +630,7 @@ public sealed partial class SessionRuntime
         }
 
         state.Commands.Remove(command.Value);
-        state.RecordReplay(new LocalReplayStep.Retire(command));
+        state.RecordReplay(new LocalReplayStep.Retire(command), view: replayView);
         return true;
     }
 
@@ -781,9 +784,10 @@ public sealed partial class SessionRuntime
         public CommandUpdate Submit(CommandRequest request)
         {
             var (current, grant) = Checked();
+            var replayView = current.SingleReplay?.CaptureView();
             var result = SessionRuntime.Submit(current, Actor(grant), request, Correlation(current), grant);
             current.RecordReplay(new LocalReplayStep.Submit(grant.Identity.Kind, request, result.Correlation.Command,
-                result.Status, result.Code), grant.Identity.Controller);
+                result.Status, result.Code), grant.Identity.Controller, replayView);
             return result;
         }
 
@@ -804,8 +808,9 @@ public sealed partial class SessionRuntime
         public InputReceipt Reply(InteractionId interaction, int choice)
         {
             var (current, grant) = Checked();
+            var replayView = current.SingleReplay?.CaptureView();
             var result = ReplyCore(current, grant, interaction, choice);
-            current.RecordReplay(new LocalReplayStep.Reply(grant.Identity.Kind, interaction, choice, result), grant.Identity.Controller);
+            current.RecordReplay(new LocalReplayStep.Reply(grant.Identity.Kind, interaction, choice, result), grant.Identity.Controller, replayView);
             return result;
         }
 
@@ -813,8 +818,9 @@ public sealed partial class SessionRuntime
         {
             var (current, grant) = Checked();
             ArgumentNullException.ThrowIfNull(text);
+            var replayView = current.SingleReplay?.CaptureView();
             var result = ReplyCore(current, grant, interaction, choice, text);
-            current.RecordReplay(new LocalReplayStep.TextReply(grant.Identity.Kind, interaction, choice, text, result), grant.Identity.Controller);
+            current.RecordReplay(new LocalReplayStep.TextReply(grant.Identity.Kind, interaction, choice, text, result), grant.Identity.Controller, replayView);
             return result;
         }
 
@@ -862,8 +868,9 @@ public sealed partial class SessionRuntime
         public InputReceipt Cancel(CommandId command)
         {
             var (current, grant) = Checked();
+            var replayView = current.SingleReplay?.CaptureView();
             var result = CancelCore(current, grant, command);
-            current.RecordReplay(new LocalReplayStep.Cancel(grant.Identity.Kind, command, result), grant.Identity.Controller);
+            current.RecordReplay(new LocalReplayStep.Cancel(grant.Identity.Kind, command, result), grant.Identity.Controller, replayView);
             return result;
         }
 

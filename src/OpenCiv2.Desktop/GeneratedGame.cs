@@ -94,7 +94,7 @@ internal sealed record GeneratedGameOptions(ulong Seed, int Size = 1, int Diffic
             if (game is null)
             { media.Dispose(); return null; }
             string path = Path.Combine(storage.Working, "Generated.SAV");
-            return new(game, () => game.SaveClassic(path, storage), path, media.Dispose);
+            return new(game, () => game.SaveClassic(path, storage), path, presentation, media.Dispose);
         }
         catch { media.Dispose(); throw; }
     }

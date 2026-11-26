@@ -1003,7 +1003,12 @@ Frame/byte exhaustion invalidates export while gameplay continues. A capture nee
 a live settled owner and the last recorded execution boundary. A full-session tape
 is not a classic save, VM checkpoint or durable task checkpoint. The versioned
 [full-session file format](replay-format.md) now binds a canonical initialization
-manifest and exact input values. Desktop manifest capture, native replay launch and replacement
+manifest and exact input values. Version 2 also stores pre-input host cursor and
+selected-city context. The recorder samples it before dispatch; the runner requires
+a trusted restore/capture adapter and verifies the value before applying an input.
+This accounts for view reads in real human movement and unit/diplomacy presentation
+callbacks, including selections changed between inputs. A failed capture invalidates
+export without stopping play. Desktop manifest capture, native replay launch and replacement
 session composition remain open; the existing Alder Valley file journal is separate.
 
 ### Shared Lua dialog API

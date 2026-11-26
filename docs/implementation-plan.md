@@ -563,8 +563,10 @@ The same example runs headlessly and through native desktop input. Authored-game
 replay includes replies and timeout decisions. A full-session owner API now journals
 and replays commands, controller lifetimes, saves and stop requests on separately
 reconstructed generated/loaded games. A bounded binary codec now binds canonical
-initialization metadata and round-trips those owner journals. Desktop initialization
-capture, full-session replay launch, replacement sessions and scenario bindings
+initialization metadata and round-trips those owner journals. Pre-input host cursor
+and selected-city context now replay through a trusted host adapter, with the
+desktop owner binding its presentation state. Desktop initialization capture,
+full-session replay launch, replacement sessions and scenario bindings
 remain open.
 
 - Extend the optional `OpenCiv2.Automation` integration; pin the Lua-CSharp

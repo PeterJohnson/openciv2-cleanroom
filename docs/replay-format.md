@@ -1,4 +1,4 @@
-# Full-session replay file, version 1
+# Full-session replay files, versions 1 and 2
 
 `SinglePlayerReplayCodec` stores one generated/loaded owner's input journal and
 an initialization manifest. This is a native project format, separate from the
@@ -29,7 +29,7 @@ i32 count followed by its ordered elements. Negative lengths/counts are invalid.
 The envelope consists of:
 
 1. Eight ASCII bytes `OC2REPLY`.
-2. u32 version, exactly 1.
+2. u32 version, 1 or 2.
 3. i32 manifest byte length, followed by the manifest bytes.
 4. Tape bytes.
 5. SHA-256 of all preceding bytes, including magic, version and manifest length.
@@ -74,8 +74,13 @@ required, including absence where significant, and verify actual resource bytes.
 ## Tape and execution boundaries
 
 The tape contains initialization hash, script hash, initial boundary and
-list(frame), in that order. Each frame contains one input then its resulting
-boundary. A boundary has this fixed 148-byte layout:
+list(frame), in that order. In version 1 a frame contains one input then its
+resulting boundary. Version 2 prefixes each frame with `optional(view)`: cursor X
+and Y (two i32 values), then `optional(city target)` with u16 slot and u32 token.
+View metadata is a snapshot taken **before** the input executes. It preserves
+stale selections and exact coordinates; it grants no city authority. The encoder
+uses version 2 when any frame has view metadata and otherwise retains version 1.
+A boundary has this fixed 148-byte layout:
 
 | Field | Encoding |
 | --- | --- |
@@ -86,6 +91,18 @@ boundary. A boundary has this fixed 148-byte layout:
 | Gameplay RNG, presentation RNG, command audit | three hashes |
 | Ready, needs input, stopped | three bools |
 | Completed rounds | u64, at most `long.MaxValue` |
+
+The runtime restores the view through an explicit trusted host adapter before
+replaying each input, verifies the restored value, and includes it in frame equality.
+A tape with views requires a view on every frame and a matching adapter; the runner
+rejects missing/mixed context before executing inputs. Version 1 needs no adapter.
+Capture runs on the serialized owner lane and must be a pure read. A throwing/null
+capture invalidates recording without interrupting the gameplay input. The desktop
+owner binds this port to its actual presentation cursor and selected city, because
+human movement/unit/diplomacy callbacks read those values. Internal presentation
+changes during a step still run normally after the pre-input state is restored.
+View state does not make external storage, media or other services deterministic;
+the initialization profile must still supply those dependencies.
 
 These are execution audits, not a complete world-state checksum. The current
 command audit excludes typed power-history/city-report bodies; the owner remains

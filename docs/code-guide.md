@@ -746,7 +746,12 @@ it never reconstructs prior random draws on the live lane. `ReplaySaveStorage`
 observes the existing output calls. `SinglePlayerReplay.Run` drives a separately
 reconstructed owner with supplied isolated services and a fixed dialog clock.
 The immutable tape and initialization records live in Contracts; Formats owns
-`SinglePlayerReplayCodec` and its bounded [version 1 binary format](replay-format.md).
+`SinglePlayerReplayCodec` and its bounded [binary formats](replay-format.md).
+Version 2 retains pre-input host view snapshots; `SinglePlayerDesktopGame` attaches
+its actual `SinglePlayerDesktopPresentation` capture/restore port. This is owner
+metadata, not a player/script capability. Missing or incorrectly restored context
+fails replay before the affected input; failed capture leaves play running and
+invalidates export. Tapes without view data retain version 1.
 It binds a canonical initialization manifest, but desktop capture and profile-specific
 reconstruction/launcher integration are still required. The journal is not a general
 serialization of world state.

@@ -1,14 +1,24 @@
+using OpenCiv2.Base;
 using OpenCiv2.Session;
 
 namespace OpenCiv2.App;
 
 /// <summary>Native lifetime and save ports. Controllers receive Game.Player only.</summary>
 public sealed class SinglePlayerDesktopGame(SinglePlayerGame game, Func<CoreSaveStatus> save, string savePath,
-    Action? release = null) : IDisposable
+    SinglePlayerDesktopPresentation presentation, Action? release = null) : IDisposable
 {
     private bool disposed;
     public SinglePlayerGame Game { get; } = game;
     public string SavePath { get; } = savePath;
+    /// <summary>Attach before the first input, retaining view changes that callbacks can read.</summary>
+    public SinglePlayerReplayRecorder BeginReplayRecording(string initializationSha256, string scriptSha256,
+        IPlatformClock? clock = null)
+    {
+        ObjectDisposedException.ThrowIf(disposed, this);
+        return Game.BeginReplayRecording(initializationSha256, scriptSha256, clock,
+            captureView: presentation.CaptureReplayView);
+    }
+    public SinglePlayerReplayViewHost ReplayViewHost => presentation.ReplayViewHost;
     public CoreSaveStatus Save()
     {
         ObjectDisposedException.ThrowIf(disposed, this);

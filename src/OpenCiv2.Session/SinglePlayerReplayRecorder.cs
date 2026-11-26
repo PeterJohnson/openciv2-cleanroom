@@ -15,12 +15,13 @@ public sealed class SinglePlayerReplayRecorder
     private long remaining;
     private readonly List<SinglePlayerReplayFrame> frames = [];
     private bool invalid;
+    private readonly Func<SinglePlayerReplayView>? captureView;
     public SinglePlayerReplayBoundary Initial { get; }
     internal int Count => frames.Count;
     internal SinglePlayerReplayFrame Last => frames[^1];
 
     internal SinglePlayerReplayRecorder(RuntimeState state, SinglePlayerGame game, string initialization, string script,
-        int maximumFrames, int maximumBytes)
+        int maximumFrames, int maximumBytes, Func<SinglePlayerReplayView>? captureView)
     {
         static bool Hash(string value) => value is { Length: 64 } && value.All(c => c is >= '0' and <= '9' or >= 'a' and <= 'f');
         if (!Hash(initialization) || !Hash(script) || maximumFrames is < 1 or > 65536 || maximumBytes is < 1024 or > 67108864)
@@ -28,6 +29,7 @@ public sealed class SinglePlayerReplayRecorder
             throw new ArgumentException("Invalid full-session replay identity or bounds.");
         }
 
+        this.captureView = captureView;
         this.state = state;
         this.game = game;
         this.initialization = initialization;
@@ -53,10 +55,29 @@ public sealed class SinglePlayerReplayRecorder
     }
 
     internal void Invalidate() => invalid = true;
-    internal void Record(SinglePlayerReplayInput input)
+    // Capture before dispatch: a presentation callback can change the view during execution.
+    // A broken observer invalidates export, without changing ordinary play or its failure prefix.
+    internal SinglePlayerReplayView? CaptureView()
+    {
+        if (invalid || captureView is null)
+        {
+            return null;
+        }
+
+        try
+        { return captureView() ?? throw new InvalidOperationException("Replay view is unavailable."); }
+        catch (Exception error) when (error is not OutOfMemoryException) { invalid = true; return null; }
+    }
+    internal void Record(SinglePlayerReplayInput input, SinglePlayerReplayView? view = null)
     {
         if (invalid)
         {
+            return;
+        }
+
+        if ((captureView is null) != (view is null))
+        {
+            invalid = true;
             return;
         }
 
@@ -115,7 +136,7 @@ public sealed class SinglePlayerReplayRecorder
             }
             if (frames.Count == maximumFrames || bytes > remaining)
             { invalid = true; return; }
-            frames.Add(new(input, Boundary()));
+            frames.Add(new(input, Boundary()) { View = view });
             remaining -= bytes;
         }
         catch (Exception error) when (error is not OutOfMemoryException) { invalid = true; }

@@ -7199,9 +7199,11 @@
       "id": "generated-single-player-owner",
       "contract": "F05 real generated setup; F04 shared single-player round lifetime/autosave; F06 settled saves; architecture fresh-game isolation and scoped player authority",
       "publicSurface": "SinglePlayerGame.StartGenerated, Player, Bind/Revoke, AdvanceOne, RetireCommand, RequestStop, SaveClassic, Preferences and Dispose; BeginReplayRecording, SinglePlayerReplay.Run, SinglePlayerReplayRecorder.Capture",
-      "review": "Production owner constructs a fresh runtime, actual generated setup and full SinglePlayerSession graph. It rejects supplied gameplay children, carries selected values/start hints and wires actual autosave. Exactly one human seat owns frontend/automation bindings regardless of civilization number. Shared integration cases cover civilization four, private founding, actual saved bytes, rounds, command retirement after all controller queues drain, independent failed/cancelled candidates and host cancellation before generation with successful retry, binding revocation and pending-command disposal, plus actual autosave storage failure and settled export. New-scenario desktop setup, panels and production replay remain open; browser and cross-platform execution are deferred. Owner-only full-session input replay now covers generated/loaded initialization with bound owner-supplied identity, exact controller lifetimes, command receipts, RNG positions and attempted manual-save bytes. The versioned binary codec binds a canonical initialization manifest and preserves exact input values under bounded decoding, with real generated/loaded owner replay after file round trips. It is not a restorable checkpoint; actual desktop initialization capture, profile validation and launcher integration remain open.",
+      "review": "Production owner constructs a fresh runtime, actual generated setup and full SinglePlayerSession graph. It rejects supplied gameplay children, carries selected values/start hints and wires actual autosave. Exactly one human seat owns frontend/automation bindings regardless of civilization number. Shared integration cases cover civilization four, private founding, actual saved bytes, rounds, command retirement after all controller queues drain, independent failed/cancelled candidates and host cancellation before generation with successful retry, binding revocation and pending-command disposal, plus actual autosave storage failure and settled export. New-scenario desktop setup, panels and production replay remain open; browser and cross-platform execution are deferred. Owner-only full-session input replay now covers generated/loaded initialization with bound owner-supplied identity, exact controller lifetimes, command receipts, RNG positions and attempted manual-save bytes. The versioned binary codec binds a canonical initialization manifest and preserves exact input values under bounded decoding, with real generated/loaded owner replay after file round trips. It is not a restorable checkpoint; actual desktop initialization capture, profile validation and launcher integration remain open. Per-input host cursor/selected-city context now survives version 2 serialization and replay, including view changes during presentation callbacks, changed initial host state and rejected/missing host handling. Version 1 tapes remain admitted without view metadata.",
       "status": "partial",
       "sources": [
+        "src/OpenCiv2.App/SinglePlayerDesktopGame.cs",
+        "src/OpenCiv2.App/SinglePlayerDesktopPresentation.cs",
         "src/OpenCiv2.Contracts/SinglePlayerReplay.cs",
         "src/OpenCiv2.Formats/SinglePlayerReplayCodec.cs",
         "src/OpenCiv2.Session/ClassicAutosave.cs",
@@ -7216,7 +7218,8 @@
       "tests": [
         "tests/OpenCiv2.FoundationCases/SinglePlayerGameCases.cs",
         "tests/OpenCiv2.FoundationCases/SinglePlayerReplayCases.cs",
-        "tests/OpenCiv2.FoundationCases/SinglePlayerReplayCodecCases.cs"
+        "tests/OpenCiv2.FoundationCases/SinglePlayerReplayCodecCases.cs",
+        "tests/OpenCiv2.FoundationCases/SinglePlayerReplayViewCases.cs"
       ],
       "sharedGroups": [
         "F04.generated-owner-autosave-failure",
@@ -7229,8 +7232,11 @@
         "G04.owner-replay-codec-malformed",
         "G04.owner-replay-codec-manifest",
         "G04.owner-replay-codec-values",
+        "G04.owner-replay-host-view",
+        "G04.owner-replay-host-view-failures",
         "G04.owner-replay-rejections-bounds",
-        "G04.owner-replay-save-failures"
+        "G04.owner-replay-save-failures",
+        "G04.owner-replay-view-codec"
       ]
     },
     {

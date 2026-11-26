@@ -1957,3 +1957,13 @@ malformed input, unsupported versions/variants, trailing bytes, text/frame/manif
 limits, documents above 16 MiB and aggregate decoded-object limits. The codec has
 no filesystem access. Desktop initialization capture and replay launch remain open;
 [the format contract](../replay-format.md) defines this native envelope.
+
+Full-session view-context groups add actual generated-game input replay with host
+cursor and selected-city changes between inputs and inside a real presentation
+callback. Every recorded input kind retains its pre-execution context. The replay
+starts with different host view state, restores each frame, and compares actual
+save bytes and both RNG positions. Missing/mixed/wrongly restored context is
+rejected before inputs; throwing/null capture invalidates export while the game
+continues. Format tests cover version 2 view values, malformed presence flags,
+unsupported versions and unchanged version 1 output for tapes without view data.
+These are host-port integration checks, not desktop replay-launch acceptance.

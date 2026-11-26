@@ -17,6 +17,15 @@ public sealed class SinglePlayerDesktopPresentation
     public int? PendingShip { get; set; }
     public bool SuppressWonders { get; private set; }
 
+    public SinglePlayerReplayView CaptureReplayView() => new(Cursor, SelectedCity);
+    public void RestoreReplayView(SinglePlayerReplayView view)
+    {
+        ArgumentNullException.ThrowIfNull(view);
+        Cursor = view.Cursor;
+        SelectedCity = view.SelectedCity;
+    }
+    public SinglePlayerReplayViewHost ReplayViewHost => new(CaptureReplayView, RestoreReplayView);
+
     public SinglePlayerSessionPresentation Create(SessionRuntime runtime, Func<OperationContext> current,
         Func<int, ParticipantId> recipient, Func<SinglePlayerGameplay> gameplay)
     {

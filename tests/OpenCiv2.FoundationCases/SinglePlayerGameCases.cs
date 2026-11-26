@@ -21,6 +21,8 @@ public static partial class FoundationSuite
         public readonly List<HumanTurnView> Views = [];
         public readonly CallbackStorage Storage;
         public int TimerStops, ContentLoads;
+        public Func<HumanMovementView>? ReadView;
+        public Action? PrepareView;
         public bool FailContent, FailPresentation, FailStorage;
         public GeneratedOwnerFixture(int human = 1)
         {
@@ -57,8 +59,8 @@ public static partial class FoundationSuite
                 return new(view, view.Cities(() => false, (_, _) => { }, _ => { }, _ => { }),
                     new(current, () => world.Multiplayer.LocalHuman, () => null, () => { }, _ => { }),
                     view.Turns.Civilization((_, _) => null, (_, _) => throw new InvalidOperationException("Owner must supply actual autosave")),
-                    view.Turns.Rounds(() => { }, Views.Add, _ => { }, () => { }, _ => { }, () => ++TimerStops),
-                    () => new(world.Views[world.Multiplayer.LocalHuman].Center, null),
+                    view.Turns.Rounds(() => { }, human => { Views.Add(human); PrepareView?.Invoke(); }, _ => { }, () => { }, _ => { }, () => ++TimerStops),
+                    () => ReadView?.Invoke() ?? new(world.Views[world.Multiplayer.LocalHuman].Center, null),
                     windows.Espionage, windows.Emissary, windows.Capture, windows.Hut);
             }, new(new BufferedHallStorage()), new("saves", new(Storage, (from, to) =>
             {

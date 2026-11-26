@@ -21,7 +21,13 @@ public abstract record SinglePlayerReplayInput
 public sealed record SinglePlayerReplayBoundary(ulong Session, byte Observer, ulong Revision,
     ulong NextCommand, ulong NextInteraction, ulong NextController, string GameplaySha256,
     string PresentationSha256, string CommandsSha256, bool Ready, bool NeedsInput, bool Stopped, long CompletedRounds);
-public sealed record SinglePlayerReplayFrame(SinglePlayerReplayInput Input, SinglePlayerReplayBoundary After);
+/// <summary>Host view read by single-player presentation callbacks before an input runs.
+/// Selection is a retained target, not permission to reveal or mutate that city.</summary>
+public sealed record SinglePlayerReplayView(MapPoint Cursor, CityTarget? SelectedCity);
+public sealed record SinglePlayerReplayFrame(SinglePlayerReplayInput Input, SinglePlayerReplayBoundary After)
+{
+    public SinglePlayerReplayView? View { get; init; }
+}
 public sealed record SinglePlayerReplayTape(string InitializationSha256, string ScriptSha256,
     SinglePlayerReplayBoundary Initial, OwnedList<SinglePlayerReplayFrame> Frames);
 

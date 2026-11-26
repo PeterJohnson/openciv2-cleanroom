@@ -9,9 +9,12 @@ public sealed partial class SinglePlayerGame
 {
     /// <summary>Begin at a freshly constructed owner, before its first command or auxiliary
     /// binding. The manifest hash must cover selected content, setup/load inputs, seeds,
-    /// preferences and external service state. This API does not construct that manifest.</summary>
+    /// preferences and external service state. This API does not construct that manifest.
+    /// Supply a pure captureView when callbacks read mutable host cursor/selection state;
+    /// its pre-input snapshots replay through SinglePlayerReplayViewHost.</summary>
     public SinglePlayerReplayRecorder BeginReplayRecording(string initializationSha256, string scriptSha256,
-        IPlatformClock? clock = null, int maximumFrames = 65536, int maximumBytes = 67108864)
+        IPlatformClock? clock = null, int maximumFrames = 65536, int maximumBytes = 67108864,
+        Func<SinglePlayerReplayView>? captureView = null)
     {
         CheckAlive();
         if (ownerWorkStarted)
@@ -19,7 +22,7 @@ public sealed partial class SinglePlayerGame
             throw new InvalidOperationException("Begin replay recording before save or stop requests.");
         }
 
-        return runtime.BeginSinglePlayerReplay(this, initializationSha256, scriptSha256, clock, maximumFrames, maximumBytes);
+        return runtime.BeginSinglePlayerReplay(this, initializationSha256, scriptSha256, clock, maximumFrames, maximumBytes, captureView);
     }
     internal void ReplayTimeout(InteractionId interaction) => runtime.ReplayTimeout(interaction);
 }
@@ -27,7 +30,7 @@ public sealed partial class SinglePlayerGame
 public sealed partial class SessionRuntime
 {
     internal SinglePlayerReplayRecorder BeginSinglePlayerReplay(SinglePlayerGame game, string initialization,
-        string script, IPlatformClock? clock, int maximumFrames, int maximumBytes)
+        string script, IPlatformClock? clock, int maximumFrames, int maximumBytes, Func<SinglePlayerReplayView>? captureView)
     {
         CheckAlive();
         state.RequireActive();
@@ -41,7 +44,7 @@ public sealed partial class SessionRuntime
             throw new InvalidOperationException("Replay recording requires a fresh full single-player owner.");
         }
 
-        var recorder = new SinglePlayerReplayRecorder(state, game, initialization, script, maximumFrames, maximumBytes);
+        var recorder = new SinglePlayerReplayRecorder(state, game, initialization, script, maximumFrames, maximumBytes, captureView);
         state.SingleReplay = recorder;
         if (clock is not null)
         {

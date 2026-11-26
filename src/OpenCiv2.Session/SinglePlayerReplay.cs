@@ -4,13 +4,17 @@ using OpenCiv2.IO;
 
 namespace OpenCiv2.Session;
 
+/// <summary>Trusted host view state, captured without effects and restored only on the serialized
+/// replay lane. This port is not available to player or automation controllers.</summary>
+public sealed record SinglePlayerReplayViewHost(Func<SinglePlayerReplayView> Capture, Action<SinglePlayerReplayView> Restore);
+
 /// <summary>Replays an already reconstructed generated/loaded game. The caller verifies and
 /// supplies the complete initialization manifest, isolated external services and storage.
 /// No script executes; deadlines use recorded decisions. The caller owns the game lifetime.</summary>
 public static class SinglePlayerReplay
 {
     public static void Run(SinglePlayerReplayTape tape, SinglePlayerGame game, string initializationSha256,
-        Func<string, IFileStorage> saveStorage)
+        Func<string, IFileStorage> saveStorage, SinglePlayerReplayViewHost? viewHost = null)
     {
         ArgumentNullException.ThrowIfNull(tape);
         ArgumentNullException.ThrowIfNull(game);
@@ -25,8 +29,20 @@ public static class SinglePlayerReplay
             throw new InvalidDataException("Replay initialization identity does not match.");
         }
 
+        bool hasView = tape.Frames.Any(frame => frame.View is not null);
+        if (hasView && (viewHost is null || tape.Frames.Any(frame => frame.View is null)))
+        {
+            throw new InvalidDataException("Replay requires its complete host view context.");
+        }
+
+        if (viewHost is not null)
+        {
+            ArgumentNullException.ThrowIfNull(viewHost.Capture);
+            ArgumentNullException.ThrowIfNull(viewHost.Restore);
+        }
+
         var observed = game.BeginReplayRecording(initializationSha256, tape.ScriptSha256,
-            new ManualPlatformClock(DateTimeOffset.UnixEpoch));
+            new ManualPlatformClock(DateTimeOffset.UnixEpoch), captureView: hasView ? viewHost!.Capture : null);
         if (observed.Initial != tape.Initial)
         {
             throw new InvalidDataException("Replay initial execution boundary does not match.");
@@ -38,6 +54,14 @@ public static class SinglePlayerReplay
         for (int i = 0; i < tape.Frames.Count; ++i)
         {
             var expected = tape.Frames[i];
+            if (expected.View is { } view)
+            {
+                viewHost!.Restore(view);
+                if (viewHost.Capture() != view)
+                {
+                    throw new InvalidDataException($"Replay host view diverged before frame {i + 1}.");
+                }
+            }
             switch (expected.Input)
             {
                 case SinglePlayerReplayInput.Bind bind:

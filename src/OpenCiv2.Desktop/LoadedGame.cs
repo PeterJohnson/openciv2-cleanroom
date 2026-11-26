@@ -73,7 +73,7 @@ internal static class LoadedGame
             cancellation.ThrowIfCancellationRequested();
             string path = Path.Combine(storage.Working, "Loaded.SAV");
             var candidate = game;
-            return new(candidate, () => candidate.SaveClassic(path, storage), path, () => media?.Dispose());
+            return new(candidate, () => candidate.SaveClassic(path, storage), path, presentation, () => media?.Dispose());
         }
         catch { game?.Dispose(); media?.Dispose(); throw; }
     }

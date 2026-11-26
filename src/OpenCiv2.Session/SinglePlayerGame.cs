@@ -151,8 +151,9 @@ public sealed partial class SinglePlayerGame : IDisposable
     {
         CheckAlive();
         ownerWorkStarted = true;
+        var replayView = runtime.SinglePlayerRecorder?.CaptureView();
         session.RequestStop();
-        runtime.SinglePlayerRecorder?.Record(new SinglePlayerReplayInput.Stop());
+        runtime.SinglePlayerRecorder?.Record(new SinglePlayerReplayInput.Stop(), replayView);
     }
     public CoreSaveStatus SaveClassic(string path, IFileStorage storage)
     {
@@ -165,6 +166,7 @@ public sealed partial class SinglePlayerGame : IDisposable
             return ClassicGameFiles.Save(runtime, files, path, false, storage);
         }
 
+        var replayView = recorder.CaptureView();
         using var observed = new ReplaySaveStorage(storage);
         try
         {
@@ -174,7 +176,7 @@ public sealed partial class SinglePlayerGame : IDisposable
                 CoreSaveStatus.Success => ReplaySaveStatus.Success,
                 CoreSaveStatus.Output => ReplaySaveStatus.Output,
                 _ => throw new InvalidOperationException("Unknown replay save status.")
-            }, observed.AttemptedSha256()));
+            }, observed.AttemptedSha256()), replayView);
             return result;
         }
         catch { recorder.Invalidate(); throw; }
