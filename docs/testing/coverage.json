@@ -3014,7 +3014,7 @@
       "contract": "A03 \u00a73 city work goals and road-link planning, F04 city processing and post-city analysis subset",
       "publicSurface": "CityTerrainGoals.Publish/FindRoad and desktop turn job and government score publication",
       "status": "partial",
-      "review": "Uses C02 suggestions, U03 uniform routes and A01 goals. Tests cover pollution priority and capacity, road candidate order and directed treaties, first-job rejection, bridge and railroad gates, existing-job retention and signed priority narrowing. Desktop city turns publish and age pollution goals, reset government scores and continue through save and reload. Full city analysis formulas, worker movement and generated-game calls remain open.",
+      "review": "Uses C02 suggestions, U03 uniform routes and A01 goals. Tests cover pollution priority and capacity, road candidate order and directed treaties, first-job rejection, bridge and railroad gates, existing-job retention and signed priority narrowing. Desktop city turns publish and age pollution goals, reset government scores and continue through save and reload. City-analysis formulas now have F04 services and desktop call sites. Direct and console turn cases verify the Democracy contribution, best-shield reset/publication and classic save/load retention with actual calculation and post-city policy. Worker movement and generated-game calls remain open.",
       "sources": [
         "src/OpenCiv2.Core/Ai/CityTerrainGoals.cs",
         "src/OpenCiv2.Session/LocalPlayCommands.Turn.cs"
@@ -5206,7 +5206,7 @@
       "id": "city-human-maintenance",
       "contract": "F04 city stage 6 captured-owner human admission; real W05 pollution/meltdown followed by C08 upkeep",
       "publicSurface": "CityHumanMaintenance.Run; desktop city turn; BuildingMaintenance.Run presentation diagnostics",
-      "review": "One human-control admission for the captured owner, no alive filter, actual pollution before payment and reactor removal before upkeep. Cosmetic failures retain diagnostics while credit and subsequent losses finish; required sampling/quote failures preserve prefixes. Direct/console desktop turns consume actual C03 pollution and preserve placement through classic saves. Full city-analysis formulas, general generated-game composition and complete desktop acceptance remain open; browser/cross-platform execution deferred.",
+      "review": "One human-control admission for the captured owner, no alive filter, actual pollution before payment and reactor removal before upkeep. Cosmetic failures retain diagnostics while credit and subsequent losses finish; required sampling/quote failures preserve prefixes. Direct/console desktop turns consume actual C03 pollution and preserve placement through classic saves. General generated-game composition and complete desktop acceptance remain open; browser/cross-platform execution deferred.",
       "status": "partial",
       "sources": [
         "src/OpenCiv2.Core/City/BuildingMaintenance.cs",
@@ -5227,18 +5227,24 @@
     },
     {
       "id": "city-pass",
-      "contract": "F04 \u00a76 city-pass reset, descending live traversal, returned summaries and A08 completion",
-      "publicSurface": "CityPass.Begin/Operation.NextCity/CompleteCity/Finish; desktop turn caller",
-      "review": "Defined pass boundaries with actual government policy and C01 transfer/removal/creation tests. Captured scan limit, live lower slots, removed sentinel, pass-owner alliances and global Apollo marker, signed score completion, current AI rates and terminal required failures. Full city-turn arithmetic and generated desktop integration remain open; browser/cross-platform execution deferred.",
+      "contract": "F04 \u00a76 city-pass reset, descending live traversal, stage-5 government contributions, stage-7 best-shield publication and A08 completion",
+      "publicSurface": "CityPass.Begin/Operation.NextCity/CompleteCity/Finish; CityAnalysis.AddGovernmentScores/PublishBestShields; desktop turn caller",
+      "review": "Defined pass boundaries with actual government policy and C01 transfer/removal/creation tests. Captured scan limit, live lower slots, removed sentinel, pass-owner alliances and global Apollo marker, signed score completion, current AI rates and terminal required failures. CityAnalysis implements the resolved support and leader/building/wonder contributions from full calculation outputs, retaining each signed16 score publication. Best shields compare the full wrapped signed32 candidate before narrowing and read current stage-7 values. Tests cover actual-government/human/disorder independence, unsigned allowances, negative population clamp, signed traits, overflow, obsolescence, Boolean protection, prior retirement scores, actual C05 support membership, captured owner after transfer and local authority rejection. The desktop invokes these operations after its second full calculation and after terrain-goal publication. General generated-game composition and complete desktop game acceptance remain open; browser/cross-platform execution deferred.",
       "status": "partial",
       "sources": [
+        "src/OpenCiv2.Core/City/CityAnalysis.cs",
         "src/OpenCiv2.Core/City/CityPass.cs",
         "src/OpenCiv2.Session/LocalPlayCommands.Turn.cs"
       ],
       "tests": [
+        "tests/OpenCiv2.FoundationCases/CityAnalysisCases.cs",
         "tests/OpenCiv2.FoundationCases/CityPassCases.cs"
       ],
       "sharedGroups": [
+        "F04.city-analysis-actual-support",
+        "F04.city-analysis-best-shields",
+        "F04.city-analysis-leader-facilities",
+        "F04.city-analysis-support",
         "F04.city-pass-admission-failure",
         "F04.city-pass-ai-rates",
         "F04.city-pass-entry-empty",
@@ -5950,7 +5956,7 @@
       "contract": "F04 \u00a76 steps 5\u20137; V02 \u00a711 population/funds; actual V02/V04/A08 and A01 children",
       "publicSurface": "CivilizationPostCityOperation; CivilizationFinanceOperation explicit civilization/recipient resolver; desktop post-city upkeep",
       "status": "partial",
-      "review": "Actual government/diplomacy, retained assessment and finance run sequentially for a captured civilization with normalized start gold. Human cases cover private government/rate choices before diplomacy/census, census before funds gates, target-specific rate persistence and first output failure reported after later gameplay. AI cases retain real human Library and nested elimination decisions, then silently update population without resolving an AI participant. Finance rechecks live human/autoplay/active/city/gold gates after population acknowledgment; explicit routing does not replace the command actor. Disposal, required resolver failure, private/stale replies and cached completion preserve accepted effects. Desktop direct/console end-turn regressions now use the shared composition. This covers only upkeep steps 5\u20137, not the full F04 scheduler, spaceship/autosave tail, generated service graph or graphical acceptance. The lifecycle fixture excludes A08's unresolved incoming attitude delta; recorded formula/evidence gaps remain. Browser/cross-platform/network execution is deferred; expectations are specification-derived, not original-game observations.",
+      "review": "Actual government/diplomacy, retained assessment and finance run sequentially for a captured civilization with normalized start gold. Human cases cover private government/rate choices before diplomacy/census, census before funds gates, target-specific rate persistence and first output failure reported after later gameplay. AI cases retain real human Library and nested elimination decisions, then silently update population without resolving an AI participant. Finance rechecks live human/autoplay/active/city/gold gates after population acknowledgment; explicit routing does not replace the command actor. Disposal, required resolver failure, private/stale replies and cached completion preserve accepted effects. Desktop direct/console end-turn regressions now use the shared composition. This covers only upkeep steps 5\u20137, not the full F04 scheduler, spaceship/autosave tail, generated service graph or graphical acceptance. The earlier A08 delta and F04 arithmetic gaps are resolved; generated-game acceptance and original-target evidence remain open. Browser/cross-platform/network execution is deferred; expectations are specification-derived, not original-game observations.",
       "sources": [
         "src/OpenCiv2.Session/CivilizationFinanceOperation.cs",
         "src/OpenCiv2.Session/CivilizationPostCityOperation.cs",

@@ -9,7 +9,7 @@ namespace OpenCiv2.FoundationCases;
 public static partial class FoundationSuite
 {
     // Specification-derived F04 §6 pass boundaries with actual A08 adjustments
-    // and C01 transfer/removal/creation. These do not define the open city formulas.
+    // and C01 transfer/removal/creation. Per-city arithmetic is covered by CityAnalysisCases.
     private static void CityPassEntryAndEmptyCompletion()
     {
         var f = new AssessmentFixture();

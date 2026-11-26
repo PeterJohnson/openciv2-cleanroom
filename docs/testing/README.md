@@ -1322,8 +1322,17 @@ selection through actual C01 transfers/removal/creation, captured upper limits,
 lower-slot reuse and the removed-city result. They check pass-owner alliances,
 destroyed/global Apollo markers, observer exclusions, returned balance/size and
 disorder inputs to actual A08 rates, signed score addition and terminal required
-failures. Desktop turns retain this pass through their real city children. The
-two open parent formulas remain outside these specification-derived cases.
+failures. Desktop turns retain this pass through their real city children.
+City-analysis cases cover the resolved stage-5 support and leader contributions,
+unsigned allowances, reversed-bound population clamp, signed overflow/narrowing,
+independent Bank reduction, Temple conjunction, nonstacking protection, active
+wonder expiration and Shakespeare's local exemption. Actual C05 membership feeds
+the scores, preserving prior retirement contributions and captured ownership.
+Best-shield vectors distinguish twice gross shields minus support from doubled
+net shields, compare before narrowing and read intervening calculation changes.
+Direct/console city turns check the leader deduction, best-shield publication,
+reset across turns and classic save/load retention. These specification-derived
+checks do not establish complete generated games.
 
 A08 advance-exchange groups use actual valuation and V03 grants, covering
 strict ties, disabled versus admitted prerequisites, directional gift gates,

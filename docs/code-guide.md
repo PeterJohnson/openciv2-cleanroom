@@ -272,8 +272,12 @@ arrival outcomes remain open.
 live city selection. The desktop retains it across actual production/research
 decisions, then reports each city's balance or removal. Completion updates sizes
 from the pass owner's alliances or the global Apollo marker and runs actual A08
-rates/strategic scores after doubling Despotism into Anarchy. It does not define
-the still-open support/unhappiness terms or best-shield producer.
+rates/strategic scores after doubling Despotism into Anarchy. `CityAnalysis` adds
+F04's support and leader/building/wonder contributions after the second full
+recalculation, and publishes the weighted best-shield summary after terrain goals.
+Both consume current full calculation values and the captured city-turn owner;
+score publications narrow to signed16, while best-shield comparison precedes
+narrowing. Existing recalculation and retirement contributions remain intact.
 
 `BuildingMaintenance` owns C08's quote and ordered payment/forced-loss pass.
 The desktop city turn calls it through `CityHumanMaintenance` after research and
@@ -391,8 +395,8 @@ generated-game callers remain open.
 link planning. It uses A01 goal insertion and the U03 uniform path workspace.
 The desktop city turn enables C02 job collection during its second C03
 calculation, publishes goals after research and upkeep, and runs A08 score
-adjustments before assessment. The F04 specification records the remaining
-city-analysis arithmetic.
+adjustments before assessment. `CityAnalysis` supplies the resolved F04 arithmetic
+at those stage boundaries; general generated-game orchestration remains open.
 
 `IPlayerClient.ObserveNotices` returns an owned snapshot of the observer's recent
 informational notices. Trusted operations publish through `OperationContext.Notify`

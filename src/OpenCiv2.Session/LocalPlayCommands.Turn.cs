@@ -570,6 +570,7 @@ public static partial class LocalPlayCommands
         {
             var world = context.World;
             new CityTerrainGoals(world, context.Process.Rules.Definitions).Publish(slot);
+            new CityAnalysis(world, context.Process.Rules).PublishBestShields(cityOwner);
             int balance = unchecked(world.Mood.Happy - world.Mood.Unhappy);
             world.Mood.City = null;
             world.Calculation.Processing = false;
@@ -653,6 +654,7 @@ public static partial class LocalPlayCommands
             world.Calculation.JobPriority = 0;
             LocalCityEconomy.Recalculate(world, context.Process.Rules, slot);
             world.Calculation.Reallocating = false;
+            new CityAnalysis(world, context.Process.Rules).AddGovernmentScores(slot, cityOwner);
             var moodEffects = new CityTurnEffects(context);
             var governments = CreateGovernments(context);
             new CityMoodTurn(world, rules, governments, moodEffects.ReconsiderProduction, moodEffects).Run(slot, foodSurplus);

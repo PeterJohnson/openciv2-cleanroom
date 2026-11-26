@@ -8909,3 +8909,50 @@ unchanged; no browser, cross-platform or full-game execution is claimed.
 | --- | --- |
 | `m4-live-movement-selectors-native.json` | `413262232eb5e6afda62e32e03ee8445eb6a144a00e81c29d7757810c54f4242` |
 | `m4-live-movement-selectors-identity.json` | `2ea7ea2d9c12352da218019d16215ed8348ee5395cd1f81bd612ddd1746d54c6` |
+
+## Implement the resolved F04 city-analysis arithmetic
+
+`CityAnalysis` implements F04 §6's stage-5 government contributions and stage-7
+best-shield publication. Support terms consume current full shields, shield
+support, supported-unit and aggressive-unit counts. Unsigned support rules,
+signed population/leader traits, reversed-bound clamping and cyclic arithmetic
+retain the specified behavior. Each government publication narrows to signed16;
+existing recalculation and retirement contributions are not reset. Actual C08
+building/wonder queries provide the independent facility reductions, Boolean
+protection and local Shakespeare exemption.
+
+The best-shield operation reads current calculation values after terrain goals,
+compares signed32 `2*S-U` to the signed16 retained summary before narrowing, and
+credits the city-turn's captured owner. The desktop turn now invokes both
+operations at their specified boundaries, before mood/research and before
+calculation invalidation respectively. The existing city-pass reset, removed-city
+bypass and once-per-pass Anarchy/A08 postprocessing remain in place.
+
+Authored regressions cover all actual governments with human/AI and disorder
+variations, unsigned allowances, negative population, overflow and score wrapping,
+Bank without Marketplace, the Temple conjunction, combined reductions, nonstacking
+protection, global obsolescence, Shakespeare's city-local exemption and retained
+support deductions. Actual C05 support feeds the formulas, including units exempt
+from Fundamentalism's current shield charge. Prior retirement contributions,
+owner transfer, current versus earlier calculation values and authority rejection
+are checked. Best-shield vectors distinguish the formula from twice net shields
+and exercise comparison before signed16 narrowing.
+
+Direct and console desktop turns verify the leader deduction, best-shield
+publication, reset from arbitrary incoming values and classic save/load retention
+through actual recalculation and post-city policy. These are specification-derived
+checks, not new original-game observations. General generated-game scheduling,
+P07 report appraisal and complete human/AI game acceptance remain open. Browser,
+cross-platform and network execution remain deferred. M4 remains active.
+
+Root/App formatting and verification passed. Both Release builds completed with
+zero warnings/errors. Native tests passed **1963/1965**, with the two existing
+platform/audio skips. All **1928 shared groups** passed across **222 coverage
+families**; compiled identity verified **961 inputs**. The 43-project graph,
+eight identity tests and three coverage tests passed. Lua and widget sources
+are unchanged; no browser or cross-platform execution is claimed.
+
+| Receipt under `build/test-results/` | SHA-256 |
+| --- | --- |
+| `m4-city-analysis-native.json` | `5c5bf32637388f0cf4d01df7e56e958b913f26557522fc18a8f89eee7df254ba` |
+| `m4-city-analysis-identity.json` | `01ddbdd149534234a2794af0801a7df4afc11230c45de5bc8e4ef8af0071f5fa` |

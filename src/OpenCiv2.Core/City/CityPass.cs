@@ -8,7 +8,7 @@ namespace OpenCiv2.Core.City;
 
 /// <summary>F04 §6 city-pass boundaries and descending live traversal. The caller
 /// completes each actual city turn before reporting its balance or removal.
-/// This does not supply F04's still-open city-analysis arithmetic.</summary>
+/// CityAnalysis owns the per-city arithmetic at its specified turn stages.</summary>
 public sealed class CityPass(GameState world, GovernmentPolicy governments)
 {
     public Operation Begin(int owner)

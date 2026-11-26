@@ -194,6 +194,7 @@ public static partial class FoundationSuite
         cities[0] = StateConversion.ToStored(city);
         var civilizations = saved.Civilizations.ToArray(); var civ = StateConversion.ToLive(civilizations[1]);
         foreach (ref var score in (Span<short>)civ.GovernmentScore) score = incomingScore;
+        civ.BestShieldSurplus = incomingScore;
         civilizations[1] = StateConversion.ToStored(civ);
         var tiles = saved.Map.Tiles.ToArray(); var shape = new Geometry(saved.Map.Header.Width, saved.Map.Header.Height);
         foreach (var point in new[] { new MapPoint(9, 7), new(7, 7) })
@@ -215,7 +216,13 @@ public static partial class FoundationSuite
         var goals = ((ReadOnlySpan<CivilizationGoal>)civ.Goals).ToArray().Where(g => g.Role == 21).ToArray();
         Equal(2, goals.Length); Equal(true, goals.All(g => g.Priority == -6)); // Real post-city A01 aging.
         Equal((short)(2 * civ.GovernmentScore[(int)Government.Despotism]), civ.GovernmentScore[(int)Government.Anarchy]);
+        // This authored city has no supported units, protection or leader modifiers.
+        // Stage 5 therefore deducts fourteen only from Democracy; stage 7 stores 2*S.
+        Equal(false, result.Units.Select(StateConversion.ToLive).Any(u => u.Token.Occupied && u.Home == new CitySlot(0)));
+        Equal((short)(civ.GovernmentScore[(int)Government.Republic] - 14), civ.GovernmentScore[(int)Government.Democracy]);
+        Equal(true, city.TotalShields > 0); Equal((short)(2 * city.TotalShields), civ.BestShieldSurplus);
         Equal(LocalLoadResult.Loaded, game.LoadClassic(bytes));
+        Equal(civ.BestShieldSurplus, StateConversion.ToLive(ClassicFiles.DecodeStoredSave(game.SaveClassic()).Civilizations[1]).BestShieldSurplus);
         EndLocalTurn(game, console, 3);
         return (initial, bytes, game.SaveClassic());
     }
