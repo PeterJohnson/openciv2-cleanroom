@@ -12,12 +12,12 @@ using OpenCiv2.IO;
 using OpenCiv2.IO.Native;
 using OpenCiv2.Session;
 
-/// <summary>Native generated-preset replay capsule. Only declared classic data is captured;
+/// <summary>Native generated-preset and ordinary loaded-game replay capsule. Only declared classic data is captured;
 /// replay uses isolated content and memory storage, never recorded filesystem paths.</summary>
 public sealed class DesktopReplayRecording(string scriptSha256) : IDisposable
 {
     public const int MaximumBytes = 144 * 1024 * 1024;
-    private const string Profile = "desktop-generated/1";
+    private const string GeneratedProfile = "desktop-generated/1", LoadedProfile = "desktop-loaded/1";
     private const int MaximumInputBytes = 64 * 1024 * 1024;
     private static readonly string[] ContentNames = ["RULES.TXT", "LABELS.TXT", "CITY.TXT", "CITYPREF.TXT", "GAME.TXT"];
     private readonly Dictionary<string, byte[]> inputs = new(StringComparer.Ordinal);
@@ -25,55 +25,70 @@ public sealed class DesktopReplayRecording(string scriptSha256) : IDisposable
     private string? failure;
     private string? temporary;
     private bool started, disposed;
+    private long inputBytes;
 
     internal SinglePlayerDesktopGame Start(GeneratedGameOptions options, string contentDirectory,
         string saveDirectory, SinglePlayerDesktopPresentation presentation)
     {
+        options.Validate();
+        var (storage, parameters) = Initialize(contentDirectory, saveDirectory, options.Seed);
+        parameters.AddRange([
+            new("size", new CommandValue.Integer(options.Size)), new("difficulty", new CommandValue.Integer(options.Difficulty)),
+            new("opponents", new CommandValue.Integer(options.Opponents)), new("barbarians", new CommandValue.Integer(options.Barbarians)),
+            new("tribe", new CommandValue.Integer(options.Tribe)), new("flat", new CommandValue.Boolean(options.Flat))]);
+        if (options.Leader is { } leader)
+        { parameters.Add(new("leader", new CommandValue.Text(leader))); }
+        temporary = MaterializeContent(inputs);
+        return Attach(options.Start(temporary, storage.Root, presentation, storage.Ports), GeneratedProfile, parameters, storage);
+    }
+
+    internal SinglePlayerDesktopGame StartLoaded(string contentDirectory, string selectedPath, string saveDirectory,
+        ulong seed, SinglePlayerDesktopPresentation presentation)
+    {
+        // F06's alternative selection tests the whole path for .SCN, even with a .SAV leaf.
+        // Scenario alternatives and event/media inputs need a separate complete profile.
+        string name = Path.GetFileName(selectedPath);
+        LoadName(name);
+        if (selectedPath.Contains(".SCN", StringComparison.OrdinalIgnoreCase))
+        { throw new ArgumentException("Loaded replay does not capture scenario-alternative selection."); }
+        var home = new ClassicStorage(contentDirectory);
+        var source = new ClassicStorage(Path.GetDirectoryName(Path.GetFullPath(selectedPath))!);
+        string relative = Path.GetRelativePath(home.Working, source.Working).Replace(Path.DirectorySeparatorChar, '/');
+        string location = ClassicStorage.PathEqual(home.Working, source.Working) ? "home"
+            : relative != ".." && !relative.StartsWith("../", StringComparison.Ordinal) && !Path.IsPathRooted(relative)
+                ? "home/" + relative : "outside";
+        LoadLocation(location);
+        var (storage, parameters) = Initialize(home.Working, saveDirectory, seed);
+        if (location != "home")
+        { SnapshotText(source, "scenario/"); }
+        using (var stream = source.OpenReadStream(source.Working, name, out _)
+            ?? throw new IOException("Could not snapshot the selected replay save."))
+        { AddInput("save/source", Read(stream, ReplayGameStorage.MaximumFileBytes)); }
+        parameters.Add(new("load-name", new CommandValue.Text(name)));
+        parameters.Add(new("load-location", new CommandValue.Text(location)));
+        var materialized = MaterializeLoaded(inputs, location, name);
+        temporary = materialized.Root;
+        return Attach(LoadedGame.Start(materialized.Home, materialized.Selected, storage.Root, seed, presentation,
+            CancellationToken.None, storage.Ports, ordinaryReplay: true), LoadedProfile, parameters, storage);
+    }
+
+    private (ReplayGameStorage Storage, List<NamedValue> Parameters) Initialize(string contentDirectory, string saveDirectory, ulong seed)
+    {
         ObjectDisposedException.ThrowIf(disposed, this);
         if (started)
-        {
-            throw new InvalidOperationException("This recording already owns a generated game.");
-        }
-
+        { throw new InvalidOperationException("This recording already owns a game."); }
         started = true;
-        options.Validate();
-        var content = new ClassicStorage(contentDirectory);
+        SnapshotText(new ClassicStorage(contentDirectory), "content/");
         Directory.CreateDirectory(saveDirectory);
         var native = new ClassicStorage(saveDirectory);
         var initialStorage = new Dictionary<string, byte[]>(StringComparer.Ordinal);
-        long total = 0;
-        void Add(string name, byte[] bytes)
-        {
-            total += bytes.Length;
-            if (total > MaximumInputBytes || inputs.Count == ReplayGameStorage.MaximumFiles)
-            {
-                throw new ArgumentException("Replay initialization exceeds its file or byte budget.");
-            }
-
-            inputs.Add(name, bytes);
-        }
-        foreach (string name in ContentNames)
-        {
-            using var stream = content.OpenReadStream(content.Working, name, out _);
-            if (stream is not null)
-            {
-                Add("content/" + name, Read(stream, 4 * 1024 * 1024));
-            }
-        }
         var parameters = new List<NamedValue>
         {
-            new("seed", new CommandValue.Text(options.Seed.ToString(CultureInfo.InvariantCulture))),
-            new("size", new CommandValue.Integer(options.Size)), new("difficulty", new CommandValue.Integer(options.Difficulty)),
-            new("opponents", new CommandValue.Integer(options.Opponents)), new("barbarians", new CommandValue.Integer(options.Barbarians)),
-            new("tribe", new CommandValue.Integer(options.Tribe)), new("flat", new CommandValue.Boolean(options.Flat)),
+            new("seed", new CommandValue.Text(seed.ToString(CultureInfo.InvariantCulture))),
             new("storage-root", new CommandValue.Text(native.Working))
         };
-        if (options.Leader is { } leader)
-        {
-            parameters.Add(new("leader", new CommandValue.Text(leader)));
-        }
-
-        foreach (string path in Directory.EnumerateFiles(native.Working).Where(path => ReplayGameStorage.Selected(Path.GetFileName(path))).Order(StringComparer.Ordinal))
+        foreach (string path in Directory.EnumerateFiles(native.Working).Where(path => ReplayGameStorage.Selected(Path.GetFileName(path)))
+            .Take(ReplayGameStorage.MaximumFiles + 1).Order(StringComparer.Ordinal))
         {
             string name = Path.GetFileName(path);
             ReplayGameStorage.Leaf(name);
@@ -81,28 +96,44 @@ public sealed class DesktopReplayRecording(string scriptSha256) : IDisposable
                 ?? throw new IOException("Could not snapshot replay storage input.");
             byte[] bytes = Read(stream, ReplayGameStorage.MaximumFileBytes);
             string id = "storage/" + initialStorage.Count.ToString("D4", CultureInfo.InvariantCulture);
-            Add(id, bytes);
+            AddInput(id, bytes);
             initialStorage.Add(name, bytes);
             parameters.Add(new("storage-name/" + id[8..], new CommandValue.Text(name)));
         }
-        var initialization = new SinglePlayerReplayInitialization(Profile, EngineIdentity(), new(inputs.Select(p =>
-            new ReplayFileIdentity(p.Key, p.Value.Length, ContentIdentity.Sha256(p.Value)))), new(parameters));
-        string identity = SinglePlayerReplayCodec.InitializationSha256(initialization);
-        var storage = new ReplayGameStorage(native.Working, initialStorage, native);
-        temporary = MaterializeContent(inputs);
-        var owner = options.Start(temporary, native.Working, presentation, storage.Ports);
+        return (new ReplayGameStorage(native.Working, initialStorage, native), parameters);
+    }
+
+    private void SnapshotText(ClassicStorage content, string prefix)
+    {
+        foreach (string name in ContentNames)
+        {
+            using var stream = content.OpenReadStream(content.Working, name, out _);
+            if (stream is not null)
+            { AddInput(prefix + name, Read(stream, 4 * 1024 * 1024)); }
+        }
+    }
+
+    private void AddInput(string name, byte[] bytes)
+    {
+        inputBytes += bytes.Length;
+        if (inputBytes > MaximumInputBytes || inputs.Count == ReplayGameStorage.MaximumFiles)
+        { throw new ArgumentException("Replay initialization exceeds its file or byte budget."); }
+        inputs.Add(name, bytes);
+    }
+
+    private SinglePlayerDesktopGame Attach(SinglePlayerDesktopGame owner, string profile, List<NamedValue> parameters, ReplayGameStorage storage)
+    {
         try
         {
-            var recorder = owner.BeginReplayRecording(identity, scriptSha256);
+            var initialization = new SinglePlayerReplayInitialization(profile, EngineIdentity(profile), new(inputs.Select(p =>
+                new ReplayFileIdentity(p.Key, p.Value.Length, ContentIdentity.Sha256(p.Value)))), new(parameters));
+            var recorder = owner.BeginReplayRecording(SinglePlayerReplayCodec.InitializationSha256(initialization), scriptSha256);
             owner.Disposing += () =>
             {
                 try
                 {
                     if (!storage.Valid)
-                    {
-                        throw new InvalidOperationException("Storage changed, failed or exceeded replay limits during recording.");
-                    }
-
+                    { throw new InvalidOperationException("Storage changed, failed or exceeded replay limits during recording."); }
                     completed = new(initialization, recorder.Capture());
                 }
                 catch (Exception error) when (error is not OutOfMemoryException) { failure = error.Message; }
@@ -128,7 +159,8 @@ public sealed class DesktopReplayRecording(string scriptSha256) : IDisposable
     public static byte[] Replay(ReadOnlySpan<byte> bytes)
     {
         var (document, inputs) = Decode(bytes);
-        if (document.Initialization.Profile != Profile || document.Initialization.EngineSha256 != EngineIdentity())
+        string profile = document.Initialization.Profile;
+        if (profile is not (GeneratedProfile or LoadedProfile) || document.Initialization.EngineSha256 != EngineIdentity(profile))
         {
             throw new InvalidDataException("Replay profile or engine identity does not match this desktop build.");
         }
@@ -144,21 +176,34 @@ public sealed class DesktopReplayRecording(string scriptSha256) : IDisposable
             throw new InvalidDataException("Invalid replay seed.");
         }
 
-        int size = Number("size"), difficulty = Number("difficulty"), opponents = Number("opponents"), barbarians = Number("barbarians"), tribe = Number("tribe");
-        bool flat = Take("flat") is CommandValue.Boolean value ? value.Value : throw new InvalidDataException("Invalid replay topology.");
         string root = Text("storage-root");
         if (!Path.IsPathFullyQualified(root))
+        { throw new InvalidDataException("Replay storage identity must be absolute."); }
+        GeneratedGameOptions? options = null;
+        string? location = null, loadedName = null;
+        if (profile == GeneratedProfile)
         {
-            throw new InvalidDataException("Replay storage identity must be absolute.");
+            int size = Number("size"), difficulty = Number("difficulty"), opponents = Number("opponents"), barbarians = Number("barbarians"), tribe = Number("tribe");
+            bool flat = Take("flat") is CommandValue.Boolean value ? value.Value : throw new InvalidDataException("Invalid replay topology.");
+            string? leader = parameters.ContainsKey("leader") ? Text("leader") : null;
+            options = new(seed, size, difficulty, opponents, barbarians, tribe, flat, leader);
+            options.Validate();
         }
-
-        string? leader = parameters.ContainsKey("leader") ? Text("leader") : null;
-        var initial = new Dictionary<string, byte[]>(StringComparer.Ordinal);
-        foreach (var (name, data) in inputs)
+        else
         {
-            if (name.StartsWith("storage/", StringComparison.Ordinal))
+            location = Text("load-location");
+            loadedName = Text("load-name");
+            LoadLocation(location);
+            LoadName(loadedName);
+            if (!inputs.ContainsKey("save/source"))
+            { throw new InvalidDataException("Missing selected replay save."); }
+        }
+        var initial = new Dictionary<string, byte[]>(StringComparer.Ordinal);
+        foreach (var (resource, data) in inputs)
+        {
+            if (resource.StartsWith("storage/", StringComparison.Ordinal))
             {
-                string index = name[8..];
+                string index = resource[8..];
                 if (index.Length != 4 || index.Any(c => c is < '0' or > '9'))
                 {
                     throw new InvalidDataException("Invalid replay storage identity.");
@@ -171,7 +216,8 @@ public sealed class DesktopReplayRecording(string scriptSha256) : IDisposable
                     throw new InvalidDataException("Duplicate replay storage leaf.");
                 }
             }
-            else if (!ContentNames.Any(leaf => name == "content/" + leaf))
+            else if (!ContentNames.Any(leaf => resource == "content/" + leaf)
+                && !(profile == LoadedProfile && (resource == "save/source" || location != "home" && ContentNames.Any(leaf => resource == "scenario/" + leaf))))
             {
                 throw new InvalidDataException("Unknown replay input resource.");
             }
@@ -181,13 +227,13 @@ public sealed class DesktopReplayRecording(string scriptSha256) : IDisposable
             throw new InvalidDataException("Unknown replay initialization parameters.");
         }
 
-        var options = new GeneratedGameOptions(seed, size, difficulty, opponents, barbarians, tribe, flat, leader);
-        options.Validate();
         var storage = new ReplayGameStorage(root, initial);
-        string temporary = MaterializeContent(inputs);
+        var materialized = profile == LoadedProfile ? MaterializeLoaded(inputs, location!, loadedName!) : default;
+        string temporary = profile == LoadedProfile ? materialized.Root : MaterializeContent(inputs);
         try
         {
-            using var owner = options.Start(temporary, root, new(), storage.Ports);
+            using var owner = profile == GeneratedProfile ? options!.Start(temporary, root, new(), storage.Ports)
+                : LoadedGame.Start(materialized.Home, materialized.Selected, root, seed, new(), CancellationToken.None, storage.Ports, ordinaryReplay: true);
             SinglePlayerReplay.Run(document.Tape, owner.Game, SinglePlayerReplayCodec.InitializationSha256(document.Initialization),
                 _ => storage, owner.ReplayViewHost);
             var export = new ReplayGameStorage(root, new Dictionary<string, byte[]>());
@@ -199,6 +245,46 @@ public sealed class DesktopReplayRecording(string scriptSha256) : IDisposable
             return export.Get("Replay.SAV");
         }
         finally { Directory.Delete(temporary, recursive: true); }
+    }
+
+    private static void LoadName(string name)
+    {
+        if (name.Length is < 1 or > 255 || name.IndexOfAny(['/', '\\', ':', '\0']) >= 0
+            || !ClassicStorage.PathEqual(Path.GetExtension(name), ".SAV") || name.Contains(".SCN", StringComparison.OrdinalIgnoreCase))
+        { throw new InvalidDataException("Loaded replay requires an ordinary .SAV filename."); }
+    }
+
+    private static void LoadLocation(string location)
+    {
+        if (location is "home" or "outside")
+        { return; }
+        if (!location.StartsWith("home/", StringComparison.Ordinal) || location.Length > 1024 || location.IndexOfAny(['\\', ':', '\0']) >= 0
+            || location.Split('/').Any(part => part is "" or "." or "..") || location.Split('/').Length > 32
+            || location.Contains(".SCN", StringComparison.OrdinalIgnoreCase))
+        { throw new InvalidDataException("Invalid loaded replay resource location."); }
+    }
+
+    private static (string Root, string Home, string Selected) MaterializeLoaded(IReadOnlyDictionary<string, byte[]> inputs, string location, string name)
+    {
+        string temporary = Directory.CreateTempSubdirectory("oc2-replay-content-").FullName;
+        try
+        {
+            string home = Path.Combine(temporary, "home");
+            string scenario = location == "home" ? home : Path.Combine(temporary, location.Replace('/', Path.DirectorySeparatorChar));
+            Directory.CreateDirectory(home);
+            Directory.CreateDirectory(scenario);
+            foreach (string leaf in ContentNames)
+            {
+                if (inputs.TryGetValue("content/" + leaf, out var main))
+                { File.WriteAllBytes(Path.Combine(home, leaf), main); }
+                if (inputs.TryGetValue("scenario/" + leaf, out var selected))
+                { File.WriteAllBytes(Path.Combine(scenario, leaf), selected); }
+            }
+            string path = Path.Combine(scenario, name);
+            File.WriteAllBytes(path, inputs["save/source"]);
+            return (temporary, home, path);
+        }
+        catch { Directory.Delete(temporary, recursive: true); throw; }
     }
 
     private static string MaterializeContent(IReadOnlyDictionary<string, byte[]> inputs)
@@ -298,7 +384,7 @@ public sealed class DesktopReplayRecording(string scriptSha256) : IDisposable
         long total = 0;
         foreach (var resource in document.Initialization.Files)
         {
-            int limit = resource.Name.StartsWith("content/", StringComparison.Ordinal) ? 4 * 1024 * 1024 : ReplayGameStorage.MaximumFileBytes;
+            int limit = (resource.Name.StartsWith("content/", StringComparison.Ordinal) || resource.Name.StartsWith("scenario/", StringComparison.Ordinal)) ? 4 * 1024 * 1024 : ReplayGameStorage.MaximumFileBytes;
             if (resource.Length < 0 || resource.Length > limit)
             {
                 throw new InvalidDataException("Replay resource exceeds its byte limit.");
@@ -330,7 +416,7 @@ public sealed class DesktopReplayRecording(string scriptSha256) : IDisposable
         return (document, files);
     }
 
-    private static string EngineIdentity()
+    private static string EngineIdentity(string profile)
     {
         Assembly[] assemblies = [typeof(Arithmetic).Assembly, typeof(OpenCiv2.IO.CoreFile).Assembly,
             typeof(CommandRequest).Assembly, typeof(Geometry).Assembly, typeof(StoredSave).Assembly,
@@ -341,7 +427,7 @@ public sealed class DesktopReplayRecording(string scriptSha256) : IDisposable
         using var digest = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
         void Add(string text)
         { digest.AppendData(Encoding.UTF8.GetBytes(text)); digest.AppendData([0]); }
-        Add(Profile);
+        Add(profile);
         Add(RuntimeInformation.FrameworkDescription);
         Add(RuntimeInformation.RuntimeIdentifier);
         Add(CultureInfo.CurrentCulture.Name);

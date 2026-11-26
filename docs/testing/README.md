@@ -1990,3 +1990,18 @@ document lengths, rehashed profile/engine/seed mismatches, duplicate/unknown
 resources, count/per-file/aggregate limits, oversized files and existing-output
 preservation. These are implementation integration cases, not original-game
 observations or browser/cross-platform qualification.
+
+
+Loaded replay uses `run_single_player_automation.py --interaction --record-replay`
+without `--generated`. `--replay-load-location outside|home|nested` selects the
+source layout in private test content. For separate save directories the driver
+places valid selected rules beside the save and invalid rules in home, requiring
+actual F06 selection to succeed. After recording, it moves both source content/save
+and storage directories away, requires byte-identical replay output and verifies
+none are recreated. The profile still rejects scenario events/alternatives.
+
+The rejection driver also accepts loaded capsules, checking load-name/location
+traversal, scenario-selection names, missing/invalid selected save bytes, and
+optionally an authored scenario save with `--scenario-save PATH`. The existing
+FoundationProbe `--desktop-load-scenario INPUT OUTPUT` supplies that fixture; it
+is not original-game behavioral evidence.

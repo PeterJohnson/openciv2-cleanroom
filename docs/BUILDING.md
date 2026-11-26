@@ -653,12 +653,14 @@ Scripts attach to the human participant after loading completes. Start, pause,
 resume and cancel controls sit above the map/dialog area; replacing a game
 stops its task. Without `--game`, the launcher retains the Alder Valley default.
 
-Add `--record TRACE` immediately after the script path to record Alder Valley
-or a `--game generated` preset. Replay with the same optional launcher and
+Add `--record TRACE` immediately after the script path to record Alder Valley,
+a `--game generated` preset, or an ordinary `--game loaded --classic-content HOME
+--load-save SAVE [--seed N]` save. Replay with the same optional launcher and
 `--replay TRACE --output SAVE`. Both output paths must be new. Generated replay
 capsules retain selected text, initial storage files and setup inputs, reconstruct
 storage in memory, and require the same build/runtime. Close with gameplay settled;
-pending commands or storage failures invalidate export. Graphical setup, load and
+pending commands or storage failures invalidate export. Loaded recording rejects
+scenario status/events and scenario alternatives. Graphical setup, scenario and
 replacement recording remain open. See [replay scope](automation.md) and the
 [capsule layout](replay-format.md#desktop-generated-capsule).
 

@@ -7,10 +7,10 @@ no Lua VM state or serialized world. The decoder has no file or execution access
 The digest detects damage; it does not authenticate the author or authorize play.
 
 The desktop-generated/1 capsule below supplies initialization capture, isolated
-reconstruction and launcher integration for generated presets. Other profiles and
-replacement-session handling remain open. The generic codec does not establish
-that a manifest is complete. A replay owner
-must support the exact profile, verify its engine and selected input identities,
+reconstruction and launcher integration for generated presets. The desktop-loaded/1
+profile below covers ordinary single-player saves; replacement-session handling and
+other profiles remain open. The generic codec does not establish that a manifest
+is complete. A replay owner must support the exact profile, verify its engine and selected input identities,
 reconstruct initialization with the declared parameters, and compare the initial
 execution audit before applying any recorded input. Unknown profiles cannot be
 run by guessing their meaning. Recorded save names are opaque labels, never
@@ -210,6 +210,42 @@ Replay applies recorded inputs and timeout decisions without loading the script.
 Capture occurs after task disposal and before owner disposal, and requires settled
 commands and dialogs. A busy close, exceeded limit or failed recording produces an
 explicit error, not a partial successful capsule. This profile supports one initial
-generated preset; graphical/custom/premade setup, loaded games, replacement owners
-and arbitrary external I/O failure timelines are not yet captured. The existing
+generated preset; graphical/custom/premade setup, replacement owners and arbitrary
+external I/O failure timelines are not yet captured by this profile. The existing
 Alder Valley replay format remains separate.
+
+
+## Desktop ordinary loaded-save profile
+
+`desktop-loaded/1` uses the same `OC2CAPS1` capsule, document, identity checks,
+storage model and limits. The native launch form is `--game loaded --classic-content
+HOME --load-save SAVE [--seed N]`; the optional launcher accepts `--record TRACE`
+before those options. Without recording, this launch form invokes the ordinary
+loader with its usual supported content. Recording/replay restrict this initial
+profile to ordinary single-player `.SAV` inputs without scenario status or loaded
+events. Full scenario loading remains available without recording.
+
+The manifest retains common `seed` and `storage-root` parameters, plus text
+`load-name` and `load-location`. It requires the selected save blob `save/source`
+(up to 32 MiB). `content/` contains the same five allowlisted text leaves from home;
+`scenario/` may contain those leaves from the save's own directory when different.
+Absence preserves normal F03/F06 fallback and selected-file precedence. The loader
+reads only these private copies, then performs actual F06 cleanup/completion and
+resumes the human/AI session. Recording begins before the first load-completion
+command or auxiliary controller binding, so those inputs are part of the tape.
+
+`load-name` is one `.SAV` leaf, at most 255 code units, without `/`, `\`, `:`,
+NUL or `.SCN` (ASCII-insensitive). `load-location` is `home`, `outside`, or
+`home/` followed by relative directory components. Relative locations are at most
+1,024 code units and 32 components, with no empty, `.` or `..` components, backslash,
+colon, NUL or `.SCN`. Materialization creates only directories under its owned
+root. `home` uses the home directory itself; `outside` uses a sibling; nested
+locations preserve F06's relative-subdirectory relationship. `scenario/` resources
+are forbidden for `home`. Arbitrary resource keys never become extraction paths.
+
+F06 examines the whole selected path for `.SCN` when choosing alternatives.
+Recording rejects those paths, and rejects scenario status or event state before
+load completion. This avoids silently omitting scenario alternatives, events and
+media; their complete capture is still open. Existing storage, private view state,
+settled-close requirements and new-output protection retain the generated profile's
+contracts. Replay neither reads the original save/content paths nor runs Lua.

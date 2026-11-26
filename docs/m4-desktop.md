@@ -21,7 +21,7 @@ queue. The implementation plan's full M4 exit gates still apply.
 | Unit, world and civilization interactions | The generated session uses actual movement, combat, lifecycle, missions, transport, work, contact and event children with retained player decisions. Native controls expose ordinary commands and city windows. Current gameplay display consumers resolve installed/custom civilization names. Complete graphical interaction/report coverage and full-game combinations remain open. |
 | Classic AI | The session's civilization and unit passes use the implemented A01–A08 policies with real children. Generated human/AI runs exercise the joined scheduler. One 470-round native generated game now reaches scheduled retirement. Other long/full games, complete snapshots and outstanding integration/failure variants remain required; do not replace policies or infer compatibility from successful short runs. |
 | Outcomes | Score, retirement, history, Hall and spaceship/end-game services are joined to the session. A generated human/AI game reaches scheduled retirement with history, score, rating and Hall reports. Other complete outcome paths and required failure variants remain open. |
-| Automation | Authored, generated and loaded desktop games host player-seat Lua tasks with heap-limited workers. Full-session production choices/events and the example policy are integrated, with pause/cancel, retained interactions and task replacement. The desktop replay file workflow now supports authored games and generated presets with frozen initialization inputs; an owner API also replays separately reconstructed loaded games. Bounded own-city/unit/map/status/notice and prepared city/advisor queries are integrated; private authored dialogs with text/defaults are integrated; graphical/custom/premade, loaded and replacement recording plus remaining initial-Lua acceptance cases are open. Durable task restoration stays in M5; browser qualification is deferred. |
+| Automation | Authored, generated and loaded desktop games host player-seat Lua tasks with heap-limited workers. Full-session production choices/events and the example policy are integrated, with pause/cancel, retained interactions and task replacement. The desktop replay file workflow now supports authored games and generated presets and ordinary loaded saves with frozen initialization inputs; an owner API also replays separately reconstructed scenario games. Bounded own-city/unit/map/status/notice and prepared city/advisor queries are integrated; private authored dialogs with text/defaults are integrated; graphical/custom/premade, scenario and replacement recording plus remaining initial-Lua acceptance cases are open. Durable task restoration stays in M5; browser qualification is deferred. |
 | Desktop acceptance | Selected-content flat/cylindrical native input runs cover founding, city information, four human/AI rounds and saving. Graphical generated/premade setup, general save loading and owned-city worker/specialist/production management are integrated; a 470-round generated retirement run is verified. New-scenario setup, remaining panels and other complete-game profiles remain open. Native integration, generated regression snapshots and structural save checks do not establish original-game equivalence. |
 
 Continue from the newest increments below and the current source/coverage inventory.
@@ -10778,3 +10778,67 @@ Evidence under `build/test-results/`:
 | `m4-replay-desktop-pending.json` | `5a223a182ca2cff6e99fb2e04720a188dadbbc7f4f856d9bb814bfc99c0f3e8d` |
 | `m4-replay-desktop-lua-native.json` | `6cf7b3ba805a726931623a7565a9df744d01d2cf1dfbf9e6abf9950ab259fcea` |
 | `m4-replay-desktop-lua-browser.json` | `21118a3b7a6092a506f93b982dd84ddc2be911b07c479149cbbddc652b5a7229` |
+
+
+## Native ordinary loaded-save replay
+
+`--game loaded --classic-content HOME --load-save SAVE [--seed N]` now starts the
+existing F06 desktop load path directly. The optional launcher accepts recording
+for this mode through `desktop-loaded/1`. It captures the selected ordinary `.SAV`,
+home and save-relative text, initial storage and seed; actual F06 completion inputs
+are recorded before Lua tasks attach. `LoadedGame.Start` accepts the same explicit
+storage ports as generated startup, so replay keeps preferences, Hall and autosave
+operations in memory.
+
+The private content layout preserves saves at home, nested under home or outside
+home. Known text leaves keep F03/F06 selected-file precedence and fallback; logical
+relative directory names are validated before any materialization. Resource names
+never become arbitrary extraction paths. Source files and original storage paths
+are not opened during replay. Scenario status/events and paths admitting `.SCN`
+alternative selection are explicitly rejected by this recording profile; their
+complete event/media/alternative capture remains open. Ordinary desktop loading
+without recording retains its existing scenario behavior.
+
+Three isolated native input runs pass **8 checks each**, covering outside/home/
+nested source layouts. Outside and nested runs deliberately place invalid rules in
+home and valid rules beside the save, requiring actual F06 selection. Each run
+executes Lua score commands, pause/cancel and frontend replies, then saves and
+closes. The driver moves away original content, selected-save and storage paths
+before replay; output bytes equal the native manual save and no original path is
+recreated. A generated-preset regression also passes **10 checks** after the shared
+capture refactor. These are authored implementation integrations, not original-game
+behavioral observations.
+
+The actual-launcher rejection driver passes **24 loaded checks**, adding qualified
+name/location traversal, `.SCN` selection, missing/malformed saves and an authored
+scenario-save rejection to the existing bounds/integrity/identity/output cases.
+The generated profile retains its **16** rejection checks. The scenario fixture is
+produced by the existing FoundationProbe helper; no original executable is run.
+
+Root, Automation and Desktop.Automation Release builds pass without warnings/errors.
+All **2,071 foundation groups** pass, with **1,027 compiled inputs** verified. Core
+tests pass **2,106/2,108**, retaining the existing native-audio and Windows sharing
+skips. Root and Desktop.Automation formatting verification, 43-project boundaries/
+locks and the 244-family coverage inventory pass. Native worker resource/framing
+checks pass; all **22** shared Lua groups and complete outcomes match on native and
+Chromium 145.0.7632.6. This required shared browser regression remains separate
+from deferred M4 browser/cross-platform qualification; the existing wasm-tools
+publication warning carries no AOT/performance claim.
+
+Graphical/custom/premade setup, scenario and replacement recording plus the
+remaining M4 gameplay/outcome acceptance remain open. No new gameplay contract gap
+was introduced; P07's unnamed multiplayer option stays deferred. M4 remains active.
+
+Evidence under `build/test-results/`:
+
+| Artifact | SHA-256 |
+| --- | --- |
+| `m4-replay-loaded-native.json` | `d5f94fd137e03cee0dd953d385a734b2acef81f8813db4361e08baf57115f0f8` |
+| `m4-replay-loaded-identity.json` | `99d589fee1f80a4bb47304ef26861749d3a5c722cc3a79f2be95d52a2331b937` |
+| `m4-replay-loaded-outside.json` | `eeed47ebc60bb3369c68414657d9fccce34d5c1028c403803349385584b509b6` |
+| `m4-replay-loaded-home.json` | `cdc0d6fbab57305b749e31c92b2c23078b53b0c7274dc8a28b1793de25242cb7` |
+| `m4-replay-loaded-nested.json` | `86f22165ba0e3634e500f7c2f98f3eea71a832414e7a2622c9d2b06a2cf2cbfb` |
+| `m4-replay-loaded-generated-regression.json` | `c7fd153e4cec4a1ef7362b99af4a7318c7d6942537df8993adab2934b8167564` |
+| `m4-replay-loaded-lua-native.json` | `3ca6a1816405e92462a1f97cc1956c2673c6c3e9f08bc50ea2d73da69fd339d8` |
+| `m4-replay-loaded-lua-browser.json` | `6d41ee5fb42293b8d2ad6094877aa6e781a7508b231b0f316672522c3b7f86d2` |
+| `m4-replay-loaded-scenario.SAV` | `f91a32b72833ad04e97add9d5e92491f2e5e7fc85e9a5c1393e52dbf103a2465` |

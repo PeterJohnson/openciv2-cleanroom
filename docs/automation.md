@@ -327,8 +327,15 @@ this build/runtime identity, reconstructs private content, and keeps storage in
 memory; it does not open the original installation or storage directory. It does
 not execute Lua. A successful replay exports a new classic save.
 
-This profile records one generated preset owner. New/load replacement controls
-are unavailable while recording, and graphical/custom/premade setup and loaded
+Use `--game loaded --classic-content HOME --load-save SAVE [--seed N]` to start
+from an ordinary single-player save. Add `--record TRACE` immediately after the
+script path to capture the save, home/save-relative text, initial storage and
+actual F06 completion inputs. The loaded profile rejects scenario status/events
+and `.SCN` alternative selection until those additional dependencies are captured.
+The ordinary loader remains available for them without recording.
+
+Each profile records one owner. New/load replacement controls are unavailable
+while recording; graphical/custom/premade setup, scenario and replacement
 recordings remain open. Close only after gameplay commands and dialogs settle;
 closing with pending work reports an export failure. Storage failures, unsupported
 paths or resource limits also invalidate export while ordinary game effects remain.

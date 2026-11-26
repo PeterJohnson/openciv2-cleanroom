@@ -59,10 +59,34 @@ def replace_resources(manifest, files):
         string(name) + struct.pack('<Q', length) + digest for name, length, digest in files)
 
 
+def set_text_parameter(manifest, target, value):
+    _, position, _ = resources(manifest)
+    count, = struct.unpack_from('<i', manifest, position)
+    position += 4
+    for _ in range(count):
+        name, position = text(manifest, position)
+        kind = manifest[position]
+        position += 1
+        if kind == 0:
+            position += 4
+        elif kind == 1:
+            position += 1
+        elif kind == 2:
+            start = position
+            _, position = text(manifest, position)
+            if name == target:
+                manifest[start:position] = string(value)
+                return
+        else:
+            raise AssertionError('Unexpected parameter kind')
+    raise AssertionError('Missing parameter ' + target)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('assembly', type=Path)
     parser.add_argument('capsule', type=Path)
+    parser.add_argument('--scenario-save', type=Path, help='Authored scenario fixture to verify unsupported-input rejection')
     args = parser.parse_args()
     encoded = args.capsule.read_bytes()
     assert encoded[:8] == b'OC2CAPS1' and hashlib.sha256(encoded[:-32]).digest() == encoded[-32:]
@@ -96,7 +120,7 @@ def main():
         reject('document-length', b'OC2CAPS1' + struct.pack('<i', -1) + hashlib.sha256(b'OC2CAPS1' + struct.pack('<i', -1)).digest(), 'document exceeds')
         def profile(manifest):
             value, end = text(manifest, 0)
-            assert value == 'desktop-generated/1'
+            assert value in ('desktop-generated/1', 'desktop-loaded/1')
             manifest[end - 2] = ord('2')
         def engine(manifest):
             _, end = text(manifest, 0)
@@ -142,6 +166,32 @@ def main():
             ('duplicate-resource', duplicate, 'resource identity'), ('resource-limit', resource_limit, 'byte limit'),
             ('aggregate-limit', aggregate_limit, 'budget'), ('unknown-resource', unknown, 'unknown replay input')]:
             reject(name, capsule(rebind(original, mutate), data), message)
+        if text(manifest, 0)[0] == 'desktop-loaded/1':
+            for name, target, value, message in [
+                ('load-name-traversal', 'load-name', '../escape.SAV', 'ordinary .SAV'),
+                ('load-scenario-name', 'load-name', 'scenario.SCN', 'ordinary .SAV'),
+                ('load-location-traversal', 'load-location', 'home/../../escape', 'resource location'),
+                ('load-location-absolute', 'load-location', '/tmp/escape', 'resource location'),
+                ('load-alternative-location', 'load-location', 'home/game.SCN', 'resource location')]:
+                changed = rebind(original, lambda m: set_text_parameter(m, target, value))
+                reject(name, capsule(changed, data), message)
+            blobs, position = {}, 0
+            for name, count, _ in files:
+                blobs[name] = data[position:position + count]
+                position += count
+            def changed_source(name, value, message):
+                updated = dict(blobs)
+                if value is None:
+                    del updated['save/source']
+                else:
+                    updated['save/source'] = value
+                entries = [(key, len(value), hashlib.sha256(value).digest()) for key, value in sorted(updated.items())]
+                changed = rebind(original, lambda m: replace_resources(m, entries))
+                reject(name, capsule(changed, b''.join(value for _, value in sorted(updated.items()))), message)
+            changed_source('missing-selected-save', None, 'missing selected')
+            changed_source('malformed-selected-save', b'not a classic save', 'could not be read')
+            if args.scenario_save:
+                changed_source('scenario-selected-save', args.scenario_save.read_bytes(), 'without scenario events')
         oversized = root / 'oversized.oc2replay'
         with oversized.open('wb') as file:
             file.truncate(144 * 1024 * 1024 + 1)

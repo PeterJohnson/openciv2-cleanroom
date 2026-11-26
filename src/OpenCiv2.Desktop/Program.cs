@@ -29,7 +29,8 @@ public static class DesktopHost
         {
             string? storageDirectory = null;
             bool localGame = false;
-            bool generatedGame = false;
+            bool generatedGame = false, loadedGame = false, seedOption = false;
+            string? selectedSave = null;
             string? gameMode = null;
             string? classicContent = null;
             var generated = new GeneratedGameOptions(unchecked((ulong)DateTime.UtcNow.Ticks));
@@ -71,17 +72,21 @@ public static class DesktopHost
                     case "--installation-art" when installation is null:
                         installation = args[i + 1];
                         break;
-                    case "--game" when gameMode is null && args[i + 1] is "new" or "riverbend" or "alder-valley" or "generated":
+                    case "--game" when gameMode is null && args[i + 1] is "new" or "riverbend" or "alder-valley" or "generated" or "loaded":
                         gameMode = args[i + 1];
                         localGame = gameMode == "alder-valley";
                         generatedGame = gameMode == "generated";
+                        loadedGame = gameMode == "loaded";
                         break;
                     case "--classic-content" when classicContent is null:
                         classicContent = args[i + 1];
                         break;
+                    case "--load-save" when selectedSave is null:
+                        selectedSave = args[i + 1];
+                        break;
                     case "--seed":
                         generated = generated with { Seed = ulong.Parse(args[i + 1], System.Globalization.CultureInfo.InvariantCulture) };
-                        generatedOptions = true;
+                        seedOption = true;
                         break;
                     case "--world-size":
                         generated = generated with { Size = int.Parse(args[i + 1], System.Globalization.CultureInfo.InvariantCulture) };
@@ -161,9 +166,10 @@ public static class DesktopHost
                 throw Usage();
             }
 
-            if (gameMode is not null && showcase is not null || generatedGame != (classicContent is not null)
+            if (gameMode is not null && showcase is not null || (generatedGame || loadedGame) != (classicContent is not null)
+                || loadedGame != (selectedSave is not null) || seedOption && !generatedGame && !loadedGame
                 || generatedOptions && !generatedGame || !localGame && replay is not null
-                || singlePlayerReplay is not null && !generatedGame
+                || singlePlayerReplay is not null && !generatedGame && !loadedGame
                 || size is not null && showcase is null || coldView is not null &&
                 (coldView is not ("full" or "half" or "overview") || showcase != "Mixed" || size is null
                     || observation is null
@@ -222,6 +228,17 @@ public static class DesktopHost
                     : singlePlayerReplay.Start(generated, dataDirectory, saveDirectory, presentation));
             }
 
+            if (loadedGame)
+            {
+                string dataDirectory = Path.GetFullPath(classicContent!);
+                string path = Path.GetFullPath(selectedSave!);
+                string saveDirectory = Path.GetFullPath(storageDirectory ?? Path.Combine(
+                    Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "OpenCiv2", "storage"));
+                SeamApp.ConfigureSinglePlayer(presentation => singlePlayerReplay is null
+                    ? LoadedGame.Start(dataDirectory, path, saveDirectory, generated.Seed, presentation, CancellationToken.None)
+                    : singlePlayerReplay.StartLoaded(dataDirectory, path, saveDirectory, generated.Seed, presentation));
+            }
+
             if (!localGame && showcase is null && gameMode != "riverbend")
             {
                 string saveDirectory = Path.GetFullPath(storageDirectory ?? Path.Combine(
@@ -245,7 +262,7 @@ public static class DesktopHost
                             presentation, choices, choices, choices.Parameter,
                             request.MapPath is not null ? NewWorldChoice.Premade : request.Customize ? NewWorldChoice.Customize : NewWorldChoice.Random,
                             choices.Introduce, cancellation, request.MapPath is { } map ? Path.GetFullPath(map) : null, choices.MapChoices);
-                    }, cancellation), initially: !generatedGame);
+                    }, cancellation), initially: !generatedGame && !loadedGame);
                 }
             }
 
@@ -315,5 +332,5 @@ public static class DesktopHost
 
     private static ArgumentException Usage() =>
         new(
-            "Usage: OpenCiv2.Desktop [--assets ROOT --fonts ROOT] [--map-art ROOT] [--scenario-art ROOT] [--installation-art ROOT] [--game new|riverbend|alder-valley|generated] [--classic-content ROOT --seed N --world-size 0..2 --difficulty 0..5 --opponents 2..6 --barbarians 0..3 --tribe 0..20 --leader NAME --topology flat|cylindrical] [--showcase CASE [--window WIDTHxHEIGHT]] [--observe PATH] [--cold-view full|half|overview] [--map-renderer cpu|gpu] [--map-gpu-cache-mib 128..1024] [--renderer-settings PATH] [--storage-directory PATH]");
+            "Usage: OpenCiv2.Desktop [--assets ROOT --fonts ROOT] [--map-art ROOT] [--scenario-art ROOT] [--installation-art ROOT] [--game new|riverbend|alder-valley|generated|loaded] [--load-save PATH] [--classic-content ROOT --seed N --world-size 0..2 --difficulty 0..5 --opponents 2..6 --barbarians 0..3 --tribe 0..20 --leader NAME --topology flat|cylindrical] [--showcase CASE [--window WIDTHxHEIGHT]] [--observe PATH] [--cold-view full|half|overview] [--map-renderer cpu|gpu] [--map-gpu-cache-mib 128..1024] [--renderer-settings PATH] [--storage-directory PATH]");
 }

@@ -16,14 +16,14 @@ using ClassicReader = OpenCiv2.Formats.Classic.TextReader;
 internal static class LoadedGame
 {
     public static SinglePlayerDesktopGame Start(string contentDirectory, string selectedPath, string saveDirectory,
-        ulong seed, SinglePlayerDesktopPresentation presentation, CancellationToken cancellation)
+        ulong seed, SinglePlayerDesktopPresentation presentation, CancellationToken cancellation,
+        DesktopGameStorage? suppliedStorage = null, bool ordinaryReplay = false)
     {
         cancellation.ThrowIfCancellationRequested();
         var data = new ClassicStorage(contentDirectory);
-        Directory.CreateDirectory(saveDirectory);
-        var storage = new ClassicStorage(saveDirectory);
+        var storage = suppliedStorage ?? DesktopGameStorage.Native(saveDirectory);
         var preferences = new ProcessContext();
-        if (PreferenceFiles.Load(preferences, new(1024, true), storage) == PreferenceLoadStatus.Input)
+        if (PreferenceFiles.Load(preferences, new(1024, true), storage.Files) == PreferenceLoadStatus.Input)
         { throw new IOException("Could not read gameplay preferences"); }
         var workspace = new TextWorkspace();
         var text = new TextFiles(new ClassicTextFiles(data).Open);
@@ -56,6 +56,8 @@ internal static class LoadedGame
             }, values, (runtime, selected) =>
             {
                 cancellation.ThrowIfCancellationRequested();
+                if (ordinaryReplay && (runtime.World.Globals.Status.Scenario || runtime.World.Events.Loaded || runtime.World.Events.Collection.Count != 0))
+                { throw new InvalidDataException("Loaded replay currently requires an ordinary save without scenario events."); }
                 selected.Text.Search = selected.ScenarioDirectory;
                 media = new(data, selected.ScenarioDirectory, selected.Text.Home);
                 presentation.Cursor = selected.Cursor;
@@ -63,8 +65,8 @@ internal static class LoadedGame
                     new(), selected.Starts, values, selected.RecordBytes!.Map!, media, lines => lines,
                     "Food", " (Spy)", selected.GameStem);
             }, new(new(false), 0, 0, "", "Diplomat", ""), new DeferredRansom(Reader), presentation.Create,
-                new ClassicPreferenceWriter(storage), new(storage),
-                new(storage.Working, new(storage, storage.Rename, storage.ChangeDirectory, () => "Auto")));
+                new ClassicPreferenceWriter(storage.Files), new(storage.Files),
+                new(storage.Working, new(storage.Files, storage.Rename, storage.ChangeDirectory, () => "Auto")));
             var loaded = SinglePlayerGame.LoadClassic(GeneratedGameOptions.NextRuntime(), new(seed, seed ^ 0x9e3779b97f4a7c15UL),
                 PreferenceFiles.Capture(preferences), ClassicStorage.ClassicPath(selectedPath), services);
             game = loaded.Game;
@@ -73,7 +75,7 @@ internal static class LoadedGame
             cancellation.ThrowIfCancellationRequested();
             string path = Path.Combine(storage.Working, "Loaded.SAV");
             var candidate = game;
-            return new(candidate, () => candidate.SaveClassic(path, storage), path, presentation, () => media?.Dispose());
+            return new(candidate, () => candidate.SaveClassic(path, storage.Files), path, presentation, () => media?.Dispose());
         }
         catch { game?.Dispose(); media?.Dispose(); throw; }
     }

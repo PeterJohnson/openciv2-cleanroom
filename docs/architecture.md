@@ -1015,8 +1015,12 @@ Headless replay verifies the implementation identity, materializes allowlisted t
 in private temporary storage and supplies memory-only game storage. Recorded paths
 are identities, not filesystem capabilities. Settled capture runs after task cleanup
 and before game disposal; pending work or storage divergence invalidates export.
-Graphical/custom/premade, loaded and replacement recording remain open. The existing
-Alder Valley file journal is separate.
+The desktop-loaded/1 profile adds ordinary single-player .SAV input, preserving
+home/save-relative text lookup in an owned temporary directory layout and driving
+actual F06 load completion before ordinary play. It rejects scenario status/events
+and .SCN alternative selection until their resources are captured. Graphical/custom/
+premade setup and replacement recording remain open. The existing Alder Valley
+file journal is separate.
 
 ### Shared Lua dialog API
 

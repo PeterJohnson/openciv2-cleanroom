@@ -55,11 +55,11 @@ internal static class Program
         if (!desktopOptions.Contains("--game"))
         { desktopOptions = ["--game", "alder-valley", .. desktopOptions]; }
         int mode = Array.IndexOf(desktopOptions, "--game");
-        if (mode + 1 >= desktopOptions.Length || desktopOptions[mode + 1] is not ("alder-valley" or "new" or "generated")
+        if (mode + 1 >= desktopOptions.Length || desktopOptions[mode + 1] is not ("alder-valley" or "new" or "generated" or "loaded")
             || record && desktopOptions[mode + 1] == "new")
-        { throw new ArgumentException("Scripts support --game alder-valley, new or generated; recording currently requires alder-valley or a generated preset."); }
+        { throw new ArgumentException("Scripts support --game alder-valley, new, generated or loaded; recording requires alder-valley, a generated preset or an ordinary loaded save."); }
         var recorder = record && desktopOptions[mode + 1] == "alder-valley" ? new LocalReplayRecorder(ContentIdentity.Sha256(bytes)) : null;
-        using var fullRecorder = record && desktopOptions[mode + 1] == "generated" ? new DesktopReplayRecording(ContentIdentity.Sha256(bytes)) : null;
+        using var fullRecorder = record && desktopOptions[mode + 1] is "generated" or "loaded" ? new DesktopReplayRecording(ContentIdentity.Sha256(bytes)) : null;
         int result = DesktopHost.Run(desktopOptions,
             (game, panel) => new DesktopScript(game, panel, source, Path.GetFileName(path)), recorder,
             (game, panel) => new DesktopScript(game, panel, source, Path.GetFileName(path)), fullRecorder,

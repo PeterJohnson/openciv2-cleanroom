@@ -26,14 +26,15 @@ def main():
     parser.add_argument('--dialogs', action='store_true', help='Exercise authored message, choice, text, wait, cancel and timeout')
     parser.add_argument('--observations', action='store_true', help='Exercise the full-session bounded observation example')
     parser.add_argument('--interaction', action='store_true', help='Exercise a task-owned score interaction and cancellation instead of the production policy')
-    parser.add_argument('--record-replay', action='store_true', help='Record generated interaction checks and replay after a settled save')
+    parser.add_argument('--record-replay', action='store_true', help='Record generated or loaded interaction checks and replay after a settled save')
     parser.add_argument('--record-pending-close', action='store_true', help='Require pending gameplay on close to reject recording export')
+    parser.add_argument('--replay-load-location', choices=['outside', 'home', 'nested'], default='outside', help='Placement of a loaded replay source relative to copied home content')
     parser.add_argument('--adapter', nargs=argparse.REMAINDER, required=True)
     args = parser.parse_args()
     if (args.observations or args.dialogs) and (args.interaction or args.generated): parser.error('--observations/--dialogs require the loaded-game mode')
     if args.observations and args.dialogs: parser.error('Choose --observations or --dialogs')
     if args.record_pending_close and args.record_replay: parser.error('Choose successful replay or pending-close rejection')
-    if (args.record_replay or args.record_pending_close) and not args.generated: parser.error('--record-replay currently requires --generated --interaction')
+    if (args.record_replay or args.record_pending_close) and not args.interaction: parser.error('Recording checks require --interaction')
     if args.generated and not args.interaction: parser.error('--generated requires --interaction')
     args.output.parent.mkdir(parents=True, exist_ok=True)
     leaves = {'rules.txt', 'labels.txt', 'city.txt', 'citypref.txt', 'game.txt'}
@@ -56,7 +57,24 @@ def main():
             script = root / 'pending.lua'
             script.write_text("local c = game.command('civilization.score')\nwhile c.status == 'Pending' or c.status == 'AwaitingInteraction' do\n game.wait(); c = game.result(c.id)\nend\nassert(c.status == 'Completed', c.code)\ngame.log('Score acknowledged')\n")
             inputs[str(script)] = identity.sha(script)
-        mode = ['--game', 'generated', '--classic-content', str(args.content.resolve()), '--seed', '99', '--world-size', '0', '--opponents', '2', '--barbarians', '0'] if args.generated else ['--game', 'new']
+        recording = args.record_replay or args.record_pending_close
+        capture_inputs = {}
+        content_directory = args.content.resolve()
+        if recording and not args.generated:
+            content_directory = root / 'content'; content_directory.mkdir()
+            for original in args.content.iterdir():
+                if original.is_file() and original.name.lower() in leaves:
+                    (content_directory / original.name).write_bytes(original.read_bytes())
+            destination = content_directory if args.replay_load_location == 'home' else content_directory / 'selected' if args.replay_load_location == 'nested' else root / 'selected'
+            destination.mkdir(exist_ok=True)
+            fixture = fixture.rename(destination / 'city.SAV')
+            if args.replay_load_location != 'home':
+                rules = next(p for p in content_directory.iterdir() if p.name.lower() == 'rules.txt')
+                (destination / 'RULES.TXT').write_bytes(rules.read_bytes())
+                # Actual F06 must select the valid save-relative rules, not this invalid fallback.
+                rules.write_bytes(b'Authored invalid home rules; selected rules must win.\r\n')
+            capture_inputs = {str(p): identity.sha(p) for directory in {content_directory, destination} for p in directory.iterdir() if p.is_file()}
+        mode = ['--game', 'generated', '--classic-content', str(args.content.resolve()), '--seed', '99', '--world-size', '0', '--opponents', '2', '--barbarians', '0'] if args.generated else ['--game', 'loaded', '--classic-content', str(content_directory), '--load-save', str(fixture), '--seed', '99'] if recording else ['--game', 'new']
         capsule = root / 'game.oc2replay'
         command = [*args.adapter, '--script', str(script), *(['--record', str(capsule)] if args.record_replay or args.record_pending_close else []), *mode, '--observe', str(observation), '--storage-directory', str(root / 'storage'),
                    '--renderer-settings', str(root / 'renderer.json')]
@@ -75,7 +93,7 @@ def main():
                     time.sleep(.03)
                 raise RuntimeError('City desktop timeout; see failure.json')
 
-            wait(lambda s: (s.get('play') or {}).get('CanAct') if args.generated else s.get('kind') == 'new-game-setup' and s.get('controls', {}).get('load'))
+            wait(lambda s: (s.get('play') or {}).get('CanAct') if args.generated or recording else s.get('kind') == 'new-game-setup' and s.get('controls', {}).get('load'))
             window = driver.window_for(process.pid)
             if window is None: raise RuntimeError('No owned desktop window')
             driver.wait_placement(window)
@@ -105,7 +123,7 @@ def main():
             def task_is(value): return lambda s: task(s).get('Status') == value
             def note(name, state=None): checks.append({'name': name, 'state': state or read()})
             def load():
-                if args.generated: return wait(lambda s: s.get('ready') and (s.get('play') or {}).get('CanAct'))
+                if args.generated or recording: return wait(lambda s: s.get('ready') and (s.get('play') or {}).get('CanAct'))
                 enter('directory', str(args.content.resolve())); enter('load-path', str(fixture.resolve())); click('load')
                 return wait(lambda s: s.get('ready') and (s.get('play') or {}).get('CanAct'))
             state = load(); note('full-session-ready', state)
@@ -164,7 +182,7 @@ def main():
                 note('frontend-replies-to-task-command', state)
                 if args.record_replay:
                     click('save'); wait(lambda s: s.get('message', '').startswith('Saved to '))
-                    Path(str(args.output) + '.SAV').write_bytes((root / 'storage' / 'Generated.SAV').read_bytes())
+                    Path(str(args.output) + '.SAV').write_bytes((root / 'storage' / ('Generated.SAV' if args.generated else 'Loaded.SAV')).read_bytes())
                     note('settled-save-for-replay')
                 else:
                     click('script.start'); wait(lambda s: spec(s) is not None)
@@ -233,16 +251,20 @@ def main():
             if args.record_replay:
                 retained = Path(str(args.output) + '.oc2replay'); retained.write_bytes(capsule.read_bytes())
                 (root / 'storage').rename(root / 'original-storage')
+                if not args.generated:
+                    assert all(identity.sha(Path(p)) == digest for p, digest in capture_inputs.items())
+                    content_directory.rename(root / 'original-content')
+                    if args.replay_load_location == 'outside': (root / 'selected').rename(root / 'original-selected')
                 replayed = root / 'replayed.SAV'
                 subprocess.run([*args.adapter, '--replay', str(retained), '--output', str(replayed)], check=True, stdout=log, stderr=subprocess.STDOUT, timeout=120)
                 if replayed.read_bytes() != Path(str(args.output) + '.SAV').read_bytes(): raise RuntimeError('Replayed script/manual save differs')
-                if (root / 'storage').exists(): raise RuntimeError('Replay touched original storage')
+                if (root / 'storage').exists() or not args.generated and (content_directory.exists() or fixture.exists()): raise RuntimeError('Replay touched original inputs/storage')
                 checks.append({'name': 'script-input-replay-without-lua', 'capsuleSha256': identity.sha(retained), 'saveSha256': identity.sha(replayed)})
 
             if any(identity.sha(Path(p)) != h for p, h in {**inputs, **artifacts}.items()) or any(identity.sha(identity.ROOT / p) != h for p, h in reporting.items()):
                 raise RuntimeError('Inputs changed during run')
             args.output.write_text(json.dumps({'format': 'openciv2-single-player-automation-desktop/1', 'checks': checks, 'identity': build,
-                'compiledSources': compiled, 'inputs': inputs, 'fixtureCommand': fixture_command, 'fixtureSha256': fixture_hash,
+                'compiledSources': compiled, 'inputs': inputs, 'recordingInputs': capture_inputs, 'replayLoadLocation': args.replay_load_location if recording and not args.generated else None, 'fixtureCommand': fixture_command, 'fixtureSha256': fixture_hash,
                 'command': command, 'reportingSources': reporting, 'invokedArtifacts': artifacts}, indent=2) + '\n')
             print(f'{len(checks)} single-player automation checks passed.')
         except BaseException:
