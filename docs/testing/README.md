@@ -213,6 +213,23 @@ candidates leave an existing game unchanged. Actual autosave provider failure
 stops the host while retaining exportable state and restoring its directory.
 The graphical setup driver separately checks the native wizard and replacement.
 
+`PremadeOwnerCases` uses real generated terrain as authored F06 raw-map input.
+Both topologies pass through F05 preparation, W02 finalization, hint-based starting
+placement, founding and a complete human/AI round. It checks size-dialog bypass,
+topology defaults, retained/replaced pattern seeds, discarded hints, radius-metadata
+clearing and cancellation/bad-input retry with an unchanged active game. The native
+setup driver accepts `--map PATH` to exercise the same wizard with retained seed and
+start hints, including exact saves after repeated setup. Build an authored input
+from an implementation-generated save with:
+
+```sh
+dotnet tests/OpenCiv2.FoundationProbe/bin/Release/net11.0/OpenCiv2.FoundationProbe.dll \
+  --desktop-premade-map generated.SAV authored.MP
+```
+
+These fixtures are implementation integration inputs, not independent original-game
+captures. The broader W02 original-target evidence gap remains open.
+
 `SinglePlayerLoadCases` imports actual generated saves into the general owner and
 checks F06 completion before F04 resumption. The initial command retains a private
 scenario-loaded message before invalid-unit cleanup; premature save/gameplay and

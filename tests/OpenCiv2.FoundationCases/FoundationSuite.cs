@@ -899,6 +899,8 @@ public static partial class FoundationSuite
         ("G04.generated-play-recorded-commands", GeneratedPlayRecordedCommands),
         ("G04.generated-play-failure-prefix", GeneratedPlayFailurePrefix),
         ("F05.generated-owner-play-files", GeneratedOwnerPlayAndFiles),
+        ("F05.premade-owner-start-play", PremadeOwnerStartsAndPlay),
+        ("F05.premade-owner-failure-choices", PremadeOwnerFailureAndChoices),
         ("F05.generated-owner-candidate-isolation", GeneratedOwnerCandidateIsolation),
         ("F04.generated-owner-bindings-disposal", GeneratedOwnerBindingsAndPendingDisposal),
         ("F04.generated-owner-autosave-failure", GeneratedOwnerAutosaveFailure),

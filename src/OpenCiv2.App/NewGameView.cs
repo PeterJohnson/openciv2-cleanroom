@@ -10,7 +10,7 @@ using Avalonia.Threading;
 
 namespace OpenCiv2.App;
 
-public sealed record NewGameRequest(string Directory, ulong Seed, bool Customize, string? LoadPath = null);
+public sealed record NewGameRequest(string Directory, ulong Seed, bool Customize, string? LoadPath = null, string? MapPath = null);
 public sealed record SetupOption(int Id, string Label);
 public sealed record SetupField(string Id, string Label, string Value, int? MaximumLength = null);
 public sealed record SetupCheck(string Id, string Label, bool Value);
@@ -28,7 +28,7 @@ internal sealed class NewGameView : UserControl
     private readonly TextBox directory = new() { PlaceholderText = "Folder containing RULES.TXT and classic game text" };
     private readonly TextBox seed = new() { Text = unchecked((ulong)DateTime.UtcNow.Ticks).ToString(CultureInfo.InvariantCulture) };
     private readonly CheckBox customize = new() { Content = "Customize world parameters" };
-    private readonly TextBox loadPath = new() { PlaceholderText = "Path to a classic saved game" };
+    private readonly TextBox loadPath = new() { PlaceholderText = "Path to a classic saved game or map" };
     private readonly TextBlock message = new() { TextWrapping = TextWrapping.Wrap };
     private readonly StackPanel body = new() { Spacing = 12 };
     private readonly Dictionary<string, Control> controls = [];
@@ -93,9 +93,20 @@ internal sealed class NewGameView : UserControl
         message.Text = feedback;
         body.Children.Add(message);
         Button("start", "Set up game", async () => await Start());
-        Add("load-path", "Classic saved game", loadPath);
-        Button("browse-save", "Browse saved games…", async () => await BrowseSave());
-        Button("load", "Load game", async () => await Start(load: true));
+        Add("load-path", "Classic save or map", loadPath);
+        Button("browse-save", "Browse saves and maps…", async () => await BrowseSave());
+        var fileActions = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 12 };
+        foreach (var (id, label, action) in new (string, string, Action)[] {
+            ("load", "Load game", async () => await Start(load: true)),
+            ("premade", "Set up from map", async () => await Start(premade: true)) })
+        {
+            var button = new Button { Content = label };
+            AutomationProperties.SetAutomationId(button, "setup." + id);
+            controls.Add(id, button);
+            button.Click += (_, _) => action();
+            fileActions.Children.Add(button);
+        }
+        body.Children.Add(fileActions);
         if (back is not null)
         { Button("return", "Return to game", back); }
     }
@@ -108,9 +119,9 @@ internal sealed class NewGameView : UserControl
         {
             var files = await storage.OpenFilePickerAsync(new()
             {
-                Title = "Load a classic saved game",
+                Title = "Choose a classic save or map",
                 AllowMultiple = false,
-                FileTypeFilter = [new("Classic saved games") { Patterns = ["*.sav", "*.SAV"] }]
+                FileTypeFilter = [new("Classic saves and maps") { Patterns = ["*.sav", "*.SAV", "*.mp", "*.MP"] }]
             });
             if (!closed && files.Count > 0)
             { loadPath.Text = files[0].TryGetLocalPath(); }
@@ -133,15 +144,16 @@ internal sealed class NewGameView : UserControl
         { message.Text = error.Message; }
         finally { if (controls.TryGetValue("browse", out var button)) { button.IsEnabled = true; } }
     }
-    private async Task Start(bool load = false)
+    private async Task Start(bool load = false, bool premade = false)
     {
         if (cancellation is not null)
         { return; }
         if (string.IsNullOrWhiteSpace(directory.Text) || !ulong.TryParse(seed.Text, NumberStyles.None, CultureInfo.InvariantCulture, out ulong number))
         { message.Text = "Choose a content folder and enter a whole-number seed from 0 to 18446744073709551615."; return; }
-        if (load && string.IsNullOrWhiteSpace(loadPath.Text))
-        { message.Text = "Choose a saved game to load."; return; }
-        var request = new NewGameRequest(directory.Text, number, customize.IsChecked == true, load ? loadPath.Text : null);
+        if ((load || premade) && string.IsNullOrWhiteSpace(loadPath.Text))
+        { message.Text = "Choose a classic save or map."; return; }
+        var request = new NewGameRequest(directory.Text, number, customize.IsChecked == true,
+            load ? loadPath.Text : null, premade ? loadPath.Text : null);
         loading = load;
         using var attempt = new CancellationTokenSource();
         cancellation = attempt;

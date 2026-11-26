@@ -1,6 +1,13 @@
 using System.Text.Json;
 using OpenCiv2.FoundationCases;
 
+if (args is ["--desktop-premade-map", string savedTerrain, string mapOutput])
+{
+    using var output = new FileStream(mapOutput, FileMode.CreateNew);
+    output.Write(FoundationSuite.DesktopPremadeMap(File.ReadAllBytes(savedTerrain)));
+    return 0;
+}
+
 if (args is ["--desktop-load-scenario", string sourceSave, string scenarioSave])
 {
     using var output = new FileStream(scenarioSave, FileMode.CreateNew);

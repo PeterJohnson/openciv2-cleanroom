@@ -231,7 +231,8 @@ public static class DesktopHost
                     var choices = new GeneratedGameSetup(ask, cancellation);
                     return new GeneratedGameOptions(request.Seed).Start(Path.GetFullPath(request.Directory), saveDirectory,
                         presentation, choices, choices, choices.Parameter,
-                        request.Customize ? NewWorldChoice.Customize : NewWorldChoice.Random, choices.Introduce, cancellation);
+                        request.MapPath is not null ? NewWorldChoice.Premade : request.Customize ? NewWorldChoice.Customize : NewWorldChoice.Random,
+                        choices.Introduce, cancellation, request.MapPath is { } map ? Path.GetFullPath(map) : null, choices.MapChoices);
                 }, cancellation), initially: !generatedGame);
             }
 

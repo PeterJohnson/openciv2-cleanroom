@@ -49,7 +49,8 @@ internal sealed record GeneratedGameOptions(ulong Seed, int Size = 1, int Diffic
 
     public SinglePlayerDesktopGame? Start(string contentDirectory, string saveDirectory, SinglePlayerDesktopPresentation presentation,
         IWorldSizeInteraction size, IPlayerSetupInteraction players, Func<WorldParameter, short, WorldParameterChoice> parameter,
-        NewWorldChoice choice, Action<CivilizationSlot, string> introduce, CancellationToken cancellation = default)
+        NewWorldChoice choice, Action<CivilizationSlot, string> introduce, CancellationToken cancellation = default,
+        string? mapPath = null, PremadeWorldChoices? mapChoices = null)
     {
         Validate();
         var data = new ClassicStorage(contentDirectory);
@@ -73,7 +74,11 @@ internal sealed record GeneratedGameOptions(ulong Seed, int Size = 1, int Diffic
         OpenCiv2.Core.City.NameCatalog names;
         using (var reader = Reader())
         { names = ClassicCityContent.LoadNames(reader, directories, TextCase.Ascii); }
-        var setup = new WorldEntryServices(() => { }, () => content, size, null, null,
+        var mapSource = mapPath is null ? null : new ClassicPremadeWorldSource(data);
+        var premade = mapSource is null ? null : new PremadeWorldServices(mapSource,
+            () => throw new InvalidDataException("The selected classic map could not be read."),
+            mapChoices ?? throw new ArgumentException("Premade maps require seed and starting-location choices", nameof(mapChoices)));
+        var setup = new WorldEntryServices(() => { }, () => content, size, () => mapPath, premade,
             new(parameter, preferences), players, () => { }, null, null, null,
             introduce, new(unchecked((uint)Seed)), new(names), cancellation);
         var media = new ClassicGameMedia(data, data.Working, data.Working);
@@ -81,10 +86,10 @@ internal sealed record GeneratedGameOptions(ulong Seed, int Size = 1, int Diffic
         {
             var services = new GeneratedSinglePlayerServices(setup, values, (runtime, starts) =>
                 new ClassicGameplayContent(workspace, directories, text, TextCase.Ascii).Load(runtime.Process.Rules,
-                    new(), starts, values, new(runtime.World.Map), media, lines => lines, "Food", " (Spy)"),
+                    new(), starts, values, mapSource?.MapBytes ?? new(runtime.World.Map), media, lines => lines, "Food", " (Spy)"),
                 new(new(false), 0, 0, "", "Diplomat", ""), new ClassicRansomText(Reader()), presentation.Create,
                 new(storage), new(storage.Working, new(storage, storage.Rename, storage.ChangeDirectory, () => "Auto")));
-            var game = SinglePlayerGame.StartGenerated(NextRuntime(), new(Seed, Seed ^ 0x9e3779b97f4a7c15UL),
+            var game = SinglePlayerGame.StartNew(NextRuntime(), new(Seed, Seed ^ 0x9e3779b97f4a7c15UL),
                 PreferenceFiles.Capture(preferenceState), choice, services);
             if (game is null)
             { media.Dispose(); return null; }

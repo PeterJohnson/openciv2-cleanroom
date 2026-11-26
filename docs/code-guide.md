@@ -337,6 +337,14 @@ numbers. The owner pumps commands, supports settled F06 saves, captures preferen
 for later games and tears down pending commands and the round pin. It does not
 replace the authored `LocalGame` profile.
 
+`StartNew` also admits F05's premade source. It uses `ClassicPremadeWorldSource`
+through ordinary world entry, retains its map compatibility for export and runs
+the actual W02 retained-map branch before starting placement and compensation.
+The generated-only entry remains a wrapper with its narrower source admission.
+Native setup supplies map-pattern/start-location questions and a millisecond
+clock only when the preparation contract requests reseeding. The chosen classic
+map's compatibility object also feeds gameplay content and scenario terrain edits.
+
 `SinglePlayerGame.LoadClassic` stages F06 file selection/read into a fresh candidate,
 then constructs the same complete graph using installed rules, starts and map
 compatibility. The first advance runs `ClassicLoadDialog.BeginInstalled` through

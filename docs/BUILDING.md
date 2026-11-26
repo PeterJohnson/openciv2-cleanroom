@@ -74,7 +74,12 @@ uses the entered seed for a fresh reproducible RNG stream; classic saves do not
 contain this engine's RNG metadata. Scenario-loaded decisions and unit cleanup
 finish before replacement. **Cancel loading** discards a pending candidate.
 Manual saves from this path go to `Loaded.SAV` in the selected storage directory.
-Premade maps, new-scenario setup and portrait/style previews remain separate work.
+For a classic `.MP` file, choose **Set up from map**. F05 asks whether to retain
+its special-resource pattern and any stored tribe starting locations, then runs
+player setup and the retained-terrain W02 path. Keeping the pattern avoids a clock
+read; replacing it uses the native millisecond clock under F05's seed rule.
+The map's topology supplies the advanced-rule default, which remains editable.
+New-scenario setup and portrait/style previews remain separate work.
 
 Launch the Alder Valley playable profile with the desktop host. The pinned
 graphics and font arguments are optional and use the same renderer as Riverbend.

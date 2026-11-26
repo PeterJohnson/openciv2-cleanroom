@@ -16,13 +16,13 @@ queue. The implementation plan's full M4 exit gates still apply.
 
 | Group | Current state and remaining scope |
 | --- | --- |
-| F05 generated setup and starts | `SinglePlayerGame.StartGenerated` joins actual W02/F05/V01 setup, placement and compensation to the session. Desktop offers graphical random/custom setup with selected classic text content, custom sizes, advanced rules, names/titles and opponents; preset command-line launch remains available. General classic saves load through actual F06 events/cleanup before F04 resumption. Premade/scenario setup and portrait/style previews remain open. Starting-research reset semantics require clarification; W02 independent-original-target reconciliation remains an explicit evidence gap. |
+| F05 generated setup and starts | `SinglePlayerGame.StartGenerated` joins actual W02/F05/V01 setup, placement and compensation to the session. Desktop offers graphical random/custom setup with selected classic text content, custom sizes, advanced rules, names/titles and opponents; preset command-line launch remains available. General classic saves load through actual F06 events/cleanup before F04 resumption. Premade maps now use the same desktop wizard with F05 seed/hint choices and W02 retained-map finalization. New-scenario setup and portrait/style previews remain open. Starting-research reset semantics require clarification; W02 independent-original-target reconciliation remains an explicit evidence gap. |
 | City, civilization and turn economy | `SinglePlayerGameplay`, `SinglePlayerCityTurns`, `SinglePlayerCivilizationTurns` and `GlobalTurn` compose the actual economy, production, research, government, diplomacy and outcome children. Generated human/AI rounds and settled/autosave output run through `SinglePlayerSession`. Full-game and G01/G04–G12 custom-rule/failure qualification remain open; service coverage is not proof of every gameplay combination. |
 | Unit, world and civilization interactions | The generated session uses actual movement, combat, lifecycle, missions, transport, work, contact and event children with retained player decisions. Native controls expose ordinary commands and city windows. Current gameplay display consumers resolve installed/custom civilization names. Complete graphical interaction/report coverage and full-game combinations remain open. |
 | Classic AI | The session's civilization and unit passes use the implemented A01–A08 policies with real children. Generated human/AI runs exercise the joined scheduler. Long/full games, complete snapshots and outstanding integration/failure variants remain required; do not replace policies or infer compatibility from successful short runs. |
 | Outcomes | Score, retirement, history, Hall and spaceship/end-game services are joined to the session. Complete generated human/AI games reaching supported end conditions, with the required reports and failure variants, remain an exit gate. |
 | Automation | The authored desktop game hosts player-seat Lua tasks with heap-limited worker processes and recorded input replay. General generated-game automation/replay, expanded bounded queries, shared authored dialogs and the remaining initial-Lua acceptance cases are open. Durable task restoration stays in M5; browser qualification is deferred. |
-| Desktop acceptance | Selected-content flat/cylindrical native input runs cover founding, city information, four human/AI rounds and saving. Graphical generated setup and general save loading are integrated; premade/scenario setup, remaining panels and complete games remain open. Native integration, generated regression snapshots and structural save checks do not establish original-game equivalence. |
+| Desktop acceptance | Selected-content flat/cylindrical native input runs cover founding, city information, four human/AI rounds and saving. Graphical generated/premade setup and general save loading are integrated; new-scenario setup, remaining panels and complete games remain open. Native integration, generated regression snapshots and structural save checks do not establish original-game equivalence. |
 
 Continue from the newest increments below and the current source/coverage inventory.
 Keep P07's unnamed multiplayer Foreign Minister option explicitly deferred; do not
@@ -10167,3 +10167,66 @@ build. All native runs used isolated Xvfb with Wayland/session-bus isolation.
 | `m4-load-setup.json` | `f75dfc35387a5b5a4f49810e32ce3c515e9edc4e9cdc5f72840bd3cc499e0f36` |
 | `m4-load-desktop.json.difference.json` | `0632ac517ea0def56b8db9f513e0b72e91d9ad28e0159d66dd83c28660dee65a` |
 | `m4-load-desktop.json.failure.json` | `d284a02d98487700c6be6fa89a603eb2c27435596fcbfa1a6c13e9d7c83303c4` |
+
+
+## Desktop premade-map setup
+
+`SinglePlayerGame.StartNew` now joins F05 premade entry to the complete local
+session; `StartGenerated` remains the generated-only wrapper. The desktop’s
+**Set up from map** action reads a selected classic `.MP` file, asks the actual
+pattern-seed/start-location questions when applicable, then runs player setup,
+W02 retained-terrain finalization, starting placement/compensation and optional
+acceleration. There is no size dialog for imported terrain. The loaded topology
+supplies the advanced-rule default without preventing a later user override.
+Keeping the pattern consumes no clock read; replacement uses the native
+millisecond clock through F05’s seed conversion. Imported map compatibility feeds
+both gameplay content and the classic-save adapter.
+
+Two shared groups import real generated terrain as authored raw maps with tribe
+hints and dirty radius metadata. Both flat and cylindrical maps retain their
+seed, skip size classification, place the human using a valid tribe hint, clear
+the retained radius bits, found a city and complete a human/AI round through the
+actual session. Cancelled and malformed map input return without a candidate;
+retry with replaced seed and discarded hints uses the declared clock and leaves
+an existing game unchanged. Native setup uses the same question lane and candidate
+replacement/cancellation lifetime as generated worlds.
+
+The first flat desktop run reached the second playable game but timed out waiting
+for its Save acknowledgement. The captured state showed normal player input and
+an enabled Save button without an error. The driver now waits for stable button
+geometry before clicking, covering the final unit-status layout change. No
+production change was made in response to that input timeout.
+
+New-scenario setup, portrait/style previews, remaining panels, complete games and
+expanded automation remain open. The starting-research contract question and W02
+independent-original-target evidence gap are unchanged. Browser/cross-platform
+qualification remains deferred; these authored map checks do not establish
+independent original-game interoperability.
+
+Root/App formatting and verification passed, and both Release builds completed
+with zero warnings/errors. Native tests passed **2093/2095** with the two existing
+platform/audio skips. All **2058 shared groups** passed across **244 families**;
+**1016 compiled inputs** were verified. The 43-project graph, eight identity tests
+and three coverage tests passed. No Lua source changed.
+
+Final native runs passed **8 cylindrical** and **8 flat premade setup checks**,
+including the seed/hint questions, topology defaults, custom names/titles, Back,
+candidate cancellation, return to the unchanged old game and exact classic-save
+equality after repeated setup in one process. Each receipt binds 794 compiled
+inputs and 493 invoked artifacts, plus the selected classic text and raw-map
+hashes. The raw maps were produced with `--desktop-premade-map` from the two
+implementation-generated saves listed below. Runs used isolated Xvfb with
+Wayland/session-bus isolation. Full M4 desktop gates remain open.
+
+| Receipt/input under `build/test-results/` | SHA-256 |
+| --- | --- |
+| `m4-premade-native.json` | `e1877c0e939967e9c064925ba7f4aa9f739323fe8d36bba561aa2e8dc2f5f933` |
+| `m4-premade-identity.json` | `ddde1b3e3225ec3ec1cd1c666ae15043db4348c37e47b739b3d21875c1256462` |
+| `m4-premade-cylinder.json` | `3b260608c40718b0e0d014f9863358c6097d85653d2b1ea290a85e57644af4df` |
+| `m4-premade-flat.json` | `27bcdc843c6c5f41f22cc409f03a2598ae3dde4e5c238dd0aa566f0b659b27c7` |
+| `m4-premade-cylinder.MP` | `802264d115d4cdefd071e8666b6804ba391525949d630dd94419469cd2e3c194` |
+| `m4-premade-flat.MP` | `66f0378fc1518a85c63aa480c7244553b0e00bd405db746c8c3324f166ee573e` |
+| `m4-load-generated.json.SAV` | `e6ef9459d9ecada03bb0d005ddac17f34f129f95f88e13d462096cbf15134f58` |
+| `m4-setup-desktop-0.json.SAV` | `7a5666cfd1c1097c02a48cf7441828f5901a22165a1a323dfcc593ec912cccf4` |
+| `m4-premade-flat.json.failure.json` | `31c54c7e7f6686ce724b2eb2f138c652fc658293e29ee6af5e944119d87c188a` |
+| `m4-premade-flat.json.failure.png` | `3e0d53b454b15eed0c5e2c7d3a9cd1bb06c50b78b699a4256914bdc014393d4f` |

@@ -19,7 +19,7 @@ public sealed record GeneratedSinglePlayerServices(WorldEntryServices Setup, Gam
     Func<SessionRuntime, Func<OperationContext>, Func<int, ParticipantId>, Func<SinglePlayerGameplay>, SinglePlayerSessionPresentation> Present,
     HallOfFame Hall, LocalAutosaveTarget Autosave);
 
-/// <summary>Owns one generated local game, its full service graph and its human seat.
+/// <summary>Owns one local game, its full service graph and its human seat.
 /// UI, console and automation receive player bindings rather than mutable world access.
 /// Create a candidate game separately and install it in the desktop only after setup
 /// succeeds; cancellation/failure does not dispose another game. Calls are serialized.</summary>
@@ -56,10 +56,22 @@ public sealed partial class SinglePlayerGame : IDisposable
         PreferenceSnapshot preferences, NewWorldChoice choice, GeneratedSinglePlayerServices services,
         string call = "single-player")
     {
-        ArgumentNullException.ThrowIfNull(services);
-        ArgumentException.ThrowIfNullOrEmpty(call);
         if (choice is not (NewWorldChoice.Random or NewWorldChoice.Customize))
         { throw new ArgumentOutOfRangeException(nameof(choice), "Generated play requires random or customized world setup"); }
+        return StartNew(identity, seeds, preferences, choice, services, call);
+    }
+
+    /// <summary>F05 new-world entry for random, customized or premade terrain. Premade
+    /// maps retain their distinct preparation and W02 finalization; all paths use actual
+    /// starting placement, compensation and acceleration before client admission.</summary>
+    public static SinglePlayerGame? StartNew(RuntimeId identity, Seeds seeds,
+        PreferenceSnapshot preferences, NewWorldChoice choice, GeneratedSinglePlayerServices services,
+        string call = "single-player")
+    {
+        ArgumentNullException.ThrowIfNull(services);
+        ArgumentException.ThrowIfNullOrEmpty(call);
+        if (choice is not (NewWorldChoice.Random or NewWorldChoice.Customize or NewWorldChoice.Premade))
+        { throw new ArgumentOutOfRangeException(nameof(choice)); }
         ArgumentNullException.ThrowIfNull(services.Setup);
         services.Setup.Validate(choice);
         if (services.Setup.GenerateWorld is not null || services.Setup.Initialize is not null || services.Setup.Accelerate is not null)

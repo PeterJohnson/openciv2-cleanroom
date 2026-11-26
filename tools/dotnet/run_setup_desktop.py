@@ -20,6 +20,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--content', type=Path, required=True)
     parser.add_argument('--output', type=Path, required=True)
+    parser.add_argument('--map', type=Path, help='Authored classic raw map with a retained seed and tribe hints')
     parser.add_argument('--acceleration', type=int, choices=[0, 1, 2], default=0)
     parser.add_argument('--adapter', nargs=argparse.REMAINDER, required=True)
     args = parser.parse_args()
@@ -28,6 +29,9 @@ def main():
     content = {str(p.resolve()): identity.sha(p) for p in args.content.iterdir() if p.is_file() and p.name.lower() in leaves}
     artifacts = {str(p.resolve()): identity.sha(p) for p in Path(args.adapter[-1]).resolve().parent.rglob('*') if p.is_file() and p.suffix != '.pdb'}
     reporting = {str(p.relative_to(identity.ROOT)): identity.sha(p) for p in (identity.ROOT / 'tools/dotnet').glob('*.py')}
+    map_input = {str(args.map.resolve()): identity.sha(args.map)} if args.map else {}
+    # F06 raw-map header: topology is the unsigned word at offset 6.
+    flat = int.from_bytes(args.map.read_bytes()[6:8], 'little') != 0 if args.map else True
     checks = []
     with tempfile.TemporaryDirectory(prefix='oc2-setup-input-') as directory, open(str(args.output) + '.log', 'w') as log:
         root = Path(directory); observation = root / 'state.json'
@@ -58,7 +62,14 @@ def main():
             driver.wait_placement(window)
 
             def click(name):
-                state = wait(lambda s: (s.get('controls', {}).get(name) or {}).get('enabled') and s['controls'][name]['height'] > 0)
+                previous = None; stable_since = time.monotonic()
+                def settled(state):
+                    nonlocal previous, stable_since
+                    box = state.get('controls', {}).get(name)
+                    if box != previous:
+                        previous = box; stable_since = time.monotonic()
+                    return box and box.get('enabled') and box['height'] > 0 and time.monotonic() - stable_since >= .12
+                state = wait(settled)
                 driver.click(window, state['controls'][name])
 
             def enter(name, value):
@@ -90,8 +101,11 @@ def main():
                 wait(lambda s: s.get('kind') == 'new-game-setup' and not s.get('busy'))
                 enter('directory', str(args.content.resolve())); enter('seed', '99')
                 # Each launcher instance begins with Customize unchecked; subsequent cancelled attempts preserve it.
-                if custom: click('customize')
-                click('start'); question('size')
+                if args.map:
+                    enter('load-path', str(args.map.resolve())); click('premade'); question('map-pattern')
+                else:
+                    if custom: click('customize')
+                    click('start'); question('size')
 
             # Failed content admission returns to the same screen without a game.
             enter('directory', str(root / 'missing')); click('start')
@@ -99,24 +113,30 @@ def main():
             checks.append({'name': 'failed-content-retry', 'state': read()})
 
             def wizard(exercise_back=False):
-                choose('size', 3); question('custom-size')
-                if exercise_back:
-                    enter('width', '19'); enter('height', '20'); click('accept')
-                    state = question('custom-size')
-                    assert {row['Id']: row['Value'] for row in state['prompt']['Fields']} == {'width': '50', 'height': '80'}
-                    click('back'); question('size'); choose('size', 3); question('custom-size')
-                    checks.append({'name': 'custom-size-invalid-and-back', 'state': read()})
-                enter('width', '25'); enter('height', '41'); click('accept')
-                for parameter in ('LandMass', 'LandForm', 'Climate', 'Temperature', 'Age'):
-                    choose('parameter.' + parameter, 1)
+                if args.map:
+                    choose('map-pattern', 1); choose('map-starts', 1)
+                    if exercise_back: checks.append({'name': 'premade-pattern-and-starts', 'map': map_input})
+                else:
+                    choose('size', 3); question('custom-size')
+                    if exercise_back:
+                        enter('width', '19'); enter('height', '20'); click('accept')
+                        state = question('custom-size')
+                        assert {row['Id']: row['Value'] for row in state['prompt']['Fields']} == {'width': '50', 'height': '80'}
+                        click('back'); question('size'); choose('size', 3); question('custom-size')
+                        checks.append({'name': 'custom-size-invalid-and-back', 'state': read()})
+                    enter('width', '25'); enter('height', '41'); click('accept')
+                    for parameter in ('LandMass', 'LandForm', 'Climate', 'Temperature', 'Age'):
+                        choose('parameter.' + parameter, 1)
                 choose('difficulty', 2); question('opponents')
                 if exercise_back:
                     click('back'); state = question('difficulty'); assert state['prompt']['Selected'] == 2
                     click('accept'); question('opponents')
                     checks.append({'name': 'player-back-retains-difficulty', 'state': read()})
                 choose('opponents', 4); choose('barbarians', 0); choose('rules', 1)
-                question('advanced')
-                for name, value in [('simplified', False), ('flat', True), ('opponents', True),
+                state = question('advanced')
+                if args.map:
+                    assert next(row['Value'] for row in state['prompt']['Checks'] if row['Id'] == 'flat') == flat
+                for name, value in [('simplified', False), ('flat', flat), ('opponents', True),
                                     ('accelerated', args.acceleration > 0), ('bloodlust', False), ('no-restart', True)]:
                     check(name, value)
                 click('accept')
@@ -181,11 +201,11 @@ def main():
             driver.close_window(window)
             assert process.wait(timeout=10) == 0
             checks.append({'name': 'native-close', 'exitCode': 0})
-            if any(identity.sha(Path(path)) != digest for path, digest in {**artifacts, **content}.items()) or any(
+            if any(identity.sha(Path(path)) != digest for path, digest in {**artifacts, **content, **map_input}.items()) or any(
                     identity.sha(identity.ROOT / path) != digest for path, digest in reporting.items()):
                 raise RuntimeError('Inputs changed during native run')
             args.output.write_text(json.dumps({'format': 'openciv2-setup-desktop/1', 'acceleration': args.acceleration,
-                'checks': checks, 'identity': build, 'compiledSources': compiled, 'contentInputs': content,
+                'checks': checks, 'identity': build, 'compiledSources': compiled, 'contentInputs': content, 'mapInputs': map_input,
                 'command': command, 'reportingSources': reporting, 'invokedArtifacts': artifacts}, indent=2) + '\n')
             print(f'{len(checks)} graphical setup checks passed (acceleration {args.acceleration}).')
         finally:

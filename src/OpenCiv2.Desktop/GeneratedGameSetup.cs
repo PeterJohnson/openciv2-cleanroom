@@ -19,6 +19,11 @@ internal sealed class GeneratedGameSetup(Func<SetupPrompt, Task<SetupReply>> ask
     private static SetupNumericChoice Numeric(int choice, int random) => choice == random
         ? new SetupNumericChoice.Random() : new SetupNumericChoice.Selected(choice);
 
+    public PremadeWorldChoices MapChoices => new(
+        () => Choose("map-pattern", "Special-resource pattern", ["Generate a new pattern", "Keep the map's pattern"], 1, ""),
+        () => Choose("map-starts", "Civilization starting locations", ["Choose new locations", "Use the map's starting locations"], 1, ""),
+        () => unchecked((uint)Environment.TickCount));
+
     public WorldSizeChoice ChoosePreset(WorldSize rememberedPreset)
     {
         int choice = Choose("size", "World size", ["Small (2,000 tiles)", "Normal (4,000 tiles)", "Large (9,000 tiles)", "Custom"], (int)rememberedPreset, "Cancel");
