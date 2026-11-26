@@ -737,6 +737,17 @@ prompts; frontend and headless recipient controllers use ordinary replies.
 result becomes terminal. The worker has no pending exchange during a human wait.
 `choose-plan.lua` is exercised by shared Lua tests and the native desktop driver.
 
+`SinglePlayerGame.Replay` attaches a full-session journal before the first command
+or auxiliary binding. `RuntimeState.RecordReplay` feeds existing Alder Valley
+recording and the separate `SinglePlayerReplayRecorder`. The latter records the
+actual controller identity, binding/revocation, stop and attempted-save events.
+`ReplayAudit` hashes exact command fields and generated RNG logical positions;
+it never reconstructs prior random draws on the live lane. `ReplaySaveStorage`
+observes the existing output calls. `SinglePlayerReplay.Run` drives a separately
+reconstructed owner with supplied isolated services and a fixed dialog clock.
+Its current tape is an in-memory owner API; desktop manifest/file integration is
+still required. The journal is not a general serialization of world state.
+
 The optional launcher can record local inputs as a separate replay journal.
 `LocalReplayRecorder` observes the existing command and file boundaries.
 `LocalReplayCodec` owns the bounded, versioned representation: text replies use

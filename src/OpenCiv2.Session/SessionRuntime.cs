@@ -324,6 +324,7 @@ public sealed partial class SessionRuntime : IDisposable
         var lease = new Lease(new(state.Identity, state.Session, participant, controller, observer, kind, access));
         RestorePendingUpdates(state, lease);
         state.Leases.Add(controller.Value, lease);
+        state.SingleReplay?.Record(new SinglePlayerReplayInput.Bind(controller, kind));
         return new PlayerClient(state, lease);
     }
 
@@ -337,6 +338,7 @@ public sealed partial class SessionRuntime : IDisposable
         {
             lease.Active = false;
             CancelAuthoredDialogs(controller);
+            state.SingleReplay?.Record(new SinglePlayerReplayInput.Revoke(controller));
         }
     }
 

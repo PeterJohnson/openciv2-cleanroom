@@ -21,7 +21,7 @@ queue. The implementation plan's full M4 exit gates still apply.
 | Unit, world and civilization interactions | The generated session uses actual movement, combat, lifecycle, missions, transport, work, contact and event children with retained player decisions. Native controls expose ordinary commands and city windows. Current gameplay display consumers resolve installed/custom civilization names. Complete graphical interaction/report coverage and full-game combinations remain open. |
 | Classic AI | The session's civilization and unit passes use the implemented A01–A08 policies with real children. Generated human/AI runs exercise the joined scheduler. One 470-round native generated game now reaches scheduled retirement. Other long/full games, complete snapshots and outstanding integration/failure variants remain required; do not replace policies or infer compatibility from successful short runs. |
 | Outcomes | Score, retirement, history, Hall and spaceship/end-game services are joined to the session. A generated human/AI game reaches scheduled retirement with history, score, rating and Hall reports. Other complete outcome paths and required failure variants remain open. |
-| Automation | Authored, generated and loaded desktop games host player-seat Lua tasks with heap-limited workers. Full-session production choices/events and the example policy are integrated, with pause/cancel, retained interactions and task replacement. Recorded input replay remains authored-game only. Bounded own-city/unit/map/status/notice and prepared city/advisor queries are integrated; private authored dialogs with text/defaults are integrated; general-session replay and remaining initial-Lua acceptance cases are open. Durable task restoration stays in M5; browser qualification is deferred. |
+| Automation | Authored, generated and loaded desktop games host player-seat Lua tasks with heap-limited workers. Full-session production choices/events and the example policy are integrated, with pause/cancel, retained interactions and task replacement. The desktop replay file workflow remains authored-game only; an owner API also replays separately reconstructed full games. Bounded own-city/unit/map/status/notice and prepared city/advisor queries are integrated; private authored dialogs with text/defaults are integrated; general-session replay and remaining initial-Lua acceptance cases are open. Durable task restoration stays in M5; browser qualification is deferred. |
 | Desktop acceptance | Selected-content flat/cylindrical native input runs cover founding, city information, four human/AI rounds and saving. Graphical generated/premade setup, general save loading and owned-city worker/specialist/production management are integrated; a 470-round generated retirement run is verified. New-scenario setup, remaining panels and other complete-game profiles remain open. Native integration, generated regression snapshots and structural save checks do not establish original-game equivalence. |
 
 Continue from the newest increments below and the current source/coverage inventory.
@@ -10550,3 +10550,56 @@ Evidence under `build/test-results/`:
 | `m4-dialog-desktop.json` | `d4be1bed70b6899434d41271e8456f11b2a5e8b7d6b45318bdf05e1c90d4f3d8` |
 | `m4-dialog-desktop.json.dialog.png` | `6821fc57541172450ff272af08ee7af8405c34f1076f99cc8a4f14c8f242aaca` |
 | `m4-dialog-desktop.json.png` | `9633b445b75d7bc89b9b80d1dc8bce067a284b46dac17c4cc7671bb0aeab189a` |
+
+## Full-session replay owner foundation
+
+`SinglePlayerGame.BeginReplayRecording` now journals the real command lane of a
+freshly constructed generated/loaded owner. `SinglePlayerReplay.Run` drives an
+independently reconstructed owner without Lua. The owner supplies the initialization
+manifest identity and matching content/setup/load/preferences/external service
+state. The current tape is in-memory; desktop manifest capture, versioned full-session
+file encoding, replay launch, and replacement sessions remain open.
+
+The journal distinguishes multiple controllers with the same role and records
+binding/revocation, command/reply/cancellation/timeout/retirement inputs, stop
+requests, and manual save results with attempted-byte hashes. Per-frame audits
+check owner phase/counters, both generated RNG logical positions, retained command
+results/effects and semantic interaction choices/text. They do not serialize the
+complete world or all typed report bodies. No runtime ID or absolute deadline is
+required to match a reconstructed owner. Recorded timeout decisions use a fixed
+replay clock. Save instrumentation forwards the original I/O calls; output failures
+remain failures, and exceptions invalidate export. Bounded journal failure does
+not interrupt committed gameplay.
+
+Generated and loaded authored integration fixtures exercise actual setup/import,
+F06/S02 completion, founding, a human/AI round, autosave/manual-save output,
+controller lifetimes and private decisions. These checks establish deterministic
+input replay for those fixtures, not original-game compatibility, complete state
+checkpointing, or desktop replay delivery.
+
+Validation: all **2,064 shared foundation groups** pass on the native host, with
+**1,023 compiled inputs** verified against the current checkout. The four new replay
+groups cover independently reconstructed generated/loaded owners, matching actual
+manual/autosave bytes and both RNG states, two same-role controllers, timeout and
+revocation cleanup, stale initialization/audit rejection, pending and late recording,
+budget exhaustion, and persistence failure. The native core suite passes
+**2,099/2,101 tests**, retaining the existing native-audio and Windows sharing skips.
+
+Root, Automation and Desktop.Automation Release builds pass without warnings or
+errors. Formatting verification passes for all three solutions. All **22 shared Lua
+groups** pass with matching native/browser production outcomes, and the isolated
+worker's framing/instruction/heap/admission checks plus six report-validator tests
+pass. Native Lua evidence binds **739 inputs/20 artifacts**; browser binds **741
+inputs/694 artifacts**, using the same pinned Chromium/Playwright and SDK runtime
+pack overlay as the preceding increment. This is shared Lua regression maintenance;
+no new browser or desktop UI acceptance is claimed. Project boundaries/locks pass
+for 43 projects; coverage remains 244 API/test families with 2,064 groups.
+
+Evidence under `build/test-results/`:
+
+| Artifact | SHA-256 |
+| --- | --- |
+| `m4-owner-replay-native.json` | `6abb73f53fcd545dbc08eaf58c7204f4bc98055cc71c35ff1c3bdaf5fe8ac5ca` |
+| `m4-owner-replay-identity.json` | `21320280f3d8e2973791f768d0c62c3117fd780fcf2917262c458a6e7cd06642` |
+| `m4-owner-replay-lua-native.json` | `e6f4a8519c22dfc70dc86a3f2b2fa7bd2be164eeefd4fd6105d0110ca2d12930` |
+| `m4-owner-replay-lua-browser.json` | `379629856adb494afe42b3c2b661c37870082dde5e839a9b86d1edf972d22b1a` |

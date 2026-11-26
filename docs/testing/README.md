@@ -1938,3 +1938,15 @@ recipient replies and native `run_single_player_automation.py --dialogs` (using
 the same loaded-game arguments as `--observations`). The native driver waits past
 the worker exchange deadline, types a plan name, answers while the task is paused,
 allows a default timeout, cancels another prompt, and closes with a prompt pending.
+
+Four owner-replay groups exercise actual generated and loaded full-session graphs:
+`G04.generated-owner-input-replay`, `G04.loaded-owner-input-replay`,
+`G04.owner-replay-rejections-bounds`, and `G04.owner-replay-save-failures`.
+They recreate independent authored content/services, replay without Lua, and compare
+actual manual/autosave bytes and both random contexts. Coverage includes two
+simultaneous automation controllers, human replies and timeout defaults, founding,
+a human/AI round, command retirement, revocation while a prompt is pending, F06/S02
+loaded-event/deletion completion, stop requests, changed identity/RNG/audit rejection,
+pending/late capture rejection, bounded recording failure and storage failure.
+Initialization hashes here label authored fixtures; no original-game or desktop
+manifest/file qualification is implied. The new owner API is an in-memory journal.

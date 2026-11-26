@@ -29,7 +29,7 @@ public sealed partial class SinglePlayerGame : IDisposable
     private readonly SinglePlayerSession session;
     private readonly ClassicFileState files;
     private readonly ParticipantId participant;
-    private bool disposed;
+    private bool disposed, ownerWorkStarted;
     public IPlayerClient Player { get; }
     public bool Busy { get { CheckAlive(); return runtime.HasPendingCommands; } }
     public bool Ready { get { CheckAlive(); return session.Initialized; } }
@@ -147,13 +147,32 @@ public sealed partial class SinglePlayerGame : IDisposable
     }
     public bool AdvanceOne() { CheckAlive(); return runtime.AdvanceOne(); }
     public bool RetireCommand(CommandId command) { CheckAlive(); return runtime.RetireCommand(command); }
-    public void RequestStop() { CheckAlive(); session.RequestStop(); }
+    public void RequestStop()
+    {
+        CheckAlive();
+        ownerWorkStarted = true;
+        session.RequestStop();
+        runtime.SinglePlayerRecorder?.Record(new SinglePlayerReplayInput.Stop());
+    }
     public CoreSaveStatus SaveClassic(string path, IFileStorage storage)
     {
         CheckAlive();
         if (!Ready)
         { throw new InvalidOperationException("Complete loading before saving the game"); }
-        return ClassicGameFiles.Save(runtime, files, path, false, storage);
+        ownerWorkStarted = true;
+        if (runtime.SinglePlayerRecorder is not { } recorder)
+        {
+            return ClassicGameFiles.Save(runtime, files, path, false, storage);
+        }
+
+        using var observed = new ReplaySaveStorage(storage);
+        try
+        {
+            var result = ClassicGameFiles.Save(runtime, files, path, false, observed);
+            recorder.Record(new SinglePlayerReplayInput.Save(path, result, observed.AttemptedSha256()));
+            return result;
+        }
+        catch { recorder.Invalidate(); throw; }
     }
     public void Dispose()
     {

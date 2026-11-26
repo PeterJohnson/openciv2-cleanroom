@@ -30,7 +30,7 @@ public sealed partial class SessionRuntime
                 catch (ArgumentException invalid) { return new(invalid.Message); }
                 return new();
             }, request => new PlayerDialogOperation(PlayerDialog.Parse(((CommandValue.Text)CommandDescriptor.Value(request.Arguments, "spec")).Value),
-                registeredClock, Allowed)));
+                dialogClock ?? registeredClock, Allowed)));
         dialogClock = registeredClock;
     }
 

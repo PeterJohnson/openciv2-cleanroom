@@ -976,6 +976,35 @@ message format. Remote results remain authoritative under N02 and are never
 reapplied or rerolled by a script. Suspend tasks on loss of player authority or
 hotseat handoff, and revalidate pending work on resume/reconnect.
 
+### Full single-player input replay
+
+The owner-side `SinglePlayerGame.BeginReplayRecording` and `SinglePlayerReplay.Run`
+provide a bounded in-memory journal for generated and loaded games. Begin recording
+on a newly constructed owner before auxiliary bindings, commands, saves or stop requests. Reconstruct
+setup or load separately from the same content, choices, seeds, preferences and
+external service state; bind that initialization manifest and the selected script
+with SHA-256 identities. These hashes are caller obligations, not self-validating
+claims about an arbitrary factory. The runner checks the initial execution boundary
+before driving inputs and does not execute Lua.
+
+Frames retain exact controller IDs/kinds and revocations, normal command inputs,
+accepted/rejected replies, timeout decisions, successful retirement, stop requests,
+and attempted manual saves. Each frame audits command results/effects and semantic
+interaction choices/text plus both RNG positions and owner phase/counters. Runtime
+IDs and absolute wall-clock deadlines are excluded; replay uses recorded timeouts.
+The audit is not a complete world snapshot: typed report bodies, filesystem/media
+outcomes and hidden engine workspaces are not all included. Final save comparisons
+and exact external service reconstruction remain necessary evidence.
+
+Manual save instrumentation observes attempted bytes without another read/write or
+close. A reported output failure is replayable with the matching supplied storage
+behavior; an exception invalidates export and retains ordinary F06 failure effects.
+Frame/byte exhaustion invalidates export while gameplay continues. A capture needs
+a live settled owner and the last recorded execution boundary. A full-session tape
+is not a classic save, VM checkpoint or durable task checkpoint. Desktop manifest
+capture, a versioned full-session file envelope, native replay launch and replacement
+session composition remain open; the existing Alder Valley file journal is separate.
+
 ### Shared Lua dialog API
 
 The player profile implements `ui.message(spec)` and `ui.choose(spec)`; the later

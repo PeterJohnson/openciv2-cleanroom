@@ -418,7 +418,7 @@ public sealed partial class SessionRuntime
         }
 
         var record = state.Commands[work.Command.Value];
-        void RecordAdvance() => state.Replay?.Record(new LocalReplayStep.Advance(work.Command,
+        void RecordAdvance() => state.RecordReplay(new LocalReplayStep.Advance(work.Command,
             record.Update.Status, record.Update.Code, record.Update.Interaction?.Id, record.Effects.Count));
         if (record.Update.Status.Terminal())
         {
@@ -574,7 +574,7 @@ public sealed partial class SessionRuntime
     {
         QueueInput(state, record, new(OperationInputKind.Timeout, interaction.Spec.DefaultChoice,
             Text: interaction.Spec.TextInput is { } text && text.SubmitChoice == interaction.Spec.DefaultChoice ? text.InitialText : null));
-        state.Replay?.Record(new LocalReplayStep.Timeout(interaction.Id));
+        state.RecordReplay(new LocalReplayStep.Timeout(interaction.Id));
     }
 
     internal void ReplayTimeout(InteractionId id)
@@ -627,7 +627,7 @@ public sealed partial class SessionRuntime
         }
 
         state.Commands.Remove(command.Value);
-        state.Replay?.Record(new LocalReplayStep.Retire(command));
+        state.RecordReplay(new LocalReplayStep.Retire(command));
         return true;
     }
 
@@ -782,8 +782,8 @@ public sealed partial class SessionRuntime
         {
             var (current, grant) = Checked();
             var result = SessionRuntime.Submit(current, Actor(grant), request, Correlation(current), grant);
-            current.Replay?.Record(new LocalReplayStep.Submit(grant.Identity.Kind, request, result.Correlation.Command,
-                result.Status, result.Code));
+            current.RecordReplay(new LocalReplayStep.Submit(grant.Identity.Kind, request, result.Correlation.Command,
+                result.Status, result.Code), grant.Identity.Controller);
             return result;
         }
 
@@ -805,7 +805,7 @@ public sealed partial class SessionRuntime
         {
             var (current, grant) = Checked();
             var result = ReplyCore(current, grant, interaction, choice);
-            current.Replay?.Record(new LocalReplayStep.Reply(grant.Identity.Kind, interaction, choice, result));
+            current.RecordReplay(new LocalReplayStep.Reply(grant.Identity.Kind, interaction, choice, result), grant.Identity.Controller);
             return result;
         }
 
@@ -814,7 +814,7 @@ public sealed partial class SessionRuntime
             var (current, grant) = Checked();
             ArgumentNullException.ThrowIfNull(text);
             var result = ReplyCore(current, grant, interaction, choice, text);
-            current.Replay?.Record(new LocalReplayStep.TextReply(grant.Identity.Kind, interaction, choice, text, result));
+            current.RecordReplay(new LocalReplayStep.TextReply(grant.Identity.Kind, interaction, choice, text, result), grant.Identity.Controller);
             return result;
         }
 
@@ -863,7 +863,7 @@ public sealed partial class SessionRuntime
         {
             var (current, grant) = Checked();
             var result = CancelCore(current, grant, command);
-            current.Replay?.Record(new LocalReplayStep.Cancel(grant.Identity.Kind, command, result));
+            current.RecordReplay(new LocalReplayStep.Cancel(grant.Identity.Kind, command, result), grant.Identity.Controller);
             return result;
         }
 
