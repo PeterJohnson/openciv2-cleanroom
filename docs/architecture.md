@@ -671,8 +671,9 @@ irrigation and airlift operations. Preserve those live reads, side effects and
 the specified AI access/admission paths. Share action vocabulary and mechanics
 with human controllers where behavior agrees, but do not force AI through human
 menu availability or observer restrictions. Human advice may call an AI-owned
-operation without changing who controls the civilization. User scripts continue
-to use the ordinary player's capabilities.
+operation without changing who controls the civilization. Player automation
+scripts continue to use the ordinary player's capabilities. Scenario scripts use
+the separate session authority described under [Lua access profiles](#lua-access-profiles).
 
 Session creation, setup/load and shutdown use explicit lifecycle operations with
 their F05/F06/mode admission rules. They do not require inventing a civilization
@@ -725,12 +726,13 @@ animations, native menu tracking, and file selection. Native menu tracking loops
 need an explicit integration test and service strategy; an I/O worker alone
 does not prove that protocol dispatch or deadlines remain correct.
 
-## 5. Inspection tools, console, and user automation
+## 5. Inspection tools, console, and Lua scripting
 
 These include planned engine features and the implemented
-[stored inspection subset](m1-inspection.md), not changes to classic simulation
-rules or claims that the current shell supports gameplay commands. Keep user
-automation distinct from the specified classic AI and S02 scenario event system.
+[stored inspection subset](m1-inspection.md). Player automation uses implemented
+gameplay commands; broader queries and scenario Lua remain planned extensions.
+Keep player automation, scenario Lua, specified classic AI and the S02 event
+language distinct, sharing their owning mechanics and session services.
 
 ### Shared queries and command contracts
 
@@ -858,15 +860,62 @@ reply to that interaction; neither path bypasses busy states or network routing.
 Clear or isolate history, results, completion caches and task output on hotseat
 handoff, observer changes and session replacement.
 
+### Lua access profiles
+
+Provide two host-issued profiles over the same optional Lua runtime. These are
+planned extension contracts, not claims that the current API exposes both.
+
+| Capability | Player automation | Scenario scripting |
+| --- | --- | --- |
+| Observations | The bound player's permitted unit/city information, visible and remembered map, and advisor/report data. | Near-global gameplay observations, including hidden entities, other civilizations and scenario state. |
+| Mutations | Player-equivalent commands with ordinary ownership, turn, availability and target checks. | Explicit scenario operations, such as unit creation, technology grants and terrain changes, through the owning mechanics. |
+| Events | Observer-filtered events for the player's authorized knowledge. | Authorized scenario events across the world at declared execution boundaries. |
+| Dialog recipients | The bound player. | Explicit participants permitted by the scenario binding. |
+| Lifetime | Revocable player/controller authority, including hotseat suspension. | Revocable scenario/session authority, independent of the currently displayed player. |
+
+Keep observation scope, permitted operations and interaction recipients separate
+in the grant. The profiles supply defaults; omniscient observation alone does not
+authorize mutation or replies on another participant's behalf. A script cannot
+grant itself capabilities or widen its scope by supplying a civilization ID.
+Apply player filtering to query values, events, errors and retained output. Report
+preparation that recalculates gameplay remains an explicit session operation;
+reading the resulting report is pure.
+
+Player scripts retain `IPlayerClient`. Introduce a separate scenario client in
+Contracts, provisionally `IScenarioClient`, implemented by Session. Its execution
+identity belongs to the scenario, with affected civilizations and decision
+recipients supplied separately; it does not impersonate a human seat. Both clients
+return owned values with revisions and stable entity identities. Near-global
+access never exposes mutable `GameState`, process internals or arbitrary field
+writes. Scenario operations preserve the owning mechanics' counters, visibility,
+RNG and failure effects.
+
+The existing `AccessClass.Player` / `Developer` command gate is not this scenario
+profile: developer bindings still use player-scoped queries. Editor authority
+remains separately enabled. Share the interpreter, bounded request/reply transport,
+resource controls and task lifecycle, while separating player and scenario host
+dispatch. Automation depends on Contracts, not Core, Session or Avalonia; the
+trusted composition root supplies the appropriate client.
+
+Currently, `IPlayerClient` already provides own-unit/city and filtered-map queries,
+local play observations and notices. Lua API 1 exposes basic own units, production
+events/choices, command results and replies, including bounded text replies.
+It cannot create dialogs or use a scenario client. `InteractionSpec` and the
+dialog models already support private recipients and labelled choices. S02 has
+retained trigger/action execution and Session interaction adapters; these are
+foundations for the extension, not a Lua binding or complete scenario integration.
+See [current Lua API](automation.md) and [project ownership](code-guide.md).
+
 ### Lua user automation
 
-Use optional Lua-CSharp for high-level player automation.
+Use optional Lua-CSharp for high-level player automation and scenario extensions.
 Pin one managed runtime and binding API version for native and WASM builds;
 do not depend on JIT availability. C# owns
 state, arithmetic, mechanics, persistence and authority. Moving classic AI or
 map-generation algorithms into scripts is a separate design decision requiring
 its own conformance evidence. Lua-CSharp supports managed host functions;
-the interface below is our engine contract.
+the interface below is our engine contract. Resource, isolation and explicit-state
+rules apply to both profiles; player admission remains specific to automation.
 
 Expose permitted queries (own cities/units, known tiles, available production),
 semantic events (turn start, production completion, command result), and normal
@@ -897,9 +946,11 @@ task and report committed command effects.
 Stop further submissions on cancellation; in-flight operations still follow
 their normal completion/cancel and mandatory-reply contracts.
 
-Load scripts only through explicit user selection, not automatically from a
-classic save or scenario. Give the runtime a restricted library set and explicit
-capabilities; no default filesystem, process, native-module, debug or network
+Load scripts only through explicit user selection or explicit enabling of a
+scenario's declared scripts. Importing a classic save/scenario or finding a script
+beside it does not authorize execution. Record script identity, API version and
+the granted profile at activation. Give the runtime a restricted library set and
+explicit capabilities; no default filesystem, process, native-module, debug or network
 access. Route script import/export through platform adapters. Treat this as a
 bounded extension environment, not a claim of strong isolation for hostile code.
 Developer/editor capabilities are separately enabled and cannot be reached from
@@ -916,11 +967,76 @@ checkpoints or hash-bound sidecars, outside classic saves and wire messages.
 Without matching metadata, load the classic game normally with automation
 stopped; require an explicit restart instead of guessing task state.
 
-In multiplayer, scripts run locally on behalf of an authorized player and emit
-the same requests as manual play. Original peers require no interpreter or new
+In desktop multiplayer, player scripts run locally on behalf of an authorized
+player and emit the same requests as manual play. Original peers require no interpreter or new
 message format. Remote results remain authoritative under N02 and are never
 reapplied or rerolled by a script. Suspend tasks on loss of player authority or
 hotseat handoff, and revalidate pending work on resume/reconnect.
+
+### Shared Lua dialog API
+
+Both profiles use the same planned `ui.message(spec)` and `ui.choose(spec)` API.
+`ui.message` presents authored information and waits for acknowledgement;
+`ui.choose` presents ordered options with stable identifiers, labels and optional
+detail. A typed outcome carries the selected identifier or acknowledgement and
+distinguishes accepted input, cancellation and timeout, including whether a
+declared default was used.
+Text, option counts and optional bounded text input use explicit payload limits.
+These names describe the intended API; finalize its versioned schema when binding
+it. `game.log` remains diagnostic output, not an information popup.
+
+Route requests through Session's correlated interaction machinery and reuse
+`InteractionSpec`, `InteractionDialogModel` and the existing frontend. Lua supplies
+semantic content, never widgets or UI callbacks. Session validates the recipient
+against the script grant; a player request defaults to its own participant, while
+a scenario request names an authorized recipient. The frontend receives only that
+recipient's authored content, not the scenario's world observations or private
+effects. Creating a prompt does not grant permission to answer it for the recipient.
+
+The call yields the script until an accepted reply, cancellation or deadline.
+Suspend the owning scenario continuation at its declared decision boundary while
+rendering, eligible session work and required desktop network service continue.
+Do not implement a nested prompt by submitting a competing player command while
+its parent operation is busy. Waiting for a human must not exhaust Lua resume
+budgets or a worker exchange deadline through polling. Headless decision providers
+answer the same interaction; missing input is explicit, never an invented choice.
+
+Bind replies to the session, task/operation, interaction and recipient lifetimes.
+Validate allowed choices and optional text, reject duplicate/stale replies, and
+revalidate retained targets on resume. Specify queue ordering, cancellation and
+deadline/default behavior, including task failure, revocation and hotseat handoff.
+Stopping a script preserves committed effects and leaves the owner responsible
+for required interaction cleanup. Record accepted choices and defaults for replay;
+replay does not reopen dialogs or rerun scripts to reproduce an already recorded
+effect. Nonmodal notifications may use a separate delivery path and do not imply
+acknowledgement.
+
+### Scenario script execution and persistence
+
+Scenario Lua is an explicit native extension alongside classic/native S02 event
+definitions. Reuse the owning C# operations and retained scenario adapters. Define
+Lua event publication, ordering relative to S02 actions, nested-event scheduling,
+subscriptions and overflow behavior before exposing each hook. Do not reenter Lua
+from arbitrary gameplay callbacks or silently lose an event needed for continuation.
+Preserve S02's live operand reads, fixed action order and final one-shot consumption;
+adding Lua must not reinterpret imported classic event semantics.
+
+Persist explicit versioned script data, script/API identity, event cursors, pending
+operations and dialog state at supported boundaries. Restore by reconciling accepted
+inputs and completed effects exactly once, not by serializing the Lua VM or restarting
+a suspended function from its beginning. Keep extension data in native checkpoints
+or hash-bound sidecars. Classic saves remain loadable without it, with Lua stopped;
+report that a Lua-dependent scenario cannot resume its extension when metadata is
+absent or mismatched, and require explicit restart/recovery rather than silently
+continuing as if the scenario were complete.
+
+In desktop network play, the mode adapter must assign scenario execution authority
+for each supported operation and route recipient decisions accordingly. Do not run
+the same scenario independently on every peer or assume the host executes every
+mechanic. Original-peer support requires evidence that effects and decisions fit
+existing file/wire contracts; reject unsupported extensions before admission rather
+than requiring Lua or new fields on original peers. Browser support remains
+single-player and hotseat.
 
 ## 6. Presentation and platform menus
 

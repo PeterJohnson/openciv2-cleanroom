@@ -540,6 +540,14 @@ Owners: the extension API, with P05 player dispatch, W03 query privacy, F04 even
 boundaries and each command's existing mechanic. This work depends on M3's
 contracts, not on the completion of every classic AI policy.
 
+The [two Lua access profiles](architecture.md#lua-access-profiles) separate player
+automation from scenario authority. This M4 slice delivers the player profile and
+shared dialog foundation; the scenario profile and durable continuation follow in
+M5, with desktop network qualification in M6. Current API 1 already has bounded
+player commands, production events/choices and interaction replies, including text.
+Own-city/map queries exist in `IPlayerClient` but are not generally bound to Lua;
+script-authored dialogs and scenario bindings remain unimplemented.
+
 - Extend the optional `OpenCiv2.Automation` integration; pin the Lua-CSharp
   runtime and binding API for native/WASM through central NuGet versions and locks. Keep
   basic console and tools builds independent of the interpreter.
@@ -549,6 +557,19 @@ contracts, not on the completion of every classic AI policy.
   for its result. Do not replace A02 or change automated opponents' decisions.
   Attach automation to the existing human participant context and verify that
   it neither changes human-control flags nor gains classic AI capabilities.
+- Expand the player observations to own cities, permitted unit details, visible
+  and remembered map information, notices and advisor/report data as their live
+  providers become available. Preserve observation revisions, provenance and
+  target lifetimes. Add bounded paging/window queries for large maps and lists;
+  do not remove host payload limits. Separate pure report reads from explicit
+  preparation operations that recalculate gameplay.
+- Implement the [shared Lua dialog API](architecture.md#shared-lua-dialog-api):
+  `ui.message` for acknowledged information and `ui.choose` for labelled options,
+  using the existing Session interactions and frontend. Bind player requests to
+  their own recipient and retain the same contracts for the later scenario
+  profile. Define typed accepted/cancelled/timeout outcomes, stable option IDs,
+  defaults and optional bounded text input. Yield while waiting for a reply;
+  human wait time must not consume interpreter resumes or worker deadlines.
 - Implement task start/pause/cancel and waiting at declared session boundaries,
   stable event ordering, bounded queues/output and task diagnostics. Bound
   instructions, memory and host calls, including infinite-loop and allocation
@@ -569,10 +590,36 @@ changed/deleted targets, script errors after a completed command, runaway code,
 memory limits, cancellation and pending interactions. M4's initial scripts may
 be session-local; saved task restoration and hotseat isolation close in M5.
 
+Expanded observations must hide undisclosed data in values, errors and events,
+and preserve RNG/state during pure reads. Run the same authored message/choice
+flow headlessly and through the frontend, with shared native/browser Lua tests.
+Cover wrong-recipient, stale and duplicate replies, task cancellation/error,
+deadline/default handling, changed targets, bounded payloads and continued session
+service while awaiting input. These extensions remain open even where the initial
+production-policy tests already pass.
+
 ## M5 — Complete scenarios, editors, UI, and hotseat
 
 Owners: S01–S04, N04, P01–P10; F03/F06 and the actual mutation owners.
 
+- Implement the scenario Lua profile as a separate host-issued Contracts client
+  with scenario/session identity, provisionally `IScenarioClient`. Keep read
+  scope, mutation authority and permitted dialog recipients separate. Provide
+  near-global owned observations and explicit scenario operations through the
+  owning mechanics; no mutable world objects or civilization impersonation.
+  Require explicit enabling of declared scripts, with script/API identity and
+  grants recorded. Importing classic content must not execute adjacent scripts.
+- Reuse the interpreter, transport and limits while separating player/scenario
+  dispatch. Bind scenario operations incrementally to the existing S02 trigger,
+  dispatcher and Session adapter foundations; complete their missing caller joins
+  without treating Lua as a replacement for classic events. Define extension hook
+  order, nested-event scheduling, subscription cursors and overflow handling before
+  exposing each event. Preserve S02 action order and one-shot publication.
+- Enable scenario-authored messages and choices through M4's shared dialog API,
+  routing to explicit participants without exposing global observations to their
+  frontends. Retain the owning event across the choice and resume its remaining
+  effects once. Use the operation's decision boundary, not a competing player
+  command that cannot be admitted while the scenario operation is pending.
 - Complete scenario setup, authored resources, native JSON events and classic
   event grammar into the same S02 execution model: one-shot state, fixed action
   order, reentry and load/save continuation. Exercise real mechanics for reactive
@@ -616,8 +663,14 @@ Owners: S01–S04, N04, P01–P10; F03/F06 and the actual mutation owners.
   script-hash checks, event cursors and pending-command reconciliation. Verify
   that resuming does not duplicate a command already accepted or completed.
   Missing/mismatched metadata leaves automation stopped while classic saves
-  still load normally. Provide separately enabled editor commands through the
-  same descriptors without granting those capabilities to player scripts.
+  still load normally. Extend this to scenario script data, pending event/dialog
+  state and recorded choices/defaults, without persisting VM stacks or coroutines.
+  A Lua-dependent scenario with missing metadata requires explicit recovery or
+  restart; loading its classic game alone does not establish a complete resume.
+  Player tasks follow seat authority; scenario tasks retain session authority
+  across hotseat handoff while their prompts remain private to the recipient.
+  Provide separately enabled editor commands through the same descriptors without
+  granting those capabilities to player scripts.
 - Add sound from the asset repo when available. Complete supported authored
   media decoding independently of stock audio availability; test fallback,
   completion, skip/cancel, and incoming events during playback.
@@ -632,6 +685,14 @@ cover both native menus and browser tests cover persistence/import/export.
 Scripted and console-driven play pass hotseat concealment and save/resume tests
 on desktop and browser, including absent sidecars, changed scripts and interrupted
 pending work.
+
+An authored Lua scenario must observe hidden state, invoke real scenario mechanics,
+present a private branching choice and survive save/load during that choice without
+duplicating earlier or later effects. Verify the player profile cannot acquire the
+same observations or operations, including through forged IDs and error paths.
+Replay recorded operations and choices without executing Lua again. Exercise task
+failure after effects and two-player hotseat routing on native and browser hosts;
+retain the shared Lua resource tests for both profiles.
 
 ## M6 — Complete desktop original-peer multiplayer
 
@@ -662,6 +723,12 @@ Owners: N01–N05, with F04/F06, simulation, scenario, and P05 interaction joins
   with no new wire fields or peer runtime requirement. Test stale authority,
   disconnect/reconnect, host transfer and task suspension/resume; received
   resolved outcomes must never cause a script to apply or reroll them again.
+- Qualify scenario scripts separately from player automation: assign each supported
+  operation its mode-defined executor, route private choices, and reconcile pending
+  script/event state during reconnect and host transfer. Prove exactly-once effects
+  with original peers using existing wire contracts. Reject unsupported scenario
+  extensions before admission; do not assume arbitrary Lua branches or dialogs are
+  representable by the classic protocol. No browser network scope is added.
 
 **Exit gate:** G16–G18 pass against the original target for sequential and
 simultaneous play, random operations, join/resume, discovery, and host transfer
