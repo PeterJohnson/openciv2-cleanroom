@@ -47,6 +47,11 @@ the dispositions below. Historical algorithms remain evidence; these policies
 control which observations a cleanroom implementation must reproduce.
 AI heuristics and map-generation algorithms are unchanged by these relaxations.
 
+Platform scope: desktop supports single-player, hotseat and original-peer TCP/IP
+multiplayer. Browser play supports single-player and hotseat only; network
+sessions are outside its product and interoperability gates. Shared gameplay,
+classic file interchange and hotseat contracts still apply to both hosts.
+
 ### Logical text and classic name markers
 
 Live names use full-width implementation-local references or owned strings and
@@ -528,8 +533,8 @@ retain their owning contracts unless an explicit separate policy applies.
 
 ### Required and optional transports
 
-The required network path is original-compatible TCP/IP, including N05's TCP
-stream framing and UDP discovery, with unmodified original peers and either
+The required desktop network path is original-compatible TCP/IP, including
+N05's TCP stream framing and UDP discovery, with unmodified original peers and either
 implementation hosting. Preserve N01–N03 admission, setup, sequential and
 simultaneous turns, save/resume, join/reconnect, synchronization and host transfer.
 Hotseat remains required separately. Replacing the original wire protocol with a
@@ -672,7 +677,7 @@ valid index domain.
 | Single player; new, custom and premade worlds | In scope, including setup and a second game in the same process. New-game simulation is isolated from all prior games; only the explicit persistence allowlist survives. |
 | Saved games, scenarios and classic editors | Bidirectional interoperability with the original is required for F03/F06/S01–S04 formats and domains, including load-time mode adaptation. |
 | Hotseat | In scope. It is a local multiplayer mode, with its own concealment, active-player and handoff behavior; do not treat it as a network game. |
-| Network and Internet | Mixed original-peer TCP/IP sessions are required, with either implementation hosting, including UDP discovery. N01–N05 retain application and transport semantics for this path. |
+| Network and Internet | Mixed original-peer TCP/IP sessions are required on desktop, with either implementation hosting, including UDP discovery; unavailable in the browser. N01–N05 retain application and transport semantics for this path. |
 | Dial-up, serial, IPX/SPX and legacy DirectPlay/lobby integration | Optional extensions, recorded by N05. Unimplemented providers are explicitly unavailable; their absence does not narrow required TCP/IP, hotseat or nominal file support. |
 | Play by e-mail (PBEM) | Not a reachable playable mode in this MGE release. Do not add it to the classic feature set merely because mode-2 branches remain in the executable. |
 | Other Civilization II releases and unofficial patches | Separate targets; do not merge their rules or fixes into MGE 5.4.0f patch 3 without an explicit variant contract. |

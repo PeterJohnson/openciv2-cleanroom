@@ -54,7 +54,9 @@ reconstruction-generated snapshots as independent original-game evidence.
 
 Required compatibility includes simulation, classic AI and map generation,
 scenario-authored content, bidirectional original save/map/scenario interchange,
-hotseat, and original-peer TCP/IP multiplayer with either engine hosting.
+and hotseat on desktop and browser. Desktop additionally requires original-peer
+TCP/IP multiplayer with either engine hosting. Browser play is single-player and
+hotseat only; network sessions are outside its supported scope.
 Presentation has broad design freedom: preserve game rules, meaningful
 information, privacy, accepted commands and actual protocol timing, while loading
 original configuration/scenario content and retaining a familiar overall feel.
@@ -207,7 +209,7 @@ by the game.
 ```mermaid
 flowchart TD
     app[Graphical application] --> frontend[Avalonia / custom Skia frontend]
-    app --> platform[Native menus / storage / transport adapters]
+    app --> platform[Platform menus / storage / desktop transport adapters]
     frontend --> views[Presentation models]
     views --> ports[Participant and controller API]
     session[Embedded SessionRuntime] -. implements .-> ports
@@ -266,13 +268,12 @@ adapters are introduced when their M2 responsibilities require them:
 | `OpenCiv2.Automation` | Optional Lua adapter, task scheduling and versioned task data through Contracts; managed Lua-CSharp dependency isolated here. |
 | `OpenCiv2.Content` | CPU asset data, identities, lookup and independent decoders; no GPU objects. |
 | `OpenCiv2.MapRendering` | Optional read-only Skia map renderer, scene/camera/minimap geometry and cosmetic timelines; Base, Contracts, Formats and SkiaSharp. No Avalonia, Session, Query or Network dependency. Formats currently supplies graphics data and transitively references Core. |
-| `OpenCiv2.IO.Native`, browser adapters | Storage, time and transport implementations; native headless I/O has no Avalonia dependency. Browser-specific JS interop stays in the host adapter. |
+| `OpenCiv2.IO.Native`, browser adapters | Storage and time implementations, plus native TCP/UDP transport; native headless I/O has no Avalonia dependency. Browser adapters provide local-play services only, with JS interop in the host adapter. |
 | `OpenCiv2.Platform.Native` | Native adapters that compose Formats with IO.Native, including classic byte-text streams. No graphical dependency; excluded from portable/browser engine graphs. |
 | Avalonia frontend and desktop/browser hosts | Dialogs, console panel, map controls/input and platform menus; MapRendering, view models, content and console. Hosts lend their current Skia context to the renderer. Only composition roots construct Session and platform services. |
 | `OpenCiv2.Cli` (`oc2`) | Native inspection, validation, diff and content tools over Formats, Query and native I/O; explicitly supported live analysis additionally uses Session. |
 | `OpenCiv2.Export.Sqlite` | Optional native snapshot exporter over Query and SQLite; never a dependency of Core, Formats, Query or Session. |
 | Managed tests, conformance adapter and later headless runner | Test/CLI composition roots over portable libraries; no graphical dependency. |
-| Native browser transport bridge | Separate optional service carrying transport bytes/events, not game simulation. |
 
 The [source guide](code-guide.md) maps projects to entry points and test hosts.
 `tools/dotnet/check_graph.py` checks project/package boundaries and locked graphs.
@@ -608,7 +609,7 @@ required; independent peers in one test process receive separate contexts.
 The frontend owns windows, input and presentation models, and communicates with
 the runtime using semantic managed values through a scoped client API.
 
-Single-player and hotseat embed the service in the graphical process. Use direct
+Desktop and browser embed the service for single-player and hotseat. Use direct
 calls and owned queues as appropriate; no loopback sockets, RPC serialization,
 extra world replica or worker thread is required for local controllers. The same
 runtime can be driven without Avalonia by tests and headless tools. This decision
@@ -619,7 +620,7 @@ separating processes later requires its own interaction and compatibility work.
 | --- | --- | --- |
 | Single-player | One runtime, a human participant's frontend/automation bindings, and local classic AI policies | F04/F05; engine schedules upkeep and AI phases |
 | Hotseat | One runtime and world, multiple participant contexts, one frontend attached to the permitted view at a time | N04 handoff/concealment with F04 children |
-| Classic network | One local runtime per peer, local controller bindings and remote connection mappings | N01–N03/N05 assign execution, result application, barriers and host transfer |
+| Classic network (desktop) | One local runtime per peer, local controller bindings and remote connection mappings | N01–N03/N05 assign execution, result application, barriers and host transfer |
 | Headless | The same runtime with scripted decision providers and injected services; multiple isolated runtimes can represent peers | The selected mode's rules, driven by a deterministic test scheduler |
 
 Mode adapters implement their specified entry, continuation, resume and failure
@@ -719,12 +720,10 @@ concurrently. Yield expensive work without exposing new intermediate state or
 admitting events at invented boundaries. Browser execution must cooperate with
 the browser event loop.
 
-The network service and deadlines must remain responsive during dialogs,
+The desktop network service and deadlines must remain responsive during dialogs,
 animations, native menu tracking, and file selection. Native menu tracking loops
 need an explicit integration test and service strategy; an I/O worker alone
-does not prove that protocol dispatch or deadlines remain correct. Browser
-suspension is an external interruption handled through N01/N03 timeout/reconnect
-rules, not a promise of background execution.
+does not prove that protocol dispatch or deadlines remain correct.
 
 ## 5. Inspection tools, console, and user automation
 
@@ -1119,24 +1118,19 @@ identities without adding mandatory fields. Handle role changes and host transfe
 inside the mode/authority adapter while keeping client bindings and pending
 interactions consistent with the new authority.
 
-The browser host uses browser-supported networking through a platform adapter;
-it cannot open arbitrary native TCP/UDP sockets. The planned path remains an
-explicit WebSocket-to-native transport bridge. Changing the language does not
-remove this platform boundary:
+Desktop mixed-peer support remains a baseline release gate. Original peers use
+unchanged classic TCP/UDP without a peer-installed adapter. Browser play supports
+single-player and hotseat through the embedded session runtime, with transport
+disabled. Browser network hosting, joining, discovery, reconnect and host transfer
+are unavailable; no browser transport adapter or bridge service is planned.
 
-- The original peer speaks unchanged classic TCP/UDP; install nothing in it.
-- The bridge carries transport bytes/events and discovery results, not gameplay
-  decisions. Application encodings and authority remain N01–N05's.
-- Hosting requires a reachable native listener at the bridge. UDP discovery
-  sees the bridge's network, not the browser's LAN. Address/connection identity,
-  reconnect, and host migration must be demonstrated in both directions.
-- Scope bridge access to configured sessions/endpoints with authentication and
-  bounded resources; it must not become an unrestricted public socket proxy.
-
-Native mixed-peer support is a baseline release gate. Browser local play can
-ship as an explicitly limited preview while the bridge is built. Full browser
-multiplayer claims require bridge-backed interoperability evidence; do not
-silently reinterpret WebSockets as native TCP/UDP or declare the gap optional.
+Browser menus and session admission must expose only supported local modes.
+Keep classic file import/export and F06's specified mode adaptation; report an
+unavailable network resume explicitly rather than silently changing the saved
+session's mode. Browser releases are qualified against single-player, hotseat and
+the applicable platform gates, with no browser mixed-peer interoperability gate.
+Shared protocol codecs and fake-transport tests may still run under WASM; that
+portable test coverage does not enable network play in the browser product.
 
 For browser storage, stage imports and asset bytes through browser adapters and
 persist saves/preferences in IndexedDB-backed storage with explicit completion

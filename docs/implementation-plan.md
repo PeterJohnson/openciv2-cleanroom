@@ -5,6 +5,10 @@ from the repository specifications and [architecture](architecture.md), preservi
 the cleanroom boundary. A specification describes required behavior; it does not
 establish that its entire family has been implemented or validated.
 
+Desktop scope includes single-player, hotseat and original-peer TCP/IP multiplayer.
+Browser scope is single-player and hotseat only. Browser network play and a
+transport bridge are outside the delivery plan.
+
 ## Milestones and dependencies
 
 | Milestone | Delivery | Current state |
@@ -15,7 +19,7 @@ establish that its entire family has been implemented or validated.
 | M3 | First playable local game slice | Alder Valley delivers the bounded Linux playable loop. Full cross-platform M3 acceptance is pending. |
 | M4 | Complete single-player mechanics, AI and expanded automation | In progress for desktop; browser and cross-platform work deferred. See the [desktop work record](m4-desktop.md). |
 | M5 | Scenarios, editors, complete UI and hotseat | Planned |
-| M6 | Original-peer multiplayer and browser transport | Planned |
+| M6 | Desktop original-peer multiplayer | Planned |
 | M7 | Complete conformance evidence and distributable releases | Planned |
 
 Platform checks grow with each slice. CI passes core/CLI, Lua/SQLite and package
@@ -106,8 +110,10 @@ Implement each owning specification's admitted domain, meaningful failure prefix
 ordering, lifecycle and sampling laws. Use explicit codecs for classic bytes and
 protocol values. Public projections are owned and observer-filtered; mutations
 enter through scoped Session commands. A GUI callback or script does not bypass
-authority or expose mutable records. New features require native/browser behavior
-checks and independent provenance for compatibility claims.
+authority or expose mutable records. New features require behavior checks on
+their supported platforms and independent provenance for compatibility claims.
+Shared portable contracts retain native/browser checks; network-session delivery
+and live original-peer interoperability gates apply to desktop.
 
 ## M2 — Prove the graphical and platform boundaries
 
@@ -372,10 +378,10 @@ budgets remain explicit gates. Full scenario video decoding belongs to M5.
   persistence flow to playable session loading/saving and remaining hosts.
   Check high DPI, window resizing, menu insets, atlas/texture limits,
   browser startup/download costs, and case-independent classic resource lookup.
-- Keep a pending interaction responsive to fake network traffic and deadlines.
-  Test real native menu tracking rather than assuming the ordinary application
-  dispatcher keeps running inside platform menu loops. Test desktop file dialogs and
-  asynchronous browser file selection through their respective adapters.
+- Keep a pending desktop interaction responsive to fake network traffic and
+  deadlines. Test real native menu tracking rather than assuming the ordinary
+  application dispatcher keeps running inside platform menu loops. Test desktop
+  file dialogs and asynchronous browser file selection through their respective adapters.
 - Keep silent media and explicit/fake-clock services independent of semantic
   completion. The admitted command completes with skipped media; authored WAV
   playback now has native/browser adapters and actual file-library callers.
@@ -597,7 +603,8 @@ Owners: S01–S04, N04, P01–P10; F03/F06 and the actual mutation owners.
   no old viewport/font compatibility state. Test different layouts, page sizes,
   navigation and repaint counts against the same game outcomes.
 - Implement N04 roster, passwords, handoff, per-player views, save/resume and
-  concealment. Test cached map/dialog/report information across two handoffs.
+  concealment on desktop and browser. Test cached map/dialog/report information
+  across two handoffs.
   Keep one runtime/world and switch the frontend's participant binding only at
   the prescribed handoff points. Revoke outgoing input access before exposing
   the incoming view; test queued input and replies tagged with an old binding.
@@ -622,10 +629,11 @@ for the advertised scenario/editor domain. Qualitative play review checks the
 familiar map/city/turn/advisor feel, not original dialog/navigation replication.
 GUI tests exercise semantic outcomes and custom controls; desktop smoke tests
 cover both native menus and browser tests cover persistence/import/export.
-Scripted and console-driven play pass hotseat concealment and save/resume tests,
-including absent sidecars, changed scripts and interrupted pending work.
+Scripted and console-driven play pass hotseat concealment and save/resume tests
+on desktop and browser, including absent sidecars, changed scripts and interrupted
+pending work.
 
-## M6 — Complete multiplayer and the browser transport path
+## M6 — Complete desktop original-peer multiplayer
 
 Owners: N01–N05, with F04/F06, simulation, scenario, and P05 interaction joins.
 
@@ -654,16 +662,11 @@ Owners: N01–N05, with F04/F06, simulation, scenario, and P05 interaction joins
   with no new wire fields or peer runtime requirement. Test stale authority,
   disconnect/reconnect, host transfer and task suspension/resume; received
   resolved outcomes must never cause a script to apply or reroll them again.
-- Build the browser bridge with explicit endpoint/session access and native
-  TCP listeners/UDP discovery. Prove transport address/routing semantics, bridge
-  loss, browser suspension, and host migration. Publish the bridge deployment
-  and reachability requirements with the web build.
 
 **Exit gate:** G16–G18 pass against the original target for sequential and
 simultaneous play, random operations, join/resume, discovery, and host transfer
-in both directions. Complete the same browser-backed cases before advertising
-full browser multiplayer. Native support can be released with a clearly scoped
-local-play web preview if bridge evidence is still incomplete.
+in both directions on desktop. Browser releases have single-player and hotseat
+gates; browser mixed-peer sessions are outside this milestone.
 
 ## M7 — Close conformance and package releases
 
@@ -676,7 +679,8 @@ local-play web preview if bridge evidence is still incomplete.
   or restricted feature an explicit disposition and evidence needed for closure.
   Keep optional legacy transports and original-pixel fidelity separate.
 - Run bidirectional save/map/scenario interchange with absent/stale replay
-  metadata, real mixed-peer sessions, and native/WASM replay consistency.
+  metadata, real mixed-peer sessions on desktop, and native/WASM replay consistency
+  for shared portable behavior.
 - Run sanitizer, parser/codec/protocol fuzz, partial-I/O, resource-failure,
   long-session, browser memory/performance, and packaging smoke tests appropriate
   to the implemented domain. Ensure diagnostics preserve committed effects and
@@ -684,6 +688,10 @@ local-play web preview if bridge evidence is still incomplete.
 - Produce desktop bundles/packages and web artifacts with pinned content,
   checksums, notices, dependency inventory, documented save locations, and
   capability limits. Verify clean installation without a development checkout.
+- Verify the browser offers single-player and hotseat only, including
+  console/script admission. Check explicit unavailability of network resume while
+  preserving supported classic file import/export and F06 mode adaptation. Qualify
+  browser local play against its own release gates without a transport service dependency.
 - Package the native inspection CLI and document output/API versions, exit
   statuses, console commands and example player scripts. Exercise tools-only,
   scripting-disabled and headless scripting configurations. Include script
@@ -718,8 +726,8 @@ and does not replace, X02's operation-level coverage ledger.
 | V01–V08 | M3 basic government/research; M4 full civilization/outcome behavior |
 | A01–A08 | M4, with real mechanics and later scenario/network variants |
 | S01–S04 | Foundations/hooks in M1/M4; full scenario/editor domain in M5 |
-| N01–N03, N05 | M1/M2 protocol experiments; ongoing hooks; M6 mixed peers |
-| N04 | M5 hotseat and mode adaptation |
+| N01–N03, N05 | M1/M2 protocol experiments; ongoing hooks; M6 desktop mixed peers |
+| N04 | M5 desktop/browser hotseat and mode adaptation |
 | P01–P03 | M2 complete map-rendering capabilities, interactions and map-facing content; M3–M5 live mechanics/editor joins and wider content |
 | P04–P05 | M2 map text, input, shell and dialogs; M3 live player-command joins; M5 remaining screens and interactions |
 | P06–P10 | M3 city UI; M4 caller integration; M5 reports/media/content |
