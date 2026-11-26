@@ -351,7 +351,13 @@ not recalculate economy or production.
 `Desktop/GeneratedGame` loads selected classic text data and supplies native
 preferences, Hall/autosave/manual-save storage and media ports to the generated
 owner. Its launch choices implement the F05 input interfaces without replacing
-gameplay children. `App/SinglePlayerDesktopPresentation` binds actual semantic
+gameplay children. `Desktop/GeneratedGameSetup` implements the same F05 interfaces
+with value-only questions rendered by `App/NewGameView`. The candidate runs on one
+worker lane while the UI awaits replies; after completion its ownership transfers
+to the UI lane. `SeamApp.SinglePlayer` pauses the old game while setup is visible
+and disposes it only after a successful replacement. World-entry cancellation is
+checked before generation and between bounded initialization/acceleration polls.
+`App/SinglePlayerDesktopPresentation` binds actual semantic
 presenters and retained windows; `SinglePlayerDesktopGame` owns release/save ports.
 `App/SinglePlayerView` pumps bounded session slices, binds the shared map and
 decisions, and submits player commands through `SessionPanel`. The command console
@@ -370,7 +376,7 @@ at their original capture points. Mission, combat/movement, production and trade
 messages, stack rows and foreign commodity-report rows now follow the same policy.
 Cargo/search providers receive live rule state; undisclosed commodity rows are
 filtered before looking up an owner name. Remaining raw name-field accesses are
-storage/naming internals or explicit custom-marker resolution. General load/setup UI, full
+storage/naming internals or explicit custom-marker resolution. Premade/scenario setup and general load, full
 city/advisor controls and automation binding remain separate work.
 
 `SinglePlayerSession.Units` binds ordinary unit orders to the existing Core

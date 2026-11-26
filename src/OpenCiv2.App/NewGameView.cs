@@ -1,0 +1,241 @@
+using System.Globalization;
+using System.Text.Json;
+using Avalonia;
+using Avalonia.Automation;
+using Avalonia.Controls;
+using Avalonia.Layout;
+using Avalonia.Media;
+using Avalonia.Platform.Storage;
+using Avalonia.Threading;
+
+namespace OpenCiv2.App;
+
+public sealed record NewGameRequest(string Directory, ulong Seed, bool Customize);
+public sealed record SetupOption(int Id, string Label);
+public sealed record SetupField(string Id, string Label, string Value, int? MaximumLength = null);
+public sealed record SetupCheck(string Id, string Label, bool Value);
+public sealed record SetupPrompt(string Id, string Title, string Description, SetupOption[] Options,
+    int Selected = 0, SetupField[]? Fields = null, SetupCheck[]? Checks = null,
+    string CancelLabel = "Back", SetupOption[]? Actions = null);
+public sealed record SetupReply(int Choice, Dictionary<string, string> Fields, Dictionary<string, bool> Checks);
+public delegate Task<SinglePlayerDesktopGame?> NewGameFactory(NewGameRequest request,
+    SinglePlayerDesktopPresentation presentation, Func<SetupPrompt, Task<SetupReply>> ask, CancellationToken cancellation);
+
+/// <summary>Desktop setup presentation. The host owns the serialized candidate game;
+/// each question carries values only and awaits a real user reply.</summary>
+internal sealed class NewGameView : UserControl
+{
+    private readonly TextBox directory = new() { PlaceholderText = "Folder containing RULES.TXT and classic game text" };
+    private readonly TextBox seed = new() { Text = unchecked((ulong)DateTime.UtcNow.Ticks).ToString(CultureInfo.InvariantCulture) };
+    private readonly CheckBox customize = new() { Content = "Customize world parameters" };
+    private readonly TextBlock message = new() { TextWrapping = TextWrapping.Wrap };
+    private readonly StackPanel body = new() { Spacing = 12 };
+    private readonly Dictionary<string, Control> controls = [];
+    private readonly NewGameFactory factory;
+    private readonly Action<SinglePlayerDesktopGame, SinglePlayerDesktopPresentation> install;
+    private readonly Action? back;
+    private CancellationTokenSource? cancellation;
+    private TaskCompletionSource<SetupReply>? answer;
+    private SetupPrompt? prompt;
+    private string feedback = "";
+    private bool closed;
+
+    public NewGameView(NewGameFactory factory,
+        Action<SinglePlayerDesktopGame, SinglePlayerDesktopPresentation> install, Action? back = null)
+    {
+        this.factory = factory;
+        this.install = install;
+        this.back = back;
+        Content = new ScrollViewer
+        {
+            Content = new Border
+            {
+                Padding = new(28),
+                MaxWidth = 760,
+                HorizontalAlignment = HorizontalAlignment.Center,
+                Child = body
+            }
+        };
+        Home();
+    }
+
+    private void Reset(string title, string description)
+    {
+        body.Children.Clear();
+        controls.Clear();
+        body.Children.Add(new TextBlock { Text = title, FontSize = 28, FontWeight = FontWeight.Bold });
+        if (description.Length != 0)
+        { body.Children.Add(new TextBlock { Text = description, TextWrapping = TextWrapping.Wrap }); }
+    }
+    private void Add(string id, string label, Control control)
+    {
+        controls.Add(id, control);
+        AutomationProperties.SetAutomationId(control, "setup." + id);
+        if (label.Length != 0)
+        { body.Children.Add(new TextBlock { Text = label }); }
+        body.Children.Add(control);
+    }
+    private void Button(string id, string label, Action action)
+    {
+        var button = new Button { Content = label };
+        button.Click += (_, _) => action();
+        Add(id, "", button);
+    }
+    private void Home()
+    {
+        prompt = null;
+        Reset("New single-player game", "Choose your Civilization II content folder, then set up your world and civilization.");
+        Add("directory", "Classic content folder", directory);
+        Button("browse", "Browse…", async () => await Browse());
+        Add("seed", "World seed", seed);
+        Add("customize", "", customize);
+        message.Text = feedback;
+        body.Children.Add(message);
+        Button("start", "Set up game", async () => await Start());
+        if (back is not null)
+        { Button("return", "Return to game", back); }
+    }
+    private async Task Browse()
+    {
+        var storage = TopLevel.GetTopLevel(this)?.StorageProvider;
+        if (storage is null || !storage.CanPickFolder)
+        { return; }
+        controls["browse"].IsEnabled = false;
+        try
+        {
+            var folders = await storage.OpenFolderPickerAsync(new() { Title = "Choose classic game content", AllowMultiple = false });
+            if (folders.Count > 0)
+            { directory.Text = folders[0].TryGetLocalPath(); }
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+        { message.Text = error.Message; }
+        finally { if (controls.TryGetValue("browse", out var button)) { button.IsEnabled = true; } }
+    }
+    private async Task Start()
+    {
+        if (cancellation is not null)
+        { return; }
+        if (string.IsNullOrWhiteSpace(directory.Text) || !ulong.TryParse(seed.Text, NumberStyles.None, CultureInfo.InvariantCulture, out ulong number))
+        { message.Text = "Choose a content folder and enter a whole-number seed from 0 to 18446744073709551615."; return; }
+        var request = new NewGameRequest(directory.Text, number, customize.IsChecked == true);
+        using var attempt = new CancellationTokenSource();
+        cancellation = attempt;
+        var presentation = new SinglePlayerDesktopPresentation();
+        SinglePlayerDesktopGame? candidate = null;
+        bool installed = false;
+        try
+        {
+            Working();
+            candidate = await factory(request, presentation, question => Ask(question, attempt), attempt.Token);
+            if (!closed && !attempt.IsCancellationRequested && candidate is not null)
+            { install(candidate, presentation); candidate = null; installed = true; return; }
+            feedback = "Setup cancelled.";
+        }
+        catch (OperationCanceledException) when (attempt.IsCancellationRequested) { feedback = "Setup cancelled."; }
+        catch (Exception error) { feedback = "Could not start the game: " + error.Message; }
+        finally
+        {
+            candidate?.Dispose();
+            answer?.TrySetCanceled();
+            answer = null;
+            cancellation = null;
+            if (!closed && !installed)
+            { Home(); }
+        }
+    }
+    private void Working()
+    {
+        prompt = null;
+        Reset("Preparing your game", "Loading content and creating the world…");
+        Button("cancel-setup", "Cancel setup", () => cancellation?.Cancel());
+    }
+    private async Task<SetupReply> Ask(SetupPrompt question, CancellationTokenSource attempt)
+    {
+        var token = attempt.Token;
+        Task<SetupReply>? pending = null;
+        await Dispatcher.UIThread.InvokeAsync(() =>
+        {
+            token.ThrowIfCancellationRequested();
+            if (closed || !ReferenceEquals(cancellation, attempt))
+            { throw new OperationCanceledException(token); }
+            answer = new(TaskCreationOptions.RunContinuationsAsynchronously);
+            pending = answer.Task;
+            Show(question);
+        });
+        return await pending!.WaitAsync(token);
+    }
+    private void Show(SetupPrompt question)
+    {
+        prompt = question;
+        Reset(question.Title, question.Description);
+        var fields = new Dictionary<string, TextBox>();
+        var checks = new Dictionary<string, CheckBox>();
+        foreach (var field in question.Fields ?? [])
+        {
+            var input = new TextBox { Text = field.Value };
+            fields.Add(field.Id, input);
+            Add(field.Id, field.Label, input);
+        }
+        foreach (var check in question.Checks ?? [])
+        {
+            var toggle = new CheckBox { Content = check.Label, IsChecked = check.Value };
+            checks.Add(check.Id, toggle);
+            Add(check.Id, "", toggle);
+        }
+        ComboBox? options = null;
+        if (question.Options.Length > 0)
+        {
+            options = new ComboBox
+            {
+                ItemsSource = question.Options.Select(option => option.Label).ToArray(),
+                SelectedIndex = Math.Max(0, Array.FindIndex(question.Options, option => option.Id == question.Selected)),
+                HorizontalAlignment = HorizontalAlignment.Stretch
+            };
+            Add("options", "", options);
+        }
+        message.Text = "";
+        body.Children.Add(message);
+        void Reply(int choice)
+        {
+            if (answer is not { } source)
+            { return; }
+            if (choice >= 0)
+            {
+                foreach (var field in question.Fields ?? [])
+                {
+                    string value = fields[field.Id].Text ?? "";
+                    if (value.Contains('\0') || field.MaximumLength is { } maximum && value.EnumerateRunes().Count() > maximum)
+                    { message.Text = $"{field.Label} must contain at most {field.MaximumLength} characters without NUL."; return; }
+                }
+            }
+            var reply = new SetupReply(choice, fields.ToDictionary(item => item.Key, item => item.Value.Text ?? ""),
+                checks.ToDictionary(item => item.Key, item => item.Value.IsChecked == true));
+            answer = null;
+            Working();
+            source.SetResult(reply);
+        }
+        Button("accept", "Continue", () => Reply(options is null ? 0 : question.Options[options.SelectedIndex].Id));
+        foreach (var action in question.Actions ?? [])
+        { Button("action." + action.Id, action.Label, () => Reply(action.Id)); }
+        if (question.CancelLabel.Length > 0)
+        { Button("back", question.CancelLabel, () => Reply(-1)); }
+        Button("cancel-setup", "Cancel setup", () => cancellation?.Cancel());
+        var focus = fields.Values.FirstOrDefault() as Control ?? options ?? controls["accept"];
+        Dispatcher.UIThread.Post(() => { if (!closed && ReferenceEquals(prompt, question)) { focus.Focus(); } });
+    }
+    public void Close() { closed = true; cancellation?.Cancel(); }
+    public string Snapshot() => JsonSerializer.Serialize(new
+    {
+        kind = "new-game-setup",
+        prompt,
+        busy = cancellation is not null,
+        message = message.Text,
+        controls = controls.ToDictionary(item => item.Key, item => Box(item.Value))
+    });
+    private object? Box(Control control)
+    {
+        if (!control.IsEffectivelyVisible || control.TranslatePoint(new(0, 0), this) is not { } point)
+        { return null; }
+        return new { x = point.X, y = point.Y, width = control.Bounds.Width, height = control.Bounds.Height, enabled = control.IsEffectivelyEnabled };
+    }
+}

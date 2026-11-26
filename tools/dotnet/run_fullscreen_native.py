@@ -20,7 +20,7 @@ def main():
     artifacts = {str(p): sha(p) for p in sorted(Path(args.adapter[-1]).resolve().parent.rglob('*')) if p.is_file()}
     with tempfile.TemporaryDirectory(prefix='oc2-fullscreen-') as directory, open(str(args.output) + '.log', 'w') as log:
         root = Path(directory); snapshot = root / 'state.json'; driver = X11(); checks = []
-        process = subprocess.Popen([*args.adapter, '--assets', str(args.assets), '--fonts', str(args.fonts),
+        process = subprocess.Popen([*args.adapter, '--game', 'riverbend', '--assets', str(args.assets), '--fonts', str(args.fonts),
             '--observe', str(snapshot), '--map-renderer', args.renderer, '--storage-directory', str(root / 'store'),
             '--renderer-settings', str(root / 'renderer.json')], stdout=log, stderr=log)
         def read():

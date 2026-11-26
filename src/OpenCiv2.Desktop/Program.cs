@@ -28,6 +28,7 @@ public static class DesktopHost
             string? storageDirectory = null;
             bool localGame = false;
             bool generatedGame = false;
+            string? gameMode = null;
             string? classicContent = null;
             var generated = new GeneratedGameOptions(unchecked((ulong)DateTime.UtcNow.Ticks));
             bool generatedOptions = false;
@@ -68,11 +69,10 @@ public static class DesktopHost
                     case "--installation-art" when installation is null:
                         installation = args[i + 1];
                         break;
-                    case "--game" when !localGame && !generatedGame && args[i + 1] == "alder-valley":
-                        localGame = true;
-                        break;
-                    case "--game" when !localGame && !generatedGame && args[i + 1] == "generated":
-                        generatedGame = true;
+                    case "--game" when gameMode is null && args[i + 1] is "new" or "riverbend" or "alder-valley" or "generated":
+                        gameMode = args[i + 1];
+                        localGame = gameMode == "alder-valley";
+                        generatedGame = gameMode == "generated";
                         break;
                     case "--classic-content" when classicContent is null:
                         classicContent = args[i + 1];
@@ -159,7 +159,7 @@ public static class DesktopHost
                 throw Usage();
             }
 
-            if ((localGame || generatedGame) && showcase is not null || generatedGame != (classicContent is not null)
+            if (gameMode is not null && showcase is not null || generatedGame != (classicContent is not null)
                 || generatedOptions && !generatedGame || generatedGame && (automation is not null || replay is not null)
                 || size is not null && showcase is null || coldView is not null &&
                 (coldView is not ("full" or "half" or "overview") || showcase != "Mixed" || size is null
@@ -215,6 +215,19 @@ public static class DesktopHost
                 string saveDirectory = Path.GetFullPath(storageDirectory ?? Path.Combine(
                     Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "OpenCiv2", "storage"));
                 SeamApp.ConfigureSinglePlayer(presentation => generated.Start(dataDirectory, saveDirectory, presentation));
+            }
+
+            if (!localGame && showcase is null && gameMode != "riverbend")
+            {
+                string saveDirectory = Path.GetFullPath(storageDirectory ?? Path.Combine(
+                    Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "OpenCiv2", "storage"));
+                SeamApp.ConfigureNewGames((request, presentation, ask, cancellation) => Task.Run(() =>
+                {
+                    var choices = new GeneratedGameSetup(ask, cancellation);
+                    return new GeneratedGameOptions(request.Seed).Start(Path.GetFullPath(request.Directory), saveDirectory,
+                        presentation, choices, choices, choices.Parameter,
+                        request.Customize ? NewWorldChoice.Customize : NewWorldChoice.Random, choices.Introduce, cancellation);
+                }, cancellation), initially: !generatedGame);
             }
 
             if (showcase is not null)
@@ -283,5 +296,5 @@ public static class DesktopHost
 
     private static ArgumentException Usage() =>
         new(
-            "Usage: OpenCiv2.Desktop [--assets ROOT --fonts ROOT] [--map-art ROOT] [--scenario-art ROOT] [--installation-art ROOT] [--game alder-valley|generated] [--classic-content ROOT --seed N --world-size 0..2 --difficulty 0..5 --opponents 2..6 --barbarians 0..3 --tribe 0..20 --leader NAME --topology flat|cylindrical] [--showcase CASE [--window WIDTHxHEIGHT]] [--observe PATH] [--cold-view full|half|overview] [--map-renderer cpu|gpu] [--map-gpu-cache-mib 128..1024] [--renderer-settings PATH] [--storage-directory PATH]");
+            "Usage: OpenCiv2.Desktop [--assets ROOT --fonts ROOT] [--map-art ROOT] [--scenario-art ROOT] [--installation-art ROOT] [--game new|riverbend|alder-valley|generated] [--classic-content ROOT --seed N --world-size 0..2 --difficulty 0..5 --opponents 2..6 --barbarians 0..3 --tribe 0..20 --leader NAME --topology flat|cylindrical] [--showcase CASE [--window WIDTHxHEIGHT]] [--observe PATH] [--cold-view full|half|overview] [--map-renderer cpu|gpu] [--map-gpu-cache-mib 128..1024] [--renderer-settings PATH] [--storage-directory PATH]");
 }

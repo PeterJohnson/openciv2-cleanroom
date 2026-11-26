@@ -7197,7 +7197,7 @@
       "id": "generated-single-player-owner",
       "contract": "F05 real generated setup; F04 shared single-player round lifetime/autosave; F06 settled saves; architecture fresh-game isolation and scoped player authority",
       "publicSurface": "SinglePlayerGame.StartGenerated, Player, Bind/Revoke, AdvanceOne, RetireCommand, RequestStop, SaveClassic, Preferences and Dispose",
-      "review": "Production owner constructs a fresh runtime, actual generated setup and full SinglePlayerSession graph. It rejects supplied gameplay children, carries selected values/start hints and wires actual autosave. Exactly one human seat owns frontend/automation bindings regardless of civilization number. Shared integration cases cover civilization four, private founding, actual saved bytes, rounds, command retirement after all controller queues drain, independent failed/cancelled candidates, binding revocation and pending-command disposal, plus actual autosave storage failure and settled export. Desktop setup UI, load, panels and production replay remain open; browser and cross-platform execution are deferred.",
+      "review": "Production owner constructs a fresh runtime, actual generated setup and full SinglePlayerSession graph. It rejects supplied gameplay children, carries selected values/start hints and wires actual autosave. Exactly one human seat owns frontend/automation bindings regardless of civilization number. Shared integration cases cover civilization four, private founding, actual saved bytes, rounds, command retirement after all controller queues drain, independent failed/cancelled candidates and host cancellation before generation with successful retry, binding revocation and pending-command disposal, plus actual autosave storage failure and settled export. Premade/scenario desktop setup, load, panels and production replay remain open; browser and cross-platform execution are deferred.",
       "status": "partial",
       "sources": [
         "src/OpenCiv2.Session/ClassicAutosave.cs",
@@ -7241,20 +7241,25 @@
     {
       "id": "generated-desktop-launch",
       "contract": "F05/W02 selected classic content and generated setup; F04 human/AI progression; P01/P04/P06 desktop player controls and retained private reports; F06 settled saves",
-      "publicSurface": "DesktopHost --game generated, GeneratedGameOptions, SeamApp.ConfigureSinglePlayer and SinglePlayerView",
-      "review": "The native host loads selected classic text data and constructs the actual generated-game owner. General controls use scoped observations, commands and private replies, including prepared city reports; rendering does not call gameplay. The native X11 driver selects actual controls to found and name a city, view its retained report, explicitly prepare city information, complete four human/AI rounds, save and close. Receipts bind selected text inputs, compiled sources, invoked artifacts and reporting tools. Flat/cylindrical checks are integration evidence, not original-game behavioral comparisons. Full graphical setup/load, remaining city/advisor controls, report-name resolution, complete outcomes, replay and Lua remain open; browser/cross-platform execution is deferred.",
+      "publicSurface": "DesktopHost default setup and --game generated, GeneratedGameSetup/Options, NewGameView, SeamApp.SinglePlayer and SinglePlayerView",
+      "review": "The native host loads selected classic text data and constructs the actual generated-game owner. General controls use scoped observations, commands and private replies, including prepared city reports; rendering does not call gameplay. The native X11 driver selects actual controls to found and name a city, view its retained report, explicitly prepare city information, complete four human/AI rounds, save and close. Receipts bind selected text inputs, compiled sources, invoked artifacts and reporting tools. Flat/cylindrical checks are integration evidence, not original-game behavioral comparisons. The default desktop runs actual F05 choices through owned asynchronous UI questions on a serialized candidate lane. Native setup checks cover custom size/retries, Back, names/titles, advanced rules, selected opponents, accelerated starts, cancellation preserving an existing game and exact saves after fresh replacement. Premade/scenario setup, general load, remaining city/advisor controls, complete outcomes, replay and Lua remain open; browser/cross-platform execution is deferred.",
       "status": "partial",
       "sources": [
+        "src/OpenCiv2.App/NewGameView.cs",
+        "src/OpenCiv2.App/SeamApp.SinglePlayer.cs",
         "src/OpenCiv2.App/SeamApp.cs",
         "src/OpenCiv2.App/SinglePlayerDesktopGame.cs",
         "src/OpenCiv2.App/SinglePlayerDesktopPresentation.cs",
         "src/OpenCiv2.App/SinglePlayerView.cs",
         "src/OpenCiv2.Desktop/GeneratedGame.cs",
+        "src/OpenCiv2.Desktop/GeneratedGameSetup.cs",
         "src/OpenCiv2.Desktop/Program.cs",
-        "src/OpenCiv2.Session/SinglePlayerProjection.cs"
+        "src/OpenCiv2.Session/SinglePlayerProjection.cs",
+        "src/OpenCiv2.Session/WorldEntry.cs"
       ],
       "tests": [
-        "tools/dotnet/run_generated_desktop.py"
+        "tools/dotnet/run_generated_desktop.py",
+        "tools/dotnet/run_setup_desktop.py"
       ],
       "sharedGroups": []
     },

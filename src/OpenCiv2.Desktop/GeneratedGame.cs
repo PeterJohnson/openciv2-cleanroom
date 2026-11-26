@@ -43,6 +43,12 @@ internal sealed record GeneratedGameOptions(ulong Seed, int Size = 1, int Diffic
     public SetupNumericChoice ChooseOpponentTribe(CivilizationSlot civilization, OwnedList<SetupTribeOption> options) => new SetupNumericChoice.Random();
 
     public SinglePlayerDesktopGame Start(string contentDirectory, string saveDirectory, SinglePlayerDesktopPresentation presentation)
+        => Start(contentDirectory, saveDirectory, presentation, this, this, (_, _) => new WorldParameterChoice.Random(),
+            NewWorldChoice.Random, (_, _) => { }) ?? throw new InvalidOperationException("Generated setup was cancelled");
+
+    public SinglePlayerDesktopGame? Start(string contentDirectory, string saveDirectory, SinglePlayerDesktopPresentation presentation,
+        IWorldSizeInteraction size, IPlayerSetupInteraction players, Func<WorldParameter, short, WorldParameterChoice> parameter,
+        NewWorldChoice choice, Action<CivilizationSlot, string> introduce, CancellationToken cancellation = default)
     {
         Validate();
         var data = new ClassicStorage(contentDirectory);
@@ -63,9 +69,12 @@ internal sealed record GeneratedGameOptions(ulong Seed, int Size = 1, int Diffic
         }
         var values = GameplayContent.Builtin.Values;
         var preferences = new ClassicPreferenceWriter(storage);
-        var setup = new WorldEntryServices(() => { }, () => content, this, null, null,
-            new((_, _) => new WorldParameterChoice.Random(), preferences), this, () => { }, null, null, null,
-            (_, _) => { }, new(unchecked((uint)Seed)));
+        OpenCiv2.Core.City.NameCatalog names;
+        using (var reader = Reader())
+        { names = ClassicCityContent.LoadNames(reader, directories, TextCase.Ascii); }
+        var setup = new WorldEntryServices(() => { }, () => content, size, null, null,
+            new(parameter, preferences), players, () => { }, null, null, null,
+            introduce, new(unchecked((uint)Seed)), new(names), cancellation);
         var media = new GeneratedMedia(data);
         try
         {
@@ -75,8 +84,9 @@ internal sealed record GeneratedGameOptions(ulong Seed, int Size = 1, int Diffic
                 new(new(false), 0, 0, "", "Diplomat", ""), new ClassicRansomText(Reader()), presentation.Create,
                 new(storage), new(storage.Working, new(storage, storage.Rename, storage.ChangeDirectory, () => "Auto")));
             var game = SinglePlayerGame.StartGenerated(new(checked((ulong)Interlocked.Increment(ref nextRuntime))), new(Seed, Seed ^ 0x9e3779b97f4a7c15UL),
-                PreferenceFiles.Capture(preferenceState), NewWorldChoice.Random, services)
-                ?? throw new InvalidOperationException("Generated setup was cancelled");
+                PreferenceFiles.Capture(preferenceState), choice, services);
+            if (game is null)
+            { media.Dispose(); return null; }
             string path = Path.Combine(storage.Working, "Generated.SAV");
             return new(game, () => game.SaveClassic(path, storage), path, media.Dispose);
         }

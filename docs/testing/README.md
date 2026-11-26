@@ -58,7 +58,15 @@ closes the native window. It binds compiled sources, artifacts, reporting tools
 and selected content in its receipt, and captures the starting map/city dialog.
 The generated save also admits the CLI's available structural validation; this
 does not establish gameplay compatibility. These bounded integration checks
-leave complete outcomes, graphical setup/load, full controls and automation open.
+leave complete outcomes, general load, full controls and automation open.
+
+`run_setup_desktop.py` drives the default graphical launcher through selected-content
+failure/retry, invalid custom size and Back, player Back, retained custom names and
+accepted/cancelled title edits, advanced rules and selected opponents. It also
+cancels a candidate while another game is paused and compares the original save,
+then starts another game with the same inputs and compares exact classic save bytes.
+The acceleration switch drives the actual F05 acceleration children. This is native
+implementation evidence; premade/scenario/load and complete-game qualification remain open.
 
 Civilization-name cases distinguish installed text from explicit custom markers,
 including empty custom fields, gender titles and replacement rule content. Actual

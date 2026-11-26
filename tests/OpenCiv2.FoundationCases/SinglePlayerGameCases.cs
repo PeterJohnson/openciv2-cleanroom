@@ -138,6 +138,22 @@ public static partial class FoundationSuite
         using var cancelled = new GeneratedOwnerFixture(); cancelled.Entry.Size.Preset = _ => new WorldSizeChoice.Preset(-1);
         Equal(null, cancelled.Start(912)); Equal(0, cancelled.ContentLoads);
         Equal(before, SinglePlayerSnapshot.Capture(active.Player));
+        using (var token = new CancellationTokenSource())
+        using (var interrupted = new GeneratedOwnerFixture())
+        {
+            // A real accepted setup decision precedes host cancellation. The candidate
+            // must stop before generation/content admission without touching the active game.
+            interrupted.Services = interrupted.Services with
+            { Setup = interrupted.Services.Setup with { Cancellation = token.Token, StopMenuSound = token.Cancel } };
+            Throws<OperationCanceledException>(() => interrupted.Start(915));
+            Equal(0, interrupted.ContentLoads);
+            Equal(before, SinglePlayerSnapshot.Capture(active.Player));
+            interrupted.Services = interrupted.Services with
+            { Setup = interrupted.Services.Setup with { Cancellation = default, StopMenuSound = () => { } } };
+            using var retry = interrupted.Start(916)!;
+            Equal(true, retry.Player.OwnUnits().Records.Count > 0);
+            Equal(before, SinglePlayerSnapshot.Capture(active.Player));
+        }
         foreach (bool content in new[] { true, false })
         {
             using var failed = new GeneratedOwnerFixture { FailContent = content, FailPresentation = !content };

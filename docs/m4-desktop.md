@@ -16,13 +16,13 @@ queue. The implementation plan's full M4 exit gates still apply.
 
 | Group | Current state and remaining scope |
 | --- | --- |
-| F05 generated setup and starts | `SinglePlayerGame.StartGenerated` joins actual W02/F05/V01 setup, placement and compensation to the session. Desktop launches selected classic text content with preset options on flat/cylindrical maps. Graphical setup, custom/advanced/accelerated desktop acceptance and other start/load modes remain open. Starting-research reset semantics require clarification; W02 independent-original-target reconciliation remains an explicit evidence gap. |
+| F05 generated setup and starts | `SinglePlayerGame.StartGenerated` joins actual W02/F05/V01 setup, placement and compensation to the session. Desktop offers graphical random/custom setup with selected classic text content, custom sizes, advanced rules, names/titles and opponents; preset command-line launch remains available. Premade/scenario setup, general load and portrait/style previews remain open. Starting-research reset semantics require clarification; W02 independent-original-target reconciliation remains an explicit evidence gap. |
 | City, civilization and turn economy | `SinglePlayerGameplay`, `SinglePlayerCityTurns`, `SinglePlayerCivilizationTurns` and `GlobalTurn` compose the actual economy, production, research, government, diplomacy and outcome children. Generated human/AI rounds and settled/autosave output run through `SinglePlayerSession`. Full-game and G01/G04–G12 custom-rule/failure qualification remain open; service coverage is not proof of every gameplay combination. |
 | Unit, world and civilization interactions | The generated session uses actual movement, combat, lifecycle, missions, transport, work, contact and event children with retained player decisions. Native controls expose ordinary commands and city windows. Current gameplay display consumers resolve installed/custom civilization names. Complete graphical interaction/report coverage and full-game combinations remain open. |
 | Classic AI | The session's civilization and unit passes use the implemented A01–A08 policies with real children. Generated human/AI runs exercise the joined scheduler. Long/full games, complete snapshots and outstanding integration/failure variants remain required; do not replace policies or infer compatibility from successful short runs. |
 | Outcomes | Score, retirement, history, Hall and spaceship/end-game services are joined to the session. Complete generated human/AI games reaching supported end conditions, with the required reports and failure variants, remain an exit gate. |
 | Automation | The authored desktop game hosts player-seat Lua tasks with heap-limited worker processes and recorded input replay. General generated-game automation/replay, expanded bounded queries, shared authored dialogs and the remaining initial-Lua acceptance cases are open. Durable task restoration stays in M5; browser qualification is deferred. |
-| Desktop acceptance | Selected-content flat/cylindrical native input runs cover founding, city information, four human/AI rounds and saving. Graphical setup/load, remaining panels and complete games remain open. Native integration, generated regression snapshots and structural save checks do not establish original-game equivalence. |
+| Desktop acceptance | Selected-content flat/cylindrical native input runs cover founding, city information, four human/AI rounds and saving. Graphical generated setup is integrated; premade/scenario setup, general load, remaining panels and complete games remain open. Native integration, generated regression snapshots and structural save checks do not establish original-game equivalence. |
 
 Continue from the newest increments below and the current source/coverage inventory.
 Keep P07's unnamed multiplayer Foreign Minister option explicitly deferred; do not
@@ -10039,3 +10039,64 @@ Full M4 desktop gates remain open; browser/cross-platform work remains deferred.
 | `m4-remaining-names-local-play.json` | `683007ea71fa9dabda356018e8db314b0fdfaac6dc2ecb86157afb39ec4ea8b9` |
 | `m4-remaining-names-local-play.failure.json` | `3173df3f75ad091154d57612e9c28439a2a8c7cda6c12b41ddd313319bc3da1f` |
 | `m4-remaining-names-local-play.failure.png` | `f914b218e16ce10db62990b946164f3ff53f14fa7436fb0e6e2ef31bb790f789` |
+
+## Graphical generated-game setup and replacement
+
+The ordinary desktop launch now opens a content-directory/seed screen and runs
+F05's actual setup state machine through owned UI questions. Random/custom worlds,
+preset/custom dimensions, parameter choices, difficulty/opponents/barbarians,
+standard/advanced rules, acceleration, gender/tribe, custom names/titles, city-style
+selection and opponent overrides feed the existing W02/F05/V01 children. Selected
+classic city-name data now supplies actual acceleration. The selected tribe/gender
+still supplies the portrait; visual portrait/style previews are not implemented.
+
+A candidate runs on one worker lane while the UI remains responsive. Pending
+questions retain their attempt token; cancellation prevents late questions or
+focus callbacks from replacing a newer screen. World entry checks cancellation
+before generation and between bounded initialization/acceleration polls. An
+existing generated game stays paused and owned during setup. Cancellation returns
+to it; successful setup transfers the candidate to the UI lane and disposes the
+previous game. Native saves from repeated identical setup are compared, rather
+than treating successful window creation as fresh-game isolation evidence.
+
+The existing `--game generated` preset path remains available. Riverbend is now
+explicitly selected with `--game riverbend`; application/storage/fullscreen drivers
+select that fixture. Browser startup remains unchanged. No Lua source changed.
+Premade/scenario setup, general load, complete games, remaining panels and expanded
+automation remain open. The fresh research-target and deferred P07 contract questions
+remain unchanged; no gameplay formula or human gender-status normalization was inferred.
+
+Root/App formatting and verification passed; both Release builds completed with
+zero warnings/errors. Native tests passed **2088/2090** with the two existing
+platform/audio skips, including cancellation before generation and an unaffected
+active game followed by successful retry. All **2053 shared groups** passed across
+**242 families**, with **1012 compiled inputs** verified. The 43-project graph,
+eight identity tests and three coverage tests passed.
+
+The final graphical setup runs passed **8 normal**, **8 early accelerated** and
+**10 later accelerated checks**, each with selected classic text content, a custom
+25-by-41-row flat world, advanced rules, explicit opponents and custom names/titles.
+They exercised invalid-size/Back behavior, title cancellation, failed content retry,
+candidate cancellation and exact classic-save equality after fresh replacement.
+The early/later accelerated games reached turns 22/42 with one/two owned cities.
+The later start answered actual research and population decisions before reaching
+player input; the driver was extended after its initial run correctly waited at
+that research prompt. An earlier test expectation incorrectly assumed the female
+name choice set the separate female-status flag; F05 explicitly says otherwise.
+The final custom-title case selects the male variant without changing gameplay.
+
+All **16 Riverbend native checks** and **9 command-line generated-play checks**
+also passed. The latter includes four human/AI rounds and saving. Desktop receipts
+bind 790 compiled inputs and 493 artifacts (494 for Riverbend). These are
+implementation integration and replay checks, not independent original-game
+observations or complete-game acceptance. Full M4 desktop gates remain open.
+
+| Receipt under `build/test-results/` | SHA-256 |
+| --- | --- |
+| `m4-setup-native.json` | `680e3df867cd3005df7eb5673c402a8987fc9c93a161331b7ff9308c26013c0a` |
+| `m4-setup-identity.json` | `cb48703c7ebafc762e5b6b9c9e2f996465baeea8dde3b9ebdb91430c25f3b9f6` |
+| `m4-setup-desktop-0.json` | `a17ac7d25e719f43c0e02803775874c8c3f00d250ce3bb58d4cff1696ceb1a31` |
+| `m4-setup-desktop-1.json` | `53126027c5b575813919798399fdeee5edb5f1218b676c872d815cd82ca92d1e` |
+| `m4-setup-desktop-2.json` | `ed1ce9315ada04956c1ccfcad1badc30cd9ae3e51ba0b3af5f72ede2a6e7ac55` |
+| `m4-setup-application.json` | `4ad478c5db1b40cf50875d930a6572ffd9a2dd4284bfadfbbfce62f031f9e24f` |
+| `m4-setup-generated.json` | `16479fc891548e9eff7f3e4a6bfc2457e63622a62fdcfb87941a67a39ef2be13` |

@@ -57,6 +57,20 @@ dotnet build solutions/OpenCiv2.App.slnx -c Release --no-restore
 dotnet publish src/OpenCiv2.Desktop -c Release --no-restore
 ```
 
+Launch the desktop without game arguments to open graphical single-player setup:
+
+```sh
+dotnet run --project src/OpenCiv2.Desktop -c Release --no-build
+```
+
+Choose a classic content folder and seed. The wizard runs F05's actual size,
+world-parameter and player choices, including custom sizes, advanced rules,
+accelerated starts, custom names/titles and selected opponents. Back follows the
+setup contract; **Cancel setup** discards the candidate. **New game…** in a running
+generated game pauses it during setup, with **Return to game** available after
+cancellation. A successful candidate replaces the previous game. Premade maps,
+scenario setup, general load and portrait/style previews remain separate work.
+
 Launch the Alder Valley playable profile with the desktop host. The pinned
 graphics and font arguments are optional and use the same renderer as Riverbend.
 
@@ -78,7 +92,7 @@ its executable is never loaded. Size 0/1/2 selects small/normal/large, difficult
 uses 0–5, opponents 2–6, barbarians 0–3 and tribe 0–20 in the selected rules.
 Topology can be `flat` or `cylindrical`; `--leader NAME` overrides the ruler name.
 Omit `--seed` to select a seed from the startup clock. Map graphics/font options
-remain available. These launch options precede the planned graphical setup wizard.
+remain available. These options bypass the graphical wizard for a reproducible preset launch.
 
 The general view provides owned-unit/city selection, movement and common orders,
 retained decisions, city information/production, civilization reports and a
@@ -100,6 +114,19 @@ Repeat with `--topology flat` for the other topology. The driver uses native inp
 and private read-only observations, writes screenshots/a classic save beside its
 receipt, and records selected content and compiled/artifact identities. It does
 not run the original game or establish independent original-game equivalence.
+
+The graphical setup driver starts the default desktop, enters the selected content
+folder, exercises custom-size retries and retained edits, then compares saves
+across cancellation and a fresh replacement in one process:
+
+```sh
+python3 tools/dotnet/run_xvfb.py python3 tools/dotnet/run_setup_desktop.py \
+  --content /path/to/Civ2 --output build/test-results/setup-desktop.json \
+  --adapter dotnet src/OpenCiv2.Desktop/bin/Release/net11.0/OpenCiv2.Desktop.dll
+```
+
+Use `--acceleration 1` or `--acceleration 2` before `--adapter` to exercise the
+accelerated starts. Run graphical drivers only on an isolated display.
 
 Selecting an owned unit clears its orders and focuses an eligible unit. If the
 requested unit has exhausted its movement, focus advances to another eligible
@@ -152,7 +179,7 @@ root containing `package.json` and the font root containing `LICENSE` and `ttf/`
 
 ```sh
 dotnet run --project src/OpenCiv2.Desktop -c Release --no-build -- \
-  --assets /path/to/runtime-package --fonts /path/to/dejavu-fonts-ttf-2.37
+  --game riverbend --assets /path/to/runtime-package --fonts /path/to/dejavu-fonts-ttf-2.37
 ```
 
 If startup reports **Asset package identity does not match the pinned release**,
@@ -166,11 +193,12 @@ version does not update the assets and will fail the file hash checks.
 The host validates the input pins before drawing. With stock graphics loaded,
 Riverbend shows a blue river crossing a brown road and small resource sprites,
 including pale Grassland shields. The header reads **Authored map / Riverbend**.
-A launch without content opens **Riverbend / Limited graphics preview**, which
+A `--game riverbend` launch without content opens **Riverbend / Limited graphics preview**, which
 uses a fallback terrain palette. The
 [bounded application](application.md) exposes one authored stack-order command.
 
-Add `--showcase MV04`, `--showcase MV05`, or `--showcase MV07` to open the
+Use `--showcase MV04`, `--showcase MV05`, or `--showcase MV07` instead of
+`--game riverbend` to open the
 authored river, resource, or road/rail board in the same desktop renderer. The
 showcase selector also offers the other MV boards and the large `Mixed` world.
 

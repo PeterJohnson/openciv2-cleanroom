@@ -46,7 +46,7 @@ internal sealed class SinglePlayerView : UserControl
     private readonly Dictionary<string, Control> controls = [];
 
     public SinglePlayerView(SinglePlayerDesktopGame owner, SinglePlayerDesktopPresentation presentation,
-        MapPainter painter, bool pinnedFonts)
+        MapPainter painter, bool pinnedFonts, Action? newGame = null)
     {
         this.owner = owner;
         this.presentation = presentation;
@@ -109,6 +109,8 @@ internal sealed class SinglePlayerView : UserControl
             message, cityReport,
             new Expander { Header = "Messages", IsExpanded = true, Content = notices } }
         };
+        if (newGame is not null)
+        { sidebar.Children.Insert(0, Button("new-game", "New game…", newGame)); }
         main = new Grid { ColumnDefinitions = new("*,370"), Children = { map } };
         var scroll = new ScrollViewer { Content = sidebar };
         Grid.SetColumn(scroll, 1);
@@ -273,6 +275,8 @@ internal sealed class SinglePlayerView : UserControl
                 ? $"\n{info.Name}: {info.HitPoints}/{info.MaximumHitPoints} hit points, {info.MovesLeft} movement remaining" : "");
         actions.IsEnabled = play?.CanAct == true;
         save.IsEnabled = !owner.Game.Busy;
+        if (controls.TryGetValue("new-game", out var newGame))
+        { newGame.IsEnabled = !owner.Game.Busy; }
         message.Text = feedback.Length != 0 ? feedback : view.Command is { Status: CommandStatus.Failed or CommandStatus.Rejected } error
             ? error.Code : play?.Stopped == true ? "The game has stopped." : owner.Game.Busy ? "Resolving command…" : "";
         notices.Text = string.Join('\n', view.Notices?.Items.Select(notice => notice.Text) ?? []);

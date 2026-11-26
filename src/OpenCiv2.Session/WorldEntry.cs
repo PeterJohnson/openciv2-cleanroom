@@ -22,7 +22,8 @@ public sealed record WorldEntryServices(
     Action<int>? Accelerate,
     Action<CivilizationSlot, string> Introduce,
     WorldGenerationOptions? Generation = null,
-    AccelerationOptions? Acceleration = null)
+    AccelerationOptions? Acceleration = null,
+    CancellationToken Cancellation = default)
 {
     internal void Validate(NewWorldChoice choice)
     {
@@ -112,6 +113,7 @@ public static class WorldEntry
         }
 
         services.Validate(choice);
+        services.Cancellation.ThrowIfCancellationRequested();
         runtime.PrepareNewGame();
         using var pin = runtime.PinWorld();
         starts = new();
@@ -175,6 +177,7 @@ public static class WorldEntry
             installer.Improvements(true);
             Publish();
             services.StopMenuSound();
+            services.Cancellation.ThrowIfCancellationRequested();
             Publish();
             if (services.GenerateWorld is { } generate)
             {
@@ -193,8 +196,9 @@ public static class WorldEntry
             else
             {
                 using var initializationOperation = new GeneratedGameInitialization(runtime, starts, random, call + "/initialize");
-                while (!initializationOperation.Poll(256))
-                { }
+                do
+                { services.Cancellation.ThrowIfCancellationRequested(); }
+                while (!initializationOperation.Poll(256));
             }
             if (players.Acceleration != 0)
             {
@@ -208,8 +212,9 @@ public static class WorldEntry
                     using var acceleration = new GeneratedGameAcceleration(runtime, random, call + "/accelerate",
                         players.Acceleration - 1, services.Acceleration
                             ?? throw new InvalidOperationException("Generated acceleration requires its naming content"));
-                    while (!acceleration.Poll())
-                    { }
+                    do
+                    { services.Cancellation.ThrowIfCancellationRequested(); }
+                    while (!acceleration.Poll());
                 }
             }
             int player = runtime.World.Globals.PlayerCiv;

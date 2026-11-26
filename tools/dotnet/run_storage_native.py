@@ -46,7 +46,7 @@ def main():
         def launch():
             nonlocal process, window
             snapshot.unlink(missing_ok=True)
-            process = subprocess.Popen([*args.adapter, '--observe', str(snapshot), '--storage-directory', str(store),
+            process = subprocess.Popen([*args.adapter, '--game', 'riverbend', '--observe', str(snapshot), '--storage-directory', str(store),
                                         '--renderer-settings', str(root / 'renderer.json')], stdout=log, stderr=log)
             wait(lambda s: s.get('menu', {}).get('groups', {}).get('File', {}).get('bounds'))
             window = driver.window_for(process.pid); driver.wait_placement(window)

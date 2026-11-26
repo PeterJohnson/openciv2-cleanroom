@@ -16,7 +16,7 @@ using OpenCiv2.ViewModels;
 
 namespace OpenCiv2.App;
 
-public sealed class SeamApp : Application
+public sealed partial class SeamApp : Application
 {
     internal static IByteStore? Storage { get; private set; }
     internal static IFileTransfer? FileTransfer { get; private set; }
@@ -198,26 +198,11 @@ public sealed class SeamApp : Application
             base.OnFrameworkInitializationCompleted();
             return;
         }
-        if (startSinglePlayer is { } startGame && ApplicationLifetime is IClassicDesktopStyleApplicationLifetime gameDesktop)
+        if ((startSinglePlayer is not null || showNewGame) && ApplicationLifetime is IClassicDesktopStyleApplicationLifetime gameDesktop)
         {
+            var startGame = startSinglePlayer;
             startSinglePlayer = null;
-            var presentation = new SinglePlayerDesktopPresentation();
-            singlePlayer = startGame(presentation);
-            var gameView = new SinglePlayerView(singlePlayer, presentation, painter, selected is not null);
-            gameDesktop.MainWindow = new Window
-            {
-                Title = "OpenCiv2 · Single player",
-                Width = 1200,
-                Height = 850,
-                MinWidth = 800,
-                MinHeight = 600,
-                Content = gameView
-            };
-            gameDesktop.MainWindow.Activated += (_, _) => Dispatcher.UIThread.Post(gameView.RestoreModalFocus, DispatcherPriority.Input);
-            gameDesktop.Exit += (_, _) => Stop();
-            timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(25) };
-            timer.Tick += (_, _) => { gameView.Tick(); Observe?.Invoke(gameView.Snapshot()); };
-            timer.Start();
+            StartSinglePlayerDesktop(gameDesktop, painter, selected is not null, startGame);
             base.OnFrameworkInitializationCompleted();
             return;
         }
@@ -379,6 +364,7 @@ public sealed class SeamApp : Application
 
     private void Stop()
     {
+        setupView?.Close();
         timer?.Stop();
         CurrentView?.StopServices();
         owner?.Dispose();

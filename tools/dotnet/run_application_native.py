@@ -186,7 +186,7 @@ def main():
                 checks.append({'name': name, 'exitCode': result.returncode, 'diagnostic': result.stderr.strip()})
                 candidate.unlink()
         snapshot = Path(directory) / 'state.json'
-        process = subprocess.Popen([*args.adapter, *options, '--observe', str(snapshot),
+        process = subprocess.Popen([*args.adapter, '--game', 'riverbend', *options, '--observe', str(snapshot),
                                     '--storage-directory', str(Path(directory) / 'storage'),
                                     '--renderer-settings', str(Path(directory) / 'renderer.json')], stdout=log, stderr=subprocess.STDOUT)
         driver = None
