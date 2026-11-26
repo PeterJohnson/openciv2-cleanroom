@@ -24,6 +24,9 @@ queue. The implementation plan's full M4 exit gates still apply.
 | Automation | Authored, generated and loaded desktop games host player-seat Lua tasks with heap-limited workers. Full-session production choices/events and the example policy are integrated, with pause/cancel, retained interactions and task replacement. The desktop replay file workflow now supports authored games and generated presets and ordinary loaded saves with frozen initialization inputs; an owner API also replays separately reconstructed scenario games. Bounded own-city/unit/map/status/notice and prepared city/advisor queries are integrated; private authored dialogs with text/defaults are integrated; graphical random/custom/premade setup is now captured through exact replies and explicit pattern-clock inputs; scenario and replacement recording plus remaining initial-Lua acceptance cases are open. Durable task restoration stays in M5; browser qualification is deferred. |
 | Desktop acceptance | Selected-content flat/cylindrical native input runs cover founding, city information, four human/AI rounds and saving. Graphical generated/premade setup, general save loading and owned-city worker/specialist/production management are integrated; 470-round cylindrical and flat retirement runs are verified, with isolated full-input replay on the flat run. New-scenario setup, remaining panels and other complete-game profiles remain open. Native integration, generated regression snapshots and structural save checks do not establish original-game equivalence. |
 
+The [acceptance audit](m4-acceptance.md) maps the explicit M4/G01/G04–G12 and
+initial Lua requirements to inspected code, concrete cases and remaining decisions.
+
 Continue from the newest increments below and the current source/coverage inventory.
 Keep P07's unnamed multiplayer Foreign Minister option explicitly deferred; do not
 infer it from `ShowHumanStarts`. Scenario `NoNewWonders`/`AllowManhattan` mapping and

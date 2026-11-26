@@ -500,6 +500,8 @@ integration/WASM execution and cross-platform qualification are
 deferred; this does not reduce the mechanics or AI scope below. The
 [desktop work record](m4-desktop.md) tracks delivered operations, remaining
 dependencies and acceptance evidence without claiming complete M4 from leaf tests.
+The [acceptance audit](m4-acceptance.md) maps the exit gates to current cases,
+refreshed native receipts and remaining contract/evidence work.
 
 Implement in dependency groups, with real parent/child integration in each:
 
