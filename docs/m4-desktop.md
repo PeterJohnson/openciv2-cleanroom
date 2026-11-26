@@ -9272,3 +9272,44 @@ changed; browser and cross-platform execution remain deferred.
 | --- | --- |
 | `m4-shared-session-native.json` | `769da0ba044a780cbb0f5efda89014e94f8ca1d4ca33160d70efa6bfc170983a` |
 | `m4-shared-session-identity.json` | `f79791be25a4899486a6e277a36cab153a44c119ada3f1bb31b04cb97b4c94f5` |
+
+## Connect ordinary unit orders to the shared session
+
+The shared session now admits eleven more commands through the actual gameplay
+services: Wait, Fortify, Sleep, Home, automation, terrain work, coordinate Goto,
+Skip, founding, pillage and disband. Ordinary orders require a selectable owned
+unit at the human input boundary; disband retains its separate admission for
+exhausted units. Admission runs again when queued execution begins.
+
+Work executes immediately and continues through the actual next-round reset and
+order pass. Goto stores the accepted destination before its first real movement;
+Skip runs negative-direction movement completion and focus. Founding owns the
+private name and city-window decisions, including provisional-city cancellation.
+Pillage and disband preserve their actual confirmation and nested lifecycle
+operations. A shared outcome tail retains the original typed command result
+through reports and stops play on defeat. Goto and pillage adapters now return
+reported presentation failures while retaining committed movement or terrain edits.
+
+Seven shared groups cover these paths, including off-city home recovery, preserved
+order fields, exhaustion admission, repeated-work rejection, remembered terrain,
+idle end-turn input, private replies and last-settler defeat with every report.
+Existing movement and pillage cases also verify failure propagation after applied
+effects. Expectations come from the repository contracts, not original-game captures.
+
+This checkpoint does not close M4. Transport/air and Goto City commands, remaining
+city/civilization commands, custom-value outcome/report binding, general observations
+and replay, desktop setup/load integration, generated human/AI games, the full
+acceptance families and initial Lua extensions remain open. P07's Foreign Minister
+option mapping remains deferred, as do browser and cross-platform work.
+
+Root/App formatting and verification passed. Both Release builds completed with
+zero warnings/errors. Native tests passed **2005/2007**, with the two existing
+platform/audio skips. All **1970 shared groups** passed across **229 coverage
+families**; compiled identity verified **978 inputs**. The 43-project graph,
+eight identity tests and three coverage tests passed. No Lua or widget behavior
+changed; browser and cross-platform execution remain deferred.
+
+| Receipt under `build/test-results/` | SHA-256 |
+| --- | --- |
+| `m4-shared-orders-native.json` | `c5b73c771ccca059b84fe2e436ef3cee1b270c775030a0b7064528288992c3a3` |
+| `m4-shared-orders-identity.json` | `ca83228c7dacff6a0a661dfafbf697d483fcc604126918fc799ac1e8d73980d6` |

@@ -255,6 +255,13 @@ lifetimes and failed autosave prefixes. See
 [SinglePlayerSessionCases.cs](../../tests/OpenCiv2.FoundationCases/SinglePlayerSessionCases.cs).
 Additional commands, general desktop wiring and generated-game acceptance remain open.
 
+The `single-player-session-orders` family binds [ordinary unit commands](../../src/OpenCiv2.Session/SinglePlayerSession.Units.cs)
+to the actual Core services and retained interactions. Cases cover order-field
+preservation, work across full round boundaries, Goto/Skip, private naming,
+pillage, disband credit and the last-settler defeat/report tail. See
+[SinglePlayerSessionOrderCases.cs](../../tests/OpenCiv2.FoundationCases/SinglePlayerSessionOrderCases.cs).
+General desktop integration, remaining commands and generated-game acceptance remain open.
+
 The `civilization-autosave-boundary` family covers [F04 autosave](../../src/OpenCiv2.Session/ClassicAutosave.cs)
 through the ordinary F06 writer. [Shared cases](../../tests/OpenCiv2.FoundationCases/AutosaveCases.cs)
 exercise rotation, byte names, local gating, failure prefixes, command ownership,

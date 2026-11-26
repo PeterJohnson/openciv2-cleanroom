@@ -139,6 +139,17 @@ public static partial class FoundationSuite
         Equal(false, op.Completed); Equal(false, f.Data.World.UnitMovementActive);
         Equal(1, f.Data.World.Paths.Owner); Equal(false, f.Data.Unit(0).Flags.GoalReached);
         Equal((byte)3, f.Data.Unit(0).MovesUsed); Throws<InvalidOperationException>(() => op.Resume());
+        var cosmetic = new OrderFixture(); cosmetic.Move.FailBlink = true;
+        var context = new OperationContext(cosmetic.Data.World, cosmetic.Data.Process, cosmetic.Move.Capture.Life.Random,
+            new(1, "order-failure"), new(new(1), new(1)), default, (_, _) => { }, () => { });
+        using var session = new UnitOrderOperation(cosmetic.Begin(), c => new((ulong)c),
+            _ => throw new InvalidOperationException("No visit"), _ => throw new InvalidOperationException("No intelligence"),
+            _ => throw new InvalidOperationException("No capture"), _ => throw new InvalidOperationException("No hut"));
+        OperationStep result;
+        do { result = session.Resume(context, new()); } while (result.Status == CommandStatus.Pending);
+        Equal(CommandStatus.Failed, result.Status); Equal("unit_order_presentation_failed", result.Code);
+        Equal(new MapPoint(20, 12), cosmetic.Data.Unit(0).Position); Equal(true, cosmetic.Data.Unit(0).Flags.GoalReached);
+        Equal(-1, cosmetic.Data.World.Paths.Owner); cosmetic.Move.Capture.Life.Random.RequireChoicesConsumed();
     }
 
     private static void OrdersPrivateSession()

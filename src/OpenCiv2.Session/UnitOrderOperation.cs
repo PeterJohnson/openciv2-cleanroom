@@ -36,7 +36,8 @@ public sealed class UnitOrderOperation(UnitOrderExecution.Operation operation, F
             { context.Publish(); return new(CommandStatus.Pending) { ReadyToContinue = true }; }
             var values = new OwnedList<NamedValue>([new("result", new CommandValue.Integer(operation.Result!.Value))]);
             context.Effect("unit-orders.completed", values);
-            return completed = new(Result: values);
+            return completed = operation.PresentationFailures.Count == 0 ? new(Result: values)
+                : new(CommandStatus.Failed, values, "unit_order_presentation_failed");
         }
         catch { faulted = true; operation.Dispose(); context.Publish(); throw; }
     }

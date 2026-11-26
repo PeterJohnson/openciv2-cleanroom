@@ -324,6 +324,16 @@ remain outer-host work; the existing Alder Valley profile is unchanged.
 The local command lane is independent of the authored projection flag, so the
 general session does not publish Alder Valley-specific choices or calculations.
 
+`SinglePlayerSession.Units` binds ordinary unit orders to the existing Core
+services and retained Session interactions. U04 selectable-actor admission guards
+ordinary orders; Disband retains P05's separate admission for exhausted units.
+Work and map-coordinate Goto begin their real execution immediately. Wait owns
+actual next-unit activation; Skip owns the negative-direction movement/completion
+path. Founding, pillage and disband retain private decisions. A common outcome
+tail preserves the command result while handling any resulting end condition.
+The unit presenter also supplies home/disband view ports. Goto and pillage adapters
+return reported presentation failures after preserving their committed effects.
+
 `BuildingMaintenance` owns C08's quote and ordered payment/forced-loss pass.
 The desktop city turn calls it through `CityHumanMaintenance` after research and
 actual pollution/meltdown. The wrapper tests the captured owner's current human

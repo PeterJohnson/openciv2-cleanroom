@@ -6906,6 +6906,46 @@
         "F04.single-player-session-failure-stop",
         "F04.single-player-session-retained-notices"
       ]
+    },
+    {
+      "id": "single-player-session-orders",
+      "contract": "P05/U04 player input admission and unit orders; W04 work/pillage; U03 Goto; C01 founding; V08 outcome tails",
+      "publicSurface": "SinglePlayerSession unit commands; PlayerMovementCommands.DefineSkip; SinglePlayerUnitExecutionPresentation order/disband ports; UnitOrderOperation/PillageCommandOperation failure results",
+      "review": "The shared host admits ordinary unit orders with U04 actor eligibility and reserves separate identity/phase-only admission for disband. Real services implement Wait, Fortify, Sleep, Home, automation, work, coordinate Goto, Skip, founding, pillage and disband. Retained report/outcome tails preserve the original typed result and close the game on actual defeat. Shared cases cover field preservation, off-city recovery, multi-round terrain completion, actual Goto movement, Skip completion, private naming/cancellation, pillage replies, exhausted-unit disband and last-settler defeat through all reports. Cosmetic Goto/pillage failure reports retain committed results. Transport/air operations, Goto City UI, remaining city/civilization commands, desktop binding, generated games and general custom-value outcome/replay binding remain open. Browser/cross-platform execution is deferred.",
+      "status": "partial",
+      "sources": [
+        "src/OpenCiv2.Session/PillageCommandOperation.cs",
+        "src/OpenCiv2.Session/PlayerMovementCommands.cs",
+        "src/OpenCiv2.Session/SinglePlayerSession.Units.cs",
+        "src/OpenCiv2.Session/SinglePlayerSession.cs",
+        "src/OpenCiv2.Session/SinglePlayerUnitExecutionPresentation.cs",
+        "src/OpenCiv2.Session/UnitOrderOperation.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.FoundationCases/PillageCommandCases.cs",
+        "tests/OpenCiv2.FoundationCases/SinglePlayerSessionOrderCases.cs",
+        "tests/OpenCiv2.FoundationCases/UnitOrderExecutionCases.cs"
+      ],
+      "sharedGroups": [
+        "C01.session-city-founding",
+        "U04.orders-ai-arrival",
+        "U04.orders-children",
+        "U04.orders-goto-arrival-refusal",
+        "U04.orders-movement-failure",
+        "U04.orders-private-session",
+        "U04.orders-retained-movement",
+        "U04.session-basic-orders",
+        "U04.session-disband-defeat",
+        "U04.session-goto-skip",
+        "U04.session-home-automation",
+        "W04.pillage-command-admission",
+        "W04.pillage-command-choices",
+        "W04.pillage-command-declaration",
+        "W04.pillage-command-retained-core",
+        "W04.pillage-command-session-failure",
+        "W04.session-pillage",
+        "W04.session-terrain-work"
+      ]
     }
   ]
 }

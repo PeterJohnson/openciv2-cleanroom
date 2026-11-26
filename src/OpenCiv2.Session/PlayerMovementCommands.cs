@@ -21,6 +21,7 @@ public sealed record PlayerMovementBinding(SinglePlayerMovement Movement, UnitFo
 public static class PlayerMovementCommands
 {
     public const string Move = "unit.move";
+    public const string Skip = "unit.skip";
     public static void Register(SessionRuntime runtime, Func<Func<OperationContext>, PlayerMovementBinding> bind) =>
         runtime.RegisterCommand(Define(bind));
 
@@ -30,9 +31,14 @@ public static class PlayerMovementCommands
             new([new("unit", ValueKind.Unit), new("result", ValueKind.Integer)])),
             (actor, request, world) => new(Validate(actor, request, world)), request => new Operation(request, bind));
 
+    public static CommandDefinition DefineSkip(Func<Func<OperationContext>, PlayerMovementBinding> bind) =>
+        new(new(1, Skip, "Finish this unit through ordinary movement completion.", AccessClass.Player,
+            new([new("unit", ValueKind.Unit)]), new([new("unit", ValueKind.Unit), new("result", ValueKind.Integer)])),
+            (actor, request, world) => new(Validate(actor, request, world, true)), request => new Operation(request, bind, true));
+
     private static UnitTarget Target(CommandRequest request) => ((CommandValue.Unit)CommandDescriptor.Value(request.Arguments, "unit")).Value;
     private static int Direction(CommandRequest request) => ((CommandValue.Integer)CommandDescriptor.Value(request.Arguments, "direction")).Value;
-    private static string? Validate(CommandActor actor, CommandRequest request, GameState world)
+    private static string? Validate(CommandActor actor, CommandRequest request, GameState world, bool skip = false)
     {
         if (LocalPlayCommands.ValidatePhase(actor, world) is { } phase)
         { return phase; }
@@ -40,10 +46,10 @@ public static class PlayerMovementCommands
         if (!world.Entities.Units.Live(unit.Slot) || world.Entities.Units.At(unit.Slot).Token != unit.Token
             || world.Entities.Units.At(unit.Slot).Owner != actor.Civilization)
         { return "unit_not_available"; }
-        return Direction(request) is < 0 or >= MapLimits.Directions ? "direction_not_available" : null;
+        return !skip && (Direction(request) is < 0 or >= MapLimits.Directions) ? "direction_not_available" : null;
     }
 
-    public sealed class Operation(CommandRequest request, Func<Func<OperationContext>, PlayerMovementBinding> bind) : IContinuation
+    public sealed class Operation(CommandRequest request, Func<Func<OperationContext>, PlayerMovementBinding> bind, bool skip = false) : IContinuation
     {
         private OperationContext? current;
         private PlayerMovementBinding? binding;
@@ -70,13 +76,13 @@ public static class PlayerMovementCommands
                 {
                     if (input.Kind is OperationInputKind.Cancel or OperationInputKind.Timeout)
                     { return completed = new(CommandStatus.Cancelled, Code: "cancelled"); }
-                    if (Validate(context.Actor, request, context.World) is { } error)
+                    if (Validate(context.Actor, request, context.World, skip) is { } error)
                     { return completed = new(CommandStatus.Failed, Code: error); }
                     binding = bind(Borrow);
-                    call = FormattableString.Invariant($"move/{context.Correlation.Session.Value}/{context.Correlation.Command.Value}");
+                    call = FormattableString.Invariant($"{(skip ? "skip" : "move")}/{context.Correlation.Session.Value}/{context.Correlation.Command.Value}");
                     context.World.Globals.ActiveUnit = Target(request).Slot;
                     context.World.MovementMode = MovementMode.MoveUnits;
-                    movement = binding.Movement.Dispatcher.Begin(Target(request).Slot, Direction(request), new(true, true), binding.Inputs, call);
+                    movement = binding.Movement.Dispatcher.Begin(Target(request).Slot, skip ? -1 : Direction(request), new(true, true), binding.Inputs, call);
                     child = new MovementOperation(movement, binding.Recipient, binding.Visit, binding.Intelligence, binding.Capture, binding.Hut);
                     input = new();
                 }

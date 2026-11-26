@@ -21,7 +21,7 @@ public sealed record SinglePlayerSessionPresentation(SinglePlayerGameplayPresent
 /// configured, inactive runtime. Registers commands, starts the client session and then pins
 /// the world. Setup/load and runtime disposal remain with the outer desktop owner.
 /// Recreate after replacing the world or installed rules. This is not a setup wizard.</summary>
-public sealed class SinglePlayerSession : IDisposable
+public sealed partial class SinglePlayerSession : IDisposable
 {
     public const string Advance = "turn.advance", EndTurn = "turn.end", Select = "unit.select";
     private readonly SessionRuntime runtime;
@@ -93,6 +93,7 @@ public sealed class SinglePlayerSession : IDisposable
                 }, true)));
         RegisterRoundCommand(Advance, false);
         RegisterRoundCommand(EndTurn, true);
+        RegisterUnitCommands(inputs, recipient, hall);
         runtime.EnableLocalPlay(authoredProjection: false);
         runtime.BeginClientSession(random, presentationRandom);
         rounds = new(runtime, Global, Gameplay, Civilization, Units, random, content.Starts, inputs, hall,

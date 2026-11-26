@@ -1,0 +1,157 @@
+using OpenCiv2.Base;
+using OpenCiv2.Contracts;
+using OpenCiv2.Core;
+using OpenCiv2.Core.State;
+using OpenCiv2.Core.Units;
+
+namespace OpenCiv2.Session;
+
+public sealed partial class SinglePlayerSession
+{
+    public const string Fortify = "unit.fortify", Sleep = "unit.sleep", Home = "unit.home", Wait = "unit.wait",
+        Automate = "unit.automate", Work = "unit.work", Goto = "unit.goto", Found = "city.found",
+        Pillage = "unit.pillage", Disband = "unit.disband";
+
+    private void RegisterUnitCommands(MovementDispatchInputs inputs, Func<int, ParticipantId> recipient, HallOfFame hall)
+    {
+        var world = runtime.World;
+        var rules = runtime.Process.Rules.Definitions;
+        var orders = new UnitPlayerOrders(world, rules, Gameplay.Stacks, presentation.Units);
+        var pillage = new PillageCommand(world, rules, Gameplay.Diplomacy.Attacks, Gameplay.Diplomacy.War, Units.Pillage);
+        var life = Gameplay.Lifecycle;
+        var disband = new UnitDisband(world, rules, Gameplay.Stacks, Gameplay.Production, life.Loss, life.Cities,
+            life.Elimination, life.Incidents, presentation.Units);
+        Register(Fortify, "Fortify the unit and spend its movement.", [], [new("unit", ValueKind.Unit)],
+            (context, request) => Immediate(() => OrderResult(context, Target(request), orders.Fortify(Target(request).Slot), "unit.fortifying")));
+        Register(Sleep, "Put the unit to sleep without spending movement.", [], [new("unit", ValueKind.Unit)],
+            (context, request) => Immediate(() => OrderResult(context, Target(request), orders.Sleep(Target(request).Slot), "unit.sleeping")));
+        Register(Home, "Set home at a city, or return toward a recovery location.", [], [new("unit", ValueKind.Unit)],
+            (context, request) => Immediate(() => OrderResult(context, Target(request), orders.Home(Target(request).Slot), "unit.home_changed")));
+        Register(Wait, "Wait without spending movement and activate the next unit.", [], [],
+            (context, _) => new UnitSelectionOperation(orders.Wait(Gameplay.Selection, presentation.View().Cursor, Call(context, "wait")),
+                recipient, presentation.Intelligence));
+        Register(Automate, "Begin settler automation without clearing its current orders.", [], [new("unit", ValueKind.Unit)],
+            (context, request) => Immediate(() =>
+            {
+                orders.BeginAutomation();
+                return UnitResult(context, Target(request), "unit.automation_requested");
+            }));
+        Register(Work, "Request terrain work using its order ID.", [new("job")], [new("unit", ValueKind.Unit)],
+            (context, request) => Immediate(() => Units.Work.Request(Target(request).Slot, (UnitOrder)Number(request, "job"))
+                ? UnitResult(context, Target(request), "unit.work_started") : new(CommandStatus.Failed, Code: "work_not_available")),
+            request => Number(request, "job") is < (int)UnitOrder.Fortress or > (int)UnitOrder.Airbase ? "work_not_available" : null);
+        Register(Goto, "Move toward an accepted map coordinate, beginning with one actual Goto step.",
+            [new("x"), new("y")], [new("result")], (context, request) =>
+            {
+                var target = Target(request);
+                ref var unit = ref world.Entities.Units.At(target.Slot);
+                // P01/U04 accepted-coordinate order: coordinates, full Goto, immediate execution.
+                // Preserve timer, task and automation; this is not the SetGoto helper.
+                unit.Destination = new(Number(request, "x"), Number(request, "y"));
+                unit.Orders = UnitOrder.GoTo;
+                return new UnitOrderOperation(Units.Orders.Begin(target.Slot, inputs, Call(context, "goto")), recipient,
+                    presentation.Visit, presentation.Intelligence, presentation.Capture, presentation.Hut);
+            }, request => world.Map.Geometry.InBounds(new(Number(request, "x"), Number(request, "y"))) ? null : "destination_not_available");
+        Register(Found, "Build or join a city with retained naming and city presentation.", [], [new("outcome", ValueKind.Text)],
+            (context, request) => new CityFoundingOperation(Units.Founding.BeginPlayer(Target(request).Slot, Call(context, "found")),
+                recipient, presentation.Capture, presentation.Intelligence));
+        Register(Pillage, "Choose an improvement to pillage, including diplomatic confirmation.", [], [new("outcome", ValueKind.Text)],
+            (_, request) => new PillageCommandOperation(pillage.Begin(Target(request).Slot), recipient));
+        Register(Disband, "Confirm unit disbanding, including city credit and civilization outcomes.", [], [new("disbanded", ValueKind.Boolean)],
+            (context, _) => new UnitDisbandOperation(disband.Begin(presentation.View().Cursor, Call(context, "disband")),
+                recipient, presentation.Intelligence), requiresSelectable: false);
+
+        var skip = PlayerMovementCommands.DefineSkip(_ => new(Gameplay.Movement, Gameplay.Focus, inputs,
+            () => presentation.View().Cursor, hall, recipient, presentation.Visit, presentation.Intelligence, presentation.Capture, presentation.Hut));
+        runtime.RegisterCommand(skip with
+        {
+            Admit = (actor, request, _) => new(UnitOrderAdmission(actor, request)),
+            Execute = request => new Scoped(this, context => UnitOrderAdmission(context.Actor, request), _ => skip.Execute(request), true)
+        });
+
+        void Register(string name, string help, ValueSchema[] arguments, ValueSchema[] result,
+            Func<OperationContext, CommandRequest, IContinuation> create, Func<CommandRequest, string?>? validate = null,
+            bool requiresSelectable = true)
+        {
+            string? Check(CommandActor actor, CommandRequest request) =>
+                (requiresSelectable ? UnitOrderAdmission(actor, request) : SelectionAdmission(actor, request)) ?? validate?.Invoke(request);
+            runtime.RegisterCommand(new(new(1, name, help, AccessClass.Player,
+                new([new("unit", ValueKind.Unit), .. arguments]), new(result)),
+                (actor, request, _) => new(Check(actor, request)), request => new Scoped(this,
+                    context => Check(context.Actor, request), context =>
+                    {
+                        world.Globals.ActiveUnit = Target(request).Slot;
+                        world.MovementMode = MovementMode.MoveUnits;
+                        return new UnitActionTail(create(context, request), hall);
+                    }, true)));
+        }
+    }
+
+    // U04's active-unit input boundary admits ordinary orders only for a selectable actor.
+    // Disband and Activate retain their separate P05 admission, including exhausted units.
+    private string? UnitOrderAdmission(CommandActor actor, CommandRequest request) => SelectionAdmission(actor, request)
+        ?? (UnitActivation.Selectable(runtime.World, runtime.Process.Rules.Definitions, Target(request).Slot.Value) ? null : "unit_not_selectable");
+
+    private static int Number(CommandRequest request, string name) => ((CommandValue.Integer)CommandDescriptor.Value(request.Arguments, name)).Value;
+    private static string Call(OperationContext context, string action) =>
+        FormattableString.Invariant($"{action}/{context.Correlation.Session.Value}/{context.Correlation.Command.Value}");
+    private static IContinuation Immediate(Func<OperationStep> execute) => new ImmediateUnitAction(execute);
+    private sealed class ImmediateUnitAction(Func<OperationStep> execute) : IContinuation
+    {
+        private OperationStep? completed;
+        public OperationStep Resume(OperationContext context, OperationInput input) => completed ??= execute();
+    }
+    private static OperationStep UnitResult(OperationContext context, UnitTarget target, string effect)
+    {
+        var values = new OwnedList<NamedValue>([new("unit", new CommandValue.Unit(target))]);
+        context.Effect(effect, values);
+        return new(Result: values);
+    }
+    private static OperationStep OrderResult(OperationContext context, UnitTarget target, UnitPlayerOrderResult result, string effect)
+    {
+        if (!result.Accepted)
+        { return new(CommandStatus.Failed, Code: result.Refusal == UnitOrderRefusal.CaravanHome ? "caravan_home_fixed" : "order_not_available"); }
+        var step = UnitResult(context, target, effect);
+        return result.PresentationFailures.Count == 0 ? step : step with { Status = CommandStatus.Failed, Code = "unit_order_presentation_failed" };
+    }
+
+    // Commands can remove the final unit or reach another end condition. Complete the actual
+    // outcome before releasing the command, preserving the original command's typed result.
+    private sealed class UnitActionTail(IContinuation action, HallOfFame hall) : IContinuation
+    {
+        private OperationStep? actionResult, completed;
+        private PendingOutcomeOperation? outcome;
+        public OperationStep Resume(OperationContext context, OperationInput input)
+        {
+            if (completed is not null)
+            { return completed; }
+            if (actionResult is null)
+            {
+                var step = action.Resume(context, input);
+                if (!step.Status.Terminal())
+                { return step; }
+                actionResult = step;
+                action.Dispose();
+                input = new();
+                if (context.World.PendingEndReason != EndReason.None)
+                { outcome = new(hall); }
+            }
+            if (outcome is not null)
+            {
+                var step = outcome.Resume(context, input);
+                if (!step.Status.Terminal())
+                { return step; }
+                if (step.Status == CommandStatus.Failed && actionResult.Status != CommandStatus.Failed)
+                { actionResult = actionResult with { Status = CommandStatus.Failed, Code = step.Code }; }
+                if (outcome.Quit)
+                {
+                    context.World.PlayerPhaseActive = context.World.TurnLoopActive = false;
+                    context.Effect("game.closed", OwnedList<NamedValue>.Empty);
+                }
+            }
+            context.Publish();
+            return completed = actionResult;
+        }
+        public void Dispose() { action.Dispose(); outcome?.Dispose(); }
+    }
+}

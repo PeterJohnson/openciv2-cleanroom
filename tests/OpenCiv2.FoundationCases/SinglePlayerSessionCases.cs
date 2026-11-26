@@ -2,6 +2,7 @@ using OpenCiv2.Base;
 using OpenCiv2.Base.Randomness;
 using OpenCiv2.Contracts;
 using OpenCiv2.Core;
+using OpenCiv2.Core.City;
 using OpenCiv2.Core.Rules;
 using OpenCiv2.Core.State;
 using OpenCiv2.Core.Units;
@@ -24,9 +25,10 @@ public static partial class FoundationSuite
         public List<CityTarget> CompletedCities { get; } = [];
         public SinglePlayerGameplayPresentation Presentation { get; private set; } = null!;
         public int TimerStops;
+        public List<CaptureCityVisit> CityVisits { get; } = [];
         public bool FailSave;
         public GameState World => Runtime.World;
-        public PlaySessionFixture((int Round, int Owner)[]? upkeeps = null)
+        public PlaySessionFixture((int Round, int Owner)[]? upkeeps = null, Action<CityPassFixture>? prepare = null)
         {
             List<Choice> choices = [];
             foreach (var (round, owner) in upkeeps ?? [(0, 2)])
@@ -56,6 +58,8 @@ public static partial class FoundationSuite
                 foreach (ref byte policy in w.Civilizations[owner].ContinentPolicy) { policy = 5; }
             }
             F.Data.AddUnit(0, 1, 4, new(8, 8));
+            w.UnitTotals[1] = 1; w.Civilizations[1].UnitsActive[4] = 1; w.Civilizations[1].MilitaryCount = 1;
+            prepare?.Invoke(F);
             var text = new ClassicTextInput(); text.Files["scenario/CITY.TXT"] = "@BARBARIANS\n1\nPay the ransom\n";
             Session = new(Runtime, F.Game.F.Life.Random, new(3, "play"), F.Game.Content, F.Game.F.F.Inputs,
                 new ClassicRansomText(text.Reader()), current =>
@@ -70,7 +74,12 @@ public static partial class FoundationSuite
                         Presentation.Turns.Rounds(() => { }, Views.Add, _ => { }, () => { }, _ => { }, () => ++TimerStops),
                         () => new(new(8, 8), null), _ => throw new InvalidOperationException("Unexpected visit"),
                         _ => throw new InvalidOperationException("Unexpected intelligence"),
-                        _ => throw new InvalidOperationException("Unexpected capture"), _ => throw new InvalidOperationException("Unexpected hut"));
+                        visit =>
+                        {
+                            CityVisits.Add(visit);
+                            return new("City: " + visit.Name, new((ulong)visit.Owner), new CommandValue.City(visit.City), new([0]))
+                            { Options = new([new(0, "Close city")]) };
+                        }, _ => throw new InvalidOperationException("Unexpected hut"));
                 }, c => new((ulong)c), new BufferedPreferenceWriter(), new(), new(new BufferedHallStorage()), 0, "play");
             Player = SessionClient(Runtime); Other = SessionClient(Runtime, 2);
         }

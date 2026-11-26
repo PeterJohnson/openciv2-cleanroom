@@ -73,6 +73,14 @@ replies, stale unit/seat rejection and autosave failure with a committed upkeep
 prefix. The world pin and borrowed context have explicit lifetimes. These cases
 do not qualify generated maps or general desktop view/command acceptance.
 
+Shared unit-command cases add Wait/Fortify/Sleep, off-city Home, automation,
+terrain work across a real round reset, accepted-coordinate Goto and Skip. Actual
+founding retains private naming and city-window replies, pillage retains its
+improvement choice, and disband retains confirmation, shield credit and last-settler
+defeat through the real report tail. Adapter failure cases preserve applied
+movement/pillage while returning a failed command. General custom-value outcome
+binding, remaining commands and desktop/generated-game acceptance remain open.
+
 P07 embassy cases execute actual A08 appraisal, preserving directed stored
 attitudes, nuclear/incident/mercenary effects, aggression-counter boundaries,
 retained declarations and reached government changes. Immutable report facts

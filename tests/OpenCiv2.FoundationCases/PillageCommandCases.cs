@@ -142,6 +142,14 @@ public static partial class FoundationSuite
         Equal((byte)0, invalid.Data.Unit(0).MovesUsed);
         var cosmetic = new PillageFixture { FailRedraw = true }; cosmetic.Features(MapFeatures.Mine);
         using var draw = PlayerPillage(cosmetic).Begin(new(0)); draw.Resume(); Equal(PillageOutcome.Applied, draw.Result); Equal(1, draw.PresentationFailures.Count);
+        var reported = new PillageFixture { FailRedraw = true }; reported.Features(MapFeatures.Mine);
+        var reportContext = new OperationContext(reported.World, reported.Data.Process, WarRandom(), new(1, "pillage-failure"),
+            new(new(1), new(1)), default, (_, _) => { }, () => { });
+        using var presentation = new PillageCommandOperation(PlayerPillage(reported).Begin(new(0)), c => new((ulong)c));
+        var failed = presentation.Resume(reportContext, new());
+        Equal(CommandStatus.Failed, failed.Status); Equal("pillage_presentation_failed", failed.Code);
+        Equal(new CommandValue.Text("Applied"), failed.Result!.Single().Value);
+        Equal(false, reported.World.Map.TileAt(reported.Point).Features.HasFlag(MapFeatures.Mine));
         var abandoned = new PillageFixture(); abandoned.Features(MapFeatures.Mine | MapFeatures.Road);
         var disposed = PlayerPillage(abandoned).Begin(new(0)); disposed.Resume(); disposed.Dispose();
         Throws<ObjectDisposedException>(() => disposed.Resume(0)); Equal((byte)0, abandoned.Data.Unit(0).MovesUsed);

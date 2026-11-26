@@ -13,11 +13,15 @@ namespace OpenCiv2.Session;
 public sealed class SinglePlayerUnitExecutionPresentation(Func<OperationContext> current, Func<int> viewer,
     Func<CitySlot?> selectedCity, Action focusInput, Action<CitySlot> closeCity) :
     ITerrainWorkEffects, ICityFoundingEffects, IBarbarianOrderEffects, IBarbarianRansomEffects,
-    ISettlerPopulationEffects, IHumanMovementPhaseEffects
+    ISettlerPopulationEffects, IHumanMovementPhaseEffects, IUnitPlayerOrderEffects, IDisbandEffects
 {
     private OperationContext Current => current();
     public SinglePlayerUnitExecutionEffects Effects => new(this, this, this, this, this, this, Publish);
     public CitySlot? CityToRefresh => selectedCity();
+    public CitySlot? DisplayedCity => selectedCity();
+    public void RefreshHome(CitySlot? city) => Publish();
+    public void RedrawArea(MapPoint point, int observer) => Publish();
+    public void RedrawMaps(int observer) => Publish();
     public void Publish() => Current.Publish();
     public void Redraw(MapPoint point) => Publish();
     public void Redraw(MapPoint point, int radius) => Publish();
