@@ -69,7 +69,7 @@ public sealed partial class SinglePlayerGame
                     return presentation with
                     {
                         Civilization = presentation.Civilization with
-                        { Autosave = (context, civilization) => ClassicAutosave.Run(context, files, services.Autosave.Services, civilization) }
+                        { Autosave = (context, civilization) => ClassicAutosave.Run(context, files, services.Autosave, civilization) }
                     };
                 }, Recipient, services.Preferences, new(), services.Hall,
                 process.OrdinaryPreferences.AcceleratedStart, call + "/play", gameplay =>

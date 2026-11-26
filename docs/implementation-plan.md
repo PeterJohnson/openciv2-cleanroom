@@ -541,6 +541,11 @@ audit and replays from isolated initialization/storage to identical save bytes.
 The human policy is deliberately passive; these runs qualify that retirement path,
 not all AI/outcome/custom-rule paths. See the desktop work record for the traversal
 and replay-budget repairs they exposed and the remaining acceptance requirements.
+Authored loaded-game fixtures now also qualify human/rival spaceship arrival,
+Continue/End choices and isolated replay through native controls. Shared full-owner
+cases add scaled custom flight timing and Hall output failure. They exposed and
+fixed loaded autosaves escaping the selected output root. These are near-outcome
+integrations, not complete from-start spaceship games.
 
 ### Initial Lua automation slice
 

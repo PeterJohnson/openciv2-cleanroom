@@ -1,6 +1,13 @@
 using System.Text.Json;
 using OpenCiv2.FoundationCases;
 
+if (args is ["--desktop-spaceship", string shipSource, string shipOutput, string shipOwner] && shipOwner is "human" or "rival")
+{
+    using var output = new FileStream(shipOutput, FileMode.CreateNew);
+    output.Write(FoundationSuite.DesktopSpaceshipGame(File.ReadAllBytes(shipSource), shipOwner == "rival"));
+    return 0;
+}
+
 if (args is ["--desktop-city-management", string citySource, string cityOutput])
 {
     using var output = new FileStream(cityOutput, FileMode.CreateNew);

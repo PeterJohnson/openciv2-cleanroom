@@ -15,6 +15,18 @@ public sealed record LocalAutosaveTarget(string Directory, ClassicAutosaveServic
 public static class ClassicAutosave
 {
     public static void Run(OperationContext context, ClassicFileState files, ClassicAutosaveServices services, int civilization)
+        => Run(context, files, services, civilization, null);
+
+    /// <summary>Owned hosts select an output directory independently of loaded content.
+    /// Keep the content workspace intact and restore the output provider to that root.</summary>
+    public static void Run(OperationContext context, ClassicFileState files, LocalAutosaveTarget target, int civilization)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(target.Directory);
+        Run(context, files, target.Services, civilization, target.Directory);
+    }
+
+    private static void Run(OperationContext context, ClassicFileState files, ClassicAutosaveServices services,
+        int civilization, string? outputDirectory)
     {
         var world = context.World;
         if (!world.Globals.GameOptions.Autosave)
@@ -25,12 +37,13 @@ public static class ClassicAutosave
 
         void Directory(string path)
         {
-            files.Text.Working = path;
+            if (outputDirectory is null)
+            { files.Text.Working = path; }
             services.ChangeDirectory(path);
         }
         try
         {
-            Directory(files.ScenarioDirectory);
+            Directory(outputDirectory ?? files.ScenarioDirectory);
             if (civilization != world.Multiplayer.LocalHuman)
             { return; }
             files.Extension = ClassicGameFiles.SelectExtension(false, world.Globals.Multiplayer, files.Extension);
@@ -46,6 +59,6 @@ public static class ClassicAutosave
             _ = ClassicGameFiles.SaveUpkeep(context, files, current, services.Storage);
         }
         finally
-        { Directory(files.Text.Home); }
+        { Directory(outputDirectory ?? files.Text.Home); }
     }
 }

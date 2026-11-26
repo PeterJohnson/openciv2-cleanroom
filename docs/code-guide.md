@@ -359,6 +359,12 @@ save admission; a failed/cancelled initializer cannot advance gameplay. Imported
 resume fields control F04's skip-upkeep branch. Classic saves receive an explicit
 fresh RNG stream without requiring extra file metadata.
 
+Both full owners pass `LocalAutosaveTarget` to `ClassicAutosave`: the chosen output
+directory is independent of the loaded save and home text directories. Autosave
+rotation, writing and subsequent Hall/preference I/O remain in that output root;
+the content workspace stays intact. The lower-level classic-services overload
+retains its scenario/home directory sequence for explicit format-adapter callers.
+
 The generated presentation factory receives a deferred provider for the completed
 gameplay graph. `SinglePlayerWindows` uses it on the operation lane for actual
 P06 city preparation and P07 embassy appraisal. Founding/capture/hut and explicit

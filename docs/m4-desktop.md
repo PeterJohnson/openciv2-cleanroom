@@ -20,7 +20,7 @@ queue. The implementation plan's full M4 exit gates still apply.
 | City, civilization and turn economy | `SinglePlayerGameplay`, `SinglePlayerCityTurns`, `SinglePlayerCivilizationTurns` and `GlobalTurn` compose the actual economy, production, research, government, diplomacy and outcome children. Generated human/AI rounds and settled/autosave output run through `SinglePlayerSession`. Generated cylindrical and flat passive-human/AI games reach scheduled retirement in 2020; the flat run also replays all inputs and saves from isolated resources. Broader full-game and G01/G04–G12 custom-rule/failure qualification remain open; service coverage is not proof of every gameplay combination. |
 | Unit, world and civilization interactions | The generated session uses actual movement, combat, lifecycle, missions, transport, work, contact and event children with retained player decisions. Native controls expose ordinary commands and city windows. Current gameplay display consumers resolve installed/custom civilization names. Complete graphical interaction/report coverage and full-game combinations remain open. |
 | Classic AI | The session's civilization and unit passes use the implemented A01–A08 policies with real children. Generated human/AI runs exercise the joined scheduler. Cylindrical and flat 470-round native generated games reach scheduled retirement; the flat game also passes compact audited replay. Other long/full games, complete snapshots and outstanding integration/failure variants remain required; do not replace policies or infer compatibility from successful short runs. |
-| Outcomes | Score, retirement, history, Hall and spaceship/end-game services are joined to the session. Generated cylindrical and flat human/AI games reach scheduled retirement with history, score, rating and Hall reports. Other complete outcome paths and required failure variants remain open. |
+| Outcomes | Score, retirement, history, Hall and spaceship/end-game services are joined to the session. Generated cylindrical and flat human/AI games reach scheduled retirement with history, score, rating and Hall reports. Authored loaded fixtures now cover human/rival spaceship arrival, Continue/End and isolated replay through native controls; shared full-owner cases add custom flight timing and Hall failure. Other complete outcome paths and required failure variants remain open. |
 | Automation | Authored, generated and loaded desktop games host player-seat Lua tasks with heap-limited workers. Full-session production choices/events and the example policy are integrated, with pause/cancel, retained interactions and task replacement. The desktop replay file workflow now supports authored games and generated presets and ordinary loaded saves with frozen initialization inputs; an owner API also replays separately reconstructed scenario games. Bounded own-city/unit/map/status/notice and prepared city/advisor queries are integrated; private authored dialogs with text/defaults are integrated; graphical random/custom/premade setup is now captured through exact replies and explicit pattern-clock inputs; scenario and replacement recording plus remaining initial-Lua acceptance cases are open. Durable task restoration stays in M5; browser qualification is deferred. |
 | Desktop acceptance | Selected-content flat/cylindrical native input runs cover founding, city information, four human/AI rounds and saving. Graphical generated/premade setup, general save loading and owned-city worker/specialist/production management are integrated; 470-round cylindrical and flat retirement runs are verified, with isolated full-input replay on the flat run. New-scenario setup, remaining panels and other complete-game profiles remain open. Native integration, generated regression snapshots and structural save checks do not establish original-game equivalence. |
 
@@ -10996,3 +10996,81 @@ Evidence under `build/test-results/`:
 | `m4-replay-runs-load.json` | `0e50f61bde6deff27b1103484cd5ead478128a18a700b0d964e21518cd9580cd` |
 | `m4-replay-runs-lua-native.json` | `403733e3f9de642931d840ae4cc362833c36ce4cf38263b76b48f882970479a0` |
 | `m4-replay-runs-lua-browser.json` | `4c47d02544fbd22ced20c9d952ef6a3e4b6fbffb376f415ff075931c619239f3` |
+
+
+## Loaded spaceship outcomes and autosave output isolation
+
+Two new G12 groups run authored ordinary saves through the full F06-loaded owner,
+with actual F04 scheduling, classic AI and gameplay children. Human ships begin
+ready to launch in 1970; rival ships begin in flight and arrive in 1971. The
+fixture retains the generated map, cities, units and opponents. This is controlled
+near-outcome integration evidence, not an original-game observation or a complete
+from-start spaceship game.
+
+Shared cases decline then retry a human launch, verify exactly one launch effect,
+and run until the actual arrival. Standard paradigm 75 arrives in 1985; custom
+scaled paradigm 151 arrives in 2001. Human and rival outcomes show the appropriate
+Alpha Centauri text followed by history, score, rating, Hall and Keep playing.
+Continue runs another full round without repeating arrival or ending effects;
+End stops the owner. A failing Hall storage case retains the arrival/outcome flags
+and returns `hall_output_failed`. Every case replays on a separately reconstructed
+owner and compares launch and final save bytes.
+
+The first native human run reached the ending but could not export its recording:
+loaded autosaves changed the output provider to the selected content directory,
+invalidating replay storage. `LocalAutosaveTarget.Directory` was supplied but
+unused by the loaded owner. Both full owners now pass that target to
+`ClassicAutosave`, keeping rotation, writes and subsequent Hall/preference I/O in
+the selected output root while preserving the content workspace. The existing
+lower-level classic-services overload retains its explicit scenario/home sequence.
+Tests assert the full owner's directory calls and workspace preservation on
+successful and failed output. Autosave timing, names, rotation and saved gameplay
+state retain their contracts.
+
+Native X11 input now covers all four spaceship choices: human End (**24 checks**),
+human Continue (**25**), rival End (**8**) and rival Continue (**9**). Human runs
+exercise the actual launch selector, report and confirmation. All runs show the
+ordered ending reports and save; continued games complete another real round.
+The immediate rival ending stops before resumed human upkeep, so correctly has no
+autosave; all other runs produce one in the configured storage root. Hall output
+uses that same root. Inspected ending screenshots show the human Hall report and
+the rival Keep playing choices.
+
+Each capsule replays without Lua after original content/save/storage paths have
+been moved away, yielding identical final save bytes and no recreated source
+paths. An additional audit verifies current compiled/artifact/tool identities,
+receipt/capsule/save hashes and actual CLI structural validation for all four
+saves. Rule-dependent and original-game compatibility checks remain unavailable
+in that structural validator. A generated four-round native replay regression
+also passes **10 checks**.
+
+All **2,076 foundation groups** pass with **1,029 compiled inputs** verified.
+Native tests pass **2,111/2,113**, with the existing isolated-audio and Windows
+sharing skips. Root, Desktop.Automation and Automation builds pass with no
+warnings/errors; root and affected optional formatting checks pass. The project
+and coverage checks retain **43 projects** and **244 families**. Native worker
+framing/instruction/heap checks pass. All **22 shared Lua groups** and production
+outcomes match native and Chromium 145.0.7632.6, and all six Lua evidence tests
+pass. That required browser regression uses the cached SDK overlay and retains
+the optional wasm-tools warning; it does not qualify M4 browser delivery.
+
+M4 remains active for desktop. These cases close specific G12/custom-rule/failure
+integrations, not the remaining broader full-game, controls and initial-Lua
+acceptance. The recorded contract/evidence gaps retain their scopes, including
+the explicitly deferred P07 multiplayer-option question.
+
+Evidence under `build/test-results/`:
+
+| Artifact | SHA-256 |
+| --- | --- |
+| `m4-spaceship-native.json` | `72888bf8b14031b310ecdd489f028615f670c4c65fc8767f2500358da340c2e4` |
+| `m4-spaceship-identity.json` | `9e5e0f1fc8851d476a88728be93c018eaf39200e21786eacb2d3a69743dc835d` |
+| `m4-spaceship-human-end.json.failure.json` | `2d2b9f7bdd8fb9b60a4558c07bd2e1aa79dacb33c02f4d0532282ce40c6d86c6` |
+| `m4-spaceship-human-end-fixed.json` | `247c7f26e5043535e1873675865a98fc6c66f991de7dc0053e2ca36e98030761` |
+| `m4-spaceship-human-continue.json` | `dbf747596d4066794a45d98dafc78bef90546c6c04e18a15cd8b08cd3554ade3` |
+| `m4-spaceship-rival-end.json` | `ee0e8a02644eb614d42d975eaad3ddf9e4b5545b7b78e8dbd31b3b4ad22c4de6` |
+| `m4-spaceship-rival-continue.json` | `3de6bf19af4ee35d97ed3ffa83e017670d44613dde1c03a9fb8a08d062b232ce` |
+| `m4-spaceship-audit.json` | `c3b190741f38047753a53ea85acf7f51b96aa4c6100a6405063eeb225a8ef8be` |
+| `m4-spaceship-generated-regression.json` | `0202d4a4634fd078dc2b2aec6b44e97f6ff9b30ead5cb87d3f657c22f8b6cb71` |
+| `m4-spaceship-lua-native.json` | `a955c3826e79bcac996631c958c305d8edfc7c622c86d1b126b6e68e7ba15b9d` |
+| `m4-spaceship-lua-browser.json` | `031eef50244437777b8e44d58d41488edbedcf1bf973580f2386ed7cdc38a11d` |

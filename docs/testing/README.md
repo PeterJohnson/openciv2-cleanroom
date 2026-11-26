@@ -6,6 +6,23 @@ and the browser host. Native I/O/API boundary tests are in `OpenCiv2.Base.Tests`
 Optional Lua/SQLite and the X02 adapter have separate test hosts. See
 [implementation coverage](coverage.md) for admitted APIs and exclusions.
 
+`SinglePlayerSpaceshipCases` loads authored ordinary saves through the full owner:
+launch decline/retry, standard and scaled custom flight timing, human/rival arrival,
+ordered ending reports, Continue/End, Hall output failure and exact saved-byte
+replay. `FoundationProbe --desktop-spaceship INPUT OUTPUT human|rival` prepares
+the corresponding native fixture from a generated save, retaining its world and
+opponents. The human ship is ready to launch in 1970; the rival ship is already
+in flight and due in 1971. These are near-outcome integration inputs, not original
+captures or complete from-start spaceship games.
+`run_single_player_automation.py --spaceship human|rival --record-replay` exercises
+the actual desktop controls and isolated loaded replay; add
+`--continue-after-outcome` to play another round after the ending. The selected Lua
+task remains idle in these manual-input cases. Use the existing Xvfb wrapper,
+content/save/probe/output and optional desktop automation adapter arguments.
+The driver verifies that Hall output and eligible autosaves use the selected
+storage root. An immediate rival ending precedes resumed human upkeep and has no
+autosave; continuing that game reaches the ordinary autosave boundary.
+
 The unified local gameplay factory is exercised through actual movement contact,
 recursive scenario creation/contact/Library grants, capture and automatic AI
 production. Its content and presentation fixtures do not replace gameplay

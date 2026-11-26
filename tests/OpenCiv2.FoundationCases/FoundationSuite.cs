@@ -915,6 +915,8 @@ public static partial class FoundationSuite
         ("G04.owner-replay-compact-view", SinglePlayerReplayCompactHostView),
         ("G04.owner-replay-compact-audit", SinglePlayerReplayCompactAudit),
         ("G04.owner-replay-run-codec", SinglePlayerReplayRunCodec),
+        ("G12.loaded-owner-spaceship-outcomes", LoadedOwnerSpaceshipOutcomes),
+        ("G12.loaded-owner-spaceship-hall-failure", LoadedOwnerSpaceshipHallFailure),
         ("F05.premade-owner-start-play", PremadeOwnerStartsAndPlay),
         ("F05.premade-owner-failure-choices", PremadeOwnerFailureAndChoices),
         ("F05.generated-owner-candidate-isolation", GeneratedOwnerCandidateIsolation),

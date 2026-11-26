@@ -72,6 +72,17 @@ public static partial class FoundationSuite
 
     private static void AutosaveGatesAndDirectoryScope()
     {
+        // Owned desktop output is distinct from immutable home/scenario content.
+        foreach (bool write in new[] { false, true })
+        {
+            using var owned = new AutosaveFixture();
+            owned.F.Files.Text.Working = "C:\\selected-content";
+            owned.F.OpenOk = write;
+            ClassicAutosave.Run(owned.Context, owned.F.Files, new LocalAutosaveTarget("C:\\output", owned.Services), 2);
+            Equal("C:\\selected-content", owned.F.Files.Text.Working);
+            Sequence(new[] { "cd:C:\\output", "cd:C:\\output" }, owned.F.Trace.Where(value => value.StartsWith("cd:", StringComparison.Ordinal)));
+            Equal("Ca_Auto.SAV", owned.F.Files.OpenedPath);
+        }
         using var a = new AutosaveFixture(); var f = a.F;
         f.Files.OpenedPath = "unchanged"; f.Files.Extension = ".SCN";
         a.Services = a.Services with { Label = () => throw new Exception("Nonlocal helper must not read label") };
