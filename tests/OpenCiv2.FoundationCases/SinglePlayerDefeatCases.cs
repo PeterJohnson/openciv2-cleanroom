@@ -29,6 +29,8 @@ public static partial class FoundationSuite
                 {
                     int other = index == human ? rival : human;
                     civ.Treaties[other].Contact = civ.Treaties[other].War = civ.Treaties[other].Vendetta = true;
+                    // A04 also tests attitude before attacking a human garrison.
+                    civ.Attitude[other] = 100;
                 }
                 return StateConversion.PreserveOpaque(StateConversion.ToStored(civ), stored);
             })),
@@ -62,7 +64,8 @@ public static partial class FoundationSuite
                 while (step.Interaction is { } interaction && !step.Status.Terminal())
                 {
                     headings.Add(interaction.Spec.Prompt.Split('\n')[0]);
-                    step = ReplyOwnedOutcome(game, step, interaction.Spec.DefaultChoice ?? interaction.Spec.Choices[0]);
+                    step = ReplyOwnedOutcome(game, step, interaction.Spec.Prompt.StartsWith("Receive an emissary", StringComparison.Ordinal)
+                        ? 1 : interaction.Spec.DefaultChoice ?? interaction.Spec.Choices[0]);
                 }
                 Equal(CommandStatus.Completed, step.Status);
                 handled += step.Committed.Count(effect => effect.Name == "game.outcome.handled");

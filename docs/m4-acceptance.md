@@ -18,7 +18,7 @@ an independent original-game observation.
 
 | Plan requirement | Actual composition inspected | Evidence and remaining qualification |
 | --- | --- | --- |
-| 1. F05 setup, W02 generation, V01 placement/compensation | `SinglePlayerGame.StartGenerated`/`StartNew`, `GeneratedInitialization`, `WorldEntry`, `StartingSiteSearch`; desktop `GeneratedGameOptions` and `GeneratedGameSetup` | Presets, size/retry boundaries, custom parameters, both topologies, retained maps, acceleration and fresh-world isolation have shared cases and native setup runs. F05 now specifies an absent research target (`−1`) before creation/compensation; the implementation correction and regression validation remain below. W02's original-target evidence gap remains explicit. |
+| 1. F05 setup, W02 generation, V01 placement/compensation | `SinglePlayerGame.StartGenerated`/`StartNew`, `GeneratedInitialization`, `WorldEntry`, `StartingSiteSearch`; desktop `GeneratedGameOptions` and `GeneratedGameSetup` | Presets, size/retry boundaries, custom parameters, both topologies, retained maps, acceleration and fresh-world isolation have shared cases and native setup runs. F05 now initializes an absent research target (`−1`) before creation/compensation; all-slot reset and actual first-grant regression cases cover the clarified contract. W02's original-target evidence gap remains explicit. |
 | 2. City/civilization/global economy and F04 | `SinglePlayerSession` constructs `SinglePlayerGameplay`, `SinglePlayerCityTurns`, `SinglePlayerCivilizationTurns` and `GlobalTurn`; `SinglePlayerRoundHost` schedules them | Actual city passes include both recalculations, food/support, production, research, mood, upkeep and pollution. Shared cases cover private decisions, removed cities, scan order and failures. Complete native retirement runs exercise the joined human/AI scheduler. The G04 review below records turn ordering, retained-state observations and failure coverage. |
 | 3. Movement, combat, capture, lifecycle, diplomacy, missions and world mechanics | `SinglePlayerGameplay` constructs shared research/diplomacy/lifecycle/combat/mission/movement services; `SinglePlayerUnitExecution` adds actual orders, work, huts, barbarians and tactical callers | The G05–G10 rows identify real integration cases. Recent full-owner/native cases add conquest, AI defeat and both nuclear delivery routes. Do not interpret those encounters as complete from-start war games or qualification of all event/failure combinations. |
 | 4. Classic A01–A08 policies and advice | Actual `UnitTactics`, `AutomatedOrders`, `AiUnitPasses`, city production and government/research/diplomacy policies are constructed on the shared graph | Controlled policy cases retain scan/tie/random laws and state changes; generated rounds and full games use those policies. `C06.session-advice-automation` covers actual production advice and human automation admission. The G11 policy/variant case review is recorded below. The G04 observation review and remaining desktop acceptance work are recorded below. |
@@ -32,7 +32,7 @@ not establish absence of an economy integration case.
 
 | Family and required joins | Concrete inspected cases | Review disposition and scope |
 | --- | --- | --- |
-| G01: setup → generation/path/regions → starts; second game | [WorldSetupCases](../tests/OpenCiv2.FoundationCases/WorldSetupCases.cs), [WorldEntryCases](../tests/OpenCiv2.FoundationCases/WorldEntryCases.cs), [GeneratedInitializationCases](../tests/OpenCiv2.FoundationCases/GeneratedInitializationCases.cs), [PremadeOwnerCases](../tests/OpenCiv2.FoundationCases/PremadeOwnerCases.cs); native random/custom/premade setup/replay | The reviewed setup matrix is detailed below. Remaining implementation/evidence items are the clarified F05 reset correction and W02 independent evidence gap. |
+| G01: setup → generation/path/regions → starts; second game | [WorldSetupCases](../tests/OpenCiv2.FoundationCases/WorldSetupCases.cs), [WorldEntryCases](../tests/OpenCiv2.FoundationCases/WorldEntryCases.cs), [GeneratedInitializationCases](../tests/OpenCiv2.FoundationCases/GeneratedInitializationCases.cs), [PremadeOwnerCases](../tests/OpenCiv2.FoundationCases/PremadeOwnerCases.cs); native random/custom/premade setup/replay | The reviewed setup matrix is detailed below. The clarified F05 reset and first compensation selection have concrete regression cases; W02 independent evidence remains an explicit gap. |
 | G04: entire human/AI turn, city passes, diplomacy/census and movement | [SinglePlayerRoundCases](../tests/OpenCiv2.FoundationCases/SinglePlayerRoundCases.cs), [SinglePlayerCityTurnCases](../tests/OpenCiv2.FoundationCases/SinglePlayerCityTurnCases.cs), [SinglePlayerCivilizationTurnCases](../tests/OpenCiv2.FoundationCases/SinglePlayerCivilizationTurnCases.cs), [GeneratedPlayCases](../tests/OpenCiv2.FoundationCases/GeneratedPlayCases.cs) | Desktop concrete-case gate satisfied by the G04 review below: full human/AI rounds, custom rules, failures and per-command classic/retained-workspace/RNG comparisons on both topologies. This observation projection is not a restorable full-engine checkpoint. |
 | G05: movement/goto/orders/transport/air with visibility/contact | [SinglePlayerUnitExecutionCases](../tests/OpenCiv2.FoundationCases/SinglePlayerUnitExecutionCases.cs), [SinglePlayerMovementCases](../tests/OpenCiv2.FoundationCases/SinglePlayerMovementCases.cs), [SessionAirTransportCases](../tests/OpenCiv2.FoundationCases/SessionAirTransportCases.cs) | Desktop integration-case requirement satisfied by the G05 review below: real movement/order/transport/air joins plus controlled cost, visibility, cancellation and failure cases. Native land movement is supplementary evidence. |
 | G06: combat → capture → elimination/civil war, events and treaties | [SinglePlayerCombatCases](../tests/OpenCiv2.FoundationCases/SinglePlayerCombatCases.cs), [CivilWarCases](../tests/OpenCiv2.FoundationCases/CivilWarCases.cs), [SinglePlayerConquestCases](../tests/OpenCiv2.FoundationCases/SinglePlayerConquestCases.cs), [SinglePlayerDefeatCases](../tests/OpenCiv2.FoundationCases/SinglePlayerDefeatCases.cs) | Desktop integration-case requirement satisfied by the G06 review below, including Palace/partisan/civil-war/custom/failure cases. Full-owner/native conquest and defeat add outcome integration. Remote execution remains a later network requirement. |
@@ -184,7 +184,7 @@ require every controlled branch to be repeated through native mouse input.
 | G08 real city passes and partial completion | `SinglePlayerCityPassActualEconomy` runs descending cities through actual production, second-pass support and remembered-size publication. `SinglePlayerCityPassAiAndPresentationFailure` and `SinglePlayerCityPassFamineAndDisposal` cover both controller kinds, committed production/economy after display failure, deleted-city exits and disposal. `CityProductionDarwinSequentialResearch` retains two real research choices before the production tail; `CityProductionWonderRaceAndLoss` covers human priority and unavailable wonders. |
 | G08 expiry, upgrades and trade | `ResearchGrantPhilosophyAndWonderExpiry` exercises acquisition-triggered expiry; `LeonardoSelectionAndRetention` checks actual upgrade selection and preserved fields. `CommodityGatesAndRanking` checks refresh gates and tie direction. `CaravanPaymentFormula` joins payment to treasury, research, consumption and route creation, including cap and scalar overflow. `CaravanReciprocalSelectionAndMissingNames` and `CaravanNestedLossAndFailurePrefixes` cover reciprocal cargo selection, retained route/payment effects, required failure and harmless presentation failure. C06 now maps the scenario restrictions to the live S01 flags; see the clarification below. |
 | G09 negotiations, grants and recipients | `SinglePlayerDiplomacyConversation` joins actual gifts, technology acquisition, map sharing and treaties, including refresh failure. `SinglePlayerDiplomacyScenarioCreation` retains nested creation/contact/grants and disposal; `SinglePlayerDiplomacyAudiencePermission` covers denied audiences, grant failure, Cancel and Timeout. `SinglePlayerDiplomacyPrivateExchange` checks actor/recipient separation and grant/treaty ordering around a retained Great Library decision. |
-| G09 prices, escape and capture | `UnitBribePriceAndCapitalDistance` and `UnitBribeCachedPriceAndTransfer` check custom costs, governments, quoted-price retention and live transfer effects. `UnitSabotageDispatchAndActualEscape` checks cancellation, successful escape and loss. `IncitementPriceAndDiscounts`, `IncitementPaymentEscapeAndTransfer` and `IncitementSessionPrivacyAndClosure` join payment, escape/incident, actual capture and private windows. `SinglePlayerMissionCaptureDiagnostics` retains completed capture/grants after a presentation failure; `SinglePlayerMissionDamageAndBribe` exercises the composed mission services. P07's option mapping is resolved; its deferred admission implementation/qualification remains separate. |
+| G09 prices, escape and capture | `UnitBribePriceAndCapitalDistance` and `UnitBribeCachedPriceAndTransfer` check custom costs, governments, quoted-price retention and live transfer effects. `UnitSabotageDispatchAndActualEscape` checks cancellation, successful escape and loss. `IncitementPriceAndDiscounts`, `IncitementPaymentEscapeAndTransfer` and `IncitementSessionPrivacyAndClosure` join payment, escape/incident, actual capture and private windows. `SinglePlayerMissionCaptureDiagnostics` retains completed capture/grants after a presentation failure; `SinglePlayerMissionDamageAndBribe` exercises the composed mission services. P07's option mapping and admission are implemented; signed-word and disclosure cases are recorded below. |
 | G10 work, conversion and warming | `SinglePlayerSessionTerrainWork` joins the real human command to work completion across rounds; `SinglePlayerExecutionAiWork` uses the actual reverse AI order pass with custom rules and cursor failure. `TerrainWorkDonorAndStackCompletion`, `TerrainWorkFeaturesAndKnowledge` and `TerrainWorkConversionCleanupAndFailure` cover donors, feature conversion, remembered information and partial effects. `WarmingEventSeverityAndCounters`, `WarmingCoastalMemoryAndFeatures`, `WarmingTerrainAndDryPattern` and `WarmingFailuresAndLocalAdmission` check live transformations, selective memory changes, severity patterns and failure cleanup. |
 | G10 huts, raids and sampling laws | `SinglePlayerMovementHutCreation` joins real movement to hut removal and unit creation. `HutMetalsAndAdmission` and `HutBarbarianPlacementAndTypes` use controlled primary draws with difficulty/custom-terrain variants. `BarbarianSeaSearchAndExhaustion`, `BarbarianSeaFailureActualDeletion` and `BarbarianUprisingSearchLimitAndControl` check retry bounds, capacity failure, actual deletion and placement gates. `BarbarianOrderTiesAndMovement` and `BarbarianLeaderOrders` consume the declared secondary [0,5]/[0,3] neighbor draws; the former joins its chosen destination to actual movement. `SinglePlayerExecutionRansom` exercises actual tactics and pay/refuse branches. `GlobalTurnRealSpawningAndCosmeticFailures` and `GlobalTurnRequiredFailurePrefixes` join spawning/warming to F04 and preserve the correct turn boundary on failure. |
 | G12 construction, arrival and outcomes | `CityProductionSpaceshipAndAutomation` connects production to actual parts; `LoadedOwnerSpaceshipOutcomes` covers human/rival arrival, launch decline/retry, custom timing and both Continue choices. `LoadedOwnerConquestOutcomes` and `LoadedOwnerAiDefeat` use actual movement/combat or AI turns to last-city outcomes. Their owner replay checks compare exact saved bytes; Continue cases require another completed round without repeating the outcome. Native counterparts and the separately verified 470-round retirement game remain recorded above. |
@@ -307,20 +307,22 @@ these paths. The implementation and evidence work below still prevents unconditi
 
 ## Remaining decisions and evidence
 
-1. **Fresh research target — contract resolved, implementation pending:**
+1. **Fresh research target — implemented:**
    [F05 §5](algorithms/F05-game-setup-and-starting-positions.md#5-new-game-reset-and-initialization-order)
    now requires Absent (`−1`) for all slots 0…7 before any V01 creation and
-   starting compensation. `NewGameInitialization.Reset` still writes
-   `Researching=0`; correct that implementation and validate the all-slot
-   initialization and actual first compensation selection/grant. This is a
-   specified compatibility value, not a choice between two acceptable defaults.
-2. **Other recorded contracts:** the previously user-deferred P07 mapping is now
-   [specified as live ShowHumanStarts](algorithms/P07-advisors-reports-and-history.md#foreign-minister-human-contact-admission),
-   with both actor and target human and the documented Chieftain alternative.
-   The admission implementation/qualification remains separate from this docs-only
-   closure. The C06 scenario mapping is resolved and implemented as described
-   below. W02 independent original-target reconciliation remains an evidence gap,
-   not proof of a bad cleanroom implementation.
+   starting compensation. `NewGameInitialization.Reset` implements this value.
+   Cases check all slots before child creation and actual V03/A08 compensation
+   with an ordinary nonzero advance, advance zero, and no eligible advance.
+2. **Foreign Minister admission — implemented:** the previously deferred P07
+   mapping is [live ShowHumanStarts](algorithms/P07-advisors-reports-and-history.md#foreign-minister-human-contact-admission).
+   `DiplomaticReports` applies both Human bits, the nonzero/Chieftain alternative,
+   directed Contact and captured all-contacts gates before any appraisal. Tests
+   import/export full signed F06 words (0, 1, −1, 256), reject remembered-preference
+   and ChatFromStart substitutions, and check local/hotseat/network admission
+   without executing network appraisal. Local preparation tests disclosure,
+   dead-slot exclusion and immutable prepared facts. The C06 mapping is also
+   implemented below. W02 independent original-target reconciliation remains
+   an evidence gap, not proof of a bad cleanroom implementation.
 3. **Later milestone limits:** the caller review above records the full advisor
    UI and scenario-resource/replay work under the plan's existing M5 scope.
    These features remain unimplemented or unqualified; they are not newly
@@ -371,8 +373,7 @@ prerequisites and built/destroyed Manhattan. The session production case checks
 both observer choices and the actual dialog after changing live flags. The full
 gameplay capture case repairs a prohibited wonder using the actual scenario flag.
 This closes the C06 mapping gap. F05 and P07 have since received the contract
-clarifications recorded above; their implementation/verification scopes remain
-separate. Full scenario resources/replay remain M5.
+clarifications and implementations recorded above. Full scenario resources/replay remain M5.
 
 Validation: all 2,079 foundation groups pass in
 `build/test-results/m4-wonder-flags-native-final.json` (SHA-256
@@ -382,3 +383,23 @@ passes 2,114 tests with its two existing platform/audio skips. Root and optional
 desktop automation Release builds have no warnings or errors; both solutions'
 formatting verification passes. This increment changes gameplay eligibility and
 its regression cases, not Lua bindings, desktop UI or browser qualification.
+
+
+## F05/P07 implementation and regression validation
+
+The clarified contracts are implemented as described above. Correcting F05 changes
+starting advances and downstream random choices. This exposed two assumptions in
+authored outcome inputs: custom Armor lacked the technology prerequisite read by
+W06 hut rewards, and the AI defeat encounter declared war without an explicit
+hostile attitude toward its human target. The fixtures now supply those valid
+rule/state inputs; the defeat input policy declines emissaries. No AI orders,
+combat result or pending outcome is supplied, and no gameplay policy was changed
+to satisfy these cases.
+
+Validation: root and optional desktop builds pass with zero warnings/errors;
+format and verify-no-changes pass for both solutions. All 2,082 foundation groups
+pass in `build/test-results/m4-final-contracts-native.json` (1,033 verified compiled
+inputs; SHA-256 `433b057b9660db6f0475ac3ed2aa580141c44deacfa99e6658b5748f0c116deb`).
+Native xUnit passes 2,117 tests with two existing platform/audio skips. Coverage
+validation accounts for all 2,082 groups in 244 families; its three validator
+tests pass. These are specification/regression checks, not original-game evidence.

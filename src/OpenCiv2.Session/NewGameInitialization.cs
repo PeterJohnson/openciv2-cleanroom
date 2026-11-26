@@ -114,7 +114,7 @@ public static class NewGameInitialization
             civ.TotalCitySize = 0;
             civ.ShipCount = 0;
             civ.PopulationMilestone = 0;
-            civ.Researching = 0;
+            civ.Researching = -1;
             civ.ContinentMilitary = default;
             civ.ContinentAttack = default;
             civ.ContinentCities = default;

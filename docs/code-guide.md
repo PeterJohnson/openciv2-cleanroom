@@ -640,8 +640,11 @@ stance/government graph. `SinglePlayerIntelligence` prepares private V05/V06
 intelligence windows and publishes completed appraisal effects; the owning
 retained interaction caches each window, and
 its text renderer reads only the prepared model. Explicit refresh prepares anew.
-Foreign Minister admission remains unbound: P07's multiplayer option-word mapping
-is an explicitly deferred contract question.
+`DiplomaticReports.ForeignContactCandidates` implements P07 admission using the
+live signed `ShowHumanStarts` word, both Human bits, Chieftain, directed Contact
+and the captured all-contacts gate. `PrepareForeignMinister` appraises admitted
+slots in order and captures treasury/military disclosure. F06 preserves the
+full signed word on import/export. Full graphical chooser/actions remain M5.
 `SinglePlayerDiplomacyPresentation.Effects` binds the complete V04/V05 diplomacy
 graph's informational ports. Explicit recipients take precedence over command
 ownership; Core-gated observer announcements use the host's current viewer.

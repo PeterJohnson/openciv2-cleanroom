@@ -1968,12 +1968,13 @@
       "id": "civilization-starting-setup",
       "contract": "V01 \u00a7\u00a72\u20135 local creation; C06 unit eligibility; F05 \u00a75/\u00a78 generated initialization and compensation",
       "publicSurface": "CivilizationCreation resumable operation; UnitAvailability; StartingSites.Compensate; GeneratedGameInitialization polling; actual WorldEntry default starting children",
-      "review": "Partial reset retains selected research/future-techs/regions; ordered goal refresh and catch-up; inactive/no-leader returns, leader override/reuse, late hints, admission deadlines and pending conquest. Real U01/W03 placement and C06 eligibility; real V03/A08 starting compensation. Actual W02-to-V01/F05 joins cover preset/custom maps, both topologies, fresh replacement, poll-budget invariance, cancellation and child failure. Catch-up now requires the actual ResearchGrants service; restart consequences are covered by civilization-restart-research; Actual retained placement contact now delays capital/extra-unit/final-exploration work, with full nested research replies and private restart routing. Acceleration, full desktop generated-game play and end sequences remain pending.",
+      "review": "Partial reset retains selected research/future-techs/regions; ordered goal refresh and catch-up; inactive/no-leader returns, leader override/reuse, late hints, admission deadlines and pending conquest. Real U01/W03 placement and C06 eligibility; real V03/A08 starting compensation. Actual W02-to-V01/F05 joins cover preset/custom maps, both topologies, fresh replacement, poll-budget invariance, cancellation and child failure. Catch-up now requires the actual ResearchGrants service; restart consequences are covered by civilization-restart-research; Actual retained placement contact now delays capital/extra-unit/final-exploration work, with full nested research replies and private restart routing. F05 initializes all targets to absent before creation; actual starting selection grants its selected identity or nothing. Full-owner/desktop and outcome evidence is recorded in the M4 acceptance audit.",
       "sharedGroups": [
         "C06.unit-build-eligibility",
         "F05.generated-civilization-integration",
         "F05.generated-initialization-lifetime",
         "F05.starting-compensation",
+        "F05.starting-compensation-absent-target",
         "F05.world-entry-civilization-creation",
         "V01.creation-admission-and-failure",
         "V01.creation-catch-up",
@@ -6770,23 +6771,28 @@
     {
       "id": "diplomatic-report-preparation",
       "contract": "P07 report preparation and \u00a79 Embassy Intelligence; V04 contact appraisal through full A08 \u00a74 evaluation",
-      "publicSurface": "DiplomaticReports.PrepareContact/PrepareEmbassy; SinglePlayerResearch.Reports; SinglePlayerIntelligence.Emissary/Embassy/Text",
-      "review": "Actual A08 evaluation runs once per admitted preparation, before treaty and remaining report facts. Captures category without overwriting stored attitude or restoring evaluation scratch. Full nuclear threat, incident/mercenary clearing, aggression-counter repair, retained declaration and restricted government choice remain effective. Immutable reports retain identity, traits, government, first capital, treasury, difficulty-gated military count, research, directed relationships, possessed advances and cities. Rendering has no live simulation dependency. Shared gameplay composition exposes the service; actual V05 reception and V06 embassy Session interactions retain private report windows, reject other recipients and preserve preparation effects on cancellation. Foreign Minister admission remains unbound pending the explicitly deferred multiplayer option-word mapping; general advisor commands and generated desktop UI acceptance remain open. Browser/cross-platform execution deferred.",
+      "publicSurface": "DiplomaticReports.PrepareContact/PrepareEmbassy; SinglePlayerResearch.Reports; SinglePlayerIntelligence.Emissary/Embassy/Text; DiplomaticReports.ForeignContactCandidates/PrepareForeignMinister",
+      "review": "Actual A08 evaluation runs once per admitted preparation, before treaty and remaining report facts. Captures category without overwriting stored attitude or restoring evaluation scratch. Full nuclear threat, incident/mercenary clearing, aggression-counter repair, retained declaration and restricted government choice remain effective. Immutable reports retain identity, traits, government, first capital, treasury, difficulty-gated military count, research, directed relationships, possessed advances and cities. Rendering has no live simulation dependency. Shared gameplay composition exposes the service; actual V05 reception and V06 embassy Session interactions retain private report windows, reject other recipients and preserve preparation effects on cancellation. Foreign Minister admission reads live signed ShowHumanStarts, both Human memberships, Chieftain and directed Contact/allContacts alternatives; appraisal runs only for admitted targets, with treasury/military disclosure gates. Full graphical advisor navigation and actions remain M5. Browser/cross-platform execution deferred.",
       "status": "partial",
       "sources": [
         "src/OpenCiv2.Core/DiplomaticReports.cs",
+        "src/OpenCiv2.Core/State/Multiplayer.cs",
+        "src/OpenCiv2.Formats/StateAuxConversion.cs",
         "src/OpenCiv2.Session/SinglePlayerIntelligence.cs",
         "src/OpenCiv2.Session/SinglePlayerResearch.cs"
       ],
       "tests": [
-        "tests/OpenCiv2.FoundationCases/DiplomaticReportCases.cs"
+        "tests/OpenCiv2.FoundationCases/DiplomaticReportCases.cs",
+        "tests/OpenCiv2.FoundationCases/ForeignMinisterCases.cs"
       ],
       "sharedGroups": [
         "P07.diplomatic-report-effects",
         "P07.diplomatic-report-embassy",
         "P07.diplomatic-report-government",
         "P07.diplomatic-report-session",
-        "P07.diplomatic-report-snapshot"
+        "P07.diplomatic-report-snapshot",
+        "P07.foreign-minister-contacts-disclosure",
+        "P07.foreign-minister-human-admission"
       ]
     },
     {

@@ -106,6 +106,49 @@ public static partial class FoundationSuite
         Equal(new MapPoint(10, 8), deity.Unit(1).Position);
     }
 
+    // F05 reset feeds actual V03/A08 compensation; only the initial sites are authored.
+    private static void StartingCompensationFromAbsentTarget()
+    {
+        foreach (int selected in new[] { 7, 0, -1 })
+        {
+            using var runtime = new SessionRuntime(new(), new(903));
+            var f = CreationFixture(new(runtime.Process, runtime.World));
+            var world = f.World;
+            world.Globals.CivsAlive = CivilizationSet.Only(1).With(2);
+            world.Globals.PlayerCiv = 1;
+            world.Globals.Difficulty = Difficulty.Prince;
+            world.Map.Regions[1] = new(300, 64, 0, default);
+            world.Map.Regions[2] = new(250, 64, 0, default);
+            world.Map.TileAt(new(30, 8)).Region = 2;
+            for (int advance = 0; advance < RuleLimits.Advances; ++advance)
+                f.Rules.Advances[advance] = new()
+                {
+                    Enabled = advance == selected,
+                    AiValue = 1,
+                    Prerequisites = new([AdvanceReference.None, AdvanceReference.None])
+                };
+            foreach (ref var civ in world.Civilizations.AsSpan()) civ.Researching = 42;
+            var random = new GameplayRandom(17, "compensation-reset");
+            NewGameInitialization.Initialize(runtime, random, "start", new(slot =>
+            {
+                foreach (ref readonly var civ in world.Civilizations.AsSpan()) Equal((short)-1, civ.Researching);
+                if (slot is 1 or 2) f.AddUnit(slot - 1, slot, 0, new(slot == 1 ? 10 : 30, 8));
+                return 0;
+            }, () =>
+            {
+                var scores = StartingSites.Assess(world);
+                Equal(11, scores.Scores[1]); Equal(10, scores.Scores[2]);
+                StartingSites.Compensate(world, f.Process, new(world, f.Process, f.Stacks, f), random, "balance");
+            }));
+            Sequence(selected < 0 ? [] : new[] { selected },
+                Enumerable.Range(0, RuleLimits.Advances).Where(world.Civilizations[2].Advances.Contains));
+            Equal((short)-1, world.Civilizations[2].Researching);
+            Equal((short)0, world.Civilizations[2].ResearchProgress);
+            Equal(selected >= 0, selected >= 0 && world.Globals.AdvanceKnownBy[selected].Contains(2));
+            Equal((byte)0, world.Civilizations[2].NumAdvances);
+        }
+    }
+
     private static void InstallGeneratedStartingRules(SessionRuntime runtime)
     {
         var rules = runtime.Process.Rules.Definitions;
@@ -214,6 +257,7 @@ public static partial class FoundationSuite
         var random = new GameplayRandom(17, "cancel-start");
         using var pending = new GeneratedGameInitialization(runtime, new(), random, "start");
         Equal(false, pending.Poll(1)); // Barbarian reset.
+        foreach (ref readonly var civ in runtime.World.Civilizations.AsSpan()) Equal((short)-1, civ.Researching);
         Equal(false, pending.Poll(1)); // Human search cannot accept Ocean.
         Throws<InvalidOperationException>(() => runtime.PrepareNewGame());
         ulong draws = random.Draws;

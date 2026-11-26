@@ -139,7 +139,7 @@ public static partial class StateConversion
         result.Passwords = PasswordConversion.Decode(value.EncodedPasswords);
         result.OpenGame = value.OpenGame != 0;
         result.KillOnRetirement = value.KillOnRetirement != 0;
-        result.ShowHumanStarts = value.ShowHumanStarts != 0;
+        result.ShowHumanStarts = value.ShowHumanStarts;
         result.ChatFromStart = value.ChatFromStart != 0;
         result.Simultaneous = value.Simultaneous != 0;
         result.CheatTurnTime = value.CheatTurnTime;
@@ -163,7 +163,7 @@ public static partial class StateConversion
         EncodedPasswords = PasswordConversion.Encode(value.Passwords),
         OpenGame = value.OpenGame ? (short)1 : (short)0,
         KillOnRetirement = value.KillOnRetirement ? (short)1 : (short)0,
-        ShowHumanStarts = value.ShowHumanStarts ? (short)1 : (short)0,
+        ShowHumanStarts = value.ShowHumanStarts,
         ChatFromStart = value.ChatFromStart ? (short)1 : (short)0,
         Simultaneous = value.Simultaneous ? (short)1 : (short)0,
         CheatTurnTime = value.CheatTurnTime,

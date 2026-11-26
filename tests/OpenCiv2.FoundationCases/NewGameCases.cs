@@ -47,7 +47,8 @@ public static partial class FoundationSuite
         // from semantic encoding, so no original ABI padding becomes a live-state requirement.
         for (int slot = 0; slot < 8; ++slot)
         {
-            byte[] expected = civBytes[slot]; foreach (var (start, end) in new[] { (0xa, 0xc), (0x66, 0x74), (0x192, 0x312), (0x400, 0x401), (0x402, 0x414) }) Array.Clear(expected, start, end - start);
+            byte[] expected = civBytes[slot]; foreach (var (start, end) in new[] { (0x66, 0x74), (0x192, 0x312), (0x400, 0x401), (0x402, 0x414) }) Array.Clear(expected, start, end - start);
+            expected[0xa] = expected[0xb] = 0xff;
             if (slot == 3) { expected[0x13] = 5; expected[0x14] = 4; }
             Equal(new OwnedList<byte>(expected), new(ClassicRecords.Encode(StateConversion.ToStored(w.Civilizations[slot]))));
         }
@@ -65,7 +66,7 @@ public static partial class FoundationSuite
     private static void NewGameLiveChildOrder()
     {
         using var f = new NewGameFixture(); var w = f.Runtime.World;
-        f.Services = new(slot => { Equal((short)(slot == 0 ? 0 : 7), w.Globals.Turn); Equal((short)49, w.Globals.NextHistoryTurn); Equal(default(PowerHistoryArray<CivilizationArray<byte>>), w.PowerHistory); Equal(StateConversion.DecodeCivilizations((byte)0xa5), w.Globals.CivsAtStart); Equal((byte)0xa8, w.Civilizations[3].ScienceRate); w.Globals.Turn = 7; w.Globals.CivsAlive = StateConversion.DecodeCivilizations((byte)(1 << slot)); w.Civilizations[slot].Gold = slot + 100; f.Calls.Add(slot); return slot % 2 == 0 ? -1 : 0; }, () => { Equal(StateConversion.DecodeCivilizations((byte)0x80), w.Globals.CivsAtStart); Equal(107, w.Civilizations[7].Gold); w.Globals.CivsAlive = StateConversion.DecodeCivilizations(3); w.Globals.HumanPlayers = StateConversion.DecodeCivilizations(0x50); w.Globals.Difficulty = Difficulty.Chieftain; f.Runtime.Process.OrdinaryPreferences.Science = 7; f.Runtime.Process.OrdinaryPreferences.Tax = -100; f.Calls.Add(8); });
+        f.Services = new(slot => { foreach (ref readonly var civ in w.Civilizations.AsSpan()) Equal((short)-1, civ.Researching); Equal((short)(slot == 0 ? 0 : 7), w.Globals.Turn); Equal((short)49, w.Globals.NextHistoryTurn); Equal(default(PowerHistoryArray<CivilizationArray<byte>>), w.PowerHistory); Equal(StateConversion.DecodeCivilizations((byte)0xa5), w.Globals.CivsAtStart); Equal((byte)0xa8, w.Civilizations[3].ScienceRate); w.Globals.Turn = 7; w.Globals.CivsAlive = StateConversion.DecodeCivilizations((byte)(1 << slot)); w.Civilizations[slot].Gold = slot + 100; f.Calls.Add(slot); return slot % 2 == 0 ? -1 : 0; }, () => { Equal(StateConversion.DecodeCivilizations((byte)0x80), w.Globals.CivsAtStart); Equal(107, w.Civilizations[7].Gold); w.Globals.CivsAlive = StateConversion.DecodeCivilizations(3); w.Globals.HumanPlayers = StateConversion.DecodeCivilizations(0x50); w.Globals.Difficulty = Difficulty.Chieftain; f.Runtime.Process.OrdinaryPreferences.Science = 7; f.Runtime.Process.OrdinaryPreferences.Tax = -100; f.Calls.Add(8); });
         f.Run(); Equal(new OwnedList<int>(Enumerable.Range(0, 9)), new(f.Calls)); Equal(StateConversion.DecodeCivilizations((byte)0x80), w.Globals.CivsAtStart); Equal(StateConversion.DecodeCivilizations((byte)3), w.Globals.CivsAlive); Equal((short)7, w.Globals.Turn); Equal((short)6, f.Runtime.Process.OrdinaryPreferences.Science); Equal((short)4, f.Runtime.Process.OrdinaryPreferences.Tax); Equal((byte)6, w.Civilizations[4].ScienceRate); Equal((byte)4, w.Civilizations[6].TaxRate); Equal(50, w.Civilizations[4].Gold); Equal(50, w.Civilizations[6].Gold); Equal(103, w.Civilizations[3].Gold); Equal((byte)0xa8, w.Civilizations[3].ScienceRate);
     }
     private static void NewGameOptionsRatesAndMasks()

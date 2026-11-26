@@ -149,7 +149,8 @@ public static partial class FoundationSuite
             }
             arrivals += step.Committed.Count(effect => effect.Name == "spaceship.arrived");
             if (step.Committed.Any(effect => effect.Name == "game.outcome.handled")) { outcome = step; }
-            else { Equal(CommandStatus.Completed, step.Status); }
+            else if (step.Status != CommandStatus.Completed)
+            { throw new InvalidOperationException($"Ship outcome failed (rival={rival}, paradigm={paradigm}): {step.Status}/{step.Code}; {string.Join(" | ", headings)}"); }
         }
         Equal(true, outcome is not null); Equal(1, arrivals);
         Equal(true, directories.Count > 0);

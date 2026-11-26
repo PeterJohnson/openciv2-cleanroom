@@ -36,7 +36,9 @@ These authored encounters are not complete from-start conquest games.
 
 `SinglePlayerDefeatCases` reverses that encounter: the AI owns the Armor and the
 human owns its target city, with either a Warrior garrison or no defender. The
-human only ends turns and answers retained decisions; ordinary AI assessment and
+authored encounter sets war, vendetta and hostile attitudes; war alone does not
+satisfy A04's human-target attack predicate. The human declines emissaries,
+ends turns and answers retained decisions; ordinary AI assessment and
 movement must choose the attack and capture or destruction. The full owner checks last-city
 loss, elimination history, casualties, ordered defeat reports, unconditional quit
 without Keep playing, settled save and isolated exact-byte replay. C09 leaves

@@ -11,6 +11,8 @@ namespace OpenCiv2.Core;
 public enum ReportTreaty { None, War, Alliance, Peace, Ceasefire }
 public sealed record DiplomaticReportContact(int Civilization, string Title, string Leader, string Name,
     int AttitudeCategory, string Attitude, ReportTreaty Treaty);
+public sealed record ForeignMinisterContact(DiplomaticReportContact Contact, int? Gold, int? MilitaryCount);
+public sealed record ForeignMinisterReport(int Actor, bool HasIntelligence, OwnedList<ForeignMinisterContact> Contacts);
 public sealed record IntelligenceRelation(int Civilization, string Title, string Leader, string Name, ReportTreaty Treaty);
 public sealed record IntelligenceCity(CityTarget City, string Name, bool Capital, string? WonderProduction);
 public sealed record IntelligenceAdvance(int Advance, string Name, AdvanceCategory Category, AdvanceEpoch Epoch, bool UnknownToLocal);
@@ -23,6 +25,48 @@ public sealed record EmbassyReport(int Actor, DiplomaticReportContact Contact, G
 /// render only the returned owned model. Preparation retains all actual A08 evaluation effects.</summary>
 public sealed class DiplomaticReports(GameState world, RuleState rules, DiplomaticStance stance)
 {
+    private bool HasIntelligence(int actor) => BuildingQueries.HasWonder(world, rules.Definitions, actor, WonderIds.UnitedNations)
+        || BuildingQueries.HasWonder(world, rules.Definitions, actor, WonderIds.MarcoPolo);
+    private bool AllContacts(int actor) => world.Globals.WonderCity[WonderIds.UnitedNations] != BuildingQueries.Unbuilt
+        || BuildingQueries.HasWonder(world, rules.Definitions, actor, WonderIds.MarcoPolo) || world.Globals.Status.Scored;
+    private bool Admits(int actor, int other, bool allContacts) => other != actor && world.Globals.CivsAlive.Contains(other)
+        && (allContacts || world.Civilizations[actor].Treaties[other].Contact
+            || world.Globals.HumanPlayers.Contains(actor) && world.Globals.HumanPlayers.Contains(other)
+                && (world.Multiplayer.Saved.ShowHumanStarts != 0 || world.Globals.Difficulty == Difficulty.Chieftain));
+
+    /// <summary>P07 pure admission for an otherwise admitted opening. No mode gate,
+    /// preference read, contact publication or appraisal is introduced by this query.</summary>
+    public OwnedList<int> ForeignContactCandidates(int actor)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(actor);
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(actor, EntityLimits.Civilizations);
+        bool allContacts = AllContacts(actor);
+        return new(Enumerable.Range(1, 7).Where(other => Admits(actor, other, allContacts)));
+    }
+
+    /// <summary>P07 local Foreign Minister opening/refresh. Capture intelligence gates
+    /// once, appraise only admitted targets in slot order, and return owned report facts.
+    /// The host owns opening/window admission and subsequent report actions.</summary>
+    public ForeignMinisterReport PrepareForeignMinister(int actor, string call)
+    {
+        MapKnowledge.RequireLocal(world);
+        ArgumentException.ThrowIfNullOrEmpty(call);
+        ArgumentOutOfRangeException.ThrowIfNegative(actor);
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(actor, EntityLimits.Civilizations);
+        bool intelligence = HasIntelligence(actor), allContacts = AllContacts(actor);
+        List<ForeignMinisterContact> contacts = [];
+        for (int other = 1; other < EntityLimits.Civilizations; ++other)
+        {
+            if (!Admits(actor, other, allContacts))
+            { continue; }
+            var contact = PrepareContact(actor, other, call + "/contact/" + other);
+            bool details = intelligence || world.Civilizations[actor].Treaties[other].Embassy;
+            contacts.Add(new(contact, details ? world.Civilizations[other].Gold : null,
+                details && world.Globals.Difficulty < Difficulty.Prince ? world.Civilizations[other].MilitaryCount : null));
+        }
+        return new(actor, intelligence, new(contacts));
+    }
+
     public DiplomaticReportContact PrepareContact(int actor, int target, string call)
     {
         MapKnowledge.RequireLocal(world);

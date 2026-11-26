@@ -225,7 +225,7 @@ def main():
                         if not spec(state): break
                         question = spec(state); heading = question['Prompt'].split('\n')[0]; headings.append(heading)
                         assert heading != 'Keep playing?', question
-                        selected = question.get('DefaultChoice')
+                        selected = 1 if heading.startswith('Receive an emissary') else question.get('DefaultChoice')
                         previous = state['command']['Interaction']['Id']; reply(question['Choices'][0] if selected is None else selected)
                         wait(lambda s: ((s.get('command') or {}).get('Interaction') or {}).get('Id') != previous)
                     else: raise RuntimeError('AI defeat command did not settle')

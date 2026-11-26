@@ -247,7 +247,7 @@ public static class GameInstallation
             PasswordConversion.ResetPasswords(ref multiplayer, random!, passwordResetCall);
             saved.OpenGame = true;
             saved.KillOnRetirement = preferences.KillOnRetirement;
-            saved.ShowHumanStarts = preferences.ShowHumanStarts;
+            saved.ShowHumanStarts = preferences.ShowHumanStarts ? (short)1 : (short)0;
             saved.ChatFromStart = preferences.ChatFromStart;
             saved.DoubleProduction = saved.DoubleMovement = false;
             preferences.Simultaneous = false;

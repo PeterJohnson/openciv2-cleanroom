@@ -39,6 +39,8 @@ public static partial class FoundationSuite
             Prerequisite = AdvanceReference.None
         };
         units[33] = units[33] with { Domain = RuleDomain.Sea };
+        // W06 hut rewards inspect Armor's discovery prerequisite directly.
+        units[UnitTypeIds.Armor] = units[UnitTypeIds.Armor] with { Prerequisite = (AdvanceReference)AdvanceIds.MobileWarfare };
         entry.Input = entry.Input with
         {
             MovementPoints = new(units.Select(u => (int)u.Movement / 3)),

@@ -12,7 +12,9 @@ public record struct MultiplayerValues
     public CivilizationArray<bool> Introduced;
     public int TurnTimeLimit;
     public OwnedList<string> Passwords = new(Enumerable.Repeat("", EntityLimits.Civilizations));
-    public bool OpenGame, KillOnRetirement, ShowHumanStarts, ChatFromStart, Simultaneous;
+    public bool OpenGame, KillOnRetirement, ChatFromStart, Simultaneous;
+    /// <summary>N01/F06 live signed word; P07 tests nonzero, preserving imported values.</summary>
+    public short ShowHumanStarts;
     public int CheatTurnTime;
     public OwnedList<string> Emails = new(Enumerable.Repeat(string.Empty, EntityLimits.Civilizations));
     public byte ResumeCiv;

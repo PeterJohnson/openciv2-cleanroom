@@ -16,7 +16,7 @@ queue. The implementation plan's full M4 exit gates still apply.
 
 | Group | Current state and remaining scope |
 | --- | --- |
-| F05 generated setup and starts | `SinglePlayerGame.StartGenerated` joins actual W02/F05/V01 setup, placement and compensation to the session. Desktop offers graphical random/custom setup with selected classic text content, custom sizes, advanced rules, names/titles and opponents; preset command-line launch remains available. General classic saves load through actual F06 events/cleanup before F04 resumption. Premade maps now use the same desktop wizard with F05 seed/hint choices and W02 retained-map finalization. New-scenario setup and portrait/style previews remain M5 work. F05 now requires research target `−1` before creation and compensation; its implementation correction/validation remains; W02 independent-original-target reconciliation remains an explicit evidence gap. |
+| F05 generated setup and starts | `SinglePlayerGame.StartGenerated` joins actual W02/F05/V01 setup, placement and compensation to the session. Desktop offers graphical random/custom setup with selected classic text content, custom sizes, advanced rules, names/titles and opponents; preset command-line launch remains available. General classic saves load through actual F06 events/cleanup before F04 resumption. Premade maps now use the same desktop wizard with F05 seed/hint choices and W02 retained-map finalization. New-scenario setup and portrait/style previews remain M5 work. F05 initializes research target `−1` before creation and compensation, with all-slot and actual first-grant regression cases; W02 independent-original-target reconciliation remains an explicit evidence gap. |
 | City, civilization and turn economy | `SinglePlayerGameplay`, `SinglePlayerCityTurns`, `SinglePlayerCivilizationTurns` and `GlobalTurn` compose the actual economy, production, research, government, diplomacy and outcome children. Generated human/AI rounds and settled/autosave output run through `SinglePlayerSession`. Generated cylindrical and flat passive-human/AI games reach scheduled retirement in 2020; the flat run also replays all inputs and saves from isolated resources. The acceptance audit records the completed G01/G04–G12 concrete-case review, including custom rules and failures; this is not proof of every gameplay combination. |
 | Unit, world and civilization interactions | The generated session uses actual movement, combat, lifecycle, missions, transport, work, contact and event children with retained player decisions. Native controls expose ordinary commands and city windows. Current gameplay display consumers resolve installed/custom civilization names. Loaded nuclear encounters now verify player movement into defended/empty cities, blast versus SDI, population/pollution and exact native replay. Full graphical report presentation remains M5; the acceptance audit records the M4 caller review and concrete integration cases. |
 | Classic AI | The session's civilization and unit passes use the implemented A01–A08 policies with real children. Generated human/AI runs exercise the joined scheduler. Cylindrical and flat 470-round native generated games reach scheduled retirement; the flat game also passes compact audited replay. The acceptance audit records G11 variant/failure coverage and G04 retained-state comparisons. These establish their stated domains, not exhaustive strategy or original-game equivalence. |
@@ -31,9 +31,9 @@ Continue from the newest increments below and the current source/coverage invent
 The 2026-11-26 contract clarification resolves P07's previously unnamed Foreign
 Minister option as live `ShowHumanStarts`, requiring both actor and target Human
 membership and the documented nonzero/Chieftain test. Its admission implementation
-and qualification remain separate. F05 now explicitly requires research target
-`−1` for all slots before creation/compensation; the reset correction and regression
-validation remain in the acceptance audit. C06 reads the existing S01 scenario
+and signed-word/disclosure cases are implemented. F05 now initializes research
+target `−1` for all slots before creation/compensation; actual V03/A08 first-grant
+regressions are recorded in the acceptance audit. C06 reads the existing S01 scenario
 settings. W02 evidence retains its scope. Older increments below retain their
 historical statements and do not reopen these resolved contract questions.
 Browser and cross-platform qualification remain deferred. None of these bounded checks establishes full M4 completion.
@@ -11300,3 +11300,20 @@ Evidence under `build/test-results/`:
 | `m4-retained-native.json` | `fd8c192253eff45c4772a3b7762571dec3c3c0155e74f2090a8d6cb657d33b12` |
 | `m4-retained-identity.json` | `0f1f8a3a6b121cf28510118f08b7adfe71ba4d2b3992f98ed69cf0de3f1b6239` |
 | `m4-retained-xunit.log` | `3d4413880b7bca70a93856417a22b2edf885b6f27156c74d40df56d3189301cd` |
+
+
+## 2026-11-26 — F05 absent target and P07 Foreign Minister admission
+
+Implemented the clarified F05 reset (`−1` for every research target before
+creation/compensation), with actual V03/A08 first-compensation cases for nonzero,
+zero and absent eligible advances. Implemented P07 admission and prepared foreign
+contact facts using the live signed ShowHumanStarts word, both Human bits,
+Chieftain, directed Contact and captured all-contacts gates. F06 preserves the
+whole signed word. Tests cover noncanonical negative/high-byte values, excluded
+appraisal, disclosure and immutable prepared facts. Full graphical report actions
+remain M5. The acceptance audit records the authored outcome fixture corrections.
+
+Both solution builds and formatting verification pass; 2,082 foundation groups and
+2,117 native xUnit tests pass (two existing skips). The refreshed foundation
+receipt, compiled identity and scope are in the acceptance audit. Full native
+game/replay refresh follows this implementation increment.
