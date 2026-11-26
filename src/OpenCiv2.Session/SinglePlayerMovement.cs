@@ -50,11 +50,11 @@ public sealed class SinglePlayerMovement
     {
         var rules = process.Rules.Definitions;
         Cities = new(world, process, names, lifecycle.Units, effects.TooManyCities);
-        Caravans = new(world, rules, random, economy, lifecycle.Elimination, lifecycle.Incidents,
+        Caravans = new(world, process.Rules, random, economy, lifecycle.Elimination, lifecycle.Incidents,
             effects.Caravans, foodName, extraCommodityNames);
         Huts = new(world, rules, random, lifecycle.Units, Cities, research.Grants, effects.Huts, extraAdvancePresence);
         Expulsion = new(world, process.Rules, stacks, cargo, random, effects.Expulsion);
-        Land = new(world, rules, stacks, cargo, new(Caravans, missions.Cities, missions.Units), effects.Land);
+        Land = new(world, process.Rules, stacks, cargo, new(Caravans, missions.Cities, missions.Units), effects.Land);
         ForeignUnit = new(world, rules, stacks, Expulsion, combat.Execution, effects.ForeignUnit);
         Transport = new(world, rules, stacks, cargo, effects.Transport);
         ForeignCity = new(world, rules, diplomacy.Attacks, combat.Nuclear, lifecycle.Elimination,

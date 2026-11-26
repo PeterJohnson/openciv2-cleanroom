@@ -30,9 +30,10 @@ public abstract record ParadropDecision
 /// <summary>U05 local paradrop with actual V04 permission, U01 cargo/placement, C09 capture and W03
 /// revelation. P01/P05 own command availability and map-click acceptance. See U05's X01 repairs
 /// for unwritten presentation locals, absent nearest cities and absent animation approaches.</summary>
-public sealed class Paradrop(GameState world, RuleTables rules, StackOperations stacks, UnitCargo cargo,
+public sealed class Paradrop(GameState world, RuleState ruleState, StackOperations stacks, UnitCargo cargo,
     UnitRevelation revelation, CityCapture capture, AttackConfirmation confirmation, GameplayRandom random, IParadropEffects effects)
 {
+    private RuleTables rules => ruleState.Definitions;
     private GameState World => world;
     private ref Unit Unit(UnitSlot slot) => ref world.Entities.Units.At(slot);
     private bool Human(int owner) => world.Globals.HumanPlayers.Contains(owner);
@@ -157,7 +158,7 @@ public sealed class Paradrop(GameState world, RuleTables rules, StackOperations 
         }
         var (seen, animate) = Viewers(owner, targetOwner, city, target);
         var nearest = CityQueries.Nearest(world, target).Slot;
-        var announcement = new ParadropAnnouncement(actor, world.Names[owner].Adjective,
+        var announcement = new ParadropAnnouncement(actor, CivilizationText.Adjective(world, ruleState, owner),
             rules.Units[Unit(actor).Type.Value].Identity.Name, nearest is { } nearby ? world.Entities.Cities.At(nearby).Name : null, target);
         if (Local(seen))
         {

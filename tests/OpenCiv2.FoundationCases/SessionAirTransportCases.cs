@@ -95,6 +95,7 @@ public static partial class FoundationSuite
             f.F.Data.Rules.Units[5] = f.F.Data.Rules.Units[4] with { Domain = RuleDomain.Air, Role = RuleRole.AirSuperiority };
             f.F.Data.AddUnit(1, 2, 5, new(8, 10)); f.F.Data.Unit(1).Flags.Veteran = true;
             f.World.Civilizations[1].Treaties[2].War = true; f.World.Names[2] = new() { Tribe = "Cedar" };
+            CustomCivilizationNames(f.World, f.F.Data.Process.Rules, 2);
             var cancelled = f.Run(f.UnitRequest(SinglePlayerSession.Airlift)); cancelled = ReplyOrder(f, cancelled, 2);
             Equal("Enemy fighters threaten this airlift. Proceed?", cancelled.Interaction!.Spec.Prompt);
             cancelled = ReplyOrder(f, cancelled, 0); Equal(false, AirResult(cancelled, "transferred"));

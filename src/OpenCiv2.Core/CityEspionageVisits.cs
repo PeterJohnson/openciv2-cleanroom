@@ -1,4 +1,5 @@
 using OpenCiv2.Contracts;
+using OpenCiv2.Core.Rules;
 using OpenCiv2.Core.State;
 using OpenCiv2.Core.Units;
 
@@ -18,7 +19,7 @@ public interface ICityEspionageVisitEffects
 
 /// <summary>V06 §4 local embassy/investigation children. A pending visit must run the required P07/P06
 /// presentation before it is acknowledged. The owning controller dispatches returned fallbacks.</summary>
-public sealed class CityEspionageVisits(GameState world, UnitLoss loss, CivilizationElimination lifecycle,
+public sealed class CityEspionageVisits(GameState world, RuleState ruleState, UnitLoss loss, CivilizationElimination lifecycle,
     EspionageIncidents incidents, ICityEspionageVisitEffects effects)
 {
     private GameState World => world;
@@ -30,7 +31,7 @@ public sealed class CityEspionageVisits(GameState world, UnitLoss loss, Civiliza
     private CityTarget Target(CitySlot city) => new(city, world.Entities.Cities.At(city).Token);
     private CityEspionageVisit Visit(CityMissionContext m, CityEspionageVisitKind kind) => new(kind, m.Actor, m.Victim, Target(m.City), world.Entities.Cities.At(m.City).Name);
     private void Notice(CityMissionContext m, CityEspionageVisitKind kind) => effects.Notice(new(kind, m.Actor, m.Victim,
-        world.Names[m.Actor].Tribe, Target(m.City), world.Entities.Cities.At(m.City).Name, m.InitialType));
+        CivilizationText.Plural(world, ruleState, m.Actor), Target(m.City), world.Entities.Cities.At(m.City).Name, m.InitialType));
     public Operation Embassy(CityMissionContext mission, string call) => new(this, mission, call, true);
     public Operation Investigate(CityMissionContext mission, string call) => new(this, mission, call, false);
 

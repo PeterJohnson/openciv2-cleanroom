@@ -19,10 +19,11 @@ public interface ITechnologyTheftEffects
 
 /// <summary>V06 §5 ordinary/targeted theft. Real V03 grants/captured selection and V01/V06
 /// capture/escape execute before completion. The owning controller executes a returned fallback.</summary>
-public sealed class CityTechnologyTheft(GameState world, RuleTables rules, GameplayRandom random, StackOperations stacks,
+public sealed class CityTechnologyTheft(GameState world, RuleState ruleState, GameplayRandom random, StackOperations stacks,
     ResearchGrants grants, CapturedTechnology captured, CivilizationElimination lifecycle,
     EspionageIncidents incidents, ITechnologyTheftEffects effects)
 {
+    private RuleTables rules => ruleState.Definitions;
     private GameState World => world;
     private RuleTables Rules => rules;
     private GameplayRandom Random => random;
@@ -39,7 +40,7 @@ public sealed class CityTechnologyTheft(GameState world, RuleTables rules, Gamep
     {
         var rule = advance is { } a ? rules.Advances[a] : null;
         effects.Notice(new(kind, Target(m.City), world.Entities.Cities.At(m.City).Name, m.Actor, m.Victim,
-            world.Names[m.Actor].Adjective, advance, rule?.Identity.Name, rule?.Category, rule?.Epoch,
+            CivilizationText.Adjective(world, ruleState, m.Actor), advance, rule?.Identity.Name, rule?.Category, rule?.Epoch,
             detector, detector is { } type ? rules.Units[type.Value].Identity.Name : null));
     }
     public Operation Begin(CityMissionContext mission, string call) => new(this, mission, call);

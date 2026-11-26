@@ -46,10 +46,10 @@ public sealed class SinglePlayerCityTurns
         var continuations = new Continuations(gameplay);
         food = new(world, rules, lifecycle.Cities, lifecycle.Loss, continuations, effects.Food);
         var units = new CityUnitProduction(world, rules, lifecycle.Units, gameplay.Deletion, lifecycle.Cities,
-            random, continuations, effects.Units, new(world, rules, random, foodName));
+            random, continuations, effects.Units, new(world, process.Rules, random, foodName));
         research = gameplay.Research.Flow(gameplay.Production, effects.ResearchChoices, effects.ResearchCompletion);
         Spaceship = new(world, process.Rules, values.Spaceship, values.Calendar, city => gameplay.Production.Set(city, 99), effects.Spaceship);
-        production = new(world, rules, units, gameplay.Production, research, gameplay.Wonders,
+        production = new(world, process.Rules, units, gameplay.Production, research, gameplay.Wonders,
             new(world, rules, values.Spaceship, values.Calendar),
             Spaceship,
             values.Spaceship, gameplay.Economy, effects.Production);

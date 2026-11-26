@@ -19,7 +19,7 @@ public interface INuclearEffects
 
 /// <summary>U07 local nuclear action and independent blast, with actual W05 placement and U01/V01 loss.
 /// Delivery eligibility and missile consumption belong to the movement/combat/espionage caller.</summary>
-public sealed class NuclearEffects(GameState world, GameplayRandom random, StackOperations stacks,
+public sealed class NuclearEffects(GameState world, RuleState ruleState, GameplayRandom random, StackOperations stacks,
     UnitLoss loss, CivilizationElimination lifecycle, EspionageIncidents incidents, INuclearEffects effects)
 {
     private GameState World => world;
@@ -145,7 +145,7 @@ public sealed class NuclearEffects(GameState world, GameplayRandom random, Stack
         string call, Action<int> complete, List<Exception> failures)
     {
         int targetOwner = world.Map.CityOrUnitOwner(target) is { } owner ? owner : -1;
-        Notice(NuclearNoticeKind.UseWeapons, targetOwner, world.Names[attacker].Tribe, failures);
+        Notice(NuclearNoticeKind.UseWeapons, targetOwner, CivilizationText.Plural(world, ruleState, attacker), failures);
         if (checkSdi)
         {
             for (int i = 0; i < world.Entities.Cities.End; ++i)

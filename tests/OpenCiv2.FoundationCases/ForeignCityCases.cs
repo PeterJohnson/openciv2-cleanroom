@@ -27,7 +27,7 @@ public static partial class FoundationSuite
             F = foreign ?? new(data: data);
             var life = F.E.F.Life;
             City = new(World, Data.Rules, new(World, Data.Process.Rules, AttackNotices.Add),
-                new(World, life.Random, Data.Stacks, life.Loss, life.Elimination, F.E.F.Incidents.Incidents, F.E.F),
+                new(World, Data.Process.Rules, life.Random, Data.Stacks, life.Loss, life.Elimination, F.E.F.Incidents.Incidents, F.E.F),
                 life.Elimination, life.Loss, F.E.F.Incidents.Incidents, this);
         }
         public void CannotOccupy(OccupationDenied notice) { Denials.Add(notice); if (FailNotice) throw new InvalidOperationException("Unavailable occupation notice"); }

@@ -24,9 +24,10 @@ public static partial class FoundationSuite
         {
             World.Globals.CivsAlive = CivilizationSet.Only(1).With(2);
             World.Names[1] = new() { Adjective = "Alder" }; World.Names[2] = new() { Adjective = "Birch" };
+            CustomCivilizationNames(World, Data.Process.Rules, 1); CustomCivilizationNames(World, Data.Process.Rules, 2);
             Data.Rules.Units[10] = Data.Rules.Units[10] with { Identity = new("attacker", "Custom attacker") };
             Data.Rules.Units[0] = Data.Rules.Units[0] with { Identity = new("defender", "Custom defender") };
-            Opening = new(World, Data.Rules, State, Data.Stacks, new(World, Data.Rules, Data.Stacks),
+            Opening = new(World, Data.Process.Rules, State, Data.Stacks, new(World, Data.Rules, Data.Stacks),
                 () => ++Publications, view =>
                 {
                     Views.Add(view); PositionDuringDisplay = Data.Unit(3).Position;
@@ -226,7 +227,7 @@ public static partial class FoundationSuite
             var f = new ResolutionFixture([CombatChoice("U06.round.attack", 8, 7), CombatChoice("U06.round.defense", 4, 0)]);
             f.World.Globals.CivsAlive = CivilizationSet.Only(1).With(2);
             var combat = f.Prepare() with { AttackFirepower = 10 };
-            var opening = new CombatOpening(f.World, f.Data.Rules, f.State, f.Data.Stacks, new(f.World, f.Data.Rules, f.Data.Stacks), () => { },
+            var opening = new CombatOpening(f.World, f.Data.Process.Rules, f.State, f.Data.Stacks, new(f.World, f.Data.Rules, f.Data.Stacks), () => { },
                 _ => { if (failedRenderer) throw new InvalidOperationException("No renderer"); });
             var result = opening.Present(combat, 1, ""); Equal(failedRenderer, result.PresentationFailure is not null);
             Equal(combat.Origin, f.Data.Unit(3).Position); Equal(true, f.State.AnyViewer);

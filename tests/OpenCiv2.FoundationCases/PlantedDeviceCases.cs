@@ -26,7 +26,7 @@ public static partial class FoundationSuite
             Data.AddUnit(0, 1, 47, new(4, 10)); Data.Unit(0).MovesUsed = 14;
             Data.AddCity(0, 2, new(10, 10), 9); World.Entities.Cities.Storage[0].Name = "Birch";
             World.Civilizations[1].Government = Government.Despotism;
-            Device = new(World, Nuclear.Lifecycle.Random, Nuclear.Lifecycle.Elimination, Nuclear.Incidents.Incidents, Nuclear.Nuclear,
+            Device = new(World, Data.Process.Rules, Nuclear.Lifecycle.Random, Nuclear.Lifecycle.Elimination, Nuclear.Incidents.Incidents, Nuclear.Nuclear,
                 notice => { Notices.Add(notice); if (FailNotice) throw new InvalidOperationException("Device notice failed"); });
         }
         public PlantedNuclearDevice.Operation Begin() => Device.Begin(new(0, new(0), 1, 2, Data.Unit(0).Type, Data.Unit(0).Type.Value == 47), "device");

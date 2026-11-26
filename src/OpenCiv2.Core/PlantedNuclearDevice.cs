@@ -12,7 +12,7 @@ public sealed record PlantedNuclearNotice(CityTarget City, string CityName, int 
 
 /// <summary>V06 §7 local device mission. City admission owns technology/menu gates; this helper owns
 /// confirmation, actual capture checks, U07 action and identification. No final escape is added.</summary>
-public sealed class PlantedNuclearDevice(GameState world, GameplayRandom random, CivilizationElimination lifecycle,
+public sealed class PlantedNuclearDevice(GameState world, RuleState ruleState, GameplayRandom random, CivilizationElimination lifecycle,
     EspionageIncidents incidents, NuclearEffects nuclear, Action<PlantedNuclearNotice> notice)
 {
     private GameState World => world;
@@ -165,7 +165,7 @@ public sealed class PlantedNuclearDevice(GameState world, GameplayRandom random,
     private void Identify(CityMissionContext mission, string call)
     {
         string cityName = world.Entities.Cities.At(mission.City).Name,
-            adjective = world.Names[mission.Actor].Adjective, plural = world.Names[mission.Actor].Tribe;
+            adjective = CivilizationText.Adjective(world, ruleState, mission.Actor), plural = CivilizationText.Plural(world, ruleState, mission.Actor);
         bool identified = false;
         if (world.Civilizations[mission.Actor].Government != Government.Fundamentalism)
         {

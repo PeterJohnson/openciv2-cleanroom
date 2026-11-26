@@ -28,16 +28,16 @@ public sealed class SinglePlayerMissions
     public CityMissions Cities { get; }
     public UnitEspionage Units { get; }
 
-    public SinglePlayerMissions(GameState world, RuleTables rules, GameplayRandom random, StackOperations stacks,
+    public SinglePlayerMissions(GameState world, RuleState rules, GameplayRandom random, StackOperations stacks,
         SinglePlayerLifecycle lifecycle, SinglePlayerResearch research, SinglePlayerDiplomacy diplomacy,
         SinglePlayerCombat combat, Func<CityMissionText?> readMissions, Func<RevoltOptionText?> readRevolt,
         SinglePlayerMissionEffects effects)
     {
-        Visits = new(world, lifecycle.Loss, lifecycle.Elimination, lifecycle.Incidents, effects.Visits);
+        Visits = new(world, rules, lifecycle.Loss, lifecycle.Elimination, lifecycle.Incidents, effects.Visits);
         Damage = new(world, rules, random, lifecycle.Elimination, lifecycle.Incidents, effects.Damage);
         Theft = new(world, rules, random, stacks, research.Grants, diplomacy.CapturedTechnology,
             lifecycle.Elimination, lifecycle.Incidents, effects.Theft);
-        Device = new(world, random, lifecycle.Elimination, lifecycle.Incidents, combat.Nuclear, effects.Device);
+        Device = new(world, rules, random, lifecycle.Elimination, lifecycle.Incidents, combat.Nuclear, effects.Device);
         Incitement = new(world, lifecycle.Elimination, lifecycle.Incidents, combat.Capture, readRevolt, effects.Incitement);
         Cities = new(world, rules, random, new(Visits, Theft, Damage, Device, Incitement), readMissions, effects.StopBlinking);
         Units = new(world, rules, stacks, lifecycle.Elimination, lifecycle.Incidents, effects.Units);

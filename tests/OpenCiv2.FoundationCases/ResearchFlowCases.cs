@@ -49,7 +49,7 @@ public static partial class FoundationSuite
             Goals = new(World, Rules.Definitions, this);
             Retained = retainGrants ? new(Grant) : null;
             Flow = new(World, Rules, Random, Retained?.Grants ?? Grant.Grants, Retained?.Governments ?? Grant.GovernmentPrompts,
-                new(World, Rules.Definitions, slot => ChooseProduction(slot), n => Order.Add("production:" + n.Kind)),
+                new(World, Rules, slot => ChooseProduction(slot), n => Order.Add("production:" + n.Kind)),
                 new(World, Rules, Grant.Data.Stacks), this, this);
         }
         public void Enable(params int[] advances)

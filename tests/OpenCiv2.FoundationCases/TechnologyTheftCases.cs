@@ -47,9 +47,9 @@ public static partial class FoundationSuite
             var production = new CityProductionChoice(World, Data.Process.Rules, new(), new(World, Data.Process.Rules, Data.Stacks), Data.Stacks,
                 new(World, Rules, ClassicShip, ClassicCalendar), new(World, Rules, Data.Stacks, Damage.Lifecycle.Deletion, Random, _ => throw new InvalidOperationException("Unexpected airlift")));
             Captured = new(World, Data.Process.Rules, Research,
-                new(World, Rules, city => production.Choose(city, "take-production"), _ => { }),
+                new(World, Data.Process.Rules, city => production.Choose(city, "take-production"), _ => { }),
                 new(World, Rules, this), Taken.Add);
-            Theft = new(World, Rules, Random, Data.Stacks, Research, Captured, Damage.Lifecycle.Elimination, Damage.Incidents.Incidents, this);
+            Theft = new(World, Data.Process.Rules, Random, Data.Stacks, Research, Captured, Damage.Lifecycle.Elimination, Damage.Incidents.Incidents, this);
         }
         public void Known(params int[] advances)
         {

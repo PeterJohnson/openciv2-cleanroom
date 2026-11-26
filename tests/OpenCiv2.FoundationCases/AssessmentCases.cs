@@ -47,7 +47,7 @@ public static partial class FoundationSuite
             var choice = new CityProductionChoice(World, Data.Process.Rules, new(),
                 new(World, Data.Process.Rules, Data.Stacks), Data.Stacks, new(World, Rules, ClassicShip, ClassicCalendar),
                 new(World, Rules, Data.Stacks, Lifecycle.Deletion, Random, _ => throw new InvalidOperationException("No airlift")));
-            var orders = new ProductionOrders(World, Rules, city => choice.Choose(city, "assessment-production"), ProductionNotices.Add);
+            var orders = new ProductionOrders(World, Data.Process.Rules, city => choice.Choose(city, "assessment-production"), ProductionNotices.Add);
             Assessment = new(World, Data.Process.Rules, Data.Stacks, orders, Policy, Lifecycle.Loss, Lifecycle.Elimination, Random);
         }
 

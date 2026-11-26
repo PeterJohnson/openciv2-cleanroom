@@ -27,12 +27,13 @@ public static partial class FoundationSuite
             Data.AddCity(0, 1, new(10, 10)); City.Production = 2;
             World.Globals.HumanPlayers = CivilizationSet.Only(human ? 1 : 2);
             World.Globals.Difficulty = Difficulty.King; World.Names[1].Tribe = "First people";
+            CustomCivilizationNames(World, Data.Process.Rules, 1);
             World.Calculation.ShieldRows = 10; World.Calculation.Shields = 4; World.Calculation.ShieldSupport = 1;
             Rules.Cosmic = Rules.Cosmic with { ProductionSwitchLossPercent = 50 };
             Rules.Units[2] = Rules.Units[2] with { CostRows = 4 };
             for (int i = 1; i < Rules.Improvements.Length; ++i)
                 Rules.Improvements[i] = new() { Identity = new($"building-{i}", $"Building {i}"), CostRows = 3 };
-            Orders = new(World, Rules, city => { Choices.Add(city); return OnChoose?.Invoke(city) ?? throw new InvalidOperationException("A02 choice not supplied"); },
+            Orders = new(World, Data.Process.Rules, city => { Choices.Add(city); return OnChoose?.Invoke(city) ?? throw new InvalidOperationException("A02 choice not supplied"); },
                 n => { Notices.Add(n); OnNotice?.Invoke(n); });
         }
     }
@@ -231,7 +232,7 @@ public static partial class FoundationSuite
     {
         var f = new OrdersFixture(false); f.City.ShieldBox = 101; f.Orders.SaveBuildState(new(0)); f.Orders.Set(new(0), -39);
         f.City.Production = 2;
-        var sameWorld = new ProductionOrders(f.World, f.Rules, _ => throw new InvalidOperationException(), _ => throw new InvalidOperationException("repeat notice"));
+        var sameWorld = new ProductionOrders(f.World, f.Data.Process.Rules, _ => throw new InvalidOperationException(), _ => throw new InvalidOperationException("repeat notice"));
         sameWorld.Set(new(0), -39); Equal(101, f.World.Production.SavedStock);
         f.World.Production.CompletedImprovement = 4;
         var fresh = new GameState(f.Data.Process);

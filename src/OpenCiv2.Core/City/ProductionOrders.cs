@@ -26,9 +26,10 @@ public sealed class ProductionWorkspace
 
 /// <summary>C06 local production setting, AI wonder-change continuation and civilization reset.
 /// Automatic requests require the real mutating A02 chooser; this service does not invent a choice.</summary>
-public sealed class ProductionOrders(GameState world, RuleTables rules, Func<CitySlot, int> choose,
+public sealed class ProductionOrders(GameState world, RuleState ruleState, Func<CitySlot, int> choose,
     Action<ProductionWonderNotice> notice)
 {
+    private RuleTables rules => ruleState.Definitions;
     private ProductionWorkspace Work => world.Production;
     private bool Human(int owner) => world.Globals.HumanPlayers.Contains(owner & 31);
     private static bool IsUnit(int item) => item is >= 0 and < RuleLimits.UnitTypes;
@@ -218,7 +219,7 @@ public sealed class ProductionOrders(GameState world, RuleTables rules, Func<Cit
     {
         if (!world.Multiplayer.Saved.AutoplayActive)
         {
-            notice(new(kind, city, owner, wonder, previous, world.Names[owner].Tribe,
+            notice(new(kind, city, owner, wonder, previous, CivilizationText.Plural(world, ruleState, owner),
                 rules.Improvements[39 + wonder].Identity.Name,
                 previous is { } old ? rules.Improvements[39 + old].Identity.Name : null));
         }

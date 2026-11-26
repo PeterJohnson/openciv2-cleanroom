@@ -27,7 +27,7 @@ public sealed class CommoditySearchOperation(int? viewer = null, ParticipantId? 
 
         try
         {
-            operation ??= new(context.World, context.Process.Rules.Definitions, viewer ?? context.Actor.Civilization.Value);
+            operation ??= new(context.World, context.Process.Rules, viewer ?? context.Actor.Civilization.Value);
             int? reply = input.Kind is OperationInputKind.Cancel or OperationInputKind.Timeout ? -1
                 : input.Kind == OperationInputKind.Choice ? input.Choice : null;
             var previous = pending;

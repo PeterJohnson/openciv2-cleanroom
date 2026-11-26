@@ -35,7 +35,7 @@ public static partial class FoundationSuite
                 new(World, Data.Process.Rules, Data.Stacks), Data.Stacks, new(World, Data.Rules, ClassicShip, ClassicCalendar),
                 new(World, Data.Rules, Data.Stacks, Events.Life.Deletion, theft.Random,
                     _ => throw new InvalidOperationException("No airlift in the diplomacy cases")));
-            Production = new ProductionOrders(World, Data.Rules, city => production.Choose(city, "diplomacy-production"), _ => { });
+            Production = new ProductionOrders(World, Data.Process.Rules, city => production.Choose(city, "diplomacy-production"), _ => { });
             Services = new(World, Data.Process.Rules, theft.Random, Data.Stacks, new(World, Data.Rules, Data.Stacks),
                 Grant.Services, Production, Events.Permissions, presentation?.Invoke(theft) ?? new(
                     War: treaties.WarEffects, AllyHelp: Events.Contact, Technology: audience.T, OpeningTreaty: audience,

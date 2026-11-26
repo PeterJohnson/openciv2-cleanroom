@@ -29,8 +29,8 @@ public static partial class FoundationSuite
             Units = units ?? new();
             Research = new(new GrantFixture(Units.Data), retainGrants);
             Rules.Cosmic = Rules.Cosmic with { SpaceshipMassThrustParadigm = 75 };
-            var orders = new ProductionOrders(World, Rules, c => { Choices.Add(c); return OnChoose?.Invoke(c) ?? NextItem; }, n => Events.Add("wonder-change"));
-            Production = new(World, Rules, Units.Production, orders, Research.Flow,
+            var orders = new ProductionOrders(World, Units.Data.Process.Rules, c => { Choices.Add(c); return OnChoose?.Invoke(c) ?? NextItem; }, n => Events.Add("wonder-change"));
+            Production = new(World, Units.Data.Process.Rules, Units.Production, orders, Research.Flow,
                 new(World, Rules, n => Events.Add("upgrade"), p => Events.Add("redraw")),
                 new(World, Rules, ClassicShip, ClassicCalendar),
                 new(World, Units.Data.Process.Rules, ClassicShip, ClassicCalendar, c => orders.Set(c, 99), this),

@@ -50,7 +50,7 @@ public static partial class FoundationSuite
             Cargo(0);
             var incidents = new IncidentFixture(Life.Random, Data);
             World.Globals.Turn = 200;
-            Trade = new(World, Data.Rules, Life.Random, new(World, Data.Process.Rules, Data.Stacks), Life.Elimination, incidents.Incidents, this, "Food", extra);
+            Trade = new(World, Data.Process.Rules, Life.Random, new(World, Data.Process.Rules, Data.Stacks), Life.Elimination, incidents.Incidents, this, "Food", extra);
         }
         public void Cargo(byte cargo)
         {

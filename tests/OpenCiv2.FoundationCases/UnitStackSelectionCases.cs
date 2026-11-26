@@ -12,7 +12,7 @@ public static partial class FoundationSuite
     {
         reveal ??= new(f.World, f.Rules, f.Stacks, f);
         var selection = new UnitSelection(f.World, f.Rules, new(), reveal, effects);
-        return new(f.World, f.Rules, f.Stacks, new(f.World, f.Rules, selection, effects), reveal);
+        return new(f.World, f.Process.Rules, f.Stacks, new(f.World, f.Rules, selection, effects), reveal);
     }
     private static void StackSelectionEntryGates()
     {
@@ -53,7 +53,7 @@ public static partial class FoundationSuite
     private static void StackSelectionRowsAndWake()
     {
         var f = new RevelationFixture(); f.World.Globals.TurnCiv = 1; f.World.MovementMode = MovementMode.View;
-        f.World.Names[1].Adjective = "Alder"; f.Rules.Units[3] = f.Rules.Units[3] with { Identity = new("trade", "Caravan") };
+        f.World.Names[1].Adjective = "Alder"; CustomCivilizationNames(f.World, f.Process.Rules, 1); f.Rules.Units[3] = f.Rules.Units[3] with { Identity = new("trade", "Caravan") };
         f.Rules.Commodities[2] = new("cloth", "Cloth"); f.AddCity(0, 1, new(10, 10)); f.World.Entities.Cities.Storage[0].Name = "Home";
         for (int i = 0; i < 12; i++) { f.AddUnit(i, 1, 3, new(20, 12)); f.Unit(i).Orders = UnitOrder.Fortified; f.Unit(i).Flags.Automated = true; }
         f.Unit(11).Counter = 2; f.Unit(11).Home = new(0); f.Unit(11).Flags.Veteran = true; f.Unit(10).Counter = 255;

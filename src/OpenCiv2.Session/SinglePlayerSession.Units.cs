@@ -69,7 +69,7 @@ public sealed partial class SinglePlayerSession
             }), requiresSelectable: false);
         Register(Airlift, "Choose a destination airport and resolve any enemy fighter threat.", [],
             [new("transferred", ValueKind.Boolean), new("shotDown", ValueKind.Boolean)],
-            (context, _) => new PlayerAirliftOperation(new PlayerAirlift(world, rules, Gameplay.Stacks, context.Gameplay,
+            (context, _) => new PlayerAirliftOperation(new PlayerAirlift(world, context.Process.Rules, Gameplay.Stacks, context.Gameplay,
                 life.Elimination, life.Incidents, presentation.Units).Begin(Call(context, "airlift")),
                 recipient, presentation.Intelligence), requiresSelectable: false);
         Register(Paradrop, "Paradrop to an accepted coordinate after checking player entry conditions.",

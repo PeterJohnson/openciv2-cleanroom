@@ -22,7 +22,7 @@ public static partial class FoundationSuite
         public VisitFixture(List<Choice>? choices = null, RevelationFixture? data = null)
         {
             Data = new(choices, data);
-            Visits = new(World, Data.Lifecycle.Loss, Data.Lifecycle.Elimination, Data.Incidents.Incidents, this);
+            Visits = new(World, Units.Process.Rules, Data.Lifecycle.Loss, Data.Lifecycle.Elimination, Data.Incidents.Incidents, this);
         }
         public CityEspionageVisits.Operation Embassy() => Visits.Embassy(Data.Mission, "visit");
         public CityEspionageVisits.Operation Investigate() => Visits.Investigate(Data.Mission, "visit");

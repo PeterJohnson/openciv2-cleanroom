@@ -33,7 +33,7 @@ public static partial class FoundationSuite
             var choices = variant is 0 or 3 ? new List<Choice> { CargoDraw(false, 0) }
                 : [CargoDraw(false, 1), CargoDraw(true, 2)];
             var random = new GameplayRandom(new ControlledChoices(new(choices)), "cargo");
-            new CargoSelection(f.World, f.Rules, random, "Food").SelectAi(new(0), new(0), "cargo");
+            new CargoSelection(f.World, f.Process.Rules, random, "Food").SelectAi(new(0), new(0), "cargo");
             Equal((byte)(variant switch { 0 => 4, 1 => 6, 2 => 128, _ => 0 }), f.Unit(0).Counter);
             Equal(true, city.Flags.HadCaravan); Equal(false, city.Flags.TradeDirty);
             Sequence(supplies, ((ReadOnlySpan<sbyte>)city.Supplies).ToArray()); random.RequireChoicesConsumed();
@@ -46,7 +46,7 @@ public static partial class FoundationSuite
         ref var city = ref f.World.Entities.Cities.Storage[0];
         city.Supplies[0] = 0; city.Supplies[1] = -4; city.Supplies[2] = 3; city.Flags.TradeDirty = false;
         var random = new GameplayRandom(new ControlledChoices(new([])), "human-cargo");
-        var selector = new CargoSelection(f.World, f.Rules, random, "Food");
+        var selector = new CargoSelection(f.World, f.Process.Rules, random, "Food");
         using var op = selector.BeginHuman(new(0), 1, new(0));
         var menu = (CargoMenu)op.Resume()!; Sequence(new[] { 0, 2, 3 }, menu.Options.Select(o => o.Slot));
         Equal(menu, op.Resume()); Equal((byte)0, f.Unit(0).Counter);
@@ -88,13 +88,13 @@ public static partial class FoundationSuite
         f.World.Entities.Cities.Storage[2].RememberedSize[1] = 4;
         f.World.Entities.Cities.Storage[4].Demands[0] = f.World.Entities.Cities.Storage[4].Demands[1] = -3;
         f.World.Entities.Cities.Storage[4].RememberedSize[1] = 5;
-        var rows = CommodityReport.Cities(f.World, 1, 3);
+        var rows = CommodityReport.Cities(f.World, f.Process.Rules, 1, 3);
         Sequence(new[] { 0, 1, 2, 0 }, rows.Select(r => (int)r.City.Slot.Value));
         Sequence(new[] { 3, 2, 9, 3 }, rows.Select(r => r.Size));
         Sequence(new[] { true, true, true, false }, rows.Select(r => r.Demand));
-        Equal(null, rows[0].Adjective); Equal(f.World.Names[2].Adjective, rows[1].Adjective);
+        Equal(null, rows[0].Adjective); Equal("<nil>", rows[1].Adjective);
         f.World.Globals.RevealMap = 1;
-        rows = CommodityReport.Cities(f.World, 1, 3);
+        rows = CommodityReport.Cities(f.World, f.Process.Rules, 1, 3);
         Sequence(new[] { 0, 1, 2, 3, 0, 1, 2, 3, 4 }, rows.Select(r => (int)r.City.Slot.Value));
         Equal(8, rows[1].Size); Equal((sbyte)-3, f.World.Entities.Cities.Storage[4].Demands[0]);
     }
@@ -103,7 +103,7 @@ public static partial class FoundationSuite
     {
         var f = CommodityFixture(); CargoNames(f); f.AddUnit(0, 1, 0, new(8, 6)); f.Unit(0).Counter = 14;
         var random = new GameplayRandom(new ControlledChoices(new([])), "stop");
-        var selector = new CargoSelection(f.World, f.Rules, random, "Food");
+        var selector = new CargoSelection(f.World, f.Process.Rules, random, "Food");
         using var op = selector.BeginHuman(new(0), 1, new(0)); op.Resume();
         Throws<InvalidOperationException>(() => op.Resume(new(-1)));
         Equal((byte)14, f.Unit(0).Counter); Equal(false, op.Completed);

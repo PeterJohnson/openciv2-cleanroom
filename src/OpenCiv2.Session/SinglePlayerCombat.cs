@@ -56,24 +56,24 @@ public sealed class SinglePlayerCombat
             new(world, random, lifecycle.Cities, lifecycle.Elimination, lifecycle.Incidents),
             new(world, rules, stacks, lifecycle.Cities, lifecycle.Elimination, lifecycle.Incidents,
                 production, effects.Production, restrictions),
-            new(world, rules, lifecycle.Units, random, effects.Partisans),
+            new(world, ruleState, lifecycle.Units, random, effects.Partisans),
             diplomacy.CapturedTechnology, lifecycle.Elimination, lifecycle.Incidents, production,
             wonders, new(world, rules));
         Capture = new(world, ruleState, stacks, random, capture, lifecycle.Triggers, effects.Capture);
-        Paradrop = new(world, rules, stacks, cargo, lifecycle.Revelation, Capture, diplomacy.Attacks, random, effects.Paradrop);
+        Paradrop = new(world, ruleState, stacks, cargo, lifecycle.Revelation, Capture, diplomacy.Attacks, random, effects.Paradrop);
         Response = new(world, rules, stacks, Paradrop);
-        Nuclear = new(world, random, stacks, lifecycle.Loss, lifecycle.Elimination, lifecycle.Incidents, effects.Nuclear);
+        Nuclear = new(world, ruleState, random, stacks, lifecycle.Loss, lifecycle.Elimination, lifecycle.Incidents, effects.Nuclear);
         Casualties = new(world, stacks, State, new(world, effects.History), lifecycle.Elimination,
             lifecycle.Incidents, lifecycle.Triggers);
         Resolution = new(world, rules, State, new(new(world, rules, random, effects.Promotion), Casualties,
             cargo, lifecycle.Cities, lifecycle.Elimination, lifecycle.Incidents, production,
             new(world, rules, stacks)), effects.Resolution);
-        Aftermath = new(world, State, diplomacy.War, diplomacy.Allies, effects.Publish, effects.Aftermath);
+        Aftermath = new(world, ruleState, State, diplomacy.War, diplomacy.Allies, effects.Publish, effects.Aftermath);
         Continuation = new(world, rules, State, stacks, lifecycle.Elimination, lifecycle.Incidents,
             Nuclear, Response, effects.Continuation);
         Execution = new(world, State, new(Preparation,
-            new(world, rules, State, random, diplomacy.Attacks, diplomacy.War, research.GovernmentPolicy, effects.Treaty),
-            new(world, rules, State, stacks, cargo, effects.Publish, effects.Opening),
+            new(world, ruleState, State, random, diplomacy.Attacks, diplomacy.War, research.GovernmentPolicy, effects.Treaty),
+            new(world, ruleState, State, stacks, cargo, effects.Publish, effects.Opening),
             new(world, rules, random, State, effects.Rounds), Resolution, Aftermath, Continuation));
     }
 }

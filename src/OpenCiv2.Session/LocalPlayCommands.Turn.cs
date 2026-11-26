@@ -481,7 +481,7 @@ public static partial class LocalPlayCommands
                 governments, effects.Incident);
             var creation = new UnitCreation(world, context.Process, stacks, new LocalCreation(world, rules, stacks));
             var spawning = new BarbarianSpawning(world, rules, context.Gameplay, creation, stacks, loss, lifecycle, incidents, effects);
-            var nuclear = new NuclearEffects(world, context.Gameplay, stacks, loss, lifecycle, incidents, effects);
+            var nuclear = new NuclearEffects(world, context.Process.Rules, context.Gameplay, stacks, loss, lifecycle, incidents, effects);
             cityMaintenance = new(world, new(world, context.Gameplay, nuclear, effects), new(world, rules, effects.Lost));
             var turn = new GlobalTurn(world, rules, context.Gameplay, GameplayContent.Builtin.Values.Calendar, spawning,
                 new(world, effects.Warming, effects.Redraw), new(world, context.Gameplay),
@@ -738,7 +738,7 @@ public static partial class LocalPlayCommands
             var values = GameplayContent.Builtin.Values;
             var effects = new AuthoredProductionEffects(() => Current);
             var orders = CreateProductionOrders(context);
-            return new(world, rules, CreateUnitProduction(context), orders, CreateResearch(context), CreateWonders(context),
+            return new(world, context.Process.Rules, CreateUnitProduction(context), orders, CreateResearch(context), CreateWonders(context),
                 new(world, rules, values.Spaceship, values.Calendar),
                 new(world, context.Process.Rules, values.Spaceship, values.Calendar, city => orders.Set(city, 99), effects),
                 values.Spaceship, new(world, context.Process.Rules, new(world, new(5_000_000, 64))), effects);
@@ -768,7 +768,7 @@ public static partial class LocalPlayCommands
             var chooser = new CityProductionChoice(world, context.Process.Rules, new(), new(world, context.Process.Rules, stacks), stacks,
                 new(world, rules, values.Spaceship, values.Calendar), airlift);
             int sequence = 0;
-            return new(world, rules, city => chooser.Choose(city, $"local-choice/{world.Globals.Turn}/{city.Value}/{sequence++}"),
+            return new(world, context.Process.Rules, city => chooser.Choose(city, $"local-choice/{world.Globals.Turn}/{city.Value}/{sequence++}"),
                 _ => throw new InvalidOperationException("The authored profile has no AI wonder notice"));
         }
 
@@ -811,7 +811,7 @@ public static partial class LocalPlayCommands
                 context.Effect("city.removed", new([new("city", new CommandValue.City(target))])));
             var creation = new UnitCreation(world, context.Process, stacks, new LocalCreation(world, rules, stacks));
             return new(world, rules, creation, deletion, removal, context.Gameplay, effects, effects,
-                new CargoSelection(world, rules, context.Gameplay, "Food"));
+                new CargoSelection(world, context.Process.Rules, context.Gameplay, "Food"));
         }
 
         private static CityFood CreateFood(OperationContext context)

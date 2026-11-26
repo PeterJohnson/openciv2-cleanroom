@@ -37,7 +37,7 @@ public static partial class FoundationSuite
             Prepared = new CombatPreparation(World, Data.Rules, Data.Stacks, State).Prepare(new(0), 1, true)!;
             State.AnimationDefender = Prepared.Defender;
             Continuation = new(World, Data.Rules, State, Data.Stacks, Life.Elimination, Incidents.Incidents,
-                new(World, Life.Random, Data.Stacks, Life.Loss, Life.Elimination, Incidents.Incidents, this),
+                new(World, Data.Process.Rules, Life.Random, Data.Stacks, Life.Loss, Life.Elimination, Incidents.Incidents, this),
                 new(World, Data.Rules, Data.Stacks, Drop.Drop), this);
         }
         public void ClearDefender() => Life.Deletion.Erase(1, false);
@@ -75,7 +75,7 @@ public static partial class FoundationSuite
             var airlift = new AiProductionAirlift(World, Data.Rules, Data.Stacks, Life.Deletion, Life.Random, _ => Calls.Add("airlift"));
             var chooser = new CityProductionChoice(World, Data.Process.Rules, new(), new(World, Data.Process.Rules, Data.Stacks), Data.Stacks,
                 new(World, Data.Rules, ClassicShip, ClassicCalendar), airlift);
-            var orders = new ProductionOrders(World, Data.Rules, city => chooser.Choose(city, "production"), _ => Calls.Add("production"));
+            var orders = new ProductionOrders(World, Data.Process.Rules, city => chooser.Choose(city, "production"), _ => Calls.Add("production"));
             return new(World, Data.Rules, State, new(new(World, Data.Rules, Life.Random, _ => Calls.Add("promote")),
                 new(World, Data.Stacks, State, new(World, this), Life.Elimination, Incidents.Incidents, _ => Calls.Add("killed")),
                 new(World, Data.Rules, Data.Stacks), removal, Life.Elimination, Incidents.Incidents, orders,
@@ -244,11 +244,11 @@ public static partial class FoundationSuite
             Choice.Create(new("U06.promotion", "resolution/promotion"), new SamplingLaw.PrimaryModulo(84), ChoiceCode.Primary(0))]);
         f.World.Globals.HumanPlayers = CivilizationSet.Only(1).With(2);
         var government = new GovernmentChanges(f.World, f.Data.Process.Rules, f.Data.Stacks, _ => throw new InvalidOperationException(), _ => throw new InvalidOperationException(), _ => { });
-        var entry = new CombatEntry(f.World, f.Data.Rules, f.State, f.Life.Random, new(f.World, f.Data.Process.Rules, _ => { }),
+        var entry = new CombatEntry(f.World, f.Data.Process.Rules, f.State, f.Life.Random, new(f.World, f.Data.Process.Rules, _ => { }),
             War(f.Data, new(), f.Life.Random), new(f.World, f.Data.Process.Rules, government, f.Life.Random), _ => { });
         using var admitted = entry.Begin(f.Prepared, new(false, true), "entry"); Equal(null, admitted.Resume()); Equal(false, admitted.Result!.Cancelled);
         Equal(80, admitted.Result.Combat.Attack); Equal(4, admitted.Result.Combat.Defense);
-        var opening = new CombatOpening(f.World, f.Data.Rules, f.State, f.Data.Stacks, new(f.World, f.Data.Rules, f.Data.Stacks), () => { }, _ => { });
+        var opening = new CombatOpening(f.World, f.Data.Process.Rules, f.State, f.Data.Stacks, new(f.World, f.Data.Rules, f.Data.Stacks), () => { }, _ => { });
         Equal(true, opening.Present(admitted.Result.Combat, 1, "").Visible);
         using var rounds = new CombatRounds(f.World, f.Data.Rules, f.Life.Random, f.State, new RoundEffects()).Begin(admitted.Result.Combat, "fight");
         Equal(10, rounds.Advance());

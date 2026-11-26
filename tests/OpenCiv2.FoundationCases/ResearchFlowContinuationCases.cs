@@ -23,7 +23,7 @@ public static partial class FoundationSuite
         var services = new SinglePlayerResearch(f.World, f.Rules, random, f.Grant.Data.Stacks, governments,
             new(f.World, f.Rules.Definitions, f.Grant.Upgrades.Add, _ => { }), f.Retained!, f.Grant, f.Retained!);
         int resets = 0;
-        var production = new ProductionOrders(f.World, f.Rules.Definitions, _ => { ++resets; return 2; }, _ => { });
+        var production = new ProductionOrders(f.World, f.Rules, _ => { ++resets; return 2; }, _ => { });
         f.World.Civilizations[1].Researching = AdvanceIds.Monarchy;
         using (var completion = services.Flow(production, f, f).Complete(1, 1, "science"))
         {

@@ -37,9 +37,10 @@ public interface ICityEspionageDamageEffects
 
 /// <summary>V06 §§2,6 local sabotage and poison helpers. Owning city/movement dispatch supplies its
 /// captured context; helper admission deliberately differs from the ordinary city mission menu.</summary>
-public sealed class CityEspionageDamage(GameState world, RuleTables rules, GameplayRandom random,
+public sealed class CityEspionageDamage(GameState world, RuleState ruleState, GameplayRandom random,
     CivilizationElimination lifecycle, EspionageIncidents incidents, ICityEspionageDamageEffects effects)
 {
+    private RuleTables rules => ruleState.Definitions;
     private GameState World => world;
     private RuleTables Rules => rules;
     private GameplayRandom Random => random;
@@ -55,7 +56,7 @@ public sealed class CityEspionageDamage(GameState world, RuleTables rules, Gamep
         OwnedList<CitySabotageTarget>? targets = null) => new(kind, m.Actor, Target(m.City), world.Entities.Cities.At(m.City).Name, targets);
     private void Notice(CityMissionContext m, CityEspionageNoticeKind kind, int building = 0, string? name = null) =>
         effects.Notice(new(kind, Target(m.City), world.Entities.Cities.At(m.City).Name, m.Actor, m.Victim,
-            world.Names[m.Actor].Adjective, building, name));
+            CivilizationText.Adjective(world, ruleState, m.Actor), building, name));
 
     public sealed class Operation : IDisposable
     {

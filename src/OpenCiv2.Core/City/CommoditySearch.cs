@@ -12,8 +12,9 @@ public sealed record CommoditySearchReport(int Commodity, string Name, OwnedList
 
 /// <summary>C07 commodity search. Trade gates entry only; nonnegative report results return to
 /// the live commodity list without selecting or zooming to a city. No economy refresh occurs.</summary>
-public sealed class CommoditySearch(GameState world, RuleTables rules, int viewer) : IDisposable
+public sealed class CommoditySearch(GameState world, RuleState ruleState, int viewer) : IDisposable
 {
+    private RuleTables rules => ruleState.Definitions;
     private bool started, faulted, disposed;
     public bool Completed { get; private set; }
     public CommoditySearchDecision? Pending { get; private set; }
@@ -52,7 +53,7 @@ public sealed class CommoditySearch(GameState world, RuleTables rules, int viewe
                 if (commodity >= rules.Commodities.Length)
                 { throw new InvalidOperationException("Commodity search requires explicit name backing: " + commodity); }
                 return Pending = new CommoditySearchReport(commodity, rules.Commodities[commodity].Name,
-                    CommodityReport.Cities(world, viewer, commodity));
+                    CommodityReport.Cities(world, ruleState, viewer, commodity));
             }
             return Pending = new CommoditySearchMenu(new(Enumerable.Range(0, rules.Commodities.Length)
                 .Select(i => new CommodityOption(i, rules.Commodities[i].Name))));

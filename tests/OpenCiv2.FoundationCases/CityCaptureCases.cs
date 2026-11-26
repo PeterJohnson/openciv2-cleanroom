@@ -42,7 +42,7 @@ public static partial class FoundationSuite
             rules.Terrain[(int)Terrain.Grassland] = new() { DefenseFactor = 1 };
             var policy = new CityProductionChoice(World, Data.Process.Rules, new(), new(World, Data.Process.Rules, Data.Stacks), Data.Stacks,
                 new(World, rules, ClassicShip, ClassicCalendar), new(World, rules, Data.Stacks, Life.Deletion, Life.Random, _ => { }));
-            var orders = new ProductionOrders(World, rules, slot => policy.Choose(slot, "capture-choice"), _ => { });
+            var orders = new ProductionOrders(World, Data.Process.Rules, slot => policy.Choose(slot, "capture-choice"), _ => { });
             var removal = new CityRemoval(World, rules, Data.Stacks, Life.Loss, _ => Order.Add("removed"));
             var incidents = Theft.Damage.Incidents.Incidents;
             var war = new CivilWar(World, Data.Process.Rules, Data.Stacks, owner => Creation(Data, owner, Life.Random),
@@ -50,7 +50,7 @@ public static partial class FoundationSuite
             var services = new CityCaptureServices(FoundationSuite.War(Data, new(), Life.Random), war,
                 new(World, Life.Random, removal, Life.Elimination, incidents),
                 new(World, rules, Data.Stacks, removal, Life.Elimination, incidents, orders, this),
-                new(World, rules, partisanCreation ?? new(World, Data.Process, Data.Stacks, Data), Life.Random, this),
+                new(World, Data.Process.Rules, partisanCreation ?? new(World, Data.Process, Data.Stacks, Data), Life.Random, this),
                 Theft.Captured, Life.Elimination, incidents, orders, new(World, rules, Upgrades.Add, Redraw),
                 new(World, rules, new MovementGoalQueries(World, rules)));
             Capture = events is null

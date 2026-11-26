@@ -35,6 +35,7 @@ public interface ICityProductionEffects
 public sealed class CityProduction
 {
     private readonly GameState world;
+    private readonly RuleState ruleState;
     private readonly RuleTables rules;
     private readonly CityUnitProduction units;
     private readonly ProductionOrders orders;
@@ -47,12 +48,13 @@ public sealed class CityProduction
     private readonly ICityProductionEffects effects;
     private readonly AiProductionPurchase purchase;
 
-    public CityProduction(GameState world, RuleTables rules, CityUnitProduction units, ProductionOrders orders,
+    public CityProduction(GameState world, RuleState ruleState, CityUnitProduction units, ProductionOrders orders,
         ResearchFlow research, WonderEffects wonders, SpaceshipPerformance performance, SpaceshipConstruction spaceship,
         SpaceshipValues spaceValues, CityEconomy economy, ICityProductionEffects effects)
     {
         this.world = world;
-        this.rules = rules;
+        this.ruleState = ruleState;
+        rules = ruleState.Definitions;
         this.units = units;
         this.orders = orders;
         this.research = research;
@@ -379,7 +381,7 @@ public sealed class CityProduction
                 World.Civilizations[owner].CapitalX = unchecked((short)City.Position.X);
                 if (!World.Multiplayer.Saved.AutoplayActive)
                 {
-                    Effects.CapitalMoved(slot, owner, City.Name, World.Names[owner].Adjective);
+                    Effects.CapitalMoved(slot, owner, City.Name, CivilizationText.Adjective(World, production.ruleState, owner));
                 }
             }
             outcome = CityProductionOutcome.Completed;
@@ -423,7 +425,7 @@ public sealed class CityProduction
                 WonderIds.MarcoPolo or WonderIds.SunTzu or WonderIds.KingRichard or WonderIds.Leonardo or WonderIds.Darwin or WonderIds.Magellan => 186,
                 _ => 187
             };
-            string name = Rules.Improvements[item].Identity.Name, adjective = World.Names[owner].Adjective;
+            string name = Rules.Improvements[item].Identity.Name, adjective = CivilizationText.Adjective(World, production.ruleState, owner);
             if (announce)
             {
                 Effects.CompletionSound(slot, item);

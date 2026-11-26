@@ -150,7 +150,7 @@ public static partial class LocalPlayCommands
                         return new(CommandStatus.Failed, Code: "production_not_available");
                     }
 
-                    var orders = new ProductionOrders(world, rules.Definitions,
+                    var orders = new ProductionOrders(world, rules,
                         _ => throw new InvalidOperationException("Manual production transactions do not choose automatically"),
                         _ => throw new InvalidOperationException("Manual production transactions do not invoke AI wonder changes"));
                     var service = new PlayerProduction(world, rules.Definitions,

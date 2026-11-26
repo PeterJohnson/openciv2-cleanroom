@@ -34,7 +34,7 @@ public static partial class FoundationSuite
             for (int i = 0; i < World.Entities.Units.End; ++i)
             { ++World.Civilizations[1].UnitsActive[Data.Unit(i).Type.Value]; ++World.UnitTotals[1]; }
             var incidents = new IncidentFixture(Life.Random, Data);
-            Airlift = new(World, Data.Rules, Data.Stacks, Life.Random, Life.Elimination, incidents.Incidents, this);
+            Airlift = new(World, Data.Process.Rules, Data.Stacks, Life.Random, Life.Elimination, incidents.Incidents, this);
         }
         public PlayerAirlift.Operation Begin() => Airlift.Begin("lift");
         public PlayerAirlift.Operation Direct(int risk = 0, int? enemy = null) => Airlift.BeginTransfer(new(0), new(0), new(2), risk, enemy, "lift");
@@ -102,6 +102,7 @@ public static partial class FoundationSuite
         var f = new PlayerAirliftFixture([LiftRoll(0, 5), LiftRoll(1, 4), LiftRoll(2, 0)]);
         f.Fighter(1, 2, CargoPoint, true); f.Data.Unit(1).MovesUsed = 255; f.Data.Unit(1).Counter = 255;
         f.Fighter(2, 3, new(20, 10)); f.World.Names[3] = new() { Tribe = "Last fighters" };
+        CustomCivilizationNames(f.World, f.Data.Process.Rules, 3);
         f.Fighter(3, 4, new(38, 22)); // Out of reach of both endpoints.
         f.Fighter(4, 5, CargoPoint); f.World.Civilizations[1].Treaties[5].War = false; f.World.Civilizations[5].Treaties[1].War = true;
         f.Fighter(5, 1, CargoPoint); // Same owner excluded even with a self-war flag.

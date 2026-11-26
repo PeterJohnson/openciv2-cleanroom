@@ -16,9 +16,10 @@ public sealed record CombatEntryResult(PreparedCombat Combat, bool Cancelled, bo
 
 /// <summary>U06 execution entry through diplomacy/difficulty adjustment. Uses actual V04 confirmation
 /// and war, A08 choice and V02 government transitions. Viewer/start/nuclear/round stages follow this one.</summary>
-public sealed class CombatEntry(GameState world, RuleTables rules, CombatWorkspace state, GameplayRandom random,
+public sealed class CombatEntry(GameState world, RuleState ruleState, CombatWorkspace state, GameplayRandom random,
     AttackConfirmation confirmation, DiplomaticWar war, GovernmentPolicy government, Action<CombatTreatyNotice> notice)
 {
+    private RuleTables rules => ruleState.Definitions;
     private GameState World => world;
     private ref Unit Unit(UnitSlot slot) => ref world.Entities.Units.At(slot);
     private bool Human(int owner) => world.Globals.HumanPlayers.Contains(owner);
@@ -121,7 +122,7 @@ public sealed class CombatEntry(GameState world, RuleTables rules, CombatWorkspa
                 var live = world.Civilizations[e].Treaties[c];
                 bool ceasefire = live.Ceasefire && !live.Peace;
                 notice(new(ceasefire ? CombatTreatyNoticeKind.BreakCeasefire : CombatTreatyNoticeKind.SneakAttack,
-                    e, c, new(combat.Attacker, Unit(combat.Attacker).Token), ceasefire ? world.Names[c].Tribe : world.Names[c].Adjective));
+                    e, c, new(combat.Attacker, Unit(combat.Attacker).Token), ceasefire ? CivilizationText.Plural(world, ruleState, c) : CivilizationText.Adjective(world, ruleState, c)));
             }
             attack = unchecked(attack * 2);
             world.Civilizations[e].LastContactTurn[c] = world.Globals.Turn;

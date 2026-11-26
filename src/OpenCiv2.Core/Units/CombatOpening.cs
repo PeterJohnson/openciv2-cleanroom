@@ -29,9 +29,10 @@ public sealed record CombatOpeningResult(bool Visible, Exception? PresentationFa
 /// <summary>U06 local viewer publication and pre-round opening using actual U01 cargo/placement
 /// and C01 nearest-city queries. P10 permits batched presentation and omitted cosmetic delays.
 /// Scenario combat visibility uses the live Scenario status and WholeMapReveal option.</summary>
-public sealed class CombatOpening(GameState world, RuleTables rules, CombatWorkspace state,
+public sealed class CombatOpening(GameState world, RuleState ruleState, CombatWorkspace state,
     StackOperations stacks, UnitCargo cargo, Action publish, Action<CombatOpeningPresentation> display)
 {
+    private RuleTables rules => ruleState.Definitions;
     private ref Unit Unit(UnitSlot slot) => ref world.Entities.Units.At(slot);
     private UnitRule Rule(UnitSlot slot) => rules.Units[Unit(slot).Type.Value];
     private UnitTarget Target(UnitSlot slot) => new(slot, Unit(slot).Token);
@@ -118,8 +119,8 @@ public sealed class CombatOpening(GameState world, RuleTables rules, CombatWorks
         }
         if (combat.ShoreBombard)
         {
-            argument0 = world.Names[combat.AttackerOwner].Adjective;
-            Add(CombatOpeningNoticeKind.PearlHarbor, combat.Attacker, null, argument0, Name(combat.Attacker), world.Names[combat.DefenderOwner].Adjective);
+            argument0 = CivilizationText.Adjective(world, ruleState, combat.AttackerOwner);
+            Add(CombatOpeningNoticeKind.PearlHarbor, combat.Attacker, null, argument0, Name(combat.Attacker), CivilizationText.Adjective(world, ruleState, combat.DefenderOwner));
         }
         if (combat.ImprovementNotice is { } improvement)
         {
@@ -131,11 +132,11 @@ public sealed class CombatOpening(GameState world, RuleTables rules, CombatWorks
         }
         if (combat.Scramble)
         {
-            argument0 = world.Names[combat.DefenderOwner].Adjective;
+            argument0 = CivilizationText.Adjective(world, ruleState, combat.DefenderOwner);
             Add(CombatOpeningNoticeKind.Scramble, combat.Defender, null, argument0, Name(combat.Defender), CityName());
         }
         if (Rule(combat.Attacker).Domain == RuleDomain.Land && world.Map.TileAt(combat.Origin).Ocean)
-        { Add(CombatOpeningNoticeKind.AmphibiousAttack, combat.Attacker, null, argument0, world.Names[combat.AttackerOwner].Adjective, Name(combat.Attacker)); }
+        { Add(CombatOpeningNoticeKind.AmphibiousAttack, combat.Attacker, null, argument0, CivilizationText.Adjective(world, ruleState, combat.AttackerOwner), Name(combat.Attacker)); }
         return new(notices);
     }
 

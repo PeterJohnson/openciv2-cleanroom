@@ -27,7 +27,7 @@ public static partial class FoundationSuite
         public CityDamageFixture(List<Choice>? choices = null, RevelationFixture? data = null)
         {
             Lifecycle = new(choices, data); Incidents = new(Lifecycle.Random, Data);
-            Damage = new(World, Data.Rules, Lifecycle.Random, Lifecycle.Elimination, Incidents.Incidents, this);
+            Damage = new(World, Data.Process.Rules, Lifecycle.Random, Lifecycle.Elimination, Incidents.Incidents, this);
             Data.AddUnit(0, 1, 47, new(10, 8)); Data.AddCity(0, 2, new(12, 8));
             City.Name = "Birch"; City.Production = 4;
             Data.Rules.Units[4] = Data.Rules.Units[4] with { Identity = new("target", "Long custom production " + new string('x', 120)) };

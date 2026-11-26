@@ -10,7 +10,7 @@ public sealed record CommodityCity(CityTarget City, string Name, string? Adjecti
 /// <summary>C07 exact signed membership and observer-specific demand/supply lists. No refresh or mutation.</summary>
 public static class CommodityReport
 {
-    public static OwnedList<CommodityCity> Cities(GameState world, int viewer, int commodity)
+    public static OwnedList<CommodityCity> Cities(GameState world, RuleState rules, int viewer, int commodity)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(viewer);
         ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(viewer, EntityLimits.Civilizations);
@@ -47,7 +47,7 @@ public static class CommodityReport
 
                 int size = !owned && !reveal && !palace && city.RememberedSize[viewer] != 0
                     ? unchecked((sbyte)city.RememberedSize[viewer]) : city.Size;
-                rows.Add(new(new(slot, city.Token), city.Name, owned ? null : world.Names[city.Owner.Value].Adjective, size, demand));
+                rows.Add(new(new(slot, city.Token), city.Name, owned ? null : CivilizationText.Adjective(world, rules, city.Owner.Value), size, demand));
             }
         }
         return new(rows);

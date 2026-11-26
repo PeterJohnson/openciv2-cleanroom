@@ -40,7 +40,7 @@ public static partial class FoundationSuite
             var creator = new UnitCreation(World, Data.Process, Data.Stacks, Data);
             var removal = new CityRemoval(World, Data.Rules, Data.Stacks, Lifecycle.Loss, Removed.Add);
             Production = new(World, Data.Rules, creator, Lifecycle.Deletion, removal, Lifecycle.Random, this, this,
-                retainedCargo ? new(World, Data.Rules, Lifecycle.Random, "Food") : null);
+                retainedCargo ? new(World, Data.Process.Rules, Lifecycle.Random, "Food") : null);
         }
         public ref City City => ref World.Entities.Cities.Storage[0];
         public UnitProductionResult Run() => Production.Run(new(0), "production");

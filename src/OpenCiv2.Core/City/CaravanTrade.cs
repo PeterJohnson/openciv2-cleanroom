@@ -34,10 +34,11 @@ public interface ICaravanTradeEffects
 /// <summary>C07 local city entry and complete delivery. Uses actual C03 cached mode, V03 cost,
 /// U01/V01 deletion, diplomacy and route/commodity children; U02 owns movement admission.
 /// Extra commodity names are explicit backing for otherwise undefined reciprocal lookups.</summary>
-public sealed class CaravanTrade(GameState world, RuleTables rules, GameplayRandom random, CityEconomy economy,
+public sealed class CaravanTrade(GameState world, RuleState ruleState, GameplayRandom random, CityEconomy economy,
     CivilizationElimination lifecycle, EspionageIncidents incidents, ICaravanTradeEffects effects,
     string foodName, IReadOnlyDictionary<int, string>? extraCommodityNames = null)
 {
+    private RuleTables rules => ruleState.Definitions;
     private GameState World => world;
     private ref Unit Unit(UnitSlot slot) => ref world.Entities.Units.At(slot);
     private ref State.City City(CitySlot slot) => ref world.Entities.Cities.At(slot);
@@ -282,7 +283,7 @@ public sealed class CaravanTrade(GameState world, RuleTables rules, GameplayRand
             {
                 operation.Present(() => effects.Sound(sound));
                 var notice = new CaravanReciprocalNotice(world.Multiplayer.LocalHuman, type, owner, victim, cargo, bestCargo,
-                    world.Names[owner].Adjective, Name(cargo), City(payment.Home).Name, City(destination).Name, Name(bestCargo));
+                    CivilizationText.Adjective(world, ruleState, owner), Name(cargo), City(payment.Home).Name, City(destination).Name, Name(bestCargo));
                 if (world.Multiplayer.LocalHuman == victim)
                 { effects.Reciprocal(notice); }
             }

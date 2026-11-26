@@ -19,6 +19,14 @@ public static partial class FoundationSuite
 {
     private static readonly (string Name, Action Run)[] Cases =
     [
+        ("V06.installed-mission-menu-visit-names", MissionInstalledMenuAndVisitNames),
+        ("V06.installed-bribery-names", BriberyInstalledNames),
+        ("U06.installed-combat-opening-names", CombatOpeningInstalledNames),
+        ("U04.installed-stack-row-names", StackRowsInstalledNames),
+        ("U05.installed-airlift-names", AirliftInstalledNames),
+        ("U07.installed-nuclear-notice-names", NuclearInstalledNames),
+        ("C06.installed-production-names", ProductionInstalledNames),
+        ("C07.installed-trade-report-names", TradeInstalledNamesAndReportPrivacy),
         ("V01.installed-elimination-history-names", EliminationInstalledHistoryNames),
         ("V01.installed-schism-names", CivilWarInstalledNames),
         ("V07.installed-launch-loss-names", SpaceshipInstalledLaunchAndLossNames),

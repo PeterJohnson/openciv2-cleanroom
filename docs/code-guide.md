@@ -366,8 +366,11 @@ pretexts and research acquisition/completion now use the same resolver in Core.
 Their constructors receive live rule state where definitions alone could not
 resolve custom markers. Elimination history/destruction, actual rebel creation,
 spaceship launch/loss and city-capture/Palace messages also resolve installed names
-at their original capture points. Core mission, combat and city production/trade
-messages still need the same audit. General load/setup UI, full
+at their original capture points. Mission, combat/movement, production and trade
+messages, stack rows and foreign commodity-report rows now follow the same policy.
+Cargo/search providers receive live rule state; undisclosed commodity rows are
+filtered before looking up an owner name. Remaining raw name-field accesses are
+storage/naming internals or explicit custom-marker resolution. General load/setup UI, full
 city/advisor controls and automation binding remain separate work.
 
 `SinglePlayerSession.Units` binds ordinary unit orders to the existing Core

@@ -29,7 +29,7 @@ public static partial class FoundationSuite
             PartisanPermission(World, 1);
             var creation = new UnitCreation(World, Data.Process, Data.Stacks,
                 new UnitRevelation(World, Data.Rules, Data.Stacks, Diplomacy.Services.Contact, Data), Data);
-            Service = new(World, Data.Rules, creation, F.Loss.Lifecycle.Random, F);
+            Service = new(World, Data.Process.Rules, creation, F.Loss.Lifecycle.Random, F);
         }
         public CapturePartisans.Operation Begin() => Service.Begin(new(0), 1, 2, new(10, 10), 0, "Original name", "partisans");
         public int First => Data.Stacks.FirstAt(new(11, 9));

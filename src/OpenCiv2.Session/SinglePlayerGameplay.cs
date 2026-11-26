@@ -80,7 +80,7 @@ public sealed class SinglePlayerGameplay
         ProductionChoice = new(world, process.Rules, content.CityPreferences, Economy, Stacks,
             new(world, rules, content.Values.Spaceship, content.Values.Calendar),
             new(world, rules, Stacks, Deletion, random, effects.Airlift), content.WonderRestrictions);
-        Production = new(world, rules, city => ProductionChoice.Choose(city, Next("production")), effects.Production);
+        Production = new(world, process.Rules, city => ProductionChoice.Choose(city, Next("production")), effects.Production);
         var permissions = new ScenarioPermissionActions(world,
             () => (lifecycle ?? throw new InvalidOperationException("Gameplay construction is incomplete")).Events);
         Diplomacy = new(world, process.Rules, random, Stacks, Cargo, Research, Production, permissions, effects.Diplomacy);
@@ -89,7 +89,7 @@ public sealed class SinglePlayerGameplay
             Research, Diplomacy, permissions, new ScenarioTerrainEncoding(world.Map, content.MapCompatibility), presentation, effects.Lifecycle);
         Combat = new(world, process.Rules, random, Stacks, Cargo, Lifecycle, Research, Diplomacy, Production, Wonders, effects.Combat,
             content.WonderRestrictions);
-        Missions = new(world, rules, random, Stacks, Lifecycle, Research, Diplomacy, Combat,
+        Missions = new(world, process.Rules, random, Stacks, Lifecycle, Research, Diplomacy, Combat,
             content.MissionOptions, content.RevoltOptions, effects.Missions);
         Movement = new(world, process, random, Stacks, Cargo, content.Names, Economy, Lifecycle, Research,
             Diplomacy, Combat, Missions, effects.Movement, content.FoodName, content.ExtraCommodityNames, content.ExtraAdvancePresence);

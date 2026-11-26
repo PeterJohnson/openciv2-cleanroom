@@ -24,7 +24,7 @@ public static partial class FoundationSuite
         public UnitMissionFixture(List<Choice>? choices = null, RevelationFixture? data = null)
         {
             Lifecycle = new(choices, data); Incidents = new(Lifecycle.Random, Data);
-            Missions = new(World, Data.Rules, Data.Stacks, Lifecycle.Elimination, Incidents.Incidents, this);
+            Missions = new(World, Data.Process.Rules, Data.Stacks, Lifecycle.Elimination, Incidents.Incidents, this);
             Data.Rules.Units[4] = Data.Rules.Units[4] with { CostRows = 6, Identity = new("target", "Target unit") };
             Data.Rules.Units[46] = Data.Rules.Units[4] with { Role = RuleRole.Diplomacy, Prerequisite = AdvanceReference.None };
             World.Civilizations[1].Gold = 1000; World.Civilizations[2].Gold = 150;

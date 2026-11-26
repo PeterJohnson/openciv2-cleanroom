@@ -65,7 +65,7 @@ including empty custom fields, gender titles and replacement rule content. Actua
 advisor/intelligence reports and retained emissary offers preserve captured names;
 later preparation/greetings use current text. Session checks retain report privacy
 and verify that repeated observation does not consume gameplay randomness. These
-cases do not cover the remaining Core mission/combat/trade and other gameplay notice producers.
+cases are supplemented by the gameplay/lifecycle groups below; they do not establish full-game qualification.
 
 Gameplay-name cases additionally exercise actual attack permission, research grants
 and completion, human espionage pretexts, treaty appraisal and negotiated map sharing.
@@ -76,6 +76,10 @@ cases run alongside these installed-name cases. Lifecycle-name groups cover
 elimination history with autoplay and absent-killer gates, actual creation-to-schism
 identities, spaceship launch/loss/reset, and a Palace reply followed by ship loss
 and captured-city notices. Captured text survives subsequent installed-name changes.
+Additional groups exercise actual mission menu/visit and bribery, combat opening,
+stack wake/cancel, intercepted airlift, nuclear interception, production and
+reciprocal trade. Commodity search retains old reports and resolves later live names;
+an undisclosed city with invalid name backing is excluded before any name lookup.
 
 City-window cases now exercise actual generated founding through its retained
 P06 report, with civilization-four routing, same-seat automation, immutable

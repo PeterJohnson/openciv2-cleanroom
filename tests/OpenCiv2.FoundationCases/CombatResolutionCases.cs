@@ -34,7 +34,7 @@ public static partial class FoundationSuite
             var airlift = new AiProductionAirlift(World, Data.Rules, Data.Stacks, Life.Deletion, Life.Random, _ => Emit("airlift"));
             var policy = new CityProductionChoice(World, Data.Process.Rules, new(), new(World, Data.Process.Rules, Data.Stacks), Data.Stacks,
                 new(World, Data.Rules, ClassicShip, ClassicCalendar), airlift);
-            var production = new ProductionOrders(World, Data.Rules, city => { ++ProductionChoices; return policy.Choose(city, "resolution/production"); }, _ => Emit("production-notice"));
+            var production = new ProductionOrders(World, Data.Process.Rules, city => { ++ProductionChoices; return policy.Choose(city, "resolution/production"); }, _ => Emit("production-notice"));
             var promotion = new CombatPromotion(World, Data.Rules, Life.Random, _ => Emit("promotion"));
             var casualties = new CombatCasualties(World, Data.Stacks, State, new(World, this), Life.Elimination, incidents.Incidents, _ => Emit("event"));
             Resolution = new(World, Data.Rules, State, new(promotion, casualties, new(World, Data.Rules, Data.Stacks), removal,

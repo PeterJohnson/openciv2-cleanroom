@@ -28,7 +28,7 @@ public static partial class FoundationSuite
         {
             Lifecycle = new(choices, data); Incidents = new(Lifecycle.Random, Data);
             foreach (ref var tile in World.Map.Tiles) tile.Terrain = Terrain.Ocean;
-            Nuclear = new(World, Lifecycle.Random, Data.Stacks, Lifecycle.Loss, Lifecycle.Elimination, Incidents.Incidents, this);
+            Nuclear = new(World, Data.Process.Rules, Lifecycle.Random, Data.Stacks, Lifecycle.Loss, Lifecycle.Elimination, Incidents.Incidents, this);
         }
         public NuclearEffects.Operation Begin(MapPoint? point = null, bool sdi = true) => Nuclear.Begin(1, point ?? new(10, 10), sdi, "nuke");
         public void Notice(NuclearNotice notice) { Notices.Add(notice); if (FailNotice) throw new InvalidOperationException("Notice failed"); }

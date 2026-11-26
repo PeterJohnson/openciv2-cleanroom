@@ -33,10 +33,10 @@ public static partial class FoundationSuite
         }
         public CaptureProduction.Operation Production(int oldOwner = 2, MapPoint? center = null) =>
             new CaptureProduction(World, Data.Rules, Data.Stacks, Loss.Removal, Loss.Lifecycle.Elimination, Loss.Incidents.Incidents,
-                new(World, Data.Rules, _ => throw new InvalidOperationException("Human repair must not invoke A02"), _ => { }), this)
+                new(World, Data.Process.Rules, _ => throw new InvalidOperationException("Human repair must not invoke A02"), _ => { }), this)
             .Begin(new(0), 1, oldOwner, center ?? new(10, 10), "capture");
         public int Partisans(int mode = 0, MapPoint? center = null) =>
-            new CapturePartisans(World, Data.Rules, new(World, Data.Process, Data.Stacks, Data), Loss.Lifecycle.Random, this)
+            new CapturePartisans(World, Data.Process.Rules, new(World, Data.Process, Data.Stacks, Data), Loss.Lifecycle.Random, this)
                 .Create(new(0), 1, 2, center ?? new(10, 10), mode, "Original name", "partisans");
         public void RedrawNeighbors(MapPoint point) => Neighbors.Add(point);
         public void Redraw(MapPoint point) { Draws.Add(point); if (FailPartisanRedraw) throw new IOException("Partisan redraw unavailable"); }
@@ -99,7 +99,7 @@ public static partial class FoundationSuite
             ai.World.Civilizations[owner].UnitsInProduction[9] = 255;
             ai.Data.AddUnit(2, owner, 9, new(20, 10));
             int choices = 0;
-            var production = new ProductionOrders(ai.World, ai.Rules, slot =>
+            var production = new ProductionOrders(ai.World, ai.Data.Process.Rules, slot =>
             {
                 ++choices; Equal((sbyte)(owner == 0 ? 9 : 0), ai.City.Production);
                 // C09 increments, C06 decrements before actual A02 selection, both modulo 256.

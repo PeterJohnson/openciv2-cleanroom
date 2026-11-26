@@ -30,7 +30,7 @@ public static partial class FoundationSuite
             Life.Life.Deletion.Erase(1, false);
             Data.Unit(0).Type = new(47); Data.Unit(0).MovesUsed = 0;
             Data.Rules.Units[47] = Data.Rules.Units[47] with { Role = RuleRole.Diplomacy };
-            Services = new(World, Data.Rules, Life.Random, Data.Stacks, Life.Services,
+            Services = new(World, Data.Process.Rules, Life.Random, Data.Stacks, Life.Services,
                 Life.Diplomacy.Grant.Services, Life.Diplomacy.Services, Combat.Services,
                 () => { ++F.Reads; using var reader = F.Text.Reader(); return ClassicCityMissionOptions.Read(reader, "missions", " (Spy authored)"); },
                 () => { ++F.Revolt.Reads; using var reader = F.Revolt.Text.Reader(); return ClassicRevoltOptions.Read(reader, "revolt"); },

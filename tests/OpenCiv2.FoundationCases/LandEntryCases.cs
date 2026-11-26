@@ -31,9 +31,9 @@ public static partial class FoundationSuite
         {
             City = city ?? new(choices, data);
             var life = City.Capture.Life; var incidents = City.Capture.Theft.Damage.Incidents.Incidents;
-            var units = new UnitEspionage(World, Data.Rules, Data.Stacks, life.Elimination, incidents, this);
-            var caravans = new CaravanTrade(World, Data.Rules, life.Random, new(World, Data.Process.Rules, Data.Stacks), life.Elimination, incidents, this, "Food");
-            Entry = new(World, Data.Rules, Data.Stacks, new(World, Data.Rules, Data.Stacks), new(caravans, City.Missions, units), this);
+            var units = new UnitEspionage(World, Data.Process.Rules, Data.Stacks, life.Elimination, incidents, this);
+            var caravans = new CaravanTrade(World, Data.Process.Rules, life.Random, new(World, Data.Process.Rules, Data.Stacks), life.Elimination, incidents, this, "Food");
+            Entry = new(World, Data.Process.Rules, Data.Stacks, new(World, Data.Rules, Data.Stacks), new(caravans, City.Missions, units), this);
             Movement = new(new(0), World.Entities.Units.End, Data.Unit(0).Position) { LocalHuman = true, Options = new(true, true) };
             Step = new(1, RuleDomain.Land, Data.Unit(0).Position, City.Capture.City.Position, Terrain.Grassland, 1, null, 2, new(0));
         }

@@ -77,7 +77,7 @@ public static partial class LocalPlayCommands
         var revelation = new UnitRevelation(world, rules, stacks, new LocalCreation(world, rules, stacks));
         var effects = LocalSelectionPresentation.Instance;
         var focus = new UnitFocus(world, rules, new(world, rules, new(), revelation, effects), effects);
-        var selection = new UnitStackSelection(world, rules, stacks, focus, revelation);
+        var selection = new UnitStackSelection(world, context.Process.Rules, stacks, focus, revelation);
         using (var operation = selection.BeginSelected(target.Slot, unit.Position, world.Multiplayer.LocalHuman, "local-select"))
         {
             while (!operation.Completed)

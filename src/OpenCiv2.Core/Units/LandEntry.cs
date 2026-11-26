@@ -29,9 +29,10 @@ public interface ILandEntryEffects
 
 /// <summary>U02 ordered captured-Land checks with actual ZOC/revelation, caravan and mission children.
 /// Returns the retained destination owner; the dispatcher owns boarding, combat, charge and cleanup.</summary>
-public sealed class LandEntry(GameState world, RuleTables rules, StackOperations stacks, UnitCargo cargo,
+public sealed class LandEntry(GameState world, RuleState ruleState, StackOperations stacks, UnitCargo cargo,
     LandEntryServices services, ILandEntryEffects effects)
 {
+    private RuleTables rules => ruleState.Definitions;
     private GameState World => world;
     private ref Unit Unit(UnitSlot slot) => ref world.Entities.Units.At(slot);
     private UnitRule Rule(UnitSlot slot) => rules.Units[Unit(slot).Type.Value];
@@ -181,7 +182,7 @@ public sealed class LandEntry(GameState world, RuleTables rules, StackOperations
             {
                 operation.Present(() => effects.Sound(LandEntrySound.AlliedRepair));
                 effects.AlliedRepair(new(world.Multiplayer.LocalHuman, new(movement.Unit, Unit(movement.Unit).Token),
-                    world.Names[ally].Tribe, Rule(movement.Unit).Identity.Name, world.Globals.AdvanceKnownBy[AdvanceIds.Communism].Count != 0));
+                    CivilizationText.Plural(world, ruleState, ally), Rule(movement.Unit).Identity.Name, world.Globals.AdvanceKnownBy[AdvanceIds.Communism].Count != 0));
             }
             Restore(original, movement, true);
             operation.Result = new(true, destinationOwner);

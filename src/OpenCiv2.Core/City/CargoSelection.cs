@@ -15,9 +15,11 @@ public sealed record CargoReport(int Actor, string Name, bool Food, OwnedList<Co
 
 /// <summary>C07 production cargo. Menu Extra=0 chooses, nonzero requests a report;
 /// confirmation Selected=0 accepts, Extra!=0 retains the caller's city-zoom request.</summary>
-public sealed class CargoSelection(GameState world, RuleTables rules, GameplayRandom random, string foodName)
+public sealed class CargoSelection(GameState world, RuleState ruleState, GameplayRandom random, string foodName)
 {
+    private RuleTables rules => ruleState.Definitions;
     public const byte Food = 255;
+    private OwnedList<CommodityCity> Report(int viewer, int commodity) => CommodityReport.Cities(world, ruleState, viewer, commodity);
     private GameState World => world;
     private string FoodName => foodName;
     private ref State.City City(CitySlot slot) => ref world.Entities.Cities.At(slot);
@@ -98,7 +100,7 @@ public sealed class CargoSelection(GameState world, RuleTables rules, GameplayRa
                     }
 
                     return Pending = new CargoReport(owner, name, selected >= 3, selected >= 3 ? new([])
-                        : CommodityReport.Cities(parent.World, owner, parent.Supply(city, selected)));
+                        : parent.Report(owner, parent.Supply(city, selected)));
                 }
                 if (Pending is CargoConfirmation && reply!.Value.Selected == 0)
                 {

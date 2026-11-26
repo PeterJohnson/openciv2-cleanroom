@@ -25,9 +25,10 @@ public interface IPlayerAirliftEffects
 
 /// <summary>U05 local player airlift. Command selection retains its actor/origin/owner; the direct
 /// executor deliberately bypasses eligibility and uses real U01 placement and resumable deletion.</summary>
-public sealed class PlayerAirlift(GameState world, RuleTables rules, StackOperations stacks,
+public sealed class PlayerAirlift(GameState world, RuleState ruleState, StackOperations stacks,
     GameplayRandom random, CivilizationElimination lifecycle, EspionageIncidents incidents, IPlayerAirliftEffects effects)
 {
+    private RuleTables rules => ruleState.Definitions;
     private GameState World => world;
     private ref Unit Unit(UnitSlot slot) => ref world.Entities.Units.At(slot);
     public Operation Begin(string call) => new(this, null, call);
@@ -161,7 +162,7 @@ public sealed class PlayerAirlift(GameState world, RuleTables rules, StackOperat
             if (random.PrimaryModulo(new ChoiceKey("U05.player-airlift", call, i), 6) == 0)
             {
                 if (Unit(actor).Owner.Value == world.Multiplayer.LocalHuman && !world.Multiplayer.Saved.AutoplayActive)
-                { effects.Notice(new(AirliftNoticeKind.ShotDown, actor, Name: world.Names[enemy ?? throw new InvalidOperationException("A visible intercepted airlift requires its retained enemy owner")].Tribe)); }
+                { effects.Notice(new(AirliftNoticeKind.ShotDown, actor, Name: CivilizationText.Plural(world, ruleState, enemy ?? throw new InvalidOperationException("A visible intercepted airlift requires its retained enemy owner")))); }
                 using var child = lifecycle.BeginDelete(actor.Value, true, call + "/loss", incidents);
                 while (child.Result is null)
                 {

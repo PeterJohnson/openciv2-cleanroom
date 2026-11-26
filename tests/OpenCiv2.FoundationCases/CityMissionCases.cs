@@ -27,11 +27,11 @@ public static partial class FoundationSuite
         {
             Revolt = new(choices, data, capture);
             var life = Capture.Life; var incidents = Capture.Theft.Damage.Incidents.Incidents;
-            var nuclear = new NuclearEffects(World, life.Random, Data.Stacks, life.Loss, life.Elimination, incidents, this);
-            var device = new PlantedNuclearDevice(World, life.Random, life.Elimination, incidents, nuclear, _ => { });
-            var visits = new CityEspionageVisits(World, life.Loss, life.Elimination, incidents, this);
+            var nuclear = new NuclearEffects(World, Data.Process.Rules, life.Random, Data.Stacks, life.Loss, life.Elimination, incidents, this);
+            var device = new PlantedNuclearDevice(World, Data.Process.Rules, life.Random, life.Elimination, incidents, nuclear, _ => { });
+            var visits = new CityEspionageVisits(World, Data.Process.Rules, life.Loss, life.Elimination, incidents, this);
             Text.Files["scenario/MISSIONS.TXT"] = "@SPYOPTIONS\nEmbassy authored\nInvestigate authored\nSteal authored\nSabotage authored\nPoison authored\nDevice authored\nIncite authored\nUnused\n";
-            Missions = new(World, Data.Rules, life.Random, new(visits, Capture.Theft.Theft, Capture.Theft.Damage.Damage, device, Revolt.Mission), () =>
+            Missions = new(World, Data.Process.Rules, life.Random, new(visits, Capture.Theft.Theft, Capture.Theft.Damage.Damage, device, Revolt.Mission), () =>
             {
                 ++Reads; if (FailRead) throw new InvalidOperationException("Mission content unavailable");
                 using var reader = Text.Reader(); return ClassicCityMissionOptions.Read(reader, "missions", " (Spy authored)");

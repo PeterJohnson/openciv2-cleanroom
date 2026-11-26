@@ -16,9 +16,10 @@ public interface ICapturePartisansEffects
 }
 
 /// <summary>C09 local partisan helper. The parent owns survival/technology/government admission.</summary>
-public sealed class CapturePartisans(GameState world, RuleTables rules, UnitCreation creation, GameplayRandom random,
+public sealed class CapturePartisans(GameState world, RuleState ruleState, UnitCreation creation, GameplayRandom random,
     ICapturePartisansEffects effects)
 {
+    private RuleTables rules => ruleState.Definitions;
     private GameState World => world;
 
     /// <summary>Compatibility entry for an explicitly synchronous U01 composition.</summary>
@@ -167,7 +168,7 @@ public sealed class CapturePartisans(GameState world, RuleTables rules, UnitCrea
         }
         if (made > 0 && (world.Globals.HumanPlayers.Contains(newOwner) || world.Globals.HumanPlayers.Contains(oldOwner))
             && !world.Multiplayer.Saved.AutoplayActive && (world.Multiplayer.LocalHuman == newOwner || world.Multiplayer.LocalHuman == oldOwner))
-        { effects.Notice(new(newOwner, oldOwner, world.Names[oldOwner].Adjective, originalName, lastCreation)); }
+        { effects.Notice(new(newOwner, oldOwner, CivilizationText.Adjective(world, ruleState, oldOwner), originalName, lastCreation)); }
         operation.Result = made;
     }
 }

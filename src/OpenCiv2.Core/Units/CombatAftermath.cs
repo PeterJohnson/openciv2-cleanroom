@@ -1,4 +1,5 @@
 using OpenCiv2.Contracts;
+using OpenCiv2.Core.Rules;
 using OpenCiv2.Core.State;
 
 namespace OpenCiv2.Core.Units;
@@ -16,14 +17,14 @@ public interface ICombatAftermathEffects
 
 /// <summary>U06 ordinary final effects before the returned movement result: publication,
 /// multiple casualties, leader reward, actual V04 allies and V05 help, and advisor refresh.</summary>
-public sealed class CombatAftermath(GameState world, CombatWorkspace state, DiplomaticWar war, AllyHelp help,
+public sealed class CombatAftermath(GameState world, RuleState ruleState, CombatWorkspace state, DiplomaticWar war, AllyHelp help,
     Action publish, ICombatAftermathEffects effects)
 {
     private GameState World => world;
     public Operation Begin(PreparedCombat combat, ResolvedCombat resolved, bool forceWar, string call) => new(this, combat, resolved, forceWar, call);
     private void Notice(CombatFinalNoticeKind kind, PreparedCombat combat, int count = 0, int gold = 0) =>
         effects.Notice(new(kind, world.Multiplayer.LocalHuman, combat.AttackerOwner, combat.DefenderOwner,
-            world.Names[combat.AttackerOwner].Tribe, world.Names[combat.DefenderOwner].Tribe, count, gold));
+            CivilizationText.Plural(world, ruleState, combat.AttackerOwner), CivilizationText.Plural(world, ruleState, combat.DefenderOwner), count, gold));
 
     public sealed class Operation : IDisposable
     {

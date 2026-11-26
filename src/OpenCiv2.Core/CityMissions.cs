@@ -24,9 +24,10 @@ public sealed record CityMissionServices(CityEspionageVisits Visits, CityTechnol
 
 /// <summary>V06 §3 local city entry and fallback loop. U02 owns movement admission.
 /// All ordinary mission bodies are real services; network chat interception is outside this local entry.</summary>
-public sealed class CityMissions(GameState world, RuleTables rules, GameplayRandom random,
+public sealed class CityMissions(GameState world, RuleState ruleState, GameplayRandom random,
     CityMissionServices services, Func<CityMissionText?> readOptions, Action stopBlinking)
 {
+    private RuleTables rules => ruleState.Definitions;
     private GameState World => world;
     public Operation Begin(int unit, CitySlot city, int numericArgument, string call) => new(this, unit, city, numericArgument, call);
 
@@ -69,7 +70,7 @@ public sealed class CityMissions(GameState world, RuleTables rules, GameplayRand
         { options.Add(new(CityMission.PlantNuclear, text.PlantNuclear)); }
         if (!BuildingQueries.HasBuilding(world, m.City, BuildingIds.Palace))
         { options.Add(new(CityMission.Incite, text.Incite)); }
-        return new(m.Actor, new(m.City, city.Token), world.Names[m.Actor].Adjective,
+        return new(m.Actor, new(m.City, city.Token), CivilizationText.Adjective(world, ruleState, m.Actor),
             rules.Units[world.Entities.Units.Storage[m.Unit].Type.Value].Identity.Name, city.Name, new(options));
     }
 

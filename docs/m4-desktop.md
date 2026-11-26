@@ -18,7 +18,7 @@ queue. The implementation plan's full M4 exit gates still apply.
 | --- | --- |
 | F05 generated setup and starts | `SinglePlayerGame.StartGenerated` joins actual W02/F05/V01 setup, placement and compensation to the session. Desktop launches selected classic text content with preset options on flat/cylindrical maps. Graphical setup, custom/advanced/accelerated desktop acceptance and other start/load modes remain open. Starting-research reset semantics require clarification; W02 independent-original-target reconciliation remains an explicit evidence gap. |
 | City, civilization and turn economy | `SinglePlayerGameplay`, `SinglePlayerCityTurns`, `SinglePlayerCivilizationTurns` and `GlobalTurn` compose the actual economy, production, research, government, diplomacy and outcome children. Generated human/AI rounds and settled/autosave output run through `SinglePlayerSession`. Full-game and G01/G04–G12 custom-rule/failure qualification remain open; service coverage is not proof of every gameplay combination. |
-| Unit, world and civilization interactions | The generated session uses actual movement, combat, lifecycle, missions, transport, work, contact and event children with retained player decisions. Native controls expose ordinary commands and city windows. Complete graphical interaction/report coverage, remaining civilization-name consumers and full-game combinations remain open. |
+| Unit, world and civilization interactions | The generated session uses actual movement, combat, lifecycle, missions, transport, work, contact and event children with retained player decisions. Native controls expose ordinary commands and city windows. Current gameplay display consumers resolve installed/custom civilization names. Complete graphical interaction/report coverage and full-game combinations remain open. |
 | Classic AI | The session's civilization and unit passes use the implemented A01–A08 policies with real children. Generated human/AI runs exercise the joined scheduler. Long/full games, complete snapshots and outstanding integration/failure variants remain required; do not replace policies or infer compatibility from successful short runs. |
 | Outcomes | Score, retirement, history, Hall and spaceship/end-game services are joined to the session. Complete generated human/AI games reaching supported end conditions, with the required reports and failure variants, remain an exit gate. |
 | Automation | The authored desktop game hosts player-seat Lua tasks with heap-limited worker processes and recorded input replay. General generated-game automation/replay, expanded bounded queries, shared authored dialogs and the remaining initial-Lua acceptance cases are open. Durable task restoration stays in M5; browser qualification is deferred. |
@@ -9994,3 +9994,48 @@ browser and cross-platform work remain deferred.
 | `m4-lifecycle-names-native.json` | `2629b5e619951f01d65a25c6eb1de36adae2f8bfc5deb8b9753c32f9792faab6` |
 | `m4-lifecycle-names-identity.json` | `8b9e7382620535da093787beae5a1f10c4f155adb2694655c99cd9070daf919c` |
 | `m4-lifecycle-names-local-play.json` | `63cd967f5037a7715cf2d0bb12ad9c71e4b6785d8ec3d7957509c8cf10c93d10` |
+
+## Resolve installed names throughout gameplay notices and reports
+
+Mission, movement/combat, nuclear, production and trade services now receive live
+rule state and resolve installed/custom civilization names at their existing
+capture points. Stack rows and cargo/commodity reports use the same resolver.
+Undisclosed commodity rows are filtered before looking up their owner names.
+The Core source audit leaves raw saved-name reads only in explicit custom-marker
+resolution and storage/naming internals. This completes the current consumer
+migration without claiming full gameplay qualification.
+
+Eight new shared groups exercise actual mission menus/visits, bribery, combat
+opening, stack wake/cancel, intercepted airlift, nuclear interception, production
+and reciprocal trade. Commodity-search cases distinguish retained versus reopened
+reports and exclude a hidden city with invalid owner-name backing before lookup.
+Existing authored-name fixtures now explicitly mark their custom fields. No
+setup/research algorithm changed; the fresh research-target clarification and
+P07's unnamed multiplayer option remain open.
+
+Root/App formatting and verification passed; both Release builds passed with zero
+warnings/errors. Native tests passed **2088/2090**, with the two existing
+platform/audio skips. All **2053 shared groups** passed across **242 families**;
+foundation identity verified **1012 compiled inputs**. The 43-project graph,
+eight identity tests and three coverage tests passed. All **9 generated cylindrical
+desktop checks** passed, binding 787 compiled inputs and 493 artifacts. That run
+covers selected classic text content, four human/AI rounds, city preparation and
+saving; it is not complete-game acceptance or independent original-game evidence.
+
+The actual Alder Valley native-game driver passed **34 checks** on an unchanged
+rerun, including production/trade, spaceship launch/save/reload, last-settler defeat
+and retirement/outcome flows. The first run timed out during a late native import:
+the failure capture showed the correct filename entered with the picker still
+open. The rerun passed that import and all remaining checks. Both used isolated
+Xvfb with Wayland/session-bus isolation; the failed capture remains under the
+receipt prefix. Optional SQLite and Lua hosts were omitted. No Lua source changed.
+Full M4 desktop gates remain open; browser/cross-platform work remains deferred.
+
+| Receipt under `build/test-results/` | SHA-256 |
+| --- | --- |
+| `m4-remaining-names-native.json` | `e32e9dca36cf899722361847539b10eb0f86838f9a8a6724512a090e5268f4b4` |
+| `m4-remaining-names-identity.json` | `72b702f63bed3a766dea26cb4983b0bcf527e21ac60f89fc7919a2973585565e` |
+| `m4-remaining-names-generated.json` | `86b1e4271ad75371926e7f49b0aa4e7370c772f23daf304ab59ed68e684836f7` |
+| `m4-remaining-names-local-play.json` | `683007ea71fa9dabda356018e8db314b0fdfaac6dc2ecb86157afb39ec4ea8b9` |
+| `m4-remaining-names-local-play.failure.json` | `3173df3f75ad091154d57612e9c28439a2a8c7cda6c12b41ddd313319bc3da1f` |
+| `m4-remaining-names-local-play.failure.png` | `f914b218e16ce10db62990b946164f3ff53f14fa7436fb0e6e2ef31bb790f789` |

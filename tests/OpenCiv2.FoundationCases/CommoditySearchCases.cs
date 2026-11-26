@@ -14,11 +14,11 @@ public static partial class FoundationSuite
     private static void CommoditySearchGateAndLiveReports()
     {
         var f = CommodityFixture(); CargoNames(f);
-        using var unavailable = new CommoditySearch(f.World, f.Rules, 1);
+        using var unavailable = new CommoditySearch(f.World, f.Process.Rules, 1);
         Equal(null, unavailable.Resume()); Equal(true, unavailable.Completed);
         f.World.Civilizations[1].Advances = default(AdvanceSet).With(AdvanceIds.Trade);
         Equal(null, unavailable.Resume()); // A completed entry cannot be reopened by changing knowledge.
-        using var search = new CommoditySearch(f.World, f.Rules, 1);
+        using var search = new CommoditySearch(f.World, f.Process.Rules, 1);
         var menu = (CommoditySearchMenu)search.Resume(3)!;
         Sequence(Enumerable.Range(0, 16), menu.Options.Select(o => o.Commodity)); Equal(menu, search.Resume());
         ref var city = ref f.World.Entities.Cities.Storage[0]; city.Supplies[0] = city.Demands[0] = 3;
@@ -34,10 +34,10 @@ public static partial class FoundationSuite
     private static void CommoditySearchStops()
     {
         var f = CommodityFixture(); CargoNames(f); f.World.Civilizations[1].Advances = default(AdvanceSet).With(AdvanceIds.Trade);
-        using var invalid = new CommoditySearch(f.World, f.Rules, 1); invalid.Resume();
+        using var invalid = new CommoditySearch(f.World, f.Process.Rules, 1); invalid.Resume();
         Throws<InvalidOperationException>(() => invalid.Resume(16)); Equal(false, invalid.Completed);
         Throws<InvalidOperationException>(() => invalid.Resume(0));
-        using var disposed = new CommoditySearch(f.World, f.Rules, 1); disposed.Resume(); disposed.Dispose();
+        using var disposed = new CommoditySearch(f.World, f.Process.Rules, 1); disposed.Resume(); disposed.Dispose();
         Throws<ObjectDisposedException>(() => disposed.Resume(0));
         foreach (var kind in new[] { OperationInputKind.Cancel, OperationInputKind.Timeout })
         {

@@ -93,7 +93,7 @@ public sealed partial class SinglePlayerSession : IDisposable
                 context => SelectionAdmission(context.Actor, request), context =>
                 {
                     var unit = Target(request);
-                    var selection = new UnitStackSelection(world, rules, Gameplay.Stacks, Gameplay.Focus, Gameplay.Lifecycle.Revelation);
+                    var selection = new UnitStackSelection(world, context.Process.Rules, Gameplay.Stacks, Gameplay.Focus, Gameplay.Lifecycle.Revelation);
                     return new UnitStackSelectionOperation(selection.BeginSelected(unit.Slot,
                         world.Entities.Units.At(unit.Slot).Position, world.Multiplayer.LocalHuman,
                         FormattableString.Invariant($"select/{context.Correlation.Session.Value}/{context.Correlation.Command.Value}")),

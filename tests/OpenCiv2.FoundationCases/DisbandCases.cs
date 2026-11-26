@@ -30,7 +30,7 @@ public static partial class FoundationSuite
             if (World.Entities.Units.End == 0) { Data.AddUnit(0, 1, 4, CargoPoint); }
             World.Globals.ActiveUnit = new(0); World.MovementMode = MovementMode.MoveUnits;
             var removal = new CityRemoval(World, Data.Rules, Data.Stacks, Life.Loss, city => Effects.Add("removed:" + city.Slot.Value));
-            var production = new ProductionOrders(World, Data.Rules, _ => throw new InvalidOperationException("No choice during snapshot"),
+            var production = new ProductionOrders(World, Data.Process.Rules, _ => throw new InvalidOperationException("No choice during snapshot"),
                 _ => throw new InvalidOperationException("No wonder notice during snapshot"));
             var incidents = new IncidentFixture(Life.Random, Data);
             Disband = new(World, Data.Rules, Data.Stacks, production, Life.Loss, removal, Life.Elimination, incidents.Incidents, this);

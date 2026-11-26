@@ -19,9 +19,11 @@ public abstract record UnitStackReply
 
 /// <summary>U04 explicit stack selection. Chooser wakes commit before acceptance; selected-unit
 /// focus and final original-slot revelation retain real contact decisions. Callers own admission.</summary>
-public sealed class UnitStackSelection(GameState world, RuleTables rules, StackOperations stacks,
+public sealed class UnitStackSelection(GameState world, RuleState ruleState, StackOperations stacks,
     UnitFocus focus, UnitRevelation revelation)
 {
+    private RuleTables rules => ruleState.Definitions;
+    private string Adjective(int owner) => CivilizationText.Adjective(world, ruleState, owner);
     private GameState World => world;
     private RuleTables Rules => rules;
     private StackOperations Stacks => stacks;
@@ -69,7 +71,7 @@ public sealed class UnitStackSelection(GameState world, RuleTables rules, StackO
                 var rule = parent.Rules.Units[unit.Type.Value];
                 string? cargo = rule.Role != RuleRole.Trade ? null : unchecked((sbyte)unit.Counter) < 0
                     ? "Freight" : parent.Rules.Commodities[unit.Counter].Name;
-                rows.Add(new(new(new((ushort)current), unit.Token), parent.World.Names[unit.Owner.Value].Adjective,
+                rows.Add(new(new(new((ushort)current), unit.Token), parent.Adjective(unit.Owner.Value),
                     unit.Flags.Veteran, rule.Identity.Name, unit.Home is { } home ? parent.World.Entities.Cities.Storage[home.Value].Name : null, cargo));
             }
             return new(localObserver, new(rows));

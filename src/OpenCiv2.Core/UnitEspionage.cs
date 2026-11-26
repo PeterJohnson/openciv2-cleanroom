@@ -53,11 +53,13 @@ public interface IUnitEspionageEffects
 
 /// <summary>V06 §9 local bribery and the full unit-mission dispatcher. Owning movement/event callers admit
 /// participants and targets; the human Spy menu is not a universal helper eligibility rule.</summary>
-public sealed class UnitEspionage(GameState world, RuleTables rules, StackOperations stacks,
+public sealed class UnitEspionage(GameState world, RuleState ruleState, StackOperations stacks,
     CivilizationElimination lifecycle, EspionageIncidents incidents, IUnitEspionageEffects effects)
 {
+    private RuleTables rules => ruleState.Definitions;
     public Operation Mission(int actorUnit, int targetUnit, int actor, string call) => new(this, actorUnit, targetUnit, actor, call);
     public Operation Bribe(int targetUnit, int actor, string call) => new(this, null, targetUnit, actor, call);
+    private string Plural(int owner) => CivilizationText.Plural(world, ruleState, owner);
     private GameState World => world;
     private RuleTables Rules => rules;
     private StackOperations Stacks => stacks;
@@ -69,7 +71,7 @@ public sealed class UnitEspionage(GameState world, RuleTables rules, StackOperat
     {
         ref var unit = ref world.Entities.Units.Storage[slot];
         int c = owner ?? unchecked((sbyte)unit.Owner.Value);
-        return new(new(new((ushort)slot), unit.Token), unit.Type, c, world.Names[c].Adjective, rules.Units[unit.Type.Value].Identity.Name);
+        return new(new(new((ushort)slot), unit.Token), unit.Type, c, CivilizationText.Adjective(world, ruleState, c), rules.Units[unit.Type.Value].Identity.Name);
     }
 
     public sealed class Operation : IDisposable
@@ -225,7 +227,7 @@ public sealed class UnitEspionage(GameState world, RuleTables rules, StackOperat
             if (!w.Multiplayer.Saved.AutoplayActive && parent.Human(victim) && w.Multiplayer.LocalHuman == victim)
             {
                 parent.Effects.EnsureVisible(unit.Position);
-                parent.Effects.Deserted(parent.Subject(target), w.Names[actor].Tribe);
+                parent.Effects.Deserted(parent.Subject(target), parent.Plural(actor));
             }
             parent.Effects.Redraw(unit.Position);
             if (parent.Human(victim) && w.Multiplayer.LocalHuman == victim)
