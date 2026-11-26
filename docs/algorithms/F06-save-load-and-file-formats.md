@@ -667,6 +667,13 @@ and scenario status; it does not simply honor the saved marker.
 | `5a` | `i16` | Objective civilization. |
 | `5c` | `i16[4]` | Victory thresholds. |
 
+The flags use [S01 Appendix A's option masks](S01-scenario-loading-and-parameters.md#appendix-a-original-encodings-and-instruction-distinctions).
+For [C06 wonder eligibility](C06-city-production-and-purchasing.md#wonder-availability),
+`NoNewWonders` consumes WonderObjectives (`0x0004`) and `AllowManhattan` consumes
+HistoricalAI (`0x8000`). These names do not add stored fields or require the
+ObjectiveVictory bit; C06 retains its Scenario, RevealMap and ordinary
+availability gates.
+
 If no block is required, reset flags to 0, only the first name byte to NUL,
 technology paradigm to 10, and all eight following numeric fields to 0. Retain
 the remaining name bytes. [S01](S01-scenario-loading-and-parameters.md#2-parameters-and-their-consumers)
@@ -710,6 +717,14 @@ not session negotiation or authority.
 | `46e` | `i16` | Double movement. |
 | `470` | `i16` | Claimed human-civilization mask. |
 | `472` | `u8[34]` | Retained payload. |
+
+[P07's Foreign Minister human-contact filter](P07-advisors-reports-and-history.md#foreign-minister-human-contact-admission)
+consumes the live **Show human starts** word at `0x138`, testing signed16
+nonzero. Its producer/restoration rules belong to N01 and this load contract.
+The neighboring Chat from start word at `0x13a` and the remembered Show human
+starts preference are separate fields, not alternative inputs to that filter.
+Preserve accepted signed16 values rather than narrowing the imported field to
+its low byte; P07 defines the human-membership and Chieftain alternatives.
 
 Modes are 0 single player, 1 hotseat, 2 the e-mail code path, 3..6 network
 choices. As X01 explains, having a mode-2 file encoding does not establish a

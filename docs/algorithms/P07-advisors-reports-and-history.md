@@ -103,6 +103,41 @@ classic viewport/font inputs to select a city prefix. Other report formulas and
 game operations above remain unchanged. Random flavor choices and authored
 conditional content are resolved for an interaction, not on each repaint.
 
+### Foreign Minister human-contact admission
+
+For an admitted Foreign Minister opening/refresh, scan civilization slots 1…7
+and skip the report actor and dead civilizations. The human-contact alternative
+in §10 is exactly:
+
+```text
+humanContact = human(actor) AND human(other)
+               AND (ShowHumanStarts != 0 OR difficulty == Chieftain)
+admit = allContacts OR humanContact OR Contact(actor → other)
+```
+
+`allContacts` retains §10's wonder/score-lock definition. `ShowHumanStarts` is
+the **live Show human starts setting** owned by
+[N01 setup and session entry](N01-multiplayer-session-and-lobby.md#beginning-visibility-and-contact).
+The report reads the live setting, not its remembered preference. N01's accepted
+setup options and F06 load/session restoration supply that state. The admission
+check itself neither resets it nor creates Contact treaties.
+
+[F06's multiplayer payload](F06-save-load-and-file-formats.md#multiplayer-payload)
+encodes ShowHumanStarts as a little-endian signed16 at block offset `0x138`.
+Its remembered preference is signed16 at relative offset `0x012` of the
+[multiplayer preferences](F06-save-load-and-file-formats.md#civ2dat)
+block. Nominal checkbox values are 0/1; the admission test is **nonzero**, so
+an admitted negative value or a value such as 256 also enables this alternative.
+It is not a bit test or a positive-only test.
+
+`ChatFromStart` is a different signed16 field at payload offset `0x13a`; it is
+not used by this predicate. The human-contact alternative has no additional
+session-mode, turn or resume gate. Preserve the surrounding report-opening gate
+in §10, including its already-open diplomacy-window return. Chieftain means
+difficulty 0 and does not waive either human-membership requirement. The ordinary
+actor→other Contact and allContacts alternatives still admit eligible nonhuman
+targets. Only admitted targets undergo contact appraisal below.
+
 ### Embassy and foreign-report contact appraisal
 
 For report actor A and reported civilization B, “contact appraisal” is
@@ -167,6 +202,18 @@ identities, not UI buffers or callback traces. Qualitative play review checks
 the familiar map/city/turn/advisor feel; pixel or original-navigation matching
 is not an acceptance gate. Historical checks below are reference evidence,
 not evidence that the new UI or a documented bug repair has been validated.
+
+Foreign Minister admission verification must isolate this alternative by making
+allContacts false and actor→target Contact absent, unless the case states otherwise:
+
+| Fixture | Required observation |
+| --- | --- |
+| Both actor and target human, difficulty >0; ShowHumanStarts 0 then 1 | Target is excluded then admitted; appraisal occurs only for the admitted target. |
+| Both human, difficulty >0; imported signed16 ShowHumanStarts −1 or 256 | Target is admitted. The check uses the whole nonzero word, not positivity or its low byte. |
+| Both human, ShowHumanStarts 0; Chieftain versus difficulty >0 | Chieftain admits; the higher difficulty excludes. |
+| Either actor or target nonhuman, ShowHumanStarts 1 or Chieftain | Human-contact alternative remains false; no membership requirement is waived. |
+| ShowHumanStarts 0, difficulty >0; change ChatFromStart, remembered ShowHumanStarts, or session mode while holding other inputs fixed | These changes do not admit the target through humanContact, for an otherwise admitted report opening. |
+| Human-contact alternative false, but actor→target Contact or allContacts true | Admit and appraise the target, including a nonhuman target. Target→actor Contact alone does not satisfy the directed Contact alternative. |
 
 Contact-appraisal verification must include these discriminating cases; these
 are required contract fixtures, not a claim of executed original-game tests:
@@ -545,13 +592,10 @@ else `REPORTFOREIGNMULTI`, with custom row rendering and Help75.
 Capture `hasIntelligence = actor has United Nations OR Marco Polo`;
 `allContacts = United Nations location != −1 OR actor has Marco Polo OR scoreLocked`.
 Scan others1..7, skipping actor and dead civilizations. A human contact requires
-both human membership and (signed multiplayer option word nonzero OR difficulty0).
-
-**Open contract question (2026-11-25):** the logical identity of this multiplayer
-option word is not specified. Its mapping is deferred pending clarification;
-do not infer `ShowHumanStarts`, `ChatFromStart`, or the session mode as a substitute.
-This affects the Foreign Minister human-contact admission branch, not the resolved
-contact-appraisal operation or already admitted Embassy Intelligence reports.
+**both actor and target** to belong to Human, and either live
+`ShowHumanStarts != 0` or difficulty 0. The setting and original-file encoding
+are defined in [Foreign Minister human-contact admission](#foreign-minister-human-contact-admission).
+There is no additional multiplayer-mode requirement on this alternative.
 
 Admit allContacts OR human contact OR directed Contact. Compose ruler title/name,
 label140,civilization name, then run `contactAppraisal(actor,other)` and append
@@ -1680,6 +1724,20 @@ excluded irrespective of whether the source read was recovered.
 > contracts and declared formats; do not consult or reuse reconstruction code
 > or source-derived harnesses for implementation or tests. Missing behavior is
 > a specification gap. This boundary does not make file/wire encodings optional.
+
+Human-contact admission closure, 2026-11-26: the original MGE 5.4.0f patch 3
+image, SHA-256
+`edd3cead9eb76eeb49cb29a23029e7717807b626a1c88addf4c3432a21120c5c`,
+was inspected read-only. In `foreign_minister_show` (`004308ae`), instructions
+`00430ad4`–`00430b00` test actor and target Human membership. At `00430b06` the
+word at `00654c78` is sign-extended, then tested for nonzero at `00430b0d`;
+the zero path tests difficulty at `00430b15`–`00430b1e`. `00654c78` is the live
+ShowHumanStarts field, corresponding to multiplayer block offset `0x138`;
+the distinct ChatFromStart word is at `00654c7a`/offset `0x13a`. The
+[decompiled branch](https://github.com/PeterJohnson/openciv2/blob/0629e37fb9252ac5ff3788a6807baf1777aee414/re/decomp.c#L18570)
+and N01/F06 producer/encoding contracts agree. This closes the unnamed-word
+question; it does not claim that the Foreign Minister was executed or that
+the new admission fixtures passed. Existing appraisal evidence retains its scope.
 
 Gap closure, 2026-11-24: read-only inspection of OpenCiv2 revision
 `0629e37fb9252ac5ff3788a6807baf1777aee414` checked decompiled

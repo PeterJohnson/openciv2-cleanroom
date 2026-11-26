@@ -413,8 +413,10 @@ in the outer boundary, or in a child operation remain unchanged.
    all 28 wonder locations Not Built.
 5. For civilization slots 0…7, clear spaceship state/parts/population and
    launch/arrival years, aggregate city/unit/military/ship/population/attack
-   counts, and current research. Clear per-region military/attack/city/
-   population counts for all 64 regions.
+   counts. Set each slot's **current research target to Absent (`−1`)**,
+   including barbarians and slots absent from the alive set. This is not
+   advance identity 0. Clear per-region military/attack/city/population counts
+   for all 64 regions.
 6. Draw once: `nextHistoryTurn=R()%50`. Clear all 150×8 power-history samples.
 7. Initialize civilization slots **0 through 7**, even slots absent from the
    alive set, using section 6. Ignore each return value and continue.
@@ -433,6 +435,15 @@ are not a substitute for the fresh boundary. Previous peace counters, power
 ranks, future technologies, civilization flags, goals and free-slot damage have
 already been discarded. Within-game unit/city reuse still follows U01/C01. Starting
 technology allocation precedes the human-rate/Chieftain-gold adjustments.
+
+The research-target initialization in step 5 finishes for **all eight slots
+before the first civilization-creation call** in step 7 and before starting
+compensation in step 8. V01's shared reset clears research progress but preserves
+the selected research target; it does not replace this F05 initialization.
+Do not move the target reset into V01's general within-game recreation operation
+or repeat it after compensation. Absent is a semantic state; its classic signed16
+encoding is `−1` (`0xffff`), whereas 0 names advance 0. This is a clarification
+of the original reset, not a new production bug-repair policy.
 
 ## 6. Civilization creation at turn zero
 
@@ -571,6 +582,13 @@ plus one completion. Research completion is V03's real operation: it may choose
 a research topic, grant it, mutate counts and reset city production. A failed
 completion does not stop the remaining calls. It is not a uniform random grant
 or a direct increment of the known-advance set.
+
+The initial research target is Absent from section 5. Consequently, the first
+compensation completion invokes [V03's ordinary research choice](V03-research-and-technology.md#9-completing-research)
+before granting a technology. Grant the selected target, not advance 0 merely
+because numeric storage was zero-initialized. Advance 0 may still be granted
+when ordinary selection actually chooses it. If selection leaves no target,
+that completion grants nothing and the remaining compensation calls continue.
 
 At turn zero, research selection does not prompt the human. Its eligibility,
 AI valuation and per-candidate draws belong to V03/A08; human and AI selection
@@ -831,6 +849,8 @@ all listed draws are consecutive in a real full-game run.
 | First trial, good land/owner/hut state, fertility 12, region fertility 32, distance 16 | Accept at n=1. Equality passes all three quality thresholds. |
 | Same candidate repeated with fertility 11, other thresholds passing | Reject trials 1…31, accept trial 32. |
 | Flat W=100,H=80, repeated failed trials | Initial draws use divisors 84 and 64 with inset 8; trial 1501 uses 100 and 80. |
+| Entry to the first turn-zero civilization-creation call, with human, AI, barbarian and inactive slots | Every slot 0…7 already has research target Absent (`−1`). V01's shared reset does not replace that target with 0. |
+| A valid starting-compensation state requires one completion; ordinary V03 choice selects eligible advance 7 | Grant advance 7 and its normal effects; do not grant advance 0 from an implicit zero target. Selection remaining absent instead grants nothing. |
 | Highest starting score 9, other scores 6 and 5, no Deity | Score 6: three research calls. Score 5: extra Settlers, then one research call. |
 | Deity human already has the maximum score | Create a second Settlers, increase its local score by one, grant no compensation research. |
 | Two eligible Plains development tiles with equal score | Choose the earlier B index; its newly set flags exclude it on the next pass. |
@@ -864,6 +884,7 @@ original snapshots, not mandatory internal layouts.
 | Neighborhoods | Direction x/y at `00628350/00628360`; radius x/y at `00628370/006283a0`. The first 45 pairs used here match the original data image. |
 | Search fields | Attempt counter is signed 32-bit; quality accessor uses radius bits 5…7, else the owner byte's low nibble with 1…8 promoted to 8; region fertile/tile counts are signed 16-bit. |
 | New-game reserved writes | Game offsets `0e` and `34` hexadecimal are cleared at the wizard and game initialization respectively. They do not justify clearing adjacent state. |
+| Initial research target | `game_init_new` stores signed16 `−1` in each civilization's selected-research field (record offset `0x0a`) before creation and balancing. This is distinct from the zero research-progress reset in V01. |
 | Initial history | Signed history deadline `R()%50`; 150 samples of eight civilization values are cleared. |
 | Starting counter | `Civ.num_advances` is unsigned byte state: admission writes 1, acceleration writes 4 and may separately increment it after research. It is not a count recomputed from known-tech bits. |
 | Unit homes | The accelerated stack assignment stores the city slot's low byte, even when its signed interpretation collides with a sentinel; F02 defines later contextual reads. |
@@ -914,6 +935,28 @@ Independent evidence at the pinned reconstruction revision includes
 corroborates retry-local retention, absent-slot draws, search thresholds,
 start-hint override order, balancing and acceleration side effects. Its explicit
 backing stops and deliberate bug fixes are not original return values.
+
+### Research-target clarification evidence (2026-11-26)
+
+Read-only inspection of the original MGE 5.4.0f patch 3 executable, SHA-256
+`edd3cead9eb76eeb49cb29a23029e7717807b626a1c88addf4c3432a21120c5c`,
+confirms the reset independently of the reconstruction's chosen defaults:
+
+- In `game_init_new` (`004aa9c0`), instruction `004aac43` stores word `0xffff`
+  at selected research, `0064c6aa + civilization * 0x594`. The enclosing loop
+  visits all slots 0…7 before history initialization.
+- The later creation loop calls the `civ_create` thunk at `004aad68`; starting
+  balancing is called at `004aad7f`. Neither precedes the target reset.
+- The decompiled `civ_create` shared reset clears progress, not selected research;
+  `civ_research_complete` (`004c21d5`) chooses and reloads a negative target before
+  granting. The corresponding [reset](https://github.com/PeterJohnson/openciv2/blob/0629e37fb9252ac5ff3788a6807baf1777aee414/re/decomp.c#L63849),
+  [creation](https://github.com/PeterJohnson/openciv2/blob/0629e37fb9252ac5ff3788a6807baf1777aee414/re/decomp.c#L62886)
+  and [completion](https://github.com/PeterJohnson/openciv2/blob/0629e37fb9252ac5ff3788a6807baf1777aee414/re/decomp.c#L73558)
+  were reviewed at that pinned source revision.
+
+This establishes the scalar and ordering in §5. It is static instruction/source
+evidence, not an executed new-game or starting-compensation comparison. The
+discriminating cases above are required verification, not claimed passing runs.
 
 ### Relevant differences
 

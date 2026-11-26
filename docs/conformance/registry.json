@@ -153,21 +153,21 @@
     {
       "id": "F05",
       "path": "docs/algorithms/F05-game-setup-and-starting-positions.md",
-      "sha256": "bc7e0e10b04315fff18e476d70eb6620949b10b4edd0fdf147350b741d15fe58",
+      "sha256": "95f8b023759f3509a3a23394c64899dba7e50c66793e12f16e6c941375015b57",
       "specificationStatus": "specified",
       "registrationStatus": "not-registered"
     },
     {
       "id": "F06",
       "path": "docs/algorithms/F06-save-load-and-file-formats.md",
-      "sha256": "95332b99718cb445c78ec8e7c9f76d6bf6bf3941fd320444db2400628f6d914a",
+      "sha256": "b8cc456cf35f05e045509241cab2111cbd18926cc623f78c97e3cdc802546ac8",
       "specificationStatus": "specified",
       "registrationStatus": "not-registered"
     },
     {
       "id": "N01",
       "path": "docs/algorithms/N01-multiplayer-session-and-lobby.md",
-      "sha256": "f40d69b6bc5be803682ce3474740719f120a172a5fa0220b98cd6c960524edba",
+      "sha256": "1737c157a55fd982a3fff91679eeca1cc0dddee4e5e3d25114955884f6a54f96",
       "specificationStatus": "specified",
       "registrationStatus": "not-registered"
     },
@@ -244,7 +244,7 @@
     {
       "id": "P07",
       "path": "docs/algorithms/P07-advisors-reports-and-history.md",
-      "sha256": "c6e7089f6f3422cc4a0e9d2929af156fcd689291eb2f8dff5e8d47b073981c7f",
+      "sha256": "1ebc327106e7a6e754aa68bc6dd700c72d67727265154edb055ec7211341a7b2",
       "specificationStatus": "specified",
       "registrationStatus": "not-registered"
     },
@@ -272,7 +272,7 @@
     {
       "id": "S01",
       "path": "docs/algorithms/S01-scenario-loading-and-parameters.md",
-      "sha256": "2f42bc0cf5bd7033112eba25f1fbf0390cb4627acb55f24d8f77bd66d0842993",
+      "sha256": "d01f93f56dfa5eb22a55beabf1087c35f49bc80c92eea8dad7c4574c63883535",
       "specificationStatus": "specified",
       "registrationStatus": "not-registered"
     },

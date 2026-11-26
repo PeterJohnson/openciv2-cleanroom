@@ -629,6 +629,15 @@ ordinary e-mail menu; [N04](N04-hotseat-and-player-handoff.md#9-dormant-e-mail-b
 owns its reachability. No network packets are sent by
 this options reader itself.
 
+The live ShowHumanStarts word also supplies
+[P07's Foreign Minister human-contact admission](P07-advisors-reports-and-history.md#foreign-minister-human-contact-admission),
+separately from the session-begin visibility/contact effects below. P07 tests
+the full signed16 value for nonzero, both participants' Human membership, and
+its Chieftain alternative. It does not read ChatFromStart or the remembered
+preference in place of the live word. [F06](F06-save-load-and-file-formats.md#multiplayer-payload)
+encodes ShowHumanStarts at multiplayer-payload offset `0x138` and ChatFromStart
+at `0x13a`; accepted setup and load/restoration retain their existing ownership.
+
 ## 8. Civilization choice and claim
 
 ### Claim service and incoming session changes

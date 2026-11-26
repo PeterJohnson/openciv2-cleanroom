@@ -152,12 +152,12 @@ own Scenario gate and exceptions.
 | --- | --- |
 | Revolution restriction | V02/V03/V04/V05/A08 govern the specific revolution/senate paths. C08 also treats Eiffel Tower as inactive under its stated scenario gate. |
 | Objective victory | V08 owns objective scoring/reporting and outcome interpretation; city/objective presentation consumes the same setting. |
-| Wonders count as objectives | V08 owns the shared city objective value; C08 owns wonder visibility exceptions. |
+| Wonders count as objectives (`WonderObjectives`, `0x0004`) | V08 owns the shared city objective value; C08 owns wonder visibility exceptions. [C06 wonder availability](C06-city-production-and-purchasing.md#wonder-availability) also consumes this setting as `NoNewWonders` under its Scenario/RevealMap gates, without requiring ObjectiveVictory. |
 | Whole-map reveal (`WholeMapReveal`, `0x0008`) | W03 and P05 consume visibility/reveal rules. [U06 combat viewers](U06-combat-and-veterancy.md#viewer-publication-and-start-presentation) also test this bit directly with Scenario status, only in modes <3 and subject to alive/human/local-observer eligibility; it does not enable network spectators. U06 Appendix B records the selector evidence. Related W04 action and A04 exploration gates retain their own tests. S03's reveal/cover commands additionally mutate tile/city knowledge. Merely loading the flag is not those editor commands. |
 | Government lock | V02 governs government availability, V03 its prompting and A08 its chooser. Relevant production/UI restrictions keep their own gates. |
 | No technology from conquest | C09/V03 own the capture path. A08 also checks this option to suppress AI-to-AI technology exchange. The editor's short label does not describe that whole scope. |
 | No ordinary pollution | [W05](W05-pollution-and-global-warming.md#ordinary-city-pollution) owns risk/workspace suppression. It does not suppress meltdown fallout universally. |
-| Historical WWII AI | A01/A04/A06/A08 and V04–V06 own fixed-civilization/turn overrides; C08 owns the Manhattan visibility exception. Renaming tribes does not renumber these civilization slots. |
+| Historical WWII AI (`HistoricalAI`, `0x8000`) | A01/A04/A06/A08 and V04–V06 own fixed-civilization/turn overrides; C08 owns the Manhattan visibility exception. [C06 wonder availability](C06-city-production-and-purchasing.md#wonder-availability) consumes the same setting as `AllowManhattan`, exempting only Manhattan from NoNewWonders while retaining the Unbuilt/prerequisite tests. Renaming tribes does not renumber these civilization slots. |
 
 `resetScenarioParameters` clears the option set, makes the name logically empty,
 sets technology paradigm to 10, and zeros increment, start, maximum turns,
