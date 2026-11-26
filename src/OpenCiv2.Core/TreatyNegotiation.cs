@@ -37,7 +37,7 @@ public sealed class TreatyNegotiation(GameState world, RuleState rules, Gameplay
     private int Rank(int c) => world.Globals.PowerRank[c];
     private int Strength(int c) => world.Civilizations[c].MilitaryStrength;
     private bool Wonder(int c, int w) => BuildingQueries.HasWonder(world, rules.Definitions, c, w);
-    private DiplomaticParty Party(int c) => new(c, world.Names[c].Tribe, world.Names[c].Adjective);
+    private DiplomaticParty Party(int c) => new(c, CivilizationText.Plural(world, rules, c), CivilizationText.Adjective(world, rules, c));
     private ResearchOption Advance(int a) => new(a, rules.Definitions.Advances[a].Identity.Name);
     private static int Required(int? a) => a ?? throw new InvalidOperationException("The treaty negotiation choice is absent");
     private void Request(int b) => world.Civilizations[b].DiploRequestCount = unchecked((sbyte)(world.Civilizations[b].DiploRequestCount + 1));

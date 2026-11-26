@@ -27,7 +27,7 @@ public static partial class FoundationSuite
             World.Globals.CivsAlive = CivilizationSet.Only(1).With(2).With(3).With(4);
             World.Civilizations[1].Government = Government.Despotism;
             World.Civilizations[1].Treaties[2].Peace = true;
-            Pillage = new(World, Data.Rules, new(World, Data.Rules, _ => { }),
+            Pillage = new(World, Data.Rules, new(World, Data.Process.Rules, _ => { }),
                 new(World, Data.Rules, new MovementGoalQueries(World, Data.Rules)),
                 (p, r) => { Redraws.Add((p, r)); if (FailRedraw) throw new InvalidOperationException("Drawing failed"); });
             Partisans = new(World, Data.Rules, Pillage);

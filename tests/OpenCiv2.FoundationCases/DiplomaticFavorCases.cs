@@ -34,7 +34,7 @@ public static partial class FoundationSuite
             World.Civilizations[2].Treaties[3] = new() { Contact = true, Peace = true };
             World.Civilizations[3].Treaties[2] = new() { Contact = true, Peace = true };
             World.Civilizations[1].Treaties[3].War = true;
-            Maps = new(World, this);
+            Maps = new(World, Data.Process.Rules, this);
             var government = new GovernmentChanges(World, Data.Process.Rules, Data.Stacks,
                 _ => throw new InvalidOperationException("Unexpected government choice"), _ => throw new InvalidOperationException("Unexpected rates"), _ => { });
             var stance = new DiplomaticStance(World, Data.Process.Rules, new(World, Data.Process.Rules, government, T.T.Random));

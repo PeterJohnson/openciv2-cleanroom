@@ -32,7 +32,7 @@ public static partial class FoundationSuite
             E = new(choices, data, retainGrants);
             Movement = new(new(0), World.Entities.Units.End, Data.Unit(0).Position) { Options = new(true, true), LocalHuman = true };
             Step = new(1, RuleDomain.Land, Data.Unit(0).Position, Data.Unit(1).Position, Terrain.Grassland, 1, new(1), 2, new(0));
-            Expulsion = new(World, Data.Rules, Data.Stacks, new(World, Data.Rules, Data.Stacks), E.F.Life.Random, this);
+            Expulsion = new(World, Data.Process.Rules, Data.Stacks, new(World, Data.Rules, Data.Stacks), E.F.Life.Random, this);
             Foreign = new(World, Data.Rules, Data.Stacks, Expulsion, E.Combat, this);
         }
         public void Diplomat()

@@ -31,7 +31,7 @@ public static partial class FoundationSuite
             var stance = new DiplomaticStance(World, Data.Process.Rules, new(World, Data.Process.Rules, government, T.T.Random));
             var war = War(Data, F.WarEffects, T.T.Random);
             Demands = new(World, Data.Process.Rules, T.T.Random, stance, T.Service, T.T.Research, Data.Stacks, war, this);
-            Proposals = new(World, stance, F.Negotiation, Demands, war, this);
+            Proposals = new(World, Data.Process.Rules, stance, F.Negotiation, Demands, war, this);
         }
         public DiplomaticDemands.Operation Begin(int proposal = 4) => Demands.Begin(1, 2, proposal, "demand");
         public void Peace(bool peace) => World.Civilizations[1].Treaties[2].Peace = World.Civilizations[2].Treaties[1].Peace = peace;

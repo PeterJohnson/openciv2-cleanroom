@@ -71,6 +71,7 @@ public static partial class FoundationSuite
             var f = new RevelationFixture(runtime.Process, runtime.World); var w = f.World;
             w.Globals.CivsAlive = CivilizationSet.Only(1).With(2);
             w.Names[2].Tribe = "River Folk"; w.Civilizations[1].Treaties[2].Peace = true;
+            CustomCivilizationNames(w, runtime.Process.Rules, 2);
             w.Civilizations[1].Government = kind == AttackNoticeKind.Overruled ? Government.Democracy : Government.Republic;
             f.Rules.Governments[(int)Government.Democracy] = f.Rules.Governments[(int)Government.Democracy] with { Identity = new("assembly", "Citizen Assembly") };
             if (kind == AttackNoticeKind.Allied) w.Civilizations[1].Treaties[2].Alliance = true;
@@ -84,7 +85,7 @@ public static partial class FoundationSuite
             runtime.RegisterCommand(CommandDefinitionFor(_ => new TestContinuation((context, _) =>
             {
                 var presentation = new SinglePlayerDiplomacyPresentation(() => context, () => 3);
-                var confirmation = new AttackConfirmation(w, f.Rules, presentation.Notice);
+                var confirmation = new AttackConfirmation(w, f.Process.Rules, presentation.Notice);
                 var operation = confirmation.Begin(1, 2, ProtectedAttack);
                 if (kind == AttackNoticeKind.Allied) Equal(null, operation.Resume());
                 else
@@ -117,7 +118,7 @@ public static partial class FoundationSuite
             runtime.RegisterCommand(CommandDefinitionFor(_ => new TestContinuation((context, _) =>
             {
                 var presentation = new SinglePlayerDiplomacyPresentation(() => context, () => w.Multiplayer.LocalHuman);
-                var war = new DiplomaticWar(w, f.Rules, f.Stacks, new(w, f.Rules, f.Stacks), context.Gameplay, presentation);
+                var war = new DiplomaticWar(w, f.Process.Rules, f.Stacks, new(w, f.Rules, f.Stacks), context.Gameplay, presentation);
                 war.CancelAlliance(1, 2); return CommandDone(1);
             })));
             runtime.BeginClientSession(new()); var observer = SessionClient(runtime, (byte)local); var initiator = SessionClient(runtime, 2);

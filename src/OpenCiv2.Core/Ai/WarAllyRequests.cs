@@ -22,7 +22,7 @@ public sealed class WarAllyRequests(GameState world, RuleState rules, EmissaryRe
     ResearchGrants grants, DiplomaticWar war, Action refreshStatus)
 {
     private GameState World => world;
-    private DiplomaticParty Party(int owner) => new(owner, world.Names[owner].Tribe, world.Names[owner].Adjective);
+    private DiplomaticParty Party(int owner) => new(owner, CivilizationText.Plural(world, rules, owner), CivilizationText.Adjective(world, rules, owner));
     private int Strength(int owner) => world.Civilizations[owner].MilitaryStrength;
     private bool Knows(int owner, int advance) => CivilizationKnowledge.KnowsAdvance(world.Civilizations, owner, advance);
     public Operation Begin(int sender, int partner, string call) => new(this, sender, partner, call);

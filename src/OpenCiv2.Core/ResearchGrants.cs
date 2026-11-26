@@ -41,16 +41,17 @@ public abstract record ResearchGrantDecision : LifecycleDecision
 /// <summary>V03 §10 locally authorized grants and first-discovery effects. Composes actual C08
 /// Leonardo/ownership/storage and recursively completes Great Library grants. Government/tutorial
 /// prompts remain an explicit owning child; network authority and publication are not supplied here.</summary>
-public sealed class ResearchGrants(GameState world, RuleTables rules, GameplayRandom random, WonderEffects wonders,
+public sealed class ResearchGrants(GameState world, RuleState ruleState, GameplayRandom random, WonderEffects wonders,
     Action<int, int> governmentPrompts, IResearchGrantEffects effects)
 {
+    private RuleTables rules => ruleState.Definitions;
     private readonly ResearchGovernmentPrompts? retainedGovernments;
     private readonly EmissaryReception? retainedEmissary;
     private GameState World => world;
 
     /// <summary>Production retained composition. Use Begin so real government and emissary choices
     /// can suspend without repeating the stored advance or its earlier effects.</summary>
-    public ResearchGrants(GameState world, RuleTables rules, GameplayRandom random, WonderEffects wonders,
+    public ResearchGrants(GameState world, RuleState rules, GameplayRandom random, WonderEffects wonders,
         ResearchGovernmentPrompts governments, EmissaryReception emissary, IResearchGrantEffects effects)
         : this(world, rules, random, wonders, governments.Run, effects)
     { retainedGovernments = governments; retainedEmissary = emissary; }
@@ -292,8 +293,8 @@ public sealed class ResearchGrants(GameState world, RuleTables rules, GameplayRa
             }
         }
         string? from = source == 0 || source == c ? null : source < 0
-            ? rules.Improvements[39 + WonderIds.GreatLibrary].Identity.Name : world.Names[source].Tribe;
-        effects.Acquired(new(c, advance, source, world.Names[c].Tribe, rules.Advances[advance].Identity.Name, from,
+            ? rules.Improvements[39 + WonderIds.GreatLibrary].Identity.Name : CivilizationText.Plural(world, ruleState, source);
+        effects.Acquired(new(c, advance, source, CivilizationText.Plural(world, ruleState, c), rules.Advances[advance].Identity.Name, from,
             !effects.DiplomacyActive, new(unlocks)));
     }
 
@@ -338,7 +339,7 @@ public sealed class ResearchGrants(GameState world, RuleTables rules, GameplayRa
     public void ShowGoldenAge(int c, string call)
     {
         MapKnowledge.RequireLocal(world);
-        string adjective = world.Names[c].Adjective;
+        string adjective = CivilizationText.Adjective(world, ruleState, c);
         CitySlot? selected = null;
         int best = 0;
         for (int i = 0; i < world.Entities.Cities.End; ++i)

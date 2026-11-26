@@ -49,24 +49,24 @@ public sealed class SinglePlayerDiplomacy
         StackOperations stacks, UnitCargo cargo, SinglePlayerResearch research,
         ProductionOrders production, ScenarioPermissionActions events, SinglePlayerDiplomacyEffects effects)
     {
-        War = new(world, rules.Definitions, stacks, cargo, random, effects.War);
-        Attacks = new(world, rules.Definitions, effects.Attack);
-        Allies = new(world, research.Emissaries, War, effects.AllyHelp);
+        War = new(world, rules, stacks, cargo, random, effects.War);
+        Attacks = new(world, rules, effects.Attack);
+        Allies = new(world, rules, research.Emissaries, War, effects.AllyHelp);
         Exchange = new(world, rules, random, research.Grants);
         CapturedTechnology = research.Captured(production, effects.ResearchChoice, effects.TakenTechnology);
         Technology = new(world, rules, random, research.Emissaries, research.Grants, CapturedTechnology, effects.Technology);
-        Treaties = new(world, research.Stance, effects.Treaty);
+        Treaties = new(world, rules, research.Stance, effects.Treaty);
         var treaties = new TreatyNegotiation(world, rules, random, research.Stance, research.Grants,
             Treaties, War, effects.TreatyNegotiation);
-        var opening = new OpeningTreaties(world, rules.Definitions, random, research.Emissaries, Attacks,
+        var opening = new OpeningTreaties(world, rules, random, research.Emissaries, Attacks,
             research.Grants, War, Treaties, effects.OpeningTreaty);
         var demands = new DiplomaticDemands(world, rules, random, research.Stance, Technology, research.Grants,
             stacks, War, effects.Demand);
-        var proposals = new DiplomaticProposals(world, research.Stance, treaties, demands, War, effects.Proposal);
+        var proposals = new DiplomaticProposals(world, rules, research.Stance, treaties, demands, War, effects.Proposal);
         var favors = new DiplomaticFavors(world, rules, random, research.Stance, Technology, research.Grants,
-            new(world, effects.Map), War, effects.Favor);
+            new(world, rules, effects.Map), War, effects.Favor);
         var gifts = new DiplomaticGifts(world, rules, random, Technology, research.Grants, stacks, effects.Gift);
-        Conversation = new(world, rules.Definitions, research.Stance, research.Emissaries, Attacks,
+        Conversation = new(world, rules, research.Stance, research.Emissaries, Attacks,
             new(world, rules.Definitions, stacks), proposals, favors, gifts, effects.Conversation);
         Audience = new(world, rules, random, research.Stance, research.Emissaries, Technology, research.Grants,
             War, opening, Conversation, events, effects.Audience);

@@ -53,6 +53,7 @@ public static partial class FoundationSuite
                 {
                     World.Civilizations[c].Researching = -1;
                     World.Names[c] = new() { Tribe = $"People {c}", Adjective = $"Nation {c}" };
+                    CustomCivilizationNames(World, Data.Process.Rules, c);
                 }
                 for (int a = 0; a < 100; ++a) Rules.Advances[a] = new() { Identity = new($"advance-{a}", $"Advance {a}"), Enabled = a == 53 };
                 for (int i = 0; i < 67; ++i) Rules.Improvements[i] = new() { Identity = new($"building-{i}", $"Building {i}"), CostRows = 3 };
@@ -62,7 +63,7 @@ public static partial class FoundationSuite
                 _ => throw new InvalidOperationException("No rates dialog in direct Anarchy setter"),
                 _ => throw new InvalidOperationException("No announced-change wrapper"));
             GovernmentPrompts = new(World, governments, this);
-            Grants = new(World, Rules, Random,
+            Grants = new(World, Data.Process.Rules, Random,
                 new WonderEffects(World, Rules, n => { Upgrades.Add(n); Order.Add("upgrade:" + n.Unit.Value); }, _ => Order.Add("redraw")),
                 (c, a) => { Prompts.Add((c, a)); Order.Add("prompts:" + c); OnPrompt?.Invoke(); GovernmentPrompts.Run(c, a); }, this);
         }

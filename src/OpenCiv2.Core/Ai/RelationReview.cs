@@ -29,7 +29,7 @@ public sealed partial class RelationReview(GameState world, RuleState rules, Gam
     StackOperations stacks, GovernmentChanges governments, DiplomaticWar war, IRelationReviewEffects effects)
 {
     private GameState World => world;
-    private DiplomaticParty Party(int owner) => new(owner, world.Names[owner].Tribe, world.Names[owner].Adjective);
+    private DiplomaticParty Party(int owner) => new(owner, CivilizationText.Plural(world, rules, owner), CivilizationText.Adjective(world, rules, owner));
     public Operation Begin(int owner, int other, string call) => new(this, owner, other, call);
 
     public sealed class Operation : IDisposable

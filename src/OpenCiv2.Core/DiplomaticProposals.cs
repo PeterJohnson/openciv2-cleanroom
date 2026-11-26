@@ -1,6 +1,7 @@
 using OpenCiv2.Base;
 using OpenCiv2.Contracts;
 using OpenCiv2.Core.Ai;
+using OpenCiv2.Core.Rules;
 using OpenCiv2.Core.State;
 using OpenCiv2.Core.Units;
 
@@ -18,7 +19,7 @@ public interface IDiplomaticProposalEffects
 }
 
 /// <summary>V05 §5 proposal admission and response dispatch. The audience separately owns favors/gifts.</summary>
-public sealed class DiplomaticProposals(GameState world, DiplomaticStance stance, TreatyNegotiation treaties,
+public sealed class DiplomaticProposals(GameState world, RuleState rules, DiplomaticStance stance, TreatyNegotiation treaties,
     DiplomaticDemands demands, DiplomaticWar war, IDiplomaticProposalEffects effects)
 {
     private GameState World => world;
@@ -116,7 +117,7 @@ public sealed class DiplomaticProposals(GameState world, DiplomaticStance stance
             DiplomaticRelations.Clear(world, a, b, new() { Alliance = true });
             DiplomaticAttitudes.Adjust(world, b, a, 50);
             stance.Evaluate(a, b, call + "/stance");
-            effects.CancelledAlliance(a, new(b, world.Names[b].Tribe, world.Names[b].Adjective));
+            effects.CancelledAlliance(a, new(b, CivilizationText.Plural(world, rules, b), CivilizationText.Adjective(world, rules, b)));
             world.Civilizations[a].Reputation = unchecked((byte)(world.Civilizations[a].Reputation + 1));
             war.CancelAlliance(a, b);
         }

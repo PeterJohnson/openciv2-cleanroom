@@ -53,7 +53,7 @@ public sealed class SinglePlayerMovement
         Caravans = new(world, rules, random, economy, lifecycle.Elimination, lifecycle.Incidents,
             effects.Caravans, foodName, extraCommodityNames);
         Huts = new(world, rules, random, lifecycle.Units, Cities, research.Grants, effects.Huts, extraAdvancePresence);
-        Expulsion = new(world, rules, stacks, cargo, random, effects.Expulsion);
+        Expulsion = new(world, process.Rules, stacks, cargo, random, effects.Expulsion);
         Land = new(world, rules, stacks, cargo, new(Caravans, missions.Cities, missions.Units), effects.Land);
         ForeignUnit = new(world, rules, stacks, Expulsion, combat.Execution, effects.ForeignUnit);
         Transport = new(world, rules, stacks, cargo, effects.Transport);

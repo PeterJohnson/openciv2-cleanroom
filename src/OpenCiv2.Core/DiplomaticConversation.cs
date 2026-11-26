@@ -34,10 +34,11 @@ public abstract record DiplomaticConversationDecision
 
 /// <summary>V05 §6 main conversation and common cleanup, using actual negotiated responses.
 /// Entry/opening and S02 admission remain with the enclosing audience controller.</summary>
-public sealed class DiplomaticConversation(GameState world, RuleTables rules, DiplomaticStance stance,
+public sealed class DiplomaticConversation(GameState world, RuleState ruleState, DiplomaticStance stance,
     EmissaryReception emissaries, AttackConfirmation senate, BorderIntrusions borders,
     DiplomaticProposals proposals, DiplomaticFavors favors, DiplomaticGifts gifts, Action<ConversationNotice> notice)
 {
+    private RuleTables rules => ruleState.Definitions;
     private GameState World => world;
     private DiplomacyWorkspace E => world.Diplomacy;
     private Relationship Relation(int a, int b) => world.Civilizations[a].Treaties[b];
@@ -45,7 +46,7 @@ public sealed class DiplomaticConversation(GameState world, RuleTables rules, Di
     private int Strength(int c) => world.Civilizations[c].MilitaryStrength;
     private int Distrust(int a, int b) => world.Civilizations[a].Reputation - world.Civilizations[b].ReputationCredit[a];
     private bool Wonder(int c, int w) => BuildingQueries.HasWonder(world, rules, c, w);
-    private DiplomaticParty Party(int c) => new(c, world.Names[c].Tribe, world.Names[c].Adjective);
+    private DiplomaticParty Party(int c) => new(c, CivilizationText.Plural(world, ruleState, c), CivilizationText.Adjective(world, ruleState, c));
     private void Request(int c, int delta) => world.Civilizations[c].DiploRequestCount = unchecked((sbyte)(world.Civilizations[c].DiploRequestCount + delta));
     private void Contact(int a, int b, int offset = 0) => world.Civilizations[a].LastContactTurn[b] = unchecked((short)(world.Globals.Turn + offset));
     private void Show(ConversationNoticeKind kind, int a, int b, int reaction = 0, int? third = null,

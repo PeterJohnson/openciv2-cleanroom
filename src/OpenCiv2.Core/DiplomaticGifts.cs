@@ -38,7 +38,7 @@ public sealed class DiplomaticGifts(GameState world, RuleState rules, GameplayRa
     private DiplomacyWorkspace E => world.Diplomacy;
     private bool Knows(int c, int a) => CivilizationKnowledge.KnowsAdvance(world.Civilizations, c, a);
     private ResearchOption Advance(int a) => new(a, rules.Definitions.Advances[a].Identity.Name);
-    private DiplomaticParty Party(int c) => new(c, world.Names[c].Tribe, world.Names[c].Adjective);
+    private DiplomaticParty Party(int c) => new(c, CivilizationText.Plural(world, rules, c), CivilizationText.Adjective(world, rules, c));
     private static int Required(int? a) => a ?? throw new InvalidOperationException("The gift technology is absent");
     private void Request(int c, int amount) => world.Civilizations[c].DiploRequestCount =
         unchecked((sbyte)(world.Civilizations[c].DiploRequestCount + amount));

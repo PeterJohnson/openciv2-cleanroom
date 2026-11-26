@@ -39,7 +39,7 @@ public sealed class SinglePlayerResearch
         Reports = new(world, rules, Stance);
         Emissaries = new(world, rules, random, Stance, emissaryEffects);
         GovernmentPrompts = new(world, governments, governmentEffects);
-        Grants = new(world, rules.Definitions, random, wonders, GovernmentPrompts, Emissaries, grantEffects);
+        Grants = new(world, rules, random, wonders, GovernmentPrompts, Emissaries, grantEffects);
     }
 
     /// <summary>City science and free advances use the same grants, RNG and real C03 recalculation.</summary>

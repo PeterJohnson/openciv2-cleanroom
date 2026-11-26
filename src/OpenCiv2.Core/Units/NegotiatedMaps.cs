@@ -1,4 +1,5 @@
 using OpenCiv2.Contracts;
+using OpenCiv2.Core.Rules;
 using OpenCiv2.Core.State;
 
 namespace OpenCiv2.Core.Units;
@@ -12,12 +13,12 @@ public interface INegotiatedMapEffects
 
 /// <summary>W03 §7 accepted local AI negotiation. This is directional discovery and
 /// live-feature intersection, not a symmetric union of remembered maps.</summary>
-public sealed class NegotiatedMaps(GameState world, INegotiatedMapEffects effects)
+public sealed class NegotiatedMaps(GameState world, RuleState rules, INegotiatedMapEffects effects)
 {
     public Exception? Exchange(int requester, int grantor)
     {
         MapKnowledge.RequireLocal(world);
-        effects.Accepted(requester, new(grantor, world.Names[grantor].Tribe, world.Names[grantor].Adjective));
+        effects.Accepted(requester, new(grantor, CivilizationText.Plural(world, rules, grantor), CivilizationText.Adjective(world, rules, grantor)));
         world.Civilizations[grantor].DiploRequestCount = unchecked((sbyte)(world.Civilizations[grantor].DiploRequestCount + 2));
         for (int i = 0; i < world.Map.Geometry.Area; ++i)
         {

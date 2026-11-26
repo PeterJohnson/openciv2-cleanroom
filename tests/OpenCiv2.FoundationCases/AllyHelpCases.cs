@@ -44,7 +44,7 @@ public static partial class FoundationSuite
                 _ => throw new InvalidOperationException("Unexpected government choice"), _ => throw new InvalidOperationException("Unexpected rate choice"), _ => { });
             var stance = new DiplomaticStance(World, Data.Process.Rules, new(World, Data.Process.Rules, governments, Random));
             Emissaries = new(World, Data.Process.Rules, Random, stance, emissaryEffects ?? this);
-            Help = new(World, Emissaries, War(Data, WarEffects, Random), this);
+            Help = new(World, Data.Process.Rules, Emissaries, War(Data, WarEffects, Random), this);
         }
         public void Notice(EmissaryNotice notice) { Notices.Add(notice); Fail("notice"); }
         public void OpenLeader(int counterpart) { Leaders.Add(counterpart); Fail("open"); }

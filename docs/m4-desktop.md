@@ -9915,3 +9915,41 @@ No Lua source changed; browser/cross-platform execution remains deferred.
 | `m4-names-identity.json` | `4fa889b787e8ab60abfdeec6ee8904d7043c908baff338861a43d5b43c3f0cdb` |
 | `m4-names-application.json` | `3dec6c217c185c7eb6c8078c7ae28a1900fcb27cb3008796ac36c7612db766cd` |
 | `m4-names-generated.json` | `a84f19e177dd573fe7ff6333dbdd2ce39e46a272fbff5e6fa522675aa8025a1b` |
+
+## Resolve installed names in diplomacy and research effects
+
+Core diplomacy, attack permission, negotiated maps, expulsion, human espionage
+pretexts and research acquisition/completion now resolve installed/custom names
+through `CivilizationText`. Services that previously received only rule definitions
+now receive explicit live `RuleState`; the local/session composition supplies it.
+Saved custom-name fields remain untouched. Existing capture points are preserved:
+pending warnings and pretexts retain their text, while subsequent notices resolve
+the names current at their own publication.
+
+Four new shared groups exercise actual attack permission, foreign acquisition,
+ordinary local research completion, negative Library sources, human pretext replies,
+treaty appraisal and map sharing. They check retained text across name changes and
+actual gameplay effects. Authored custom-name fixtures now explicitly mark custom
+fields. Core mission, combat, city production/trade, spaceship and lifecycle notice
+producers still need migration. The fresh research-target clarification remains
+pending; no initialization algorithm changed. P07's unnamed multiplayer option
+remains an explicitly deferred contract question.
+
+Root/App formatting and verification passed, and both Release builds completed
+with zero warnings/errors. Native tests passed **2076/2078**, with the two existing
+platform/audio skips. All **2041 shared groups** passed across **242 families**;
+foundation identity verified **1010 compiled inputs**. The 43-project graph,
+eight identity tests and three coverage tests passed. All **16 existing native
+Avalonia input checks** and **9 generated cylindrical desktop input checks** passed,
+binding 787 compiled inputs and 494/493 artifacts respectively. The generated run
+used the selected classic text data and actual four-round/save flow. These are
+implementation integration checks, not independent original-game observations or
+complete-game acceptance. No Lua source changed. Full M4 desktop gates remain
+open; browser and cross-platform work remain deferred.
+
+| Receipt under `build/test-results/` | SHA-256 |
+| --- | --- |
+| `m4-diplomatic-names-native.json` | `0e62b152c76436626e4f75575d8bc118a1517b718d28b3d1be53b032559f0235` |
+| `m4-diplomatic-names-identity.json` | `54d0ed4544625077562043c4661eedd21c3a3af085315333995dcb144b858f34` |
+| `m4-diplomatic-names-application.json` | `56de29b13804a73a9ca57726f69074bdb56737eead4d4c72e8630ef84266f981` |
+| `m4-diplomatic-names-generated.json` | `0a4db7c981540bb3b2a06177b5ce16e3de61b7355b8a8c39ddce272f22a709e8` |

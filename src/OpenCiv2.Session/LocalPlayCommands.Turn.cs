@@ -476,8 +476,8 @@ public static partial class LocalPlayCommands
             var lifecycle = cityEffects.Elimination();
             var governments = CreateGovernments(context);
             var policy = new GovernmentPolicy(world, context.Process.Rules, governments, context.Gameplay);
-            var war = new DiplomaticWar(world, rules, stacks, new(world, rules, stacks), context.Gameplay, effects);
-            var incidents = new EspionageIncidents(world, context.Gameplay, war, new(world, context.Process.Rules, policy),
+            var war = new DiplomaticWar(world, context.Process.Rules, stacks, new(world, rules, stacks), context.Gameplay, effects);
+            var incidents = new EspionageIncidents(world, context.Process.Rules, context.Gameplay, war, new(world, context.Process.Rules, policy),
                 governments, effects.Incident);
             var creation = new UnitCreation(world, context.Process, stacks, new LocalCreation(world, rules, stacks));
             var spawning = new BarbarianSpawning(world, rules, context.Gameplay, creation, stacks, loss, lifecycle, incidents, effects);
@@ -552,8 +552,8 @@ public static partial class LocalPlayCommands
             var changes = CreateGovernments(context);
             var governments = new GovernmentPolicy(world, context.Process.Rules, changes, context.Gameplay);
             var notices = new GlobalEffects(() => Current);
-            var war = new DiplomaticWar(world, rules, stacks, new(world, rules, stacks), context.Gameplay, notices);
-            var incidents = new EspionageIncidents(world, context.Gameplay, war, new(world, context.Process.Rules, governments),
+            var war = new DiplomaticWar(world, context.Process.Rules, stacks, new(world, rules, stacks), context.Gameplay, notices);
+            var incidents = new EspionageIncidents(world, context.Process.Rules, context.Gameplay, war, new(world, context.Process.Rules, governments),
                 changes, notices.Incident);
             int owner = context.Actor.Civilization.Value;
             var participant = context.Actor.Participant;
@@ -712,8 +712,8 @@ public static partial class LocalPlayCommands
             var governments = CreateGovernments(context);
             var global = new GlobalEffects(current);
             var policy = new GovernmentPolicy(world, context.Process.Rules, governments, context.Gameplay);
-            var war = new DiplomaticWar(world, rules, stacks, new(world, rules, stacks), context.Gameplay, global);
-            return new(world, context.Gameplay, war, new(world, context.Process.Rules, policy), governments, global.Incident);
+            var war = new DiplomaticWar(world, context.Process.Rules, stacks, new(world, rules, stacks), context.Gameplay, global);
+            return new(world, context.Process.Rules, context.Gameplay, war, new(world, context.Process.Rules, policy), governments, global.Incident);
         }
 
         public static UnitDisband CreateDisband(OperationContext context, IDisbandEffects presentation)

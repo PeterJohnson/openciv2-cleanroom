@@ -34,7 +34,7 @@ public static partial class FoundationSuite
             Data.Rules.Units[0] = Data.Rules.Units[0] with { Role = RuleRole.Attack, Identity = new("jumper", "Jumper") };
             Data.Rules.Cosmic = Data.Rules.Cosmic with { ParadropRange = 6 };
             World.Globals.ActiveUnit = new(0);
-            var confirmation = new AttackConfirmation(World, Data.Rules, AttackNotices.Add);
+            var confirmation = new AttackConfirmation(World, Data.Process.Rules, AttackNotices.Add);
             Drop = new(World, Data.Rules, Data.Stacks, new(World, Data.Rules, Data.Stacks), revelation ?? new(World, Data.Rules, Data.Stacks, Data),
                 Capture.Capture, confirmation, Capture.Life.Random, this);
         }

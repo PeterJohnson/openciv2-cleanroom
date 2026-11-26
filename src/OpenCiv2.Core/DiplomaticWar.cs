@@ -22,9 +22,10 @@ public interface IDiplomaticWarEffects
 
 /// <summary>V04 §§6–8 local expulsion, alliance cancellation, declaration/reputation and obligations.
 /// Network requests/publication and negotiation are separate session operations.</summary>
-public sealed class DiplomaticWar(GameState world, RuleTables rules, StackOperations stacks, UnitCargo cargo,
+public sealed class DiplomaticWar(GameState world, RuleState ruleState, StackOperations stacks, UnitCargo cargo,
     GameplayRandom random, IDiplomaticWarEffects effects)
 {
+    private RuleTables rules => ruleState.Definitions;
     private void RequireLocal()
     {
         if (world.Globals.Multiplayer >= GameMode.Tcp)
@@ -32,7 +33,7 @@ public sealed class DiplomaticWar(GameState world, RuleTables rules, StackOperat
     }
     private bool Human(int owner) => world.Globals.HumanPlayers.Contains(owner);
     private bool Wonder(int owner, int wonder) => BuildingQueries.HasWonder(world, rules, owner, wonder);
-    private DiplomaticParty Party(int owner) => new(owner, world.Names[owner].Tribe, world.Names[owner].Adjective);
+    private DiplomaticParty Party(int owner) => new(owner, CivilizationText.Plural(world, ruleState, owner), CivilizationText.Adjective(world, ruleState, owner));
     private void AddReputation(int owner) => world.Civilizations[owner].Reputation = unchecked((byte)(world.Civilizations[owner].Reputation + 1));
     private void AddCredit(int owner, int other, int delta) => world.Civilizations[owner].ReputationCredit[other]
         = unchecked((sbyte)(world.Civilizations[owner].ReputationCredit[other] + delta));

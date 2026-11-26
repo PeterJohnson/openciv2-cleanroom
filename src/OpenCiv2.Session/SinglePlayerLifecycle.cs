@@ -59,7 +59,7 @@ public sealed class SinglePlayerLifecycle
         Units = new(world, process, stacks, Revelation, effects.Creation);
         Loss = new(world, rules, stacks, cargo, deletion, effects.Loss);
         Escape = new(world, rules, stacks, Loss, random, effects.Escape);
-        Incidents = new(world, random, diplomacy.War, research.Stance, governments, effects.Incident);
+        Incidents = new(world, process.Rules, random, diplomacy.War, research.Stance, governments, effects.Incident);
         creation = new(Units, deletion, research.Grants,
             (owner, type) => UnitAvailability.CanBuild(world, rules, owner, null, type));
         Elimination = new(world, deletion, Escape, Create, effects.Elimination);

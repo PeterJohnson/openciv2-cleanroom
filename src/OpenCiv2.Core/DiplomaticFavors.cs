@@ -36,7 +36,7 @@ public sealed class DiplomaticFavors(GameState world, RuleState rules, GameplayR
 {
     private GameState World => world;
     private DiplomacyWorkspace E => world.Diplomacy;
-    private DiplomaticParty Party(int c) => new(c, world.Names[c].Tribe, world.Names[c].Adjective);
+    private DiplomaticParty Party(int c) => new(c, CivilizationText.Plural(world, rules, c), CivilizationText.Adjective(world, rules, c));
     private ResearchOption Advance(int a) => new(a, rules.Definitions.Advances[a].Identity.Name);
     private bool Knows(int c, int a) => CivilizationKnowledge.KnowsAdvance(world.Civilizations, c, a);
     private bool Wonder(int c, int w) => BuildingQueries.HasWonder(world, rules.Definitions, c, w);

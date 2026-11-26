@@ -38,7 +38,7 @@ public static partial class FoundationSuite
             Text.Files["scenario/CITY.TXT"] = "@BARBARIANS\n1\nPay the raiders\n";
             var ransom = new BarbarianRansom(World, Data.Stacks, Life.Loss, Life.Elimination, incidents.Incidents,
                 new ClassicRansomText(Text.Reader()), this);
-            var pillage = new Pillage(World, Data.Rules, new(World, Data.Rules, _ => { }),
+            var pillage = new Pillage(World, Data.Rules, new(World, Data.Process.Rules, _ => { }),
                 new(World, Data.Rules, new MovementGoalQueries(World, Data.Rules)), (p, r) => Cosmetic("pillage"));
             Orders = new(World, Data.Rules, Life.Random, Data.Stacks, new(World, Data.Rules, Data.Stacks,
                 new(World, Data.Rules, Data.Stacks)), pillage, ransom, Life.Loss, Life.Elimination, incidents.Incidents, this);

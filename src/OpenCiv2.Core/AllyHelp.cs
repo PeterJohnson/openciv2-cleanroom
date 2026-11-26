@@ -1,5 +1,6 @@
 using OpenCiv2.Base;
 using OpenCiv2.Contracts;
+using OpenCiv2.Core.Rules;
 using OpenCiv2.Core.State;
 using OpenCiv2.Core.Units;
 
@@ -20,10 +21,10 @@ public interface IAllyHelpEffects
 
 /// <summary>V05 §5 ally-demand-help, composed with actual emissary, attitude and V04 war/expulsion.
 /// Captures the local recipient once; paid offers retain their price across the decision.</summary>
-public sealed class AllyHelp(GameState world, EmissaryReception emissaries, DiplomaticWar war, IAllyHelpEffects effects)
+public sealed class AllyHelp(GameState world, RuleState rules, EmissaryReception emissaries, DiplomaticWar war, IAllyHelpEffects effects)
 {
     private GameState World => world;
-    private DiplomaticParty Party(int owner) => new(owner, world.Names[owner].Tribe, world.Names[owner].Adjective);
+    private DiplomaticParty Party(int owner) => new(owner, CivilizationText.Plural(world, rules, owner), CivilizationText.Adjective(world, rules, owner));
     public Operation Begin(int ally, int enemy, string call) => new(this, ally, enemy, call);
 
     public sealed class Operation : IDisposable

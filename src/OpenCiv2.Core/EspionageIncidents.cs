@@ -1,6 +1,7 @@
 using OpenCiv2.Base.Randomness;
 using OpenCiv2.Contracts;
 using OpenCiv2.Core.Ai;
+using OpenCiv2.Core.Rules;
 using OpenCiv2.Core.State;
 using OpenCiv2.Core.Units;
 
@@ -19,16 +20,18 @@ public sealed record EspionagePretext(DiplomaticParty Actor, DiplomaticParty Vic
 public sealed class EspionageIncidents
 {
     private readonly GameState world;
+    private readonly RuleState rules;
     private readonly GameplayRandom random;
     private readonly DiplomaticWar war;
     private readonly DiplomaticStance stance;
     private readonly GovernmentChanges governments;
     private readonly Action<EspionageIncidentNotice> notice;
 
-    public EspionageIncidents(GameState world, GameplayRandom random, DiplomaticWar war,
+    public EspionageIncidents(GameState world, RuleState rules, GameplayRandom random, DiplomaticWar war,
         DiplomaticStance stance, GovernmentChanges governments, Action<EspionageIncidentNotice> notice)
     {
         this.world = world;
+        this.rules = rules;
         this.random = random;
         this.war = war;
         this.stance = stance;
@@ -38,7 +41,7 @@ public sealed class EspionageIncidents
 
     public Operation Begin(int actor, int victim, string call) => new(this, actor, victim, call);
     private bool Human(int owner) => world.Globals.HumanPlayers.Contains(owner);
-    private DiplomaticParty Party(int owner) => new(owner, world.Names[owner].Tribe, world.Names[owner].Adjective);
+    private DiplomaticParty Party(int owner) => new(owner, CivilizationText.Plural(world, rules, owner), CivilizationText.Adjective(world, rules, owner));
     private void Show(EspionageIncidentKind kind, int actor, int victim, int? category = null) => notice(new(kind, Party(actor), Party(victim), category));
 
     public sealed class Operation

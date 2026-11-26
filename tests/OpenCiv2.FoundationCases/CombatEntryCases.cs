@@ -34,7 +34,7 @@ public static partial class FoundationSuite
             var changes = new GovernmentChanges(World, Data.Process.Rules, Data.Stacks,
                 _ => throw new InvalidOperationException("Unexpected player government choice"),
                 _ => throw new InvalidOperationException("Unexpected player rate choice"), Governments.Add);
-            Entry = new(World, Data.Rules, State, Random, new(World, Data.Rules, AttackNotices.Add), War(Data, WarEffects, Random),
+            Entry = new(World, Data.Rules, State, Random, new(World, Data.Process.Rules, AttackNotices.Add), War(Data, WarEffects, Random),
                 new(World, Data.Process.Rules, changes, Random), n => { TreatyNotices.Add(n); if (FailNotice) throw new InvalidOperationException("Notice unavailable"); });
         }
         public PreparedCombat Prepare(int? attack = null)
@@ -201,7 +201,7 @@ public static partial class FoundationSuite
     {
         var f = new ResolutionFixture([CombatChoice("U06.round.attack", 8, 7), CombatChoice("U06.round.defense", 4, 0)]);
         var changes = new GovernmentChanges(f.World, f.Data.Process.Rules, f.Data.Stacks, _ => throw new InvalidOperationException(), _ => throw new InvalidOperationException(), _ => { });
-        var entry = new CombatEntry(f.World, f.Data.Rules, f.State, f.Life.Random, new(f.World, f.Data.Rules, _ => { }),
+        var entry = new CombatEntry(f.World, f.Data.Rules, f.State, f.Life.Random, new(f.World, f.Data.Process.Rules, _ => { }),
             War(f.Data, new(), f.Life.Random), new(f.World, f.Data.Process.Rules, changes, f.Life.Random), _ => throw new InvalidOperationException());
         using var admission = entry.Begin(f.Prepare() with { AttackFirepower = 10 }, new(false, true), "entry");
         Equal(null, admission.Resume()); Equal(false, admission.Result!.Cancelled); Equal((byte)3, f.Data.Unit(3).MovesUsed);

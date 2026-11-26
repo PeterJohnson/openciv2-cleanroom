@@ -37,7 +37,7 @@ public sealed class DiplomaticContact(GameState world, RuleState rules, Diplomat
     private Relationship Relation(int a, int b) => world.Civilizations[a].Treaties[b];
     private int Rank(int c) => world.Globals.PowerRank[c];
     private bool Wonder(int c, int w) => BuildingQueries.HasWonder(world, rules.Definitions, c, w);
-    private DiplomaticParty Party(int c) => new(c, world.Names[c].Tribe, world.Names[c].Adjective);
+    private DiplomaticParty Party(int c) => new(c, CivilizationText.Plural(world, rules, c), CivilizationText.Adjective(world, rules, c));
     private bool Historical => world.Globals.Status.Scenario && world.Scenario.Flags.HistoricalAi;
     private bool Observed(int a, int b)
     {

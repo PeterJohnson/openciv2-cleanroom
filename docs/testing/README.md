@@ -67,6 +67,13 @@ later preparation/greetings use current text. Session checks retain report priva
 and verify that repeated observation does not consume gameplay randomness. These
 cases do not cover the remaining Core mission/combat/trade and other gameplay notice producers.
 
+Gameplay-name cases additionally exercise actual attack permission, research grants
+and completion, human espionage pretexts, treaty appraisal and negotiated map sharing.
+They distinguish captured warning/completion text from later live notices, ordinary
+local completion from foreign acquisition, and negative Library sources from
+civilization identities. Existing custom-name, private-session, failure and replay
+cases run alongside these installed-name cases.
+
 City-window cases now exercise actual generated founding through its retained
 P06 report, with civilization-four routing, same-seat automation, immutable
 repeated reads and disposal. Authorized foreign investigation checks private

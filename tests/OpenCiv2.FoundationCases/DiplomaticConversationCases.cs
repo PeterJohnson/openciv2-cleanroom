@@ -34,9 +34,9 @@ public static partial class FoundationSuite
             var emissaries = Emissaries = new EmissaryReception(World, Data.Process.Rules, F.T.T.Random, stance, this);
             var gifts = new DiplomaticGifts(World, Data.Process.Rules, F.T.T.Random, F.T.Service, F.T.T.Research, Data.Stacks, this);
             var favors = new DiplomaticFavors(World, Data.Process.Rules, F.T.T.Random, stance, F.T.Service, F.T.T.Research,
-                new(World, this), FoundationSuite.War(Data, F.F.WarEffects, F.T.T.Random), this);
-            Conversation = new(World, Data.Rules, stance, emissaries,
-                new(World, Data.Rules, _ => throw new InvalidOperationException("Senate query must not present an attack notice")),
+                new(World, Data.Process.Rules, this), FoundationSuite.War(Data, F.F.WarEffects, F.T.T.Random), this);
+            Conversation = new(World, Data.Process.Rules, stance, emissaries,
+                new(World, Data.Process.Rules, _ => throw new InvalidOperationException("Senate query must not present an attack notice")),
                 new(World, Data.Rules, Data.Stacks), F.Proposals, favors, gifts,
                 n => { Notices.Add(n); if (FailNotice == n.Kind) { throw new InvalidOperationException("Required conversation notice failed"); } });
             World.Diplomacy.MeetingActive = World.Diplomacy.AiMeetingActive = World.Diplomacy.AskedEmissary = true;

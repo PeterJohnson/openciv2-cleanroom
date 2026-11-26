@@ -33,10 +33,11 @@ public interface IOpeningTreatyEffects
 
 /// <summary>V05 §6 opening alliance, ceasefire and peace offers. Distinct from player proposal
 /// bargaining; actual V03 grants and V04 war/treaty children retain their decisions and effects.</summary>
-public sealed class OpeningTreaties(GameState world, RuleTables rules, GameplayRandom random,
+public sealed class OpeningTreaties(GameState world, RuleState ruleState, GameplayRandom random,
     EmissaryReception emissaries, AttackConfirmation senate, ResearchGrants grants,
     DiplomaticWar war, NegotiatedTreaties treaties, IOpeningTreatyEffects effects)
 {
+    private RuleTables rules => ruleState.Definitions;
     private GameState World => world;
     private DiplomacyWorkspace E => world.Diplomacy;
     private Relationship Relation(int a, int b) => world.Civilizations[a].Treaties[b];
@@ -44,7 +45,7 @@ public sealed class OpeningTreaties(GameState world, RuleTables rules, GameplayR
     private int Distrust(int a, int b) => world.Civilizations[a].Reputation - world.Civilizations[b].ReputationCredit[a];
     private bool Wonder(int c, int w) => BuildingQueries.HasWonder(world, rules, c, w);
     private bool Knows(int c, int advance) => CivilizationKnowledge.KnowsAdvance(world.Civilizations, c, advance);
-    private DiplomaticParty Party(int c) => new(c, world.Names[c].Tribe, world.Names[c].Adjective);
+    private DiplomaticParty Party(int c) => new(c, CivilizationText.Plural(world, ruleState, c), CivilizationText.Adjective(world, ruleState, c));
     private static int Required(int? value) => value ?? throw new InvalidOperationException("The live opening treaty operand is absent");
     private void Show(OpeningTreatyNoticeKind kind, int a, int b, int reaction = 0) => effects.Notice(new(kind, a, Party(b), reaction));
     private OpeningTreatyDecision Offer(OpeningTreatyOfferKind kind, int a, int b, int reaction = 0,

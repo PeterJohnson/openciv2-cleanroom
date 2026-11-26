@@ -244,7 +244,7 @@ public static partial class FoundationSuite
             Choice.Create(new("U06.promotion", "resolution/promotion"), new SamplingLaw.PrimaryModulo(84), ChoiceCode.Primary(0))]);
         f.World.Globals.HumanPlayers = CivilizationSet.Only(1).With(2);
         var government = new GovernmentChanges(f.World, f.Data.Process.Rules, f.Data.Stacks, _ => throw new InvalidOperationException(), _ => throw new InvalidOperationException(), _ => { });
-        var entry = new CombatEntry(f.World, f.Data.Rules, f.State, f.Life.Random, new(f.World, f.Data.Rules, _ => { }),
+        var entry = new CombatEntry(f.World, f.Data.Rules, f.State, f.Life.Random, new(f.World, f.Data.Process.Rules, _ => { }),
             War(f.Data, new(), f.Life.Random), new(f.World, f.Data.Process.Rules, government, f.Life.Random), _ => { });
         using var admitted = entry.Begin(f.Prepared, new(false, true), "entry"); Equal(null, admitted.Resume()); Equal(false, admitted.Result!.Cancelled);
         Equal(80, admitted.Result.Combat.Attack); Equal(4, admitted.Result.Combat.Defense);

@@ -26,7 +26,7 @@ public static partial class FoundationSuite
     }
     private static GameplayRandom WarRandom(params Choice[] choices) => new(new ControlledChoices(new(choices)), "diplomatic-war");
     private static DiplomaticWar War(RevelationFixture f, WarNotices notices, GameplayRandom? random = null) =>
-        new(f.World, f.Rules, f.Stacks, new(f.World, f.Rules, f.Stacks), random ?? WarRandom(), notices);
+        new(f.World, f.Process.Rules, f.Stacks, new(f.World, f.Rules, f.Stacks), random ?? WarRandom(), notices);
 
     // V04 §7: retained summaries, contradictory treaties, signed credits and unsigned reputation.
     private static void DeclarationReputationAndDirection()
@@ -117,6 +117,7 @@ public static partial class FoundationSuite
         f.AddUnit(0, 1, 0, new(8, 4)); f.AddUnit(1, 2, 0, new(2, 2));
         w.Civilizations[1].ContinentCities[0] = w.Civilizations[2].ContinentCities[0] = 1;
         w.Names[1].Tribe = "Alders"; w.Names[2].Tribe = "Birches";
+        CustomCivilizationNames(w, f.Process.Rules, 1); CustomCivilizationNames(w, f.Process.Rules, 2);
         DiplomaticRelations.Set(w, 1, 2, new() { Alliance = true });
         w.Globals.Difficulty = Difficulty.Prince; w.Civilizations[1].Reputation = 255; w.Civilizations[1].ReputationCredit[2] = -128;
         war.Declare(1, 2);

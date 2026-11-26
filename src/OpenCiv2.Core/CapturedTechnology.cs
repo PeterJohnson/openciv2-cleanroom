@@ -27,7 +27,7 @@ public sealed class CapturedTechnology(GameState world, RuleState rules, Researc
     private ProductionOrders Production => production;
     private ResearchGoals Goals => goals;
     private bool Human(int c) => world.Globals.HumanPlayers.Contains(c);
-    private void Taken(int c, int victim, int advance) => notice(new(c, victim, advance, world.Names[c].Tribe, rules.Definitions.Advances[advance].Identity.Name));
+    private void Taken(int c, int victim, int advance) => notice(new(c, victim, advance, CivilizationText.Plural(world, rules, c), rules.Definitions.Advances[advance].Identity.Name));
     public Operation Begin(int civilization, int victim, string call) => new(this, civilization, victim, call);
 
     public sealed class Operation(CapturedTechnology parent, int civilization, int victim, string call) : IDisposable

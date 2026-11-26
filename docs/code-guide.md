@@ -361,9 +361,12 @@ including current-government and gender titles, without filling saved fields.
 Advisor/intelligence preparation, emissary offers/greetings, the general status
 projection and desktop notice presenters use it at their existing text-capture
 points. Prepared reports retain their captured strings across later rule/name
-changes. Other Core notice producers, including mission, combat, trade, diplomacy,
-research, production and lifecycle messages, still need the same audit. General load/setup UI, full city/advisor controls and automation
-binding remain separate work.
+changes. Diplomacy, attack permission, negotiated maps, expulsion, human incident
+pretexts and research acquisition/completion now use the same resolver in Core.
+Their constructors receive live rule state where definitions alone could not
+resolve custom markers. Core mission, combat, city production/trade, spaceship
+and lifecycle messages still need the same audit. General load/setup UI, full
+city/advisor controls and automation binding remain separate work.
 
 `SinglePlayerSession.Units` binds ordinary unit orders to the existing Core
 services and retained Session interactions. U04 selectable-actor admission guards

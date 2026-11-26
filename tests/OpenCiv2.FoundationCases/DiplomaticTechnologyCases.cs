@@ -33,6 +33,7 @@ public static partial class FoundationSuite
             w.Globals.PowerRank[1] = w.Globals.PowerRank[2] = 3;
             w.Globals.HumanPlayers = CivilizationSet.Only(1); w.Multiplayer.LocalHuman = 1;
             w.Civilizations[1].Tribe = 1; w.Civilizations[2].Tribe = 2;
+            CustomCivilizationNames(w, T.Data.Process.Rules, 1); CustomCivilizationNames(w, T.Data.Process.Rules, 2);
             w.Civilizations[1].Gold = 5000; w.Civilizations[2].Gold = 777;
             w.Civilizations[1].Treaties[2] = w.Civilizations[2].Treaties[1] = new() { Contact = true, Peace = true };
             w.Civilizations[2].Attitude[1] = 50; w.Diplomacy.Attitude = 50; w.Diplomacy.SelectedPair = (2, 1);

@@ -13,8 +13,9 @@ public sealed record AttackNotice(AttackNoticeKind Kind, DiplomaticParty Actor, 
 
 /// <summary>V04 §4 local senate query and attack permission. Neither operation declares war,
 /// changes treaties/reputation nor moves units. The warning's only affirmative reply is one.</summary>
-public sealed class AttackConfirmation(GameState world, RuleTables rules, Action<AttackNotice> notice)
+public sealed class AttackConfirmation(GameState world, RuleState ruleState, Action<AttackNotice> notice)
 {
+    private RuleTables rules => ruleState.Definitions;
     private GameState World => world;
     private RuleTables Rules => rules;
     public bool SenateBlocks(int actor, int victim)
@@ -30,7 +31,7 @@ public sealed class AttackConfirmation(GameState world, RuleTables rules, Action
         { return false; }
         return government >= Government.Democracy || world.Civilizations[actor].Flags.SenateActive;
     }
-    private DiplomaticParty Party(int owner) => new(owner, world.Names[owner].Tribe, world.Names[owner].Adjective);
+    private DiplomaticParty Party(int owner) => new(owner, CivilizationText.Plural(world, ruleState, owner), CivilizationText.Adjective(world, ruleState, owner));
     private void Show(AttackNoticeKind kind, int actor, int victim) => notice(new(kind, Party(actor), Party(victim), world.Civilizations[actor].Government));
     public Operation Begin(int actor, int victim, Relationship protectedFlags) => new(this, actor, victim, protectedFlags);
 

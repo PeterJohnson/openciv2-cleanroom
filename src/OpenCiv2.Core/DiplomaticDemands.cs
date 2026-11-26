@@ -33,7 +33,7 @@ public sealed class DiplomaticDemands(GameState world, RuleState rules, Gameplay
     private DiplomacyWorkspace E => world.Diplomacy;
     private int Rank(int c) => world.Globals.PowerRank[c];
     private bool Wonder(int c, int w) => BuildingQueries.HasWonder(world, rules.Definitions, c, w);
-    private DiplomaticParty Party(int c) => new(c, world.Names[c].Tribe, world.Names[c].Adjective);
+    private DiplomaticParty Party(int c) => new(c, CivilizationText.Plural(world, rules, c), CivilizationText.Adjective(world, rules, c));
     private ResearchOption Advance(int a) => new(a, rules.Definitions.Advances[a].Identity.Name);
     private static int Required(int? a) => a ?? throw new InvalidOperationException("The demanded technology is absent");
     private void Notice(DiplomaticDemandNoticeKind kind, int a, int b, int proposal, int reaction = 3,

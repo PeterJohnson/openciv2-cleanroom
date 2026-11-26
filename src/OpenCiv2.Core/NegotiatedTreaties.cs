@@ -1,5 +1,6 @@
 using OpenCiv2.Base;
 using OpenCiv2.Core.Ai;
+using OpenCiv2.Core.Rules;
 using OpenCiv2.Core.State;
 using OpenCiv2.Core.Units;
 
@@ -9,9 +10,9 @@ public enum NegotiatedTreatyKind { Alliance, Peace, Ceasefire }
 public sealed record NegotiatedTreatyNotice(NegotiatedTreatyKind Kind, DiplomaticParty Actor, DiplomaticParty Other);
 
 /// <summary>V04 §5 local negotiated treaty wrappers with actual A08 stance evaluation.</summary>
-public sealed class NegotiatedTreaties(GameState world, DiplomaticStance stance, Action<NegotiatedTreatyNotice> notice)
+public sealed class NegotiatedTreaties(GameState world, RuleState rules, DiplomaticStance stance, Action<NegotiatedTreatyNotice> notice)
 {
-    private DiplomaticParty Party(int c) => new(c, world.Names[c].Tribe, world.Names[c].Adjective);
+    private DiplomaticParty Party(int c) => new(c, CivilizationText.Plural(world, rules, c), CivilizationText.Adjective(world, rules, c));
     public void FormAlliance(int actor, int other, string call)
     {
         MapKnowledge.RequireLocal(world);

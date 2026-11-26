@@ -85,7 +85,7 @@ public static partial class FoundationSuite
             var orders = new GroundOrders(World, Rules, Data.Stacks, Goals);
             var recovery = new UnitRecovery(World, Rules);
             var strength = new CombatStrength(World, Rules, Data.Stacks, new());
-            var pillage = new Pillage(World, Rules, new(World, Rules, _ => { }), Goals, (_, _) => Cosmetic("pillage"));
+            var pillage = new Pillage(World, Rules, new(World, Data.Process.Rules, _ => { }), Goals, (_, _) => Cosmetic("pillage"));
             var text = new ClassicTextInput(); text.Files["scenario/CITY.TXT"] = "@BARBARIANS\n1\nPay the raiders\n";
             var ransom = new BarbarianRansom(World, Data.Stacks, Life.Loss, Life.Elimination, incidents.Incidents, new ClassicRansomText(text.Reader()), this);
             var barbarians = new BarbarianOrders(World, Rules, Random, Data.Stacks, new(World, Rules, Data.Stacks,

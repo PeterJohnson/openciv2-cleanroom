@@ -55,7 +55,7 @@ public sealed class DiplomaticAudience(GameState world, RuleState rules, Gamepla
     private bool Historical => world.Globals.Status.Scenario && world.Scenario.Flags.HistoricalAi;
     private bool Wonder(int c, int w) => BuildingQueries.HasWonder(world, rules.Definitions, c, w);
     private bool Knows(int c, int advance) => CivilizationKnowledge.KnowsAdvance(world.Civilizations, c, advance);
-    private DiplomaticParty Party(int c) => new(c, world.Names[c].Tribe, world.Names[c].Adjective);
+    private DiplomaticParty Party(int c) => new(c, CivilizationText.Plural(world, rules, c), CivilizationText.Adjective(world, rules, c));
     private int Category => DiplomaticAttitudes.Category(E.Attitude);
     private static int Required(int? value) => value ?? throw new InvalidOperationException("The audience operand is absent");
     private void Request(int b, int delta) => world.Civilizations[b].DiploRequestCount = unchecked((sbyte)(world.Civilizations[b].DiploRequestCount + delta));

@@ -31,8 +31,8 @@ public static partial class FoundationSuite
             World.Diplomacy.AiMeetingActive = World.Diplomacy.MeetingActive = false;
             World.Civilizations[1].Government = World.Civilizations[2].Government = Government.Despotism;
             var war = War(Data, C.F.F.WarEffects, T.T.Random);
-            var opening = new OpeningTreaties(World, Data.Rules, T.T.Random, C.Emissaries,
-                new(World, Data.Rules, _ => throw new InvalidOperationException("Unexpected attack notice")), T.T.Research,
+            var opening = new OpeningTreaties(World, Data.Process.Rules, T.T.Random, C.Emissaries,
+                new(World, Data.Process.Rules, _ => throw new InvalidOperationException("Unexpected attack notice")), T.T.Research,
                 war, C.F.F.Treaties, this);
             Service = events is null
                 ? new(World, Data.Process.Rules, T.T.Random, C.Stance, C.Emissaries, T.Service, T.T.Research,

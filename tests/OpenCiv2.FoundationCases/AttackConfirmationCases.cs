@@ -25,7 +25,8 @@ public static partial class FoundationSuite
             World.Civilizations[1].Treaties[2].Peace = true;
             World.Names[1] = new() { Tribe = "Alders", Adjective = "Alder" };
             World.Names[2] = new() { Tribe = "Birches", Adjective = "Birch" };
-            Confirmation = new(World, Data.Rules, n => { Notices.Add(n); if (FailNotice) throw new InvalidOperationException("Notice unavailable"); });
+            CustomCivilizationNames(World, Data.Process.Rules, 1); CustomCivilizationNames(World, Data.Process.Rules, 2);
+            Confirmation = new(World, Data.Process.Rules, n => { Notices.Add(n); if (FailNotice) throw new InvalidOperationException("Notice unavailable"); });
         }
         public AttackConfirmation.Operation Begin(Relationship? flags = null) => Confirmation.Begin(1, 2, flags ?? ProtectedAttack);
         public void UnitedNations(int owner)

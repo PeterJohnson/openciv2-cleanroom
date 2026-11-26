@@ -31,7 +31,7 @@ public static partial class FoundationSuite
             var government = new GovernmentChanges(World, Data.Process.Rules, Data.Stacks,
                 _ => throw new InvalidOperationException("Unexpected government choice"), _ => throw new InvalidOperationException("Unexpected rates"), _ => { });
             var stance = new DiplomaticStance(World, Data.Process.Rules, new(World, Data.Process.Rules, government, T.T.Random));
-            Treaties = new(World, stance, n => { Agreements.Add(n); if (FailAgreement) { throw new InvalidOperationException("Missing agreement notice"); } });
+            Treaties = new(World, Data.Process.Rules, stance, n => { Agreements.Add(n); if (FailAgreement) { throw new InvalidOperationException("Missing agreement notice"); } });
             Negotiation = new(World, Data.Process.Rules, T.T.Random, stance, T.T.Research, Treaties, War(Data, WarEffects, T.T.Random), this);
         }
         public TreatyNegotiation.Operation Begin(bool alliance = true) => Negotiation.Begin(1, 2, alliance, "treaty");

@@ -20,16 +20,17 @@ public interface IUnitExpulsionEffects
 
 /// <summary>U02 foreign-unit expulsion, using actual nearest-city/Palace, U01 cargo/placement and
 /// V07 race queries. Each admitted decision defaults to Expel; the dispatcher owns stop cleanup.</summary>
-public sealed class UnitExpulsion(GameState world, RuleTables rules, StackOperations stacks, UnitCargo cargo,
+public sealed class UnitExpulsion(GameState world, RuleState ruleState, StackOperations stacks, UnitCargo cargo,
     GameplayRandom random, IUnitExpulsionEffects effects)
 {
+    private RuleTables rules => ruleState.Definitions;
     private GameState World => world;
     private ref Unit Unit(UnitSlot slot) => ref world.Entities.Units.At(slot);
     private UnitRule Rule(UnitSlot slot) => rules.Units[Unit(slot).Type.Value];
     private bool Human(int owner) => world.Globals.HumanPlayers.Contains(owner);
     private ExpulsionOffer Offer(UnitSlot mover, UnitSlot target, int owner, int victim, string? targetName = null) =>
-        new(owner, victim, new(mover, Unit(mover).Token), new(target, Unit(target).Token), world.Names[victim].Adjective,
-            targetName ?? Rule(target).Identity.Name, world.Names[owner].Tribe);
+        new(owner, victim, new(mover, Unit(mover).Token), new(target, Unit(target).Token), CivilizationText.Adjective(world, ruleState, victim),
+            targetName ?? Rule(target).Identity.Name, CivilizationText.Plural(world, ruleState, owner));
     public Operation Begin(UnitSlot original, UnitSlot target, MovementContinuation movement, MovementStep step, int victim,
         string incomingCityName, string genericDiplomatName, string call) =>
         new(this, original, target, movement, step, victim, incomingCityName, genericDiplomatName, call);

@@ -186,7 +186,7 @@ public sealed class ResearchFlow(GameState world, RuleState ruleState, GameplayR
 
     private void LocalNotices(int c, int completed, string call)
     {
-        effects.Completed(new(c, completed, world.Names[c].Adjective, Rules.Advances[completed].Identity.Name,
+        effects.Completed(new(c, completed, CivilizationText.Adjective(world, ruleState, c), Rules.Advances[completed].Identity.Name,
             CivilizationKnowledge.KnowsAdvance(world.Civilizations, c, AdvanceIds.Invention),
             completed == CivilizationKnowledge.FutureTechnology ? world.Civilizations[c].FutureTechs : null));
         if (world.Globals.GameOptions.AdvanceCivilopedia)

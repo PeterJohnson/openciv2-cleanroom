@@ -27,7 +27,7 @@ public static partial class FoundationSuite
                 _ => throw new InvalidOperationException("Unexpected rate choice"), _ => { });
             var stance = new DiplomaticStance(World, Data.Process.Rules,
                 new GovernmentPolicy(World, Data.Process.Rules, changes, Random));
-            Incidents = new(World, Random, War(Data, WarNotices, Random), stance, changes, n =>
+            Incidents = new(World, Data.Process.Rules, Random, War(Data, WarNotices, Random), stance, changes, n =>
             {
                 Notices.Add(n);
                 if (FailScandal && n.Kind == EspionageIncidentKind.SenateScandal)
@@ -36,6 +36,7 @@ public static partial class FoundationSuite
             World.Globals.Turn = 100;
             World.Names[1] = new() { Tribe = "Alderfolk", Adjective = "Alder" };
             World.Names[2] = new() { Tribe = "Birchfolk", Adjective = "Birch" };
+            CustomCivilizationNames(World, Data.Process.Rules, 1); CustomCivilizationNames(World, Data.Process.Rules, 2);
         }
         public void Treaty(bool allied = false) => DiplomaticRelations.Set(World, 1, 2, new() { Peace = true, Alliance = allied });
         public void Run() { Equal(null, Incidents.Begin(1, 2, "incident").Resume()); Random.RequireChoicesConsumed(); }

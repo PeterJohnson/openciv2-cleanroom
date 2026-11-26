@@ -121,6 +121,7 @@ public static partial class FoundationSuite
             using var s = new TurnPresentationSession();
             var f = new ReviewFixture(data: s.Data, presentation: s.Presentation); f.Intruder(true);
             f.World.Names[2].Adjective = "River"; f.Data.AddCity(1, 1, new(20, 8)); s.FailNotice = fail;
+            CustomCivilizationNames(f.World, s.Data.Process.Rules, 2);
             s.Run(f.Aid.Random, () => new TestContinuation((_, _) =>
             {
                 using var operation = f.Begin(); Equal(true, operation.Resume() is RelationReviewDecision.Border);

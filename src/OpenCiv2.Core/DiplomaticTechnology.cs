@@ -41,7 +41,7 @@ public sealed class DiplomaticTechnology(GameState world, RuleState rules, Gamep
     private bool Knows(int c, int advance) => CivilizationKnowledge.KnowsAdvance(world.Civilizations, c, advance);
     private int Value(int c, int advance) => AdvanceValuation.Value(world, rules, c, advance);
     private ResearchOption Technology(int advance) => new(advance, rules.Definitions.Advances[advance].Identity.Name);
-    private DiplomaticParty Party(int c) => new(c, world.Names[c].Tribe, world.Names[c].Adjective);
+    private DiplomaticParty Party(int c) => new(c, CivilizationText.Plural(world, rules, c), CivilizationText.Adjective(world, rules, c));
     private int Category => DiplomaticAttitudes.Category(E.Attitude);
     private static int Required(int? choice) => choice ?? throw new InvalidOperationException("The diplomatic technology choice is absent");
 

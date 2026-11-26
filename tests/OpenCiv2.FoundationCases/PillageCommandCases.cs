@@ -11,7 +11,7 @@ namespace OpenCiv2.FoundationCases;
 public static partial class FoundationSuite
 {
     private static PillageCommand PlayerPillage(PillageFixture f) => new(f.World, f.Data.Rules,
-        new(f.World, f.Data.Rules, _ => { }), War(f.Data, new()), f.Pillage);
+        new(f.World, f.Data.Process.Rules, _ => { }), War(f.Data, new()), f.Pillage);
 
     // W04 player choices retain their feature set; a single Farmland choice leaves automatic selection.
     private static void PillageCommandChoices()
