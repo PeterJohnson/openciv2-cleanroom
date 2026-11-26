@@ -112,6 +112,15 @@ identity/owner admission, Unicode names, retained rename on calculation failure
 and revoked-session reads. Desktop city-view binding and generated games remain
 open. Reads and painting must never rerun preparation.
 
+Shared civilization-command cases cover actual rate normalization/holds and
+startup preference failures, Anarchy and retained government/rate selection,
+informational research goals and Help/path navigation, private commodity search,
+selected-content score/history/retirement, and spaceship viewing/launch through
+the actual city-turn service. Quit and Retire close play only after confirmation
+and required reports. These checks include command admission, private replies,
+queued phase changes and retained effects without substituting gameplay children.
+Remaining advisor views, desktop binding and complete generated games stay open.
+
 P07 embassy cases execute actual A08 appraisal, preserving directed stored
 attitudes, nuclear/incident/mercenary effects, aggression-counter boundaries,
 retained declarations and reached government changes. Immutable report facts

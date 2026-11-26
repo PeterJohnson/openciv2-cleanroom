@@ -366,6 +366,15 @@ and checks the current identity and owner. Every published gameplay change and
 client-session end invalidates prepared reports. Desktop views consume these
 facts; they do not use the authored profile's one-city worker projection.
 
+`SinglePlayerSession.Civilizations` binds rates, revolution, research goals,
+commodity search, spaceship selection/launch, score, history, Hall, Quit and
+Retire. `PlayerRevolutionOperation` is shared with the authored host and retains
+actual government/rate children. Research goals use P07's exclude-current entry;
+they do not change research. Ordinary research selection stays in V03's retained
+flow. Reports use the session's selected content, and spaceship launch uses its
+actual `Cities.Spaceship` service. All commands recheck the local input phase and
+retain their private decisions through the common player outcome tail.
+
 `BuildingMaintenance` owns C08's quote and ordered payment/forced-loss pass.
 The desktop city turn calls it through `CityHumanMaintenance` after research and
 actual pollution/meltdown. The wrapper tests the captured owner's current human

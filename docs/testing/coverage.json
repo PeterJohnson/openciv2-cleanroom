@@ -7058,6 +7058,34 @@
         "P06.session-city-failure-lifetime",
         "P06.session-city-information"
       ]
+    },
+    {
+      "id": "session-civilization-commands",
+      "contract": "V02 rate/revolution/selection commands; P07 science-goal entry; V03 informational goals; C07 commodity search; V07 ship selection/launch; V08 score/history/Hall/quit/retire",
+      "publicSurface": "SinglePlayerSession civilization/report command registration, PlayerRevolutionOperation and PlayerResearchGoalOperation",
+      "review": "General-session admission and outcome handling wrap real retained rate, government, research-goal, commodity, ship and report operations. Authored and general hosts share revolution behavior. Rates preserve normalization/preview and failed preference-write prefixes. Science goals use excludeCurrent=1 and never alter research or knowledge. Score/history/retirement use selected scoring/calendar services; ship viewing and launch use selected content and actual city-turn construction. Shared cases cover private decisions, queued phase changes, caps/holds, startup preference failure, Anarchy and government selection, informational Help/path/cancellation, custom reports and calendar, existing ships without alive/contact filtering, Trade-gated private commodity search and completed quit/retirement. Remaining advisor views, desktop binding, generated games, general replay and full M4 acceptance remain open; browser/cross-platform execution is deferred.",
+      "status": "partial",
+      "sources": [
+        "src/OpenCiv2.Session/LocalPlayCommands.Government.cs",
+        "src/OpenCiv2.Session/PlayerResearchGoalOperation.cs",
+        "src/OpenCiv2.Session/PlayerRevolutionOperation.cs",
+        "src/OpenCiv2.Session/SinglePlayerSession.Civilizations.cs",
+        "src/OpenCiv2.Session/SinglePlayerSession.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.FoundationCases/SessionCivilizationCommandCases.cs"
+      ],
+      "sharedGroups": [
+        "C07.session-commodity-command",
+        "V02.session-government-selection",
+        "V02.session-rate-failure-admission",
+        "V02.session-rates",
+        "V02.session-revolution",
+        "V03.session-research-goals",
+        "V07.session-spaceship-command",
+        "V08.session-quit-retire",
+        "V08.session-report-commands"
+      ]
     }
   ]
 }

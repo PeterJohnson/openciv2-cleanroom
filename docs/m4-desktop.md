@@ -9481,3 +9481,44 @@ changed; browser and cross-platform execution remain deferred.
 | --- | --- |
 | `m4-city-management-native.json` | `9d14462cb260ce521bec6dc92076f1a4baba9511db2ba80f9611ac822439677c` |
 | `m4-city-management-identity.json` | `b79e500ec2d5e03b9de9242c8540e488a570d1df1dca75005f4d93e0cf870a27` |
+
+## Add shared civilization controls and reports
+
+The general session now registers direct and interactive rates, revolution,
+informational research goals, commodity search, spaceship viewing/launch, score,
+history, Hall of Fame, Quit and Retire. Commands use the actual retained gameplay
+operations, recheck the local input phase at execution and run through the shared
+player outcome tail. Revolution now shares its implementation with the authored
+host, retaining government/rate selection and invoking the actual Anarchy setter.
+Scenario government locking includes the scenario-export status.
+
+P07's Science Advisor entry browses V03 goals with the current research excluded.
+It neither selects a new target nor grants knowledge; actual research selection
+stays at its retained gameplay boundary. Score/history/retirement use the selected
+content and calendar. Spaceship launch uses the session's actual city-turn
+construction service. Rate normalization, holds and accepted changes survive their
+specified cancellation or preference-output failure boundaries.
+
+Nine shared groups cover private decisions, local and queued phase admission,
+government eligibility captured before a reply, Anarchy effects, informational
+Help/path navigation without research or RNG changes, hidden commodity facts,
+selected-content reports and launch dates, and confirmed Quit/Retire completion.
+These are specification-derived checks, not independent original-game evidence.
+
+Remaining advisor views, desktop bindings, general phase observations/replay,
+generated setup/load, complete human/AI games, full M4 acceptance families and
+initial Lua extensions remain open. P07's Foreign Minister option mapping remains
+an explicitly deferred contract question. Browser and cross-platform work remain
+deferred; M4 remains active.
+
+Root/App formatting and verification passed. Both Release builds completed with
+zero warnings/errors. Native tests passed **2039/2041**, with the two existing
+platform/audio skips. All **2004 shared groups** passed across **234 coverage
+families**; compiled identity verified **992 inputs**. The 43-project graph,
+eight identity tests and three coverage tests passed. No Lua or widget behavior
+changed; browser and cross-platform execution remain deferred.
+
+| Receipt under `build/test-results/` | SHA-256 |
+| --- | --- |
+| `m4-civ-commands-native.json` | `752ad81fb514bc6ba468b9433279b3c0c019430335aca8b3bac46cb6c38ee72b` |
+| `m4-civ-commands-identity.json` | `3e424780a4fc13ef815903d6d126a1df8dcb6d312ce1a44c4549ebc194440fb3` |

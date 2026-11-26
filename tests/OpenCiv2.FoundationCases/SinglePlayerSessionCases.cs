@@ -27,9 +27,11 @@ public static partial class FoundationSuite
         public int TimerStops;
         public List<CaptureCityVisit> CityVisits { get; } = [];
         public bool FailSave;
+        public BufferedPreferenceWriter Preferences { get; } = new();
+        public RateDecisionPreferences RateChoices { get; } = new();
         public GameState World => Runtime.World;
         public PlaySessionFixture((int Round, int Owner)[]? upkeeps = null, Action<CityPassFixture>? prepare = null,
-            GameplayValues? values = null, WonderBuildRestrictions? restrictions = null)
+            GameplayValues? values = null, WonderBuildRestrictions? restrictions = null, IPreferenceWriter? preferences = null)
         {
             List<Choice> choices = [];
             foreach (var (round, owner) in upkeeps ?? [(0, 2)])
@@ -82,7 +84,7 @@ public static partial class FoundationSuite
                             return new("City: " + visit.Name, new((ulong)visit.Owner), new CommandValue.City(visit.City), new([0]))
                             { Options = new([new(0, "Close city")]) };
                         }, _ => throw new InvalidOperationException("Unexpected hut"));
-                }, c => new((ulong)c), new BufferedPreferenceWriter(), new(), new(new BufferedHallStorage()), 0, "play");
+                }, c => new((ulong)c), preferences ?? Preferences, RateChoices, new(new BufferedHallStorage()), 0, "play");
             Player = SessionClient(Runtime); Other = SessionClient(Runtime, 2);
         }
         public CommandRequest UnitRequest(string name, int slot = 0, int? direction = null) => new(name,
