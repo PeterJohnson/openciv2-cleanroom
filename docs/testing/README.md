@@ -89,6 +89,14 @@ and the final continuation choice. Explicit retirement retains its prepared valu
 and closes play after a Hall storage failure. General report menu/command binding,
 generated desktop games and replay integration remain open.
 
+Shared transport/air command cases use the actual session graph for unloading,
+airlift and accepted-coordinate paradrop. They cover exhausted actors, stack
+traversal and preserved carrier links, used-airport choices, private cancellation,
+fighter warnings and controlled interception, entry/target refusals, human landing
+without movement exhaustion, and actual treaty/capture windows. The player entry
+path avoids cursor callbacks; AI/direct target semantics remain separate. Desktop
+targeting/menu binding and generated-game transport/air acceptance remain open.
+
 P07 embassy cases execute actual A08 appraisal, preserving directed stored
 attitudes, nuclear/incident/mercenary effects, aggression-counter boundaries,
 retained declarations and reached government changes. Immutable report facts

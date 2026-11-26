@@ -40,14 +40,23 @@ public sealed class Paradrop(GameState world, RuleTables rules, StackOperations 
     {
         MapKnowledge.RequireLocal(world);
         var actor = world.Globals.ActiveUnit ?? throw new InvalidOperationException("Paradrop requires an active actor");
+        if (!PlayerEntryAllowed(actor))
+        { return false; }
+        effects.EnterTargeting(actor);
+        return true;
+    }
+    private bool PlayerEntryAllowed(UnitSlot actor)
+    {
         if (Unit(actor).MovesUsed != 0 || Unit(actor).Flags.Paradropped)
         { effects.Rejected(actor, ParadropRejection.AlreadyMoved, rules.Cosmic.ParadropRange); return false; }
         if ((world.Map.TileAt(Unit(actor).Position).Features & MapFeatures.CitySite) == 0)
         { effects.Rejected(actor, ParadropRejection.RequiresCityOrAirbase, rules.Cosmic.ParadropRange); return false; }
-        effects.EnterTargeting(actor);
         return true;
     }
     public Operation Begin(UnitSlot actor, MapPoint target, string call) => new(this, actor, target, call);
+    /// <summary>Accepted-coordinate player command: apply player entry checks, then the actual
+    /// target operation. Cursor targeting belongs to the host; AI Begin retains its direct entry.</summary>
+    public Operation BeginPlayer(UnitSlot actor, MapPoint target, string call) => new(this, actor, target, call, true);
     public sealed class Operation : IDisposable
     {
         private readonly Paradrop parent;
@@ -59,11 +68,11 @@ public sealed class Paradrop(GameState world, RuleTables rules, StackOperations 
         public bool Landed { get; internal set; }
         public ParadropDecision? Pending { get; private set; }
         public IReadOnlyList<Exception> PresentationFailures => failures.AsReadOnly();
-        internal Operation(Paradrop parent, UnitSlot actor, MapPoint target, string call)
+        internal Operation(Paradrop parent, UnitSlot actor, MapPoint target, string call, bool player = false)
         {
             ArgumentException.ThrowIfNullOrEmpty(call);
             this.parent = parent;
-            steps = parent.Execute(this, actor, target, call).GetEnumerator();
+            steps = parent.Execute(this, actor, target, call, player).GetEnumerator();
         }
         internal ResearchReply? TakeReply() { var result = reply; reply = null; return result; }
         internal void Report(IEnumerable<Exception> errors) => failures.AddRange(errors);
@@ -118,8 +127,10 @@ public sealed class Paradrop(GameState world, RuleTables rules, StackOperations 
     }
     private bool Local(bool[] viewers) => world.Multiplayer.LocalHuman is > 0 and < EntityLimits.Civilizations && viewers[world.Multiplayer.LocalHuman];
 
-    private IEnumerable<ParadropDecision?> Execute(Operation operation, UnitSlot actor, MapPoint target, string call)
+    private IEnumerable<ParadropDecision?> Execute(Operation operation, UnitSlot actor, MapPoint target, string call, bool player)
     {
+        if (player && !PlayerEntryAllowed(actor))
+        { yield break; }
         int owner = Unit(actor).Owner.Value;
         var origin = Unit(actor).Position;
         int range = rules.Cosmic.ParadropRange;

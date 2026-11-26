@@ -13,7 +13,7 @@ namespace OpenCiv2.Session;
 public sealed class SinglePlayerUnitExecutionPresentation(Func<OperationContext> current, Func<int> viewer,
     Func<CitySlot?> selectedCity, Action focusInput, Action<CitySlot> closeCity) :
     ITerrainWorkEffects, ICityFoundingEffects, IBarbarianOrderEffects, IBarbarianRansomEffects,
-    ISettlerPopulationEffects, IHumanMovementPhaseEffects, IUnitPlayerOrderEffects, IDisbandEffects
+    ISettlerPopulationEffects, IHumanMovementPhaseEffects, IUnitPlayerOrderEffects, IDisbandEffects, IPlayerAirliftEffects
 {
     private OperationContext Current => current();
     public SinglePlayerUnitExecutionEffects Effects => new(this, this, this, this, this, this, Publish);
@@ -29,6 +29,7 @@ public sealed class SinglePlayerUnitExecutionPresentation(Func<OperationContext>
     public void RedrawStatus() => Publish();
     public void RefreshStatus() => Publish();
     public void UnitChanged(UnitSlot unit) => Publish();
+    public void CityUnitChanged(UnitSlot unit) => Publish();
     public void CityChanged(CitySlot city) => Publish();
     public void RefreshCity(CitySlot city) => Publish();
     public void StopBlinking() => Publish();
@@ -52,6 +53,17 @@ public sealed class SinglePlayerUnitExecutionPresentation(Func<OperationContext>
     }
     private string Advance(int advance) => RuleText.Display(Current.Process.Rules.Definitions.Advances[advance].Identity.Name);
     private string UnitName(int type) => RuleText.Display(Current.Process.Rules.Definitions.Units[type].Identity.Name);
+    public void Notice(AirliftNotice notice) => Tell(Current.World.Entities.Units.At(notice.Unit).Owner.Value, notice.Kind switch
+    {
+        AirliftNoticeKind.Ship => "Ships cannot be airlifted.",
+        AirliftNoticeKind.Aircraft => "Aircraft cannot be airlifted.",
+        AirliftNoticeKind.NoAirport => "This unit must be in a city with an airport to airlift.",
+        AirliftNoticeKind.AlreadyUsed => $"The airport at {notice.Name} has already been used this turn.",
+        AirliftNoticeKind.NoDestinations => "No other owned city has an airport.",
+        AirliftNoticeKind.ShotDown => $"{notice.Name} fighters shot down the airlift.",
+        AirliftNoticeKind.Arrived => $"The airlift from {notice.Name} arrived at {notice.Destination}.",
+        _ => throw new ArgumentOutOfRangeException(nameof(notice))
+    });
     public void Notice(UnitSlot unit, UnitOrder job, TerrainWorkProblem problem)
     {
         ref var actor = ref Current.World.Entities.Units.At(unit);

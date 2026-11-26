@@ -10,7 +10,8 @@ public sealed partial class SinglePlayerSession
 {
     public const string Fortify = "unit.fortify", Sleep = "unit.sleep", Home = "unit.home", Wait = "unit.wait",
         Automate = "unit.automate", Work = "unit.work", Goto = "unit.goto", Found = "city.found",
-        Pillage = "unit.pillage", Disband = "unit.disband";
+        Pillage = "unit.pillage", Disband = "unit.disband", Unload = "unit.unload",
+        Airlift = "unit.airlift", Paradrop = "unit.paradrop";
 
     private void RegisterUnitCommands(MovementDispatchInputs inputs, Func<int, ParticipantId> recipient, HallOfFame hall)
     {
@@ -60,6 +61,24 @@ public sealed partial class SinglePlayerSession
         Register(Disband, "Confirm unit disbanding, including city credit and civilization outcomes.", [], [new("disbanded", ValueKind.Boolean)],
             (context, _) => new UnitDisbandOperation(disband.Begin(presentation.View().Cursor, Call(context, "disband")),
                 recipient, presentation.Intelligence), requiresSelectable: false);
+        Register(Unload, "Wake land passengers and focus the last selectable unit in the stack.", [], [new("unit", ValueKind.Unit)],
+            (context, request) => Immediate(() =>
+            {
+                Gameplay.Movement.Transport.Unload();
+                return UnitResult(context, Target(request), "unit.unloaded");
+            }), requiresSelectable: false);
+        Register(Airlift, "Choose a destination airport and resolve any enemy fighter threat.", [],
+            [new("transferred", ValueKind.Boolean), new("shotDown", ValueKind.Boolean)],
+            (context, _) => new PlayerAirliftOperation(new PlayerAirlift(world, rules, Gameplay.Stacks, context.Gameplay,
+                life.Elimination, life.Incidents, presentation.Units).Begin(Call(context, "airlift")),
+                recipient, presentation.Intelligence), requiresSelectable: false);
+        Register(Paradrop, "Paradrop to an accepted coordinate after checking player entry conditions.",
+            [new("x"), new("y")], [new("landed", ValueKind.Boolean)],
+            (context, request) => new ParadropOperation(Gameplay.Combat.Paradrop.BeginPlayer(Target(request).Slot,
+                new(Number(request, "x"), Number(request, "y")), Call(context, "paradrop")), recipient,
+                presentation.Capture, presentation.Intelligence),
+            request => world.Map.Geometry.InBounds(new(Number(request, "x"), Number(request, "y"))) ? null : "destination_not_available",
+            requiresSelectable: false);
 
         var skip = PlayerMovementCommands.DefineSkip(_ => new(Gameplay.Movement, Gameplay.Focus, inputs,
             () => presentation.View().Cursor, hall, recipient, presentation.Visit, presentation.Intelligence, presentation.Capture, presentation.Hut)
@@ -89,7 +108,7 @@ public sealed partial class SinglePlayerSession
     }
 
     // U04's active-unit input boundary admits ordinary orders only for a selectable actor.
-    // Disband and Activate retain their separate P05 admission, including exhausted units.
+    // Disband/Activate and U05 commands retain their distinct admission and entry checks.
     private string? UnitOrderAdmission(CommandActor actor, CommandRequest request) => SelectionAdmission(actor, request)
         ?? (UnitActivation.Selectable(runtime.World, runtime.Process.Rules.Definitions, Target(request).Slot.Value) ? null : "unit_not_selectable");
 

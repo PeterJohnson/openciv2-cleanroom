@@ -269,6 +269,13 @@ retirement equality/continuation gates and failed Hall output. See
 [SessionReportContentCases.cs](../../tests/OpenCiv2.FoundationCases/SessionReportContentCases.cs).
 General report command/menu binding, desktop generated games and replay remain open.
 
+The `session-air-transport` family composes U05 unload, airlift and player
+paradrop through the shared session's actual services. It covers exhausted actor
+admission, stack traversal, private airport/fighter choices, real interception
+loss, player/target refusals, ordinary landing and treaty/capture windows. See
+[SessionAirTransportCases.cs](../../tests/OpenCiv2.FoundationCases/SessionAirTransportCases.cs).
+Desktop targeting/menu binding and generated-game acceptance remain open.
+
 The `civilization-autosave-boundary` family covers [F04 autosave](../../src/OpenCiv2.Session/ClassicAutosave.cs)
 through the ordinary F06 writer. [Shared cases](../../tests/OpenCiv2.FoundationCases/AutosaveCases.cs)
 exercise rotation, byte names, local gating, failure prefixes, command ownership,

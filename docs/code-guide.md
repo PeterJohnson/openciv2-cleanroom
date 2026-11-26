@@ -342,6 +342,14 @@ its post-report continuation share the selected end year. Explicit score/rating
 operations accept the same score service. Classic-profile callers retain their
 default construction; general session callers supply their owned services.
 
+The shared session also binds U05 unloading, airlift and accepted-coordinate
+paradrop. These commands retain U05's own checks instead of imposing ordinary
+unit selectability: airlift and unloading can act on exhausted units. Unload
+uses shared transport focus; airlift retains destination/fighter/lifecycle replies
+and private notices. `Paradrop.BeginPlayer` shares `Enter`'s entry checks with
+the actual target operation without changing cursor state. Direct `Begin` keeps
+AI target semantics. Both paths share capture and revelation continuations.
+
 `BuildingMaintenance` owns C08's quote and ordered payment/forced-loss pass.
 The desktop city turn calls it through `CityHumanMaintenance` after research and
 actual pollution/meltdown. The wrapper tests the captured owner's current human

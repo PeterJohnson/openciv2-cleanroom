@@ -6911,7 +6911,7 @@
       "id": "single-player-session-orders",
       "contract": "P05/U04 player input admission and unit orders; W04 work/pillage; U03 Goto; C01 founding; V08 outcome tails",
       "publicSurface": "SinglePlayerSession unit commands; PlayerMovementCommands.DefineSkip; SinglePlayerUnitExecutionPresentation order/disband ports; UnitOrderOperation/PillageCommandOperation failure results",
-      "review": "The shared host admits ordinary unit orders with U04 actor eligibility and reserves separate identity/phase-only admission for disband. Real services implement Wait, Fortify, Sleep, Home, automation, work, coordinate Goto, Skip, founding, pillage and disband. Retained report/outcome tails preserve the original typed result and close the game on actual defeat. Shared cases cover field preservation, off-city recovery, multi-round terrain completion, actual Goto movement, Skip completion, private naming/cancellation, pillage replies, exhausted-unit disband and last-settler defeat through all reports. Cosmetic Goto/pillage failure reports retain committed results. Transport/air operations, Goto City UI, remaining city/civilization commands, desktop binding, generated games and general replay binding remain open. Browser/cross-platform execution is deferred.",
+      "review": "The shared host admits ordinary unit orders with U04 actor eligibility and reserves separate identity/phase-only admission for disband and the U05 commands. Real services implement Wait, Fortify, Sleep, Home, automation, work, coordinate Goto, Skip, founding, pillage and disband. Retained report/outcome tails preserve the original typed result and close the game on actual defeat. Shared cases cover field preservation, off-city recovery, multi-round terrain completion, actual Goto movement, Skip completion, private naming/cancellation, pillage replies, exhausted-unit disband and last-settler defeat through all reports. Cosmetic Goto/pillage failure reports retain committed results. The session-air-transport family adds airlift, unloading and player paradrop. Goto City UI, remaining city/civilization commands, desktop binding, generated games and general replay binding remain open. Browser/cross-platform execution is deferred.",
       "status": "partial",
       "sources": [
         "src/OpenCiv2.Session/PillageCommandOperation.cs",
@@ -6973,6 +6973,33 @@
         "V08.session-custom-command-reports",
         "V08.session-custom-defeat-reports",
         "V08.session-custom-round-reports"
+      ]
+    },
+    {
+      "id": "session-air-transport",
+      "contract": "U05 unloading, player airlift, player paradrop entry/target/capture; P05 player command scope",
+      "publicSurface": "SinglePlayerSession.Unload/Airlift/Paradrop, Paradrop.BeginPlayer, SinglePlayerUnitExecutionPresentation airlift notices",
+      "review": "Actual session commands use shared transport, lifecycle, combat/capture and revelation services. U05 admits exhausted airlift/unload actors; player-coordinate paradrop composes its original entry checks with actual target handling without entering a desktop cursor mode. AI/direct target entry remains unchanged. Shared cases cover reverse-linked unload traversal, foreign sleeping units, retained carrier links, destination filtering including used airports, private cancellation, fighter refusal and controlled veteran interception, completed relocation/loss prefixes, all entry/target refusals, no duplicate drop and real treaty/capture windows. General desktop targeting/menu binding, generated human/AI games and full transport/air acceptance remain open. Browser/cross-platform execution is deferred.",
+      "status": "partial",
+      "sources": [
+        "src/OpenCiv2.Core/Units/Paradrop.cs",
+        "src/OpenCiv2.Core/Units/PlayerAirlift.cs",
+        "src/OpenCiv2.Core/Units/TransportMovement.cs",
+        "src/OpenCiv2.Session/ParadropOperation.cs",
+        "src/OpenCiv2.Session/PlayerAirliftOperation.cs",
+        "src/OpenCiv2.Session/SinglePlayerSession.Units.cs",
+        "src/OpenCiv2.Session/SinglePlayerUnitExecutionPresentation.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.FoundationCases/SessionAirTransportCases.cs"
+      ],
+      "sharedGroups": [
+        "U05.session-airlift",
+        "U05.session-airlift-threat",
+        "U05.session-paradrop-capture",
+        "U05.session-paradrop-entry",
+        "U05.session-paradrop-landing",
+        "U05.session-unload"
       ]
     }
   ]

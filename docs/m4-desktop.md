@@ -9353,3 +9353,46 @@ changed; browser and cross-platform execution remain deferred.
 | --- | --- |
 | `m4-report-content-native.json` | `abd970365bed62f36ae7b85abc58466f860b34c7ded7409b0873e32ccae752bd` |
 | `m4-report-content-identity.json` | `f6ed1bafb23a4bf336433757746b92a8d6810d519fb227fb1c5e02fbb7f80cfe` |
+
+## Bind transport and air commands to the shared session
+
+The shared session now registers U05 Unload, Airlift and coordinate Paradrop.
+Unload uses the actual stack scan and focus, including exhausted transports,
+foreign sleeping land units in imported linked stacks, and retained carrier
+links. Airlift uses actual destination filtering, fighter threat decisions,
+relocation and lifecycle loss. Its airport and outcome notices are private to
+the actor's owner. The destination chooser includes already used airports and
+checks their current used state after selection.
+
+`Paradrop.BeginPlayer` composes the original player entry checks with the actual
+target operation for an accepted coordinate. It does not enter desktop cursor
+mode. The existing `Enter` method shares those checks, while direct/AI `Begin`
+retains its separate semantics. The session owns identity, player-phase and target
+bounds admission; U05 retains movement-spent, one-drop, origin, target and treaty
+rules. Capture and revelation use the existing real service graph and retained
+private city windows.
+
+Six shared groups exercise exhausted actors, exact linked-stack traversal,
+private destination/cancellation and fighter decisions, veteran interception and
+actual deletion, every paradrop entry/target refusal, ordinary human landing
+without movement exhaustion, repeat-drop rejection, and treaty/capture windows.
+These are specification-derived integration checks with controlled semantic RNG
+choices, not original-game captures.
+
+Desktop targeting/menu binding, Goto City and remaining city/civilization/report
+commands, general views/replay, generated setup/load and full human/AI games,
+M4 acceptance families and initial Lua extensions remain open. P07's Foreign
+Minister option mapping remains deferred. Browser and cross-platform work remain
+deferred; M4 remains active.
+
+Root/App formatting and verification passed. Both Release builds completed with
+zero warnings/errors. Native tests passed **2016/2018**, with the two existing
+platform/audio skips. All **1981 shared groups** passed across **231 coverage
+families**; compiled identity verified **980 inputs**. The 43-project graph,
+eight identity tests and three coverage tests passed. No Lua or widget behavior
+changed; browser and cross-platform execution remain deferred.
+
+| Receipt under `build/test-results/` | SHA-256 |
+| --- | --- |
+| `m4-session-air-native.json` | `b80b24fd7f05f873fb46f0ef2dc914a6c63f5af7d340e390804b5e75d16f12f6` |
+| `m4-session-air-identity.json` | `209ac5e24ad172ab85400d563915406d8a5069dd3f7e3a0ef137d9d14de869a6` |
