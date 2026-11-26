@@ -11259,3 +11259,39 @@ Evidence under `build/test-results/`:
 | `m4-nuclear-undefended-sdi.json` | `a712ec61c3d8c76382dbe91c6c8f1961e0a10c06e2bdd14cadba2dda0ff69846` |
 | `m4-nuclear-defended-sdi.json` | `b9e98c7b3590c2535426cfd1aa7bfa687ffc5f1c3d3ae88c07a3895502f3a307` |
 | `m4-nuclear-audit.json` | `53fb268d0072b584f49a88b65e4ce6a23f2858edb57b51c276f16c81e2712d57` |
+
+## Generated replay retained-state coverage
+
+The M4 acceptance audit identified values consumed by later gameplay which are
+absent from classic saves. `G04.generated-play-recorded-commands` now compares a
+copied continuation projection at every command boundary on both topologies:
+
+- U03's goal-only path cache, flood costs and path-selection inputs;
+- C06's opening category/stock, completion/phase state and wonder notices;
+- cached unit totals, pending outcome/winner and session phase/movement flags;
+- next entity tokens and both gameplay/presentation RNG checkpoints;
+- the existing exact classic save bytes.
+
+The generated human policy founds a city, opens real production choices before
+and after four complete rounds, then retires. Assertions require populated path
+costs and positive opening stock. The second session replays the exact commands
+and replies while adding pure observations between steps. The stopped upkeep
+failure case uses the same projection to check that a rejected command has no
+further effects. Flood queue slots and cursors are excluded because the next
+flood resets them before reading; cached costs remain significant on cache hits.
+This is a targeted continuation comparison, not a durable full-engine checkpoint
+or independent original-game observation. Other retained workspaces still need
+the consumer/owner-case review recorded in the acceptance audit.
+
+All 2,079 foundation groups pass with 1,032 compiled inputs verified. Native
+xUnit reports 2,114 passed and the two existing platform/audio skips. The root
+Release build and formatting verification pass. No production behavior or Lua
+binding changed.
+
+Evidence under `build/test-results/`:
+
+| Artifact | SHA-256 |
+| --- | --- |
+| `m4-retained-native.json` | `fd8c192253eff45c4772a3b7762571dec3c3c0155e74f2090a8d6cb657d33b12` |
+| `m4-retained-identity.json` | `0f1f8a3a6b121cf28510118f08b7adfe71ba4d2b3992f98ed69cf0de3f1b6239` |
+| `m4-retained-xunit.log` | `3d4413880b7bca70a93856417a22b2edf885b6f27156c74d40df56d3189301cd` |

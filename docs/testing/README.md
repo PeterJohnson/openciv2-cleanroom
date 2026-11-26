@@ -57,6 +57,17 @@ the probe uses `--desktop-nuclear INPUT OUTPUT MODE`. Shared fixtures declare
 custom missile rules; native fixtures use selected classic text data. These are
 authored delivery encounters, not independent original-game observations.
 
+`G04.generated-play-recorded-commands` replays four generated human/AI rounds on
+flat and cylindrical maps, including founding, production choices and retirement.
+At each command it compares classic save bytes and a retained-state projection:
+U03 path goal/cost cache and inputs, C06 opening stock/category and wonder notices,
+cached unit totals, outcome/phase flags, token counters and both RNG states. The
+replay adds pure player observations between steps. Nonempty path costs and positive
+opening stock are required so those checks exercise actual retained values.
+`G04.generated-play-failure-prefix` also verifies this projection stays unchanged
+after a stopped session rejects another command. The projection supplements classic
+saves; it is neither a restorable full-engine checkpoint nor original-game evidence.
+
 The unified local gameplay factory is exercised through actual movement contact,
 recursive scenario creation/contact/Library grants, capture and automatic AI
 production. Its content and presentation fixtures do not replace gameplay

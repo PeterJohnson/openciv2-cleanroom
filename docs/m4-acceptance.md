@@ -32,7 +32,7 @@ not establish absence of an economy integration case.
 | Family and required joins | Concrete inspected cases | Scope still to audit |
 | --- | --- | --- |
 | G01: setup → generation/path/regions → starts; second game | [WorldSetupCases](../tests/OpenCiv2.FoundationCases/WorldSetupCases.cs), [WorldEntryCases](../tests/OpenCiv2.FoundationCases/WorldEntryCases.cs), [GeneratedInitializationCases](../tests/OpenCiv2.FoundationCases/GeneratedInitializationCases.cs), [PremadeOwnerCases](../tests/OpenCiv2.FoundationCases/PremadeOwnerCases.cs); native random/custom/premade setup/replay | The reviewed setup matrix is detailed below. Remaining contract/evidence items are the F05 reset resolution and W02 independent evidence gap. |
-| G04: entire human/AI turn, city passes, diplomacy/census and movement | [SinglePlayerRoundCases](../tests/OpenCiv2.FoundationCases/SinglePlayerRoundCases.cs), [SinglePlayerCityTurnCases](../tests/OpenCiv2.FoundationCases/SinglePlayerCityTurnCases.cs), [SinglePlayerCivilizationTurnCases](../tests/OpenCiv2.FoundationCases/SinglePlayerCivilizationTurnCases.cs), [GeneratedPlayCases](../tests/OpenCiv2.FoundationCases/GeneratedPlayCases.cs) | Complete-game save snapshots and input/RNG audits are available. Confirm their coverage of all retained semantic state with later consumers; they are not advertised as a restorable full-engine checkpoint. |
+| G04: entire human/AI turn, city passes, diplomacy/census and movement | [SinglePlayerRoundCases](../tests/OpenCiv2.FoundationCases/SinglePlayerRoundCases.cs), [SinglePlayerCityTurnCases](../tests/OpenCiv2.FoundationCases/SinglePlayerCityTurnCases.cs), [SinglePlayerCivilizationTurnCases](../tests/OpenCiv2.FoundationCases/SinglePlayerCivilizationTurnCases.cs), [GeneratedPlayCases](../tests/OpenCiv2.FoundationCases/GeneratedPlayCases.cs) | Complete-game saves and input/RNG audits are supplemented by per-command path/production, phase, token and RNG comparisons on both topologies. Reconcile the remaining retained workspaces with their consumers; they are not advertised as a restorable full-engine checkpoint. |
 | G05: movement/goto/orders/transport/air with visibility/contact | [SinglePlayerUnitExecutionCases](../tests/OpenCiv2.FoundationCases/SinglePlayerUnitExecutionCases.cs), [SinglePlayerMovementCases](../tests/OpenCiv2.FoundationCases/SinglePlayerMovementCases.cs), [SessionAirTransportCases](../tests/OpenCiv2.FoundationCases/SessionAirTransportCases.cs) | Controlled command cases cover cargo unload, airlift threat/loss, landing/capture and contact. Check the complete required matrix rather than extrapolating from ordinary native land movement. |
 | G06: combat → capture → elimination/civil war, events and treaties | [SinglePlayerCombatCases](../tests/OpenCiv2.FoundationCases/SinglePlayerCombatCases.cs), [CivilWarCases](../tests/OpenCiv2.FoundationCases/CivilWarCases.cs), [SinglePlayerConquestCases](../tests/OpenCiv2.FoundationCases/SinglePlayerConquestCases.cs), [SinglePlayerDefeatCases](../tests/OpenCiv2.FoundationCases/SinglePlayerDefeatCases.cs) | Full-owner/native capture outcomes now exist. Reconcile remaining Palace/partisan/civil-war/custom/failure variants with their concrete shared cases. Remote execution belongs to the later network milestone. |
 | G07: delivery or meltdown → blast → deletion/population/pollution | [NuclearCases](../tests/OpenCiv2.FoundationCases/NuclearCases.cs), [SinglePlayerCombatCases](../tests/OpenCiv2.FoundationCases/SinglePlayerCombatCases.cs), [SinglePlayerNuclearCases](../tests/OpenCiv2.FoundationCases/SinglePlayerNuclearCases.cs) | Native defended/empty-city × SDI/blast matrix passes; population, surviving units and pollution are inspected in actual saved files. Other callers and callback/failure coverage retain their service-case boundaries. |
@@ -117,13 +117,16 @@ in the plan's M5 scope.
    excludes some hidden workspaces/report bodies. Identify relevant retained
    fields and their later consumers before claiming the complete observation
    scope required by G04/G11; add only missing meaningful observations.
-   Concrete review targets include `GenerationPathWorkspace.CachedGoal` and
-   flood costs consumed by `LocalPathfinding`, plus `ProductionWorkspace`'s
-   saved category/stock and wonder notices consumed by later production calls.
-   `SinglePlayerSnapshot` is deliberately observer-filtered; it is not evidence
-   that these retained values were compared. Existing owner cases may cover their
-   producer/lifetime laws, but the generated command replay currently compares
-   classic bytes at each command and the two RNG states at the end.
+   The generated command replay now compares `GenerationPathWorkspace`'s
+   goal/cost cache and selection inputs, `ProductionWorkspace`'s saved
+   category/stock and wonder notices, cached unit totals, outcome/phase state,
+   token counters and both RNG states at every command boundary, alongside
+   classic bytes. It runs both topologies and real production choices with
+   accumulated stock; a stopped failure-prefix check uses the same projection.
+   This closes the identified path/production observation omission. The remaining
+   retained-state review must reconcile other workspaces with their real consumers
+   and existing owner cases. The observer-filtered `SinglePlayerSnapshot` and this
+   deliberately selected test projection are not full-engine checkpoints.
 4. **Matrix closeout:** complete the per-family reviews in the third column above.
    Existing custom-rule/failure cases must be assessed for the required join;
    aggregate test counts or a successful ordinary run are not substitutes.

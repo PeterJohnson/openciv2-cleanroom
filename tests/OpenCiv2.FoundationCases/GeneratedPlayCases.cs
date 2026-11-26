@@ -229,33 +229,79 @@ public static partial class FoundationSuite
 
     private static void GeneratedPlayRecordedCommands()
     {
-        using var first = new GeneratedPlayFixture(false);
-        var checkpoints = new List<byte[]>();
-        void Capture() => checkpoints.Add(first.Save());
-        first.ReachInput(); Capture();
-        var unit = first.Player.OwnUnits().Records.First(u => u.Type.Value == 0);
-        first.Run(SinglePlayerSession.Found, new([new("unit", new CommandValue.Unit(new(unit.Slot, unit.Token)))])); Capture();
-        for (int i = 0; i < 4; ++i)
+        foreach (bool flat in new[] { false, true })
         {
-            first.Run(SinglePlayerSession.EndTurn); Capture();
-            first.Run(SinglePlayerSession.Advance); Capture();
+            using var first = new GeneratedPlayFixture(flat);
+            var checkpoints = new List<GeneratedContinuationSnapshot>();
+            void Capture() => checkpoints.Add(CaptureGeneratedContinuation(first));
+            first.ReachInput(); Capture();
+            var unit = first.Player.OwnUnits().Records.First(u => u.Type.Value == 0);
+            first.Run(SinglePlayerSession.Found, new([new("unit", new CommandValue.Unit(new(unit.Slot, unit.Token)))])); Capture();
+            var city = first.Player.OwnCities().Records.Single();
+            void ChooseProduction()
+            {
+                first.Run(SinglePlayerSession.ChooseProduction,
+                    new([new("city", new CommandValue.City(new(city.Slot, city.Token)))])); Capture();
+            }
+            ChooseProduction();
+            for (int i = 0; i < 4; ++i)
+            {
+                first.Run(SinglePlayerSession.EndTurn); Capture();
+                first.Run(SinglePlayerSession.Advance); Capture();
+                ChooseProduction();
+            }
+            first.Run(SinglePlayerSession.Retire); Capture();
+            Equal(first.Requests.Count, checkpoints.Count);
+            Equal(true, first.Replies.Count > 0);
+            Equal(true, checkpoints.Any(c => c.Paths.CachedGoal.HasValue && c.Paths.Costs.Any(cost => cost != 0)));
+            Equal(true, checkpoints.Any(c => c.Production.SavedStock > 0));
+            // Replay exact emitted commands/replies with additional complete observation
+            // reads between steps. No human policy runs in this second driver.
+            using var replay = new GeneratedPlayFixture(flat) { ObserveBetweenSteps = true };
+            replay.ReplayReplies = new(first.Replies);
+            for (int i = 0; i < first.Requests.Count; ++i)
+            {
+                replay.Run(first.Requests[i]);
+                Equal(checkpoints[i], CaptureGeneratedContinuation(replay));
+            }
+            Equal(0, replay.ReplayReplies.Count);
+            Equal(first.Runtime.GameplayRandom.Capture(), replay.Runtime.GameplayRandom.Capture());
+            Equal(first.Runtime.PresentationRandom.Capture(), replay.Runtime.PresentationRandom.Capture());
+            Sequence(first.Upkeeps, replay.Upkeeps);
         }
-        first.Run(SinglePlayerSession.Retire); Capture();
-        Equal(first.Requests.Count, checkpoints.Count);
-        Equal(true, first.Replies.Count > 0);
-        // Replay exact emitted commands/replies with additional complete observation
-        // reads between steps. No human policy runs in this second driver.
-        using var replay = new GeneratedPlayFixture(false) { ObserveBetweenSteps = true };
-        replay.ReplayReplies = new(first.Replies);
-        for (int i = 0; i < first.Requests.Count; ++i)
-        {
-            replay.Run(first.Requests[i]);
-            BytesEqual(checkpoints[i], replay.Save());
-        }
-        Equal(0, replay.ReplayReplies.Count);
-        Equal(first.Runtime.GameplayRandom.Capture(), replay.Runtime.GameplayRandom.Capture());
-        Equal(first.Runtime.PresentationRandom.Capture(), replay.Runtime.PresentationRandom.Capture());
-        Sequence(first.Upkeeps, replay.Upkeeps);
+    }
+
+    // G04/G11: classic bytes do not include these retained inputs to later commands.
+    // U03 uses the goal and cost grid on cache hits; flood queue/head/tail are reset
+    // before reuse and are not continuation inputs. C06 consumes opening stock/category
+    // and suppresses repeated wonder notices across later production changes.
+    private sealed record GeneratedPathSnapshot(MapPoint? CachedGoal, MapPoint Goal,
+        MapPoint CoarseStart, MapPoint GridCenter, int SelectedUnitType, int ResultCost,
+        int Owner, bool UniformCost, bool RoadsOnly, OwnedList<int> Costs);
+    private sealed record GeneratedProductionSnapshot(ProductionCategory SavedCategory,
+        int SavedStock, int? CompletedImprovement, bool CivilizationTurnInProgress,
+        CivilizationArray<WonderArray<WonderNoticeStatus>> WonderNotices);
+    private sealed record GeneratedContinuationSnapshot(OwnedList<byte> ClassicSave,
+        GeneratedPathSnapshot Paths, GeneratedProductionSnapshot Production,
+        CivilizationArray<int> UnitTotals, EndReason PendingEndReason, int SpaceshipWinner,
+        bool TurnLoopActive, bool PlayerPhaseActive, bool UnitMovementActive,
+        MovementMode MovementMode, uint NextUnit, uint NextCity,
+        RandomCheckpoint GameplayRandom, RandomCheckpoint PresentationRandom);
+
+    private static GeneratedContinuationSnapshot CaptureGeneratedContinuation(GeneratedPlayFixture f)
+    {
+        var paths = f.World.Paths;
+        var production = f.World.Production;
+        return new(new(f.Save()),
+            new(paths.CachedGoal, paths.Goal, paths.CoarseStart, paths.GridCenter,
+                paths.SelectedUnitType, paths.ResultCost, paths.Owner, paths.UniformCost,
+                paths.RoadsOnly, new(paths.Costs)),
+            new(production.SavedCategory, production.SavedStock, production.CompletedImprovement,
+                production.CivilizationTurnInProgress, production.WonderNotices),
+            f.World.UnitTotals, f.World.PendingEndReason, f.World.SpaceshipWinner,
+            f.World.TurnLoopActive, f.World.PlayerPhaseActive, f.World.UnitMovementActive,
+            f.World.MovementMode, f.Runtime.Process.Tokens.NextUnit, f.Runtime.Process.Tokens.NextCity,
+            f.Runtime.GameplayRandom.Capture(), f.Runtime.PresentationRandom.Capture());
     }
 
     private static void GeneratedPlayFailurePrefix()
@@ -276,11 +322,10 @@ public static partial class FoundationSuite
         Equal(ai, f.Upkeeps[^1]); Equal(false, f.World.Production.CivilizationTurnInProgress);
         Equal(true, f.Session.Stopped); Equal(rounds, f.Session.CompletedRounds);
         Equal(1, f.Player.OwnCities().Records.Count);
-        var saved = f.Save(); var random = f.Runtime.GameplayRandom.Capture();
+        var stopped = CaptureGeneratedContinuation(f);
         var next = f.Player.Submit(new(SinglePlayerSession.Advance, new([])));
         Equal(CommandStatus.Rejected, next.Status); Equal("session_stopped", next.Code);
-        Equal(false, f.Runtime.AdvanceOne()); BytesEqual(saved, f.Save());
-        Equal(random, f.Runtime.GameplayRandom.Capture());
+        Equal(false, f.Runtime.AdvanceOne()); Equal(stopped, CaptureGeneratedContinuation(f));
         f.Session.Dispose(); f.Runtime.PrepareNewGame();
         Throws<AccessException>(() => f.Player.OwnCities());
         Equal(0, f.Runtime.World.Entities.Cities.End);
