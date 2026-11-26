@@ -78,16 +78,34 @@ public static partial class FoundationSuite
         Equal(false, hidden.Data.Unit(3).Visibility.Contains(2)); Equal(new MapPoint(8, 10), hidden.Data.Unit(3).Position);
     }
 
+    // U06 viewer publication: Scenario AND WholeMapReveal, distinct from export and reveal mode.
     private static void CombatOpeningScenarioBoundary()
     {
-        var f = new OpeningFixture(); var combat = f.Prepare(); f.World.Globals.Status.Scenario = true;
-        Equal(true, f.Opening.PublishViewers(combat)); // Participant knowledge is independent of the missing selector.
-        f.World.Multiplayer.LocalHuman = 3; f.World.Globals.CivsAlive = f.World.Globals.HumanPlayers = CivilizationSet.Only(3);
-        f.World.Scenario.Flags.WholeMapReveal = true;
-        Throws<InvalidOperationException>(() => f.Opening.PublishViewers(combat));
-        Equal(false, f.Opening.PublishViewers(combat, false)); Equal(true, f.Opening.PublishViewers(combat, true));
-        f.World.Globals.Multiplayer = GameMode.Tcp; f.State.Seen[1] = true;
-        Throws<InvalidOperationException>(() => f.Opening.PublishViewers(combat)); Equal(true, f.State.Seen[1]); Equal(0, f.Publications);
+        foreach (bool scenario in new[] { false, true })
+            foreach (bool export in new[] { false, true })
+                foreach (bool reveal in new[] { false, true })
+                    foreach (bool autoplay in new[] { false, true })
+                    {
+                        var f = new OpeningFixture(); var combat = f.Prepare();
+                        f.World.Globals.Status.Scenario = scenario; f.World.Globals.Status.ScenarioExport = export;
+                        f.World.Scenario.Flags.WholeMapReveal = reveal; f.World.Multiplayer.Saved.AutoplayActive = autoplay;
+                        f.World.Multiplayer.LocalHuman = 3; f.World.Globals.CivsAlive = f.World.Globals.HumanPlayers = CivilizationSet.Only(3);
+                        f.State.Seen[1] = f.State.Seen[2] = true;
+                        Equal(scenario && reveal, f.Opening.PublishViewers(combat));
+                        Equal(scenario && reveal, f.State.Seen[3]); Equal(false, f.State.Seen[1] || f.State.Seen[2]);
+                        Equal(0, f.Publications);
+                        f.World.Globals.CivsAlive = default; Equal(false, f.Opening.PublishViewers(combat));
+                        f.World.Globals.CivsAlive = CivilizationSet.Only(3); f.World.Globals.HumanPlayers = default;
+                        Equal(false, f.Opening.PublishViewers(combat));
+                    }
+        var participant = new OpeningFixture(); var prepared = participant.Prepare();
+        participant.World.Globals.Status.Scenario = true;
+        Equal(true, participant.Opening.PublishViewers(prepared)); // Other visibility alternatives are unchanged.
+        participant.World.Multiplayer.LocalHuman = 3; participant.World.Globals.CivsAlive = participant.World.Globals.HumanPlayers = CivilizationSet.Only(3);
+        participant.World.Globals.RevealMap = 1; Equal(true, participant.Opening.PublishViewers(prepared));
+        participant.World.Globals.Multiplayer = GameMode.Tcp; participant.State.Seen[1] = true;
+        Throws<InvalidOperationException>(() => participant.Opening.PublishViewers(prepared));
+        Equal(true, participant.State.Seen[1]); Equal(0, participant.Publications);
     }
 
     private static void CombatOpeningCargoAndKnowledge()

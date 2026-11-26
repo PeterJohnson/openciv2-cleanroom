@@ -81,7 +81,7 @@ contact, both AI work passes, the human input/fortification tail and barbarian
 ransom through shared lifecycle deletion. Disposal and cosmetic cursor/focus
 failures preserve the executed prefixes. The graph uses real tactics, terrain,
 combat, mission and movement children; tests supply authored state and presentation.
-General phase scheduling, unresolved Hold/entry inputs and native acceptance remain
+General phase scheduling and native acceptance remain
 open; these cases do not claim a complete generated turn or game.
 
 Unit-execution presentation cases run real work admission, city founding and human
@@ -852,18 +852,20 @@ U06 entry groups cover charge-before-confirmation, cancellation/alliance refusal
 without refund, primary sneak/government sampling, actual A08/V02 transitions,
 V04 directional war and ally effects, signed difficulty adjustment and retained
 failure prefixes. Integration proceeds from entry through actual rounds,
-promotion and casualty resolution. The viewer/start stage, nuclear delivery and
-final attack continuation are still separate pending joins; the scenario
-combat-visibility selector remains an explicit U06 specification gap.
+promotion and casualty resolution. The execution parent joins viewer/start,
+nuclear delivery and final attack continuation. Scenario visibility uses
+Scenario status and WholeMapReveal; ScenarioExport alone does not reveal combat.
 
 U06 opening cases cover eligible local viewers, captured/live ownership and
-seen-by knowledge, the explicit unresolved scenario-selector boundary, actual
-single-unit disclosure and cargo restoration, nearest-city notices, customized
-substitutions, autoplay and fixed sound-slot/domain precedence. Real rounds and
-resolution produce the same casualty outcome when opening rendering is skipped
-or fails. P10's semantic contract permits batched rendering and omitted cosmetic
-delays; no original view count or callback trace is asserted. These are service
-joins, not desktop UI or complete-game acceptance.
+seen-by knowledge, Scenario/ScenarioExport and WholeMapReveal combinations,
+actual single-unit disclosure and cargo restoration, nearest-city notices,
+customized substitutions, autoplay and fixed sound-slot/domain precedence. Real
+rounds and resolution produce the same casualty outcome when opening rendering
+is skipped or fails. Actual combat also preserves its casualty and movement
+effects with third-party scenario visibility enabled or disabled. P10's semantic
+contract permits batched rendering and omitted cosmetic delays; no original view
+count or callback trace is asserted. These are service joins, not desktop UI or
+complete-game acceptance.
 
 U03 local-path cases now exercise ordinary reverse costs, terrain and feature
 precedence, actual stack/adjacency/treaty penalties, foreign occupancy, strict
@@ -953,7 +955,7 @@ embassy/investigation, unit bribery/sabotage and allied repair. They cover captu
 domain and ZOC exceptions, selected lift/return topology despite animation failure,
 owner-only reload after bribery, signed HP/Barracks repair before exhaustion,
 original-unit restoration, private session cancellation and terminal failure prefixes.
-The entry selector is an explicit input pending U02 specification resolution;
+Entry uses captured foreign ownership and live human membership;
 these cases do not claim complete movement or desktop/full-game acceptance.
 
 U04 long-move and U02 cleanup groups cover signed timer boundaries, reversal and
@@ -996,7 +998,9 @@ conquest and full combat. They cover source-owner publication, movement guard
 lifetime, AI cleanup and committed failure prefixes. Session cases verify private
 capture-to-long-move, passenger and fatigue decisions. Existing fixtures can share
 one already-built dependency graph without recreating its unit records. Desktop
-command wiring and resolution of the optional entry-selector gap remain pending.
+command wiring remains pending. Entry cases now derive their selector from live
+human membership and captured foreign ownership, including autoplay without
+prompt/execute/local-viewer gates and retained stack order on cancellation.
 
 Cooperative command groups verify one-step advancement, FIFO fairness, private
 interaction pauses, cancellation ordering, duplicate suppression, external waits,
@@ -1244,7 +1248,8 @@ activation covers adjacency, visibility retained after custom sea-worker cleanup
 and barbarian exclusion. Private ransom refusal continues into actual conquest
 and plunder; payment and LongMove replies retain recipients and stale-reply
 protection. Required failures/disposal retain prefixes and cursor failures are
-diagnostic. U04's unresolved hold producer is explicit; complete F04/generated
+diagnostic. U04 cases cover live type/rule changes and zero versus nonzero unsigned
+capacity (including 128 and 255); complete F04/generated
 desktop and end-condition acceptance remain open. Browser/cross-platform and
 network execution remain deferred.
 
@@ -1598,11 +1603,11 @@ changes on cancel/timeout. The authored explicit selection command uses the same
 accepted path; its direct/console save/replay cases remain part of the coverage.
 General native stack-chooser admission and human-phase scheduling remain open.
 
-The active-unit cycle family uses actual U04 work/movement and automated children.
-Cases distinguish handled orders and child dialogs from player-input waits, retain
-the execution actor across live selection changes, and check the twenty-first
-automated pass through real zero-cost rail movement. An intervening input wait
-does not reset the counter. Session cases release the command lane for actual
-fortification, preserve private/stale reply rules, block world replacement while
-held and release pins on completion/disposal. General native admission and the
-explicit hold producer remain unresolved; these are not complete human-turn runs.
+The active-unit cycle family uses actual U04 work/movement and automated
+children. Cases distinguish handled orders and child dialogs from player-input
+waits, retain the execution actor across live selection changes, and check the
+twenty-first automated pass through real zero-cost rail movement. An intervening
+input wait does not reset the counter. Session cases release the command lane
+for actual fortification, preserve private/stale reply rules, block world
+replacement while held and release pins on completion/disposal. General native
+admission remains open; these are not complete human-turn runs.

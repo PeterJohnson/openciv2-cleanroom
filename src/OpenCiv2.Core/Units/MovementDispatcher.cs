@@ -5,9 +5,9 @@ using OpenCiv2.Core.State;
 
 namespace OpenCiv2.Core.Units;
 
-public sealed record MovementDispatchInputs(MovementViewerInputs Viewers, LandEntrySelection? EntrySelection,
+public sealed record MovementDispatchInputs(MovementViewerInputs Viewers,
     int CityArgument, int CaptureNumber, string CityName, string DiplomatName,
-    string CombatArgument, bool? ScenarioShowsCombat = null, int RoundBudget = 64);
+    string CombatArgument, int RoundBudget = 64);
 public sealed record MovementDispatchServices(LandEntry Land, ForeignUnitMovement ForeignUnit,
     TransportMovement Transport, ForeignCityMovement ForeignCity, MovementCharge Charge,
     MovementRelocation Relocation, MovementCompletion Completion);
@@ -27,7 +27,7 @@ public interface IMovementDispatcherEffects
 
 /// <summary>U02 local dispatcher with actual ordered children and retained landfall restarts.
 /// Session admits pending commands before Begin; cosmetic message pumping is not a gameplay callback.
-/// Network authority and unrecovered entry/view inputs remain outside the implicit input domain.</summary>
+/// Network authority remains outside this local dispatcher.</summary>
 public sealed class MovementDispatcher(GameState world, RuleTables rules, StackOperations stacks,
     MovementDispatchServices services, IMovementDispatcherEffects effects)
 {
@@ -137,7 +137,7 @@ public sealed class MovementDispatcher(GameState world, RuleTables rules, StackO
                     Unit(original).Flags.Moved = true;
                     if (domain == RuleDomain.Land)
                     {
-                        using var land = services.Land.Begin(original, movement, step, originOcean, inputs.EntrySelection, inputs.CityArgument, iterationCall + "/land");
+                        using var land = services.Land.Begin(original, movement, step, originOcean, inputs.CityArgument, iterationCall + "/land");
                         while (!land.Completed)
                         {
                             if (land.Resume(operation.TakeReply()) is { } pending)
@@ -160,7 +160,7 @@ public sealed class MovementDispatcher(GameState world, RuleTables rules, StackO
                     if (target is { } foreign && unchecked((sbyte)Unit(foreign).Owner.Value) != owner)
                     {
                         using var entry = services.ForeignUnit.Begin(original, foreign, movement, step, originOcean,
-                            inputs.CityName, inputs.DiplomatName, inputs.CombatArgument, iterationCall + "/foreign-unit", inputs.ScenarioShowsCombat, inputs.RoundBudget);
+                            inputs.CityName, inputs.DiplomatName, inputs.CombatArgument, iterationCall + "/foreign-unit", inputs.RoundBudget);
                         while (!entry.Completed)
                         {
                             if (entry.Resume(operation.TakeReply()) is { } pending)

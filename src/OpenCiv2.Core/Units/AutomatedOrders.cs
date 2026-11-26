@@ -13,11 +13,11 @@ public abstract record AutomatedOrderDecision
 public sealed record AutomatedOrderReply(UnitTacticsReply? Tactics = null, ResearchReply? Movement = null);
 
 /// <summary>U04 automated active-order continuation with actual A04 choice and U04 execution.
-/// Hold is an explicit admission input; flushing presentation input is not a gameplay callback.</summary>
+/// The captured unit’s live type capacity selects the Goto bypass; flushing input is presentation only.</summary>
 public sealed class AutomatedOrders(GameState world, RuleTables rules, UnitTactics tactics, UnitOrderExecution orders)
 {
     private GameState World => world;
-    public Operation Begin(StartingPositions starts, MovementDispatchInputs inputs, bool hold, string call) => new(this, starts, inputs, hold, call);
+    public Operation Begin(StartingPositions starts, MovementDispatchInputs inputs, string call) => new(this, starts, inputs, call);
     public sealed class Operation : IDisposable
     {
         private readonly AutomatedOrders parent;
@@ -28,11 +28,11 @@ public sealed class AutomatedOrders(GameState world, RuleTables rules, UnitTacti
         public bool Completed { get; internal set; }
         public AutomatedOrderDecision? Pending { get; private set; }
         public IReadOnlyList<Exception> PresentationFailures => failures.AsReadOnly();
-        internal Operation(AutomatedOrders parent, StartingPositions starts, MovementDispatchInputs inputs, bool hold, string call)
+        internal Operation(AutomatedOrders parent, StartingPositions starts, MovementDispatchInputs inputs, string call)
         {
             ArgumentException.ThrowIfNullOrEmpty(call);
             this.parent = parent;
-            steps = parent.Execute(this, starts, inputs, hold, call).GetEnumerator();
+            steps = parent.Execute(this, starts, inputs, call).GetEnumerator();
         }
         internal AutomatedOrderReply? TakeReply() { var answer = reply; reply = null; return answer; }
         internal void Report(IEnumerable<Exception> errors) => failures.AddRange(errors);
@@ -71,11 +71,11 @@ public sealed class AutomatedOrders(GameState world, RuleTables rules, UnitTacti
         }
         public void Dispose() { disposed = true; steps.Dispose(); }
     }
-    private IEnumerable<AutomatedOrderDecision?> Execute(Operation op, StartingPositions starts, MovementDispatchInputs inputs, bool hold, string call)
+    private IEnumerable<AutomatedOrderDecision?> Execute(Operation op, StartingPositions starts, MovementDispatchInputs inputs, string call)
     {
         var actor = world.Globals.ActiveUnit ?? throw new InvalidOperationException("Automated orders require an active unit");
         var unit = world.Entities.Units.At(actor);
-        bool execute = unit.MovesUsed != 0 && unit.Orders == UnitOrder.GoTo && !hold
+        bool execute = unit.MovesUsed != 0 && unit.Orders == UnitOrder.GoTo && rules.Units[unit.Type.Value].Capacity == 0
             && (rules.Units[unit.Type.Value].Role != RuleRole.NavalSuperiority
                 || SpatialControl.AdjacentNonalliedUnit(world, unit.Position, unit.Owner.Value) is null);
         if (!execute)

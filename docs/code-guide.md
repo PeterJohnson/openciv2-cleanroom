@@ -319,20 +319,20 @@ children through nested incidents and bounded recreation. The synchronous entry
 shares the same ordered stages. `CivilizationAssessmentOperation` routes private
 lifecycle choices and holds later desktop financial notices until completion;
 disposal/failure preserves the completed prefix. `AssessmentQueries` owns the
-small role/quota/coastal queries;
-`PowerRanking` publishes retained power/history and directed coordination using
-`CityObjectives` for V08 objective values. `GovernmentPolicy` owns A08 post-city
-rates/strategic scoring and government selection; F04 still supplies preceding
-score accumulation and its complete maintenance caller. The desktop turn publishes
-power before advancing and assesses its human civilization after city processing.
-`AiUnitPasses` now owns the local two-pass reverse unit scan, captured scenario
-restriction, action limits and conditional extra transport activation.
-`Units/AutomatedOrders` composes the real `UnitTactics` and `UnitOrderExecution`
-children, retaining the captured actor and full-Goto bypass. Session
-`AiUnitPassOperation` routes private child decisions and cooperative yields;
-interaction windows are retained per pending decision. The unspecified U04 hold
-producer remains an explicit input/gap. F04 and generated desktop composition
-remain open.
+small role/quota/coastal queries; `PowerRanking` publishes retained
+power/history and directed coordination using `CityObjectives` for V08 objective
+values. `GovernmentPolicy` owns A08 post-city rates/strategic scoring and
+government selection; F04 still supplies preceding score accumulation and its
+complete maintenance caller. The desktop turn publishes power before advancing
+and assesses its human civilization after city processing. `AiUnitPasses` now
+owns the local two-pass reverse unit scan, captured scenario restriction, action
+limits and conditional extra transport activation. `Units/AutomatedOrders`
+composes the real `UnitTactics` and `UnitOrderExecution` children, retaining the
+captured actor and full-Goto bypass. Session `AiUnitPassOperation` routes
+private child decisions and cooperative yields; interaction windows are retained
+per pending decision. U04 reads the captured unit’s live type capacity: only
+zero selects the partially moved Goto bypass; all nonzero byte values reach
+tactics. F04 and generated desktop composition remain open.
 
 `Units/ActiveUnitCycle` drives actual order execution and automated continuation
 with a captured execution actor and live selection/phase/bound/human gates. It
@@ -351,8 +351,7 @@ preserves the session-stop early return before common phase cleanup.
 `Session/HumanMovementPhaseHost` pins the world across private child decisions and
 input segments, allowing real commands between segments. The host supplies current
 cursor/selected-city facts; blink/music/tutorial procedures remain presentation
-policy. General native admission, full civilization/global scheduling and U04's
-unknown hold producer remain open.
+policy. General native admission and full civilization/global scheduling remain open.
 
 `HumanTurnNotices` owns F04's council invitation schedule/selection and ordered
 tutorial reminders, including retained last-city updates. `CouncilSummary` is a
@@ -467,14 +466,14 @@ gameplay values and the existing map compatibility object; the binding does not
 replace imported map metadata or guess label indices. Rebind after replacing
 world/rules. Native JSON text binding and the generated host remain separate work.
 
-`SinglePlayerUnitExecution` composes U03 paths/Goto, W04 work/pillage, C01 founding,
-W06 barbarian orders/ransom, the A03–A07 unit-tactics graph and U04 order/active
-execution around one `SinglePlayerGameplay`. Combat preparation/strength, missions,
-movement, contact and lifecycle services come from that shared graph. It exposes
-the F04 human movement phase and A01 two-pass AI unit scan. The host still supplies
-authored ransom text and semantic presentation, then admits phase inputs including
-the unresolved U04 Hold value. It does not construct the full civilization turn
-or infer missing movement-input producers.
+`SinglePlayerUnitExecution` composes U03 paths/Goto, W04 work/pillage, C01
+founding, W06 barbarian orders/ransom, the A03–A07 unit-tactics graph and U04
+order/active execution around one `SinglePlayerGameplay`. Combat
+preparation/strength, missions, movement, contact and lifecycle services come
+from that shared graph. It exposes the F04 human movement phase and A01 two-pass
+AI unit scan. The host still supplies authored ransom text and semantic
+presentation, then admits phase inputs. U04 derives its bypass from live
+carrying capacity. It does not construct the full civilization turn.
 
 `SinglePlayerUnitExecutionPresentation` supplies that graph's informational and
 view effects. Work rejections use installed rule names and address the unit owner;
@@ -1094,10 +1093,10 @@ handling and the full movement/AI/desktop combat parent remain pending.
 prefix. It returns a cancelled early result or adjusted prepared operands plus
 the retained V04 force-war result; it does not run viewer/animation or damage
 rounds. It composes real `AttackConfirmation`, `DiplomaticWar` and A08
-`GovernmentPolicy`/V02 children. `CombatPreparation` initializes aggregate notice
-and explosion inputs along with the existing per-civilization arrays. U06 records
-the missing scenario combat-visibility selector; do not silently alias it to
-another scenario flag when wiring the viewer producer.
+`GovernmentPolicy`/V02 children. `CombatPreparation` initializes aggregate
+notice and explosion inputs along with the existing per-civilization arrays. U06
+derives scenario combat visibility from Scenario status together with
+WholeMapReveal, independently of ScenarioExport.
 
 `Units/CombatOpening` now owns local viewer filtering, actual single-unit
 visibility publication, cargo lift and whole-group restoration. It prepares
@@ -1106,8 +1105,8 @@ using C01's nearest-city query and live installed names. P10 permits a single
 batched presentation: adapters own focus, repainting, delays and animation.
 Renderer exceptions become diagnostic results and do not abort combat; restoration
 also runs after content preparation failures. The caller must retain/report that
-diagnostic, supply incoming argument-zero text, and resolve the scenario visibility
-selector explicitly when ordinary knowledge does not establish visibility.
+diagnostic and supply incoming argument-zero text. Local viewer eligibility still
+requires an alive human local observer; scenario visibility adds no network spectator.
 `CombatSound` covers opening and result resource IDs; nullable sound arguments
 represent absence without a sentinel. Full combat/desktop orchestration remains open.
 
@@ -1301,7 +1300,7 @@ consumption/nuclear/AI continuation). U02 still supplies movement admission and
 the incoming moving unit. Zero captured firepower on both sides skips rounds but
 runs normal loss/promotion/aftermath. `Session/CombatOperation` routes all nested
 choices privately through shared interaction helpers; repeated yields do not
-replay accepted effects. Required S02 and presentation adapters, scenario visibility,
+replay accepted effects. Required S02 and presentation adapters,
 U02 movement dispatch and desktop command composition remain owning joins.
 
 `Units/ForeignUnitMovement` owns U02's foreign-unit phase after land/boarding
@@ -1339,13 +1338,15 @@ routes entry menus and deletion incidents privately. Cargo selection/report
 search, C06 production and U02 land-admission callers remain owning work.
 
 `Units/LandEntry` composes the captured-Land U02 checks with actual W03 adjacent
-revelation, C07 caravan entry, V06 city/unit missions and C08 allied repair.
-It returns the stop decision and retained destination owner; only a zero unit
-mission reloads that owner. Entry selectors are explicit because their optional
-gate is unresolved in U02, while selected lift/return can change stack order.
-`Session/LandEntryOperation` shares private prompts and reply decoding with the
-existing caravan and mission adapters, including cached visit/capture windows.
-The outer movement dispatcher still owns boarding, ordinary arrival and cleanup.
+revelation, C07 caravan entry, V06 city/unit missions and C08 allied repair. It
+returns the stop decision and retained destination owner; only a zero unit
+mission reloads that owner. Trade and diplomatic city entry use the captured
+foreign destination owner and live HumanPlayers membership. Their actual
+lift/single-unit return changes stack order before the mission, even with
+autoplay, suppressed frames or cancellation. `Session/LandEntryOperation` shares
+private prompts and reply decoding with the existing caravan and mission
+adapters, including cached visit/capture windows. The outer movement dispatcher
+still owns boarding, ordinary arrival and cleanup.
 
 `Units/LongMove` supplies U04's retained long-move warning and signed timer/reversal
 arithmetic; `Session/LongMoveOperation` privately routes continue/stop and defaults
@@ -1413,13 +1414,13 @@ dispatcher and network authority paths remain separate.
 `Units/MovementDispatcher` owns the local U02 movement guard and per-iteration
 captures. It composes land checks, signed spare-holds admission, foreign-unit
 combat, landfall restarts, foreign-city admission, charge, relocation and common
-finish. Restarts retain the selected reply/options and reset only iteration state;
-completion, failures and disposal release the guard without undoing prior effects.
-`Session/MovementOperation` routes actual nested choices using shared interaction
-helpers. Missing optional entry selectors fail at their consuming land branch;
-a finish without relocation publication skips the optional enemy pause.
-Desktop player-command composition and the entry-selector specification gap remain
-open; this service does not silently broaden the existing `LandMovement` command.
+finish. Restarts retain the selected reply/options and reset only iteration
+state; completion, failures and disposal release the guard without undoing prior
+effects. `Session/MovementOperation` routes actual nested choices using shared
+interaction helpers. Land entry derives its selectors from captured ownership
+and live human membership; a finish without relocation publication skips the
+optional enemy pause. Desktop player-command composition remains open; this
+service does not silently broaden the existing `LandMovement` command.
 
 `MovementOperation` signals `OperationStep.ReadyToContinue` when a bounded child
 yields without a decision. `CommandRuntime` queues exactly one subsequent Proceed

@@ -20,12 +20,12 @@ public abstract record ActiveUnitReply
 /// <summary>U04 gameplay portion of the active-unit cycle, after host tutorial/focus presentation.
 /// Real U04/A04 children retain decisions. PlayerInput releases the host's command lane until an
 /// ordered input has been handled; a child dialog alone does not count as player input.
-/// Native blink/music/message-pump procedures are presentation policy. Hold remains explicit.</summary>
+/// Native blink/music/message-pump procedures are presentation policy. U04 reads live carrying capacity.</summary>
 public sealed class ActiveUnitCycle(GameState world, RuleTables rules, UnitOrderExecution orders, AutomatedOrders automated)
 {
     private GameState World => world;
-    public Operation Begin(StartingPositions starts, MovementDispatchInputs inputs, bool hold, string call) =>
-        new(this, starts, inputs, hold, call);
+    public Operation Begin(StartingPositions starts, MovementDispatchInputs inputs, string call) =>
+        new(this, starts, inputs, call);
 
     public sealed class Operation : IDisposable
     {
@@ -42,11 +42,11 @@ public sealed class ActiveUnitCycle(GameState world, RuleTables rules, UnitOrder
         public bool StopRequested { get; private set; }
         public ActiveUnitDecision? Pending { get; private set; }
         public IReadOnlyList<Exception> PresentationFailures => failures.AsReadOnly();
-        internal Operation(ActiveUnitCycle parent, StartingPositions starts, MovementDispatchInputs inputs, bool hold, string call)
+        internal Operation(ActiveUnitCycle parent, StartingPositions starts, MovementDispatchInputs inputs, string call)
         {
             ArgumentException.ThrowIfNullOrEmpty(call);
             this.parent = parent;
-            steps = parent.Execute(this, starts, inputs, hold, call).GetEnumerator();
+            steps = parent.Execute(this, starts, inputs, call).GetEnumerator();
         }
         /// <summary>Stops at the next iteration boundary; an accepted child still finishes first.</summary>
         public void RequestStop() => StopRequested = true;
@@ -81,7 +81,7 @@ public sealed class ActiveUnitCycle(GameState world, RuleTables rules, UnitOrder
         }
         public void Dispose() { disposed = true; steps.Dispose(); }
     }
-    private IEnumerable<ActiveUnitDecision?> Execute(Operation op, StartingPositions starts, MovementDispatchInputs inputs, bool hold, string call)
+    private IEnumerable<ActiveUnitDecision?> Execute(Operation op, StartingPositions starts, MovementDispatchInputs inputs, string call)
     {
         int bound = world.Entities.Units.End, iteration = 0;
         op.Actor = world.Globals.ActiveUnit;
@@ -113,7 +113,7 @@ public sealed class ActiveUnitCycle(GameState world, RuleTables rules, UnitOrder
             }
             else
             {
-                using var child = automated.Begin(starts, inputs, hold, step + "/automated");
+                using var child = automated.Begin(starts, inputs, step + "/automated");
                 while (!child.Completed)
                 {
                     var pending = child.Resume((op.TakeReply() as ActiveUnitReply.Automated)?.Value);

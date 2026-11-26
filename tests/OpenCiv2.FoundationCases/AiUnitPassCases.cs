@@ -33,8 +33,8 @@ public static partial class FoundationSuite
             Passes = new(World, Data.Rules, Data.Stacks, Active, () =>
             { Redraws.Add(World.Globals.ActiveUnit); if (FailRedraw) throw new InvalidOperationException("Cursor unavailable"); });
         }
-        public AutomatedOrders.Operation Begin(bool hold = false) => Active.Begin(Choose.Starts, Execute.Move.Inputs, hold, "active");
-        public AiUnitPasses.Operation BeginPasses(bool hold = false) => Passes.Begin(Choose.Starts, Execute.Move.Inputs, hold, "passes");
+        public AutomatedOrders.Operation Begin() => Active.Begin(Choose.Starts, Execute.Move.Inputs, "active");
+        public AiUnitPasses.Operation BeginPasses() => Passes.Begin(Choose.Starts, Execute.Move.Inputs, "passes");
         public void Complete(AutomatedOrders.Operation op)
         { for (int i = 0; i < 1000 && !op.Completed; ++i) Equal(null, op.Resume()); Equal(true, op.Completed); Consumed(); }
         public void Complete(AiUnitPasses.Operation op)
@@ -47,14 +47,23 @@ public static partial class FoundationSuite
     }
     private static void AutomatedOrdersGotoBypass()
     {
-        foreach (bool hold in new[] { false, true })
+        foreach (byte capacity in new byte[] { 0, 1, 128, 255 })
         {
             var f = new ActiveFixture(); f.Data.Unit(0).Orders = UnitOrder.GoTo; f.Data.Unit(0).Destination = new(20, 12);
             f.Data.Unit(0).MovesUsed = 1; f.Data.Unit(0).Flags.Colonist = true;
-            using var op = f.Begin(hold); f.Complete(op);
+            using var op = f.Begin();
+            // Read at execution, including custom nontransport types and unsigned capacity.
+            int type = f.Data.Unit(0).Type.Value;
+            f.Data.Rules.Units[type] = f.Data.Rules.Units[type] with { Capacity = capacity };
+            f.Complete(op);
             Equal(new MapPoint(20, 12), f.Data.Unit(0).Position); Equal((byte)4, f.Data.Unit(0).MovesUsed);
-            Equal(!hold, f.Data.Unit(0).Flags.Colonist); Equal(UnitOrder.None, f.Data.Unit(0).Orders);
+            Equal(capacity == 0, f.Data.Unit(0).Flags.Colonist); Equal(UnitOrder.None, f.Data.Unit(0).Orders);
         }
+        var changed = new ActiveFixture(); changed.Data.Unit(0).Orders = UnitOrder.GoTo;
+        changed.Data.Unit(0).Destination = new(20, 12); changed.Data.Unit(0).MovesUsed = 1; changed.Data.Unit(0).Flags.Colonist = true;
+        changed.Data.Rules.Units[61] = changed.Data.Rules.Units[changed.Data.Unit(0).Type.Value] with { Capacity = 255 };
+        using var retyped = changed.Begin(); changed.Data.Unit(0).Type = new(61); changed.Complete(retyped);
+        Equal(false, changed.Data.Unit(0).Flags.Colonist); Equal(new MapPoint(20, 12), changed.Data.Unit(0).Position);
         // The first disjunct has no movement-left gate; an exhausted Goto still reaches U02.
         var spent = new ActiveFixture(); spent.Data.Unit(0).Orders = UnitOrder.GoTo; spent.Data.Unit(0).Destination = new(20, 12);
         spent.Data.Unit(0).MovesUsed = 6; spent.Data.Unit(0).Flags.Colonist = true;
@@ -177,27 +186,32 @@ public static partial class FoundationSuite
     {
         foreach (int variant in new[] { 0, 1, 2, 3 })
         {
-            var f = new ActiveFixture(); f.Data.Unit(0).Type = new(1); f.Data.Unit(0).Orders = UnitOrder.GoTo;
-            f.Data.Unit(0).Destination = new(20, 12); f.Data.Unit(0).MovesUsed = 3;
-            f.World.Map.TileAt(new(18, 12)).Terrain = f.World.Map.TileAt(new(20, 12)).Terrain = Terrain.Ocean;
-            f.World.Map.TileAt(new(20, 12)).RevealedTo = CivilizationSet.Only(variant is 1 or 3 ? 2 : 1);
+            var f = new ActiveFixture(); f.Data.Unit(0).Type = new(1); f.Data.Unit(0).MovesUsed = 3;
+            // A custom sea worker exhausts movement through actual cleanup. The extra
+            // activation must then reach naval tactics and release sleeping cargo.
+            f.Data.Rules.Units[1] = f.Data.Rules.Units[1] with { Role = RuleRole.Settle };
+            f.Data.Unit(0).Orders = UnitOrder.Clean; f.Data.Unit(0).Counter = 3;
+            f.Data.Unit(0).Visibility = CivilizationSet.Only(variant is 1 or 3 ? 2 : 1);
+            f.World.Map.TileAt(new(18, 12)).Terrain = Terrain.Ocean;
             int owner = variant == 3 ? 0 : 1; f.World.Globals.TurnCiv = (sbyte)owner; f.Data.Unit(0).Owner = new((byte)owner);
             f.Data.Stacks.RelocateInPlace(0, false);
             f.Data.AddUnit(1, owner, 3, new(18, 12)); f.Data.Unit(1).Orders = UnitOrder.Sleeping;
             f.Data.Unit(1).Carrier = new(0); f.Data.Unit(1).MovesUsed = 6;
-            if (variant is 2 or 3) f.Data.AddUnit(2, 2, 4, new(21, 11));
-            if (variant == 1)
+            if (variant is 2 or 3) f.Data.AddUnit(2, 2, 4, new(variant == 3 ? 21 : 19, 11));
+            if (variant == 3)
             {
-                // A custom sea worker completes existing cleanup without relocation clearing visibility.
-                f.Data.Rules.Units[1] = f.Data.Rules.Units[1] with { Role = RuleRole.Settle };
-                f.Data.Unit(0).Orders = UnitOrder.Clean; f.Data.Unit(0).Counter = 3;
-                f.Data.Unit(0).Visibility = CivilizationSet.Only(2);
+                // W06 precedes ordinary work admission. Its real transport chooser
+                // retains this Goto; a second activation would increment Counter again.
+                f.Data.Unit(0).Orders = UnitOrder.GoTo; f.Data.Unit(0).Destination = new(20, 12);
+                f.World.Map.TileAt(new(20, 12)).Terrain = Terrain.Ocean;
+                f.World.Map.TileAt(new(20, 12)).RevealedTo = CivilizationSet.Only(2);
             }
             using var op = f.BeginPasses(); f.Complete(op);
-            Equal(new MapPoint(variant == 1 ? 18 : 20, 12), f.Data.Unit(0).Position);
+            Equal(new MapPoint(variant == 3 ? 20 : 18, 12), f.Data.Unit(0).Position);
             Equal(f.Data.Unit(0).Position, f.Data.Unit(1).Position);
             Equal(variant is 1 or 2 ? UnitOrder.None : UnitOrder.Sleeping, f.Data.Unit(1).Orders);
             Equal((byte)6, f.Data.Unit(0).MovesUsed); Equal(4, f.Redraws.Count);
+            if (variant == 3) Equal((byte)4, f.Data.Unit(0).Counter);
         }
     }
     private static void AiPassesPrivateMovement()

@@ -157,6 +157,21 @@ public static partial class FoundationSuite
 
     private static void CombatExecutionEarlyAndZeroFirepower()
     {
+        foreach (bool scenario in new[] { false, true })
+        {
+            var viewed = new ExecutionFixture(ExecutionWin());
+            viewed.World.Multiplayer.LocalHuman = 3;
+            viewed.World.Globals.HumanPlayers = viewed.World.Globals.HumanPlayers.With(3);
+            viewed.World.Globals.CivsAlive = viewed.World.Globals.CivsAlive.With(3);
+            viewed.World.Globals.Status.Scenario = scenario;
+            viewed.World.Globals.Status.ScenarioExport = true;
+            viewed.World.Scenario.Flags.WholeMapReveal = true;
+            viewed.F.Data.Unit(0).Visibility = viewed.F.Data.Unit(1).Visibility = default;
+            using var combat = viewed.Begin(); viewed.Complete(combat);
+            Equal(scenario, viewed.Calls.Contains("opening"));
+            Equal(1, combat.Result); Equal((byte)3, viewed.F.Data.Unit(0).MovesUsed);
+            Equal(false, viewed.F.Data.Unit(1).Token.Occupied); Equal(1, viewed.World.Casualties[2].Count);
+        }
         var missing = new ExecutionFixture(); missing.F.ClearDefender(); using var empty = missing.Begin(); missing.Complete(empty);
         Equal(999, empty.Result); Equal((byte)0, missing.F.Data.Unit(0).MovesUsed); Equal(0, missing.Calls.Count);
         var blocked = new ExecutionFixture(); blocked.World.Civilizations[1].Treaties[2].Peace = true;

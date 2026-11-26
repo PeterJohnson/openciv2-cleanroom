@@ -19,7 +19,7 @@ public sealed class CombatExecution(GameState world, CombatWorkspace state, Comb
 {
     private GameState World => world;
     public Operation Begin(UnitSlot attacker, int direction, MovementOptions movement, string incomingArgument0, string call,
-        bool? scenarioShowsCombat = null, int roundBudget = 64) => new(this, attacker, direction, movement, incomingArgument0, call, scenarioShowsCombat, roundBudget);
+        int roundBudget = 64) => new(this, attacker, direction, movement, incomingArgument0, call, roundBudget);
 
     public sealed class Operation : IDisposable
     {
@@ -34,13 +34,13 @@ public sealed class CombatExecution(GameState world, CombatWorkspace state, Comb
         public CombatDecision? Pending { get; private set; }
         public IReadOnlyList<Exception> PresentationFailures => presentationFailures.AsReadOnly();
         internal Operation(CombatExecution parent, UnitSlot attacker, int direction, MovementOptions movement, string argument,
-            string call, bool? scenarioShowsCombat, int roundBudget)
+            string call, int roundBudget)
         {
             ArgumentException.ThrowIfNullOrEmpty(call);
             ArgumentNullException.ThrowIfNull(argument);
             ArgumentOutOfRangeException.ThrowIfNegativeOrZero(roundBudget);
             this.parent = parent;
-            steps = parent.Execute(this, attacker, direction, movement, argument, call, scenarioShowsCombat, roundBudget).GetEnumerator();
+            steps = parent.Execute(this, attacker, direction, movement, argument, call, roundBudget).GetEnumerator();
         }
         internal ResearchReply? TakeReply() { var value = reply; reply = null; return value; }
         internal void Report(Exception? error) { if (error is not null) { presentationFailures.Add(error); } }
@@ -70,7 +70,7 @@ public sealed class CombatExecution(GameState world, CombatWorkspace state, Comb
     }
 
     private IEnumerable<CombatDecision?> Execute(Operation operation, UnitSlot attacker, int direction, MovementOptions movement,
-        string argument, string call, bool? scenarioShowsCombat, int roundBudget)
+        string argument, string call, int roundBudget)
     {
         var combat = services.Preparation.Prepare(attacker, direction, true);
         operation.Combat = combat;
@@ -86,7 +86,7 @@ public sealed class CombatExecution(GameState world, CombatWorkspace state, Comb
         { operation.Result = 1; yield break; }
         combat = entry.Result.Combat;
         operation.Combat = combat;
-        operation.Report(services.Opening.Present(combat, direction, argument, scenarioShowsCombat).PresentationFailure);
+        operation.Report(services.Opening.Present(combat, direction, argument).PresentationFailure);
         if (services.Continuation.IsNuclear(combat))
         {
             using var nuclear = services.Continuation.Nuclear(combat, call + "/delivery");

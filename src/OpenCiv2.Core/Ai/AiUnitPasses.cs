@@ -11,7 +11,7 @@ public sealed class AiUnitPasses(GameState world, RuleTables rules, StackOperati
     AutomatedOrders orders, Action redrawCursor)
 {
     private GameState World => world;
-    public Operation Begin(StartingPositions starts, MovementDispatchInputs inputs, bool hold, string call) => new(this, starts, inputs, hold, call);
+    public Operation Begin(StartingPositions starts, MovementDispatchInputs inputs, string call) => new(this, starts, inputs, call);
     public sealed class Operation : IDisposable
     {
         private readonly AiUnitPasses parent;
@@ -22,11 +22,11 @@ public sealed class AiUnitPasses(GameState world, RuleTables rules, StackOperati
         public bool Completed { get; internal set; }
         public AutomatedOrderDecision? Pending { get; private set; }
         public IReadOnlyList<Exception> PresentationFailures => failures.AsReadOnly();
-        internal Operation(AiUnitPasses parent, StartingPositions starts, MovementDispatchInputs inputs, bool hold, string call)
+        internal Operation(AiUnitPasses parent, StartingPositions starts, MovementDispatchInputs inputs, string call)
         {
             ArgumentException.ThrowIfNullOrEmpty(call);
             this.parent = parent;
-            steps = parent.Execute(this, starts, inputs, hold, call).GetEnumerator();
+            steps = parent.Execute(this, starts, inputs, call).GetEnumerator();
         }
         internal AutomatedOrderReply? TakeReply() { var answer = reply; reply = null; return answer; }
         internal void Report(IEnumerable<Exception> errors) => failures.AddRange(errors);
@@ -67,7 +67,7 @@ public sealed class AiUnitPasses(GameState world, RuleTables rules, StackOperati
         public void Dispose() { disposed = true; steps.Dispose(); }
     }
     private void Redraw() => redrawCursor();
-    private IEnumerable<AutomatedOrderDecision?> Execute(Operation op, StartingPositions starts, MovementDispatchInputs inputs, bool hold, string call)
+    private IEnumerable<AutomatedOrderDecision?> Execute(Operation op, StartingPositions starts, MovementDispatchInputs inputs, string call)
     {
         int owner = world.Globals.TurnCiv;
         bool historical = world.Globals.Status.Scenario && world.Scenario.Flags.HistoricalAi
@@ -88,7 +88,7 @@ public sealed class AiUnitPasses(GameState world, RuleTables rules, StackOperati
                 {
                     int bound = world.Entities.Units.End;
                     world.Globals.ActiveUnit = unit;
-                    using (var child = orders.Begin(starts, inputs, hold, call + "/" + pass + "/" + i + "/" + iteration++))
+                    using (var child = orders.Begin(starts, inputs, call + "/" + pass + "/" + i + "/" + iteration++))
                     {
                         while (!child.Completed)
                         {
@@ -118,7 +118,7 @@ public sealed class AiUnitPasses(GameState world, RuleTables rules, StackOperati
                         && (world.Entities.Units.At(unit).Visibility.Intersects(world.Globals.HumanPlayers)
                             || SpatialControl.AdjacentNonalliedUnit(world, world.Entities.Units.At(unit).Position, owner) is not null))
                     {
-                        using var child = orders.Begin(starts, inputs, hold, call + "/" + pass + "/" + i + "/extra-" + iteration);
+                        using var child = orders.Begin(starts, inputs, call + "/" + pass + "/" + i + "/extra-" + iteration);
                         while (!child.Completed)
                         {
                             var pending = child.Resume(op.TakeReply());

@@ -9,11 +9,11 @@ namespace OpenCiv2.FoundationCases;
 
 public static partial class FoundationSuite
 {
-    private static ActiveUnitCycle.Operation BeginActiveCycle(ActiveFixture f, bool hold = false)
+    private static ActiveUnitCycle.Operation BeginActiveCycle(ActiveFixture f)
     {
         f.World.PlayerPhaseActive = f.World.TurnLoopActive = true;
         return new ActiveUnitCycle(f.World, f.Data.Rules, f.Execute.Orders, f.Active)
-            .Begin(f.Choose.Starts, f.Execute.Move.Inputs, hold, "cycle");
+            .Begin(f.Choose.Starts, f.Execute.Move.Inputs, "cycle");
     }
     private static void CompleteActiveCycle(ActiveUnitCycle.Operation op)
     {

@@ -13,7 +13,7 @@ public sealed record SinglePlayerUnitExecutionEffects(ITerrainWorkEffects Work, 
 
 /// <summary>U03/U04/W04/W06 and A03–A07 execution over the shared local gameplay graph.
 /// All tactical and execution children are actual services. The host supplies authored ransom
-/// text and presentation, then admits movement inputs and Hold at each owning phase.
+/// text and presentation, then admits movement inputs at each owning phase.
 /// Rebuild together with gameplay after world/rule replacement.</summary>
 public sealed class SinglePlayerUnitExecution
 {

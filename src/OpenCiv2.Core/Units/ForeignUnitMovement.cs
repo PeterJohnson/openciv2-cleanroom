@@ -31,9 +31,9 @@ public sealed class ForeignUnitMovement(GameState world, RuleTables rules, Stack
     private bool Human(int owner) => world.Globals.HumanPlayers.Contains(owner);
     public Operation Begin(UnitSlot original, UnitSlot target, MovementContinuation movement, MovementStep step, bool sourceOcean,
         string incomingCityName, string genericDiplomatName, string incomingCombatArgument,
-        string call, bool? scenarioShowsCombat = null, int roundBudget = 64) =>
+        string call, int roundBudget = 64) =>
         new(this, original, target, movement, step, sourceOcean, incomingCityName, genericDiplomatName,
-            incomingCombatArgument, call, scenarioShowsCombat, roundBudget);
+            incomingCombatArgument, call, roundBudget);
 
     public sealed class Operation : IDisposable
     {
@@ -48,7 +48,7 @@ public sealed class ForeignUnitMovement(GameState world, RuleTables rules, Stack
         public IReadOnlyList<Exception> PresentationFailures => presentationFailures.AsReadOnly();
         internal Operation(ForeignUnitMovement parent, UnitSlot original, UnitSlot target, MovementContinuation movement,
             MovementStep step, bool sourceOcean, string incomingCityName, string genericDiplomatName,
-            string argument, string call, bool? scenarioShowsCombat, int roundBudget)
+            string argument, string call, int roundBudget)
         {
             ArgumentException.ThrowIfNullOrEmpty(call);
             ArgumentNullException.ThrowIfNull(incomingCityName);
@@ -57,7 +57,7 @@ public sealed class ForeignUnitMovement(GameState world, RuleTables rules, Stack
             ArgumentOutOfRangeException.ThrowIfNegativeOrZero(roundBudget);
             this.parent = parent;
             steps = parent.Execute(this, original, target, movement, step, sourceOcean, incomingCityName, genericDiplomatName,
-                argument, call, scenarioShowsCombat, roundBudget).GetEnumerator();
+                argument, call, roundBudget).GetEnumerator();
         }
         internal ResearchReply? TakeReply() { var value = reply; reply = null; return value; }
         internal void Report(IEnumerable<Exception> errors) => presentationFailures.AddRange(errors);
@@ -96,7 +96,7 @@ public sealed class ForeignUnitMovement(GameState world, RuleTables rules, Stack
 
     private IEnumerable<ForeignUnitDecision?> Execute(Operation operation, UnitSlot original, UnitSlot target,
         MovementContinuation movement, MovementStep step, bool sourceOcean, string incomingCityName, string genericDiplomatName,
-        string argument, string call, bool? scenarioShowsCombat, int roundBudget)
+        string argument, string call, int roundBudget)
     {
         // Zero is the stop result; only the diplomat and no-execute combat branches replace it.
         int value = 0, owner = step.Owner, victim = Unit(target).Owner.Value;
@@ -159,7 +159,7 @@ public sealed class ForeignUnitMovement(GameState world, RuleTables rules, Stack
             }
             world.Globals.MovingUnit = movement.Unit;
             Unit(movement.Unit).Flags.Garrison = false;
-            using var attack = combat.Begin(movement.Unit, step.Direction, movement.Options, argument, call + "/combat", scenarioShowsCombat, roundBudget);
+            using var attack = combat.Begin(movement.Unit, step.Direction, movement.Options, argument, call + "/combat", roundBudget);
             while (!attack.Completed)
             {
                 if (attack.Resume(operation.TakeReply()) is { } pending)

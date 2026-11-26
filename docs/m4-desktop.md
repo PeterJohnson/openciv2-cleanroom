@@ -8866,3 +8866,46 @@ observations or full-game acceptance. Lua and widget sources are unchanged.
 | --- | --- |
 | `m4-relation-expulsion-repairs-native.json` | `071b79f69272ffc372b1ea31c9055323b1ddf17b53d22b533cc4b2d3b888f74a` |
 | `m4-relation-expulsion-repairs-identity.json` | `65a42ee1f76ef66e7135f6e8fd043ab672e4e23603959fa991e0b0c6b3ac4e47` |
+
+## Derive movement selectors from live game state
+
+The resolved U04, U02 and U06 contracts now drive their local service graph.
+Automated orders read the captured actor's current unit type and unsigned carrying
+capacity at execution: zero admits the partially moved Goto bypass; every nonzero
+value reaches the actual tactical chooser. The caller-supplied Hold parameter is
+removed through human phases, active cycles and AI passes.
+
+Trade and diplomatic city entry now use captured foreign destination ownership
+and live human membership. Their actual lift/single-unit return precedes the
+mission and retains stack-order effects after cancellation or cosmetic failure.
+No separate prompt, execute, autoplay or local-viewer selector remains. Combat
+viewers use Scenario status together with WholeMapReveal; ScenarioExport alone
+cannot enable the alternate. Alive/human/local eligibility and the local-authority
+boundary remain enforced. Obsolete selector arguments are removed from movement,
+foreign-unit entry and combat execution.
+
+Regressions cover live type/rule changes, capacities 0/1/128/255, human versus AI
+hosts, own versus foreign cities, autoplay without prompt/execute/local-viewer
+gates, and retained city-entry effects. The scenario matrix includes export and
+autoplay combinations, eligibility failures and unchanged independent visibility
+alternatives. Actual combat preserves casualties and movement with third-party
+scenario visibility enabled or disabled. Extra transport activation runs real
+sea-worker cleanup and naval cargo release; the barbarian exclusion runs W06's
+retained Goto and verifies its single counter increment.
+
+These are specification-derived checks. F04 arithmetic, P07 report appraisal,
+general desktop scheduling and complete generated human/AI game acceptance remain
+open. Browser, cross-platform and network execution remain deferred. M4 is active
+and incomplete.
+
+Root/App formatting and verification passed. Both Release builds completed with
+zero warnings/errors. Native tests passed **1959/1961**, with the two existing
+platform/audio skips. All **1924 shared groups** passed across **222 coverage
+families**; compiled identity verified **959 inputs**. The 43-project graph,
+eight identity tests and three coverage tests passed. Lua and widget sources are
+unchanged; no browser, cross-platform or full-game execution is claimed.
+
+| Receipt under `build/test-results/` | SHA-256 |
+| --- | --- |
+| `m4-live-movement-selectors-native.json` | `413262232eb5e6afda62e32e03ee8445eb6a144a00e81c29d7757810c54f4242` |
+| `m4-live-movement-selectors-identity.json` | `2ea7ea2d9c12352da218019d16215ed8348ee5395cd1f81bd612ddd1746d54c6` |

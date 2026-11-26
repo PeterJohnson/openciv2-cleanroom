@@ -28,7 +28,7 @@ public sealed record CombatOpeningResult(bool Visible, Exception? PresentationFa
 
 /// <summary>U06 local viewer publication and pre-round opening using actual U01 cargo/placement
 /// and C01 nearest-city queries. P10 permits batched presentation and omitted cosmetic delays.
-/// The unresolved scenario visibility selector must be supplied explicitly when it is needed.</summary>
+/// Scenario combat visibility uses the live Scenario status and WholeMapReveal option.</summary>
 public sealed class CombatOpening(GameState world, RuleTables rules, CombatWorkspace state,
     StackOperations stacks, UnitCargo cargo, Action publish, Action<CombatOpeningPresentation> display)
 {
@@ -36,7 +36,7 @@ public sealed class CombatOpening(GameState world, RuleTables rules, CombatWorks
     private UnitRule Rule(UnitSlot slot) => rules.Units[Unit(slot).Type.Value];
     private UnitTarget Target(UnitSlot slot) => new(slot, Unit(slot).Token);
 
-    public bool PublishViewers(PreparedCombat combat, bool? scenarioShowsCombat = null)
+    public bool PublishViewers(PreparedCombat combat)
     {
         MapKnowledge.RequireLocal(world);
         state.AnyViewer = false;
@@ -48,8 +48,7 @@ public sealed class CombatOpening(GameState world, RuleTables rules, CombatWorks
             bool seen = combat.AttackerOwner == v || combat.DefenderOwner == v || world.Globals.RevealMap != 0
                 || Unit(combat.Attacker).Visibility.Contains(v) || Unit(combat.Defender).Visibility.Contains(v)
                 || Unit(combat.Attacker).Owner.Value == v || Unit(combat.Defender).Owner.Value == v;
-            if (!seen && world.Globals.Status.HasScenario)
-            { seen = scenarioShowsCombat ?? throw new InvalidOperationException("U06 scenario combat visibility requires an explicit resolved selector"); }
+            seen |= world.Globals.Status.Scenario && world.Scenario.Flags.WholeMapReveal;
             state.Seen[v] = seen;
             state.AnyViewer |= seen;
         }
@@ -58,12 +57,12 @@ public sealed class CombatOpening(GameState world, RuleTables rules, CombatWorks
 
     /// <param name="incomingArgument0">The caller's retained text substitution for notices that do
     /// not replace argument zero. It is an explicit content input, not an emulated text buffer.</param>
-    public CombatOpeningResult Present(PreparedCombat combat, int direction, string incomingArgument0, bool? scenarioShowsCombat = null)
+    public CombatOpeningResult Present(PreparedCombat combat, int direction, string incomingArgument0)
     {
         ArgumentNullException.ThrowIfNull(incomingArgument0);
         ArgumentOutOfRangeException.ThrowIfNegative(direction);
         ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(direction, MapLimits.Directions);
-        if (!PublishViewers(combat, scenarioShowsCombat))
+        if (!PublishViewers(combat))
         { return new(false); }
         MapKnowledge.MarkUnitSeen(world, combat.Attacker, combat.DefenderOwner);
         publish();

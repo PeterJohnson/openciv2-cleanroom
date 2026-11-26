@@ -169,7 +169,7 @@ public static partial class FoundationSuite
             f.World.Globals.HumanPlayers = CivilizationSet.Only(1); f.World.Globals.TurnCiv = 1;
             f.World.TurnLoopActive = true; f.World.MovementMode = MovementMode.MoveUnits;
             f.Data.Unit(0).Orders = UnitOrder.None; f.Data.Unit(0).MovesUsed = 0;
-            using var host = new HumanMovementPhaseHost(s.Runtime, s.Units.Human.Begin(new(), f.F.F.Inputs, false, "present-human"),
+            using var host = new HumanMovementPhaseHost(s.Runtime, s.Units.Human.Begin(new(), f.F.F.Inputs, "present-human"),
                 () => new(new(18, 12), s.SelectedCity), c => new((ulong)c),
                 _ => throw new InvalidOperationException("Unexpected visit"), _ => throw new InvalidOperationException("Unexpected intelligence"),
                 _ => throw new InvalidOperationException("Unexpected capture"), _ => throw new InvalidOperationException("Unexpected hut"));

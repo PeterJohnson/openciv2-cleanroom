@@ -98,7 +98,7 @@ public static partial class FoundationSuite
             f.Data.Unit(0).Type = new(0); f.Data.AddUnit(2, 1, 0, new(22, 12));
             foreach (int slot in new[] { 0, 2 })
             { f.Data.Unit(slot).Orders = UnitOrder.Road; f.Data.Unit(slot).Counter = 0; f.Data.Unit(slot).MovesUsed = 0; }
-            using var operation = f.Services.Ai.Begin(new(), f.F.F.F.Inputs, false, "ai-work");
+            using var operation = f.Services.Ai.Begin(new(), f.F.F.F.Inputs, "ai-work");
             for (int i = 0; i < 100 && !operation.Completed; ++i) Equal(null, operation.Resume());
             Equal(true, operation.Completed); Equal(4, f.CursorRedraws); Equal(fail ? 4 : 0, operation.PresentationFailures.Count);
             Sequence(new[] { new MapPoint(22, 12), new MapPoint(18, 12) }, f.WorkRedraws);
@@ -117,7 +117,7 @@ public static partial class FoundationSuite
             f.World.Globals.HumanPlayers = CivilizationSet.Only(1); f.World.Globals.TurnCiv = 1;
             f.World.TurnLoopActive = true; f.World.MovementMode = MovementMode.MoveUnits;
             f.Data.Unit(0).Orders = UnitOrder.None; f.Data.Unit(0).MovesUsed = 0;
-            using var phase = f.Services.Human.Begin(new(), f.F.F.F.Inputs, false, "human");
+            using var phase = f.Services.Human.Begin(new(), f.F.F.F.Inputs, "human");
             var view = new HumanMovementView(new(18, 12), null);
             HumanMovementDecision? Advance(HumanMovementReply? reply = null)
             {

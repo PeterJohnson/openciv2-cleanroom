@@ -6,8 +6,6 @@ using OpenCiv2.Core.State;
 
 namespace OpenCiv2.Core.Units;
 
-/// <summary>Resolved inputs for U02's unspecified optional entry gates. No implicit prompt/autoplay default.</summary>
-public readonly record struct LandEntrySelection(bool CaravanEntry, bool CityMissionEntry);
 public sealed record LandEntryAnimation(UnitTarget Unit, int Actor, MapPoint Origin, MapPoint Destination, int Direction, int Ticks);
 public enum LandEntrySound { ZoneDenied, AlliedRepair }
 public sealed record AlliedRepairNotice(int Recipient, UnitTarget Unit, string CivilizationName, string UnitName, bool DiplomaticPortrait);
@@ -39,7 +37,7 @@ public sealed class LandEntry(GameState world, RuleTables rules, StackOperations
     private UnitRule Rule(UnitSlot slot) => rules.Units[Unit(slot).Type.Value];
     private bool Human(int owner) => world.Globals.HumanPlayers.Contains(owner);
     public Operation Begin(UnitSlot original, MovementContinuation movement, MovementStep step, bool sourceOcean,
-        LandEntrySelection? selection, int incomingCityArgument, string call) => new(this, original, movement, step, sourceOcean, selection, incomingCityArgument, call);
+        int incomingCityArgument, string call) => new(this, original, movement, step, sourceOcean, incomingCityArgument, call);
 
     public sealed class Operation : IDisposable
     {
@@ -53,11 +51,11 @@ public sealed class LandEntry(GameState world, RuleTables rules, StackOperations
         public LandEntryDecision? Pending { get; private set; }
         public IReadOnlyList<Exception> PresentationFailures => presentationFailures.AsReadOnly();
         internal Operation(LandEntry parent, UnitSlot original, MovementContinuation movement, MovementStep step,
-            bool sourceOcean, LandEntrySelection? selection, int argument, string call)
+            bool sourceOcean, int argument, string call)
         {
             ArgumentException.ThrowIfNullOrEmpty(call);
             this.parent = parent;
-            steps = parent.Execute(this, original, movement, step, sourceOcean, selection, argument, call).GetEnumerator();
+            steps = parent.Execute(this, original, movement, step, sourceOcean, argument, call).GetEnumerator();
         }
         internal ResearchReply? TakeReply() { var value = reply; reply = null; return value; }
         internal void Report(IEnumerable<Exception> failures) => presentationFailures.AddRange(failures);
@@ -102,7 +100,7 @@ public sealed class LandEntry(GameState world, RuleTables rules, StackOperations
         operation.Present(() => effects.Redraw(step.To));
     }
     private IEnumerable<LandEntryDecision?> Execute(Operation operation, UnitSlot original, MovementContinuation movement,
-        MovementStep step, bool sourceOcean, LandEntrySelection? selection, int argument, string call)
+        MovementStep step, bool sourceOcean, int argument, string call)
     {
         int owner = step.Owner;
         int? destinationOwner = step.DestinationOwner;
@@ -122,8 +120,7 @@ public sealed class LandEntry(GameState world, RuleTables rules, StackOperations
         }
         if (Rule(movement.Unit).Role == RuleRole.Trade && step.City is { } tradeCity)
         {
-            if (destinationOwner is { } traderHost && traderHost != owner && Human(traderHost)
-                && (selection ?? throw new InvalidOperationException("U02 caravan entry requires a resolved entry selector")).CaravanEntry)
+            if (destinationOwner is { } traderHost && traderHost != owner && Human(traderHost))
             { Enter(operation, movement.Unit, step, 10); }
             using var trade = services.Caravans.BeginEntry(movement.Unit, tradeCity, call + "/caravan");
             while (!trade.Completed)
@@ -142,7 +139,7 @@ public sealed class LandEntry(GameState world, RuleTables rules, StackOperations
         {
             if (step.City is { } city)
             {
-                if (Human(victim) && (selection ?? throw new InvalidOperationException("U02 city mission entry requires a resolved entry selector")).CityMissionEntry)
+                if (Human(victim))
                 { Enter(operation, movement.Unit, step, 20); }
                 using var mission = services.Cities.Begin(movement.Unit.Value, city, argument, call + "/city");
                 while (!mission.Completed)

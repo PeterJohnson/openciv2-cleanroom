@@ -28,13 +28,13 @@ public abstract record HumanMovementReply
 
 /// <summary>F04 human movement phase with actual U04 selection, focus and execution.
 /// Input boundaries release scheduling to the host; native blink/music/empty pump loops are
-/// presentation policy. Idle input never sets WaitedForInput. Hold is an explicit U04 input.</summary>
+/// presentation policy. Idle input never sets WaitedForInput. U04 reads live carrying capacity.</summary>
 public sealed class HumanMovementPhase(GameState world, RuleTables rules, UnitSelection selection,
     UnitFocus focus, ActiveUnitCycle cycle, IHumanMovementPhaseEffects effects)
 {
     private GameState World => world;
-    public Operation Begin(StartingPositions starts, MovementDispatchInputs inputs, bool hold, string call) =>
-        new(this, starts, inputs, hold, call);
+    public Operation Begin(StartingPositions starts, MovementDispatchInputs inputs, string call) =>
+        new(this, starts, inputs, call);
 
     public sealed class Operation : IDisposable
     {
@@ -50,11 +50,11 @@ public sealed class HumanMovementPhase(GameState world, RuleTables rules, UnitSe
         public bool StopRequested { get; private set; }
         public HumanMovementDecision? Pending { get; private set; }
         public IReadOnlyList<Exception> PresentationFailures => failures.AsReadOnly();
-        internal Operation(HumanMovementPhase parent, StartingPositions starts, MovementDispatchInputs inputs, bool hold, string call)
+        internal Operation(HumanMovementPhase parent, StartingPositions starts, MovementDispatchInputs inputs, string call)
         {
             ArgumentException.ThrowIfNullOrEmpty(call);
             this.parent = parent;
-            steps = parent.Execute(this, starts, inputs, hold, call).GetEnumerator();
+            steps = parent.Execute(this, starts, inputs, call).GetEnumerator();
         }
         /// <summary>Ends this phase after an accepted child completes. This is a host stop,
         /// not U04's End Player Turn command, which only exhausts the local units.</summary>
@@ -95,7 +95,7 @@ public sealed class HumanMovementPhase(GameState world, RuleTables rules, UnitSe
         public void Dispose() { disposed = true; steps.Dispose(); }
     }
 
-    private IEnumerable<HumanMovementDecision?> Execute(Operation op, StartingPositions starts, MovementDispatchInputs inputs, bool hold, string call)
+    private IEnumerable<HumanMovementDecision?> Execute(Operation op, StartingPositions starts, MovementDispatchInputs inputs, string call)
     {
         world.Globals.ActiveUnit = null;
         op.Present(effects.FocusInput);
@@ -161,7 +161,7 @@ public sealed class HumanMovementPhase(GameState world, RuleTables rules, UnitSe
                 else
                 {
                     world.Globals.TransientFlags.EndOfTurn = false;
-                    using var child = cycle.Begin(starts, inputs, hold, step + "/active");
+                    using var child = cycle.Begin(starts, inputs, step + "/active");
                     while (!child.Completed)
                     {
                         if (op.StopRequested)

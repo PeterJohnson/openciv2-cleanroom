@@ -29,7 +29,7 @@ public static partial class FoundationSuite
         {
             var select = new UnitSelection(World, F.Data.Rules, new(), revelation ?? new(World, F.Data.Rules, F.Data.Stacks, F.Data), Selection);
             return new HumanMovementPhase(World, F.Data.Rules, select, new(World, F.Data.Rules, select, Selection),
-                new(World, F.Data.Rules, F.Execute.Orders, F.Active), this).Begin(F.Choose.Starts, F.Execute.Move.Inputs, false, "human");
+                new(World, F.Data.Rules, F.Execute.Orders, F.Active), this).Begin(F.Choose.Starts, F.Execute.Move.Inputs, "human");
         }
         public HumanMovementDecision? Advance(HumanMovementPhase.Operation op, HumanMovementReply? reply = null)
         {

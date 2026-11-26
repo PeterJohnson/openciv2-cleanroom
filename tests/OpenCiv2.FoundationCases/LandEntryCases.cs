@@ -12,7 +12,7 @@ namespace OpenCiv2.FoundationCases;
 
 public static partial class FoundationSuite
 {
-    // U02 Land checks: actual composed children, authored states and explicit unresolved selectors.
+    // U02 Land checks: actual composed children, authored states and ownership/human-set entry selectors.
     private sealed class LandFixture : ILandEntryEffects, ICaravanTradeEffects, IUnitEspionageEffects
     {
         public CityMissionFixture City { get; }
@@ -37,7 +37,7 @@ public static partial class FoundationSuite
             Movement = new(new(0), World.Entities.Units.End, Data.Unit(0).Position) { LocalHuman = true, Options = new(true, true) };
             Step = new(1, RuleDomain.Land, Data.Unit(0).Position, City.Capture.City.Position, Terrain.Grassland, 1, null, 2, new(0));
         }
-        public LandEntry.Operation Begin(bool ocean = false, LandEntrySelection selection = default) => Entry.Begin(new(0), Movement, Step, ocean, selection, 77, "land");
+        public LandEntry.Operation Begin(bool ocean = false) => Entry.Begin(new(0), Movement, Step, ocean, 77, "land");
         public void Complete(LandEntry.Operation op)
         {
             for (int i = 0; i < 100 && !op.Completed; ++i) Equal(null, op.Resume());
@@ -111,9 +111,9 @@ public static partial class FoundationSuite
     {
         foreach (bool selected in new[] { false, true })
         {
-            var f = new LandFixture { FailAnimation = true }; f.World.Globals.HumanPlayers = CivilizationSet.Only(1).With(2);
+            var f = new LandFixture { FailAnimation = true }; f.World.Globals.HumanPlayers = selected ? CivilizationSet.Only(1).With(2) : CivilizationSet.Only(1);
             f.Data.AddUnit(1, 1, 4, f.Step.From);
-            using var op = f.Begin(selection: new(false, selected));
+            using var op = f.Begin();
             var menu = (LandEntryDecision.City)op.Resume()!; Equal(true, menu.Decision is CityMissionDecision.Menu);
             Equal(menu, op.Resume()); Equal(selected ? 1 : 0, f.Animations.Count); Equal(selected ? 1 : 0, op.PresentationFailures.Count);
             Equal(f.Step.From, f.Data.Unit(0).Position);
@@ -130,6 +130,30 @@ public static partial class FoundationSuite
     }
     private static void LandEntryCaravanChildren()
     {
+        foreach (bool foreign in new[] { false, true })
+            foreach (bool humanHost in new[] { false, true })
+            {
+                var entry = new LandFixture(); entry.Data.Unit(0).Type = new(3);
+                int host = foreign ? 2 : 1;
+                entry.Step = entry.Step with { DestinationOwner = host };
+                entry.City.Capture.City.Owner = new((byte)host);
+                entry.World.Map.TileAt(entry.Step.To).Owner = (byte)host;
+                entry.World.Multiplayer.Saved.AutoplayActive = true;
+                entry.World.Multiplayer.LocalHuman = 3;
+                entry.Movement.LocalHuman = false; entry.Movement.Options = new(false, false);
+                entry.Data.AddUnit(1, 1, 4, entry.Step.From);
+                using var operation = entry.Begin();
+                // Human membership is read on execution, regardless of the caller's
+                // prompt/execute/observer state. Autoplay stops the actual caravan child.
+                entry.World.Globals.HumanPlayers = humanHost ? CivilizationSet.Only(host) : default;
+                entry.Complete(operation);
+                bool entered = foreign && humanHost;
+                Equal(entered ? 1 : 0, entry.Animations.Count);
+                Equal(entered ? 0 : 1, entry.Data.Stacks.FirstAt(entry.Step.From));
+                Equal(entry.Step.From, entry.Data.Unit(0).Position);
+                Equal(true, entry.Data.Unit(0).Token.Occupied); Equal((byte)0, entry.Data.Unit(0).MovesUsed);
+                if (entered) Equal(10, entry.Animations.Single().Ticks);
+            }
         var f = new LandFixture(); f.Data.Unit(0).Type = new(3); f.Data.Unit(0).Counter = 255; f.Data.Unit(0).Home = null;
         f.City.Capture.City.Owner = new(1); f.World.Map.TileAt(f.Step.To).Owner = 1;
         f.Step = f.Step with { DestinationOwner = 1 }; f.City.Capture.City.Production = -39;
@@ -140,7 +164,7 @@ public static partial class FoundationSuite
         Equal((short)50, f.City.Capture.City.ShieldBox); Equal(false, f.Data.Unit(0).Token.Occupied);
         f = new([DeliveryCap("land/caravan/delivery")]); f.Data.Unit(0).Type = new(3); f.Data.Unit(0).Counter = 255;
         f.World.Globals.HumanPlayers = CivilizationSet.Only(1).With(2); f.World.Globals.Turn = 200;
-        using var delivery = f.Begin(selection: new(true, false)); f.Complete(delivery);
+        using var delivery = f.Begin(); f.Complete(delivery);
         Equal(true, delivery.Result!.Stopped); Equal(false, f.Data.Unit(0).Token.Occupied); Equal(10, f.Animations.Single().Ticks);
         Equal(1, f.City.Capture.City.RouteCount);
     }

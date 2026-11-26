@@ -23,7 +23,7 @@ public static partial class FoundationSuite
         public RelocationFixture Relocation { get; }
         public ForeignCityFixture City { get; }
         public MovementDispatcher Dispatcher { get; }
-        public MovementDispatchInputs Inputs = new(new(false), new(false, false), 77, 77, "retained city", "Diplomat", "");
+        public MovementDispatchInputs Inputs = new(new(false), 77, 77, "retained city", "Diplomat", "");
         public int Blinks, OffMap;
         public bool FailBlink, FailOffMap;
         public DispatcherFixture(List<Choice>? choices = null, RevelationFixture? data = null, bool retainGrants = false, Func<RevelationFixture, UnitRevelation>? revelation = null)
@@ -204,9 +204,6 @@ public static partial class FoundationSuite
         f.Data.Stacks.Relocate(1, new(30, 20), false);
         using var mission = f.Begin(); Equal(true, mission.Resume() is MovementDecision.Land { Decision: LandEntryDecision.City { Decision: CityMissionDecision.Menu } });
         mission.Resume(new(-1)); f.Complete(mission); Equal(0, mission.Result); Equal((byte)0, f.Data.Unit(0).MovesUsed); Equal(true, f.Data.Unit(0).Flags.Moved);
-        f = new(); f.Data.Stacks.Relocate(0, new(10, 8), false); f.Data.Unit(0).Type = new(47); f.Inputs = f.Inputs with { EntrySelection = null };
-        using var unresolved = f.Begin(); Throws<InvalidOperationException>(() => unresolved.Resume());
-        Equal(true, f.Data.Unit(0).Flags.Moved); Equal(false, f.World.UnitMovementActive); Equal(0, f.Land.City.Reads);
         var parity = CompletionCaptureParity() with { Key = CompletionCaptureParity().Key with { Call = "move/0/finish/capture" } };
         f = new([parity]); f.Data.Stacks.Relocate(0, new(10, 8), false); f.Data.Stacks.Relocate(1, new(30, 20), false); f.Data.Unit(0).Damage = 3;
         using var capture = f.Begin(); Equal(true, capture.Resume() is MovementDecision.Finish { Decision: MovementCompletionDecision.Capture { Decision: CityCaptureDecision.Window } });
