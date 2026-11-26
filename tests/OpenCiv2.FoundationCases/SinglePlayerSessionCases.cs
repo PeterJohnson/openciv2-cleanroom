@@ -157,6 +157,35 @@ public static partial class FoundationSuite
     }
 
     // Retained actual F04 tutorial replies remain private and do not expose the borrowed context between resumes.
+    // F04 cooperative session ownership / U01 host traversal guard. Ordinary work
+    // across commands and retained replies must not consume a lifetime game allowance.
+    private static void SinglePlayerSessionStackSlices()
+    {
+        using var f = new PlaySessionFixture([]);
+        Equal(CommandStatus.Completed, f.Run(SinglePlayerSession.Advance).Status);
+        f.World.Entities.Units.SetEnd(EntityLimits.Units);
+        f.World.UnitStacks.AnimationActive = false;
+        void Scan()
+        {
+            // A full sparse pool makes each absent-tile query consume 2048 steps.
+            for (int i = 0; i < 1800; ++i)
+            { Equal(-1, f.Session.Gameplay.Stacks.FirstAt(new(0, 0))); }
+        }
+        for (int i = 0; i < 3; ++i)
+        {
+            Scan();
+            Equal(CommandStatus.Completed, f.Run(f.UnitRequest(SinglePlayerSession.Select)).Status);
+        }
+        var score = f.Run(SinglePlayerSession.ViewScore);
+        Equal(CommandStatus.AwaitingInteraction, score.Status);
+        Scan();
+        Equal(true, f.Player.Reply(RequiredInteraction(f.Player, score.Correlation.Command), 0).Accepted);
+        Equal(CommandStatus.Completed, f.Drive(score.Correlation.Command).Status);
+        Scan();
+        // Replenishment does not make one uninterrupted traversal unlimited.
+        Throws<StackResourceStop>(Scan);
+    }
+
     private static void SinglePlayerSessionRetainedNotices()
     {
         using var f = new PlaySessionFixture([]); var w = f.World;

@@ -17,12 +17,12 @@ queue. The implementation plan's full M4 exit gates still apply.
 | Group | Current state and remaining scope |
 | --- | --- |
 | F05 generated setup and starts | `SinglePlayerGame.StartGenerated` joins actual W02/F05/V01 setup, placement and compensation to the session. Desktop offers graphical random/custom setup with selected classic text content, custom sizes, advanced rules, names/titles and opponents; preset command-line launch remains available. General classic saves load through actual F06 events/cleanup before F04 resumption. Premade maps now use the same desktop wizard with F05 seed/hint choices and W02 retained-map finalization. New-scenario setup and portrait/style previews remain open. Starting-research reset semantics require clarification; W02 independent-original-target reconciliation remains an explicit evidence gap. |
-| City, civilization and turn economy | `SinglePlayerGameplay`, `SinglePlayerCityTurns`, `SinglePlayerCivilizationTurns` and `GlobalTurn` compose the actual economy, production, research, government, diplomacy and outcome children. Generated human/AI rounds and settled/autosave output run through `SinglePlayerSession`. Full-game and G01/G04–G12 custom-rule/failure qualification remain open; service coverage is not proof of every gameplay combination. |
+| City, civilization and turn economy | `SinglePlayerGameplay`, `SinglePlayerCityTurns`, `SinglePlayerCivilizationTurns` and `GlobalTurn` compose the actual economy, production, research, government, diplomacy and outcome children. Generated human/AI rounds and settled/autosave output run through `SinglePlayerSession`. A generated passive-human/AI game reaches scheduled retirement in 2020; broader full-game and G01/G04–G12 custom-rule/failure qualification remain open; service coverage is not proof of every gameplay combination. |
 | Unit, world and civilization interactions | The generated session uses actual movement, combat, lifecycle, missions, transport, work, contact and event children with retained player decisions. Native controls expose ordinary commands and city windows. Current gameplay display consumers resolve installed/custom civilization names. Complete graphical interaction/report coverage and full-game combinations remain open. |
-| Classic AI | The session's civilization and unit passes use the implemented A01–A08 policies with real children. Generated human/AI runs exercise the joined scheduler. Long/full games, complete snapshots and outstanding integration/failure variants remain required; do not replace policies or infer compatibility from successful short runs. |
-| Outcomes | Score, retirement, history, Hall and spaceship/end-game services are joined to the session. Complete generated human/AI games reaching supported end conditions, with the required reports and failure variants, remain an exit gate. |
+| Classic AI | The session's civilization and unit passes use the implemented A01–A08 policies with real children. Generated human/AI runs exercise the joined scheduler. One 470-round native generated game now reaches scheduled retirement. Other long/full games, complete snapshots and outstanding integration/failure variants remain required; do not replace policies or infer compatibility from successful short runs. |
+| Outcomes | Score, retirement, history, Hall and spaceship/end-game services are joined to the session. A generated human/AI game reaches scheduled retirement with history, score, rating and Hall reports. Other complete outcome paths and required failure variants remain open. |
 | Automation | The authored desktop game hosts player-seat Lua tasks with heap-limited worker processes and recorded input replay. General generated-game automation/replay, expanded bounded queries, shared authored dialogs and the remaining initial-Lua acceptance cases are open. Durable task restoration stays in M5; browser qualification is deferred. |
-| Desktop acceptance | Selected-content flat/cylindrical native input runs cover founding, city information, four human/AI rounds and saving. Graphical generated/premade setup, general save loading and owned-city worker/specialist/production management are integrated; new-scenario setup, remaining panels and complete games remain open. Native integration, generated regression snapshots and structural save checks do not establish original-game equivalence. |
+| Desktop acceptance | Selected-content flat/cylindrical native input runs cover founding, city information, four human/AI rounds and saving. Graphical generated/premade setup, general save loading and owned-city worker/specialist/production management are integrated; a 470-round generated retirement run is verified. New-scenario setup, remaining panels and other complete-game profiles remain open. Native integration, generated regression snapshots and structural save checks do not establish original-game equivalence. |
 
 Continue from the newest increments below and the current source/coverage inventory.
 Keep P07's unnamed multiplayer Foreign Minister option explicitly deferred; do not
@@ -10282,3 +10282,87 @@ contract/evidence gaps and browser/cross-platform deferrals are unchanged.
 | `m4-city-management.json.png` | `51b1bdbc60b32f028210deea203b2b678ada093adbd01fb0ad87b50835b6f85b` |
 | `m4-city-generated.json` | `dfbf9d59fa113e819402be20b6ca853c505ebec39e5a0a499ea4e1ba87f21104` |
 | `m4-load-generated.json.SAV` | `e6ef9459d9ecada03bb0d005ddac17f34f129f95f88e13d462096cbf15134f58` |
+
+
+## Session traversal limits and complete native retirement run
+
+A generated native run exposed a real long-game failure after 229 settled rounds,
+at the AI unit pass in AD 1645. `LocalStacks.FirstAt` exhausted the shared
+five-million-step `StackBudget`; the gameplay graph had retained one budget for
+the entire session. Loading the last classic save with a fresh RNG did not fail
+on the next turn, so it was not treated as an exact replay. A temporary headless
+probe used the actual desktop factory and same input policy, matched the initial
+native save byte for byte, and reproduced the same traversal-budget exception.
+The diagnostic source/log are retained under `build/test-results/`; no original
+executable or reconstructed gameplay source was used.
+
+`SinglePlayerSession` now owns that shared guard and replenishes its step
+allowance on each active cooperative command resume. Nested children still share
+the allowance within the slice. The validation-depth limit and failure on
+uninterrupted excessive work remain intact; the budget is host execution policy,
+not a gameplay value or RNG input. A new shared case consumes more than the old
+lifetime allowance across ordinary commands and a retained score reply, then
+verifies that uninterrupted over-budget traversal still stops.
+
+`run_generated_desktop.py --until-end` now retains each settled classic save and
+all offered prompt/reply data, requires a handled normal outcome, checks the ending
+report sequence and retains the Hall file and ending screenshots. `--rounds`
+bounds a run; hitting that limit cannot pass full-game acceptance. `--resume`
+loads through the graphical F06 launcher with an explicit fresh seed and labels
+its receipt as a resumed segment. Failure receipts preserve the active state,
+completed snapshots, decisions and source/artifact bindings. The initial run's
+failure record predates those added failure-manifest fields; its scope is retained.
+
+The final native run uses selected original-installation text data, seed 99,
+small cylindrical world, Prince difficulty, two classic AI opponents and no
+barbarians. The human policy founds one city, ends turns and selects each prompt's
+default or first offered choice. It reaches **scheduled retirement in AD 2020 after
+470 complete human/AI rounds**, with **477 native input checks**, history, score,
+rating, Hall of Fame and the actual End game choice. The score and Hall screens
+were visually inspected; the final score is 57, rating 3%. The initial save and
+all 229 settled-round saves from the failing run are byte-for-byte equal to the
+fixed run's corresponding files (**230 equal snapshots**).
+
+`check_generated_game.py` verifies the complete new-game receipt, compiled and
+invoked inputs, continuous round boundaries, normal outcome, report sequence,
+Hall/screenshot hashes and every settled save through the real inspection CLI.
+All **471 settled saves** passed the CLI's available structural checks. Nine
+negative receipt checks reject resumed/bounded/incomplete runs, a missing round,
+a failed command, a missing score report, a changed save hash, reordered ending
+reports and a missing Hall-save effect. The checker
+retains the CLI's explicitly unavailable rule-dependent/gameplay checks. Classic
+saves are file snapshots, not serialized RNG or durable continuation snapshots.
+This is implementation integration evidence, not independent original-game
+compatibility or qualification of all outcome/AI/custom-rule paths.
+
+Root/App formatting and verification passed; both Release builds completed with
+zero warnings/errors. Native tests passed **2094/2096**, with the two existing
+platform/audio skips. All **2059 shared groups** passed across **244 families**;
+**1016 compiled inputs** were verified. The 43-project graph, eight identity tests
+and three coverage tests passed. The native game receipt binds **795 compiled
+inputs** and **493 invoked artifacts**. Runs used isolated Xvfb with
+Wayland/session-bus isolation. No Lua source changed. M4 remains in progress:
+expanded automation, remaining controls/panels and broader integration/outcome
+qualification remain open, as do the recorded contract/evidence gaps and
+browser/cross-platform deferrals.
+
+The final late-game resume mode also passed **8 native checks** over the preserved
+round-229 save and four additional rounds. Its fresh RNG and `resumed-segment`
+scope remain explicit; it is not counted as another complete new game.
+
+| Receipt/input under `build/test-results/` | SHA-256 |
+| --- | --- |
+| `m4-stack-native.json` | `a53b2c4bc9f4c724936c51689ea460473bb45ec55b3f8412cff67fcb12dda234` |
+| `m4-stack-identity.json` | `5cdba56ba90fc2cc6c66463a178b6eed69d76adfdd3f8b1cf82f4eb0dc85bfe2` |
+| `m4-complete-game-fixed.json` | `ec9efef0cd8f27044afb9a7444ea8bd00514993bb75173c3b56893775e8c8ff8` |
+| `m4-complete-game-check.json` | `031c51b177563aa04a457d5858d41c9244c054bbdff5e23b5b54df6aa0bcc2c4` |
+| `m4-complete-game-check-negative.json` | `9439144a69d49e2519e7a5338cc41d59b7c24e48963030c2acf871d612888201` |
+| `m4-stack-prefix.json` | `2d4ead83bb8aafba569c6bdf9bd31d433ef8bb2834b546c6e62bdaf2dc0567f1` |
+| `m4-stack-resume.json` | `6f0830d96812dfd60152cc100e9a645c2480627681266497a1704a485991278f` |
+| `m4-complete-game.json.failure.json` | `e3a77c15f1b662b6e272df94fcccf2eed487f905882bda530cfabedbdc747b13` |
+| `m4-stack-budget-original.log` | `40c29501aa525f1a11908a211c083ed0670db3bc9cdb120eac1f868074ff9b09` |
+| `m4-stack-budget-diagnostic.cs` | `4e49bebb2a51cd4d6083306718e6a9085814477633da1969e2d47b30eec9e7dc` |
+| `m4-complete-game-fixed.json.SAV` | `6b24404cc469ee9cbb21b8456a6411e5b65adfff21f09fd4417347e0d3818dca` |
+| `m4-complete-game-fixed.json.HALLFAME.DAT` | `dcf17460f2c7cf36cf789b957ecf3af09a929d833ed1a82e2f0a1037f6f02003` |
+| `m4-complete-game-fixed.json.ending-084.png` | `618f5062653f0852ecabc571a4a5d98067e64474587baf0a77c2da6829f0dd30` |
+| `m4-complete-game-fixed.json.ending-086.png` | `31eaf67477643de2c518986bb72e6b4637e02f21e94e1b38c6ff0acd9122b682` |

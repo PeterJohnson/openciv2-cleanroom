@@ -534,6 +534,13 @@ families have concrete cases, including custom rules and failure variants.
 Any unclosed evidence gap remains scoped and reported rather than hidden by
 successful playthroughs.
 
+Current desktop evidence includes a generated 470-round human/AI game reaching
+scheduled retirement in AD 2020, with native ending reports and 471 structurally
+validated settled saves. The human policy is deliberately passive; this is one
+complete retirement path, not qualification of all AI/outcome/custom-rule paths.
+See the desktop work record for the traversal-budget repair it exposed and the
+remaining integration and automation requirements.
+
 ### Initial Lua automation slice
 
 Owners: the extension API, with P05 player dispatch, W03 query privacy, F04 event

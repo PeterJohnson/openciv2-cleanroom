@@ -22,30 +22,40 @@ def main():
     parser.add_argument('--content', type=Path, required=True)
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--topology', choices=['flat', 'cylindrical'], default='cylindrical')
+    parser.add_argument('--resume', type=Path, help='Diagnose/continue a classic save; this is a resumed segment, not a complete new game')
+    parser.add_argument('--rounds', type=int, help='Maximum human/AI rounds (default: 4, or 1000 with --until-end)')
+    parser.add_argument('--until-end', action='store_true', help='Require a normal game outcome and retain every settled classic save')
     parser.add_argument('--adapter', nargs=argparse.REMAINDER, required=True)
     args = parser.parse_args()
+    args.rounds = args.rounds if args.rounds is not None else 1000 if args.until_end else 4
+    if args.rounds < 1: parser.error('--rounds must be positive')
     args.output.parent.mkdir(parents=True, exist_ok=True)
+    saves = Path(str(args.output) + '.saves')
+    if args.until_end: saves.mkdir(exist_ok=False)
     # Only these selected data files are eligible inputs; never enumerate/capture executables.
     leaves = {'rules.txt', 'labels.txt', 'city.txt', 'citypref.txt', 'game.txt'}
     def selected_content():
         return {str(path.resolve()): identity.sha(path) for path in args.content.iterdir()
                 if path.is_file() and path.name.lower() in leaves}
     content = selected_content()
+    save_inputs = {str(args.resume.resolve()): identity.sha(args.resume)} if args.resume else {}
     artifacts = {str(path.resolve()): identity.sha(path) for path in Path(args.adapter[-1]).resolve().parent.rglob('*')
                  if path.is_file() and path.suffix != '.pdb'}
     reporting = {str(path.relative_to(identity.ROOT)): identity.sha(path) for path in
                  (identity.ROOT / 'tools/dotnet').glob('*.py')}
-    checks = []
+    checks = []; decisions = []; ended = False
     with tempfile.TemporaryDirectory(prefix='oc2-generated-input-') as directory, open(str(args.output) + '.log', 'w') as log:
         root = Path(directory); snapshot = root / 'state.json'
-        command = [*args.adapter, '--game', 'generated', '--classic-content', str(args.content.resolve()),
-                   '--seed', '99', '--world-size', '0', '--opponents', '2', '--barbarians', '0',
-                   '--topology', args.topology, '--storage-directory', str(root / 'storage'),
-                   '--observe', str(snapshot), '--renderer-settings', str(root / 'renderer.json')]
+        command = [*args.adapter, *([] if args.resume else ['--game', 'generated', '--classic-content', str(args.content.resolve()),
+                   '--seed', '99', '--world-size', '0', '--opponents', '2', '--barbarians', '0', '--topology', args.topology]),
+                   '--storage-directory', str(root / 'storage'), '--observe', str(snapshot), '--renderer-settings', str(root / 'renderer.json')]
+        save_path = root / 'storage' / ('Loaded.SAV' if args.resume else 'Generated.SAV')
         process = subprocess.Popen(command, stdout=log, stderr=subprocess.STDOUT)
-        driver = X11()
+        driver = X11(); window = None
         try:
-            def read(): return json.loads(snapshot.read_text()) if snapshot.exists() else {}
+            def read():
+                try: return json.loads(snapshot.read_text())
+                except (FileNotFoundError, json.JSONDecodeError): return {}
 
             def wait(test, seconds=45):
                 deadline = time.monotonic() + seconds
@@ -56,24 +66,28 @@ def main():
                     time.sleep(.03)
                 raise RuntimeError('Generated desktop timeout: ' + json.dumps(read()))
 
-            state = wait(lambda s: (s.get('play') or {}).get('CanAct') and s.get('mapDrawn'))
-            if not state['play']['Civilization'] or not state['play']['RulerTitle']:
-                raise RuntimeError('Installed civilization names were not resolved')
-            checks.append({'name': 'generated-human-entry', 'state': state})
+            state = wait(lambda s: s.get('kind') == 'new-game-setup' if args.resume
+                         else (s.get('play') or {}).get('CanAct') and s.get('mapDrawn'))
             window = driver.window_for(process.pid)
             if window is None: raise RuntimeError('No owned desktop window')
             driver.wait_placement(window)
             subprocess.run(['import', '-window', str(window), str(args.output) + '.map.png'], check=True, timeout=10)
 
             def click(name):
-                state = wait(lambda s: (s.get('controls', {}).get(name) or {}).get('enabled'))
+                previous = None; since = time.monotonic()
+                def stable(state):
+                    nonlocal previous, since
+                    box = state.get('controls', {}).get(name)
+                    if box != previous: previous = box; since = time.monotonic()
+                    return box and box.get('enabled') and box['height'] > 0 and time.monotonic() - since > .12
+                state = wait(stable)
                 driver.click(window, state['controls'][name])
 
             def type_text(text):
                 for char in text:
                     if char == ':': driver.chord('Shift_L', 'semicolon')
                     elif char.isupper(): driver.chord('Shift_L', char.lower())
-                    else: driver.key({' ': 'space', '.': 'period', '=': 'equal', '-': 'minus'}.get(char, char))
+                    else: driver.key({' ': 'space', '.': 'period', '=': 'equal', '-': 'minus', '/': 'slash', '_': 'underscore'}.get(char, char))
 
             def enter(box, value):
                 driver.click(window, box); driver.chord('Control_L', 'a'); type_text(value)
@@ -92,43 +106,99 @@ def main():
                 if prompt is None: raise RuntimeError('Missing decision')
                 selected = value if value is not None else prompt.get('DefaultChoice')
                 if selected is None: selected = prompt['Choices'][0]
-                driver.click(window, state['choices'][str(selected)])
+                interaction = state['command']['Interaction']['Id']
+                current = wait(lambda s: ((s.get('command') or {}).get('Interaction') or {}).get('Id') == interaction
+                               and (s.get('choices', {}).get(str(selected)) or {}).get('height', 0) > 0)
+                decisions.append({'turn': state['play']['Turn'], 'interaction': interaction, 'spec': prompt, 'reply': selected})
+                if args.until_end and prompt['Prompt'].startswith(('Scheduled retirement', 'Civilization score', 'Hall of Fame')):
+                    capture = Path(str(args.output) + f'.ending-{len(decisions):03d}.png')
+                    time.sleep(.15)
+                    subprocess.run(['import', '-window', str(window), str(capture)], check=True, timeout=10)
+                    decisions[-1]['capture'] = {'path': str(capture), 'sha256': identity.sha(capture)}
 
-            click('console')
-            state = wait(lambda s: s.get('controls', {}).get('input') is not None)
-            settler = next(unit['Unit'] for unit in state['play']['Units'] if unit['Unit']['Type']['Value'] == 0)
-            send(f"city.found unit={settler['Slot']['Value']}:{settler['Token']['Value']}")
-            state = wait(lambda s: spec(s) and spec(s).get('TextInput')
-                         and (s.get('textInput') or {}).get('width', 0) > 0)
-            enter(state['textInput'], 'Native City')
-            reply(state, spec(state)['TextInput']['SubmitChoice'])
-            state = wait(lambda s: spec(s) and spec(s).get('CityReport')
-                         and (s.get('choices', {}).get('0') or {}).get('width', 0) > 0)
-            if spec(state)['CityReport']['Name'] != 'Native City': raise RuntimeError('Founding name was not retained')
-            checks.append({'name': 'retained-city-information', 'state': state})
-            subprocess.run(['import', '-window', str(window), str(args.output) + '.png'], check=True, timeout=10)
-            reply(state, 0)
-            state = wait(lambda s: (s.get('play') or {}).get('CanAct'))
-            city = state['cities']['Records'][0]
-            send(f"city.prepare city={city['Slot']['Value']}:{city['Token']['Value']}")
-            state = wait(lambda s: s.get('city') and (s.get('play') or {}).get('CanAct'))
-            checks.append({'name': 'explicit-city-preparation', 'state': state})
-            for turn in range(4):
+                driver.click(window, current['choices'][str(selected)])
+                wait(lambda s: ((s.get('command') or {}).get('Interaction') or {}).get('Id') != interaction)
+
+            if args.resume:
+                for name, value in [('directory', str(args.content.resolve())), ('load-path', str(args.resume.resolve())), ('seed', '99')]:
+                    enter(read()['controls'][name], value)
+                click('load')
+                state = wait(lambda s: (s.get('play') or {}).get('CanAct') and s.get('mapDrawn'))
+                checks.append({'name': 'resumed-human-entry', 'state': state})
+                click('console'); wait(lambda s: s.get('controls', {}).get('input') is not None)
+            else:
+                if not state['play']['Civilization'] or not state['play']['RulerTitle']:
+                    raise RuntimeError('Installed civilization names were not resolved')
+                checks.append({'name': 'generated-human-entry', 'state': state})
+                click('console')
+                state = wait(lambda s: s.get('controls', {}).get('input') is not None)
+                settler = next(unit['Unit'] for unit in state['play']['Units'] if unit['Unit']['Type']['Value'] == 0)
+                send(f"city.found unit={settler['Slot']['Value']}:{settler['Token']['Value']}")
+                state = wait(lambda s: spec(s) and spec(s).get('TextInput')
+                             and (s.get('textInput') or {}).get('width', 0) > 0)
+                enter(state['textInput'], 'Native City')
+                reply(state, spec(state)['TextInput']['SubmitChoice'])
+                state = wait(lambda s: spec(s) and spec(s).get('CityReport')
+                             and (s.get('choices', {}).get('0') or {}).get('width', 0) > 0)
+                if spec(state)['CityReport']['Name'] != 'Native City': raise RuntimeError('Founding name was not retained')
+                checks.append({'name': 'retained-city-information', 'state': state})
+                subprocess.run(['import', '-window', str(window), str(args.output) + '.png'], check=True, timeout=10)
+                reply(state, 0)
+                state = wait(lambda s: (s.get('play') or {}).get('CanAct'))
+            if state['cities']['Records']:
+                city = state['cities']['Records'][0]
+                send(f"city.prepare city={city['Slot']['Value']}:{city['Token']['Value']}")
+                state = wait(lambda s: s.get('city') and (s.get('play') or {}).get('CanAct'))
+                checks.append({'name': 'explicit-city-preparation', 'state': state})
+            def save_turn(label):
+                click('save'); wait(lambda s: s.get('message', '').startswith('Saved to '))
+                path = save_path
+                target = saves / (label + '.SAV'); target.write_bytes(path.read_bytes())
+                return {'path': str(target), 'sha256': identity.sha(target), 'bytes': target.stat().st_size}
+
+            if args.until_end:
+                checks.append({'name': 'initial-settled-save', **save_turn('initial')})
+                click('console')
+            for turn in range(args.rounds):
                 before = read()['play']['CompletedRounds']
-                send('turn.end')
-                deadline = time.monotonic() + 60
+                if args.until_end:
+                    previous = command_id(read()); click('end')
+                    wait(lambda s: command_id(s) != previous)
+                else: send('turn.end')
+                deadline = time.monotonic() + 120
                 while time.monotonic() < deadline:
+                    if process.poll() is not None: raise RuntimeError('Desktop exited during round')
                     state = read()
-                    if (state.get('command') or {}).get('Status') == 5 or state['play']['Stopped']:
-                        raise RuntimeError('Generated game failed: ' + json.dumps(state))
+                    if (state.get('command') or {}).get('Status') == 5:
+                        raise RuntimeError('Generated game command failed: ' + str(state.get('message')))
+                    if state['play']['Stopped']:
+                        handled = any(e['Name'] == 'game.outcome.handled' for e in state['command'].get('Committed', []))
+                        if not args.until_end or not handled: raise RuntimeError('Game stopped without a handled normal outcome')
+                        ended = True; break
                     if state['play']['CanAct'] and state['play']['CompletedRounds'] > before: break
                     if spec(state): reply(state)
-                    time.sleep(.1)
+                    time.sleep(.03)
                 else: raise RuntimeError('Generated round did not complete')
-                checks.append({'name': f'human-ai-round-{turn + 1}', 'state': state})
+                check = {'name': f'human-ai-round-{turn + 1}', 'state': state}
+                if args.until_end: check['save'] = save_turn(f'round-{turn + 1:04d}')
+                checks.append(check)
+                if args.until_end:
+                    Path(str(args.output) + '.progress.json').write_text(json.dumps({'checks': checks, 'decisions': decisions}, indent=2) + '\n')
+                    if (turn + 1) % 25 == 0 or ended:
+                        print(f"Completed {turn + 1} human/AI rounds; year {state['play']['Year']}; ended={ended}", flush=True)
+                if ended: break
+            if args.until_end and not ended: raise RuntimeError('Round limit reached before a supported outcome')
+            if args.until_end and not args.resume:
+                headings = [d['spec']['Prompt'].split('\n')[0] for d in decisions]
+                for required in ('Power history', 'Civilization score', 'Civilization rating', 'Hall of Fame'):
+                    if required not in headings: raise RuntimeError('Missing ending report: ' + required)
+                hall = root / 'storage' / 'HALLFAME.DAT'
+                retained_hall = Path(str(args.output) + '.HALLFAME.DAT'); retained_hall.write_bytes(hall.read_bytes())
+                checks.append({'name': 'normal-ending-reports', 'headings': headings[-6:], 'hallSha256': identity.sha(retained_hall), 'state': read()})
+
             click('save')
             state = wait(lambda s: s.get('message', '').startswith('Saved to '))
-            saved = root / 'storage' / 'Generated.SAV'
+            saved = save_path
             if not saved.is_file() or saved.stat().st_size < 1000: raise RuntimeError('No actual classic save')
             checks.append({'name': 'settled-classic-save', 'sha256': identity.sha(saved), 'bytes': saved.stat().st_size})
             Path(str(args.output) + '.SAV').write_bytes(saved.read_bytes())
@@ -137,17 +207,25 @@ def main():
             driver.close_window(window)
             if process.wait(timeout=10) != 0: raise RuntimeError('Desktop did not close cleanly')
             checks.append({'name': 'native-close', 'exitCode': 0})
-            if selected_content() != content:
+            if selected_content() != content or any(identity.sha(Path(p)) != h for p, h in save_inputs.items()):
                 raise RuntimeError('Selected content changed during run')
             if any(identity.sha(Path(path)) != digest for path, digest in artifacts.items()) or any(
                     identity.sha(identity.ROOT / path) != digest for path, digest in reporting.items()):
                 raise RuntimeError('Invoked artifacts or reporting sources changed during run')
             report = {'format': 'openciv2-generated-desktop/1', 'topology': args.topology, 'checks': checks,
                       'identity': build, 'compiledSources': compiled, 'contentInputs': content,
+                      'saveInputs': save_inputs, 'scope': 'resumed-segment' if args.resume else 'new-game', 'maximumRounds': args.rounds, 'requireOutcome': args.until_end, 'ended': ended, 'decisions': decisions,
                       'selectedContentLeaves': sorted(leaves), 'command': command,
                       'reportingSources': reporting, 'invokedArtifacts': artifacts}
             args.output.write_text(json.dumps(report, indent=2) + '\n')
             print(f'{len(checks)} generated desktop input checks passed ({args.topology}).')
+        except BaseException:
+            Path(str(args.output) + '.failure.json').write_text(json.dumps({'state': read(), 'checks': checks, 'decisions': decisions,
+                'identity': json.loads(Path(str(snapshot) + '.identity.json').read_text()) if Path(str(snapshot) + '.identity.json').exists() else None,
+                'contentInputs': content, 'saveInputs': save_inputs, 'command': command, 'reportingSources': reporting, 'invokedArtifacts': artifacts}, indent=2) + '\n')
+            if process.poll() is None and window is not None:
+                subprocess.run(['import', '-window', str(window), str(args.output) + '.failure.png'], timeout=10)
+            raise
         finally:
             if process.poll() is None: process.terminate(); process.wait(timeout=10)
             driver.close()

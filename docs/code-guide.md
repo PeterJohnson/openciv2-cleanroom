@@ -323,6 +323,11 @@ fatal round failure. Setup/load, additional commands and desktop view wiring
 remain outer-host work; the existing Alder Valley profile is unchanged.
 The local command lane is independent of the authored projection flag, so the
 general session does not publish Alder Valley-specific choices or calculations.
+The session owns a shared U01 traversal guard and replenishes its step allowance
+at each active command resume. Nested gameplay children share the slice allowance;
+long games do not consume a lifetime budget. Validation-depth and uninterrupted
+traversal limits remain enforced. The guard is host execution policy, not saved
+gameplay state or a new RNG/game-rule input.
 
 `SinglePlayerGame.StartGenerated` is the outer owner for actual F05/W02/V01 setup
 and the complete shared session. It creates a fresh runtime from selected

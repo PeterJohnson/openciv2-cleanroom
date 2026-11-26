@@ -29,6 +29,8 @@ public sealed record SinglePlayerSessionPresentation(SinglePlayerGameplayPresent
 public sealed partial class SinglePlayerSession : IDisposable
 {
     public const string Advance = "turn.advance", EndTurn = "turn.end", Select = "unit.select";
+    private const ulong StackStepsPerSlice = 5_000_000;
+    private readonly StackBudget stackBudget = new(StackStepsPerSlice, 64);
     private readonly SessionRuntime runtime;
     private readonly SinglePlayerSessionPresentation presentation;
     private readonly SinglePlayerRoundHost rounds;
@@ -67,7 +69,7 @@ public sealed partial class SinglePlayerSession : IDisposable
         this.runtime = runtime;
         this.initialize = initialize;
         presentation = present(Current);
-        Gameplay = new(world, process, random, content, presentation.Gameplay.Effects, call + "/gameplay");
+        Gameplay = new(world, process, random, content, presentation.Gameplay.Effects, call + "/gameplay", stackBudget);
         Units = new(world, process, random, Gameplay, content.Values.Calendar, ransomText, presentation.Units.Effects);
         Cities = new(world, process, random, Gameplay, content.Values, content.FoodName, presentation.Cities.Effects);
         Civilization = new(world, process, random, Gameplay, Cities, content.Values,
@@ -229,6 +231,9 @@ public sealed partial class SinglePlayerSession : IDisposable
             host.current = context;
             try
             {
+                // This is a host execution guard, not a finite allowance for the game's
+                // lifetime. Retained children share the guard within each cooperative slice.
+                host.stackBudget.Steps = StackStepsPerSlice;
                 if (child is null)
                 {
                     if (input.Kind is OperationInputKind.Cancel or OperationInputKind.Timeout)

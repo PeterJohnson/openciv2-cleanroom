@@ -56,9 +56,35 @@ actual generated flat/cylindrical games, names and founds a city through retaine
 dialogs, prepares city information, completes four human/AI rounds, saves and
 closes the native window. It binds compiled sources, artifacts, reporting tools
 and selected content in its receipt, and captures the starting map/city dialog.
+With `--until-end`, the same driver requires a normal handled outcome, records
+all prompt specifications/replies, and retains the initial save plus every settled
+round under `<output>.saves/`. `--rounds` sets the guard (default 1000 with this
+mode, otherwise four). It preserves a progress receipt and, on failure, the last
+observation, decisions and screenshot. The human policy founds one city and then
+ends turns, choosing each prompt's declared default or first offered choice;
+this exercises the ordinary engine without supplying gameplay children or
+shortening the calendar. A reached round limit is a failure, not a completed game.
+Classic saves are settled file snapshots, not serialized RNG or continuation state.
+`--resume SAVE` loads a chosen checkpoint through the graphical launcher with an
+explicit fresh seed. Its receipt labels it a resumed segment; passing that segment
+does not establish a complete new game or replay of the original RNG stream.
+After a complete new-game run, verify the source/artifact bindings, continuous
+round snapshots, ending reports, Hall file, screenshot/save hashes and all settled
+saves through the real CLI:
+
+```sh
+python3 tools/dotnet/check_generated_game.py build/test-results/full-game.json \
+  --output build/test-results/full-game-check.json \
+  --adapter dotnet src/OpenCiv2.Cli/bin/Release/net11.0/oc2.dll
+```
+
+The checker retains the CLI's unavailable rule-dependent/gameplay checks; structural
+success is not an original-game compatibility claim.
+
 The generated save also admits the CLI's available structural validation; this
-does not establish gameplay compatibility. These bounded integration checks
-leave complete outcomes, general load, full controls and automation open.
+does not establish gameplay compatibility. The default bounded checks do not
+establish complete outcomes. The desktop work record separately records the completed generated retirement run; other outcome
+paths, full controls and automation remain open.
 
 `run_setup_desktop.py` drives the default graphical launcher through selected-content
 failure/retry, invalid custom size and Back, player Back, retained custom names and

@@ -6904,7 +6904,8 @@
         "F04.single-player-session-admission-recheck",
         "F04.single-player-session-commands-rounds",
         "F04.single-player-session-failure-stop",
-        "F04.single-player-session-retained-notices"
+        "F04.single-player-session-retained-notices",
+        "F04.single-player-session-stack-slices"
       ]
     },
     {

@@ -251,7 +251,8 @@ General desktop binding and complete generated games remain open.
 The `single-player-session` family covers [shared session ownership](../../src/OpenCiv2.Session/SinglePlayerSession.cs)
 and actual player commands over the complete gameplay service graph. Tests cover
 retained private decisions, multiple rounds, execution-time admission, context
-lifetimes and failed autosave prefixes. See
+lifetimes, failed autosave prefixes, and U01 budget replenishment across commands
+and retained replies while preserving uninterrupted traversal limits. See
 [SinglePlayerSessionCases.cs](../../tests/OpenCiv2.FoundationCases/SinglePlayerSessionCases.cs).
 Additional commands, general desktop wiring and generated-game acceptance remain open.
 
