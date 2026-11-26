@@ -357,6 +357,15 @@ across private decisions. A02 advice is an explicit mutating operation; polling
 does not repeat it. Automation uses the selected content's city preferences and
 the actual chooser. City commands share the player-command outcome tail.
 
+The same command owner uses `PlayerCityAssignments` for C02 resource-tile and
+citizen actions, with actual cached/full C03 calculation. `city.rename` applies
+an accepted logical name and recalculates. `city.prepare` explicitly prepares
+economy and tile yields, saves the production snapshot and publishes an immutable
+`CityManagementReport`. `IPlayerClient.ObserveCity` reads it without recalculation
+and checks the current identity and owner. Every published gameplay change and
+client-session end invalidates prepared reports. Desktop views consume these
+facts; they do not use the authored profile's one-city worker projection.
+
 `BuildingMaintenance` owns C08's quote and ordered payment/forced-loss pass.
 The desktop city turn calls it through `CityHumanMaintenance` after research and
 actual pollution/meltdown. The wrapper tests the captured owner's current human

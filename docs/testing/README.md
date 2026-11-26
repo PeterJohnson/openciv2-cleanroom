@@ -101,8 +101,16 @@ Shared city-production cases cover full eligibility lists, retained switch stock
 and counters, private confirmation/cancellation, purchases followed by actual
 human upkeep, sale refusals, explicit A02 advice and all automation modes. They
 also exercise ownership/token admission, queued ownership changes, insufficient
-funds and a presentation failure after committed payment. Desktop city windows,
-worker commands and generated-game acceptance remain open.
+funds and a presentation failure after committed payment. Desktop city windows
+and generated-game acceptance remain open.
+
+Shared city-management cases now cover C02 worker removal/restoration and default
+allocation, hostile/allied availability, actual specialist cycling and the size
+and implicit-slot limits. P06 cases verify explicit C03/yield preparation,
+immutable private reports, invalidation on published gameplay, hidden tile yields,
+identity/owner admission, Unicode names, retained rename on calculation failure
+and revoked-session reads. Desktop city-view binding and generated games remain
+open. Reads and painting must never rerun preparation.
 
 P07 embassy cases execute actual A08 appraisal, preserving directed stored
 attitudes, nuclear/incident/mercenary effects, aggression-counter boundaries,

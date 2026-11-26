@@ -9,6 +9,7 @@ public sealed partial class SinglePlayerSession
     public const string Production = "city.production", ChooseProduction = "city.production.choose",
         ProductionAdvice = "city.production.advice", AutomateProduction = "city.production.automate",
         Buy = "city.buy", Sell = "city.sell";
+    public const string Worker = "city.worker", Citizen = "city.citizen", RenameCity = "city.rename", PrepareCity = "city.prepare";
 
     private void RegisterCityCommands(Func<int, ParticipantId> recipient, HallOfFame hall, WonderBuildRestrictions? restrictions)
     {
@@ -18,6 +19,58 @@ public sealed partial class SinglePlayerSession
         Register(Sell, "Confirm selling an owned city improvement.", PlayerProductionAction.Sell, "improvement");
         Register(ProductionAdvice, "Prepare actual military/domestic production advice, including its gameplay effects.", PlayerProductionAction.Advice);
         Register(AutomateProduction, "Automate production: mode 0 all, 1 units, 2 improvements.", PlayerProductionAction.Automate, "mode");
+
+        var working = new CityWorking(runtime.World, runtime.Process.Rules.Definitions, Gameplay.Stacks);
+        var assignment = new PlayerCityAssignments(runtime.World, working, Gameplay.Economy);
+        RegisterAction(Worker, "Toggle a resource tile (0–19); 20 requests default worker placement.", [new("tile")],
+            (context, request) => Assignment(context, CityArgument(request), assignment.Tile(CityArgument(request).Slot, Number(request, "tile"))));
+        RegisterAction(Citizen, "Cycle the specialist at a citizen index after the ordinary worker prefix.", [new("citizen")],
+            (context, request) => Assignment(context, CityArgument(request), assignment.Citizen(CityArgument(request).Slot, Number(request, "citizen"))));
+        RegisterAction(RenameCity, "Apply an accepted city name.", [new("name", ValueKind.Text)], (context, request) =>
+        {
+            string name = ((CommandValue.Text)CommandDescriptor.Value(request.Arguments, "name")).Value;
+            if (string.IsNullOrWhiteSpace(name) || name.Any(char.IsControl))
+            { return new(CommandStatus.Failed, Code: "invalid_city_name"); }
+            var target = CityArgument(request);
+            runtime.World.Entities.Cities.At(target.Slot).Name = name;
+            Gameplay.Economy.Calculate(target.Slot);
+            return CityResult(context, target, "city.renamed");
+        });
+        RegisterAction(PrepareCity, "Explicitly calculate and publish owned-city information for read-only display.", [], (context, request) =>
+        {
+            var target = CityArgument(request);
+            var report = CityInformation.Prepare(context.World, context.Process.Rules.Definitions, Gameplay, target.Slot);
+            var result = CityResult(context, target, "city.prepared");
+            runtime.PublishCityReport(report);
+            return result;
+        }, outcome: false);
+
+        void RegisterAction(string name, string help, ValueSchema[] arguments,
+            Func<OperationContext, CommandRequest, OperationStep> execute, bool outcome = true) =>
+            runtime.RegisterCommand(new(new(1, name, help, AccessClass.Player,
+                new([new("city", ValueKind.City), .. arguments]), new([new("city", ValueKind.City)])),
+                (actor, request, _) => new(CityAdmission(actor, request)), request => new Scoped(this,
+                    context => CityAdmission(context.Actor, request), context =>
+                    {
+                        var action = Immediate(() => execute(context, request));
+                        return outcome ? new PlayerActionTail(action, hall, Reports) : action;
+                    }, true)));
+
+        OperationStep Assignment(OperationContext context, CityTarget target, CityAssignmentResult result)
+        {
+            if (result == CityAssignmentResult.CityTooSmall)
+            { context.Notify?.Invoke(context.Actor.Civilization, "The city must reach size 5 before entertainers can become tax collectors or scientists."); }
+            if (result == CityAssignmentResult.Changed)
+            { return CityResult(context, target, "city.workers"); }
+            context.Publish();
+            return new(CommandStatus.Failed, Code: result switch
+            {
+                CityAssignmentResult.NotControlled => "city_not_available",
+                CityAssignmentResult.NotSpecialist => "citizen_not_specialist",
+                CityAssignmentResult.CityTooSmall => "city_too_small",
+                _ => "worker_not_available"
+            });
+        }
 
         void Register(string name, string help, PlayerProductionAction action, string? argument = null)
         {
@@ -31,6 +84,12 @@ public sealed partial class SinglePlayerSession
                     context => Check(context.Actor, request), _ => new PlayerActionTail(new PlayerProductionOperation(Gameplay,
                         CityArgument(request), action, argument is null ? 0 : Number(request, argument), recipient, restrictions), hall, Reports), true)));
         }
+    }
+    private static OperationStep CityResult(OperationContext context, CityTarget target, string effect)
+    {
+        var values = new OwnedList<NamedValue>([new("city", new CommandValue.City(target))]);
+        context.Effect(effect, values);
+        return new(Result: values);
     }
     private static CityTarget CityArgument(CommandRequest request) =>
         ((CommandValue.City)CommandDescriptor.Value(request.Arguments, "city")).Value;

@@ -221,6 +221,7 @@ public sealed partial class SessionRuntime : IDisposable
         state.Ready.Clear();
         state.Received.Clear();
         state.Notices.Clear();
+        state.CityReports.Clear();
         state.Active = false;
     }
 

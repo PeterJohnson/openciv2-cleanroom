@@ -40,6 +40,10 @@ public interface IPlayerClient
     /// <summary>Returns the observer's status and city-window data in a supported local game.</summary>
     LocalPlayObservation? ObserveLocalPlay() => null;
 
+    /// <summary>Reads explicitly prepared owned-city information. Returns null after any published
+    /// game change until city.prepare prepares the current revision again.</summary>
+    PreparedCityReport? ObserveCity(CityTarget city) => null;
+
     /// <summary>Returns this observer's recent informational notices without consuming another controller's view.</summary>
     PlayerNotices? ObserveNotices() => null;
 

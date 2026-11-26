@@ -7006,7 +7006,7 @@
       "id": "session-city-production",
       "contract": "C06 player selection, purchase, sale, switch snapshots and A02 advice/automation; P05 owned-city command scope",
       "publicSurface": "SinglePlayerSession city production commands and PlayerProductionOperation",
-      "review": "Owned-city commands use actual shared economy, eligibility, transactions and A02 chooser. Selection retains opening stock across private switching confirmation; purchases fill shields without creating an item until actual city upkeep; sale and refusal effects preserve their ordering. Advice executes once per preparation and automation keeps human control. Private replies, cancellation, stale identity, queued ownership changes, insufficient funds, selected semantic scenario restrictions and effect-failure payment prefixes are covered. General desktop city windows, worker commands, generated games and full M4 acceptance remain open. Browser/cross-platform execution is deferred.",
+      "review": "Owned-city commands use actual shared economy, eligibility, transactions and A02 chooser. Selection retains opening stock across private switching confirmation; purchases fill shields without creating an item until actual city upkeep; sale and refusal effects preserve their ordering. Advice executes once per preparation and automation keeps human control. Private replies, cancellation, stale identity, queued ownership changes, insufficient funds, selected semantic scenario restrictions and effect-failure payment prefixes are covered. Worker commands and prepared city information are covered by session-city-management; desktop windows, generated games and full M4 acceptance remain open. Browser/cross-platform execution is deferred.",
       "status": "partial",
       "sources": [
         "src/OpenCiv2.Core/City/PlayerProduction.cs",
@@ -7027,6 +7027,36 @@
         "C06.session-production-selection",
         "C06.session-purchase-turn",
         "C06.session-sale"
+      ]
+    },
+    {
+      "id": "session-city-management",
+      "contract": "C02 manual resource/citizen actions; C03 full economy; P06 explicit preparation, city information, rename and privacy",
+      "publicSurface": "PlayerCityAssignments, SinglePlayerSession.Worker/Citizen/RenameCity/PrepareCity, IPlayerClient.ObserveCity and CityManagementReport",
+      "review": "Real C02/C03 worker allocation and specialist changes run through shared-session city identity and phase admission. Explicit preparation calculates current economy and tile yields, snapshots production, and publishes immutable owner-scoped information. Reads do not calculate, select production or consume random choices; published gameplay invalidates the report. Shared cases cover worker reset/restore, hostile/allied availability, specialist cycling and size/implicit-slot boundaries, required recalculation, report privacy and immutable reads, home-linked foreign support, Trade-gated supply/demand, stale identities, Unicode rename, committed rename after calculation failure and client-session revocation. Desktop window binding, generated games, full M4 integration and initial Lua observation expansion remain open; browser/cross-platform execution is deferred.",
+      "status": "partial",
+      "sources": [
+        "src/OpenCiv2.Contracts/CityManagementReport.cs",
+        "src/OpenCiv2.Contracts/Clients.cs",
+        "src/OpenCiv2.Core/City/CityWorking.Tiles.cs",
+        "src/OpenCiv2.Core/City/PlayerCityAssignments.cs",
+        "src/OpenCiv2.Session/CityInformation.cs",
+        "src/OpenCiv2.Session/CityReportPublication.cs",
+        "src/OpenCiv2.Session/RuntimeState.cs",
+        "src/OpenCiv2.Session/SessionRuntime.cs",
+        "src/OpenCiv2.Session/SinglePlayerSession.Cities.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.FoundationCases/SessionCityManagementCases.cs"
+      ],
+      "sharedGroups": [
+        "C02.session-city-blockers",
+        "C02.session-city-specialist-boundaries",
+        "C02.session-city-specialists",
+        "C02.session-city-workers",
+        "P06.session-city-admission-rename",
+        "P06.session-city-failure-lifetime",
+        "P06.session-city-information"
       ]
     }
   ]

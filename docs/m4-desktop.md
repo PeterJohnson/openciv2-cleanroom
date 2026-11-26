@@ -9434,3 +9434,50 @@ changed; browser and cross-platform execution remain deferred.
 | --- | --- |
 | `m4-session-production-native.json` | `eabe96ab13b622a0ed1ba0e7813cc8ce4f2ff795c1f372cf64b2e7f5bce9fef3` |
 | `m4-session-production-identity.json` | `0b81944967f40c742692ead32b455349b90e373069cfbbeae8e9bd8c13d39e28` |
+
+## Add city management and explicit city information
+
+The shared session now binds C02 resource-tile and citizen actions to actual
+cached/full C03 calculation. Removing a worker creates a specialist; center clicks
+and available-tile clicks without specialists request default allocation. Citizen
+actions retain the size-five gate, specialist cycle and implicit entertainer
+positions beyond the sixteen explicit slots. Accepted city rename preserves
+logical Unicode text and its mutation if a subsequent calculation fails.
+
+`city.prepare` performs required full calculation and C02 tile-yield preparation,
+saves the production snapshot and publishes immutable `CityManagementReport`
+facts. Reports include resources, moods/specialists, stocks and production,
+facilities/upkeep/wonders, visible resource tiles, present/supporting units and
+trade routes and tax rates. Ordinary foreign visitors expose no target identity
+or private unit details; unknown tile yields are absent. P06 support membership
+retains foreign units whose home is the owned city, including the required
+support location/action identity. Supply and demand require Trade knowledge.
+`IPlayerClient.ObserveCity` rechecks identity and ownership without running
+calculations. Published gameplay and client-session end invalidate
+the report, requiring explicit preparation before displaying current information.
+
+Seven shared groups exercise actual worker allocation, blockers/allies,
+specialist cycles/limits, exact economic changes, immutable private report reads,
+pollution/job preparation effects, hidden tile/unit facts, stale targets, Unicode
+rename, committed mutation on calculation failure and session revocation. The
+runtime's ordinary command/outcome publication remains shared; preparation avoids
+an unrelated outcome tail so its final published report remains available.
+
+Desktop city-window/view binding, remaining civilization/report commands,
+general phase observations/replay, generated setup/load, complete human/AI games,
+full M4 acceptance families and initial Lua extensions remain open. P07's Foreign
+Minister option mapping remains deferred, as do browser and cross-platform work.
+M4 remains active. These are specification-derived checks, not original-game
+comparison evidence.
+
+Root/App formatting and verification passed. Both Release builds completed with
+zero warnings/errors. Native tests passed **2030/2032**, with the two existing
+platform/audio skips. All **1995 shared groups** passed across **233 coverage
+families**; compiled identity verified **988 inputs**. The 43-project graph,
+eight identity tests and three coverage tests passed. No Lua or widget behavior
+changed; browser and cross-platform execution remain deferred.
+
+| Receipt under `build/test-results/` | SHA-256 |
+| --- | --- |
+| `m4-city-management-native.json` | `9d14462cb260ce521bec6dc92076f1a4baba9511db2ba80f9611ac822439677c` |
+| `m4-city-management-identity.json` | `b79e500ec2d5e03b9de9242c8540e488a570d1df1dca75005f4d93e0cf870a27` |

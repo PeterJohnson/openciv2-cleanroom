@@ -12,6 +12,12 @@ public sealed partial class CityWorking(GameState world, RuleTables rules, Stack
     private CityCalculationWorkspace Work => world.Calculation;
     private MapPoint Point(CitySlot city, int index) => MapNeighborhoods.Offset(world.Map.Geometry,
         world.Entities.Cities.At(city).Position, MapNeighborhoods.Radius[index], world.Globals.Rules.FlatWorld);
+    public MapPoint TilePosition(CitySlot city, int index)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(index);
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(index, MapNeighborhoods.Radius.Length);
+        return Point(city, index);
+    }
     private bool Has(CitySlot city, int facility) => BuildingQueries.HasBuilding(world, city, facility);
     private bool Wonder(CitySlot city, int wonder) => BuildingQueries.ActiveCity(world, rules, wonder) == city.Value;
     private bool Knows(int owner, int advance) => CivilizationKnowledge.KnowsAdvance(world.Civilizations, owner, advance);

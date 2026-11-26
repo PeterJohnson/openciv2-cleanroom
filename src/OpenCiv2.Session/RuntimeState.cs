@@ -105,6 +105,7 @@ internal sealed class RuntimeState(ProcessContext process, RuntimeId identity)
     public SortedDictionary<ulong, CommandRecord> Commands { get; } = new();
     public Queue<Work> Ready { get; } = new();
     public Dictionary<CivilizationSlot, PlayerNoticeHistory> Notices { get; } = new();
+    public Dictionary<CityTarget, PreparedCityReport> CityReports { get; } = new();
     public List<RoutedRequest> Requests { get; } = [];
     public List<RoutedReply> Replies { get; } = [];
     public Dictionary<(ConnectionId, CommandCorrelation), CommandId> Received { get; } = new();
@@ -159,6 +160,7 @@ internal sealed class RuntimeState(ProcessContext process, RuntimeId identity)
         }
 
         ++Revision;
+        CityReports.Clear();
     }
 
     /// <summary>
