@@ -9,13 +9,16 @@ namespace OpenCiv2.Core;
 
 /// <summary>P07 §§3–4,6–8,11 report preparation, independent of presentation layout.
 /// Uses actual C03/C08/V03 services and retains their effects and failure prefixes.</summary>
-public sealed class AdvisorReports(GameState world, RuleTables rules, CityEconomy economy, CityWorking working)
+public sealed partial class AdvisorReports(GameState world, RuleTables rules, CityEconomy economy, CityWorking working,
+    Func<bool>? unrestricted = null)
 {
     public AdvisorReport Prepare(int actor, AdvisorKind kind)
     {
         MapKnowledge.RequireLocal(world);
         ArgumentOutOfRangeException.ThrowIfNegative(actor);
         ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(actor, EntityLimits.Civilizations);
+        if (kind == AdvisorKind.Demographics && actor == 0)
+        { throw new ArgumentOutOfRangeException(nameof(actor), "Demographics requires a normal civilization"); }
         bool mood = false;
         if (kind == AdvisorKind.Attitudes)
         {
@@ -36,6 +39,7 @@ public sealed class AdvisorReports(GameState world, RuleTables rules, CityEconom
             AdvisorKind.Trade => Trade(heading),
             AdvisorKind.Science => Science(heading),
             AdvisorKind.Wonders => Wonders(heading),
+            AdvisorKind.Demographics => Demographics(heading),
             _ => throw new ArgumentOutOfRangeException(nameof(kind))
         };
     }

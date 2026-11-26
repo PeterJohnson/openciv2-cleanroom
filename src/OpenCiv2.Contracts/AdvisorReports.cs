@@ -2,7 +2,7 @@ using OpenCiv2.Base;
 
 namespace OpenCiv2.Contracts;
 
-public enum AdvisorKind { CityStatus, Attitudes, TopCities, Military, MilitaryLosses, Trade, Science, Wonders }
+public enum AdvisorKind { CityStatus, Attitudes, TopCities, Military, MilitaryLosses, Trade, Science, Wonders, Demographics }
 public enum CityAttitude { Ordinary, Content, Unhappy }
 public enum MilitaryAbility
 {
@@ -51,3 +51,16 @@ public sealed record WonderReportRow(int Wonder, int Era, string Name, bool Dest
 public sealed record WondersReport(AdvisorHeading Heading, OwnedList<WonderReportRow> Wonders) : AdvisorReport(Heading)
 { public override AdvisorKind Kind => AdvisorKind.Wonders; }
 public sealed record PreparedAdvisorReport(LiveObservation Observation, AdvisorReport Report);
+
+public enum DemographicMetric
+{
+    Approval, Population, GrossNationalProduct, Manufacturing, Land, Literacy, Disease,
+    Pollution, LifeExpectancy, FamilySize, MilitaryService, AnnualIncome, Productivity
+}
+public sealed record DemographicLeader(CivilizationSlot Civilization, string Name, int Value);
+/// <summary>P07 §12 numerical units: population is in ten-thousands, land in thousands,
+/// pollution in tens, and FamilySize Value is in tenths (its leader value is whole units).
+/// Leader is absent when undisclosed or when the actor leads; rank remains public.</summary>
+public sealed record DemographicRow(DemographicMetric Metric, int Value, int Rank, DemographicLeader? Leader);
+public sealed record DemographicsReport(AdvisorHeading Heading, OwnedList<DemographicRow> Rows) : AdvisorReport(Heading)
+{ public override AdvisorKind Kind => AdvisorKind.Demographics; }

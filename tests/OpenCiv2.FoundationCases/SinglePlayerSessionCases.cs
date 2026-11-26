@@ -27,6 +27,7 @@ public static partial class FoundationSuite
         public int TimerStops;
         public List<CaptureCityVisit> CityVisits { get; } = [];
         public bool FailSave;
+        public bool UnrestrictedReports;
         public BufferedPreferenceWriter Preferences { get; } = new();
         public RateDecisionPreferences RateChoices { get; } = new();
         public GameState World => Runtime.World;
@@ -83,7 +84,8 @@ public static partial class FoundationSuite
                             CityVisits.Add(visit);
                             return new("City: " + visit.Name, new((ulong)visit.Owner), new CommandValue.City(visit.City), new([0]))
                             { Options = new([new(0, "Close city")]) };
-                        }, _ => throw new InvalidOperationException("Unexpected hut"));
+                        }, _ => throw new InvalidOperationException("Unexpected hut"))
+                    { UnrestrictedReports = () => UnrestrictedReports };
                 }, c => new((ulong)c), preferences ?? Preferences, RateChoices, new(new BufferedHallStorage()), 0, "play");
             Player = SessionClient(Runtime); Other = SessionClient(Runtime, 2);
         }

@@ -7091,7 +7091,7 @@
       "id": "advisor-report-preparation",
       "contract": "P07 required layout-independent preparation and \u00a7\u00a73\u20134,6\u20138,11 city/attitude/top-city/military/trade/science/wonder facts; C03/C08/V03 owning calculations",
       "publicSurface": "AdvisorReports.Prepare, advisor.prepare, immutable AdvisorReport models and IPlayerClient.ObserveAdvisor",
-      "review": "Actual shared-session preparation uses stored city values for Status/Trade/Science, consumes AttitudeDirty and runs full C03 for all owned Republic/Democracy cities, and preserves required global Top Cities/wonder information and military intelligence predicates. Models retain identities, signed custom values, stored counts, upkeep and distinct Trade/Science estimate rules. Pure reads are private and immutable, invalidated by gameplay publication and session end. Shared tests exercise actual gameplay services, admission, cancellation, required failure prefixes, disclosure and retained report lifetime. Demographics, remaining report interactions, desktop bindings and generated-game M4 acceptance remain open; browser and cross-platform execution remain deferred.",
+      "review": "Actual shared-session preparation uses stored city values for Status/Trade/Science, consumes AttitudeDirty and runs full C03 for all owned Republic/Democracy cities, and preserves required global Top Cities/wonder information and military intelligence predicates. Models retain identities, signed custom values, stored counts, upkeep and distinct Trade/Science estimate rules. Pure reads are private and immutable, invalidated by gameplay publication and session end. Shared tests exercise actual gameplay services, admission, cancellation, required failure prefixes, disclosure and retained report lifetime. Remaining report interactions, desktop bindings and generated-game M4 acceptance remain open; browser and cross-platform execution remain deferred.",
       "status": "partial",
       "sources": [
         "src/OpenCiv2.Contracts/AdvisorReports.cs",
@@ -7115,6 +7115,32 @@
         "P07.advisor-top-cities",
         "P07.advisor-trade",
         "P07.advisor-wonders"
+      ]
+    },
+    {
+      "id": "demographic-report-preparation",
+      "contract": "P07 required layout-independent demographics preparation and section 12 accumulation, thirteen metrics, arithmetic, ranking and disclosure; C03/C08/V02/V03 owning calculations",
+      "publicSurface": "AdvisorReports demographic preparation, DemographicsReport and advisor.prepare kind=8 through private IPlayerClient.ObserveAdvisor",
+      "review": "Actual C03 runs for all live cities, including foreign/dead owners, in ascending slot order. Land uses pre-calculation ownership; citizen totals start at one; full economy/mood and health/sanitation accumulate before the thirteen ordered metric passes. Disease replaces health and pollution adjusts it before life expectancy. Family-size display retains tenths while ranking truncates to whole units; annual income preserves its two multiplication/division orders. Only alive civilizations affect ranks, with first-slot leader ties and directed embassy/active-wonder/trusted reveal-mode disclosure. Scored does not implicitly supply that host mode. Shared tests cover all thirteen hand-derived values, custom yields, C08 and knowledge effects, both income branches, family ties, private immutable reads, phase-integrated preparation and failure after an earlier city calculation. Remaining report actions, graphical bindings and full M4 generated-game acceptance stay open; browser and cross-platform execution is deferred.",
+      "status": "partial",
+      "sources": [
+        "src/OpenCiv2.Contracts/AdvisorReports.cs",
+        "src/OpenCiv2.Core/AdvisorReports.Demographics.cs",
+        "src/OpenCiv2.Core/AdvisorReports.cs",
+        "src/OpenCiv2.Core/Rules/RuleIdentities.cs",
+        "src/OpenCiv2.Session/SinglePlayerSession.Advisors.cs",
+        "src/OpenCiv2.Session/SinglePlayerSession.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.FoundationCases/DemographicReportCases.cs"
+      ],
+      "sharedGroups": [
+        "P07.demographics-all-metrics",
+        "P07.demographics-failure-prefix",
+        "P07.demographics-family-all-cities",
+        "P07.demographics-health-knowledge",
+        "P07.demographics-income-ordering",
+        "P07.demographics-ranking-disclosure"
       ]
     }
   ]

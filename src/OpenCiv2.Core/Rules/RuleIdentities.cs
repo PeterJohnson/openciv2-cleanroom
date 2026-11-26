@@ -13,6 +13,7 @@ public static class AdvanceIds
     public const int Fundamentalism = 31, Philosophy = 60, Republic = 71;
     public const int Polytheism = 64, Rocketry = 73, SpaceFlight = 76, Steel = 79, Tactics = 81, Theology = 82;
     public const int University = 85, WarriorCode = 86;
+    public const int Literacy = 43, Medicine = 50;
     public const int BridgeBuilding = 7, Construction = 18, Currency = 20, Monarchy = 54, TheWheel = 87;
     public const int Flight = 30, Radio = 66, Railroad = 67;
     public const int Chivalry = 11, Magnetism = 45, Metallurgy = 51, MobileWarfare = 53;

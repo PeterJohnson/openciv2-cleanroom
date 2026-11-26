@@ -11,11 +11,11 @@ public sealed partial class SinglePlayerSession
     private void RegisterAdvisorCommands()
     {
         var reports = new AdvisorReports(runtime.World, runtime.Process.Rules.Definitions, Gameplay.Economy,
-            new CityWorking(runtime.World, runtime.Process.Rules.Definitions, Gameplay.Stacks));
+            new CityWorking(runtime.World, runtime.Process.Rules.Definitions, Gameplay.Stacks), presentation.UnrestrictedReports);
         string? Check(CommandActor actor, CommandRequest request) => PlayerAdmission(actor)
             ?? (!Enum.IsDefined((AdvisorKind)Number(request, "kind")) ? "advisor_not_available" : null);
         runtime.RegisterCommand(new(new(1, PrepareAdvisor,
-            "Prepare advisor facts: 0 cities, 1 attitudes, 2 top cities, 3 military, 4 losses, 5 trade, 6 science, 7 wonders.",
+            "Prepare advisor facts: 0 cities, 1 attitudes, 2 top cities, 3 military, 4 losses, 5 trade, 6 science, 7 wonders, 8 demographics.",
             AccessClass.Player, new([new("kind")]), new([new("kind")])),
             (actor, request, _) => new(Check(actor, request)), request => new Scoped(this,
                 context => Check(context.Actor, request), context => Immediate(() =>

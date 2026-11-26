@@ -9564,3 +9564,47 @@ changed; browser and cross-platform execution remain deferred.
 | --- | --- |
 | `m4-advisors-native.json` | `8c261c7a5139fd889e9f81eeabed511c20d221573fb0bf0179527787e01482bc` |
 | `m4-advisors-identity.json` | `e565a3181a4b1e85e700254e123fa36eee0fa76730e040d24831f8f3fa64a519` |
+
+## Add full demographic preparation and disclosure
+
+`advisor.prepare kind=8` now publishes P07's Demographics report through the
+same private, immutable read boundary. Preparation counts territory before city
+calculation, initializes each civilization's citizen denominator to one, and
+runs actual full C03 for every live city in ascending slot order, including
+foreign and dead owners. It accumulates full economy/mood, health, sanitation
+and pollution values without restoring calculation scratch.
+
+All thirteen metric passes preserve their wrapped arithmetic and division order.
+Disease replaces health; Pollution adjusts that value before Life Expectancy.
+Family Size retains tenths for the actor and whole values for ranking. Annual
+Income retains the two threshold-selected multiplication/division orders.
+Ranking includes only alive civilizations, favors the first tied leader and
+reverses Disease/Pollution comparisons. The published model contains only the
+actor's values/ranks and permitted leader details. Embassy and active-wonder
+queries retain their prescribed direction and order; unrestricted report viewing
+is an explicit trusted host-mode input, not a player argument or inferred saved
+Scored state. The desktop mode control remains part of its future view binding.
+
+Six shared groups verify all thirteen hand-derived values, custom yields,
+health/knowledge/wonder effects, pollution's life-expectancy adjustment, both
+income branches, family-size ties, alive-only ranking, dead/foreign city
+calculation, private immutable reads and a later-city failure that preserves
+earlier calculation effects. These are specification-derived integration checks,
+not independent original-game evidence.
+
+Remaining report actions, desktop panels/bindings, general phase observations and
+replay, generated setup/load, complete human/AI games, full M4 acceptance families
+and initial Lua extensions remain open. P07's Foreign Minister option mapping
+stays deferred. Browser and cross-platform work remain deferred; M4 remains active.
+
+Root/App formatting and verification passed. Both Release builds completed with
+zero warnings/errors. Native tests passed **2053/2055**, with the two existing
+platform/audio skips. All **2018 shared groups** passed across **236 coverage
+families**; compiled identity verified **999 inputs**. The 43-project graph,
+eight identity tests and three coverage tests passed. No Lua or widget behavior
+changed; browser and cross-platform execution remain deferred.
+
+| Receipt under `build/test-results/` | SHA-256 |
+| --- | --- |
+| `m4-demographics-native.json` | `f4d23ce3d9c38f745a3c806f189b3c7b458bda4eb0f28ed3555d953c272d3b32` |
+| `m4-demographics-identity.json` | `96b1aefd47c7621a31cad25f12c385d03c89e29c382668426a7cff345402b7d8` |

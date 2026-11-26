@@ -15,7 +15,12 @@ public sealed record SinglePlayerSessionPresentation(SinglePlayerGameplayPresent
     SinglePlayerCivilizationTurnEffects Civilization, SinglePlayerRoundEffects Rounds,
     Func<HumanMovementView> View, Func<CityEspionageVisit, InteractionSpec> Visit,
     Func<EmissaryIntelligence, InteractionSpec> Intelligence,
-    Func<CaptureCityVisit, InteractionSpec> Capture, Func<HutCityVisit, InteractionSpec> Hut);
+    Func<CaptureCityVisit, InteractionSpec> Capture, Func<HutCityVisit, InteractionSpec> Hut)
+{
+    /// <summary>P05/P07 trusted host reveal mode, independent of saved Scored status.
+    /// Ordinary player commands cannot grant themselves this report access.</summary>
+    public Func<bool> UnrestrictedReports { get; init; } = () => false;
+}
 
 /// <summary>Owns the complete shared local service graph and round lifetime over an already
 /// configured, inactive runtime. Registers commands, starts the client session and then pins

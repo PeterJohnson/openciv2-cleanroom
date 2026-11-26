@@ -128,7 +128,14 @@ upkeep, stored military census/custom abilities, directed embassy and active-won
 loss disclosure, and destroyed/unknown wonder locations. Private immutable reads
 preserve revisions and RNG; preparation, failure and session end enforce report
 lifetimes. These shared command cases do not claim desktop panels or complete
-P07 coverage; demographics and remaining report interactions are still open.
+P07 coverage; remaining report interactions are still open.
+
+Demographic cases run actual C03 and verify all thirteen hand-derived metrics,
+health/knowledge/wonder effects, pollution's later life-expectancy adjustment,
+both annual-income truncation orders and family-size ranking ties. They cover
+dead/foreign city preparation, alive-only ranking, directed embassy disclosure,
+trusted reveal mode, private immutable reads and a later-city failure retaining
+the completed city prefix. They do not establish graphical report acceptance.
 
 P07 embassy cases execute actual A08 appraisal, preserving directed stored
 attitudes, nuclear/incident/mercenary effects, aggression-counter boundaries,

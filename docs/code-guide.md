@@ -383,7 +383,12 @@ Democracy. `advisor.prepare` publishes an immutable Contracts report through
 `AdvisorReportPublication`; `IPlayerClient.ObserveAdvisor` reads only that
 observer's prepared model. Publication and session end invalidate cached reports.
 Views may sort, page or repaint retained models without repeating gameplay work.
-Demographics, remaining report interactions and desktop view binding remain open.
+`AdvisorReports.Demographics` runs full C03 over all live cities, accumulates the
+thirteen metrics, applies their ordered health/pollution effects and publishes
+only the actor's values/ranks and permitted leader details. P05/P07 unrestricted
+report access is a trusted presentation-mode input, not a player argument or an
+inference from saved Scored state. Remaining report interactions and desktop view
+binding remain open.
 
 `BuildingMaintenance` owns C08's quote and ordered payment/forced-loss pass.
 The desktop city turn calls it through `CityHumanMaintenance` after research and
