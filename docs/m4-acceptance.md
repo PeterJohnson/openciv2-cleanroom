@@ -245,13 +245,46 @@ passes reply, instruction, heap, framing and heap-admission checks in
 | Message/choice dialogs, stable IDs/text, deadlines/defaults and yielding | [DialogCases](../tests/OpenCiv2.AutomationCases/DialogCases.cs), `choose-plan.lua`, native loaded dialog driver | Wrong recipient, forbidden script replies, stale/duplicate inputs, cancellation/revocation, timeout/default, bounded text and human wait past worker deadline are covered. |
 | Pause/cancel/lifetime, budgets and committed effects | Shared instruction/host budget, error, cancellation, ownership and lifetime cases; actual isolated worker checks | Native worker imposes the desktop heap cap. The in-process adapter does not claim a per-task heap cap. |
 | Restricted capabilities and explicit activation | `SandboxAndLimits`, observer/descriptor/revocation cases; explicit `--script` launcher and Start control | No default file/process/network/native-module access. Human ownership and classic-AI admission remain separate. |
-| Script-free gameplay replay and identities | `LocalReplay`, full-owner replay cases and desktop generated/loaded/setup capsules, actual isolated native replay | Implemented for the declared profiles. Scenario-resource capture and successful replacement-owner recording remain unsupported in the desktop capsule. They are not hidden by owner-only replay tests. |
+| Script-free gameplay replay and identities | `LocalReplay`, full-owner replay cases and desktop generated/loaded/setup capsules, actual isolated native replay | Implemented for the declared profiles. Accepted replacement owners now have native sequence recording/replay evidence below. Scenario-resource capture remains unsupported in the desktop capsule; owner-only scenario replay tests do not close it. |
 | Explicit task version/script identity; no VM state in classic files; optional private RNG | [automation contract](automation.md) and [replay format](replay-format.md); API/script identities are bound, Lua randomness is unavailable | Durable task restoration is explicitly M5. No script-private RNG is currently provided. |
 
 Browser delivery/WASM qualification stays deferred by the user. Existing shared
 browser maintenance results are retained without treating them as desktop or
 full-platform qualification. Scenario-authority Lua and durable continuation stay
 in the plan's M5 scope.
+
+## Accepted replacement replay
+
+The desktop recorder now retains each successfully installed game in order.
+Returning from setup and failed/cancelled candidates preserve the current owner;
+successful replacement stops its task, captures its settled journal and installs
+a fresh binding. One accepted owner keeps the existing capsule format; multiple
+owners use the bounded `OC2MULT1` sequence in [the replay contract](replay-format.md).
+Replay reconstructs every owner from its captured inputs without Lua and publishes
+only the final owner's save after all segments succeed. This does not preserve VM
+state or replay arbitrary external filesystem changes.
+
+The new native receipts bind 824 compiled inputs, verified against the working
+sources. They supersede the replacement-recording restriction in older work-record
+entries, without changing those entries' historical claims.
+
+| Receipt under `build/test-results/` | Observed result | SHA-256 |
+| --- | --- | --- |
+| `m4-replacement-desktop.json` | 15 native policy/lifetime checks, exactly two accepted owners, isolated script-free replay | `751495aca11436c2fa0af73cb6a7ccf55fa70e96105be89237c101f99cc2dfba` |
+| `m4-replacement-single-desktop.json` | 8 single-owner interaction/replay checks | `2bb470f4b34bb8f47244f90dfac46603f1181bf989eddb385dbbf8ac747bd889` |
+| `m4-replacement-pending-desktop.json` | 8 pending-close checks; incomplete gameplay rejects export | `f6d294d5d4c400c3d8e8125ea00272d832e9eed05012a47fdb76d4e837ba8a53` |
+| `m4-replacement-sequence-checks.log` | 15 actual-launcher checks, including invalid counts/lengths, nesting, integrity and failure in either owner without output publication | `604f43191adc8f7774a173797d9aab4c2a945fff6c1ba81a5df484aa5c172e4b` |
+| `m4-replacement-lua-native.json` | 22 shared Lua groups | `f4b2a0c82f886714c8eef3a6355e4c4b3f2ae4672be06e3efcc10218952cb477` |
+| `m4-replacement-lua-browser.json` | Same 22 groups and matching production effects; required maintenance only | `8ca0e3f91318aa0d9bf05d1dd7cebef2ab0aa05edc330487007dedb384e9aecb` |
+
+The sequence capsule has SHA-256
+`5678a2d655812e5c2a8aa08ec63f98fadab8c62ce3c0dfd8d99cf2286e4245ed`;
+its final classic save has SHA-256
+`4f394245270781d9b091ba1e0ce4ace623c05269e9f6f383d76ab7dd1520bbe1`.
+The optional desktop automation Release build has no warnings or errors; root and
+optional solution formatting and verification pass. Native UI runs used isolated
+Xvfb. These are own-engine acceptance results, not original-game observations.
+Full scenario resource capture remains outside this capsule's supported profiles.
 
 ## Remaining decisions and evidence
 
@@ -266,7 +299,7 @@ in the plan's M5 scope.
    original-target reconciliation remains an evidence gap, not proof of a bad
    cleanroom implementation.
 3. **Desktop coverage:** reconcile remaining setup/presentation controls and
-   scenario/replacement replay limitations with the owning milestone requirements.
+   scenario replay limitations with the owning milestone requirements.
    New-scenario setup, broader UI and scenario authority are named M5 work, but
    any missing information/decision required by an M4 caller still belongs here.
    Do not silently remove such a dependency from M4.

@@ -33,6 +33,7 @@ public sealed partial class SeamApp
             automation = nextAutomation;
             singlePlayer?.Dispose();
             singlePlayer = candidate;
+            candidate.MarkInstalled();
             gameView = next;
             pendingSinglePlayer = null;
             pendingView = null;

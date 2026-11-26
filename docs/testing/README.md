@@ -2001,6 +2001,19 @@ python3 tools/dotnet/run_xvfb.py --xvfb /path/to/Xvfb \
   --adapter dotnet src/OpenCiv2.Desktop.Automation/bin/Release/net11.0/OpenCiv2.Desktop.Automation.dll
 ```
 
+Add `--record-replay` before `--adapter` to record both accepted owners through
+policy execution, canceled setup, failed loading and successful replacement. The
+driver requires two segments, hides the original captured input directories and
+replays without Lua to the exact final owner's save. Check the sequence decoder
+and both owners independently through the actual launcher:
+
+```sh
+python3 tests/desktop_replay_sequence.py \
+  src/OpenCiv2.Desktop.Automation/bin/Release/net11.0/OpenCiv2.Desktop.Automation.dll \
+  build/test-results/single-player-automation.json.oc2replay \
+  build/test-results/single-player-automation.json.SAV
+```
+
 Repeat with `--interaction` before `--adapter` to test pausing/cancelling a task
 with its score interaction visible, a frontend reply to that task command, and
 closing during an interaction. This is implementation integration evidence using

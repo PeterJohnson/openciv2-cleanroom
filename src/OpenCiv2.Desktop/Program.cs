@@ -244,28 +244,21 @@ public static class DesktopHost
                 string saveDirectory = Path.GetFullPath(storageDirectory ?? Path.Combine(
                     Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "OpenCiv2", "storage"));
                 SeamApp.ConfigureSinglePlayerAutomation(singlePlayerAutomation);
-                if (singlePlayerReplay is not null && gameMode != "new")
+                SeamApp.ConfigureNewGames((request, presentation, ask, cancellation) => Task.Run(() =>
                 {
-                    SeamApp.ConfigureNewGames(null, initially: false);
-                }
-                else
-                {
-                    SeamApp.ConfigureNewGames((request, presentation, ask, cancellation) => Task.Run(() =>
+                    if (singlePlayerReplay is not null)
+                    { return singlePlayerReplay.StartSetup(request, saveDirectory, presentation, ask, cancellation); }
+                    if (request.LoadPath is { } path)
                     {
-                        if (singlePlayerReplay is not null)
-                        { return singlePlayerReplay.StartSetup(request, saveDirectory, presentation, ask, cancellation); }
-                        if (request.LoadPath is { } path)
-                        {
-                            return LoadedGame.Start(Path.GetFullPath(request.Directory), Path.GetFullPath(path), saveDirectory,
-                            request.Seed, presentation, cancellation);
-                        }
-                        var choices = new GeneratedGameSetup(ask, cancellation);
-                        return new GeneratedGameOptions(request.Seed).Start(Path.GetFullPath(request.Directory), saveDirectory,
-                            presentation, choices, choices, choices.Parameter,
-                            request.MapPath is not null ? NewWorldChoice.Premade : request.Customize ? NewWorldChoice.Customize : NewWorldChoice.Random,
-                            choices.Introduce, cancellation, request.MapPath is { } map ? Path.GetFullPath(map) : null, choices.MapChoices);
-                    }, cancellation), initially: !generatedGame && !loadedGame, replacements: singlePlayerReplay is null);
-                }
+                        return LoadedGame.Start(Path.GetFullPath(request.Directory), Path.GetFullPath(path), saveDirectory,
+                        request.Seed, presentation, cancellation);
+                    }
+                    var choices = new GeneratedGameSetup(ask, cancellation);
+                    return new GeneratedGameOptions(request.Seed).Start(Path.GetFullPath(request.Directory), saveDirectory,
+                        presentation, choices, choices, choices.Parameter,
+                        request.MapPath is not null ? NewWorldChoice.Premade : request.Customize ? NewWorldChoice.Customize : NewWorldChoice.Random,
+                        choices.Introduce, cancellation, request.MapPath is { } map ? Path.GetFullPath(map) : null, choices.MapChoices);
+                }, cancellation), initially: !generatedGame && !loadedGame);
             }
 
             if (showcase is not null)

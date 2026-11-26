@@ -45,7 +45,8 @@ def main():
     if args.defeat and (args.conquest or args.spaceship or args.interaction or args.generated or args.dialogs or args.observations or args.record_pending_close or args.continue_after_outcome): parser.error('--defeat requires its own loaded-game mode without continuation')
     if args.nuclear and (args.defeat or args.conquest or args.spaceship or args.interaction or args.generated or args.dialogs or args.observations or args.record_pending_close or args.continue_after_outcome): parser.error('--nuclear requires its own loaded-game mode')
     if args.continue_after_outcome and not (args.spaceship or args.conquest): parser.error('--continue-after-outcome requires --spaceship or --conquest')
-    if (args.record_replay or args.record_pending_close) and not (args.interaction or args.spaceship or args.conquest or args.defeat or args.nuclear): parser.error('Recording checks require an interaction or outcome mode')
+    if args.record_pending_close and not args.interaction: parser.error('Pending-close checks require interaction mode')
+    if args.record_replay and (args.observations or args.dialogs): parser.error('Replay checks require policy, interaction or outcome mode')
     if args.wizard_load and (args.generated or not args.record_replay): parser.error('--wizard-load requires loaded --record-replay')
     if args.generated and not args.interaction: parser.error('--generated requires --interaction')
     args.output.parent.mkdir(parents=True, exist_ok=True)
@@ -142,8 +143,8 @@ def main():
             def task(state): return state.get('automation') or {}
             def task_is(value): return lambda s: task(s).get('Status') == value
             def note(name, state=None): checks.append({'name': name, 'state': state or read()})
-            def load():
-                if args.generated or recording and not args.wizard_load: return wait(lambda s: s.get('ready') and (s.get('play') or {}).get('CanAct'))
+            def load(replacement=False):
+                if not replacement and (args.generated or recording and not args.wizard_load): return wait(lambda s: s.get('ready') and (s.get('play') or {}).get('CanAct'))
                 enter('directory', str(content_directory)); enter('load-path', str(fixture.resolve())); click('load')
                 return wait(lambda s: s.get('ready') and (s.get('play') or {}).get('CanAct'))
             if args.wizard_load:
@@ -414,10 +415,14 @@ def main():
                 wait(lambda s: s.get('kind') == 'new-game-setup' and s.get('message'))
                 click('return'); state = wait(task_is('Paused')); assert state['play']['Observation']['Runtime'] == old_runtime
                 note('failed-load-retains-task', state)
-                click('new-game'); wait(lambda s: s.get('kind') == 'new-game-setup'); state = load()
+                click('new-game'); wait(lambda s: s.get('kind') == 'new-game-setup'); state = load(replacement=True)
                 assert task(state)['Status'] == 'Ready' and state['play']['Observation']['Runtime'] != old_runtime
                 note('successful-load-replaces-task', state)
                 click('script.start'); wait(task_is('Running')); note('replacement-task-started')
+                if args.record_replay:
+                    click('save'); wait(lambda s: s.get('message', '').startswith('Saved to '))
+                    Path(str(args.output) + '.SAV').write_bytes((root / 'storage' / 'Loaded.SAV').read_bytes())
+                    note('replacement-settled-save-for-replay')
             build = json.loads(Path(str(observation) + '.identity.json').read_text()); compiled = validate(build, desktop_automation=True)
             driver.close_window(window)
             exit_code = process.wait(timeout=10)
@@ -428,6 +433,11 @@ def main():
                 assert 'Replay recording was not completed' in Path(str(args.output) + '.log').read_text()
                 checks.append({'name': 'pending-gameplay-invalidates-export'})
             if args.record_replay:
+                if not (args.interaction or args.spaceship or args.conquest or args.defeat or args.nuclear):
+                    import struct
+                    sequence = capsule.read_bytes()
+                    assert sequence[:8] == b'OC2MULT1' and struct.unpack_from('<i', sequence, 8)[0] == 2
+                    note('two-accepted-owners-recorded')
                 retained = Path(str(args.output) + '.oc2replay'); retained.write_bytes(capsule.read_bytes())
                 (root / 'storage').rename(root / 'original-storage')
                 if not args.generated:

@@ -8,8 +8,8 @@ The digest detects damage; it does not authenticate the author or authorize play
 
 The desktop-generated/1 capsule below supplies initialization capture, isolated
 reconstruction and launcher integration for generated presets. The desktop-loaded/1
-profile below covers ordinary single-player saves; replacement-session handling and
-other profiles remain open. The generic codec does not establish that a manifest
+profile below covers ordinary single-player saves. The replacement sequence below
+contains accepted owners from these profiles; full scenario capture remains open. The generic codec does not establish that a manifest
 is complete. A replay owner must support the exact profile, verify its engine and selected input identities,
 reconstruct initialization with the declared parameters, and compare the initial
 execution audit before applying any recorded input. Unknown profiles cannot be
@@ -324,6 +324,38 @@ No partial transcript is presented as a successful recording.
 Use the optional launcher's `--script PATH --record TRACE --game new` to record the
 first successful graphical setup or ordinary load. Failed/cancelled attempts release
 their private snapshots; a retry captures current inputs and preferences anew.
-After installation, replacement controls remain unavailable for this one-owner
-recording. Capturing multiple replacement owners and full scenario dependencies
-remains open.
+Replacement controls remain available while recording. Full scenario dependency
+capture remains open.
+
+## Desktop replacement sequence (`OC2MULT1`)
+
+A recording with one accepted owner retains the `OC2CAPS1` format. Two or more
+accepted owners use this little-endian envelope:
+
+| Field | Encoding |
+| --- | --- |
+| Magic | eight ASCII bytes `OC2MULT1` |
+| Game count | i32, 2–16 |
+| Games | for each accepted owner in installation order: i32 byte length, then a complete `OC2CAPS1` capsule |
+| Integrity | SHA-256 of every preceding envelope byte |
+
+The entire envelope is limited to 144 MiB. Nested sequences, invalid lengths/counts,
+truncation and trailing bytes are rejected. Each embedded capsule retains its
+normal engine/profile/input identity checks and limits. Replay executes every
+owner's journal from that owner's captured initialization and in-memory storage,
+without running Lua, and exports only the last owner's final classic save. A
+failure in any owner prevents publishing the output file.
+
+The desktop marks acceptance only when a candidate is installed. A failed or
+canceled candidate is absent from the sequence and does not discard the previous
+owner's recording. The old task stops before its owner capture; the replacement
+receives a fresh task binding. Each candidate captures the then-current content,
+preferences and storage. This is a sequence of independently reconstructed games,
+not persistence of Lua state or an external-filesystem transaction log.
+
+An accepted owner is captured before game disposal; its temporary content is
+released after the game and media release their resources. A busy owner, capture
+failure or aggregate limit invalidates export without canceling accepted gameplay.
+Accumulated capsules are released on recording failure. Successful export requires
+all accepted owners to have completed their captures. Scenario resource capture
+and arbitrary external I/O failure timelines remain unsupported.

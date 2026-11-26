@@ -10,6 +10,11 @@ public sealed class SinglePlayerDesktopGame(SinglePlayerGame game, Func<CoreSave
     private bool disposed;
     /// <summary>Owner-only final capture, after controllers stop but before game disposal.</summary>
     public event Action? Disposing;
+    /// <summary>The candidate became the desktop's active game; canceled candidates never publish this.</summary>
+    public event Action? Installed;
+    /// <summary>Game and media have released their resources.</summary>
+    public event Action? Disposed;
+    internal void MarkInstalled() => Installed?.Invoke();
     public SinglePlayerGame Game { get; } = game;
     public string SavePath { get; } = savePath;
     /// <summary>Attach before the first input, retaining view changes that callbacks can read.</summary>
@@ -37,6 +42,11 @@ public sealed class SinglePlayerDesktopGame(SinglePlayerGame game, Func<CoreSave
             { Disposing?.Invoke(); }
             finally { Game.Dispose(); }
         }
-        finally { release?.Invoke(); }
+        finally
+        {
+            try
+            { release?.Invoke(); }
+            finally { Disposed?.Invoke(); }
+        }
     }
 }
