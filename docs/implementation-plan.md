@@ -551,7 +551,10 @@ last-rival elimination to conquest reports and both continuation choices, with
 native input and isolated replay. They exposed a stale input-required signal
 that prevented desktop shutdown after an ending reached inside a player command;
 the session now permits final round cleanup. Full from-start conquest and defeat
-qualification remain distinct from these authored encounters.
+qualification remain distinct from these authored encounters. Inverse encounters
+now also join actual AI turns and last-human-city loss to defeat reports and
+unconditional quit, with native input and isolated replay; these remain loaded
+integration cases rather than full from-start games.
 
 ### Initial Lua automation slice
 

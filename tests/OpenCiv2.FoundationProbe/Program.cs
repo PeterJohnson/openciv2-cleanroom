@@ -1,6 +1,13 @@
 using System.Text.Json;
 using OpenCiv2.FoundationCases;
 
+if (args is ["--desktop-defeat", string defeatSource, string defeatOutput, string defenseMode] && defenseMode is "defended" or "undefended")
+{
+    using var output = new FileStream(defeatOutput, FileMode.CreateNew);
+    output.Write(FoundationSuite.DesktopDefeatGame(File.ReadAllBytes(defeatSource), defenseMode == "defended"));
+    return 0;
+}
+
 if (args is ["--desktop-conquest", string conquestSource, string conquestOutput, string defense] && defense is "defended" or "undefended")
 {
     using var output = new FileStream(conquestOutput, FileMode.CreateNew);

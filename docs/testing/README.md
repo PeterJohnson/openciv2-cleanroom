@@ -34,6 +34,18 @@ defeats the garrison, then enters its city. After End game, the public observati
 must release its input-required signal so the desktop can pump final round cleanup.
 These authored encounters are not complete from-start conquest games.
 
+`SinglePlayerDefeatCases` reverses that encounter: the AI owns the Armor and the
+human owns its target city, with either a Warrior garrison or no defender. The
+human only ends turns and answers retained decisions; ordinary AI assessment and
+movement must choose the attack and capture or destruction. The full owner checks last-city
+loss, elimination history, casualties, ordered defeat reports, unconditional quit
+without Keep playing, settled save and isolated exact-byte replay. C09 leaves
+stored census totals for later refresh, so the assertion uses actual owned cities.
+The native driver accepts `--defeat defended|undefended --record-replay`; its
+probe command is `--desktop-defeat INPUT OUTPUT defended|undefended`.
+These inputs are authored AI/capture/outcome integration cases, not original
+observations or games played from initial settlement.
+
 The unified local gameplay factory is exercised through actual movement contact,
 recursive scenario creation/contact/Library grants, capture and automatic AI
 production. Its content and presentation fixtures do not replace gameplay

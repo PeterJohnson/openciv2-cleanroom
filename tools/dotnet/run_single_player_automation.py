@@ -28,7 +28,8 @@ def main():
     parser.add_argument('--interaction', action='store_true', help='Exercise a task-owned score interaction and cancellation instead of the production policy')
     parser.add_argument('--spaceship', choices=['human', 'rival'], help='Load an authored ship fixture and exercise the full arrival outcome')
     parser.add_argument('--conquest', choices=['defended', 'undefended'], help='Capture an authored last rival city through normal movement')
-    parser.add_argument('--continue-after-outcome', action='store_true', help='Continue for another round after spaceship arrival')
+    parser.add_argument('--defeat', choices=['defended', 'undefended'], help='Let the actual AI capture the human last city')
+    parser.add_argument('--continue-after-outcome', action='store_true', help='Continue for another round after spaceship arrival or conquest')
     parser.add_argument('--record-replay', action='store_true', help='Record generated or loaded interaction checks and replay after a settled save')
     parser.add_argument('--record-pending-close', action='store_true', help='Require pending gameplay on close to reject recording export')
     parser.add_argument('--replay-load-location', choices=['outside', 'home', 'nested'], default='outside', help='Placement of a loaded replay source relative to copied home content')
@@ -40,8 +41,9 @@ def main():
     if args.record_pending_close and args.record_replay: parser.error('Choose successful replay or pending-close rejection')
     if args.spaceship and (args.interaction or args.generated or args.dialogs or args.observations or args.record_pending_close): parser.error('--spaceship requires its own loaded-game mode')
     if args.conquest and (args.spaceship or args.interaction or args.generated or args.dialogs or args.observations or args.record_pending_close): parser.error('--conquest requires its own loaded-game mode')
+    if args.defeat and (args.conquest or args.spaceship or args.interaction or args.generated or args.dialogs or args.observations or args.record_pending_close or args.continue_after_outcome): parser.error('--defeat requires its own loaded-game mode without continuation')
     if args.continue_after_outcome and not (args.spaceship or args.conquest): parser.error('--continue-after-outcome requires --spaceship or --conquest')
-    if (args.record_replay or args.record_pending_close) and not (args.interaction or args.spaceship or args.conquest): parser.error('Recording checks require --interaction, --spaceship or --conquest')
+    if (args.record_replay or args.record_pending_close) and not (args.interaction or args.spaceship or args.conquest or args.defeat): parser.error('Recording checks require --interaction, --spaceship, --conquest or --defeat')
     if args.wizard_load and (args.generated or not args.record_replay): parser.error('--wizard-load requires loaded --record-replay')
     if args.generated and not args.interaction: parser.error('--generated requires --interaction')
     args.output.parent.mkdir(parents=True, exist_ok=True)
@@ -61,6 +63,8 @@ def main():
             fixture_command = ['dotnet', str(args.probe), '--desktop-spaceship', str(args.save), str(fixture), args.spaceship]
         if args.conquest:
             fixture_command = ['dotnet', str(args.probe), '--desktop-conquest', str(args.save), str(fixture), args.conquest]
+        if args.defeat:
+            fixture_command = ['dotnet', str(args.probe), '--desktop-defeat', str(args.save), str(fixture), args.defeat]
         if not args.generated:
             subprocess.run(fixture_command, check=True, stdout=log, stderr=subprocess.STDOUT)
         fixture_hash = None if args.generated else identity.sha(fixture)
@@ -182,6 +186,30 @@ def main():
                     note(expected, state)
                 assert state['play']['CanAct']
                 subprocess.run(['import', '-window', str(window), str(args.output) + '.png'], check=True, timeout=10)
+            elif args.defeat:
+                headings = []
+                for turn in range(8):
+                    previous_command = state['command']['Correlation']['Command']; click('end')
+                    wait(lambda s: s.get('command') and s['command']['Correlation']['Command'] != previous_command)
+                    for _ in range(256):
+                        state = wait(lambda s: spec(s) or s.get('play') and (s['play']['CanAct'] or s['play']['Stopped']), seconds=90)
+                        if not spec(state): break
+                        question = spec(state); heading = question['Prompt'].split('\n')[0]; headings.append(heading)
+                        assert heading != 'Keep playing?', question
+                        selected = question.get('DefaultChoice')
+                        previous = state['command']['Interaction']['Id']; reply(question['Choices'][0] if selected is None else selected)
+                        wait(lambda s: ((s.get('command') or {}).get('Interaction') or {}).get('Id') != previous)
+                    else: raise RuntimeError('AI defeat command did not settle')
+                    note('ai-turn-' + str(turn + 1), state)
+                    if state['play']['Stopped']: break
+                assert state['play']['Stopped'] and not state['play']['InputRequired'], state['play']
+                defeat = headings.index('Defeat')
+                assert headings[defeat:] == ['Defeat', 'Power history', 'Civilization score', 'Civilization rating', 'Hall of Fame'], headings
+                assert state['command']['Status'] == 3 and not state['cities']['Records'], state['command']
+                checks.append({'name': 'ai-defeat-presentation-order', 'headings': headings})
+                click('save'); wait(lambda s: s.get('message', '').startswith('Saved to '))
+                Path(str(args.output) + '.SAV').write_bytes((root / 'storage' / 'Loaded.SAV').read_bytes())
+                note('settled-defeat-save')
             elif args.conquest:
                 headings = []; ended = False
                 for action in range(3):
@@ -382,7 +410,7 @@ def main():
                 subprocess.run([*args.adapter, '--replay', str(retained), '--output', str(replayed)], check=True, stdout=log, stderr=subprocess.STDOUT, timeout=120)
                 if replayed.read_bytes() != Path(str(args.output) + '.SAV').read_bytes(): raise RuntimeError('Replayed script/manual save differs')
                 if (root / 'storage').exists() or not args.generated and (content_directory.exists() or fixture.exists()): raise RuntimeError('Replay touched original inputs/storage')
-                checks.append({'name': 'conquest-input-replay' if args.conquest else 'spaceship-input-replay' if args.spaceship else 'script-input-replay-without-lua', 'capsuleSha256': identity.sha(retained), 'saveSha256': identity.sha(replayed)})
+                checks.append({'name': 'defeat-input-replay' if args.defeat else 'conquest-input-replay' if args.conquest else 'spaceship-input-replay' if args.spaceship else 'script-input-replay-without-lua', 'capsuleSha256': identity.sha(retained), 'saveSha256': identity.sha(replayed)})
 
             if any(identity.sha(Path(p)) != h for p, h in {**inputs, **artifacts}.items()) or any(identity.sha(identity.ROOT / p) != h for p, h in reporting.items()):
                 raise RuntimeError('Inputs changed during run')

@@ -20,7 +20,7 @@ queue. The implementation plan's full M4 exit gates still apply.
 | City, civilization and turn economy | `SinglePlayerGameplay`, `SinglePlayerCityTurns`, `SinglePlayerCivilizationTurns` and `GlobalTurn` compose the actual economy, production, research, government, diplomacy and outcome children. Generated human/AI rounds and settled/autosave output run through `SinglePlayerSession`. Generated cylindrical and flat passive-human/AI games reach scheduled retirement in 2020; the flat run also replays all inputs and saves from isolated resources. Broader full-game and G01/G04–G12 custom-rule/failure qualification remain open; service coverage is not proof of every gameplay combination. |
 | Unit, world and civilization interactions | The generated session uses actual movement, combat, lifecycle, missions, transport, work, contact and event children with retained player decisions. Native controls expose ordinary commands and city windows. Current gameplay display consumers resolve installed/custom civilization names. Complete graphical interaction/report coverage and full-game combinations remain open. |
 | Classic AI | The session's civilization and unit passes use the implemented A01–A08 policies with real children. Generated human/AI runs exercise the joined scheduler. Cylindrical and flat 470-round native generated games reach scheduled retirement; the flat game also passes compact audited replay. Other long/full games, complete snapshots and outstanding integration/failure variants remain required; do not replace policies or infer compatibility from successful short runs. |
-| Outcomes | Score, retirement, history, Hall and spaceship/end-game services are joined to the session. Generated cylindrical and flat human/AI games reach scheduled retirement with history, score, rating and Hall reports. Authored loaded fixtures now cover human/rival spaceship arrival, Continue/End and isolated replay through native controls; shared full-owner cases add custom flight timing and Hall failure. Two-city loaded encounters also join movement/combat, capture, elimination and conquest reports with both continuation choices and native replay. Other complete outcome paths and required failure variants remain open. |
+| Outcomes | Score, retirement, history, Hall and spaceship/end-game services are joined to the session. Generated cylindrical and flat human/AI games reach scheduled retirement with history, score, rating and Hall reports. Authored loaded fixtures now cover human/rival spaceship arrival, Continue/End and isolated replay through native controls; shared full-owner cases add custom flight timing and Hall failure. Two-city loaded encounters also join movement/combat, capture, elimination and conquest reports with both continuation choices and native replay. Inverse encounters let actual AI turns take the human last city through defeat reports and unconditional quit, with native replay. Other complete outcome paths and required failure variants remain open. |
 | Automation | Authored, generated and loaded desktop games host player-seat Lua tasks with heap-limited workers. Full-session production choices/events and the example policy are integrated, with pause/cancel, retained interactions and task replacement. The desktop replay file workflow now supports authored games and generated presets and ordinary loaded saves with frozen initialization inputs; an owner API also replays separately reconstructed scenario games. Bounded own-city/unit/map/status/notice and prepared city/advisor queries are integrated; private authored dialogs with text/defaults are integrated; graphical random/custom/premade setup is now captured through exact replies and explicit pattern-clock inputs; scenario and replacement recording plus remaining initial-Lua acceptance cases are open. Durable task restoration stays in M5; browser qualification is deferred. |
 | Desktop acceptance | Selected-content flat/cylindrical native input runs cover founding, city information, four human/AI rounds and saving. Graphical generated/premade setup, general save loading and owned-city worker/specialist/production management are integrated; 470-round cylindrical and flat retirement runs are verified, with isolated full-input replay on the flat run. New-scenario setup, remaining panels and other complete-game profiles remain open. Native integration, generated regression snapshots and structural save checks do not establish original-game equivalence. |
 
@@ -11140,3 +11140,56 @@ Evidence under `build/test-results/`:
 | `m4-conquest-audit.json` | `fb96c6f9fcf5c072ac74d47dc76d01189ba17e0e4ec482fd1193e482c92c2fc9` |
 | `m4-conquest-lua-native.json` | `ab7c88c499b3c6c38aed764059b05cee6dfd305e13d25ce94ab5b46690c33f11` |
 | `m4-conquest-lua-browser.json` | `d45dc58bb7ff9e5516829bd8f5e2b5d75076fd947cb3bde7d93d2da89e76e844` |
+
+
+## AI last-city defeat and unconditional ending
+
+`SinglePlayerDefeatCases` loads an authored two-city encounter through F06 with
+the attacking Armor owned by the AI and the human owning its adjacent target.
+Both sides have declared contact/war/vendetta state. The human only ends turns
+and answers actual retained decisions. F04 schedules real assessment, A04 tactics,
+movement/combat, city capture or destruction, elimination and V08 reports; no
+AI command, child result or pending defeat is supplied. Shared cases use the
+conquest fixture's custom unit rules, while desktop cases use selected classic
+text data. These are bounded loaded encounters, not original-game observations
+or complete games played from initial settlement.
+
+Both defended and undefended shared cases verify loss of all human cities and
+units, elimination history/killer, casualties, ordered Defeat/history/score/rating/
+Hall reports, Scored and cleared pending reason. Defeat stops unconditionally
+without Keep playing, and the public input-required signal clears. Each owner
+records and replays its actual command/reply sequence to identical saved bytes.
+The defended custom-rule encounter takes several AI turns and can produce another
+defender before the city is destroyed. C09 deliberately leaves stored census
+totals for later refresh; assertions use actual owned entities rather than
+requiring an uncontracted immediate census update.
+
+The native `--defeat defended|undefended --record-replay` runs each pass **6 checks**.
+Both selected-content encounters finish after the first End turn. Actual retained
+dialogs show Defeat, Power history, Civilization score, Civilization rating and
+Hall of Fame without a continuation choice. The settled saves replay to identical
+bytes after original input/storage paths move away. A separate audit verifies
+current compiled sources, artifacts, reporting tools, receipt/capsule/save hashes
+and both CLI structural save checks. Rule-dependent, loaded-state and gameplay
+compatibility checks remain explicitly unavailable in that stored-file validator.
+
+All **2,078 foundation groups** pass, with **1,031 compiled inputs** verified.
+Native tests pass **2,113/2,115** with the existing isolated-audio and Windows
+delete-sharing skips. Root and Desktop.Automation builds pass without warnings
+or errors; both formatting verifications pass. Project/coverage checks retain
+**43 projects** and **244 families**. This increment changes fixtures and the
+manual native-input driver; it does not change gameplay or Lua bindings.
+
+This closes the specific loaded AI-to-defeat join. The remaining M4 mechanics,
+full-game and automation acceptance requirements stay open, with the existing
+contract deferrals unchanged. No new specification gap was introduced.
+
+Evidence under `build/test-results/`:
+
+| Artifact | SHA-256 |
+| --- | --- |
+| `m4-defeat-native.json` | `0bbcb32cfe6c13fa651044c82ddc55454dede63a62a32b20c4bb35de1418538d` |
+| `m4-defeat-identity.json` | `829d632f34133561cbe67efe81fd4ba90454121bb469275c49c5e365c7a509ff` |
+| `m4-defeat-undefended.json` | `6030c6fb66110cb786f43aeb38b156b1c231a23b117fa65aaacd94e9343e6b08` |
+| `m4-defeat-defended.json` | `c402607eb3fed8bac741b13ece5f18dcc3783e347628be59b2937272c96f7fda` |
+| `m4-defeat-audit.json` | `45f206e463eec9b7f4313d8945b2b7ac93e5c97e016e2920407805d0a18600f0` |
