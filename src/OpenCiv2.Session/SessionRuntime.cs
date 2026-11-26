@@ -151,6 +151,7 @@ public sealed partial class SessionRuntime : IDisposable
         state.Leases.Clear();
         state.Active = false;
         state.Disposed = true;
+        state.SinglePlayer = null;
         Exception? first = null;
         foreach (var record in state.Commands.Values)
         {
@@ -223,6 +224,7 @@ public sealed partial class SessionRuntime : IDisposable
         state.Notices.Clear();
         state.CityReports.Clear();
         state.AdvisorReports.Clear();
+        state.SinglePlayer = null;
         state.Active = false;
     }
 

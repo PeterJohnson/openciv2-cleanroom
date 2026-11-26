@@ -9554,6 +9554,18 @@ option mapping remains deferred. Browser and cross-platform work remain deferred
 M4 remains active.
 
 Root/App formatting and verification passed. Both Release builds completed with
+zero warnings/errors. Native tests passed **2059/2061**, with the two existing
+platform/audio skips. All **2024 shared groups** passed across **237 coverage
+families**; compiled identity verified **1002 inputs**. The 43-project graph,
+eight identity tests and three coverage tests passed. No Lua or widget behavior
+changed; browser and cross-platform execution remain deferred.
+
+| Receipt under `build/test-results/` | SHA-256 |
+| --- | --- |
+| `m4-observation-native.json` | `55d6cc5e1e92101e54d20f860b09003af177cb2eb3a2d853729ac7cf63174dff` |
+| `m4-observation-identity.json` | `a513b74d3ab70e36a0bf23fc551da99d1f006e66d27a1bb294475e5c939094bd` |
+
+Root/App formatting and verification passed. Both Release builds completed with
 zero warnings/errors. Native tests passed **2047/2049**, with the two existing
 platform/audio skips. All **2012 shared groups** passed across **235 coverage
 families**; compiled identity verified **997 inputs**. The 43-project graph,
@@ -9608,3 +9620,34 @@ changed; browser and cross-platform execution remain deferred.
 | --- | --- |
 | `m4-demographics-native.json` | `f4d23ce3d9c38f745a3c806f189b3c7b458bda4eb0f28ed3555d953c272d3b32` |
 | `m4-demographics-identity.json` | `96b1aefd47c7621a31cad25f12c385d03c89e29c382668426a7cff345402b7d8` |
+
+## Expose general single-player observations to the view model
+
+`ObserveSinglePlayer` now reads the real session host's input/round lifetime,
+owned civilization/rates/research and owned-unit movement/health information.
+It does not use the authored Alder Valley projection, recalculate a city/report,
+select a unit, normalize stored damage or consume either RNG stream. Research
+uses the actual V03 cost/possession queries; movement uses U02's sea bonuses and
+damage rules. Only an owned live active unit receives an exposed target identity.
+
+The observation distinguishes the raw game-loop flag, a stopped/failed host,
+the retained human input boundary and a pending command lane. CanAct/CanAdvance
+combine actual host admission with that lane state; they are presentation hints,
+not substitutes for command validation. The host attaches after constructing
+its rounds and detaches on disposal. Session teardown removes its attachment.
+`SinglePlayerSnapshot` validates revision and observer identity across general
+status, city and map reads. `SessionPanel.SinglePlayer` makes these facts available
+to the shared presentation model while retaining the authored profile separately.
+
+Six shared groups exercise actual input, queued-command/private-decision,
+round-completion, stop and failed-upkeep transitions; custom owned facts;
+sea/air/land movement and nonmutating HP display; stale/deleted/foreign active
+targets; immutable complete captures; both RNG streams and city-scratch purity;
+view-model rebinding/revocation; and disposal/new-session isolation. These are
+specification-derived integration checks, not original-game comparison evidence.
+
+Graphical panels and general desktop host binding, remaining report actions,
+general gameplay replay, generated setup/load, complete human/AI games, full M4
+acceptance families and initial Lua extensions remain open. P07's Foreign Minister
+option mapping remains deferred. Browser and cross-platform work remain deferred;
+M4 remains active.

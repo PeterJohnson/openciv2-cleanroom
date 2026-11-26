@@ -390,6 +390,17 @@ report access is a trusted presentation-mode input, not a player argument or an
 inference from saved Scored state. Remaining report interactions and desktop view
 binding remain open.
 
+`SinglePlayerProjection` supplies general `SinglePlayerObservation` facts from the
+attached real session host, separately from the authored `ObserveLocalPlay` model.
+It reads own civilization/research/rates and unit movement/health values without
+calling mutating city preparation or the damage-normalizing HP operation. Active
+unit identity is present only for an owned live unit. Command availability uses
+the actual host admission rules and command-lane pending state. The host attaches
+after round construction and detaches on disposal; session end removes the
+attachment. `SinglePlayerSnapshot` checks revision and observer identity across
+status/city/map reads. `SessionPanel.SinglePlayer` exposes the general model to
+desktop consumers; graphical panels and host composition remain separate work.
+
 `BuildingMaintenance` owns C08's quote and ordered payment/forced-loss pass.
 The desktop city turn calls it through `CityHumanMaintenance` after research and
 actual pollution/meltdown. The wrapper tests the captured owner's current human

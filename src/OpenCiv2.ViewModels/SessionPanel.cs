@@ -8,6 +8,7 @@ public sealed record SessionView(ClientIdentity? Identity, LiveRecords<OwnUnit>?
     LocalPlayObservation? Play = null)
 {
     public PlayerNotices? Notices { get; init; }
+    public SinglePlayerObservation? SinglePlayer { get; init; }
     public static SessionView Empty { get; } = new(
         null,
         null,
@@ -53,7 +54,7 @@ public sealed class SessionPanel(bool observeMap = false)
             var map = observeMap && (View.Map?.Identity != identity || View.Map.Revision != units.Observation.Revision)
                 ? client.ObserveMap() : View.Map;
             View = new(identity, units, cities, descriptors, current ?? View.Command, View.Message, map, play)
-            { Notices = client.ObserveNotices() };
+            { Notices = client.ObserveNotices(), SinglePlayer = client.ObserveSinglePlayer() };
         }
         catch (AccessException)
         {

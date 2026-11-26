@@ -1,0 +1,69 @@
+using OpenCiv2.Contracts;
+using OpenCiv2.Core;
+using OpenCiv2.Core.Rules;
+using OpenCiv2.Core.Units;
+
+namespace OpenCiv2.Session;
+
+public sealed partial class SessionRuntime
+{
+    internal void AttachSinglePlayer(SinglePlayerSession host)
+    {
+        state.RequireActive();
+        if (state.SinglePlayer is not null)
+        { throw new InvalidOperationException("A general single-player host is already attached"); }
+        state.SinglePlayer = host;
+    }
+    internal void DetachSinglePlayer(SinglePlayerSession host)
+    {
+        if (ReferenceEquals(state.SinglePlayer, host))
+        { state.SinglePlayer = null; }
+    }
+    private sealed partial class PlayerClient
+    {
+        public SinglePlayerObservation? ObserveSinglePlayer()
+        {
+            var (current, grant) = Checked();
+            if (current.SinglePlayer is not { } host)
+            { return null; }
+            var world = current.World;
+            var rules = current.Process.Rules.Definitions;
+            var observer = grant.Identity.Observer;
+            var civ = world.Civilizations[observer.Value];
+            var names = world.Names[observer.Value];
+            bool local = observer.Value == world.Multiplayer.LocalHuman, pending = current.Pending;
+            var actor = Actor(grant);
+            List<PlayerUnitStatus> units = [];
+            UnitTarget? active = null;
+            var pool = world.Entities.Units.Scanned;
+            for (ushort i = 0; i < pool.Length; ++i)
+            {
+                var unit = pool[i];
+                if (!unit.Token.Occupied || unit.Owner != observer)
+                { continue; }
+                var slot = new UnitSlot(i);
+                var rule = rules.Units[unit.Type.Value];
+                int allowance = UnitMovement.Allowance(world, rules, unit), maximum = UnitMovement.MaximumHitPoints(rules, unit);
+                units.Add(new(new(slot, unit.Token, unit.Position, unit.Type, unit.MovesUsed, unit.Damage, unit.Orders, unit.Home),
+                    RuleText.Display(rule.Identity.Name), (int)rule.Domain, allowance, Math.Max(0, unchecked(allowance - unit.MovesUsed)),
+                    maximum, Math.Max(0, maximum - (world.Globals.Rules.NormalCombat ? unit.Damage : 0)), unit.Flags.Veteran));
+                if (world.Globals.ActiveUnit == slot)
+                { active = new(slot, unit.Token); }
+            }
+            var advances = Enumerable.Range(0, RuleLimits.Advances)
+                .Where(a => CivilizationKnowledge.KnowsAdvance(world.Civilizations, observer.Value, a))
+                .Select(a => new PlayOption(a, RuleText.Display(rules.Advances[a].Identity.Name)));
+            var research = new PlayerResearchStatus(civ.Researching < 0 ? null : civ.Researching,
+                civ.Researching < 0 ? null : RuleText.Display(rules.Advances[civ.Researching].Identity.Name),
+                civ.ResearchProgress, Research.Cost(world, rules, observer.Value), civ.FutureTechs, new(advances));
+            return new(new(current.Identity, current.Session, current.Revision, observer), world.Globals.Turn, world.Globals.Year,
+                world.TurnLoopActive, host.Stopped, local, local && world.PlayerPhaseActive, local && host.NeedsInput,
+                pending, !pending && host.CanAct(actor), !pending && host.CanAdvance(actor), host.CompletedRounds,
+                names.Tribe, names.Titles[(int)civ.Government], names.Leader, civ.Gold,
+                new((int)civ.Government, RuleText.Display(rules.Governments[(int)civ.Government].Identity.Name)),
+                new(civ.TaxRate, civ.ScienceRate, 10 - civ.TaxRate - civ.ScienceRate, CivilizationRates.Maximum(world, observer.Value)),
+                !(world.Globals.Status.HasScenario && world.Scenario.Flags.GovernmentLock)
+                    && (civ.Flags.GovernmentChanged || civ.Government != Government.Anarchy), research, active, new(units));
+        }
+    }
+}

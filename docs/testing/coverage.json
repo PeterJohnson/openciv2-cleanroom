@@ -7142,6 +7142,33 @@
         "P07.demographics-income-ordering",
         "P07.demographics-ranking-disclosure"
       ]
+    },
+    {
+      "id": "single-player-observations",
+      "contract": "F04 actual shared-session input/round lifetime; U02 movement/health; V02 rates/government; V03 research/knowledge; architecture private pure observations",
+      "publicSurface": "IPlayerClient.ObserveSinglePlayer, SinglePlayerObservation, SinglePlayerSnapshot.Capture and SessionView.SinglePlayer",
+      "review": "General session hosts attach a read-only observation source with actual input and admission state, separately from the authored LocalPlay projection. Own civilization and unit values use installed rules and actual pure movement/research queries. Active identity is limited to owned live units; HP display does not invoke the mutating normal-combat-off query. Lane-pending state disables command hints while retaining the owning human boundary. Immutable complete captures check observer/revision; disposal, session replacement and client revocation prevent stale host access. Shared cases cover phase/private decisions, queued and stale targets, sea/air/land movement, configured values, RNG/scratch/damage purity, actual round/stop/failure handling and view-model rebinding. Graphical panels, generated desktop composition, general replay and full M4 acceptance remain open; browser and cross-platform execution is deferred.",
+      "status": "partial",
+      "sources": [
+        "src/OpenCiv2.Contracts/Clients.cs",
+        "src/OpenCiv2.Contracts/SinglePlayerObservation.cs",
+        "src/OpenCiv2.Session/RuntimeState.cs",
+        "src/OpenCiv2.Session/SessionRuntime.cs",
+        "src/OpenCiv2.Session/SinglePlayerProjection.cs",
+        "src/OpenCiv2.Session/SinglePlayerSession.cs",
+        "src/OpenCiv2.ViewModels/SessionPanel.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.FoundationCases/SinglePlayerObservationCases.cs"
+      ],
+      "sharedGroups": [
+        "F04.single-player-observation-failure-view",
+        "F04.single-player-observation-host-boundary",
+        "F04.single-player-observation-phase",
+        "F04.single-player-observation-purity",
+        "F04.single-player-observation-round-stop",
+        "U02.single-player-observation-movement"
+      ]
     }
   ]
 }

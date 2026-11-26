@@ -137,6 +137,15 @@ dead/foreign city preparation, alive-only ranking, directed embassy disclosure,
 trusted reveal mode, private immutable reads and a later-city failure retaining
 the completed city prefix. They do not establish graphical report acceptance.
 
+General single-player observation cases follow actual input, queued-command,
+private-decision, round, stop and failed-upkeep boundaries. They check own-only
+unit/active identity, token changes, configured civilization/research values,
+actual sea/air/land movement, and nonmutating HP display with normal combat off.
+Repeated complete captures preserve city scratch, raw damage and both RNG states.
+View-model rebinding/revocation and host disposal/replacement remove old access;
+the authored profile does not acquire a general-session observation. These checks
+do not claim generated desktop composition or general gameplay replay.
+
 P07 embassy cases execute actual A08 appraisal, preserving directed stored
 attitudes, nuclear/incident/mercenary effects, aggression-counter boundaries,
 retained declarations and reached government changes. Immutable report facts

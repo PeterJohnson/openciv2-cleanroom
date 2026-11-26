@@ -110,6 +110,7 @@ public sealed partial class SinglePlayerSession : IDisposable
         rounds = new(runtime, Global, Gameplay, Civilization, Units, random, content.Starts, inputs, hall,
             accelerationSelection, call + "/round", presentation.Rounds, presentation.View, recipient,
             presentation.Visit, presentation.Intelligence, presentation.Capture, presentation.Hut, Reports);
+        runtime.AttachSinglePlayer(this);
     }
 
     private static UnitTarget Target(CommandRequest request) =>
@@ -123,6 +124,8 @@ public sealed partial class SinglePlayerSession : IDisposable
     }
     private string? PlayerAdmission(CommandActor actor) => OwnerAdmission(actor)
         ?? (!rounds.NeedsInput ? "player_input_required" : LocalPlayCommands.ValidatePhase(actor, runtime.World));
+    internal bool CanAct(CommandActor actor) => PlayerAdmission(actor) is null;
+    internal bool CanAdvance(CommandActor actor) => OwnerAdmission(actor) is null;
     private string? SelectionAdmission(CommandActor actor, CommandRequest request)
     {
         if (PlayerAdmission(actor) is { } error)
@@ -152,7 +155,15 @@ public sealed partial class SinglePlayerSession : IDisposable
         }, false)));
 
     public void RequestStop() { ObjectDisposedException.ThrowIf(disposed, this); if (!failed) { rounds.RequestStop(); } }
-    public void Dispose() { if (disposed) { return; } disposed = true; rounds.Dispose(); }
+    public void Dispose()
+    {
+        if (disposed)
+        { return; }
+        disposed = true;
+        try
+        { rounds.Dispose(); }
+        finally { runtime.DetachSinglePlayer(this); }
+    }
 
     private sealed class Scoped(SinglePlayerSession host, Func<OperationContext, string?> validate,
         Func<OperationContext, IContinuation> create, bool handlesInput) : IContinuation
