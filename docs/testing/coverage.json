@@ -7169,6 +7169,29 @@
         "F04.single-player-observation-round-stop",
         "U02.single-player-observation-movement"
       ]
+    },
+    {
+      "id": "generated-single-player-runs",
+      "contract": "X02 G01/G04/G08; F05 setup and W02 generation; F04 complete local rounds; V08 retirement; F06 saved-state comparisons",
+      "publicSurface": "ClassicWorldEntry.Enter, SinglePlayerSession, IPlayerClient commands/observations and ClassicGameFiles.Save",
+      "review": "Authored custom rules run through real player setup, W02 generation, V01 placement and starting compensation into the complete SinglePlayerSession graph. Flat and cylindrical worlds retain one human and two AI civilizations; the human founds a city through a retained command, AI civilizations found cities, twelve actual rounds complete and retirement closes play. A separate four-round run records exact submitted commands and replies, then compares ordinary classic save bytes at every command boundary and both RNG states after replay with additional pure observation reads. Generated AI-upkeep storage failure retains committed city/turn state, rejects further advancement without new RNG draws and permits fresh-world replacement after disposal. These are bounded custom-rule integration/regression checks, not stock-rules complete-game or original-game compatibility evidence. General desktop startup/load/binding, production replay, accelerated profile coverage, other outcomes and remaining G01/G04\u2013G12 families remain open.",
+      "status": "partial",
+      "sources": [
+        "src/OpenCiv2.Session/ClassicGameFiles.cs",
+        "src/OpenCiv2.Session/ClassicWorldEntry.cs",
+        "src/OpenCiv2.Session/GeneratedGameInitialization.cs",
+        "src/OpenCiv2.Session/SinglePlayerRoundHost.cs",
+        "src/OpenCiv2.Session/SinglePlayerSession.cs",
+        "src/OpenCiv2.Session/WorldEntry.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.FoundationCases/GeneratedPlayCases.cs"
+      ],
+      "sharedGroups": [
+        "G04.generated-play-failure-prefix",
+        "G04.generated-play-recorded-commands",
+        "G04.generated-play-rounds"
+      ]
     }
   ]
 }

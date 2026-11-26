@@ -9651,3 +9651,49 @@ general gameplay replay, generated setup/load, complete human/AI games, full M4
 acceptance families and initial Lua extensions remain open. P07's Foreign Minister
 option mapping remains deferred. Browser and cross-platform work remain deferred;
 M4 remains active.
+
+## Exercise generated setup through shared human/AI play
+
+Three shared integration groups now join actual F05 player choices, W02 map
+creation, V01 placement and starting compensation to `SinglePlayerSession`.
+The custom rules provide tribes for all seven colors, settler/defender types,
+explicit movement, city economy and research values. No generation, placement,
+turn, city or AI gameplay child is supplied by the test driver.
+
+Flat and cylindrical worlds each retain one human and two AI civilizations.
+The human founds a city through the real command and naming interaction; both
+civilization kinds receive upkeep, AI civilizations found cities, twelve complete
+rounds run, and the real retirement report flow closes the game. These bounded
+custom-rule runs exercise the production graph but do not establish stock-rules
+complete-game acceptance or independent original-game equivalence.
+
+A separate four-round run records emitted commands and retained replies. A fresh
+same-seed game replays that exact input stream, with additional pure observation
+reads between session steps. Ordinary F06 save bytes match at every command
+boundary, including retirement, and both RNG states and upkeep order match.
+This is a test driver for deterministic regression; a general production replay
+format/owner remains to be implemented.
+
+The generated failure case injects a storage error after real AI city upkeep.
+The session reports failure, retains the completed human city and upkeep effects,
+clears the in-progress flag and rejects further advancement without consuming
+randomness or changing save bytes. Disposing the host releases its world pin;
+fresh-world replacement then revokes the old client and removes the old cities.
+
+Desktop general startup/load and panel binding, acceleration-to-play profiles,
+other supported outcomes, the remaining full G01/G04–G12 acceptance families and
+Lua extensions remain open. P07's Foreign Minister option mapping stays deferred.
+Browser and cross-platform execution remain deferred; M4 remains active.
+
+Root formatting and verification passed, and the root Release build completed
+with zero warnings/errors. Native tests passed **2062/2064**, with the two existing
+platform/audio skips. All **2027 shared groups** passed across **238 coverage
+families**; compiled identity verified **1003 inputs**. The 43-project graph,
+eight identity tests and three coverage tests passed. This change adds tests and
+coverage records only; no application or Lua source changed. Browser and
+cross-platform execution remain deferred.
+
+| Receipt under `build/test-results/` | SHA-256 |
+| --- | --- |
+| `m4-generated-play-native.json` | `d29cf1fc97bd65e71c8c45588bad69dc960ace43682c69a24d15eb5573123f43` |
+| `m4-generated-play-identity.json` | `6e637320badd0a6413dec623568e9ff093aeb28e9796bcca862d97da6334c7c9` |

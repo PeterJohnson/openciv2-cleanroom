@@ -146,6 +146,17 @@ View-model rebinding/revocation and host disposal/replacement remove old access;
 the authored profile does not acquire a general-session observation. These checks
 do not claim generated desktop composition or general gameplay replay.
 
+Generated-play cases join real F05 player setup, W02 generation, V01 placement
+and compensation to the complete shared session graph under authored custom
+rules. Flat and cylindrical worlds run twelve human/AI rounds, with actual human
+founding, AI city creation and retirement. A four-round recorded-command/reply
+replay compares ordinary classic save bytes at every command boundary and both
+RNG states, including extra complete observation reads between replay steps.
+An AI-upkeep storage failure preserves completed effects and prevents later
+advancement; disposal permits fresh-world replacement and revokes old clients.
+These bounded runs do not establish stock-rules complete games, independent
+original-game equivalence, general desktop binding or production replay.
+
 P07 embassy cases execute actual A08 appraisal, preserving directed stored
 attitudes, nuclear/incident/mercenary effects, aggression-counter boundaries,
 retained declarations and reached government changes. Immutable report facts
