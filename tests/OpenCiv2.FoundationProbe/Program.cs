@@ -1,6 +1,13 @@
 using System.Text.Json;
 using OpenCiv2.FoundationCases;
 
+if (args is ["--desktop-conquest", string conquestSource, string conquestOutput, string defense] && defense is "defended" or "undefended")
+{
+    using var output = new FileStream(conquestOutput, FileMode.CreateNew);
+    output.Write(FoundationSuite.DesktopConquestGame(File.ReadAllBytes(conquestSource), defense == "defended"));
+    return 0;
+}
+
 if (args is ["--desktop-spaceship", string shipSource, string shipOutput, string shipOwner] && shipOwner is "human" or "rival")
 {
     using var output = new FileStream(shipOutput, FileMode.CreateNew);

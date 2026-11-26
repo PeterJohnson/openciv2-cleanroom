@@ -546,6 +546,12 @@ Continue/End choices and isolated replay through native controls. Shared full-ow
 cases add scaled custom flight timing and Hall output failure. They exposed and
 fixed loaded autosaves escaping the selected output root. These are near-outcome
 integrations, not complete from-start spaceship games.
+Loaded two-city encounters also join ordinary movement/combat, capture and
+last-rival elimination to conquest reports and both continuation choices, with
+native input and isolated replay. They exposed a stale input-required signal
+that prevented desktop shutdown after an ending reached inside a player command;
+the session now permits final round cleanup. Full from-start conquest and defeat
+qualification remain distinct from these authored encounters.
 
 ### Initial Lua automation slice
 

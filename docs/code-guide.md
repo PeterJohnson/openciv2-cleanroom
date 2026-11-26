@@ -342,6 +342,11 @@ numbers. The owner pumps commands, supports settled F06 saves, captures preferen
 for later games and tears down pending commands and the round pin. It does not
 replace the authored `LocalGame` profile.
 
+`SinglePlayerSession.NeedsInput` clears when a player command ends the turn loop,
+even while the retained human phase still holds its last input boundary. The host
+can then advance final round cleanup and reach `Stopped`; this applies to ending
+choices reached inside movement/capture as well as round-entry outcomes.
+
 `StartNew` also admits F05's premade source. It uses `ClassicPremadeWorldSource`
 through ordinary world entry, retains its map compatibility for export and runs
 the actual W02 retained-map branch before starting placement and compensation.

@@ -23,6 +23,17 @@ The driver verifies that Hall output and eligible autosaves use the selected
 storage root. An immediate rival ending precedes resumed human upkeep and has no
 autosave; continuing that game reaches the ordinary autosave boundary.
 
+`SinglePlayerConquestCases` authors a two-city encounter on generated terrain and
+loads it through F06. Normal movement joins combat, capture, last-rival elimination
+and conquest reports. Defended and undefended cases exercise End and Continue,
+casualty/elimination records and isolated owner replay. The native driver accepts
+`--conquest defended|undefended --record-replay`, with optional
+`--continue-after-outcome`; the probe's fixture command is
+`--desktop-conquest INPUT OUTPUT defended|undefended`. The defended path first
+defeats the garrison, then enters its city. After End game, the public observation
+must release its input-required signal so the desktop can pump final round cleanup.
+These authored encounters are not complete from-start conquest games.
+
 The unified local gameplay factory is exercised through actual movement contact,
 recursive scenario creation/contact/Library grants, capture and automatic AI
 production. Its content and presentation fixtures do not replace gameplay

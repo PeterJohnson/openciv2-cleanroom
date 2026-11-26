@@ -47,7 +47,9 @@ public sealed partial class SinglePlayerSession : IDisposable
     public SinglePlayerCivilizationTurns Civilization { get; }
     public CivilizationScore Score { get; }
     public GlobalTurn Global { get; }
-    public bool NeedsInput => rounds.NeedsInput;
+    // A player command can close the game while the retained movement phase still
+    // holds its previous input boundary. Allow the host to pump final round cleanup.
+    public bool NeedsInput => runtime.World.TurnLoopActive && rounds.NeedsInput;
     public bool Stopped => failed || rounds.Stopped;
     public long CompletedRounds => rounds.CompletedRounds;
     private OperationContext Current() => current ?? throw new InvalidOperationException("No active single-player session step");
