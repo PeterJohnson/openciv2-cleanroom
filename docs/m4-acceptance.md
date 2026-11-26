@@ -7,8 +7,8 @@ Browser delivery and cross-platform qualification remain deferred. The
 historical receipts; an old paragraph saying a later-implemented join is missing
 is not a current task by itself.
 
-The source inventory below was inspected at `78a1417`. Its named shared cases are
-in the current 2,079-group foundation report. A passing case proves its stated
+The initial source inventory was inspected at `78a1417`; the G05–G07 review below
+uses `6225eef` and its 2,079-group foundation report. A passing case proves its stated
 boundary, not every condition of its owning specification. Native runs are
 listed separately from shared service/session cases. None of these results is
 an independent original-game observation.
@@ -29,13 +29,13 @@ The identifiers in this table need not begin with `G`: the foundation registry
 also names cases by the owning specification. Absence of a `G08.*` test name does
 not establish absence of an economy integration case.
 
-| Family and required joins | Concrete inspected cases | Scope still to audit |
+| Family and required joins | Concrete inspected cases | Review disposition and scope |
 | --- | --- | --- |
 | G01: setup → generation/path/regions → starts; second game | [WorldSetupCases](../tests/OpenCiv2.FoundationCases/WorldSetupCases.cs), [WorldEntryCases](../tests/OpenCiv2.FoundationCases/WorldEntryCases.cs), [GeneratedInitializationCases](../tests/OpenCiv2.FoundationCases/GeneratedInitializationCases.cs), [PremadeOwnerCases](../tests/OpenCiv2.FoundationCases/PremadeOwnerCases.cs); native random/custom/premade setup/replay | The reviewed setup matrix is detailed below. Remaining contract/evidence items are the F05 reset resolution and W02 independent evidence gap. |
 | G04: entire human/AI turn, city passes, diplomacy/census and movement | [SinglePlayerRoundCases](../tests/OpenCiv2.FoundationCases/SinglePlayerRoundCases.cs), [SinglePlayerCityTurnCases](../tests/OpenCiv2.FoundationCases/SinglePlayerCityTurnCases.cs), [SinglePlayerCivilizationTurnCases](../tests/OpenCiv2.FoundationCases/SinglePlayerCivilizationTurnCases.cs), [GeneratedPlayCases](../tests/OpenCiv2.FoundationCases/GeneratedPlayCases.cs) | Complete-game saves and input/RNG audits are supplemented by per-command path/production, phase, token and RNG comparisons on both topologies. Reconcile the remaining retained workspaces with their consumers; they are not advertised as a restorable full-engine checkpoint. |
-| G05: movement/goto/orders/transport/air with visibility/contact | [SinglePlayerUnitExecutionCases](../tests/OpenCiv2.FoundationCases/SinglePlayerUnitExecutionCases.cs), [SinglePlayerMovementCases](../tests/OpenCiv2.FoundationCases/SinglePlayerMovementCases.cs), [SessionAirTransportCases](../tests/OpenCiv2.FoundationCases/SessionAirTransportCases.cs) | Controlled command cases cover cargo unload, airlift threat/loss, landing/capture and contact. Check the complete required matrix rather than extrapolating from ordinary native land movement. |
-| G06: combat → capture → elimination/civil war, events and treaties | [SinglePlayerCombatCases](../tests/OpenCiv2.FoundationCases/SinglePlayerCombatCases.cs), [CivilWarCases](../tests/OpenCiv2.FoundationCases/CivilWarCases.cs), [SinglePlayerConquestCases](../tests/OpenCiv2.FoundationCases/SinglePlayerConquestCases.cs), [SinglePlayerDefeatCases](../tests/OpenCiv2.FoundationCases/SinglePlayerDefeatCases.cs) | Full-owner/native capture outcomes now exist. Reconcile remaining Palace/partisan/civil-war/custom/failure variants with their concrete shared cases. Remote execution belongs to the later network milestone. |
-| G07: delivery or meltdown → blast → deletion/population/pollution | [NuclearCases](../tests/OpenCiv2.FoundationCases/NuclearCases.cs), [SinglePlayerCombatCases](../tests/OpenCiv2.FoundationCases/SinglePlayerCombatCases.cs), [SinglePlayerNuclearCases](../tests/OpenCiv2.FoundationCases/SinglePlayerNuclearCases.cs) | Native defended/empty-city × SDI/blast matrix passes; population, surviving units and pollution are inspected in actual saved files. Other callers and callback/failure coverage retain their service-case boundaries. |
+| G05: movement/goto/orders/transport/air with visibility/contact | [SinglePlayerUnitExecutionCases](../tests/OpenCiv2.FoundationCases/SinglePlayerUnitExecutionCases.cs), [SinglePlayerMovementCases](../tests/OpenCiv2.FoundationCases/SinglePlayerMovementCases.cs), [SessionAirTransportCases](../tests/OpenCiv2.FoundationCases/SessionAirTransportCases.cs) | Desktop integration-case requirement satisfied by the G05 review below: real movement/order/transport/air joins plus controlled cost, visibility, cancellation and failure cases. Native land movement is supplementary evidence. |
+| G06: combat → capture → elimination/civil war, events and treaties | [SinglePlayerCombatCases](../tests/OpenCiv2.FoundationCases/SinglePlayerCombatCases.cs), [CivilWarCases](../tests/OpenCiv2.FoundationCases/CivilWarCases.cs), [SinglePlayerConquestCases](../tests/OpenCiv2.FoundationCases/SinglePlayerConquestCases.cs), [SinglePlayerDefeatCases](../tests/OpenCiv2.FoundationCases/SinglePlayerDefeatCases.cs) | Desktop integration-case requirement satisfied by the G06 review below, including Palace/partisan/civil-war/custom/failure cases. Full-owner/native conquest and defeat add outcome integration. Remote execution remains a later network requirement. |
+| G07: delivery or meltdown → blast → deletion/population/pollution | [NuclearCases](../tests/OpenCiv2.FoundationCases/NuclearCases.cs), [SinglePlayerCombatCases](../tests/OpenCiv2.FoundationCases/SinglePlayerCombatCases.cs), [SinglePlayerNuclearCases](../tests/OpenCiv2.FoundationCases/SinglePlayerNuclearCases.cs) | Desktop integration-case requirement satisfied by the G07 review below: actual weapon and meltdown callers, controlled damage/ordering and failure cases, plus the native SDI/blast delivery matrix. |
 | G08: city economy/production/trade/research with government and city commands | [SinglePlayerCityTurnCases](../tests/OpenCiv2.FoundationCases/SinglePlayerCityTurnCases.cs), [SessionProductionCases](../tests/OpenCiv2.FoundationCases/SessionProductionCases.cs), [SessionCityManagementCases](../tests/OpenCiv2.FoundationCases/SessionCityManagementCases.cs), [CaravanTradeCases](../tests/OpenCiv2.FoundationCases/CaravanTradeCases.cs) | Actual food/support, production, research, advice, purchase/sale and caravan route/payment children are exercised. Review the full mood/rounding/overflow/expiry/partial-completion matrix against the owning cases; scenario wonder-option mapping remains unresolved. |
 | G09: diplomacy/missions with appraisal, grants, visibility, capture and events | [SinglePlayerDiplomacyCases](../tests/OpenCiv2.FoundationCases/SinglePlayerDiplomacyCases.cs), [SinglePlayerMissionCases](../tests/OpenCiv2.FoundationCases/SinglePlayerMissionCases.cs), [SinglePlayerMovementCases](../tests/OpenCiv2.FoundationCases/SinglePlayerMovementCases.cs) | Actual private exchanges, audience permission, recursive grants, bribery/incitement and required failure prefixes have shared joins. Native combat encounters include retained diplomacy, but do not establish every negotiation/mission/UI combination. |
 | G10: work/warming/huts/raids with orders, AI and turn sequencing | [SinglePlayerSessionOrderCases](../tests/OpenCiv2.FoundationCases/SinglePlayerSessionOrderCases.cs), [SinglePlayerUnitExecutionCases](../tests/OpenCiv2.FoundationCases/SinglePlayerUnitExecutionCases.cs), [GlobalTurnCases](../tests/OpenCiv2.FoundationCases/GlobalTurnCases.cs), [BarbarianSpawningCases](../tests/OpenCiv2.FoundationCases/BarbarianSpawningCases.cs) | Actual terrain work, hut append, ransom/lifecycle and global spawning/failure cases exist. The passive complete native game disables barbarians and cannot qualify raids by itself. |
@@ -75,6 +75,37 @@ The current suite already exercises the required setup matrix:
 
 These cases establish concrete G01 integration coverage. They do not resolve
 F05's research-reset ambiguity or supply independent original-game W02 evidence.
+
+## G05–G07 integration-case review
+
+The following review satisfies these families' desktop **concrete-case** gate in
+X02 §9. It does not claim exhaustive original-game equivalence or completion of
+other M4 requirements. Controlled service cases establish exact branch laws;
+joined session/owner cases establish real gameplay composition and continuation.
+The tests supply rules, logical random choices, human answers and external effects,
+not replacement gameplay results in the cited parent integrations.
+
+| Required comparison | Inspected evidence |
+| --- | --- |
+| G05 costs versus estimates and failed movement | `MovementStepCostRules` and `MovementChargeLotteryAndPreview` check custom terrain/road costs, execution/preview differences and partial failure. `SinglePlayerMovementOrdinaryAndTransport` joins actual charging, relocation and boarding. `LandEntryZoneOrdering` checks zone-control stopping, disclosure and the custom ignore-zone ability. |
+| G05 goto, visibility, active-unit changes and retained decisions | `SinglePlayerExecutionGotoContact` uses actual orders, W03 contact and a retained S02 text decision, including disposal after the committed move. `HumanPhaseBoundChangeReselects` checks a newly created unit changes active selection. `SinglePlayerMovementFailureAndDisposal` retains movement/technology effects and releases movement activity after failed or disposed continuations. |
+| G05 cargo, air and fuel | `SessionTransportUnload`, `TransportExplorationWakeup` and the composed movement case check carrier links, passenger selection and exploration wakeup. `MovementFinishAircraftCoastAndBoarding` joins actual fuel/sinking losses and cargo deletion, including display failure. `SessionAirliftChoicesAndTransfer`/`SessionAirliftThreatAndLoss` cover private choices, cancellation, transfer and interception. `SessionParadropEntryAndTarget`, `SessionParadropLanding` and `SessionParadropCapture` cover custom range, landing state, permission, capture and window cleanup. |
+| G06 strength, rounds and ordered loss | `CombatStrengthAndCache`, `CombatRoundTiesAndRerolls`, `CombatRoundContinuation` and `CombatRoundInitializationAndFailures` check strength/captured inputs, tie/reroll laws, cooperative completion and custom/failure branches. `CombatLoserGroupingAndProtection`, `CombatStackCapturedNext` and `CombatResolutionRoundsAndProduction` cover stack protection/cargo, deletion traversal and actual post-combat production. `SinglePlayerCombatExecutionAndPermission` joins the real combat chain for victory, loss and declined attack. |
+| G06 capture, treaties and events | `SinglePlayerCombatPrivateCasualtyEvent` and `SinglePlayerCombatCaptureEvent` retain actual S02/technology decisions at the correct publication boundaries. `CityCaptureConquestOrdering` checks plunder, ownership, building changes, treaty flags and event/notice order. `CityCaptureIncitedTransfersAndFailures` checks transferred units, retained commits, failure and disposal. |
+| G06 Palace, partisans and civil war | `CityCapturePalaceAndSchism` checks Palace offers/payment, replacement production and spaceship loss; `CityCaptureDeletionTechnologyAndPartisans` joins deletion/grants/partisans. `CapturePartisanCreationAndPlacement` uses actual creation with custom terrain and placement ties. `CivilWarRegionsKnowledgeAndUnits` checks split census, treasury, knowledge, ownership and rehoming; `CivilWarFailuresAndAlias` checks partial progress and cleanup. Full-owner/native conquest and AI defeat separately cover last-city outcomes and replay. |
+| G07 weapon, SDI and blast order | `NuclearInterceptionAndNotices` checks first qualifying SDI, owner/range/check gates and no blast on interception. `NuclearStacksAndDiplomacy` checks all stack losses precede population damage and treaty effects use the specified owner. `NuclearBlastFeaturesAndPopulation` and `PollutionPlacementMemoryAndWrap` check terrain features, population and pollution/memory accounting. Actual empty/defended weapon delivery and isolated replay have the shared-owner/native cases already recorded above. |
+| G07 meltdown and failure distinction | `CityMeltdownActualBlast` joins W05 to the actual U07 damage-only operation: SDI does not prevent meltdown, units survive, population/pollution change and nuclear-war diplomacy is absent. `CityMeltdownGates`, `CityMeltdownSampling`, `CityMeltdownScenarioAutoplay` and `CityMeltdownRestoredMood` check eligibility, difficulty laws and prior mood effects. `CityPollutionCosmeticFailures`/`CityPollutionRequiredFailures` and `NuclearNestedLifecycleAndFailures` distinguish harmless presentation failures from committed prefixes and retained nested elimination. `NuclearSessionIncidentPrivacy` checks the correct human recipient. |
+
+All 45 enumerated review cases are registered and passed in
+`build/test-results/m4-retained-native.json`; its 1,032 compiled inputs still match
+the reviewed sources. The audit receipt `build/test-results/m4-integration-audit.json`
+records the method → registered-case → file mapping and the foundation report hash.
+The audit receipt's SHA-256 is
+`c89a0b359697d3a3e4ece594bae6e9fac50abe0ab4ed0357b01d8f87cfcd03df`.
+This receipt is an index into inspected passing tests, not an additional test run.
+Original-peer/network branches remain M6 work; browser and cross-platform
+qualification remain deferred. No new unresolved gameplay contract was found in
+these three family reviews.
 
 ## Initial player Lua requirements
 
@@ -127,7 +158,8 @@ in the plan's M5 scope.
    retained-state review must reconcile other workspaces with their real consumers
    and existing owner cases. The observer-filtered `SinglePlayerSnapshot` and this
    deliberately selected test projection are not full-engine checkpoints.
-4. **Matrix closeout:** complete the per-family reviews in the third column above.
+4. **Matrix closeout:** G01 and the desktop G05–G07 case reviews are recorded
+   above. Complete the remaining G04/G08–G12 dispositions in the table.
    Existing custom-rule/failure cases must be assessed for the required join;
    aggregate test counts or a successful ordinary run are not substitutes.
 5. **Desktop coverage:** reconcile remaining setup/presentation controls and
