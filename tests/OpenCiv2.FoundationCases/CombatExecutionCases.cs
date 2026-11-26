@@ -37,7 +37,7 @@ public static partial class FoundationSuite
                 _ => throw new InvalidOperationException("Unexpected government choice"), _ => throw new InvalidOperationException("Unexpected rate choice"), _ => { });
             var policy = new GovernmentPolicy(World, F.Data.Process.Rules, government, F.Life.Random);
             var war = War(F.Data, WarEffects, F.Life.Random);
-            var reception = new EmissaryReception(World, F.Data.Rules, F.Life.Random, new(World, F.Data.Process.Rules, policy), this);
+            var reception = new EmissaryReception(World, F.Data.Process.Rules, F.Life.Random, new(World, F.Data.Process.Rules, policy), this);
             Aftermath = new(World, State, war, new(World, reception, war, this), () => Effect("publish"), this);
             var entry = new CombatEntry(World, F.Data.Rules, State, F.Life.Random, new(World, F.Data.Rules, _ => Effect("attack-notice")), war, policy, _ => Effect("treaty-entry"));
             var opening = new CombatOpening(World, F.Data.Rules, State, F.Data.Stacks, new(World, F.Data.Rules, F.Data.Stacks),

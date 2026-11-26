@@ -30,15 +30,15 @@ public interface IEmissaryEffects
 
 /// <summary>V05 §2 local emissary admission, real A08 evaluation/C08 intelligence gates,
 /// greeting and shared meeting reset. No full audience controller or technology exchange.</summary>
-public sealed class EmissaryReception(GameState world, RuleTables rules, GameplayRandom random,
+public sealed class EmissaryReception(GameState world, RuleState rules, GameplayRandom random,
     DiplomaticStance stance, IEmissaryEffects effects)
 {
     private GameState World => world;
     private DiplomacyWorkspace Meeting => world.Diplomacy;
     private bool Nuclear(int owner) => world.Civilizations[owner].UnitsActive[UnitTypeIds.NuclearMissile] != 0;
-    private EmissarySpeaker Speaker(int owner) => new(owner, world.Names[owner].Leader,
-        world.Names[owner].Titles[(int)world.Civilizations[owner].Government], world.Names[owner].Tribe,
-        world.Names[owner].Adjective, world.Civilizations[owner].Flags.FemaleLeader);
+    private EmissarySpeaker Speaker(int owner) => new(owner, CivilizationText.Leader(world, rules, owner),
+        CivilizationText.Title(world, rules, owner), CivilizationText.Plural(world, rules, owner),
+        CivilizationText.Adjective(world, rules, owner), world.Civilizations[owner].Flags.FemaleLeader);
     private void Notice(EmissaryNoticeKind kind, int actor, int counterpart, int variant = 0, bool nuclear = false) =>
         effects.Notice(new(kind, Speaker(actor), Speaker(counterpart), DiplomaticAttitudes.Category(Meeting.Attitude),
             variant, world.Civilizations[counterpart].Treaties[actor].Vendetta, nuclear));
@@ -137,8 +137,8 @@ public sealed class EmissaryReception(GameState world, RuleTables rules, Gamepla
             { Notice(EmissaryNoticeKind.ForcedReception, actor, counterpart); break; }
             int local = world.Multiplayer.LocalHuman;
             bool intelligence = world.Civilizations[local].Treaties[counterpart].Embassy
-                || BuildingQueries.HasWonder(world, rules, local, WonderIds.UnitedNations)
-                || BuildingQueries.HasWonder(world, rules, local, WonderIds.MarcoPolo);
+                || BuildingQueries.HasWonder(world, rules.Definitions, local, WonderIds.UnitedNations)
+                || BuildingQueries.HasWonder(world, rules.Definitions, local, WonderIds.MarcoPolo);
             yield return new EmissaryDecision.Receive(new(Speaker(actor), Speaker(counterpart), DiplomaticAttitudes.Category(Meeting.Attitude), intelligence));
             Meeting.EmissaryResponse = unchecked(-operation.TakeReply());
             if (Meeting.EmissaryResponse != -2)

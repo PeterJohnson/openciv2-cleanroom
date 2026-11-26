@@ -9,9 +9,10 @@ namespace OpenCiv2.Core;
 
 /// <summary>P07 §§3–4,6–8,11 report preparation, independent of presentation layout.
 /// Uses actual C03/C08/V03 services and retains their effects and failure prefixes.</summary>
-public sealed partial class AdvisorReports(GameState world, RuleTables rules, CityEconomy economy, CityWorking working,
+public sealed partial class AdvisorReports(GameState world, RuleState names, CityEconomy economy, CityWorking working,
     Func<bool>? unrestricted = null)
 {
+    private RuleTables rules => names.Definitions;
     public AdvisorReport Prepare(int actor, AdvisorKind kind)
     {
         MapKnowledge.RequireLocal(world);
@@ -25,9 +26,8 @@ public sealed partial class AdvisorReports(GameState world, RuleTables rules, Ci
             mood = world.Globals.TransientFlags.AttitudeDirty;
             world.Globals.TransientFlags.AttitudeDirty = false;
         }
-        var names = world.Names[actor];
         int government = (int)world.Civilizations[actor].Government;
-        var heading = new AdvisorHeading(new((byte)actor), names.Tribe, names.Titles[government], names.Leader,
+        var heading = new AdvisorHeading(new((byte)actor), CivilizationText.Plural(world, names, actor), CivilizationText.Title(world, names, actor), CivilizationText.Leader(world, names, actor),
             RuleText.Display(rules.Governments[government].Identity.Name), world.Globals.Year);
         return kind switch
         {
@@ -172,7 +172,8 @@ public sealed partial class AdvisorReports(GameState world, RuleTables rules, Ci
             CitySlot? slot = location < 0 ? null : new((ushort)location);
             var city = slot is { } value ? world.Entities.Cities.At(value) : default;
             rows.Add(new(w, w / 7, RuleText.Display(rules.Improvements[w + 39].Identity.Name), location < 0,
-                slot, slot is null ? null : city.Name, city.Owner, world.Names[city.Owner.Value].Adjective));
+                slot, slot is null ? null : city.Name, city.Owner,
+                slot is null ? "" : CivilizationText.Adjective(world, names, city.Owner.Value)));
         }
         return new(heading, new(rows));
     }
@@ -191,9 +192,9 @@ public sealed partial class AdvisorReports(GameState world, RuleTables rules, Ci
             { if (world.Civilizations[c].UnitsLost[type] != 0 && (c == actor || Intelligence(actor, c))) { admitted = true; break; } }
             if (!admitted)
             { continue; }
-            List<CivilizationLoss> losses = [new(new((byte)actor), world.Names[actor].Tribe, world.Civilizations[actor].UnitsLost[type])];
+            List<CivilizationLoss> losses = [new(new((byte)actor), CivilizationText.Plural(world, names, actor), world.Civilizations[actor].UnitsLost[type])];
             for (int c = 1; c < EntityLimits.Civilizations; ++c)
-            { if (c != actor && Intelligence(actor, c)) { losses.Add(new(new((byte)c), world.Names[c].Tribe, world.Civilizations[c].UnitsLost[type])); } }
+            { if (c != actor && Intelligence(actor, c)) { losses.Add(new(new((byte)c), CivilizationText.Plural(world, names, c), world.Civilizations[c].UnitsLost[type])); } }
             rows.Add(new(type, RuleText.Display(rules.Units[type].Identity.Name), new(losses)));
         }
         return new(heading, new(rows));

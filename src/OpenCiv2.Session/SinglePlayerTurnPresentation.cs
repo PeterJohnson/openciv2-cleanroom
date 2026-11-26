@@ -38,7 +38,7 @@ public sealed class SinglePlayerTurnPresentation(Func<OperationContext> current,
     public void CenterNotice(MapPoint point) => new SinglePlayerEmissaryPresentation(current).EnsureVisible(point, viewer());
 
     public void WarEnded(int first, int second) => Tell(viewer(),
-        $"The war between the {Current.World.Names[first].Tribe} and the {Current.World.Names[second].Tribe} has ended.");
+        $"The war between the {OutcomeText.Plural(Current, first)} and the {OutcomeText.Plural(Current, second)} has ended.");
 
     public void Notice(WarmingNotice notice) => Tell(viewer(), notice switch
     {

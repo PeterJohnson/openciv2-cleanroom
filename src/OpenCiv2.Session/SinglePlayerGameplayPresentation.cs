@@ -52,12 +52,12 @@ public sealed class SinglePlayerGameplayPresentation
     private void Government(GovernmentChangeNotice notice)
     {
         var context = current();
-        var names = context.World.Names[notice.Civilization];
-        string title = names.Titles[(int)context.World.Civilizations[notice.Civilization].Government];
+        string title = OutcomeText.Title(context, notice.Civilization),
+            leader = OutcomeText.Leader(context, notice.Civilization), adjective = OutcomeText.Adjective(context, notice.Civilization);
         string government = RuleText.Display(context.Process.Rules.Definitions.Governments[notice.NewGovernment].Identity.Name);
         Tell(viewer(), notice.Overthrown
-            ? $"{title} {names.Leader} of the {names.Adjective} civilization has been overthrown. New government: {government}."
-            : $"The {names.Adjective} civilization under {title} {names.Leader} is changing its government to {government}.");
+            ? $"{title} {leader} of the {adjective} civilization has been overthrown. New government: {government}."
+            : $"The {adjective} civilization under {title} {leader} is changing its government to {government}.");
     }
 
     // C08 announces each old type before assigning replacements in its ascending pass.

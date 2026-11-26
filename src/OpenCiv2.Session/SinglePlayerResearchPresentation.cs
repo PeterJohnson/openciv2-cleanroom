@@ -83,7 +83,7 @@ public sealed class SinglePlayerResearchPresentation(Func<OperationContext> curr
     public void Acquired(AdvanceAcquisitionNotice notice) => Tell($"{notice.CivilizationName} acquired {notice.AdvanceName}"
         + (notice.SourceName is { } source ? $" from {source}." : ".")
         + (notice.Unlocks.Count == 0 ? "" : $" Unlocks: {string.Join(", ", notice.Unlocks.Select(u => u.Name))}."));
-    public void EmissaryKnowledge(int civilization, int advance) => Tell($"The {Current.World.Names[civilization].Tribe} emissary reports knowledge of {Advance(advance)}.");
+    public void EmissaryKnowledge(int civilization, int advance) => Tell($"The {OutcomeText.Plural(Current, civilization)} emissary reports knowledge of {Advance(advance)}.");
     public void BarracksSold(BarracksSaleNotice notice) => Tell(notice.Civilization,
         $"{Advance(notice.Advance)} made {notice.Count} barracks obsolete. Their sale returns {notice.Value} gold.");
     public void GoldenAge(GoldenAgeNotice notice) => Tell($"{notice.CityName} celebrates a golden age of {notice.Adjective} philosophy.");

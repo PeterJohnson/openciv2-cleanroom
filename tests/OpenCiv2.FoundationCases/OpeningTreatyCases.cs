@@ -30,7 +30,7 @@ public static partial class FoundationSuite
             var government = new GovernmentChanges(World, Data.Process.Rules, Data.Stacks,
                 _ => throw new InvalidOperationException("Unexpected government selection"), _ => throw new InvalidOperationException("Unexpected rates"), _ => { });
             var stance = new DiplomaticStance(World, Data.Process.Rules, new(World, Data.Process.Rules, government, F.T.T.Random));
-            Service = new(World, Data.Rules, F.T.T.Random, new(World, Data.Rules, F.T.T.Random, stance, F.T),
+            Service = new(World, Data.Rules, F.T.T.Random, new(World, Data.Process.Rules, F.T.T.Random, stance, F.T),
                 new(World, Data.Rules, _ => throw new InvalidOperationException("Senate query has no attack notice")), F.T.T.Research,
                 War(Data, F.WarEffects, F.T.T.Random), F.Treaties, this);
         }

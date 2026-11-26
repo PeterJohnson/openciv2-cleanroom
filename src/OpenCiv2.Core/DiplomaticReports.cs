@@ -28,8 +28,8 @@ public sealed class DiplomaticReports(GameState world, RuleState rules, Diplomat
         MapKnowledge.RequireLocal(world);
         ArgumentException.ThrowIfNullOrEmpty(call);
         // Compose identity before evaluation; a reached government choice may change later facts.
-        var names = world.Names[target];
-        string title = names.Titles[(int)world.Civilizations[target].Government], leader = names.Leader, name = names.Tribe;
+        string title = CivilizationText.Title(world, rules, target), leader = CivilizationText.Leader(world, rules, target),
+            name = CivilizationText.Plural(world, rules, target);
         stance.Evaluate(actor, target, call);
         int category = DiplomaticAttitudes.Category(world.Diplomacy.Attitude);
         return new(target, title, leader, name, category, RuleText.Display(rules.Definitions.DiplomaticAttitudes[category].Name),
@@ -65,8 +65,8 @@ public sealed class DiplomaticReports(GameState world, RuleState rules, Diplomat
         {
             if (other == target || !world.Globals.CivsAlive.Contains(other) || !world.Civilizations[target].Treaties[other].Contact)
             { continue; }
-            var names = world.Names[other];
-            relations.Add(new(other, names.Titles[(int)world.Civilizations[other].Government], names.Leader, names.Tribe,
+            relations.Add(new(other, CivilizationText.Title(world, rules, other), CivilizationText.Leader(world, rules, other),
+                CivilizationText.Plural(world, rules, other),
                 Treaty(world.Civilizations[target].Treaties[other])));
         }
         List<IntelligenceAdvance> advances = [];

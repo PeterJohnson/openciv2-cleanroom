@@ -102,6 +102,7 @@ public static partial class FoundationSuite
         f.World.Civilizations[1].MilitaryCount = 0; f.World.Civilizations[2].MilitaryCount = 4;
         f.World.Civilizations[3].MilitaryCount = 100; // Dead civilizations compute metrics but do not rank.
         f.World.Names[2].Tribe = "Known only with intelligence";
+        CustomCivilizationNames(f.World, f.Runtime.Process.Rules, 2);
         f.World.Globals.Status.Scored = true;
         f.World.Civilizations[2].Treaties[1].Embassy = true;
         var report = PrepareAdvisor<DemographicsReport>(f, AdvisorKind.Demographics);
@@ -128,7 +129,7 @@ public static partial class FoundationSuite
         f.World.Civilizations[2].Treaties[1].Embassy = true;
         var report = PrepareAdvisor<DemographicsReport>(f, AdvisorKind.Demographics);
         Equal(46, Metric(report, DemographicMetric.FamilySize).Value); Equal(1, Metric(report, DemographicMetric.FamilySize).Rank);
-        var reports = new AdvisorReports(f.World, f.F.Data.Rules, f.Session.Gameplay.Economy,
+        var reports = new AdvisorReports(f.World, f.F.Data.Process.Rules, f.Session.Gameplay.Economy,
             new CityWorking(f.World, f.F.Data.Rules, f.Session.Gameplay.Stacks), () => true);
         var other = (DemographicsReport)reports.Prepare(2, AdvisorKind.Demographics);
         Equal(40, Metric(other, DemographicMetric.FamilySize).Value); Equal(1, Metric(other, DemographicMetric.FamilySize).Rank);

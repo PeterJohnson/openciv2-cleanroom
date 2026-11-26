@@ -39,7 +39,7 @@ public static partial class FoundationSuite
             var government = new GovernmentChanges(w, T.Data.Process.Rules, T.Data.Stacks,
                 _ => throw new InvalidOperationException("Unexpected selection"), _ => throw new InvalidOperationException("Unexpected rates"), _ => { });
             var stance = new DiplomaticStance(w, T.Data.Process.Rules, new(w, T.Data.Process.Rules, government, T.Random));
-            var emissaries = new EmissaryReception(w, T.Rules, T.Random, stance, this);
+            var emissaries = new EmissaryReception(w, T.Data.Process.Rules, T.Random, stance, this);
             Service = new(w, T.Data.Process.Rules, T.Random, emissaries, T.Research, T.Captured, this);
         }
         public void Know(int owner, int advance, sbyte value = 5)

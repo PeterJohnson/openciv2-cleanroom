@@ -204,10 +204,12 @@ public static partial class FoundationSuite
         f.F.Data.Rules.Improvements[46] = new() { Identity = new("wonder", "Custom Wonder") };
         f.World.Entities.Cities.Storage[1].Token = default; f.World.Entities.Cities.Storage[1].KnownTo = default;
         f.World.Names[2].Adjective = "Foreign";
+        CustomCivilizationNames(f.World, f.Runtime.Process.Rules, 2);
+        f.World.Names[0].Adjective = "Must not label destroyed wonders";
         var report = PrepareAdvisor<WondersReport>(f, AdvisorKind.Wonders);
         Sequence(new[] { 0, 7, 27 }, report.Wonders.Select(w => w.Wonder));
         Equal(true, report.Wonders[0].Destroyed); Equal(new CivilizationSlot(0), report.Wonders[0].Owner);
-        Equal((CitySlot?)null, report.Wonders[0].Location);
+        Equal((CitySlot?)null, report.Wonders[0].Location); Equal("", report.Wonders[0].OwnerAdjective);
         Equal("Custom Wonder", report.Wonders[1].Name); Equal("City 1", report.Wonders[1].CityName);
         Equal("Foreign", report.Wonders[1].OwnerAdjective); Equal(1, report.Wonders[1].Era);
         Equal(true, report.Wonders[2].Destroyed); Equal(3, report.Wonders[2].Era);

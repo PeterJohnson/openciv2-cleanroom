@@ -143,6 +143,8 @@ public static partial class FoundationSuite
             w.Civilizations[2].Treaties[6] = w.Civilizations[6].Treaties[2] = new() { Contact = true, War = true };
             w.Globals.RevealMap = 1; w.Multiplayer.Saved.AutoplayActive = autoplay;
             w.Names[2].Tribe = "Riverfolk"; w.Names[6].Tribe = "Hillfolk";
+            CustomCivilizationNames(w, s.Data.Process.Rules, 2);
+            CustomCivilizationNames(w, s.Data.Process.Rules, 6);
             s.Run(f.F.F.T.T.Random, () => new DiplomacyTurnOperation(f.Begin(), c => new((ulong)c),
                 _ => throw new InvalidOperationException("Unexpected intelligence")), new([new("completed", ValueKind.Boolean)]));
             Equal(CommandStatus.Completed, s.Result.Status); Equal(autoplay ? 0 : 1, f.WarEnds);

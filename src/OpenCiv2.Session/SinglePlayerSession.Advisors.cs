@@ -10,7 +10,7 @@ public sealed partial class SinglePlayerSession
     public const string PrepareAdvisor = "advisor.prepare";
     private void RegisterAdvisorCommands()
     {
-        var reports = new AdvisorReports(runtime.World, runtime.Process.Rules.Definitions, Gameplay.Economy,
+        var reports = new AdvisorReports(runtime.World, runtime.Process.Rules, Gameplay.Economy,
             new CityWorking(runtime.World, runtime.Process.Rules.Definitions, Gameplay.Stacks), presentation.UnrestrictedReports);
         string? Check(CommandActor actor, CommandRequest request) => PlayerAdmission(actor)
             ?? (!Enum.IsDefined((AdvisorKind)Number(request, "kind")) ? "advisor_not_available" : null);

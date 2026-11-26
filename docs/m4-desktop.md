@@ -10,27 +10,25 @@ in the [M2 closeout](m2-closeout.md).
 
 ## Dependency groups and remaining work
 
+This table describes the current integration state. The dated increments below
+retain historical scopes; their older “remaining” lists are not the current task
+queue. The implementation plan's full M4 exit gates still apply.
+
 | Group | Current state and remaining scope |
 | --- | --- |
-| F05 generated setup and starts | W02/setup join real V01 reset/leader/admission/placement, U01/W03 units/revelation, compensation and accelerated packages with real V03/A08, C01/C07 and U03 children. Cooperative operations and WorldEntry defaults are tested. Pikemen is now fixed at slot6 from verified repository original-data mapping; the generated desktop gameplay caller remains open. |
-| City, civilization and turn economy | C01 local removal/creation/radius/spatial queries, C05 food/growth/retirement, C07 directional route mutations and the full C03 recalculation are implemented. C01 creation, C03 and the C05 surviving-city food/retirement phases run in Alder Valley founding/turn/load; last-city famine now joins actual V01 elimination, ordered end reports and game closure. The parent joins actual C02 workers, C05 support, C04 moods, C07 commodity refresh, U03 links and W05 intensity. C04 disorder/tax/celebration, C06 unit/nonunit production, V03 grants and resumable research completion, C08 maintenance and V04 global reputation now run in Alder Valley using real local children. C06 joins actual wonder, Darwin and spaceship effects. V02 rate operations, desktop revolution/government selection, the government maintenance prefix and V04 human diplomacy turns are now integrated. Remaining C01–C08 operations, general research/government callers and full F04 integration are pending. V02 treasury normalization and post-assessment population/funds continuations are integrated; the single-city desktop profile reaches population notices, with funds/rate composition tested through the shared session service. |
-| Unit, world and civilization interactions | U01 creation and shared cargo/loss primitives are implemented. U01 creation, U02 allowance/HP/exhaustion and ordinary charge/AI gates, U04 eligibility/next selection and W03 knowledge primitives are integrated with the local game. W03 local surroundings uses real A01 goals and U04 contact orders. Local V01 last-city checks, V06 escape/capture and V07 reset/loss are joined and tested. W04 work execution and desktop queued jobs are now implemented. V04 local war/alliance transitions, cargo-aware expulsion and mutating border measurement now compose real children. V06 local incidents now compose actual war, stance and government children; failed escape can suspend for the human victim after actual unit loss. V01 catch-up now invokes full V03 grants with actual Library, Leonardo and government children; elimination/restart joins are tested. V01 elimination now has a resumable operation with actual nested last-settler and foreign-spy incidents, bounded restart search and victim routing. V06 unit bribery and sabotage now compose real transfer, HP and resumable escape/lifecycle effects. City sabotage and poison now use actual building, city-memory and resumable capture/escape children, with actor/victim decision routing. Technology theft now joins actual race selection, physical defender detection, captured-technology selection and research grants; fallback requests now run through the local city controller. Embassy/investigation now retain their distinct human/AI unit effects through actual nested deletion/destruction, with required intelligence/city presentation adapters. U07 now provides local SDI, actual nested stack loss, independent blast damage and W05 pollution placement. The V06 planted-device body calls that real action after capture checks and applies live identification consequences. V01 civil war now joins actual creation, C01 city transfer, knowledge and unit reassignment, with the NoSchism action boundary explicit. C09 population and supported-unit loss now compose actual resumable C01 deletion and V01 checks. The ordered C09 capture/incitement parent now composes actual war/civil-war, Palace/wonder consequences, loss/technology, production and elimination/partisan children with required CityTaken and P06 boundaries. V06 revolt now joins retained pricing/payment, actual classic option text, escape/incident/government changes and the complete incited transfer. The local city controller now composes these actual mission bodies, retained-context fallbacks and session decisions. U05 local landfall, boarding, unload, wakeups and aircraft/coast continuations now use actual cargo, selection and resumable loss services. Player airlift now composes destination and fighter choices, retained risk, actual single-unit relocation and resumable interception loss. Local paradrop now composes senate/attack permission, cargo lift/stack placement, capture and revelation, with session decisions and documented presentation repairs. U06 strength, defender selection and common combat preparation/preview now use actual stacks, movement, building effects and AI goals. Damage rounds now preserve primary sampling, bounded yields and hit effects; promotion joins actual C08 wonder checks. Casualty accounting now joins world-owned history, the required S02 dispatch boundary and actual nested U01/V01/V06 deletion with session decisions. Post-round resolution now composes presentation/promotion, loser grouping, city population/removal/elimination, knowledge, real AI production reset and A05 exposed-city transport retasking. Combat entry now charges movement before actual attack confirmation and joins treaty/force-war, A08/V02 government and execution-difficulty changes. The local opening publishes filtered visibility and joins real cargo lift/restoration with semantic notices and sound identities; the scenario visibility selector remains explicit. Survivor and nuclear-delivery continuations now compose actual U01/V01 loss, U07 SDI/blast effects and A04 response, including private nested paradrop/capture decisions. V05 emissary reception and ally help now join real stance, intelligence gates, payment, war and cancellation/expulsion. U06 final effects and the local execution parent now compose the actual stages with private nested decisions and returned movement results. U02 foreign-unit admission now joins real expulsion, fatigue and complete combat with private decisions and explicit finish routing. U02 foreign-city admission also joins actual attack permission, nuclear action and cargo-aware interception loss. U02 land checks now compose ZOC/revelation, caravan entry, city/unit missions and allied repair; the optional entry selector remains an explicit specification gap. U04 long-move warnings and U02 local cleanup now preserve retained choices, signed timers and bound-sensitive results. W06 hut entry now composes all six outcomes with actual city/unit creation and research grants, including private city visits and retained regional restrictions. U02 local ordinary arrival and common finish now compose actual capture, revelation, special loss, hut, transport, long-move and cleanup services with private nested decisions. U02 local movement now publishes viewer knowledge, applies landing alerts/counts and performs actual cargo-group visibility and relocation. The local U02 dispatcher now composes those actual stages with retained landfall restarts, a world movement guard and private session decisions. Movement now opts into explicit cooperative command readiness, allowing the existing desktop AdvanceOne timer to resume bounded work. Production desktop movement service/command composition, the entry-selector gap and full audiences remain pending. Full diplomacy/movement/desktop mission callers, map sharing and remaining acquisition callers, complete movement/orders, desktop combat dispatch, movement/mission capture dispatch, forced elimination, remaining espionage, remaining transport/air movement and full nuclear command delivery, remaining pollution/warming, huts and barbarians remain pending. |
-| Classic AI | A08 advance valuation is integrated with V03 recommendation. C06 AI spending now consumes real V07 race queries and retained F04 human wonder extrema. A02 city production now has its ordered survey/scoring policy, actual A03 recommendation and U05 AI airlift children, and the desktop automatic-production join. A01 census/strategy, power and goal assignment now compose actual children; desktop turns publish power and run human assessment. A08 government, diplomatic stance and alliance-willingness policies are implemented, with actual restricted government changes and V05 patience. A04 immediate attack response now composes ordinary U03 local search and the actual resumable U05 paradrop child. U03 ordinary and uniform queries share a bounded FIFO engine and retained cache. Outer AI movement, the remaining A03–A08 policies, coarse waypoints/general goto and full turn scheduling remain pending. |
-| Outcomes | V07 configurable capacities, performance/group choice, assembly/local launch, race/arrival predicates, reset/loss and V01 destruction history are implemented. C06 now integrates local spaceship construction; V08 score/objective/rating queries and the explicit desktop score report are implemented. Hall of Fame record preparation, classic persistence, insertion/clear continuation and desktop viewing are implemented. Explicit desktop Retire joins retained power history, score, separate rating and Hall insertion; Quit skips reports. F04 ship arrival, V08 scheduled retirement and pending outcome dispatch now join real reports and continuation. Semantic ending pages use actual ship/history data; authored ending/fame-title resources, remaining history and generated-game callers remain pending. |
-| Automation | The optional Linux desktop launcher hosts Lua scripts on the player seat and can record and replay the authored game's inputs, including interaction replies and cancellations. Desktop tasks now use separate heap-limited interpreter processes with exchange deadlines. Live task restoration remains M5; browser isolation is deferred. |
-| Desktop acceptance | Complete human/AI games, full-turn snapshots and G01/G04–G12 cases with custom rules/failure variants remain pending. Implemented services and authored-profile checks do not satisfy this gate. |
+| F05 generated setup and starts | `SinglePlayerGame.StartGenerated` joins actual W02/F05/V01 setup, placement and compensation to the session. Desktop launches selected classic text content with preset options on flat/cylindrical maps. Graphical setup, custom/advanced/accelerated desktop acceptance and other start/load modes remain open. Starting-research reset semantics require clarification; W02 independent-original-target reconciliation remains an explicit evidence gap. |
+| City, civilization and turn economy | `SinglePlayerGameplay`, `SinglePlayerCityTurns`, `SinglePlayerCivilizationTurns` and `GlobalTurn` compose the actual economy, production, research, government, diplomacy and outcome children. Generated human/AI rounds and settled/autosave output run through `SinglePlayerSession`. Full-game and G01/G04–G12 custom-rule/failure qualification remain open; service coverage is not proof of every gameplay combination. |
+| Unit, world and civilization interactions | The generated session uses actual movement, combat, lifecycle, missions, transport, work, contact and event children with retained player decisions. Native controls expose ordinary commands and city windows. Complete graphical interaction/report coverage, remaining civilization-name consumers and full-game combinations remain open. |
+| Classic AI | The session's civilization and unit passes use the implemented A01–A08 policies with real children. Generated human/AI runs exercise the joined scheduler. Long/full games, complete snapshots and outstanding integration/failure variants remain required; do not replace policies or infer compatibility from successful short runs. |
+| Outcomes | Score, retirement, history, Hall and spaceship/end-game services are joined to the session. Complete generated human/AI games reaching supported end conditions, with the required reports and failure variants, remain an exit gate. |
+| Automation | The authored desktop game hosts player-seat Lua tasks with heap-limited worker processes and recorded input replay. General generated-game automation/replay, expanded bounded queries, shared authored dialogs and the remaining initial-Lua acceptance cases are open. Durable task restoration stays in M5; browser qualification is deferred. |
+| Desktop acceptance | Selected-content flat/cylindrical native input runs cover founding, city information, four human/AI rounds and saving. Graphical setup/load, remaining panels and complete games remain open. Native integration, generated regression snapshots and structural save checks do not establish original-game equivalence. |
 
-The next mechanics integrations are the general V06 mission and city/combat
-callers, A01 outer movement/U04 order execution, general
-government/research callers, and full F04 turn processing
-needed by the generated desktop game. C04's shared
-disorder/tax/celebration handler now joins actual V02 local government transitions
-and runs in the authored desktop turn; this does not complete general turn processing.
-`GeneratedGameInitialization` now supplies actual starting creation/balancing;
-`WorldEntry` selects it when its initialization service is absent. Its supplied
-acceleration delegate is optional when acceleration naming content is available;
-presentation remains a supplied child. Do not replace city, production
-or turn children with counters or generic policies to obtain a successful launch.
+Continue from the newest increments below and the current source/coverage inventory.
+Keep P07's unnamed multiplayer Foreign Minister option explicitly deferred; do not
+infer it from `ShowHumanStarts`. Scenario `NoNewWonders`/`AllowManhattan` mapping and
+W02 evidence retain their recorded scopes. Browser and cross-platform qualification
+remain deferred. None of these bounded checks establishes full M4 completion.
 
 ## Implemented start-selection and research operations
 
@@ -9861,3 +9859,59 @@ compatibility validation remain unavailable there. No Lua source changed.
 | `m4-general-desktop-cylindrical.json` | `3f0246cdbe0f89bc976ff5c1a041c0ee54a3d74946922115d06d71983b896411` |
 | `m4-general-desktop-flat.json` | `657e253492c11d8a5bd59d59d7d90af91cfa051c9a1f036a90a3d151cfa48429` |
 | `m4-general-desktop-application.json` | `5b19b621e200536643a6855c235d3259524d55fb3ec89d7222ee345ce3d869c0` |
+
+## Resolve installed names in reports and desktop notices
+
+`Core/CivilizationText` now resolves leader, plural, adjective and current-government
+title from the selected tribe's explicit custom markers. Gender selects the title;
+the live selected leader reference supplies the ruler name. Empty custom fields
+remain empty, installed names do not populate saved custom fields, and an unrelated
+title is not read when only a plural/adjective is needed.
+
+Advisor headings, military-loss/demographic/wonder identities, intelligence contacts
+and relations, and emissary offers/greetings now use the resolver. Advisor and
+emissary services receive the live `RuleState`, rather than definition tables alone.
+The general status projection, outcome text and direct desktop government, war-end,
+combat-history, wonder, research and landing notices use the same policy. Existing
+text-capture ordering is preserved: contact identities precede stance appraisal,
+prepared reports remain immutable, and a later greeting resolves its own live name.
+Destroyed wonders retain the owner-zero status marker without inventing an adjective
+for a city that does not exist.
+
+Four new shared groups cover installed/custom mixtures, empty custom names,
+government/gender titles, replacement rules, actual intelligence/relationship reports,
+private advisor publication with unchanged RNG on reads, and a retained emissary
+offer followed by a greeting after a name change. Existing authored name fixtures
+now declare their custom markers. This does not qualify the remaining Core mission,
+combat, trade, diplomacy, research, production or lifecycle notice producers, which
+still include raw custom-name reads.
+
+The opening status table was refreshed against the current generated/session service
+graph; the historical increments remain intact. Full games, complete G01/G04–G12
+qualification, remaining setup/load/UI work, general replay and expanded Lua remain
+open. The P07 option, browser and cross-platform work remain deferred.
+
+The starting-research audit found an explicit `Researching = 0` in
+`NewGameInitialization.Reset`, before V01 placement and F05 compensation. F05 §5
+says to clear current research without spelling out the target value; F02 identifies
+−1 as absent research, and V03 §9 completes an already nonnegative target directly.
+Thus a compensation call can grant selected-content advance 0 without recommendation.
+Clarification of fresh setup's intended target is pending. No algorithm or V01
+within-game retention behavior was changed on the basis of an inferred value.
+
+Both Release builds passed with zero warnings/errors. Root/App formatting and
+verification passed. Native tests passed **2072/2074**, with the two existing
+platform/audio skips; all **2037 shared groups** passed across **242 families**.
+Foundation identity verified **1009 compiled inputs**. The 43-project graph,
+eight identity tests and three coverage tests passed. All **16 existing native
+Avalonia input checks** and **9 generated cylindrical desktop input checks** passed,
+binding 787 compiled inputs and 494/493 artifacts respectively. The generated run
+used the same four selected classic text files and actual four-round/save flow.
+No Lua source changed; browser/cross-platform execution remains deferred.
+
+| Receipt under `build/test-results/` | SHA-256 |
+| --- | --- |
+| `m4-names-native.json` | `609a30338abd4e1f6f8a55e9c2555334fccd602e9ceabe972cb2d55e5b14446f` |
+| `m4-names-identity.json` | `4fa889b787e8ab60abfdeec6ee8904d7043c908baff338861a43d5b43c3f0cdb` |
+| `m4-names-application.json` | `3dec6c217c185c7eb6c8078c7ae28a1900fcb27cb3008796ac36c7612db766cd` |
+| `m4-names-generated.json` | `a84f19e177dd573fe7ff6333dbdd2ce39e46a272fbff5e6fa522675aa8025a1b` |

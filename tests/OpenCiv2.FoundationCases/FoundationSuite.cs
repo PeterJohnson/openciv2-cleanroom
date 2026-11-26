@@ -19,6 +19,10 @@ public static partial class FoundationSuite
 {
     private static readonly (string Name, Action Run)[] Cases =
     [
+        ("P04.civilization-text-markers-reload", CivilizationTextMarkersAndReload),
+        ("P07.diplomatic-installed-names", DiplomaticInstalledNames),
+        ("P07.advisor-installed-names", AdvisorInstalledNames),
+        ("V05.emissary-installed-names", EmissaryInstalledNames),
         ("P04.notices-private-failure", PlayerNoticesPrivacyAndFailure),
         ("P04.notices-bounds-reset", PlayerNoticesBoundsAndSessionReset),
         ("V03.notices-retained-acquisition", ResearchNoticesRetainedAcquisition),

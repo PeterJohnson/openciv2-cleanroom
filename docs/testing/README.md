@@ -60,6 +60,13 @@ The generated save also admits the CLI's available structural validation; this
 does not establish gameplay compatibility. These bounded integration checks
 leave complete outcomes, graphical setup/load, full controls and automation open.
 
+Civilization-name cases distinguish installed text from explicit custom markers,
+including empty custom fields, gender titles and replacement rule content. Actual
+advisor/intelligence reports and retained emissary offers preserve captured names;
+later preparation/greetings use current text. Session checks retain report privacy
+and verify that repeated observation does not consume gameplay randomness. These
+cases do not cover the remaining Core mission/combat/trade and other gameplay notice producers.
+
 City-window cases now exercise actual generated founding through its retained
 P06 report, with civilization-four routing, same-seat automation, immutable
 repeated reads and disposal. Authorized foreign investigation checks private

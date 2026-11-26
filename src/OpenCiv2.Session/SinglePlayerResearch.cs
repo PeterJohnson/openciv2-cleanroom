@@ -37,7 +37,7 @@ public sealed class SinglePlayerResearch
         GovernmentPolicy = new(world, rules, governments, random);
         Stance = new(world, rules, GovernmentPolicy);
         Reports = new(world, rules, Stance);
-        Emissaries = new(world, rules.Definitions, random, Stance, emissaryEffects);
+        Emissaries = new(world, rules, random, Stance, emissaryEffects);
         GovernmentPrompts = new(world, governments, governmentEffects);
         Grants = new(world, rules.Definitions, random, wonders, GovernmentPrompts, Emissaries, grantEffects);
     }

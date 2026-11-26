@@ -7257,6 +7257,37 @@
         "tools/dotnet/run_generated_desktop.py"
       ],
       "sharedGroups": []
+    },
+    {
+      "id": "civilization-display-names",
+      "contract": "F02/F03 logical installed/custom names; P07 report preparation; V05 retained emissary text; P04 scoped notices",
+      "publicSurface": "CivilizationText; AdvisorReports, DiplomaticReports and EmissaryReception; SinglePlayer presentation and projection",
+      "review": "Display text resolves explicit per-field custom markers against selected tribe rules, including government and gender titles. Empty custom strings remain meaningful; no saved fields are filled. Reports capture identities before appraisal and retain immutable results; greetings resolve their own later text. Tests cover rule replacement, installed/custom mixtures, private report publication and unchanged RNG on reads. Remaining Core mission, combat, trade and diplomacy notice producers still require migration; the Foreign Minister human-contact option remains deferred.",
+      "status": "partial",
+      "sources": [
+        "src/OpenCiv2.Core/AdvisorReports.Demographics.cs",
+        "src/OpenCiv2.Core/AdvisorReports.cs",
+        "src/OpenCiv2.Core/CivilizationText.cs",
+        "src/OpenCiv2.Core/DiplomaticReports.cs",
+        "src/OpenCiv2.Core/EmissaryReception.cs",
+        "src/OpenCiv2.Session/OutcomeOperations.cs",
+        "src/OpenCiv2.Session/SinglePlayerCityPresentation.cs",
+        "src/OpenCiv2.Session/SinglePlayerCombatPresentation.cs",
+        "src/OpenCiv2.Session/SinglePlayerGameplayPresentation.cs",
+        "src/OpenCiv2.Session/SinglePlayerMovementPresentation.cs",
+        "src/OpenCiv2.Session/SinglePlayerProjection.cs",
+        "src/OpenCiv2.Session/SinglePlayerResearchPresentation.cs",
+        "src/OpenCiv2.Session/SinglePlayerTurnPresentation.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.FoundationCases/CivilizationTextCases.cs"
+      ],
+      "sharedGroups": [
+        "P04.civilization-text-markers-reload",
+        "P07.advisor-installed-names",
+        "P07.diplomatic-installed-names",
+        "V05.emissary-installed-names"
+      ]
     }
   ]
 }

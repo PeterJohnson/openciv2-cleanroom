@@ -21,6 +21,7 @@ public static partial class FoundationSuite
                 _ => throw new InvalidOperationException("No targeting in combat"));
             var f = new SinglePlayerCombatFixture(ExecutionWin(), new(runtime.Process, runtime.World), presentation.Effects);
             f.World.Names[1].Tribe = "River Folk";
+            CustomCivilizationNames(f.World, runtime.Process.Rules, 1);
             f.Data.Rules.Units[0] = f.Data.Rules.Units[0] with { Identity = new("guard", "River Guard") };
             var entry = f.Event(OpenCiv2.Core.State.EventTrigger.UnitKilled);
             CombatOperation? child = null;

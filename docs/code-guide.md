@@ -356,10 +356,14 @@ presenters and retained windows; `SinglePlayerDesktopGame` owns release/save por
 `App/SinglePlayerView` pumps bounded session slices, binds the shared map and
 decisions, and submits player commands through `SessionPanel`. The command console
 submits on key release so its Enter cannot accept a newly focused naming dialog.
-The general status projection resolves installed versus custom civilization names
-without filling saved custom-name fields. Other report-name consumers still need
-the same default/custom-reference audit. General load/setup UI, full city/advisor
-controls and automation binding remain separate work.
+`Core/CivilizationText` resolves each installed/custom civilization-name marker,
+including current-government and gender titles, without filling saved fields.
+Advisor/intelligence preparation, emissary offers/greetings, the general status
+projection and desktop notice presenters use it at their existing text-capture
+points. Prepared reports retain their captured strings across later rule/name
+changes. Other Core notice producers, including mission, combat, trade, diplomacy,
+research, production and lifecycle messages, still need the same audit. General load/setup UI, full city/advisor controls and automation
+binding remain separate work.
 
 `SinglePlayerSession.Units` binds ordinary unit orders to the existing Core
 services and retained Session interactions. U04 selectable-actor admission guards

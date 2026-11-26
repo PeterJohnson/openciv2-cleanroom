@@ -37,7 +37,7 @@ public sealed partial class SinglePlayerCombatPresentation(
     public void Synchronize() => Publish();
     public void CityUnitChanged(UnitSlot unit, MapPoint origin) => Publish();
     public int SecondaryColor(int civilization) => secondaryColor(civilization);
-    public string PluralName(int civilization) => Current.World.Names[civilization].Tribe;
+    public string PluralName(int civilization) => OutcomeText.Plural(Current, civilization);
     public void EnterTargeting(UnitSlot unit) => targetParadrop(unit);
 
     // Core already gated these calls for the local viewer. The actor/owner operand is

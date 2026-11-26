@@ -30,9 +30,6 @@ public sealed partial class SessionRuntime
             var rules = current.Process.Rules.Definitions;
             var observer = grant.Identity.Observer;
             var civ = world.Civilizations[observer.Value];
-            var names = world.Names[observer.Value];
-            var leader = current.Process.Rules.Leaders[civ.Tribe];
-            var title = leader.Titles[(int)civ.Government][civ.Flags.FemaleLeader ? 1 : 0];
             bool local = observer.Value == world.Multiplayer.LocalHuman, pending = current.Pending;
             var actor = Actor(grant);
             List<PlayerUnitStatus> units = [];
@@ -61,9 +58,9 @@ public sealed partial class SessionRuntime
             return new(new(current.Identity, current.Session, current.Revision, observer), world.Globals.Turn, world.Globals.Year,
                 world.TurnLoopActive, host.Stopped, local, local && world.PlayerPhaseActive, local && host.NeedsInput,
                 pending, !pending && host.CanAct(actor), !pending && host.CanAdvance(actor), host.CompletedRounds,
-                leader.Plural.Custom ? names.Tribe : leader.Plural.Text,
-                title.Custom ? names.Titles[(int)civ.Government] : title.Text,
-                leader.LeaderName.Custom ? names.Leader : leader.LeaderName.Text, civ.Gold,
+                CivilizationText.Plural(world, current.Process.Rules, observer.Value),
+                CivilizationText.Title(world, current.Process.Rules, observer.Value),
+                CivilizationText.Leader(world, current.Process.Rules, observer.Value), civ.Gold,
                 new((int)civ.Government, RuleText.Display(rules.Governments[(int)civ.Government].Identity.Name)),
                 new(civ.TaxRate, civ.ScienceRate, 10 - civ.TaxRate - civ.ScienceRate, CivilizationRates.Maximum(world, observer.Value)),
                 !(world.Globals.Status.HasScenario && world.Scenario.Flags.GovernmentLock)

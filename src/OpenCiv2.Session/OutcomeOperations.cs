@@ -8,27 +8,10 @@ namespace OpenCiv2.Session;
 
 internal static class OutcomeText
 {
-    public static string Leader(OperationContext c, int owner)
-    {
-        var value = c.Process.Rules.Leaders[c.World.Civilizations[owner].Tribe].LeaderName;
-        return value.Custom ? c.World.Names[owner].Leader : value.Text;
-    }
-    public static string Plural(OperationContext c, int owner)
-    {
-        var value = c.Process.Rules.Leaders[c.World.Civilizations[owner].Tribe].Plural;
-        return value.Custom ? c.World.Names[owner].Tribe : value.Text;
-    }
-    public static string Adjective(OperationContext c, int owner)
-    {
-        var value = c.Process.Rules.Leaders[c.World.Civilizations[owner].Tribe].Adjective;
-        return value.Custom ? c.World.Names[owner].Adjective : value.Text;
-    }
-    public static string Title(OperationContext c, int owner)
-    {
-        var civ = c.World.Civilizations[owner];
-        var value = c.Process.Rules.Leaders[civ.Tribe].Titles[(int)civ.Government][civ.Flags.FemaleLeader ? 1 : 0];
-        return value.Custom ? c.World.Names[owner].Titles[(int)civ.Government] : value.Text;
-    }
+    public static string Leader(OperationContext c, int owner) => CivilizationText.Leader(c.World, c.Process.Rules, owner);
+    public static string Plural(OperationContext c, int owner) => CivilizationText.Plural(c.World, c.Process.Rules, owner);
+    public static string Adjective(OperationContext c, int owner) => CivilizationText.Adjective(c.World, c.Process.Rules, owner);
+    public static string Title(OperationContext c, int owner) => CivilizationText.Title(c.World, c.Process.Rules, owner);
     public static string Date(GameState world, int value) => world.Globals.Status.Scenario && world.Scenario.YearIncrement < 0
         ? $"Month {Math.Abs(value % 12) + 1}, year {Math.Abs(value / 12)}"
         : $"{Math.Abs((long)value)} {(value < 0 ? "BC" : "AD")}";

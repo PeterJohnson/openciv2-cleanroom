@@ -80,7 +80,7 @@ public sealed partial class AdvisorReports
                 }
                 DemographicLeader? disclosed = null;
                 if (leader != actor && DemographicIntelligence(actor, leader))
-                { disclosed = new(new((byte)leader), world.Names[leader].Tribe, maximum < 1 ? -maximum : maximum); }
+                { disclosed = new(new((byte)leader), CivilizationText.Plural(world, names, leader), maximum < 1 ? -maximum : maximum); }
                 rows.Add(new(metric, own, rank, disclosed));
             }
             return new(heading, new(rows));

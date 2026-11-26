@@ -53,7 +53,7 @@ public sealed partial class SinglePlayerMovementPresentation(Func<OperationConte
         $"The troops aboard {name} have insufficient movement left to make landfall.");
     public void CannotOccupy(OccupationDenied notice) => Tell(notice.Recipient, $"Your {notice.UnitName} cannot occupy this foreign city.");
     public void Landing(MovementLandingNotice notice) => Tell(notice.Recipient,
-        $"Troops from the {Current.World.Names[notice.MoverCivilization].Tribe} are landing near {notice.CityName}.");
+        $"Troops from the {OutcomeText.Plural(Current, notice.MoverCivilization)} are landing near {notice.CityName}.");
     public void Lost(MovementLossNotice notice) => Tell(notice.Viewer, notice.Sinking
         ? $"Your {notice.Name} was lost at sea." : $"Your {notice.Name} ran out of fuel and was lost.");
     public void Notice(ForeignUnitNotice notice) => Tell(notice.Recipient, notice.Kind switch

@@ -17,6 +17,7 @@ public static partial class FoundationSuite
         var f = new StanceFixture(); var w = f.World; w.Multiplayer.LocalHuman = 1;
         w.Civilizations[1].Attitude[2] = 99; w.Civilizations[2].Treaties[1].Alliance = true;
         w.Civilizations[1].Treaties[2] = new() { Peace = true, Ceasefire = true };
+        CustomCivilizationNames(w, f.Data.Process.Rules, 2);
         w.Names[2].Leader = "Ada"; w.Names[2].Tribe = "Highlanders";
         f.Data.Rules.DiplomaticAttitudes[2] = new("friendly", "Measured friendship");
         f.Data.AddCity(0, 2, new(8, 6)); w.Entities.Cities.Storage[0].Name = "Stone Haven";
@@ -95,6 +96,7 @@ public static partial class FoundationSuite
         w.Diplomacy.OpeningEvaluationActive = true; w.Civilizations[2].Government = Government.Democracy;
         var titles = w.Names[2].Titles.ToArray(); titles[(int)Government.Democracy] = "President";
         w.Names[2].Titles = new(titles);
+        CustomCivilizationNames(w, f.Data.Process.Rules, 2);
         w.Civilizations[2].MilitaryStrength = 40; w.Civilizations[1].Treaties[2].Embassy = true;
         w.Civilizations[2].GovernmentScore[(int)Government.Despotism] = 20;
         var report = Reports(f).PrepareEmbassy(1, 2, "report"); random.RequireChoicesConsumed();
@@ -118,6 +120,7 @@ public static partial class FoundationSuite
             w.Civilizations[2].UnitsActive[UnitTypeIds.NuclearMissile] = 0;
             w.Civilizations[2].AggressionCounter[1] = 9;
             w.Names[2].Tribe = "Report target";
+            CustomCivilizationNames(w, runtime.Process.Rules, 2);
             int preparations = 0;
             var presentation = new SinglePlayerIntelligence(f.Services.Research.Reports, c => new((ulong)c), () => "session-report",
                 () => { Equal(true, w.Civilizations[2].Treaties[1].NuclearThreat); ++preparations; runtime.Publish(); });

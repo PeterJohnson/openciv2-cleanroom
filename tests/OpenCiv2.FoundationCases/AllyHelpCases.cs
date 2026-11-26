@@ -39,10 +39,11 @@ public static partial class FoundationSuite
             World.Names[1].Tribe = "Players"; World.Names[2].Tribe = "Allies"; World.Names[3].Tribe = "Enemies";
             World.Names[2].Leader = "Ada"; World.Names[2].Adjective = "Allied"; World.Civilizations[2].Flags.FemaleLeader = true;
             World.Names[2].Titles = new(Enumerable.Repeat("Queen", RuleLimits.Governments));
+            for (int owner = 1; owner <= 3; ++owner) { CustomCivilizationNames(World, Data.Process.Rules, owner); }
             var governments = new GovernmentChanges(World, Data.Process.Rules, Data.Stacks,
                 _ => throw new InvalidOperationException("Unexpected government choice"), _ => throw new InvalidOperationException("Unexpected rate choice"), _ => { });
             var stance = new DiplomaticStance(World, Data.Process.Rules, new(World, Data.Process.Rules, governments, Random));
-            Emissaries = new(World, Data.Rules, Random, stance, emissaryEffects ?? this);
+            Emissaries = new(World, Data.Process.Rules, Random, stance, emissaryEffects ?? this);
             Help = new(World, Emissaries, War(Data, WarEffects, Random), this);
         }
         public void Notice(EmissaryNotice notice) { Notices.Add(notice); Fail("notice"); }

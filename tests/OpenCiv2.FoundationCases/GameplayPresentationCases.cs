@@ -100,6 +100,7 @@ public static partial class FoundationSuite
                 f.World.Civilizations[2].Flags.Revolution = revolution; f.World.Civilizations[2].TaxRate = 7;
                 f.World.Names[2].Adjective = "Highland"; f.World.Names[2].Leader = "Mira";
                 f.World.Names[2].Titles = new(Enumerable.Range(0, RuleLimits.Governments).Select(i => $"Title {i}"));
+                CustomCivilizationNames(f.World, f.Data.Process.Rules, 2);
                 f.Data.Rules.Governments[2] = f.Data.Rules.Governments[2] with { Identity = new("crown", "Crown Council") };
                 s.Start(() => f.Services.Governments.Change(2, 2)); s.Done();
                 Equal(fail ? Government.Despotism : Government.Monarchy, f.World.Civilizations[2].Government);
