@@ -227,7 +227,8 @@ with synchronous creation services.
 `CityUnitProduction` handles C06's unit-at-entry branch with actual U01 creation,
 veteran/transport initialization, first obsolete-type replacement, stock spending
 and settler population/city-removal consequences. Its retained entry shares the
-unit sequence, asks for settler abandonment after creation/stock spending and
+unit sequence, retains every U01 creation through W03 contact/scenario decisions,
+asks for settler abandonment after creation/stock spending and
 waits through actual city removal/elimination before the second creation and
 completion notices. Its AI diplomat path uses real
 nearest-unit queries and preserves the specified distance comparison. Retained
@@ -278,6 +279,11 @@ recalculation, and publishes the weighted best-shield summary after terrain goal
 Both consume current full calculation values and the captured city-turn owner;
 score publications narrow to signed16, while best-shield comparison precedes
 narrowing. Existing recalculation and retirement contributions remain intact.
+`SinglePlayerCityTurns` composes the complete per-city sequence over the shared
+gameplay graph and retains a descending city pass across food/lifecycle,
+production/creation/cargo and research decisions. It yields between cities,
+preserves the food-removal bypass and runs actual A08 postprocessing. Required
+presentation is supplied by the host; general desktop scheduling remains open.
 
 `BuildingMaintenance` owns C08's quote and ordered payment/forced-loss pass.
 The desktop city turn calls it through `CityHumanMaintenance` after research and

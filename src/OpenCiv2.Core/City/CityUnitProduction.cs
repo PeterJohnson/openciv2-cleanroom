@@ -40,6 +40,7 @@ public sealed partial class CityUnitProduction(GameState world, RuleTables rules
 {
     private readonly AiProductionPurchase purchase = new(world, rules, continuations.ReconsiderProduction, effects.AlmostWonder);
     private GameState World => world;
+    private UnitCreation Creation => creation;
     private CityRemoval Removal => removal;
     private CargoSelection Cargo => cargo ?? throw new InvalidOperationException("Retained trade production requires cargo selection services");
     private ref State.City CityAt(CitySlot slot) => ref world.Entities.Cities.At(slot);
@@ -56,6 +57,10 @@ public sealed partial class CityUnitProduction(GameState world, RuleTables rules
         {
             switch (action.Kind)
             {
+                case ProductionWorkKind.Create:
+                    var created = creation.Create(new((byte)action.Target), new((byte)action.Owner), action.Position);
+                    action.Reply?.Invoke((int?)created?.Value ?? -1);
+                    break;
                 case ProductionWorkKind.Abandon:
                     action.Reply!(continuations.AbandonCity(slot, action.Choice!.Type) ? 1 : 0);
                     break;
@@ -81,9 +86,9 @@ public sealed partial class CityUnitProduction(GameState world, RuleTables rules
     public Operation Begin(CitySlot slot, string call, CivilizationElimination lifecycle,
         EspionageIncidents incidents, int candidateBudget = 64) => new(this, slot, call, lifecycle, incidents, candidateBudget);
 
-    private enum ProductionWorkKind { Abandon, DeleteUnit, RemoveCity, CheckOwner, Cargo }
+    private enum ProductionWorkKind { Create, Abandon, DeleteUnit, RemoveCity, CheckOwner, Cargo }
     private sealed record ProductionWork(ProductionWorkKind Kind, int Target, Action<int>? Reply = null, SettlerAbandonment? Choice = null,
-        int Owner = 0, bool Human = false);
+        int Owner = 0, bool Human = false, MapPoint Position = default);
 
     private IEnumerable<ProductionWork> Steps(CitySlot slot, string call, Action<UnitProductionResult> complete)
     {
@@ -145,7 +150,8 @@ public sealed partial class CityUnitProduction(GameState world, RuleTables rules
         UnitSlot? created = null;
         if (Human(owner) || rules.Units[type].Role != RuleRole.Diplomacy)
         {
-            created = creation.Create(new((byte)type), new((byte)owner), CityAt(slot).Position);
+            yield return new(ProductionWorkKind.Create, type, value => created = value < 0 ? null : new((ushort)value),
+                Owner: owner, Position: CityAt(slot).Position);
             if (created is not { } unit)
             {
                 complete(Finish(new(UnitProductionOutcome.CreationFailed)));
@@ -191,7 +197,7 @@ public sealed partial class CityUnitProduction(GameState world, RuleTables rules
                     yield return new(ProductionWorkKind.CheckOwner, owner, value => eliminated = value);
                     if (eliminated == 0)
                     {
-                        creation.Create(new((byte)type), new((byte)owner), position);
+                        yield return new(ProductionWorkKind.Create, type, Owner: owner, Position: position);
                     }
 
                     if (!world.Globals.MessageOptions.UnitBuilt)
@@ -215,7 +221,10 @@ public sealed partial class CityUnitProduction(GameState world, RuleTables rules
 
             if (rules.Units[type].Role == RuleRole.Diplomacy)
             {
-                created = CreateDiplomat(slot, owner, type, call);
+                yield return new(ProductionWorkKind.Create, type, value => created = value < 0 ? null : new((ushort)value),
+                    Owner: owner, Position: DiplomatPosition(slot, owner, call));
+                if (created is { } diplomat && unchecked((byte)world.Civilizations[owner].Government) == (int)Government.Communism)
+                { world.Entities.Units.At(diplomat).Flags.Veteran = true; }
             }
 
             if (unchecked((sbyte)rules.Units[type].Attack) >= 99 && unchecked((sbyte)world.Civilizations[owner].UnitsActive[type]) == 1)
@@ -303,7 +312,7 @@ public sealed partial class CityUnitProduction(GameState world, RuleTables rules
         }
     }
 
-    private UnitSlot? CreateDiplomat(CitySlot slot, int owner, int type, string call)
+    private MapPoint DiplomatPosition(CitySlot slot, int owner, string call)
     {
         int bestDistance = 32767, ties = 0;
         UnitSlot? target = null;
@@ -365,12 +374,6 @@ public sealed partial class CityUnitProduction(GameState world, RuleTables rules
             origin = world.Entities.Units.At(target!.Value).Position;
         }
 
-        var created = creation.Create(new((byte)type), new((byte)owner), origin);
-        if (created is { } diplomat && unchecked((byte)world.Civilizations[owner].Government) == (int)Government.Communism)
-        {
-            world.Entities.Units.At(diplomat).Flags.Veteran = true;
-        }
-
-        return created;
+        return origin;
     }
 }

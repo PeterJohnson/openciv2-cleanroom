@@ -9001,3 +9001,52 @@ are unchanged; no browser or cross-platform execution is claimed.
 | --- | --- |
 | `m4-diplomatic-reports-native.json` | `9868c5ca77102af5b99e1956909e3ce5049a9377d7d600649bc6658f0dd4864c` |
 | `m4-diplomatic-reports-identity.json` | `b312e62cb5f98b5f152aeda4ec5a9dd214cfb359cb43909a3c69610eaa5af992` |
+
+## Compose the complete city pass over shared gameplay services
+
+`SinglePlayerCityTurns` now composes F04 §6's per-city sequence over
+`SinglePlayerGameplay`: actual food/growth/removal, full recalculation and food
+accumulation, production, support retirement, reallocation/recalculation, government
+scores, mood/revenue, research, human pollution/building upkeep, terrain goals and
+best-shield publication. Its descending pass retains nested decisions, routes them
+to the owning civilization and yields between cities. The pass completes actual
+A08 rate/score postprocessing after the scan. Food removal bypasses the surviving
+city's tail and workspace cleanup. Presentation failures reported by children and
+trailing views remain failures after completing required gameplay tails.
+
+Joining the real graph exposed C06 unit production's synchronous creation call:
+it rejected the contact-capable U01 service before any unit could complete.
+Production now retains every creation through W03 revelation and actual V04/S02
+contact decisions, including replacement settlers and AI diplomats. It resumes
+veteran initialization, cargo, abandonment and common production effects only
+after creation finishes. Required disposal retains the accepted shield spending
+and created-unit prefix without replaying or completing the suspended tail.
+The synchronous production entry retains its existing synchronous creation path.
+
+Five joined groups use actual gameplay children with authored rules and UI effects.
+They cover descending owned-city processing around a foreign city, building and
+unit completion, support charged to the new unit, food and treasury changes,
+allied remembered sizes, founder/turn flags, human/AI maintenance gates, food
+removal, presentation failure and disposal. A Session case routes research to a
+different owner from the command initiator, rejects other replies and cancellation,
+and resumes without repeating food or research accumulation. A production case
+reaches a real negotiation-triggered scenario text decision before veteran
+initialization; completion and disposal preserve their distinct prefixes.
+
+These are specification-derived integration checks, not original-game evidence.
+The general desktop city presentation, civilization upkeep/round scheduler and
+complete generated human/AI game acceptance remain open. P07's deferred Foreign
+Minister option mapping is unchanged. Browser, cross-platform and network
+execution remain deferred. M4 remains active.
+
+Root/App formatting and verification passed. Both Release builds completed with
+zero warnings/errors. Native tests passed **1973/1975**, with the two existing
+platform/audio skips. All **1938 shared groups** passed across **223 coverage
+families**; compiled identity verified **966 inputs**. The 43-project graph,
+eight identity tests and three coverage tests passed. Lua and widget sources
+are unchanged; no browser or cross-platform execution is claimed.
+
+| Receipt under `build/test-results/` | SHA-256 |
+| --- | --- |
+| `m4-shared-city-pass-native.json` | `3abc0fa6013410310f14bad038ec7c63c133797394617610e3b1716652f44592` |
+| `m4-shared-city-pass-identity.json` | `db9a0bab41085e06e4d8c9877f6638c8132b2b3f76b74e5e13e848783f141983` |

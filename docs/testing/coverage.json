@@ -2396,7 +2396,7 @@
       "status": "partial",
       "contract": "C06 unit-at-entry local production: shield accumulation, upgrading, creation/veterans, settler consequences, AI diplomats and common tail",
       "publicSurface": "CityUnitProduction.Run/Begin; SettlerAbandonment; UnitProductionLifecycle; UnitProductionCargo; required production policy; desktop unit-production phase",
-      "review": "Actual U01 creation/deletion, C01 removal and V01 elimination cover signed costs/stocks, disorder and barbarian accumulation, first upgrade without availability or chaining, veteran rules, transport counters and ordered city-disband recreation. AI diplomat creation retains the unusual distance comparison and safely omits the failed-creation veteran write; first nuclear-type creation resets incoming contacts. Tests cover required cargo and chooser boundaries; the AI common tail now runs actual C06 purchasing with retained failure effects. Alder Valley uses the shared production path and unit availability, with direct/console stock overflow, capacity failure and save/resume cases. The city-production, player-production and ai-city-production families provide the nonunit parent, transactions and A02 policy. General production UI and generated-game turn integration remain pending. The shared retained unit sequence now suspends for GhostTown abandonment and actual U01/C01/V01 children before its second creation and completion notices. Tests through the full C06 parent and private session preserve paid/created prefixes, both early settler gates, cancellation, terminal failure/disposal, captured choices and a foreign victim decision. The retained production entry now uses actual C07 CargoSelection for AI cargo and human confirmation/report decisions; the synchronous legacy entry still requires its supplied cargo callback. The cargo-selection family covers the full-parent integration.",
+      "review": "Actual U01 creation/deletion, C01 removal and V01 elimination cover signed costs/stocks, disorder and barbarian accumulation, first upgrade without availability or chaining, veteran rules, transport counters and ordered city-disband recreation. AI diplomat creation retains the unusual distance comparison and safely omits the failed-creation veteran write; first nuclear-type creation resets incoming contacts. Tests cover required cargo and chooser boundaries; the AI common tail now runs actual C06 purchasing with retained failure effects. Alder Valley uses the shared production path and unit availability, with direct/console stock overflow, capacity failure and save/resume cases. The city-production, player-production and ai-city-production families provide the nonunit parent, transactions and A02 policy. General production UI and generated-game turn integration remain pending. The shared retained unit sequence now suspends for GhostTown abandonment and actual U01/C01/V01 children before its second creation and completion notices. Tests through the full C06 parent and private session preserve paid/created prefixes, both early settler gates, cancellation, terminal failure/disposal, captured choices and a foreign victim decision. The retained production entry now uses actual C07 CargoSelection for AI cargo and human confirmation/report decisions; the synchronous legacy entry still requires its supplied cargo callback. The cargo-selection family covers the full-parent integration. Retained creation now joins every actual U01/W03 contact operation before veteran, cargo, abandonment and common tails; nested contact/scenario decisions route through CityProductionOperation. Shared city-pass cases verify the stock/creation prefix, pending identity and disposal.",
       "sources": [
         "src/OpenCiv2.Core/City/AiProductionPurchase.cs",
         "src/OpenCiv2.Core/City/CityUnitProduction.Operation.cs",
@@ -5228,17 +5228,19 @@
     {
       "id": "city-pass",
       "contract": "F04 \u00a76 city-pass reset, descending live traversal, stage-5 government contributions, stage-7 best-shield publication and A08 completion",
-      "publicSurface": "CityPass.Begin/Operation.NextCity/CompleteCity/Finish; CityAnalysis.AddGovernmentScores/PublishBestShields; desktop turn caller",
-      "review": "Defined pass boundaries with actual government policy and C01 transfer/removal/creation tests. Captured scan limit, live lower slots, removed sentinel, pass-owner alliances and global Apollo marker, signed score completion, current AI rates and terminal required failures. CityAnalysis implements the resolved support and leader/building/wonder contributions from full calculation outputs, retaining each signed16 score publication. Best shields compare the full wrapped signed32 candidate before narrowing and read current stage-7 values. Tests cover actual-government/human/disorder independence, unsigned allowances, negative population clamp, signed traits, overflow, obsolescence, Boolean protection, prior retirement scores, actual C05 support membership, captured owner after transfer and local authority rejection. The desktop invokes these operations after its second full calculation and after terrain-goal publication. General generated-game composition and complete desktop game acceptance remain open; browser/cross-platform execution deferred.",
+      "publicSurface": "CityPass.Begin/Operation.NextCity/CompleteCity/Finish; CityAnalysis.AddGovernmentScores/PublishBestShields; desktop turn caller; SinglePlayerCityTurns.Begin",
+      "review": "Defined pass boundaries with actual government policy and C01 transfer/removal/creation tests. Captured scan limit, live lower slots, removed sentinel, pass-owner alliances and global Apollo marker, signed score completion, current AI rates and terminal required failures. CityAnalysis implements the resolved support and leader/building/wonder contributions from full calculation outputs, retaining each signed16 score publication. Best shields compare the full wrapped signed32 candidate before narrowing and read current stage-7 values. Tests cover actual-government/human/disorder independence, unsigned allowances, negative population clamp, signed traits, overflow, obsolescence, Boolean protection, prior retirement scores, actual C05 support membership, captured owner after transfer and local authority rejection. The desktop invokes these operations after its second full calculation and after terrain-goal publication. General generated-game composition and complete desktop game acceptance remain open; browser/cross-platform execution deferred. SinglePlayerCityTurns composes actual shared gameplay children for the full per-city sequence, cooperatively yielding between cities. Joined cases cover two cities and a foreign city, new-unit support, current treasury and food, human/AI maintenance gates, removal bypass, private research, presentation failure, retained creation contact/scenario decisions and disposal. General generated desktop scheduling remains open.",
       "status": "partial",
       "sources": [
         "src/OpenCiv2.Core/City/CityAnalysis.cs",
         "src/OpenCiv2.Core/City/CityPass.cs",
-        "src/OpenCiv2.Session/LocalPlayCommands.Turn.cs"
+        "src/OpenCiv2.Session/LocalPlayCommands.Turn.cs",
+        "src/OpenCiv2.Session/SinglePlayerCityTurns.cs"
       ],
       "tests": [
         "tests/OpenCiv2.FoundationCases/CityAnalysisCases.cs",
-        "tests/OpenCiv2.FoundationCases/CityPassCases.cs"
+        "tests/OpenCiv2.FoundationCases/CityPassCases.cs",
+        "tests/OpenCiv2.FoundationCases/SinglePlayerCityTurnCases.cs"
       ],
       "sharedGroups": [
         "F04.city-analysis-actual-support",
@@ -5250,7 +5252,12 @@
         "F04.city-pass-entry-empty",
         "F04.city-pass-live-descending",
         "F04.city-pass-remembered-sizes",
-        "F04.city-pass-removal-reuse"
+        "F04.city-pass-removal-reuse",
+        "F04.shared-city-pass-ai-failure",
+        "F04.shared-city-pass-creation-contact",
+        "F04.shared-city-pass-economy",
+        "F04.shared-city-pass-famine-dispose",
+        "F04.shared-city-pass-private-research"
       ]
     },
     {

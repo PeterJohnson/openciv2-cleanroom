@@ -8,6 +8,7 @@ public sealed record SettlerAbandonment(int Owner, CityTarget City, string CityN
     string UnitName) : UnitProductionDecision;
 public sealed record UnitProductionLifecycle(LifecycleDecision Decision) : UnitProductionDecision;
 public sealed record UnitProductionCargo(CargoDecision Decision) : UnitProductionDecision;
+public sealed record UnitProductionContact(DiplomaticContactDecision Decision) : UnitProductionDecision;
 
 public sealed partial class CityUnitProduction
 {
@@ -22,6 +23,8 @@ public sealed partial class CityUnitProduction
         private readonly CitySlot slot;
         private CivilizationElimination.Operation? child;
         private CargoSelection.Operation? cargo;
+        private UnitCreation.Operation? creation;
+        private int creationSequence;
         private Action<int>? childResult;
         private readonly List<Exception> failures = [];
         private bool disposed, faulted;
@@ -80,6 +83,19 @@ public sealed partial class CityUnitProduction
                 Pending = null;
                 while (true)
                 {
+                    if (creation is not null)
+                    {
+                        var decision = creation.Resume(reply);
+                        reply = null;
+                        if (decision is not null)
+                        { return Pending = new UnitProductionContact(decision); }
+                        if (!creation.Completed)
+                        { return null; }
+                        failures.AddRange(creation.PresentationFailures);
+                        steps.Current.Reply?.Invoke((int?)creation.Result?.Value ?? -1);
+                        creation.Dispose();
+                        creation = null;
+                    }
                     if (cargo is not null)
                     {
                         var decision = cargo.Resume(reply);
@@ -116,6 +132,12 @@ public sealed partial class CityUnitProduction
                     if (!steps.MoveNext())
                     { steps.Dispose(); return null; }
                     var action = steps.Current;
+                    if (action.Kind == ProductionWorkKind.Create)
+                    {
+                        creation = parent.Creation.Begin(new((byte)action.Target), new((byte)action.Owner), action.Position,
+                            FormattableString.Invariant($"{call}/create/{creationSequence++}"));
+                        continue;
+                    }
                     if (action.Kind == ProductionWorkKind.Abandon)
                     {
                         return Pending = action.Choice;
@@ -147,7 +169,7 @@ public sealed partial class CityUnitProduction
             }
             catch { faulted = true; Release(); throw; }
         }
-        private void Release() { child?.Dispose(); child = null; cargo?.Dispose(); cargo = null; steps.Dispose(); }
+        private void Release() { child?.Dispose(); child = null; cargo?.Dispose(); cargo = null; creation?.Dispose(); creation = null; steps.Dispose(); }
         public void Dispose() { disposed = true; Release(); }
     }
 }

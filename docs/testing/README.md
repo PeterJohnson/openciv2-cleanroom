@@ -25,6 +25,15 @@ text, nuclear/vendetta disclosures, reset and notice failure after publication.
 The default desktop research graph binds this adapter, but its authored world
 has no foreign civilization; generated-game diplomacy UI acceptance remains open.
 
+Shared city-pass cases compose actual food, full recalculation, production,
+retirement, mood, research, pollution/upkeep, terrain goals and A08 postprocessing.
+They cover descending multi-city processing, support charged to newly created
+units, removed-city cleanup bypass, human/AI admission, private research with a
+different initiator, presentation failure and disposal. Production creation waits
+for actual W03 contact and S02 text before veteran initialization and the city
+tail; disposal retains its spent shields and created unit. These cases do not
+qualify generated desktop games or full civilization-round scheduling.
+
 P07 embassy cases execute actual A08 appraisal, preserving directed stored
 attitudes, nuclear/incident/mercenary effects, aggression-counter boundaries,
 retained declarations and reached government changes. Immutable report facts

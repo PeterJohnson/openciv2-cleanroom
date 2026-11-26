@@ -41,6 +41,7 @@ public sealed class CityProductionOperation(CityProduction.Operation operation, 
                         : input.Kind == OperationInputKind.Choice && input.Choice is { } choice ? new(choice) : null,
                     UnitProductionLifecycle lifecycle => LifecycleInteraction.ResearchReply(lifecycle.Decision, input),
                     UnitProductionCargo cargo => CargoInteraction.Reply(cargo.Decision, input),
+                    UnitProductionContact contact => DiplomaticContactInteraction.Reply(contact.Decision, input),
                     _ => ResearchFlowInteraction.Reply(research, input)
                 };
             var previousResearch = research;
@@ -62,6 +63,8 @@ public sealed class CityProductionOperation(CityProduction.Operation operation, 
                 UnitProductionLifecycle lifecycle => LifecycleInteraction.Prompt(context, lifecycle.Decision, recipient,
                     ref intelligenceWindow, intelligence),
                 UnitProductionCargo cargo => CargoInteraction.Prompt(cargo.Decision, recipient),
+                UnitProductionContact contact => DiplomaticContactInteraction.Prompt(context, contact.Decision, recipient,
+                    intelligence ?? ResearchGrantInteraction.RequiredIntelligence, ref intelligenceWindow),
                 _ => research is null ? null : ResearchFlowInteraction.Prompt(context, research, recipient, ref intelligenceWindow, intelligence)
             };
             if (prompt is not null)
