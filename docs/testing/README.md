@@ -34,6 +34,13 @@ for actual W03 contact and S02 text before veteran initialization and the city
 tail; disposal retains its spent shields and created unit. These cases do not
 qualify generated desktop games or full civilization-round scheduling.
 
+Shared civilization-upkeep cases add actual recovery, diplomacy, assessment,
+finance and spaceship tails around that city pass. They verify human/AI execution,
+normalization before recovery, census after diplomacy, delayed autosave, private
+population acknowledgment, report fallback, presentation/save failures and disposal.
+Upkeep admission remains the round scheduler’s responsibility; these checks do
+not establish full generated rounds or desktop game acceptance.
+
 P07 embassy cases execute actual A08 appraisal, preserving directed stored
 attitudes, nuclear/incident/mercenary effects, aggression-counter boundaries,
 retained declarations and reached government changes. Immutable report facts

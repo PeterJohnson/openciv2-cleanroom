@@ -65,10 +65,12 @@ public static partial class FoundationSuite
         public SinglePlayerCityTurns Turns { get; }
         public OperationContext Context { get; }
         public List<int> Produced { get; } = [];
-        public CityPassFixture(bool human = true, int[]? maintenance = null, RevelationFixture? data = null, List<Choice>? additional = null)
+        private readonly string call;
+        public CityPassFixture(bool human = true, int[]? maintenance = null, RevelationFixture? data = null, List<Choice>? additional = null, string call = "pass")
         {
+            this.call = call;
             var choices = (maintenance ?? (human ? new[] { 2, 0 } : [])).Select(city => Choice.Create(
-                new("W05.city-risk", $"pass/city/{city}/maintenance"), new SamplingLaw.PrimaryModulo(256), ChoiceCode.Primary(255))).ToList();
+                new("W05.city-risk", $"{call}/city/{city}/maintenance"), new SamplingLaw.PrimaryModulo(256), ChoiceCode.Primary(255))).ToList();
             if (additional is not null) { choices.InsertRange(0, additional); }
             Game = new(choices, data: data);
             var w = World; var rules = Data.Rules;
@@ -145,7 +147,7 @@ public static partial class FoundationSuite
             Context = new(w, Data.Process, Game.F.Life.Random, new PresentationRandom(3, "city-pass"),
                 new(default, new(1)), default, (_, _) => { }, () => { }, (_, item) => Produced.Add(item));
         }
-        public IContinuation Begin() => Turns.Begin(1, c => new((ulong)c), _ => throw new InvalidOperationException("Unexpected intelligence"), "pass");
+        public IContinuation Begin() => Turns.Begin(1, c => new((ulong)c), _ => throw new InvalidOperationException("Unexpected intelligence"), call);
         public OperationStep Finish(IContinuation operation)
         {
             for (int steps = 0; steps < 20; ++steps)

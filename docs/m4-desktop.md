@@ -9050,3 +9050,51 @@ are unchanged; no browser or cross-platform execution is claimed.
 | --- | --- |
 | `m4-shared-city-pass-native.json` | `3abc0fa6013410310f14bad038ec7c63c133797394617610e3b1716652f44592` |
 | `m4-shared-city-pass-identity.json` | `db9a0bab41085e06e4d8c9877f6638c8132b2b3f76b74e5e13e848783f141983` |
+
+## Compose complete civilization upkeep around the shared city pass
+
+`SinglePlayerCivilizationTurns` implements F04 §6's admitted upkeep sequence over
+the shared gameplay graph. Entry captures ship quantities, normalizes and captures
+the treasury, and runs actual unit recovery before the city pass. The post-city
+sequence runs V02 government maintenance, V04/A08 diplomacy with real advance
+exchange, war-ally, relation-review and contact children, then A01 assessment and
+V02 population/funds handling. Ship-sum comparison and its retained window/status
+interaction follow finances. Enabled host autosave runs after clearing the
+civilization-processing flag.
+
+The parent retains private decisions and cooperative city yields. It adds no
+human/alive admission filter and no session-active early exit; the outer round
+scheduler owns admission. Reported recovery/city/presentation failures remain
+failures while required later phases run. Disposal clears this operation's
+processing flag, preserves completed effects and does not advance or autosave.
+An autosave exception leaves completed upkeep committed, reports failure and
+cannot replay the save by resuming the faulted operation. The ship status uses
+the same actual construction service as city production for any accepted launch.
+
+Four joined groups exercise actual human and AI children. They check treasury
+normalization before healing, city processing before diplomacy, census after
+diplomacy, correct post-census population and military summaries, retained flag
+lifetime, presentation failures, disposal, save failure and repeated completion.
+Actual structural production changes the captured ship sum, reaches the status
+fallback after assessment, and delays autosave until that interaction closes.
+A Session case routes the population notice to the owner with a different command
+initiator, rejects another participant and cancellation, and preserves treasury
+and milestone state while waiting.
+
+These are specification-derived implementation checks. They do not qualify a
+complete generated human/AI game or original-game compatibility. General desktop
+presentation and the full civilization-round/movement scheduler remain open.
+P07's deferred Foreign Minister option mapping is unchanged. Browser,
+cross-platform and network execution remain deferred. M4 remains active.
+
+Root/App formatting and verification passed. Both Release builds completed with
+zero warnings/errors. Native tests passed **1977/1979**, with the two existing
+platform/audio skips. All **1942 shared groups** passed across **224 coverage
+families**; compiled identity verified **968 inputs**. The 43-project graph,
+eight identity tests and three coverage tests passed. Lua and widget sources
+are unchanged; no browser or cross-platform execution is claimed.
+
+| Receipt under `build/test-results/` | SHA-256 |
+| --- | --- |
+| `m4-shared-civilization-upkeep-native.json` | `e2442e59204448db01867d75eb0cf245770a3893ac0de16ac2efd69587cce088` |
+| `m4-shared-civilization-upkeep-identity.json` | `25cc139c2715f821883b4f6dcaad4ac9583d7f9b9669002a29dae08b06659461` |

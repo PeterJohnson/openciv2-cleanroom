@@ -6788,6 +6788,29 @@
         "P07.diplomatic-report-session",
         "P07.diplomatic-report-snapshot"
       ]
+    },
+    {
+      "id": "civilization-upkeep-composition",
+      "contract": "F04 \u00a76 complete civilization upkeep; U04 recovery, V04/A08 diplomacy, A01 assessment, V02 finances and V07 ship presentation",
+      "publicSurface": "SinglePlayerCivilizationTurns.Begin; SinglePlayerCityTurns.Spaceship",
+      "review": "The shared parent captures ship counts and normalized treasury, runs actual recovery and the city pass, then actual government/diplomacy, census and finances, ship difference presentation and optional autosave. No additional alive/human admission gate or session-active early exit is introduced. Retained children keep private decisions and cooperative yields. Reported presentation failures do not skip required tails; disposal clears the processing flag without undoing accepted effects, and failed saves cannot be retried by resuming the faulted operation. Human/AI joined checks cover order, new census values, ship construction and status fallback, distinct initiator/recipient finance routing, failure and disposal. General desktop presentation, full round scheduling, generated-game acceptance and original-game evidence remain open; browser/cross-platform execution deferred.",
+      "status": "partial",
+      "sources": [
+        "src/OpenCiv2.Core/Units/CivilizationRecovery.cs",
+        "src/OpenCiv2.Session/CivilizationPostCityOperation.cs",
+        "src/OpenCiv2.Session/SinglePlayerCityTurns.cs",
+        "src/OpenCiv2.Session/SinglePlayerCivilizationTurns.cs",
+        "src/OpenCiv2.Session/SpaceshipPresentationOperation.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.FoundationCases/SinglePlayerCivilizationTurnCases.cs"
+      ],
+      "sharedGroups": [
+        "F04.shared-upkeep-failure-dispose",
+        "F04.shared-upkeep-order",
+        "F04.shared-upkeep-private-finance",
+        "F04.shared-upkeep-spaceship"
+      ]
     }
   ]
 }

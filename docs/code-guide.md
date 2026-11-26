@@ -284,6 +284,13 @@ gameplay graph and retains a descending city pass across food/lifecycle,
 production/creation/cargo and research decisions. It yields between cities,
 preserves the food-removal bypass and runs actual A08 postprocessing. Required
 presentation is supplied by the host; general desktop scheduling remains open.
+`SinglePlayerCivilizationTurns` adds the complete F04 upkeep parent: ship-count
+capture, treasury normalization, recovery, the shared city pass, actual V04/A08
+diplomacy, A01 census and V02 finances, followed by ship presentation and optional
+autosave. It retains private decisions, continues required tails after reported
+presentation failures, and clears its processing flag on completion/disposal.
+`SinglePlayerCityTurns.Spaceship` shares production’s actual construction service
+with the later ship status/launch interaction.
 
 `BuildingMaintenance` owns C08's quote and ordered payment/forced-loss pass.
 The desktop city turn calls it through `CityHumanMaintenance` after research and
