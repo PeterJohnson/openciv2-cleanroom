@@ -45,6 +45,10 @@ public static partial class FoundationSuite
         using var f = new PlaySessionFixture([]); BeginOrders(f);
         f.World.Names[1].Tribe = "Custom Republic"; f.World.Names[1].Leader = "Test Ruler";
         f.World.Names[1].Titles = new(Enumerable.Repeat("Custom title", RuleLimits.Governments));
+        var leader = f.Runtime.Process.Rules.Leaders[f.World.Civilizations[1].Tribe];
+        leader.Plural = leader.Plural with { Custom = true }; leader.LeaderName = leader.LeaderName with { Custom = true };
+        foreach (var pair in leader.Titles)
+        { for (int i = 0; i < pair.Length; ++i) { pair[i] = pair[i] with { Custom = true }; } }
         f.World.Civilizations[1].Gold = 999; f.World.Civilizations[2].Gold = 12;
         f.World.Civilizations[1].TaxRate = 6; f.World.Civilizations[1].ScienceRate = 4;
         f.World.Civilizations[1].Researching = 2; f.World.Civilizations[1].ResearchProgress = 7;

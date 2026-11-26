@@ -99,6 +99,11 @@ public static partial class FoundationSuite
     {
         using var f = new GeneratedOwnerFixture(4); using var game = f.Start()!;
         Equal(4, game.Player.Identity.Observer.Value); Equal(ControllerKind.Frontend, game.Player.Identity.Kind);
+        var play = game.Player.ObserveSinglePlayer()!;
+        var leader = f.Loaded!.Process.Rules.Leaders[f.Loaded.World.Civilizations[4].Tribe];
+        Equal(leader.Plural.Text, play.Civilization);
+        Equal(leader.Titles[(int)f.Loaded.World.Civilizations[4].Government][0].Text, play.RulerTitle);
+        Equal(f.Loaded.World.Names[4].Leader, play.Ruler);
         Equal(false, game.Busy); Equal(false, game.NeedsInput);
         var automation = game.Bind(ControllerKind.Automation);
         Equal(game.Player.Identity.Participant, automation.Identity.Participant);

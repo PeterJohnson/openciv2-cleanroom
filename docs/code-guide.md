@@ -348,6 +348,19 @@ are checked before calculation. `App/CityReportView` displays the prepared facts
 and authored commodity names without gameplay access; repeated rendering does
 not recalculate economy or production.
 
+`Desktop/GeneratedGame` loads selected classic text data and supplies native
+preferences, Hall/autosave/manual-save storage and media ports to the generated
+owner. Its launch choices implement the F05 input interfaces without replacing
+gameplay children. `App/SinglePlayerDesktopPresentation` binds actual semantic
+presenters and retained windows; `SinglePlayerDesktopGame` owns release/save ports.
+`App/SinglePlayerView` pumps bounded session slices, binds the shared map and
+decisions, and submits player commands through `SessionPanel`. The command console
+submits on key release so its Enter cannot accept a newly focused naming dialog.
+The general status projection resolves installed versus custom civilization names
+without filling saved custom-name fields. Other report-name consumers still need
+the same default/custom-reference audit. General load/setup UI, full city/advisor
+controls and automation binding remain separate work.
+
 `SinglePlayerSession.Units` binds ordinary unit orders to the existing Core
 services and retained Session interactions. U04 selectable-actor admission guards
 ordinary orders; Disband retains P05's separate admission for exhausted units.

@@ -50,6 +50,16 @@ failure, inactive fallback, stop gates and disposal retain their distinct prefix
 These are specification-derived composition checks; complete generated games and
 general desktop command/presentation acceptance remain open.
 
+The general native launch now has a separate input driver,
+`tools/dotnet/run_generated_desktop.py`. On selected classic text data it starts
+actual generated flat/cylindrical games, names and founds a city through retained
+dialogs, prepares city information, completes four human/AI rounds, saves and
+closes the native window. It binds compiled sources, artifacts, reporting tools
+and selected content in its receipt, and captures the starting map/city dialog.
+The generated save also admits the CLI's available structural validation; this
+does not establish gameplay compatibility. These bounded integration checks
+leave complete outcomes, graphical setup/load, full controls and automation open.
+
 City-window cases now exercise actual generated founding through its retained
 P06 report, with civilization-four routing, same-seat automation, immutable
 repeated reads and disposal. Authorized foreign investigation checks private

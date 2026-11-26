@@ -64,6 +64,43 @@ graphics and font arguments are optional and use the same renderer as Riverbend.
 dotnet run --project src/OpenCiv2.Desktop -c Release --no-build -- --game alder-valley
 ```
 
+Launch a general generated game using an installed classic game's text data:
+
+```sh
+dotnet run --project src/OpenCiv2.Desktop -c Release --no-build -- \
+  --game generated --classic-content /path/to/Civ2 --seed 99 \
+  --world-size 0 --difficulty 2 --opponents 2 --barbarians 0 --tribe 0 \
+  --topology cylindrical --storage-directory /path/to/saves
+```
+
+The installation supplies rules, labels, city names/preferences and game messages;
+its executable is never loaded. Size 0/1/2 selects small/normal/large, difficulty
+uses 0–5, opponents 2–6, barbarians 0–3 and tribe 0–20 in the selected rules.
+Topology can be `flat` or `cylindrical`; `--leader NAME` overrides the ruler name.
+Omit `--seed` to select a seed from the startup clock. Map graphics/font options
+remain available. These launch options precede the planned graphical setup wizard.
+
+The general view provides owned-unit/city selection, movement and common orders,
+retained decisions, city information/production, civilization reports and a
+descriptor-driven command console. **Save game** writes `Generated.SAV` in the
+selected storage directory. Generated-game loading and the remaining graphical
+city/advisor controls are not yet connected. The authored automation launcher
+still accepts Alder Valley only.
+
+Reproduce the native generated-game checks with Xvfb, XTest and ImageMagick:
+
+```sh
+python3 tools/dotnet/run_xvfb.py python3 tools/dotnet/run_generated_desktop.py \
+  --content /path/to/Civ2 --topology cylindrical \
+  --output build/test-results/generated-desktop.json \
+  --adapter dotnet src/OpenCiv2.Desktop/bin/Release/net11.0/OpenCiv2.Desktop.dll
+```
+
+Repeat with `--topology flat` for the other topology. The driver uses native input
+and private read-only observations, writes screenshots/a classic save beside its
+receipt, and records selected content and compiled/artifact identities. It does
+not run the original game or establish independent original-game equivalence.
+
 Selecting an owned unit clears its orders and focuses an eligible unit. If the
 requested unit has exhausted its movement, focus advances to another eligible
 unit, or leaves no active unit when all are unavailable.

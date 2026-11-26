@@ -36,6 +36,10 @@ public sealed class SeamApp : Application
 
     private SeamSession? owner;
     private LocalGame? play;
+    private SinglePlayerDesktopGame? singlePlayer;
+    private static Func<SinglePlayerDesktopPresentation, SinglePlayerDesktopGame>? startSinglePlayer;
+    public static void ConfigureSinglePlayer(Func<SinglePlayerDesktopPresentation, SinglePlayerDesktopGame> start) =>
+        startSinglePlayer = start;
     private static bool startLocalGame;
     private static Func<LocalGame, SessionPanel, IDesktopAutomation>? startAutomation;
     private static LocalReplayRecorder? localReplay;
@@ -190,6 +194,29 @@ public sealed class SeamApp : Application
                     Observe?.Invoke(gallery.Snapshot().ToJsonString());
                 }
             };
+            timer.Start();
+            base.OnFrameworkInitializationCompleted();
+            return;
+        }
+        if (startSinglePlayer is { } startGame && ApplicationLifetime is IClassicDesktopStyleApplicationLifetime gameDesktop)
+        {
+            startSinglePlayer = null;
+            var presentation = new SinglePlayerDesktopPresentation();
+            singlePlayer = startGame(presentation);
+            var gameView = new SinglePlayerView(singlePlayer, presentation, painter, selected is not null);
+            gameDesktop.MainWindow = new Window
+            {
+                Title = "OpenCiv2 · Single player",
+                Width = 1200,
+                Height = 850,
+                MinWidth = 800,
+                MinHeight = 600,
+                Content = gameView
+            };
+            gameDesktop.MainWindow.Activated += (_, _) => Dispatcher.UIThread.Post(gameView.RestoreModalFocus, DispatcherPriority.Input);
+            gameDesktop.Exit += (_, _) => Stop();
+            timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(25) };
+            timer.Tick += (_, _) => { gameView.Tick(); Observe?.Invoke(gameView.Snapshot()); };
             timer.Start();
             base.OnFrameworkInitializationCompleted();
             return;
@@ -360,6 +387,8 @@ public sealed class SeamApp : Application
         automation = null;
         play?.Dispose();
         play = null;
+        singlePlayer?.Dispose();
+        singlePlayer = null;
         painter?.Dispose();
         painter = null;
         if (fonts is not null)

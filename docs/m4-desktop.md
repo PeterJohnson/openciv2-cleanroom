@@ -9797,3 +9797,67 @@ No Lua source changed; browser and cross-platform execution remain deferred.
 | `m4-city-windows-native.json` | `bbb242f426f64487fa75ae36fcdb09630de39e513c793d3e0e9b24543e74a78c` |
 | `m4-city-windows-identity.json` | `90b38fc840f518d57f7da453592f0d032e9b0179c053203a566d03413c8c9f0f` |
 | `m4-city-windows-application.json` | `2f2c3b8410efa632f7effac02d0a6ad9e48bad0c0988b76e3b72410964dad29e` |
+
+## Launch selected-content generated games on desktop
+
+The native host now accepts `--game generated --classic-content ROOT` with seed,
+preset size, difficulty, opponents, barbarians, tribe, leader and topology inputs.
+It loads selected classic text through the existing adapters and constructs the
+actual F05/W02/V01 generated owner. Native preferences, Hall, autosave, manual
+save and media ports complete the host binding. Original executables are neither
+loaded nor copied. A graphical wizard and additional setup/load modes remain open.
+
+`SinglePlayerView` binds the scoped player to map/unit/city selection, ordinary
+orders, production, civilization reports, private decisions and a descriptor-driven
+command console. It pumps cooperative gameplay slices and advances the human/AI
+round only when the session allows it. Rendering uses observations and prepared
+city reports. The save button writes `Generated.SAV` through F06 after gameplay
+settles; closing the window releases the game and media lifetime once.
+
+Native input exposed an Enter-release race: submitting a founding command on key
+press allowed its release to accept the new naming dialog. Submission now occurs
+on release. The map uses the shared presentation clock and centers the first owned
+unit after layout. Installed civilization/ruler/title text resolves its explicit
+custom-name flags instead of displaying empty saved custom-name fields. Existing
+observation cases cover both installed and custom text without filling those fields.
+
+The new isolated X11 driver starts actual flat and cylindrical games from selected
+classic data, names/founds a city, displays its retained report, explicitly prepares
+city information, completes four human/AI rounds, saves and closes. Each run records
+the selected text files (including the eligible optional-file set), compiled inputs,
+invoked artifacts and reporting sources. Starting-map and city-dialog screenshots
+were visually reviewed. These are implementation integration checks, not independent
+original-game observations or complete-game acceptance.
+
+Selected-content play also identifies follow-up audits: other report/presentation
+consumers still read raw custom-name fields, and starting research grants advance 0
+on this fresh game. `CompleteStarting` consumes the retained research target while
+fresh civilization storage is zero-initialized; the intended fresh-start state and
+its interaction with V01's within-game retention require checking against the
+behavioral contracts before changing it. This receipt does not qualify that grant
+as compatible behavior.
+
+Graphical setup and general classic load, remaining city/advisor controls, production
+replay, acceleration-to-play acceptance, complete outcomes, remaining G01/G04–G12
+coverage and Lua extensions remain open. P07's unnamed multiplayer option stays an
+explicitly deferred contract question. Browser and cross-platform work remain
+deferred; M4 remains active.
+
+Root/App formatting and verification passed. Both Release builds completed with
+zero warnings/errors. Native tests passed **2068/2070**, with the two existing
+platform/audio skips. All **2033 shared groups** passed across **241 coverage
+families**; foundation identity verified **1007 compiled inputs**. The 43-project
+graph, eight identity tests and three coverage tests passed. Both generated native
+runs passed **9 checks**, each binding 786 compiled inputs, 493 artifacts and four
+selected text files. All **16 existing native Avalonia input checks** passed,
+binding 786 inputs and 494 artifacts. Both generated saves decode and pass the
+CLI's available structural checks; rule-dependent, loaded-state and gameplay
+compatibility validation remain unavailable there. No Lua source changed.
+
+| Receipt under `build/test-results/` | SHA-256 |
+| --- | --- |
+| `m4-general-desktop-native.json` | `bb575dc4bcaa48102b89e67f0d20e698bd8388c8af1d86d0296a7bef62f16c96` |
+| `m4-general-desktop-identity.json` | `9201aa9541fb5acad926150985f34df51216b017aa0fec1fbf639ed53d061ffc` |
+| `m4-general-desktop-cylindrical.json` | `3f0246cdbe0f89bc976ff5c1a041c0ee54a3d74946922115d06d71983b896411` |
+| `m4-general-desktop-flat.json` | `657e253492c11d8a5bd59d59d7d90af91cfa051c9a1f036a90a3d151cfa48429` |
+| `m4-general-desktop-application.json` | `5b19b621e200536643a6855c235d3259524d55fb3ec89d7222ee345ce3d869c0` |

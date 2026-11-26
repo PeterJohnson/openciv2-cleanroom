@@ -27,6 +27,10 @@ public static class DesktopHost
         {
             string? storageDirectory = null;
             bool localGame = false;
+            bool generatedGame = false;
+            string? classicContent = null;
+            var generated = new GeneratedGameOptions(unchecked((ulong)DateTime.UtcNow.Ticks));
+            bool generatedOptions = false;
             string? assets = null,
                 fonts = null,
                 observation = null,
@@ -64,8 +68,46 @@ public static class DesktopHost
                     case "--installation-art" when installation is null:
                         installation = args[i + 1];
                         break;
-                    case "--game" when !localGame && args[i + 1] == "alder-valley":
+                    case "--game" when !localGame && !generatedGame && args[i + 1] == "alder-valley":
                         localGame = true;
+                        break;
+                    case "--game" when !localGame && !generatedGame && args[i + 1] == "generated":
+                        generatedGame = true;
+                        break;
+                    case "--classic-content" when classicContent is null:
+                        classicContent = args[i + 1];
+                        break;
+                    case "--seed":
+                        generated = generated with { Seed = ulong.Parse(args[i + 1], System.Globalization.CultureInfo.InvariantCulture) };
+                        generatedOptions = true;
+                        break;
+                    case "--world-size":
+                        generated = generated with { Size = int.Parse(args[i + 1], System.Globalization.CultureInfo.InvariantCulture) };
+                        generatedOptions = true;
+                        break;
+                    case "--difficulty":
+                        generated = generated with { Difficulty = int.Parse(args[i + 1], System.Globalization.CultureInfo.InvariantCulture) };
+                        generatedOptions = true;
+                        break;
+                    case "--opponents":
+                        generated = generated with { Opponents = int.Parse(args[i + 1], System.Globalization.CultureInfo.InvariantCulture) };
+                        generatedOptions = true;
+                        break;
+                    case "--barbarians":
+                        generated = generated with { Barbarians = int.Parse(args[i + 1], System.Globalization.CultureInfo.InvariantCulture) };
+                        generatedOptions = true;
+                        break;
+                    case "--tribe":
+                        generated = generated with { Tribe = int.Parse(args[i + 1], System.Globalization.CultureInfo.InvariantCulture) };
+                        generatedOptions = true;
+                        break;
+                    case "--leader":
+                        generated = generated with { Leader = args[i + 1] };
+                        generatedOptions = true;
+                        break;
+                    case "--topology" when args[i + 1] is "flat" or "cylindrical":
+                        generated = generated with { Flat = args[i + 1] == "flat" };
+                        generatedOptions = true;
                         break;
                     case "--showcase" when showcase is null:
                         showcase = args[i + 1];
@@ -117,7 +159,9 @@ public static class DesktopHost
                 throw Usage();
             }
 
-            if (localGame && showcase is not null || size is not null && showcase is null || coldView is not null &&
+            if ((localGame || generatedGame) && showcase is not null || generatedGame != (classicContent is not null)
+                || generatedOptions && !generatedGame || generatedGame && (automation is not null || replay is not null)
+                || size is not null && showcase is null || coldView is not null &&
                 (coldView is not ("full" or "half" or "overview") || showcase != "Mixed" || size is null
                     || observation is null
                     || assets is null))
@@ -162,6 +206,15 @@ public static class DesktopHost
                     PreferenceFiles.Capture(preferenceState), preferenceStorage,
                     new(preferenceStorage.Working, new(preferenceStorage, preferenceStorage.Rename,
                         preferenceStorage.ChangeDirectory, () => "Auto")));
+            }
+
+            if (generatedGame)
+            {
+                generated.Validate();
+                string dataDirectory = Path.GetFullPath(classicContent!);
+                string saveDirectory = Path.GetFullPath(storageDirectory ?? Path.Combine(
+                    Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "OpenCiv2", "storage"));
+                SeamApp.ConfigureSinglePlayer(presentation => generated.Start(dataDirectory, saveDirectory, presentation));
             }
 
             if (showcase is not null)
@@ -221,7 +274,7 @@ public static class DesktopHost
             or UnauthorizedAccessException
             or ContentException
             or JsonException
-            or FormatException)
+            or FormatException or OverflowException)
         {
             System.Console.Error.WriteLine(e.Message);
             return 2;
@@ -230,5 +283,5 @@ public static class DesktopHost
 
     private static ArgumentException Usage() =>
         new(
-            "Usage: OpenCiv2.Desktop [--assets ROOT --fonts ROOT] [--map-art ROOT] [--scenario-art ROOT] [--installation-art ROOT] [--game alder-valley] [--showcase CASE [--window WIDTHxHEIGHT]] [--observe PATH] [--cold-view full|half|overview] [--map-renderer cpu|gpu] [--map-gpu-cache-mib 128..1024] [--renderer-settings PATH] [--storage-directory PATH]");
+            "Usage: OpenCiv2.Desktop [--assets ROOT --fonts ROOT] [--map-art ROOT] [--scenario-art ROOT] [--installation-art ROOT] [--game alder-valley|generated] [--classic-content ROOT --seed N --world-size 0..2 --difficulty 0..5 --opponents 2..6 --barbarians 0..3 --tribe 0..20 --leader NAME --topology flat|cylindrical] [--showcase CASE [--window WIDTHxHEIGHT]] [--observe PATH] [--cold-view full|half|overview] [--map-renderer cpu|gpu] [--map-gpu-cache-mib 128..1024] [--renderer-settings PATH] [--storage-directory PATH]");
 }

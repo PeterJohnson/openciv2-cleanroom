@@ -7237,6 +7237,26 @@
         "P06.generated-city-window",
         "P06.investigation-window"
       ]
+    },
+    {
+      "id": "generated-desktop-launch",
+      "contract": "F05/W02 selected classic content and generated setup; F04 human/AI progression; P01/P04/P06 desktop player controls and retained private reports; F06 settled saves",
+      "publicSurface": "DesktopHost --game generated, GeneratedGameOptions, SeamApp.ConfigureSinglePlayer and SinglePlayerView",
+      "review": "The native host loads selected classic text data and constructs the actual generated-game owner. General controls use scoped observations, commands and private replies, including prepared city reports; rendering does not call gameplay. The native X11 driver selects actual controls to found and name a city, view its retained report, explicitly prepare city information, complete four human/AI rounds, save and close. Receipts bind selected text inputs, compiled sources, invoked artifacts and reporting tools. Flat/cylindrical checks are integration evidence, not original-game behavioral comparisons. Full graphical setup/load, remaining city/advisor controls, report-name resolution, complete outcomes, replay and Lua remain open; browser/cross-platform execution is deferred.",
+      "status": "partial",
+      "sources": [
+        "src/OpenCiv2.App/SeamApp.cs",
+        "src/OpenCiv2.App/SinglePlayerDesktopGame.cs",
+        "src/OpenCiv2.App/SinglePlayerDesktopPresentation.cs",
+        "src/OpenCiv2.App/SinglePlayerView.cs",
+        "src/OpenCiv2.Desktop/GeneratedGame.cs",
+        "src/OpenCiv2.Desktop/Program.cs",
+        "src/OpenCiv2.Session/SinglePlayerProjection.cs"
+      ],
+      "tests": [
+        "tools/dotnet/run_generated_desktop.py"
+      ],
+      "sharedGroups": []
     }
   ]
 }

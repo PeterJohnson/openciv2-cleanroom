@@ -1,0 +1,38 @@
+using OpenCiv2.Base;
+using OpenCiv2.Contracts;
+using OpenCiv2.Core;
+using OpenCiv2.Core.City;
+using OpenCiv2.Session;
+
+namespace OpenCiv2.App;
+
+/// <summary>Desktop view state and trusted presentation binding for the general game.
+/// UI controls read the player capability; these callbacks run on the operation lane.</summary>
+public sealed class SinglePlayerDesktopPresentation
+{
+    public MapPoint Cursor { get; set; }
+    public CityTarget? SelectedCity { get; set; }
+    public CityTarget? PendingCity { get; set; }
+    public UnitSlot? ParadropUnit { get; set; }
+    public int? PendingShip { get; set; }
+    public bool SuppressWonders { get; private set; }
+
+    public SinglePlayerSessionPresentation Create(SessionRuntime runtime, Func<OperationContext> current,
+        Func<int, ParticipantId> recipient, Func<SinglePlayerGameplay> gameplay)
+    {
+        var world = runtime.World;
+        int Viewer() => world.Multiplayer.LocalHuman;
+        var effects = new SinglePlayerGameplayPresentation(current, Viewer, _ => 197,
+            unit => ParadropUnit = unit, () => SuppressWonders = true, () => SelectedCity?.Slot);
+        var windows = new SinglePlayerWindows(current, gameplay, recipient);
+        return new(effects, effects.Cities(() => SelectedCity is not null,
+            (city, zoom) => { if (zoom || SelectedCity == city) { PendingCity = city; } },
+            owner => PendingShip = owner, _ => { }),
+            new(current, Viewer, () => SelectedCity?.Slot, () => { }, city =>
+            { if (SelectedCity?.Slot == city) { SelectedCity = null; PendingCity = null; } }),
+            effects.Turns.Civilization((_, _) => null),
+            effects.Turns.Rounds(() => { }, _ => { },
+                _ => { }, () => { }, _ => { }, () => { }),
+            () => new(Cursor, SelectedCity?.Slot), windows.Espionage, windows.Emissary, windows.Capture, windows.Hut);
+    }
+}
