@@ -412,7 +412,15 @@ operations still own all required decisions. Desktop science uses this adapter.
 feed, using installed attitude names and captured ruler/nuclear/vendetta inputs.
 It updates only the receiver's map center and publishes textual leader context;
 there is no separate portrait window. Desktop research binds it, while generated
-desktop gameplay composition and P07 intelligence-report appraisal remain open.
+desktop gameplay composition remains open. `DiplomaticReports` performs the full
+A08 contact appraisal once per admitted report preparation, then captures embassy
+facts into immutable models. `SinglePlayerResearch.Reports` shares the existing
+stance/government graph. `SinglePlayerIntelligence` prepares private V05/V06
+intelligence windows and publishes completed appraisal effects; the owning
+retained interaction caches each window, and
+its text renderer reads only the prepared model. Explicit refresh prepares anew.
+Foreign Minister admission remains unbound: P07's multiplayer option-word mapping
+is an explicitly deferred contract question.
 `SinglePlayerDiplomacyPresentation.Effects` binds the complete V04/V05 diplomacy
 graph's informational ports. Explicit recipients take precedence over command
 ownership; Core-gated observer announcements use the host's current viewer.

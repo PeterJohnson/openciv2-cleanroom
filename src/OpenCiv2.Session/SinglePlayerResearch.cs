@@ -21,6 +21,7 @@ public sealed class SinglePlayerResearch
 
     public GovernmentPolicy GovernmentPolicy { get; }
     public DiplomaticStance Stance { get; }
+    public DiplomaticReports Reports { get; }
     public EmissaryReception Emissaries { get; }
     public ResearchGovernmentPrompts GovernmentPrompts { get; }
     public ResearchGrants Grants { get; }
@@ -35,6 +36,7 @@ public sealed class SinglePlayerResearch
         this.stacks = stacks;
         GovernmentPolicy = new(world, rules, governments, random);
         Stance = new(world, rules, GovernmentPolicy);
+        Reports = new(world, rules, Stance);
         Emissaries = new(world, rules.Definitions, random, Stance, emissaryEffects);
         GovernmentPrompts = new(world, governments, governmentEffects);
         Grants = new(world, rules.Definitions, random, wonders, GovernmentPrompts, Emissaries, grantEffects);

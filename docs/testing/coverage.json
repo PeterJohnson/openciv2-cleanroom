@@ -6574,7 +6574,7 @@
       "status": "partial",
       "contract": "V05 \u00a72/P04/X01 recipient-scoped emissary greeting, nuclear information and leader context",
       "publicSurface": "SinglePlayerEmissaryPresentation; default local research composition",
-      "review": "Actual V05 reception retains player decisions before publishing custom leader/attitude text to the receiving civilization, independently of command ownership. Tests exercise acceptance, refusal, cancellation, observer focus, nuclear-forced reception, vendetta and bilateral nuclear notices, narrow session reset and required publication failure without repeated effects. Textual leader context uses the existing notice panel; separate portraits/media remain content-host work. Intelligence-report appraisal is an explicit P07 specification gap. The authored desktop profile contains no foreign civilization, so binding does not qualify generated-game diplomacy UI acceptance. Broader diplomacy presentation and desktop acceptance remain open; browser/cross-platform work is deferred.",
+      "review": "Actual V05 reception retains player decisions before publishing custom leader/attitude text to the receiving civilization, independently of command ownership. Tests exercise acceptance, refusal, cancellation, observer focus, nuclear-forced reception, vendetta and bilateral nuclear notices, narrow session reset and required publication failure without repeated effects. Textual leader context uses the existing notice panel; separate portraits/media remain content-host work. The resolved appraisal now has P07 preparation and a retained Session adapter; Foreign Minister option mapping remains an open contract question. The authored desktop profile contains no foreign civilization, so binding does not qualify generated-game diplomacy UI acceptance. Broader diplomacy presentation and desktop acceptance remain open; browser/cross-platform work is deferred.",
       "sources": [
         "src/OpenCiv2.Session/LocalPlayCommands.Turn.cs",
         "src/OpenCiv2.Session/SinglePlayerEmissaryPresentation.cs"
@@ -6592,7 +6592,7 @@
       "status": "partial",
       "contract": "V04 \u00a7\u00a74\u201310/V05 \u00a7\u00a72\u20136/W03 \u00a77 recipient-scoped diplomacy information and actual retained conversation integration",
       "publicSurface": "SinglePlayerDiplomacyPresentation.Effects; desktop turn war notice binding",
-      "review": "Semantic presentation supplies all SinglePlayerDiplomacyEffects interfaces/delegates without replacing gameplay children or answering retained choices. Explicit recipients remain independent of command ownership; Core-gated observer announcements use the current viewer. Actual retained gold gifts, map exchange and alliance negotiation use this adapter through Session. Real attack confirmation preserves permission versus war and custom installed names; alliance cancellation preserves observer disclosure. Payload tests cover signed values, technology/wonder names and third-party/city context with no extra gameplay or command-effect publication. Broader generated-game desktop composition and acceptance, intelligence report appraisal and authored media remain open. Browser/cross-platform execution is deferred.",
+      "review": "Semantic presentation supplies all SinglePlayerDiplomacyEffects interfaces/delegates without replacing gameplay children or answering retained choices. Explicit recipients remain independent of command ownership; Core-gated observer announcements use the current viewer. Actual retained gold gifts, map exchange and alliance negotiation use this adapter through Session. Real attack confirmation preserves permission versus war and custom installed names; alliance cancellation preserves observer disclosure. Payload tests cover signed values, technology/wonder names and third-party/city context with no extra gameplay or command-effect publication. Broader generated-game desktop composition and acceptance, general advisor commands and authored media remain open. Browser/cross-platform execution is deferred.",
       "sources": [
         "src/OpenCiv2.Session/LocalPlayCommands.Turn.cs",
         "src/OpenCiv2.Session/SinglePlayerDiplomacyPresentation.Conversation.cs",
@@ -6651,7 +6651,7 @@
       "status": "partial",
       "contract": "V06 \u00a7\u00a74\u20139 recipient-scoped mission information with actual retained visits, grants and unit bribery",
       "publicSurface": "SinglePlayerMissionPresentation.Effects; IUnitEspionageEffects.Incorruptible explicit actor",
-      "review": "Embassy/investigation notices address the victim after the actor closes the required visit and completes its unit effect. Ordinary theft notices address the actor before the actual retained grant and escape. Incorruptible now carries its actor explicitly; desertion uses the local former-owner viewer even though the live unit already belongs to the buyer. Actual Session cases verify distinct initiator/actor/victim recipients, installed names, observer focus, retained replies and required notice failures preserving the exact effect prefixes. Test visit prompts qualify continuation boundaries, not complete P06/P07 windows. General desktop host assembly, intelligence-report appraisal and native mission UI acceptance remain open. Cosmetic sound/animation/delays are omitted; browser/cross-platform execution is deferred.",
+      "review": "Embassy/investigation notices address the victim after the actor closes the required visit and completes its unit effect. Ordinary theft notices address the actor before the actual retained grant and escape. Incorruptible now carries its actor explicitly; desertion uses the local former-owner viewer even though the live unit already belongs to the buyer. Actual Session cases verify distinct initiator/actor/victim recipients, installed names, observer focus, retained replies and required notice failures preserving the exact effect prefixes. Test visit prompts qualify continuation boundaries, not complete P06/P07 windows. General desktop host assembly and native mission UI acceptance remain open; resolved P07 appraisal has a separate preparation service. Cosmetic sound/animation/delays are omitted; browser/cross-platform execution is deferred.",
       "sources": [
         "src/OpenCiv2.Core/UnitEspionage.cs",
         "src/OpenCiv2.Session/SinglePlayerMissionPresentation.cs"
@@ -6758,6 +6758,28 @@
         "C01.presentation-unit-founding",
         "F04.presentation-unit-human",
         "W04.presentation-unit-work"
+      ]
+    },
+    {
+      "id": "diplomatic-report-preparation",
+      "contract": "P07 report preparation and \u00a79 Embassy Intelligence; V04 contact appraisal through full A08 \u00a74 evaluation",
+      "publicSurface": "DiplomaticReports.PrepareContact/PrepareEmbassy; SinglePlayerResearch.Reports; SinglePlayerIntelligence.Emissary/Embassy/Text",
+      "review": "Actual A08 evaluation runs once per admitted preparation, before treaty and remaining report facts. Captures category without overwriting stored attitude or restoring evaluation scratch. Full nuclear threat, incident/mercenary clearing, aggression-counter repair, retained declaration and restricted government choice remain effective. Immutable reports retain identity, traits, government, first capital, treasury, difficulty-gated military count, research, directed relationships, possessed advances and cities. Rendering has no live simulation dependency. Shared gameplay composition exposes the service; actual V05 reception and V06 embassy Session interactions retain private report windows, reject other recipients and preserve preparation effects on cancellation. Foreign Minister admission remains unbound pending the explicitly deferred multiplayer option-word mapping; general advisor commands and generated desktop UI acceptance remain open. Browser/cross-platform execution deferred.",
+      "status": "partial",
+      "sources": [
+        "src/OpenCiv2.Core/DiplomaticReports.cs",
+        "src/OpenCiv2.Session/SinglePlayerIntelligence.cs",
+        "src/OpenCiv2.Session/SinglePlayerResearch.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.FoundationCases/DiplomaticReportCases.cs"
+      ],
+      "sharedGroups": [
+        "P07.diplomatic-report-effects",
+        "P07.diplomatic-report-embassy",
+        "P07.diplomatic-report-government",
+        "P07.diplomatic-report-session",
+        "P07.diplomatic-report-snapshot"
       ]
     }
   ]

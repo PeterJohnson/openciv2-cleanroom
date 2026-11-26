@@ -25,6 +25,19 @@ text, nuclear/vendetta disclosures, reset and notice failure after publication.
 The default desktop research graph binds this adapter, but its authored world
 has no foreign civilization; generated-game diplomacy UI acceptance remains open.
 
+P07 embassy cases execute actual A08 appraisal, preserving directed stored
+attitudes, nuclear/incident/mercenary effects, aggression-counter boundaries,
+retained declarations and reached government changes. Immutable report facts
+include custom names, treasury, difficulty-gated military counts, capital,
+relationships, cities and possessed advances. Repeated rendering does not rerun
+appraisal; explicit refresh does. The real V05 Session interaction retains its
+private window with a distinct initiator, actor and counterpart, including
+cancel/close and retained appraisal effects. The real V06 embassy mission also
+retains the report, rejects another participant’s reply and charges the spy’s
+movement after cancellation. Foreign Minister admission awaits
+the deferred option-word mapping; these cases do not establish full advisor UI
+or generated-game acceptance.
+
 Diplomacy presentation tests traverse real retained gold gifts, map exchange and
 treaty negotiation with distinct initiating/receiving participants. Actual attack
 confirmation tests check permission without war mutation, installed government

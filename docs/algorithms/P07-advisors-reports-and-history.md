@@ -546,6 +546,13 @@ Capture `hasIntelligence = actor has United Nations OR Marco Polo`;
 `allContacts = United Nations location != −1 OR actor has Marco Polo OR scoreLocked`.
 Scan others1..7, skipping actor and dead civilizations. A human contact requires
 both human membership and (signed multiplayer option word nonzero OR difficulty0).
+
+**Open contract question (2026-11-25):** the logical identity of this multiplayer
+option word is not specified. Its mapping is deferred pending clarification;
+do not infer `ShowHumanStarts`, `ChatFromStart`, or the session mode as a substitute.
+This affects the Foreign Minister human-contact admission branch, not the resolved
+contact-appraisal operation or already admitted Embassy Intelligence reports.
+
 Admit allContacts OR human contact OR directed Contact. Compose ruler title/name,
 label140,civilization name, then run `contactAppraisal(actor,other)` and append
 its parenthesized category. Treaty suffix uses §9's priority. With neither

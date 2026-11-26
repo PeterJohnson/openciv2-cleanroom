@@ -8956,3 +8956,48 @@ are unchanged; no browser or cross-platform execution is claimed.
 | --- | --- |
 | `m4-city-analysis-native.json` | `5c5bf32637388f0cf4d01df7e56e958b913f26557522fc18a8f89eee7df254ba` |
 | `m4-city-analysis-identity.json` | `01ddbdd149534234a2794af0801a7df4afc11230c45de5bc8e4ef8af0071f5fa` |
+
+## Prepare embassy intelligence through actual diplomatic appraisal
+
+`DiplomaticReports` performs the resolved P07/V04 contact appraisal through the
+shared A08 stance and V02 government graph. It captures ruler identity before
+evaluation, then the resulting attitude category, treaty and embassy facts.
+Preparation retains nuclear threat, incident/mercenary clearing, aggression
+counter repair, guarded declaration inputs and reached government changes.
+It neither overwrites stored attitudes nor restores incoming evaluation scratch.
+
+The owned report includes government and signed traits, first Palace capital,
+treasury, difficulty-gated military count, research, directed relations, cities
+and wonder production, and possessed advances with authored category/epoch and
+local-civilization knowledge markers. `SinglePlayerIntelligence` renders only
+that model and publishes completed appraisal effects before returning the window.
+Actual retained V05 reception and V06 embassy mission interactions
+cache the prepared private window; ordinary display does not evaluate again.
+Closing or cancelling intelligence preserves its completed effects. Reception
+returns to its pending offer, while the embassy mission completes the spy's
+movement charge. Explicit report refresh evaluates anew.
+
+Five specification-derived groups cover asymmetric attitudes, custom content,
+human/AI targets, Great Wall/United Nations effects, counter boundaries, retained
+declarations, actual restricted government selection and its RNG, viewer-specific
+knowledge, and private Session routing with distinct initiator/actor/counterpart.
+The native cases exercise actual gameplay children, not supplied report appraisal.
+They do not establish full advisor commands or generated desktop UI acceptance.
+
+P07 §10's unnamed signed multiplayer option word remains an explicitly deferred
+contract question at the user's request. No substitute setting or full Foreign
+Minister admission filter is introduced. General generated-game scheduling and
+complete human/AI game acceptance remain open. Browser, cross-platform and
+network execution remain deferred; M4 remains active.
+
+Root/App formatting and verification passed. Both Release builds completed with
+zero warnings/errors. Native tests passed **1968/1970**, with the two existing
+platform/audio skips. All **1933 shared groups** passed across **223 coverage
+families**; compiled identity verified **964 inputs**. The 43-project graph,
+eight identity tests and three coverage tests passed. Lua and widget sources
+are unchanged; no browser or cross-platform execution is claimed.
+
+| Receipt under `build/test-results/` | SHA-256 |
+| --- | --- |
+| `m4-diplomatic-reports-native.json` | `9868c5ca77102af5b99e1956909e3ce5049a9377d7d600649bc6658f0dd4864c` |
+| `m4-diplomatic-reports-identity.json` | `b312e62cb5f98b5f152aeda4ec5a9dd214cfb359cb43909a3c69610eaa5af992` |
