@@ -555,6 +555,9 @@ qualification remain distinct from these authored encounters. Inverse encounters
 now also join actual AI turns and last-human-city loss to defeat reports and
 unconditional quit, with native input and isolated replay; these remain loaded
 integration cases rather than full from-start games.
+G07 loaded-owner and native cases also cover ordinary nuclear movement into
+defended and empty enemy cities, with SDI and blast outcomes, population/pollution
+checks and isolated exact-save replay.
 
 ### Initial Lua automation slice
 

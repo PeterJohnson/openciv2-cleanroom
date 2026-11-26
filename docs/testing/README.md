@@ -46,6 +46,17 @@ probe command is `--desktop-defeat INPUT OUTPUT defended|undefended`.
 These inputs are authored AI/capture/outcome integration cases, not original
 observations or games played from initial settlement.
 
+`SinglePlayerNuclearCases` exercises G07 through a loaded full owner and normal
+`unit.move`: empty-city U02 delivery and defended-city U06 delivery each run with
+and without SDI. Shared checks cover missile/garrison deletion, unchanged city
+ownership, population halving, pollution accounting, nuclear treaty effects and
+exact saved-byte replay. Interception preserves terrain and population while
+still removing the missile. The native driver accepts
+`--nuclear defended|undefended|defended-sdi|undefended-sdi --record-replay`;
+the probe uses `--desktop-nuclear INPUT OUTPUT MODE`. Shared fixtures declare
+custom missile rules; native fixtures use selected classic text data. These are
+authored delivery encounters, not independent original-game observations.
+
 The unified local gameplay factory is exercised through actual movement contact,
 recursive scenario creation/contact/Library grants, capture and automatic AI
 production. Its content and presentation fixtures do not replace gameplay

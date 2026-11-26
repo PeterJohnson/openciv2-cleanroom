@@ -919,6 +919,7 @@ public static partial class FoundationSuite
         ("G12.loaded-owner-spaceship-hall-failure", LoadedOwnerSpaceshipHallFailure),
         ("G06.loaded-owner-conquest-outcomes", LoadedOwnerConquestOutcomes),
         ("G06.loaded-owner-ai-defeat", LoadedOwnerAiDefeat),
+        ("G07.loaded-owner-nuclear-delivery", LoadedOwnerNuclearDelivery),
         ("F05.premade-owner-start-play", PremadeOwnerStartsAndPlay),
         ("F05.premade-owner-failure-choices", PremadeOwnerFailureAndChoices),
         ("F05.generated-owner-candidate-isolation", GeneratedOwnerCandidateIsolation),

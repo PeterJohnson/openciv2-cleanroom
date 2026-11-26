@@ -1,6 +1,15 @@
 using System.Text.Json;
 using OpenCiv2.FoundationCases;
 
+if (args is ["--desktop-nuclear", string nuclearSource, string nuclearOutput, string deliveryMode]
+    && deliveryMode is "defended" or "undefended" or "defended-sdi" or "undefended-sdi")
+{
+    using var output = new FileStream(nuclearOutput, FileMode.CreateNew);
+    output.Write(FoundationSuite.DesktopNuclearGame(File.ReadAllBytes(nuclearSource), deliveryMode.StartsWith("defended", StringComparison.Ordinal),
+        deliveryMode.EndsWith("-sdi", StringComparison.Ordinal)));
+    return 0;
+}
+
 if (args is ["--desktop-defeat", string defeatSource, string defeatOutput, string defenseMode] && defenseMode is "defended" or "undefended")
 {
     using var output = new FileStream(defeatOutput, FileMode.CreateNew);

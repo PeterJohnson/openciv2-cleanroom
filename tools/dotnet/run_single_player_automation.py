@@ -29,6 +29,7 @@ def main():
     parser.add_argument('--spaceship', choices=['human', 'rival'], help='Load an authored ship fixture and exercise the full arrival outcome')
     parser.add_argument('--conquest', choices=['defended', 'undefended'], help='Capture an authored last rival city through normal movement')
     parser.add_argument('--defeat', choices=['defended', 'undefended'], help='Let the actual AI capture the human last city')
+    parser.add_argument('--nuclear', choices=['defended', 'undefended', 'defended-sdi', 'undefended-sdi'], help='Deliver a nuclear missile through ordinary movement, with optional SDI')
     parser.add_argument('--continue-after-outcome', action='store_true', help='Continue for another round after spaceship arrival or conquest')
     parser.add_argument('--record-replay', action='store_true', help='Record generated or loaded interaction checks and replay after a settled save')
     parser.add_argument('--record-pending-close', action='store_true', help='Require pending gameplay on close to reject recording export')
@@ -42,8 +43,9 @@ def main():
     if args.spaceship and (args.interaction or args.generated or args.dialogs or args.observations or args.record_pending_close): parser.error('--spaceship requires its own loaded-game mode')
     if args.conquest and (args.spaceship or args.interaction or args.generated or args.dialogs or args.observations or args.record_pending_close): parser.error('--conquest requires its own loaded-game mode')
     if args.defeat and (args.conquest or args.spaceship or args.interaction or args.generated or args.dialogs or args.observations or args.record_pending_close or args.continue_after_outcome): parser.error('--defeat requires its own loaded-game mode without continuation')
+    if args.nuclear and (args.defeat or args.conquest or args.spaceship or args.interaction or args.generated or args.dialogs or args.observations or args.record_pending_close or args.continue_after_outcome): parser.error('--nuclear requires its own loaded-game mode')
     if args.continue_after_outcome and not (args.spaceship or args.conquest): parser.error('--continue-after-outcome requires --spaceship or --conquest')
-    if (args.record_replay or args.record_pending_close) and not (args.interaction or args.spaceship or args.conquest or args.defeat): parser.error('Recording checks require --interaction, --spaceship, --conquest or --defeat')
+    if (args.record_replay or args.record_pending_close) and not (args.interaction or args.spaceship or args.conquest or args.defeat or args.nuclear): parser.error('Recording checks require an interaction or outcome mode')
     if args.wizard_load and (args.generated or not args.record_replay): parser.error('--wizard-load requires loaded --record-replay')
     if args.generated and not args.interaction: parser.error('--generated requires --interaction')
     args.output.parent.mkdir(parents=True, exist_ok=True)
@@ -65,6 +67,8 @@ def main():
             fixture_command = ['dotnet', str(args.probe), '--desktop-conquest', str(args.save), str(fixture), args.conquest]
         if args.defeat:
             fixture_command = ['dotnet', str(args.probe), '--desktop-defeat', str(args.save), str(fixture), args.defeat]
+        if args.nuclear:
+            fixture_command = ['dotnet', str(args.probe), '--desktop-nuclear', str(args.save), str(fixture), args.nuclear]
         if not args.generated:
             subprocess.run(fixture_command, check=True, stdout=log, stderr=subprocess.STDOUT)
         fixture_hash = None if args.generated else identity.sha(fixture)
@@ -185,6 +189,30 @@ def main():
                     assert expected in task(state)['Detail'], task(state)
                     note(expected, state)
                 assert state['play']['CanAct']
+                subprocess.run(['import', '-window', str(window), str(args.output) + '.png'], check=True, timeout=10)
+            elif args.nuclear:
+                assert len(state['play']['Units']) == 1 and state['play']['Units'][0]['Unit']['Type']['Value'] == 45
+                previous_command = state['command']['Correlation']['Command']; click('move.1')
+                wait(lambda s: s.get('command') and s['command']['Correlation']['Command'] != previous_command)
+                headings = []
+                for _ in range(256):
+                    state = wait(lambda s: spec(s) or s.get('play') and (s['play']['CanAct'] or s['play']['Stopped']), seconds=90)
+                    if not spec(state): break
+                    question = spec(state); heading = question['Prompt'].split('\n')[0]; headings.append(heading)
+                    selected = 1 if heading.startswith('Attack the ') else question.get('DefaultChoice')
+                    previous = state['command']['Interaction']['Id']; reply(question['Choices'][0] if selected is None else selected)
+                    wait(lambda s: ((s.get('command') or {}).get('Interaction') or {}).get('Id') != previous)
+                else: raise RuntimeError('Nuclear delivery did not settle')
+                assert state['command']['Status'] == 3 and state['play']['CanAct'] and not state['play']['Stopped'], state['command']
+                assert not state['play']['Units'] and len(state['cities']['Records']) == 1
+                note('nuclear-delivery-settled', state)
+                checks.append({'name': 'nuclear-delivery-decisions', 'headings': headings, 'mode': args.nuclear})
+                click('save'); wait(lambda s: s.get('message', '').startswith('Saved to '))
+                Path(str(args.output) + '.SAV').write_bytes((root / 'storage' / 'Loaded.SAV').read_bytes())
+                note('settled-nuclear-save')
+                # Semantic observations can precede the X11 painted frame. Capture
+                # after the settled save and allow that final frame to present.
+                time.sleep(.25)
                 subprocess.run(['import', '-window', str(window), str(args.output) + '.png'], check=True, timeout=10)
             elif args.defeat:
                 headings = []
@@ -410,7 +438,7 @@ def main():
                 subprocess.run([*args.adapter, '--replay', str(retained), '--output', str(replayed)], check=True, stdout=log, stderr=subprocess.STDOUT, timeout=120)
                 if replayed.read_bytes() != Path(str(args.output) + '.SAV').read_bytes(): raise RuntimeError('Replayed script/manual save differs')
                 if (root / 'storage').exists() or not args.generated and (content_directory.exists() or fixture.exists()): raise RuntimeError('Replay touched original inputs/storage')
-                checks.append({'name': 'defeat-input-replay' if args.defeat else 'conquest-input-replay' if args.conquest else 'spaceship-input-replay' if args.spaceship else 'script-input-replay-without-lua', 'capsuleSha256': identity.sha(retained), 'saveSha256': identity.sha(replayed)})
+                checks.append({'name': 'nuclear-input-replay' if args.nuclear else 'defeat-input-replay' if args.defeat else 'conquest-input-replay' if args.conquest else 'spaceship-input-replay' if args.spaceship else 'script-input-replay-without-lua', 'capsuleSha256': identity.sha(retained), 'saveSha256': identity.sha(replayed)})
 
             if any(identity.sha(Path(p)) != h for p, h in {**inputs, **artifacts}.items()) or any(identity.sha(identity.ROOT / p) != h for p, h in reporting.items()):
                 raise RuntimeError('Inputs changed during run')

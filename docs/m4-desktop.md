@@ -18,7 +18,7 @@ queue. The implementation plan's full M4 exit gates still apply.
 | --- | --- |
 | F05 generated setup and starts | `SinglePlayerGame.StartGenerated` joins actual W02/F05/V01 setup, placement and compensation to the session. Desktop offers graphical random/custom setup with selected classic text content, custom sizes, advanced rules, names/titles and opponents; preset command-line launch remains available. General classic saves load through actual F06 events/cleanup before F04 resumption. Premade maps now use the same desktop wizard with F05 seed/hint choices and W02 retained-map finalization. New-scenario setup and portrait/style previews remain open. Starting-research reset semantics require clarification; W02 independent-original-target reconciliation remains an explicit evidence gap. |
 | City, civilization and turn economy | `SinglePlayerGameplay`, `SinglePlayerCityTurns`, `SinglePlayerCivilizationTurns` and `GlobalTurn` compose the actual economy, production, research, government, diplomacy and outcome children. Generated human/AI rounds and settled/autosave output run through `SinglePlayerSession`. Generated cylindrical and flat passive-human/AI games reach scheduled retirement in 2020; the flat run also replays all inputs and saves from isolated resources. Broader full-game and G01/G04–G12 custom-rule/failure qualification remain open; service coverage is not proof of every gameplay combination. |
-| Unit, world and civilization interactions | The generated session uses actual movement, combat, lifecycle, missions, transport, work, contact and event children with retained player decisions. Native controls expose ordinary commands and city windows. Current gameplay display consumers resolve installed/custom civilization names. Complete graphical interaction/report coverage and full-game combinations remain open. |
+| Unit, world and civilization interactions | The generated session uses actual movement, combat, lifecycle, missions, transport, work, contact and event children with retained player decisions. Native controls expose ordinary commands and city windows. Current gameplay display consumers resolve installed/custom civilization names. Loaded nuclear encounters now verify player movement into defended/empty cities, blast versus SDI, population/pollution and exact native replay. Complete graphical interaction/report coverage and full-game combinations remain open. |
 | Classic AI | The session's civilization and unit passes use the implemented A01–A08 policies with real children. Generated human/AI runs exercise the joined scheduler. Cylindrical and flat 470-round native generated games reach scheduled retirement; the flat game also passes compact audited replay. Other long/full games, complete snapshots and outstanding integration/failure variants remain required; do not replace policies or infer compatibility from successful short runs. |
 | Outcomes | Score, retirement, history, Hall and spaceship/end-game services are joined to the session. Generated cylindrical and flat human/AI games reach scheduled retirement with history, score, rating and Hall reports. Authored loaded fixtures now cover human/rival spaceship arrival, Continue/End and isolated replay through native controls; shared full-owner cases add custom flight timing and Hall failure. Two-city loaded encounters also join movement/combat, capture, elimination and conquest reports with both continuation choices and native replay. Inverse encounters let actual AI turns take the human last city through defeat reports and unconditional quit, with native replay. Other complete outcome paths and required failure variants remain open. |
 | Automation | Authored, generated and loaded desktop games host player-seat Lua tasks with heap-limited workers. Full-session production choices/events and the example policy are integrated, with pause/cancel, retained interactions and task replacement. The desktop replay file workflow now supports authored games and generated presets and ordinary loaded saves with frozen initialization inputs; an owner API also replays separately reconstructed scenario games. Bounded own-city/unit/map/status/notice and prepared city/advisor queries are integrated; private authored dialogs with text/defaults are integrated; graphical random/custom/premade setup is now captured through exact replies and explicit pattern-clock inputs; scenario and replacement recording plus remaining initial-Lua acceptance cases are open. Durable task restoration stays in M5; browser qualification is deferred. |
@@ -11193,3 +11193,66 @@ Evidence under `build/test-results/`:
 | `m4-defeat-undefended.json` | `6030c6fb66110cb786f43aeb38b156b1c231a23b117fa65aaacd94e9343e6b08` |
 | `m4-defeat-defended.json` | `c402607eb3fed8bac741b13ece5f18dcc3783e347628be59b2937272c96f7fda` |
 | `m4-defeat-audit.json` | `45f206e463eec9b7f4313d8945b2b7ac93e5c97e016e2920407805d0a18600f0` |
+
+
+## Player nuclear delivery through the full owner and desktop
+
+`SinglePlayerNuclearCases` adds a concrete G07 parent/child join: F06 loads an
+authored two-city encounter, then ordinary `unit.move` delivers a human nuclear
+missile into the enemy city. An empty city exercises U02's foreign-city branch;
+a Warrior garrison exercises U06's nuclear delegation. Both branches execute
+actual U07 SDI/blast, U01 deletion, W05 pollution and session publication with
+no supplied gameplay children or injected nuclear result. Shared fixtures declare
+custom missile rules; native fixtures use the selected classic text data.
+
+The four shared cases verify missile and defender lifetimes, unchanged city
+ownership, population, pollution accounting, nuclear treaty effects, no invented
+ordinary battle casualties or elimination, and a live session after delivery.
+SDI preserves map features except the missile's removed occupancy bit, and causes
+no population/pollution damage. Each recorded owner reconstructs independently
+and replays commands/replies to identical saved bytes. This is authored delivery
+integration evidence, not an original-game observation or a complete nuclear war.
+
+All four native modes pass **6 checks each** through actual movement/save controls
+and retained decisions. Input, content and storage paths are moved away before
+script-free replay. A separate audit binds current compiled/artifact/tool inputs,
+receipt/capsule/save/screenshot hashes, executes structural save validation and
+uses the CLI's stored records to check these resulting states:
+
+| Delivery | Enemy city size | Surviving units | Polluted tiles |
+| --- | ---: | ---: | ---: |
+| Empty city, blast | 3 | 0 | 5 |
+| Garrison, blast | 3 | 0 | 5 |
+| Empty city, SDI | 6 | 0 | 0 |
+| Garrison, SDI | 6 | 1 Warrior | 0 |
+
+Both cities start at size 6 and the map starts with no pollution. The nearby
+missile disappears in every case; SDI preserves the garrison. Structural checks
+retain the CLI's unavailable rule-dependent, loaded-state and compatibility
+checks. Screenshots initially raced the painted frame after the semantic result;
+the driver now captures after save and presentation, and fresh receipts pass.
+Visual review confirms the empty owned-unit selector and enabled continuing-game
+controls; saved records establish damage results.
+
+All **2,079 foundation groups** pass with **1,032 compiled inputs** verified.
+Native tests pass **2,114/2,116**, with the existing isolated-audio and Windows
+delete-sharing skips. Root and Desktop.Automation builds and both formatting
+verifications pass; project/coverage checks retain **43 projects** and
+**244 families**. This increment changes integration fixtures and manual desktop
+acceptance only; gameplay and Lua bindings are unchanged.
+
+The specific player-delivery join is verified. Other G07 callers/failure variants,
+the remaining M4 acceptance requirements and recorded contract deferrals keep
+their separate scopes; no new contract gap was found.
+
+Evidence under `build/test-results/`:
+
+| Artifact | SHA-256 |
+| --- | --- |
+| `m4-nuclear-native.json` | `efe48125ae4c195b2e541b6b6a533b79df83bf4506208e3f304155991459dcd5` |
+| `m4-nuclear-identity.json` | `5b4f524a957b5f3c15c973d4ec4044f90fc3de834012cfaaf32210a4c99a2220` |
+| `m4-nuclear-undefended.json` | `925760499f3d5b0cb4f4431d84058ffa6ba7924b8599e5ad36aaabbcf3b56dde` |
+| `m4-nuclear-defended.json` | `e902a4f62c157db5390ef6dd747d546932f6255d15155a24763f58f6b82ce235` |
+| `m4-nuclear-undefended-sdi.json` | `a712ec61c3d8c76382dbe91c6c8f1961e0a10c06e2bdd14cadba2dda0ff69846` |
+| `m4-nuclear-defended-sdi.json` | `b9e98c7b3590c2535426cfd1aa7bfa687ffc5f1c3d3ae88c07a3895502f3a307` |
+| `m4-nuclear-audit.json` | `53fb268d0072b584f49a88b65e4ce6a23f2858edb57b51c276f16c81e2712d57` |

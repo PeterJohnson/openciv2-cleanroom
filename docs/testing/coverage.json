@@ -7279,9 +7279,9 @@
     },
     {
       "id": "loaded-single-player-owner",
-      "contract": "F06 accepted-file completion and F04 skip-upkeep resumption; S02 scenario-loaded hooks; U01/V01 retained cleanup; F04 \u00a79 autosave timing with host-selected output storage; F04/A01/A04/U02/U06/C09/V01 movement, capture and elimination into V08 conquest and defeat",
+      "contract": "F06 accepted-file completion and F04 skip-upkeep resumption; S02 scenario-loaded hooks; U01/V01 retained cleanup; F04 \u00a79 autosave timing with host-selected output storage; F04/A01/A04/U02/U06/C09/V01 movement, capture and elimination into V08 conquest and defeat; U02/U06 nuclear delivery into U07 SDI/blast and W05 pollution",
       "publicSurface": "SinglePlayerGame.LoadClassic/Ready, ClassicLoadDialog.BeginInstalled, first-advance initialization and native load candidate replacement",
-      "review": "Actual generated saves load into separate owned runtimes. The first advance retains private scenario-loaded decisions before actual unit cleanup, and only a later advance enters F04 with imported resume fields. Tests cover civilization four, unchanged turn/gold during skip-upkeep resumption, blocked premature save/gameplay, retained invalid units until event reply, cancellation, presentation failure, malformed input and successful retry with an unaffected active game. Native input tests exercise selected classic data, load failure/cancellation, successful replacement and consumed-event persistence. New-scenario setup/briefing, complete-game interoperability evidence, browser and cross-platform qualification remain open. Authored ordinary saves also exercise actual launch decline/retry, standard and scaled custom flight timing, human/rival arrival, ordered ending reports, Continue/End choices, retained Hall output failure and isolated owner replay to identical saves. These near-outcome fixtures are not complete from-start spaceship games. Full owners keep autosave/Hall/preference output separate from loaded content paths; directory assertions and native loaded replay cover this routing. Authored two-city loaded fixtures join normal movement, defended or undefended capture, last-rival elimination, conquest reports, Continue/End and byte-identical owner replay. The inverse encounter lets actual AI turns capture or destroy the human last city, then verifies defeat reports, unconditional quit without Keep playing and identical-save owner replay.",
+      "review": "Actual generated saves load into separate owned runtimes. The first advance retains private scenario-loaded decisions before actual unit cleanup, and only a later advance enters F04 with imported resume fields. Tests cover civilization four, unchanged turn/gold during skip-upkeep resumption, blocked premature save/gameplay, retained invalid units until event reply, cancellation, presentation failure, malformed input and successful retry with an unaffected active game. Native input tests exercise selected classic data, load failure/cancellation, successful replacement and consumed-event persistence. New-scenario setup/briefing, complete-game interoperability evidence, browser and cross-platform qualification remain open. Authored ordinary saves also exercise actual launch decline/retry, standard and scaled custom flight timing, human/rival arrival, ordered ending reports, Continue/End choices, retained Hall output failure and isolated owner replay to identical saves. These near-outcome fixtures are not complete from-start spaceship games. Full owners keep autosave/Hall/preference output separate from loaded content paths; directory assertions and native loaded replay cover this routing. Authored two-city loaded fixtures join normal movement, defended or undefended capture, last-rival elimination, conquest reports, Continue/End and byte-identical owner replay. The inverse encounter lets actual AI turns capture or destroy the human last city, then verifies defeat reports, unconditional quit without Keep playing and identical-save owner replay. Loaded nuclear encounters exercise both empty-city and defended-city delivery with and without SDI, missile/victim removal, population, pollution and isolated owner replay.",
       "status": "partial",
       "sources": [
         "src/OpenCiv2.App/NewGameView.cs",
@@ -7298,6 +7298,7 @@
         "tests/OpenCiv2.FoundationCases/SinglePlayerConquestCases.cs",
         "tests/OpenCiv2.FoundationCases/SinglePlayerDefeatCases.cs",
         "tests/OpenCiv2.FoundationCases/SinglePlayerLoadCases.cs",
+        "tests/OpenCiv2.FoundationCases/SinglePlayerNuclearCases.cs",
         "tests/OpenCiv2.FoundationCases/SinglePlayerSpaceshipCases.cs"
       ],
       "sharedGroups": [
@@ -7306,6 +7307,7 @@
         "F06.loaded-owner-resume",
         "G06.loaded-owner-ai-defeat",
         "G06.loaded-owner-conquest-outcomes",
+        "G07.loaded-owner-nuclear-delivery",
         "G12.loaded-owner-spaceship-hall-failure",
         "G12.loaded-owner-spaceship-outcomes"
       ]
