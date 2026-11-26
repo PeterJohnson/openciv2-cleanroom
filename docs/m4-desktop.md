@@ -21,7 +21,7 @@ queue. The implementation plan's full M4 exit gates still apply.
 | Unit, world and civilization interactions | The generated session uses actual movement, combat, lifecycle, missions, transport, work, contact and event children with retained player decisions. Native controls expose ordinary commands and city windows. Current gameplay display consumers resolve installed/custom civilization names. Complete graphical interaction/report coverage and full-game combinations remain open. |
 | Classic AI | The session's civilization and unit passes use the implemented A01–A08 policies with real children. Generated human/AI runs exercise the joined scheduler. One 470-round native generated game now reaches scheduled retirement. Other long/full games, complete snapshots and outstanding integration/failure variants remain required; do not replace policies or infer compatibility from successful short runs. |
 | Outcomes | Score, retirement, history, Hall and spaceship/end-game services are joined to the session. A generated human/AI game reaches scheduled retirement with history, score, rating and Hall reports. Other complete outcome paths and required failure variants remain open. |
-| Automation | Authored, generated and loaded desktop games host player-seat Lua tasks with heap-limited workers. Full-session production choices/events and the example policy are integrated, with pause/cancel, retained interactions and task replacement. Recorded input replay remains authored-game only; general-session replay, expanded bounded queries, shared authored dialogs and remaining initial-Lua acceptance cases are open. Durable task restoration stays in M5; browser qualification is deferred. |
+| Automation | Authored, generated and loaded desktop games host player-seat Lua tasks with heap-limited workers. Full-session production choices/events and the example policy are integrated, with pause/cancel, retained interactions and task replacement. Recorded input replay remains authored-game only. Bounded own-city/unit/map/status/notice and prepared city/advisor queries are integrated; general-session replay, shared authored dialogs and remaining initial-Lua acceptance cases are open. Durable task restoration stays in M5; browser qualification is deferred. |
 | Desktop acceptance | Selected-content flat/cylindrical native input runs cover founding, city information, four human/AI rounds and saving. Graphical generated/premade setup, general save loading and owned-city worker/specialist/production management are integrated; a 470-round generated retirement run is verified. New-scenario setup, remaining panels and other complete-game profiles remain open. Native integration, generated regression snapshots and structural save checks do not establish original-game equivalence. |
 
 Continue from the newest increments below and the current source/coverage inventory.
@@ -10433,3 +10433,58 @@ runtime pin passed. No SDK files or dependency pins were changed. The pinned
 Playwright 1.58.2/Chromium 145.0.7632.6 runner passed all shared cases.
 
 Browser receipt: `m4-full-lua-browser.json`, SHA-256 `2e31763817e1e64f6eab7a70e2195b32c7ce88c259bad3e917634e218608783e`.
+
+## Bounded Lua player observations
+
+Lua API 1 now reads owned city/unit pages, full-session status and discovered
+advances, filtered map layers, private notice cursors, prepared city sections and
+all nine current advisor report providers. Pages contain at most 32 rows, exact
+runtime/session/revision strings and stable target tokens. Revision mismatches
+return a stale marker without rows/counts; notice history uses its private sequence
+cursor. Nil fields and `Known`/`Withheld`/`Unavailable` map facts retain the admitted
+provider's meaning. Queries use only `IPlayerClient`; no Core/Session dependency or
+observer-selection input was added to Automation.
+
+City/advisor preparation remains an explicit normal command. Reading or formatting
+a report performs no preparation, advice or gameplay mutation. All rows and metadata
+keys remain under the existing 64 KiB reply budget, including large names/nested
+rows. Oversized results fail explicitly. The old unpaged unit API is retained;
+a shared regression verifies 1023 owned units through pages after the old API
+correctly reaches its reply limit. Invalid boolean page arguments and empty
+revision strings are rejected rather than treated as omitted defaults.
+
+The added shared tests cover actual Session map/ownership filtering, unchanged
+observations and RNG during queries, changed revisions, unavailable reports,
+parameter and payload bounds, exact 64-bit notice/round values, null report fields,
+all nine advisor shapes and revoked authority. Admitted report serialization vectors
+are explicitly separate from provider privacy/preparation tests.
+
+`inspect-player.lua` runs in the full desktop session, reads its actual scoped
+observations, issues `city.prepare` and each `advisor.prepare` command, reads every
+city section and all nine advisors, checks unchanged revisions during pure reads,
+and verifies stale pages and report invalidation after new preparation. The isolated
+Linux input driver passes five checks around that script's assertions and clean close.
+
+Validation: all **18 shared Lua groups** pass on native and Chromium with identical
+production stack/effect outcomes; six evidence rejection tests and the isolated
+worker's framing/instruction/heap tests pass. Both affected optional Release builds
+pass with no C# warnings/errors; root and affected optional formatting verification
+passes. Project/lock checks cover 43 projects, and the unchanged foundation inventory
+still accounts for 244 families/2060 groups (this increment does not claim a new full
+foundation run). Browser publication and notice verification used a temporary SDK
+view pointing at the existing SDK and restored, SHA-512-pinned browser runtime archive;
+SDK files and dependency locks were unchanged. Shared browser regression is required
+maintenance for Lua changes, not M4 browser qualification.
+
+General-session replay, script-authored dialogs and remaining task/event/UI acceptance
+remain open, alongside the broader desktop M4 gates. These observation tests are
+implementation evidence, not original-game compatibility observations.
+
+Evidence under `build/test-results/`:
+
+| File | SHA-256 |
+| --- | --- |
+| `m4-observations-lua-native.json` | `8e3e92b81348bf91b73a57de94780f054dad6cce536d95209c54f0231d0efa48` |
+| `m4-observations-lua-browser.json` | `908a9029cfa45fabc3dfb736e9ec560bc708e95958a353ca33aa520d01819584` |
+| `m4-observations-desktop.json` | `e4947eaca209572455de8af162f29020ccec6f80d327a782c3f7cb2fb25da908` |
+| `m4-observations-desktop.json.png` | `4dfcdb0a8d48c9a65a1893a963d5710baba65fb5b11a956be9752b044a89145e` |

@@ -8,7 +8,7 @@ using OpenCiv2.Session;
 
 namespace OpenCiv2.AutomationCases;
 
-public static class AutomationSuite
+public static partial class AutomationSuite
 {
     private static readonly (string Name, Action Run)[] cases = [
         ("command-equivalence", CommandEquivalence), ("observer-and-descriptor", ObserverAndDescriptor),
@@ -17,7 +17,8 @@ public static class AutomationSuite
         ("cancel-before-and-after-effects", Cancellation), ("disposal-and-gc", DisposalAndGc),
         ("revoked-authority", RevokedAuthority), ("task-command-ownership", TaskCommandOwnership),
         ("stale-target", StaleTarget), ("sandbox-and-limits", SandboxAndLimits), ("error-preserves-effects", ErrorPreservesEffects),
-        ("city-production-policy-replay", CityProductionPolicyReplay), ("text-replies", TextReplies)
+        ("city-production-policy-replay", CityProductionPolicyReplay), ("text-replies", TextReplies), ("observation-pages", ObservationPages),
+        ("observation-page-bounds", ObservationPageBounds), ("observation-reports", ObservationReports)
     ];
     public static IReadOnlyList<string> Names => cases.Select(c => c.Name).ToArray();
     public static void Run(string name) => cases.Single(c => c.Name == name).Run();
@@ -315,6 +316,8 @@ public static class AutomationSuite
         { Token = new((uint)i + 100), Owner = new(1), Position = new(2, 2) };
         using var task = f.Task("game.units()"); f.Pump(task);
         Check(task.Status == ScriptStatus.Failed && task.Error == "host_reply_budget", task.Error);
+        using var paged = f.Task("local count=0; local offset=0; repeat local p=game.units_page(offset,32); count=count+#p.items; offset=p.next until offset==nil; assert(count==1023)");
+        f.Pump(paged); Check(paged.Status == ScriptStatus.Completed, paged.Error);
         Fails("game.command('unit.stack-bottom unit=0:100'); game.command('unit.stack-bottom unit=1:101')", "command_budget", new(Commands: 1));
     }
     private static void ScriptErrors()

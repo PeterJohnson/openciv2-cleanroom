@@ -23,9 +23,11 @@ def main():
     parser.add_argument('--probe', type=Path, required=True)
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--generated', action='store_true', help='Start a generated game for the interaction checks')
+    parser.add_argument('--observations', action='store_true', help='Exercise the full-session bounded observation example')
     parser.add_argument('--interaction', action='store_true', help='Exercise a task-owned score interaction and cancellation instead of the production policy')
     parser.add_argument('--adapter', nargs=argparse.REMAINDER, required=True)
     args = parser.parse_args()
+    if args.observations and (args.interaction or args.generated): parser.error('--observations requires the loaded-game mode')
     if args.generated and not args.interaction: parser.error('--generated requires --interaction')
     args.output.parent.mkdir(parents=True, exist_ok=True)
     leaves = {'rules.txt', 'labels.txt', 'city.txt', 'citypref.txt', 'game.txt'}
@@ -34,7 +36,7 @@ def main():
     artifacts = {str(p.resolve()): identity.sha(p) for parent in [Path(args.adapter[-1]).resolve().parent, args.probe.resolve().parent]
                  for p in parent.rglob('*') if p.is_file() and p.suffix != '.pdb'}
     reporting = {str(p.relative_to(identity.ROOT)): identity.sha(p) for p in (identity.ROOT / 'tools/dotnet').glob('*.py')}
-    script = identity.ROOT / 'examples/automation/next-production.lua'
+    script = identity.ROOT / ('examples/automation/inspect-player.lua' if args.observations else 'examples/automation/next-production.lua')
     inputs[str(script)] = identity.sha(script)
     checks = []
     with tempfile.TemporaryDirectory(prefix='oc2-city-input-') as directory, open(str(args.output) + '.log', 'w') as log:
@@ -101,7 +103,16 @@ def main():
                 return wait(lambda s: s.get('ready') and (s.get('play') or {}).get('CanAct'))
             state = load(); note('full-session-ready', state)
             assert task(state)['Status'] == 'Ready'
-            if args.interaction:
+            if args.observations:
+                click('script.start')
+                state = wait(lambda s: task(s).get('Status') in ['Completed', 'Failed'], seconds=90)
+                assert task(state)['Status'] == 'Completed', task(state)
+                for expected in ['Player, unit, city, map and notice queries are pure', 'Prepared city sections and stale-page detection passed', 'All nine prepared advisor queries passed']:
+                    assert expected in task(state)['Detail'], task(state)
+                    note(expected, state)
+                assert state['play']['CanAct']
+                subprocess.run(['import', '-window', str(window), str(args.output) + '.png'], check=True, timeout=10)
+            elif args.interaction:
                 click('script.start')
                 state = wait(lambda s: spec(s) and spec(s)['Prompt'].startswith('Civilization score'))
                 note('task-owned-score-interaction', state)

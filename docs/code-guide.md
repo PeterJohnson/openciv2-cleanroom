@@ -1895,3 +1895,9 @@ The optional desktop automation launcher also attaches `DesktopScript` to a full
 `ObserveProductionChoices` uses the pure C06 eligibility list shared with the
 actual production menu; calculation/advice and switching confirmation remain
 inside the production command.
+
+`ScriptTask.Observations` and `ScriptTask.Reports` implement bounded Lua projections
+of the admitted Contracts values. They cannot prepare reports or access gameplay
+state. Page revisions, map fact states, nullable report fields and exact IDs stay
+explicit. `ReplyBuilder.Field` accounts for metadata added to paged objects under
+the same payload budget as their rows.

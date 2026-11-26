@@ -28,7 +28,7 @@ public sealed record ScriptCommandAttempt(CommandRequest Request, CommandCorrela
 /// <summary>Single mutation-lane task over an exclusive automation binding. Each Tick resumes
 /// Lua once and handles at most one request; the owner pumps/retire session commands separately.
 /// Host bindings suspend Lua before accessing the session. Cancellation never rolls back completed effects.</summary>
-public sealed class ScriptTask : IDisposable
+public sealed partial class ScriptTask : IDisposable
 {
     private readonly IPlayerClient client;
     private readonly ScriptLimits limits;
@@ -117,6 +117,15 @@ public sealed class ScriptTask : IDisposable
         var w = new ReplyBuilder();
         switch (operation)
         {
+            case "units_page":
+            case "cities_page":
+            case "status":
+            case "advances_page":
+            case "notices":
+            case "map_page":
+            case "city_report":
+            case "advisor_report":
+                return Observe(operation, argument, w);
             case "units":
                 Empty(argument);
                 return w.Array(client.OwnUnits().Records.Select(unit => w.Object(

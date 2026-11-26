@@ -42,6 +42,14 @@ internal sealed class ReplyBuilder
         return table;
     }
 
+    internal void Field(JsonObject table, string key, JsonNode? value)
+    {
+        if (table.Count == 4096)
+        { throw new InvalidOperationException("host_reply_budget"); }
+        Take(5 + LuaMachine.Utf8.GetByteCount(key));
+        table.Add(key, value);
+    }
+
     internal JsonNode Object(params (string Key, JsonNode? Value)[] fields)
     {
         if (fields.Length > 4096)
@@ -53,8 +61,7 @@ internal sealed class ReplyBuilder
         var table = new JsonObject();
         foreach (var (key, value) in fields)
         {
-            Take(5 + LuaMachine.Utf8.GetByteCount(key));
-            table.Add(key, value);
+            Field(table, key, value);
         }
 
         return table;

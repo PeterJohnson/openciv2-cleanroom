@@ -75,6 +75,98 @@ requests and admission receipts in `CommandAttempts`, including rejected
 requests. The desktop recorder also captures replies and cancellations at the
 session boundary.
 
+## Bounded player observations
+
+API 1 also exposes the following additive query methods. All use the bound
+player's existing `IPlayerClient`; no query accepts another observer or grants
+scenario authority. They read immutable observations and never issue commands,
+calculate a city, run advice, or advance RNG. The existing `game.units()` remains
+available, but a large result can exceed its reply budget; use `units_page` for
+full-game lists. The [inspection example](../examples/automation/inspect-player.lua)
+reads these views and explicitly prepares city/advisor reports.
+
+| Call | Data |
+| --- | --- |
+| `game.units_page(offset, limit, revision)` | Owned unit `target`, `position`, `type`, raw `moves_used`, `damage`, `orders`, and optional `home_slot`. Full-session `status` contains name, domain, movement allowance/remaining, hit points/maximum and veteran status; otherwise `status` is nil. |
+| `game.cities_page(offset, limit, revision)` | Owned city target, position, name, size, signed production item, food stock and shield stock. |
+| `game.status()` | Full-session turn/year, phase/input/command flags, command availability hints, completed rounds, civilization/ruler/title, treasury, government, rates, research summary and active-unit target. Returns nil without a full-session provider. |
+| `game.advances_page(offset, limit, revision)` | The full-session observer's discovered advance IDs and names. |
+| `game.map_page(layer, offset, limit, revision)` | `tiles`, `units` or `cities` from the existing filtered map provider. No map returns nil. |
+| `game.notices(after, limit)` | Non-consuming private notice history after an exact decimal sequence string (default `'0'`). |
+| `game.city_report(city, section, offset, limit, revision)` | Explicitly prepared owned-city information. The default section is `summary`. |
+| `game.advisor_report(kind, section, offset, limit, revision)` | An explicitly prepared advisor report for this player. Kind is the same integer 0–8 as `advisor.prepare`; the default section is `rows`. |
+
+Offsets are zero based, nonnegative signed 32-bit integers; limits are **1–32**,
+default 32. Omitted offsets default to zero. An offset past the end returns an
+empty page, without wrapping. Pages contain `observation`, `stale=false`,
+`offset`, `total`, `next` (nil at the end), and `items`. Metadata carries decimal
+strings `runtime`, `session`, `revision`, numeric `observer`, and `provenance`.
+Map pages say `ObserverFiltered`; owned observations and private prepared reports
+retain the provider's provenance. Maps additionally carry `map.width`,
+`map.height` and `map.flat`. Map rows retain the provider's order; tile indices
+use W01 row order, with doubled coordinates
+`x = 2 * column + (row % 2)`. Positions always have numeric `x` and `y`.
+
+To scan consistently, pass the first page's exact revision string to subsequent
+calls. A different current revision returns only `stale=true` and the new
+observation stamp, with no rows or count. Restart at offset zero. Queries do not
+pin a world across yields. Runtime/session identity remains bound to the task's
+revocable client. Targets contain numeric `slot` and an exact decimal-string
+`token`; IDs, notice sequences/omitted counts, and `status.completed_rounds`
+also retain exact string representation rather than Lua number rounding.
+
+Map tile data includes terrain (nil for unexplored tiles), remembered
+improvements, river/resource/grassland-shield data, and facts for huts, ownership
+and airbase occupants. Map facts have `state` (`Known`, `Withheld`, `Unavailable`)
+and `value`; a known nullable value can still be nil. This preserves known absence
+versus withheld/unavailable data. Map units expose only admitted type/owner,
+position, an optional own target, and the provider's health/order/waiting/veteran/
+automation/work/stationary-aircraft facts. Detected foreign units have no own
+command target or private details. City rows expose admitted names, sizes and
+optional details; only `Own` map knowledge supplies a command target. The binding
+adds no live foreign city lookup to the map provider.
+
+Notice replies contain `observation`, cumulative `omitted`, `oldest` (nil for an
+empty history), `next`, and `items` of sequence/turn/text. Pass `next` as `after`
+to continue; other clients' reads do not consume these notices. With no newer
+item, `next` preserves the input cursor. The current Session history retains 64
+items; `oldest` and `omitted` make dropped older history explicit. Notice sequence
+is the cursor because new notices need not change the gameplay revision.
+
+City report sections are `summary`, `tiles`, `specialists`, `facilities`, `units`,
+`supported`, `routes`, `supplies`, and `demands`. Summary is a fixed object with
+observation, city target, name/owner/position/size, food stock, disorder/celebration/
+improvement-sale flags, rates, citizen counts, resource totals, and production
+item/name/stock/cost/turns/automation flags. It does not use the offset. Other
+sections use the page shape, plus `city` and `section`. Nullable tile yields,
+foreign unit details, and route partner targets remain nullable. Route commodities,
+supplies and demands have commodity IDs and available names. Row fields mirror the semantic
+`CityManagementReport` contracts using snake_case, without format/private storage
+fields.
+
+Advisor pages add `kind`, `section` and `heading` (actor, civilization, ruler/title,
+government, year). Their `rows` contain city-status, city-attitude, top-city,
+military, military-loss, trade-city, science-advance, wonder or demographic rows
+respectively. Trade also has a separately paged `buildings` section and `totals`
+(tax/science/upkeep/research turns); science adds its current `research` summary.
+Unknown yields, research, wonder locations/names and demographic leaders stay nil.
+The row values come solely from the already admitted `AdvisorReport` contract;
+formatting or reading a page does not rerun its preparation.
+
+A valid but unprepared, invalidated, stale-target or foreign city report returns
+nil. Advisor reads return nil until preparation and after a published change.
+Use ordinary `city.prepare` or `advisor.prepare` commands and wait for completion
+before reading. If a current report exists but its revision differs from the
+requested one, the result is `stale=true`. Invalid page/layer/section/kind syntax
+fails explicitly; it is not a hidden-state lookup.
+
+The **64 KiB host reply budget** and per-container entry bounds still apply,
+including appended metadata keys. A single oversized name or a deeply populated
+row can fail with `host_reply_budget`; pagination does not silently truncate values.
+Each call reads the provider's bounded game snapshot (the map admits at most
+32767 tiles), then serializes at most 32 selected rows. No mutable world or provider
+reference crosses into Lua, and no cross-call snapshot cache retains a replaced game.
+
 ## Limits and lifetime
 
 Default limits are 100,000 instructions per resume, 200 resumes, 64 command
@@ -174,12 +266,16 @@ the Lua-CSharp runtime, annotations and source generator, with their pinned MIT
 license attribution under `packaging/notices/`. Ordinary console/core builds
 remain independent of these packages.
 
-`OpenCiv2.AutomationCases` contains 14 portable groups shared by native and browser
+`OpenCiv2.AutomationCases` contains 18 portable groups shared by native and browser
 hosts: command equivalence, observer filtering/descriptors, instruction limits,
 managed runtime/UTF-8 and suspension behavior, host/output/command bounds, script
 errors, cancellation before and after effects, GC/disposal, revoked authority,
 task command ownership, stale targets, restricted capabilities/limit admission,
-error after effects, and the city production policy with replay and pause/resume.
+error after effects, the city production policy with replay and pause/resume, text
+replies, and three
+observation groups covering actual Session filtering, page bounds, and admitted
+report/notice serialization. The report vectors do not replace provider privacy
+tests; the desktop inspection script also exercises all nine real advisor providers.
 Both runners use the production session and Lua-CSharp.
 The runtime group also exercises allocations beyond the retired 2 MiB cap,
 delayed resumes, pause and authority revocation before dispatch. The Linux native
@@ -190,7 +286,7 @@ stalls a worker during a visible interaction, then continues playing.
 locked dependency graphs, runner inputs and invoked artifacts before/after
 execution. Report format `openciv2-production-lua/2` distinguishes this runtime
 from the retired native bridge. `compare_automation.py` validates identities and
-compares all 14 results and actual production stack links, effect count, changed
+compares all 18 results and actual production stack links, effect count, changed
 flag and output. Evidence tests reject missing/duplicate cases, failures, changed
 outcomes, stale assemblies/locks and old bridge reports. Browser runs have a
 process watchdog and reject page errors. Full automation UI and subscriptions

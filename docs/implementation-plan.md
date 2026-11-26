@@ -555,8 +555,9 @@ player commands, production events/choices and interaction replies, including te
 The optional desktop launcher attaches tasks to generated/loaded full sessions,
 including the production policy's current owned-city choices and normal commands.
 General-session replay remains open (the existing recorder is Alder Valley only).
-Own-city/map queries exist in `IPlayerClient` but are not generally bound to Lua;
-script-authored dialogs and scenario bindings remain unimplemented.
+Current player observations are bound to Lua with 32-row pages, exact revisions,
+filtered map facts, private notice cursors and explicit city/advisor report reads.
+Script-authored dialogs and scenario bindings remain unimplemented.
 
 - Extend the optional `OpenCiv2.Automation` integration; pin the Lua-CSharp
   runtime and binding API for native/WASM through central NuGet versions and locks. Keep

@@ -1917,3 +1917,13 @@ Repeat with `--interaction` before `--adapter` to test pausing/cancelling a task
 with its score interaction visible, a frontend reply to that task command, and
 closing during an interaction. This is implementation integration evidence using
 an authored larger-city/funds fixture, not independent original-game evidence.
+
+The optional Lua suite includes `observation-pages`, `observation-page-bounds` and
+`observation-reports`. These cover actual Session ownership/map filtering, pure
+reads, changed-revision pages, 1023 owned units through bounded pages, invalid
+parameters/oversized replies, exact wide IDs, nullable report facts, all nine
+advisor shapes and authority revocation. Report serialization vectors supply
+already admitted immutable contracts; existing Session tests own preparation and
+privacy semantics. Run `run_single_player_automation.py --observations` with the
+same arguments above to execute `inspect-player.lua` against actual full-session
+city preparation and all nine advisor providers, including cache invalidation.

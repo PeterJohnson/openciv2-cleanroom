@@ -898,8 +898,10 @@ dispatch. Automation depends on Contracts, not Core, Session or Avalonia; the
 trusted composition root supplies the appropriate client.
 
 Currently, `IPlayerClient` already provides own-unit/city and filtered-map queries,
-local play observations and notices. Lua API 1 exposes basic own units, production
-events/choices, command results and replies, including bounded text replies.
+local play observations and notices. Lua API 1 binds bounded owned-unit/city and
+filtered-map pages, full-session status, notice cursors, and explicitly prepared
+city/advisor report reads, plus production events/choices, command results and
+replies including bounded text replies.
 It cannot create dialogs or use a scenario client. `InteractionSpec` and the
 dialog models already support private recipients and labelled choices. S02 has
 retained trigger/action execution and Session interaction adapters; these are
