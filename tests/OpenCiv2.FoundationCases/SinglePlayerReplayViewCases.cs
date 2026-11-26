@@ -9,7 +9,9 @@ namespace OpenCiv2.FoundationCases;
 
 public static partial class FoundationSuite
 {
-    private static void SinglePlayerReplayHostView()
+    private static void SinglePlayerReplayHostView() => SinglePlayerReplayHostView(false);
+    private static void SinglePlayerReplayCompactHostView() => SinglePlayerReplayHostView(true);
+    private static void SinglePlayerReplayHostView(bool compact)
     {
         using var source = new GeneratedOwnerFixture(4);
         var view = new SinglePlayerReplayView(new(4, 4), null);
@@ -24,7 +26,7 @@ public static partial class FoundationSuite
         using var game = source.Start()!;
         var clock = new ManualPlatformClock(DateTimeOffset.UnixEpoch);
         var recorder = game.BeginReplayRecording(ReplayOwnerInitialization, ReplayScript, clock,
-            captureView: () => { captured.Add(view); return view; });
+            captureView: () => { captured.Add(view); return view; }, compactAdvances: compact);
         OwnedCommand(game, SinglePlayerSession.Advance);
         var automation = game.Bind(ControllerKind.Automation);
         var settler = automation.OwnUnits().Records.First(u => u.Type.Value == 0);
@@ -50,8 +52,12 @@ public static partial class FoundationSuite
         game.Revoke(automation.Identity); game.RequestStop(); OwnedCommand(game, SinglePlayerSession.Advance);
         var tape = RoundTripOwnerTape(recorder.Capture());
         Equal(true, changedDuringStep);
-        Equal(captured.Count, tape.Frames.Count);
-        Equal(true, captured.SequenceEqual(tape.Frames.Select(frame => frame.View)));
+        var expandedViews = tape.Frames.SelectMany(frame => Enumerable.Repeat(frame.View,
+            frame.Input is SinglePlayerReplayInput.AdvanceRun run ? run.Count : 1)).ToArray();
+        Equal(captured.Count, expandedViews.Length);
+        Equal(true, captured.SequenceEqual(expandedViews));
+        if (compact)
+        { Equal(true, tape.Frames.Any(frame => frame.Input is SinglePlayerReplayInput.AdvanceRun { Count: > 1 })); }
         Equal(true, tape.Frames.Any(frame => frame.View?.SelectedCity is not null));
         using var target = new GeneratedOwnerFixture(4);
         var restored = new SinglePlayerReplayView(new(0, 0), null);
@@ -61,7 +67,7 @@ public static partial class FoundationSuite
         int restores = 0;
         SinglePlayerReplay.Run(tape, replayed, ReplayOwnerInitialization, _ => target.Storage,
             new(() => restored, value => { restored = value; ++restores; }));
-        Equal(tape.Frames.Count, restores);
+        Equal(expandedViews.Length, restores);
         Equal(true, replayed.Stopped);
         foreach (var (name, bytes) in source.Files) BytesEqual(bytes, target.Files[name]);
         Equal(source.Loaded!.GameplayRandom.Capture(), target.Loaded!.GameplayRandom.Capture());
@@ -130,7 +136,7 @@ public static partial class FoundationSuite
             SHA256.HashData(changed.AsSpan(0, changed.Length - 32)).CopyTo(changed, changed.Length - 32);
             Throws<ArgumentException>(() => SinglePlayerReplayCodec.Decode(changed));
         }
-        var unsupported = (byte[])encoded.Clone(); unsupported[8] = 3;
+        var unsupported = (byte[])encoded.Clone(); unsupported[8] = 4;
         SHA256.HashData(unsupported.AsSpan(0, unsupported.Length - 32)).CopyTo(unsupported, unsupported.Length - 32);
         Throws<ArgumentException>(() => SinglePlayerReplayCodec.Decode(unsupported));
     }

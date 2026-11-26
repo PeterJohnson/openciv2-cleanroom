@@ -1024,6 +1024,11 @@ F05 wizard adapter, with bounded exact replies, question digests, selected map b
 and explicit pattern-clock inputs. Failed/cancelled candidates can retry from newly
 captured storage; one successful owner is recorded. Scenario and replacement
 recording remain open. The existing Alder Valley file journal is separate.
+Desktop capture uses bounded version 3 advance runs: consecutive cooperative steps
+with equal pre-input view share a frame, but an ordered hash chain retains every
+original receipt and execution boundary. Replies, saves, bindings and view changes
+end runs. Replay restores each pre-input view and verifies the entire chain;
+versions 1/2 retain their uncompressed execution path.
 
 ### Shared Lua dialog API
 

@@ -534,12 +534,13 @@ families have concrete cases, including custom rules and failure variants.
 Any unclosed evidence gap remains scoped and reported rather than hidden by
 successful playthroughs.
 
-Current desktop evidence includes a generated 470-round human/AI game reaching
-scheduled retirement in AD 2020, with native ending reports and 471 structurally
-validated settled saves. The human policy is deliberately passive; this is one
-complete retirement path, not qualification of all AI/outcome/custom-rule paths.
-See the desktop work record for the traversal-budget repair it exposed and the
-remaining integration and automation requirements.
+Current desktop evidence includes generated cylindrical and flat 470-round human/AI
+games reaching scheduled retirement in AD 2020, with native ending reports and
+settled saves. The flat run also captures every input through a compact advance
+audit and replays from isolated initialization/storage to identical save bytes.
+The human policy is deliberately passive; these runs qualify that retirement path,
+not all AI/outcome/custom-rule paths. See the desktop work record for the traversal
+and replay-budget repairs they exposed and the remaining acceptance requirements.
 
 ### Initial Lua automation slice
 

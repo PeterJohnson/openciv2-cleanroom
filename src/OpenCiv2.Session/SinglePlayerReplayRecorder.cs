@@ -1,6 +1,7 @@
 using System.Text;
 using OpenCiv2.Base;
 using OpenCiv2.Contracts;
+using OpenCiv2.Formats;
 
 namespace OpenCiv2.Session;
 
@@ -15,13 +16,16 @@ public sealed class SinglePlayerReplayRecorder
     private long remaining;
     private readonly List<SinglePlayerReplayFrame> frames = [];
     private bool invalid;
+    private string? failure;
+    private readonly bool compactAdvances;
+    private int advances;
     private readonly Func<SinglePlayerReplayView>? captureView;
     public SinglePlayerReplayBoundary Initial { get; }
     internal int Count => frames.Count;
     internal SinglePlayerReplayFrame Last => frames[^1];
 
     internal SinglePlayerReplayRecorder(RuntimeState state, SinglePlayerGame game, string initialization, string script,
-        int maximumFrames, int maximumBytes, Func<SinglePlayerReplayView>? captureView)
+        int maximumFrames, int maximumBytes, Func<SinglePlayerReplayView>? captureView, bool compactAdvances)
     {
         static bool Hash(string value) => value is { Length: 64 } && value.All(c => c is >= '0' and <= '9' or >= 'a' and <= 'f');
         if (!Hash(initialization) || !Hash(script) || maximumFrames is < 1 or > 65536 || maximumBytes is < 1024 or > 67108864)
@@ -30,6 +34,7 @@ public sealed class SinglePlayerReplayRecorder
         }
 
         this.captureView = captureView;
+        this.compactAdvances = compactAdvances;
         this.state = state;
         this.game = game;
         this.initialization = initialization;
@@ -43,7 +48,7 @@ public sealed class SinglePlayerReplayRecorder
     {
         if (invalid)
         {
-            throw new InvalidOperationException("Full-session replay recording is invalid or exceeded its limits.");
+            throw new InvalidOperationException("Full-session replay recording is invalid or exceeded its limits: " + failure);
         }
 
         if (game.Busy || Boundary() != (frames.Count == 0 ? Initial : Last.After))
@@ -54,7 +59,7 @@ public sealed class SinglePlayerReplayRecorder
         return new(initialization, script, Initial, new(frames));
     }
 
-    internal void Invalidate() => invalid = true;
+    internal void Invalidate() { invalid = true; failure = "A recorded operation failed."; }
     // Capture before dispatch: a presentation callback can change the view during execution.
     // A broken observer invalidates export, without changing ordinary play or its failure prefix.
     internal SinglePlayerReplayView? CaptureView()
@@ -66,7 +71,7 @@ public sealed class SinglePlayerReplayRecorder
 
         try
         { return captureView() ?? throw new InvalidOperationException("Replay view is unavailable."); }
-        catch (Exception error) when (error is not OutOfMemoryException) { invalid = true; return null; }
+        catch (Exception error) when (error is not OutOfMemoryException) { invalid = true; failure = error.Message; return null; }
     }
     internal void Record(SinglePlayerReplayInput input, SinglePlayerReplayView? view = null)
     {
@@ -78,11 +83,28 @@ public sealed class SinglePlayerReplayRecorder
         if ((captureView is null) != (view is null))
         {
             invalid = true;
+            failure = "Missing host view context.";
             return;
         }
 
         try
         {
+            var after = Boundary();
+            if (compactAdvances && input is SinglePlayerReplayInput.Command { Controller: null, Step: LocalReplayStep.Advance step })
+            {
+                if (++advances > SinglePlayerReplayCodec.MaximumAdvanceSteps)
+                { throw new InvalidOperationException("Advance-step limit exceeded."); }
+                var previous = frames.Count > 0 && Last.View == view ? Last.Input as SinglePlayerReplayInput.AdvanceRun : null;
+                bool extend = previous is { Count: < SinglePlayerReplayCodec.MaximumFrames };
+                var run = new SinglePlayerReplayInput.AdvanceRun(extend ? previous!.Count + 1 : 1,
+                    SinglePlayerReplayCodec.AdvanceAudit(extend ? previous!.AuditSha256 : null, view, step, after));
+                if (extend)
+                {
+                    frames[^1] = new(run, after) { View = view };
+                    return;
+                }
+                input = run;
+            }
             long bytes = 1024;
             void Text(string value)
             {
@@ -135,11 +157,11 @@ public sealed class SinglePlayerReplayRecorder
                     break;
             }
             if (frames.Count == maximumFrames || bytes > remaining)
-            { invalid = true; return; }
-            frames.Add(new(input, Boundary()) { View = view });
+            { throw new InvalidOperationException($"Retained frame budget exceeded at {frames.Count} frames with {remaining} bytes remaining."); }
+            frames.Add(new(input, after) { View = view });
             remaining -= bytes;
         }
-        catch (Exception error) when (error is not OutOfMemoryException) { invalid = true; }
+        catch (Exception error) when (error is not OutOfMemoryException) { invalid = true; failure = error.Message; }
     }
 
     private SinglePlayerReplayBoundary Boundary() => new(state.Session.Value, game.Player.Identity.Observer.Value,

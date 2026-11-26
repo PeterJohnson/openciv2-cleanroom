@@ -51,13 +51,18 @@ def main():
     with tempfile.TemporaryDirectory(prefix='oc2-generated-input-') as directory, open(str(args.output) + '.log', 'w') as log:
         root = Path(directory); snapshot = root / 'state.json'
         capsule = root / 'game.oc2replay'
+        content_directory = args.content.resolve()
         if args.record_replay:
+            content_directory = root / 'content'; content_directory.mkdir()
+            for source in args.content.iterdir():
+                if source.is_file() and source.name.lower() in leaves:
+                    (content_directory / source.name).write_bytes(source.read_bytes())
             (root / 'storage').mkdir()
             # Authored opaque existing saves exercise actual F04 backup rotation/case lookup.
             for name, value in [('re_auto.sav', b'previous current save'), ('Re_Auto2.SAV', b'previous backup save')]:
                 (root / 'storage' / name).write_bytes(value)
         recording = ['--script', str(identity.ROOT / 'examples/automation/next-production.lua'), '--record', str(capsule)] if args.record_replay else []
-        command = [*args.adapter, *recording, *([] if args.resume else ['--game', 'generated', '--classic-content', str(args.content.resolve()),
+        command = [*args.adapter, *recording, *([] if args.resume else ['--game', 'generated', '--classic-content', str(content_directory),
                    '--seed', '99', '--world-size', '0', '--opponents', '2', '--barbarians', '0', '--topology', args.topology, *(['--leader', 'Replay'] if args.record_replay else [])]),
                    '--storage-directory', str(root / 'storage'), '--observe', str(snapshot), '--renderer-settings', str(root / 'renderer.json')]
         save_path = root / 'storage' / ('Loaded.SAV' if args.resume else 'Generated.SAV')
@@ -231,12 +236,14 @@ def main():
             elif args.record_replay:
                 expected = Path(str(args.output) + '.SAV').read_bytes()
                 retained = Path(str(args.output) + '.oc2replay'); retained.write_bytes(capsule.read_bytes())
-                # The original storage path becomes unavailable. Replay may not recreate it.
+                # Both original input roots become unavailable. Replay may not recreate them.
                 (root / 'storage').rename(root / 'original-storage')
+                content_directory.rename(root / 'original-content')
                 replayed = root / 'replayed.SAV'
                 subprocess.run([*args.adapter, '--replay', str(retained), '--output', str(replayed)], check=True, stdout=log, stderr=subprocess.STDOUT, timeout=120)
                 if replayed.read_bytes() != expected: raise RuntimeError('Replayed save differs from native manual save')
-                if (root / 'storage').exists(): raise RuntimeError('Replay touched the original storage path')
+                if (root / 'storage').exists() or content_directory.exists(): raise RuntimeError('Replay touched an original input path')
+                Path(str(args.output) + '.replayed.SAV').write_bytes(replayed.read_bytes())
                 checks.append({'name': 'native-record-replay-save-equality', 'capsuleSha256': identity.sha(retained), 'saveSha256': identity.sha(replayed)})
 
             if selected_content() != content or any(identity.sha(Path(p)) != h for p, h in save_inputs.items()):
@@ -244,7 +251,7 @@ def main():
             if any(identity.sha(Path(path)) != digest for path, digest in artifacts.items()) or any(
                     identity.sha(identity.ROOT / path) != digest for path, digest in reporting.items()):
                 raise RuntimeError('Invoked artifacts or reporting sources changed during run')
-            report = {'format': 'openciv2-generated-desktop/1', 'topology': args.topology, 'checks': checks,
+            report = {'format': 'openciv2-generated-desktop/1', 'topology': args.topology, 'checks': checks, 'recordReplay': args.record_replay,
                       'identity': build, 'compiledSources': compiled, 'contentInputs': content,
                       'saveInputs': save_inputs, 'scope': 'resumed-segment' if args.resume else 'new-game', 'maximumRounds': args.rounds, 'requireOutcome': args.until_end, 'ended': ended, 'decisions': decisions,
                       'selectedContentLeaves': sorted(leaves), 'command': command,

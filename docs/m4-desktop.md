@@ -17,12 +17,12 @@ queue. The implementation plan's full M4 exit gates still apply.
 | Group | Current state and remaining scope |
 | --- | --- |
 | F05 generated setup and starts | `SinglePlayerGame.StartGenerated` joins actual W02/F05/V01 setup, placement and compensation to the session. Desktop offers graphical random/custom setup with selected classic text content, custom sizes, advanced rules, names/titles and opponents; preset command-line launch remains available. General classic saves load through actual F06 events/cleanup before F04 resumption. Premade maps now use the same desktop wizard with F05 seed/hint choices and W02 retained-map finalization. New-scenario setup and portrait/style previews remain open. Starting-research reset semantics require clarification; W02 independent-original-target reconciliation remains an explicit evidence gap. |
-| City, civilization and turn economy | `SinglePlayerGameplay`, `SinglePlayerCityTurns`, `SinglePlayerCivilizationTurns` and `GlobalTurn` compose the actual economy, production, research, government, diplomacy and outcome children. Generated human/AI rounds and settled/autosave output run through `SinglePlayerSession`. A generated passive-human/AI game reaches scheduled retirement in 2020; broader full-game and G01/G04–G12 custom-rule/failure qualification remain open; service coverage is not proof of every gameplay combination. |
+| City, civilization and turn economy | `SinglePlayerGameplay`, `SinglePlayerCityTurns`, `SinglePlayerCivilizationTurns` and `GlobalTurn` compose the actual economy, production, research, government, diplomacy and outcome children. Generated human/AI rounds and settled/autosave output run through `SinglePlayerSession`. Generated cylindrical and flat passive-human/AI games reach scheduled retirement in 2020; the flat run also replays all inputs and saves from isolated resources. Broader full-game and G01/G04–G12 custom-rule/failure qualification remain open; service coverage is not proof of every gameplay combination. |
 | Unit, world and civilization interactions | The generated session uses actual movement, combat, lifecycle, missions, transport, work, contact and event children with retained player decisions. Native controls expose ordinary commands and city windows. Current gameplay display consumers resolve installed/custom civilization names. Complete graphical interaction/report coverage and full-game combinations remain open. |
-| Classic AI | The session's civilization and unit passes use the implemented A01–A08 policies with real children. Generated human/AI runs exercise the joined scheduler. One 470-round native generated game now reaches scheduled retirement. Other long/full games, complete snapshots and outstanding integration/failure variants remain required; do not replace policies or infer compatibility from successful short runs. |
-| Outcomes | Score, retirement, history, Hall and spaceship/end-game services are joined to the session. A generated human/AI game reaches scheduled retirement with history, score, rating and Hall reports. Other complete outcome paths and required failure variants remain open. |
+| Classic AI | The session's civilization and unit passes use the implemented A01–A08 policies with real children. Generated human/AI runs exercise the joined scheduler. Cylindrical and flat 470-round native generated games reach scheduled retirement; the flat game also passes compact audited replay. Other long/full games, complete snapshots and outstanding integration/failure variants remain required; do not replace policies or infer compatibility from successful short runs. |
+| Outcomes | Score, retirement, history, Hall and spaceship/end-game services are joined to the session. Generated cylindrical and flat human/AI games reach scheduled retirement with history, score, rating and Hall reports. Other complete outcome paths and required failure variants remain open. |
 | Automation | Authored, generated and loaded desktop games host player-seat Lua tasks with heap-limited workers. Full-session production choices/events and the example policy are integrated, with pause/cancel, retained interactions and task replacement. The desktop replay file workflow now supports authored games and generated presets and ordinary loaded saves with frozen initialization inputs; an owner API also replays separately reconstructed scenario games. Bounded own-city/unit/map/status/notice and prepared city/advisor queries are integrated; private authored dialogs with text/defaults are integrated; graphical random/custom/premade setup is now captured through exact replies and explicit pattern-clock inputs; scenario and replacement recording plus remaining initial-Lua acceptance cases are open. Durable task restoration stays in M5; browser qualification is deferred. |
-| Desktop acceptance | Selected-content flat/cylindrical native input runs cover founding, city information, four human/AI rounds and saving. Graphical generated/premade setup, general save loading and owned-city worker/specialist/production management are integrated; a 470-round generated retirement run is verified. New-scenario setup, remaining panels and other complete-game profiles remain open. Native integration, generated regression snapshots and structural save checks do not establish original-game equivalence. |
+| Desktop acceptance | Selected-content flat/cylindrical native input runs cover founding, city information, four human/AI rounds and saving. Graphical generated/premade setup, general save loading and owned-city worker/specialist/production management are integrated; 470-round cylindrical and flat retirement runs are verified, with isolated full-input replay on the flat run. New-scenario setup, remaining panels and other complete-game profiles remain open. Native integration, generated regression snapshots and structural save checks do not establish original-game equivalence. |
 
 Continue from the newest increments below and the current source/coverage inventory.
 Keep P07's unnamed multiplayer Foreign Minister option explicitly deferred; do not
@@ -10909,3 +10909,90 @@ Evidence under `build/test-results/`:
 | `m4-replay-setup-load.json` | `cfa1267c2ae625c85ed16edfe5804243e368e2bff43b3fe63eb7ff847456bab8` |
 | `m4-replay-setup-lua-native.json` | `925c7598dfbf66514f3a2711f3df992d490f9270f4d35b852613e8ac3312aa0d` |
 | `m4-replay-setup-lua-browser.json` | `09eba906b32ab7a9bec12c02da169fe0556a51fecf0d9c228bb2b362e1ab74c5` |
+
+
+## Complete flat-map replay and compact advance audits
+
+A second generated native acceptance run uses a small flat map, seed 99, Prince
+level, two classic AI opponents, no barbarians and the same passive human policy:
+found one named city, end turns and answer offered defaults. It completes **470
+human/AI rounds** at scheduled retirement in **AD 2020**, showing history, score,
+rating and Hall reports before choosing End game. The optional launcher has the
+production script selected but not started; this is manual-input/full-game replay
+evidence, not a claim that Lua played a complete game. The score/Hall screenshots
+were inspected: score 57, rating 3%.
+
+The first run completed ordinary gameplay and all saves, but its uncompressed
+recording exceeded the retained replay budget and refused export. The fixed run
+contains **126,685 actual advances**, which would require **130,059 total frames**
+with the other inputs, exceeding the old 65,536-frame cap. This exposed a real
+complete-game recording limit that the short native runs did not reach.
+
+Desktop owners now opt into version 3 compact advance runs. Adjacent advances
+share a frame only while their pre-input view is equal. An ordered SHA-256 chain
+covers every original advance receipt and resulting boundary; no engine advance,
+intermediate command audit or RNG position is skipped. Other inputs and changed
+views end runs. Each run admits at most 65,536 advances and the tape at most
+16,777,216 expanded advances; the existing retained frame/byte budgets remain.
+Replay restores the view and drains controller updates on each actual step, then
+checks the complete chain and final boundary. Versions 1/2 retain their original
+uncompressed execution. Capture failure now identifies the exhausted budget.
+
+The successful capsule retains **4,864 frames**, including **1,490 advance runs**
+(longest 799 steps), in **1,184,452 bytes**. All **478 native checks** pass. After
+moving both copied text content and storage away, headless replay verifies the
+recorded inputs, intermediate manual-save digests and final exact save bytes,
+without recreating those original paths. All **471 settled saves** are byte-for-byte
+equal to the first run's corresponding files, demonstrating that compact recording
+did not change this game's outcome or intermediate saved states.
+
+The extended complete-game checker validates the optional-host identities,
+continuous full rounds, ending effects/reports, replay capsule and final replayed
+save. Its actual CLI run passes available structural checks on all **471 saves**.
+The checker retains unavailable rule-dependent checks rather than calling those
+validated. **17 receipt mutation tests** reject incomplete/resumed/bounded runs,
+missing rounds/reports/effects, damaged save or replay bindings and failed close.
+Those mutation tests explicitly stub the structural subprocess; they are separate
+from the actual 471-save CLI validation.
+
+Three new shared groups cover compact actual-owner replay with view changes,
+intermediate-audit/count tampering, same-game budget exhaustion without changed
+save bytes, version compatibility and per-run/aggregate decode limits. All **2,074
+foundation groups** pass; **1,028 compiled inputs** are verified. Core native tests
+pass **2,109/2,111**, retaining the existing audio/Windows-sharing skips. Root,
+Desktop.Automation and Automation builds pass without warnings/errors; root and
+affected optional formatting checks pass. Project/lock and coverage checks retain
+**43 projects** and **244 families**.
+
+Additional native regressions pass **10** short generated checks, **9** accelerated
+premade setup checks with a new pattern clock, and **9** loaded Lua/retry checks.
+Their actual-launcher rejection suites pass **20**, **37** and **27** checks,
+including invalid/changed run counts and audit hashes. Native worker instruction,
+heap and framing checks pass. All **22** shared Lua groups and complete production
+outcomes match native and Chromium 145.0.7632.6; all six Lua evidence tests pass.
+The required browser regression uses the existing cached SDK overlay and retains
+the optional wasm-tools warning. It is not M4 browser/AOT qualification.
+
+This establishes the passive-human scheduled-retirement path on both topologies,
+with complete isolated input replay on the flat map. Other full-game outcomes,
+custom-rule/failure profiles, remaining controls and automation acceptance stay
+open. Scenario/replacement recording and the recorded contract/evidence gaps
+retain their scopes; P07's unnamed option remains explicitly deferred. M4 remains
+active for desktop.
+
+Evidence under `build/test-results/`:
+
+| Artifact | SHA-256 |
+| --- | --- |
+| `m4-replay-runs-native.json` | `195e0bc4468048fab39b8ff14bcc97afe33ea0e7065a22cfe46cea43c1db3de0` |
+| `m4-replay-runs-identity.json` | `6fb75e19bb25ba21cafc5ab728489f900f8456a60878f353b00011c125fd8f58` |
+| `m4-complete-flat-replay.json.failure.json` | `b8d6269645f7d88427dfd15fd6190db8f3d0f2eeffb2d223d57eab93cd0f6ba1` |
+| `m4-complete-flat-replay-fixed.json` | `f0fe78b9c60b88318dc50290ff71d9675fbccdab96f61235a55d9cd9f63352ce` |
+| `m4-complete-flat-replay-check.json` | `e9206d92b62c8be62955c016de0be58aa85ec05c7b1d83336f94ca83f4e4803d` |
+| `m4-complete-flat-replay-rejections.json` | `4439da1975aa305b70acad7d7ebf6cb660d6a6b30403e3ed21d48366d21abe42` |
+| `m4-complete-flat-replay-audit.json` | `a0e2921a1b3432ee8d71a7c7cda44c5faa359151e28011f3459fa703c3a147f0` |
+| `m4-replay-runs-short.json` | `000da4a741e1862382a2acbdc464e6969a33316f51a17427bdb33f6b61c4c3c5` |
+| `m4-replay-runs-setup.json` | `69f220070decca68cd52b0d9b42627d8a523487da5406b5dda9f142f943d295f` |
+| `m4-replay-runs-load.json` | `0e50f61bde6deff27b1103484cd5ead478128a18a700b0d964e21518cd9580cd` |
+| `m4-replay-runs-lua-native.json` | `403733e3f9de642931d840ae4cc362833c36ce4cf38263b76b48f882970479a0` |
+| `m4-replay-runs-lua-browser.json` | `4c47d02544fbd22ced20c9d952ef6a3e4b6fbffb376f415ff075931c619239f3` |

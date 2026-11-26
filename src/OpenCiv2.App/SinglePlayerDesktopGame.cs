@@ -18,7 +18,7 @@ public sealed class SinglePlayerDesktopGame(SinglePlayerGame game, Func<CoreSave
     {
         ObjectDisposedException.ThrowIf(disposed, this);
         return Game.BeginReplayRecording(initializationSha256, scriptSha256, clock,
-            captureView: presentation.CaptureReplayView);
+            captureView: presentation.CaptureReplayView, compactAdvances: true);
     }
     public SinglePlayerReplayViewHost ReplayViewHost => presentation.ReplayViewHost;
     public CoreSaveStatus Save()

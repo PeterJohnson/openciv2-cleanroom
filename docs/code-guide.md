@@ -768,6 +768,14 @@ premade replay. Failed/cancelled candidate snapshots are released before retries
 Scenario and replacement recording remain open. The journal is not a general world-state
 serialization or durable task checkpoint.
 
+Desktop owners enable compact cooperative advances. `SinglePlayerReplayRecorder`
+retains one bounded run for adjacent advances with equal pre-input views, using
+`SinglePlayerReplayCodec.AdvanceAudit` to chain every original receipt and boundary.
+The version 3 codec bounds both retained frames and expanded execution; the replay
+runner restores views and drains updates on every actual advance. Versions 1/2 keep
+their uncompressed execution. This reduces retained data without omitting inputs
+or intermediate execution audits.
+
 The optional launcher can record local inputs as a separate replay journal.
 `LocalReplayRecorder` observes the existing command and file boundaries.
 `LocalReplayCodec` owns the bounded, versioned representation: text replies use

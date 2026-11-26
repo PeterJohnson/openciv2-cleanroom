@@ -37,6 +37,57 @@ def string(value):
     return struct.pack('<i', len(encoded) // 2) + encoded
 
 
+def advance_runs(document):
+    """Locate run fields in a valid version 3 fixture using the declared wire layout."""
+    version, = struct.unpack_from('<I', document, 8)
+    if version != 3: return []
+    manifest_size, = struct.unpack_from('<i', document, 12)
+    position = 16 + manifest_size + 64 + 148
+    def take(count):
+        nonlocal position
+        start = position; position += count
+        assert position <= len(document) - 32
+        return document[start:position]
+    def byte(): return take(1)[0]
+    def integer(): return struct.unpack('<i', take(4))[0]
+    def skip_text(): take(integer() * 2)
+    def optional(count):
+        if byte(): take(count)
+    runs = []
+    for _ in range(integer()):
+        if byte():
+            take(8); optional(6)
+        kind = byte()
+        if kind == 0:
+            optional(8); step = byte()
+            if step == 0:
+                take(1); skip_text()
+                for _ in range(integer()):
+                    skip_text(); value = byte()
+                    if value == 2: skip_text()
+                    else: take({0: 4, 1: 1, 3: 1, 4: 6, 5: 6}[value])
+                take(9); skip_text()
+            elif step in (1, 2, 3):
+                take(9 if step == 3 else 13)
+                if step == 2: skip_text()
+                take(1); skip_text()
+            elif step == 4:
+                take(9); skip_text(); optional(8); take(4)
+            elif step in (5, 6): take(8)
+            else: raise AssertionError('Unknown command step')
+        elif kind == 1: take(9)
+        elif kind == 2: take(8)
+        elif kind == 3: skip_text(); take(1); optional(32)
+        elif kind == 4: pass
+        elif kind == 5:
+            offset = position; count = integer(); take(32)
+            runs.append((offset, count))
+        else: raise AssertionError('Unknown replay input')
+        take(148)
+    assert position == len(document) - 32
+    return runs
+
+
 def resources(manifest):
     _, position = text(manifest, 0)
     position += 32
@@ -88,6 +139,7 @@ def main():
     parser.add_argument('capsule', type=Path)
     parser.add_argument('--scenario-save', type=Path, help='Authored scenario fixture to verify unsupported-input rejection')
     parser.add_argument('--require-pattern-clock', action='store_true', help='Require a captured premade pattern clock step')
+    parser.add_argument('--require-runs', action='store_true', help='Require compact version 3 advance runs')
     args = parser.parse_args()
     encoded = args.capsule.read_bytes()
     assert encoded[:8] == b'OC2CAPS1' and hashlib.sha256(encoded[:-32]).digest() == encoded[-32:]
@@ -113,6 +165,20 @@ def main():
             checks.append(name)
         reject('missing-resource-bytes', capsule(original, data[:-1]), 'payload length')
         reject('changed-resource', capsule(original, bytes([data[0] ^ 1]) + data[1:]), 'integrity')
+        runs = advance_runs(original)
+        assert not args.require_runs or runs, 'Missing compact advance runs'
+        if runs:
+            offset, count = next((run for run in runs if run[1] > 1), runs[0])
+            def changed_run(name, start, value, message):
+                changed = bytearray(original)
+                changed[start:start + len(value)] = value
+                changed[-32:] = hashlib.sha256(changed[:-32]).digest()
+                reject(name, capsule(changed, data), message)
+            changed_run('zero-advance-run', offset, struct.pack('<i', 0), 'advance-run limit')
+            changed_run('excessive-advance-run', offset, struct.pack('<i', 65537), 'advance-run limit')
+            changed_run('changed-advance-count', offset, struct.pack('<i', count - 1 if count > 1 else 2),
+                        ('diverged', 'advance run stopped'))
+            changed_run('changed-advance-audit', offset + 4, bytes([original[offset + 4] ^ 1]), 'diverged')
         reject('trailing-resource-bytes', capsule(original, data + b'undeclared'), 'payload length')
         reject('damaged-capsule', encoded[:-1] + bytes([encoded[-1] ^ 1]), 'integrity')
         broken = bytearray(original)

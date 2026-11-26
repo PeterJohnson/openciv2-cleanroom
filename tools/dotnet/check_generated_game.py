@@ -17,12 +17,15 @@ def require(condition, message):
     if not condition: raise ValueError(message)
 
 
-def check(receipt, adapter):
+def check(receipt, adapter, require_replay=False):
     report = json.loads(receipt.read_text())
     require(report.get('format') == 'openciv2-generated-desktop/1', 'Unknown native receipt')
     require(report.get('scope') == 'new-game' and report.get('requireOutcome') and report.get('ended'),
             'A completed new game, not a resumed segment or bounded run, is required')
-    require(validate(report['identity']) == report['compiledSources'], 'Compiled-source manifest differs')
+    recorded = report.get('recordReplay', False)
+    require(type(recorded) is bool, 'Invalid replay declaration')
+    require(not require_replay or recorded, 'A recorded complete game is required')
+    require(validate(report['identity'], desktop_automation=recorded) == report['compiledSources'], 'Compiled-source manifest differs')
     for field in ('contentInputs', 'invokedArtifacts'):
         for path, digest in report[field].items():
             require(identity.sha(Path(path)) == digest, 'Changed input/artifact: ' + path)
@@ -76,22 +79,34 @@ def check(receipt, adapter):
     saved_final = Path(str(receipt) + '.SAV')
     require(identity.sha(saved_final) == settled[-1]['sha256'], 'Final saved game differs from its settled snapshot')
     require(any(c['name'] == 'native-close' and c['exitCode'] == 0 for c in checks), 'No clean native close')
+    replay = None
+    if recorded:
+        matches = [c for c in checks if c['name'] == 'native-record-replay-save-equality']
+        require(len(matches) == 1, 'Missing or duplicate successful replay check')
+        recorded_check = matches[0]
+        capsule = Path(str(receipt) + '.oc2replay')
+        replayed = Path(str(receipt) + '.replayed.SAV')
+        require(identity.sha(capsule) == recorded_check['capsuleSha256'], 'Replay capsule changed')
+        require(identity.sha(replayed) == recorded_check['saveSha256'] == settled[-1]['sha256'],
+                'Replayed save differs from final settled snapshot')
+        replay = {'capsuleSha256': identity.sha(capsule), 'saveSha256': identity.sha(replayed)}
     return {'format': 'openciv2-complete-game-check/1', 'nativeReceipt': str(receipt), 'nativeSha256': identity.sha(receipt),
             'rounds': len(rounds), 'year': final['play']['Year'], 'endingHeadings': ending['headings'],
-            'hallSha256': identity.sha(hall), 'compiledInputCount': len(report['compiledSources']), 'saves': results}
+            'hallSha256': identity.sha(hall), 'compiledInputCount': len(report['compiledSources']), 'saves': results, 'replay': replay}
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('receipt', type=Path)
     parser.add_argument('--output', type=Path, required=True)
+    parser.add_argument('--require-replay', action='store_true', help='Require a recorded full game and byte-identical replayed save')
     parser.add_argument('--adapter', nargs=argparse.REMAINDER, required=True)
     args = parser.parse_args()
     artifacts = {str(p.resolve()): identity.sha(p) for p in Path(args.adapter[-1]).resolve().parent.rglob('*')
                  if p.is_file() and p.suffix != '.pdb'}
     reporting = {str(p.relative_to(identity.ROOT)): identity.sha(p) for p in
                  (Path(__file__).resolve(), identity.ROOT / 'tools/dotnet/run_application.py', identity.ROOT / 'tools/dotnet/write_identity.py')}
-    result = check(args.receipt, args.adapter)
+    result = check(args.receipt, args.adapter, args.require_replay)
     require(all(identity.sha(Path(p)) == h for p, h in artifacts.items()), 'Validator artifacts changed during checks')
     require(all(identity.sha(identity.ROOT / p) == h for p, h in reporting.items()), 'Checker sources changed during checks')
     result.update(adapter=args.adapter, validatorArtifacts=artifacts, reportingSources=reporting)

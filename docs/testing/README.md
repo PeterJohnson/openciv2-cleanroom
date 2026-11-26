@@ -81,6 +81,32 @@ python3 tools/dotnet/check_generated_game.py build/test-results/full-game.json \
 The checker retains the CLI's unavailable rule-dependent/gameplay checks; structural
 success is not an original-game compatibility claim.
 
+Combine `run_generated_desktop.py --until-end --record-replay` with the optional
+Desktop.Automation launcher to capture an entire generated game. The driver moves
+both copied content and storage away before replay, rejects recreation of either
+original path, and retains `<output>.oc2replay` and `<output>.replayed.SAV`. The final
+replayed save must equal the native final save. Each intermediate manual save is
+also checked by the engine's recorded save status/digest during replay; execution
+boundaries retain command audits and both RNG positions. These checks do not turn
+classic saves into durable RNG checkpoints or establish original-game agreement.
+
+Use `check_generated_game.py --require-replay` to require the optional-host identity,
+exactly one successful replay result, the capsule hash and a replayed save matching
+the last settled snapshot in addition to the normal complete-game checks. Receipt
+admission regressions run separately:
+
+```sh
+python3 tests/complete_game_evidence.py build/test-results/full-game.json \
+  --output build/test-results/full-game-rejections.json
+```
+
+The mutation tests stub the structural-validation subprocess to avoid repeatedly
+validating hundreds of unchanged files; they do not replace the actual CLI run.
+Desktop recordings use version 3 compact advance runs. Each run retains an ordered
+digest of every original advance receipt and boundary; changed views or other inputs
+end it. The capsule rejection driver accepts `--require-runs` to require this format
+and check invalid/changed run counts and audit hashes through the actual launcher.
+
 The generated save also admits the CLI's available structural validation; this
 does not establish gameplay compatibility. The default bounded checks do not
 establish complete outcomes. The desktop work record separately records the completed generated retirement run; other outcome

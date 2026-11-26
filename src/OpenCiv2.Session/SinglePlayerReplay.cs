@@ -1,5 +1,6 @@
 using OpenCiv2.Base;
 using OpenCiv2.Contracts;
+using OpenCiv2.Formats;
 using OpenCiv2.IO;
 
 namespace OpenCiv2.Session;
@@ -30,6 +31,10 @@ public static class SinglePlayerReplay
         }
 
         bool hasView = tape.Frames.Any(frame => frame.View is not null);
+        var runs = tape.Frames.Select(frame => frame.Input).OfType<SinglePlayerReplayInput.AdvanceRun>().ToArray();
+        if (runs.Any(run => run.Count is < 1 or > SinglePlayerReplayCodec.MaximumFrames)
+            || runs.Sum(run => (long)run.Count) > SinglePlayerReplayCodec.MaximumAdvanceSteps)
+        { throw new InvalidDataException("Replay advance-run limit exceeded."); }
         if (hasView && (viewHost is null || tape.Frames.Any(frame => frame.View is null)))
         {
             throw new InvalidDataException("Replay requires its complete host view context.");
@@ -42,7 +47,8 @@ public static class SinglePlayerReplay
         }
 
         var observed = game.BeginReplayRecording(initializationSha256, tape.ScriptSha256,
-            new ManualPlatformClock(DateTimeOffset.UnixEpoch), captureView: hasView ? viewHost!.Capture : null);
+            new ManualPlatformClock(DateTimeOffset.UnixEpoch), captureView: hasView ? viewHost!.Capture : null,
+            compactAdvances: runs.Length != 0);
         if (observed.Initial != tape.Initial)
         {
             throw new InvalidDataException("Replay initial execution boundary does not match.");
@@ -64,6 +70,23 @@ public static class SinglePlayerReplay
             }
             switch (expected.Input)
             {
+                case SinglePlayerReplayInput.AdvanceRun run:
+                    for (int step = 0; step < run.Count; ++step)
+                    {
+                        // Presentation may change the view inside an advance. Capture grouped
+                        // only calls with this same pre-input context; restore it on every call.
+                        if (step > 0 && expected.View is { } repeated)
+                        {
+                            viewHost!.Restore(repeated);
+                            if (viewHost.Capture() != repeated)
+                            { throw new InvalidDataException("Replay advance-run view diverged."); }
+                        }
+                        if (!game.AdvanceOne())
+                        { throw new InvalidDataException("Replay advance run stopped before its recorded boundary."); }
+                        foreach (var bound in clients.Values)
+                        { bound.Updates(); }
+                    }
+                    break;
                 case SinglePlayerReplayInput.Bind bind:
                     var client = game.Bind(bind.Kind);
                     if (client.Identity.Controller != bind.Controller || !clients.TryAdd(bind.Controller, client))

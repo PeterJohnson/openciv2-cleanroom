@@ -1,4 +1,4 @@
-# Full-session replay files, versions 1 and 2
+# Full-session replay files, versions 1–3
 
 `SinglePlayerReplayCodec` stores one generated/loaded owner's input journal and
 an initialization manifest. This is a native project format, separate from the
@@ -30,7 +30,7 @@ i32 count followed by its ordered elements. Negative lengths/counts are invalid.
 The envelope consists of:
 
 1. Eight ASCII bytes `OC2REPLY`.
-2. u32 version, 1 or 2.
+2. u32 version, 1, 2 or 3.
 3. i32 manifest byte length, followed by the manifest bytes.
 4. Tape bytes.
 5. SHA-256 of all preceding bytes, including magic, version and manifest length.
@@ -81,6 +81,8 @@ and Y (two i32 values), then `optional(city target)` with u16 slot and u32 token
 View metadata is a snapshot taken **before** the input executes. It preserves
 stale selections and exact coordinates; it grants no city authority. The encoder
 uses version 2 when any frame has view metadata and otherwise retains version 1.
+Version 3 uses the same optional-view prefix and adds compact advance runs below;
+the encoder selects it whenever a run is present.
 A boundary has this fixed 148-byte layout:
 
 | Field | Encoding |
@@ -119,11 +121,36 @@ Inputs begin with one u8 discriminant:
 | 2 | Revoke | controller id |
 | 3 | Save | path text, save status, optional(attempted-output hash) |
 | 4 | Stop | none |
+| 5 | Advance run (version 3 only) | positive i32 count, audit hash |
 
 A controller is required for submit/reply/text reply/cancel and absent for
 advance/timeout/retire. Save status is u8: 0 Success, 1 Output. Attempted-output
 hash records bytes sent to the actual save output even when completion failed.
 No file contents are embedded in the manifest or save input.
+
+### Compact cooperative advances
+
+Desktop capture groups consecutive owner advances only while their pre-input view
+is equal. A run contains 1–65,536 actual advances; all runs together contain at most
+16,777,216 advances. The frame count and retained-memory budgets remain unchanged.
+Other inputs and changed views end a run, and a full run starts another. The generic
+owner API opts in with `compactAdvances`; uncompressed recordings remain supported.
+
+The run's audit is an ordered SHA-256 chain. Each link hashes the eight ASCII bytes
+`OC2ADV03`, the previous link's 32 raw digest bytes (all zero for the first link),
+the exact optional pre-input view, the original advance step including its tag,
+and its full resulting 148-byte execution boundary. The frame retains the final
+boundary as well. Intermediate status, effects, interaction identity, revision,
+RNG positions and command audits therefore remain covered even when the last
+boundary alone would not reveal a difference. No input or gameplay step is skipped.
+
+Replay performs the recorded number of actual owner advances, restores and verifies
+the same view before each call, drains controller updates between calls, and compares
+the resulting count, complete chained audit and final boundary. Runs must have the
+canonical grouping produced by compact capture; uncompressed versions 1/2 use their
+original frame-by-frame path. Per-run and aggregate limits reject before playback.
+Exhausting capture limits invalidates export without stopping ordinary gameplay;
+the diagnostic identifies the failed budget.
 
 ## Steps and request values
 

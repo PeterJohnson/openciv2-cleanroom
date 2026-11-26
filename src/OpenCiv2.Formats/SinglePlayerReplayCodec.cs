@@ -6,11 +6,12 @@ using OpenCiv2.IO;
 
 namespace OpenCiv2.Formats;
 
-/// <summary>Native full-session replay formats 1/2. Hashes detect damage and bind inputs;
+/// <summary>Native full-session replay formats 1/2/3. Hashes detect damage and bind inputs;
 /// they do not authenticate a recording or grant access to files, controllers or commands.</summary>
 public static class SinglePlayerReplayCodec
 {
     public const int MaximumFrames = 65536;
+    public const int MaximumAdvanceSteps = 16 * 1024 * 1024;
     public const int MaximumText = 65536;
     public const int MaximumManifestBytes = 4 * 1024 * 1024;
     public const int MaximumTapeBytes = 64 * 1024 * 1024;
@@ -29,12 +30,13 @@ public static class SinglePlayerReplayCodec
             throw new ArgumentException("Replay initialization identity does not match.");
         }
 
-        bool views = document.Tape.Frames.Any(frame => frame.View is not null);
+        bool runs = document.Tape.Frames.Any(frame => frame.Input is SinglePlayerReplayInput.AdvanceRun);
+        bool views = runs || document.Tape.Frames.Any(frame => frame.View is not null);
         var tape = new Writer(MaximumTapeBytes);
         WriteTape(tape, document.Tape, views);
         var output = new Writer(MaximumBytes);
         output.Raw(Magic);
-        output.U32(views ? 2u : 1u);
+        output.U32(runs ? 3u : views ? 2u : 1u);
         output.I32(manifest.Length);
         output.Raw(manifest);
         output.Raw(tape.Bytes());
@@ -65,7 +67,7 @@ public static class SinglePlayerReplayCodec
         var reader = new Reader(payload);
         bool magic = reader.Raw(8).SequenceEqual(Magic);
         uint version = reader.U32();
-        if (!magic || version is not (1 or 2))
+        if (!magic || version is not (1 or 2 or 3))
         {
             throw new ArgumentException("Unsupported full-session replay format.");
         }
@@ -86,7 +88,7 @@ public static class SinglePlayerReplayCodec
             throw new ArgumentException("Replay tape exceeds limit.");
         }
 
-        var tape = ReadTape(ref reader, version == 2);
+        var tape = ReadTape(ref reader, version >= 2, version >= 3);
         reader.End();
         if (tape.InitializationSha256 != Convert.ToHexStringLower(SHA256.HashData(manifest)))
         {
@@ -229,6 +231,11 @@ public static class SinglePlayerReplayCodec
                 case SinglePlayerReplayInput.Stop:
                     writer.U8(4);
                     break;
+                case SinglePlayerReplayInput.AdvanceRun run:
+                    writer.U8(5);
+                    writer.I32(run.Count);
+                    writer.Hash(run.AuditSha256);
+                    break;
                 default:
                     throw new ArgumentException("Unknown replay input.");
             }
@@ -236,7 +243,7 @@ public static class SinglePlayerReplayCodec
         }
     }
 
-    private static SinglePlayerReplayTape ReadTape(ref Reader reader, bool views)
+    private static SinglePlayerReplayTape ReadTape(ref Reader reader, bool views, bool runs)
     {
         string initialization = reader.Hash(), script = reader.Hash();
         var initial = ReadBoundary(ref reader);
@@ -280,6 +287,9 @@ public static class SinglePlayerReplayCodec
                 case 4:
                     input = new SinglePlayerReplayInput.Stop();
                     break;
+                case 5 when runs:
+                    input = new SinglePlayerReplayInput.AdvanceRun(reader.I32(), reader.Hash());
+                    break;
                 default:
                     throw new ArgumentException("Unknown replay input.");
             }
@@ -287,6 +297,20 @@ public static class SinglePlayerReplayCodec
             frames[i] = new(input, ReadBoundary(ref reader)) { View = view };
         }
         return new(initialization, script, initial, new(frames));
+    }
+
+    /// <summary>Version 3 advance-run hash chain. Each link includes the previous digest
+    /// (or 32 zero bytes), exact pre-input view, original advance receipt and full boundary.</summary>
+    public static string AdvanceAudit(string? previous, SinglePlayerReplayView? view,
+        LocalReplayStep.Advance step, SinglePlayerReplayBoundary after)
+    {
+        var writer = new Writer(MaximumTapeBytes);
+        writer.Raw("OC2ADV03"u8);
+        writer.Hash(previous ?? new string('0', 64));
+        WriteView(writer, view);
+        WriteStep(writer, step);
+        WriteBoundary(writer, after);
+        return Convert.ToHexStringLower(SHA256.HashData(writer.Bytes()));
     }
 
     private static void WriteView(Writer writer, SinglePlayerReplayView? view)
@@ -519,6 +543,7 @@ public static class SinglePlayerReplayCodec
     private sealed class FrameBudget
     {
         private long remaining = MaximumTapeBytes;
+        private long advances;
         public void Spend(SinglePlayerReplayInput input)
         {
             long bytes = 1024;
@@ -533,6 +558,10 @@ public static class SinglePlayerReplayCodec
             }
             switch (input)
             {
+                case SinglePlayerReplayInput.AdvanceRun run:
+                    if (run.Count is < 1 or > MaximumFrames || (advances += run.Count) > MaximumAdvanceSteps)
+                    { throw new ArgumentException("Replay advance-run limit exceeded."); }
+                    break;
                 case SinglePlayerReplayInput.Command { Step: LocalReplayStep.Submit submit }:
                     if (submit.Request.Arguments.Count > 256)
                     {
