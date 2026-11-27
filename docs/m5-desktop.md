@@ -17,7 +17,7 @@ an isolated passing test do not close an integrated gate.
 | Scenario authority | Separately enabled host-issued scenario client, owned near-global observations, explicit mechanic operations, identity and grants; player scripts cannot acquire these capabilities | Player task and dialog infrastructure exists; scenario client and adversarial authority tests remain |
 | Event composition | Classic and native event definitions feed the same S02 model; reactive and random-turn callers retain action order, wildcard state, reentry and late one-shot publication | Native owner setup and quiescent save/resume now bind definitions, runtime state and exact media sources; platform playback and full reactive caller qualification remain |
 | Private choices and effects | A real authored scenario observes hidden state, performs effects and suspends for a private branch; remaining effects resume once | Shared dialog routing exists; scenario decision owner, event stages, nesting/cursors/overflow and failure-after-effect tests remain |
-| Scenario setup/content | Complete S01 setup, authored resources and final-alternative briefing association, safe candidate failure and ordinary saved event-state restoration | Classic desktop launch is integrated; shared native owners now support custom gameplay and quiescent continuation. Native desktop package UI, standalone catalogs and full media remain |
+| Scenario setup/content | Complete S01 setup, authored resources and final-alternative briefing association, safe candidate failure and ordinary saved event-state restoration | Classic and hybrid native desktop launch, briefing and quiescent continuation are integrated. Standalone catalogs, full media and durable pending tasks remain |
 | Standalone native content | Redistributable rules/names and every required runtime text family, provenance, semantic message/input/default registry, five-component locale selection, dynamic advice, credits and briefings | Format contracts and per-file inventory exist; full catalogs, executable consumers and original-file-free startup remain |
 | Editors/interchange | World/scenario/rules/asset operations, apply/cancel and classic exports; exported maps/scenarios/assets load in the original game | Audit S03/S04 operation foundations and join editors; obtain independent original-game interchange evidence, not cleanroom self-round-trips |
 | Reports and presentation | Complete advisors/history, diplomacy/chat, Civilopedia/technology links, council/throne and meaningful media; explicit preparation, read-only drawing and layout-independent outcomes | M4 ordinary-game presentations are a starting point; audit all P01–P10 contracts and integrate missing consumers |
@@ -304,3 +304,45 @@ Root formatting and verification pass; the Release build has zero warnings/error
 groups; `m5-scenario-continuation-identity.json` verifies 1,086 compiled inputs.
 The native regression passes 2,190 tests with two existing skips. Coverage accounts
 for all groups across 254 families.
+
+## Desktop native package entry and localized briefings
+
+The setup screen now offers **Start package** for explicit native manifests.
+Missing pinned base manifests are requested, complete locale selection applies to
+all five catalogs, and declared starting worlds are offered by scenario identity.
+The owner joins native world/gameplay/events/briefings with installed classic
+rules/names and other text services. This is a hybrid profile, not standalone
+native-content startup.
+
+`ScenarioBriefingContent` validates the selected documents/text association and
+S01 parameter/choice signature, retains source receipts, and renders literal
+Unicode once. Reordered translated continue/reselect choices retain their
+semantic results; absent associations use the same locale's `scenario.loaded`
+message. The [registered interaction](content/scenario-briefing-profile.md) states
+its supported fields and remaining catalog scope.
+
+The load action recognizes native capsule magic, restores through the native
+owner, and writes `.oc2save` even for classic-mode gameplay packages. Native sound
+uses the bound bytes without classic filename discovery. This host currently skips
+unavailable logical music tracks. Native scenario replay, full standalone content,
+durable pending decisions/tasks and hotseat remain required M5 work.
+
+Shared cases cover briefing selection, literal text, locale persistence, malformed
+associations and unauthorized parameter/choice domains. The isolated desktop driver
+covers explicit pinned-base/locale/scenario selection, fallback, cancellation,
+damaged-save isolation, saved native owners and resumption without original mounts.
+Its authored fixtures and screenshots are implementation evidence, not independent
+original-game observations. No Lua interpreter machinery changes in this boundary;
+browser product delivery remains deferred.
+
+Root, App and Desktop.Automation formatting/verification and Release builds pass
+with zero warnings/errors. `build/test-results/m5-native-briefing-final.json`
+passes all 2,157 foundation groups; `m5-native-briefing-identity.json` verifies
+1,088 compiled inputs. Native regression passes 2,193 tests with two existing
+skips. Coverage accounts for all groups across 256 families.
+`m5-native-desktop-final.json` records ten passing native desktop checks; its
+briefing/game screenshots confirm readable literal Unicode and selected-leader
+play. The driver waits for settled control coordinates before each click after
+an earlier run exposed a layout-timing miss during cancellation navigation.
+`m5-native-classic-regression.json` records nine passing classic scenario checks
+against the final binaries and reporting sources.

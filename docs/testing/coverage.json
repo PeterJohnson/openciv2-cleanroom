@@ -7786,6 +7786,45 @@
         "S01.native-owner-continuation",
         "S01.native-owner-retry-cancel"
       ]
+    },
+    {
+      "id": "native-scenario-briefing",
+      "status": "partial",
+      "contract": "S01 briefing association and reselect; content data format 6.1/6.4; scenario-briefing-profile.md registered signature",
+      "publicSurface": "ScenarioBriefingContent; NativeBriefing/NativeBriefingChoice",
+      "review": "Consumes selected documents/text under one resolved locale, validates scenario/message identities and registered S01 parameters/choices, retains source receipts, renders Unicode and literal runs once, and uses scenario.loaded only on missing association. Other text catalogs and standalone completeness remain open.",
+      "sources": [
+        "src/OpenCiv2.Formats/Content/ScenarioBriefingContent.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.FoundationCases/NativeBriefingCases.cs"
+      ],
+      "sharedGroups": [
+        "S01.native-briefing-admission",
+        "S01.native-briefing-locale",
+        "S01.native-briefing-selection"
+      ]
+    },
+    {
+      "id": "native-scenario-desktop",
+      "status": "partial",
+      "contract": "M5 desktop native scenario selection; S01 setup/briefing; F06 capsule loading; P10 bound wave inputs",
+      "publicSurface": "NewGameView Start package; DesktopNativeScenario; LoadedGame native entry/resume",
+      "review": "Explicit parent mounts, locale/scenario selection and hybrid native briefing/events/world join through actual desktop setup. Native capsules route by magic and save independently of custom-mode flag; damaged/cancelled candidates preserve the prior owner. Uses installed classic rules/names and other gameplay text; unavailable logical tracks skip. Full native content, replay, durable pending tasks and media remain open.",
+      "sources": [
+        "src/OpenCiv2.App/NewGameView.cs",
+        "src/OpenCiv2.Desktop/ClassicGameMedia.cs",
+        "src/OpenCiv2.Desktop/DesktopNativeScenario.cs",
+        "src/OpenCiv2.Desktop/DesktopReplaySegment.cs",
+        "src/OpenCiv2.Desktop/DesktopRuleSelection.cs",
+        "src/OpenCiv2.Desktop/DesktopScenarioSetup.cs",
+        "src/OpenCiv2.Desktop/LoadedGame.cs",
+        "src/OpenCiv2.Desktop/Program.cs"
+      ],
+      "tests": [
+        "tools/dotnet/run_native_scenario_desktop.py"
+      ],
+      "sharedGroups": []
     }
   ]
 }

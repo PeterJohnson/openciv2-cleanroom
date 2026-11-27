@@ -2127,3 +2127,22 @@ qualified in-process model and deterministic limits in the
 the scoped reference game/AI/UI and primitive budgets without introducing timing
 into gameplay. The [acceptance audit](m4a-acceptance.md) records desktop completion;
 [the work record](m4a-desktop.md) retains the historical evidence and platform limits.
+
+
+### Native desktop package selection and briefings
+
+`DesktopNativeScenario` mounts explicit content manifests, asks for missing pinned
+parents, captures exact sources and offers complete locale/scenario choices.
+`ScenarioBriefingContent` consumes the selected documents/text association and
+validates the selected message against S01's registered parameter/choice signature.
+It preserves literal Unicode and source receipts; it does not validate the entire
+native text surface. `DesktopScenarioSetup` renders that owned message and maps
+continue/reselect by identity. Classic setup keeps its existing resource decoder.
+
+`DesktopRuleSelection` recognizes ordinary and native scenario capsule magic;
+`LoadedGame` routes the latter to `LoadScenarioContinuation`. Native package owners
+save capsules even when their gameplay bundle uses classic mode. `ClassicGameMedia`
+accepts bound native wave bytes without filename search and uses skip for unavailable
+logical tracks. Desktop replay still rejects native scenarios. The profile still
+uses the explicit classic folder for installed rules/names and other gameplay text;
+standalone native-content startup remains M5 work.

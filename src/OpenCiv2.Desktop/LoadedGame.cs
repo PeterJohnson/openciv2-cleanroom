@@ -27,10 +27,16 @@ internal static class LoadedGame
         => StartCore(contentDirectory, selectedPath, saveDirectory, seed, presentation, cancellation, null,
             false, selectedRules, ruleHooks, new(selectedPath, ask, cancellation));
 
+    public static SinglePlayerDesktopGame? StartNativeScenario(string contentDirectory, string saveDirectory,
+        ulong seed, SinglePlayerDesktopPresentation presentation, Func<SetupPrompt, Task<SetupReply>> ask,
+        CancellationToken cancellation, DesktopNativeScenario native, GameplayBundle? selectedRules = null, IRuleHookCompiler? ruleHooks = null)
+        => StartCore(contentDirectory, Path.Combine(contentDirectory, "native.scn"), saveDirectory, seed, presentation, cancellation,
+            null, false, selectedRules, ruleHooks, new("", ask, cancellation, native.Briefing), native);
+
     private static SinglePlayerDesktopGame? StartCore(string contentDirectory, string selectedPath, string saveDirectory,
         ulong seed, SinglePlayerDesktopPresentation presentation, CancellationToken cancellation,
         DesktopGameStorage? suppliedStorage, bool ordinaryReplay, GameplayBundle? selectedRules, IRuleHookCompiler? ruleHooks,
-        DesktopScenarioSetup? scenario)
+        DesktopScenarioSetup? scenario, DesktopNativeScenario? native = null)
     {
         cancellation.ThrowIfCancellationRequested();
         var data = new ClassicStorage(contentDirectory);
@@ -45,8 +51,12 @@ internal static class LoadedGame
         byte[]? capsule = DesktopRuleSelection.IsContinuation(selectedPath) ? DesktopRuleSelection.ReadContinuation(selectedPath) : null;
         if (scenario is not null && capsule is not null)
         { throw new NotSupportedException("Choose a classic .SCN or .SAV file to start a scenario."); }
-        var bundle = capsule is null ? selectedRules ?? GameplayContent.Builtin : DesktopRuleSelection.SelectContinuation(capsule, selectedRules);
-        if (scenario is not null && bundle.CustomMode)
+        bool nativeResume = capsule is not null && DesktopRuleSelection.IsScenarioContinuation(capsule);
+        if (ordinaryReplay && nativeResume)
+        { throw new NotSupportedException("Native scenario replay is not yet supported."); }
+        var bundle = native is not null ? DesktopRuleSelection.Match(native.Pack.Gameplay.Bundle, selectedRules)
+            : capsule is null ? selectedRules ?? GameplayContent.Builtin : DesktopRuleSelection.SelectContinuation(capsule, selectedRules);
+        if (scenario is not null && native is null && bundle.CustomMode)
         { throw new NotSupportedException("Custom rules are not yet supported when starting a scenario."); }
         var values = bundle.Values;
         ClassicGameMedia? media = null;
@@ -93,8 +103,11 @@ internal static class LoadedGame
             var seeds = new Seeds(seed, seed ^ 0x9e3779b97f4a7c15UL);
             if (scenario is not null)
             {
-                var started = SinglePlayerGame.StartScenario(identity, seeds, PreferenceFiles.Capture(preferences),
-                    new(services, scenario.ChooseFile, scenario.LoadDecision, scenario.Services), cancellation);
+                var started = native is null ? SinglePlayerGame.StartScenario(identity, seeds, PreferenceFiles.Capture(preferences),
+                    new(services, scenario.ChooseFile, scenario.LoadDecision, scenario.Services), cancellation)
+                    : SinglePlayerGame.StartNativeScenario(identity, seeds, PreferenceFiles.Capture(preferences),
+                        new(native.Content, native.Id, resource => media!.PlayNativeWave(resource), track => media!.PlayNativeTrack(track)),
+                        new(services, scenario.LoadDecision, scenario.Services, scenario.RetryNative), cancellation);
                 game = started.Game;
                 if (game is null)
                 {
@@ -107,15 +120,18 @@ internal static class LoadedGame
             {
                 var loaded = capsule is null
                     ? SinglePlayerGame.LoadClassic(identity, seeds, PreferenceFiles.Capture(preferences), ClassicStorage.ClassicPath(selectedPath), services)
+                    : nativeResume ? SinglePlayerGame.LoadScenarioContinuation(identity, seeds, PreferenceFiles.Capture(preferences),
+                        ClassicStorage.ClassicPath(selectedPath), capsule, services, resource => media!.PlayNativeWave(resource), track => media!.PlayNativeTrack(track))
                     : SinglePlayerGame.LoadContinuation(identity, seeds, PreferenceFiles.Capture(preferences), ClassicStorage.ClassicPath(selectedPath), capsule, services);
                 game = loaded.Game;
                 if (game is null)
                 { throw new InvalidDataException("Classic save could not be read: " + loaded.Status); }
             }
             cancellation.ThrowIfCancellationRequested();
-            string path = Path.Combine(storage.Working, scenario is not null ? "Scenario.SAV" : bundle.CustomMode || capsule is not null ? "Loaded.oc2save" : "Loaded.SAV");
+            bool continuation = native is not null || bundle.CustomMode || capsule is not null;
+            string path = Path.Combine(storage.Working, native is not null ? "Scenario.oc2save" : scenario is not null ? "Scenario.SAV" : continuation ? "Loaded.oc2save" : "Loaded.SAV");
             var candidate = game;
-            return new(candidate, () => bundle.CustomMode || capsule is not null ? candidate.SaveContinuation(path, storage.Files)
+            return new(candidate, () => continuation ? candidate.SaveContinuation(path, storage.Files)
                 : candidate.SaveClassic(path, storage.Files), path, presentation, () => media?.Dispose());
         }
         catch { game?.Dispose(); media?.Dispose(); throw; }

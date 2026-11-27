@@ -27,12 +27,19 @@ internal static class DesktopRuleSelection
     internal static byte[] ReadContinuation(string path)
     {
         string full = Path.GetFullPath(path);
-        return new ContentDirectory(Path.GetDirectoryName(full)!).Read(Path.GetFileName(full), RuleContinuationCodec.MaximumBytes).Bytes.ToArray();
+        return new ContentDirectory(Path.GetDirectoryName(full)!).Read(Path.GetFileName(full), ScenarioContinuationCodec.MaximumBytes).Bytes.ToArray();
     }
 
     internal static GameplayBundle SelectContinuation(byte[] capsule, GameplayBundle? requested)
     {
-        var saved = RuleContinuationCodec.Decode(capsule).Bundle;
+        var saved = IsScenarioContinuation(capsule) ? ScenarioContinuationCodec.Decode(capsule).Pack.Gameplay.Bundle
+            : RuleContinuationCodec.Decode(capsule).Bundle;
+        return Match(saved, requested);
+    }
+
+    internal static bool IsScenarioContinuation(ReadOnlySpan<byte> capsule) => capsule.StartsWith("OC2SCN01"u8);
+    internal static GameplayBundle Match(GameplayBundle saved, GameplayBundle? requested)
+    {
         if (requested is not null && (saved.Id != requested.Id || saved.Revision != requested.Revision
             || saved.CustomMode != requested.CustomMode || saved.SemanticSha256 != requested.SemanticSha256
             || saved.BehaviorSha256 != requested.BehaviorSha256))

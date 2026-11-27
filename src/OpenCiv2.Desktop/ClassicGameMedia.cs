@@ -1,5 +1,6 @@
 using OpenCiv2.Core;
 using OpenCiv2.Formats;
+using OpenCiv2.Formats.Content;
 using OpenCiv2.IO.Native;
 using OpenCiv2.Platform.Native;
 
@@ -20,6 +21,15 @@ internal sealed class ClassicGameMedia(ClassicStorage storage, string scenario, 
         input.CopyTo(bytes);
         _ = audio.PlayAsync(new(path, Path.GetFileName(path), WaveAudio.Decode(bytes.ToArray())), cancellation.Token);
     }
+    public void PlayNativeWave(ResolvedResource resource)
+    {
+        if (resource.Kind != ResourceKind.Audio || resource.File.Bytes.Count > 64 * 1024 * 1024)
+        { throw new InvalidDataException("Invalid or oversized native wave resource"); }
+        _ = audio.PlayAsync(new(resource.Id, resource.Id, WaveAudio.Decode(resource.File.Bytes.ToArray())), cancellation.Token);
+    }
+    // No logical music library is installed. Native media's unavailable-track policy is skip;
+    // never map a logical identity to a guessed CD track or adjacent filename.
+    public void PlayNativeTrack(int track) { }
     public int CdTrackCount() => 0; // This host has no CD drive provider.
     public void CloseCd() { }
     public void PlayCdTrack(int track, bool forced) => throw new NotSupportedException("No CD drive provider");

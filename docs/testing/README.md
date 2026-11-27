@@ -2165,3 +2165,15 @@ selects ordinary loaded recording through the setup screen, checks a failed load
 and retry, and compares the subsequent recorded Lua/manual game with headless replay.
 Use `tests/desktop_replay.py ... --require-pattern-clock` with a new-pattern premade
 capsule to require the captured clock input and verify wrong-kind rejection.
+
+
+`run_native_scenario_desktop.py` takes the same content/save/probe/output/adapter
+arguments as `run_scenario_desktop.py`, under isolated Xvfb. It authors a hybrid
+native package with a pinned base, two complete locales, native load events and
+explicit scenario/briefing associations. It checks package/parent cancellation,
+literal localized text, reordered semantic choices, generic fallback, actual
+scenario setup, `.oc2save` output, damaged-save isolation, mount-independent
+resume and native autosaves after a human/AI round. Screenshots and the receipt
+are implementation integration evidence, not independent original-game observations
+or standalone native-content qualification. `S01.native-briefing-*` adds shared
+admission, missing/duplicate-reference, parameter/choice-domain and locale tests.

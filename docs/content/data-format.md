@@ -533,6 +533,10 @@ authored lines; completion/cancellation/polling remain P10/P05 behavior. Scrolli
 line caches and decorative backgrounds are optional presentation. Documentation
 files are not implicitly added to runtime credits.
 
+The implemented [S01 briefing interaction](scenario-briefing-profile.md) registers
+its parameter and choice IDs and records the current hybrid desktop selection.
+This consumer does not imply completeness of the other native text operations.
+
 ### 6.5 Conditional council content
 
 Format `openciv2-council/1` contains `eras` and `anarchy`. Eras is an array of

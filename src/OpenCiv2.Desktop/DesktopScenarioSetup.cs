@@ -5,13 +5,14 @@ using OpenCiv2.Core;
 using OpenCiv2.Core.Rules;
 using OpenCiv2.Core.State;
 using OpenCiv2.Formats.Classic;
+using OpenCiv2.Formats.Content;
 using OpenCiv2.IO.Native;
 using OpenCiv2.Session;
 using ClassicReader = OpenCiv2.Formats.Classic.TextReader;
 
 /// <summary>S01 desktop questions on the candidate worker lane, using owned UI values.
 /// Associated classic text retains P04 substitutions; the existing setup screen owns cancellation.</summary>
-internal sealed class DesktopScenarioSetup(string initialPath, Func<SetupPrompt, Task<SetupReply>> ask, CancellationToken cancellation)
+internal sealed class DesktopScenarioSetup(string initialPath, Func<SetupPrompt, Task<SetupReply>> ask, CancellationToken cancellation, ScenarioBriefingContent? native = null)
 {
     private SessionRuntime runtime = null!;
     private Func<ClassicReader> reader = null!;
@@ -24,6 +25,8 @@ internal sealed class DesktopScenarioSetup(string initialPath, Func<SetupPrompt,
         cancellation.ThrowIfCancellationRequested();
         return ask(prompt).WaitAsync(cancellation).GetAwaiter().GetResult();
     }
+    public bool RetryNative() => Ask(new("native-retry", "Start this scenario again?", native!.ScenarioId,
+        [], CancelLabel: "Cancel scenario", AcceptLabel: "Restart setup")).Choice >= 0;
     public string? ChooseFile()
     {
         if (firstFile)
@@ -93,6 +96,8 @@ internal sealed class DesktopScenarioSetup(string initialPath, Func<SetupPrompt,
     }
     private bool LoadBriefing(string path, ScenarioBriefingArguments arguments)
     {
+        if (native is not null)
+        { return native.Authored; }
         using var source = reader();
         briefing = new ClassicDialogResource(source).Read(path, "SCENARIO", Parameters(arguments));
         return briefing is not null;
@@ -101,6 +106,16 @@ internal sealed class DesktopScenarioSetup(string initialPath, Func<SetupPrompt,
         : line.StartsWith('^') ? line[1..] : line;
     private int ShowBriefing(ScenarioBriefing model)
     {
+        if (native is not null)
+        {
+            var rendered = native.Render(native.ScenarioId, model.Arguments.TechnologyParadigm, model.Arguments.Start, model.Arguments.End);
+            string nativeDescription = rendered.Body;
+            if (model.UnitType is { } nativeType)
+            { nativeDescription += "\n" + RuleText.Display(runtime.Process.Rules.Definitions.Units[nativeType].Identity.Name); }
+            return Ask(new("scenario-briefing", rendered.Title.Length == 0 ? "Begin scenario" : rendered.Title, nativeDescription,
+                rendered.Choices.Select(c => new SetupOption(c.Id == "continue" ? 0 : -1, c.Label)).ToArray(),
+                rendered.DefaultChoice == "reselect" ? -1 : 0, CancelLabel: "Choose another scenario")).Choice;
+        }
         if (!model.Authored)
         {
             using var source = reader();

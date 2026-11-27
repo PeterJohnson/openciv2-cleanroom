@@ -1,0 +1,52 @@
+# Native scenario briefing interaction
+
+The desktop native scenario profile consumes the selected locale's `documents`
+and `text` catalogs for S01 briefings. `ScenarioBriefingContent` resolves the
+selected manifest scenario ID, validates unique briefing associations and message
+IDs, and retains both source receipts. A missing association selects the registered
+`scenario.loaded` message in the same locale; a missing required message rejects
+before starting the candidate. A filename never selects another native briefing.
+
+This consumer validates the selected message against the S01 signature below.
+It does not establish completeness of unrelated messages, credits, labels, help,
+facts, menus or the other native runtime services. Those retain their M5 gates.
+
+Available parameters are `name` (text), `technologyParadigm` (integer), `start`
+(text) and `end` (text). A message declares the subset it uses. Unknown parameters,
+wrong types and undeclared references reject. `name` is the selected scenario ID;
+this manifest version has no separate scenario display-name field. The owner
+supplies the raw technology paradigm and F04-formatted dates. Text/title/choice
+runs concatenate literally once: Unicode, whitespace and strings resembling
+classic `%STRING0` tokens are never expanded again.
+
+The registered choices are `continue` and optional `reselect`. `continue` must
+exist, and IDs must be unique. Their result mapping is owned by S01, independent
+of array order and translated labels: continue accepts; reselect restarts setup
+only when the host's retry question is accepted, otherwise cancels. Default
+choice may name a declared choice or be null; absent/null leaves the owner's
+Continue default. Defaults never submit a decision. Authored input fields are not
+part of this interaction and reject. Other choices cannot manufacture mechanics.
+
+## Desktop selection and persistence
+
+The setup screen's **Start package** action selects a native content manifest.
+Missing pinned base manifests are requested explicitly. There is no adjacent
+pack/script discovery. The resolver validates every pinned identity and contained
+file; the host captures its exact reads before setup. When multiple complete
+locales exist, the user selects one across all five localized components. A
+separate scenario choice lists declared nonnull starting worlds.
+
+The package supplies world, gameplay, events, briefing and bound sound resources.
+Installed classic rules/names and other gameplay text still come from the explicit
+classic-content folder. That hybrid profile is intentional and does not claim
+standalone native-content startup. Optional rules selection must match the
+package's captured gameplay identity. Native sounds decode the bound resource
+bytes; no classic filename search is used. This desktop host has no logical music
+library, so unavailable native tracks use the media contract's skip policy.
+
+Starting native scenarios writes `Scenario.oc2save`; loading a native capsule
+writes `Loaded.oc2save`. Load distinguishes the capsule magic and routes through
+`LoadScenarioContinuation`, including classic-mode packages. Exact sources and
+selected locale survive removal of the original mounts. Failed/cancelled package
+selection or a damaged save preserves the active game. Native scenario replay is
+explicitly rejected until its initialization and operation profile is implemented.

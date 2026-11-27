@@ -88,7 +88,7 @@ internal sealed class DesktopReplaySegment(string scriptSha256, IRuleHookCompile
         SinglePlayerDesktopPresentation presentation, Func<SetupPrompt, Task<SetupReply>> ask, CancellationToken cancellation)
     {
         ObjectDisposedException.ThrowIf(disposed, this);
-        if (request.ScenarioPath is not null)
+        if (request.ScenarioPath is not null || request.NativeScenarioPath is not null)
         { throw new NotSupportedException("Recording scenario setup is not available yet."); }
         if (started)
         {
