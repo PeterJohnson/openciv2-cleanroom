@@ -36,13 +36,18 @@ The [source guide](code-guide.md) maps existing projects and APIs. The
 and tests. The root solution builds headless libraries and the CLI; optional
 solutions build Avalonia, automation, SQLite export and performance probes.
 
-The application host exposes the bounded Alder Valley local game as well as the
-authored Riverbend interaction fixture. These use scoped clients, the console
-and asynchronous interactions. Alder Valley is a playable prototype; complete
-single-player mechanics and platform qualification remain open. M2's renderer
+The desktop host supports generated and ordinary loaded single-player games with
+the M4 mechanics, classic AI and optional player Lua automation, alongside the
+bounded Alder Valley local game and authored Riverbend interaction fixture. These
+use scoped clients, the console and asynchronous interactions; automation uses
+the same session APIs with explicit resource and authority limits.
+
+M4 is complete for desktop as of 2026-11-26, with final qualification on Linux.
+The [acceptance audit](m4-acceptance.md) records the tested paths, historical
+evidence limits and retained W02 independent original-target reconciliation gap.
+Browser delivery and cross-platform qualification remain deferred. M2's renderer
 and platform implementation is closed under the [explicit handoff](m2-closeout.md),
-with its failed/pending acceptance gates retained. The optional Lua-CSharp adapter
-exercises the same session APIs with explicit resource and authority limits.
+with its failed/pending acceptance gates retained.
 
 ## M0 — Build and evidence infrastructure
 

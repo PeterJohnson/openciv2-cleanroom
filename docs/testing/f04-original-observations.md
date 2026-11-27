@@ -1,26 +1,34 @@
 # F04 original-game city-analysis observations
 
-Two expressions remain undefined in
-[F04 §6](../algorithms/F04-turn-sequencing.md#open-city-analysis-arithmetic):
+This procedure was prepared to investigate two then-undefined F04 §6 expressions:
 the additional support/unhappiness government-score terms and the best-shield
-summary producer. This procedure prepares independent original-game evidence;
-it supplies neither expression and does not close M4.
+summary producer. Both now have explicit contracts for
+[stage 5](../algorithms/F04-turn-sequencing.md#stage-5-government-score-contributions)
+and [stage 7](../algorithms/F04-turn-sequencing.md#stage-7-best-shield-publication).
+The [2026-11-24 resolution](../algorithms/F04-turn-sequencing.md#city-analysis-resolution-2026-11-24)
+records the user-authorized source-derived specification update; the
+[M4 acceptance audit](../m4-acceptance.md#desktop-m4-closeout--2026-11-26) records
+implementation and desktop closeout on 2026-11-26. This procedure remains a
+workflow for collecting independent original-game observations.
 
 The first [Windows observation session, 2026-11-24](f04-original-observations-2026-11-24.md)
 records a repeated baseline, no-turn controls and one-city shield outputs 1/2/3.
 The [follow-up session](f04-original-observations-2026-11-24-followup.md) confirms
 the displayed target version and adds twelve two-city/support turn pairs,
 including a matched away-garrison control. These constrain the positive
-best-shield producer and final government-score differences; both general
-formula gaps remain open. The records retain private capture locations,
-observed values and the remaining discriminating experiments.
+best-shield producer and final government-score differences within their observed
+domains; they do not independently establish the general formulas or whole-turn
+conformance. The records retain private capture locations, observed values and
+proposed discriminating experiments. Specification resolution and desktop
+completion do not expand those historical evidence limits or turn source-derived
+checks into independent original-game observations.
 
 Use original-game interactions, saved files and, when needed, external process
 observations under the
 [cleanroom boundary](../architecture.md#1-cleanroom-and-compatibility-boundary).
 Original game executables and reconstructed game source are excluded from copying
 into the repository/build; other repository material, including capture tooling,
-drivers, tests and documentation, may be reused. Do not obtain the missing formulas
+drivers, tests and documentation, may be reused. Do not derive gameplay formulas
 from reconstructed game implementations. Review reused assumptions and distinguish
 original observations from reconstruction-generated results. The existing
 `tools/capture_city_analysis.py` hashes the executable as an opaque file; it does
@@ -106,8 +114,8 @@ provides several workspace mappings, but not a complete F04 observation profile.
 Other reusable address/layout documentation may guide measurement setup; verify
 those mappings against the pinned target and record their provenance. Record
 missing measurement definitions explicitly; do not guess addresses or transplant
-reconstructed formulas into the driver. Measurement metadata does not establish
-the missing gameplay expressions.
+reconstructed formulas into the driver. Measurement metadata does not independently
+validate gameplay expressions.
 
 Before using an adapted reader for formula evidence:
 
@@ -127,9 +135,10 @@ Before using an adapted reader for formula evidence:
   separately; a comparator-only rerun is recomparison, not another original run.
 
 The other rigs are available tooling, but their existing comparison contracts do
-not answer these gaps. `civ2`'s native oracle relocates an original image and calls
-selected routines without initializing the full application; supplied state and
-children must be accounted for before attributing a result to a real city turn.
+not independently validate these expressions. `civ2`'s native oracle relocates an
+original image and calls selected routines without initializing the full
+application; supplied state and children must be accounted for before attributing
+a result to a real city turn.
 `openciv2` documents an original-game Wine replay via an `XDaemon.dll` proxy, fixed
 randomness and virtual time, with pixel/raw-`rand()` comparisons. Its unit corpus
 is recorded from the reconstructed build, even when the surrounding replay is
@@ -167,7 +176,7 @@ Branch each experiment from a recorded baseline. Change one factor through the
 original UI, save that branch's own before-state, and capture the same turn
 boundary. If other state changes, record it; do not call it an isolated factor.
 
-| Gap | Comparisons to collect | Confounders to record |
+| Behavior | Comparisons to collect | Confounders to record |
 | --- | --- | --- |
 | Best-shield producer | Several adjacent positive shield outputs, zero and a shortage where attainable; supported-unit changes; disorder versus ordinary production | Gross/net shields, support, corruption/waste, production completion, city size and mood |
 | Best-shield comparison/publication | Two cities with unequal and equal outputs; vary which city has each output and their creation order | Actual city slots, removed cities, processing order, government and turn boundary |
@@ -198,7 +207,7 @@ The first instrumentation targets come from F04 §6's existing stage contract:
 | --- | --- |
 | City-pass entry and exit | Observe the summary/score reset, actual city order and post-pass adjustments. Separate per-city deltas from the Anarchy and A08 contributions. |
 | First versus second full recalculation | Identify the city and invocation, processing/reallocation flags and relevant C02–C05 inputs/results. The second follows production and support retirement, so its units and workspace can differ from the first. |
-| Stage 5 after the second recalculation, before/after the additional terms | Capture all seven government scores and the support/military/mood inputs used by the experiment. Isolate the missing parent delta from already specified recalculation contributions. |
+| Stage 5 after the second recalculation, before/after the additional terms | Capture all seven government scores and the support/military/mood inputs used by the experiment. Isolate the stage-5 delta from recalculation contributions. |
 | Stage 7 before/after best-shield publication | Capture the prior/resulting summary, the city's current shield/support/waste values and relevant mode/state. Distinguish scale/rounding from comparison/accumulation; use unequal/equal two-city cases and recorded processing order. |
 
 These are requested semantic boundaries, not verified breakpoint addresses or
@@ -219,10 +228,11 @@ apply. Exact conditional comparisons need their relevant inputs as well.
 Keep the process snapshots, debugger transcript, action log and decoder/profile
 with hashes beside the packaged save evidence. `capture_city_analysis.py` does
 not package these extra artifacts automatically: list and hash them separately.
-Resolve a formula only when independent cases distinguish the plausible
-expressions and confirm timing, rounding and publication. Update the owning
-specification before adding implementation and expected-result cases. A successful
-capture, a byte difference or one matching city does not close either F04 gap.
+For any new discrepancy or unresolved behavior, collect independent cases that
+distinguish the plausible expressions and confirm timing, rounding and publication.
+Resolve it in the owning specification before changing implementation and
+expected-result cases. A successful capture, a byte difference or one matching
+city alone does not establish general F04 conformance.
 
 ## Package a pair
 
@@ -260,7 +270,8 @@ An existing destination is refused. The inspector currently admits save version
 
 `packaged` means collection succeeded, not that the supplied notes establish
 original provenance or compatibility. Preserve raw saves, rules, notes and
-screenshots privately; do not commit original game assets. Review observations,
-resolve each formula in its owning specification, then add independently derived
-behavioral cases and integrate the general F04 city turn. Complete generated
-human/AI games and the remaining M4 gates still follow that work.
+screenshots privately; do not commit original game assets. Review new observations
+against the resolved F04 contracts and record any discrepancies in the owning
+specification. The [M4 closeout](../m4-acceptance.md#desktop-m4-closeout--2026-11-26)
+records completed desktop integration and generated human/AI game evidence
+separately; it does not establish whole-game original equivalence.
