@@ -10,7 +10,8 @@ using Avalonia.Threading;
 
 namespace OpenCiv2.App;
 
-public sealed record NewGameRequest(string Directory, ulong Seed, bool Customize, string? LoadPath = null, string? MapPath = null);
+public sealed record NewGameRequest(string Directory, ulong Seed, bool Customize, string? LoadPath = null, string? MapPath = null,
+    string? GameplayPath = null);
 public sealed record SetupOption(int Id, string Label);
 public sealed record SetupField(string Id, string Label, string Value, int? MaximumLength = null);
 public sealed record SetupCheck(string Id, string Label, bool Value);
@@ -28,7 +29,8 @@ internal sealed class NewGameView : UserControl
     private readonly TextBox directory = new() { PlaceholderText = "Folder containing RULES.TXT and classic game text" };
     private readonly TextBox seed = new() { Text = unchecked((ulong)DateTime.UtcNow.Ticks).ToString(CultureInfo.InvariantCulture) };
     private readonly CheckBox customize = new() { Content = "Customize world parameters" };
-    private readonly TextBox loadPath = new() { PlaceholderText = "Path to a classic saved game or map" };
+    private readonly TextBox loadPath = new() { PlaceholderText = "Path to a saved game or classic map" };
+    private readonly TextBox gameplayPath = new() { PlaceholderText = "Optional gameplay.json; leave empty for classic rules" };
     private readonly TextBlock message = new() { TextWrapping = TextWrapping.Wrap };
     private readonly StackPanel body = new() { Spacing = 12 };
     private readonly Dictionary<string, Control> controls = [];
@@ -88,12 +90,14 @@ internal sealed class NewGameView : UserControl
         Reset("Single-player game", "Choose your Civilization II content folder to create a world or load a saved game.");
         Add("directory", "Classic content folder", directory);
         Button("browse", "Browse…", async () => await Browse());
+        Add("gameplay-path", "Rules bundle (optional; custom saves retain their own rules)", gameplayPath);
+        Button("browse-gameplay", "Browse rules…", async () => await BrowseGameplay());
         Add("seed", "Random seed (new world or resumed play)", seed);
         Add("customize", "", customize);
         message.Text = feedback;
         body.Children.Add(message);
         Button("start", "Set up game", async () => await Start());
-        Add("load-path", "Classic save or map", loadPath);
+        Add("load-path", "Saved game or classic map", loadPath);
         Button("browse-save", "Browse saves and maps…", async () => await BrowseSave());
         var fileActions = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 12 };
         foreach (var (id, label, action) in new (string, string, Action)[] {
@@ -110,6 +114,30 @@ internal sealed class NewGameView : UserControl
         if (back is not null)
         { Button("return", "Return to game", back); }
     }
+    private async Task BrowseGameplay()
+    {
+        var storage = TopLevel.GetTopLevel(this)?.StorageProvider;
+        if (storage is null || !storage.CanOpen)
+        {
+            return;
+        }
+
+        try
+        {
+            var files = await storage.OpenFilePickerAsync(new()
+            {
+                Title = "Choose a rules bundle",
+                AllowMultiple = false,
+                FileTypeFilter = [new("Gameplay bundle") { Patterns = ["*.json"] }]
+            });
+            if (files.Count != 0 && files[0].TryGetLocalPath() is { } path)
+            {
+                gameplayPath.Text = path;
+            }
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException) { message.Text = error.Message; }
+    }
+
     private async Task BrowseSave()
     {
         var storage = TopLevel.GetTopLevel(this)?.StorageProvider;
@@ -119,9 +147,9 @@ internal sealed class NewGameView : UserControl
         {
             var files = await storage.OpenFilePickerAsync(new()
             {
-                Title = "Choose a classic save or map",
+                Title = "Choose a saved game or classic map",
                 AllowMultiple = false,
-                FileTypeFilter = [new("Classic saves and maps") { Patterns = ["*.sav", "*.SAV", "*.mp", "*.MP"] }]
+                FileTypeFilter = [new("Saved games and maps") { Patterns = ["*.oc2save", "*.OC2SAVE", "*.sav", "*.SAV", "*.mp", "*.MP"] }]
             });
             if (!closed && files.Count > 0)
             { loadPath.Text = files[0].TryGetLocalPath(); }
@@ -151,9 +179,10 @@ internal sealed class NewGameView : UserControl
         if (string.IsNullOrWhiteSpace(directory.Text) || !ulong.TryParse(seed.Text, NumberStyles.None, CultureInfo.InvariantCulture, out ulong number))
         { message.Text = "Choose a content folder and enter a whole-number seed from 0 to 18446744073709551615."; return; }
         if ((load || premade) && string.IsNullOrWhiteSpace(loadPath.Text))
-        { message.Text = "Choose a classic save or map."; return; }
+        { message.Text = "Choose a saved game or classic map."; return; }
         var request = new NewGameRequest(directory.Text, number, customize.IsChecked == true,
-            load ? loadPath.Text : null, premade ? loadPath.Text : null);
+            load ? loadPath.Text : null, premade ? loadPath.Text : null,
+            string.IsNullOrWhiteSpace(gameplayPath.Text) ? null : gameplayPath.Text);
         loading = load;
         using var attempt = new CancellationTokenSource();
         cancellation = attempt;

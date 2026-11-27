@@ -31,7 +31,8 @@ internal sealed class ReplayGameStorage : IFileStorage
     }
 
     public static bool Selected(string name) => ClassicStorage.PathEqual(name, "CIV2.DAT") ||
-        ClassicStorage.PathEqual(name, "HALLFAME.DAT") || ClassicStorage.PathEqual(Path.GetExtension(name), ".SAV");
+        ClassicStorage.PathEqual(name, "HALLFAME.DAT") || ClassicStorage.PathEqual(Path.GetExtension(name), ".SAV")
+        || DesktopRuleSelection.IsContinuation(name);
     public static void Leaf(string name)
     {
         if (string.IsNullOrEmpty(name) || name is "." or ".." || name.Length > 255 || name.IndexOfAny(['/', '\\', '\0']) >= 0 || !Selected(name))

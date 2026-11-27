@@ -1,5 +1,6 @@
 using System.Security.Cryptography;
 using OpenCiv2.App;
+using OpenCiv2.Formats.Content;
 using OpenCiv2.IO;
 
 /// <summary>Records each accepted desktop owner, including replacements. Each segment
@@ -21,8 +22,8 @@ public sealed class DesktopReplayRecording(string scriptSha256) : IDisposable
         StartCandidate(segment => segment.Start(options, contentDirectory, saveDirectory, presentation))!;
 
     internal SinglePlayerDesktopGame StartLoaded(string contentDirectory, string selectedPath,
-        string saveDirectory, ulong seed, SinglePlayerDesktopPresentation presentation) =>
-        StartCandidate(segment => segment.StartLoaded(contentDirectory, selectedPath, saveDirectory, seed, presentation))!;
+        string saveDirectory, ulong seed, SinglePlayerDesktopPresentation presentation, GameplayBundle? selectedRules = null) =>
+        StartCandidate(segment => segment.StartLoaded(contentDirectory, selectedPath, saveDirectory, seed, presentation, selectedRules))!;
 
     internal SinglePlayerDesktopGame? StartSetup(NewGameRequest request, string saveDirectory,
         SinglePlayerDesktopPresentation presentation, Func<SetupPrompt, Task<SetupReply>> ask, CancellationToken cancellation) =>

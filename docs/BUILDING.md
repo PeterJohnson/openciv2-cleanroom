@@ -88,6 +88,20 @@ graphics and font arguments are optional and use the same renderer as Riverbend.
 dotnet run --project src/OpenCiv2.Desktop -c Release --no-build -- --game alder-valley
 ```
 
+For ordinary generated or loaded games, select a gameplay JSON manifest in the
+setup screen's optional **Rules bundle** field, or pass `--gameplay PATH` with
+`--game generated` or `--game loaded`. The selected manifest must explicitly
+declare every behavior source; adjacent scripts are never discovered. Blank
+selection uses the built-in classic bundle. The game displays the custom bundle
+ID when custom mode is selected.
+
+Custom games save as `.oc2save`, retaining their exact rule sources and installed
+identity. Load that file through the same screen or `--load-save PATH`; no external
+bundle is needed. An explicitly selected conflicting bundle rejects the candidate.
+Classic `.SAV` imports remain supported. Ordinary continuations use explicit fresh
+load seeds and do not claim a complete engine/VM checkpoint. Custom scenarios and
+events remain outside this profile.
+
 Launch a general generated game using an installed classic game's text data:
 
 ```sh

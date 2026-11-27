@@ -15,12 +15,14 @@ import time
 from run_application_native import X11
 from run_application import validate
 import write_identity as identity
+from rule_inputs import snapshot_bundle, continuation_identity
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--content', type=Path, required=True)
     parser.add_argument('--output', type=Path, required=True)
+    parser.add_argument('--gameplay', type=Path, help='Explicit data-only gameplay manifest')
     parser.add_argument('--topology', choices=['flat', 'cylindrical'], default='cylindrical')
     parser.add_argument('--resume', type=Path, help='Diagnose/continue a classic save; this is a resumed segment, not a complete new game')
     parser.add_argument('--rounds', type=int, help='Maximum human/AI rounds (default: 4, or 1000 with --until-end)')
@@ -32,7 +34,6 @@ def main():
     args.rounds = args.rounds if args.rounds is not None else 1000 if args.until_end else 4
     if args.rounds < 1: parser.error('--rounds must be positive')
     if args.record_storage_failure and not args.record_replay: parser.error('--record-storage-failure requires --record-replay')
-    if args.record_replay and args.resume: parser.error('--record-replay currently requires generated preset startup')
     args.output.parent.mkdir(parents=True, exist_ok=True)
     saves = Path(str(args.output) + '.saves')
     if args.until_end: saves.mkdir(exist_ok=False)
@@ -51,6 +52,9 @@ def main():
     with tempfile.TemporaryDirectory(prefix='oc2-generated-input-') as directory, open(str(args.output) + '.log', 'w') as log:
         root = Path(directory); snapshot = root / 'state.json'
         capsule = root / 'game.oc2replay'
+        selected_rules, rule_inputs = snapshot_bundle(args.gameplay, root / 'rules') if args.gameplay else (None, {})
+        selected_save = root / ('selected' + args.resume.suffix) if args.resume else None
+        if selected_save: selected_save.write_bytes(args.resume.read_bytes())
         content_directory = args.content.resolve()
         if args.record_replay:
             content_directory = root / 'content'; content_directory.mkdir()
@@ -62,8 +66,9 @@ def main():
             for name, value in [('re_auto.sav', b'previous current save'), ('Re_Auto2.SAV', b'previous backup save')]:
                 (root / 'storage' / name).write_bytes(value)
         recording = ['--script', str(identity.ROOT / 'examples/automation/next-production.lua'), '--record', str(capsule)] if args.record_replay else []
-        command = [*args.adapter, *recording, *([] if args.resume else ['--game', 'generated', '--classic-content', str(content_directory),
+        command = [*args.adapter, *recording, *(['--game', 'new'] if args.resume else ['--game', 'generated', '--classic-content', str(content_directory),
                    '--seed', '99', '--world-size', '0', '--opponents', '2', '--barbarians', '0', '--topology', args.topology, *(['--leader', 'Replay'] if args.record_replay else [])]),
+                   *(['--gameplay', str(selected_rules)] if selected_rules and not args.resume else []),
                    '--storage-directory', str(root / 'storage'), '--observe', str(snapshot), '--renderer-settings', str(root / 'renderer.json')]
         save_path = root / 'storage' / ('Loaded.SAV' if args.resume else 'Generated.SAV')
         process = subprocess.Popen(command, stdout=log, stderr=subprocess.STDOUT)
@@ -136,7 +141,8 @@ def main():
                 wait(lambda s: ((s.get('command') or {}).get('Interaction') or {}).get('Id') != interaction)
 
             if args.resume:
-                for name, value in [('directory', str(args.content.resolve())), ('load-path', str(args.resume.resolve())), ('seed', '99')]:
+                for name, value in [('directory', str(content_directory)), ('load-path', str(selected_save)), ('seed', '99'),
+                                    *([('gameplay-path', str(selected_rules))] if selected_rules else [])]:
                     enter(read()['controls'][name], value)
                 click('load')
                 state = wait(lambda s: (s.get('play') or {}).get('CanAct') and s.get('mapDrawn'))
@@ -161,6 +167,14 @@ def main():
                 subprocess.run(['import', '-window', str(window), str(args.output) + '.png'], check=True, timeout=10)
                 reply(state, 0)
                 state = wait(lambda s: (s.get('play') or {}).get('CanAct'))
+            custom = state['rules']['custom'] or bool(args.resume and args.resume.suffix.lower() == '.oc2save')
+            extension = '.oc2save' if custom else '.SAV'
+            save_path = root / 'storage' / (('Loaded' if args.resume else 'Generated') + extension)
+            if selected_rules:
+                expected = json.loads(selected_rules.read_bytes())
+                if state['rules']['id'] != expected['id'] or state['rules']['custom'] != (expected['mode'] == 'custom'):
+                    raise RuntimeError('Desktop did not install the selected rule identity')
+            checks.append({'name': 'selected-rule-identity', 'rules': state['rules']})
             if state['cities']['Records']:
                 city = state['cities']['Records'][0]
                 send(f"city.prepare city={city['Slot']['Value']}:{city['Token']['Value']}")
@@ -169,7 +183,7 @@ def main():
             def save_turn(label):
                 click('save'); wait(lambda s: s.get('message', '').startswith('Saved to '))
                 path = save_path
-                target = saves / (label + '.SAV'); target.write_bytes(path.read_bytes())
+                target = saves / (label + extension); target.write_bytes(path.read_bytes())
                 return {'path': str(target), 'sha256': identity.sha(target), 'bytes': target.stat().st_size}
 
             if args.until_end:
@@ -215,9 +229,13 @@ def main():
             click('save')
             state = wait(lambda s: s.get('message', '').startswith('Saved to '))
             saved = save_path
-            if not saved.is_file() or saved.stat().st_size < 1000: raise RuntimeError('No actual classic save')
-            checks.append({'name': 'settled-classic-save', 'sha256': identity.sha(saved), 'bytes': saved.stat().st_size})
-            Path(str(args.output) + '.SAV').write_bytes(saved.read_bytes())
+            if not saved.is_file() or saved.stat().st_size < 1000: raise RuntimeError('No actual settled save')
+            if custom:
+                saved_rules = continuation_identity(saved.read_bytes())
+                if saved_rules['GameplaySha256'] != state['rules']['gameplay'] or saved_rules['BehaviorSha256'] != state['rules']['behavior']:
+                    raise RuntimeError('Saved rule identity differs from the active owner')
+            checks.append({'name': 'settled-rule-save' if custom else 'settled-classic-save', 'sha256': identity.sha(saved), 'bytes': saved.stat().st_size})
+            Path(str(args.output) + extension).write_bytes(saved.read_bytes())
             build = json.loads(Path(str(snapshot) + '.identity.json').read_text())
             compiled = validate(build, desktop_automation=args.record_replay)
             if args.record_storage_failure:
@@ -234,26 +252,29 @@ def main():
                     raise RuntimeError('Missing storage recording failure diagnostic')
                 checks.append({'name': 'failed-storage-invalidates-export'})
             elif args.record_replay:
-                expected = Path(str(args.output) + '.SAV').read_bytes()
+                expected = Path(str(args.output) + extension).read_bytes()
                 retained = Path(str(args.output) + '.oc2replay'); retained.write_bytes(capsule.read_bytes())
                 # Both original input roots become unavailable. Replay may not recreate them.
                 (root / 'storage').rename(root / 'original-storage')
                 content_directory.rename(root / 'original-content')
-                replayed = root / 'replayed.SAV'
+                if selected_rules: selected_rules.parent.rename(root / 'original-rules')
+                if selected_save: selected_save.rename(root / 'original-save')
+                replayed = root / ('replayed' + extension)
                 subprocess.run([*args.adapter, '--replay', str(retained), '--output', str(replayed)], check=True, stdout=log, stderr=subprocess.STDOUT, timeout=120)
                 if replayed.read_bytes() != expected: raise RuntimeError('Replayed save differs from native manual save')
                 if (root / 'storage').exists() or content_directory.exists(): raise RuntimeError('Replay touched an original input path')
-                Path(str(args.output) + '.replayed.SAV').write_bytes(replayed.read_bytes())
+                if selected_rules and selected_rules.exists() or selected_save and selected_save.exists(): raise RuntimeError('Replay accessed original rule/save paths')
+                Path(str(args.output) + '.replayed' + extension).write_bytes(replayed.read_bytes())
                 checks.append({'name': 'native-record-replay-save-equality', 'capsuleSha256': identity.sha(retained), 'saveSha256': identity.sha(replayed)})
 
-            if selected_content() != content or any(identity.sha(Path(p)) != h for p, h in save_inputs.items()):
+            if selected_content() != content or any(identity.sha(Path(p)) != h for p, h in {**save_inputs, **rule_inputs}.items()):
                 raise RuntimeError('Selected content changed during run')
             if any(identity.sha(Path(path)) != digest for path, digest in artifacts.items()) or any(
                     identity.sha(identity.ROOT / path) != digest for path, digest in reporting.items()):
                 raise RuntimeError('Invoked artifacts or reporting sources changed during run')
             report = {'format': 'openciv2-generated-desktop/1', 'topology': args.topology, 'checks': checks, 'recordReplay': args.record_replay,
                       'identity': build, 'compiledSources': compiled, 'contentInputs': content,
-                      'saveInputs': save_inputs, 'scope': 'resumed-segment' if args.resume else 'new-game', 'maximumRounds': args.rounds, 'requireOutcome': args.until_end, 'ended': ended, 'decisions': decisions,
+                      'saveInputs': save_inputs, 'ruleInputs': rule_inputs, 'scope': 'resumed-segment' if args.resume else 'new-game', 'maximumRounds': args.rounds, 'requireOutcome': args.until_end, 'ended': ended, 'decisions': decisions,
                       'selectedContentLeaves': sorted(leaves), 'command': command,
                       'reportingSources': reporting, 'invokedArtifacts': artifacts}
             args.output.write_text(json.dumps(report, indent=2) + '\n')

@@ -14,12 +14,14 @@ import time
 from run_application_native import X11
 from run_application import validate
 import write_identity as identity
+from rule_inputs import snapshot_bundle, continuation_identity
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--content', type=Path, required=True)
     parser.add_argument('--output', type=Path, required=True)
+    parser.add_argument('--gameplay', type=Path, help='Explicit data-only rules selected through the setup controls')
     parser.add_argument('--map', type=Path, help='Authored classic raw map with a retained seed and tribe hints')
     parser.add_argument('--acceleration', type=int, choices=[0, 1, 2], default=0)
     parser.add_argument('--record-replay', action='store_true', help='Record initial wizard setup and replay its saved game')
@@ -41,6 +43,7 @@ def main():
     with tempfile.TemporaryDirectory(prefix='oc2-setup-input-') as directory, open(str(args.output) + '.log', 'w') as log:
         root = Path(directory); observation = root / 'state.json'
         capsule = root / 'setup.oc2replay'
+        selected_rules, rule_inputs = snapshot_bundle(args.gameplay, root / 'rules') if args.gameplay else (None, {})
         content_directory = args.content.resolve(); selected_map = args.map.resolve() if args.map else None
         if args.record_replay:
             content_directory = root / 'content'; content_directory.mkdir()
@@ -112,9 +115,10 @@ def main():
                 state = read(); current = next(row['Value'] for row in state['prompt']['Checks'] if row['Id'] == name)
                 if current != value: click(name)
 
-            def start(custom=True):
+            def start(custom=True, use_rules=True):
                 wait(lambda s: s.get('kind') == 'new-game-setup' and not s.get('busy'))
                 enter('directory', str(content_directory)); enter('seed', '99')
+                if selected_rules: enter('gameplay-path', str(selected_rules) if use_rules else ' ')
                 # Each launcher instance begins with Customize unchecked; subsequent cancelled attempts preserve it.
                 if args.map:
                     enter('load-path', str(selected_map)); click('premade'); question('map-pattern')
@@ -126,6 +130,10 @@ def main():
             enter('directory', str(root / 'missing')); click('start')
             wait(lambda s: not s.get('busy') and 'Could not start' in s.get('message', ''))
             checks.append({'name': 'failed-content-retry', 'state': read()})
+            if selected_rules:
+                enter('directory', str(content_directory)); enter('gameplay-path', str(root / 'missing.json')); click('start')
+                wait(lambda s: not s.get('busy') and 'Could not start' in s.get('message', ''))
+                checks.append({'name': 'failed-rule-selection-retry', 'state': read()})
 
             def wizard(exercise_back=False):
                 if args.map:
@@ -202,13 +210,27 @@ def main():
                 start(False)
             else: start()
             first = wizard(True)
+            if selected_rules:
+                requested = json.loads(selected_rules.read_bytes())
+                assert first['rules']['id'] == requested['id'] and first['rules']['custom'] == (requested['mode'] == 'custom')
+            extension = '.oc2save' if first['rules']['custom'] else '.SAV'
             checks.append({'name': 'custom-generated-entry', 'state': first})
             subprocess.run(['import', '-window', str(window), str(args.output) + '.game.png'], check=True, timeout=10)
             click('save'); wait(lambda s: s.get('message', '').startswith('Saved to '))
-            save = root / 'storage' / 'Generated.SAV'; initial = save.read_bytes()
-            Path(str(args.output) + '.SAV').write_bytes(initial)
+            save = root / 'storage' / ('Generated' + extension); initial = save.read_bytes()
+            if first['rules']['custom']:
+                assert continuation_identity(initial)['BehaviorSha256'] == first['rules']['behavior']
+            Path(str(args.output) + extension).write_bytes(initial)
             if not args.record_replay:
                 old_identity = first['play']['Observation']['Runtime']
+                if selected_rules:
+                    click('new-game')
+                    enter('directory', str(content_directory)); enter('gameplay-path', str(root / 'missing-gameplay.json'))
+                    click('start'); wait(lambda s: s.get('kind') == 'new-game-setup' and not s.get('busy') and s.get('message'))
+                    click('return'); resumed = wait(lambda s: (s.get('play') or {}).get('CanAct'))
+                    assert resumed['play']['Observation']['Runtime'] == old_identity and resumed['rules'] == first['rules']
+                    click('save'); wait(lambda s: s.get('message', '').startswith('Saved to ')); assert save.read_bytes() == initial
+                    checks.append({'name': 'failed-rule-candidate-preserves-game', 'state': resumed})
                 click('new-game'); start(False); click('cancel-setup')
                 wait(lambda s: s.get('kind') == 'new-game-setup' and not s.get('busy'))
                 click('return'); resumed = wait(lambda s: (s.get('play') or {}).get('CanAct'))
@@ -220,6 +242,10 @@ def main():
                 click('save'); wait(lambda s: s.get('message', '').startswith('Saved to '))
                 assert save.read_bytes() == initial, 'Fresh setup after another game changed the classic save'
                 checks.append({'name': 'fresh-replacement-exact-save', 'sha256': identity.sha(save), 'state': second})
+                if selected_rules:
+                    click('new-game'); start(use_rules=False); classic = wizard()
+                    assert not classic['rules']['custom'] and classic['rules']['id'] == 'classic-mge-5.4.0f'
+                    checks.append({'name': 'fresh-default-after-custom', 'state': classic})
             build = json.loads(Path(str(observation) + '.identity.json').read_text()); compiled = validate(build, desktop_automation=args.record_replay)
             driver.close_window(window)
             assert process.wait(timeout=10) == 0
@@ -229,16 +255,18 @@ def main():
                 (root / 'storage').rename(root / 'original-storage')
                 content_directory.rename(root / 'original-content')
                 if selected_map: selected_map.rename(root / 'original-map.MP')
-                replayed = root / 'replayed.SAV'
+                if selected_rules: selected_rules.parent.rename(root / 'original-rules')
+                replayed = root / ('replayed' + extension)
                 subprocess.run([*args.adapter, '--replay', str(retained), '--output', str(replayed)], check=True, stdout=log, stderr=subprocess.STDOUT, timeout=120)
                 assert replayed.read_bytes() == initial, 'Setup replay differs from native saved game'
                 assert not (root / 'storage').exists() and not content_directory.exists() and (not selected_map or not selected_map.exists())
+                assert not selected_rules or not selected_rules.exists()
                 checks.append({'name': 'setup-input-replay-save-equality', 'capsuleSha256': identity.sha(retained), 'saveSha256': identity.sha(replayed)})
-            if any(identity.sha(Path(path)) != digest for path, digest in {**artifacts, **content, **map_input}.items()) or any(
+            if any(identity.sha(Path(path)) != digest for path, digest in {**artifacts, **content, **map_input, **rule_inputs}.items()) or any(
                     identity.sha(identity.ROOT / path) != digest for path, digest in reporting.items()):
                 raise RuntimeError('Inputs changed during native run')
             args.output.write_text(json.dumps({'format': 'openciv2-setup-desktop/1', 'acceleration': args.acceleration, 'newMapPattern': args.new_map_pattern, 'randomParameters': args.random,
-                'checks': checks, 'identity': build, 'compiledSources': compiled, 'contentInputs': content, 'mapInputs': map_input,
+                'checks': checks, 'identity': build, 'compiledSources': compiled, 'contentInputs': content, 'mapInputs': map_input, 'ruleInputs': rule_inputs,
                 'command': command, 'reportingSources': reporting, 'invokedArtifacts': artifacts}, indent=2) + '\n')
             print(f'{len(checks)} graphical setup checks passed (acceleration {args.acceleration}).')
         finally:

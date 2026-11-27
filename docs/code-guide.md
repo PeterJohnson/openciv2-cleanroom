@@ -390,7 +390,11 @@ to the UI lane. `SeamApp.SinglePlayer` pauses the old game while setup is visibl
 and disposes it only after a successful replacement. World-entry cancellation is
 checked before generation and between bounded initialization/acceleration polls.
 `Desktop/LoadedGame` selects scenario/home classic resources and the same media
-adapter. A loaded candidate transfers to the UI lane for private load decisions;
+adapter. `DesktopRuleSelection` freezes explicitly selected gameplay sources;
+generated/loaded owners receive that bundle before initialization. `.oc2save`
+loading uses the saved source archive and rejects a conflicting selection. Replay
+profiles `/2` capture all declared rule sources and their backing identities.
+A loaded candidate transfers to the UI lane for private load decisions;
 the old game remains paused until `Ready`. Cancellation or failure disposes only
 the candidate and returns to the setup/load screen.
 `App/SinglePlayerDesktopPresentation` binds actual semantic

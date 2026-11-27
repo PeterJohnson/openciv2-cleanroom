@@ -326,6 +326,11 @@ internal sealed class SinglePlayerView : UserControl
         status.Text = play is null ? "Preparing game…" : $"{play.RulerTitle} {play.Ruler} · {play.Civilization}\n" +
             $"Turn {play.Turn} · {Math.Abs(play.Year)} {(play.Year < 0 ? "BC" : "AD")} · {play.Gold} gold · {play.Government.Name}\n" +
             $"Research: {play.Research.Name ?? "None"} ({play.Research.Progress}/{play.Research.Cost})";
+        if (owner.Game.RuleIdentity.CustomMode)
+        {
+            status.Text += "\nCustom rules: " + owner.Game.RuleIdentity.BundleId;
+        }
+
         selection.Text = $"Selected tile: {presentation.Cursor.X}, {presentation.Cursor.Y}" +
             (unit is { } selected && play?.Units.FirstOrDefault(value => value.Unit.Slot == selected.Slot && value.Unit.Token == selected.Token) is { } info
                 ? $"\n{info.Name}: {info.HitPoints}/{info.MaximumHitPoints} hit points, {info.MovesLeft} movement remaining" : "");
@@ -361,6 +366,14 @@ internal sealed class SinglePlayerView : UserControl
     {
         kind = "generated-single-player",
         ready = owner.Game.Ready,
+        rules = new
+        {
+            custom = owner.Game.RuleIdentity.CustomMode,
+            id = owner.Game.RuleIdentity.BundleId,
+            revision = owner.Game.RuleIdentity.Revision,
+            gameplay = owner.Game.RuleIdentity.GameplaySha256,
+            behavior = owner.Game.RuleIdentity.BehaviorSha256
+        },
         automation = automation?.State,
         play = panel.View.SinglePlayer,
         cities = panel.View.Cities,

@@ -1,0 +1,57 @@
+"""Owned rule fixtures for native tests; only declared data sources are copied."""
+import hashlib
+import json
+from pathlib import Path
+import struct
+
+
+def create_pilot(target):
+    """Author a complete v2 selection fixture from repository data, not game observations."""
+    source = Path(__file__).resolve().parents[2] / 'data/gameplay/classic-mge-5.4.0f'
+    manifest, _ = snapshot_bundle(source / 'gameplay.json', target)
+    document = json.loads(manifest.read_bytes())
+    behavior = json.loads((source / 'behaviors.json').read_bytes())
+    behavior['requirements']['terrain.fortress.technology'] = {'knowsAdvance': 'advance.radio'}
+    encoded = (json.dumps(behavior, indent=2) + '\n').encode()
+    (target / 'behaviors.json').write_bytes(encoded)
+    document.update(format='openciv2-gameplay/2', id='m4a-desktop-pilot', mode='custom',
+                    behaviors={'path': 'behaviors.json', 'sha256': hashlib.sha256(encoded).hexdigest()}, hooks=[])
+    document['provenance']['notes'] = ['Authored ordinary-game rule selection fixture; no original-game observation claim.']
+    manifest.write_text(json.dumps(document, indent=2) + '\n')
+    return manifest
+
+
+def snapshot_bundle(source, target):
+    source = Path(source).resolve(); root = source.parent
+    manifest = source.read_bytes(); document = json.loads(manifest)
+    paths = [value['path'] for value in document['components'].values()]
+    if 'behaviors' in document: paths.append(document['behaviors']['path'])
+    if document.get('hooks'): raise ValueError('This data-only fixture driver does not admit hooks')
+    inputs = {str(source): hashlib.sha256(manifest).hexdigest()}
+    target.mkdir()
+    (target / 'gameplay.json').write_bytes(manifest)
+    for path in paths:
+        selected = (root / path).resolve()
+        if root not in selected.parents or Path(path).is_absolute() or '..' in Path(path).parts:
+            raise ValueError('Rule fixture source leaves its selected directory')
+        data = selected.read_bytes()
+        inputs[str(selected)] = hashlib.sha256(data).hexdigest()
+        output = target / path; output.parent.mkdir(parents=True, exist_ok=True); output.write_bytes(data)
+    return target / 'gameplay.json', inputs
+
+
+def continuation_identity(data):
+    """Read the declared identity from an already-produced capsule, checking its envelope."""
+    if data[:8] != b'OC2RULE1' or hashlib.sha256(data[:-32]).digest() != data[-32:]:
+        raise ValueError('Invalid generated rule capsule')
+    length, = struct.unpack_from('<i', data, 8)
+    if not 0 < length <= 65536 or 12 + length > len(data) - 32:
+        raise ValueError('Invalid generated rule identity length')
+    return json.loads(data[12:12 + length])
+
+
+if __name__ == '__main__':
+    import argparse
+    parser = argparse.ArgumentParser(description='Create an authored custom rule selection fixture in a new directory.')
+    parser.add_argument('directory', type=Path)
+    print(create_pilot(parser.parse_args().directory))

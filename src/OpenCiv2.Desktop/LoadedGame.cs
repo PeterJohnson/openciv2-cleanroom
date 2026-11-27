@@ -17,7 +17,7 @@ internal static class LoadedGame
 {
     public static SinglePlayerDesktopGame Start(string contentDirectory, string selectedPath, string saveDirectory,
         ulong seed, SinglePlayerDesktopPresentation presentation, CancellationToken cancellation,
-        DesktopGameStorage? suppliedStorage = null, bool ordinaryReplay = false)
+        DesktopGameStorage? suppliedStorage = null, bool ordinaryReplay = false, GameplayBundle? selectedRules = null)
     {
         cancellation.ThrowIfCancellationRequested();
         var data = new ClassicStorage(contentDirectory);
@@ -29,7 +29,9 @@ internal static class LoadedGame
         var text = new TextFiles(new ClassicTextFiles(data).Open);
         ClassicFileState? files = null;
         ClassicReader Reader() => new(workspace, files!.Text, text, TextCase.Ascii);
-        var values = GameplayContent.Builtin.Values;
+        byte[]? capsule = DesktopRuleSelection.IsContinuation(selectedPath) ? DesktopRuleSelection.ReadContinuation(selectedPath) : null;
+        var bundle = capsule is null ? selectedRules ?? GameplayContent.Builtin : DesktopRuleSelection.SelectContinuation(capsule, selectedRules);
+        var values = bundle.Values;
         ClassicGameMedia? media = null;
         SinglePlayerGame? game = null;
         try
@@ -66,16 +68,21 @@ internal static class LoadedGame
                     "Food", " (Spy)", selected.GameStem);
             }, new(new(false), 0, 0, "", "Diplomat", ""), new DeferredRansom(Reader), presentation.Create,
                 new ClassicPreferenceWriter(storage.Files), new(storage.Files),
-                new(storage.Working, new(storage.Files, storage.Rename, storage.ChangeDirectory, () => "Auto")));
-            var loaded = SinglePlayerGame.LoadClassic(GeneratedGameOptions.NextRuntime(), new(seed, seed ^ 0x9e3779b97f4a7c15UL),
-                PreferenceFiles.Capture(preferences), ClassicStorage.ClassicPath(selectedPath), services);
+                new(storage.Working, new(storage.Files, storage.Rename, storage.ChangeDirectory, () => "Auto")))
+            { Bundle = bundle };
+            var identity = GeneratedGameOptions.NextRuntime();
+            var seeds = new Seeds(seed, seed ^ 0x9e3779b97f4a7c15UL);
+            var loaded = capsule is null
+                ? SinglePlayerGame.LoadClassic(identity, seeds, PreferenceFiles.Capture(preferences), ClassicStorage.ClassicPath(selectedPath), services)
+                : SinglePlayerGame.LoadContinuation(identity, seeds, PreferenceFiles.Capture(preferences), ClassicStorage.ClassicPath(selectedPath), capsule, services);
             game = loaded.Game;
             if (game is null)
             { throw new InvalidDataException("Classic save could not be read: " + loaded.Status); }
             cancellation.ThrowIfCancellationRequested();
-            string path = Path.Combine(storage.Working, "Loaded.SAV");
+            string path = Path.Combine(storage.Working, bundle.CustomMode || capsule is not null ? "Loaded.oc2save" : "Loaded.SAV");
             var candidate = game;
-            return new(candidate, () => candidate.SaveClassic(path, storage.Files), path, presentation, () => media?.Dispose());
+            return new(candidate, () => bundle.CustomMode || capsule is not null ? candidate.SaveContinuation(path, storage.Files)
+                : candidate.SaveClassic(path, storage.Files), path, presentation, () => media?.Dispose());
         }
         catch { game?.Dispose(); media?.Dispose(); throw; }
     }

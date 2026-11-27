@@ -189,8 +189,9 @@ def main():
         reject('document-length', b'OC2CAPS1' + struct.pack('<i', -1) + hashlib.sha256(b'OC2CAPS1' + struct.pack('<i', -1)).digest(), 'document exceeds')
         def profile(manifest):
             value, end = text(manifest, 0)
-            assert value in ('desktop-generated/1', 'desktop-loaded/1', 'desktop-setup/1')
-            manifest[end - 2] = ord('2')
+            assert value in ('desktop-generated/1', 'desktop-loaded/1', 'desktop-setup/1',
+                             'desktop-generated/2', 'desktop-loaded/2', 'desktop-setup/2')
+            manifest[end - 2] = ord('9')
         def engine(manifest):
             _, end = text(manifest, 0)
             manifest[end] ^= 1
@@ -248,7 +249,13 @@ def main():
             entries = [(key, len(value), hashlib.sha256(value).digest()) for key, value in sorted(updated.items())]
             changed = rebind(original, lambda m: replace_resources(m, entries))
             reject(name, capsule(changed, b''.join(value for _, value in sorted(updated.items()))), message)
-        if text(manifest, 0)[0] == 'desktop-setup/1':
+        if 'gameplay/manifest' in blobs:
+            changed_blob('missing-gameplay-manifest', 'gameplay/manifest', None, 'missing captured gameplay manifest')
+            changed_blob('invalid-gameplay-manifest', 'gameplay/manifest', b'{}', ('format', 'required'))
+            source = next(key for key in blobs if key.startswith('gameplay/') and key != 'gameplay/manifest')
+            changed_blob('missing-gameplay-source', source, None, 'missing captured gameplay source')
+            changed_blob('changed-gameplay-source', source, b'{}', ('hash', 'sha256'))
+        if text(manifest, 0)[0] in ('desktop-setup/1', 'desktop-setup/2'):
             transcript = blobs['setup/choices']
             changed_blob('missing-transcript', 'setup/choices', None, 'missing setup')
             changed_blob('empty-transcript', 'setup/choices', b'OC2SETU1' + struct.pack('<i', 0), 'missing setup replay input')
@@ -308,7 +315,7 @@ def main():
             assert field_case and check_case, 'Fixture must include real text and checkbox answers'
             if 'map/source' in blobs:
                 changed_blob('malformed-selected-map', 'map/source', b'not a classic map', 'selected classic map')
-        if text(manifest, 0)[0] == 'desktop-loaded/1':
+        if text(manifest, 0)[0] in ('desktop-loaded/1', 'desktop-loaded/2'):
             for name, target, value, message in [
                 ('load-name-traversal', 'load-name', '../escape.SAV', 'ordinary .SAV'),
                 ('load-scenario-name', 'load-name', 'scenario.SCN', 'ordinary .SAV'),
@@ -320,7 +327,7 @@ def main():
             def changed_source(name, value, message):
                 changed_blob(name, 'save/source', value, message)
             changed_source('missing-selected-save', None, 'missing selected')
-            changed_source('malformed-selected-save', b'not a classic save', 'could not be read')
+            changed_source('malformed-selected-save', b'not a classic save', ('could not be read', 'unsupported rule continuation'))
             if args.scenario_save:
                 changed_source('scenario-selected-save', args.scenario_save.read_bytes(), 'without scenario events')
         oversized = root / 'oversized.oc2replay'

@@ -263,6 +263,26 @@ external I/O failure timelines are not yet captured by this profile. The existin
 Alder Valley replay format remains separate.
 
 
+## Desktop explicit rule profiles
+
+`desktop-generated/2`, `desktop-loaded/2` and `desktop-setup/2` extend their `/1`
+profiles with an explicit frozen gameplay selection. They use the same capsule
+budgets and engine checks. Required `gameplay/manifest` contains exact manifest
+bytes. Every declared component/behavior path maps to `gameplay/HASH`, where HASH
+is lowercase SHA-256 of the strict UTF-8 relative path. The matching text parameter
+`gameplay-source/HASH` retains that source's original backing identity as metadata.
+Only manifest-declared sources are admitted; unused resources/parameters, missing
+sources, changed inner hashes and unsupported hooks reject without fallback.
+
+The selected sources bind before the real generated/loaded owner starts. A loaded
+`.oc2save` supplies its captured bundle; an external selection must agree with it.
+The `/1` loaded profile cannot admit a rule continuation. Initial storage capture
+also permits root-level `.oc2save` leaves for autosave rotation. Replay reads only
+captured bytes and never accesses original source paths. Custom final output is a
+rule continuation; use an `.oc2save` output filename. Classic output remains `.SAV`.
+These profiles preserve the ordinary scenario/event exclusions and fresh load-seed
+semantics of the [rule continuation format](content/rule-continuation-format.md).
+
 ## Desktop ordinary loaded-save profile
 
 `desktop-loaded/1` uses the same `OC2CAPS1` capsule, document, identity checks,

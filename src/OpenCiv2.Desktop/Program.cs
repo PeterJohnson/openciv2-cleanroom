@@ -33,6 +33,7 @@ public static class DesktopHost
             string? selectedSave = null;
             string? gameMode = null;
             string? classicContent = null;
+            string? gameplayPath = null;
             var generated = new GeneratedGameOptions(unchecked((ulong)DateTime.UtcNow.Ticks));
             bool generatedOptions = false;
             string? assets = null,
@@ -80,6 +81,10 @@ public static class DesktopHost
                         break;
                     case "--classic-content" when classicContent is null:
                         classicContent = args[i + 1];
+                        break;
+                    case "--gameplay" when gameplayPath is null:
+                        gameplayPath = args[i + 1];
+                        ArgumentException.ThrowIfNullOrWhiteSpace(gameplayPath);
                         break;
                     case "--load-save" when selectedSave is null:
                         selectedSave = args[i + 1];
@@ -168,6 +173,7 @@ public static class DesktopHost
 
             if (gameMode is not null && showcase is not null || (generatedGame || loadedGame) != (classicContent is not null)
                 || loadedGame != (selectedSave is not null) || seedOption && !generatedGame && !loadedGame
+                || gameplayPath is not null && !generatedGame && !loadedGame
                 || generatedOptions && !generatedGame || !localGame && replay is not null
                 || singlePlayerReplay is not null && !generatedGame && !loadedGame && gameMode != "new"
                 || size is not null && showcase is null || coldView is not null &&
@@ -219,6 +225,7 @@ public static class DesktopHost
 
             if (generatedGame)
             {
+                generated = generated with { SelectedRules = DesktopRuleSelection.Load(gameplayPath) };
                 generated.Validate();
                 string dataDirectory = Path.GetFullPath(classicContent!);
                 string saveDirectory = Path.GetFullPath(storageDirectory ?? Path.Combine(
@@ -230,13 +237,14 @@ public static class DesktopHost
 
             if (loadedGame)
             {
+                var selectedRules = DesktopRuleSelection.Load(gameplayPath);
                 string dataDirectory = Path.GetFullPath(classicContent!);
                 string path = Path.GetFullPath(selectedSave!);
                 string saveDirectory = Path.GetFullPath(storageDirectory ?? Path.Combine(
                     Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "OpenCiv2", "storage"));
                 SeamApp.ConfigureSinglePlayer(presentation => singlePlayerReplay is null
-                    ? LoadedGame.Start(dataDirectory, path, saveDirectory, generated.Seed, presentation, CancellationToken.None)
-                    : singlePlayerReplay.StartLoaded(dataDirectory, path, saveDirectory, generated.Seed, presentation));
+                    ? LoadedGame.Start(dataDirectory, path, saveDirectory, generated.Seed, presentation, CancellationToken.None, selectedRules: selectedRules)
+                    : singlePlayerReplay.StartLoaded(dataDirectory, path, saveDirectory, generated.Seed, presentation, selectedRules));
             }
 
             if (!localGame && showcase is null && gameMode != "riverbend")
@@ -251,10 +259,10 @@ public static class DesktopHost
                     if (request.LoadPath is { } path)
                     {
                         return LoadedGame.Start(Path.GetFullPath(request.Directory), Path.GetFullPath(path), saveDirectory,
-                        request.Seed, presentation, cancellation);
+                        request.Seed, presentation, cancellation, selectedRules: DesktopRuleSelection.Load(request.GameplayPath));
                     }
                     var choices = new GeneratedGameSetup(ask, cancellation);
-                    return new GeneratedGameOptions(request.Seed).Start(Path.GetFullPath(request.Directory), saveDirectory,
+                    return new GeneratedGameOptions(request.Seed) { SelectedRules = DesktopRuleSelection.Load(request.GameplayPath) }.Start(Path.GetFullPath(request.Directory), saveDirectory,
                         presentation, choices, choices, choices.Parameter,
                         request.MapPath is not null ? NewWorldChoice.Premade : request.Customize ? NewWorldChoice.Customize : NewWorldChoice.Random,
                         choices.Introduce, cancellation, request.MapPath is { } map ? Path.GetFullPath(map) : null, choices.MapChoices);
@@ -327,5 +335,5 @@ public static class DesktopHost
 
     private static ArgumentException Usage() =>
         new(
-            "Usage: OpenCiv2.Desktop [--assets ROOT --fonts ROOT] [--map-art ROOT] [--scenario-art ROOT] [--installation-art ROOT] [--game new|riverbend|alder-valley|generated|loaded] [--load-save PATH] [--classic-content ROOT --seed N --world-size 0..2 --difficulty 0..5 --opponents 2..6 --barbarians 0..3 --tribe 0..20 --leader NAME --topology flat|cylindrical] [--showcase CASE [--window WIDTHxHEIGHT]] [--observe PATH] [--cold-view full|half|overview] [--map-renderer cpu|gpu] [--map-gpu-cache-mib 128..1024] [--renderer-settings PATH] [--storage-directory PATH]");
+            "Usage: OpenCiv2.Desktop [--assets ROOT --fonts ROOT] [--map-art ROOT] [--scenario-art ROOT] [--installation-art ROOT] [--game new|riverbend|alder-valley|generated|loaded] [--load-save PATH] [--gameplay PATH] [--classic-content ROOT --seed N --world-size 0..2 --difficulty 0..5 --opponents 2..6 --barbarians 0..3 --tribe 0..20 --leader NAME --topology flat|cylindrical] [--showcase CASE [--window WIDTHxHEIGHT]] [--observe PATH] [--cold-view full|half|overview] [--map-renderer cpu|gpu] [--map-gpu-cache-mib 128..1024] [--renderer-settings PATH] [--storage-directory PATH]");
 }

@@ -9,13 +9,13 @@ No milestone exit gate is satisfied merely by defining types or passing leaf tes
 
 | Slice | Current evidence | Required work still open |
 | --- | --- | --- |
-| M4a-01 definitions/binding | Complete classic behavior data, strict versioned loading and ID binding, ordered evaluator, rejection values and provenance; generated/loaded binding; exact-source custom save capsules with installed-rule checks, autosave rotation and replay identity | Desktop selection UI/resource capture, explicit hook descriptors/provider identity and full continuation qualification |
+| M4a-01 definitions/binding | Complete classic behavior data, strict versioned loading and ID binding, ordered evaluator, rejection values and provenance; generated/loaded binding; exact-source custom save capsules with installed-rule checks, autosave rotation and replay identity; desktop selection UI and captured replay sources | Explicit hook descriptors/provider identity and full continuation qualification with migrated mechanics/hooks |
 | M4a-02 requirements | Data records preserve W04 and C06 policy distinctions; evaluator exercises live facts and short-circuit reads | Migrate player/menu, direct/queued completion and corresponding AI consumers; configured messages and notices; real custom caller integrations |
 | M4a-03 modifiers | Named operands cover the declared building-content, upkeep and naval families; direct/installed/disabled-walk references remain distinct | Migrate significant reads/writes/arithmetic in each city/unit/AI owner and test custom full turns and failure prefixes |
 | M4a-04 pure Lua | No executable hooks admitted yet; reached custom hooks must never silently fall back | Predicate/numeric pilot, owned inputs, stateless isolation, deterministic errors/replay, measured baseline/data/Lua workloads and selected resource budgets; adapter qualification |
 
-The initial content API is documented in [rule-behaviors-format](content/rule-behaviors-format.md).
-It is an implementation foundation, not a custom desktop launch profile. No custom
+The content API is documented in [rule-behaviors-format](content/rule-behaviors-format.md).
+Desktop selection now captures custom definitions; mechanic migration remains open. No custom
 rule is silently installed into an existing M4 game. Existing M4 closeout evidence
 retains its original scope.
 
@@ -115,3 +115,39 @@ The native replay rejection/output driver passes 20 checks. This desktop run use
 the existing classic profile; custom desktop selection/resource capture and its
 native acceptance remain the next join. The format-5 custom save/replay evidence
 above is through actual portable owners. Mechanic/AI migrations and Lua remain open.
+
+## Desktop selection and captured replay
+
+The ordinary setup screen and generated/loaded command-line paths accept an
+explicit gameplay manifest. The native mount freezes only declared sources;
+custom games display their bundle ID and save `.oc2save` continuations. Loading a
+continuation uses its saved bundle and rejects a conflicting external selection.
+Desktop replay profiles `/2` capture the manifest, components/behaviors and source
+identities. Replay verifies the closed resource set and reconstructs from captured
+bytes, including exact custom saves, with original input directories unavailable.
+This joins the existing Session rules and capsule operations to the real desktop.
+
+`python3 tools/dotnet/rule_inputs.py NEW_DIRECTORY` creates the authored selection
+fixture from repository data (custom ID and a changed Fortress requirement). Pass
+its `gameplay.json` to either native runner's `--gameplay`. The selected behavior
+is bound and retained here; its gameplay gate is not yet migrated, so these
+receipts establish selection/persistence rather than the custom mechanic's effect.
+
+Root and optional desktop builds pass with zero warnings/errors, along with both
+required format and verify-no-changes runs. The native receipt
+`build/test-results/m4a-selection-native.json` passes 2,094 groups and verifies
+1,050 compiled inputs (SHA-256
+`4ae759d1baf2b194d2df0234231526f2fe4f20a1e36eb6ba1e50d55c4c6cb5ea`).
+xUnit passes 2,129 tests with two existing skips. Schema (29), gameplay-data (20),
+behavior-ledger (3), identity (8), and coverage-validator (3) tests pass.
+
+Native receipts `m4a-selection-preset.json`, `m4a-selection-load.json` and
+`m4a-selection-setup.json` under `build/test-results/` pass 9, 8 and 9 checks,
+respectively. Preset and loaded runs each traverse two human/AI rounds; all three
+replay to exactly matching custom save bytes after original inputs are removed.
+Launcher rejection/output checks pass 24 preset, 31 loaded and 39 setup cases,
+including missing/changed rule sources and malformed captured saves/transcripts.
+`m4a-selection-isolation.json` passes 11 graphical checks in the regular desktop
+build without scripting: failed rule candidates and cancellations preserve the
+active game, a fresh custom replacement reproduces its save, and a subsequent
+default game restores the classic bundle. Browser delivery remains deferred.

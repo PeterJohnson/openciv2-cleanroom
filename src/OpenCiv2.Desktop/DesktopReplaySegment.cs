@@ -8,6 +8,7 @@ using OpenCiv2.Base;
 using OpenCiv2.Contracts;
 using OpenCiv2.Core;
 using OpenCiv2.Formats;
+using OpenCiv2.Formats.Content;
 using OpenCiv2.IO;
 using OpenCiv2.IO.Native;
 using OpenCiv2.Session;
@@ -18,6 +19,7 @@ internal sealed class DesktopReplaySegment(string scriptSha256) : IDisposable
 {
     public const int MaximumBytes = 144 * 1024 * 1024;
     private const string GeneratedProfile = "desktop-generated/1", LoadedProfile = "desktop-loaded/1", SetupProfile = "desktop-setup/1";
+    private const string GeneratedRulesProfile = "desktop-generated/2", LoadedRulesProfile = "desktop-loaded/2", SetupRulesProfile = "desktop-setup/2";
     private const int MaximumInputBytes = 64 * 1024 * 1024;
     private static readonly string[] ContentNames = ["RULES.TXT", "LABELS.TXT", "CITY.TXT", "CITYPREF.TXT", "GAME.TXT"];
     private readonly Dictionary<string, byte[]> inputs = new(StringComparer.Ordinal);
@@ -32,6 +34,7 @@ internal sealed class DesktopReplaySegment(string scriptSha256) : IDisposable
     {
         options.Validate();
         var (storage, parameters) = Initialize(contentDirectory, saveDirectory, options.Seed);
+        AddRuleSources(options.SelectedRules, parameters);
         parameters.AddRange([
             new("size", new CommandValue.Integer(options.Size)), new("difficulty", new CommandValue.Integer(options.Difficulty)),
             new("opponents", new CommandValue.Integer(options.Opponents)), new("barbarians", new CommandValue.Integer(options.Barbarians)),
@@ -39,17 +42,18 @@ internal sealed class DesktopReplaySegment(string scriptSha256) : IDisposable
         if (options.Leader is { } leader)
         { parameters.Add(new("leader", new CommandValue.Text(leader))); }
         temporary = MaterializeContent(inputs);
-        return Attach(options.Start(temporary, storage.Root, presentation, storage.Ports), GeneratedProfile, parameters, storage);
+        return Attach(options.Start(temporary, storage.Root, presentation, storage.Ports),
+            options.SelectedRules is null ? GeneratedProfile : GeneratedRulesProfile, parameters, storage);
     }
 
     internal SinglePlayerDesktopGame StartLoaded(string contentDirectory, string selectedPath, string saveDirectory,
-        ulong seed, SinglePlayerDesktopPresentation presentation)
+        ulong seed, SinglePlayerDesktopPresentation presentation, GameplayBundle? selectedRules = null)
     {
         // F06's alternative selection tests the whole path for .SCN, even with a .SAV leaf.
         // Scenario alternatives and event/media inputs need a separate complete profile.
         string name = Path.GetFileName(selectedPath);
         LoadName(name);
-        if (selectedPath.Contains(".SCN", StringComparison.OrdinalIgnoreCase))
+        if (!DesktopRuleSelection.IsContinuation(selectedPath) && selectedPath.Contains(".SCN", StringComparison.OrdinalIgnoreCase))
         { throw new ArgumentException("Loaded replay does not capture scenario-alternative selection."); }
         var home = new ClassicStorage(contentDirectory);
         var source = new ClassicStorage(Path.GetDirectoryName(Path.GetFullPath(selectedPath))!);
@@ -64,12 +68,19 @@ internal sealed class DesktopReplaySegment(string scriptSha256) : IDisposable
         using (var stream = source.OpenReadStream(source.Working, name, out _)
             ?? throw new IOException("Could not snapshot the selected replay save."))
         { AddInput("save/source", Read(stream, ReplayGameStorage.MaximumFileBytes)); }
+        if (DesktopRuleSelection.IsContinuation(selectedPath))
+        {
+            selectedRules = DesktopRuleSelection.SelectContinuation(inputs["save/source"], selectedRules);
+        }
+
+        AddRuleSources(selectedRules, parameters);
         parameters.Add(new("load-name", new CommandValue.Text(name)));
         parameters.Add(new("load-location", new CommandValue.Text(location)));
         var materialized = MaterializeLoaded(inputs, location, name);
         temporary = materialized.Root;
         return Attach(LoadedGame.Start(materialized.Home, materialized.Selected, storage.Root, seed, presentation,
-            CancellationToken.None, storage.Ports, ordinaryReplay: true), LoadedProfile, parameters, storage);
+            CancellationToken.None, storage.Ports, ordinaryReplay: true, selectedRules: selectedRules),
+            selectedRules is null ? LoadedProfile : LoadedRulesProfile, parameters, storage);
     }
 
     internal SinglePlayerDesktopGame? StartSetup(NewGameRequest request, string saveDirectory,
@@ -86,12 +97,14 @@ internal sealed class DesktopReplaySegment(string scriptSha256) : IDisposable
         try
         {
             cancellation.ThrowIfCancellationRequested();
+            var selectedRules = DesktopRuleSelection.Load(request.GameplayPath);
             if (request.LoadPath is { } load)
             {
-                owner = StartLoaded(Path.GetFullPath(request.Directory), Path.GetFullPath(load), saveDirectory, request.Seed, presentation);
+                owner = StartLoaded(Path.GetFullPath(request.Directory), Path.GetFullPath(load), saveDirectory, request.Seed, presentation, selectedRules);
                 return owner;
             }
             var (storage, parameters) = Initialize(Path.GetFullPath(request.Directory), saveDirectory, request.Seed);
+            AddRuleSources(selectedRules, parameters);
             string kind = request.MapPath is not null ? "premade" : request.Customize ? "custom" : "random";
             parameters.Add(new("setup-kind", new CommandValue.Text(kind)));
             temporary = MaterializeContent(inputs);
@@ -108,7 +121,7 @@ internal sealed class DesktopReplaySegment(string scriptSha256) : IDisposable
             }
             var transcript = new DesktopSetupReplay();
             var choices = new GeneratedGameSetup(prompt => transcript.Record(prompt, ask), cancellation, transcript.RecordSeed);
-            owner = new GeneratedGameOptions(request.Seed).Start(temporary, storage.Root, presentation,
+            owner = new GeneratedGameOptions(request.Seed) { SelectedRules = selectedRules }.Start(temporary, storage.Root, presentation,
                 choices, choices, choices.Parameter, SetupChoice(kind), choices.Introduce, cancellation,
                 mapPath, choices.MapChoices, storage.Ports);
             if (owner is null)
@@ -123,7 +136,7 @@ internal sealed class DesktopReplaySegment(string scriptSha256) : IDisposable
                 owner.Disposing += () => ownerDisposed = true;
                 return owner;
             }
-            return Attach(owner, SetupProfile, parameters, storage);
+            return Attach(owner, selectedRules is null ? SetupProfile : SetupRulesProfile, parameters, storage);
         }
         catch
         {
@@ -188,6 +201,25 @@ internal sealed class DesktopReplaySegment(string scriptSha256) : IDisposable
         return (new ReplayGameStorage(native.Working, initialStorage, native), parameters);
     }
 
+    private static string RuleSourceKey(string path) => ContentIdentity.Sha256(new UTF8Encoding(false, true).GetBytes(path));
+
+    private void AddRuleSources(GameplayBundle? bundle, List<NamedValue> parameters)
+    {
+        if (bundle is null)
+        {
+            return;
+        }
+
+        var archive = bundle.Archive ?? throw new InvalidDataException("Selected rules have no captured sources");
+        AddInput("gameplay/manifest", archive.Manifest.ToArray());
+        foreach (var resource in archive.Resources)
+        {
+            string key = RuleSourceKey(resource.Path);
+            AddInput("gameplay/" + key, resource.Bytes.ToArray());
+            parameters.Add(new("gameplay-source/" + key, new CommandValue.Text(resource.Identity)));
+        }
+    }
+
     private void SnapshotText(ClassicStorage content, string prefix)
     {
         foreach (string name in ContentNames)
@@ -245,16 +277,42 @@ internal sealed class DesktopReplaySegment(string scriptSha256) : IDisposable
     public static byte[] Replay(ReadOnlySpan<byte> bytes)
     {
         var (document, inputs) = Decode(bytes);
-        string profile = document.Initialization.Profile;
-        if (profile is not (GeneratedProfile or LoadedProfile or SetupProfile) || document.Initialization.EngineSha256 != EngineIdentity(profile))
+        string declaredProfile = document.Initialization.Profile;
+        if (declaredProfile is not (GeneratedProfile or LoadedProfile or SetupProfile or GeneratedRulesProfile or LoadedRulesProfile or SetupRulesProfile)
+            || document.Initialization.EngineSha256 != EngineIdentity(declaredProfile))
         {
             throw new InvalidDataException("Replay profile or engine identity does not match this desktop build.");
         }
+        bool hasRules = declaredProfile is GeneratedRulesProfile or LoadedRulesProfile or SetupRulesProfile;
+        string profile = declaredProfile switch
+        { GeneratedRulesProfile => GeneratedProfile, LoadedRulesProfile => LoadedProfile, SetupRulesProfile => SetupProfile, _ => declaredProfile };
 
         var parameters = document.Initialization.Parameters.ToDictionary(p => p.Name, p => p.Value, StringComparer.Ordinal);
         CommandValue Take(string name) => parameters.Remove(name, out var value) ? value : throw new InvalidDataException("Missing replay parameter: " + name);
         string Text(string name) => Take(name) is CommandValue.Text text ? text.Value : throw new InvalidDataException("Invalid replay text parameter.");
         int Number(string name) => Take(name) is CommandValue.Integer number ? number.Value : throw new InvalidDataException("Invalid replay integer parameter.");
+        GameplayBundle? selectedRules = null;
+        var ruleSources = new HashSet<string>(StringComparer.Ordinal);
+        if (hasRules)
+        {
+            if (!inputs.TryGetValue("gameplay/manifest", out var manifest))
+            {
+                throw new InvalidDataException("Missing captured gameplay manifest");
+            }
+
+            ruleSources.Add("gameplay/manifest");
+            selectedRules = GameplayContent.Load(manifest, path =>
+            {
+                string key = RuleSourceKey(path), resource = "gameplay/" + key;
+                if (!inputs.TryGetValue(resource, out var data))
+                {
+                    throw new InvalidDataException("Missing captured gameplay source");
+                }
+
+                ruleSources.Add(resource);
+                return new(Text("gameplay-source/" + key), new(data));
+            });
+        }
         string seedText = Text("seed");
         if (!ulong.TryParse(seedText, NumberStyles.None, CultureInfo.InvariantCulture, out ulong seed)
             || seed.ToString(CultureInfo.InvariantCulture) != seedText)
@@ -273,7 +331,7 @@ internal sealed class DesktopReplaySegment(string scriptSha256) : IDisposable
             int size = Number("size"), difficulty = Number("difficulty"), opponents = Number("opponents"), barbarians = Number("barbarians"), tribe = Number("tribe");
             bool flat = Take("flat") is CommandValue.Boolean value ? value.Value : throw new InvalidDataException("Invalid replay topology.");
             string? leader = parameters.ContainsKey("leader") ? Text("leader") : null;
-            options = new(seed, size, difficulty, opponents, barbarians, tribe, flat, leader);
+            options = new(seed, size, difficulty, opponents, barbarians, tribe, flat, leader) { SelectedRules = selectedRules };
             options.Validate();
         }
         else if (profile == SetupProfile)
@@ -288,6 +346,11 @@ internal sealed class DesktopReplaySegment(string scriptSha256) : IDisposable
         {
             location = Text("load-location");
             loadedName = Text("load-name");
+            if (!hasRules && DesktopRuleSelection.IsContinuation(loadedName))
+            {
+                throw new InvalidDataException("Rule continuation replay requires the explicit rules profile");
+            }
+
             LoadLocation(location);
             LoadName(loadedName);
             if (!inputs.ContainsKey("save/source"))
@@ -311,7 +374,7 @@ internal sealed class DesktopReplaySegment(string scriptSha256) : IDisposable
                     throw new InvalidDataException("Duplicate replay storage leaf.");
                 }
             }
-            else if (!ContentNames.Any(leaf => resource == "content/" + leaf)
+            else if (!ruleSources.Contains(resource) && !ContentNames.Any(leaf => resource == "content/" + leaf)
                 && !(profile == LoadedProfile && (resource == "save/source" || location != "home" && ContentNames.Any(leaf => resource == "scenario/" + leaf)))
                 && !(profile == SetupProfile && (resource == "setup/choices" || setupKind == "premade" && resource == "map/source")))
             {
@@ -338,23 +401,26 @@ internal sealed class DesktopReplaySegment(string scriptSha256) : IDisposable
                 }
                 var transcript = setup ?? throw new InvalidDataException("Missing setup replay transcript.");
                 var choices = new GeneratedGameSetup(transcript.Reply, CancellationToken.None, transcript.Seed);
-                return new GeneratedGameOptions(seed).Start(temporary, root, new(), choices, choices, choices.Parameter,
+                return new GeneratedGameOptions(seed) { SelectedRules = selectedRules }.Start(temporary, root, new(), choices, choices, choices.Parameter,
                     SetupChoice(setupKind!), choices.Introduce, mapPath: map, mapChoices: choices.MapChoices, suppliedStorage: storage.Ports)
                     ?? throw new InvalidDataException("Replay setup was cancelled.");
             }
             using var owner = profile == GeneratedProfile ? options!.Start(temporary, root, new(), storage.Ports)
                 : profile == SetupProfile ? Setup()
-                : LoadedGame.Start(materialized.Home, materialized.Selected, root, seed, new(), CancellationToken.None, storage.Ports, ordinaryReplay: true);
+                : LoadedGame.Start(materialized.Home, materialized.Selected, root, seed, new(), CancellationToken.None,
+                    storage.Ports, ordinaryReplay: true, selectedRules: selectedRules);
             setup?.Complete();
             SinglePlayerReplay.Run(document.Tape, owner.Game, SinglePlayerReplayCodec.InitializationSha256(document.Initialization),
                 _ => storage, owner.ReplayViewHost);
             var export = new ReplayGameStorage(root, new Dictionary<string, byte[]>());
-            if (!storage.Valid || owner.Game.SaveClassic("Replay.SAV", export) != CoreSaveStatus.Success || !export.Valid)
+            bool continuation = DesktopRuleSelection.IsContinuation(owner.SavePath);
+            string output = continuation ? "Replay.oc2save" : "Replay.SAV";
+            if (!storage.Valid || (continuation ? owner.Game.SaveContinuation(output, export) : owner.Game.SaveClassic(output, export)) != CoreSaveStatus.Success || !export.Valid)
             {
                 throw new InvalidDataException("Replay output could not be produced within its storage bounds.");
             }
 
-            return export.Get("Replay.SAV");
+            return export.Get(output);
         }
         finally { Directory.Delete(temporary, recursive: true); }
     }
@@ -362,8 +428,9 @@ internal sealed class DesktopReplaySegment(string scriptSha256) : IDisposable
     private static void LoadName(string name)
     {
         if (name.Length is < 1 or > 255 || name.IndexOfAny(['/', '\\', ':', '\0']) >= 0
-            || !ClassicStorage.PathEqual(Path.GetExtension(name), ".SAV") || name.Contains(".SCN", StringComparison.OrdinalIgnoreCase))
-        { throw new InvalidDataException("Loaded replay requires an ordinary .SAV filename."); }
+            || !(ClassicStorage.PathEqual(Path.GetExtension(name), ".SAV") || DesktopRuleSelection.IsContinuation(name))
+            || !DesktopRuleSelection.IsContinuation(name) && name.Contains(".SCN", StringComparison.OrdinalIgnoreCase))
+        { throw new InvalidDataException("Loaded replay requires an ordinary .SAV or .oc2save filename."); }
     }
 
     private static void LoadLocation(string location)

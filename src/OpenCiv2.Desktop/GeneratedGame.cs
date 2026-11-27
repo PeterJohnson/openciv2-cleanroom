@@ -18,6 +18,7 @@ internal sealed record GeneratedGameOptions(ulong Seed, int Size = 1, int Diffic
     int Opponents = 6, int Barbarians = 2, int Tribe = 0, bool Flat = false, string? Leader = null)
     : IWorldSizeInteraction, IPlayerSetupInteraction
 {
+    public GameplayBundle? SelectedRules { get; init; }
     private static long nextRuntime;
     internal static RuntimeId NextRuntime() => new(checked((ulong)Interlocked.Increment(ref nextRuntime)));
     public void Validate()
@@ -69,7 +70,8 @@ internal sealed record GeneratedGameOptions(ulong Seed, int Size = 1, int Diffic
             var labels = ClassicLabels.Load(reader, directories);
             content = new(new RuleLoader(reader, TextCase.Ascii).Load("RULES"), labels);
         }
-        var values = GameplayContent.Builtin.Values;
+        var bundle = SelectedRules ?? GameplayContent.Builtin;
+        var values = bundle.Values;
         var preferences = new ClassicPreferenceWriter(storage.Files);
         OpenCiv2.Core.City.NameCatalog names;
         using (var reader = Reader())
@@ -88,13 +90,15 @@ internal sealed record GeneratedGameOptions(ulong Seed, int Size = 1, int Diffic
                 new ClassicGameplayContent(workspace, directories, text, TextCase.Ascii).Load(runtime.Process.Rules,
                     new(), starts, values, mapSource?.MapBytes ?? new(runtime.World.Map), media, lines => lines, "Food", " (Spy)"),
                 new(new(false), 0, 0, "", "Diplomat", ""), new ClassicRansomText(Reader()), presentation.Create,
-                new(storage.Files), new(storage.Working, new(storage.Files, storage.Rename, storage.ChangeDirectory, () => "Auto")));
+                new(storage.Files), new(storage.Working, new(storage.Files, storage.Rename, storage.ChangeDirectory, () => "Auto")))
+            { Bundle = bundle };
             var game = SinglePlayerGame.StartNew(NextRuntime(), new(Seed, Seed ^ 0x9e3779b97f4a7c15UL),
                 PreferenceFiles.Capture(preferenceState), choice, services);
             if (game is null)
             { media.Dispose(); return null; }
-            string path = Path.Combine(storage.Working, "Generated.SAV");
-            return new(game, () => game.SaveClassic(path, storage.Files), path, presentation, media.Dispose);
+            string path = Path.Combine(storage.Working, bundle.CustomMode ? "Generated.oc2save" : "Generated.SAV");
+            return new(game, () => bundle.CustomMode ? game.SaveContinuation(path, storage.Files) : game.SaveClassic(path, storage.Files),
+                path, presentation, media.Dispose);
         }
         catch { media.Dispose(); throw; }
     }
