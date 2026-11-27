@@ -8014,6 +8014,27 @@
         "F02.native-world-records-owned",
         "F04.native-world-records-consumers"
       ]
+    },
+    {
+      "id": "native-process",
+      "status": "partial",
+      "contract": "F02 process tokens and fallback; F03 preferences, installed rules and naming; native-process-format v1",
+      "publicSurface": "NativeProcessCodec.Encode/Decode",
+      "review": "Owned fresh process restoration retains preferences, text, fallback, mutable rule tables/behaviors, labels, leaders and identity counters. Exact executable provider/definition fingerprints require explicit fresh bindings without Invoke. Tests cover structural/text/tree budgets, source-independent mutable storage, binding mismatches and actual token wrap/city naming/behavior consumers. Full owner/event/RNG/command/task installation remains separate.",
+      "sources": [
+        "src/OpenCiv2.Formats/NativeProcessCodec.Behaviors.cs",
+        "src/OpenCiv2.Formats/NativeProcessCodec.Values.cs",
+        "src/OpenCiv2.Formats/NativeProcessCodec.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.FoundationCases/NativeProcessCases.cs"
+      ],
+      "sharedGroups": [
+        "F02.native-process-admission",
+        "F02.native-process-owned",
+        "F03.native-process-bindings",
+        "F03.native-process-consumers"
+      ]
     }
   ]
 }

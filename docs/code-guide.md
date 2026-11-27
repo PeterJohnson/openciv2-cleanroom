@@ -2235,3 +2235,12 @@ semantic flags, saved/runtime resume fields, counters and every fixed backing sl
 and owned string lists but no mutable backing. It leaves entity/map/workspace,
 events, process state and lifetime unchanged. Full native continuation must bind
 all components and install a validated candidate under restored session authority.
+
+`Formats/NativeProcessCodec` restores [OC2PRC01](content/native-process-format.md)
+into a fresh `ProcessContext`: tokens, preferences, text parameters, fallback tile,
+mutable rule tables and behavior trees, label backing, live leader names/titles
+and naming cursors. Saved loaded/double-movement markers remain independent of
+actual table contents. Optional executable hooks/calculations require matching
+provider/definition fingerprints and explicitly supplied fresh bindings; decode
+never invokes them. Construct the candidate world with the returned process,
+then restore the other components and install the complete owner atomically.

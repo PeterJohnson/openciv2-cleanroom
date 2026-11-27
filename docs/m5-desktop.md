@@ -602,3 +602,27 @@ two existing platform skips. All 2,182 foundation groups pass, with 1,108 verifi
 compiled inputs; coverage accounts for 265 families. Logs and receipts use
 `build/test-results/m5-world-records-`. No Lua runtime or desktop presentation
 behavior changed; earlier browser/UI evidence retains its recorded scope.
+
+## Native process and rule state
+
+`OC2PRC01` preserves process token counters, preferences, text parameters and
+fallback tile, plus installed rule tables, behavior trees, labels, leader names,
+titles and naming cursors. Fresh decoding does not apply defaults, rescale unit
+movement, renew tokens or reload naming state. Exact UTF-16 payloads and independent
+semantic fields remain intact. Mutable containers are newly owned, and the
+candidate world must be constructed against the returned process fallback.
+
+Executable hook/calculation objects are supplied afresh by the owner. The stream
+records provider/definition fingerprints and rejects missing or mismatched
+bindings before exposing a candidate; no program runs during encode/decode.
+Archived source admission and semantic owner validation remain separate. This
+adds the process component needed by native continuation; event stages, RNG,
+pending commands/tasks and atomic complete-owner restoration remain open.
+Scripted-save guards are unchanged.
+
+Validation: root and Desktop.Automation formatting/verification and Release builds
+pass with zero warnings/errors. Native regression passes 2,223 tests with two
+existing platform skips. All 2,186 foundation groups pass, with 1,113 verified
+compiled inputs; coverage accounts for 266 families. Logs and receipts use
+`build/test-results/m5-process-`. No Lua runtime or desktop presentation behavior
+changed; prior browser/UI evidence retains its recorded scope.

@@ -2263,3 +2263,11 @@ lengths, truncation, trailing bytes and size limits. Actual F04 calendar and V03
 knowledge consumers use restored values; the explicit F06 census test verifies
 that native installation did not run a classic-load transformation. These tests
 qualify the component, not complete owner or hotseat save/resume.
+
+`NativeProcessCases` checks full process record equality and independent mutable
+containers across repeated decodes, including nonclassic Unicode/null payloads,
+full labels/leader backing and mutable rule values. It exercises malformed input,
+text/list and condition-tree budgets, missing/changed executable bindings and
+zero invocation during serialization. Real token wrap, city naming and rule
+condition evaluation continue from saved state. Test executable stubs isolate
+binding/ownership behavior; they do not qualify Lua or complete save/resume.
