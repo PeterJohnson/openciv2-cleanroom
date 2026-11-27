@@ -17,18 +17,73 @@ public sealed class NativeScenarioEvents(ResolvedPack pack, Action<ResolvedResou
     private Dictionary<Event, NativeEventDefinition> entries = [];
     public NativeEventCatalog? Catalog { get; private set; }
 
-    public void Install(GameState world, RuleDefinitions rules, OwnedList<string> civilizationNames)
+    private void RequireUnbound()
     {
         if (collection is not null)
-        {
-            throw new InvalidOperationException("Native event selection is already bound to a candidate world");
-        }
+        { throw new InvalidOperationException("Native event selection is already bound to a candidate world"); }
+    }
+
+    public void Install(GameState world, RuleDefinitions rules, OwnedList<string> civilizationNames)
+    {
+        RequireUnbound();
         if (world.Events.Loaded)
         {
             throw new InvalidOperationException("Fresh native definitions cannot replace saved event state");
         }
         var catalog = NativeEventContent.Load(pack, rules, civilizationNames);
         world.Events.Collection.Install(catalog.Inputs);
+        Bind(world, catalog);
+    }
+
+    /// <summary>Capture owned runtime records. The session owner must first establish a
+    /// quiescent save boundary or separately persist the pending event operation.</summary>
+    public NativeEventSnapshot Capture(GameState world)
+    {
+        if (!ReferenceEquals(collection, world.Events.Collection) || !world.Events.Loaded || Catalog is null
+            || collection.Count != Catalog.Events.Count)
+        { throw new InvalidOperationException("Native event state is not bound to this world"); }
+        var saved = new List<NativeSavedEvent>();
+        for (int i = 0; i < collection.Count; ++i)
+        {
+            var entry = collection.At(i);
+            if (!entries.TryGetValue(entry, out var definition) || definition.Id != Catalog.Events[i].Id)
+            { throw new InvalidOperationException("Native event collection changed outside its content owner"); }
+            saved.Add(new(definition.Id, new(entry.Values,
+                new(Enumerable.Range(0, Event.StringCount).Select(field => entry.Strings[field].Present ? entry.Strings[field].Value : null)))));
+        }
+        return new(Catalog.Source.Owner, Catalog.Source.Receipt, new(saved));
+    }
+
+    /// <summary>Restore explicit saved runtime records into a candidate whose F06 import
+    /// did not install an event block. Validates all source/ID/media bindings before publication.
+    /// Fresh definition values never overwrite consumed flags, wildcard bindings or stored text.</summary>
+    public void Restore(GameState world, RuleDefinitions rules, OwnedList<string> civilizationNames, NativeEventSnapshot saved)
+    {
+        RequireUnbound();
+        if (world.Events.Loaded || world.Events.Collection.Count != 0)
+        { throw new InvalidOperationException("Native event restoration requires an empty, unloaded candidate event state"); }
+        var catalog = NativeEventContent.Load(pack, rules, civilizationNames);
+        if (saved.Owner != catalog.Source.Owner || saved.Source != catalog.Source.Receipt
+            || saved.Events.Count != catalog.Events.Count)
+        { throw new InvalidDataException("Saved native events do not match the selected source"); }
+        for (int i = 0; i < catalog.Events.Count; ++i)
+        {
+            var definition = catalog.Events[i];
+            var entry = saved.Events[i];
+            if (entry.Id != definition.Id || entry.State.Strings.Count != Event.StringCount)
+            { throw new InvalidDataException("Saved native event identity/order is inconsistent"); }
+            if (entry.State.Values.Actions.PlayWaveFile && (definition.Sound is null
+                || entry.State.Strings[ScenarioPresentationActions.WaveNameField] != definition.Sound.File.Receipt.Path))
+            { throw new InvalidDataException("Saved native event sound has no matching declared resource"); }
+            if (entry.State.Values.Actions.PlayCdTrack && entry.State.Values.CdTrack <= 0)
+            { throw new InvalidDataException("Saved native event music requires a positive logical track"); }
+        }
+        world.Events.Collection.Install(new(saved.Events.Select(e => e.State)));
+        Bind(world, catalog);
+    }
+
+    private void Bind(GameState world, NativeEventCatalog catalog)
+    {
         var bindings = new Dictionary<Event, NativeEventDefinition>();
         for (int i = 0; i < catalog.Events.Count; ++i)
         {

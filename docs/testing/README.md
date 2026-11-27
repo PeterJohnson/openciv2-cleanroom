@@ -394,6 +394,14 @@ round-trips and rejection of malformed or inconsistent archives. They establish
 the exact-source persistence layer; complete scenario world/task resume still
 requires its owning integration evidence.
 
+`S02.native-snapshot-*` adds runtime event state to these source checks. A real
+dispatcher consumes a load event and binds a capture wildcard; after snapshot
+and source round-trips, the new candidate skips consumed effects, keeps the
+bound selectors and changed operands, and plays the archived media without a
+classic filename lookup. Codec cases preserve Unicode and empty/absent strings,
+and reject damaged or noncanonical state. Pending operation/full-world resume is
+not established by this event-state integration.
+
 P07 embassy cases execute actual A08 appraisal, preserving directed stored
 attitudes, nuclear/incident/mercenary effects, aggression-counter boundaries,
 retained declarations and reached government changes. Immutable report facts

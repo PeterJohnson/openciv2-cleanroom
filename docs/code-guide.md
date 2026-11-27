@@ -1977,9 +1977,14 @@ filename fallback. `LoadDialogServices.NativeEvents` explicitly selects this
 source only when a scenario has no saved event state. The retained F06 wrapper
 keeps its music gate and executes ScenarioLoaded before later cleanup. Hosts
 compose the bound media wrapper into the gameplay graph before dispatch.
-Scenario owner/setup integration, map-aware admission, platform playback and
-durable native source/media restoration remain separate M5 joins; a fresh source
-does not rebind the runtime events in an imported save.
+`NativeScenarioEvents.Capture/Restore` separately snapshots runtime records and
+rebinds their actual objects to archived native sources after checking source and
+ordered event identities. `Formats/NativeEventSnapshotCodec` preserves canonical
+scalar state and all nullable UTF-8 strings, without refreshing stored names or
+resetting Consumed/wildcards. Restore requires an empty candidate event collection.
+Scenario owner/setup composition, map-aware admission, platform playback and
+pending-operation persistence remain separate M5 joins; a fresh source alone
+does not rebind runtime events in an imported save.
 
 `Session/ScenarioPlayerSetup.Select` owns the S01 single-player phase after a
 complete F06 load. It requires an inactive candidate so old player leases cannot

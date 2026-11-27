@@ -7737,6 +7737,27 @@
         "Pack.archive-gameplay-events",
         "Pack.archive-selection"
       ]
+    },
+    {
+      "id": "native-event-runtime-snapshot",
+      "status": "partial",
+      "contract": "S02 runtime flags, parameters, retained text and wildcard bindings; native content event ownership; native-event-snapshot-format.md version 1",
+      "publicSurface": "NativeEventSnapshot/NativeSavedEvent; NativeEventSnapshotCodec; NativeScenarioEvents.Capture/Restore",
+      "review": "Snapshots copy complete logical event state with native source and ordered event identities, using canonical F06 scalar encoding and independent nullable UTF-8 string slots. Restore stages source, event order and media validation before installing saved state and binding actual record objects. Actual dispatcher checks preserve consumed load effects, sticky capture selectors, live changed operands and native media after source/archive round-trips. The owner must still bind matching world/rules and a quiescent or durably suspended operation; full scenario continuation and desktop package selection remain open.",
+      "sources": [
+        "src/OpenCiv2.Formats/Content/NativeEventSnapshot.cs",
+        "src/OpenCiv2.Formats/NativeEventSnapshotCodec.cs",
+        "src/OpenCiv2.Session/NativeScenarioEvents.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.FoundationCases/NativeEventSnapshotCases.cs"
+      ],
+      "sharedGroups": [
+        "S02.native-snapshot-admission",
+        "S02.native-snapshot-codec",
+        "S02.native-snapshot-resume",
+        "S02.native-snapshot-roundtrip"
+      ]
     }
   ]
 }

@@ -238,3 +238,35 @@ groups; `m5-content-archive-identity.json` verifies 1,079 compiled inputs. The n
 test run passes 2,182 tests with two existing skips. Coverage accounts for all
 groups across 252 families. This boundary changes no Lua interpreter/runtime
 machinery or desktop UI; browser delivery remains deferred.
+
+## Native event runtime persistence and rebinding
+
+`NativeScenarioEvents.Capture/Restore` now preserves current logical event records
+separately from fresh definitions. The snapshot retains the exact source owner and
+receipt, native event IDs/order, all flags/operands and stored string contents.
+`NativeEventSnapshotCodec` uses canonical F06 scalar records plus independent
+nullable UTF-8 slots, so Unicode text, present empty strings and text after holes
+survive without classic text conversion. Its [format](content/native-event-snapshot-format.md)
+defines explicit count/byte budgets and integrity/admission checks.
+
+Restore validates the complete source, identity/order and enabled media bindings
+before installing anything into an empty candidate. It rebinds actual restored
+event objects to the archived resources, retaining consumed flags and wildcard
+selections. Fresh definitions do not overwrite changed live operands or refresh
+stored names. Stale bindings and unowned event graph changes fail explicitly.
+
+Four new shared groups cover codec/owned-state fidelity, empty catalogs, atomic
+admission and actual dispatcher resumption. The integrated case consumes a load
+event and binds a city-capture wildcard before serializing both source archive and
+runtime snapshot. A new candidate skips the consumed effect, rejects a different
+capture participant, retains a changed treasury operand and uses archived audio
+without a classic filename lookup. This does not claim complete world or pending-
+operation resume: the enclosing scenario owner still needs a matching rule/world
+container, safe save boundary, task state and desktop package selection.
+
+Root formatting/verification and the Release build pass with zero warnings/errors.
+`build/test-results/m5-native-snapshot-final.json` passes all 2,150 foundation
+groups; `m5-native-snapshot-identity.json` verifies 1,082 compiled inputs. The native
+run passes 2,186 tests with two existing skips. Coverage accounts for all groups
+across 253 families. No Lua interpreter machinery or desktop UI changed in this
+boundary; browser delivery remains deferred.
