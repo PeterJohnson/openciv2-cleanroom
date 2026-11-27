@@ -2253,3 +2253,13 @@ fallback binding, independent repeated installation and malformed inputs. The
 combined case installs map, entity and retained-workspace components before
 resuming actual U03 cache reuse; it does not recreate globals, civilizations,
 process rules/RNG or a complete session owner.
+
+`NativeWorldRecordCases` compares every retained record and full history backing
+across native decode and independent repeated installation. Inputs include stale
+census totals, wide coordinates, default/null payloads, Unicode and isolated
+surrogates, independent treaty/regional flags and distinct saved/runtime hotseat
+fields. Admission checks cover integrity, canonical tags, malformed text/list
+lengths, truncation, trailing bytes and size limits. Actual F04 calendar and V03
+knowledge consumers use restored values; the explicit F06 census test verifies
+that native installation did not run a classic-load transformation. These tests
+qualify the component, not complete owner or hotseat save/resume.

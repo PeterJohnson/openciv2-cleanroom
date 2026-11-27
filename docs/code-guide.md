@@ -2226,3 +2226,12 @@ region summaries and independent barbarian backing. `MapStorage.Capture` returns
 owned immutable storage; `Restore` validates and stages before swapping, preserving
 the destination process fallback binding and invalidating old spatial identities.
 These components require enclosing world/process/authority binding before play.
+
+`Formats/NativeWorldRecordCodec` owns [OC2REC01](content/native-world-records-format.md):
+logical globals/civilizations, names, setup, multiplayer, scenario parameters,
+layout/views and power/elimination/casualty histories. It preserves independent
+semantic flags, saved/runtime resume fields, counters and every fixed backing slot.
+`NativeWorldRecords.Apply` performs value copies only, sharing immutable strings
+and owned string lists but no mutable backing. It leaves entity/map/workspace,
+events, process state and lifetime unchanged. Full native continuation must bind
+all components and install a validated candidate under restored session authority.

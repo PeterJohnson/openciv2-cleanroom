@@ -7996,6 +7996,24 @@
         "W01.native-map-admission-continuation",
         "W01.native-map-layers"
       ]
+    },
+    {
+      "id": "native-world-records",
+      "status": "partial",
+      "contract": "F02 globals and civilizations; F04 retained calendar operands; S01 parameters; N04 distinct hotseat fields; native-world-records-format v1",
+      "publicSurface": "NativeWorldRecordCodec.Encode/Decode; NativeWorldRecords.Apply",
+      "review": "Explicit logical globals/civilizations, names, setup, multiplayer, scenario, layout/views, power/elimination/casualty histories retain all fields independently. Tests cover default and adversarial values, owned repeated installation, native admission, actual calendar/advance consumers and absence of implicit classic census. Complete process/event/command/task binding and atomic owner installation remain.",
+      "sources": [
+        "src/OpenCiv2.Formats/NativeWorldRecordCodec.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.FoundationCases/NativeWorldRecordCases.cs"
+      ],
+      "sharedGroups": [
+        "F02.native-world-records-admission",
+        "F02.native-world-records-owned",
+        "F04.native-world-records-consumers"
+      ]
     }
   ]
 }

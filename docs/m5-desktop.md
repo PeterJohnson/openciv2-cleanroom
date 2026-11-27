@@ -578,3 +578,27 @@ all 2,179 foundation groups pass, with 1,105 verified compiled inputs. Coverage
 accounts for 264 families. Root and optional-solution formatting verification
 pass. Logs and receipts use `build/test-results/m5-map-entities-`. No Lua runtime
 or desktop presentation behavior changes in this component boundary.
+
+## Native world records
+
+`OC2REC01` adds the remaining non-event world records to native persistence:
+globals, civilizations and their AI/research/diplomacy/ship fields, names, setup,
+scenario parameters, multiplayer state, views/layout and complete power,
+elimination and casualty history backing. Every semantic field is encoded
+independently. In particular, classic masks cannot collapse retained relationship
+or regional flag bytes, and saved resume words remain distinct from live runtime
+selectors. The codec retains stale census totals and uncounted history slots;
+installation does not invoke classic-load transformations.
+
+The component is compiled-identity-bound and structurally checked before exposing
+owned records. Installation copies fixed values and immutable text/list payloads.
+Process/rule state, RNG, event continuations, pending commands/tasks and atomic
+full-owner restoration remain required. Scripted-save guards remain active, and
+this component does not close the hotseat or scenario continuation gates.
+
+Validation: root and Desktop.Automation formatting/verification and Release
+builds pass with zero warnings/errors. Native regression passes 2,219 tests with
+two existing platform skips. All 2,182 foundation groups pass, with 1,108 verified
+compiled inputs; coverage accounts for 265 families. Logs and receipts use
+`build/test-results/m5-world-records-`. No Lua runtime or desktop presentation
+behavior changed; earlier browser/UI evidence retains its recorded scope.
