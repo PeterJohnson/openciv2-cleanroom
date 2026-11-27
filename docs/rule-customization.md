@@ -1,6 +1,8 @@
 # Data driven rules and Lua hooks
 
-Status: M4a desktop implementation in progress, 2026-11-26. See the [work record](m4a-desktop.md); definitions alone do not satisfy the milestone. The [implementation plan](implementation-plan.md)
+Status: M4a desktop scope complete, 2026-11-27. See the
+[acceptance audit](m4a-acceptance.md), [resource policy](performance/rule-hooks.md)
+and historical [work record](m4a-desktop.md). The [implementation plan](implementation-plan.md)
 assigns ordinary-game customization to M4a and scenario integration to M5. M4's
 [desktop closeout](m4-acceptance.md) remains complete; this work adds extension
 points without reopening that milestone or claiming new platform qualification.
@@ -305,6 +307,12 @@ player task's command/tick protocol. An isolated adapter must avoid blocking the
 UI/protocol service on IPC and retain the exact operation boundary while awaiting
 a bounded result; host waiting is not a script yield or a new game interleaving.
 Keep the optional interpreter and ordinary Lua-free builds separate.
+
+M4a selects in-process numeric profile 2 with fresh invocation state and
+deterministic operation limits. The [resource policy](performance/rule-hooks.md)
+records the process comparison, scope, selected limits and reference performance
+budgets. It makes no per-invocation heap/RSS or wall-clock guarantee. Player-task
+process isolation remains a separate adapter.
 
 ## Scenario effects and persistence
 

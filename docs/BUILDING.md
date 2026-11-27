@@ -698,6 +698,18 @@ The default is five trials per mode and four rounds per trial. `--trials` and
 `--rounds` can shorten diagnostic runs; a shortened run is not the recorded
 qualification sample. The Lua fixture binds all 17 currently admitted sites to
 equivalent classic expressions; counts explicitly show which sites are reached.
+The [resource policy](performance/rule-hooks.md) defines reference regression
+budgets. After collecting the game and primitive process reports, check them with
+`python3 tools/dotnet/check_rule_hook_budgets.py WORKLOAD_RECEIPT RESOURCE_RECEIPT`.
+This offline check never changes gameplay outcomes based on timing or allocation.
+
+```sh
+python3 tools/dotnet/measure_rule_hooks.py \
+  --assembly tests/OpenCiv2.AutomationProbe/bin/Release/net11.0/OpenCiv2.AutomationProbe.dll \
+  --report build/test-results/rule-hook-resources.json
+python3 tools/dotnet/check_rule_hook_budgets.py \
+  build/test-results/rule-workloads.json build/test-results/rule-hook-resources.json
+```
 
 The optional desktop launcher uses the existing Avalonia host and an explicit
 script path. Build it separately from the normal desktop solution.

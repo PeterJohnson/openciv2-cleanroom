@@ -1977,7 +1977,7 @@ explicit. `ReplyBuilder.Field` accounts for metadata added to paged objects unde
 the same payload budget as their rows.
 
 
-## M4a rule behavior definitions (in progress)
+## M4a ordinary-game rule behaviors and hooks
 
 `Core/Rules/RuleBehaviors` declares finite sites and immutable unbound/bound
 conditions; `RuleBehaviorEvaluation` reads reached live facts in order and returns
@@ -2049,6 +2049,9 @@ and captured replay. `CommandRuntime` preserves sanitized hook/site diagnostics 
 admission and continuation failures. `SessionPanel` clears failed observations;
 `SinglePlayerView` disables affected choices and closes failed city calculations
 without automatic retries. `RuleHookFailureCases` exercises actual sale/turn
-failure prefixes and replay with both providers. Final resource qualification and
-game-workload measurements remain open. Follow
-[the M4a work record](m4a-desktop.md).
+failure prefixes and replay with both providers. Numeric profile 2 uses the
+qualified in-process model and deterministic limits in the
+[resource policy](performance/rule-hooks.md). `check_rule_hook_budgets.py` verifies
+the scoped reference game/AI/UI and primitive budgets without introducing timing
+into gameplay. The [acceptance audit](m4a-acceptance.md) records desktop completion;
+[the work record](m4a-desktop.md) retains the historical evidence and platform limits.

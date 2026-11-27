@@ -1,21 +1,25 @@
 # M4a desktop work record
 
-M4a is active for desktop only. Preserve all four slices of the
+M4a is complete for desktop, qualified on Linux on 2026-11-27. The
+[acceptance audit](m4a-acceptance.md) covers all four slices of the
 [implementation plan](implementation-plan.md#m4a--configurable-rules-and-pure-lua-hooks)
 and [customization design](rule-customization.md). Browser delivery and
 cross-platform qualification are deferred. Required shared Lua adapter maintenance
 checks remain distinct from delivery qualification; record any new platform gap.
-No milestone exit gate is satisfied merely by defining types or passing leaf tests.
+The [resource policy](performance/rule-hooks.md) selects the in-process numeric
+profile and records its limits and reference budgets. Sections below are the
+historical increment record; their earlier open-work statements retain that
+point-in-time scope and are superseded by the final audit.
 
-| Slice | Current evidence | Required work still open |
+| Slice | Current evidence | Desktop acceptance |
 | --- | --- | --- |
-| M4a-01 definitions/binding | Complete classic behavior data, strict versioned loading and ID binding, ordered evaluator, rejection values and provenance; generated/loaded binding; exact-source custom save capsules with installed-rule checks, autosave rotation and replay identity; explicit hook source descriptors/provider identity and ordinary owner continuations | Desktop hook selection/replay and failure qualification are verified; final workload/resource qualification remains |
-| M4a-02 requirements | C06 location/dependency/plant policies feed production menus, commands, A02 and transfer repair; W04 bound player/menu, direct/queued completion and AI reads; configured terrain/building rejection messages and separate classic notices; custom generated owner turns/save/load/replay and native UI checks | Data-only caller scope qualified; hook variants remain part of M4a-04 |
-| M4a-03 modifiers | C03/C04 content, C08 Barracks upkeep and U02 naval movement consume ordered bound operands; custom arithmetic, live facts, failure prefixes, AI consumers, loaded owner rounds/save/load/replay and native upkeep display are verified | Data-only modifier scope qualified; hook variants and workload measurements remain in M4a-04 |
-| M4a-04 pure Lua | Primitive runtime isolation/resource checks and profile-2 allocation guards; explicit provider binding reaches W04/C03/C04 and actual generated/loaded owners with exact save/replay and source/provider mismatch rejection; equivalent classic/data/Lua native game measurements and collision-read stress evidence | Final resource-model/budget selection and milestone completion audit |
+| M4a-01 definitions/binding | Complete classic behavior data, strict versioned loading and ID binding, ordered evaluator, rejection values and provenance; generated/loaded binding; exact-source custom save capsules with installed-rule checks, autosave rotation and replay identity; explicit hook source descriptors/provider identity and ordinary owner continuations | Complete; native selection, replacement, resume, replay and failure checks pass |
+| M4a-02 requirements | C06 location/dependency/plant policies feed production menus, commands, A02 and transfer repair; W04 bound player/menu, direct/queued completion and AI reads; configured terrain/building rejection messages and separate classic notices; custom generated owner turns/save/load/replay and native UI checks | Complete, including ordinary hook variants |
+| M4a-03 modifiers | C03/C04 content, C08 Barracks upkeep and U02 naval movement consume ordered bound operands; custom arithmetic, live facts, failure prefixes, AI consumers, loaded owner rounds/save/load/replay and native upkeep display are verified | Complete, with separate city/owner/AI and naval checks |
+| M4a-04 pure Lua | Primitive runtime isolation/resource checks and profile-2 allocation guards; explicit provider binding reaches W04/C03/C04 and actual generated/loaded owners with exact save/replay and source/provider mismatch rejection; equivalent classic/data/Lua native game measurements and collision-read stress evidence | Complete under the selected operation limits and reference budgets; native/WASM adapter checks pass |
 
 The content API is documented in [rule-behaviors-format](content/rule-behaviors-format.md).
-Desktop selection captures custom definitions and explicit hook providers; final qualification remains open. No custom
+Desktop selection captures custom definitions and explicit hook providers. No custom
 rule is silently installed into an existing M4 game. Existing M4 closeout evidence
 retains its original scope.
 
@@ -668,3 +672,25 @@ production-task outcomes. Eight identity tests, three coverage-validator tests,
 Python compilation and current ownership checks pass. Browser product and other
 platform qualification remain deferred. Final resource-model/budget selection and
 the requirement-by-requirement milestone audit remain open.
+
+## Final desktop qualification
+
+The final audit selects the existing profile-2 in-process implementation and its
+deterministic limits without changing the admitted script behavior. The new offline
+budget checker verifies the reference thresholds, complete trial sets, current
+sources/artifacts and exact classic/data/Lua outcomes. Six negative-input checks
+reject missing trials, divergent queries, nonfinite timing, excess UI cost, wrong
+primitive outcomes and missing source identity.
+
+Fresh `m4a-final-*` receipts cover 2,117 foundation groups (all 35 M4a groups),
+2,153 native xUnit passes with two existing skips, and all 32 native/WASM Lua
+groups with matching task outcomes. Nine native desktop receipts contain 83
+checks across custom terrain/modifiers, setup replacements, classic and custom
+replay, resource-failure presentation, resume, Lua-free custom play and manual
+hooks. Separate provider-admission, worker and 40 replay rejection/sequence checks
+pass. The established classic save digest remains unchanged.
+
+All 30 final game-workload runs and ten primitive-process runs pass the selected
+budgets. The [acceptance audit](m4a-acceptance.md) indexes the exact receipts,
+commands and retained limits. Browser delivery, other OS qualification and M5
+scenario-specific integration remain separate; M4a desktop has no open exit gate.

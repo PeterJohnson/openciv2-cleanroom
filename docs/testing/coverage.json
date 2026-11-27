@@ -7483,10 +7483,10 @@
     },
     {
       "id": "rule-behavior-definitions",
-      "status": "partial",
-      "contract": "M4a-01 definitions and binding; W04/C06/C03/C04/C08/U02 policy operands",
+      "status": "implemented",
+      "contract": "M4a-01\u201304 ordinary desktop definitions, policy operands, pure hooks and qualification; W04/C06/C03/C04/C08/U02",
       "publicSurface": "RuleBehaviorContent.Parse/Bind/Fingerprint; GameplayContent version 2; RuleBehaviorEvaluation; RuleRejection; SinglePlayerRules; GameRuleIdentityContent; ordinary owner RuleIdentity; replay format 4; GameplayArchive; RuleContinuationCodec; SaveContinuation/LoadContinuation; custom autosaves; replay format 5; TerrainWorkOrders; ObserveTerrainWorkChoices; RuleRejectionPresentation; CheckImprovement; CityProductionChoices.Unavailable; RuleHookContent; RuleHookBindings; IRuleHookCompiler; game rule identity format 2",
-      "review": "Strict behavior/source admission and v1 mapping; ordered pure evaluation; generated/loaded binding, failed candidate isolation, exact-source rule capsules, custom manual/auto save and replay, and installed-rule mismatch rejection before gameplay. Native desktop selection, captured source replay and fresh/cancelled/failed replacement have separate receipts in docs/m4a-desktop.md. Final hook qualification remains required M4a work. C06 location/dependency/plant gates consume bound behavior through actual menu, command, AI and transfer callers; classic typed data matches JSON binding, and custom owner turns replay exact rule saves. W04 requirements now feed actual player commands, owned menus, live direct/queued completion and corresponding AI reads; configured rejections resolve current installed names without hidden facts. Conversion bypasses and the separate classic research notice remain intact. Custom owner turns save, load and replay the completed fortress. C06 owned menus and commands also retain ordered rejection references and current names; ordinary production records these reasons without reevaluating gates. Named exclusions preserve active-wonder versus stored/raw facts. C03/C04 content, C08 Barracks upkeep and U02 naval movement consume bound operands at their original calculation points. Custom signed arithmetic, live facts, failure prefixes, exemptions, AI consumers and actual loaded owner turns/save/replay are exercised. Explicit hook source/field/provider binding and identity format 2 now reach actual requirement/modifier callers and generated/loaded owners. The Lua-free suite uses an explicit provider double; optional shared Lua cases execute the same owner/save/replay checks with the real interpreter. Native hook provider wiring, manual play, numeric display, ordinary capsule load and three-owner captured replay have separate evidence in docs/m4a-desktop.md. Admission and continuation failures preserve safe hook/site diagnostics and committed effects. Repeated pure-query failures leave state/RNG unchanged; a confirmed sale failure retains its building removal, gold and sound, and a later turn failure stops and replays exactly. Observation failures clear stale displays, and the desktop does not automatically retry failed city calculations. Full-game performance/resource-model selection remains open.",
+      "review": "Strict behavior/source admission and v1 mapping; ordered pure evaluation; generated/loaded binding, failed candidate isolation, exact-source rule capsules, custom manual/auto save and replay, and installed-rule mismatch rejection before gameplay. Native desktop selection, captured source replay and fresh/cancelled/failed replacement have separate receipts in docs/m4a-desktop.md. Desktop hook qualification is recorded in docs/m4a-acceptance.md. C06 location/dependency/plant gates consume bound behavior through actual menu, command, AI and transfer callers; classic typed data matches JSON binding, and custom owner turns replay exact rule saves. W04 requirements now feed actual player commands, owned menus, live direct/queued completion and corresponding AI reads; configured rejections resolve current installed names without hidden facts. Conversion bypasses and the separate classic research notice remain intact. Custom owner turns save, load and replay the completed fortress. C06 owned menus and commands also retain ordered rejection references and current names; ordinary production records these reasons without reevaluating gates. Named exclusions preserve active-wonder versus stored/raw facts. C03/C04 content, C08 Barracks upkeep and U02 naval movement consume bound operands at their original calculation points. Custom signed arithmetic, live facts, failure prefixes, exemptions, AI consumers and actual loaded owner turns/save/replay are exercised. Explicit hook source/field/provider binding and identity format 2 now reach actual requirement/modifier callers and generated/loaded owners. The Lua-free suite uses an explicit provider double; optional shared Lua cases execute the same owner/save/replay checks with the real interpreter. Native hook provider wiring, manual play, numeric display, ordinary capsule load and three-owner captured replay have separate evidence in docs/m4a-desktop.md. Admission and continuation failures preserve safe hook/site diagnostics and committed effects. Repeated pure-query failures leave state/RNG unchanged; a confirmed sale failure retains its building removal, gold and sound, and a later turn failure stops and replays exactly. Observation failures clear stale displays, and the desktop does not automatically retry failed city calculations. Five interleaved trials of equivalent classic/data/Lua 7-/49-city native games verify exact queries, round saves and RNG, with cold/warm timing, allocations and per-site/AI invocation counts. Numeric profile 2 uses the selected in-process operation limits and scoped reference budgets in docs/performance/rule-hooks.md; it claims no per-hook heap/RSS cap or universal latency. Shared native/WASM resource tests include allocation guards and collision reads. Browser product, cross-platform qualification and M5 scenario integration remain deferred; see the final desktop acceptance audit.",
       "sources": [
         "src/OpenCiv2.Automation/LuaRuleHook.cs",
         "src/OpenCiv2.Automation/LuaRuleHookAllocationBudget.cs",
@@ -7522,6 +7522,8 @@
         "src/OpenCiv2.ViewModels/SessionPanel.cs"
       ],
       "tests": [
+        "tests/OpenCiv2.AutomationCases/RuleHookCases.cs",
+        "tests/OpenCiv2.AutomationCases/RuleHookPilot.cs",
         "tests/OpenCiv2.FoundationCases/BuildingBehaviorCases.cs",
         "tests/OpenCiv2.FoundationCases/ModifierBehaviorCases.cs",
         "tests/OpenCiv2.FoundationCases/RuleBehaviorCases.cs",
@@ -7529,7 +7531,13 @@
         "tests/OpenCiv2.FoundationCases/RuleHookFailureCases.cs",
         "tests/OpenCiv2.FoundationCases/RuleHookGameplayCases.cs",
         "tests/OpenCiv2.FoundationCases/SinglePlayerRuleCases.cs",
-        "tests/OpenCiv2.FoundationCases/TerrainBehaviorCases.cs"
+        "tests/OpenCiv2.FoundationCases/TerrainBehaviorCases.cs",
+        "tests/OpenCiv2.RuleHookWorkloads/Fixture.cs",
+        "tests/OpenCiv2.RuleHookWorkloads/Program.cs",
+        "tests/OpenCiv2.RuleHookWorkloads/WorkloadGame.cs",
+        "tools/dotnet/check_rule_hook_budgets.py",
+        "tools/dotnet/measure_rule_hooks.py",
+        "tools/dotnet/measure_rule_workloads.py"
       ],
       "sharedGroups": [
         "M4a.behavior-binding-admission",

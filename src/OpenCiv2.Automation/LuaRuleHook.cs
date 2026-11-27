@@ -11,7 +11,8 @@ namespace OpenCiv2.Automation;
 /// <summary>
 /// Bounded numeric-hook pilot, separate from player tasks and selected through an explicit compiler.
 /// Immutable compiled code is reused; all execution state, including module upvalues, is fresh.
-/// Limits are pilot admission bounds, pending workload measurements and resource-model qualification.
+/// Profile 2 uses deterministic operation limits; see docs/performance/rule-hooks.md.
+/// These limits do not promise a per-invocation managed-heap cap or a wall-clock deadline.
 /// </summary>
 public sealed class LuaRuleHook : IRuleHookProgram
 {

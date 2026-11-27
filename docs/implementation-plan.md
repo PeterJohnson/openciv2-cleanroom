@@ -18,7 +18,7 @@ transport bridge are outside the delivery plan.
 | M2 | Map renderer, Avalonia interaction, platform menus/storage and content installation | Development closed with explicit M2-F01–F08 deferrals; full performance/platform acceptance remains open. See the [closeout](m2-closeout.md). |
 | M3 | First playable local game slice | Alder Valley delivers the bounded Linux playable loop. Full cross-platform M3 acceptance is pending. |
 | M4 | Complete single-player mechanics, AI and expanded automation | Complete for desktop (2026-11-26); browser and cross-platform qualification deferred. See the [acceptance audit](m4-acceptance.md). |
-| M4a | Configurable rules and pure Lua hooks for ordinary games | In progress for desktop; four slices in the [rule customization design](rule-customization.md) and [work record](m4a-desktop.md). Scenario integration follows in M5. |
+| M4a | Configurable rules and pure Lua hooks for ordinary games | Complete for desktop (2026-11-27), qualified on Linux. See the [acceptance audit](m4a-acceptance.md) and [resource policy](performance/rule-hooks.md). Scenario integration follows in M5; browser/cross-platform delivery remains deferred. |
 | M5 | Scenarios, editors, complete UI and hotseat | Planned |
 | M6 | Desktop original-peer multiplayer | Planned |
 | M7 | Complete conformance evidence and distributable releases | Planned |
@@ -50,11 +50,12 @@ Browser delivery and cross-platform qualification remain deferred. M2's renderer
 and platform implementation is closed under the [explicit handoff](m2-closeout.md),
 with its failed/pending acceptance gates retained.
 
-The next ordinary-game extension is M4a's data-driven terrain requirements,
-building dependencies, technology modifiers and pure Lua hook pilot. The
-[design](rule-customization.md) separates its four shared slices from their M5
-scenario integrations. These are planned changes, not additions to M4's delivered
-scope; its closeout and retained platform/evidence limits remain unchanged.
+M4a's ordinary-game terrain requirements, building dependencies, technology
+modifiers and pure Lua hook pilot are complete for desktop. Its
+[acceptance audit](m4a-acceptance.md) and [resource policy](performance/rule-hooks.md)
+record actual callers, save/replay identity, measured budgets and platform scope.
+The four M5 scenario integrations remain separate. M4's closeout and retained
+platform/evidence limits remain unchanged.
 
 ## M0 — Build and evidence infrastructure
 
@@ -662,6 +663,13 @@ policy; the user-deferred browser qualification is not implied by those receipts
 
 ## M4a — Configurable rules and pure Lua hooks
 
+**Desktop scope complete, 2026-11-27.** The [acceptance audit](m4a-acceptance.md)
+maps every requirement below to implementation and execution evidence. Numeric
+profile 2 uses the selected [in-process resource policy](performance/rule-hooks.md).
+Shared native/WASM adapter tests pass; browser product and cross-platform
+qualification remain deferred. The original acceptance requirements are retained
+below rather than replaced with a smaller retrospective scope.
+
 Owners: F03 content/rule binding; W04 terrain work; C06 eligibility; C03/C04/C08
 and U02 modifiers; corresponding A01–A08 policy reads; Contracts, Session and the
 optional Lua adapter. This follows the completed M4 desktop mechanics.
@@ -967,11 +975,11 @@ and does not replace, X02's operation-level coverage ledger.
 
 ## Immediate implementation backlog
 
-1. Implement M4a-01–04 in dependency order from the
-   [rule customization design](rule-customization.md): bind definitions, integrate
-   terrain/building checks, extract modifiers, then qualify the pure Lua pilot.
-   Carry scenario-specific portions as M5-R01–R04. Preserve the completed M4
-   desktop behavior and its separately recorded qualification limits.
+1. Continue the scenario-specific M5-R01–R04 portions of the
+   [rule customization design](rule-customization.md) when M5 work is authorized.
+   M4a-01–04 are complete for ordinary desktop games; preserve their
+   [acceptance evidence](m4a-acceptance.md), selected resource limits and the
+   completed M4 desktop behavior with its separate qualification limits.
 2. Carry the remaining cross-platform M3 checks and F06 scenario/browser
    file-library work into their owning milestones. Preserve failure effects,
    cancellation and explicit persistence completion; generated/ordinary-loaded

@@ -1,13 +1,15 @@
 # Ordinary-game behavior definitions
 
-Status: M4a-01 definitions/binding foundation in progress. The portable loader,
-identity binder and pure evaluator exist. Generated/loaded owners bind selections,
+The portable loader, identity binder and pure evaluator are implemented.
+Generated/loaded owners bind selections,
 rule continuations retain sources/identity, and replay rejects mismatches. Desktop
 selection/capture is implemented, and C06/W04 callers consume selected policies.
 City/upkeep/naval modifiers are integrated. Explicit hook sources, optional provider
 binding and hook-aware owner save/replay are implemented. Desktop provider wiring includes manual play, player automation and captured replay.
-Command/observation failure qualification is complete. Final resource/workload
-qualification remains open. This is not M4a completion.
+Command/observation failure qualification and native workload measurements are
+complete. The supported execution model and reference budgets are defined in
+[the resource policy](../performance/rule-hooks.md). Milestone and platform
+qualification are recorded separately in [the acceptance audit](../m4a-acceptance.md).
 
 `openciv2-gameplay/2` retains the six complete operand components, mode, identity,
 provenance and source rules of [version 1](gameplay-format.md). It additionally
@@ -64,8 +66,9 @@ published rule snapshots. Games with hooks use `openciv2-game-rules/2`, adding
 `HookBindingsSha256` and `HookProviderSha256`; data-only games retain format 1
 and its encoding. Rule capsules carry exact Lua sources, and candidate load and
 replay reject provider/source/binding mismatches. No VM state is saved or reused.
-The current profile's measured scope and remaining qualification are recorded in
-[the M4a work record](../m4a-desktop.md).
+The current profile's measured scope is recorded in
+[the M4a work record](../m4a-desktop.md), with its supported execution model and
+reference budgets in [the resource policy](../performance/rule-hooks.md).
 
 Numeric pilot profile 2 retains the source/token/nesting limits (4,096 UTF-8 bytes,
 256 tokens, depth 16), 16 input fields, 64 stack slots per function and a capacity
@@ -83,8 +86,9 @@ excluded from script allocation counts.
 The profile version changes because the earlier pilot admitted array growth that
 its instruction budget did not adequately bound. Profile 1 is rejected explicitly;
 old hook saves/replays cannot silently adopt the new resource semantics. Data-only
-content and its identity remain unchanged. Full-game workload measurements still
-need to qualify the supported resource model and final budgets.
+content and its identity remain unchanged. Full-game workload measurements and
+the selected in-process model are documented in the resource policy. No per-hook
+heap cap is claimed.
 
 ## Data-defined conditions and operands
 
