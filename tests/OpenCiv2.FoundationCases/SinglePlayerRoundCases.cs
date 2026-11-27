@@ -18,7 +18,8 @@ public static partial class FoundationSuite
         public CityPassFixture Cities { get; }
         public GameState World => Runtime.World;
         public UnitExecutionFixture Units { get; }
-        public SinglePlayerRoundHost Host { get; }
+        public SinglePlayerRoundHost Host { get; private set; }
+        public Func<SinglePlayerRoundHost> CreateHost { get; }
         public OperationContext Context { get; }
         public List<int> Indicators { get; } = [];
         public List<int> Saves { get; } = [];
@@ -102,12 +103,13 @@ public static partial class FoundationSuite
                 () => ++ResumeRefreshes, History, () => ++TimerStops)
                 ?? new SinglePlayerRoundEffects(() => ++Entered, Views.Add, Indicator,
                     () => ++ResumeRefreshes, History, _ => { }, () => ++TimerStops);
-            Host = new(Runtime, global, game.Services, turns, Units.Services, random, new(), game.F.F.Inputs,
+            CreateHost = () => new(Runtime, global, game.Services, turns, Units.Services, random, new(), game.F.F.Inputs,
                 new(new BufferedHallStorage()), 0, "round",
                 roundEffects,
                 () => new(new(8, 8), null), c => new((ulong)c), _ => throw new InvalidOperationException("Unexpected visit"),
                 _ => throw new InvalidOperationException("Unexpected intelligence"), _ => throw new InvalidOperationException("Unexpected capture"),
                 _ => throw new InvalidOperationException("Unexpected hut"));
+            Host = CreateHost();
             Context = Cities.Context with { Effect = (name, _) => Events.Add(name) };
         }
         public OperationStep Advance(IContinuation segment, OperationInput? input = null)
@@ -131,6 +133,12 @@ public static partial class FoundationSuite
         {
             UnitPlayerOrders.EndPlayerTurn(World, Cities.Data.Rules);
             World.PlayerPhaseActive = false;
+        }
+        public void RestoreInput(SinglePlayerRoundInputState saved)
+        {
+            Host.Dispose();
+            Host = CreateHost();
+            Host.RestoreInput(saved);
         }
         public void Consumed() => Cities.Game.F.Consumed();
         public void Notice(BarbarianUprisingNotice notice) => throw new InvalidOperationException("Unexpected uprising");

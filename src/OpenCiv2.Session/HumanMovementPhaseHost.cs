@@ -26,6 +26,13 @@ public sealed class HumanMovementPhaseHost : IDisposable
     public bool NeedsInput => operation.Pending is HumanMovementDecision.IdleInput
         or HumanMovementDecision.Active { Value: ActiveUnitDecision.PlayerInput };
     public bool Completed => operation.Completed;
+    public HumanMovementInputState CaptureInput()
+    {
+        ObjectDisposedException.ThrowIf(disposed, this);
+        if (segmentActive)
+        { throw new InvalidOperationException("Finish the human movement segment before capturing its input state"); }
+        return operation.CaptureInput();
+    }
     public HumanMovementPhaseHost(SessionRuntime runtime, HumanMovementPhase.Operation operation, Func<HumanMovementView> view,
         Func<int, ParticipantId> recipient, Func<CityEspionageVisit, InteractionSpec> visit,
         Func<EmissaryIntelligence, InteractionSpec> intelligence, Func<CaptureCityVisit, InteractionSpec> capture,

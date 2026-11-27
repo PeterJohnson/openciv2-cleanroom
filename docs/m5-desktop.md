@@ -484,3 +484,26 @@ pinned notice verification then passed using the existing cached archive layout.
 Coverage accounts for 260 families. Logs/receipts use the
 `build/test-results/m5-scenario-steps-` prefix. No desktop UI behavior changed in
 this boundary; browser product delivery remains deferred.
+
+## Human input continuation locals
+
+F04 human input and U04 active-unit input now have explicit owned snapshots. They
+retain the original loop actor and bounds, iteration and automation counts,
+waited/stop flags, view and diagnostic messages. Restoration continues after the
+saved yield without repeating selection, focus, orders or the city-window reset.
+The outer round host captures its civilization scan position, completed rounds,
+fallback state and failure code at the same boundary. It restores only into an
+unused host; active segments and nested gameplay decisions are outside this profile.
+
+These are prerequisites for native task/world continuation. The matching world,
+process/RNG, session input-handled latch, command queues/leases/deadlines and task
+records still need one atomic native save/load boundary. Existing scripted-save
+guards remain unchanged, and no new desktop or browser profile is admitted.
+
+Validation: root and Desktop.Automation formatting/verification and Release builds
+pass with zero warnings/errors. Native regression passes with the two existing
+platform skips. All 2,169 foundation groups pass with 1,095 verified compiled
+inputs; coverage accounts for 261 families. Logs and receipts use the
+`build/test-results/m5-human-input-` prefix. No Lua automation or desktop UI behavior
+changed, so shared Lua/browser and native UI qualification retain their previous
+scope; browser product delivery remains deferred.

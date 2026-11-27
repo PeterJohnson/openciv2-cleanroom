@@ -25,11 +25,13 @@ public static partial class FoundationSuite
             World.TurnLoopActive = true; World.MovementMode = MovementMode.MoveUnits;
             F.Data.Unit(0).Orders = UnitOrder.None;
         }
-        public HumanMovementPhase.Operation Begin(UnitRevelation? revelation = null)
+        public HumanMovementPhase.Operation Begin(UnitRevelation? revelation = null, HumanMovementInputState? saved = null)
         {
             var select = new UnitSelection(World, F.Data.Rules, new(), revelation ?? new(World, F.Data.Rules, F.Data.Stacks, F.Data), Selection);
-            return new HumanMovementPhase(World, F.Data.Rules, select, new(World, F.Data.Rules, select, Selection),
-                new(World, F.Data.Rules, F.Execute.Orders, F.Active), this).Begin(F.Choose.Starts, F.Execute.Move.Inputs, "human");
+            var phase = new HumanMovementPhase(World, F.Data.Rules, select, new(World, F.Data.Rules, select, Selection),
+                new(World, F.Data.Rules, F.Execute.Orders, F.Active), this);
+            return saved is null ? phase.Begin(F.Choose.Starts, F.Execute.Move.Inputs, "human")
+                : phase.RestoreInput(F.Choose.Starts, F.Execute.Move.Inputs, "human", saved);
         }
         public HumanMovementDecision? Advance(HumanMovementPhase.Operation op, HumanMovementReply? reply = null)
         {

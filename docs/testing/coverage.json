@@ -6218,7 +6218,7 @@
       "id": "active-unit-gameplay-cycle",
       "status": "partial",
       "contract": "U04 active-unit gameplay/automation cycle; X01 cooperative presentation freedom",
-      "publicSurface": "ActiveUnitCycle.Begin; ActiveUnitCycleHost.BeginSegment/ResultSchema",
+      "publicSurface": "ActiveUnitCycle.Begin/RestoreInput/Operation.CaptureInput; ActiveUnitCycleHost.BeginSegment/ResultSchema",
       "review": "Live selection/phase/bound/human gates with a captured execution actor, actual U04/A04 children, explicit player-input boundaries, cumulative automation limit and retained failure effects. Session segments release the command lane for actual player commands while pinning the world, route real child decisions privately and release ownership on completion/disposal. General F04/native admission and tutorial presentation remain caller work.",
       "sources": [
         "src/OpenCiv2.Core/Units/ActiveUnitCycle.cs",
@@ -6241,7 +6241,7 @@
       "id": "human-movement-phase",
       "status": "partial",
       "contract": "F04 section 7 human movement; U04 actual selection/focus/active cycle; X01 cooperative presentation",
-      "publicSurface": "HumanMovementPhase.Begin; HumanMovementPhaseHost.BeginSegment/ResultSchema",
+      "publicSurface": "HumanMovementPhase.Begin/RestoreInput/Operation.CaptureInput; HumanMovementPhaseHost.BeginSegment/CaptureInput/ResultSchema",
       "review": "Actual U04 children retain contact/movement choices through input segments. Tests cover entry selection, actual fortification without turn advancement, waited/Always Wait/city-window gates, real creation changing the bound, session-stop early return versus common phase cleanup, accepted child tails, private replies, failures and world pins. Idle scheduling is event-driven and does not set the active-cycle waited flag. General native admission and complete F04 civilization/global scheduling remain open.",
       "sources": [
         "src/OpenCiv2.Core/HumanMovementPhase.cs",
@@ -6821,7 +6821,7 @@
     {
       "id": "single-player-round-scheduler",
       "contract": "F04 \u00a7\u00a72\u20133 complete single-player round scheduling with actual global, upkeep, human and AI movement children",
-      "publicSurface": "SinglePlayerRoundHost.BeginSegment/RequestStop/NeedsInput/CompletedRounds; SinglePlayerRoundEffects; HumanTurnView; LocalCasualtyNotice",
+      "publicSurface": "SinglePlayerRoundHost.BeginSegment/RequestStop/NeedsInput/CompletedRounds/CaptureInput/RestoreInput; SinglePlayerRoundEffects; HumanTurnView; LocalCasualtyNotice",
       "review": "The retained host releases command ownership at human input and round boundaries while pinning the world. It uses actual global/outcome/scenario entry, complete civilization upkeep, human notices and human/AI movement. Resume admission, ascending live eligibility, local view/timer preparation, casualty reporting, runtime/saved resume clearing, fallback movement and explicit stop gates follow F04. Required tails retain reported presentation failures, including AI cursor failure. Joined specification-derived cases cover repeated rounds, barbarian-first order, dead resume targets, live eligibility between input segments, retained private tutorial decisions, real player orders, casualty snapshots, failure and disposal. General desktop command/presentation binding, complete generated human/AI games and original-game evidence remain open. Browser/cross-platform execution is deferred.",
       "status": "partial",
       "sources": [
@@ -7914,6 +7914,28 @@
         "tests/desktop_automation_worker.py"
       ],
       "sharedGroups": []
+    },
+    {
+      "id": "human-input-continuation",
+      "status": "partial",
+      "contract": "F04 human and round scheduling; U04 active-unit loop locals at player input; native continuation prerequisite",
+      "publicSurface": "ActiveUnitCycle/HumanMovementPhase RestoreInput and Operation.CaptureInput; HumanMovementPhaseHost.CaptureInput; SinglePlayerRoundHost.CaptureInput/RestoreInput",
+      "review": "Explicit idle/active input locals resume after the saved yield without replaying focus, selection, orders or upkeep. Authored checks retain captured actor/pool bounds across live changes, cumulative automation counts, city-window and stop semantics, normal/fallback round position and presentation diagnostics. Capture excludes active host segments and nested gameplay decisions. Matching world/process/RNG, session latch and command/task state are not encoded here; full durable native save/load remains open.",
+      "sources": [
+        "src/OpenCiv2.Core/HumanMovementPhase.cs",
+        "src/OpenCiv2.Core/Units/ActiveUnitCycle.cs",
+        "src/OpenCiv2.Session/HumanMovementPhaseHost.cs",
+        "src/OpenCiv2.Session/SinglePlayerRoundHost.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.FoundationCases/HumanInputStateCases.cs"
+      ],
+      "sharedGroups": [
+        "F04.human-phase-input-state",
+        "F04.shared-round-input-state",
+        "U04.active-cycle-input-state",
+        "U04.active-cycle-input-state-budget"
+      ]
     }
   ]
 }

@@ -309,7 +309,12 @@ human notices and human/AI movement. Input and round boundaries release command
 ownership while preserving the world pin; ordinary player commands run between
 input segments. It owns live civilization/resume admission, local view and timer
 preparation, casualty-report snapshots, resume clearing, fallback movement and
-explicit stop gates. `SinglePlayerRoundEffects` supplies presentation only.
+explicit stop gates. `CaptureInput` retains the scan position, round counter,
+fallback state, failure code and nested human input locals between segments.
+`RestoreInput` seeds an unused host without replaying entry/upkeep; these locals
+require the matching world/process/RNG, command state, session input-handled
+latch, call scope and gameplay inputs. They do not enable saved-game continuation on their own.
+`SinglePlayerRoundEffects` supplies presentation only.
 The general desktop profile still needs to bind its commands and presentation
 and qualify generated games.
 `SinglePlayerGameplayPresentation.Cities` constructs the city-turn presenter with
@@ -590,10 +595,21 @@ pins the world and lends one command segment at a time. A segment finishes at an
 input boundary, allowing an actual player command before the next segment; it
 routes nested decisions privately and releases ownership at completion or disposal.
 Cancellation/timeout finishes the child's default reply/tail before stopping.
+`ActiveUnitInputState` captures the original actor, pool bound, iteration, cumulative
+automation count, input observer, stop flag and presentation diagnostics at a
+player-input yield. `RestoreInput` resumes after that yield, skipping completed
+order work. The captured actor/bound may differ from the live selection/pool after
+an intervening command; restoration must preserve that difference.
 `HumanMovementPhase` composes selection/focus and this active cycle under F04's
 human-phase rules. It tracks actual input waiting separately from idle scheduling,
 applies Always Wait and city-window resets, reselects after bound changes, and
 preserves the session-stop early return before common phase cleanup.
+Its input snapshot retains the previous pool bound, iteration, view, waited/stop
+flags, diagnostics and optional nested active-unit state. Restoring idle or active
+input skips the already executed focus/selection prefix and city-window reset;
+it consumes the next handled-input reply before checking the original tail.
+Capture excludes nested movement/contact/dialog continuations and active host
+segments. Diagnostics retain messages, not exception types or stacks.
 `Session/HumanMovementPhaseHost` pins the world across private child decisions and
 input segments, allowing real commands between segments. The host supplies current
 cursor/selected-city facts; blink/music/tutorial procedures remain presentation

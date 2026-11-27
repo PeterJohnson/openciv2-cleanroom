@@ -1,9 +1,16 @@
+using OpenCiv2.Base;
 using OpenCiv2.Contracts;
 using OpenCiv2.Core.Rules;
 using OpenCiv2.Core.State;
 using OpenCiv2.Core.Units;
 
 namespace OpenCiv2.Core;
+
+/// <summary>F04 locals at idle input or an active-unit player-input yield. No child
+/// mechanic/dialog stack is encoded; restoration consumes the next input at that exact yield.</summary>
+public sealed record HumanMovementInputState(int PreviousBound, int Iteration, int Observer,
+    bool WaitedForInput, bool StopRequested, HumanMovementView View, ActiveUnitInputState? Active,
+    OwnedList<string> PresentationFailures);
 
 public readonly record struct HumanMovementView(MapPoint Cursor, CitySlot? SelectedCity);
 public interface IHumanMovementPhaseEffects
@@ -35,6 +42,24 @@ public sealed class HumanMovementPhase(GameState world, RuleTables rules, UnitSe
     private GameState World => world;
     public Operation Begin(StartingPositions starts, MovementDispatchInputs inputs, string call) =>
         new(this, starts, inputs, call);
+    public Operation RestoreInput(StartingPositions starts, MovementDispatchInputs inputs, string call, HumanMovementInputState saved)
+    {
+        ValidateInput(saved);
+        return new(this, starts, inputs, call, saved);
+    }
+    public static void ValidateInput(HumanMovementInputState saved)
+    {
+        ArgumentNullException.ThrowIfNull(saved);
+        if (saved.PreviousBound is < 0 or > EntityLimits.Units || saved.Observer is < 0 or >= EntityLimits.Civilizations
+            || saved.PresentationFailures is null || saved.PresentationFailures.Any(message => message is null))
+        { throw new ArgumentException("Invalid human movement input state"); }
+        if (saved.Active is { } active)
+        {
+            ActiveUnitCycle.ValidateInput(active);
+            if (active.Observer != saved.Observer)
+            { throw new ArgumentException("Input observers differ"); }
+        }
+    }
 
     public sealed class Operation : IDisposable
     {
@@ -43,6 +68,8 @@ public sealed class HumanMovementPhase(GameState world, RuleTables rules, UnitSe
         private readonly List<Exception> failures = [];
         private HumanMovementReply? reply;
         private bool faulted, disposed;
+        private int inputBound, inputIteration;
+        internal ActiveUnitCycle.Operation? ActiveInput;
         internal HumanMovementView View { get; private set; }
         public bool Completed { get; internal set; }
         public bool WaitedForInput { get; internal set; }
@@ -50,12 +77,43 @@ public sealed class HumanMovementPhase(GameState world, RuleTables rules, UnitSe
         public bool StopRequested { get; private set; }
         public HumanMovementDecision? Pending { get; private set; }
         public IReadOnlyList<Exception> PresentationFailures => failures.AsReadOnly();
-        internal Operation(HumanMovementPhase parent, StartingPositions starts, MovementDispatchInputs inputs, string call)
+        internal Operation(HumanMovementPhase parent, StartingPositions starts, MovementDispatchInputs inputs, string call, HumanMovementInputState? saved = null)
         {
             ArgumentException.ThrowIfNullOrEmpty(call);
             this.parent = parent;
-            steps = parent.Execute(this, starts, inputs, call).GetEnumerator();
+            if (saved is not null)
+            {
+                inputBound = saved.PreviousBound;
+                inputIteration = saved.Iteration;
+                WaitedForInput = saved.WaitedForInput;
+                StopRequested = saved.StopRequested;
+                View = saved.View;
+                Pending = saved.Active is null ? new HumanMovementDecision.IdleInput(saved.Observer)
+                    : new HumanMovementDecision.Active(new ActiveUnitDecision.PlayerInput(saved.Observer));
+                failures.AddRange(saved.PresentationFailures.Select(message => new InvalidOperationException(message)));
+            }
+            restoredActive = saved?.Active;
+            steps = parent.Execute(this, starts, inputs, call, saved).GetEnumerator();
         }
+        private readonly ActiveUnitInputState? restoredActive;
+        public HumanMovementInputState CaptureInput()
+        {
+            ObjectDisposedException.ThrowIf(disposed, this);
+            int observer = Pending switch
+            {
+                HumanMovementDecision.IdleInput idle => idle.Observer,
+                HumanMovementDecision.Active { Value: ActiveUnitDecision.PlayerInput active } => active.Observer,
+                _ => -1
+            };
+            if (faulted || Completed || observer < 0)
+            { throw new InvalidOperationException("Human movement state requires an input boundary"); }
+            return new(inputBound, inputIteration, observer, WaitedForInput, StopRequested, View,
+                Pending is HumanMovementDecision.Active ? ActiveInput?.CaptureInput() ?? restoredActive
+                    ?? throw new InvalidOperationException("Missing active-unit input state") : null,
+                new(failures.Select(error => error.Message)));
+        }
+        internal void RememberInput(int bound, int iteration) { inputBound = bound; inputIteration = iteration; }
+
         /// <summary>Ends this phase after an accepted child completes. This is a host stop,
         /// not U04's End Player Turn command, which only exhausts the local units.</summary>
         public void RequestStop() => StopRequested = true;
@@ -95,16 +153,19 @@ public sealed class HumanMovementPhase(GameState world, RuleTables rules, UnitSe
         public void Dispose() { disposed = true; steps.Dispose(); }
     }
 
-    private IEnumerable<HumanMovementDecision?> Execute(Operation op, StartingPositions starts, MovementDispatchInputs inputs, string call)
+    private IEnumerable<HumanMovementDecision?> Execute(Operation op, StartingPositions starts, MovementDispatchInputs inputs, string call, HumanMovementInputState? saved)
     {
-        world.Globals.ActiveUnit = null;
-        op.Present(effects.FocusInput);
-        world.PlayerPhaseActive = true;
-        int previousBound = -1, iteration = 0;
+        if (saved is null)
+        {
+            world.Globals.ActiveUnit = null;
+            op.Present(effects.FocusInput);
+            world.PlayerPhaseActive = true;
+        }
+        int previousBound = saved?.PreviousBound ?? -1, iteration = saved?.Iteration ?? 0;
         while (true)
         {
             string step = call + "/iteration-" + iteration;
-            if (world.MovementMode == MovementMode.MoveUnits)
+            if (saved is null && world.MovementMode == MovementMode.MoveUnits)
             {
                 if (previousBound != world.Entities.Units.End
                     || !UnitActivation.Selectable(world, rules, world.Globals.ActiveUnit?.Value ?? -1))
@@ -134,9 +195,10 @@ public sealed class HumanMovementPhase(GameState world, RuleTables rules, UnitSe
                     op.Report(child.PresentationFailures);
                 }
             }
-            previousBound = world.Entities.Units.End;
+            if (saved is null)
+            { previousBound = world.Entities.Units.End; }
             bool automatic = false;
-            if (world.Globals.ActiveUnit is null)
+            if (saved is null && world.Globals.ActiveUnit is null)
             {
                 world.Globals.TransientFlags.EndOfTurn = true;
                 op.Present(() => effects.EndOfTurn(world.MovementMode == MovementMode.MoveUnits));
@@ -149,29 +211,48 @@ public sealed class HumanMovementPhase(GameState world, RuleTables rules, UnitSe
             }
             else
             {
-                world.Globals.TransientFlags.CityWindowOpened = false;
-                if (world.Globals.ActiveUnit is null)
+                if (saved is null)
+                { world.Globals.TransientFlags.CityWindowOpened = false; }
+                if (saved is not null ? saved.Active is null : world.Globals.ActiveUnit is null)
                 {
-                    // An event-driven host waits without spinning the original empty native pump.
-                    // This scheduling boundary does not manufacture the active-cycle waited flag.
-                    if (!op.StopRequested && world.PlayerPhaseActive && world.TurnLoopActive
-                        && world.Globals.HumanPlayers.Contains(world.Multiplayer.LocalHuman))
-                    { yield return new HumanMovementDecision.IdleInput(world.Multiplayer.LocalHuman); op.TakeReply(); }
+                    if (saved is not null)
+                    { op.TakeReply(); saved = null; }
+                    else
+                    {
+                        // An event-driven host waits without spinning the original empty native pump.
+                        // This scheduling boundary does not manufacture the active-cycle waited flag.
+                        if (!op.StopRequested && world.PlayerPhaseActive && world.TurnLoopActive
+                            && world.Globals.HumanPlayers.Contains(world.Multiplayer.LocalHuman))
+                        {
+                            op.RememberInput(previousBound, iteration);
+                            yield return new HumanMovementDecision.IdleInput(world.Multiplayer.LocalHuman);
+                            op.TakeReply();
+                        }
+                    }
                 }
                 else
                 {
-                    world.Globals.TransientFlags.EndOfTurn = false;
-                    using var child = cycle.Begin(starts, inputs, step + "/active");
+                    if (saved is null)
+                    { world.Globals.TransientFlags.EndOfTurn = false; }
+                    using var child = saved?.Active is { } restored
+                        ? cycle.RestoreInput(starts, inputs, step + "/active", restored)
+                        : cycle.Begin(starts, inputs, step + "/active");
+                    saved = null;
+                    op.ActiveInput = child;
                     while (!child.Completed)
                     {
                         if (op.StopRequested)
                         { child.RequestStop(); }
                         var pending = child.Resume((op.TakeReply() as HumanMovementReply.Active)?.Value);
                         if (pending is not null)
-                        { yield return new HumanMovementDecision.Active(pending); }
+                        {
+                            op.RememberInput(previousBound, iteration);
+                            yield return new HumanMovementDecision.Active(pending);
+                        }
                         else if (!child.Completed)
                         { yield return null; }
                     }
+                    op.ActiveInput = null;
                     op.Report(child.PresentationFailures);
                     op.WaitedForInput |= child.WaitedForInput;
                 }

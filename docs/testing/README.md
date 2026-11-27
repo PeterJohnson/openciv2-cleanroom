@@ -114,6 +114,15 @@ failure, inactive fallback, stop gates and disposal retain their distinct prefix
 These are specification-derived composition checks; complete generated games and
 general desktop command/presentation acceptance remain open.
 
+`HumanInputStateCases` compares uninterrupted and restored F04/U04 input yields
+using actual orders, selection and round children. It covers changed live selection
+and pool bounds, the cumulative automation limit, idle/active waits, city-window
+reset, stop cleanup, normal/fallback round scans and retained failure diagnostics.
+Restore construction and unanswered polling must not repeat focus, upkeep or
+orders. Capture rejects an active segment or a nested mechanic decision. These
+are local continuation checks over a matching in-memory world, not full save/load
+or original-game comparison evidence.
+
 The general native launch now has a separate input driver,
 `tools/dotnet/run_generated_desktop.py`. On selected classic text data it starts
 actual generated flat/cylindrical games, names and founds a city through retained

@@ -11,6 +11,12 @@ namespace OpenCiv2.Session;
 public sealed record HumanTurnView(int Civilization, bool RefreshViews, int? RemainingSeconds);
 public sealed record LocalCasualtyNotice(int Civilization, int NewCasualties, OwnedList<CasualtyRecord> History);
 
+/// <summary>Locals retained between round segments at human input. The trusted owner must
+/// separately restore the matching world, process, RNG, command queues and input-handled latch.
+/// This value alone is not a saved game or an authority to replay an accepted command.</summary>
+public sealed record SinglePlayerRoundInputState(long CompletedRounds, int NextCivilization, int Civilization,
+    bool HumanMoved, bool Fallback, string Failure, HumanMovementInputState Human);
+
 /// <summary>F04 local view ports. PrepareHumanView draws status/color and, when requested,
 /// restores the timer and refreshes local views. StopTimer uses non-finalizing semantics;
 /// session teardown and map disposal remain separate host operations.</summary>
@@ -94,6 +100,41 @@ public sealed class SinglePlayerRoundHost : IDisposable
         this.capture = capture;
         this.hut = hut;
         pin = runtime.PinWorld();
+    }
+
+    public SinglePlayerRoundInputState CaptureInput()
+    {
+        ObjectDisposedException.ThrowIf(disposed, this);
+        if (segmentActive || child is not null || humanSegment || Stopped || stage != Stage.Human || human is null)
+        { throw new InvalidOperationException("Round capture requires a settled human input segment"); }
+        return new(CompletedRounds, nextCivilization, civilization, humanMoved, fallback, failure, human.CaptureInput());
+    }
+
+    /// <summary>Seeds an unused round host without repeating entry, upkeep, selection or orders.
+    /// Call on the owning lane before any segment; restoration itself runs no gameplay.</summary>
+    public void RestoreInput(SinglePlayerRoundInputState saved)
+    {
+        ObjectDisposedException.ThrowIf(disposed, this);
+        ArgumentNullException.ThrowIfNull(saved);
+        if (segmentActive || child is not null || human is not null || entered || stage != Stage.Entry)
+        { throw new InvalidOperationException("Only an unused round host can restore input state"); }
+        if (saved.NextCivilization is < 0 or > EntityLimits.Civilizations
+            || saved.Civilization is < 0 or >= EntityLimits.Civilizations || saved.Failure is null)
+        { throw new ArgumentException("Invalid single-player round input state"); }
+        HumanMovementPhase.ValidateInput(saved.Human);
+        string restoredCall = call + "/" + saved.CompletedRounds + (saved.Fallback
+            ? "/fallback" : "/civilization/" + saved.Civilization + "/human");
+        var restored = new HumanMovementPhaseHost(runtime, units.Human.RestoreInput(starts, inputs, restoredCall, saved.Human),
+            view, recipient, visit, intelligence, capture, hut);
+        human = restored;
+        CompletedRounds = round = saved.CompletedRounds;
+        nextCivilization = saved.NextCivilization;
+        civilization = saved.Civilization;
+        humanMoved = saved.HumanMoved;
+        fallback = saved.Fallback;
+        failure = saved.Failure;
+        entered = true;
+        stage = Stage.Human;
     }
 
     public IContinuation BeginSegment(bool inputHandled)
