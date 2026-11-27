@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Check replacement replay capsules through the actual native launcher.
 
-The fixture must come from run_single_player_automation.py --record-replay's
-production-policy path. It records two accepted owners around failed/canceled setup.
+Use a native recording with accepted replacement owners, from the production-policy
+driver or run_setup_desktop.py --record-replay --record-replacements.
 """
 import argparse
 import hashlib
@@ -26,11 +26,12 @@ def main():
     parser.add_argument('assembly', type=Path)
     parser.add_argument('capsule', type=Path)
     parser.add_argument('expected_save', type=Path)
+    parser.add_argument('--owners', type=int, choices=range(2, 17), default=2)
     args = parser.parse_args()
     encoded = args.capsule.read_bytes()
     assert encoded[:8] == b'OC2MULT1' and hashlib.sha256(encoded[:-32]).digest() == encoded[-32:]
     count, = struct.unpack_from('<i', encoded, 8)
-    assert count == 2, count
+    assert count == args.owners, count
     position = 12
     segments = []
     for _ in range(count):
@@ -60,10 +61,11 @@ def main():
             return output
 
         # Every owner must replay, and only the last owner's save is exported.
-        run('first-owner', segments[0])
-        final = run('second-owner', segments[1]).read_bytes()
+        final = b''
+        for index, segment in enumerate(segments):
+            final = run('owner-' + str(index), segment).read_bytes()
         assert final == args.expected_save.read_bytes()
-        assert run('both-owners', encoded).read_bytes() == final
+        assert run('all-owners', encoded).read_bytes() == final
         run('outer-integrity', encoded[:-1] + bytes([encoded[-1] ^ 1]), 'integrity')
         for count in [-1, 0, 1, 17]:
             run('count-' + str(count), envelope(b'OC2MULT1' + struct.pack('<i', count)), 'game count')
@@ -71,10 +73,10 @@ def main():
         run('negative-length', envelope(b'OC2MULT1' + struct.pack('<ii', 2, -1)), 'segment length')
         run('oversized-segment', envelope(b'OC2MULT1' + struct.pack('<ii', 2, 144 * 1024 * 1024 + 1)), 'segment length')
         run('trailing-bytes', envelope(encoded[:-32] + b'\0'), 'trailing')
-        run('nested-sequence', sequence([encoded, segments[1]]), 'single-game capsules')
+        run('nested-sequence', sequence([encoded, segments[-1]]), 'single-game capsules')
         damaged = segments[0][:-1] + bytes([segments[0][-1] ^ 1])
-        run('invalid-first-owner', sequence([damaged, segments[1]]), 'integrity')
-        damaged = segments[1][:-1] + bytes([segments[1][-1] ^ 1])
+        run('invalid-first-owner', sequence([damaged, segments[-1]]), 'integrity')
+        damaged = segments[-1][:-1] + bytes([segments[-1][-1] ^ 1])
         run('invalid-last-owner', sequence([segments[0], damaged]), 'integrity')
     print(f'{len(checks)} native replacement replay checks passed.')
 

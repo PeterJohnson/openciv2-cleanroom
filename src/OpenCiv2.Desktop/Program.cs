@@ -3,6 +3,7 @@ using System.Reflection;
 using System.Text.Json;
 using Avalonia;
 using OpenCiv2.App;
+using OpenCiv2.Contracts;
 using OpenCiv2.Core.State;
 using OpenCiv2.Formats.Content;
 using OpenCiv2.Formats.Graphics;
@@ -23,7 +24,7 @@ public static class DesktopHost
     public static int Run(string[] args, Func<LocalGame, SessionPanel, IDesktopAutomation>? automation = null,
         LocalReplayRecorder? replay = null,
         Func<SinglePlayerGame, SessionPanel, IDesktopAutomation>? singlePlayerAutomation = null,
-        DesktopReplayRecording? singlePlayerReplay = null, params Assembly[] optionalAssemblies)
+        DesktopReplayRecording? singlePlayerReplay = null, IRuleHookCompiler? ruleHooks = null, params Assembly[] optionalAssemblies)
     {
         try
         {
@@ -225,7 +226,7 @@ public static class DesktopHost
 
             if (generatedGame)
             {
-                generated = generated with { SelectedRules = DesktopRuleSelection.Load(gameplayPath) };
+                generated = generated with { SelectedRules = DesktopRuleSelection.Load(gameplayPath), RuleHooks = ruleHooks };
                 generated.Validate();
                 string dataDirectory = Path.GetFullPath(classicContent!);
                 string saveDirectory = Path.GetFullPath(storageDirectory ?? Path.Combine(
@@ -243,7 +244,7 @@ public static class DesktopHost
                 string saveDirectory = Path.GetFullPath(storageDirectory ?? Path.Combine(
                     Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "OpenCiv2", "storage"));
                 SeamApp.ConfigureSinglePlayer(presentation => singlePlayerReplay is null
-                    ? LoadedGame.Start(dataDirectory, path, saveDirectory, generated.Seed, presentation, CancellationToken.None, selectedRules: selectedRules)
+                    ? LoadedGame.Start(dataDirectory, path, saveDirectory, generated.Seed, presentation, CancellationToken.None, selectedRules: selectedRules, ruleHooks: ruleHooks)
                     : singlePlayerReplay.StartLoaded(dataDirectory, path, saveDirectory, generated.Seed, presentation, selectedRules));
             }
 
@@ -259,10 +260,10 @@ public static class DesktopHost
                     if (request.LoadPath is { } path)
                     {
                         return LoadedGame.Start(Path.GetFullPath(request.Directory), Path.GetFullPath(path), saveDirectory,
-                        request.Seed, presentation, cancellation, selectedRules: DesktopRuleSelection.Load(request.GameplayPath));
+                        request.Seed, presentation, cancellation, selectedRules: DesktopRuleSelection.Load(request.GameplayPath), ruleHooks: ruleHooks);
                     }
                     var choices = new GeneratedGameSetup(ask, cancellation);
-                    return new GeneratedGameOptions(request.Seed) { SelectedRules = DesktopRuleSelection.Load(request.GameplayPath) }.Start(Path.GetFullPath(request.Directory), saveDirectory,
+                    return new GeneratedGameOptions(request.Seed) { SelectedRules = DesktopRuleSelection.Load(request.GameplayPath), RuleHooks = ruleHooks }.Start(Path.GetFullPath(request.Directory), saveDirectory,
                         presentation, choices, choices, choices.Parameter,
                         request.MapPath is not null ? NewWorldChoice.Premade : request.Customize ? NewWorldChoice.Customize : NewWorldChoice.Random,
                         choices.Introduce, cancellation, request.MapPath is { } map ? Path.GetFullPath(map) : null, choices.MapChoices);
@@ -324,7 +325,7 @@ public static class DesktopHost
         }
         catch (Exception e) when (e is IOException or InvalidDataException or ArgumentException
             or UnauthorizedAccessException
-            or ContentException
+            or ContentException or RuleHookException
             or JsonException
             or FormatException or OverflowException)
         {

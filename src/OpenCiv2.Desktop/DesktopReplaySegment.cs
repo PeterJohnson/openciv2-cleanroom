@@ -15,7 +15,7 @@ using OpenCiv2.Session;
 
 /// <summary>Native generated-preset and ordinary loaded-game replay capsule. Only declared classic data is captured;
 /// replay uses isolated content and memory storage, never recorded filesystem paths.</summary>
-internal sealed class DesktopReplaySegment(string scriptSha256) : IDisposable
+internal sealed class DesktopReplaySegment(string scriptSha256, IRuleHookCompiler? ruleHooks = null) : IDisposable
 {
     public const int MaximumBytes = 144 * 1024 * 1024;
     private const string GeneratedProfile = "desktop-generated/1", LoadedProfile = "desktop-loaded/1", SetupProfile = "desktop-setup/1";
@@ -32,6 +32,7 @@ internal sealed class DesktopReplaySegment(string scriptSha256) : IDisposable
     internal SinglePlayerDesktopGame Start(GeneratedGameOptions options, string contentDirectory,
         string saveDirectory, SinglePlayerDesktopPresentation presentation)
     {
+        options = options with { RuleHooks = ruleHooks };
         options.Validate();
         var (storage, parameters) = Initialize(contentDirectory, saveDirectory, options.Seed);
         AddRuleSources(options.SelectedRules, parameters);
@@ -79,7 +80,7 @@ internal sealed class DesktopReplaySegment(string scriptSha256) : IDisposable
         var materialized = MaterializeLoaded(inputs, location, name);
         temporary = materialized.Root;
         return Attach(LoadedGame.Start(materialized.Home, materialized.Selected, storage.Root, seed, presentation,
-            CancellationToken.None, storage.Ports, ordinaryReplay: true, selectedRules: selectedRules),
+            CancellationToken.None, storage.Ports, ordinaryReplay: true, selectedRules: selectedRules, ruleHooks: ruleHooks),
             selectedRules is null ? LoadedProfile : LoadedRulesProfile, parameters, storage);
     }
 
@@ -121,7 +122,7 @@ internal sealed class DesktopReplaySegment(string scriptSha256) : IDisposable
             }
             var transcript = new DesktopSetupReplay();
             var choices = new GeneratedGameSetup(prompt => transcript.Record(prompt, ask), cancellation, transcript.RecordSeed);
-            owner = new GeneratedGameOptions(request.Seed) { SelectedRules = selectedRules }.Start(temporary, storage.Root, presentation,
+            owner = new GeneratedGameOptions(request.Seed) { SelectedRules = selectedRules, RuleHooks = ruleHooks }.Start(temporary, storage.Root, presentation,
                 choices, choices, choices.Parameter, SetupChoice(kind), choices.Introduce, cancellation,
                 mapPath, choices.MapChoices, storage.Ports);
             if (owner is null)
@@ -274,7 +275,7 @@ internal sealed class DesktopReplaySegment(string scriptSha256) : IDisposable
         return Encode(completed, inputs);
     }
 
-    public static byte[] Replay(ReadOnlySpan<byte> bytes)
+    public static byte[] Replay(ReadOnlySpan<byte> bytes, IRuleHookCompiler? ruleHooks = null)
     {
         var (document, inputs) = Decode(bytes);
         string declaredProfile = document.Initialization.Profile;
@@ -331,7 +332,7 @@ internal sealed class DesktopReplaySegment(string scriptSha256) : IDisposable
             int size = Number("size"), difficulty = Number("difficulty"), opponents = Number("opponents"), barbarians = Number("barbarians"), tribe = Number("tribe");
             bool flat = Take("flat") is CommandValue.Boolean value ? value.Value : throw new InvalidDataException("Invalid replay topology.");
             string? leader = parameters.ContainsKey("leader") ? Text("leader") : null;
-            options = new(seed, size, difficulty, opponents, barbarians, tribe, flat, leader) { SelectedRules = selectedRules };
+            options = new(seed, size, difficulty, opponents, barbarians, tribe, flat, leader) { SelectedRules = selectedRules, RuleHooks = ruleHooks };
             options.Validate();
         }
         else if (profile == SetupProfile)
@@ -401,14 +402,14 @@ internal sealed class DesktopReplaySegment(string scriptSha256) : IDisposable
                 }
                 var transcript = setup ?? throw new InvalidDataException("Missing setup replay transcript.");
                 var choices = new GeneratedGameSetup(transcript.Reply, CancellationToken.None, transcript.Seed);
-                return new GeneratedGameOptions(seed) { SelectedRules = selectedRules }.Start(temporary, root, new(), choices, choices, choices.Parameter,
+                return new GeneratedGameOptions(seed) { SelectedRules = selectedRules, RuleHooks = ruleHooks }.Start(temporary, root, new(), choices, choices, choices.Parameter,
                     SetupChoice(setupKind!), choices.Introduce, mapPath: map, mapChoices: choices.MapChoices, suppliedStorage: storage.Ports)
                     ?? throw new InvalidDataException("Replay setup was cancelled.");
             }
             using var owner = profile == GeneratedProfile ? options!.Start(temporary, root, new(), storage.Ports)
                 : profile == SetupProfile ? Setup()
                 : LoadedGame.Start(materialized.Home, materialized.Selected, root, seed, new(), CancellationToken.None,
-                    storage.Ports, ordinaryReplay: true, selectedRules: selectedRules);
+                    storage.Ports, ordinaryReplay: true, selectedRules: selectedRules, ruleHooks: ruleHooks);
             setup?.Complete();
             SinglePlayerReplay.Run(document.Tape, owner.Game, SinglePlayerReplayCodec.InitializationSha256(document.Initialization),
                 _ => storage, owner.ReplayViewHost);

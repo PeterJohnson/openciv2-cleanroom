@@ -1,11 +1,11 @@
-"""Owned rule fixtures for native tests; only declared data sources are copied."""
+"""Owned rule fixtures for native tests; only explicitly declared data/script sources are copied."""
 import hashlib
 import json
 from pathlib import Path
 import struct
 
 
-def create_pilot(target, terrain=False, buildings=False, modifiers=False):
+def create_pilot(target, terrain=False, buildings=False, modifiers=False, hooks=False):
     """Author a complete v2 selection fixture from repository data, not game observations."""
     source = Path(__file__).resolve().parents[2] / 'data/gameplay/classic-mge-5.4.0f'
     manifest, _ = snapshot_bundle(source / 'gameplay.json', target)
@@ -23,6 +23,21 @@ def create_pilot(target, terrain=False, buildings=False, modifiers=False):
     (target / 'behaviors.json').write_bytes(encoded)
     document.update(format='openciv2-gameplay/2', id='m4a-modifier-pilot' if modifiers else 'm4a-building-pilot' if buildings else 'm4a-terrain-pilot' if terrain else 'm4a-desktop-pilot', mode='custom',
                     behaviors={'path': 'behaviors.json', 'sha256': hashlib.sha256(encoded).hexdigest()}, hooks=[])
+    if hooks:
+        code = ("return {gate=function(ctx) return ctx.allowed end, upkeep=function(ctx) return 5 end, "
+                "content=function(ctx) if not ctx.known then return 0 end return math.min(2,math.floor(ctx.size/8)) end}").encode()
+        (target / 'rules.lua').write_bytes(code)
+        def hook(name, site, export, fields, boolean=False, maximum=2):
+            return {'id': name, 'site': site, 'api': 'openciv2-rule-hooks/1', 'profile': 'openciv2-numeric-lua-pilot/1',
+                    'path': 'rules.lua', 'sha256': hashlib.sha256(code).hexdigest(), 'export': export, 'binding': 'replace',
+                    'inputs': fields, 'output': {'kind': 'boolean' if boolean else 'integer', 'minimum': 0, 'maximum': 1 if boolean else maximum}}
+        document['id'] = 'm4a-hook-desktop-pilot'
+        document['hooks'] = [
+            hook('fortress-gate', 'terrain.fortress.technology', 'gate', [{'name': 'allowed', 'fact': True}], True),
+            hook('airbase-gate', 'terrain.airbase.technology', 'gate', [{'name': 'allowed', 'fact': {'knowsAdvance': 'advance.refrigeration'}}], True),
+            hook('barracks-upkeep', 'building.barracks.gunpowder-upkeep', 'upkeep', [], maximum=5),
+            hook('colosseum-bonus', 'building.colosseum.technology-content', 'content',
+                 [{'name': 'known', 'fact': {'knowsAdvance': 'advance.electronics'}}, {'name': 'size', 'integer': 'city-size'}])]
     document['provenance']['notes'] = ['Authored ordinary-game rule selection fixture; no original-game observation claim.']
     manifest.write_text(json.dumps(document, indent=2) + '\n')
     return manifest
@@ -33,7 +48,8 @@ def snapshot_bundle(source, target):
     manifest = source.read_bytes(); document = json.loads(manifest)
     paths = [value['path'] for value in document['components'].values()]
     if 'behaviors' in document: paths.append(document['behaviors']['path'])
-    if document.get('hooks'): raise ValueError('This data-only fixture driver does not admit hooks')
+    paths += [hook['path'] for hook in document.get('hooks', [])]
+    paths = list(dict.fromkeys(paths))
     inputs = {str(source): hashlib.sha256(manifest).hexdigest()}
     target.mkdir()
     (target / 'gameplay.json').write_bytes(manifest)
@@ -64,5 +80,6 @@ if __name__ == '__main__':
     parser.add_argument('--terrain', action='store_true', help='Allow early Fortress work and give Airbase a different technology gate')
     parser.add_argument('--buildings', action='store_true', help='Require Radio for Barracks construction')
     parser.add_argument('--modifiers', action='store_true', help='Change Temple content and Barracks upkeep operands')
+    parser.add_argument('--hooks', action='store_true', help='Bind pure Lua terrain, upkeep and city-content operands')
     args = parser.parse_args()
-    print(create_pilot(args.directory, args.terrain, args.buildings, args.modifiers))
+    print(create_pilot(args.directory, args.terrain, args.buildings, args.modifiers, args.hooks))

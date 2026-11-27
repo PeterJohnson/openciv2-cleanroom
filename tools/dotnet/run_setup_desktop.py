@@ -21,14 +21,18 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--content', type=Path, required=True)
     parser.add_argument('--output', type=Path, required=True)
-    parser.add_argument('--gameplay', type=Path, help='Explicit data-only rules selected through the setup controls')
+    parser.add_argument('--gameplay', type=Path, help='Explicit rules selected through the setup controls')
     parser.add_argument('--map', type=Path, help='Authored classic raw map with a retained seed and tribe hints')
     parser.add_argument('--acceleration', type=int, choices=[0, 1, 2], default=0)
+    parser.add_argument('--record-replacements', action='store_true', help='Include cancelled, failed, fresh and classic replacement attempts in the recording')
     parser.add_argument('--record-replay', action='store_true', help='Record initial wizard setup and replay its saved game')
     parser.add_argument('--new-map-pattern', action='store_true', help='Generate a new premade resource pattern using a captured clock input')
     parser.add_argument('--random', action='store_true', help='Use random world parameters through the graphical wizard')
     parser.add_argument('--adapter', nargs=argparse.REMAINDER, required=True)
+    parser.add_argument('--lua-human', action='store_true', help='Use the optional launcher for manual play with pure rule hooks')
     args = parser.parse_args()
+    if args.lua_human and args.record_replay: parser.error('--lua-human and --record-replay are separate launcher modes')
+    if args.record_replacements and not args.record_replay: parser.error('--record-replacements requires --record-replay')
     if args.random and args.map: parser.error('--random and --map are separate setup modes')
     if args.new_map_pattern and not args.map: parser.error('--new-map-pattern requires --map')
     args.output.parent.mkdir(parents=True, exist_ok=True)
@@ -53,7 +57,7 @@ def main():
             if args.map:
                 selected_map = root / 'selected.MP'; selected_map.write_bytes(args.map.read_bytes())
         recording = ['--script', str(identity.ROOT / 'examples/automation/next-production.lua'), '--record', str(capsule), '--game', 'new'] if args.record_replay else []
-        command = [*args.adapter, *recording, '--observe', str(observation), '--storage-directory', str(root / 'storage'),
+        command = [*args.adapter, *(['--human'] if args.lua_human else []), *recording, '--observe', str(observation), '--storage-directory', str(root / 'storage'),
                    '--renderer-settings', str(root / 'renderer.json')]
         process = subprocess.Popen(command, stdout=log, stderr=subprocess.STDOUT)
         driver = X11()
@@ -210,6 +214,9 @@ def main():
                 start(False)
             else: start()
             first = wizard(True)
+            if args.lua_human:
+                assert first['automation'] is None
+                checks.append({'name': 'manual-play-without-player-script'})
             if selected_rules:
                 requested = json.loads(selected_rules.read_bytes())
                 assert first['rules']['id'] == requested['id'] and first['rules']['custom'] == (requested['mode'] == 'custom')
@@ -219,9 +226,13 @@ def main():
             click('save'); wait(lambda s: s.get('message', '').startswith('Saved to '))
             save = root / 'storage' / ('Generated' + extension); initial = save.read_bytes()
             if first['rules']['custom']:
-                assert continuation_identity(initial)['BehaviorSha256'] == first['rules']['behavior']
+                rule_identity = continuation_identity(initial)
+                assert rule_identity['BehaviorSha256'] == first['rules']['behavior']
+                if selected_rules and json.loads(selected_rules.read_bytes()).get('hooks'):
+                    assert rule_identity['Format'] == 'openciv2-game-rules/2' and rule_identity['HookProviderSha256']
             Path(str(args.output) + extension).write_bytes(initial)
-            if not args.record_replay:
+            expected_final = initial
+            if not args.record_replay or args.record_replacements:
                 old_identity = first['play']['Observation']['Runtime']
                 if selected_rules:
                     click('new-game')
@@ -246,7 +257,12 @@ def main():
                     click('new-game'); start(use_rules=False); classic = wizard()
                     assert not classic['rules']['custom'] and classic['rules']['id'] == 'classic-mge-5.4.0f'
                     checks.append({'name': 'fresh-default-after-custom', 'state': classic})
-            build = json.loads(Path(str(observation) + '.identity.json').read_text()); compiled = validate(build, desktop_automation=args.record_replay)
+                    if args.record_replay:
+                        click('save'); wait(lambda s: s.get('message', '').startswith('Saved to '))
+                        extension = '.SAV'
+                        expected_final = (root / 'storage' / 'Generated.SAV').read_bytes()
+                        Path(str(args.output) + extension).write_bytes(expected_final)
+            build = json.loads(Path(str(observation) + '.identity.json').read_text()); compiled = validate(build, desktop_automation=args.record_replay or args.lua_human)
             driver.close_window(window)
             assert process.wait(timeout=10) == 0
             checks.append({'name': 'native-close', 'exitCode': 0})
@@ -258,7 +274,7 @@ def main():
                 if selected_rules: selected_rules.parent.rename(root / 'original-rules')
                 replayed = root / ('replayed' + extension)
                 subprocess.run([*args.adapter, '--replay', str(retained), '--output', str(replayed)], check=True, stdout=log, stderr=subprocess.STDOUT, timeout=120)
-                assert replayed.read_bytes() == initial, 'Setup replay differs from native saved game'
+                assert replayed.read_bytes() == expected_final, 'Setup replay differs from native saved game'
                 assert not (root / 'storage').exists() and not content_directory.exists() and (not selected_map or not selected_map.exists())
                 assert not selected_rules or not selected_rules.exists()
                 checks.append({'name': 'setup-input-replay-save-equality', 'capsuleSha256': identity.sha(retained), 'saveSha256': identity.sha(replayed)})

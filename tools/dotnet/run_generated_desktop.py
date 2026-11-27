@@ -25,7 +25,7 @@ def main():
     parser.add_argument('--modifier-upkeep', action='store_true', help='Verify authored Barracks upkeep in the loaded modifier pilot')
     parser.add_argument('--building-rejections', action='store_true', help='Exercise the authored building rejection in the city UI and command')
     parser.add_argument('--terrain-work', action='store_true', help='Exercise the authored terrain pilot menu, denial and queued completion instead of founding a city')
-    parser.add_argument('--gameplay', type=Path, help='Explicit data-only gameplay manifest')
+    parser.add_argument('--gameplay', type=Path, help='Explicit gameplay manifest')
     parser.add_argument('--topology', choices=['flat', 'cylindrical'], default='cylindrical')
     parser.add_argument('--resume', type=Path, help='Diagnose/continue a classic save; this is a resumed segment, not a complete new game')
     parser.add_argument('--rounds', type=int, help='Maximum human/AI rounds (default: 4, or 1000 with --until-end)')
@@ -33,7 +33,9 @@ def main():
     parser.add_argument('--record-replay', action='store_true', help='Use the optional launcher to record and replay this generated game')
     parser.add_argument('--record-storage-failure', action='store_true', help='Require a failed native save to invalidate recording export')
     parser.add_argument('--adapter', nargs=argparse.REMAINDER, required=True)
+    parser.add_argument('--lua-human', action='store_true', help='Use the optional launcher for manual play with pure rule hooks')
     args = parser.parse_args()
+    if args.lua_human and args.record_replay: parser.error('--lua-human and --record-replay are separate launcher modes')
     args.rounds = args.rounds if args.rounds is not None else 1000 if args.until_end else 4
     if args.modifier_upkeep and (not args.gameplay or not args.resume or args.terrain_work or args.until_end):
         parser.error('--modifier-upkeep requires its --gameplay pilot and an authored --resume save')
@@ -58,7 +60,7 @@ def main():
     reporting = {str(path.relative_to(identity.ROOT)): identity.sha(path) for path in
                  (identity.ROOT / 'tools/dotnet').glob('*.py')}
     checks = []; decisions = []; ended = False
-    with tempfile.TemporaryDirectory(prefix='oc2-generated-input-') as directory, open(str(args.output) + '.log', 'w') as log:
+    with tempfile.TemporaryDirectory(prefix='oc2-generated_input-') as directory, open(str(args.output) + '.log', 'w') as log:
         root = Path(directory); snapshot = root / 'state.json'
         capsule = root / 'game.oc2replay'
         selected_rules, rule_inputs = snapshot_bundle(args.gameplay, root / 'rules') if args.gameplay else (None, {})
@@ -75,7 +77,7 @@ def main():
             for name, value in [('re_auto.sav', b'previous current save'), ('Re_Auto2.SAV', b'previous backup save')]:
                 (root / 'storage' / name).write_bytes(value)
         recording = ['--script', str(identity.ROOT / 'examples/automation/next-production.lua'), '--record', str(capsule)] if args.record_replay else []
-        command = [*args.adapter, *recording, *(['--game', 'new'] if args.resume else ['--game', 'generated', '--classic-content', str(content_directory),
+        command = [*args.adapter, *(['--human'] if args.lua_human else []), *recording, *(['--game', 'new'] if args.resume else ['--game', 'generated', '--classic-content', str(content_directory),
                    '--seed', '99', '--world-size', '0', '--opponents', '2', '--barbarians', '0', '--topology', args.topology, *(['--leader', 'Replay'] if args.record_replay else [])]),
                    *(['--gameplay', str(selected_rules)] if selected_rules and not args.resume else []),
                    '--storage-directory', str(root / 'storage'), '--observe', str(snapshot), '--renderer-settings', str(root / 'renderer.json')]
@@ -115,9 +117,10 @@ def main():
 
             def type_text(text):
                 for char in text:
-                    if char == ':': driver.chord('Shift_L', 'semicolon')
+                    if char == '_': driver.chord('Shift_L', 'minus')
+                    elif char == ':': driver.chord('Shift_L', 'semicolon')
                     elif char.isupper(): driver.chord('Shift_L', char.lower())
-                    else: driver.key({' ': 'space', '.': 'period', '=': 'equal', '-': 'minus', '/': 'slash', '_': 'underscore'}.get(char, char))
+                    else: driver.key({' ': 'space', '.': 'period', '=': 'equal', '-': 'minus', '/': 'slash'}.get(char, char))
 
             def enter(box, value):
                 driver.click(window, box); driver.chord('Control_L', 'a'); type_text(value)
@@ -167,7 +170,8 @@ def main():
                 if args.terrain_work:
                     work_options = {option['Id']: option for option in state['terrainWork']['Options']}
                     assert work_options[4]['Rejection'] is None
-                    assert work_options[10]['Rejection']['RuleIdentity'] == 'advance.refrigeration'
+                    expected_gate = 'airbase-gate' if selected_rules and json.loads(selected_rules.read_bytes()).get('hooks') else 'advance.refrigeration'
+                    assert work_options[10]['Rejection']['RuleIdentity'] == expected_gate
                     send(f"unit.work unit={settler['Slot']['Value']}:{settler['Token']['Value']} job=10")
                     state = wait(lambda s: (s.get('command') or {}).get('Status') == 5)
                     assert state['message'] == work_options[10]['Message']
@@ -204,6 +208,9 @@ def main():
                 if state['rules']['id'] != expected['id'] or state['rules']['custom'] != (expected['mode'] == 'custom'):
                     raise RuntimeError('Desktop did not install the selected rule identity')
             checks.append({'name': 'selected-rule-identity', 'rules': state['rules']})
+            if args.lua_human:
+                assert state['automation'] is None
+                checks.append({'name': 'manual-play-without-player-script'})
             if state['cities']['Records']:
                 city = state['cities']['Records'][0]
                 send(f"city.prepare city={city['Slot']['Value']}:{city['Token']['Value']}")
@@ -293,12 +300,14 @@ def main():
             if not saved.is_file() or saved.stat().st_size < 1000: raise RuntimeError('No actual settled save')
             if custom:
                 saved_rules = continuation_identity(saved.read_bytes())
+                if selected_rules and json.loads(selected_rules.read_bytes()).get('hooks'):
+                    assert saved_rules['Format'] == 'openciv2-game-rules/2' and saved_rules['HookBindingsSha256'] and saved_rules['HookProviderSha256']
                 if saved_rules['GameplaySha256'] != state['rules']['gameplay'] or saved_rules['BehaviorSha256'] != state['rules']['behavior']:
                     raise RuntimeError('Saved rule identity differs from the active owner')
             checks.append({'name': 'settled-rule-save' if custom else 'settled-classic-save', 'sha256': identity.sha(saved), 'bytes': saved.stat().st_size})
             Path(str(args.output) + extension).write_bytes(saved.read_bytes())
             build = json.loads(Path(str(snapshot) + '.identity.json').read_text())
-            compiled = validate(build, desktop_automation=args.record_replay)
+            compiled = validate(build, desktop_automation=args.record_replay or args.lua_human)
             if args.record_storage_failure:
                 saved.unlink(); saved.mkdir()
                 click('save'); wait(lambda s: s.get('message') == 'Could not save the game.')

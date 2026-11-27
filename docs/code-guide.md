@@ -2035,6 +2035,8 @@ separately from published snapshots and replaces reached named data operands.
 game-rule identity format 2 pins resolved hook declarations and provider identity,
 while data-only identity remains format 1. The shared `RuleHookGameplayCases` run
 actual mechanic and owner continuations with a test provider in the Lua-free suite
-and real Lua in the optional native/WASM suite. Desktop provider wiring, final
-resource qualification and game-workload measurements remain open. Follow
+and real Lua in the optional native/WASM suite. The optional desktop launcher supplies
+the compiler in manual `--human` and player-script modes, including setup/replacement
+and captured replay. Final fault/resource qualification and game-workload measurements
+remain open. Follow
 [the M4a work record](m4a-desktop.md).

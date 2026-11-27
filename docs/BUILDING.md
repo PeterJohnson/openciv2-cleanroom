@@ -102,6 +102,23 @@ Classic `.SAV` imports remain supported. Ordinary continuations use explicit fre
 load seeds and do not claim a complete engine/VM checkpoint. Custom scenarios and
 events remain outside this profile.
 
+Pure Lua rule bundles require the optional `OpenCiv2.Desktop.Automation` launcher.
+Use `--human [desktop options]` for manual play without a player script, or the
+existing `--script` mode for player automation. Both modes pass the same explicit
+pure-hook provider through generated setup, loaded games and subsequent replacements.
+The ordinary desktop stays Lua-free and rejects hook bundles without a provider.
+The numeric profile is still a pilot; final resource/workload qualification is
+tracked in [the M4a work record](m4a-desktop.md).
+
+Create the hook fixture with `rule_inputs.py NEW_DIRECTORY --terrain --hooks`.
+Use `run_generated_desktop.py --terrain-work --rounds 4` for the Lua requirement
+menus/commands and queued work, or its authored loaded modifier fixture for the
+numeric upkeep display. The optional launcher supports either `--lua-human` or
+`--record-replay` on these drivers. `run_setup_desktop.py --record-replay
+--record-replacements` also captures accepted replacement owners while preserving
+failed/cancelled attempts. Captured replay retains declared Lua sources and
+requires the matching provider identity, even after the original files are removed.
+
 For the custom terrain-work desktop pilot, create a fresh fixture with
 `python3 tools/dotnet/rule_inputs.py NEW_DIRECTORY --terrain`, then pass
 `--gameplay NEW_DIRECTORY/gameplay.json --terrain-work --rounds 4` to
@@ -639,8 +656,8 @@ dotnet build solutions/OpenCiv2.Automation.slnx -c Release --no-restore
 dotnet test --project tests/OpenCiv2.Automation.Tests -c Release --no-build --no-restore
 ```
 
-SQLite adds four tests and the independent export CLI driver. Lua adds fourteen
-production-session/resource groups. To test Lua-CSharp in WebAssembly:
+SQLite adds four tests and the independent export CLI driver. Lua has thirty
+shared production-session, pure-hook and resource groups. To test Lua-CSharp in WebAssembly:
 
 ```sh
 dotnet restore tests/OpenCiv2.AutomationBrowser --locked-mode

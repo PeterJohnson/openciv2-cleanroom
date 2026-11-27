@@ -9,13 +9,13 @@ No milestone exit gate is satisfied merely by defining types or passing leaf tes
 
 | Slice | Current evidence | Required work still open |
 | --- | --- | --- |
-| M4a-01 definitions/binding | Complete classic behavior data, strict versioned loading and ID binding, ordered evaluator, rejection values and provenance; generated/loaded binding; exact-source custom save capsules with installed-rule checks, autosave rotation and replay identity; explicit hook source descriptors/provider identity and ordinary owner continuations | Desktop hook provider selection and captured-replay wiring; final continuation/fault qualification |
+| M4a-01 definitions/binding | Complete classic behavior data, strict versioned loading and ID binding, ordered evaluator, rejection values and provenance; generated/loaded binding; exact-source custom save capsules with installed-rule checks, autosave rotation and replay identity; explicit hook source descriptors/provider identity and ordinary owner continuations | Desktop hook selection/replay is verified; final fault qualification remains |
 | M4a-02 requirements | C06 location/dependency/plant policies feed production menus, commands, A02 and transfer repair; W04 bound player/menu, direct/queued completion and AI reads; configured terrain/building rejection messages and separate classic notices; custom generated owner turns/save/load/replay and native UI checks | Data-only caller scope qualified; hook variants remain part of M4a-04 |
 | M4a-03 modifiers | C03/C04 content, C08 Barracks upkeep and U02 naval movement consume ordered bound operands; custom arithmetic, live facts, failure prefixes, AI consumers, loaded owner rounds/save/load/replay and native upkeep display are verified | Data-only modifier scope qualified; hook variants and workload measurements remain in M4a-04 |
-| M4a-04 pure Lua | Primitive runtime isolation/resource checks; explicit provider binding reaches W04/C03/C04 and actual generated/loaded owners with exact save/replay and source/provider mismatch rejection | Desktop provider/captured replay wiring; final resource-model selection, owner failure qualification and measured baseline/data/Lua game workloads with selected resource budgets |
+| M4a-04 pure Lua | Primitive runtime isolation/resource checks; explicit provider binding reaches W04/C03/C04 and actual generated/loaded owners with exact save/replay and source/provider mismatch rejection | Final resource-model selection, owner/observation failure qualification and measured baseline/data/Lua game workloads with selected resource budgets |
 
 The content API is documented in [rule-behaviors-format](content/rule-behaviors-format.md).
-Desktop selection captures custom definitions; hook-provider wiring remains open. No custom
+Desktop selection captures custom definitions and explicit hook providers; final qualification remains open. No custom
 rule is silently installed into an existing M4 game. Existing M4 closeout evidence
 retains its original scope.
 
@@ -414,3 +414,50 @@ Desktop provider selection/captured replay, full owner-fault qualification,
 resource-model selection, and classic/data/Lua turn/AI/UI workload measurements
 remain open. The shared WASM adapter checks maintain the Lua dependency; they do
 not extend the desktop-only product scope.
+
+
+## M4a-04 desktop provider and captured replay
+
+The optional desktop launcher supplies `LuaRuleHookCompiler` through preset and
+interactive generated games, ordinary loads, custom capsule loads and accepted
+replacement owners. `--human` provides manual play without attaching a player
+script. Player-script launches use the same rule provider. Captured single-game
+and replacement replay reconstruct every owner with that provider and reject
+incompatible rule identity through the ordinary owner checks. The ordinary
+launcher still has no Lua dependency and rejects a nonempty hook bundle.
+
+The native fixture binds Lua fortress/airbase eligibility, Barracks upkeep and
+Colosseum content. Explicit declared script sources are copied and retained by
+the driver; adjacent files are not discovered. The following isolated native
+receipts each verify 847 compiled inputs:
+
+| Receipt in `build/test-results/` | Checks | Observed scope |
+| --- | ---: | --- |
+| `m4a-hook-desktop.json` | 12 | Lua terrain menu/command denial, queued fortress completion, four rounds, exact custom save/replay |
+| `m4a-hook-manual-desktop.json` | 12 | Same terrain callers and rounds with no player-script controller |
+| `m4a-hook-modifier-desktop.json` | 9 | Authored loaded city visibly shows Lua Barracks upkeep 6; two rounds and exact custom save/replay |
+| `m4a-hook-setup-desktop.json` | 13 | Interactive setup, failed/cancelled candidates, exact fresh replacement, return to classic, three-owner captured replay |
+| `m4a-hook-resume-desktop.json` | 8 | Manual custom-capsule load without an external bundle, unchanged full rule/provider identity, two further rounds |
+| `m4a-hook-classic-desktop.json` | 9 | Classic two-round save/replay retains digest `a2051ba957edc8383c9a462494ca9bcb1d895d556abae780e588ca4e51654ec4` |
+
+Terrain and upkeep screenshots were inspected. Captured replay runs after the
+original content, rule and save paths become unavailable. The three-owner capsule
+also passes all 16 sequence checks; the terrain capsule passes 24 rejection/output
+checks. `desktop_hook_admission.py` verifies missing-provider rejection, sanitized
+compile diagnostics and Lua-free ordinary dependencies. Desktop worker heap and
+framing checks pass. A failed resume-driver attempt exposed incorrect underscore
+keyboard input; the corrected driver deliberately includes an underscore in its
+temporary path, and the resumed run passes.
+
+Required root/optional formatting and verification and the optional desktop
+Release build pass. Shared Lua artifacts were rebuilt after the source-bound
+content documentation changed; stale reports were rejected rather than relabeled.
+The refreshed `m4a-hook-desktop-native-lua.json` and
+`m4a-hook-desktop-browser-lua.json` receipts pass all 30 shared task/resource/hook
+groups, bind 1,082/1,084 compiled inputs, and have equal production-task outcomes.
+
+Resource-model selection and full-game classic/data/Lua workload measurements
+remain open. Final failure qualification must preserve hook/site diagnostics
+through command handling, handle pure observation failures safely, and prove the
+owner's continuation status without rerunning already-committed mechanics.
+Desktop wiring and these successful-path checks do not close those gates.

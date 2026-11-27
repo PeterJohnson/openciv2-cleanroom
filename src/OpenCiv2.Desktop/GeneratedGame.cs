@@ -19,6 +19,7 @@ internal sealed record GeneratedGameOptions(ulong Seed, int Size = 1, int Diffic
     : IWorldSizeInteraction, IPlayerSetupInteraction
 {
     public GameplayBundle? SelectedRules { get; init; }
+    public IRuleHookCompiler? RuleHooks { get; init; }
     private static long nextRuntime;
     internal static RuntimeId NextRuntime() => new(checked((ulong)Interlocked.Increment(ref nextRuntime)));
     public void Validate()
@@ -91,7 +92,7 @@ internal sealed record GeneratedGameOptions(ulong Seed, int Size = 1, int Diffic
                     new(), starts, values, mapSource?.MapBytes ?? new(runtime.World.Map), media, lines => lines, "Food", " (Spy)"),
                 new(new(false), 0, 0, "", "Diplomat", ""), new ClassicRansomText(Reader()), presentation.Create,
                 new(storage.Files), new(storage.Working, new(storage.Files, storage.Rename, storage.ChangeDirectory, () => "Auto")))
-            { Bundle = bundle };
+            { Bundle = bundle, RuleHooks = RuleHooks };
             var game = SinglePlayerGame.StartNew(NextRuntime(), new(Seed, Seed ^ 0x9e3779b97f4a7c15UL),
                 PreferenceFiles.Capture(preferenceState), choice, services);
             if (game is null)

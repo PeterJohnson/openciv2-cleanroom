@@ -1,6 +1,7 @@
 using System.Text;
 using OpenCiv2.Automation;
 using OpenCiv2.Base;
+using OpenCiv2.Contracts;
 using OpenCiv2.Formats;
 using OpenCiv2.Formats.Content;
 using OpenCiv2.Session;
@@ -20,19 +21,25 @@ internal static class Program
             {
                 byte[] recording = ReadBounded(trace, DesktopReplayRecording.MaximumBytes);
                 WriteNew(output, recording.AsSpan().StartsWith("OC2CAPS1"u8) || recording.AsSpan().StartsWith("OC2MULT1"u8)
-                    ? DesktopReplayRecording.Replay(recording) : LocalReplay.Run(LocalReplayCodec.Decode(recording)));
+                    ? DesktopReplayRecording.Replay(recording, new LuaRuleHookCompiler()) : LocalReplay.Run(LocalReplayCodec.Decode(recording)));
                 return 0;
+            }
+            if (args is ["--human", ..])
+            {
+                return DesktopHost.Run(args[1..], ruleHooks: new LuaRuleHookCompiler(),
+                    optionalAssemblies: [typeof(Program).Assembly, typeof(ScriptTask).Assembly]);
             }
             if (args is not ["--script", var path, ..])
             {
                 System.Console.Error.WriteLine("Usage: OpenCiv2.Desktop.Automation --script PATH [--record TRACE] [desktop options]");
                 System.Console.Error.WriteLine("       OpenCiv2.Desktop.Automation --replay TRACE --output SAVE");
+                System.Console.Error.WriteLine("       OpenCiv2.Desktop.Automation --human [desktop options]");
                 return 2;
             }
             return RunScript(path, args[2..]);
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or ArgumentException
-            or InvalidOperationException or ContentException or InvalidDataException
+            or InvalidOperationException or ContentException or InvalidDataException or RuleHookException
             or OpenCiv2.Formats.Classic.TextException or ComparisonUnavailableException)
         {
             System.Console.Error.WriteLine(error.Message);
@@ -58,10 +65,11 @@ internal static class Program
         if (mode + 1 >= desktopOptions.Length || desktopOptions[mode + 1] is not ("alder-valley" or "new" or "generated" or "loaded"))
         { throw new ArgumentException("Scripts support --game alder-valley, new, generated or loaded; recording supports setup, generated presets and ordinary loaded saves."); }
         var recorder = record && desktopOptions[mode + 1] == "alder-valley" ? new LocalReplayRecorder(ContentIdentity.Sha256(bytes)) : null;
-        using var fullRecorder = record && desktopOptions[mode + 1] is "new" or "generated" or "loaded" ? new DesktopReplayRecording(ContentIdentity.Sha256(bytes)) : null;
+        var ruleHooks = new LuaRuleHookCompiler();
+        using var fullRecorder = record && desktopOptions[mode + 1] is "new" or "generated" or "loaded" ? new DesktopReplayRecording(ContentIdentity.Sha256(bytes), ruleHooks) : null;
         int result = DesktopHost.Run(desktopOptions,
             (game, panel) => new DesktopScript(game, panel, source, Path.GetFileName(path)), recorder,
-            (game, panel) => new DesktopScript(game, panel, source, Path.GetFileName(path)), fullRecorder,
+            (game, panel) => new DesktopScript(game, panel, source, Path.GetFileName(path)), fullRecorder, ruleHooks,
             typeof(Program).Assembly, typeof(ScriptTask).Assembly);
         if (result == 0 && recordPath is not null)
         {

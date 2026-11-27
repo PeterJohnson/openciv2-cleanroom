@@ -5,8 +5,8 @@ identity binder and pure evaluator exist. Generated/loaded owners bind selection
 rule continuations retain sources/identity, and replay rejects mismatches. Desktop
 selection/capture is implemented, and C06/W04 callers consume selected policies.
 City/upkeep/naval modifiers are integrated. Explicit hook sources, optional provider
-binding and hook-aware owner save/replay are implemented. Desktop launcher wiring
-and final resource/workload qualification remain open. This is not M4a completion.
+binding and hook-aware owner save/replay are implemented. Desktop provider wiring includes manual play, player automation and captured replay.
+Final resource/workload and fault qualification remain open. This is not M4a completion.
 
 `openciv2-gameplay/2` retains the six complete operand components, mode, identity,
 provenance and source rules of [version 1](gameplay-format.md). It additionally

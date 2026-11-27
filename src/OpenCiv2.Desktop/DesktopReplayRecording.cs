@@ -1,11 +1,12 @@
 using System.Security.Cryptography;
 using OpenCiv2.App;
+using OpenCiv2.Contracts;
 using OpenCiv2.Formats.Content;
 using OpenCiv2.IO;
 
 /// <summary>Records each accepted desktop owner, including replacements. Each segment
-/// reconstructs its own captured initialization and external storage without Lua.</summary>
-public sealed class DesktopReplayRecording(string scriptSha256) : IDisposable
+/// reconstructs captured initialization and storage; executable rules require the selected provider.</summary>
+public sealed class DesktopReplayRecording(string scriptSha256, IRuleHookCompiler? ruleHooks = null) : IDisposable
 {
     public const int MaximumBytes = DesktopReplaySegment.MaximumBytes;
     public const int MaximumGames = 16;
@@ -31,7 +32,7 @@ public sealed class DesktopReplayRecording(string scriptSha256) : IDisposable
 
     private SinglePlayerDesktopGame? StartCandidate(Func<DesktopReplaySegment, SinglePlayerDesktopGame?> start)
     {
-        var segment = new DesktopReplaySegment(scriptSha256);
+        var segment = new DesktopReplaySegment(scriptSha256, ruleHooks);
         lock (gate)
         {
             ObjectDisposedException.ThrowIf(disposed, this);
@@ -113,10 +114,10 @@ public sealed class DesktopReplayRecording(string scriptSha256) : IDisposable
         }
     }
 
-    public static byte[] Replay(ReadOnlySpan<byte> bytes)
+    public static byte[] Replay(ReadOnlySpan<byte> bytes, IRuleHookCompiler? ruleHooks = null)
     {
         if (!bytes.StartsWith("OC2MULT1"u8))
-        { return DesktopReplaySegment.Replay(bytes); }
+        { return DesktopReplaySegment.Replay(bytes, ruleHooks); }
         if (bytes.Length is < 44 or > MaximumBytes)
         { throw new InvalidDataException("Replay sequence length is invalid."); }
         var payload = bytes[..^32];
@@ -146,7 +147,7 @@ public sealed class DesktopReplayRecording(string scriptSha256) : IDisposable
         catch (DecodeException error) { throw new InvalidDataException("Truncated replay sequence.", error); }
         byte[] result = [];
         foreach (var segment in segments)
-        { result = DesktopReplaySegment.Replay(segment); }
+        { result = DesktopReplaySegment.Replay(segment, ruleHooks); }
         return result;
     }
 

@@ -17,7 +17,7 @@ internal static class LoadedGame
 {
     public static SinglePlayerDesktopGame Start(string contentDirectory, string selectedPath, string saveDirectory,
         ulong seed, SinglePlayerDesktopPresentation presentation, CancellationToken cancellation,
-        DesktopGameStorage? suppliedStorage = null, bool ordinaryReplay = false, GameplayBundle? selectedRules = null)
+        DesktopGameStorage? suppliedStorage = null, bool ordinaryReplay = false, GameplayBundle? selectedRules = null, IRuleHookCompiler? ruleHooks = null)
     {
         cancellation.ThrowIfCancellationRequested();
         var data = new ClassicStorage(contentDirectory);
@@ -69,7 +69,7 @@ internal static class LoadedGame
             }, new(new(false), 0, 0, "", "Diplomat", ""), new DeferredRansom(Reader), presentation.Create,
                 new ClassicPreferenceWriter(storage.Files), new(storage.Files),
                 new(storage.Working, new(storage.Files, storage.Rename, storage.ChangeDirectory, () => "Auto")))
-            { Bundle = bundle };
+            { Bundle = bundle, RuleHooks = ruleHooks };
             var identity = GeneratedGameOptions.NextRuntime();
             var seeds = new Seeds(seed, seed ^ 0x9e3779b97f4a7c15UL);
             var loaded = capsule is null
