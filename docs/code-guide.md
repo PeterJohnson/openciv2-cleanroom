@@ -2006,5 +2006,10 @@ and retain F06 preparation/failure behavior. Custom F04 autosaves use `.oc2save`
 names and ordinary current/backup rotation. Replay version 5 distinguishes these
 capsule saves from explicit classic exports. Loading remains an F06 continuation
 with host-selected fresh RNG seeds, not a full-engine checkpoint.
-Desktop selection/capture, mechanic/AI callers and the pure Lua pilot remain
-required; follow [the M4a work record](m4a-desktop.md).
+Desktop selection/capture is implemented. `TerrainWorkOrders` evaluates bound
+player requirements and live road/farmland completion policy. The corresponding
+AI terrain callers consume the same definitions without acquiring player gates.
+`TerrainWorkChoices` exposes owned live availability; `RuleRejectionPresentation`
+resolves configured references using installed names for menus/results/notices.
+C06 caller messages, modifiers and the Lua pilot remain required; follow
+[the M4a work record](m4a-desktop.md).

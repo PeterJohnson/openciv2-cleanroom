@@ -10,7 +10,7 @@ No milestone exit gate is satisfied merely by defining types or passing leaf tes
 | Slice | Current evidence | Required work still open |
 | --- | --- | --- |
 | M4a-01 definitions/binding | Complete classic behavior data, strict versioned loading and ID binding, ordered evaluator, rejection values and provenance; generated/loaded binding; exact-source custom save capsules with installed-rule checks, autosave rotation and replay identity; desktop selection UI and captured replay sources | Explicit hook descriptors/provider identity and full continuation qualification with migrated mechanics/hooks |
-| M4a-02 requirements | Data records preserve W04 and C06 policy distinctions; C06 building location/dependency/plant policies feed actual production menus, commands, A02 and transfer repair; custom generated owner turn/save/replay | Migrate W04 player/menu, direct/queued completion and corresponding AI consumers; configured rejection messages and distinct notices; remaining custom caller integrations |
+| M4a-02 requirements | C06 building location/dependency/plant policies feed production menus, commands, A02 and transfer repair; W04 bound player/menu, direct/queued completion and AI reads; configured terrain rejection messages and separate classic notices; custom generated owner turns/save/load/replay | C06 configured rejection presentation and remaining custom caller qualification |
 | M4a-03 modifiers | Named operands cover the declared building-content, upkeep and naval families; direct/installed/disabled-walk references remain distinct | Migrate significant reads/writes/arithmetic in each city/unit/AI owner and test custom full turns and failure prefixes |
 | M4a-04 pure Lua | No executable hooks admitted yet; reached custom hooks must never silently fall back | Predicate/numeric pilot, owned inputs, stateless isolation, deterministic errors/replay, measured baseline/data/Lua workloads and selected resource budgets; adapter qualification |
 
@@ -188,3 +188,42 @@ still matches the established classic digest
 
 W04 caller migration, configured rejection presentation, modifiers and Lua remain
 open. This is the building-policy portion of M4a-02, not completion of that slice.
+
+## W04 terrain policy callers
+
+Terrain work now consumes bound worker-role, transform-type and technology
+requirements at the original player gates. Direct and queued execution retain
+their own admission, progress and conversion bypasses. Road and farmland
+completion reread live policy. The corresponding AI terrain goal, improvement,
+worker, colonist and fortress planning reads use these definitions without changing
+scoring, scans, ties or AI role admission.
+
+The owned unit menu and command failures share structured rejections with typed
+configured references. Session resolves current installed names; foreign/stale
+queries reject before evaluation, and notices retain owner recipients. The desktop
+terrain menu enables available work and explains disabled choices. V03 tutorial
+notices retain their separate installed prerequisites; custom requirements do not
+implicitly redefine those notices.
+
+Six shared groups exercise every replaced gate, live changes, conversion bypasses,
+direct/queued execution, matching AI reads, repeated pure observations, scoped
+messages and the independent farmland notice. An actual generated owner constructs
+a custom fortress through four human/AI rounds, saves/replays identical custom
+bytes and loads the completed feature in a new owner.
+
+Both solutions pass required formatting and verification and Release builds with
+zero warnings/errors. `build/test-results/m4a-terrain-native.json` passes 2,104
+groups and verifies 1,055 compiled inputs (SHA-256
+`f01f69f6a4c18f4034441d35cbfa400172e1f29a63ecf467c79222923fd81b7e`).
+xUnit passes 2,139 tests with two existing skips. Behavior data/provenance,
+source-identity and coverage checks pass.
+
+Native `m4a-terrain-regular-desktop.json` passes 11 checks without scripting;
+`m4a-terrain-desktop.json` passes 12, including the configured denial, graphical
+work command, four human/AI rounds, completed fortress and exact captured replay.
+The work-menu screenshot was reviewed with its buttons visible. The initial
+driver attempt left the command console expanded and clicked below the viewport;
+the driver now collapses it before selecting terrain work. The nine checks in
+`m4a-terrain-classic-desktop.json` preserve the established classic save digest
+`a2051ba957edc8383c9a462494ca9bcb1d895d556abae780e588ca4e51654ec4`.
+C06 rejection presentation, modifiers and Lua qualification remain open.

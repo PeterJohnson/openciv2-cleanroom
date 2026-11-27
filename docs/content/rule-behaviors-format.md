@@ -3,8 +3,9 @@
 Status: M4a-01 definitions/binding foundation in progress. The portable loader,
 identity binder and pure evaluator exist. Generated/loaded owners bind selections,
 rule continuations retain sources/identity, and replay rejects mismatches. Desktop
-selection/capture and mechanic caller migration remain open. Executable hooks are explicitly rejected until the pilot adapter is
-qualified. This is not M4a completion or a supported custom desktop launch profile.
+selection/capture is implemented, and C06/W04 callers consume selected policies.
+Modifiers and the Lua pilot remain open. Executable hooks are explicitly rejected
+until the pilot adapter is qualified. This is not M4a completion.
 
 `openciv2-gameplay/2` retains the six complete operand components, mode, identity,
 provenance and source rules of [version 1](gameplay-format.md). It additionally
@@ -47,9 +48,12 @@ a disabled-first-prerequisite walk; cycles fail when reached. City facts are not
 available at terrain/owner-only sites, and unit facts require a unit site. A
 missing required context is an error, never a fictitious empty city/unit.
 
-`RuleRejection` carries a semantic reason and the configured identity, not hidden
-observed values. Ordered conjunction failures preserve the first reached reason.
-The player-facing migration and current-name resolution remain M4a-02 work.
+`RuleRejection` carries a semantic reason, configured identity and typed resolved
+reference, without hidden observed values. Ordered conjunction failures preserve
+the first reached reason; failed disjunctions and negations retain a generic
+condition failure. Session resolves current installed display names for owned
+terrain menus, command results and recipient-scoped notices. Foreign and stale
+unit targets reject before evaluation. Commands recheck live availability.
 
 The behavior fingerprint is SHA-256 of canonical ASCII JSON with sorted object
 keys, normalized integral tokens, preserved arrays and no root extensions. The
@@ -81,7 +85,15 @@ C06 building availability now consumes its selected location, dependency and
 plant conditions through the shared evaluator. The own prerequisite, no-city
 return, stored presence and separate wonder/spaceship rules retain their owning
 order. Production menus, player commands, A02 and transferred-city repair share
-that availability path. Terrain gates and modifier callers remain separate work.
+that availability path. C06 caller rejection presentation remains open.
+
+W04 player gates consume the bound worker, transform and advance requirements
+in their existing order. Direct/queued work retains its separate admission and
+conversion bypasses; road and farmland completion reread live policy. Matching
+A03 policy reads use the same definitions with their current candidate/path/city
+location, preserving scans, scores, roles and ties. V03 farmland tutorial notices
+still use the installed Supermarket prerequisite independently. Modifier callers
+remain separate work.
 
 Validate with:
 

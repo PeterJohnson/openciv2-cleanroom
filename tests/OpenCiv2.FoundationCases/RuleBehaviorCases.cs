@@ -72,7 +72,7 @@ public static partial class FoundationSuite
         var actor = new RuleBehaviorContext(d.World, d.Rules, 1);
         var city = actor with { City = new(0) };
         var fortress = bound.Requirements[(int)RuleRequirementSite.FortressTechnology];
-        Equal(new RuleRejection("requires_advance", "advance.construction"), RuleBehaviorEvaluation.Check(fortress, actor));
+        Equal(new RuleRejection("requires_advance", "advance.construction") { Reference = new(RuleReferenceKind.Advance, AdvanceIds.Construction) }, RuleBehaviorEvaluation.Check(fortress, actor));
         d.World.Civilizations[1].Advances = default(AdvanceSet).With(AdvanceIds.Construction);
         Equal(null, RuleBehaviorEvaluation.Check(fortress, actor));
         var bank = bound.Buildings[BuildingIds.Bank].Dependencies;

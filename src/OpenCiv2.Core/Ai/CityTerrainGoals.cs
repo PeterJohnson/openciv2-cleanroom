@@ -11,7 +11,8 @@ namespace OpenCiv2.Core.Ai;
 public sealed class CityTerrainGoals(GameState world, RuleTables rules)
 {
     private CityCalculationWorkspace Work => world.Calculation;
-    private bool Knows(int owner, int advance) => CivilizationKnowledge.KnowsAdvance(world.Civilizations, owner, advance);
+    private bool Requirement(int owner, MapPoint point, RuleRequirementSite site) =>
+        RuleBehaviorEvaluation.Requirement(site, new(world, rules, owner, Location: point));
 
     public void Publish(CitySlot slot)
     {
@@ -36,7 +37,7 @@ public sealed class CityTerrainGoals(GameState world, RuleTables rules)
             return;
         }
 
-        if (Knows(owner, AdvanceIds.Railroad) && (!world.Globals.HumanPlayers.Contains(owner) || !Work.JobFound))
+        if (Requirement(owner, world.Entities.Cities.At(slot).Position, RuleRequirementSite.RailroadTechnology) && (!world.Globals.HumanPlayers.Contains(owner) || !Work.JobFound))
         {
             if (Work.JobPriority < 4)
             {
@@ -146,8 +147,8 @@ public sealed class CityTerrainGoals(GameState world, RuleTables rules)
                     {
                         var tile = world.Map.TileAt(current);
                         found = !tile.Features.HasFlag(MapFeatures.Road)
-                            ? !tile.River || Knows(owner, AdvanceIds.BridgeBuilding)
-                            : !tile.Features.HasFlag(MapFeatures.Railroad) && Knows(owner, AdvanceIds.Railroad);
+                            ? !tile.River || Requirement(owner, current, RuleRequirementSite.BridgeTechnology)
+                            : !tile.Features.HasFlag(MapFeatures.Railroad) && Requirement(owner, current, RuleRequirementSite.RailroadTechnology);
                     }
                     if (++steps > 50 || found)
                     {

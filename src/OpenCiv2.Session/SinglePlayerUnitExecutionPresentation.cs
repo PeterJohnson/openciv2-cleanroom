@@ -51,7 +51,6 @@ public sealed class SinglePlayerUnitExecutionPresentation(Func<OperationContext>
         (Current.Notify ?? throw new InvalidOperationException("Unit execution requires a scoped notice publisher"))(
             new((byte)recipient), text);
     }
-    private string Advance(int advance) => RuleText.Display(Current.Process.Rules.Definitions.Advances[advance].Identity.Name);
     private string UnitName(int type) => RuleText.Display(Current.Process.Rules.Definitions.Units[type].Identity.Name);
     public void Notice(AirliftNotice notice) => Tell(Current.World.Entities.Units.At(notice.Unit).Owner.Value, notice.Kind switch
     {
@@ -64,28 +63,10 @@ public sealed class SinglePlayerUnitExecutionPresentation(Func<OperationContext>
         AirliftNoticeKind.Arrived => $"The airlift from {notice.Name} arrived at {notice.Destination}.",
         _ => throw new ArgumentOutOfRangeException(nameof(notice))
     });
-    public void Notice(UnitSlot unit, UnitOrder job, TerrainWorkProblem problem)
+    public void Notice(UnitSlot unit, UnitOrder job, RuleRejection problem)
     {
         ref var actor = ref Current.World.Entities.Units.At(unit);
-        string reason = problem switch
-        {
-            TerrainWorkProblem.OnlySettlers => "Only settler-role units can perform terrain work.",
-            TerrainWorkProblem.RadioRequired => $"Requires {Advance(AdvanceIds.Radio)}.",
-            TerrainWorkProblem.ConstructionRequired => $"Requires {Advance(AdvanceIds.Construction)}.",
-            TerrainWorkProblem.CannotImprove => "This terrain cannot receive that improvement.",
-            TerrainWorkProblem.AlreadyAirbase => "An airbase is already present.",
-            TerrainWorkProblem.AlreadyFortress => "A fortress is already present.",
-            TerrainWorkProblem.BridgeRequired => $"Crossing this river requires {Advance(AdvanceIds.BridgeBuilding)}.",
-            TerrainWorkProblem.AlreadyRailroad => "A railroad is already present.",
-            TerrainWorkProblem.RailroadRequired => $"Requires {Advance(AdvanceIds.Railroad)}.",
-            TerrainWorkProblem.AlreadyMining => "A mine is already present.",
-            TerrainWorkProblem.NoWater => "No irrigation water is available.",
-            TerrainWorkProblem.AlreadyFarmland => "Farmland is already present.",
-            TerrainWorkProblem.RefrigerationRequired => $"Requires {Advance(AdvanceIds.Refrigeration)}.",
-            TerrainWorkProblem.EngineersRequired => $"Requires {UnitName(UnitTypeIds.Engineers)}.",
-            TerrainWorkProblem.NoPollution => "There is no pollution to clean.",
-            _ => throw new ArgumentOutOfRangeException(nameof(problem))
-        };
+        string reason = RuleRejectionPresentation.Describe(problem, Current.Process.Rules.Definitions);
         string action = job switch
         {
             UnitOrder.Fortress => "build a fortress",

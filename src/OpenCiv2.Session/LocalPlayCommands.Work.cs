@@ -19,7 +19,8 @@ public static partial class LocalPlayCommands
 
     private static void RegisterWorkCommands(SessionRuntime runtime) => runtime.RegisterCommand(Define(Work,
         "Begin terrain work: 4 fortress, 5 road, 6 irrigation, 7 mine, 8 transform, 9 clean pollution, 10 airbase.",
-        [new("unit", ValueKind.Unit), new("job")], [new("unit", ValueKind.Unit)], WorkUnit, ValidateUnit));
+        [new("unit", ValueKind.Unit), new("job")], [new("unit", ValueKind.Unit), new("reason", ValueKind.Text, false), new("rule", ValueKind.Text, false),
+            new("reference_kind", ValueKind.Text, false), new("reference", Required: false), new("message", ValueKind.Text, false)], WorkUnit, ValidateUnit));
 
     private static OperationStep WorkUnit(OperationContext context, CommandRequest request)
     {
@@ -36,7 +37,7 @@ public static partial class LocalPlayCommands
             new(context.World, new(5_000_000, 64)), effects);
         if (!work.Request(target.Slot, (UnitOrder)job))
         {
-            return new(CommandStatus.Failed, Code: "work_" + effects.Rejection);
+            return new(CommandStatus.Failed, RuleRejectionPresentation.Values(effects.Rejection!, context.Process.Rules.Definitions), "work_not_available");
         }
 
         SelectReadyUnit(context);
@@ -83,16 +84,16 @@ public static partial class LocalPlayCommands
 
     private sealed class LocalWorkEffects(OperationContext context) : ITerrainWorkEffects
     {
-        public TerrainWorkProblem? Rejection { get; private set; }
+        public RuleRejection? Rejection { get; private set; }
         // The current profile admits a Pioneer only before its first city is founded.
         // There is consequently no open city selection on this work path.
         public CitySlot? CityToRefresh => null;
-        public void Notice(UnitSlot unit, UnitOrder job, TerrainWorkProblem problem)
+        public void Notice(UnitSlot unit, UnitOrder job, RuleRejection problem)
         {
             Rejection = problem;
             context.Effect("unit.work_unavailable", new([
                 new("unit", new CommandValue.Unit(new(unit, context.World.Entities.Units.At(unit).Token))),
-                new("reason", new CommandValue.Text(problem.ToString()))]));
+                .. RuleRejectionPresentation.Values(problem, context.Process.Rules.Definitions)]));
         }
         public void Redraw(MapPoint point, int radius) => context.Effect("map.changed", new([
             new("x", new CommandValue.Integer(point.X)), new("y", new CommandValue.Integer(point.Y)),

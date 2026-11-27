@@ -36,7 +36,7 @@ public static partial class FoundationSuite
             Equal(true, op.Completed); Equal(false, Data.World.UnitMovementActive);
             Move.Capture.Life.Random.RequireChoicesConsumed();
         }
-        public void Notice(UnitSlot unit, UnitOrder job, TerrainWorkProblem problem) => Effects.Add("notice");
+        public void Notice(UnitSlot unit, UnitOrder job, RuleRejection problem) => Effects.Add("notice");
         public void Redraw(MapPoint position, int radius) => Effects.Add("work:" + radius);
         public void RedrawStatus() => Effects.Add("status");
         public void UnitChanged(UnitSlot unit) => Effects.Add("unit");

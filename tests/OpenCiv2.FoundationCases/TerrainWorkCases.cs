@@ -19,7 +19,7 @@ public static partial class FoundationSuite
         public RuleTables Rules => Data.Rules;
         public MapPoint Point { get; } = new(10, 10);
         public TerrainWorkOrders Work { get; }
-        public List<TerrainWorkProblem> Notices { get; } = [];
+        public List<RuleRejection> Notices { get; } = [];
         public List<string> Effects { get; } = [];
         public CitySlot? CityToRefresh { get; set; }
         public Action<MapPoint, int>? OnRedraw;
@@ -40,63 +40,63 @@ public static partial class FoundationSuite
             Data.AddUnit(0, 1, 0, Point);
             Work = new(World, Data.Process.Rules, Data.Stacks, this);
         }
-        public void Notice(UnitSlot unit, UnitOrder job, TerrainWorkProblem problem) { Notices.Add(problem); Effects.Add("notice"); }
+        public void Notice(UnitSlot unit, UnitOrder job, RuleRejection problem) { Notices.Add(problem); Effects.Add("notice"); }
         public void Redraw(MapPoint point, int radius) { Effects.Add("redraw:" + radius); OnRedraw?.Invoke(point, radius); }
         public void RedrawStatus() => Effects.Add("status");
         public void UnitChanged(UnitSlot unit) => Effects.Add("unit:" + unit.Value);
         public void CityChanged(CitySlot city) => Effects.Add("city:" + city.Value);
         public void Know(params int[] advances)
         { foreach (int a in advances) World.Civilizations[1].Advances = World.Civilizations[1].Advances.With(a); }
-        public TerrainWorkProblem? Check(UnitOrder job) => TerrainWorkOrders.Check(World, Rules, new(0), job);
+        public RuleRejection? Check(UnitOrder job) => TerrainWorkOrders.Check(World, Rules, new(0), job);
     }
 
     private static void TerrainWorkCommandAdmission()
     {
         var f = new WorkFixture();
-        Equal((TerrainWorkProblem?)TerrainWorkProblem.RadioRequired, f.Check(UnitOrder.Airbase));
-        Equal((TerrainWorkProblem?)TerrainWorkProblem.ConstructionRequired, f.Check(UnitOrder.Fortress));
+        Equal((RuleRejection?)new RuleRejection("requires_advance", "advance.radio") { Reference = new(RuleReferenceKind.Advance, AdvanceIds.Radio) }, f.Check(UnitOrder.Airbase));
+        Equal((RuleRejection?)new RuleRejection("requires_advance", "advance.construction") { Reference = new(RuleReferenceKind.Advance, AdvanceIds.Construction) }, f.Check(UnitOrder.Fortress));
         f.Know(AdvanceIds.Radio, AdvanceIds.Construction);
         f.World.Map.TileAt(f.Point).Features |= MapFeatures.Fortification;
-        Equal((TerrainWorkProblem?)TerrainWorkProblem.CannotImprove, f.Check(UnitOrder.Airbase));
-        Equal((TerrainWorkProblem?)TerrainWorkProblem.CannotImprove, f.Check(UnitOrder.Fortress));
+        Equal((RuleRejection?)new RuleRejection("cannot_improve"), f.Check(UnitOrder.Airbase));
+        Equal((RuleRejection?)new RuleRejection("cannot_improve"), f.Check(UnitOrder.Fortress));
         f.World.Map.TileAt(f.Point).Features |= MapFeatures.CitySite;
-        Equal((TerrainWorkProblem?)TerrainWorkProblem.AlreadyAirbase, f.Check(UnitOrder.Airbase));
-        Equal((TerrainWorkProblem?)null, f.Check(UnitOrder.Fortress));
+        Equal((RuleRejection?)new RuleRejection("already_airbase"), f.Check(UnitOrder.Airbase));
+        Equal((RuleRejection?)null, f.Check(UnitOrder.Fortress));
         f.World.Map.TileAt(f.Point).Features = MapFeatures.Road | MapFeatures.Railroad;
         f.World.Map.TileAt(f.Point).River = true;
-        Equal((TerrainWorkProblem?)TerrainWorkProblem.BridgeRequired, f.Check(UnitOrder.Road));
+        Equal((RuleRejection?)new RuleRejection("requires_advance", "advance.bridge-building") { Reference = new(RuleReferenceKind.Advance, AdvanceIds.BridgeBuilding) }, f.Check(UnitOrder.Road));
         f.Know(AdvanceIds.BridgeBuilding);
-        Equal((TerrainWorkProblem?)TerrainWorkProblem.AlreadyRailroad, f.Check(UnitOrder.Road));
+        Equal((RuleRejection?)new RuleRejection("already_railroad"), f.Check(UnitOrder.Road));
         f.World.Map.TileAt(f.Point).Features = MapFeatures.Road;
-        Equal((TerrainWorkProblem?)TerrainWorkProblem.RailroadRequired, f.Check(UnitOrder.Road));
-        f.Know(AdvanceIds.Railroad); Equal((TerrainWorkProblem?)null, f.Check(UnitOrder.Road));
+        Equal((RuleRejection?)new RuleRejection("requires_advance", "advance.railroad") { Reference = new(RuleReferenceKind.Advance, AdvanceIds.Railroad) }, f.Check(UnitOrder.Road));
+        f.Know(AdvanceIds.Railroad); Equal((RuleRejection?)null, f.Check(UnitOrder.Road));
         f.Data.Unit(0).Type = new(2);
         Equal(false, f.Work.Request(new(0), UnitOrder.Road));
-        Equal(TerrainWorkProblem.OnlySettlers, f.Notices.Single());
+        Equal(new RuleRejection("requires_unit_role", "settle") { Reference = new(RuleReferenceKind.UnitRole, (int)RuleRole.Settle) }, f.Notices.Single());
         Equal((byte)0, f.Data.Unit(0).MovesUsed); Equal(UnitOrder.None, f.Data.Unit(0).Orders);
     }
 
     private static void TerrainWorkWaterAndConversionAdmission()
     {
         var f = new WorkFixture();
-        Equal((TerrainWorkProblem?)TerrainWorkProblem.NoWater, f.Check(UnitOrder.Irrigate));
+        Equal((RuleRejection?)new RuleRejection("no_water"), f.Check(UnitOrder.Irrigate));
         f.World.Map.TileAt(f.Point).Features |= MapFeatures.Irrigation;
-        Equal((TerrainWorkProblem?)TerrainWorkProblem.RefrigerationRequired, f.Check(UnitOrder.Irrigate)); // Center is a water source.
-        f.Know(AdvanceIds.Refrigeration); Equal((TerrainWorkProblem?)null, f.Check(UnitOrder.Irrigate));
+        Equal((RuleRejection?)new RuleRejection("requires_advance", "advance.refrigeration") { Reference = new(RuleReferenceKind.Advance, AdvanceIds.Refrigeration) }, f.Check(UnitOrder.Irrigate)); // Center is a water source.
+        f.Know(AdvanceIds.Refrigeration); Equal((RuleRejection?)null, f.Check(UnitOrder.Irrigate));
         f.World.Map.TileAt(f.Point).Features |= MapFeatures.Mine;
-        Equal((TerrainWorkProblem?)TerrainWorkProblem.AlreadyFarmland, f.Check(UnitOrder.Irrigate));
-        Equal((TerrainWorkProblem?)null, f.Check(UnitOrder.Mine));
+        Equal((RuleRejection?)new RuleRejection("already_farmland"), f.Check(UnitOrder.Irrigate));
+        Equal((RuleRejection?)null, f.Check(UnitOrder.Mine));
         f.World.Map.TileAt(f.Point).Features = MapFeatures.Mine;
-        Equal((TerrainWorkProblem?)TerrainWorkProblem.AlreadyMining, f.Check(UnitOrder.Mine));
+        Equal((RuleRejection?)new RuleRejection("already_mining"), f.Check(UnitOrder.Mine));
         f.Data.AddCity(0, 1, f.Point);
         f.Rules.Terrain[2] = f.Rules.Terrain[2] with { Work = new(new((TerrainResult)Terrain.Plains, WorkTurns: 1), new()) };
         Equal(true, f.Work.Request(new(0), UnitOrder.Irrigate));
         Equal(Terrain.Plains, f.World.Map.TileAt(f.Point).Terrain); // Conversion bypasses city/water checks.
-        f = new(); Equal((TerrainWorkProblem?)TerrainWorkProblem.EngineersRequired, f.Check(UnitOrder.Transform));
-        f.Data.Unit(0).Type = new(1); Equal((TerrainWorkProblem?)null, f.Check(UnitOrder.Transform));
+        f = new(); Equal((RuleRejection?)new RuleRejection("requires_unit_type", "unit.engineers") { Reference = new(RuleReferenceKind.UnitType, UnitTypeIds.Engineers) }, f.Check(UnitOrder.Transform));
+        f.Data.Unit(0).Type = new(1); Equal((RuleRejection?)null, f.Check(UnitOrder.Transform));
         f.World.Map.TileAt(f.Point).Terrain = Terrain.Ocean;
-        Equal((TerrainWorkProblem?)TerrainWorkProblem.CannotImprove, f.Check(UnitOrder.Transform));
-        Equal((TerrainWorkProblem?)TerrainWorkProblem.NoPollution, f.Check(UnitOrder.Clean));
+        Equal((RuleRejection?)new RuleRejection("cannot_improve"), f.Check(UnitOrder.Transform));
+        Equal((RuleRejection?)new RuleRejection("no_pollution"), f.Check(UnitOrder.Clean));
     }
 
     private static void TerrainWorkThresholdsAndProgress()

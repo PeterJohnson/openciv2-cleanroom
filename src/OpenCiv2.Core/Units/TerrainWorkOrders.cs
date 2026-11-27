@@ -5,16 +5,9 @@ using OpenCiv2.Core.State;
 
 namespace OpenCiv2.Core.Units;
 
-public enum TerrainWorkProblem
-{
-    OnlySettlers, RadioRequired, ConstructionRequired, CannotImprove, AlreadyAirbase,
-    AlreadyFortress, BridgeRequired, AlreadyRailroad, RailroadRequired, AlreadyMining,
-    NoWater, AlreadyFarmland, RefrigerationRequired, EngineersRequired, NoPollution
-}
-
 public interface ITerrainWorkEffects
 {
-    void Notice(UnitSlot unit, UnitOrder job, TerrainWorkProblem problem);
+    void Notice(UnitSlot unit, UnitOrder job, RuleRejection problem);
     void Redraw(MapPoint position, int radius);
     void RedrawStatus();
     void UnitChanged(UnitSlot unit);
@@ -29,7 +22,6 @@ public interface ITerrainWorkEffects
 public sealed class TerrainWorkOrders(GameState world, RuleState installed, StackOperations stacks, ITerrainWorkEffects effects)
 {
     private RuleTables Rules => installed.Definitions;
-    private bool Knows(int owner, int advance) => CivilizationKnowledge.KnowsAdvance(world.Civilizations, owner, advance);
     private Tile Tile(MapPoint point) => world.Map.TileAt(point);
     private static bool Fortress(Tile tile) => tile.Features.HasFlag(MapFeatures.Fortification) && !tile.Features.HasFlag(MapFeatures.CitySite);
     private static bool Farmland(Tile tile) => tile.Features.HasFlag(MapFeatures.Irrigation | MapFeatures.Mine);
@@ -38,7 +30,7 @@ public sealed class TerrainWorkOrders(GameState world, RuleState installed, Stac
     private BaseTerrainWork Work(int terrain) => Rules.Terrain[terrain].Work ?? throw new InvalidOperationException("Terrain work definitions are required");
 
     /// <summary>Pure command availability for a player projection; execution repeats these live checks.</summary>
-    public static TerrainWorkProblem? Check(GameState world, RuleTables rules, UnitSlot slot, UnitOrder job)
+    public static RuleRejection? Check(GameState world, RuleTables rules, UnitSlot slot, UnitOrder job)
     {
         ref var unit = ref world.Entities.Units.At(slot);
         var point = unit.Position;
@@ -46,76 +38,77 @@ public sealed class TerrainWorkOrders(GameState world, RuleState installed, Stac
         return Check(world, rules, slot, job, point, owner, terrain);
     }
 
-    private static TerrainWorkProblem? Check(GameState world, RuleTables rules, UnitSlot slot, UnitOrder job, MapPoint point, int owner, int terrain)
+    private static RuleRejection? Check(GameState world, RuleTables rules, UnitSlot slot, UnitOrder job, MapPoint point, int owner, int terrain)
     {
         Tile Tile(MapPoint p) => world.Map.TileAt(p);
         BaseTerrainWork Work(int t) => rules.Terrain[t].Work ?? throw new InvalidOperationException("Terrain work definitions are required");
-        bool Knows(int c, int advance) => CivilizationKnowledge.KnowsAdvance(world.Civilizations, c, advance);
+        var context = new RuleBehaviorContext(world, rules, owner, Unit: slot, Location: point);
+        RuleRejection? Require(RuleRequirementSite site) => RuleBehaviorEvaluation.RequirementRejection(site, context);
         if (!IsWork(job))
         {
             throw new ArgumentOutOfRangeException(nameof(job));
         }
 
-        if (rules.Units[world.Entities.Units.At(slot).Type.Value].Role != RuleRole.Settle)
+        if (Require(RuleRequirementSite.WorkerRole) is { } worker)
         {
-            return TerrainWorkProblem.OnlySettlers;
+            return worker;
         }
 
         switch (job)
         {
             case UnitOrder.Airbase:
-                if (!Knows(owner, AdvanceIds.Radio))
+                if (Require(RuleRequirementSite.AirbaseTechnology) is { } airbase)
                 {
-                    return TerrainWorkProblem.RadioRequired;
+                    return airbase;
                 }
 
                 if (Tile(point).City || Fortress(Tile(point)) || Tile(point).Ocean)
                 {
-                    return TerrainWorkProblem.CannotImprove;
+                    return new("cannot_improve");
                 }
 
                 if (world.Map.AirbaseOwner(point) is not null)
                 {
-                    return TerrainWorkProblem.AlreadyAirbase;
+                    return new("already_airbase");
                 }
 
                 break;
             case UnitOrder.Fortress:
-                if (!Knows(owner, AdvanceIds.Construction))
+                if (Require(RuleRequirementSite.FortressTechnology) is { } fortress)
                 {
-                    return TerrainWorkProblem.ConstructionRequired;
+                    return fortress;
                 }
 
                 if (Tile(point).City || Tile(point).Ocean || Fortress(Tile(point)))
                 {
-                    return TerrainWorkProblem.CannotImprove;
+                    return new("cannot_improve");
                 }
 
                 if (Fortress(Tile(point)))
                 {
-                    return TerrainWorkProblem.AlreadyFortress;
+                    return new("already_fortress");
                 }
 
                 break;
             case UnitOrder.Road:
                 if (Tile(point).City || Tile(point).Ocean)
                 {
-                    return TerrainWorkProblem.CannotImprove;
+                    return new("cannot_improve");
                 }
 
-                if (Tile(point).River && !Knows(owner, AdvanceIds.BridgeBuilding))
+                if (Tile(point).River && Require(RuleRequirementSite.BridgeTechnology) is { } bridge)
                 {
-                    return TerrainWorkProblem.BridgeRequired;
+                    return bridge;
                 }
 
                 if (Tile(point).Features.HasFlag(MapFeatures.Railroad))
                 {
-                    return TerrainWorkProblem.AlreadyRailroad;
+                    return new("already_railroad");
                 }
 
-                if (Tile(point).Features.HasFlag(MapFeatures.Road) && !Knows(owner, AdvanceIds.Railroad))
+                if (Tile(point).Features.HasFlag(MapFeatures.Road) && Require(RuleRequirementSite.RailroadTechnology) is { } railroad)
                 {
-                    return TerrainWorkProblem.RailroadRequired;
+                    return railroad;
                 }
 
                 break;
@@ -129,50 +122,50 @@ public sealed class TerrainWorkOrders(GameState world, RuleState installed, Stac
 
                 if (outcome == TerrainResult.NoResult || Tile(point).City)
                 {
-                    return TerrainWorkProblem.CannotImprove;
+                    return new("cannot_improve");
                 }
 
                 if (job == UnitOrder.Mine)
                 {
                     if (Mine(Tile(point)))
                     {
-                        return TerrainWorkProblem.AlreadyMining;
+                        return new("already_mining");
                     }
                 }
                 else
                 {
                     if (!TerrainSources.Irrigation(world, point))
                     {
-                        return TerrainWorkProblem.NoWater;
+                        return new("no_water");
                     }
 
                     if (Farmland(Tile(point)))
                     {
-                        return TerrainWorkProblem.AlreadyFarmland;
+                        return new("already_farmland");
                     }
 
-                    if (Tile(point).Features.HasFlag(MapFeatures.Irrigation) && !Knows(owner, AdvanceIds.Refrigeration))
+                    if (Tile(point).Features.HasFlag(MapFeatures.Irrigation) && Require(RuleRequirementSite.FarmlandTechnology) is { } farmland)
                     {
-                        return TerrainWorkProblem.RefrigerationRequired;
+                        return farmland;
                     }
                 }
                 break;
             case UnitOrder.Transform:
                 if (Tile(point).Ocean)
                 {
-                    return TerrainWorkProblem.CannotImprove;
+                    return new("cannot_improve");
                 }
 
-                if (world.Entities.Units.At(slot).Type.Value != UnitTypeIds.Engineers)
+                if (Require(RuleRequirementSite.TransformType) is { } transform)
                 {
-                    return TerrainWorkProblem.EngineersRequired;
+                    return transform;
                 }
 
                 break;
             case UnitOrder.Clean:
                 if (!Tile(point).Features.HasFlag(MapFeatures.Pollution))
                 {
-                    return TerrainWorkProblem.NoPollution;
+                    return new("no_pollution");
                 }
 
                 break;
@@ -180,13 +173,16 @@ public sealed class TerrainWorkOrders(GameState world, RuleState installed, Stac
         return null;
     }
 
-    public bool Request(UnitSlot slot, UnitOrder job)
+    public bool Request(UnitSlot slot, UnitOrder job) => Request(slot, job, out _);
+
+    public bool Request(UnitSlot slot, UnitOrder job, out RuleRejection? rejection)
     {
         MapKnowledge.RequireLocal(world);
         ref var unit = ref world.Entities.Units.At(slot);
         var point = unit.Position;
         int owner = unit.Owner.Value, terrain = (int)Tile(point).Terrain;
-        if (Check(world, Rules, slot, job, point, owner, terrain) is { } problem)
+        rejection = Check(world, Rules, slot, job, point, owner, terrain);
+        if (rejection is { } problem)
         {
             effects.Notice(slot, job, problem);
             return false;
@@ -297,7 +293,7 @@ public sealed class TerrainWorkOrders(GameState world, RuleState installed, Stac
                 {
                     Features(point, MapFeatures.Road);
                 }
-                else if (Knows(owner, AdvanceIds.Railroad))
+                else if (RuleBehaviorEvaluation.Requirement(RuleRequirementSite.RailroadTechnology, new(world, Rules, owner, Location: point)))
                 {
                     Features(point, MapFeatures.Road | MapFeatures.Railroad);
                 }
@@ -315,7 +311,7 @@ public sealed class TerrainWorkOrders(GameState world, RuleState installed, Stac
                 { Features(point, MapFeatures.Irrigation, false); Features(point, MapFeatures.Mine); }
                 else if (!Tile(point).Features.HasFlag(MapFeatures.Irrigation))
                 { Features(point, MapFeatures.Mine, false); Features(point, MapFeatures.Irrigation); }
-                else if (Knows(owner, AdvanceIds.Refrigeration))
+                else if (RuleBehaviorEvaluation.Requirement(RuleRequirementSite.FarmlandTechnology, new(world, Rules, owner, Location: point)))
                 {
                     Features(point, MapFeatures.Irrigation | MapFeatures.Mine);
                 }

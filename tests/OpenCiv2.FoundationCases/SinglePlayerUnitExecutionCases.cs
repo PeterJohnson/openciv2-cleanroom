@@ -34,7 +34,7 @@ public static partial class FoundationSuite
                 new ClassicRansomText(Text.Reader()), new(this, this, this, this, this, this,
                     () => { ++CursorRedraws; if (FailCursor) throw new IOException("Cursor unavailable"); }));
         }
-        public void Notice(UnitSlot unit, UnitOrder job, TerrainWorkProblem problem) => Calls.Add("work-notice");
+        public void Notice(UnitSlot unit, UnitOrder job, RuleRejection problem) => Calls.Add("work-notice");
         public void Redraw(MapPoint point, int radius) => WorkRedraws.Add(point);
         public void RedrawStatus() => Calls.Add("status");
         public void UnitChanged(UnitSlot unit) => Calls.Add("unit");

@@ -13,7 +13,7 @@ public sealed partial class SettlementTactics
         MapKnowledge.RequireLocal(world);
         c.FortressNeed = 0;
         if (!(c.SettlerType || c.Role == (int)RuleRole.Defend)
-            || !CivilizationKnowledge.KnowsAdvance(world.Civilizations, c.Owner, AdvanceIds.Construction))
+            || !RuleBehaviorEvaluation.Requirement(RuleRequirementSite.FortressTechnology, new(world, rules, c.Owner, Location: c.Position)))
         {
             return;
         }

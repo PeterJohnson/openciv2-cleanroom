@@ -30,6 +30,7 @@ internal sealed class SinglePlayerView : UserControl
     private readonly InteractionDialogView dialog;
     private readonly TextBlock status = new() { TextWrapping = TextWrapping.Wrap };
     private readonly TextBlock selection = new() { TextWrapping = TextWrapping.Wrap };
+    private TerrainWorkChoices? terrainWork;
     private readonly TextBlock message = new() { TextWrapping = TextWrapping.Wrap };
     private readonly TextBlock notices = new() { TextWrapping = TextWrapping.Wrap };
     private readonly TextBlock help = new() { TextWrapping = TextWrapping.Wrap };
@@ -74,6 +75,17 @@ internal sealed class SinglePlayerView : UserControl
             movement.Children.Add(Button("move." + i, directions[i], () => UnitCommand(PlayerMovementCommands.Move, new NamedValue("direction", new CommandValue.Integer(direction)))));
         }
         actions.Children.Add(movement);
+        var work = new WrapPanel();
+        foreach (var job in LocalPlayCommands.WorkJobs)
+        {
+            int id = job.Id;
+            work.Children.Add(Button("work." + id, job.Name,
+                () => UnitCommand(SinglePlayerSession.Work, new NamedValue("job", new CommandValue.Integer(id)))));
+        }
+        var workMenu = new Expander { Header = "Terrain work", Content = work, HorizontalAlignment = HorizontalAlignment.Stretch };
+        AutomationProperties.SetAutomationId(workMenu, "single-player.work-menu");
+        controls.Add("work-menu", workMenu);
+        actions.Children.Add(workMenu);
         var orders = new WrapPanel();
         foreach (var (name, title) in new[] { (SinglePlayerSession.Found, "Build city"), (SinglePlayerSession.Wait, "Wait"),
             (SinglePlayerSession.Fortify, "Fortify"), (SinglePlayerSession.Sleep, "Sleep"), (SinglePlayerSession.Home, "Home"),
@@ -335,13 +347,23 @@ internal sealed class SinglePlayerView : UserControl
             (unit is { } selected && play?.Units.FirstOrDefault(value => value.Unit.Slot == selected.Slot && value.Unit.Token == selected.Token) is { } info
                 ? $"\n{info.Name}: {info.HitPoints}/{info.MaximumHitPoints} hit points, {info.MovesLeft} movement remaining" : "");
         actions.IsEnabled = play?.CanAct == true;
+        terrainWork = unit is { } workTarget ? owner.Game.Player.ObserveTerrainWorkChoices(workTarget) : null;
+        foreach (var job in LocalPlayCommands.WorkJobs)
+        {
+            var option = terrainWork?.Options.FirstOrDefault(value => value.Id == job.Id);
+            var control = controls["work." + job.Id];
+            control.IsEnabled = terrainWork?.Ready == true && option is { Rejection: null };
+            ToolTip.SetTip(control, option?.Message ?? job.Name);
+            ToolTip.SetShowOnDisabled(control, true);
+        }
         save.IsEnabled = owner.Game.Ready && !owner.Game.Busy;
         if (controls.TryGetValue("new-game", out var newGame))
         { newGame.IsEnabled = owner.Game.Ready && !owner.Game.Busy; }
         if (controls.TryGetValue("cancel-load", out var cancelLoad))
         { cancelLoad.IsVisible = !owner.Game.Ready; }
         message.Text = feedback.Length != 0 ? feedback : view.Command is { Status: CommandStatus.Failed or CommandStatus.Rejected } error
-            ? error.Code : play?.Stopped == true ? "The game has stopped." : owner.Game.Busy ? "Resolving command…" : "";
+            ? error.Result.FirstOrDefault(value => value.Name == "message")?.Value is CommandValue.Text explanation ? explanation.Value : error.Code
+            : play?.Stopped == true ? "The game has stopped." : owner.Game.Busy ? "Resolving command…" : "";
         notices.Text = string.Join('\n', view.Notices?.Items.Select(notice => notice.Text) ?? []);
         var report = presentation.SelectedCity is { } own ? owner.Game.Player.ObserveCity(own)?.City : null;
         cityReport.Show(cityDirty ? null : report);
@@ -366,6 +388,7 @@ internal sealed class SinglePlayerView : UserControl
     {
         kind = "generated-single-player",
         ready = owner.Game.Ready,
+        terrainWork,
         rules = new
         {
             custom = owner.Game.RuleIdentity.CustomMode,

@@ -22,6 +22,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--content', type=Path, required=True)
     parser.add_argument('--output', type=Path, required=True)
+    parser.add_argument('--terrain-work', action='store_true', help='Exercise the authored terrain pilot menu, denial and queued completion instead of founding a city')
     parser.add_argument('--gameplay', type=Path, help='Explicit data-only gameplay manifest')
     parser.add_argument('--topology', choices=['flat', 'cylindrical'], default='cylindrical')
     parser.add_argument('--resume', type=Path, help='Diagnose/continue a classic save; this is a resumed segment, not a complete new game')
@@ -32,6 +33,8 @@ def main():
     parser.add_argument('--adapter', nargs=argparse.REMAINDER, required=True)
     args = parser.parse_args()
     args.rounds = args.rounds if args.rounds is not None else 1000 if args.until_end else 4
+    if args.terrain_work and (not args.gameplay or args.resume or args.until_end or args.rounds < 4):
+        parser.error('--terrain-work requires its --gameplay pilot, at least four rounds, and a new bounded game')
     if args.rounds < 1: parser.error('--rounds must be positive')
     if args.record_storage_failure and not args.record_replay: parser.error('--record-storage-failure requires --record-replay')
     args.output.parent.mkdir(parents=True, exist_ok=True)
@@ -155,18 +158,38 @@ def main():
                 click('console')
                 state = wait(lambda s: s.get('controls', {}).get('input') is not None)
                 settler = next(unit['Unit'] for unit in state['play']['Units'] if unit['Unit']['Type']['Value'] == 0)
-                send(f"city.found unit={settler['Slot']['Value']}:{settler['Token']['Value']}")
-                state = wait(lambda s: spec(s) and spec(s).get('TextInput')
-                             and (s.get('textInput') or {}).get('width', 0) > 0)
-                enter(state['textInput'], 'Native City')
-                reply(state, spec(state)['TextInput']['SubmitChoice'])
-                state = wait(lambda s: spec(s) and spec(s).get('CityReport')
-                             and (s.get('choices', {}).get('0') or {}).get('width', 0) > 0)
-                if spec(state)['CityReport']['Name'] != 'Native City': raise RuntimeError('Founding name was not retained')
-                checks.append({'name': 'retained-city-information', 'state': state})
-                subprocess.run(['import', '-window', str(window), str(args.output) + '.png'], check=True, timeout=10)
-                reply(state, 0)
-                state = wait(lambda s: (s.get('play') or {}).get('CanAct'))
+                if args.terrain_work:
+                    work_options = {option['Id']: option for option in state['terrainWork']['Options']}
+                    assert work_options[4]['Rejection'] is None
+                    assert work_options[10]['Rejection']['RuleIdentity'] == 'advance.refrigeration'
+                    send(f"unit.work unit={settler['Slot']['Value']}:{settler['Token']['Value']} job=10")
+                    state = wait(lambda s: (s.get('command') or {}).get('Status') == 5)
+                    assert state['message'] == work_options[10]['Message']
+                    checks.append({'name': 'configured-terrain-denial', 'state': state})
+                    driver.click(window, {**state['controls']['console'], 'height': 44})
+                    wait(lambda s: s['controls']['console']['height'] < 80)
+                    click('work-menu')
+                    state = wait(lambda s: (s.get('controls', {}).get('work.4') or {}).get('height', 0) > 0)
+                    assert state['controls']['work.4']['enabled'] and not state['controls']['work.10']['enabled']
+                    subprocess.run(['import', '-window', str(window), str(args.output) + '.work-menu.png'], check=True, timeout=10)
+                    click('work.4')
+                    state = wait(lambda s: (s.get('command') or {}).get('Status') == 3 and s['play']['Units'][0]['Unit']['Orders'] == 4)
+                    checks.append({'name': 'custom-terrain-menu-command', 'state': state})
+                    click('console')
+                    wait(lambda s: s.get('controls', {}).get('input') is not None)
+                else:
+                    send(f"city.found unit={settler['Slot']['Value']}:{settler['Token']['Value']}")
+                    state = wait(lambda s: spec(s) and spec(s).get('TextInput')
+                                 and (s.get('textInput') or {}).get('width', 0) > 0)
+                    enter(state['textInput'], 'Native City')
+                    reply(state, spec(state)['TextInput']['SubmitChoice'])
+                    state = wait(lambda s: spec(s) and spec(s).get('CityReport')
+                                 and (s.get('choices', {}).get('0') or {}).get('width', 0) > 0)
+                    if spec(state)['CityReport']['Name'] != 'Native City': raise RuntimeError('Founding name was not retained')
+                    checks.append({'name': 'retained-city-information', 'state': state})
+                    subprocess.run(['import', '-window', str(window), str(args.output) + '.png'], check=True, timeout=10)
+                    reply(state, 0)
+                    state = wait(lambda s: (s.get('play') or {}).get('CanAct'))
             custom = state['rules']['custom'] or bool(args.resume and args.resume.suffix.lower() == '.oc2save')
             extension = '.oc2save' if custom else '.SAV'
             save_path = root / 'storage' / (('Loaded' if args.resume else 'Generated') + extension)
@@ -217,6 +240,11 @@ def main():
                     if (turn + 1) % 25 == 0 or ended:
                         print(f"Completed {turn + 1} human/AI rounds; year {state['play']['Year']}; ended={ended}", flush=True)
                 if ended: break
+            if args.terrain_work:
+                option = next(row for row in state['terrainWork']['Options'] if row['Id'] == 4)
+                assert option['Rejection']['Code'] == 'cannot_improve'
+                assert state['play']['Units'][0]['Unit']['Orders'] == -1 and not state['cities']['Records']
+                checks.append({'name': 'queued-fortress-completed', 'state': state})
             if args.until_end and not ended: raise RuntimeError('Round limit reached before a supported outcome')
             if args.until_end and not args.resume:
                 headings = [d['spec']['Prompt'].split('\n')[0] for d in decisions]

@@ -46,7 +46,7 @@ public sealed partial class TerrainWorkerTactics
                 return Order(c, UnitOrder.Clean);
             }
 
-            if (!features.HasFlag(MapFeatures.Railroad) && Knows(c, AdvanceIds.Railroad))
+            if (!features.HasFlag(MapFeatures.Railroad) && Requirement(c, c.Position, RuleRequirementSite.RailroadTechnology))
             { Actor(c).AiTask = AiTaskIds.RoadWork; return Order(c, UnitOrder.Road); }
             c.CitySelector = c.HomeCity;
             for (int i = 0; i < 20; ++i)
@@ -61,13 +61,13 @@ public sealed partial class TerrainWorkerTactics
                 if (ThresholdChoice(tile.Terrain, tile.Features) is { } job)
                 { return Goto(c, p, job == UnitOrder.Mine ? AiTaskIds.MineDestination : AiTaskIds.IrrigationDestination); }
                 if (RoadAllowed(c, p) && (!tile.Features.HasFlag(MapFeatures.Road)
-                    || !tile.Features.HasFlag(MapFeatures.Railroad) && Knows(c, AdvanceIds.Railroad)))
+                    || !tile.Features.HasFlag(MapFeatures.Railroad) && Requirement(c, p, RuleRequirementSite.RailroadTechnology)))
                 {
                     return Goto(c, p, AiTaskIds.RoadDestination);
                 }
             }
         }
-        else if (!world.Map.TileAt(c.Position).Features.HasFlag(MapFeatures.Railroad) && Knows(c, AdvanceIds.Railroad))
+        else if (!world.Map.TileAt(c.Position).Features.HasFlag(MapFeatures.Railroad) && Requirement(c, c.Position, RuleRequirementSite.RailroadTechnology))
         { Actor(c).AiTask = AiTaskIds.RoadWork; return Order(c, UnitOrder.Road); }
         return new(SpecialUnitRoute.Continue);
     }

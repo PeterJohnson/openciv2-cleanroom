@@ -7485,28 +7485,33 @@
       "id": "rule-behavior-definitions",
       "status": "partial",
       "contract": "M4a-01 definitions and binding; W04/C06/C03/C04/C08/U02 policy operands",
-      "publicSurface": "RuleBehaviorContent.Parse/Bind/Fingerprint; GameplayContent version 2; RuleBehaviorEvaluation; RuleRejection; SinglePlayerRules; GameRuleIdentityContent; ordinary owner RuleIdentity; replay format 4; GameplayArchive; RuleContinuationCodec; SaveContinuation/LoadContinuation; custom autosaves; replay format 5",
-      "review": "Strict behavior/source admission and v1 mapping; ordered pure evaluation; generated/loaded binding, failed candidate isolation, exact-source rule capsules, custom manual/auto save and replay, and installed-rule mismatch rejection before gameplay. Native desktop selection, captured source replay and fresh/cancelled/failed replacement have separate receipts in docs/m4a-desktop.md. Hooks and mechanic migrations remain required M4a work. C06 location/dependency/plant gates consume bound behavior through actual menu, command, AI and transfer callers; classic typed data matches JSON binding, and custom owner turns replay exact rule saves. W04 gates, structured caller messages, modifiers and hooks remain open.",
+      "publicSurface": "RuleBehaviorContent.Parse/Bind/Fingerprint; GameplayContent version 2; RuleBehaviorEvaluation; RuleRejection; SinglePlayerRules; GameRuleIdentityContent; ordinary owner RuleIdentity; replay format 4; GameplayArchive; RuleContinuationCodec; SaveContinuation/LoadContinuation; custom autosaves; replay format 5; TerrainWorkOrders; ObserveTerrainWorkChoices; RuleRejectionPresentation",
+      "review": "Strict behavior/source admission and v1 mapping; ordered pure evaluation; generated/loaded binding, failed candidate isolation, exact-source rule capsules, custom manual/auto save and replay, and installed-rule mismatch rejection before gameplay. Native desktop selection, captured source replay and fresh/cancelled/failed replacement have separate receipts in docs/m4a-desktop.md. Hooks and mechanic migrations remain required M4a work. C06 location/dependency/plant gates consume bound behavior through actual menu, command, AI and transfer callers; classic typed data matches JSON binding, and custom owner turns replay exact rule saves. W04 requirements now feed actual player commands, owned menus, live direct/queued completion and corresponding AI reads; configured rejections resolve current installed names without hidden facts. Conversion bypasses and the separate classic research notice remain intact. Custom owner turns save, load and replay the completed fortress. C06 caller messages, modifiers and hooks remain open.",
       "sources": [
         "src/OpenCiv2.Contracts/GameRuleIdentity.cs",
         "src/OpenCiv2.Contracts/RuleRejection.cs",
+        "src/OpenCiv2.Contracts/TerrainWorkChoices.cs",
         "src/OpenCiv2.Core/City/BuildingAvailability.cs",
         "src/OpenCiv2.Core/Rules/ClassicRuleBehaviors.cs",
         "src/OpenCiv2.Core/Rules/RuleBehaviorEvaluation.cs",
         "src/OpenCiv2.Core/Rules/RuleBehaviors.cs",
+        "src/OpenCiv2.Core/Units/TerrainWorkOrders.cs",
         "src/OpenCiv2.Formats/Content/GameRuleIdentityContent.cs",
         "src/OpenCiv2.Formats/Content/GameplayArchive.cs",
         "src/OpenCiv2.Formats/Content/GameplayContent.cs",
         "src/OpenCiv2.Formats/Content/RuleBehaviorContent.cs",
         "src/OpenCiv2.Formats/RuleContinuationCodec.cs",
         "src/OpenCiv2.Session/RuleContinuationStorage.cs",
+        "src/OpenCiv2.Session/RuleRejectionPresentation.cs",
+        "src/OpenCiv2.Session/SinglePlayerProjection.cs",
         "src/OpenCiv2.Session/SinglePlayerRules.cs"
       ],
       "tests": [
         "tests/OpenCiv2.FoundationCases/BuildingBehaviorCases.cs",
         "tests/OpenCiv2.FoundationCases/RuleBehaviorCases.cs",
         "tests/OpenCiv2.FoundationCases/RuleContinuationCases.cs",
-        "tests/OpenCiv2.FoundationCases/SinglePlayerRuleCases.cs"
+        "tests/OpenCiv2.FoundationCases/SinglePlayerRuleCases.cs",
+        "tests/OpenCiv2.FoundationCases/TerrainBehaviorCases.cs"
       ],
       "sharedGroups": [
         "M4a.behavior-binding-admission",
@@ -7524,7 +7529,13 @@
         "M4a.owner-rule-candidate-failure",
         "M4a.owner-rule-replay-codec",
         "M4a.owner-rule-replay-identity",
-        "M4a.owner-rule-selection"
+        "M4a.owner-rule-selection",
+        "M4a.terrain-ai-callers",
+        "M4a.terrain-completion-bypasses",
+        "M4a.terrain-owner-turn-replay",
+        "M4a.terrain-player-requirements",
+        "M4a.terrain-projection-messages",
+        "M4a.terrain-research-notice"
       ]
     }
   ]

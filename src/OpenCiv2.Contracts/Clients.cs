@@ -59,6 +59,10 @@ public interface IPlayerClient
     /// economy or AI advice. Returns null for unavailable/stale/foreign targets.</summary>
     CityProductionChoices? ObserveProductionChoices(CityTarget city) => null;
 
+    /// <summary>Reads terrain work eligibility and configured rejection reasons for an owned
+    /// live unit. Returns null for unavailable/stale/foreign targets; consumes no RNG or work.</summary>
+    TerrainWorkChoices? ObserveTerrainWorkChoices(UnitTarget unit) => null;
+
     /// <summary>Drains this automation binding's own-city production completions.</summary>
     CityProductionEvents TakeCityProductionEvents() => CityProductionEvents.Empty;
 

@@ -11,6 +11,12 @@ public readonly record struct RuleBehaviorContext(GameState World, RuleTables Ru
 /// <summary>M4a ordered, pure policy evaluation. Existing mechanics own effects and significant arithmetic.</summary>
 public static class RuleBehaviorEvaluation
 {
+    public static bool Requirement(RuleRequirementSite site, in RuleBehaviorContext context) =>
+        Evaluate(context.Rules.Behaviors.Requirements[(int)site], context);
+
+    public static RuleRejection? RequirementRejection(RuleRequirementSite site, in RuleBehaviorContext context) =>
+        Check(context.Rules.Behaviors.Requirements[(int)site], context);
+
     public static bool Evaluate(BoundRuleCondition condition, in RuleBehaviorContext context)
     {
         var world = context.World;
@@ -122,9 +128,23 @@ public static class RuleBehaviorEvaluation
             RuleFact.UnitRole => "requires_unit_role",
             RuleFact.LocationFlag => "requires_location",
             RuleFact.Government => "requires_government",
+            RuleFact.HasActiveWonder => "requires_wonder",
+            RuleFact.WonderExists => "requires_wonder_exists",
             _ => "rule_requirement"
         };
-        return new(code, condition.Identity);
+        RuleReference? reference = condition.Fact switch
+        {
+            RuleFact.KnowsAdvance or RuleFact.KnowsEnabledAdvance => new(RuleReferenceKind.Advance, condition.Reference),
+            RuleFact.HasBuilding => new(RuleReferenceKind.Building, condition.Reference),
+            RuleFact.KnowsBuildingPrerequisite => new(RuleReferenceKind.BuildingPrerequisite, condition.Reference),
+            RuleFact.HasActiveWonder or RuleFact.WonderExists => new(RuleReferenceKind.Wonder, condition.Reference),
+            RuleFact.UnitType => new(RuleReferenceKind.UnitType, condition.Reference),
+            RuleFact.UnitRole => new(RuleReferenceKind.UnitRole, condition.Reference),
+            RuleFact.Government => new(RuleReferenceKind.Government, condition.Reference),
+            RuleFact.LocationFlag => new(RuleReferenceKind.Location, condition.Reference),
+            _ => null
+        };
+        return new(code, condition.Identity) { Reference = reference };
     }
 
     private static InvalidOperationException Missing(string input) => new("Rule site has no admitted " + input + " input");

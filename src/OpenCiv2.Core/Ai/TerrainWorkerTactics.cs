@@ -14,8 +14,9 @@ public sealed partial class TerrainWorkerTactics(GameState world, RuleState inst
     private ref Civilization Civ(UnitTacticsContext c) => ref world.Civilizations[c.Owner];
     private ref State.City Home(UnitTacticsContext c) => ref world.Entities.Cities.At(c.HomeCity
         ?? throw new InvalidOperationException("A03 reached a home-city read without a captured city"));
-    private bool Knows(UnitTacticsContext c, int advance) => CivilizationKnowledge.KnowsAdvance(world.Civilizations, c.Owner, advance);
-    private bool RoadAllowed(UnitTacticsContext c, MapPoint p) => !world.Map.TileAt(p).River || Knows(c, AdvanceIds.BridgeBuilding);
+    private bool Requirement(UnitTacticsContext c, MapPoint point, RuleRequirementSite site) =>
+        RuleBehaviorEvaluation.Requirement(site, new(world, Rules, c.Owner, Location: point));
+    private bool RoadAllowed(UnitTacticsContext c, MapPoint p) => !world.Map.TileAt(p).River || Requirement(c, p, RuleRequirementSite.BridgeTechnology);
     private bool Resource(MapPoint p) => world.Map.SpecialResource(p) != 0;
     private BaseTerrainWork Work(Terrain terrain) => Rules.Terrain[(int)terrain].Work
         ?? throw new InvalidOperationException("A03 requires terrain work definitions");
@@ -105,7 +106,7 @@ public sealed partial class TerrainWorkerTactics(GameState world, RuleState inst
         if (goal || local)
         {
             var features = world.Map.TileAt(c.Position).Features;
-            if (features.HasFlag(MapFeatures.Road) && !features.HasFlag(MapFeatures.Railroad) && Knows(c, AdvanceIds.Railroad))
+            if (features.HasFlag(MapFeatures.Road) && !features.HasFlag(MapFeatures.Railroad) && Requirement(c, c.Position, RuleRequirementSite.RailroadTechnology))
             {
                 local = Resource(c.Position) || features.HasFlag(MapFeatures.Mine) || unchecked((sbyte)Rules.Terrain[(int)c.Terrain].Shields) > 1;
                 if (goal || local)

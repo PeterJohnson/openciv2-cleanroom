@@ -15,7 +15,7 @@ public static class TerrainImprovementChoice
         }
 
         var tile = world.Map.TileAt(point);
-        if (tile.Features.HasFlag(MapFeatures.Mine) || tile.Features.HasFlag(MapFeatures.Irrigation) && !CivilizationKnowledge.KnowsAdvance(world.Civilizations, owner, AdvanceIds.Refrigeration))
+        if (tile.Features.HasFlag(MapFeatures.Mine) || tile.Features.HasFlag(MapFeatures.Irrigation) && !RuleBehaviorEvaluation.Requirement(RuleRequirementSite.FarmlandTechnology, new(world, rules, owner, Location: point)))
         {
             return 0;
         }

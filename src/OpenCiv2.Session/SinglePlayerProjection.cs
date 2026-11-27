@@ -21,6 +21,25 @@ public sealed partial class SessionRuntime
     }
     private sealed partial class PlayerClient
     {
+        public TerrainWorkChoices? ObserveTerrainWorkChoices(UnitTarget target)
+        {
+            var (current, grant) = Checked();
+            if (current.SinglePlayer is not { } host)
+            { return null; }
+            var units = current.World.Entities.Units;
+            if (!units.Live(target.Slot) || units.At(target.Slot).Token != target.Token
+                || units.At(target.Slot).Owner != grant.Identity.Observer)
+            { return null; }
+            var rules = current.Process.Rules.Definitions;
+            return new(new(current.Identity, current.Session, current.Revision, grant.Identity.Observer), target,
+                !current.Pending && host.CanAct(Actor(grant)) && UnitActivation.Selectable(current.World, rules, target.Slot.Value),
+                new(LocalPlayCommands.WorkJobs.Select(job =>
+                {
+                    var rejected = TerrainWorkOrders.Check(current.World, rules, target.Slot, (UnitOrder)job.Id);
+                    return new TerrainWorkOption(job.Id, job.Name, rejected, rejected is null ? null : RuleRejectionPresentation.Describe(rejected, rules));
+                })));
+        }
+
         public CityProductionChoices? ObserveProductionChoices(CityTarget target)
         {
             var (current, grant) = Checked();

@@ -102,6 +102,14 @@ Classic `.SAV` imports remain supported. Ordinary continuations use explicit fre
 load seeds and do not claim a complete engine/VM checkpoint. Custom scenarios and
 events remain outside this profile.
 
+For the custom terrain-work desktop pilot, create a fresh fixture with
+`python3 tools/dotnet/rule_inputs.py NEW_DIRECTORY --terrain`, then pass
+`--gameplay NEW_DIRECTORY/gameplay.json --terrain-work --rounds 4` to
+`run_generated_desktop.py`. The runner exercises configured rejection text,
+the graphical work menu and queued fortress completion. Add `--record-replay`
+with the optional desktop launcher to check captured rule sources and exact
+custom continuation bytes.
+
 Launch a general generated game using an installed classic game's text data:
 
 ```sh

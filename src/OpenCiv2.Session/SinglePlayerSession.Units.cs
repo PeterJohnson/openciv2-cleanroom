@@ -37,9 +37,12 @@ public sealed partial class SinglePlayerSession
                 orders.BeginAutomation();
                 return UnitResult(context, Target(request), "unit.automation_requested");
             }));
-        Register(Work, "Request terrain work using its order ID.", [new("job")], [new("unit", ValueKind.Unit)],
-            (context, request) => Immediate(() => Units.Work.Request(Target(request).Slot, (UnitOrder)Number(request, "job"))
-                ? UnitResult(context, Target(request), "unit.work_started") : new(CommandStatus.Failed, Code: "work_not_available")),
+        Register(Work, "Request terrain work using its order ID.", [new("job")],
+            [new("unit", ValueKind.Unit), new("reason", ValueKind.Text, false), new("rule", ValueKind.Text, false),
+                new("reference_kind", ValueKind.Text, false), new("reference", Required: false), new("message", ValueKind.Text, false)],
+            (context, request) => Immediate(() => Units.Work.Request(Target(request).Slot, (UnitOrder)Number(request, "job"), out var rejection)
+                ? UnitResult(context, Target(request), "unit.work_started")
+                : new(CommandStatus.Failed, RuleRejectionPresentation.Values(rejection!, context.Process.Rules.Definitions), "work_not_available")),
             request => Number(request, "job") is < (int)UnitOrder.Fortress or > (int)UnitOrder.Airbase ? "work_not_available" : null);
         Register(Goto, "Move toward an accepted map coordinate, beginning with one actual Goto step.",
             [new("x"), new("y")], [new("result")], (context, request) =>

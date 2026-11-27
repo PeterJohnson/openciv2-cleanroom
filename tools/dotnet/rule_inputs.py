@@ -5,16 +5,17 @@ from pathlib import Path
 import struct
 
 
-def create_pilot(target):
+def create_pilot(target, terrain=False):
     """Author a complete v2 selection fixture from repository data, not game observations."""
     source = Path(__file__).resolve().parents[2] / 'data/gameplay/classic-mge-5.4.0f'
     manifest, _ = snapshot_bundle(source / 'gameplay.json', target)
     document = json.loads(manifest.read_bytes())
     behavior = json.loads((source / 'behaviors.json').read_bytes())
-    behavior['requirements']['terrain.fortress.technology'] = {'knowsAdvance': 'advance.radio'}
+    behavior['requirements']['terrain.fortress.technology'] = True if terrain else {'knowsAdvance': 'advance.radio'}
+    if terrain: behavior['requirements']['terrain.airbase.technology'] = {'knowsAdvance': 'advance.refrigeration'}
     encoded = (json.dumps(behavior, indent=2) + '\n').encode()
     (target / 'behaviors.json').write_bytes(encoded)
-    document.update(format='openciv2-gameplay/2', id='m4a-desktop-pilot', mode='custom',
+    document.update(format='openciv2-gameplay/2', id='m4a-terrain-pilot' if terrain else 'm4a-desktop-pilot', mode='custom',
                     behaviors={'path': 'behaviors.json', 'sha256': hashlib.sha256(encoded).hexdigest()}, hooks=[])
     document['provenance']['notes'] = ['Authored ordinary-game rule selection fixture; no original-game observation claim.']
     manifest.write_text(json.dumps(document, indent=2) + '\n')
@@ -54,4 +55,6 @@ if __name__ == '__main__':
     import argparse
     parser = argparse.ArgumentParser(description='Create an authored custom rule selection fixture in a new directory.')
     parser.add_argument('directory', type=Path)
-    print(create_pilot(parser.parse_args().directory))
+    parser.add_argument('--terrain', action='store_true', help='Allow early Fortress work and give Airbase a different technology gate')
+    args = parser.parse_args()
+    print(create_pilot(args.directory, args.terrain))
