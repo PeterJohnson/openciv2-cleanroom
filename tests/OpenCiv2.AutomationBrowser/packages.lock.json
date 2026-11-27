@@ -40,6 +40,7 @@
         "type": "Project",
         "dependencies": {
           "OpenCiv2.Automation": "[1.0.0, )",
+          "OpenCiv2.FoundationCases": "[1.0.0, )",
           "OpenCiv2.Session": "[1.0.0, )"
         }
       },
@@ -75,6 +76,19 @@
           "OpenCiv2.IO": "[1.0.0, )"
         }
       },
+      "openciv2.foundationcases": {
+        "type": "Project",
+        "dependencies": {
+          "OpenCiv2.Base": "[1.0.0, )",
+          "OpenCiv2.Console": "[1.0.0, )",
+          "OpenCiv2.Contracts": "[1.0.0, )",
+          "OpenCiv2.IO": "[1.0.0, )",
+          "OpenCiv2.Network": "[1.0.0, )",
+          "OpenCiv2.Query": "[1.0.0, )",
+          "OpenCiv2.Session": "[1.0.0, )",
+          "OpenCiv2.ViewModels": "[1.0.0, )"
+        }
+      },
       "openciv2.io": {
         "type": "Project",
         "dependencies": {
@@ -102,6 +116,12 @@
           "OpenCiv2.Formats": "[1.0.0, )",
           "OpenCiv2.Network": "[1.0.0, )",
           "OpenCiv2.Query": "[1.0.0, )"
+        }
+      },
+      "openciv2.viewmodels": {
+        "type": "Project",
+        "dependencies": {
+          "OpenCiv2.Contracts": "[1.0.0, )"
         }
       },
       "LuaCSharp": {

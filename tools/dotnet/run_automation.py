@@ -10,14 +10,15 @@ import xml.etree.ElementTree as ET
 import write_identity as identity
 
 ROOT = identity.ROOT
-LIBRARIES = identity.LIBRARIES - {'OpenCiv2.FoundationCases', 'OpenCiv2.ViewModels'} | {'OpenCiv2.Automation', 'OpenCiv2.AutomationCases'}
+LIBRARIES = identity.LIBRARIES | {'OpenCiv2.Automation', 'OpenCiv2.AutomationCases'}
 HOSTS = {'OpenCiv2.AutomationProbe', 'OpenCiv2.AutomationBrowser'}
 CASES = ['command-equivalence', 'observer-and-descriptor', 'instruction-budget', 'lua-csharp-runtime',
          'host-output-command-budgets', 'script-errors', 'cancel-before-and-after-effects', 'disposal-and-gc',
          'revoked-authority', 'task-command-ownership', 'stale-target', 'sandbox-and-limits', 'error-preserves-effects',
          'city-production-policy-replay', 'text-replies', 'observation-pages', 'observation-page-bounds', 'observation-reports',
          'authored-dialog-flow', 'authored-dialog-lifetime', 'authored-dialog-bounds', 'authored-dialog-replay',
-         'pure-hook-values', 'pure-hook-isolation', 'pure-hook-inputs', 'pure-hook-outputs', 'pure-hook-budgets', 'pure-hook-admission']
+         'pure-hook-values', 'pure-hook-isolation', 'pure-hook-inputs', 'pure-hook-outputs', 'pure-hook-budgets', 'pure-hook-admission',
+         'pure-hook-gameplay-sites', 'pure-hook-owner-continuations']
 OUTCOME = {'Stack': '2,-1,100,1;-1,2,101,1;1,0,102,1;-1,-1,103,2', 'Effects': 1, 'Changed': True, 'Output': 'completed\n'}
 
 

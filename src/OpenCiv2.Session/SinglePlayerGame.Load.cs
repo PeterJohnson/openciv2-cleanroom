@@ -20,6 +20,7 @@ public sealed record LoadedSinglePlayerServices(string HomeDirectory,
     IPreferenceWriter Preferences, HallOfFame Hall, LocalAutosaveTarget Autosave)
 {
     public GameplayBundle Bundle { get; init; } = GameplayContent.Builtin;
+    public IRuleHookCompiler? RuleHooks { get; init; }
 }
 
 public sealed partial class SinglePlayerGame
@@ -79,7 +80,7 @@ public sealed partial class SinglePlayerGame
             runtime.BeginClientSession(random, presentationRandom);
             var input = services.Input(runtime, files);
             var selectedInput = input.Input;
-            input = input with { Input = selectedInput with { LoadContent = () => SinglePlayerRules.Bind(services.Bundle, selectedInput.LoadContent()) } };
+            input = input with { Input = selectedInput with { LoadContent = () => SinglePlayerRules.Bind(services.Bundle, selectedInput.LoadContent(), services.RuleHooks) } };
             input.Validate(selected: true, showTitle: false, retained: true);
             if (requiredIdentity is null)
             {

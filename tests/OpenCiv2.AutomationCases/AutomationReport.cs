@@ -21,6 +21,7 @@ public sealed record AutomationReport(string Format, bool Passed, ScriptCaseResu
             typeof(OpenCiv2.Formats.StoredSave).Assembly, typeof(OpenCiv2.Query.StoredSnapshot).Assembly,
             typeof(OpenCiv2.Network.Messages).Assembly, typeof(OpenCiv2.Session.SessionRuntime).Assembly,
             typeof(OpenCiv2.Console.CommandText).Assembly, typeof(OpenCiv2.Automation.ScriptTask).Assembly,
+            typeof(OpenCiv2.FoundationCases.FoundationSuite).Assembly, typeof(OpenCiv2.ViewModels.SessionPanel).Assembly,
             typeof(AutomationSuite).Assembly, host };
         bool passed = results.All(r => r.Passed);
         return new("openciv2-production-lua/2", passed, results, passed ? AutomationSuite.Outcome() : null,

@@ -22,12 +22,13 @@ public static class SinglePlayerRules
         }
     }
 
-    public static LoadedContent Bind(GameplayBundle bundle, LoadedContent content)
+    public static LoadedContent Bind(GameplayBundle bundle, LoadedContent content, IRuleHookCompiler? hooks = null)
     {
         ArgumentNullException.ThrowIfNull(bundle);
         ArgumentNullException.ThrowIfNull(content);
         var bound = RuleBehaviorContent.Bind(bundle.Behaviors, content.Rules.Definitions);
-        return content with { Rules = content.Rules with { Definitions = content.Rules.Definitions with { Behaviors = bound } } };
+        var executable = RuleHookContent.Bind(bundle.Hooks, content.Rules.Definitions, hooks);
+        return content with { Rules = content.Rules with { Definitions = content.Rules.Definitions with { Behaviors = bound }, Hooks = executable } };
     }
 
     internal static LocalAutosaveTarget Autosave(GameplayBundle bundle, GameRuleIdentity identity, LocalAutosaveTarget target)

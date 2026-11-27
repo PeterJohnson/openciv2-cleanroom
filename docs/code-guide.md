@@ -1984,7 +1984,8 @@ conditions; `RuleBehaviorEvaluation` reads reached live facts in order and retur
 typed operands or configured rejection identities. `Formats/Content/RuleBehaviorContent`
 admits the complete behavior document, binds explicit canonical/native IDs and
 checks per-site inputs. `GameplayContent` maps v1 to classic behaviors and loads
-an explicit v2 behavior descriptor; nonempty hook lists currently fail. The
+an explicit v2 behavior descriptor. `RuleHookContent` admits explicit Lua source
+closures and binds declared facts; nonempty hooks require a host-supplied compiler. The
 Contracts rejection model contains no hidden observed values. The data and its
 six-specification provenance ledger are checked by `tools/check_rule_behaviors.py`.
 `tools/generate_rule_behaviors.py` produces Core's immutable `ClassicRuleBehaviors`
@@ -2028,6 +2029,12 @@ module/environment state, declared read-only inputs and sanitized errors. Its
 compiled prototype stays private. `AutomationCases/RuleHookCases` supplies shared
 native/WASM isolation and resource cases; `RuleHookPilot` and
 `tools/dotnet/measure_rule_hooks.py` compare primitive runtime calls in ordinary
-and managed-heap-limited processes. Gameplay content still rejects hooks; provider
-selection, final resource qualification and game-workload measurements remain open. Follow
+and managed-heap-limited processes. `RuleHookBindings` installs executable programs
+separately from published snapshots and replaces reached named data operands.
+`SinglePlayerRules` receives the optional compiler from generated/loaded services;
+game-rule identity format 2 pins resolved hook declarations and provider identity,
+while data-only identity remains format 1. The shared `RuleHookGameplayCases` run
+actual mechanic and owner continuations with a test provider in the Lua-free suite
+and real Lua in the optional native/WASM suite. Desktop provider wiring, final
+resource qualification and game-workload measurements remain open. Follow
 [the M4a work record](m4a-desktop.md).

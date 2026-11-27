@@ -40,5 +40,22 @@ class RuleBehaviorDataTests(unittest.TestCase):
         document['format'] = 'openciv2-gameplay/1'
         self.assertTrue(self.schemas.errors(document))
 
+    def test_explicit_hook_descriptor(self):
+        document = read_json(ROOT / 'data/gameplay/classic-mge-5.4.0f/gameplay.json')
+        document.update(format='openciv2-gameplay/2', mode='custom',
+                        behaviors={'path': 'behaviors.json', 'sha256': '0' * 64})
+        hook = {'id': 'fortress-gate', 'site': 'terrain.fortress.technology',
+                'api': 'openciv2-rule-hooks/1', 'profile': 'openciv2-numeric-lua-pilot/1',
+                'path': 'rules.lua', 'sha256': '0' * 64, 'export': 'fortress', 'binding': 'replace',
+                'inputs': [{'name': 'known', 'fact': {'knowsAdvance': 'advance.radio'}}],
+                'output': {'kind': 'boolean', 'minimum': 0, 'maximum': 1}}
+        document['hooks'] = [hook]
+        self.assertEqual([], self.schemas.errors(document))
+        for key, value in [('binding', 'append'), ('profile', 'unknown'), ('export', 'bad-name'),
+                           ('output', {'kind': 'integer', 'minimum': 0, 'maximum': 2}),
+                           ('inputs', [{'name': 'x', 'fact': {'all': [True]}}])]:
+            invalid = copy.deepcopy(document); invalid['hooks'][0][key] = value
+            self.assertTrue(self.schemas.errors(invalid), key)
+
 
 if __name__ == '__main__': unittest.main()

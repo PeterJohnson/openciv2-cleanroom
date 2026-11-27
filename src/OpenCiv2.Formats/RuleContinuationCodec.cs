@@ -24,7 +24,8 @@ public static class RuleContinuationCodec
     private static void Match(GameRuleIdentity identity, GameplayBundle bundle)
     {
         if (identity.BundleId != bundle.Id || identity.Revision != bundle.Revision || identity.CustomMode != bundle.CustomMode
-            || identity.GameplaySha256 != bundle.SemanticSha256 || identity.BehaviorSha256 != bundle.BehaviorSha256)
+            || identity.GameplaySha256 != bundle.SemanticSha256 || identity.BehaviorSha256 != bundle.BehaviorSha256
+            || (bundle.Hooks.Count != 0) != (identity.HookBindingsSha256 is not null))
         {
             throw new InvalidDataException("Continuation rule identity does not match its selected sources.");
         }

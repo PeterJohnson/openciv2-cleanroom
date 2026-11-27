@@ -9,6 +9,8 @@
   <Project Path="../src/OpenCiv2.Session/OpenCiv2.Session.csproj" />
   <Project Path="../src/OpenCiv2.Console/OpenCiv2.Console.csproj" />
   <Project Path="../src/OpenCiv2.Automation/OpenCiv2.Automation.csproj" />
+  <Project Path="../src/OpenCiv2.ViewModels/OpenCiv2.ViewModels.csproj" />
+  <Project Path="../tests/OpenCiv2.FoundationCases/OpenCiv2.FoundationCases.csproj" />
   <Project Path="../tests/OpenCiv2.AutomationCases/OpenCiv2.AutomationCases.csproj" />
   <Project Path="../tests/OpenCiv2.Automation.Tests/OpenCiv2.Automation.Tests.csproj" />
   <Project Path="../tests/OpenCiv2.AutomationProbe/OpenCiv2.AutomationProbe.csproj" />

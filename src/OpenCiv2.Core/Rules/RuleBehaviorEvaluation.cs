@@ -12,17 +12,19 @@ public readonly record struct RuleBehaviorContext(GameState World, RuleTables Ru
 public static class RuleBehaviorEvaluation
 {
     public static int Modifier(RuleModifierSite site, in RuleBehaviorContext context) =>
-        Operand(context.Rules.Behaviors.Modifiers[(int)site], context);
+        context.Rules.Hooks?.Modifier(site, context) ?? Operand(context.Rules.Behaviors.Modifiers[(int)site], context);
 
     // U02 also accepts detached unit values, so a movement query need not invent a pool slot.
     private static UnitType Type(in RuleBehaviorContext context) => context.Unit is { } slot
         ? context.World.Entities.Units.At(slot).Type : context.SubjectType ?? throw Missing("unit");
 
     public static bool Requirement(RuleRequirementSite site, in RuleBehaviorContext context) =>
-        Evaluate(context.Rules.Behaviors.Requirements[(int)site], context);
+        context.Rules.Hooks?.Requirement(site, context) ?? Evaluate(context.Rules.Behaviors.Requirements[(int)site], context);
 
     public static RuleRejection? RequirementRejection(RuleRequirementSite site, in RuleBehaviorContext context) =>
-        Check(context.Rules.Behaviors.Requirements[(int)site], context);
+        context.Rules.Hooks?.Requirement(site, context) is { } allowed
+            ? allowed ? null : context.Rules.Hooks.Rejection(site)
+            : Check(context.Rules.Behaviors.Requirements[(int)site], context);
 
     public static bool Evaluate(BoundRuleCondition condition, in RuleBehaviorContext context)
     {

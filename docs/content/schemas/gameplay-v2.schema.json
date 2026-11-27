@@ -90,7 +90,242 @@
     },
     "hooks": {
       "type": "array",
-      "maxItems": 0
+      "maxItems": 17,
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "common.schema.json#/$defs/id",
+            "maxLength": 96
+          },
+          "site": {
+            "enum": [
+              "terrain.fortress.technology",
+              "terrain.airbase.technology",
+              "terrain.bridge.technology",
+              "terrain.railroad.technology",
+              "terrain.farmland.technology",
+              "terrain.worker.role",
+              "terrain.transform.type",
+              "building.cathedral.technology",
+              "building.colosseum.technology-content",
+              "building.temple.mysticism-content",
+              "building.temple.burial-content",
+              "building.temple.oracle-factor",
+              "building.cathedral.communism-content",
+              "building.cathedral.theology-content",
+              "building.barracks.gunpowder-upkeep",
+              "building.barracks.mobile-warfare-upkeep",
+              "unit.naval.nuclear-movement"
+            ]
+          },
+          "api": {
+            "const": "openciv2-rule-hooks/1"
+          },
+          "profile": {
+            "const": "openciv2-numeric-lua-pilot/1"
+          },
+          "path": {
+            "$ref": "common.schema.json#/$defs/relativePath"
+          },
+          "sha256": {
+            "$ref": "common.schema.json#/$defs/sha256"
+          },
+          "export": {
+            "type": "string",
+            "maxLength": 96,
+            "pattern": "^[A-Za-z_][A-Za-z0-9_]*(?![\\s\\S])"
+          },
+          "binding": {
+            "const": "replace"
+          },
+          "inputs": {
+            "type": "array",
+            "maxItems": 16,
+            "items": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "maxLength": 96,
+                      "pattern": "^[A-Za-z_][A-Za-z0-9_]*(?![\\s\\S])"
+                    },
+                    "fact": {
+                      "oneOf": [
+                        {
+                          "type": "boolean"
+                        },
+                        {
+                          "type": "object",
+                          "minProperties": 1,
+                          "maxProperties": 1,
+                          "properties": {
+                            "knowsAdvance": {
+                              "$ref": "common.schema.json#/$defs/id"
+                            },
+                            "knowsBuildingPrerequisite": {
+                              "$ref": "common.schema.json#/$defs/id"
+                            },
+                            "hasBuilding": {
+                              "$ref": "common.schema.json#/$defs/id"
+                            },
+                            "hasActiveWonder": {
+                              "$ref": "common.schema.json#/$defs/id"
+                            },
+                            "wonderExists": {
+                              "$ref": "common.schema.json#/$defs/id"
+                            },
+                            "government": {
+                              "$ref": "common.schema.json#/$defs/id"
+                            },
+                            "unitRole": {
+                              "$ref": "common.schema.json#/$defs/id"
+                            },
+                            "unitType": {
+                              "$ref": "common.schema.json#/$defs/id"
+                            },
+                            "locationFlag": {
+                              "$ref": "common.schema.json#/$defs/id"
+                            },
+                            "knowsEnabledAdvance": {
+                              "$ref": "common.schema.json#/$defs/id"
+                            }
+                          },
+                          "additionalProperties": false
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "name",
+                    "fact"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "maxLength": 96,
+                      "pattern": "^[A-Za-z_][A-Za-z0-9_]*(?![\\s\\S])"
+                    },
+                    "integer": {
+                      "const": "city-size"
+                    }
+                  },
+                  "required": [
+                    "name",
+                    "integer"
+                  ],
+                  "additionalProperties": false
+                }
+              ]
+            }
+          },
+          "output": {
+            "oneOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "const": "boolean"
+                  },
+                  "minimum": {
+                    "const": 0
+                  },
+                  "maximum": {
+                    "const": 1
+                  }
+                },
+                "required": [
+                  "kind",
+                  "minimum",
+                  "maximum"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "const": "integer"
+                  },
+                  "minimum": {
+                    "$ref": "common.schema.json#/$defs/integer"
+                  },
+                  "maximum": {
+                    "$ref": "common.schema.json#/$defs/integer"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "minimum",
+                  "maximum"
+                ],
+                "additionalProperties": false
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "site",
+          "api",
+          "profile",
+          "path",
+          "sha256",
+          "export",
+          "binding",
+          "inputs",
+          "output"
+        ],
+        "additionalProperties": false,
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "site": {
+                  "enum": [
+                    "terrain.fortress.technology",
+                    "terrain.airbase.technology",
+                    "terrain.bridge.technology",
+                    "terrain.railroad.technology",
+                    "terrain.farmland.technology",
+                    "terrain.worker.role",
+                    "terrain.transform.type",
+                    "building.cathedral.technology"
+                  ]
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "output": {
+                  "properties": {
+                    "kind": {
+                      "const": "boolean"
+                    }
+                  }
+                }
+              }
+            },
+            "else": {
+              "properties": {
+                "output": {
+                  "properties": {
+                    "kind": {
+                      "const": "integer"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
     }
   },
   "required": [

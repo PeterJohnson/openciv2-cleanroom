@@ -4,17 +4,69 @@ Status: M4a-01 definitions/binding foundation in progress. The portable loader,
 identity binder and pure evaluator exist. Generated/loaded owners bind selections,
 rule continuations retain sources/identity, and replay rejects mismatches. Desktop
 selection/capture is implemented, and C06/W04 callers consume selected policies.
-City/upkeep/naval modifiers are integrated; the Lua pilot remains open. Executable hooks are explicitly rejected
-until the pilot adapter is qualified. This is not M4a completion.
+City/upkeep/naval modifiers are integrated. Explicit hook sources, optional provider
+binding and hook-aware owner save/replay are implemented. Desktop launcher wiring
+and final resource/workload qualification remain open. This is not M4a completion.
 
 `openciv2-gameplay/2` retains the six complete operand components, mode, identity,
 provenance and source rules of [version 1](gameplay-format.md). It additionally
-requires `behaviors: {path,sha256}` and `hooks: []`. The current hook list must be
-empty; a nonempty list fails before any source execution. The new component must
+requires `behaviors: {path,sha256}` and an explicit `hooks` array. Loading captures
+declared sources without executing them; installing nonempty hooks requires an
+explicit matching provider on the generated/loaded session services. The behavior component must
 have a distinct contained path and backing identity, and its exact bytes must
 match the descriptor. No adjacent-file discovery or field-level merge occurs.
 Version 1 explicitly selects the bundled classic behavior definitions and no hooks,
 without requesting a behavior file from its resolver.
+
+## Explicit pure-hook bindings
+
+The hook array contains at most 17 entries, one per named requirement or modifier
+site listed below. IDs and site bindings are unique. Each entry replaces exactly one
+condition/operand; its displaced data expression is not read. List order is
+retained in identity. A descriptor has exactly these fields:
+
+```json
+{
+  "id": "fortress-gate",
+  "site": "terrain.fortress.technology",
+  "api": "openciv2-rule-hooks/1",
+  "profile": "openciv2-numeric-lua-pilot/1",
+  "path": "rules.lua",
+  "sha256": "<exact source SHA-256>",
+  "export": "fortress",
+  "binding": "replace",
+  "inputs": [{"name": "known", "fact": {"knowsAdvance": "advance.radio"}}],
+  "output": {"kind": "boolean", "minimum": 0, "maximum": 1}
+}
+```
+
+For this descriptor the module can return
+`{fortress=function(ctx) return ctx.known end}`. Source must be UTF-8 and at most
+4,096 bytes. Multiple exports may share one explicitly declared path/hash; that
+source is retained once. Conflicting hashes, backing-file aliases and paths shared
+with non-script components fail. Nonempty hooks always require custom mode.
+
+Inputs are an ordered list of at most 16 uniquely named Lua identifiers. Each
+declares either one Boolean `fact` (a Boolean constant or one of the leaf
+operators below) or `integer: "city-size"`. Binding resolves semantic references
+against installed rule definitions and applies the existing per-site input
+restrictions. City size is available only at city-content/technology sites.
+Composite data expressions are not hook input declarations. Captured values are
+owned Boolean/int32 primitives; reading an undeclared field or writing the input
+table faults. Numeric sites require `kind: "integer"` and an ordered signed-int32
+output interval. Boolean sites require the exact 0…1 domain. A failed requirement
+returns a structured `rule_hook` rejection with the public hook identity.
+
+The optional `LuaRuleHookCompiler` pins API/profile, Lua-CSharp 0.5.8, SDK/runtime
+and compiled Base/Contracts/Automation sources. Installed bindings stay outside
+published rule snapshots. Games with hooks use `openciv2-game-rules/2`, adding
+`HookBindingsSha256` and `HookProviderSha256`; data-only games retain format 1
+and its encoding. Rule capsules carry exact Lua sources, and candidate load and
+replay reject provider/source/binding mismatches. No VM state is saved or reused.
+The current profile's measured scope and remaining qualification are recorded in
+[the M4a work record](../m4a-desktop.md).
+
+## Data-defined conditions and operands
 
 `openciv2-rule-behaviors/1` requires three complete collections:
 

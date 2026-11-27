@@ -21,6 +21,7 @@ public sealed record GeneratedSinglePlayerServices(WorldEntryServices Setup, Gam
     HallOfFame Hall, LocalAutosaveTarget Autosave)
 {
     public GameplayBundle Bundle { get; init; } = GameplayContent.Builtin;
+    public IRuleHookCompiler? RuleHooks { get; init; }
 }
 
 /// <summary>Owns one local game, its full service graph and its human seat.
@@ -108,7 +109,7 @@ public sealed partial class SinglePlayerGame : IDisposable
             var files = new ClassicFileState();
             files.Text.Home = files.Text.Working = files.Text.Search = services.Autosave.Directory;
             var random = new GameplayRandom(seeds.Gameplay, call);
-            var selectedSetup = services.Setup with { LoadContent = () => SinglePlayerRules.Bind(services.Bundle, services.Setup.LoadContent()) };
+            var selectedSetup = services.Setup with { LoadContent = () => SinglePlayerRules.Bind(services.Bundle, services.Setup.LoadContent(), services.RuleHooks) };
             if (!ClassicWorldEntry.Enter(runtime, files, random, call + "/setup", choice, services.Values.Calendar, selectedSetup))
             { runtime.Dispose(); return null; }
             int human = runtime.World.Multiplayer.LocalHuman;

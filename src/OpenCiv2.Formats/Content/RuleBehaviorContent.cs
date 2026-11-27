@@ -193,7 +193,7 @@ public static class RuleBehaviorContent
     private static readonly string[] Roles = ["attack", "defend", "naval-superiority", "air-superiority", "sea-transport", "settle", "diplomacy", "trade"];
     private static readonly string[] Flags = ["coastal", "ocean-access", "hydro-possible", "river", "ocean", "city"];
 
-    public static BoundRuleBehaviors Bind(RuleBehaviorDefinitions definitions, RuleDefinitions rules)
+    private static Func<RuleCondition, bool, bool, bool, bool, BoundRuleCondition> ConditionBinder(RuleDefinitions rules)
     {
         if (rules.Advances.Count != RuleLimits.Advances || rules.Improvements.Count != RuleLimits.Improvements
             || rules.Units.Count != RuleLimits.UnitTypes)
@@ -284,6 +284,58 @@ public static class RuleBehaviorContent
             return new(condition.Fact, reference, condition.Reference,
                 new(condition.Children.Select(c => BindCondition(c, city, unit, location, walk))));
         }
+        return BindCondition;
+    }
+
+    internal static (bool City, bool Unit, bool Location, bool Walk) HookInputs(string site)
+    {
+        int requirement = RuleBehaviorSites.Requirements.ToList().IndexOf(site);
+        if (requirement >= 0)
+        {
+            return (requirement == (int)RuleRequirementSite.CathedralTechnology,
+            requirement is (int)RuleRequirementSite.WorkerRole or (int)RuleRequirementSite.TransformType,
+            requirement != (int)RuleRequirementSite.CathedralTechnology, false);
+        }
+
+        int modifier = RuleBehaviorSites.Modifiers.ToList().IndexOf(site);
+        if (modifier >= 0)
+        {
+            return (modifier < 6, modifier == (int)RuleModifierSite.NavalNuclearMovement, false,
+            modifier == (int)RuleModifierSite.BarracksMobileWarfareUpkeep);
+        }
+
+        throw new ContentException("unknown-hook-site", site, "site has no pure-hook input contract");
+    }
+
+    internal static BoundRuleCondition BindHookFact(RuleCondition fact, string site, RuleDefinitions rules)
+    {
+        var inputs = HookInputs(site);
+        return ConditionBinder(rules)(fact, inputs.City, inputs.Unit, inputs.Location, inputs.Walk);
+    }
+
+    internal static RuleCondition ParseHookFact(ContentReader value)
+    {
+        if (value.Value is JsonValue scalar && scalar.TryGetValue<bool>(out bool constant))
+        {
+            return RuleCondition.Leaf(constant ? RuleFact.True : RuleFact.False);
+        }
+
+        if (value.Value is not JsonObject obj || obj.Count != 1)
+        { value.Error("expected one declared Boolean fact"); return null!; }
+        string key = obj.First().Key;
+        if (!Facts.TryGetValue(key, out var fact))
+        {
+            value.Error("unknown Boolean fact");
+        }
+
+        return RuleCondition.Leaf(fact, value.At(key).Id());
+    }
+
+    public static BoundRuleBehaviors Bind(RuleBehaviorDefinitions definitions, RuleDefinitions rules)
+    {
+        var bind = ConditionBinder(rules);
+        BoundRuleCondition BindCondition(RuleCondition condition, bool city, bool unit, bool location, bool walk = false) =>
+            bind(condition, city, unit, location, walk);
         if (definitions.Requirements.Count != RuleBehaviorSites.Requirements.Count || definitions.Modifiers.Count != RuleBehaviorSites.Modifiers.Count)
         {
             throw new ContentException("incomplete-behaviors", "behaviors", "all named sites must be supplied");
@@ -296,7 +348,7 @@ public static class RuleBehaviorContent
         BoundBuildingBehavior[] policies = new BoundBuildingBehavior[39];
         foreach (var row in definitions.Buildings)
         {
-            int item = Resolve(RuleFact.HasBuilding, row.Building);
+            int item = BindCondition(RuleCondition.Leaf(RuleFact.HasBuilding, row.Building), true, false, false).Reference;
             if (item is < 1 or > 38 || policies[item] is not null)
             {
                 throw new ContentException("duplicate-identity", row.Building, "expected each ordinary production identity once");

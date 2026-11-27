@@ -45,6 +45,7 @@ public static class RuleRejectionPresentation
         }
         return rejection.Code switch
         {
+            "rule_hook" => $"The configured requirement '{rejection.RuleIdentity}' is not met.",
             "cannot_improve" => "This terrain cannot receive that improvement.",
             "already_airbase" => "An airbase is already present.",
             "already_fortress" => "A fortress is already present.",

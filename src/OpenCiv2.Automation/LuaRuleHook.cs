@@ -9,13 +9,13 @@ using OpenCiv2.Contracts;
 namespace OpenCiv2.Automation;
 
 /// <summary>
-/// Bounded numeric-hook pilot, separate from player tasks. Not yet admitted by gameplay content.
+/// Bounded numeric-hook pilot, separate from player tasks and selected through an explicit compiler.
 /// Immutable compiled code is reused; all execution state, including module upvalues, is fresh.
 /// Limits are pilot admission bounds, pending workload measurements and resource-model qualification.
 /// </summary>
 public sealed class LuaRuleHook : IRuleHookProgram
 {
-    public const string Profile = "openciv2-numeric-lua-pilot/1";
+    public const string Profile = RuleHookApi.NumericProfile;
     public const int SourceBytes = 4096, Tokens = 256, Nesting = 16, Instructions = 8192,
         CallDepth = 32, Calls = 128, InputFields = 16, StackSlots = 64, TableLiteralCapacity = 64;
     private readonly Prototype prototype;

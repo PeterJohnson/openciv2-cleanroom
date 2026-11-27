@@ -23,6 +23,20 @@ public interface IRuleHookProgram
     RuleHookValue Invoke(OwnedList<RuleHookValue> inputs, CancellationToken cancellationToken = default);
 }
 
+/// <summary>Explicit optional host capability. Compilation must not execute source or retain invocation state.</summary>
+public interface IRuleHookCompiler
+{
+    string Profile { get; }
+    string Identity { get; }
+    IRuleHookProgram Compile(RuleHookSignature signature, string source);
+}
+
+public static class RuleHookApi
+{
+    public const string Version = "openciv2-rule-hooks/1";
+    public const string NumericProfile = "openciv2-numeric-lua-pilot/1";
+}
+
 /// <summary>Safe diagnostics contain identifiers and fixed codes, never Lua errors or captured facts.</summary>
 public sealed class RuleHookException(string hook, string site, string code)
     : Exception($"Rule hook '{hook}' at '{site}': {code}")

@@ -9,13 +9,13 @@ No milestone exit gate is satisfied merely by defining types or passing leaf tes
 
 | Slice | Current evidence | Required work still open |
 | --- | --- | --- |
-| M4a-01 definitions/binding | Complete classic behavior data, strict versioned loading and ID binding, ordered evaluator, rejection values and provenance; generated/loaded binding; exact-source custom save capsules with installed-rule checks, autosave rotation and replay identity; desktop selection UI and captured replay sources | Explicit hook descriptors/provider identity and full continuation qualification with migrated mechanics/hooks |
+| M4a-01 definitions/binding | Complete classic behavior data, strict versioned loading and ID binding, ordered evaluator, rejection values and provenance; generated/loaded binding; exact-source custom save capsules with installed-rule checks, autosave rotation and replay identity; explicit hook source descriptors/provider identity and ordinary owner continuations | Desktop hook provider selection and captured-replay wiring; final continuation/fault qualification |
 | M4a-02 requirements | C06 location/dependency/plant policies feed production menus, commands, A02 and transfer repair; W04 bound player/menu, direct/queued completion and AI reads; configured terrain/building rejection messages and separate classic notices; custom generated owner turns/save/load/replay and native UI checks | Data-only caller scope qualified; hook variants remain part of M4a-04 |
 | M4a-03 modifiers | C03/C04 content, C08 Barracks upkeep and U02 naval movement consume ordered bound operands; custom arithmetic, live facts, failure prefixes, AI consumers, loaded owner rounds/save/load/replay and native upkeep display are verified | Data-only modifier scope qualified; hook variants and workload measurements remain in M4a-04 |
-| M4a-04 pure Lua | Primitive numeric/Boolean runtime pilot passes six new shared native/WASM groups; fresh state, declared read-only inputs, sanitized faults, deterministic source/instruction/call bounds and ordinary/heap-limited process measurements; gameplay still rejects hooks | Final resource-model selection; descriptor/provider binding, real requirement/modifier callers, deterministic save/replay and measured baseline/data/Lua game workloads with selected resource budgets |
+| M4a-04 pure Lua | Primitive runtime isolation/resource checks; explicit provider binding reaches W04/C03/C04 and actual generated/loaded owners with exact save/replay and source/provider mismatch rejection | Desktop provider/captured replay wiring; final resource-model selection, owner failure qualification and measured baseline/data/Lua game workloads with selected resource budgets |
 
 The content API is documented in [rule-behaviors-format](content/rule-behaviors-format.md).
-Desktop selection now captures custom definitions; mechanic migration remains open. No custom
+Desktop selection captures custom definitions; hook-provider wiring remains open. No custom
 rule is silently installed into an existing M4 game. Existing M4 closeout evidence
 retains its original scope.
 
@@ -362,8 +362,55 @@ a proof of a universal heap bound. The process comparison runs the same bounded
 primitive profile; it does not qualify a production asynchronous IPC adapter,
 per-call round-trip latency or total process/RSS isolation.
 
-Gameplay still explicitly rejects nonempty hook manifests. Descriptor/source
-closure and provider identity, actual requirement/modifier binding, selected
-resource-model qualification, save/load/replay, and classic/data/Lua full-turn,
-AI and UI-query measurements remain required. No M4a exit gate is closed by this
-runtime-only pilot.
+At this primitive-pilot commit, gameplay still rejected nonempty hook manifests.
+Descriptor/source closure, provider identity and ordinary owner bindings were
+subsequently added in the slice below. The runtime-only pilot did not close an
+M4a exit gate; resource-model qualification and game-workload evidence remain
+required.
+
+
+## M4a-04 ordinary hook bindings and continuations
+
+The explicit gameplay-v2 hook descriptor now declares source hash, export,
+primitive inputs, result domain and replacement site. Loading captures shared
+sources once and never executes them. Binding resolves each declared fact under
+the site's existing input contract and requires an explicit compiler with the
+matching numeric profile and canonical identity. The optional Lua compiler pins
+its API, resource profile, Lua-CSharp version and compiled provider inputs.
+The displaced data condition/operand is not evaluated, and a fault never falls
+back to it. Installed executable objects stay outside published rule snapshots.
+
+Generated and loaded ordinary owners pass the selected provider through rule
+installation. Hook games use format-2 rule identity with binding/provider hashes;
+data-only games retain byte-identical format-1 identity. Canonical identity
+serialization now uses generated metadata, verified against the prior native
+reflection encoding. Custom capsules retain exact Lua sources; candidate load
+and replay reject changed sources/providers before replacing an active owner.
+
+Four new foundation groups cover admission, fact binding, ordinary mechanic
+callers and actual owner continuations. Two shared Lua groups run those mechanic
+and owner cases with the real compiler. W04 reads live Radio knowledge; C03/C04
+compute a Colosseum operand from Electronics and actual city size. A failing C04
+hook preserves its already-applied base effect. A loaded owner completes two
+human/AI rounds, saves and replays to identical capsule bytes, snapshot and RNG.
+Extra direct hook reads change neither state nor RNG and need no replay entries.
+Fresh classic owners do not retain the previous executable rules.
+
+Native gameplay xUnit passes 2,152 tests with the two existing platform/audio
+skips. The foundation receipt `build/test-results/m4a-hook-bindings-foundation.json`
+passes 2,116 groups and verifies 1,060 compiled inputs (SHA-256
+`a2728e775c1b6eb530130bcf310504321ce202fccb3c7e1bb99130f892d447e5`).
+All 30 shared Lua groups pass on native and WASM with equal production-task
+outcomes. `build/test-results/m4a-hook-binding-native.json` binds 1,082 compiled
+inputs; `m4a-hook-binding-browser.json` binds 1,084. The desktop worker
+heap/framing checks pass. Root and both optional solutions build without warnings;
+required formatting and verification pass. Coverage accounts for 245 families
+and 2,116 shared groups. Schema/provenance and identity/coverage tooling checks
+pass. Existing package versions and hashes are unchanged; lockfile additions
+only describe the shared test project references. Browser publication retains
+the previously documented SDK archive overlay and verified notices.
+
+Desktop provider selection/captured replay, full owner-fault qualification,
+resource-model selection, and classic/data/Lua turn/AI/UI workload measurements
+remain open. The shared WASM adapter checks maintain the Lua dependency; they do
+not extend the desktop-only product scope.

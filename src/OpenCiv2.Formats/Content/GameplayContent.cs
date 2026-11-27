@@ -12,6 +12,7 @@ public sealed record GameplayBundle(GameplayValues Values, string Id, string Rev
     public RuleBehaviorDefinitions Behaviors { get; init; } = RuleBehaviorContent.Builtin;
     public string BehaviorSha256 { get; init; } = RuleBehaviorContent.ClassicSha256;
     public GameplayArchive? Archive { get; init; }
+    public OwnedList<GameplayHook> Hooks { get; init; } = OwnedList<GameplayHook>.Empty;
 }
 
 public static class GameplayContent
@@ -428,15 +429,10 @@ public static class GameplayContent
         string semantic = ContentIdentity.Sha256(ContentJson.CanonicalBytes(envelope));
         var behaviors = RuleBehaviorContent.Builtin;
         string behaviorHash = RuleBehaviorContent.ClassicSha256;
+        var hooks = OwnedList<GameplayHook>.Empty;
         bool classic = semantic == ClassicSha256;
         if (version2)
         {
-            // Hooks cannot be silently ignored while their adapter is unavailable.
-            if (root.At("hooks").ArraySize() != 0)
-            {
-                root.At("hooks").Error("executable rule hooks require a qualified provider");
-            }
-
             var descriptor = root.At("behaviors");
             descriptor.Fields(["path", "sha256"]);
             string path = descriptor.At("path").Text(), sha = descriptor.At("sha256").Sha256();
@@ -469,6 +465,48 @@ public static class GameplayContent
             Retain(path, source);
             envelope["format"] = "openciv2-gameplay-values/2";
             envelope["behaviors"] = behaviorHash;
+            Dictionary<string, (string Hash, ContentSource Source)> scripts = new(StringComparer.Ordinal);
+            hooks = RuleHookContent.Load(root.At("hooks"), (scriptPath, scriptHash) =>
+            {
+                if (scripts.TryGetValue(scriptPath, out var cached))
+                {
+                    if (cached.Hash != scriptHash)
+                    {
+                        throw new ContentException("hash-mismatch", scriptPath, "shared source has conflicting hashes");
+                    }
+
+                    return cached.Source;
+                }
+                if (!paths.Add(scriptPath))
+                {
+                    throw new ContentException("source-alias", scriptPath, "hook source aliases a non-script component");
+                }
+
+                ContentSource script;
+                try
+                { script = resolve(scriptPath); }
+                catch (Exception error) when (error is not OutOfMemoryException)
+                { throw new ContentException("source-error", scriptPath, error.Message); }
+                if (script.Identity.Length == 0 || !identities.Add(script.Identity))
+                {
+                    throw new ContentException("source-alias", scriptPath, "missing or duplicate backing identity");
+                }
+
+                if (ContentIdentity.Sha256(script.Bytes.ToArray()) != scriptHash)
+                {
+                    throw new ContentException("hash-mismatch", scriptPath, "exact hook source hash mismatch");
+                }
+
+                files.Add(new(scriptPath, script.Identity, scriptHash));
+                Retain(scriptPath, script);
+                scripts.Add(scriptPath, (scriptHash, script));
+                return script;
+            });
+            if (hooks.Count != 0)
+            {
+                classic = false;
+                envelope["hooks"] = root.At("hooks").Value!.DeepClone();
+            }
             semantic = ContentIdentity.Sha256(ContentJson.CanonicalBytes(envelope));
         }
         if ((mode != "custom" || requireClassic) && !classic)
@@ -488,7 +526,7 @@ public static class GameplayContent
             mode == "custom",
             classic,
             new(files))
-        { Behaviors = behaviors, BehaviorSha256 = behaviorHash, Archive = new(new(manifest.ToArray()), new(resources)) };
+        { Behaviors = behaviors, BehaviorSha256 = behaviorHash, Hooks = hooks, Archive = new(new(manifest.ToArray()), new(resources)) };
     }
 
     private static readonly Lazy<GameplayBundle> BuiltinValue = new(() =>
