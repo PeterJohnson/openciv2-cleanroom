@@ -26,6 +26,8 @@ public interface IScenarioClient
 {
     ScenarioIdentity Identity { get; }
     ScenarioGrant Grant { get; }
+    /// <summary>Latest submission on this lease, including rejected attempts; zero before any submission.</summary>
+    ulong SubmissionCursor { get; }
     ScenarioPage<ScenarioUnit> Units(int offset = 0, int limit = 32, ulong? revision = null);
     ScenarioPage<ScenarioCity> Cities(int offset = 0, int limit = 32, ulong? revision = null);
     ScenarioPage<ScenarioCivilization> Civilizations(int offset = 0, int limit = 32, ulong? revision = null);

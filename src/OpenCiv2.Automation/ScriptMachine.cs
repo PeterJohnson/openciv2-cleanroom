@@ -2,7 +2,7 @@ using System.Text.Json.Nodes;
 
 namespace OpenCiv2.Automation;
 
-public enum ScriptProfile { Player, Scenario }
+public enum ScriptProfile { Player, Scenario, ScenarioSteps }
 
 public enum ScriptMachineState { Waiting, Request, Completed, Failed }
 

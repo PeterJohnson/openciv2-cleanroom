@@ -2164,3 +2164,11 @@ accepts bound native wave bytes without filename search and uses skip for unavai
 logical tracks. Desktop replay still rejects native scenarios. The profile still
 uses the explicit classic folder for installed rules/names and other gameplay text;
 standalone native-content startup remains M5 work.
+
+`Automation/ScenarioStepTask` runs source as explicit pure continuation steps,
+then admits one returned command on the existing scenario lease. It shares
+`ScriptTask.ScenarioObservation`, descriptors, interpreter limits and worker
+transport. `ScenarioStepCheckpointCodec` persists bounded explicit metadata, while
+`IScenarioClient.SubmissionCursor` fences competing submissions. Full native owner
+restoration and package activation of this profile remain separate joins; the
+metadata codec does not weaken current save guards.

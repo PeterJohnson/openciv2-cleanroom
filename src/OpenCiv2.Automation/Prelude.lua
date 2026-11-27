@@ -83,7 +83,7 @@ local function dialog(kind, spec, recipient)
         assert(type(t.max_length)=='number' and t.max_length%1==0 and t.max_length>=1 and t.max_length<=256, 'invalid dialog input limit')
         json = json .. ',"text":{"label":' .. quote(t.label) .. ',"initial":' .. quote(t.initial == nil and '' or t.initial) .. ',"maximum_length":' .. tostring(t.max_length) .. ',"submit":' .. quote(t.submit) .. '}'
     end
-    if profile == 'Scenario' then
+    if profile == 'Scenario' or profile == 'ScenarioSteps' then
         assert(type(recipient)=='string' and #recipient>0, 'explicit recipient identity required')
         return call('scenario_dialog', recipient .. ':' .. json .. '}')
     end
@@ -94,7 +94,7 @@ function ui.choose(spec) return dialog('choose', spec) end
 
 -- The public tables describe the selected profile; host dispatch enforces the
 -- capability even if untrusted source replaces tables or a worker forges calls.
-if profile == 'Scenario' then
+if profile == 'Scenario' or profile == 'ScenarioSteps' then
     scenario = {commands=game.commands, command=game.command, result=game.result,
         cancel=game.cancel, wait=game.wait, log=game.log}
     game = nil
@@ -105,4 +105,44 @@ if profile == 'Scenario' then
     function scenario.map_page(offset, limit, revision) return call('scenario_map_page', page(offset, limit, revision)) end
     function ui.message(recipient, spec) return dialog('message', spec, recipient) end
     function ui.choose(recipient, spec) return dialog('choose', spec, recipient) end
+end
+
+-- A fresh interpreter evaluates one explicit continuation step. Only its returned
+-- transition can submit an effect; the host separately rejects forged calls.
+if profile == 'ScenarioSteps' then
+    scenario.commands = nil
+    scenario.command = nil
+    scenario.result = nil
+    scenario.cancel = nil
+    scenario.wait = nil
+    scenario.log = nil
+    ui = nil
+    function _oc2_step(entry)
+        _oc2_step = nil
+        assert(type(entry)=='function', 'step source must return a function')
+        local transition = entry(call('scenario_step_context', ''))
+        keys(transition, {next=true, data=true, command=true, done=true})
+        assert(type(transition.data)=='table', 'step data required')
+        local fields = {}
+        for k,v in pairs(transition.data) do
+            assert(type(k)=='string' and #k<=64, 'invalid state key')
+            local encoded
+            if type(v)=='string' then encoded=quote(v)
+            elseif type(v)=='boolean' then encoded=tostring(v)
+            else
+                assert(type(v)=='number' and v%1==0 and v>=-2147483648 and v<=2147483647, 'invalid state value')
+                encoded=string.format('%.0f',v)
+            end
+            fields[#fields+1]=quote(k)..':'..encoded
+            assert(#fields<=64, 'state field budget')
+        end
+        local json='{"data":{'..table.concat(fields,',')..'}'
+        if transition.next~=nil then json=json..',"next":'..quote(transition.next) end
+        if transition.command~=nil then json=json..',"command":'..quote(transition.command) end
+        if transition.done~=nil then
+            assert(type(transition.done)=='boolean', 'invalid completion')
+            json=json..',"done":'..tostring(transition.done)
+        end
+        call('scenario_step_transition',json..'}')
+    end
 end

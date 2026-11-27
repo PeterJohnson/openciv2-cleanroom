@@ -2209,3 +2209,11 @@ in human mode and extends native setup checks with changed-source failure,
 activation cancellation, labeled recovery, multiple tasks, a paused private branch,
 hidden-log exclusion and untouched autosave files. These are implementation
 regressions, not independent original-game observations.
+
+The shared `scenario-step-*` groups exercise real Lua over native owner leases:
+hidden reads, treasury prefixes, private choices, metadata codec round trips,
+detach/restore before and after accepted replies, terminal restoration, stale
+cursors, invalid state/source/schema, forged calls and resource limits. Worker
+tests also cover `ScenarioSteps` framing and instruction/heap caps. These tests
+do not establish full world/Session save restoration or desktop package activation
+of step source.

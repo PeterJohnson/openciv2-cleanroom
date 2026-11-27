@@ -7896,6 +7896,24 @@
         "S01.scenario-script-owner",
         "S01.scenario-script-sources"
       ]
+    },
+    {
+      "id": "scenario-step-task",
+      "status": "partial",
+      "contract": "M5 explicit task data and accepted-command reconciliation; scenario-step-checkpoint-format.md",
+      "publicSurface": "ScenarioStepTask and ScenarioStepCheckpointCodec; private lease SubmissionCursor; ScenarioSteps worker profile",
+      "review": "Actual native owner effects and private choices across task metadata detach/restore, including already accepted input. Strict state/source/schema/cursor validation and shared resource limits. Whole-owner save restoration, event cursors, desktop package activation, replay and hotseat remain open.",
+      "sources": [
+        "src/OpenCiv2.Automation/Prelude.lua",
+        "src/OpenCiv2.Automation/ScenarioStepCheckpointCodec.cs",
+        "src/OpenCiv2.Automation/ScenarioStepTask.cs",
+        "src/OpenCiv2.Session/ScenarioClient.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.AutomationCases/ScenarioStepCases.cs",
+        "tests/desktop_automation_worker.py"
+      ],
+      "sharedGroups": []
     }
   ]
 }

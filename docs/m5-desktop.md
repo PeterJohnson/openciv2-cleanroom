@@ -451,3 +451,36 @@ readable choices and accessible task controls. The first withdrawal fix was refi
 after regression caught the existing terminal-receipt retention requirement.
 Coverage accounts for 259 families. Receipts and logs use the
 `build/test-results/m5-script-package-` prefix.
+
+## Explicit scenario task continuation boundary
+
+`ScenarioStepTask` evaluates one fresh, bounded Lua function to propose explicit
+next-phase/data and one optional granted command. It shares the existing scenario
+observations, descriptors and isolated worker, while host dispatch denies direct
+effects during evaluation. `OC2STEP1` retains bounded task metadata and consumed
+budgets without stacks/closures. A private lease submission cursor rejects stale
+metadata and competing submissions before another effect.
+
+The actual native-owner tests transfer tasks while a private choice is unanswered
+and again after accepted input is queued. Restoring reconciles the retained command
+and resumes its next phase, preserving the earlier treasury effect and applying
+the selected later effect once. Cancellation, terminal failure, changed schema/
+source, malformed state, corrupted metadata and forged calls are exercised.
+
+This is the explicit task continuation boundary. Whole-world/Session restoration,
+including command queues, recipient leases, deadlines and process/RNG state, still
+has to join the native save container. Package activation of step source, durable
+events, replay and hotseat also remain open; current save guards remain intact.
+
+Validation: root, Automation and Desktop.Automation formatting/verification and
+Release builds pass with zero warnings/errors. Native regression passes 2,202
+tests with two existing platform skips; the foundation report passes all 2,165
+groups and verifies 1,094 compiled inputs. All 43 shared Lua groups pass on
+native/WASM with equal outcomes and 1,126/1,128 verified inputs. Worker framing
+and instruction/heap checks pass for Player, Scenario and ScenarioSteps. The
+initial WASM trim check required replacing reflective checkpoint serialization
+with generated metadata and primitive JSON encoding. Compilation and separate
+pinned notice verification then passed using the existing cached archive layout.
+Coverage accounts for 260 families. Logs/receipts use the
+`build/test-results/m5-scenario-steps-` prefix. No desktop UI behavior changed in
+this boundary; browser product delivery remains deferred.

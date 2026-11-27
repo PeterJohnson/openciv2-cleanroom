@@ -2,8 +2,8 @@
 
 Status: initial desktop M5 host capability. This document describes the implemented
 profile. Shared [Lua task dispatch](automation.md#scenario-profile-api-1) now
-uses this client; package-script activation, durable choices/grants, replay and
-hotseat are still open. Gameplay uses S02's existing actions. The capability, page and operation
+uses this client; declared desktop package activation is implemented. Durable
+choices/grants, replay and hotseat are still open. Gameplay uses S02's existing actions. The capability, page and operation
 names are engine API design, not classic file or wire requirements.
 
 ## Activation and lifetime
@@ -104,3 +104,8 @@ timeouts live. Hidden task output/errors are excluded from the frontend console.
 Saves are disabled immediately on activation, before the first task is issued.
 Private prompt withdrawal clears the frontend's retained dialog even though it
 never receives the issuer's terminal result.
+
+The lease's `SubmissionCursor` exposes only its latest submission correlation,
+including rejected attempts. Explicit [step tasks](content/scenario-step-checkpoint-format.md)
+use it to reject stale metadata and competing submissions before further effects.
+It neither grants a command nor reveals another lease's results.

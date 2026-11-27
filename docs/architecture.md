@@ -908,10 +908,12 @@ bounded owned world observations, the S02 treasury action and private authored
 dialogs under independent read/operation/recipient grants. Native scenario owners
 issue and revoke these leases explicitly. It shares the Session command lane and
 dialog outcomes without a player actor. Shared Lua task dispatch now validates
-the scenario source hash and uses these grants, with no player reply API. Package
-activation, event/task composition and durable authority/decision persistence
-remain unimplemented; activating this
-profile rejects continuation saves and suppresses autosaves before rotation.
+the scenario source hash and uses these grants, with no player reply API. Declared
+package tasks require explicit desktop activation. The explicit-step runtime
+retains bounded phase/data and reconciles accepted command IDs under the same
+private lease; its task metadata is not a whole-owner checkpoint. Event/task
+composition and durable world/authority/decision restoration remain unimplemented;
+activating this profile rejects continuation saves and suppresses autosaves before rotation.
 See [the current scenario client profile](scenario-client.md).
 `InteractionSpec` and the dialog models support private recipients and labelled choices. S02 has
 retained trigger/action execution and Session interaction adapters; these are
@@ -1043,8 +1045,8 @@ decodable historical formats.
 
 ### Shared Lua dialog API
 
-The player profile implements `ui.message(spec)` and `ui.choose(spec)`; the later
-scenario profile will reuse their semantic schema.
+The player profile implements `ui.message(spec)` and `ui.choose(spec)`; the scenario
+profile reuses their semantic schema with an explicit recipient.
 `ui.message` presents authored information and waits for acknowledgement;
 `ui.choose` presents ordered options with stable identifiers, labels and optional
 detail. A typed outcome carries the selected identifier or acknowledgement and
@@ -1081,6 +1083,12 @@ effect. Nonmodal notifications may use a separate delivery path and do not imply
 acknowledgement.
 
 ### Scenario script execution and persistence
+
+The [explicit-step task contract](content/scenario-step-checkpoint-format.md)
+implements interpreter-free phase/data boundaries, lifetime budgets and retained
+command reconciliation. It does not yet restore the matching world, Session
+leases/commands, deadlines or input queues. Those records must be joined before
+native save guards can be relaxed.
 
 Scenario Lua is an explicit native extension alongside classic/native S02 event
 definitions. Reuse the owning C# operations and retained scenario adapters. Define

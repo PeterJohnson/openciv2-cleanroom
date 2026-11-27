@@ -316,7 +316,7 @@ public sealed partial class ScriptTask : IDisposable
     private static JsonNode WriteReceipt(ReplyBuilder w, InputReceipt receipt) => w.Object(
         ("accepted", w.Boolean(receipt.Accepted)), ("code", w.Text(receipt.Code)));
 
-    private static JsonNode WriteUpdate(ReplyBuilder w, CommandUpdate update) => w.Object(
+    internal static JsonNode WriteUpdate(ReplyBuilder w, CommandUpdate update) => w.Object(
         ("id", w.Text(Decimal(update.Correlation.Command.Value))),
         ("status", w.Text(update.Status.ToString())), ("code", w.Text(update.Code)),
         ("effects", w.Integer(update.Committed.Count)),

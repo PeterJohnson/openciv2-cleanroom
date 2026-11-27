@@ -11,6 +11,7 @@ internal sealed class ScenarioLease(ScenarioIdentity identity, ScenarioGrant gra
     public ScenarioIdentity Identity { get; } = identity;
     public ScenarioGrant Grant { get; } = grant;
     public bool Active = true;
+    public ulong SubmissionCursor;
 }
 
 public sealed partial class SessionRuntime
@@ -87,6 +88,7 @@ public sealed partial class SessionRuntime
         }
         public ScenarioIdentity Identity => Checked().Lease.Identity;
         public ScenarioGrant Grant => Checked().Lease.Grant;
+        public ulong SubmissionCursor => Checked().Lease.SubmissionCursor;
         public OwnedList<CommandDescriptor> Commands()
         {
             var (_, lease) = Checked();
@@ -144,6 +146,7 @@ public sealed partial class SessionRuntime
         {
             var (state, lease) = Checked();
             var id = Correlation(state);
+            lease.SubmissionCursor = id.Command.Value;
             if (!lease.Grant.Operations.Contains(request.Name))
             { return EmptyUpdate(id, code: "command_not_available"); }
             var descriptor = ScenarioDescriptors.Single(d => d.Name == request.Name);

@@ -3,6 +3,6 @@
     <PackageReference Include="LuaCSharp" />
     <ProjectReference Include="../OpenCiv2.Console/OpenCiv2.Console.csproj" />
     <EmbeddedResource Include="Prelude.lua" LogicalName="OpenCiv2.Automation.Prelude" />
-    <_Oc2IdentityInput Include="$(MSBuildThisFileDirectory)../../docs/automation.md;$(MSBuildThisFileDirectory)Prelude.lua" />
+    <_Oc2IdentityInput Include="$(MSBuildThisFileDirectory)../../docs/automation.md;$(MSBuildThisFileDirectory)../../docs/content/scenario-step-checkpoint-format.md;$(MSBuildThisFileDirectory)Prelude.lua" />
   </ItemGroup>
 </Project>

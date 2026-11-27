@@ -432,3 +432,13 @@ flag and output. Evidence tests reject missing/duplicate cases, failures, change
 outcomes, stale assemblies/locks and old bridge reports. Browser runs have a
 process watchdog and reject page errors. Full automation UI and subscriptions
 remain M4; cross-platform claims require new receipts for this runtime.
+
+## Explicit scenario steps
+
+`ScenarioStepTask` provides the [explicit-step and checkpoint contract](content/scenario-step-checkpoint-format.md).
+A fresh interpreter proposes one next phase/data and optional command, with only
+granted reads during evaluation. Pending IDs reconcile against the same private
+lease rather than resubmitting an accepted effect. Shared tests transfer a task
+before and after reply acceptance, preserve earlier effects and resume its branch
+once. This is task metadata; native world/Session restoration, desktop package
+selection of this profile, durable events and full scenario save/replay remain open.

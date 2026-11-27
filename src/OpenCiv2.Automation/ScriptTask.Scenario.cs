@@ -20,15 +20,6 @@ public sealed partial class ScriptTask
     private JsonNode? DispatchScenario(string operation, string argument, ReplyBuilder w)
     {
         var source = scenario ?? throw new InvalidOperationException("scenario_profile_required");
-        if (operation == "scenario_identity")
-        {
-            Empty(argument);
-            var grant = source.Grant;
-            return w.Object(("identity", ScenarioStamp(w, source.Identity)), ("read", w.Integer((int)grant.Read)),
-                ("operations", w.Array(grant.Operations.Select(w.Text))),
-                ("recipients", w.Array(grant.Recipients.Select(r => w.Object(
-                    ("participant", w.Text(Decimal(r.Participant.Value))), ("civilization", w.Integer(r.Civilization.Value)))))));
-        }
         if (operation == "scenario_dialog")
         {
             if (attempts++ >= limits.Commands)
@@ -47,6 +38,20 @@ public sealed partial class ScriptTask
             commands.Add(admitted.Correlation.Command);
             waitingDialog = admitted.Correlation.Command;
             return null;
+        }
+        return ScenarioObservation(source, operation, argument, w);
+    }
+
+    internal static JsonNode? ScenarioObservation(IScenarioClient source, string operation, string argument, ReplyBuilder w)
+    {
+        if (operation == "scenario_identity")
+        {
+            Empty(argument);
+            var grant = source.Grant;
+            return w.Object(("identity", ScenarioStamp(w, source.Identity)), ("read", w.Integer((int)grant.Read)),
+                ("operations", w.Array(grant.Operations.Select(w.Text))),
+                ("recipients", w.Array(grant.Recipients.Select(r => w.Object(
+                    ("participant", w.Text(Decimal(r.Participant.Value))), ("civilization", w.Integer(r.Civilization.Value)))))));
         }
         var page = ReadPage(argument.Split(':'), 0);
         return operation switch
