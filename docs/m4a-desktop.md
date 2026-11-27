@@ -12,7 +12,7 @@ No milestone exit gate is satisfied merely by defining types or passing leaf tes
 | M4a-01 definitions/binding | Complete classic behavior data, strict versioned loading and ID binding, ordered evaluator, rejection values and provenance; generated/loaded binding; exact-source custom save capsules with installed-rule checks, autosave rotation and replay identity; desktop selection UI and captured replay sources | Explicit hook descriptors/provider identity and full continuation qualification with migrated mechanics/hooks |
 | M4a-02 requirements | C06 location/dependency/plant policies feed production menus, commands, A02 and transfer repair; W04 bound player/menu, direct/queued completion and AI reads; configured terrain/building rejection messages and separate classic notices; custom generated owner turns/save/load/replay and native UI checks | Data-only caller scope qualified; hook variants remain part of M4a-04 |
 | M4a-03 modifiers | C03/C04 content, C08 Barracks upkeep and U02 naval movement consume ordered bound operands; custom arithmetic, live facts, failure prefixes, AI consumers, loaded owner rounds/save/load/replay and native upkeep display are verified | Data-only modifier scope qualified; hook variants and workload measurements remain in M4a-04 |
-| M4a-04 pure Lua | No executable hooks admitted yet; reached custom hooks must never silently fall back | Predicate/numeric pilot, owned inputs, stateless isolation, deterministic errors/replay, measured baseline/data/Lua workloads and selected resource budgets; adapter qualification |
+| M4a-04 pure Lua | Primitive numeric/Boolean runtime pilot passes six new shared native/WASM groups; fresh state, declared read-only inputs, sanitized faults, deterministic source/instruction/call bounds and ordinary/heap-limited process measurements; gameplay still rejects hooks | Final resource-model selection; descriptor/provider binding, real requirement/modifier callers, deterministic save/replay and measured baseline/data/Lua game workloads with selected resource budgets |
 
 The content API is documented in [rule-behaviors-format](content/rule-behaviors-format.md).
 Desktop selection now captures custom definitions; mechanic migration remains open. No custom
@@ -300,3 +300,70 @@ screenshot was reviewed. `m4a-modifiers-classic-desktop.json` also passes nine
 checks and preserves the established classic save digest
 `a2051ba957edc8383c9a462494ca9bcb1d895d556abae780e588ca4e51654ec4`.
 M4a-04 and its hook/provider identity work remain required before M4a completion.
+
+## M4a-04 primitive runtime pilot
+
+`LuaRuleHook` reuses only the pinned Lua-CSharp 0.5.8 compiled prototype. Every
+invocation constructs a new state, environment, library table and module closure,
+including fresh module upvalues. Its Contracts boundary accepts owned Boolean/
+signed-int32 fields and returns one validated Boolean or bounded integral operand.
+Only declared fields are readable; writes and undeclared reads fail through an
+uncatchable cancellation path. Diagnostics contain the public hook/site and a
+fixed code, never captured facts, raw script errors or inner exceptions. Module
+execution and the exported function share the invocation's budgets.
+
+The provisional numeric profile admits 4,096 UTF-8 source bytes, 256 lexer tokens,
+16 nesting levels, 16 input fields, 64 stack slots and literal table capacities,
+8,192 instructions, 128 calls and 32 call-stack frames. It excludes concatenation
+and varargs. The installed functions are `assert`, `error`, `pcall` and math
+`abs`, `ceil`, `floor`, `min`, `max`; no host/game services, string-building
+library, loader, clock, RNG, coroutine or mutable shared library is exposed.
+These are pilot admission bounds, not the final measured gameplay budgets or a
+per-hook heap cap. Allocation measurements do not govern deterministic outcomes.
+
+Two runtime findings have explicit regressions. The interpreter's own depth
+error is catchable by `pcall`, so a call hook enforces the depth budget first.
+In this pinned runtime, call instrumentation retains host frames during tail
+calls even though Lua's frame count stays flat. The total-call budget stops that
+path before host-stack exhaustion and also bounds repeated protected errors.
+Budget failures cannot become successful results through protected calls.
+
+The six new shared groups cover numeric/Boolean results, repeated fresh execution,
+global/upvalue/library mutation attempts, read-only/owned inputs, forbidden APIs,
+wrong output shape/type/range, sanitized failures, cancellation, source limits,
+call/depth/instruction limits, sparse numeric keys and allocation adversaries.
+All 28 Lua groups pass on native and WebAssembly, with equal production-task
+outcomes: `build/test-results/m4a-hook-pilot-native.json` binds 762 compiled inputs,
+and `m4a-hook-pilot-browser.json` binds 764. This is adapter maintenance evidence,
+not browser game delivery. The existing desktop worker heap/framing tests pass.
+Native gameplay xUnit passes 2,147 tests with the two existing skips. Root and
+both optional solutions build; required formatting/verification passes. Browser
+publication uses the existing `/tmp/oc2-dotnet-sdk-overlay` because the system SDK
+pack lacks the pinned runtime archive required for notices; the verified archive
+and notices were retained, not bypassed.
+
+`build/test-results/m4a-hook-process-pilot.json` records five interleaved trials
+per mode on this Linux host. Each fresh process measures compilation, its first
+invocation, 1,000 repeated calls, and eight calls of each allocation adversary.
+The limited worker checks its effective 128 MiB managed-heap limit before Lua
+execution. The measured medians are:
+
+| Measurement | Ordinary process | 128 MiB worker |
+| --- | ---: | ---: |
+| Cold compilation | 34.48 ms | 23.86 ms |
+| First invocation | 11.62 ms | 11.59 ms |
+| Repeated invocation | 18.14 µs | 16.62 µs |
+| Repeated invocation allocation | 13,904 bytes | 13,904 bytes |
+| Entire process/batch, including report output | 176.61 ms | 146.54 ms |
+
+The three sampled allocation adversaries allocate roughly 252–415 KB per call
+and stop at their declared instruction/call budget. These are observations, not
+a proof of a universal heap bound. The process comparison runs the same bounded
+primitive profile; it does not qualify a production asynchronous IPC adapter,
+per-call round-trip latency or total process/RSS isolation.
+
+Gameplay still explicitly rejects nonempty hook manifests. Descriptor/source
+closure and provider identity, actual requirement/modifier binding, selected
+resource-model qualification, save/load/replay, and classic/data/Lua full-turn,
+AI and UI-query measurements remain required. No M4a exit gate is closed by this
+runtime-only pilot.

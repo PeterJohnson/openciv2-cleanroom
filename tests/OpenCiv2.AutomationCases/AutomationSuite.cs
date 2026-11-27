@@ -19,7 +19,10 @@ public static partial class AutomationSuite
         ("stale-target", StaleTarget), ("sandbox-and-limits", SandboxAndLimits), ("error-preserves-effects", ErrorPreservesEffects),
         ("city-production-policy-replay", CityProductionPolicyReplay), ("text-replies", TextReplies), ("observation-pages", ObservationPages),
         ("observation-page-bounds", ObservationPageBounds), ("observation-reports", ObservationReports), ("authored-dialog-flow", DialogFlow), ("authored-dialog-lifetime", DialogLifetime),
-        ("authored-dialog-bounds", DialogBounds), ("authored-dialog-replay", DialogReplay)
+        ("authored-dialog-bounds", DialogBounds), ("authored-dialog-replay", DialogReplay),
+        ("pure-hook-values", PureHookValues), ("pure-hook-isolation", PureHookIsolation),
+        ("pure-hook-inputs", PureHookInputs), ("pure-hook-outputs", PureHookOutputs), ("pure-hook-budgets", PureHookBudgets),
+        ("pure-hook-admission", PureHookAdmission)
     ];
     public static IReadOnlyList<string> Names => cases.Select(c => c.Name).ToArray();
     public static void Run(string name) => cases.Single(c => c.Name == name).Run();

@@ -2022,5 +2022,12 @@ the two Barracks operands. `UnitMovement.Allowance` applies the nuclear operand
 in road-movement units before wonder and damage arithmetic. Its detached input
 uses `RuleBehaviorContext.SubjectType`; slot-backed terrain checks still read
 their unit when reached. AI consumers retain their own cached/full calculation
-and allowance paths. The Lua pilot remains required; follow
+and allowance paths. `Contracts/RuleHooks` defines the owned primitive invocation
+boundary. Optional `Automation/LuaRuleHook` is a numeric runtime pilot with fresh
+module/environment state, declared read-only inputs and sanitized errors. Its
+compiled prototype stays private. `AutomationCases/RuleHookCases` supplies shared
+native/WASM isolation and resource cases; `RuleHookPilot` and
+`tools/dotnet/measure_rule_hooks.py` compare primitive runtime calls in ordinary
+and managed-heap-limited processes. Gameplay content still rejects hooks; provider
+selection, final resource qualification and game-workload measurements remain open. Follow
 [the M4a work record](m4a-desktop.md).
