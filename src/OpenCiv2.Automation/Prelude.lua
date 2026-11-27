@@ -1,4 +1,6 @@
--- API 1: owned observations and descriptor commands through a scoped player client.
+-- API 1: the host selects a player or scenario capability before execution.
+local profile = _oc2_profile
+_oc2_profile = nil
 local call = _oc2_call
 _oc2_call = nil
 game = {}
@@ -57,7 +59,7 @@ local function quote(s)
     parts[#parts+1] = '"'
     return table.concat(parts)
 end
-local function dialog(kind, spec)
+local function dialog(kind, spec, recipient)
     keys(spec, {prompt=true, options=true, timeout_ms=true, default=true, text=true})
     assert(kind ~= 'message' or spec.options == nil and spec.text == nil, 'message has no options or input')
     local opts = kind == 'message' and {{id='ack',label='OK'}} or spec.options
@@ -81,7 +83,26 @@ local function dialog(kind, spec)
         assert(type(t.max_length)=='number' and t.max_length%1==0 and t.max_length>=1 and t.max_length<=256, 'invalid dialog input limit')
         json = json .. ',"text":{"label":' .. quote(t.label) .. ',"initial":' .. quote(t.initial == nil and '' or t.initial) .. ',"maximum_length":' .. tostring(t.max_length) .. ',"submit":' .. quote(t.submit) .. '}'
     end
+    if profile == 'Scenario' then
+        assert(type(recipient)=='string' and #recipient>0, 'explicit recipient identity required')
+        return call('scenario_dialog', recipient .. ':' .. json .. '}')
+    end
     return call('dialog', json .. '}')
 end
 function ui.message(spec) return dialog('message', spec) end
 function ui.choose(spec) return dialog('choose', spec) end
+
+-- The public tables describe the selected profile; host dispatch enforces the
+-- capability even if untrusted source replaces tables or a worker forges calls.
+if profile == 'Scenario' then
+    scenario = {commands=game.commands, command=game.command, result=game.result,
+        cancel=game.cancel, wait=game.wait, log=game.log}
+    game = nil
+    function scenario.identity() return call('scenario_identity', '') end
+    function scenario.units_page(offset, limit, revision) return call('scenario_units_page', page(offset, limit, revision)) end
+    function scenario.cities_page(offset, limit, revision) return call('scenario_cities_page', page(offset, limit, revision)) end
+    function scenario.civilizations_page(offset, limit, revision) return call('scenario_civilizations_page', page(offset, limit, revision)) end
+    function scenario.map_page(offset, limit, revision) return call('scenario_map_page', page(offset, limit, revision)) end
+    function ui.message(recipient, spec) return dialog('message', spec, recipient) end
+    function ui.choose(recipient, spec) return dialog('choose', spec, recipient) end
+end

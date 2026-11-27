@@ -21,16 +21,22 @@ public sealed record ScriptLimits(uint InstructionsPerTick = 100000, uint Ticks 
 }
 public enum ScriptStatus { Running, Completed, Cancelled, Failed, Paused }
 
-/// <summary>A parsed player request and the admission returned for it.</summary>
+/// <summary>A parsed task request and the admission returned for it.</summary>
 public sealed record ScriptCommandAttempt(CommandRequest Request, CommandCorrelation Correlation,
     CommandStatus Status, string Code);
 
-/// <summary>Single mutation-lane task over an exclusive automation binding. Each Tick resumes
+/// <summary>Single mutation-lane task over an exclusive player or scenario binding. Each Tick resumes
 /// Lua once and handles at most one request; the owner pumps/retire session commands separately.
 /// Host bindings suspend Lua before accessing the session. Cancellation never rolls back completed effects.</summary>
 public sealed partial class ScriptTask : IDisposable
 {
-    private readonly IPlayerClient client;
+    private readonly IPlayerClient? player;
+    private readonly IScenarioClient? scenario;
+    private IPlayerClient client => player ?? throw new InvalidOperationException("player_profile_required");
+    private OwnedList<CommandDescriptor> Descriptors() => scenario?.Commands() ?? client.Commands();
+    private CommandUpdate Submit(CommandRequest request) => scenario?.Submit(request) ?? client.Submit(request);
+    private CommandUpdate? GetResult(CommandId id) => scenario is not null ? scenario.Result(id) : client.Result(id);
+    private InputReceipt CancelCommand(CommandId id) => scenario?.Cancel(id) ?? client.Cancel(id);
     private readonly ScriptLimits limits;
     private readonly IScriptMachine machine;
     private readonly List<CommandId> commands = [];
@@ -49,28 +55,35 @@ public sealed partial class ScriptTask : IDisposable
 
     /// <summary>Current command outcomes/effects through the original lease. Read after the
     /// owner pumps cancellation and before retiring commands; revoked leases still fail.</summary>
-    public OwnedList<CommandUpdate> Results => new(commands.Select(id => client.Result(id) ??
+    public OwnedList<CommandUpdate> Results => new(commands.Select(id => GetResult(id) ??
         throw new InvalidOperationException("command_unavailable")));
 
     public ScriptTask(IPlayerClient client, string script, ScriptLimits? limits = null,
         Func<string, ScriptLimits, IScriptMachine>? machineFactory = null)
+        : this(client, null, script, limits, machineFactory) { }
+
+    public ScriptTask(IScenarioClient client, string script, ScriptLimits? limits = null,
+        Func<string, ScriptLimits, IScriptMachine>? machineFactory = null)
+        : this(null, client, script, limits, machineFactory) { }
+
+    private ScriptTask(IPlayerClient? player, IScenarioClient? scenario, string script, ScriptLimits? limits,
+        Func<string, ScriptLimits, IScriptMachine>? machineFactory)
     {
-        ArgumentNullException.ThrowIfNull(client);
+        if (player is null && scenario is null)
+        { throw new ArgumentNullException(nameof(player)); }
         ArgumentNullException.ThrowIfNull(script);
         this.limits = limits ?? new();
         this.limits.Validate();
         if (LuaMachine.Utf8.GetByteCount(script) > 65536)
-        {
-            throw new ArgumentException("script_budget", nameof(script));
-        }
-
-        if (client.Identity.Kind != ControllerKind.Automation)
-        {
-            throw new ArgumentException("An exclusive automation binding is required.", nameof(client));
-        }
-
-        this.client = client;
-        machine = machineFactory is null ? new LuaMachine(script, this.limits) : machineFactory(script, this.limits);
+        { throw new ArgumentException("script_budget", nameof(script)); }
+        if (player is not null && player.Identity.Kind != ControllerKind.Automation)
+        { throw new ArgumentException("An exclusive automation binding is required.", nameof(player)); }
+        if (scenario is not null && (scenario.Identity.ApiVersion != 1 || scenario.Identity.ScriptSha256 != ContentIdentity.Sha256(LuaMachine.Utf8.GetBytes(script))))
+        { throw new ArgumentException("scenario_script_identity_mismatch", nameof(script)); }
+        this.player = player;
+        this.scenario = scenario;
+        machine = machineFactory is null ? new LuaMachine(script, this.limits,
+            scenario is null ? ScriptProfile.Player : ScriptProfile.Scenario) : machineFactory(script, this.limits);
     }
 
     public void Tick()
@@ -83,11 +96,14 @@ public sealed partial class ScriptTask : IDisposable
 
         try
         {
-            _ = client.Identity; // Even pure waits must stop on revoked/session-ended authority.
-            client.Updates(); // Dedicated binding; authoritative results remain in the session.
+            // Even pure waits must stop on revoked/session-ended authority.
+            if (scenario is not null)
+            { _ = scenario.Identity; }
+            else
+            { _ = client.Identity; client.Updates(); }
             if (waitingDialog is { } dialog)
             {
-                var update = client.Result(dialog) ?? throw new InvalidOperationException("command_unavailable");
+                var update = GetResult(dialog) ?? throw new InvalidOperationException("command_unavailable");
                 if (!update.Status.Terminal())
                 {
                     return;
@@ -125,7 +141,7 @@ public sealed partial class ScriptTask : IDisposable
             Stop(ScriptStatus.Failed, "invalid_utf8");
         }
         catch (Exception exception) when (exception is AccessException or ArgumentException
-            or InvalidOperationException)
+            or InvalidOperationException or UnauthorizedAccessException)
         {
             Stop(ScriptStatus.Failed, exception.Message);
         }
@@ -134,6 +150,8 @@ public sealed partial class ScriptTask : IDisposable
     private JsonNode? Dispatch(string operation, string argument)
     {
         var w = new ReplyBuilder();
+        if (operation.StartsWith("scenario_", StringComparison.Ordinal))
+        { return DispatchScenario(operation, argument, w); }
         switch (operation)
         {
             case "units_page":
@@ -153,7 +171,7 @@ public sealed partial class ScriptTask : IDisposable
                     ("type", w.Integer(unit.Type.Value)))));
             case "commands":
                 Empty(argument);
-                return w.Array(client.Commands().Select(descriptor => w.Text(CommandText.Help(descriptor))));
+                return w.Array(Descriptors().Select(descriptor => w.Text(CommandText.Help(descriptor))));
             case "production_events":
                 Empty(argument);
                 var batch = client.TakeCityProductionEvents();
@@ -182,6 +200,8 @@ public sealed partial class ScriptTask : IDisposable
                     ("options", w.Array(choices.Options.Select(option => w.Object(
                         ("id", w.Integer(option.Id)), ("name", w.Text(option.Name)))))));
             case "dialog":
+                if (scenario is not null)
+                { throw new ArgumentException("explicit_scenario_recipient_required"); }
                 if (attempts++ >= limits.Commands)
                 {
                     throw new InvalidOperationException("command_budget");
@@ -189,7 +209,7 @@ public sealed partial class ScriptTask : IDisposable
 
                 _ = PlayerDialog.Parse(argument);
                 var dialogRequest = PlayerDialog.Request(argument);
-                var admitted = client.Submit(dialogRequest);
+                var admitted = Submit(dialogRequest);
                 commandAttempts.Add(new(dialogRequest, admitted.Correlation, admitted.Status, admitted.Code));
                 if (admitted.Status == CommandStatus.Rejected)
                 {
@@ -205,8 +225,8 @@ public sealed partial class ScriptTask : IDisposable
                     throw new InvalidOperationException("command_budget");
                 }
 
-                var request = CommandText.Parse(argument, client.Commands());
-                var update = client.Submit(request);
+                var request = CommandText.Parse(argument, Descriptors());
+                var update = Submit(request);
                 commandAttempts.Add(new(request, update.Correlation, update.Status, update.Code));
                 if (update.Status != CommandStatus.Rejected)
                 {
@@ -218,6 +238,8 @@ public sealed partial class ScriptTask : IDisposable
                 return WriteUpdate(w, Result(argument));
             case "reply":
             case "reply_text":
+                if (scenario is not null)
+                { throw new InvalidOperationException("player_profile_required"); }
                 bool withText = operation == "reply_text";
                 string[] parts = argument.Split(':', withText ? 3 : 2);
                 if (parts.Length != (withText ? 3 : 2)
@@ -240,7 +262,7 @@ public sealed partial class ScriptTask : IDisposable
 
                 return WriteReceipt(w, withText ? client.Reply(interaction, choice, parts[2]) : client.Reply(interaction, choice));
             case "cancel":
-                return WriteReceipt(w, client.Cancel(Result(argument).Correlation.Command));
+                return WriteReceipt(w, CancelCommand(Result(argument).Correlation.Command));
             case "wait":
                 Empty(argument);
                 return w.Nil();
@@ -288,7 +310,7 @@ public sealed partial class ScriptTask : IDisposable
             throw new ArgumentException("command_not_owned");
         }
 
-        return client.Result(id) ?? throw new InvalidOperationException("command_unavailable");
+        return GetResult(id) ?? throw new InvalidOperationException("command_unavailable");
     }
 
     private static JsonNode WriteReceipt(ReplyBuilder w, InputReceipt receipt) => w.Object(
@@ -334,9 +356,9 @@ public sealed partial class ScriptTask : IDisposable
         {
             try
             {
-                if (client.Result(id) is { } result && !result.Status.Terminal())
+                if (GetResult(id) is { } result && !result.Status.Terminal())
                 {
-                    client.Cancel(id);
+                    CancelCommand(id);
                 }
             }
             catch (AccessException) { }

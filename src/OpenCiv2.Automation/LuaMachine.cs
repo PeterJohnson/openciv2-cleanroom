@@ -24,8 +24,10 @@ public sealed class LuaMachine : IScriptMachine
     private uint ticks, remaining;
     private string Error { get; set; } = "";
 
-    public LuaMachine(string script, ScriptLimits limits)
+    public LuaMachine(string script, ScriptLimits limits, ScriptProfile profile = ScriptProfile.Player)
     {
+        if (!Enum.IsDefined(profile))
+        { throw new ArgumentOutOfRangeException(nameof(profile)); }
         limits.Validate();
         if (Utf8.GetByteCount(script) > 65536)
         {
@@ -64,6 +66,7 @@ public sealed class LuaMachine : IScriptMachine
         tables["sort"] = tables["move"] = LuaValue.Nil;
         var math = state.Environment["math"].Read<LuaTable>();
         math["random"] = math["randomseed"] = LuaValue.Nil;
+        state.Environment["_oc2_profile"] = profile.ToString();
         state.Environment["_oc2_call"] = new LuaFunction("game.call", Call);
         hook = new LuaFunction("instruction_budget", (_, _) =>
         {

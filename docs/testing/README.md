@@ -2188,3 +2188,13 @@ and host retirement. It verifies that incomplete authority/task state cannot be
 saved, including autosave suppression before backup rotation after revocation.
 These are specification-derived and implementation-boundary tests; Lua task
 execution, durable choices, replay and hotseat are not qualified by these groups.
+
+
+The shared Lua `scenario-flow`, `scenario-lifetime`, `scenario-authority` and
+`scenario-budgets` groups use `WithNativeScenarioOwner` to execute real Lua over
+packaged S01/F06 owners. They test hidden reads without RNG draws, S02 effects
+before/after a private branch, frontend-only replies, long host waits, typed
+timeouts, pause/cancel/revocation, source identity and cross-profile dispatch.
+Worker resource tests select both player/scenario profiles and reject an unknown
+profile before execution. These do not qualify durable scenario tasks or UI
+package-script activation.

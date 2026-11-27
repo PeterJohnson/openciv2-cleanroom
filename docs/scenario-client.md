@@ -1,8 +1,9 @@
 # Host-issued scenario client
 
 Status: initial desktop M5 host capability. This document describes the implemented
-profile; Lua task dispatch, durable choices/grants, replay and hotseat are still
-open. Gameplay uses S02's existing actions. The capability, page and operation
+profile. Shared [Lua task dispatch](automation.md#scenario-profile-api-1) now
+uses this client; package-script activation, durable choices/grants, replay and
+hotseat are still open. Gameplay uses S02's existing actions. The capability, page and operation
 names are engine API design, not classic file or wire requirements.
 
 ## Activation and lifetime
@@ -83,7 +84,7 @@ after authority activation. Native replay remains unavailable.
 
 An explicit classic export is a recovery operation subject to classic data
 representability; it is not a resumed scenario task. Durable data, accepted-command
-reconciliation, script loading/dispatch, semantic event subscriptions, more owning
+reconciliation, package-script activation, semantic event subscriptions, more owning
 mechanics and hotseat authority are subsequent M5 work.
 
 `S02.scenario-client-*` tests exercise this boundary through real native owners.

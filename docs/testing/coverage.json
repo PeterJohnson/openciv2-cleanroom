@@ -7851,6 +7851,27 @@
         "S02.scenario-client-reads",
         "S02.scenario-client-revocation"
       ]
+    },
+    {
+      "id": "scenario-lua-task",
+      "status": "partial",
+      "contract": "M5 scenario authority and task architecture; S02 treasury action; authored-dialog API 1",
+      "publicSurface": "ScriptTask scenario constructor, owned Lua pages, explicit recipient dialogs, isolated worker profile",
+      "review": "Actual native scenario owners with source-hash admission, hidden reads, committed effects and private branches. Shared native/browser resource and authority groups; player cross-profile denial, timeout/pause/revocation and failure prefixes. Package activation, durable task/choice/grant state, replay and hotseat remain open.",
+      "sources": [
+        "src/OpenCiv2.Automation/LuaMachine.cs",
+        "src/OpenCiv2.Automation/Prelude.lua",
+        "src/OpenCiv2.Automation/ScriptMachine.cs",
+        "src/OpenCiv2.Automation/ScriptTask.Scenario.cs",
+        "src/OpenCiv2.Automation/ScriptTask.cs",
+        "src/OpenCiv2.Desktop.Automation/IsolatedLuaMachine.cs",
+        "src/OpenCiv2.Desktop.Automation/LuaWorker.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.AutomationCases/ScenarioCases.cs",
+        "tests/desktop_automation_worker.py"
+      ],
+      "sharedGroups": []
     }
   ]
 }

@@ -10,8 +10,8 @@ apply only to their recorded revisions, not to this runtime migration.
 
 `OpenCiv2.Automation` depends on the portable descriptor parser and Contracts.
 It never references Core, Query, Session, Avalonia or native I/O. A trusted owner
-constructs a `ScriptTask` with an exclusive `ControllerKind.Automation` binding,
-then calls `Tick()` on the session mutation lane. Each tick starts or polls one
+constructs a `ScriptTask` with an exclusive `ControllerKind.Automation` player
+binding or an explicitly issued `IScenarioClient`, then calls `Tick()` on the session mutation lane. Each tick starts or polls one
 Lua resume and processes at most one yielded request. The owner advances session operations
 separately, reads task `Results`/`SubmittedCommands`, drains relevant presentation
 updates, and retires commands only after their consumers finish. `Results` uses
@@ -230,8 +230,54 @@ suite and desktop input driver execute this same script. Authored-game replay
 records normal submitted content/replies and explicit timeout decisions; format 3
 adds timeout entries while preserving format 1/2 decoding. Replay uses a fixed
 clock and recorded decisions, without human input or rerunning Lua. Full-session
-replay, scenario recipients, saved task restoration and hotseat remain separate
-work in their owning milestones.
+replay, saved task restoration and hotseat remain separate work in their owning
+milestones. The scenario profile below adds explicit private recipients.
+
+## Scenario profile, API 1
+
+A trusted host constructs `ScriptTask(IScenarioClient, source, limits, factory)`
+with an exclusive scenario lease. It validates API 1 and the SHA-256 of the exact
+UTF-8 source against the issued identity before creating an interpreter. No player
+binding is manufactured. The same task loop, transport, dialog waiter, typed
+results, command accounting and cleanup serve both profiles. A custom machine
+factory must select `ScriptProfile.Scenario`; the desktop isolated worker carries
+that explicit profile in its private start frame. A missing profile remains
+Player for existing protocol-1 clients; unknown profiles reject before source runs.
+
+The scenario prelude provides `scenario` instead of `game`. Host dispatch enforces
+the lease independently of Lua tables and rejects forged cross-profile requests.
+There is no scenario reply, arbitrary field-write, player impersonation or grant API.
+
+- `scenario.identity()` returns `identity` (runtime, session, controller, scenario
+  ID, script hash and API version), numeric `read` flags, permitted `operations`,
+  and `recipients` containing exact decimal-string participant IDs and civilizations.
+- `scenario.units_page`, `cities_page` and `civilizations_page` take optional
+  offset/limit/revision arguments with the same 0/32/exact-decimal defaults as
+  player pages. They return identity, revision, stale/offset/total/next and owned
+  items under the corresponding read grant. Units/cities include owner IDs and
+  stable targets. Civilizations include alive/human, treasury, government,
+  research and advances. These reads include hidden state and consume no RNG.
+- `scenario.map_page` takes the same page arguments and returns width/height/flat
+  plus `tiles`, whose page contains position, terrain, river and feature flags.
+- `scenario.commands`, `command`, `result`, `cancel`, `wait` and `log` have the
+  common task semantics under scenario grants. Commands currently include only
+  the S02 treasury action and private authored dialogs. Polling cannot access
+  another task's command IDs, even on the same scenario lease.
+- `ui.message(participantId, spec)` and `ui.choose(participantId, spec)` require an
+  explicit decimal-string recipient from the grant. Their specs and typed results
+  match player dialogs. The recipient frontend alone replies; scenario Lua waits
+  without consuming VM tick budget. Accepted replies survive task cancellation,
+  while later script effects do not execute. Pause does not stop host timeouts.
+
+The shared native/browser tests run real Lua against a packaged native scenario
+owner: hidden reads, a treasury effect, private choice and post-choice effect;
+forged host operations, source mismatch, denied scopes, timeout/pause/revocation,
+retained accepted effects and failure after effects. Both profiles use bounded
+requests/replies, output, instructions and calls; isolated desktop tests exercise
+both profiles' heap caps. This qualifies the shared task profile, not automatic
+package-script activation, task persistence, scenario replay or hotseat. Native
+continuation saves remain guarded after scenario authority activation until those
+durable records are implemented. See [scenario authority](scenario-client.md).
 
 ## Limits and lifetime
 

@@ -15,9 +15,9 @@ internal sealed class IsolatedLuaMachine : IScriptMachine
     private Task<ScriptMachineResult>? pending;
     private int stopped;
 
-    public IsolatedLuaMachine(string script, ScriptLimits limits)
+    public IsolatedLuaMachine(string script, ScriptLimits limits, ScriptProfile profile = ScriptProfile.Player)
     {
-        start = LuaWorker.Start(script, limits);
+        start = LuaWorker.Start(script, limits, profile);
         string executable = Environment.ProcessPath ?? throw new InvalidOperationException("script_worker_missing_host");
         var info = new ProcessStartInfo(executable)
         {

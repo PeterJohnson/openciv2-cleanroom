@@ -13,9 +13,10 @@ internal static class LuaWorker
     private const int Protocol = 1;
     private static readonly byte[] MemoryFailure = Frame(Result(new(ScriptMachineState.Failed, Error: "memory_budget")));
 
-    internal static JsonObject Start(string script, ScriptLimits limits) => new()
+    internal static JsonObject Start(string script, ScriptLimits limits, ScriptProfile profile) => new()
     {
         ["protocol"] = Protocol,
+        ["profile"] = profile.ToString(),
         ["script"] = script,
         ["instructions"] = limits.InstructionsPerTick,
         ["ticks"] = limits.Ticks,
@@ -103,7 +104,13 @@ internal static class LuaWorker
                 : throw new InvalidDataException($"Missing script worker field {name}.");
             ScriptLimits limits = new(Required<uint>("instructions"), Required<uint>("ticks"),
                 Required<int>("commands"), Required<int>("outputBytes"));
-            using var machine = new LuaMachine(Required<string>("script"), limits);
+            ScriptProfile profile = start["profile"]?.GetValue<string>() switch
+            {
+                null or "Player" => ScriptProfile.Player,
+                "Scenario" => ScriptProfile.Scenario,
+                _ => throw new InvalidDataException("Unknown script worker profile.")
+            };
+            using var machine = new LuaMachine(Required<string>("script"), limits, profile);
             JsonNode? reply = null;
             while (true)
             {

@@ -6,6 +6,14 @@ namespace OpenCiv2.FoundationCases;
 
 public static partial class FoundationSuite
 {
+    // Shared native/WASM Lua integration uses the actual packaged scenario owner.
+    public static void WithNativeScenarioOwner(Action<SinglePlayerGame, SessionRuntime> run)
+    {
+        using var fixture = new LoadedOwnerFixture();
+        using var game = StartNativeOwner(fixture, NativeOwnerSelection(fixture, []));
+        run(game, fixture.Candidate!);
+    }
+
     private static ScenarioGrant ScenarioAccess(ScenarioReadScope read, string[] operations, params ScenarioRecipient[] recipients)
         => new(read, new(operations), new(recipients));
     private static CommandRequest ScenarioMoneyRequest(int amount, int civilization = 4) => new(SessionRuntime.ScenarioMoney,

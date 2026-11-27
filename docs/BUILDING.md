@@ -672,8 +672,8 @@ dotnet build solutions/OpenCiv2.Automation.slnx -c Release --no-restore
 dotnet test --project tests/OpenCiv2.Automation.Tests -c Release --no-build --no-restore
 ```
 
-SQLite adds four tests and the independent export CLI driver. Lua has thirty-five
-shared production-session, pure-hook and resource groups. To test Lua-CSharp in WebAssembly:
+SQLite adds four tests and the independent export CLI driver. Lua has thirty-nine
+shared player/scenario-session, pure-hook and resource groups. To test Lua-CSharp in WebAssembly:
 
 ```sh
 dotnet restore tests/OpenCiv2.AutomationBrowser --locked-mode

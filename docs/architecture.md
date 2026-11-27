@@ -907,8 +907,10 @@ with typed outcomes and host-side waiting. The initial scenario client exposes
 bounded owned world observations, the S02 treasury action and private authored
 dialogs under independent read/operation/recipient grants. Native scenario owners
 issue and revoke these leases explicitly. It shares the Session command lane and
-dialog outcomes without a player actor. Lua dispatch, event/task composition and
-durable authority/decision persistence remain unimplemented; activating this
+dialog outcomes without a player actor. Shared Lua task dispatch now validates
+the scenario source hash and uses these grants, with no player reply API. Package
+activation, event/task composition and durable authority/decision persistence
+remain unimplemented; activating this
 profile rejects continuation saves and suppresses autosaves before rotation.
 See [the current scenario client profile](scenario-client.md).
 `InteractionSpec` and the dialog models support private recipients and labelled choices. S02 has

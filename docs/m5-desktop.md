@@ -14,9 +14,9 @@ an isolated passing test do not close an integrated gate.
 
 | Gate | Required desktop result | Initial state / next evidence |
 | --- | --- | --- |
-| Scenario authority | Separately enabled host-issued scenario client, owned near-global observations, explicit mechanic operations, identity and grants; player scripts cannot acquire these capabilities | Host-issued client now joins the native owner with bounded hidden reads, S02 treasury effects and private prompts; Lua binding, event/task composition and durable authority remain |
+| Scenario authority | Separately enabled host-issued scenario client, owned near-global observations, explicit mechanic operations, identity and grants; player scripts cannot acquire these capabilities | Host-issued client and shared Lua tasks now join the native owner with bounded hidden reads, S02 treasury effects and private prompts; package activation, event/task composition and durable authority remain |
 | Event composition | Classic and native event definitions feed the same S02 model; reactive and random-turn callers retain action order, wildcard state, reentry and late one-shot publication | Native owner setup and quiescent save/resume now bind definitions, runtime state and exact media sources; platform playback and full reactive caller qualification remain |
-| Private choices and effects | A real authored scenario observes hidden state, performs effects and suspends for a private branch; remaining effects resume once | Scenario client now routes explicit recipient choices, accepted replies, timeouts and revocation through Session; authored Lua branches, event stages, nesting/cursors and failure-after-effect tests remain |
+| Private choices and effects | A real authored scenario observes hidden state, performs effects and suspends for a private branch; remaining effects resume once | Actual Lua branches now exercise granted effects, private choices, accepted replies, timeouts and failure prefixes; persistent branches, event stages and nesting/cursors remain |
 | Scenario setup/content | Complete S01 setup, authored resources and final-alternative briefing association, safe candidate failure and ordinary saved event-state restoration | Classic and hybrid native desktop launch, briefing and quiescent continuation are integrated. Standalone catalogs, full media and durable pending tasks remain |
 | Standalone native content | Redistributable rules/names and every required runtime text family, provenance, semantic message/input/default registry, five-component locale selection, dynamic advice, credits and briefings | Format contracts and per-file inventory exist; full catalogs, executable consumers and original-file-free startup remain |
 | Editors/interchange | World/scenario/rules/asset operations, apply/cancel and classic exports; exported maps/scenarios/assets load in the original game | Audit S03/S04 operation foundations and join editors; obtain independent original-game interchange evidence, not cleanroom self-round-trips |
@@ -384,3 +384,34 @@ resume checks; its briefing and game screenshots were reviewed. The earlier
 wrong-executable invocation exited before setup and was rerun with the desktop
 host. These checks do not claim desktop Lua scenario execution or durable tasks.
 No Lua interpreter machinery changed; browser product delivery remains deferred.
+
+
+## Shared scenario Lua dispatch
+
+`ScriptTask` now accepts a host-issued scenario lease and checks its API/source
+identity before interpreter creation. It reuses the player task loop and budgets
+with separate observation/command dispatch. The scenario prelude exposes bounded
+hidden-world pages, granted operations and explicit recipient dialogs, with no
+player reply or capability-acquisition API. The isolated desktop worker carries
+an explicit profile and keeps the same heap/deadline limits.
+
+Shared native/WASM cases exercise actual Lua and the native scenario owner: hidden
+observations, a committed S02 treasury effect, an unanswered private choice, an
+accepted branch and a subsequent effect. Adversarial cases cover forged worker
+operations, mismatched source, denied reads, cancellation after accepted input,
+revocation, timeout while paused, failure after effects and instruction/call/output/
+command limits. Browser product work remains deferred; these shared interpreter
+checks are required maintenance evidence. Declared package-script activation,
+durable data/choices/grants, scenario replay and hotseat remain open.
+
+Validation: root, Automation and Desktop.Automation formatting/verification and
+Release builds pass. Native regression passes 2,199 tests with two existing skips;
+the optional Lua project passes 39 groups. Fresh `m5-scenario-lua-native.json` and
+`m5-scenario-lua-browser.json` receipts verify 1,119/1,121 compiled inputs and pass
+all 39 shared groups; the parity checker passes. Both isolated worker profiles
+pass instruction/heap limits and framing/admission checks. WASM compilation
+completed; the publish notice step initially lacked the SDK-layout runtime archive.
+Notice generation was completed from the existing cached runtime archive and SDK
+licenses in a temporary layout, with the original pinned hash checks intact.
+Coverage accounts for 258 families and all 2,162 foundation groups. Logs and
+receipts use the `m5-scenario-lua-` prefix in `build/test-results/`.

@@ -49,16 +49,24 @@ game.log('é')
     assert code == 0 and [m['state'] for m in messages] == ['Request', 'Request', 'Completed'], messages
     assert messages[0]['operation'] == 'units' and messages[1]['argument'] == 'é', messages
 
-    for script, reason in [("while true do end", 'instruction_budget'),
-                           ("local x='allocation'; while true do x=x..x end", 'memory_budget')]:
-        code, messages = run(assembly, frame(start(script)))
-        assert code in (0, 42) and len(messages) == 1, (code, messages)
-        assert messages[0]['state'] == 'Failed' and messages[0]['error'] == reason, messages
+    scenario_source = "assert(game==nil and scenario.reply==nil); local p=scenario.units_page(); assert(p.total==9); scenario.log('scenario 世界')"
+    scenario_start = start(scenario_source) | {'profile': 'Scenario'}
+    code, messages = run(assembly, frame(scenario_start) + frame({'reply': {'total': 9}}) + frame({'reply': None}))
+    assert code == 0 and [m['state'] for m in messages] == ['Request', 'Request', 'Completed'], messages
+    assert messages[0]['operation'] == 'scenario_units_page' and messages[1]['argument'] == 'scenario 世界', messages
+
+    for profile in ('Player', 'Scenario'):
+        for script, reason in [("while true do end", 'instruction_budget'),
+                               ("local x='allocation'; while true do x=x..x end", 'memory_budget')]:
+            code, messages = run(assembly, frame(start(script) | {'profile': profile}))
+            assert code in (0, 42) and len(messages) == 1, (code, messages)
+            assert messages[0]['state'] == 'Failed' and messages[0]['error'] == reason, messages
 
     # The private endpoint must reject missing configuration and broken frames
     # before running any source. A missing reply differs from a valid JSON null.
     invalid = [b'\x01', struct.pack('<i', -1), struct.pack('<i', 512 * 1024 + 1),
                frame({'protocol': 2}), frame({'protocol': 1}),
+               frame(start('error(\"must not run\")') | {'profile': 'Unknown'}),
                frame(start('game.wait()')) + frame({})]
     for payload in invalid:
         code, messages = run(assembly, payload)
