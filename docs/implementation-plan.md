@@ -19,7 +19,7 @@ transport bridge are outside the delivery plan.
 | M3 | First playable local game slice | Alder Valley delivers the bounded Linux playable loop. Full cross-platform M3 acceptance is pending. |
 | M4 | Complete single-player mechanics, AI and expanded automation | Complete for desktop (2026-11-26); browser and cross-platform qualification deferred. See the [acceptance audit](m4-acceptance.md). |
 | M4a | Configurable rules and pure Lua hooks for ordinary games | Complete for desktop (2026-11-27), qualified on Linux. See the [acceptance audit](m4a-acceptance.md) and [resource policy](performance/rule-hooks.md). Scenario integration follows in M5; browser/cross-platform delivery remains deferred. |
-| M5 | Scenarios, editors, complete UI and hotseat | Planned |
+| M5 | Scenarios, editors, complete UI and hotseat | In progress for desktop; browser delivery deferred. See the [work record](m5-desktop.md) for the full acceptance inventory. |
 | M6 | Desktop original-peer multiplayer | Planned |
 | M7 | Complete conformance evidence and distributable releases | Planned |
 
