@@ -331,6 +331,16 @@ civilization and round factories retain required view, timer, history and storag
 ports while supplying the shared informational behavior. Core retains disclosure
 gates; the presenter does not infer recipients from command ownership.
 
+`SessionRuntime.CaptureSinglePlayerInput` joins the retained round locals with
+`SinglePlayerSession`'s handled-input latch. It runs only between player commands;
+private player choices and accepted queued replies must settle before capture.
+Scenario choices may coexist, but their records/queues need separate persistence
+and do not set this player-input latch. `RestoreSinglePlayerInput` seeds an unused,
+initialized graph with no pending commands and publishes its new input state.
+The owner must supply the matching world, process, RNG, call scope and gameplay
+inputs; no setup/load completion, accepted order or upkeep is replayed. These
+trusted APIs do not expose a player capability or enable scripted native saves.
+
 `SinglePlayerSession` constructs the shared gameplay, unit execution, city,
 civilization, score and global-turn services over configured inactive state. It
 registers player movement/selection and turn commands, starts the client session,

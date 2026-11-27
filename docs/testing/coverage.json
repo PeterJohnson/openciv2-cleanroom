@@ -7936,6 +7936,26 @@
         "U04.active-cycle-input-state",
         "U04.active-cycle-input-state-budget"
       ]
+    },
+    {
+      "id": "single-player-input-continuation",
+      "status": "partial",
+      "contract": "F04/U04 session input consumption and serialized owner continuation; scenario choices retain separate command ownership",
+      "publicSurface": "SessionRuntime.CaptureSinglePlayerInput/RestoreSinglePlayerInput; SinglePlayerInputState",
+      "review": "Captures the handled-input latch and round locals between player commands. Fresh-graph restore preserves an accepted fortify command without repeating it; unanswered input remains unanswered. Pending player commands, retained choices, queued player replies and callbacks cannot capture. Scenario queued work, private choices and accepted replies coexist without setting the player latch. Matching world/process/RNG, command queues and authority remain separate; these APIs are not a durable save format.",
+      "sources": [
+        "src/OpenCiv2.Session/SinglePlayerInputState.cs",
+        "src/OpenCiv2.Session/SinglePlayerRoundHost.cs",
+        "src/OpenCiv2.Session/SinglePlayerSession.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.FoundationCases/SinglePlayerInputStateCases.cs"
+      ],
+      "sharedGroups": [
+        "F04.single-player-input-admission",
+        "F04.single-player-input-latch",
+        "F04.single-player-input-scenario-choice"
+      ]
     }
   ]
 }

@@ -123,6 +123,14 @@ orders. Capture rejects an active segment or a nested mechanic decision. These
 are local continuation checks over a matching in-memory world, not full save/load
 or original-game comparison evidence.
 
+`SinglePlayerInputStateCases` extends that boundary through the full session graph.
+An authored matching first-input world is installed in a fresh fixture, preserving
+the accepted-command latch; the next advance is compared with uninterrupted play.
+Checks cover unhandled input, accepted fortification, declined player choices,
+queued replies, rejected commands, reentrant capture, invalid metadata and the
+actual native scenario owner's pending/answered private choice. The fixture copies
+only the known fields changed by its first-input prefix; it is not a world decoder.
+
 The general native launch now has a separate input driver,
 `tools/dotnet/run_generated_desktop.py`. On selected classic text data it starts
 actual generated flat/cylindrical games, names and founds a city through retained

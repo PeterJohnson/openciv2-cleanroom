@@ -507,3 +507,24 @@ inputs; coverage accounts for 261 families. Logs and receipts use the
 `build/test-results/m5-human-input-` prefix. No Lua automation or desktop UI behavior
 changed, so shared Lua/browser and native UI qualification retain their previous
 scope; browser product delivery remains deferred.
+
+## Session input consumption
+
+The runtime now captures the single-player session's handled-input latch together
+with the round locals. Fresh-graph restoration consumes a completed player order
+on the next advance once; without that latch, the saved input remains unanswered.
+Capture rejects unfinished player commands, including accepted queued replies,
+and reentrant calls from a running step. Queued/pending scenario commands may
+coexist, while scenario-recipient replies never set the player-input latch.
+Restoration requires an initialized unused graph and no pending commands.
+
+This joins the session/round portion of the native continuation design. Whole-world
+and process/RNG serialization, pending command/task persistence and atomic owner
+installation are still required; existing scripted-save guards remain intact.
+
+Validation: root and Desktop.Automation formatting/verification and Release builds
+pass with zero warnings/errors. Native regression passes 2,209 tests with two
+existing platform skips. All 2,172 foundation groups pass with 1,097 verified
+compiled inputs; coverage accounts for 262 families. Logs and receipts use the
+`build/test-results/m5-session-input-` prefix. No Lua or desktop UI code changed;
+previous shared Lua/browser and native UI evidence retains its recorded scope.
