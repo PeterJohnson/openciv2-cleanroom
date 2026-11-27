@@ -17,7 +17,7 @@ an isolated passing test do not close an integrated gate.
 | Scenario authority | Separately enabled host-issued scenario client, owned near-global observations, explicit mechanic operations, identity and grants; player scripts cannot acquire these capabilities | Player task and dialog infrastructure exists; scenario client and adversarial authority tests remain |
 | Event composition | Classic and native event definitions feed the same S02 model; reactive and random-turn callers retain action order, wildcard state, reentry and late one-shot publication | Native definition admission now feeds the existing dispatcher and mechanics in shared integration tests; scenario owner/setup and native media joins remain |
 | Private choices and effects | A real authored scenario observes hidden state, performs effects and suspends for a private branch; remaining effects resume once | Shared dialog routing exists; scenario decision owner, event stages, nesting/cursors/overflow and failure-after-effect tests remain |
-| Scenario setup/content | Complete S01 setup, authored resources and final-alternative briefing association, safe candidate failure and ordinary saved event-state restoration | S01/F06 foundations exist; desktop scenario launch and resource joins remain |
+| Scenario setup/content | Complete S01 setup, authored resources and final-alternative briefing association, safe candidate failure and ordinary saved event-state restoration | Classic desktop launch, briefing and selected-human save/resume are integrated; native packages, full media and custom rules remain |
 | Standalone native content | Redistributable rules/names and every required runtime text family, provenance, semantic message/input/default registry, five-component locale selection, dynamic advice, credits and briefings | Format contracts and per-file inventory exist; full catalogs, executable consumers and original-file-free startup remain |
 | Editors/interchange | World/scenario/rules/asset operations, apply/cancel and classic exports; exported maps/scenarios/assets load in the original game | Audit S03/S04 operation foundations and join editors; obtain independent original-game interchange evidence, not cleanroom self-round-trips |
 | Reports and presentation | Complete advisors/history, diplomacy/chat, Civilopedia/technology links, council/throne and meaningful media; explicit preparation, read-only drawing and layout-independent outcomes | M4 ordinary-game presentations are a starting point; audit all P01–P10 contracts and integrate missing consumers |
@@ -172,3 +172,45 @@ Coverage accounts for all groups across 249 families. The existing ordinary-load
 and player-session regressions remain green after sharing graph composition.
 No Lua runtime code changes in this boundary; browser product delivery remains
 deferred.
+
+## Desktop classic scenario entry and briefing resources
+
+The setup screen now offers **Start scenario** for classic SCN/SAV files. The
+candidate completes F06 events and private decisions before S01 briefing,
+civilization, difficulty, gender and leader-name selection. Retry/cancel stays
+inside the candidate; failure never replaces the paused game. Load-time text uses
+fresh P04 parameters, and load-time city/history reports use existing semantic
+views. The resulting selected-human owner saves to `Scenario.SAV` and resumes
+through ordinary loading without repeating consumed events.
+
+`ClassicDialogResource` decodes the P04 resource state machine, captured
+substitutions, option identities, edit defaults/constraints, buttons and layout
+hints. The first desktop consumer is the associated SCENARIO briefing, with
+SCENARIOLOADED fallback. S01 now records its substitution slots using independently
+inspected original text resources; no original executable or reconstruction code
+was consulted. Four new shared groups cover parsing, directives, edits and lookup/
+append behavior. Other dialog consumers remain separate work.
+
+The isolated native driver authors scenario parameters, explicit civilization
+names, events and briefing content over an implementation-generated world. It
+checks failed/cancelled replacement isolation, actual load-event expansion,
+authored/fallback briefings, a different selected human, difficulty/gender/name
+retries, the 23-character limit, consumed-event save/resume and a human/AI round.
+Screenshots confirm readable briefing content and the selected leader in play.
+This is integration evidence, not independent original-game interoperability.
+
+Custom scenario rule bundles, scenario recording, packaged native event/content
+continuation, full title/sprite/media presentation, hotseat and the rest of the
+acceptance inventory remain open. The desktop host currently presents the
+eligible briefing unit's name; full visual presentation remains in the media gate.
+No Lua interpreter machinery changes in this boundary; browser delivery remains
+deferred.
+
+Root, App and Desktop.Automation formatting/verification and Release builds pass
+with zero warnings/errors. `build/test-results/m5-scenario-ui-final.json` passes
+all 2,141 foundation groups; `m5-scenario-ui-identity.json` verifies 1,076 compiled
+inputs. The native test run passes 2,177 tests with two existing skips. Coverage
+accounts for all groups across 251 families. `m5-scenario-desktop.json` records
+nine passing native scenario checks, with briefing/game screenshots alongside it.
+`m5-scenario-load-regression.json` records nine passing ordinary-load checks
+against the final binaries and reporting sources.

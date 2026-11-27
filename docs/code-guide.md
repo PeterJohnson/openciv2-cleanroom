@@ -402,6 +402,11 @@ profiles `/2` capture all declared rule sources and their backing identities.
 A loaded candidate transfers to the UI lane for private load decisions;
 the old game remains paused until `Ready`. Cancellation or failure disposes only
 the candidate and returns to the setup/load screen.
+`Desktop/LoadedGame.StartScenario` keeps the candidate on the worker lane through
+F06 load decisions and S01 player selection. `DesktopScenarioSetup` renders owned
+questions through the same setup view, expands the final associated briefing and
+formats its dates from installed labels. Only the completed selected-human owner
+transfers to the UI. Scenario recording and custom-rule admission remain deferred.
 `App/SinglePlayerDesktopPresentation` binds actual semantic
 presenters and retained windows; `SinglePlayerDesktopGame` owns release/save ports.
 `App/SinglePlayerView` pumps bounded session slices, binds the shared map and
@@ -1935,7 +1940,10 @@ It uses owned inputs, does not rescan inserted text and preserves Unicode semant
 parameter values. Missing selectors, truncated tokens and unsafe HEX padding widths
 receive explicit diagnostics. `ClassicScenarioText` captures fresh parameters for
 each action and follows process parameter-object replacement; retained prompts keep
-their already prepared content. General P04 dialog-section parsing remains open.
+their already prepared content. `ClassicDialogResource` decodes P04 dialog sections
+with captured substitutions, authored option values, edit constraints, buttons and
+layout hints. The desktop scenario briefing is its first consumer; other dialog
+families and complete presentation remain open.
 
 `Formats/Classic/ClassicEventParser` reads classic EVENTS through the shared F03
 reader into the same S02 event records. It preserves ordered append, shared

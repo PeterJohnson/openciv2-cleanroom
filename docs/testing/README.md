@@ -378,6 +378,15 @@ python3 tools/dotnet/run_load_desktop.py --content /path/to/classic-text \
   --adapter dotnet src/OpenCiv2.Desktop/bin/Release/net11.0/OpenCiv2.Desktop.dll
 ```
 
+`run_scenario_desktop.py` uses the same arguments as the load driver above. It
+authors a classic scenario and associated briefing/events from the supplied save,
+then exercises **Start scenario**, failed/cancelled candidate preservation, briefing
+substitutions and fallback, civilization selection, difficulty/name retries,
+selected-seat save/resume and a human/AI round. Its receipt and screenshots are
+implementation integration evidence, not independent original-game observations.
+The shared `P04.dialog-resource-*` groups separately cover section state changes,
+directive recognition, captured substitutions, edit defaults and append behavior.
+
 P07 embassy cases execute actual A08 appraisal, preserving directed stored
 attitudes, nuclear/incident/mercenary effects, aggression-counter boundaries,
 retained declarations and reached government changes. Immutable report facts

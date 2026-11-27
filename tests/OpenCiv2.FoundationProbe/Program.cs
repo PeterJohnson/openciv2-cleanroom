@@ -59,6 +59,12 @@ if (args is ["--desktop-premade-map", string savedTerrain, string mapOutput])
     return 0;
 }
 
+if (args is ["--desktop-new-scenario", string entrySave, string entryScenario])
+{
+    using var output = new FileStream(entryScenario, FileMode.CreateNew);
+    output.Write(FoundationSuite.DesktopScenarioEntry(File.ReadAllBytes(entrySave)));
+    return 0;
+}
 if (args is ["--desktop-load-scenario", string sourceSave, string scenarioSave])
 {
     using var output = new FileStream(scenarioSave, FileMode.CreateNew);

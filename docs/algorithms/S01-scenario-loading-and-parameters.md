@@ -228,6 +228,16 @@ Each of the three entry routines below performs this ordered phase:
 The briefing does not force selection of the objective civilization or require
 that it be alive. Out-of-range sprite/record reads require backing or a stop.
 
+The classic SCENARIO and SCENARIOLOADED substitution slots are STRING0 = scenario
+name, NUMBER0 = technology paradigm, STRING1 = formatted start date, and STRING2
+= formatted end date. These are file-content bindings, independent of native
+dialog layout. They are corroborated by the original installation's
+`Game.txt` SCENARIOLOADED section (lines 4842–4847) and the ROME/WWII SCENARIO
+headers (lines 1–4), inspected as text data on 2026-11-27. The inspected
+`Game.txt` SHA-256 is
+`431132fc67b9f7b917bba0dc6f1f36c546cb55b88d43854bc4e11fc3b74c0ced`.
+This is original-resource format evidence, not an executable-behavior capture.
+
 ## 4. Single-player scenario entry
 
 Construct the dialog first, then its palette. On each file-selection iteration,

@@ -7,17 +7,19 @@ using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Platform.Storage;
 using Avalonia.Threading;
+using OpenCiv2.Contracts;
 
 namespace OpenCiv2.App;
 
 public sealed record NewGameRequest(string Directory, ulong Seed, bool Customize, string? LoadPath = null, string? MapPath = null,
-    string? GameplayPath = null);
+    string? GameplayPath = null, string? ScenarioPath = null);
 public sealed record SetupOption(int Id, string Label);
 public sealed record SetupField(string Id, string Label, string Value, int? MaximumLength = null);
 public sealed record SetupCheck(string Id, string Label, bool Value);
 public sealed record SetupPrompt(string Id, string Title, string Description, SetupOption[] Options,
     int Selected = 0, SetupField[]? Fields = null, SetupCheck[]? Checks = null,
-    string CancelLabel = "Back", SetupOption[]? Actions = null);
+    string CancelLabel = "Back", SetupOption[]? Actions = null, string AcceptLabel = "Continue",
+    PowerHistoryReport? PowerHistory = null, CityManagementReport? CityReport = null);
 public sealed record SetupReply(int Choice, Dictionary<string, string> Fields, Dictionary<string, bool> Checks);
 public delegate Task<SinglePlayerDesktopGame?> NewGameFactory(NewGameRequest request,
     SinglePlayerDesktopPresentation presentation, Func<SetupPrompt, Task<SetupReply>> ask, CancellationToken cancellation);
@@ -29,7 +31,7 @@ internal sealed class NewGameView : UserControl
     private readonly TextBox directory = new() { PlaceholderText = "Folder containing RULES.TXT and classic game text" };
     private readonly TextBox seed = new() { Text = unchecked((ulong)DateTime.UtcNow.Ticks).ToString(CultureInfo.InvariantCulture) };
     private readonly CheckBox customize = new() { Content = "Customize world parameters" };
-    private readonly TextBox loadPath = new() { PlaceholderText = "Path to a saved game or classic map" };
+    private readonly TextBox loadPath = new() { PlaceholderText = "Path to a saved game, scenario, or classic map" };
     private readonly TextBox gameplayPath = new() { PlaceholderText = "Optional gameplay.json; leave empty for classic rules" };
     private readonly TextBlock message = new() { TextWrapping = TextWrapping.Wrap };
     private readonly StackPanel body = new() { Spacing = 12 };
@@ -87,7 +89,7 @@ internal sealed class NewGameView : UserControl
     private void Home()
     {
         prompt = null;
-        Reset("Single-player game", "Choose your Civilization II content folder to create a world or load a saved game.");
+        Reset("Single-player game", "Choose your Civilization II content folder to create a world, start a scenario, or load a saved game.");
         Add("directory", "Classic content folder", directory);
         Button("browse", "Browse…", async () => await Browse());
         Add("gameplay-path", "Rules bundle (optional; custom saves retain their own rules)", gameplayPath);
@@ -97,12 +99,13 @@ internal sealed class NewGameView : UserControl
         message.Text = feedback;
         body.Children.Add(message);
         Button("start", "Set up game", async () => await Start());
-        Add("load-path", "Saved game or classic map", loadPath);
-        Button("browse-save", "Browse saves and maps…", async () => await BrowseSave());
+        Add("load-path", "Saved game, scenario, or classic map", loadPath);
+        Button("browse-save", "Browse game files…", async () => await BrowseSave());
         var fileActions = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 12 };
         foreach (var (id, label, action) in new (string, string, Action)[] {
             ("load", "Load game", async () => await Start(load: true)),
-            ("premade", "Set up from map", async () => await Start(premade: true)) })
+            ("premade", "Set up from map", async () => await Start(premade: true)),
+            ("scenario", "Start scenario", async () => await Start(scenario: true)) })
         {
             var button = new Button { Content = label };
             AutomationProperties.SetAutomationId(button, "setup." + id);
@@ -147,9 +150,9 @@ internal sealed class NewGameView : UserControl
         {
             var files = await storage.OpenFilePickerAsync(new()
             {
-                Title = "Choose a saved game or classic map",
+                Title = "Choose a saved game, scenario, or classic map",
                 AllowMultiple = false,
-                FileTypeFilter = [new("Saved games and maps") { Patterns = ["*.oc2save", "*.OC2SAVE", "*.sav", "*.SAV", "*.mp", "*.MP"] }]
+                FileTypeFilter = [new("Game files") { Patterns = ["*.oc2save", "*.OC2SAVE", "*.sav", "*.SAV", "*.scn", "*.SCN", "*.mp", "*.MP"] }]
             });
             if (!closed && files.Count > 0)
             { loadPath.Text = files[0].TryGetLocalPath(); }
@@ -172,18 +175,18 @@ internal sealed class NewGameView : UserControl
         { message.Text = error.Message; }
         finally { if (controls.TryGetValue("browse", out var button)) { button.IsEnabled = true; } }
     }
-    private async Task Start(bool load = false, bool premade = false)
+    private async Task Start(bool load = false, bool premade = false, bool scenario = false)
     {
         if (cancellation is not null)
         { return; }
         if (string.IsNullOrWhiteSpace(directory.Text) || !ulong.TryParse(seed.Text, NumberStyles.None, CultureInfo.InvariantCulture, out ulong number))
         { message.Text = "Choose a content folder and enter a whole-number seed from 0 to 18446744073709551615."; return; }
-        if ((load || premade) && string.IsNullOrWhiteSpace(loadPath.Text))
-        { message.Text = "Choose a saved game or classic map."; return; }
+        if ((load || premade || scenario) && string.IsNullOrWhiteSpace(loadPath.Text))
+        { message.Text = "Choose a saved game, scenario, or classic map."; return; }
         var request = new NewGameRequest(directory.Text, number, customize.IsChecked == true,
             load ? loadPath.Text : null, premade ? loadPath.Text : null,
-            string.IsNullOrWhiteSpace(gameplayPath.Text) ? null : gameplayPath.Text);
-        loading = load;
+            string.IsNullOrWhiteSpace(gameplayPath.Text) ? null : gameplayPath.Text, scenario ? loadPath.Text : null);
+        loading = load || scenario;
         using var attempt = new CancellationTokenSource();
         cancellation = attempt;
         var presentation = new SinglePlayerDesktopPresentation();
@@ -234,6 +237,10 @@ internal sealed class NewGameView : UserControl
     {
         prompt = question;
         Reset(question.Title, question.Description);
+        if (question.PowerHistory is { } power)
+        { var history = new PowerHistoryView(); history.Show(power); body.Children.Add(history); }
+        if (question.CityReport is { } report)
+        { var city = new CityReportView(); city.Show(report); body.Children.Add(city); }
         var fields = new Dictionary<string, TextBox>();
         var checks = new Dictionary<string, CheckBox>();
         foreach (var field in question.Fields ?? [])
@@ -280,7 +287,7 @@ internal sealed class NewGameView : UserControl
             Working();
             source.SetResult(reply);
         }
-        Button("accept", "Continue", () => Reply(options is null ? 0 : question.Options[options.SelectedIndex].Id));
+        Button("accept", question.AcceptLabel, () => Reply(options is null ? 0 : question.Options[options.SelectedIndex].Id));
         foreach (var action in question.Actions ?? [])
         { Button("action." + action.Id, action.Label, () => Reply(action.Id)); }
         if (question.CancelLabel.Length > 0)

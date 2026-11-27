@@ -11,6 +11,29 @@ namespace OpenCiv2.FoundationCases;
 
 public static partial class FoundationSuite
 {
+    /// <summary>Independently authored S01 desktop input on an implementation-generated world.</summary>
+    public static byte[] DesktopScenarioEntry(byte[] input)
+    {
+        var saved = ClassicFiles.DecodeStoredSave(LoadDesktopScenario(input));
+        static OwnedList<byte> Name(string value)
+        {
+            var bytes = new byte[24];
+            ClassicText.EncodeField(value).CopyTo(bytes, 0);
+            return new(bytes);
+        }
+        return ClassicFiles.EncodeStoredSave(saved with
+        {
+            Names = new(saved.Names.Select((names, civ) => names with
+            {
+                Leader = Name("Scenario Leader " + civ),
+                Tribe = Name("Scenario People " + civ),
+                Adjective = Name("Scenario " + civ)
+            })),
+            Scenario = StateConversion.ToStored(new OpenCiv2.Core.State.ScenarioParameters
+            { Name = "Authored campaign", TechnologyParadigm = 17, StartYear = 100, YearIncrement = 5, MaximumTurns = 30 })
+        });
+    }
+
     // S01/F06/F04: authored full-owner scenarios; no original executable observations.
     private static ScenarioSinglePlayerServices ScenarioOwnerServices(LoadedOwnerFixture f,
         Func<OwnedList<ScenarioCivilizationOption>, int>? civilization = null)

@@ -257,6 +257,11 @@ public static class DesktopHost
                 {
                     if (singlePlayerReplay is not null)
                     { return singlePlayerReplay.StartSetup(request, saveDirectory, presentation, ask, cancellation); }
+                    if (request.ScenarioPath is { } scenario)
+                    {
+                        return LoadedGame.StartScenario(Path.GetFullPath(request.Directory), Path.GetFullPath(scenario), saveDirectory,
+                            request.Seed, presentation, ask, cancellation, DesktopRuleSelection.Load(request.GameplayPath), ruleHooks);
+                    }
                     if (request.LoadPath is { } path)
                     {
                         return LoadedGame.Start(Path.GetFullPath(request.Directory), Path.GetFullPath(path), saveDirectory,

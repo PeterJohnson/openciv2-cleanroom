@@ -18,6 +18,19 @@ internal static class LoadedGame
     public static SinglePlayerDesktopGame Start(string contentDirectory, string selectedPath, string saveDirectory,
         ulong seed, SinglePlayerDesktopPresentation presentation, CancellationToken cancellation,
         DesktopGameStorage? suppliedStorage = null, bool ordinaryReplay = false, GameplayBundle? selectedRules = null, IRuleHookCompiler? ruleHooks = null)
+        => StartCore(contentDirectory, selectedPath, saveDirectory, seed, presentation, cancellation, suppliedStorage,
+            ordinaryReplay, selectedRules, ruleHooks, null)!;
+
+    public static SinglePlayerDesktopGame? StartScenario(string contentDirectory, string selectedPath, string saveDirectory,
+        ulong seed, SinglePlayerDesktopPresentation presentation, Func<SetupPrompt, Task<SetupReply>> ask,
+        CancellationToken cancellation, GameplayBundle? selectedRules = null, IRuleHookCompiler? ruleHooks = null)
+        => StartCore(contentDirectory, selectedPath, saveDirectory, seed, presentation, cancellation, null,
+            false, selectedRules, ruleHooks, new(selectedPath, ask, cancellation));
+
+    private static SinglePlayerDesktopGame? StartCore(string contentDirectory, string selectedPath, string saveDirectory,
+        ulong seed, SinglePlayerDesktopPresentation presentation, CancellationToken cancellation,
+        DesktopGameStorage? suppliedStorage, bool ordinaryReplay, GameplayBundle? selectedRules, IRuleHookCompiler? ruleHooks,
+        DesktopScenarioSetup? scenario)
     {
         cancellation.ThrowIfCancellationRequested();
         var data = new ClassicStorage(contentDirectory);
@@ -30,7 +43,11 @@ internal static class LoadedGame
         ClassicFileState? files = null;
         ClassicReader Reader() => new(workspace, files!.Text, text, TextCase.Ascii);
         byte[]? capsule = DesktopRuleSelection.IsContinuation(selectedPath) ? DesktopRuleSelection.ReadContinuation(selectedPath) : null;
+        if (scenario is not null && capsule is not null)
+        { throw new NotSupportedException("Choose a classic .SCN or .SAV file to start a scenario."); }
         var bundle = capsule is null ? selectedRules ?? GameplayContent.Builtin : DesktopRuleSelection.SelectContinuation(capsule, selectedRules);
+        if (scenario is not null && bundle.CustomMode)
+        { throw new NotSupportedException("Custom rules are not yet supported when starting a scenario."); }
         var values = bundle.Values;
         ClassicGameMedia? media = null;
         SinglePlayerGame? game = null;
@@ -39,6 +56,7 @@ internal static class LoadedGame
             var services = new LoadedSinglePlayerServices(ClassicStorage.ClassicPath(contentDirectory), (runtime, selected) =>
             {
                 files = selected;
+                scenario?.Bind(runtime, Reader);
                 var core = new CoreLoadServices(data, () => { }, data.ChangeDirectory, data.Exists, ClassicStorage.PathEqual, () =>
                 {
                     using var rules = new ClassicRuleContext(selected, workspace, text, data.Exists, TextCase.Ascii);
@@ -54,17 +72,18 @@ internal static class LoadedGame
                         civ => CivilizationText.Plural(runtime.World, runtime.Process.Rules, civ),
                         unit => RuleText.Display(runtime.Process.Rules.Definitions.Units[unit].Identity.Name),
                         (a, b) => TextCase.Ascii.Equal(ClassicText.EncodeWindows1252(a), ClassicText.EncodeWindows1252(b))).ReadCatalog();
-                }, null!, () => { }, null, _ => { }, _ => { }, null!);
+                }, null!, () => { }, () => { }, _ => { }, _ => { }, null!);
             }, values, (runtime, selected) =>
             {
                 cancellation.ThrowIfCancellationRequested();
                 if (ordinaryReplay && (runtime.World.Globals.Status.Scenario || runtime.World.Events.Loaded || runtime.World.Events.Collection.Count != 0))
                 { throw new InvalidDataException("Loaded replay currently requires an ordinary save without scenario events."); }
                 selected.Text.Search = selected.ScenarioDirectory;
+                media?.Dispose();
                 media = new(data, selected.ScenarioDirectory, selected.Text.Home);
                 presentation.Cursor = selected.Cursor;
                 return new ClassicGameplayContent(workspace, selected.Text, text, TextCase.Ascii).Load(runtime.Process.Rules,
-                    new(), selected.Starts, values, selected.RecordBytes!.Map!, media, lines => lines,
+                    new(), selected.Starts, values, selected.RecordBytes!.Map!, media, new ClassicScenarioText(runtime.Process).Prepare,
                     "Food", " (Spy)", selected.GameStem);
             }, new(new(false), 0, 0, "", "Diplomat", ""), new DeferredRansom(Reader), presentation.Create,
                 new ClassicPreferenceWriter(storage.Files), new(storage.Files),
@@ -72,14 +91,29 @@ internal static class LoadedGame
             { Bundle = bundle, RuleHooks = ruleHooks };
             var identity = GeneratedGameOptions.NextRuntime();
             var seeds = new Seeds(seed, seed ^ 0x9e3779b97f4a7c15UL);
-            var loaded = capsule is null
-                ? SinglePlayerGame.LoadClassic(identity, seeds, PreferenceFiles.Capture(preferences), ClassicStorage.ClassicPath(selectedPath), services)
-                : SinglePlayerGame.LoadContinuation(identity, seeds, PreferenceFiles.Capture(preferences), ClassicStorage.ClassicPath(selectedPath), capsule, services);
-            game = loaded.Game;
-            if (game is null)
-            { throw new InvalidDataException("Classic save could not be read: " + loaded.Status); }
+            if (scenario is not null)
+            {
+                var started = SinglePlayerGame.StartScenario(identity, seeds, PreferenceFiles.Capture(preferences),
+                    new(services, scenario.ChooseFile, scenario.LoadDecision, scenario.Services), cancellation);
+                game = started.Game;
+                if (game is null)
+                {
+                    if (started.Status is null)
+                    { media?.Dispose(); return null; }
+                    throw new InvalidDataException("Scenario could not be read: " + started.Status);
+                }
+            }
+            else
+            {
+                var loaded = capsule is null
+                    ? SinglePlayerGame.LoadClassic(identity, seeds, PreferenceFiles.Capture(preferences), ClassicStorage.ClassicPath(selectedPath), services)
+                    : SinglePlayerGame.LoadContinuation(identity, seeds, PreferenceFiles.Capture(preferences), ClassicStorage.ClassicPath(selectedPath), capsule, services);
+                game = loaded.Game;
+                if (game is null)
+                { throw new InvalidDataException("Classic save could not be read: " + loaded.Status); }
+            }
             cancellation.ThrowIfCancellationRequested();
-            string path = Path.Combine(storage.Working, bundle.CustomMode || capsule is not null ? "Loaded.oc2save" : "Loaded.SAV");
+            string path = Path.Combine(storage.Working, scenario is not null ? "Scenario.SAV" : bundle.CustomMode || capsule is not null ? "Loaded.oc2save" : "Loaded.SAV");
             var candidate = game;
             return new(candidate, () => bundle.CustomMode || capsule is not null ? candidate.SaveContinuation(path, storage.Files)
                 : candidate.SaveClassic(path, storage.Files), path, presentation, () => media?.Dispose());

@@ -79,7 +79,13 @@ its special-resource pattern and any stored tribe starting locations, then runs
 player setup and the retained-terrain W02 path. Keeping the pattern avoids a clock
 read; replacing it uses the native millisecond clock under F05's seed rule.
 The map's topology supplies the advanced-rule default, which remains editable.
-New-scenario setup and portrait/style previews remain separate work.
+For a classic `.SCN` or `.SAV`, choose **Start scenario**. Loading finishes
+scenario events before showing the associated authored briefing (or the installed
+generic briefing), civilization, difficulty, gender and leader-name choices.
+Back follows S01's retry boundaries; cancellation preserves the previous game.
+The selected civilization becomes the human player. Manual saves use `Scenario.SAV`
+and resume through **Load game**. Custom scenario rule bundles, scenario recording,
+native package continuation and portrait/style previews remain separate work.
 
 Launch the Alder Valley playable profile with the desktop host. The pinned
 graphics and font arguments are optional and use the same renderer as Riverbend.
