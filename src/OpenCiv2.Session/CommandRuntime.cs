@@ -82,6 +82,10 @@ public sealed partial class SessionRuntime
         return null;
     }
 
+    private static OwnedList<NamedValue> HookFailure(RuleHookException error) => new([
+        new("hook", new CommandValue.Text(error.Hook)), new("site", new CommandValue.Text(error.Site)),
+        new("message", new CommandValue.Text(error.Message))]);
+
     private static CommandUpdate EmptyUpdate(
         CommandCorrelation id,
         CommandStatus status = CommandStatus.Rejected,
@@ -236,6 +240,10 @@ public sealed partial class SessionRuntime
         try
         {
             admission = definition.Admit(actor, request, state.World);
+        }
+        catch (RuleHookException hookError)
+        {
+            return EmptyUpdate(id, code: "rule_hook_" + hookError.Code) with { Result = HookFailure(hookError) };
         }
         catch (OutOfMemoryException)
         {
@@ -466,6 +474,11 @@ public sealed partial class SessionRuntime
                         state.Publish();
                     });
                 step = record.Continuation.Resume(context, work.Input);
+            }
+            catch (RuleHookException hookError)
+            {
+                Finish(state, record, CommandStatus.Failed, HookFailure(hookError), "rule_hook_" + hookError.Code);
+                return true;
             }
             catch (ChoiceException error)
             {

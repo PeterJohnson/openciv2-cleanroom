@@ -17,7 +17,7 @@ public static partial class FoundationSuite
     private static void HookOwnerContinuations() => HookGameplayOwners(new HookTestCompiler());
     private const string HookGameplaySource = "return {fortress=function(ctx) return ctx.known end, " +
         "content=function(ctx) if not ctx.known then return 0 end return math.min(2,math.floor(ctx.size/8)) end}";
-    private const string HookFailureSource = "return {fortress=function(ctx) return ctx.known end, content=function(ctx) error('private fact') end}";
+    private const string HookFailureSource = "return {fortress=function(ctx) return ctx.known end, content=function(ctx) if ctx.known then error('private fact') end return 0 end}";
 
     private static BundleInput HookBundle(string source = HookGameplaySource)
     {
@@ -52,13 +52,14 @@ public static partial class FoundationSuite
         public string Identity => new('a', 64);
         public IRuleHookProgram Compile(RuleHookSignature signature, string source)
         {
-            if (source is not (HookGameplaySource or HookFailureSource) && source != HookGameplaySource + "\n")
+            if (source is not (HookGameplaySource or HookFailureSource or HookLibraryFailureSource or HookRequirementFailureSource or HookNavalFailureSource) && source != HookGameplaySource + "\n")
                 throw new InvalidOperationException("Unknown test fixture source");
             return new HookTestProgram(signature, inputs =>
             {
-                if (signature.Export == "fortress") return RuleHookValue.Boolean(inputs[0].Value != 0);
-                if (source == HookFailureSource) throw new RuleHookException(signature.Id, signature.Site, "script_error");
-                return RuleHookValue.Integer(inputs[0].Value == 0 ? 0 : Math.Min(2, inputs[1].Value / 8));
+                if (source == HookNavalFailureSource || source == HookRequirementFailureSource && inputs[0].Value != 0) throw new RuleHookException(signature.Id, signature.Site, "script_error");
+                if (signature.Export == "fortress") return RuleHookValue.Boolean(source != HookRequirementFailureSource && inputs[0].Value != 0);
+                if (source == HookLibraryFailureSource && inputs[0].Value == 0 || source == HookFailureSource && inputs[0].Value != 0) throw new RuleHookException(signature.Id, signature.Site, "script_error");
+                return RuleHookValue.Integer(source == HookLibraryFailureSource || inputs[0].Value == 0 ? 0 : Math.Min(2, inputs[1].Value / 8));
             });
         }
     }
@@ -159,6 +160,26 @@ public static partial class FoundationSuite
         Equal(city.World.Calculation.HistoryUnhappy[1] - 3, city.World.Mood.Unhappy);
     }
 
+    private static byte[] HookCitySave(bool electronics = true, bool library = false)
+    {
+        using (var template = new LoadedOwnerFixture())
+        {
+            var settler = template.Active.Player.OwnUnits().Records.First(u => u.Type.Value == 0);
+            Equal(CommandStatus.Completed, DriveOwnedGame(template.Active, template.Active.Player, new(SinglePlayerSession.Found,
+                new([new("unit", new CommandValue.Unit(new(settler.Slot, settler.Token)))]))).Status);
+            var world = template.Source.Loaded!.World; var city = template.Active.Player.OwnCities().Records.Single();
+            BuildingQueries.SetBuilding(world, city.Slot, BuildingIds.Colosseum, true);
+            if (library) BuildingQueries.SetBuilding(world, city.Slot, BuildingIds.Library, true);
+            world.Entities.Cities.At(city.Slot).Size = 16;
+            ref var civilization = ref world.Civilizations[world.Entities.Cities.At(city.Slot).Owner.Value];
+            civilization.Advances = civilization.Advances.With(AdvanceIds.Radio);
+            if (electronics) civilization.Advances = civilization.Advances.With(AdvanceIds.Electronics);
+            civilization.Gold = 1000; civilization.Government = Government.Fundamentalism;
+            Equal(CoreSaveStatus.Success, template.Active.SaveClassic("hook-source.SAV", template.Source.Storage));
+            return template.Source.Files["hook-source.SAV"];
+        }
+    }
+
     public static void HookGameplayOwners(IRuleHookCompiler compiler)
     {
         var bundle = HookBundle().Load();
@@ -169,21 +190,7 @@ public static partial class FoundationSuite
             Equal("openciv2-game-rules/2", selected.RuleIdentity.Format);
             Equal(compiler.Identity, selected.RuleIdentity.HookProviderSha256);
         }
-        byte[] initial;
-        using (var template = new LoadedOwnerFixture())
-        {
-            var settler = template.Active.Player.OwnUnits().Records.First(u => u.Type.Value == 0);
-            Equal(CommandStatus.Completed, DriveOwnedGame(template.Active, template.Active.Player, new(SinglePlayerSession.Found,
-                new([new("unit", new CommandValue.Unit(new(settler.Slot, settler.Token)))]))).Status);
-            var world = template.Source.Loaded!.World; var city = template.Active.Player.OwnCities().Records.Single();
-            BuildingQueries.SetBuilding(world, city.Slot, BuildingIds.Colosseum, true);
-            world.Entities.Cities.At(city.Slot).Size = 16;
-            ref var civilization = ref world.Civilizations[world.Entities.Cities.At(city.Slot).Owner.Value];
-            civilization.Advances = civilization.Advances.With(AdvanceIds.Electronics).With(AdvanceIds.Radio);
-            civilization.Gold = 1000; civilization.Government = Government.Fundamentalism;
-            Equal(CoreSaveStatus.Success, template.Active.SaveClassic("hook-source.SAV", template.Source.Storage));
-            initial = template.Source.Files["hook-source.SAV"];
-        }
+        byte[] initial = HookCitySave();
         LoadedOwnerFixture Fixture(IRuleHookCompiler? provider, GameplayBundle? selection = null)
         {
             var fixture = new LoadedOwnerFixture(); fixture.Bytes = initial;

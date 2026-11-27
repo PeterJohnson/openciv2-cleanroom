@@ -7,6 +7,7 @@ public sealed record SessionView(ClientIdentity? Identity, LiveRecords<OwnUnit>?
     OwnedList<CommandDescriptor> Commands, CommandUpdate? Command, string Message, MapObservation? Map = null,
     LocalPlayObservation? Play = null)
 {
+    public string? ObservationError { get; init; }
     public PlayerNotices? Notices { get; init; }
     public SinglePlayerObservation? SinglePlayer { get; init; }
     public static SessionView Empty { get; } = new(
@@ -41,20 +42,29 @@ public sealed class SessionPanel(bool observeMap = false)
             return;
         }
 
+        ClientIdentity? identity = null;
+        CommandUpdate? current = null;
         try
         {
-            var identity = client.Identity;
+            identity = client.Identity;
+            current = command is { } id ? client.Result(id) : null;
             var units = client.OwnUnits();
             var cities = client.OwnCities();
             var descriptors = client.Commands();
             var play = client.ObserveLocalPlay();
-            var current = command is { } id ? client.Result(id) : null;
             // This model displays the complete current result, not an unbounded event history.
             client.Updates();
             var map = observeMap && (View.Map?.Identity != identity || View.Map.Revision != units.Observation.Revision)
                 ? client.ObserveMap() : View.Map;
             View = new(identity, units, cities, descriptors, current ?? View.Command, View.Message, map, play)
             { Notices = client.ObserveNotices(), SinglePlayer = client.ObserveSinglePlayer() };
+        }
+        catch (RuleHookException error)
+        {
+            // A failed query is not a valid replacement observation. Keep the command
+            // result, but clear live displays/controls instead of presenting stale values.
+            View = new(identity, null, null, OwnedList<CommandDescriptor>.Empty, current ?? View.Command, View.Message)
+            { ObservationError = error.Message };
         }
         catch (AccessException)
         {

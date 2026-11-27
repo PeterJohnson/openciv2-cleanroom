@@ -42,6 +42,7 @@ internal sealed class SinglePlayerView : UserControl
     private readonly CityReportView cityReport = new();
     private readonly CityManagementView cityManagement;
     private bool cityOpen, cityDirty;
+    private CommandId? displayedHookFailure;
     private readonly StackPanel actions = new() { Spacing = 8 };
     private readonly Button save;
     private readonly Control main;
@@ -286,6 +287,20 @@ internal sealed class SinglePlayerView : UserControl
         automation?.Tick();
         panel.Refresh();
         var play = panel.View.SinglePlayer;
+        if (panel.View.Command is { Status: CommandStatus.Failed or CommandStatus.Rejected } failed
+            && failed.Code.StartsWith("rule_hook_", StringComparison.Ordinal)
+            && displayedHookFailure != failed.Correlation.Command)
+        {
+            displayedHookFailure = failed.Correlation.Command;
+            feedback = failed.Result.FirstOrDefault(value => value.Name == "message")?.Value is CommandValue.Text detail
+                ? detail.Value : failed.Code;
+            // Reopening/preparing a city is an explicit retry after a hook failure.
+            // Do not let the report-refresh loop rerun a failed mutating calculation.
+            cityDirty = true;
+            cityOpen = false;
+            cityManagement.Close();
+            presentation.PendingCity = null;
+        }
         if (resume && play is { CanAct: true } && presentation.PendingCity is { } city)
         { presentation.SelectedCity = city; presentation.PendingCity = null; PrepareCity(); }
         else if (resume && play is { CanAct: true } && cityOpen && presentation.SelectedCity is { } selectedCity
@@ -309,6 +324,13 @@ internal sealed class SinglePlayerView : UserControl
     {
         panel.Refresh();
         var view = panel.View;
+        string? observationError = view.ObservationError;
+        T? Observe<T>(Func<T?> read) where T : class
+        {
+            try
+            { return read(); }
+            catch (RuleHookException error) { observationError ??= error.Message; return null; }
+        }
         var play = view.SinglePlayer;
         map.Show(view.Map);
         if (!positioned && owner.Game.Ready && map.Bounds.Width > 0 && map.Bounds.Height > 0)
@@ -329,7 +351,7 @@ internal sealed class SinglePlayerView : UserControl
             { units.SelectedIndex = view.Units!.Records.ToList().FindIndex(value => value.Slot == target.Slot && value.Token == target.Token); }
             if (presentation.SelectedCity is { } city)
             {
-                cities.SelectedIndex = view.Cities!.Records.ToList().FindIndex(value => value.Slot == city.Slot && value.Token == city.Token);
+                cities.SelectedIndex = view.Cities?.Records.ToList().FindIndex(value => value.Slot == city.Slot && value.Token == city.Token) ?? -1;
                 if (cities.SelectedIndex < 0)
                 { presentation.SelectedCity = null; cityOpen = false; cityManagement.Close(); }
             }
@@ -348,7 +370,7 @@ internal sealed class SinglePlayerView : UserControl
             (unit is { } selected && play?.Units.FirstOrDefault(value => value.Unit.Slot == selected.Slot && value.Unit.Token == selected.Token) is { } info
                 ? $"\n{info.Name}: {info.HitPoints}/{info.MaximumHitPoints} hit points, {info.MovesLeft} movement remaining" : "");
         actions.IsEnabled = play?.CanAct == true;
-        terrainWork = unit is { } workTarget ? owner.Game.Player.ObserveTerrainWorkChoices(workTarget) : null;
+        terrainWork = unit is { } workTarget ? Observe(() => owner.Game.Player.ObserveTerrainWorkChoices(workTarget)) : null;
         foreach (var job in LocalPlayCommands.WorkJobs)
         {
             var option = terrainWork?.Options.FirstOrDefault(value => value.Id == job.Id);
@@ -366,10 +388,12 @@ internal sealed class SinglePlayerView : UserControl
             ? error.Result.FirstOrDefault(value => value.Name == "message")?.Value is CommandValue.Text explanation ? explanation.Value : error.Code
             : play?.Stopped == true ? "The game has stopped." : owner.Game.Busy ? "Resolving command…" : "";
         notices.Text = string.Join('\n', view.Notices?.Items.Select(notice => notice.Text) ?? []);
-        var report = presentation.SelectedCity is { } own ? owner.Game.Player.ObserveCity(own)?.City : null;
+        var report = presentation.SelectedCity is { } own ? Observe(() => owner.Game.Player.ObserveCity(own))?.City : null;
         cityReport.Show(cityDirty ? null : report);
         productionChoices = presentation.SelectedCity is { } productionTarget
-            ? owner.Game.Player.ObserveProductionChoices(productionTarget) : null;
+            ? Observe(() => owner.Game.Player.ObserveProductionChoices(productionTarget)) : null;
+        if (observationError is not null)
+        { message.Text = observationError; }
         cityManagement.Show(report, cityOpen, play?.CanAct == true && !cityDirty, message.Text ?? "", productionChoices);
         controls["city.manage"].IsEnabled = play?.CanAct == true && presentation.SelectedCity is not null;
         main.IsEnabled = !cityManagement.IsVisible && view.Command?.Interaction is null;

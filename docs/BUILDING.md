@@ -119,6 +119,14 @@ numeric upkeep display. The optional launcher supports either `--lua-human` or
 failed/cancelled attempts. Captured replay retains declared Lua sources and
 requires the matching provider identity, even after the original files are removed.
 
+`run_hook_failure_desktop.py` exercises safe query/command failures (`--mode query`)
+and a confirmed Library sale whose later calculation fails (`--mode city`). Run
+under `run_xvfb.py`, passing selected text data with `--content`, an authored
+ordinary save with `--save`, the Release FoundationProbe with `--probe`, and the
+optional desktop launcher after `--adapter dotnet`. Each isolated run records a
+source-bound receipt and screenshot at `--output` and checks that the failed
+calculation is not automatically retried.
+
 For the custom terrain-work desktop pilot, create a fresh fixture with
 `python3 tools/dotnet/rule_inputs.py NEW_DIRECTORY --terrain`, then pass
 `--gameplay NEW_DIRECTORY/gameplay.json --terrain-work --rounds 4` to
@@ -656,7 +664,7 @@ dotnet build solutions/OpenCiv2.Automation.slnx -c Release --no-restore
 dotnet test --project tests/OpenCiv2.Automation.Tests -c Release --no-build --no-restore
 ```
 
-SQLite adds four tests and the independent export CLI driver. Lua has thirty
+SQLite adds four tests and the independent export CLI driver. Lua has thirty-one
 shared production-session, pure-hook and resource groups. To test Lua-CSharp in WebAssembly:
 
 ```sh

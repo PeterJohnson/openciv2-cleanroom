@@ -2037,6 +2037,10 @@ while data-only identity remains format 1. The shared `RuleHookGameplayCases` ru
 actual mechanic and owner continuations with a test provider in the Lua-free suite
 and real Lua in the optional native/WASM suite. The optional desktop launcher supplies
 the compiler in manual `--human` and player-script modes, including setup/replacement
-and captured replay. Final fault/resource qualification and game-workload measurements
-remain open. Follow
+and captured replay. `CommandRuntime` preserves sanitized hook/site diagnostics on
+admission and continuation failures. `SessionPanel` clears failed observations;
+`SinglePlayerView` disables affected choices and closes failed city calculations
+without automatic retries. `RuleHookFailureCases` exercises actual sale/turn
+failure prefixes and replay with both providers. Final resource qualification and
+game-workload measurements remain open. Follow
 [the M4a work record](m4a-desktop.md).

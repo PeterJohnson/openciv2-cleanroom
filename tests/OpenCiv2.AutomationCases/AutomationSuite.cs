@@ -24,7 +24,8 @@ public static partial class AutomationSuite
         ("pure-hook-inputs", PureHookInputs), ("pure-hook-outputs", PureHookOutputs), ("pure-hook-budgets", PureHookBudgets),
         ("pure-hook-admission", PureHookAdmission),
         ("pure-hook-gameplay-sites", () => OpenCiv2.FoundationCases.FoundationSuite.HookGameplayMechanics(new LuaRuleHookCompiler())),
-        ("pure-hook-owner-continuations", () => OpenCiv2.FoundationCases.FoundationSuite.HookGameplayOwners(new LuaRuleHookCompiler()))
+        ("pure-hook-owner-continuations", () => OpenCiv2.FoundationCases.FoundationSuite.HookGameplayOwners(new LuaRuleHookCompiler())),
+        ("pure-hook-owner-failures", () => OpenCiv2.FoundationCases.FoundationSuite.HookGameplayFailures(new LuaRuleHookCompiler()))
     ];
     public static IReadOnlyList<string> Names => cases.Select(c => c.Name).ToArray();
     public static void Run(string name) => cases.Single(c => c.Name == name).Run();

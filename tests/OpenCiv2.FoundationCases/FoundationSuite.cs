@@ -1585,6 +1585,7 @@ public static partial class FoundationSuite
         ("M4a.hook-binding-admission", HookBindingAdmission),
         ("M4a.hook-mechanic-sites", HookMechanicSites),
         ("M4a.hook-owner-continuations", HookOwnerContinuations),
+        ("M4a.hook-owner-failures", HookOwnerFailures),
         ("M4a.modifier-city-content", ModifierBehaviorCityContent),
         ("M4a.modifier-city-failure-prefixes", ModifierBehaviorCityFailurePrefixes),
         ("M4a.modifier-upkeep", ModifierBehaviorUpkeep),

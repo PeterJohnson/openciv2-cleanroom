@@ -9,10 +9,10 @@ No milestone exit gate is satisfied merely by defining types or passing leaf tes
 
 | Slice | Current evidence | Required work still open |
 | --- | --- | --- |
-| M4a-01 definitions/binding | Complete classic behavior data, strict versioned loading and ID binding, ordered evaluator, rejection values and provenance; generated/loaded binding; exact-source custom save capsules with installed-rule checks, autosave rotation and replay identity; explicit hook source descriptors/provider identity and ordinary owner continuations | Desktop hook selection/replay is verified; final fault qualification remains |
+| M4a-01 definitions/binding | Complete classic behavior data, strict versioned loading and ID binding, ordered evaluator, rejection values and provenance; generated/loaded binding; exact-source custom save capsules with installed-rule checks, autosave rotation and replay identity; explicit hook source descriptors/provider identity and ordinary owner continuations | Desktop hook selection/replay and failure qualification are verified; final workload/resource qualification remains |
 | M4a-02 requirements | C06 location/dependency/plant policies feed production menus, commands, A02 and transfer repair; W04 bound player/menu, direct/queued completion and AI reads; configured terrain/building rejection messages and separate classic notices; custom generated owner turns/save/load/replay and native UI checks | Data-only caller scope qualified; hook variants remain part of M4a-04 |
 | M4a-03 modifiers | C03/C04 content, C08 Barracks upkeep and U02 naval movement consume ordered bound operands; custom arithmetic, live facts, failure prefixes, AI consumers, loaded owner rounds/save/load/replay and native upkeep display are verified | Data-only modifier scope qualified; hook variants and workload measurements remain in M4a-04 |
-| M4a-04 pure Lua | Primitive runtime isolation/resource checks; explicit provider binding reaches W04/C03/C04 and actual generated/loaded owners with exact save/replay and source/provider mismatch rejection | Final resource-model selection, owner/observation failure qualification and measured baseline/data/Lua game workloads with selected resource budgets |
+| M4a-04 pure Lua | Primitive runtime isolation/resource checks; explicit provider binding reaches W04/C03/C04 and actual generated/loaded owners with exact save/replay and source/provider mismatch rejection | Final resource-model selection and measured baseline/data/Lua game workloads with selected resource budgets |
 
 The content API is documented in [rule-behaviors-format](content/rule-behaviors-format.md).
 Desktop selection captures custom definitions and explicit hook providers; final qualification remains open. No custom
@@ -461,3 +461,55 @@ remain open. Final failure qualification must preserve hook/site diagnostics
 through command handling, handle pure observation failures safely, and prove the
 owner's continuation status without rerunning already-committed mechanics.
 Desktop wiring and these successful-path checks do not close those gates.
+
+
+## M4a-04 hook failures through commands and observations
+
+Command admission and continuation handling now retain the hook ID, site and
+sanitized failure code. A failed hook never substitutes a default operand.
+Pure observation failures clear stale panel observations and disable affected
+choices while retaining safe diagnostics. The desktop closes a failed city
+calculation and requires an explicit user action to retry it; its normal report
+refresh loop no longer issues another mutating preparation automatically.
+
+The new shared owner-failure group exercises admission rejection, repeated pure
+terrain-query failures without world/RNG changes, and an actual rejected terrain
+operation. A confirmed Library sale then fails in its later city calculation:
+the Library removal, treasury increase and committed transaction sound remain.
+That command leaves the owner usable under its normal failure contract. A later
+turn failure stops the owner without another queued advance; replay reproduces
+both failures, the stopped snapshot and RNG. A failing naval status query clears
+stale panel values and a subsequent valid refresh recovers. The optional suite
+executes these cases with the real Lua compiler, not just the Lua-free double.
+
+Required root/Automation/Desktop.Automation formatting and verification pass.
+All three Release builds pass without warnings/errors. Native xUnit passes
+2,153 tests with the two existing platform/audio skips. The foundation receipt
+`build/test-results/m4a-hook-failure-foundation.json` passes 2,117 groups and binds
+1,061 compiled inputs. Coverage accounts for all groups; the eight identity and
+three coverage-validator tests pass.
+
+The native and WASM receipts `m4a-hook-failure-native-lua.json` and
+`m4a-hook-failure-browser-lua.json` pass all 31 shared task/resource/hook groups,
+bind 1,083/1,085 compiled inputs, and have matching production-task outcomes.
+The desktop worker heap/framing tests also pass. These shared browser tests are
+maintenance evidence; browser product qualification remains deferred.
+
+The isolated native receipts `m4a-hook-failure-query-desktop.json` (three checks)
+and `m4a-hook-failure-city-desktop.json` (two checks) verify safe diagnostics,
+disabled terrain choices, command failure prefixes and absence of automatic
+retries. The city check performs the actual confirmation through the UI and
+observes the Library becoming eligible for production again. Both screenshots
+were inspected. Initial driver attempts exposed a collapsed-menu assumption and
+an authored fixture missing Writing; the corrected fixture and driver pass.
+
+Successful-path regressions also pass: `m4a-hook-failure-classic-desktop.json`
+has nine checks with two rounds and exact recorded replay; its classic save still
+has digest `a2051ba957edc8383c9a462494ca9bcb1d895d556abae780e588ca4e51654ec4`.
+`m4a-hook-failure-terrain-desktop.json` passes twelve checks covering manual Lua
+terrain menus/commands and queued work over four rounds. Each desktop receipt
+verifies 847 compiled inputs.
+
+Resource-model selection, adversarial resource qualification and measured
+classic/data/Lua full-turn, AI and UI-query workloads remain open. This increment
+closes the command/observation failure join, not the M4a milestone.

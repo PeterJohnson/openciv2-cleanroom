@@ -31,6 +31,13 @@ if (args is ["--desktop-spaceship", string shipSource, string shipOutput, string
     return 0;
 }
 
+if (args is ["--desktop-hook-failures", string hookSource, string hookOutput])
+{
+    using var output = new FileStream(hookOutput, FileMode.CreateNew);
+    output.Write(FoundationSuite.DesktopHookFailureGame(File.ReadAllBytes(hookSource)));
+    return 0;
+}
+
 if (args is ["--desktop-modifiers", string modifierSource, string modifierOutput])
 {
     using var output = new FileStream(modifierOutput, FileMode.CreateNew);
