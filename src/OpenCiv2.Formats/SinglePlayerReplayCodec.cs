@@ -6,7 +6,7 @@ using OpenCiv2.IO;
 
 namespace OpenCiv2.Formats;
 
-/// <summary>Native full-session replay formats 1/2/3. Hashes detect damage and bind inputs;
+/// <summary>Native full-session replay formats 1/2/3/4. Hashes detect damage and bind inputs;
 /// they do not authenticate a recording or grant access to files, controllers or commands.</summary>
 public static class SinglePlayerReplayCodec
 {
@@ -31,12 +31,13 @@ public static class SinglePlayerReplayCodec
         }
 
         bool runs = document.Tape.Frames.Any(frame => frame.Input is SinglePlayerReplayInput.AdvanceRun);
-        bool views = runs || document.Tape.Frames.Any(frame => frame.View is not null);
+        bool rules = document.Tape.RulesSha256 is not null;
+        bool views = rules || runs || document.Tape.Frames.Any(frame => frame.View is not null);
         var tape = new Writer(MaximumTapeBytes);
         WriteTape(tape, document.Tape, views);
         var output = new Writer(MaximumBytes);
         output.Raw(Magic);
-        output.U32(runs ? 3u : views ? 2u : 1u);
+        output.U32(rules ? 4u : runs ? 3u : views ? 2u : 1u);
         output.I32(manifest.Length);
         output.Raw(manifest);
         output.Raw(tape.Bytes());
@@ -67,7 +68,7 @@ public static class SinglePlayerReplayCodec
         var reader = new Reader(payload);
         bool magic = reader.Raw(8).SequenceEqual(Magic);
         uint version = reader.U32();
-        if (!magic || version is not (1 or 2 or 3))
+        if (!magic || version is not (1 or 2 or 3 or 4))
         {
             throw new ArgumentException("Unsupported full-session replay format.");
         }
@@ -88,7 +89,7 @@ public static class SinglePlayerReplayCodec
             throw new ArgumentException("Replay tape exceeds limit.");
         }
 
-        var tape = ReadTape(ref reader, version >= 2, version >= 3);
+        var tape = ReadTape(ref reader, version >= 2, version >= 3, version >= 4);
         reader.End();
         if (tape.InitializationSha256 != Convert.ToHexStringLower(SHA256.HashData(manifest)))
         {
@@ -179,6 +180,8 @@ public static class SinglePlayerReplayCodec
     {
         writer.Hash(tape.InitializationSha256);
         writer.Hash(tape.ScriptSha256);
+        if (tape.RulesSha256 is { } rules)
+        { writer.Hash(rules); }
         WriteBoundary(writer, tape.Initial);
         writer.Count(tape.Frames.Count, MaximumFrames);
         var budget = new FrameBudget();
@@ -243,9 +246,10 @@ public static class SinglePlayerReplayCodec
         }
     }
 
-    private static SinglePlayerReplayTape ReadTape(ref Reader reader, bool views, bool runs)
+    private static SinglePlayerReplayTape ReadTape(ref Reader reader, bool views, bool runs, bool rules)
     {
         string initialization = reader.Hash(), script = reader.Hash();
+        string? ruleIdentity = rules ? reader.Hash() : null;
         var initial = ReadBoundary(ref reader);
         int count = reader.Count(MaximumFrames);
         // Each frame contains at least its one-byte discriminant and 148-byte boundary.
@@ -296,7 +300,7 @@ public static class SinglePlayerReplayCodec
             budget.Spend(input);
             frames[i] = new(input, ReadBoundary(ref reader)) { View = view };
         }
-        return new(initialization, script, initial, new(frames));
+        return new(initialization, script, initial, new(frames)) { RulesSha256 = ruleIdentity };
     }
 
     /// <summary>Version 3 advance-run hash chain. Each link includes the previous digest

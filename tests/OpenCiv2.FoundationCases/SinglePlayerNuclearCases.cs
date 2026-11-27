@@ -46,7 +46,7 @@ public static partial class FoundationSuite
         fixture.Bytes = DesktopNuclearGame(fixture.Bytes, defended, intercept);
         var input = fixture.Source.Entry.Input; var units = input.Definitions.Units.ToArray();
         units[UnitTypeIds.NuclearMissile] = units[UnitTypeIds.Warriors] with
-        { Role = RuleRole.Attack, Domain = RuleDomain.Air, Attack = 99, Defense = 0, Movement = 48, Range = 1, HitPoints = 10, Firepower = 1 };
+        { Identity = units[UnitTypeIds.NuclearMissile].Identity, Role = RuleRole.Attack, Domain = RuleDomain.Air, Attack = 99, Defense = 0, Movement = 48, Range = 1, HitPoints = 10, Firepower = 1 };
         fixture.Source.Entry.Input = input with
         {
             Definitions = input.Definitions with { Units = new(units) },

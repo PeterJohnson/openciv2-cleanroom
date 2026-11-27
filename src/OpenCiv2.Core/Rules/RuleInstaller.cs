@@ -51,6 +51,7 @@ public sealed class RuleInstaller
 
     public void Load(bool replaceLeaderData)
     {
+        retained.Definitions.Behaviors = input.Definitions.Behaviors;
         Cosmic();
         Advances();
         Improvements();

@@ -786,10 +786,12 @@ serialization or durable task checkpoint.
 Desktop owners enable compact cooperative advances. `SinglePlayerReplayRecorder`
 retains one bounded run for adjacent advances with equal pre-input views, using
 `SinglePlayerReplayCodec.AdvanceAudit` to chain every original receipt and boundary.
-The version 3 codec bounds both retained frames and expanded execution; the replay
-runner restores views and drains updates on every actual advance. Versions 1/2 keep
-their uncompressed execution. This reduces retained data without omitting inputs
-or intermediate execution audits.
+The codec bounds both retained frames and expanded execution; the replay runner
+restores views and drains updates on every actual advance. Current owners write
+version 4, adding the selected/installed rule fingerprint before the initial
+boundary. Missing or mismatched rule identity rejects before replay attachment;
+historical versions 1–3 remain available for codec inspection. Compression retains
+all inputs and intermediate execution audits.
 
 The optional launcher can record local inputs as a separate replay journal.
 `LocalReplayRecorder` observes the existing command and file boundaries.
@@ -1982,6 +1984,9 @@ an explicit v2 behavior descriptor; nonempty hook lists currently fail. The
 Contracts rejection model contains no hidden observed values. The data and its
 six-specification provenance ledger are checked by `tools/check_rule_behaviors.py`.
 
-This foundation is not yet installed through ordinary generated/loaded sessions,
-mechanic/AI callers or save/replay metadata. Follow [the M4a work record](m4a-desktop.md)
-for those required joins and the pure Lua pilot.
+`SinglePlayerRules` binds the selected bundle before actual generated/loaded rule
+installation. Each owner publishes an immutable `GameRuleIdentity`; the format-4
+replay tape pins its canonical fingerprint and rejects a missing/mismatched
+selection before execution. Candidate failures preserve the previous owner.
+Desktop selection/capture, ordinary save continuation metadata, mechanic/AI callers
+and the pure Lua pilot remain required; follow [the M4a work record](m4a-desktop.md).

@@ -131,6 +131,7 @@ public sealed record OrderRule
 }
 public sealed record RuleDefinitions
 {
+    public BoundRuleBehaviors? Behaviors { get; init; }
     public CosmicRules Cosmic { get; init; } = new();
     public OwnedList<AdvanceRule> Advances { get; init; } = new(
         Enumerable.Range(0, RuleLimits.Advances).Select(_ => new AdvanceRule()));
@@ -161,6 +162,7 @@ public sealed record RuleInput
 /// <summary>Mutable engine tables. Snapshot copies sequence storage for published observations.</summary>
 public sealed class RuleTables
 {
+    public BoundRuleBehaviors? Behaviors { get; set; }
     public CosmicRules Cosmic { get; set; } = new();
     public AdvanceRule[] Advances { get; } = Enumerable.Range(0, RuleLimits.Advances).Select(_ => new AdvanceRule()).ToArray();
     public ushort EnabledAdvanceCount { get; set; }
@@ -178,6 +180,7 @@ public sealed class RuleTables
 
     public RuleDefinitions Snapshot() => new()
     {
+        Behaviors = Behaviors,
         Cosmic = Cosmic,
         Advances = new(Advances),
         EnabledAdvanceCount = EnabledAdvanceCount,

@@ -4,6 +4,7 @@ using OpenCiv2.Contracts;
 using OpenCiv2.Core;
 using OpenCiv2.Core.State;
 using OpenCiv2.Core.Units;
+using OpenCiv2.Formats.Content;
 using OpenCiv2.IO;
 
 namespace OpenCiv2.Session;
@@ -17,7 +18,10 @@ public sealed record GeneratedSinglePlayerServices(WorldEntryServices Setup, Gam
     Func<SessionRuntime, StartingPositions, SinglePlayerGameplayContent> LoadGameplay,
     MovementDispatchInputs Movement, IBarbarianRansomText Ransom,
     Func<SessionRuntime, Func<OperationContext>, Func<int, ParticipantId>, Func<SinglePlayerGameplay>, SinglePlayerSessionPresentation> Present,
-    HallOfFame Hall, LocalAutosaveTarget Autosave);
+    HallOfFame Hall, LocalAutosaveTarget Autosave)
+{
+    public GameplayBundle Bundle { get; init; } = GameplayContent.Builtin;
+}
 
 /// <summary>Owns one local game, its full service graph and its human seat.
 /// UI, console and automation receive player bindings rather than mutable world access.
@@ -31,6 +35,7 @@ public sealed partial class SinglePlayerGame : IDisposable
     private readonly ParticipantId participant;
     private bool disposed, ownerWorkStarted;
     public IPlayerClient Player { get; }
+    public GameRuleIdentity RuleIdentity { get; }
     public bool Busy { get { CheckAlive(); return runtime.HasPendingCommands; } }
     public bool Ready { get { CheckAlive(); return session.Initialized; } }
     public bool Stopped { get { CheckAlive(); return session.Stopped; } }
@@ -39,8 +44,9 @@ public sealed partial class SinglePlayerGame : IDisposable
     public PreferenceSnapshot Preferences { get { CheckAlive(); return PreferenceFiles.Capture(runtime.Process); } }
 
     private SinglePlayerGame(SessionRuntime runtime, SinglePlayerSession session, ClassicFileState files,
-        ParticipantId participant, IPlayerClient player)
+        ParticipantId participant, IPlayerClient player, GameplayBundle bundle)
     {
+        RuleIdentity = GameRuleIdentityContent.Create(bundle, runtime.Process.Rules.Definitions);
         this.runtime = runtime;
         this.session = session;
         this.files = files;
@@ -77,6 +83,7 @@ public sealed partial class SinglePlayerGame : IDisposable
         if (services.Setup.GenerateWorld is not null || services.Setup.Initialize is not null || services.Setup.Accelerate is not null)
         { throw new ArgumentException("Generated play constructs its actual gameplay children", nameof(services)); }
         ArgumentNullException.ThrowIfNull(services.Values);
+        SinglePlayerRules.Validate(services.Bundle, services.Values);
         ArgumentNullException.ThrowIfNull(services.LoadGameplay);
         ArgumentNullException.ThrowIfNull(services.Movement);
         ArgumentNullException.ThrowIfNull(services.Ransom);
@@ -99,7 +106,8 @@ public sealed partial class SinglePlayerGame : IDisposable
             var files = new ClassicFileState();
             files.Text.Home = files.Text.Working = files.Text.Search = services.Autosave.Directory;
             var random = new GameplayRandom(seeds.Gameplay, call);
-            if (!ClassicWorldEntry.Enter(runtime, files, random, call + "/setup", choice, services.Values.Calendar, services.Setup))
+            var selectedSetup = services.Setup with { LoadContent = () => SinglePlayerRules.Bind(services.Bundle, services.Setup.LoadContent()) };
+            if (!ClassicWorldEntry.Enter(runtime, files, random, call + "/setup", choice, services.Values.Calendar, selectedSetup))
             { runtime.Dispose(); return null; }
             int human = runtime.World.Multiplayer.LocalHuman;
             if (human is < 1 or >= EntityLimits.Civilizations || runtime.World.Globals.HumanPlayers != CivilizationSet.Only(human))
@@ -124,7 +132,7 @@ public sealed partial class SinglePlayerGame : IDisposable
                 process.OrdinaryPreferences.AcceleratedStart, call + "/play");
             participant = runtime.AddParticipant(new((byte)human));
             var player = runtime.Bind(participant.Value, ControllerKind.Frontend);
-            return new(runtime, session, files, participant.Value, player);
+            return new(runtime, session, files, participant.Value, player, services.Bundle);
         }
         catch
         {

@@ -9,7 +9,7 @@ No milestone exit gate is satisfied merely by defining types or passing leaf tes
 
 | Slice | Current evidence | Required work still open |
 | --- | --- | --- |
-| M4a-01 definitions/binding | Complete classic behavior data, finite typed sites, strict explicit version-2 loading, version-1 classic mapping, resolved references, ordered evaluator, rejection values, source/hash ledger and admission cases | Actual generated/loaded selection, failed-install/fresh-session isolation, save/sidecar/replay metadata and explicit hook descriptors/provider identity |
+| M4a-01 definitions/binding | Complete classic behavior data, strict explicit version-2 loading, version-1 classic mapping, resolved references, ordered evaluator, rejection values, source/hash ledger; generated/loaded owner binding and effective rule identity in replay version 4 | Desktop selection UI/capture, ordinary save continuation metadata, explicit hook descriptors/provider identity and full continuation qualification |
 | M4a-02 requirements | Data records preserve W04 and C06 policy distinctions; evaluator exercises live facts and short-circuit reads | Migrate player/menu, direct/queued completion and corresponding AI consumers; configured messages and notices; real custom caller integrations |
 | M4a-03 modifiers | Named operands cover the declared building-content, upkeep and naval families; direct/installed/disabled-walk references remain distinct | Migrate significant reads/writes/arithmetic in each city/unit/AI owner and test custom full turns and failure prefixes |
 | M4a-04 pure Lua | No executable hooks admitted yet; reached custom hooks must never silently fall back | Predicate/numeric pilot, owned inputs, stateless isolation, deterministic errors/replay, measured baseline/data/Lua workloads and selected resource budgets; adapter qualification |
@@ -40,3 +40,41 @@ tests pass. Coverage accounts for 245 families and all 2,086 shared groups.
 
 These results qualify content admission and the pure evaluator foundation only.
 They do not qualify custom gameplay callers, save/load/replay or Lua hooks.
+
+## Ordinary owner binding and replay identity
+
+Generated and loaded owners now bind the explicit bundle before installed rule
+tables reach gameplay. The selected semantic gameplay/behavior hashes, resolved
+bindings and normalized installed tables form an immutable `GameRuleIdentity`.
+The replay codec writes version 4 and the runner rejects missing/mismatched rule
+identity before attaching a recorder or executing inputs. Historical versions
+1–3 remain decodable for inspection. Custom scenario selection rejects before
+scenario effects; M5 owns that extension scope.
+
+Shared cases exercise native semantic IDs through actual F05/F06 owners, failed
+candidate isolation, a fresh classic game after a custom selection, custom
+two-round replay, rule/binding mismatches and versioned codec admission. The
+conquest/nuclear authored fixtures now preserve each target unit's identity when
+copying another unit's combat values; strict binding no longer tolerates their
+accidental duplicate identities.
+
+Root and optional desktop builds pass with zero warnings/errors; root and desktop
+formatting/verification pass. `build/test-results/m4a-owner-native.json` passes
+2,090 groups and verifies 1,044 compiled inputs (SHA-256
+`ed546137505f4548e4ea6584ad15e4dd97400a24f76fbc81e14b956b74cddef8`).
+xUnit passes 2,125 tests with the two existing platform/audio skips. The coverage
+validator accounts for all groups; behavior provenance and the eight identity/
+three coverage-validator tests pass.
+
+The isolated desktop receipt `build/test-results/m4a-owner-desktop.json` passes
+eight checks across two generated human/AI rounds. Recorded version-4 replay
+produces identical classic save bytes (SHA-256
+`a2051ba957edc8383c9a462494ca9bcb1d895d556abae780e588ca4e51654ec4`),
+and `tests/desktop_replay.py --require-runs` passes 20 launcher rejection/output
+checks. An initial wrapper invocation included an unsupported `--` separator and
+did not launch the game; the corrected isolated invocation produced this receipt.
+
+This increment qualifies owner binding and replay rejection, not a custom desktop
+launch or resumable custom save. Ordinary save metadata/capture, desktop selection,
+mechanic/AI migration and hooks remain open. Existing classic save bytes are
+unchanged; no custom continuation claim is made for an unmarked classic export.

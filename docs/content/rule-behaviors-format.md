@@ -56,8 +56,10 @@ keys, normalized integral tokens, preserved arrays and no root extensions. The
 version-2 effective-value envelope retains the six component values, changes its
 format to `openciv2-gameplay-values/2`, and includes `behaviors` as that fingerprint.
 Version 1 retains its existing six-component digest and publishes the explicit
-classic `BehaviorSha256` separately. Continuation metadata must bind both values;
-that session/save/replay integration remains required, not implied by the loader.
+classic `BehaviorSha256` separately. Ordinary owners bind before rule installation
+and publish both values in `GameRuleIdentity`, together with resolved-binding and
+normalized installed-table fingerprints. Replay format 4 pins the complete identity.
+Desktop selection/capture and custom save continuation metadata remain required.
 Classic mode requires both trusted baselines. Custom mode remains explicit even
 when its values happen to match classic defaults.
 

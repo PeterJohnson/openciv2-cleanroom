@@ -32,7 +32,11 @@ public sealed record SinglePlayerReplayFrame(SinglePlayerReplayInput Input, Sing
     public SinglePlayerReplayView? View { get; init; }
 }
 public sealed record SinglePlayerReplayTape(string InitializationSha256, string ScriptSha256,
-    SinglePlayerReplayBoundary Initial, OwnedList<SinglePlayerReplayFrame> Frames);
+    SinglePlayerReplayBoundary Initial, OwnedList<SinglePlayerReplayFrame> Frames)
+{
+    /// <summary>Version 4 effective rule identity; absent only in historical formats 1–3.</summary>
+    public string? RulesSha256 { get; init; }
+}
 
 /// <summary>Opaque resource identity. A codec never opens this name as a path.</summary>
 public sealed record ReplayFileIdentity(string Name, long Length, string Sha256);

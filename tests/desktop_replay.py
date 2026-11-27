@@ -38,11 +38,11 @@ def string(value):
 
 
 def advance_runs(document):
-    """Locate run fields in a valid version 3 fixture using the declared wire layout."""
+    """Locate run fields in a valid version 3/4 fixture using the declared wire layout."""
     version, = struct.unpack_from('<I', document, 8)
-    if version != 3: return []
+    if version not in (3, 4): return []
     manifest_size, = struct.unpack_from('<i', document, 12)
-    position = 16 + manifest_size + 64 + 148
+    position = 16 + manifest_size + 64 + (32 if version >= 4 else 0) + 148
     def take(count):
         nonlocal position
         start = position; position += count
@@ -139,7 +139,7 @@ def main():
     parser.add_argument('capsule', type=Path)
     parser.add_argument('--scenario-save', type=Path, help='Authored scenario fixture to verify unsupported-input rejection')
     parser.add_argument('--require-pattern-clock', action='store_true', help='Require a captured premade pattern clock step')
-    parser.add_argument('--require-runs', action='store_true', help='Require compact version 3 advance runs')
+    parser.add_argument('--require-runs', action='store_true', help='Require compact advance runs')
     args = parser.parse_args()
     encoded = args.capsule.read_bytes()
     assert encoded[:8] == b'OC2CAPS1' and hashlib.sha256(encoded[:-32]).digest() == encoded[-32:]

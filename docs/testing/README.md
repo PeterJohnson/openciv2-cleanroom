@@ -166,7 +166,7 @@ python3 tests/complete_game_evidence.py build/test-results/full-game.json \
 
 The mutation tests stub the structural-validation subprocess to avoid repeatedly
 validating hundreds of unchanged files; they do not replace the actual CLI run.
-Desktop recordings use version 3 compact advance runs. Each run retains an ordered
+Desktop recordings use version 4 with effective rule identity and compact advance runs. Each run retains an ordered
 digest of every original advance receipt and boundary; changed views or other inputs
 end it. The capsule rejection driver accepts `--require-runs` to require this format
 and check invalid/changed run counts and audit hashes through the actual launcher.

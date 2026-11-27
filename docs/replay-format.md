@@ -1,4 +1,4 @@
-# Full-session replay files, versions 1–3
+# Full-session replay files, versions 1–4
 
 `SinglePlayerReplayCodec` stores one generated/loaded owner's input journal and
 an initialization manifest. This is a native project format, separate from the
@@ -30,7 +30,7 @@ i32 count followed by its ordered elements. Negative lengths/counts are invalid.
 The envelope consists of:
 
 1. Eight ASCII bytes `OC2REPLY`.
-2. u32 version, 1, 2 or 3.
+2. u32 version, 1, 2, 3 or 4.
 3. i32 manifest byte length, followed by the manifest bytes.
 4. Tape bytes.
 5. SHA-256 of all preceding bytes, including magic, version and manifest length.
@@ -83,6 +83,20 @@ stale selections and exact coordinates; it grants no city authority. The encoder
 uses version 2 when any frame has view metadata and otherwise retains version 1.
 Version 3 uses the same optional-view prefix and adds compact advance runs below;
 the encoder selects it whenever a run is present.
+Version 4 adds one effective-rule hash immediately after the script hash and uses
+the version-3 frame encoding, including optional views and advance runs. Current
+generated/loaded owners always capture version 4. The hash covers the versioned
+`GameRuleIdentity`: target, selected bundle ID/revision/mode, semantic gameplay and
+behavior hashes, resolved binding hash and normalized installed-rule hash. These
+identities use canonical JSON envelopes in `GameRuleIdentityContent`; ordered
+arrays, IDs and installed rule names remain significant. Hashing does not execute
+conditions or hooks and does not draw RNG values. Hook identity is not yet admitted.
+
+The current owner rejects a missing or mismatched effective-rule hash before
+attaching a recorder or replaying any input. Historical versions 1–3 remain
+decodable/re-encodable for inspection; their missing rule identity is not inferred
+from nearby files or silently upgraded for execution. Exact source resources and
+engine identity remain the initialization profile's separate responsibility.
 A boundary has this fixed 148-byte layout:
 
 | Field | Encoding |
@@ -121,7 +135,7 @@ Inputs begin with one u8 discriminant:
 | 2 | Revoke | controller id |
 | 3 | Save | path text, save status, optional(attempted-output hash) |
 | 4 | Stop | none |
-| 5 | Advance run (version 3 only) | positive i32 count, audit hash |
+| 5 | Advance run (versions 3–4) | positive i32 count, audit hash |
 
 A controller is required for submit/reply/text reply/cancel and absent for
 advance/timeout/retire. Save status is u8: 0 Success, 1 Output. Attempted-output

@@ -2,6 +2,7 @@ using System.Text;
 using OpenCiv2.Base;
 using OpenCiv2.Contracts;
 using OpenCiv2.Formats;
+using OpenCiv2.Formats.Content;
 
 namespace OpenCiv2.Session;
 
@@ -56,7 +57,8 @@ public sealed class SinglePlayerReplayRecorder
             throw new InvalidOperationException("Replay capture requires a settled, unchanged execution boundary.");
         }
 
-        return new(initialization, script, Initial, new(frames));
+        return new(initialization, script, Initial, new(frames))
+        { RulesSha256 = GameRuleIdentityContent.Fingerprint(game.RuleIdentity) };
     }
 
     internal void Invalidate() { invalid = true; failure = "A recorded operation failed."; }

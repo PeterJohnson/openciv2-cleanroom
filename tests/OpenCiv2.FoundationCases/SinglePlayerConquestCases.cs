@@ -108,7 +108,7 @@ public static partial class FoundationSuite
         fixture.Bytes = DesktopConquestGame(fixture.Bytes, defended);
         var input = fixture.Source.Entry.Input; var units = input.Definitions.Units.ToArray();
         units[UnitTypeIds.Armor] = units[UnitTypeIds.Warriors] with
-        { Role = RuleRole.Attack, Attack = 20, Defense = 10, Movement = 9, HitPoints = 30, Firepower = 3 };
+        { Identity = units[UnitTypeIds.Armor].Identity, Role = RuleRole.Attack, Attack = 20, Defense = 10, Movement = 9, HitPoints = 30, Firepower = 3 };
         fixture.Source.Entry.Input = input with
         {
             Definitions = input.Definitions with { Units = new(units) },

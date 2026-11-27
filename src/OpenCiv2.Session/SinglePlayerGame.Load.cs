@@ -4,6 +4,7 @@ using OpenCiv2.Contracts;
 using OpenCiv2.Core;
 using OpenCiv2.Core.State;
 using OpenCiv2.Core.Units;
+using OpenCiv2.Formats.Content;
 
 namespace OpenCiv2.Session;
 
@@ -15,7 +16,10 @@ public sealed record LoadedSinglePlayerServices(string HomeDirectory,
     GameplayValues Values, Func<SessionRuntime, ClassicFileState, SinglePlayerGameplayContent> LoadGameplay,
     MovementDispatchInputs Movement, IBarbarianRansomText Ransom,
     Func<SessionRuntime, Func<OperationContext>, Func<int, ParticipantId>, Func<SinglePlayerGameplay>, SinglePlayerSessionPresentation> Present,
-    IPreferenceWriter Preferences, HallOfFame Hall, LocalAutosaveTarget Autosave);
+    IPreferenceWriter Preferences, HallOfFame Hall, LocalAutosaveTarget Autosave)
+{
+    public GameplayBundle Bundle { get; init; } = GameplayContent.Builtin;
+}
 
 public sealed partial class SinglePlayerGame
 {
@@ -29,6 +33,7 @@ public sealed partial class SinglePlayerGame
         PreferenceSnapshot preferences, string path, LoadedSinglePlayerServices services, string call = "loaded-single-player")
     {
         ArgumentNullException.ThrowIfNull(services);
+        SinglePlayerRules.Validate(services.Bundle, services.Values);
         ArgumentException.ThrowIfNullOrEmpty(path);
         ArgumentException.ThrowIfNullOrEmpty(call);
         ArgumentException.ThrowIfNullOrEmpty(services.HomeDirectory);
@@ -45,11 +50,15 @@ public sealed partial class SinglePlayerGame
             var presentationRandom = new PresentationRandom(seeds.PresentationContent, call);
             runtime.BeginClientSession(random, presentationRandom);
             var input = services.Input(runtime, files);
+            var selectedInput = input.Input;
+            input = input with { Input = selectedInput with { LoadContent = () => SinglePlayerRules.Bind(services.Bundle, selectedInput.LoadContent()) } };
             input.Validate(selected: true, showTitle: false, retained: true);
             path = ClassicLoadDialog.SelectPath(runtime, path, input, call + "/selection");
             var status = ClassicGameFiles.Load(runtime, files, path, input.Input, call + "/read");
             if (status != CoreLoadStatus.Success)
             { runtime.Dispose(); return (status, null); }
+            if (services.Bundle.CustomMode && runtime.World.Globals.Status.HasScenario)
+            { throw new NotSupportedException("Custom rule behavior selection currently requires an ordinary game"); }
             int human = runtime.World.Multiplayer.LocalHuman;
             if (runtime.World.Globals.Multiplayer != GameMode.SinglePlayer || human is < 1 or >= EntityLimits.Civilizations
                 || runtime.World.Globals.HumanPlayers.Except(CivilizationSet.Only(human)).Count != 0)
@@ -81,7 +90,7 @@ public sealed partial class SinglePlayerGame
                 });
             participant = runtime.AddParticipant(new((byte)human));
             var player = runtime.Bind(participant.Value, ControllerKind.Frontend);
-            return (status, new(runtime, session, files, participant.Value, player));
+            return (status, new(runtime, session, files, participant.Value, player, services.Bundle));
         }
         catch
         {

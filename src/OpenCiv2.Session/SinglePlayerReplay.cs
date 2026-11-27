@@ -1,6 +1,7 @@
 using OpenCiv2.Base;
 using OpenCiv2.Contracts;
 using OpenCiv2.Formats;
+using OpenCiv2.Formats.Content;
 using OpenCiv2.IO;
 
 namespace OpenCiv2.Session;
@@ -28,6 +29,11 @@ public static class SinglePlayerReplay
         if (tape.InitializationSha256 != initializationSha256)
         {
             throw new InvalidDataException("Replay initialization identity does not match.");
+        }
+
+        if (tape.RulesSha256 != GameRuleIdentityContent.Fingerprint(game.RuleIdentity))
+        {
+            throw new InvalidDataException("Replay effective rule identity is missing or does not match.");
         }
 
         bool hasView = tape.Frames.Any(frame => frame.View is not null);
