@@ -8056,6 +8056,26 @@
         "S02.native-event-state-owned",
         "S02.native-world-container-consumers"
       ]
+    },
+    {
+      "id": "scenario-command-state",
+      "status": "partial",
+      "contract": "M5 explicit scenario authority and command continuation; authored private-dialog API 1",
+      "publicSurface": "SessionRuntime.CaptureScenarioCommands/RestoreScenarioCommands; owned ScenarioCommandState and explicit ScenarioAuthorization",
+      "review": "Trusted in-memory command/lease restoration over a separately restored world. Pending Begin, private prompts, accepted choices, timeout/default/cancel, revoked leases, submission cursors, completed effects, independent authorization, remaining deadline rebasing and failure before publication. Full owner/file/task and player delivery restoration remain open; save guards remain enabled.",
+      "sources": [
+        "src/OpenCiv2.Session/ScenarioClient.cs",
+        "src/OpenCiv2.Session/ScenarioCommandState.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.FoundationCases/ScenarioCommandStateCases.cs"
+      ],
+      "sharedGroups": [
+        "S02.scenario-command-state-admission",
+        "S02.scenario-command-state-deadlines",
+        "S02.scenario-command-state-decisions",
+        "S02.scenario-command-state-revocation"
+      ]
     }
   ]
 }

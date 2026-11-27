@@ -169,8 +169,7 @@ public sealed partial class SessionRuntime
                 }
                 catch (ArgumentException error) { return EmptyUpdate(id, code: error.Message); }
             }
-            var definition = new CommandDefinition(descriptor, (_, _, _) => throw new InvalidOperationException("Scenario dispatch has no player admission"),
-                _ => new ScenarioOperation(lease, request, dialog, recipient, clock));
+            var definition = ScenarioDefinition(lease, request, dialog, recipient, clock);
             var update = EmptyUpdate(id, CommandStatus.Pending);
             state.Commands.Add(id.Command.Value, new(null, request, definition, update) { Scenario = lease });
             state.Ready.Enqueue(new(id.Command, new()));
@@ -197,10 +196,16 @@ public sealed partial class SessionRuntime
         }
     }
 
+    private static CommandDefinition ScenarioDefinition(ScenarioLease lease, CommandRequest request, PlayerDialog? dialog,
+        ParticipantId? recipient, IPlatformClock clock) => new(ScenarioDescriptors.Single(d => d.Name == request.Name),
+            (_, _, _) => throw new InvalidOperationException("Scenario dispatch has no player admission"),
+            _ => new ScenarioOperation(lease, request, dialog, recipient, clock));
+
     private sealed class ScenarioOperation(ScenarioLease lease, CommandRequest request, PlayerDialog? dialog,
-        ParticipantId? recipient, IPlatformClock clock) : IContinuation
+        ParticipantId? recipient, IPlatformClock clock, bool restoreDialog = false) : IContinuation
     {
-        private IContinuation? child;
+        private IContinuation? child = restoreDialog ? new AuthoredDialogOperation(dialog!, clock, null, recipient) : null;
+        public bool DialogStarted => child is not null;
         public OperationStep Resume(OperationContext context, OperationInput input)
         {
             if (input.Kind == OperationInputKind.Begin)

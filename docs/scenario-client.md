@@ -82,6 +82,23 @@ that historical guard. Native owners without activation retain their existing
 quiescent capsule behavior. The old local checkpoint profile also rejects capture
 after authority activation. Native replay remains unavailable.
 
+The trusted Session host now has an in-memory `ScenarioCommandState` component.
+It captures scenario leases (including inactive owners of retained work), exact
+command/interaction IDs, submission cursors, terminal results/effects and the
+ordered ready queue. Restoring requires an unused candidate with the same runtime,
+session and participant identities plus independent approval of the saved grants.
+It does not execute commands or restart dialogs. Accepted replies, timeouts and
+cancellations remain withdrawn and queued; revoked issuers stay revoked. Only
+still-pending prompts are published to their recipients. A pending deadline keeps
+its remaining monotonic duration at capture, rebased onto the new host clock;
+time spent outside the running owner does not consume that duration. An already
+expired deadline remains due, and an accepted timeout is not queued again.
+
+This snapshot does not contain the world, RNG, round state, player delivery queues,
+content or script task metadata and has no file encoding yet. It must be joined
+to those inputs in a separately staged complete owner before desktop save/resume
+can use it. It does not relax the existing save guards.
+
 An explicit classic export is a recovery operation subject to classic data
 representability; it is not a resumed scenario task. Durable data, accepted-command
 reconciliation, semantic event subscriptions, more owning

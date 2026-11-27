@@ -1,0 +1,167 @@
+using System.Globalization;
+using OpenCiv2.Base;
+using OpenCiv2.Contracts;
+
+namespace OpenCiv2.Session;
+
+/// <summary>Explicit trusted-host approval for restoring a saved scenario identity and its exact grants.
+/// This is not a player capability and does not itself activate a lease.</summary>
+public sealed record ScenarioAuthorization(ScenarioIdentity Identity, ScenarioGrant Grant);
+
+/// <summary>Owned scenario authority, command results and queued decisions, without live continuations.
+/// This component is not a full save: the world, RNG, round, player task/delivery state and content
+/// must be restored separately. Only the runtime can construct it; no VM stack or callback is retained.</summary>
+public sealed class ScenarioCommandState
+{
+    internal sealed record Binding(ScenarioAuthorization Authorization, bool Active, ulong SubmissionCursor);
+    internal sealed record Command(ControllerId Controller, CommandRequest Request, CommandUpdate Update, bool DialogStarted);
+    internal readonly RuntimeId Runtime;
+    internal readonly SessionId Session;
+    internal readonly ulong NextSession, NextParticipant, NextController, NextCommand, NextInteraction, Revision, Clock;
+    internal readonly OwnedList<Participant> Participants;
+    internal readonly OwnedList<Binding> Bindings;
+    internal readonly OwnedList<Command> Commands;
+    internal readonly OwnedList<Work> Ready;
+    public OwnedList<ScenarioAuthorization> Authorizations { get; }
+
+    internal ScenarioCommandState(RuntimeState state, ulong clock)
+    {
+        Runtime = state.Identity;
+        Session = state.Session;
+        Clock = clock;
+        NextSession = state.NextSession;
+        NextParticipant = state.NextParticipant;
+        NextController = state.NextController;
+        NextCommand = state.NextCommand;
+        NextInteraction = state.NextInteraction;
+        Revision = state.Revision;
+        Participants = new(state.Participants.Values);
+        // Revocation removes the public binding, but accepted work and retained results still own
+        // its inactive lease. Include those owners without reactivating them.
+        Bindings = new(state.ScenarioLeases.Values.Concat(state.Commands.Values.Where(c => c.Scenario is not null).Select(c => c.Scenario!))
+            .DistinctBy(l => l.Identity.Controller).OrderBy(l => l.Identity.Controller.Value)
+            .Select(l => new Binding(new(l.Identity, l.Grant), l.Active, l.SubmissionCursor)));
+        Authorizations = new(Bindings.Select(b => b.Authorization));
+        Commands = new(state.Commands.Values.Where(c => c.Scenario is not null).Select(c => new Command(
+            c.Scenario!.Identity.Controller, c.Request, c.Update with { Committed = new(c.Effects) },
+            c.Continuation is not null)));
+        Ready = new(state.Ready);
+    }
+}
+
+public sealed partial class SessionRuntime
+{
+    private void ScenarioStateBoundary()
+    {
+        state.RequireActive();
+        // The round host keeps a storage pin for its lifetime. This component neither replaces
+        // that storage nor resumes the round; only active execution excludes a command boundary.
+        if (state.Advancing || state.Replay is not null || state.SingleReplay is not null
+            || state.Requests.Count != 0 || state.Replies.Count != 0 || state.Received.Count != 0
+            || state.Participants.Values.Any(p => p.Connection is not null)
+            || !state.World.Globals.Status.HasScenario || state.World.Globals.Multiplayer != GameMode.SinglePlayer)
+        { throw new InvalidOperationException("Scenario command state requires a local scenario owner between steps without peer work or replay"); }
+    }
+
+    /// <summary>Capture without pumping the command queue or expiring a deadline. Accepted choice,
+    /// timeout and cancellation inputs remain queued exactly once. Terminal player bookkeeping is
+    /// outside this component; active player operations must finish before capture.</summary>
+    public ScenarioCommandState CaptureScenarioCommands()
+    {
+        ScenarioStateBoundary();
+        if (!state.ScenarioAuthorityUsed || state.Commands.Values.Any(c => c.Scenario is null && !c.Update.Status.Terminal())
+            || state.Ready.Any(w => state.Commands[w.Command.Value].Scenario is null)
+            || state.Commands.Values.Any(c => c.Scenario is not null && (c.PlayerActor is not null || c.Executor is not null
+                || c.ReplyTo is not null || c.ResultApplication || c.Resolved.Count != 0
+                || c.Continuation is not null && c.Continuation is not ScenarioOperation { DialogStarted: true })))
+        { throw new InvalidOperationException("Scenario command state requires only supported scenario continuations"); }
+        state.Checkpointing = true;
+        try
+        { return new(state, dialogClock!.Milliseconds); }
+        finally { state.Checkpointing = false; }
+    }
+
+    /// <summary>Install into a separately staged, matching session with no command history or scenario
+    /// leases. The host must independently approve every saved identity and grant, including revoked
+    /// history. Returns only active clients; revoked leases remain revoked. No operation is executed.
+    /// Pending deadlines retain their remaining duration on the supplied clock. The caller installs the
+    /// complete candidate only after world, round, task and content restoration have also succeeded.</summary>
+    public OwnedList<IScenarioClient> RestoreScenarioCommands(ScenarioCommandState saved,
+        OwnedList<ScenarioAuthorization> authorized, IPlatformClock clock)
+    {
+        ArgumentNullException.ThrowIfNull(saved);
+        ArgumentNullException.ThrowIfNull(authorized);
+        ArgumentNullException.ThrowIfNull(clock);
+        ScenarioStateBoundary();
+        if (state.ScenarioAuthorityUsed || state.ScenarioLeases.Count != 0 || state.Commands.Count != 0 || state.Ready.Count != 0
+            || state.Leases.Values.Any(l => l.Updates.Count != 0 || l.DeliveredEffects.Count != 0))
+        { throw new InvalidOperationException("Restore scenario commands into an unused candidate session"); }
+        if (saved.Runtime != state.Identity || saved.Session != state.Session
+            || !saved.Participants.SequenceEqual(state.Participants.Values)
+            || !saved.Authorizations.Equals(authorized)
+            || saved.Bindings.Any(b => state.Leases.ContainsKey(b.Authorization.Identity.Controller.Value))
+            || state.NextSession > saved.NextSession || state.NextParticipant > saved.NextParticipant
+            || state.NextController > saved.NextController || state.NextCommand > saved.NextCommand
+            || state.NextInteraction > saved.NextInteraction || state.Revision > saved.Revision)
+        { throw new ArgumentException("Scenario command state identity, authority, seats or counters do not match the candidate"); }
+
+        state.Checkpointing = true;
+        try
+        { return RestoreScenarioCommandsCore(saved, clock); }
+        finally { state.Checkpointing = false; }
+    }
+
+    private OwnedList<IScenarioClient> RestoreScenarioCommandsCore(ScenarioCommandState saved, IPlatformClock clock)
+    {
+        // All restoration work is staged before publishing dictionaries/counters or recipient updates.
+        var bindings = saved.Bindings.ToDictionary(b => b.Authorization.Identity.Controller.Value,
+            b => new ScenarioLease(b.Authorization.Identity, b.Authorization.Grant) { Active = b.Active, SubmissionCursor = b.SubmissionCursor });
+        ulong now = clock.Milliseconds;
+        var commands = new List<CommandRecord>();
+        foreach (var command in saved.Commands)
+        {
+            var lease = bindings[command.Controller.Value];
+            PlayerDialog? dialog = null;
+            ParticipantId? recipient = null;
+            if (command.Request.Name == ScenarioDialog)
+            {
+                dialog = PlayerDialog.Parse(((CommandValue.Text)CommandDescriptor.Value(command.Request.Arguments, "spec")).Value);
+                recipient = new(ulong.Parse(((CommandValue.Text)CommandDescriptor.Value(command.Request.Arguments, "recipient")).Value,
+                    CultureInfo.InvariantCulture));
+            }
+            var update = command.Update;
+            if (update.Interaction is { Spec.Deadline: { } deadline } interaction)
+            {
+                ulong remaining = deadline > saved.Clock ? deadline - saved.Clock : 0;
+                update = update with { Interaction = interaction with { Spec = interaction.Spec with { Deadline = checked(now + remaining) } } };
+            }
+            var record = new CommandRecord(null, command.Request, ScenarioDefinition(lease, command.Request, dialog, recipient, clock), update)
+            {
+                Scenario = lease,
+                Continuation = command.DialogStarted ? new ScenarioOperation(lease, command.Request, dialog, recipient, clock, restoreDialog: true) : null
+            };
+            record.Effects.AddRange(update.Committed);
+            commands.Add(record);
+        }
+        var clients = new OwnedList<IScenarioClient>(bindings.Values.Where(l => l.Active).Select(l => new ScenarioClient(state, l, clock)));
+        foreach (var binding in bindings.Where(b => b.Value.Active))
+        { state.ScenarioLeases.Add(binding.Key, binding.Value); }
+        foreach (var command in commands)
+        { state.Commands.Add(command.Update.Correlation.Command.Value, command); }
+        foreach (var input in saved.Ready)
+        { state.Ready.Enqueue(input); }
+        state.NextSession = saved.NextSession;
+        state.NextParticipant = saved.NextParticipant;
+        state.NextController = saved.NextController;
+        state.NextCommand = saved.NextCommand;
+        state.NextInteraction = saved.NextInteraction;
+        state.Revision = saved.Revision;
+        state.ScenarioAuthorityUsed = true;
+        state.CityReports.Clear();
+        state.AdvisorReports.Clear();
+        dialogClock = clock;
+        foreach (var lease in state.Leases.Values.Where(l => l.Active))
+        { RestorePendingUpdates(state, lease); }
+        return clients;
+    }
+}

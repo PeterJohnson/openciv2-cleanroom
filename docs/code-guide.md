@@ -2037,6 +2037,14 @@ isolated tasks, keeps logs/errors private and follows only granted frontend prom
 `SessionPanel` clears withdrawn results so private choices cannot remain stale.
 Durable task composition remains open; see [the profile](scenario-client.md).
 
+`Session/ScenarioCommandState` captures owned scenario leases, submission cursors,
+retained command results/effects and ready inputs. Restoration requires a fresh
+matching candidate and independent approval of the saved identities/grants.
+Explicit dialog locals resume without Begin; accepted replies stay queued and
+withdrawn prompts do not reappear. Remaining timeout durations move to the new
+clock. This is a trusted in-memory component, not a serialized full-owner save;
+world/RNG/round/task and player delivery state are separate integration inputs.
+
 `Session/ScenarioPlayerSetup.Select` owns the S01 single-player phase after a
 complete F06 load. It requires an inactive candidate so old player leases cannot
 survive human selection. It resets the specified live options, prepares the

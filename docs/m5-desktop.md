@@ -653,3 +653,32 @@ compiled inputs; coverage accounts for 267 families. The real treasury/cache
 continuation and late-corruption cases pass. Logs and receipts use
 `build/test-results/m5-world-container-`. No Lua runtime or desktop presentation
 behavior changed; prior browser/UI evidence retains its recorded scope.
+
+## Scenario command and authority restoration
+
+The trusted Session owner can now capture and restore scenario command state at
+an operation boundary: exact scenario identities/grants (including revoked
+leases), rejected-submission cursors, completed results/effects, unexecuted
+requests, private prompts and accepted queued choices/timeouts/cancellations.
+Restoration requires an unused matching candidate, matching participant seats
+and explicit approval of every saved identity/grant. It stages continuations
+without replaying Begin or previously committed effects, restores command and
+interaction counters, and republishes only still-pending private prompts.
+Deadlines retain their remaining duration against the destination clock;
+already accepted timeout inputs are not scheduled again. Reentrant clock reads
+and overflow fail before candidate publication.
+
+The owned snapshot contains no runtime references, VM stack or operation
+callbacks. It is currently an in-memory component, not durable file metadata.
+Full owner assembly, serialized authority/queues, classic adapter state, native
+media bindings and explicit task checkpoints still need to be joined before
+scripted desktop saves can be enabled. Existing save guards remain in place.
+
+Validation: root and Desktop.Automation formatting/verification and Release
+builds pass with zero warnings/errors. Native regression passes 2,231 tests with
+two existing platform skips; all 2,194 foundation groups pass, with 1,120 verified
+compiled inputs. Coverage accounts for 268 families. The first test pass exposed
+an overly strict storage-pin guard; the final implementation permits the round
+host's lifetime pin while excluding active execution. Logs and receipts use
+`build/test-results/m5-scenario-command-`. No Lua interpreter or desktop UI
+behavior changed; browser execution remains deferred.

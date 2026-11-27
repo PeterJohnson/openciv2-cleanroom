@@ -2280,3 +2280,12 @@ late inner corruption without exposing a partial pair. Real S02 treasury dispatc
 skips saved consumed effects, commits a later one-shot once, and preserves the
 append cursor. Real U03 resumes its saved flood after terrain costs change. These
 are whole-world component tests, not a complete session/pending-event checkpoint.
+
+`ScenarioCommandStateCases` restores scenario command/authority snapshots into
+fresh native-owner sessions. It checks unexecuted dialog requests, suspended
+prompts, accepted Unicode text replies, queued default timeouts/cancellation,
+revoked leases and retained completed treasury effects. Recipient privacy and
+submission/interaction identities survive; earlier effects are not replayed.
+Manual clocks verify remaining durations, timeout once, overflow rejection and
+reentrant-clock rejection before publication. These tests use a separately
+prepared world; durable owner/task/file assembly remains open.
