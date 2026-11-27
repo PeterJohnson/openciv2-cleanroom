@@ -1948,6 +1948,17 @@ and accepted-load cases execute parsed actions through the existing dispatcher.
 Bare THEN without IF is explicitly rejected; original DEBUG traces are not
 reproduced. Native scenario admission/error notices and media adapters remain open.
 
+`Formats/Content/NativeEventContent.Load` admits `openciv2-events/1` from the
+resolved content pack and binds installed rule IDs and current civilization names
+into the same S02 records. It stages the complete catalog before installation;
+saved event continuations must not be replaced with these fresh definitions.
+`NativeEventDefinition` retains the exact resolved sound resource and its owner
+alongside the classic-compatible path payload. A native scenario media adapter
+must consume that binding, rather than rediscovering a same-named file under the
+classic SOUND search path. Logical music tracks likewise need the native media
+port rather than classic CD-device admission. Scenario owner/setup integration,
+map-aware admission and media playback remain separate M5 joins.
+
 `ScenarioTriggers` owns ordinary S02 matching for Turn, TurnInterval, RandomTurn,
 ScenarioLoaded, UnitKilled, CityTaken and ReceivedTechnology. It preserves live
 traversal, persistent wildcard binding and polling, and invokes the real retained

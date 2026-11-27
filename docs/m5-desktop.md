@@ -15,7 +15,7 @@ an isolated passing test do not close an integrated gate.
 | Gate | Required desktop result | Initial state / next evidence |
 | --- | --- | --- |
 | Scenario authority | Separately enabled host-issued scenario client, owned near-global observations, explicit mechanic operations, identity and grants; player scripts cannot acquire these capabilities | Player task and dialog infrastructure exists; scenario client and adversarial authority tests remain |
-| Event composition | Classic and native event definitions feed the same S02 model; reactive and random-turn callers retain action order, wildcard state, reentry and late one-shot publication | Core dispatcher, trigger and classic parser foundations exist; native definition loader and scenario owner joins remain |
+| Event composition | Classic and native event definitions feed the same S02 model; reactive and random-turn callers retain action order, wildcard state, reentry and late one-shot publication | Native definition admission now feeds the existing dispatcher and mechanics in shared integration tests; scenario owner/setup and native media joins remain |
 | Private choices and effects | A real authored scenario observes hidden state, performs effects and suspends for a private branch; remaining effects resume once | Shared dialog routing exists; scenario decision owner, event stages, nesting/cursors/overflow and failure-after-effect tests remain |
 | Scenario setup/content | Complete S01 setup, authored resources and final-alternative briefing association, safe candidate failure and ordinary saved event-state restoration | S01/F06 foundations exist; desktop scenario launch and resource joins remain |
 | Standalone native content | Redistributable rules/names and every required runtime text family, provenance, semantic message/input/default registry, five-component locale selection, dynamic advice, credits and briefings | Format contracts and per-file inventory exist; full catalogs, executable consumers and original-file-free startup remain |
@@ -28,7 +28,7 @@ an isolated passing test do not close an integrated gate.
 | Replay and editor authority | Replay task operations and choices without executing producer Lua; retain scenario authority across handoff and explicitly separate editor capabilities | Existing player command replay is a foundation; scenario operations/decisions and editor grants remain |
 | M5-R01 | Scenario package/editor rule selection, exact resources/fingerprints/grants, explicit enabling and safe missing/changed-resource rejection | Carry M4a bindings plus the whole-calculation extension into actual scenario packages/owners |
 | M5-R02 | Scenario facts/restrictions at existing terrain/building sites, actual editor/player/direct/queued/AI callers and safe explanations | Preserve classic scenario gates; integrate declared persistent inputs and changed-owner/deleted-target tests |
-| M5-R03 | Scenario changes to technology/persistent inputs reach city/unit operands and calculations with correct arithmetic/failure prefixes and save/replay | Ordinary calculation baseline is under review; scenario input binding and owning operations remain |
+| M5-R03 | Scenario changes to technology/persistent inputs reach city/unit operands and calculations with correct arithmetic/failure prefixes and save/replay | Ordinary calculation baseline is committed; scenario input binding and owning operations remain |
 | M5-R04 | Exact effect stages, V03 grant/Library/government order, private branching, persistent variables, pending operations, replay-once and hotseat privacy | Define extension ordering before exposing effects; integrate actual scenario task and decision continuations |
 | Integrated exit review | G13–G15/G19–G22, custom content, stale targets, timeout/reply, discarded drafts and retained accepted effects; native menus, console/scripted hotseat, interrupted resume and qualitative play review | All final integrated evidence remains open; retain browser deferral explicitly |
 
@@ -57,11 +57,36 @@ whole-calculation workload trials retain current identities and exact classic,
 data-only and Lua-delegation query/save/RNG outcomes. Browser delivery remains
 deferred.
 
-## Next implementation boundary
+## Native event definitions
 
-Implement native `openciv2-events/1` admission into the existing S02 logical
-records, including selected rule IDs and audio resources, stored names, all
-trigger/action payloads and strict fresh-state semantics. Test execution order,
-late consumption, stateful trigger binding and actual mechanic effects. Then join
-the loader to scenario content selection and desktop setup; an isolated parser
-will not close the scenario-content gate.
+`NativeEventContent.Load` stages all nine trigger kinds and eleven action
+payloads from `openciv2-events/1` into the existing S02 logical records. It binds
+installed rule identities, world civilization names and declared audio resources;
+native object key order does not select execution order. Definitions cannot carry
+Consumed state or saved wildcard bindings. Empty text remains present, unused
+slots remain absent/zero, and failed admission leaves the current collection alone.
+
+The five `S02.native-event-*` groups compare nominal classic/native trigger
+records, check complete action payloads and strict admission, and exercise real
+treasury, creation, movement, terrain, aggression, elimination and advance-grant
+mechanics. Retained text choices delay later actions and consumption. Repeated
+polling does not repeat earlier effects; sticky city-capture bindings survive
+later scans; a failed text action preserves its earlier treasury change. The F06
+record codec preserves consumed and bound runtime values separately from fresh
+definitions. These are specification-derived integrations, not original-game
+observations or a completed scenario product.
+
+Root formatting/verification and the Release build pass with no warnings/errors.
+`build/test-results/m5-native-events-final.json` passes all 2,124 foundation
+groups, including all five new groups; `m5-native-events-identity.json` verifies
+1,068 compiled inputs. The native xUnit run in `m5-native-events-tests.log`
+passes 2,160 tests with two existing platform/opt-in skips. The ownership checker
+accounts for all groups across 247 families. No Lua runtime code changed in this
+boundary; M5 browser product delivery remains deferred.
+
+Each definition retains its resolved audio resource, including owner, exact bytes
+and declared path. The native playback adapter must use that binding; classic
+SOUND directory search and CD-device rules are not native resource resolution.
+Map-aware admission, package/setup installation, complete scenario continuation
+and native media integration remain open. Those joins are the next boundary;
+the loader alone does not close the scenario-content gate.
