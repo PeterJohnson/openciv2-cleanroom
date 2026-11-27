@@ -24,6 +24,11 @@ public sealed partial class SinglePlayerGame
     public static (CoreLoadStatus? Status, SinglePlayerGame? Game) StartScenario(RuntimeId identity, Seeds seeds,
         PreferenceSnapshot preferences, ScenarioSinglePlayerServices services,
         CancellationToken cancellation = default, string call = "scenario-single-player")
+        => StartScenarioCore(identity, seeds, preferences, services, cancellation, call, null);
+
+    private static (CoreLoadStatus? Status, SinglePlayerGame? Game) StartScenarioCore(RuntimeId identity, Seeds seeds,
+        PreferenceSnapshot preferences, ScenarioSinglePlayerServices services, CancellationToken cancellation,
+        string call, NativeScenarioProfile? native)
     {
         ArgumentNullException.ThrowIfNull(services);
         ArgumentNullException.ThrowIfNull(services.Loading);
@@ -35,7 +40,7 @@ public sealed partial class SinglePlayerGame
         var loading = services.Loading;
         ArgumentException.ThrowIfNullOrEmpty(loading.HomeDirectory);
         SinglePlayerRules.Validate(loading.Bundle, loading.Values);
-        if (loading.Bundle.CustomMode)
+        if (loading.Bundle.CustomMode && native is null)
         { throw new NotSupportedException("Scenario rule bundles require the scenario continuation profile"); }
         var process = new ProcessContext
         { OrdinaryPreferences = preferences.Ordinary, MultiplayerPreferences = preferences.Multiplayer };
@@ -59,10 +64,21 @@ public sealed partial class SinglePlayerGame
                 var input = loading.Input(runtime, files);
                 if (input.NativeEvents is not null)
                 { throw new NotSupportedException("Native scenario event sources require packaged source/media continuation"); }
+                NativeScenarioBinding? binding = native is null ? null : new(native, new(native.Pack, native.PlayWave, native.PlayMusic));
+                if (binding is not null)
+                {
+                    var world = native!.Pack.Scenarios.Single(s => s.Id == native.Id).World!;
+                    input = input with
+                    {
+                        NativeEvents = binding.Events,
+                        Input = input.Input with { Storage = new RuleContinuationInput(path, world.Bytes.ToArray()) }
+                    };
+                }
                 var core = input.Input;
                 input = input with { Input = core with { LoadContent = () => SinglePlayerRules.Bind(loading.Bundle, core.LoadContent(), loading.RuleHooks) } };
                 input.Validate(selected: true, showTitle: true, retained: true);
-                path = ClassicLoadDialog.SelectPath(runtime, path, input, scope + "/selection");
+                if (native is null)
+                { path = ClassicLoadDialog.SelectPath(runtime, path, input, scope + "/selection"); }
                 var status = ClassicGameFiles.Load(runtime, files, path, input.Input, scope + "/read");
                 if (status != CoreLoadStatus.Success)
                 { runtime.Dispose(); return (status, null); }
@@ -73,7 +89,7 @@ public sealed partial class SinglePlayerGame
                 runtime.EndClientSession();
                 var content = loading.LoadGameplay(runtime, files) with { Values = loading.Values, Starts = files.Starts };
                 candidate = ComposeLoaded(runtime, files, random, presentationRandom, content, loading, ruleIdentity,
-                    scope, path, input, showTitle: true);
+                    scope, path, input, showTitle: true, native: binding);
                 CompleteScenarioLoad(candidate, services.LoadDecision, cancellation);
                 // End the temporary load observer before S01 can select another civilization.
                 candidate.session.Dispose();
@@ -85,7 +101,7 @@ public sealed partial class SinglePlayerGame
                 if (!ScenarioPlayerSetup.Select(runtime, path, files.Text.Extension, loading.Values.Calendar, services.Setup))
                 { continue; }
                 cancellation.ThrowIfCancellationRequested();
-                candidate = ComposeLoaded(runtime, files, random, presentationRandom, content, loading, ruleIdentity, scope + "/selected");
+                candidate = ComposeLoaded(runtime, files, random, presentationRandom, content, loading, ruleIdentity, scope + "/selected", native: binding);
                 return (CoreLoadStatus.Success, candidate);
             }
         }

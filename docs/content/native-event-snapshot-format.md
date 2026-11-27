@@ -9,7 +9,9 @@ strings remain in this snapshot. Fresh definitions never replace that state.
 This is one component of a scenario continuation. The session owner must capture
 at a quiescent boundary, or separately persist the pending action and its accepted
 effects. This snapshot does not store a suspended operation, world, RNG, execution
-grant or task cursor. Complete scenario save/replay composition remains required.
+grant or task cursor. The [scenario capsule](scenario-continuation-format.md)
+composes this state with a current world for quiescent owner save/resume; durable
+pending work and native scenario replay remain required.
 
 ## Ownership and restore
 

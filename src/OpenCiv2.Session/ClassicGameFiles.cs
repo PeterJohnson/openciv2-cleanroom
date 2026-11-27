@@ -359,6 +359,13 @@ public static class ClassicGameFiles
         string path,
         bool scenarioExport,
         IFileStorage storage)
+        => SaveCore(runtime, retained, path, scenarioExport, storage, includeEvents: true);
+
+    internal static CoreSaveStatus SaveWithoutEvents(SessionRuntime runtime, ClassicFileState retained,
+        string path, IFileStorage storage) => SaveCore(runtime, retained, path, false, storage, includeEvents: false);
+
+    private static CoreSaveStatus SaveCore(SessionRuntime runtime, ClassicFileState retained, string path,
+        bool scenarioExport, IFileStorage storage, bool includeEvents)
     {
         ArgumentNullException.ThrowIfNull(runtime);
         ArgumentNullException.ThrowIfNull(retained);
@@ -376,22 +383,22 @@ public static class ClassicGameFiles
 
         using var pin = runtime.PinWorld();
         return Write(runtime.World, runtime.Process, () => { if (runtime.Active) { runtime.Publish(); } },
-            retained, path, scenarioExport, storage);
+            retained, path, scenarioExport, storage, includeEvents);
     }
 
     // An admitted command owns the cooperative mutation lane. This entry is only for F04's
     // completed-upkeep boundary; public/manual Save still requires settled commands and pins the world.
     internal static CoreSaveStatus SaveUpkeep(OperationContext context, ClassicFileState retained,
-        string path, IFileStorage storage)
+        string path, IFileStorage storage, bool includeEvents = true)
     {
         if (context.World.Production.CivilizationTurnInProgress || context.World.PlayerPhaseActive
             || context.World.Globals.Multiplayer != GameMode.SinglePlayer)
         { throw new InvalidOperationException("Autosave requires completed single-player upkeep before movement"); }
-        return Write(context.World, context.Process, context.Publish, retained, path, false, storage);
+        return Write(context.World, context.Process, context.Publish, retained, path, false, storage, includeEvents);
     }
 
     private static CoreSaveStatus Write(GameState world, ProcessContext process, Action publish,
-        ClassicFileState retained, string path, bool scenarioExport, IFileStorage storage)
+        ClassicFileState retained, string path, bool scenarioExport, IFileStorage storage, bool includeEvents)
     {
         if (path.Contains('\0'))
         { throw new ArgumentException("Core path must not contain NUL", nameof(path)); }
@@ -456,7 +463,7 @@ public static class ClassicGameFiles
                     retained.RecordBytes);
             }
 
-            if (world.Events.Loaded && !scenarioExport)
+            if (world.Events.Loaded && !scenarioExport && includeEvents)
             {
                 ClassicLive.WriteEventItems(Append, Append, value =>
                 {

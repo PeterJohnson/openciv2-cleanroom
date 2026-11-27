@@ -15,9 +15,9 @@ an isolated passing test do not close an integrated gate.
 | Gate | Required desktop result | Initial state / next evidence |
 | --- | --- | --- |
 | Scenario authority | Separately enabled host-issued scenario client, owned near-global observations, explicit mechanic operations, identity and grants; player scripts cannot acquire these capabilities | Player task and dialog infrastructure exists; scenario client and adversarial authority tests remain |
-| Event composition | Classic and native event definitions feed the same S02 model; reactive and random-turn callers retain action order, wildcard state, reentry and late one-shot publication | Native definition admission now feeds the existing dispatcher and mechanics in shared integration tests; scenario owner/setup and native media joins remain |
+| Event composition | Classic and native event definitions feed the same S02 model; reactive and random-turn callers retain action order, wildcard state, reentry and late one-shot publication | Native owner setup and quiescent save/resume now bind definitions, runtime state and exact media sources; platform playback and full reactive caller qualification remain |
 | Private choices and effects | A real authored scenario observes hidden state, performs effects and suspends for a private branch; remaining effects resume once | Shared dialog routing exists; scenario decision owner, event stages, nesting/cursors/overflow and failure-after-effect tests remain |
-| Scenario setup/content | Complete S01 setup, authored resources and final-alternative briefing association, safe candidate failure and ordinary saved event-state restoration | Classic desktop launch, briefing and selected-human save/resume are integrated; native packages, full media and custom rules remain |
+| Scenario setup/content | Complete S01 setup, authored resources and final-alternative briefing association, safe candidate failure and ordinary saved event-state restoration | Classic desktop launch is integrated; shared native owners now support custom gameplay and quiescent continuation. Native desktop package UI, standalone catalogs and full media remain |
 | Standalone native content | Redistributable rules/names and every required runtime text family, provenance, semantic message/input/default registry, five-component locale selection, dynamic advice, credits and briefings | Format contracts and per-file inventory exist; full catalogs, executable consumers and original-file-free startup remain |
 | Editors/interchange | World/scenario/rules/asset operations, apply/cancel and classic exports; exported maps/scenarios/assets load in the original game | Audit S03/S04 operation foundations and join editors; obtain independent original-game interchange evidence, not cleanroom self-round-trips |
 | Reports and presentation | Complete advisors/history, diplomacy/chat, Civilopedia/technology links, council/throne and meaningful media; explicit preparation, read-only drawing and layout-independent outcomes | M4 ordinary-game presentations are a starting point; audit all P01–P10 contracts and integrate missing consumers |
@@ -270,3 +270,37 @@ groups; `m5-native-snapshot-identity.json` verifies 1,082 compiled inputs. The n
 run passes 2,186 tests with two existing skips. Coverage accounts for all groups
 across 253 families. No Lua interpreter machinery or desktop UI changed in this
 boundary; browser delivery remains deferred.
+
+## Native scenario owner continuation
+
+The owner now selects an explicit declared native world/gameplay/events/media
+package, completes F06 load decisions, and performs S01 setup. Retry/cancel keeps
+the old game intact. The current profile uses host-supplied classic rules, names,
+text and S01 presentation; retaining native catalogs does not imply their consumption.
+
+`ScenarioContinuationCodec` joins current F06 world state, exact archived sources,
+selected scenario ID, effective rule identity and the native runtime event snapshot
+in the [OC2SCN01 envelope](content/scenario-continuation-format.md). Manual saves
+require settled commands. Autosaves retain F04 timing, rotation and directories
+using `.oc2save`. Only the encoded inner image omits classic events; the live
+collection and independent Unicode snapshot remain intact. Native text stays
+literal, including strings resembling classic substitution tokens.
+
+Restore installs matching rules and rebinds native runtime events before load
+effects. Four shared groups exercise actual custom owner setup, consumed effects,
+source-independent save/resume, autosave rotation, failed writes, admission failures,
+retry/cancel and pending-decision rejection. Prior owners remain unchanged on
+candidate failure. Native replay recording explicitly rejects until its initialization
+and operation profile exists.
+
+This closes the quiescent owner composition boundary, not the M5 scenario gate.
+Desktop package selection, standalone native rules/text consumers, platform media,
+scenario authority, durable private-choice/task resume, replay and hotseat remain
+required. No Lua interpreter machinery or desktop UI changed in this boundary;
+browser product delivery remains deferred.
+
+Root formatting and verification pass; the Release build has zero warnings/errors.
+`build/test-results/m5-scenario-continuation-final.json` passes all 2,154 foundation
+groups; `m5-scenario-continuation-identity.json` verifies 1,086 compiled inputs.
+The native regression passes 2,190 tests with two existing skips. Coverage accounts
+for all groups across 254 families.

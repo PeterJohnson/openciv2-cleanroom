@@ -1982,9 +1982,16 @@ rebinds their actual objects to archived native sources after checking source an
 ordered event identities. `Formats/NativeEventSnapshotCodec` preserves canonical
 scalar state and all nullable UTF-8 strings, without refreshing stored names or
 resetting Consumed/wildcards. Restore requires an empty candidate event collection.
-Scenario owner/setup composition, map-aware admission, platform playback and
-pending-operation persistence remain separate M5 joins; a fresh source alone
-does not rebind runtime events in an imported save.
+`SinglePlayerGame.NativeScenario` now composes declared world/gameplay/events/media
+with host-supplied rules/text and S01 presentation. `ScenarioContinuationCodec`
+binds the current F06 world, exact content archive and native snapshot;
+`ScenarioContinuationStorage` captures event state on the owner lane before
+external replacement. `ClassicGameFiles.SaveWithoutEvents` omits only the encoded
+classic event block, preserving live records and native Unicode. Native autosaves
+retain F04 rotation with `.oc2save` names. Load checks installed rule identity and
+restores event bindings before F06 completion. Desktop package selection,
+standalone native rules/text consumption, platform playback, pending-operation
+persistence and native replay remain M5 joins.
 
 `Session/ScenarioPlayerSetup.Select` owns the S01 single-player phase after a
 complete F06 load. It requires an inactive candidate so old player leases cannot

@@ -11,7 +11,9 @@ grants or RNG state. Scenario owners must bind those separately before declaring
 a complete resume. Loading this archive parses declared script descriptors and
 retains source bytes; it does not compile or execute scripts or grant capabilities.
 The [native event snapshot](native-event-snapshot-format.md) separately preserves
-S02 runtime records and their media bindings; it also requires session composition.
+S02 runtime records and their media bindings. The
+[scenario capsule](scenario-continuation-format.md) joins both with a current world
+for the quiescent native owner profile.
 
 ## Capture and resolution
 

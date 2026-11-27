@@ -402,6 +402,14 @@ classic filename lookup. Codec cases preserve Unicode and empty/absent strings,
 and reject damaged or noncanonical state. Pending operation/full-world resume is
 not established by this event-state integration.
 
+`S01.native-owner-*` and `F06.native-continuation-*` join sources, runtime events
+and current world through the actual owner. They check setup retry/cancel,
+Unicode/literal text, consumed load effects, custom rule identity, source-independent
+save/resume, autosave rotation, failed writes and pending-decision rejection.
+Malformed envelopes, changed installed rules and wrong event identities reject
+without replacing the active owner. This quiescent profile uses host-supplied
+rules/text; desktop package UI and durable pending-task resume remain separate.
+
 P07 embassy cases execute actual A08 appraisal, preserving directed stored
 attitudes, nuclear/incident/mercenary effects, aggression-counter boundaries,
 retained declarations and reached government changes. Immutable report facts

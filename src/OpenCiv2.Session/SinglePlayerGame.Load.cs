@@ -59,7 +59,8 @@ public sealed partial class SinglePlayerGame
     }
 
     private static (CoreLoadStatus Status, SinglePlayerGame? Game) Load(RuntimeId identity, Seeds seeds,
-        PreferenceSnapshot preferences, string path, LoadedSinglePlayerServices services, string call, GameRuleIdentity? requiredIdentity)
+        PreferenceSnapshot preferences, string path, LoadedSinglePlayerServices services, string call, GameRuleIdentity? requiredIdentity,
+        NativeScenarioProfile? native = null, NativeEventSnapshot? savedEvents = null)
     {
         ArgumentNullException.ThrowIfNull(services);
         SinglePlayerRules.Validate(services.Bundle, services.Values);
@@ -95,13 +96,22 @@ public sealed partial class SinglePlayerGame
             var status = ClassicGameFiles.Load(runtime, files, path, input.Input, call + "/read");
             if (status != CoreLoadStatus.Success)
             { runtime.Dispose(); return (status, null); }
-            if ((services.Bundle.CustomMode || requiredIdentity is not null)
+            if (native is null && (services.Bundle.CustomMode || requiredIdentity is not null)
                 && (runtime.World.Globals.Status.HasScenario || runtime.World.Events.Loaded || runtime.World.Events.Collection.Count != 0))
             { throw new NotSupportedException("Custom rule behavior selection currently requires an ordinary game"); }
             var ruleIdentity = GameRuleIdentityContent.Create(services.Bundle, runtime.Process.Rules.Definitions);
             if (requiredIdentity is not null && requiredIdentity != ruleIdentity)
             {
                 throw new InvalidDataException("Continuation selected rules do not match the installed rules");
+            }
+
+            NativeScenarioBinding? binding = null;
+            if (native is not null)
+            {
+                binding = new(native, new(native.Pack, native.PlayWave, native.PlayMusic));
+                binding.Events.Restore(runtime.World, runtime.Process.Rules.Definitions.Snapshot(),
+                    new(Enumerable.Range(0, EntityLimits.Civilizations).Select(c => CivilizationText.Plural(runtime.World, runtime.Process.Rules, c))),
+                    savedEvents ?? throw new InvalidDataException("Native scenario continuation is missing event state"));
             }
 
             int human = runtime.World.Multiplayer.LocalHuman;
@@ -111,7 +121,7 @@ public sealed partial class SinglePlayerGame
             runtime.EndClientSession();
             var content = services.LoadGameplay(runtime, files) with { Values = services.Values, Starts = files.Starts };
             return (status, ComposeLoaded(runtime, files, random, presentationRandom, content, services,
-                ruleIdentity, call, path, input));
+                ruleIdentity, call, path, input, native: binding));
         }
         catch
         {
@@ -123,12 +133,15 @@ public sealed partial class SinglePlayerGame
     private static SinglePlayerGame ComposeLoaded(SessionRuntime runtime, ClassicFileState files,
         GameplayRandom random, PresentationRandom presentationRandom, SinglePlayerGameplayContent content,
         LoadedSinglePlayerServices services, GameRuleIdentity ruleIdentity, string call,
-        string? path = null, LoadDialogServices? completion = null, bool showTitle = false)
+        string? path = null, LoadDialogServices? completion = null, bool showTitle = false, NativeScenarioBinding? native = null)
     {
         SinglePlayerSession? session = null;
         try
         {
-            var autosave = SinglePlayerRules.Autosave(services.Bundle, ruleIdentity, services.Autosave);
+            var autosave = native is null ? SinglePlayerRules.Autosave(services.Bundle, ruleIdentity, services.Autosave)
+                : native.Autosave(services.Autosave, ruleIdentity, runtime.World);
+            if (native is not null)
+            { content = content with { Media = native.Events.WithClassicFallback(content.Media), PrepareScenarioText = static lines => lines }; }
             int human = runtime.World.Multiplayer.LocalHuman;
             ParticipantId? participant = null;
             ParticipantId Recipient(int civilization) => civilization == human && participant is { } seat
@@ -155,7 +168,7 @@ public sealed partial class SinglePlayerGame
                 });
             participant = runtime.AddParticipant(new((byte)human));
             var player = runtime.Bind(participant.Value, ControllerKind.Frontend);
-            return new(runtime, session, files, participant.Value, player, services.Bundle, ruleIdentity);
+            return new(runtime, session, files, participant.Value, player, services.Bundle, ruleIdentity, native);
         }
         catch
         {

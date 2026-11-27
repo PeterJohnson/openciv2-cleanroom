@@ -9,7 +9,9 @@ classic-only export/recovery operation. No reserved classic bytes are repurposed
 This is a rule-bound F06 continuation, not a full-engine or Lua VM checkpoint.
 Loading uses the host's explicit fresh F01 RNG seeds, as ordinary classic loading
 does. Pending commands cannot be saved; loaded candidates finish existing F06
-completion before becoming ready. Scenario extension bindings remain M5 work.
+completion before becoming ready. Native scenario owners use a separate
+[scenario capsule](scenario-continuation-format.md); pending scenario extensions
+remain M5 work.
 Desktop selection/capture UI and executable hooks are not implied by this codec.
 
 ## Binary envelope

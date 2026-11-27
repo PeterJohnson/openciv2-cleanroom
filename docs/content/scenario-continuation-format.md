@@ -1,0 +1,73 @@
+# Native scenario continuation capsules
+
+`ScenarioContinuationCodec` version 1 joins a current F06 world, exact selected
+content archive and logical native S02 event snapshot. Session exposes
+`StartNativeScenario`, `LoadScenarioContinuation` and the existing
+`SaveContinuation`; native owners also use `.oc2save` for F04 autosave rotation.
+The distinct magic separates these capsules from ordinary `OC2RULE1` capsules.
+No reserved classic bytes are repurposed.
+
+## Current owner profile
+
+This is an explicit native event/gameplay package over a declared classic scenario
+world. The package supplies the starting world, gameplay bundle, event definitions
+and media resources. The host supplies installed classic rules, names, text and
+S01 presentation services. Archived native rule/text catalogs are retained but
+are not yet consumed by this owner. This profile does not establish standalone
+native-content startup or desktop package selection UI.
+
+Fresh entry selects one declared scenario ID and requires a single-player scenario
+world without a saved classic event block. It runs F06 completion with native
+events, then S01 briefing and player setup. Back retries the same package only when
+the host accepts a retry; otherwise the candidate is cancelled. Failure or cancel
+leaves the prior owner intact. There is no classic alternative-file selection or
+adjacent EVENTS/script discovery for the explicitly declared world.
+
+A continuation reloads its exact archived gameplay sources, installs host-supplied
+rules and compares the complete effective rule identity before gameplay/load
+effects. It restores saved native records and binds their actual objects to
+archived media before F06 completion. Consumed flags, wildcard selections and
+stored Unicode text survive. Native text is literal; classic `%STRING0` expansion
+does not apply. Loading requires explicit fresh F01 seeds, like classic loading.
+
+Manual saves require a ready owner with settled commands; autosaves run at F04's
+completed-upkeep boundary. F06 preparation remains authoritative. Only the encoded
+inner world omits classic events; the live event collection stays intact and its
+separate snapshot retains every logical string slot. The wrapper admits and
+encodes the complete capsule before opening external output. Open/write/close
+failures retain their actual status. Current and backup autosave names map from
+`.SAV` to `.oc2save`; F04 rotation and directory selection remain unchanged.
+`SaveClassic` is a separate explicit export and can reject unrepresentable Unicode.
+
+Pending decisions/tasks, VM state, grants, RNG continuation and deterministic
+native scenario replay are not stored. Save during pending work and native replay
+recording currently reject. Durable private-choice resume, scenario authority,
+standalone content and desktop package UI remain required M5 work.
+
+## Binary envelope
+
+Integers are little-endian signed i32. Each block is a positive byte count followed
+by that many bytes. Fields in order:
+
+1. Eight ASCII bytes `OC2SCN01`.
+2. Effective identity JSON, at most 64 KiB; same identity schema as
+   [ordinary rule capsules](rule-continuation-format.md).
+3. [Exact content archive](content-archive-format.md), at most 320 MiB.
+4. Selected scenario ID as strict UTF-8, at most 4,096 bytes.
+5. [Native event snapshot](native-event-snapshot-format.md), at most 64 MiB.
+6. Current classic world image, at most 32 MiB, without a classic event block.
+7. SHA-256 of all preceding bytes, as 32 raw bytes.
+
+The complete envelope is at most 416 MiB + 128 KiB. Lengths, remaining input,
+UTF-8, nested envelopes, integrity and trailing bytes are checked. The archive's
+gameplay identity must match the capsule identity. The selected scenario must
+exist, and the snapshot source owner/receipt must match the selected events
+component. The world must be a single-player scenario. Session additionally checks
+installed rule identity, event IDs/order and media bindings before effects.
+Integrity detects damage and binds bytes; it does not grant execution authority.
+
+The shared `S01.native-owner-*` and `F06.native-continuation-*` groups exercise
+actual S01/F06 owner setup, retry/cancel, source-independent manual save/resume,
+Unicode/literal text, consumed effects, custom rule identity, autosave rotation,
+storage failures and rejection during pending decisions. These are implementation
+integration tests, not independent original-game interoperability evidence.

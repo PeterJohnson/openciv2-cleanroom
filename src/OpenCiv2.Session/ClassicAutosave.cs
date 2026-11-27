@@ -6,7 +6,11 @@ namespace OpenCiv2.Session;
 
 /// <summary>F04 §9 host file operations. Directory changes select provider state, not process cwd.</summary>
 public sealed record ClassicAutosaveServices(IFileStorage Storage, Func<string, string, bool> Rename,
-    Action<string> ChangeDirectory, Func<string> Label);
+    Action<string> ChangeDirectory, Func<string> Label)
+{
+    // Only a session-owned continuation wrapper may store event state outside the classic image.
+    internal bool IncludeEvents { get; init; } = true;
+}
 
 /// <summary>Selected host directory and file services for local desktop autosaves.</summary>
 public sealed record LocalAutosaveTarget(string Directory, ClassicAutosaveServices Services);
@@ -56,7 +60,7 @@ public static class ClassicAutosave
                 _ = services.Storage.Remove(backup);
                 _ = services.Rename(current, backup);
             }
-            _ = ClassicGameFiles.SaveUpkeep(context, files, current, services.Storage);
+            _ = ClassicGameFiles.SaveUpkeep(context, files, current, services.Storage, services.IncludeEvents);
         }
         finally
         { Directory(outputDirectory ?? files.Text.Home); }

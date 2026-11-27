@@ -7758,6 +7758,34 @@
         "S02.native-snapshot-resume",
         "S02.native-snapshot-roundtrip"
       ]
+    },
+    {
+      "id": "native-scenario-owner-continuation",
+      "status": "partial",
+      "contract": "S01 setup, F06 load/save, F04 autosave, S02 retained native state; scenario-continuation-format.md version 1",
+      "publicSurface": "SinglePlayerGame.StartNativeScenario/LoadScenarioContinuation/SaveContinuation; ScenarioContinuationCodec",
+      "review": "Explicit declared world/gameplay/event/media selection with host-installed rules/text. Preserves exact sources and Unicode native runtime state in a current-world capsule, verifies installed identity before load effects, and binds restored media. Actual owner tests cover source-independent setup/save/resume, consumed effects, literal text, retries/cancel, autosave rotation, malformed admission and truthful storage failures. Pending saves and native replay reject; durable choices/tasks, standalone native content and desktop package UI remain M5 work.",
+      "sources": [
+        "src/OpenCiv2.Formats/RuleContinuationCodec.cs",
+        "src/OpenCiv2.Formats/ScenarioContinuationCodec.cs",
+        "src/OpenCiv2.Session/ClassicAutosave.cs",
+        "src/OpenCiv2.Session/ClassicGameFiles.cs",
+        "src/OpenCiv2.Session/ScenarioContinuationStorage.cs",
+        "src/OpenCiv2.Session/SinglePlayerGame.Load.cs",
+        "src/OpenCiv2.Session/SinglePlayerGame.NativeScenario.cs",
+        "src/OpenCiv2.Session/SinglePlayerGame.Replay.cs",
+        "src/OpenCiv2.Session/SinglePlayerGame.Scenario.cs",
+        "src/OpenCiv2.Session/SinglePlayerGame.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.FoundationCases/ScenarioContinuationCases.cs"
+      ],
+      "sharedGroups": [
+        "F06.native-continuation-admission",
+        "F06.native-continuation-storage-pending",
+        "S01.native-owner-continuation",
+        "S01.native-owner-retry-cancel"
+      ]
     }
   ]
 }

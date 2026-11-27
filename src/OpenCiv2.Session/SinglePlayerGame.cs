@@ -35,9 +35,11 @@ public sealed partial class SinglePlayerGame : IDisposable
     private readonly ClassicFileState files;
     private readonly ParticipantId participant;
     private readonly GameplayBundle bundle;
+    private readonly NativeScenarioBinding? nativeScenario;
     private bool disposed, ownerWorkStarted;
     public IPlayerClient Player { get; }
     public GameRuleIdentity RuleIdentity { get; }
+    public string? NativeScenarioId => nativeScenario?.Profile.Id;
     public bool Busy { get { CheckAlive(); return runtime.HasPendingCommands; } }
     public bool Ready { get { CheckAlive(); return session.Initialized; } }
     public bool Stopped { get { CheckAlive(); return session.Stopped; } }
@@ -46,9 +48,10 @@ public sealed partial class SinglePlayerGame : IDisposable
     public PreferenceSnapshot Preferences { get { CheckAlive(); return PreferenceFiles.Capture(runtime.Process); } }
 
     private SinglePlayerGame(SessionRuntime runtime, SinglePlayerSession session, ClassicFileState files,
-        ParticipantId participant, IPlayerClient player, GameplayBundle bundle, GameRuleIdentity ruleIdentity)
+        ParticipantId participant, IPlayerClient player, GameplayBundle bundle, GameRuleIdentity ruleIdentity, NativeScenarioBinding? nativeScenario = null)
     {
         this.bundle = bundle;
+        this.nativeScenario = nativeScenario;
         RuleIdentity = ruleIdentity;
         this.runtime = runtime;
         this.session = session;
@@ -187,6 +190,12 @@ public sealed partial class SinglePlayerGame : IDisposable
         CheckAlive();
         if (!Ready)
         { throw new InvalidOperationException("Complete loading before saving the game"); }
+        if (continuation && nativeScenario is not null)
+        {
+            ownerWorkStarted = true;
+            return ClassicGameFiles.SaveWithoutEvents(runtime, files, path,
+                nativeScenario.Storage(storage, RuleIdentity, runtime.World));
+        }
         if (continuation && (runtime.World.Globals.Status.HasScenario || runtime.World.Events.Loaded || runtime.World.Events.Collection.Count != 0))
         { throw new NotSupportedException("Rule continuations currently require an ordinary game without scenario events"); }
         ownerWorkStarted = true;

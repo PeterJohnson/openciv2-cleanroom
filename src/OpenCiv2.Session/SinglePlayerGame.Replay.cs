@@ -17,6 +17,8 @@ public sealed partial class SinglePlayerGame
         Func<SinglePlayerReplayView>? captureView = null, bool compactAdvances = false)
     {
         CheckAlive();
+        if (nativeScenario is not null)
+        { throw new NotSupportedException("Native scenario replay requires its scenario initialization and operation profile"); }
         if (ownerWorkStarted)
         {
             throw new InvalidOperationException("Begin replay recording before save or stop requests.");

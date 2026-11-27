@@ -21,7 +21,7 @@ public static class RuleContinuationCodec
     private static ReadOnlySpan<byte> Magic => "OC2RULE1"u8;
     private static readonly UTF8Encoding Utf8 = new(false, true);
 
-    private static void Match(GameRuleIdentity identity, GameplayBundle bundle)
+    internal static void Match(GameRuleIdentity identity, GameplayBundle bundle)
     {
         if (identity.BundleId != bundle.Id || identity.Revision != bundle.Revision || identity.CustomMode != bundle.CustomMode
             || identity.GameplaySha256 != bundle.SemanticSha256 || identity.BehaviorSha256 != bundle.BehaviorSha256
