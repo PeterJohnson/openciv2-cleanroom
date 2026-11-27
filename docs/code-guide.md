@@ -2011,5 +2011,10 @@ player requirements and live road/farmland completion policy. The corresponding
 AI terrain callers consume the same definitions without acquiring player gates.
 `TerrainWorkChoices` exposes owned live availability; `RuleRejectionPresentation`
 resolves configured references using installed names for menus/results/notices.
-C06 caller messages, modifiers and the Lua pilot remain required; follow
+`BuildingAvailability.CheckImprovement` supplies ordered C06 rejection details;
+`ProductionOrders` optionally collects them in its existing list walk, and
+`PlayerProductionOperation` retains that evaluation for rejected commands.
+`CityProductionChoices.Unavailable` exposes reasons only for owned live cities;
+the desktop city Production tab displays them with current configured names.
+Modifiers and the Lua pilot remain required; follow
 [the M4a work record](m4a-desktop.md).

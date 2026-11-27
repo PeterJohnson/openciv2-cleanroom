@@ -10,7 +10,7 @@ No milestone exit gate is satisfied merely by defining types or passing leaf tes
 | Slice | Current evidence | Required work still open |
 | --- | --- | --- |
 | M4a-01 definitions/binding | Complete classic behavior data, strict versioned loading and ID binding, ordered evaluator, rejection values and provenance; generated/loaded binding; exact-source custom save capsules with installed-rule checks, autosave rotation and replay identity; desktop selection UI and captured replay sources | Explicit hook descriptors/provider identity and full continuation qualification with migrated mechanics/hooks |
-| M4a-02 requirements | C06 building location/dependency/plant policies feed production menus, commands, A02 and transfer repair; W04 bound player/menu, direct/queued completion and AI reads; configured terrain rejection messages and separate classic notices; custom generated owner turns/save/load/replay | C06 configured rejection presentation and remaining custom caller qualification |
+| M4a-02 requirements | C06 location/dependency/plant policies feed production menus, commands, A02 and transfer repair; W04 bound player/menu, direct/queued completion and AI reads; configured terrain/building rejection messages and separate classic notices; custom generated owner turns/save/load/replay and native UI checks | Data-only caller scope qualified; hook variants remain part of M4a-04 |
 | M4a-03 modifiers | Named operands cover the declared building-content, upkeep and naval families; direct/installed/disabled-walk references remain distinct | Migrate significant reads/writes/arithmetic in each city/unit/AI owner and test custom full turns and failure prefixes |
 | M4a-04 pure Lua | No executable hooks admitted yet; reached custom hooks must never silently fall back | Predicate/numeric pilot, owned inputs, stateless isolation, deterministic errors/replay, measured baseline/data/Lua workloads and selected resource budgets; adapter qualification |
 
@@ -227,3 +227,40 @@ the driver now collapses it before selecting terrain work. The nine checks in
 `m4a-terrain-classic-desktop.json` preserve the established classic save digest
 `a2051ba957edc8383c9a462494ca9bcb1d895d556abae780e588ca4e51654ec4`.
 C06 rejection presentation, modifiers and Lua qualification remain open.
+
+## C06 owned rejection presentation
+
+The existing C06 eligibility walk can now return an ordered reason. Its boolean
+AI path avoids rejection objects. Own prerequisites, the no-city early return,
+stored presence, selected location/dependencies/plant conditions and separate
+wonder/spaceship gates keep their order. Configured building and wonder exclusions
+retain typed references and current names; compound conditions use a generic
+reason when naming one leaf would misstate the condition.
+
+Owned production queries return denied nonunit items separately from eligible
+choices. The ordinary production command captures the same evaluation while
+building its list, after the original calculation/advice prefix, and returns its
+reason without a second rule evaluation. The city Production tab exposes an
+expandable list of unavailable buildings and wonders. Foreign/stale city targets
+return no details, and read-only queries do not calculate cities or consume RNG.
+
+Two added shared groups exercise ordered dependency/prerequisite messages,
+configured names, active-wonder exclusions/obsolescence, no-city bypasses,
+mandatory presence, changed live knowledge, pure repeated observations and
+observer scope. The existing generated-owner case now records a rejected custom
+Barracks command and verifies its exact save/replay alongside a human/AI round.
+
+Both solutions pass required formatting/verification and Release builds with zero
+warnings/errors. `build/test-results/m4a-building-messages-native.json` passes
+2,106 groups and verifies 1,055 compiled inputs (SHA-256
+`29bfcf2e4d0268bc33c429d3b569824bde42d173c4ff9801af034b285612862b`).
+xUnit passes 2,141 tests with two existing skips. Behavior provenance/generated
+data, source-identity and coverage checks pass.
+
+`m4a-building-messages-desktop.json` passes 11 native checks: the configured
+Barracks command denial, visible city Production reasons, two human/AI rounds and
+exact captured custom replay. Its production screenshot was reviewed. The nine
+checks in `m4a-building-messages-classic-desktop.json` preserve the classic digest
+`a2051ba957edc8383c9a462494ca9bcb1d895d556abae780e588ca4e51654ec4`.
+This qualifies M4a-02's data-only callers. M4a-03 modifiers and M4a-04 hooks,
+identity extensions, performance budgets and adapter qualification remain open.

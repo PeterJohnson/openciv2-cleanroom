@@ -108,7 +108,10 @@ For the custom terrain-work desktop pilot, create a fresh fixture with
 `run_generated_desktop.py`. The runner exercises configured rejection text,
 the graphical work menu and queued fortress completion. Add `--record-replay`
 with the optional desktop launcher to check captured rule sources and exact
-custom continuation bytes.
+custom continuation bytes. For the building-rejection pilot, create the fixture
+with `--buildings` instead of `--terrain`, and pass `--building-rejections --rounds 2`
+to the same runner. This verifies the configured Barracks denial in both the
+command result and the city Production tab, followed by actual turns and replay.
 
 Launch a general generated game using an installed classic game's text data:
 

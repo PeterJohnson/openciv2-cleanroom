@@ -20,6 +20,7 @@ internal sealed class CityManagementView : Border
     private readonly TextBlock message = new() { TextWrapping = TextWrapping.Wrap };
     private readonly Action<string, CityTarget, NamedValue[]> submit;
     private CityManagementReport? shown;
+    private CityProductionChoices? shownChoices;
     public Dictionary<string, Control> Controls { get; } = [];
 
     public CityManagementView(Action<string, CityTarget, NamedValue[]> submit, Action close)
@@ -48,17 +49,18 @@ internal sealed class CityManagementView : Border
         Child = layout;
     }
 
-    public void Show(CityManagementReport? report, bool open, bool enabled, string feedback)
+    public void Show(CityManagementReport? report, bool open, bool enabled, string feedback, CityProductionChoices? productionChoices)
     {
         IsVisible = open && report is not null;
         body.IsEnabled = enabled;
         message.Text = feedback;
-        if (!IsVisible || ReferenceEquals(report, shown))
+        if (!IsVisible || ReferenceEquals(report, shown) && Equals(productionChoices, shownChoices))
         { return; }
         bool changedCity = shown?.City != report!.City;
         if (changedCity || name.Text == shown?.Name)
         { name.Text = report.Name; }
         shown = report;
+        shownChoices = productionChoices;
         title.Text = $"{report.Name} · Size {report.Size}";
         foreach (var key in Controls.Keys.Where(key => key != "close").ToArray())
         { Controls.Remove(key); }
@@ -102,6 +104,18 @@ internal sealed class CityManagementView : Border
         choices.Children.Add(Make("buy", "Buy production…", () => Command(SinglePlayerSession.Buy)));
         choices.Children.Add(Make("advice", "Production advice", () => Command(SinglePlayerSession.ProductionAdvice)));
         production.Children.Add(choices);
+        if (productionChoices is { Unavailable.Count: > 0 })
+        {
+            var unavailable = new Expander
+            {
+                Header = "Unavailable buildings and wonders",
+                HorizontalAlignment = HorizontalAlignment.Stretch,
+                Content = Text(string.Join('\n', productionChoices.Unavailable.Select(option => $"{option.Name}: {option.Message}")))
+            };
+            Controls.Add("unavailable", unavailable);
+            AutomationProperties.SetAutomationId(unavailable, "city-management.unavailable");
+            production.Children.Add(unavailable);
+        }
         var automation = new WrapPanel();
         string[] modes = ["Automate all", "Automate units", "Automate improvements"];
         for (int i = 0; i < modes.Length; ++i)

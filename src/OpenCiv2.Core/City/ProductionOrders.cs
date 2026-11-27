@@ -63,9 +63,9 @@ public sealed class ProductionOrders(GameState world, RuleState ruleState, Func<
 
     /// <summary>C06 offered items in unit, improvement and wonder order, using the retained
     /// opening snapshot. The caller runs cached calculation/advice before constructing this list.</summary>
-    public IReadOnlyList<ProductionOption> Options(CitySlot slot)
+    public IReadOnlyList<ProductionOption> Options(CitySlot slot, List<UnavailableProductionOption>? unavailable = null)
     {
-        return EligibleItems(slot).Select(option =>
+        return EligibleItems(slot, unavailable).Select(option =>
         {
             int stock = ShieldsAfterChange(option.Id);
             return new ProductionOption(option.Id, option.Name, stock, BuildTurns(option.Id, stock),
@@ -75,7 +75,7 @@ public sealed class ProductionOrders(GameState world, RuleState ruleState, Func<
 
     /// <summary>Pure C06 eligibility in menu order. No calculation, advice or opening stock
     /// snapshot is performed; a later production command revalidates its selected item.</summary>
-    public IReadOnlyList<PlayOption> EligibleItems(CitySlot slot)
+    public IReadOnlyList<PlayOption> EligibleItems(CitySlot slot, List<UnavailableProductionOption>? unavailable = null)
     {
         int owner = unchecked((sbyte)world.Entities.Cities.At(slot).Owner.Value);
         var result = new List<PlayOption>();
@@ -86,8 +86,13 @@ public sealed class ProductionOrders(GameState world, RuleState ruleState, Func<
         }
         for (int i = 1; i < rules.Improvements.Length; ++i)
         {
-            if (BuildingAvailability.Improvement(world, rules, owner, slot, i))
+            RuleRejection? rejection = null;
+            bool allowed = unavailable is null ? BuildingAvailability.Improvement(world, rules, owner, slot, i)
+                : (rejection = BuildingAvailability.CheckImprovement(world, rules, owner, slot, i)) is null;
+            if (allowed)
             { result.Add(new(-i, rules.Improvements[i].Identity.Name)); }
+            else if (rejection is not null)
+            { unavailable!.Add(new(-i, rules.Improvements[i].Identity.Name, rejection)); }
         }
         return result;
     }

@@ -50,10 +50,11 @@ missing required context is an error, never a fictitious empty city/unit.
 
 `RuleRejection` carries a semantic reason, configured identity and typed resolved
 reference, without hidden observed values. Ordered conjunction failures preserve
-the first reached reason; failed disjunctions and negations retain a generic
-condition failure. Session resolves current installed display names for owned
-terrain menus, command results and recipient-scoped notices. Foreign and stale
-unit targets reject before evaluation. Commands recheck live availability.
+the first reached reason. Simple building/active-wonder/raw-wonder exclusions
+carry their configured references; failed disjunctions and other negations retain
+a generic condition failure. Session resolves current installed display names for owned
+terrain/production menus, command results and recipient-scoped notices. Foreign
+and stale unit/city targets reject before evaluation. Commands recheck live availability.
 
 The behavior fingerprint is SHA-256 of canonical ASCII JSON with sorted object
 keys, normalized integral tokens, preserved arrays and no root extensions. The
@@ -85,7 +86,12 @@ C06 building availability now consumes its selected location, dependency and
 plant conditions through the shared evaluator. The own prerequisite, no-city
 return, stored presence and separate wonder/spaceship rules retain their owning
 order. Production menus, player commands, A02 and transferred-city repair share
-that availability path. C06 caller rejection presentation remains open.
+that availability path. An optional explanation path preserves the same evaluation
+order and returns configured references without allocating rejection objects in
+AI's boolean path. `CityProductionChoices.Unavailable` keeps denied nonunit items
+separate from eligible choices. Ordinary production commands retain the actual
+opening evaluation's rejection, after their existing calculation/advice prefix,
+and the desktop city Production tab displays current reasons.
 
 W04 player gates consume the bound worker, transform and advance requirements
 in their existing order. Direct/queued work retains its separate admission and

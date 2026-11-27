@@ -22,6 +22,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--content', type=Path, required=True)
     parser.add_argument('--output', type=Path, required=True)
+    parser.add_argument('--building-rejections', action='store_true', help='Exercise the authored building rejection in the city UI and command')
     parser.add_argument('--terrain-work', action='store_true', help='Exercise the authored terrain pilot menu, denial and queued completion instead of founding a city')
     parser.add_argument('--gameplay', type=Path, help='Explicit data-only gameplay manifest')
     parser.add_argument('--topology', choices=['flat', 'cylindrical'], default='cylindrical')
@@ -33,6 +34,8 @@ def main():
     parser.add_argument('--adapter', nargs=argparse.REMAINDER, required=True)
     args = parser.parse_args()
     args.rounds = args.rounds if args.rounds is not None else 1000 if args.until_end else 4
+    if args.building_rejections and (not args.gameplay or args.terrain_work or args.resume or args.until_end):
+        parser.error('--building-rejections requires its --gameplay pilot and a new bounded city game')
     if args.terrain_work and (not args.gameplay or args.resume or args.until_end or args.rounds < 4):
         parser.error('--terrain-work requires its --gameplay pilot, at least four rounds, and a new bounded game')
     if args.rounds < 1: parser.error('--rounds must be positive')
@@ -97,15 +100,15 @@ def main():
             driver.wait_placement(window)
             subprocess.run(['import', '-window', str(window), str(args.output) + '.map.png'], check=True, timeout=10)
 
-            def click(name):
+            def click(name, group='controls'):
                 previous = None; since = time.monotonic()
                 def stable(state):
                     nonlocal previous, since
-                    box = state.get('controls', {}).get(name)
+                    box = state.get(group, {}).get(name)
                     if box != previous: previous = box; since = time.monotonic()
                     return box and box.get('enabled') and box['height'] > 0 and time.monotonic() - since > .12
                 state = wait(stable)
-                driver.click(window, state['controls'][name])
+                driver.click(window, state[group][name])
 
             def type_text(text):
                 for char in text:
@@ -203,6 +206,22 @@ def main():
                 send(f"city.prepare city={city['Slot']['Value']}:{city['Token']['Value']}")
                 state = wait(lambda s: s.get('city') and (s.get('play') or {}).get('CanAct'))
                 checks.append({'name': 'explicit-city-preparation', 'state': state})
+            if args.building_rejections:
+                rejected = next(option for option in state['productionChoices']['Unavailable'] if option['Id'] == -2)
+                assert rejected['Rejection']['RuleIdentity'] == 'advance.radio'
+                send(f"city.production city={city['Slot']['Value']}:{city['Token']['Value']} type=-2")
+                state = wait(lambda s: (s.get('command') or {}).get('Status') == 5)
+                assert state['message'] == rejected['Message']
+                checks.append({'name': 'configured-building-command-denial', 'state': state})
+                click('city.manage')
+                wait(lambda s: s.get('cityOpen') and (s.get('cityControls', {}).get('production-tab') or {}).get('height', 0) > 0)
+                click('production-tab', 'cityControls')
+                click('unavailable', 'cityControls')
+                wait(lambda s: s['cityControls']['unavailable']['height'] > 100)
+                subprocess.run(['import', '-window', str(window), str(args.output) + '.building-rejections.png'], check=True, timeout=10)
+                checks.append({'name': 'configured-building-menu-reasons', 'state': read()})
+                click('close', 'cityControls')
+                wait(lambda s: not s.get('cityOpen'))
             def save_turn(label):
                 click('save'); wait(lambda s: s.get('message', '').startswith('Saved to '))
                 path = save_path

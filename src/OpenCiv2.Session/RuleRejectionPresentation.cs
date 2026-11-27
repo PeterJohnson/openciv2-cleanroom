@@ -26,6 +26,10 @@ public static class RuleRejectionPresentation
             return rejection.Code switch
             {
                 "requires_advance" => $"Requires {name}.",
+                "already_building" => $"{name} is already present in this city.",
+                "excludes_building" => $"Cannot build while {name} is present in this city.",
+                "excludes_wonder" => $"Cannot build while {name} has an active effect.",
+                "excludes_wonder_exists" => $"Cannot build after {name} has been built.",
                 "requires_building" => $"Requires {name} in this city.",
                 "requires_building_advance" => (int)rules.Improvements[reference.Index].Prerequisite is >= 0 and var advance
                     ? $"Requires {RuleText.Display(rules.Advances[advance].Identity.Name)}, the prerequisite for {name}."
@@ -52,6 +56,10 @@ public static class RuleRejectionPresentation
             _ => "The configured rule does not permit this action."
         };
     }
+
+    public static OwnedList<ValueSchema> Fields { get; } = new([
+        new("reason", ValueKind.Text, false), new("rule", ValueKind.Text, false),
+        new("reference_kind", ValueKind.Text, false), new("reference", Required: false), new("message", ValueKind.Text, false)]);
 
     public static OwnedList<NamedValue> Values(RuleRejection rejection, RuleTables rules) => new([
         new("reason", new CommandValue.Text(rejection.Code)),

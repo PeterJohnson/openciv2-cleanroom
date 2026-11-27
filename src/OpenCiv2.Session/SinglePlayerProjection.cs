@@ -53,9 +53,14 @@ public sealed partial class SessionRuntime
             if (!cities.Live(target.Slot) || cities.At(target.Slot).Token != target.Token
                 || cities.At(target.Slot).Owner != grant.Identity.Observer)
             { return null; }
+            List<UnavailableProductionOption> unavailable = [];
+            var options = host.Gameplay.Production.EligibleItems(target.Slot, unavailable);
             return new(new(current.Identity, current.Session, current.Revision, grant.Identity.Observer), target,
-                !current.Pending && host.CanAct(Actor(grant)),
-                new(host.Gameplay.Production.EligibleItems(target.Slot)));
+                !current.Pending && host.CanAct(Actor(grant)), new(options))
+            {
+                Unavailable = new(unavailable.Select(option => option with
+                { Message = RuleRejectionPresentation.Describe(option.Rejection, current.Process.Rules.Definitions) }))
+            };
         }
 
         public SinglePlayerObservation? ObserveSinglePlayer()

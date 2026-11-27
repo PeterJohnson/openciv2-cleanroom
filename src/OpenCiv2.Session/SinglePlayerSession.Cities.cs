@@ -79,7 +79,8 @@ public sealed partial class SinglePlayerSession
             runtime.RegisterCommand(new(new(1, name, help, AccessClass.Player,
                 new([new("city", ValueKind.City), .. argument is null ? Array.Empty<ValueSchema>() : [new ValueSchema(argument)]]),
                 new([new("city", ValueKind.City), .. action == PlayerProductionAction.Advice
-                    ? new ValueSchema[] { new("choice"), new("unit"), new("building") } : []])),
+                    ? new ValueSchema[] { new("choice"), new("unit"), new("building") } : [],
+                    .. action is PlayerProductionAction.Set or PlayerProductionAction.Choose ? RuleRejectionPresentation.Fields : OwnedList<ValueSchema>.Empty])),
                 (actor, request, _) => new(Check(actor, request)), request => new Scoped(this,
                     context => Check(context.Actor, request), _ => new PlayerActionTail(new PlayerProductionOperation(Gameplay,
                         CityArgument(request), action, argument is null ? 0 : Number(request, argument), recipient), hall, Reports), true)));

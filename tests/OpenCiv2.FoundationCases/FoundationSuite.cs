@@ -1581,6 +1581,8 @@ public static partial class FoundationSuite
         ("M4a.terrain-research-notice", TerrainBehaviorResearchNotice),
         ("M4a.terrain-owner-turn-replay", TerrainBehaviorOwnerTurnReplay),
         ("M4a.building-classic-defaults", BuildingBehaviorClassicDefaults),
+        ("M4a.building-rejections", BuildingBehaviorRejections),
+        ("M4a.building-projection-messages", BuildingBehaviorProjectionMessages),
         ("M4a.building-live-requirements", BuildingBehaviorLiveRequirements),
         ("M4a.building-production-callers", BuildingBehaviorProductionCallers),
         ("M4a.building-owner-turn", BuildingBehaviorOwnerTurn),

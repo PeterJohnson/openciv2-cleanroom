@@ -31,6 +31,7 @@ internal sealed class SinglePlayerView : UserControl
     private readonly TextBlock status = new() { TextWrapping = TextWrapping.Wrap };
     private readonly TextBlock selection = new() { TextWrapping = TextWrapping.Wrap };
     private TerrainWorkChoices? terrainWork;
+    private CityProductionChoices? productionChoices;
     private readonly TextBlock message = new() { TextWrapping = TextWrapping.Wrap };
     private readonly TextBlock notices = new() { TextWrapping = TextWrapping.Wrap };
     private readonly TextBlock help = new() { TextWrapping = TextWrapping.Wrap };
@@ -292,7 +293,7 @@ internal sealed class SinglePlayerView : UserControl
             && panel.View.Cities?.Records.Any(value => value.Slot == selectedCity.Slot && value.Token == selectedCity.Token) == true)
         {
             if (panel.View.Command is { Status: CommandStatus.Failed or CommandStatus.Rejected } error)
-            { feedback = error.Code; }
+            { feedback = error.Result.FirstOrDefault(value => value.Name == "message")?.Value is CommandValue.Text explanation ? explanation.Value : error.Code; }
             // P06 relevant state changes require a new preparation on the command lane.
             // Painting and pure observation never schedule this operation.
             Issue(new(SinglePlayerSession.PrepareCity, new([new("city", new CommandValue.City(selectedCity))])));
@@ -367,7 +368,9 @@ internal sealed class SinglePlayerView : UserControl
         notices.Text = string.Join('\n', view.Notices?.Items.Select(notice => notice.Text) ?? []);
         var report = presentation.SelectedCity is { } own ? owner.Game.Player.ObserveCity(own)?.City : null;
         cityReport.Show(cityDirty ? null : report);
-        cityManagement.Show(report, cityOpen, play?.CanAct == true && !cityDirty, message.Text ?? "");
+        productionChoices = presentation.SelectedCity is { } productionTarget
+            ? owner.Game.Player.ObserveProductionChoices(productionTarget) : null;
+        cityManagement.Show(report, cityOpen, play?.CanAct == true && !cityDirty, message.Text ?? "", productionChoices);
         controls["city.manage"].IsEnabled = play?.CanAct == true && presentation.SelectedCity is not null;
         main.IsEnabled = !cityManagement.IsVisible && view.Command?.Interaction is null;
         cityManagement.IsEnabled = view.Command?.Interaction is null;
@@ -389,6 +392,7 @@ internal sealed class SinglePlayerView : UserControl
         kind = "generated-single-player",
         ready = owner.Game.Ready,
         terrainWork,
+        productionChoices,
         rules = new
         {
             custom = owner.Game.RuleIdentity.CustomMode,

@@ -25,7 +25,19 @@ public static class BuildingAvailability
     }
 
     public static bool Improvement(GameState world, RuleTables rules, int owner, CitySlot? city, int item)
+        => Improvement(world, rules, owner, city, item, false, out _);
+
+    /// <summary>The same ordered query with a configured reason for an admitted player.</summary>
+    public static RuleRejection? CheckImprovement(GameState world, RuleTables rules, int owner, CitySlot? city, int item)
     {
+        return Improvement(world, rules, owner, city, item, true, out var rejection)
+            ? null : rejection ?? new("production_not_available");
+    }
+
+    private static bool Improvement(GameState world, RuleTables rules, int owner, CitySlot? city, int item,
+        bool explain, out RuleRejection? rejection)
+    {
+        rejection = null;
         if (item > BuildingIds.Capitalization)
         {
             return Wonder(world, rules, owner, item - 39);
@@ -34,6 +46,12 @@ public static class BuildingAvailability
         bool Knows(int building) => CivilizationKnowledge.KnowsAdvance(world.Civilizations, owner, (int)rules.Improvements[building].Prerequisite);
         if (!Knows(item))
         {
+            if (explain)
+            {
+                rejection = new("requires_building_advance", rules.Improvements[item].Identity.Id)
+                { Reference = new(RuleReferenceKind.BuildingPrerequisite, item) };
+            }
+
             return false;
         }
 
@@ -45,14 +63,20 @@ public static class BuildingAvailability
         bool Has(int building) => BuildingQueries.HasBuilding(world, slot, building);
         if (Has(item))
         {
+            if (explain)
+            {
+                rejection = new("already_building", rules.Improvements[item].Identity.Id)
+                { Reference = new(RuleReferenceKind.Building, item) };
+            }
+
             return false;
         }
 
         var behavior = rules.Behaviors.Buildings[item];
         var context = new RuleBehaviorContext(world, rules, owner, slot);
-        if (!RuleBehaviorEvaluation.Evaluate(behavior.Location, context)
-            || !RuleBehaviorEvaluation.Evaluate(behavior.Dependencies, context)
-            || !RuleBehaviorEvaluation.Evaluate(behavior.Plant, context))
+        if (!Allows(behavior.Location, context, explain, out rejection)
+            || !Allows(behavior.Dependencies, context, explain, out rejection)
+            || !Allows(behavior.Plant, context, explain, out rejection))
         {
             return false;
         }
@@ -63,5 +87,11 @@ public static class BuildingAvailability
         }
 
         return true;
+    }
+
+    private static bool Allows(BoundRuleCondition condition, in RuleBehaviorContext context, bool explain, out RuleRejection? rejection)
+    {
+        rejection = explain ? RuleBehaviorEvaluation.Check(condition, context) : null;
+        return explain ? rejection is null : RuleBehaviorEvaluation.Evaluate(condition, context);
     }
 }

@@ -89,10 +89,75 @@ public static partial class FoundationSuite
         ai.Random.RequireChoicesConsumed();
     }
 
+    // Ordered C06 diagnostics use stored facts and current installed prerequisite names.
+    private static void BuildingBehaviorRejections()
+    {
+        var f = new AvailabilityFixture(); var d = f.Data; var document = BehaviorDocument();
+        d.Rules.Improvements[BuildingIds.Temple] = d.Rules.Improvements[BuildingIds.Temple] with
+        { Identity = new("authored.shrine", "House of Light"), Prerequisite = (AdvanceReference)AdvanceIds.Radio };
+        d.Rules.Advances[AdvanceIds.Radio] = d.Rules.Advances[AdvanceIds.Radio] with { Identity = new("authored.signal", "Radio Craft") };
+        BuildingBehaviorRow(document, "building.bank")["dependencies"] = new JsonObject
+        { ["all"] = new JsonArray(new JsonObject { ["hasBuilding"] = "authored.shrine" }, new JsonObject { ["knowsBuildingPrerequisite"] = "authored.shrine" }) };
+        BindBuildingBehavior(d.Rules, document);
+        RuleRejection? Check(int item, CitySlot? city) => BuildingAvailability.CheckImprovement(d.World, d.Rules, 1, city, item);
+        Equal(null, Check(BuildingIds.Bank, null));
+        var rejected = Check(BuildingIds.Bank, new(0))!;
+        Equal("requires_building", rejected.Code); Equal("authored.shrine", rejected.RuleIdentity);
+        Equal(new RuleReference(RuleReferenceKind.Building, BuildingIds.Temple), rejected.Reference!.Value);
+        Equal("Requires House of Light in this city.", RuleRejectionPresentation.Describe(rejected, d.Rules));
+        f.Has(BuildingIds.Temple); rejected = Check(BuildingIds.Bank, new(0))!;
+        Equal("requires_building_advance", rejected.Code);
+        Equal("Requires Radio Craft, the prerequisite for House of Light.", RuleRejectionPresentation.Describe(rejected, d.Rules));
+        d.World.Civilizations[1].Advances = default(AdvanceSet).With(AdvanceIds.Radio);
+        Equal(null, Check(BuildingIds.Bank, new(0)));
+        d.Rules.Improvements[BuildingIds.Temple] = d.Rules.Improvements[BuildingIds.Temple] with { Prerequisite = AdvanceReference.Never };
+        Equal("The prerequisite for House of Light is unavailable.", RuleRejectionPresentation.Describe(Check(BuildingIds.Bank, new(0))!, d.Rules));
+        f.Has(BuildingIds.Temple, BuildingIds.Bank); Equal("already_building", Check(BuildingIds.Bank, new(0))!.Code);
+        f.Has(); d.Rules.Improvements[39 + WonderIds.Pyramids] = d.Rules.Improvements[39 + WonderIds.Pyramids] with { Identity = new("authored.vault", "Seed Vault") };
+        d.World.Globals.WonderCity[WonderIds.Pyramids] = 0;
+        var excluded = Check(BuildingIds.Granary, new(0))!;
+        Equal("excludes_wonder", excluded.Code); Equal("wonder.pyramids", excluded.RuleIdentity);
+        Equal("Cannot build while Seed Vault has an active effect.", RuleRejectionPresentation.Describe(excluded, d.Rules));
+        Equal(null, Check(BuildingIds.Granary, null));
+        d.Rules.WonderObsolescence[WonderIds.Pyramids] = (AdvanceReference)AdvanceIds.Radio;
+        d.World.Civilizations[2].Advances = default(AdvanceSet).With(AdvanceIds.Radio);
+        Equal(null, Check(BuildingIds.Granary, new(0)));
+        for (int item = 1; item < d.Rules.Improvements.Length; ++item)
+            Equal(BuildingAvailability.Improvement(d.World, d.Rules, 1, new(0), item), Check(item, new(0)) is null);
+    }
+
+    // Owned menus and actual commands share a configured reason without disclosing foreign facts.
+    private static void BuildingBehaviorProjectionMessages()
+    {
+        using var f = new PlaySessionFixture([]); BeginOrders(f); ProductionRules(f, BuildingIds.Barracks); ExistingUnitProduction(f, 10);
+        var rules = f.F.Data.Rules; rules.Advances[AdvanceIds.Radio] = rules.Advances[AdvanceIds.Radio] with { Identity = new("authored.signal", "Radio Craft") };
+        var document = BehaviorDocument();
+        BuildingBehaviorRow(document, "building.barracks")["dependencies"] = new JsonObject { ["knowsAdvance"] = "authored.signal" };
+        BindBuildingBehavior(rules, document);
+        var own = f.Player.OwnCities().Records.First(); var target = new CityTarget(own.Slot, own.Token);
+        var before = SinglePlayerSnapshot.Capture(f.Player); var random = f.Runtime.GameplayRandom.Capture();
+        var choices = f.Player.ObserveProductionChoices(target)!;
+        var rejected = choices.Unavailable.Single(o => o.Id == -BuildingIds.Barracks);
+        Equal("Requires Radio Craft.", rejected.Message); Equal("authored.signal", rejected.Rejection.RuleIdentity);
+        for (int i = 0; i < 4; ++i) Equal(choices, f.Player.ObserveProductionChoices(target));
+        Equal(null, f.Other.ObserveProductionChoices(target)); Equal(null, f.Player.ObserveProductionChoices(new(target.Slot, new(999))));
+        Equal(null, f.Player.ObserveProductionChoices(new(new(65535), target.Token)));
+        Equal(before, SinglePlayerSnapshot.Capture(f.Player)); Equal(random, f.Runtime.GameplayRandom.Capture());
+        var result = f.Run(SetProduction(f, -BuildingIds.Barracks)); Equal(CommandStatus.Failed, result.Status);
+        Equal(new CommandValue.Text("authored.signal"), result.Result.Single(v => v.Name == "rule").Value);
+        Equal(new CommandValue.Text(rejected.Message!), result.Result.Single(v => v.Name == "message").Value);
+        f.World.Civilizations[1].Advances = default(AdvanceSet).With(AdvanceIds.Radio);
+        var allowed = f.Player.ObserveProductionChoices(target)!;
+        Equal(true, allowed.Options.Any(o => o.Id == -BuildingIds.Barracks)); Equal(false, allowed.Unavailable.Any(o => o.Id == -BuildingIds.Barracks));
+        f.World.Civilizations[1].Advances = default;
+        Equal(CommandStatus.Failed, f.Run(SetProduction(f, -BuildingIds.Barracks)).Status);
+        Equal(0, f.Other.ObserveNotices()!.Items.Count); f.Done();
+    }
+
     // Actual generated owner, city founding, human/AI round, selected-source save and replay.
     private static void BuildingBehaviorOwnerTurn()
     {
-        var document = BehaviorDocument(); BuildingBehaviorRow(document, "building.barracks")["dependencies"] = false;
+        var document = BehaviorDocument(); BuildingBehaviorRow(document, "building.barracks")["dependencies"] = new JsonObject { ["knowsAdvance"] = "advance.radio" };
         var input = BehaviorBundle(document); input.Custom(); var bundle = input.Load();
         GeneratedOwnerFixture Fixture(GameplayBundle selected)
         {
@@ -112,6 +177,12 @@ public static partial class FoundationSuite
         using var source = Fixture(bundle); using var owner = source.Start()!;
         var recorder = owner.BeginReplayRecording(ReplayOwnerInitialization, ReplayScript, compactAdvances: true);
         var city = Found(owner);
+        var rejection = owner.Player.ObserveProductionChoices(city)!.Unavailable.Single(o => o.Id == -BuildingIds.Barracks);
+        Equal("advance.radio", rejection.Rejection.RuleIdentity);
+        var denied = DriveOwnedGame(owner, owner.Player, new(SinglePlayerSession.Production,
+            new([new("city", new CommandValue.City(city)), new("type", new CommandValue.Integer(-BuildingIds.Barracks))])));
+        Equal(CommandStatus.Failed, denied.Status);
+        Equal(new CommandValue.Text(rejection.Message!), denied.Result.Single(v => v.Name == "message").Value);
         Equal(false, owner.Player.ObserveProductionChoices(city)!.Options.Any(o => o.Id == -BuildingIds.Barracks));
         Equal(CommandStatus.Completed, OwnedCommand(owner, SinglePlayerSession.EndTurn).Status);
         Equal(CommandStatus.Completed, OwnedCommand(owner, SinglePlayerSession.Advance).Status);

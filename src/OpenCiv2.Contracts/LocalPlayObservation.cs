@@ -5,7 +5,11 @@ namespace OpenCiv2.Contracts;
 public sealed record PlayOption(int Id, string Name);
 /// <summary>Pure, current owned-city eligibility. Ready indicates the command input boundary;
 /// a later command revalidates availability and performs calculation/advice/confirmation.</summary>
-public sealed record CityProductionChoices(LiveObservation Observation, CityTarget City, bool Ready, OwnedList<PlayOption> Options);
+public sealed record CityProductionChoices(LiveObservation Observation, CityTarget City, bool Ready, OwnedList<PlayOption> Options)
+{
+    public OwnedList<UnavailableProductionOption> Unavailable { get; init; } = new([]);
+}
+public sealed record UnavailableProductionOption(int Id, string Name, RuleRejection Rejection, string? Message = null);
 
 public sealed record PlayRates(int Tax, int Science, int Luxury, int Maximum);
 

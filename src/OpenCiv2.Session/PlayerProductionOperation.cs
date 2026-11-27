@@ -19,6 +19,7 @@ public sealed class PlayerProductionOperation(SinglePlayerGameplay gameplay, Cit
     private PlayerProduction.Sale? sale;
     private PlayerProduction.Change? change;
     private IReadOnlyList<ProductionOption>? options;
+    private readonly List<UnavailableProductionOption> unavailable = [];
     private InteractionSpec? decision;
     private OperationStep? completed;
     private OperationContext? current;
@@ -75,7 +76,7 @@ public sealed class PlayerProductionOperation(SinglePlayerGameplay gameplay, Cit
                     context.Effect("city.production.automated", CityValue);
                     return Finish(true);
                 }
-                options = gameplay.Production.Options(city.Slot);
+                options = gameplay.Production.Options(city.Slot, unavailable);
                 if (action == PlayerProductionAction.Set)
                 { return BeginChange(operand); }
                 if (options.Count == 0)
@@ -121,7 +122,13 @@ public sealed class PlayerProductionOperation(SinglePlayerGameplay gameplay, Cit
     private OperationStep BeginChange(int item)
     {
         if (!options!.Any(o => o.Item == item))
-        { return Fail("production_not_available"); }
+        {
+            Current.Publish();
+            var rejected = unavailable.FirstOrDefault(option => option.Id == item);
+            return completed = new(CommandStatus.Failed,
+                rejected is null ? null : RuleRejectionPresentation.Values(rejected.Rejection, Current.Process.Rules.Definitions),
+                "production_not_available");
+        }
         change = service!.BeginChange(city.Slot, item);
         if (change is null)
         { return Fail("production_not_available"); }

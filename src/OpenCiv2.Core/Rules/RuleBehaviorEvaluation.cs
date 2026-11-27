@@ -119,6 +119,21 @@ public static class RuleBehaviorEvaluation
             return null;
         }
 
+        if (condition.Fact == RuleFact.Not)
+        {
+            var excluded = condition.Children[0];
+            return excluded.Fact switch
+            {
+                RuleFact.HasBuilding => new("excludes_building", excluded.Identity)
+                { Reference = new(RuleReferenceKind.Building, excluded.Reference) },
+                RuleFact.HasActiveWonder => new("excludes_wonder", excluded.Identity)
+                { Reference = new(RuleReferenceKind.Wonder, excluded.Reference) },
+                RuleFact.WonderExists => new("excludes_wonder_exists", excluded.Identity)
+                { Reference = new(RuleReferenceKind.Wonder, excluded.Reference) },
+                _ => new("rule_requirement")
+            };
+        }
+
         string code = condition.Fact switch
         {
             RuleFact.KnowsAdvance or RuleFact.KnowsEnabledAdvance => "requires_advance",
