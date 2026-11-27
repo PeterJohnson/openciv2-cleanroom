@@ -1,0 +1,515 @@
+{
+  "format": "openciv2-rule-behaviors/1",
+  "requirements": {
+    "terrain.fortress.technology": {
+      "knowsAdvance": "advance.construction"
+    },
+    "terrain.airbase.technology": {
+      "knowsAdvance": "advance.radio"
+    },
+    "terrain.bridge.technology": {
+      "knowsAdvance": "advance.bridge-building"
+    },
+    "terrain.railroad.technology": {
+      "knowsAdvance": "advance.railroad"
+    },
+    "terrain.farmland.technology": {
+      "knowsAdvance": "advance.refrigeration"
+    },
+    "terrain.worker.role": {
+      "unitRole": "settle"
+    },
+    "terrain.transform.type": {
+      "unitType": "unit.engineers"
+    },
+    "building.cathedral.technology": {
+      "knowsAdvance": "advance.monotheism"
+    }
+  },
+  "buildings": [
+    {
+      "building": "building.palace",
+      "location": true,
+      "dependencies": true,
+      "plant": true
+    },
+    {
+      "building": "building.barracks",
+      "location": true,
+      "dependencies": true,
+      "plant": true
+    },
+    {
+      "building": "building.granary",
+      "location": true,
+      "dependencies": {
+        "not": {
+          "hasActiveWonder": "wonder.pyramids"
+        }
+      },
+      "plant": true
+    },
+    {
+      "building": "building.temple",
+      "location": true,
+      "dependencies": true,
+      "plant": true
+    },
+    {
+      "building": "building.marketplace",
+      "location": true,
+      "dependencies": true,
+      "plant": true
+    },
+    {
+      "building": "building.library",
+      "location": true,
+      "dependencies": true,
+      "plant": true
+    },
+    {
+      "building": "building.courthouse",
+      "location": true,
+      "dependencies": {
+        "not": {
+          "hasBuilding": "building.palace"
+        }
+      },
+      "plant": true
+    },
+    {
+      "building": "building.city-walls",
+      "location": true,
+      "dependencies": true,
+      "plant": true
+    },
+    {
+      "building": "building.aqueduct",
+      "location": true,
+      "dependencies": true,
+      "plant": true
+    },
+    {
+      "building": "building.bank",
+      "location": true,
+      "dependencies": {
+        "all": [
+          {
+            "hasBuilding": "building.marketplace"
+          },
+          {
+            "knowsBuildingPrerequisite": "building.marketplace"
+          }
+        ]
+      },
+      "plant": true
+    },
+    {
+      "building": "building.cathedral",
+      "location": true,
+      "dependencies": {
+        "not": {
+          "hasActiveWonder": "wonder.michelangelo"
+        }
+      },
+      "plant": true
+    },
+    {
+      "building": "building.university",
+      "location": true,
+      "dependencies": {
+        "all": [
+          {
+            "hasBuilding": "building.library"
+          },
+          {
+            "knowsBuildingPrerequisite": "building.library"
+          }
+        ]
+      },
+      "plant": true
+    },
+    {
+      "building": "building.mass-transit",
+      "location": true,
+      "dependencies": true,
+      "plant": true
+    },
+    {
+      "building": "building.colosseum",
+      "location": true,
+      "dependencies": true,
+      "plant": true
+    },
+    {
+      "building": "building.factory",
+      "location": true,
+      "dependencies": true,
+      "plant": true
+    },
+    {
+      "building": "building.manufacturing-plant",
+      "location": true,
+      "dependencies": {
+        "all": [
+          {
+            "hasBuilding": "building.factory"
+          },
+          {
+            "knowsBuildingPrerequisite": "building.factory"
+          }
+        ]
+      },
+      "plant": true
+    },
+    {
+      "building": "building.sdi-defense",
+      "location": true,
+      "dependencies": true,
+      "plant": true
+    },
+    {
+      "building": "building.recycling-center",
+      "location": true,
+      "dependencies": true,
+      "plant": true
+    },
+    {
+      "building": "building.power-plant",
+      "location": true,
+      "dependencies": true,
+      "plant": {
+        "all": [
+          {
+            "any": [
+              {
+                "hasBuilding": "building.factory"
+              },
+              {
+                "hasBuilding": "building.manufacturing-plant"
+              }
+            ]
+          },
+          {
+            "not": {
+              "any": [
+                {
+                  "hasActiveWonder": "wonder.hoover-dam"
+                },
+                {
+                  "hasBuilding": "building.hydro-plant"
+                },
+                {
+                  "hasBuilding": "building.nuclear-plant"
+                },
+                {
+                  "hasBuilding": "building.solar-plant"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "building": "building.hydro-plant",
+      "location": true,
+      "dependencies": {
+        "locationFlag": "hydro-possible"
+      },
+      "plant": {
+        "all": [
+          {
+            "any": [
+              {
+                "hasBuilding": "building.factory"
+              },
+              {
+                "hasBuilding": "building.manufacturing-plant"
+              }
+            ]
+          },
+          {
+            "not": {
+              "any": [
+                {
+                  "hasActiveWonder": "wonder.hoover-dam"
+                },
+                {
+                  "hasBuilding": "building.hydro-plant"
+                },
+                {
+                  "hasBuilding": "building.solar-plant"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "building": "building.nuclear-plant",
+      "location": true,
+      "dependencies": true,
+      "plant": {
+        "all": [
+          {
+            "any": [
+              {
+                "hasBuilding": "building.factory"
+              },
+              {
+                "hasBuilding": "building.manufacturing-plant"
+              }
+            ]
+          },
+          {
+            "not": {
+              "any": [
+                {
+                  "hasActiveWonder": "wonder.hoover-dam"
+                },
+                {
+                  "hasBuilding": "building.hydro-plant"
+                },
+                {
+                  "hasBuilding": "building.nuclear-plant"
+                },
+                {
+                  "hasBuilding": "building.solar-plant"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "building": "building.stock-exchange",
+      "location": true,
+      "dependencies": {
+        "all": [
+          {
+            "hasBuilding": "building.bank"
+          },
+          {
+            "knowsBuildingPrerequisite": "building.bank"
+          }
+        ]
+      },
+      "plant": true
+    },
+    {
+      "building": "building.sewer-system",
+      "location": true,
+      "dependencies": {
+        "hasBuilding": "building.aqueduct"
+      },
+      "plant": true
+    },
+    {
+      "building": "building.supermarket",
+      "location": true,
+      "dependencies": true,
+      "plant": true
+    },
+    {
+      "building": "building.superhighways",
+      "location": true,
+      "dependencies": true,
+      "plant": true
+    },
+    {
+      "building": "building.research-lab",
+      "location": true,
+      "dependencies": {
+        "all": [
+          {
+            "not": {
+              "hasActiveWonder": "wonder.seti"
+            }
+          },
+          {
+            "hasBuilding": "building.university"
+          },
+          {
+            "knowsBuildingPrerequisite": "building.university"
+          }
+        ]
+      },
+      "plant": true
+    },
+    {
+      "building": "building.sam-battery",
+      "location": true,
+      "dependencies": true,
+      "plant": true
+    },
+    {
+      "building": "building.coastal-fortress",
+      "location": {
+        "all": [
+          {
+            "locationFlag": "coastal"
+          },
+          {
+            "locationFlag": "ocean-access"
+          }
+        ]
+      },
+      "dependencies": true,
+      "plant": true
+    },
+    {
+      "building": "building.solar-plant",
+      "location": true,
+      "dependencies": true,
+      "plant": {
+        "any": [
+          {
+            "hasBuilding": "building.factory"
+          },
+          {
+            "hasBuilding": "building.manufacturing-plant"
+          }
+        ]
+      }
+    },
+    {
+      "building": "building.harbor",
+      "location": {
+        "locationFlag": "coastal"
+      },
+      "dependencies": true,
+      "plant": true
+    },
+    {
+      "building": "building.offshore-platform",
+      "location": {
+        "locationFlag": "coastal"
+      },
+      "dependencies": true,
+      "plant": true
+    },
+    {
+      "building": "building.airport",
+      "location": true,
+      "dependencies": true,
+      "plant": true
+    },
+    {
+      "building": "building.police-station",
+      "location": true,
+      "dependencies": {
+        "not": {
+          "hasActiveWonder": "wonder.womens-suffrage"
+        }
+      },
+      "plant": true
+    },
+    {
+      "building": "building.port-facility",
+      "location": {
+        "all": [
+          {
+            "locationFlag": "coastal"
+          },
+          {
+            "locationFlag": "ocean-access"
+          }
+        ]
+      },
+      "dependencies": true,
+      "plant": true
+    },
+    {
+      "building": "building.structural",
+      "location": true,
+      "dependencies": true,
+      "plant": true
+    },
+    {
+      "building": "building.component",
+      "location": true,
+      "dependencies": true,
+      "plant": true
+    },
+    {
+      "building": "building.module",
+      "location": true,
+      "dependencies": true,
+      "plant": true
+    },
+    {
+      "building": "building.capitalization",
+      "location": true,
+      "dependencies": true,
+      "plant": true
+    }
+  ],
+  "modifiers": {
+    "building.colosseum.technology-content": {
+      "when": {
+        "knowsAdvance": "advance.electronics"
+      },
+      "then": 1,
+      "otherwise": 0
+    },
+    "building.temple.mysticism-content": {
+      "when": {
+        "knowsAdvance": "advance.mysticism"
+      },
+      "then": 1,
+      "otherwise": 0
+    },
+    "building.temple.burial-content": {
+      "when": {
+        "knowsAdvance": "advance.ceremonial-burial"
+      },
+      "then": 1,
+      "otherwise": 0
+    },
+    "building.cathedral.communism-content": {
+      "when": {
+        "knowsAdvance": "advance.communism"
+      },
+      "then": 0,
+      "otherwise": 1
+    },
+    "building.cathedral.theology-content": {
+      "when": {
+        "knowsAdvance": "advance.theology"
+      },
+      "then": 3,
+      "otherwise": 2
+    },
+    "building.barracks.gunpowder-upkeep": {
+      "when": {
+        "knowsAdvance": "advance.gunpowder"
+      },
+      "then": 1,
+      "otherwise": 0
+    },
+    "unit.naval.nuclear-movement": {
+      "when": {
+        "knowsAdvance": "advance.nuclear-power"
+      },
+      "then": 1,
+      "otherwise": 0
+    },
+    "building.temple.oracle-factor": {
+      "when": {
+        "hasActiveWonder": "wonder.oracle"
+      },
+      "then": 2,
+      "otherwise": 1
+    },
+    "building.barracks.mobile-warfare-upkeep": {
+      "when": {
+        "knowsEnabledAdvance": "advance.mobile-warfare"
+      },
+      "then": 1,
+      "otherwise": 0
+    }
+  }
+}

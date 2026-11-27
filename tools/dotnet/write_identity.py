@@ -71,9 +71,9 @@ COMMON = (
     "docs/algorithms/U01-unit-lifecycle-and-stacks.md",
     "docs/algorithms/X01-classic-compatibility-contract.md", "docs/architecture.md", "docs/m1-session-foundations.md", "docs/m1-command-contract.md",
     "docs/algorithms/X02-whole-game-conformance.md", "docs/m1-checkpoint.md", "docs/m1-closeout.md", "docs/application.md",
-    "docs/m1-content-conversion.md", "docs/content/data-format.md", "docs/content/gameplay-format.md",
+    "docs/m1-content-conversion.md", "docs/content/data-format.md", "docs/content/gameplay-format.md", "docs/content/rule-behaviors-format.md",
     *["data/gameplay/classic-mge-5.4.0f/" + name + ".json" for name in
-      ("gameplay", "calendar", "spaceship", "governments", "difficulty", "combat", "scoring")],
+      ("gameplay", "calendar", "spaceship", "governments", "difficulty", "combat", "scoring", "behaviors")],
 )
 LIBRARIES = {"OpenCiv2.ViewModels", "OpenCiv2.Console", "OpenCiv2.Base", "OpenCiv2.IO", "OpenCiv2.Contracts", "OpenCiv2.FoundationCases", "OpenCiv2.Core", "OpenCiv2.Formats", "OpenCiv2.Query", "OpenCiv2.Network", "OpenCiv2.Session"}
 HOSTS = {"OpenCiv2.FoundationProbe", "OpenCiv2.Browser.Tests"}

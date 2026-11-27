@@ -1,0 +1,386 @@
+{
+  "format": "openciv2-rule-behavior-defaults/1",
+  "baseline": {
+    "path": "data/gameplay/classic-mge-5.4.0f/behaviors.json",
+    "sha256": "4feddac4b09c812a125afc57cfc88ff95564fc038705bf7f4b605045bd175112",
+    "semanticSha256": "3e52015f0e088cdac8b3b8405f2950fd565e2ad586381a20775ced5aba12318a"
+  },
+  "specifications": [
+    {
+      "id": "W04",
+      "path": "docs/algorithms/W04-terrain-work-and-improvements.md",
+      "sha256": "2c0a29425d73a80c3c6635fa74c47c938e6f8df00cf865e8af3f82c3422b4f04"
+    },
+    {
+      "id": "C06",
+      "path": "docs/algorithms/C06-city-production-and-purchasing.md",
+      "sha256": "c91f0bef056914a4a5e26c54bfa58c3eee28e2505e387f3decbb599ac8f7c505"
+    },
+    {
+      "id": "C03",
+      "path": "docs/algorithms/C03-city-economy-and-corruption.md",
+      "sha256": "424d79df67f0766213eb3adde6b95cc3ba6e6c2656cd915f952c2b70b7add006"
+    },
+    {
+      "id": "C04",
+      "path": "docs/algorithms/C04-city-happiness-and-disorder.md",
+      "sha256": "da8a4e7b54016737541bbfc784612aea412c29792a66db460cca1056c4d1fcda"
+    },
+    {
+      "id": "C08",
+      "path": "docs/algorithms/C08-buildings-and-wonders.md",
+      "sha256": "78d90d1cedcd3931c5188eb464f722b333c2e73961ac03a5218903e0f25b2843"
+    },
+    {
+      "id": "U02",
+      "path": "docs/algorithms/U02-movement-and-zones-of-control.md",
+      "sha256": "a13263a4aba22fd2e7263b46024b24115e02d10b2cb9cda54aa568b259aeebeb"
+    }
+  ],
+  "bindings": [
+    {
+      "pointer": "/requirements/terrain.fortress.technology",
+      "sources": [
+        "W04#player-work-command",
+        "W04#work-execution"
+      ]
+    },
+    {
+      "pointer": "/requirements/terrain.airbase.technology",
+      "sources": [
+        "W04#player-work-command",
+        "W04#work-execution"
+      ]
+    },
+    {
+      "pointer": "/requirements/terrain.bridge.technology",
+      "sources": [
+        "W04#player-work-command",
+        "W04#work-execution"
+      ]
+    },
+    {
+      "pointer": "/requirements/terrain.railroad.technology",
+      "sources": [
+        "W04#player-work-command",
+        "W04#work-execution"
+      ]
+    },
+    {
+      "pointer": "/requirements/terrain.farmland.technology",
+      "sources": [
+        "W04#player-work-command",
+        "W04#work-execution"
+      ]
+    },
+    {
+      "pointer": "/requirements/terrain.worker.role",
+      "sources": [
+        "W04#player-work-command",
+        "W04#work-execution"
+      ]
+    },
+    {
+      "pointer": "/requirements/terrain.transform.type",
+      "sources": [
+        "W04#player-work-command",
+        "W04#work-execution"
+      ]
+    },
+    {
+      "pointer": "/requirements/building.cathedral.technology",
+      "sources": [
+        "C04#stage-2-buildings-and-advances",
+        "C03#building-content-subtotal-and-tithes"
+      ]
+    },
+    {
+      "pointer": "/buildings/0",
+      "sources": [
+        "C06#improvement-availability"
+      ]
+    },
+    {
+      "pointer": "/buildings/1",
+      "sources": [
+        "C06#improvement-availability"
+      ]
+    },
+    {
+      "pointer": "/buildings/2",
+      "sources": [
+        "C06#improvement-availability"
+      ]
+    },
+    {
+      "pointer": "/buildings/3",
+      "sources": [
+        "C06#improvement-availability"
+      ]
+    },
+    {
+      "pointer": "/buildings/4",
+      "sources": [
+        "C06#improvement-availability"
+      ]
+    },
+    {
+      "pointer": "/buildings/5",
+      "sources": [
+        "C06#improvement-availability"
+      ]
+    },
+    {
+      "pointer": "/buildings/6",
+      "sources": [
+        "C06#improvement-availability"
+      ]
+    },
+    {
+      "pointer": "/buildings/7",
+      "sources": [
+        "C06#improvement-availability"
+      ]
+    },
+    {
+      "pointer": "/buildings/8",
+      "sources": [
+        "C06#improvement-availability"
+      ]
+    },
+    {
+      "pointer": "/buildings/9",
+      "sources": [
+        "C06#improvement-availability"
+      ]
+    },
+    {
+      "pointer": "/buildings/10",
+      "sources": [
+        "C06#improvement-availability"
+      ]
+    },
+    {
+      "pointer": "/buildings/11",
+      "sources": [
+        "C06#improvement-availability"
+      ]
+    },
+    {
+      "pointer": "/buildings/12",
+      "sources": [
+        "C06#improvement-availability"
+      ]
+    },
+    {
+      "pointer": "/buildings/13",
+      "sources": [
+        "C06#improvement-availability"
+      ]
+    },
+    {
+      "pointer": "/buildings/14",
+      "sources": [
+        "C06#improvement-availability"
+      ]
+    },
+    {
+      "pointer": "/buildings/15",
+      "sources": [
+        "C06#improvement-availability"
+      ]
+    },
+    {
+      "pointer": "/buildings/16",
+      "sources": [
+        "C06#improvement-availability"
+      ]
+    },
+    {
+      "pointer": "/buildings/17",
+      "sources": [
+        "C06#improvement-availability"
+      ]
+    },
+    {
+      "pointer": "/buildings/18",
+      "sources": [
+        "C06#improvement-availability"
+      ]
+    },
+    {
+      "pointer": "/buildings/19",
+      "sources": [
+        "C06#improvement-availability"
+      ]
+    },
+    {
+      "pointer": "/buildings/20",
+      "sources": [
+        "C06#improvement-availability"
+      ]
+    },
+    {
+      "pointer": "/buildings/21",
+      "sources": [
+        "C06#improvement-availability"
+      ]
+    },
+    {
+      "pointer": "/buildings/22",
+      "sources": [
+        "C06#improvement-availability"
+      ]
+    },
+    {
+      "pointer": "/buildings/23",
+      "sources": [
+        "C06#improvement-availability"
+      ]
+    },
+    {
+      "pointer": "/buildings/24",
+      "sources": [
+        "C06#improvement-availability"
+      ]
+    },
+    {
+      "pointer": "/buildings/25",
+      "sources": [
+        "C06#improvement-availability"
+      ]
+    },
+    {
+      "pointer": "/buildings/26",
+      "sources": [
+        "C06#improvement-availability"
+      ]
+    },
+    {
+      "pointer": "/buildings/27",
+      "sources": [
+        "C06#improvement-availability"
+      ]
+    },
+    {
+      "pointer": "/buildings/28",
+      "sources": [
+        "C06#improvement-availability"
+      ]
+    },
+    {
+      "pointer": "/buildings/29",
+      "sources": [
+        "C06#improvement-availability"
+      ]
+    },
+    {
+      "pointer": "/buildings/30",
+      "sources": [
+        "C06#improvement-availability"
+      ]
+    },
+    {
+      "pointer": "/buildings/31",
+      "sources": [
+        "C06#improvement-availability"
+      ]
+    },
+    {
+      "pointer": "/buildings/32",
+      "sources": [
+        "C06#improvement-availability"
+      ]
+    },
+    {
+      "pointer": "/buildings/33",
+      "sources": [
+        "C06#improvement-availability"
+      ]
+    },
+    {
+      "pointer": "/buildings/34",
+      "sources": [
+        "C06#improvement-availability"
+      ]
+    },
+    {
+      "pointer": "/buildings/35",
+      "sources": [
+        "C06#improvement-availability"
+      ]
+    },
+    {
+      "pointer": "/buildings/36",
+      "sources": [
+        "C06#improvement-availability"
+      ]
+    },
+    {
+      "pointer": "/buildings/37",
+      "sources": [
+        "C06#improvement-availability"
+      ]
+    },
+    {
+      "pointer": "/modifiers/building.colosseum.technology-content",
+      "sources": [
+        "C04#stage-2-buildings-and-advances",
+        "C03#building-content-subtotal-and-tithes"
+      ]
+    },
+    {
+      "pointer": "/modifiers/building.temple.mysticism-content",
+      "sources": [
+        "C04#stage-2-buildings-and-advances",
+        "C03#building-content-subtotal-and-tithes"
+      ]
+    },
+    {
+      "pointer": "/modifiers/building.temple.burial-content",
+      "sources": [
+        "C04#stage-2-buildings-and-advances",
+        "C03#building-content-subtotal-and-tithes"
+      ]
+    },
+    {
+      "pointer": "/modifiers/building.cathedral.communism-content",
+      "sources": [
+        "C04#stage-2-buildings-and-advances",
+        "C03#building-content-subtotal-and-tithes"
+      ]
+    },
+    {
+      "pointer": "/modifiers/building.cathedral.theology-content",
+      "sources": [
+        "C04#stage-2-buildings-and-advances",
+        "C03#building-content-subtotal-and-tithes"
+      ]
+    },
+    {
+      "pointer": "/modifiers/building.barracks.gunpowder-upkeep",
+      "sources": [
+        "C08#building-maintenance-quote"
+      ]
+    },
+    {
+      "pointer": "/modifiers/unit.naval.nuclear-movement",
+      "sources": [
+        "U02#allowance-movement-left-and-exhaustion"
+      ]
+    },
+    {
+      "pointer": "/modifiers/building.temple.oracle-factor",
+      "sources": [
+        "C04#stage-2-buildings-and-advances",
+        "C03#building-content-subtotal-and-tithes"
+      ]
+    },
+    {
+      "pointer": "/modifiers/building.barracks.mobile-warfare-upkeep",
+      "sources": [
+        "C08#building-maintenance-quote"
+      ]
+    }
+  ]
+}

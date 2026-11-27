@@ -1,6 +1,6 @@
 # Data driven rules and Lua hooks
 
-Status: planned design, 2026-11-26. The [implementation plan](implementation-plan.md)
+Status: M4a desktop implementation in progress, 2026-11-26. See the [work record](m4a-desktop.md); definitions alone do not satisfy the milestone. The [implementation plan](implementation-plan.md)
 assigns ordinary-game customization to M4a and scenario integration to M5. M4's
 [desktop closeout](m4-acceptance.md) remains complete; this work adds extension
 points without reopening that milestone or claiming new platform qualification.

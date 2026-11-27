@@ -18,7 +18,7 @@ transport bridge are outside the delivery plan.
 | M2 | Map renderer, Avalonia interaction, platform menus/storage and content installation | Development closed with explicit M2-F01–F08 deferrals; full performance/platform acceptance remains open. See the [closeout](m2-closeout.md). |
 | M3 | First playable local game slice | Alder Valley delivers the bounded Linux playable loop. Full cross-platform M3 acceptance is pending. |
 | M4 | Complete single-player mechanics, AI and expanded automation | Complete for desktop (2026-11-26); browser and cross-platform qualification deferred. See the [acceptance audit](m4-acceptance.md). |
-| M4a | Configurable rules and pure Lua hooks for ordinary games | Planned after M4; four slices in the [rule customization design](rule-customization.md). Scenario integration follows in M5. |
+| M4a | Configurable rules and pure Lua hooks for ordinary games | In progress for desktop; four slices in the [rule customization design](rule-customization.md) and [work record](m4a-desktop.md). Scenario integration follows in M5. |
 | M5 | Scenarios, editors, complete UI and hotseat | Planned |
 | M6 | Desktop original-peer multiplayer | Planned |
 | M7 | Complete conformance evidence and distributable releases | Planned |

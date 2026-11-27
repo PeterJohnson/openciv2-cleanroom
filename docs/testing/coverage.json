@@ -7480,6 +7480,29 @@
         "V06.installed-pretext-names",
         "V07.installed-launch-loss-names"
       ]
+    },
+    {
+      "id": "rule-behavior-definitions",
+      "status": "partial",
+      "contract": "M4a-01 definitions and binding; W04/C06/C03/C04/C08/U02 policy operands",
+      "publicSurface": "RuleBehaviorContent.Parse/Bind/Fingerprint; GameplayContent version 2; RuleBehaviorEvaluation; RuleRejection",
+      "review": "Strict complete behavior documents and explicit v1 classic mapping; semantic IDs, live ordered read-only conditions and typed operands. Hook execution, mechanic caller migration, session selection and continuation identity remain required M4a work. No custom desktop profile or complete milestone claim.",
+      "sources": [
+        "src/OpenCiv2.Contracts/RuleRejection.cs",
+        "src/OpenCiv2.Core/Rules/RuleBehaviorEvaluation.cs",
+        "src/OpenCiv2.Core/Rules/RuleBehaviors.cs",
+        "src/OpenCiv2.Formats/Content/GameplayContent.cs",
+        "src/OpenCiv2.Formats/Content/RuleBehaviorContent.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.FoundationCases/RuleBehaviorCases.cs"
+      ],
+      "sharedGroups": [
+        "M4a.behavior-binding-admission",
+        "M4a.behavior-bundle-selection",
+        "M4a.behavior-document-admission",
+        "M4a.behavior-ordered-live-evaluation"
+      ]
     }
   ]
 }

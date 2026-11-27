@@ -1,0 +1,95 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openciv2.invalid/schemas/content/v1/rule-behavior-defaults.schema.json",
+  "title": "Rule behavior default provenance",
+  "description": "Repository provenance ledger: pinned source specifications and pointer coverage for each shipped gameplay value. Not a runtime component.",
+  "type": "object",
+  "properties": {
+    "format": {
+      "const": "openciv2-rule-behavior-defaults/1"
+    },
+    "baseline": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "$ref": "common.schema.json#/$defs/relativePath"
+        },
+        "sha256": {
+          "$ref": "common.schema.json#/$defs/sha256"
+        },
+        "semanticSha256": {
+          "$ref": "common.schema.json#/$defs/sha256"
+        }
+      },
+      "required": [
+        "path",
+        "sha256",
+        "semanticSha256"
+      ],
+      "additionalProperties": false
+    },
+    "specifications": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Z][0-9]{2}$"
+          },
+          "path": {
+            "$ref": "common.schema.json#/$defs/relativePath"
+          },
+          "sha256": {
+            "$ref": "common.schema.json#/$defs/sha256"
+          }
+        },
+        "required": [
+          "id",
+          "path",
+          "sha256"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    },
+    "bindings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "pointer": {
+            "type": "string",
+            "pattern": "^/"
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/$defs/nonemptyText"
+            },
+            "minItems": 1
+          },
+          "notes": {
+            "$ref": "common.schema.json#/$defs/nonemptyText"
+          }
+        },
+        "required": [
+          "pointer",
+          "sources"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    },
+    "extensions": {
+      "$ref": "common.schema.json#/$defs/extensions"
+    }
+  },
+  "required": [
+    "format",
+    "baseline",
+    "specifications",
+    "bindings"
+  ],
+  "additionalProperties": false
+}

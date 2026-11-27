@@ -1,0 +1,76 @@
+# Ordinary-game behavior definitions
+
+Status: M4a-01 definitions/binding foundation in progress. The portable loader,
+identity binder and pure evaluator exist. Generated/loaded session selection,
+ordinary custom save/replay identity and mechanic caller migration are not yet
+implemented. Executable hooks are explicitly rejected until the pilot adapter is
+qualified. This is not M4a completion or a supported custom desktop launch profile.
+
+`openciv2-gameplay/2` retains the six complete operand components, mode, identity,
+provenance and source rules of [version 1](gameplay-format.md). It additionally
+requires `behaviors: {path,sha256}` and `hooks: []`. The current hook list must be
+empty; a nonempty list fails before any source execution. The new component must
+have a distinct contained path and backing identity, and its exact bytes must
+match the descriptor. No adjacent-file discovery or field-level merge occurs.
+Version 1 explicitly selects the bundled classic behavior definitions and no hooks,
+without requesting a behavior file from its resolver.
+
+`openciv2-rule-behaviors/1` requires three complete collections:
+
+- `requirements`: the eight named sites in `RuleBehaviorSites.Requirements`.
+- `buildings`: exactly one record for each ordinary production identity 1…38,
+  with `building`, `location`, `dependencies` and `plant`. Wonders are excluded.
+  Binding detects duplicate aliases for the same identity and missing identities.
+- `modifiers`: the nine named sites in `RuleBehaviorSites.Modifiers`, each with
+  `when`, signed-32-bit `then` and `otherwise` operands. The owning mechanic will
+  apply its arithmetic; this document supplies operands, not a new arithmetic law.
+
+A condition is a Boolean or an object containing exactly one operator. `all` and
+`any` contain 1…32 ordered conditions; `not` contains one condition. Leaf operators
+are `knowsAdvance`, `knowsBuildingPrerequisite`, `hasBuilding`, `hasActiveWonder`,
+`wonderExists`, `government`, `unitRole`, `unitType`, `locationFlag`, and
+`knowsEnabledAdvance`. Leaves take semantic identities. `all`/`any` short-circuit
+in authored order, including read failures. Objects have no significant member
+order. Conditions cannot call another named requirement.
+
+Documents are capped at 256 KiB, 2,048 condition nodes and condition depth eight;
+the shared strict JSON parser also enforces its ordinary nesting limit. Unknown
+fields/operators, nonintegral numbers and unsupported formats fail explicitly.
+Root `extensions` remains metadata only and is excluded from the semantic digest.
+
+Binding resolves selected native rule IDs and an explicit canonical profile.
+Canonical names cannot be assigned to conflicting slots; localized display names
+are never identity inputs. Direct advance knowledge, a building's live installed
+prerequisite, stored facility presence, active wonder effect and raw wonder
+existence are distinct operations. Only the Barracks Mobile Warfare site admits
+a disabled-first-prerequisite walk; cycles fail when reached. City facts are not
+available at terrain/owner-only sites, and unit facts require a unit site. A
+missing required context is an error, never a fictitious empty city/unit.
+
+`RuleRejection` carries a semantic reason and the configured identity, not hidden
+observed values. Ordered conjunction failures preserve the first reached reason.
+The player-facing migration and current-name resolution remain M4a-02 work.
+
+The behavior fingerprint is SHA-256 of canonical ASCII JSON with sorted object
+keys, normalized integral tokens, preserved arrays and no root extensions. The
+version-2 effective-value envelope retains the six component values, changes its
+format to `openciv2-gameplay-values/2`, and includes `behaviors` as that fingerprint.
+Version 1 retains its existing six-component digest and publishes the explicit
+classic `BehaviorSha256` separately. Continuation metadata must bind both values;
+that session/save/replay integration remains required, not implied by the loader.
+Classic mode requires both trusted baselines. Custom mode remains explicit even
+when its values happen to match classic defaults.
+
+The [default data](../../data/gameplay/classic-mge-5.4.0f/behaviors.json) is covered
+by the [provenance ledger](rule-behavior-defaults.json). It pins six specifications,
+55 ordered site/building bindings and all 210 data leaves. The validator checks
+source sections, byte/semantic hashes and the runtime trust pin:
+
+```sh
+python tools/check_rule_behaviors.py
+python tools/check_content_schemas.py
+python -m unittest discover -s tests -p 'test_rule_behaviors.py'
+```
+
+These checks establish declared data provenance and admission, not original-game
+observations or migrated gameplay equivalence.

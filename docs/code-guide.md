@@ -1969,3 +1969,19 @@ of the admitted Contracts values. They cannot prepare reports or access gameplay
 state. Page revisions, map fact states, nullable report fields and exact IDs stay
 explicit. `ReplyBuilder.Field` accounts for metadata added to paged objects under
 the same payload budget as their rows.
+
+
+## M4a rule behavior definitions (in progress)
+
+`Core/Rules/RuleBehaviors` declares finite sites and immutable unbound/bound
+conditions; `RuleBehaviorEvaluation` reads reached live facts in order and returns
+typed operands or configured rejection identities. `Formats/Content/RuleBehaviorContent`
+admits the complete behavior document, binds explicit canonical/native IDs and
+checks per-site inputs. `GameplayContent` maps v1 to classic behaviors and loads
+an explicit v2 behavior descriptor; nonempty hook lists currently fail. The
+Contracts rejection model contains no hidden observed values. The data and its
+six-specification provenance ledger are checked by `tools/check_rule_behaviors.py`.
+
+This foundation is not yet installed through ordinary generated/loaded sessions,
+mechanic/AI callers or save/replay metadata. Follow [the M4a work record](m4a-desktop.md)
+for those required joins and the pure Lua pilot.

@@ -2,11 +2,16 @@ using System.Text.Json.Nodes;
 using OpenCiv2.Base;
 using OpenCiv2.Contracts;
 using OpenCiv2.Core;
+using OpenCiv2.Core.Rules;
 
 namespace OpenCiv2.Formats.Content;
 
 public sealed record GameplayBundle(GameplayValues Values, string Id, string Revision, string ManifestSha256,
-    string SemanticSha256, bool CustomMode, bool ClassicValues, OwnedList<FileReceipt> Files);
+    string SemanticSha256, bool CustomMode, bool ClassicValues, OwnedList<FileReceipt> Files)
+{
+    public RuleBehaviorDefinitions Behaviors { get; init; } = RuleBehaviorContent.Builtin;
+    public string BehaviorSha256 { get; init; } = RuleBehaviorContent.ClassicSha256;
+}
 
 public static class GameplayContent
 {
@@ -300,8 +305,16 @@ public static class GameplayContent
     public static GameplayBundle Load(ReadOnlySpan<byte> manifest, ContentResolver resolve, bool requireClassic = false)
     {
         var root = new ContentReader(ContentJson.Parse(manifest, "gameplay.json"), "gameplay.json");
-        root.Fields(["format", "id", "revision", "target", "mode", "components", "provenance"], true);
-        root.At("format").Constant("openciv2-gameplay/1");
+        string format = root.At("format").Text();
+        bool version2 = format == "openciv2-gameplay/2";
+        if (!version2 && format != "openciv2-gameplay/1")
+        {
+            root.At("format").Error("unsupported gameplay format");
+        }
+
+        root.Fields(version2
+            ? ["format", "id", "revision", "target", "mode", "components", "provenance", "behaviors", "hooks"]
+            : ["format", "id", "revision", "target", "mode", "components", "provenance"], true);
         root.At("target").Constant(Target);
         string id = root.At("id").Id(), revision = root.At("revision").Revision(), mode = root.At("mode").Text();
         if (mode is not ("classic" or "custom"))
@@ -399,7 +412,50 @@ public static class GameplayContent
             ["components"] = values
         };
         string semantic = ContentIdentity.Sha256(ContentJson.CanonicalBytes(envelope));
+        var behaviors = RuleBehaviorContent.Builtin;
+        string behaviorHash = RuleBehaviorContent.ClassicSha256;
         bool classic = semantic == ClassicSha256;
+        if (version2)
+        {
+            // Hooks cannot be silently ignored while their adapter is unavailable.
+            if (root.At("hooks").ArraySize() != 0)
+            {
+                root.At("hooks").Error("executable rule hooks require a qualified provider");
+            }
+
+            var descriptor = root.At("behaviors");
+            descriptor.Fields(["path", "sha256"]);
+            string path = descriptor.At("path").Text(), sha = descriptor.At("sha256").Sha256();
+            ContentPaths.ValidateRelative(path);
+            if (!paths.Add(path))
+            {
+                descriptor.Error("behavior component must use a distinct file");
+            }
+
+            ContentSource source;
+            try
+            { source = resolve(path); }
+            catch (Exception error) when (error is not OutOfMemoryException)
+            { throw new ContentException("source-error", path, error.Message); }
+            if (source.Identity.Length == 0 || !identities.Add(source.Identity))
+            {
+                throw new ContentException("source-alias", path, "missing or duplicate backing identity");
+            }
+
+            var bytes = source.Bytes.ToArray();
+            if (ContentIdentity.Sha256(bytes) != sha)
+            {
+                throw new ContentException("hash-mismatch", path, "exact file hash mismatch");
+            }
+
+            behaviors = RuleBehaviorContent.Parse(bytes, path);
+            behaviorHash = RuleBehaviorContent.Fingerprint(bytes, path);
+            classic &= behaviorHash == RuleBehaviorContent.ClassicSha256;
+            files.Add(new(path, source.Identity, sha));
+            envelope["format"] = "openciv2-gameplay-values/2";
+            envelope["behaviors"] = behaviorHash;
+            semantic = ContentIdentity.Sha256(ContentJson.CanonicalBytes(envelope));
+        }
         if ((mode != "custom" || requireClassic) && !classic)
         {
             throw new ContentException(
@@ -416,7 +472,8 @@ public static class GameplayContent
             semantic,
             mode == "custom",
             classic,
-            new(files));
+            new(files))
+        { Behaviors = behaviors, BehaviorSha256 = behaviorHash };
     }
 
     private static readonly Lazy<GameplayBundle> BuiltinValue = new(() =>
@@ -439,7 +496,7 @@ public static class GameplayContent
 
     public static byte[] BuiltinBytes(string name)
     {
-        if (name != "gameplay.json" && !GameplayNames.Components.Any(component => name == component + ".json"))
+        if (name is not ("gameplay.json" or "behaviors.json") && !GameplayNames.Components.Any(component => name == component + ".json"))
         {
             throw new ContentException("source-error", name, "unknown builtin source");
         }

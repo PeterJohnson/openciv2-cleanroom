@@ -1,0 +1,131 @@
+using OpenCiv2.Contracts;
+using OpenCiv2.Core.City;
+using OpenCiv2.Core.State;
+
+namespace OpenCiv2.Core.Rules;
+
+/// <summary>Borrowed inputs on the simulation lane. Definitions bind once; facts are read when reached.</summary>
+public readonly record struct RuleBehaviorContext(GameState World, RuleTables Rules, int Owner,
+    CitySlot? City = null, UnitSlot? Unit = null, MapPoint? Location = null);
+
+/// <summary>M4a ordered, pure policy evaluation. Existing mechanics own effects and significant arithmetic.</summary>
+public static class RuleBehaviorEvaluation
+{
+    public static bool Evaluate(BoundRuleCondition condition, in RuleBehaviorContext context)
+    {
+        var world = context.World;
+        var rules = context.Rules;
+        int owner = context.Owner;
+        switch (condition.Fact)
+        {
+            case RuleFact.True:
+                return true;
+            case RuleFact.False:
+                return false;
+            case RuleFact.All:
+                foreach (var child in condition.Children)
+                {
+                    if (!Evaluate(child, context))
+                    {
+                        return false;
+                    }
+                }
+
+                return true;
+            case RuleFact.Any:
+                foreach (var child in condition.Children)
+                {
+                    if (Evaluate(child, context))
+                    {
+                        return true;
+                    }
+                }
+
+                return false;
+            case RuleFact.Not:
+                return !Evaluate(condition.Children[0], context);
+            case RuleFact.KnowsAdvance:
+                return CivilizationKnowledge.KnowsAdvance(world.Civilizations, owner, condition.Reference);
+            case RuleFact.KnowsBuildingPrerequisite:
+                return CivilizationKnowledge.KnowsAdvance(world.Civilizations, owner, (int)rules.Improvements[condition.Reference].Prerequisite);
+            case RuleFact.HasBuilding:
+                return BuildingQueries.HasBuilding(world, context.City ?? throw Missing("city"), condition.Reference);
+            case RuleFact.HasActiveWonder:
+                return BuildingQueries.HasWonder(world, rules, owner, condition.Reference);
+            case RuleFact.WonderExists:
+                return world.Globals.WonderCity[condition.Reference] != BuildingQueries.Unbuilt;
+            case RuleFact.Government:
+                return (int)world.Civilizations[owner].Government == condition.Reference;
+            case RuleFact.UnitRole:
+                return (int)rules.Units[world.Entities.Units.At(context.Unit ?? throw Missing("unit")).Type.Value].Role == condition.Reference;
+            case RuleFact.UnitType:
+                return world.Entities.Units.At(context.Unit ?? throw Missing("unit")).Type.Value == condition.Reference;
+            case RuleFact.LocationFlag:
+                if (condition.Reference <= (int)RuleLocationFlag.HydroPossible)
+                {
+                    var flags = world.Entities.Cities.At(context.City ?? throw Missing("city")).Flags;
+                    return (RuleLocationFlag)condition.Reference switch
+                    { RuleLocationFlag.Coastal => flags.Coastal, RuleLocationFlag.OceanAccess => flags.OceanAccess, _ => flags.HydroPossible };
+                }
+                var point = context.Location ?? (context.City is { } city ? world.Entities.Cities.At(city).Position : throw Missing("location"));
+                var tile = world.Map.TileAt(point);
+                return (RuleLocationFlag)condition.Reference switch
+                { RuleLocationFlag.River => tile.River, RuleLocationFlag.Ocean => tile.Ocean, RuleLocationFlag.City => tile.City, _ => throw Missing("registered location flag") };
+            case RuleFact.KnowsEnabledAdvance:
+                int advance = condition.Reference;
+                Span<bool> visited = stackalloc bool[RuleLimits.Advances];
+                visited.Clear();
+                while (advance >= 0 && !rules.Advances[advance].Enabled)
+                {
+                    if (visited[advance])
+                    {
+                        throw new InvalidOperationException("Rule operand reached a disabled prerequisite cycle");
+                    }
+
+                    visited[advance] = true;
+                    advance = (int)rules.Advances[advance].Prerequisites[0];
+                }
+                return CivilizationKnowledge.KnowsAdvance(world.Civilizations, owner, advance);
+            default:
+                throw Missing("registered condition");
+        }
+    }
+
+    public static int Operand(BoundRuleOperand operand, in RuleBehaviorContext context) =>
+        Evaluate(operand.When, context) ? operand.Then : operand.Otherwise;
+
+    public static RuleRejection? Check(BoundRuleCondition condition, in RuleBehaviorContext context)
+    {
+        if (condition.Fact == RuleFact.All)
+        {
+            foreach (var child in condition.Children)
+            {
+                if (Check(child, context) is { } rejected)
+                {
+                    return rejected;
+                }
+            }
+
+            return null;
+        }
+        if (Evaluate(condition, context))
+        {
+            return null;
+        }
+
+        string code = condition.Fact switch
+        {
+            RuleFact.KnowsAdvance or RuleFact.KnowsEnabledAdvance => "requires_advance",
+            RuleFact.HasBuilding => "requires_building",
+            RuleFact.KnowsBuildingPrerequisite => "requires_building_advance",
+            RuleFact.UnitType => "requires_unit_type",
+            RuleFact.UnitRole => "requires_unit_role",
+            RuleFact.LocationFlag => "requires_location",
+            RuleFact.Government => "requires_government",
+            _ => "rule_requirement"
+        };
+        return new(code, condition.Identity);
+    }
+
+    private static InvalidOperationException Missing(string input) => new("Rule site has no admitted " + input + " input");
+}

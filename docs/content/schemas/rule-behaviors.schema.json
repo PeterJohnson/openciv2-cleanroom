@@ -1,0 +1,498 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openciv2.invalid/schemas/content/v1/rule-behaviors.schema.json",
+  "title": "Finite ordinary-game rule behaviors",
+  "type": "object",
+  "properties": {
+    "format": {
+      "const": "openciv2-rule-behaviors/1"
+    },
+    "requirements": {
+      "type": "object",
+      "properties": {
+        "terrain.fortress.technology": {
+          "$ref": "#/$defs/condition"
+        },
+        "terrain.airbase.technology": {
+          "$ref": "#/$defs/condition"
+        },
+        "terrain.bridge.technology": {
+          "$ref": "#/$defs/condition"
+        },
+        "terrain.railroad.technology": {
+          "$ref": "#/$defs/condition"
+        },
+        "terrain.farmland.technology": {
+          "$ref": "#/$defs/condition"
+        },
+        "terrain.worker.role": {
+          "$ref": "#/$defs/condition"
+        },
+        "terrain.transform.type": {
+          "$ref": "#/$defs/condition"
+        },
+        "building.cathedral.technology": {
+          "$ref": "#/$defs/condition"
+        }
+      },
+      "required": [
+        "terrain.fortress.technology",
+        "terrain.airbase.technology",
+        "terrain.bridge.technology",
+        "terrain.railroad.technology",
+        "terrain.farmland.technology",
+        "terrain.worker.role",
+        "terrain.transform.type",
+        "building.cathedral.technology"
+      ],
+      "additionalProperties": false
+    },
+    "buildings": {
+      "type": "array",
+      "minItems": 38,
+      "maxItems": 38,
+      "items": {
+        "type": "object",
+        "properties": {
+          "building": {
+            "$ref": "common.schema.json#/$defs/id"
+          },
+          "location": {
+            "$ref": "#/$defs/condition"
+          },
+          "dependencies": {
+            "$ref": "#/$defs/condition"
+          },
+          "plant": {
+            "$ref": "#/$defs/condition"
+          }
+        },
+        "required": [
+          "building",
+          "location",
+          "dependencies",
+          "plant"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "modifiers": {
+      "type": "object",
+      "properties": {
+        "building.colosseum.technology-content": {
+          "type": "object",
+          "properties": {
+            "when": {
+              "$ref": "#/$defs/condition"
+            },
+            "then": {
+              "type": "integer",
+              "minimum": -2147483648,
+              "maximum": 2147483647
+            },
+            "otherwise": {
+              "type": "integer",
+              "minimum": -2147483648,
+              "maximum": 2147483647
+            }
+          },
+          "required": [
+            "when",
+            "then",
+            "otherwise"
+          ],
+          "additionalProperties": false
+        },
+        "building.temple.mysticism-content": {
+          "type": "object",
+          "properties": {
+            "when": {
+              "$ref": "#/$defs/condition"
+            },
+            "then": {
+              "type": "integer",
+              "minimum": -2147483648,
+              "maximum": 2147483647
+            },
+            "otherwise": {
+              "type": "integer",
+              "minimum": -2147483648,
+              "maximum": 2147483647
+            }
+          },
+          "required": [
+            "when",
+            "then",
+            "otherwise"
+          ],
+          "additionalProperties": false
+        },
+        "building.temple.burial-content": {
+          "type": "object",
+          "properties": {
+            "when": {
+              "$ref": "#/$defs/condition"
+            },
+            "then": {
+              "type": "integer",
+              "minimum": -2147483648,
+              "maximum": 2147483647
+            },
+            "otherwise": {
+              "type": "integer",
+              "minimum": -2147483648,
+              "maximum": 2147483647
+            }
+          },
+          "required": [
+            "when",
+            "then",
+            "otherwise"
+          ],
+          "additionalProperties": false
+        },
+        "building.cathedral.communism-content": {
+          "type": "object",
+          "properties": {
+            "when": {
+              "$ref": "#/$defs/condition"
+            },
+            "then": {
+              "type": "integer",
+              "minimum": -2147483648,
+              "maximum": 2147483647
+            },
+            "otherwise": {
+              "type": "integer",
+              "minimum": -2147483648,
+              "maximum": 2147483647
+            }
+          },
+          "required": [
+            "when",
+            "then",
+            "otherwise"
+          ],
+          "additionalProperties": false
+        },
+        "building.cathedral.theology-content": {
+          "type": "object",
+          "properties": {
+            "when": {
+              "$ref": "#/$defs/condition"
+            },
+            "then": {
+              "type": "integer",
+              "minimum": -2147483648,
+              "maximum": 2147483647
+            },
+            "otherwise": {
+              "type": "integer",
+              "minimum": -2147483648,
+              "maximum": 2147483647
+            }
+          },
+          "required": [
+            "when",
+            "then",
+            "otherwise"
+          ],
+          "additionalProperties": false
+        },
+        "building.barracks.gunpowder-upkeep": {
+          "type": "object",
+          "properties": {
+            "when": {
+              "$ref": "#/$defs/condition"
+            },
+            "then": {
+              "type": "integer",
+              "minimum": -2147483648,
+              "maximum": 2147483647
+            },
+            "otherwise": {
+              "type": "integer",
+              "minimum": -2147483648,
+              "maximum": 2147483647
+            }
+          },
+          "required": [
+            "when",
+            "then",
+            "otherwise"
+          ],
+          "additionalProperties": false
+        },
+        "unit.naval.nuclear-movement": {
+          "type": "object",
+          "properties": {
+            "when": {
+              "$ref": "#/$defs/condition"
+            },
+            "then": {
+              "type": "integer",
+              "minimum": -2147483648,
+              "maximum": 2147483647
+            },
+            "otherwise": {
+              "type": "integer",
+              "minimum": -2147483648,
+              "maximum": 2147483647
+            }
+          },
+          "required": [
+            "when",
+            "then",
+            "otherwise"
+          ],
+          "additionalProperties": false
+        },
+        "building.temple.oracle-factor": {
+          "type": "object",
+          "properties": {
+            "when": {
+              "$ref": "#/$defs/condition"
+            },
+            "then": {
+              "type": "integer",
+              "minimum": -2147483648,
+              "maximum": 2147483647
+            },
+            "otherwise": {
+              "type": "integer",
+              "minimum": -2147483648,
+              "maximum": 2147483647
+            }
+          },
+          "required": [
+            "when",
+            "then",
+            "otherwise"
+          ],
+          "additionalProperties": false
+        },
+        "building.barracks.mobile-warfare-upkeep": {
+          "type": "object",
+          "properties": {
+            "when": {
+              "$ref": "#/$defs/condition"
+            },
+            "then": {
+              "type": "integer",
+              "minimum": -2147483648,
+              "maximum": 2147483647
+            },
+            "otherwise": {
+              "type": "integer",
+              "minimum": -2147483648,
+              "maximum": 2147483647
+            }
+          },
+          "required": [
+            "when",
+            "then",
+            "otherwise"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "building.colosseum.technology-content",
+        "building.temple.mysticism-content",
+        "building.temple.burial-content",
+        "building.cathedral.communism-content",
+        "building.cathedral.theology-content",
+        "building.barracks.gunpowder-upkeep",
+        "unit.naval.nuclear-movement",
+        "building.temple.oracle-factor",
+        "building.barracks.mobile-warfare-upkeep"
+      ],
+      "additionalProperties": false
+    },
+    "extensions": {
+      "$ref": "common.schema.json#/$defs/extensions"
+    }
+  },
+  "required": [
+    "format",
+    "requirements",
+    "buildings",
+    "modifiers"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "condition": {
+      "oneOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "all": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 32,
+              "items": {
+                "$ref": "#/$defs/condition"
+              }
+            }
+          },
+          "required": [
+            "all"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "any": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 32,
+              "items": {
+                "$ref": "#/$defs/condition"
+              }
+            }
+          },
+          "required": [
+            "any"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "not": {
+              "$ref": "#/$defs/condition"
+            }
+          },
+          "required": [
+            "not"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "knowsAdvance": {
+              "$ref": "common.schema.json#/$defs/id"
+            }
+          },
+          "required": [
+            "knowsAdvance"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "knowsBuildingPrerequisite": {
+              "$ref": "common.schema.json#/$defs/id"
+            }
+          },
+          "required": [
+            "knowsBuildingPrerequisite"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "hasBuilding": {
+              "$ref": "common.schema.json#/$defs/id"
+            }
+          },
+          "required": [
+            "hasBuilding"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "hasActiveWonder": {
+              "$ref": "common.schema.json#/$defs/id"
+            }
+          },
+          "required": [
+            "hasActiveWonder"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "wonderExists": {
+              "$ref": "common.schema.json#/$defs/id"
+            }
+          },
+          "required": [
+            "wonderExists"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "government": {
+              "$ref": "common.schema.json#/$defs/id"
+            }
+          },
+          "required": [
+            "government"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "unitRole": {
+              "$ref": "common.schema.json#/$defs/id"
+            }
+          },
+          "required": [
+            "unitRole"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "unitType": {
+              "$ref": "common.schema.json#/$defs/id"
+            }
+          },
+          "required": [
+            "unitType"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "locationFlag": {
+              "$ref": "common.schema.json#/$defs/id"
+            }
+          },
+          "required": [
+            "locationFlag"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "knowsEnabledAdvance": {
+              "$ref": "common.schema.json#/$defs/id"
+            }
+          },
+          "required": [
+            "knowsEnabledAdvance"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    }
+  }
+}

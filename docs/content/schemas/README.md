@@ -28,6 +28,9 @@ common `openciv2-` prefix and `/1` suffix.
 | `events` | [events.schema.json](events.schema.json) | [events.json](../examples/events.json) |
 | `classic-compatibility` | [classic-compatibility.schema.json](classic-compatibility.schema.json) | [classic-compatibility.json](../examples/classic-compatibility.json) |
 | `gameplay` | [gameplay.schema.json](gameplay.schema.json) | [Shipped manifest](../../../data/gameplay/classic-mge-5.4.0f/gameplay.json) |
+| `gameplay/2` | [gameplay-v2.schema.json](gameplay-v2.schema.json) | Explicit behavior component; hooks currently empty |
+| `rule-behaviors` | [rule-behaviors.schema.json](rule-behaviors.schema.json) | [Classic behaviors](../../../data/gameplay/classic-mge-5.4.0f/behaviors.json) |
+| `rule-behavior-defaults` | [rule-behavior-defaults.schema.json](rule-behavior-defaults.schema.json) | [Source ledger](../rule-behavior-defaults.json), repository evidence only |
 | `calendar` | [calendar.schema.json](calendar.schema.json) | [Classic periods](../../../data/gameplay/classic-mge-5.4.0f/calendar.json) |
 | `spaceship` | [spaceship.schema.json](spaceship.schema.json) | [Classic parts](../../../data/gameplay/classic-mge-5.4.0f/spaceship.json) |
 | `governments` | [governments.schema.json](governments.schema.json) | [Classic policy](../../../data/gameplay/classic-mge-5.4.0f/governments.json) |
@@ -43,7 +46,9 @@ rejects standalone instances. The inventory is metadata, not a runtime pack
 component. Existing asset, build and conformance JSON contracts are separate from
 this content-format schema family. The [built-in gameplay contract](../gameplay-format.md)
 defines the six additional operands documents, bundle selection and provenance.
-There are 21 schemas: 18 content formats, two metadata formats and shared definitions.
+There are 24 schemas: 20 content formats, three metadata formats and shared definitions.
+M4a adds the explicit gameplay `/2` and behavior definitions described in
+[the behavior format](../rule-behaviors-format.md); its caller/save/hook integration is in progress.
 
 Objects reject unknown fields, including nested records, except within the
 explicit namespaced metadata `extensions`. Alternatives such as literal versus
