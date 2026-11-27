@@ -11,7 +11,7 @@ No milestone exit gate is satisfied merely by defining types or passing leaf tes
 | --- | --- | --- |
 | M4a-01 definitions/binding | Complete classic behavior data, strict versioned loading and ID binding, ordered evaluator, rejection values and provenance; generated/loaded binding; exact-source custom save capsules with installed-rule checks, autosave rotation and replay identity; desktop selection UI and captured replay sources | Explicit hook descriptors/provider identity and full continuation qualification with migrated mechanics/hooks |
 | M4a-02 requirements | C06 location/dependency/plant policies feed production menus, commands, A02 and transfer repair; W04 bound player/menu, direct/queued completion and AI reads; configured terrain/building rejection messages and separate classic notices; custom generated owner turns/save/load/replay and native UI checks | Data-only caller scope qualified; hook variants remain part of M4a-04 |
-| M4a-03 modifiers | Named operands cover the declared building-content, upkeep and naval families; direct/installed/disabled-walk references remain distinct | Migrate significant reads/writes/arithmetic in each city/unit/AI owner and test custom full turns and failure prefixes |
+| M4a-03 modifiers | C03/C04 content, C08 Barracks upkeep and U02 naval movement consume ordered bound operands; custom arithmetic, live facts, failure prefixes, AI consumers, loaded owner rounds/save/load/replay and native upkeep display are verified | Data-only modifier scope qualified; hook variants and workload measurements remain in M4a-04 |
 | M4a-04 pure Lua | No executable hooks admitted yet; reached custom hooks must never silently fall back | Predicate/numeric pilot, owned inputs, stateless isolation, deterministic errors/replay, measured baseline/data/Lua workloads and selected resource budgets; adapter qualification |
 
 The content API is documented in [rule-behaviors-format](content/rule-behaviors-format.md).
@@ -264,3 +264,39 @@ checks in `m4a-building-messages-classic-desktop.json` preserve the classic dige
 `a2051ba957edc8383c9a462494ca9bcb1d895d556abae780e588ca4e51654ec4`.
 This qualifies M4a-02's data-only callers. M4a-03 modifiers and M4a-04 hooks,
 identity extensions, performance budgets and adapter qualification remain open.
+
+## M4a-03 city, upkeep and movement operands
+
+The six building-content operands and Cathedral gate now feed C03 and C04 at
+their existing calculation points. Their distinct order, individual writes and
+mood normalization remain separate. C08 reads the two Barracks operands after
+difficulty adjustment and before Adam Smith, government exemptions and payments.
+The disabled first-prerequisite walk remains an explicit live operation. U02
+applies the naval operand in road-movement units before wonder bonuses, damage
+scaling and domain rounding. Its existing detached-unit API supplies the actual
+type to rule evaluation; it does not invent a storage slot. Signed custom
+arithmetic wraps in the mechanic, including subsequent naval additions/rounding.
+
+Six shared groups cover each custom operand, live knowledge/requirement changes,
+negative/overflowing operands, unchanged later exemptions, disabled walks/cycles,
+forced losses, and partial city/payment effects on failure. A02 consumes the
+actual prepared city calculation; its cached query does not gain a new full
+calculation. A05 transport retasking uses the custom full naval allowance while
+preserving its distance test. An authored ordinary save contains facilities and
+a ship; real F06/F04 owners apply the selected rules through two human/AI rounds,
+custom save/load, exact replay and a separate classic owner.
+
+Both solutions pass required formatting/verification and Release builds with zero
+warnings/errors. `build/test-results/m4a-modifiers-native.json` passes 2,112 groups
+and verifies 1,056 compiled inputs (SHA-256
+`2f60e81c2ce698d38145e2ca3d95f3e093b440ee0a6fac91e55e0c863d2953d1`).
+xUnit passes 2,147 tests with two existing skips. Behavior provenance/generated
+data, source-identity and coverage checks pass.
+
+`m4a-modifiers-desktop.json` passes nine native checks over the authored ordinary
+save: the city report visibly lists Barracks upkeep 6, two human/AI rounds finish,
+and captured replay produces identical custom continuation bytes. Its city-tab
+screenshot was reviewed. `m4a-modifiers-classic-desktop.json` also passes nine
+checks and preserves the established classic save digest
+`a2051ba957edc8383c9a462494ca9bcb1d895d556abae780e588ca4e51654ec4`.
+M4a-04 and its hook/provider identity work remain required before M4a completion.

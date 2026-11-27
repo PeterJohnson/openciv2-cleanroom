@@ -31,6 +31,13 @@ if (args is ["--desktop-spaceship", string shipSource, string shipOutput, string
     return 0;
 }
 
+if (args is ["--desktop-modifiers", string modifierSource, string modifierOutput])
+{
+    using var output = new FileStream(modifierOutput, FileMode.CreateNew);
+    output.Write(FoundationSuite.DesktopModifierGame(File.ReadAllBytes(modifierSource)));
+    return 0;
+}
+
 if (args is ["--desktop-city-management", string citySource, string cityOutput])
 {
     using var output = new FileStream(cityOutput, FileMode.CreateNew);

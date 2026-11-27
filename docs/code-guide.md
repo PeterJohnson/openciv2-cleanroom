@@ -2016,5 +2016,11 @@ resolves configured references using installed names for menus/results/notices.
 `PlayerProductionOperation` retains that evaluation for rejected commands.
 `CityProductionChoices.Unavailable` exposes reasons only for owned live cities;
 the desktop city Production tab displays them with current configured names.
-Modifiers and the Lua pilot remain required; follow
+`CityEconomy.Trade` and `CityHappiness` read named content operands independently;
+`BuildingMaintenance` retains its ordered upkeep/payment pass while evaluating
+the two Barracks operands. `UnitMovement.Allowance` applies the nuclear operand
+in road-movement units before wonder and damage arithmetic. Its detached input
+uses `RuleBehaviorContext.SubjectType`; slot-backed terrain checks still read
+their unit when reached. AI consumers retain their own cached/full calculation
+and allowance paths. The Lua pilot remains required; follow
 [the M4a work record](m4a-desktop.md).

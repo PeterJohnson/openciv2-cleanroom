@@ -13,7 +13,8 @@ public sealed class CityHappiness(GameState world, RuleTables rules, StackOperat
     private CityCalculationWorkspace Work => world.Calculation;
     private CityMoodWorkspace Mood => world.Mood;
     private bool Has(CitySlot city, int building) => BuildingQueries.HasBuilding(world, city, building);
-    private bool Knows(int owner, int advance) => CivilizationKnowledge.KnowsAdvance(world.Civilizations, owner, advance);
+    private int Modifier(CitySlot city, int owner, RuleModifierSite site) =>
+        RuleBehaviorEvaluation.Modifier(site, new(world, rules, owner, city));
     private bool Wonder(int owner, int wonder) => BuildingQueries.HasWonder(world, rules, owner, wonder);
     private int GovernmentOf(int owner) => unchecked((byte)world.Civilizations[owner].Government);
 
@@ -96,28 +97,18 @@ public sealed class CityHappiness(GameState world, RuleTables rules, StackOperat
             if (Has(slot, BuildingIds.Colosseum))
             {
                 Mood.Unhappy -= 3;
-                if (Knows(owner, AdvanceIds.Electronics))
-                {
-                    --Mood.Unhappy;
-                }
+                Mood.Unhappy -= Modifier(slot, owner, RuleModifierSite.ColosseumTechnologyContent);
             }
-            if (Knows(owner, AdvanceIds.Monotheism) && (Has(slot, BuildingIds.Cathedral) || Wonder(owner, WonderIds.Michelangelo)))
+            if (RuleBehaviorEvaluation.Requirement(RuleRequirementSite.CathedralTechnology, new(world, rules, owner, slot)) && (Has(slot, BuildingIds.Cathedral) || Wonder(owner, WonderIds.Michelangelo)))
             {
-                Mood.Unhappy -= (Knows(owner, AdvanceIds.Communism) ? 0 : 1) + (Knows(owner, AdvanceIds.Theology) ? 3 : 2);
+                Mood.Unhappy -= Modifier(slot, owner, RuleModifierSite.CathedralCommunismContent) + Modifier(slot, owner, RuleModifierSite.CathedralTheologyContent);
             }
 
             if (Has(slot, BuildingIds.Temple))
             {
-                int content = Knows(owner, AdvanceIds.Mysticism) ? 1 : 0;
-                if (Knows(owner, AdvanceIds.CeremonialBurial))
-                {
-                    ++content;
-                }
-
-                if (Wonder(owner, WonderIds.Oracle))
-                {
-                    content *= 2;
-                }
+                int content = Modifier(slot, owner, RuleModifierSite.TempleMysticismContent);
+                content += Modifier(slot, owner, RuleModifierSite.TempleBurialContent);
+                content *= Modifier(slot, owner, RuleModifierSite.TempleOracleFactor);
 
                 Mood.Unhappy -= content;
             }

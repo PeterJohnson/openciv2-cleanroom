@@ -22,6 +22,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--content', type=Path, required=True)
     parser.add_argument('--output', type=Path, required=True)
+    parser.add_argument('--modifier-upkeep', action='store_true', help='Verify authored Barracks upkeep in the loaded modifier pilot')
     parser.add_argument('--building-rejections', action='store_true', help='Exercise the authored building rejection in the city UI and command')
     parser.add_argument('--terrain-work', action='store_true', help='Exercise the authored terrain pilot menu, denial and queued completion instead of founding a city')
     parser.add_argument('--gameplay', type=Path, help='Explicit data-only gameplay manifest')
@@ -34,6 +35,8 @@ def main():
     parser.add_argument('--adapter', nargs=argparse.REMAINDER, required=True)
     args = parser.parse_args()
     args.rounds = args.rounds if args.rounds is not None else 1000 if args.until_end else 4
+    if args.modifier_upkeep and (not args.gameplay or not args.resume or args.terrain_work or args.until_end):
+        parser.error('--modifier-upkeep requires its --gameplay pilot and an authored --resume save')
     if args.building_rejections and (not args.gameplay or args.terrain_work or args.resume or args.until_end):
         parser.error('--building-rejections requires its --gameplay pilot and a new bounded city game')
     if args.terrain_work and (not args.gameplay or args.resume or args.until_end or args.rounds < 4):
@@ -206,6 +209,17 @@ def main():
                 send(f"city.prepare city={city['Slot']['Value']}:{city['Token']['Value']}")
                 state = wait(lambda s: s.get('city') and (s.get('play') or {}).get('CanAct'))
                 checks.append({'name': 'explicit-city-preparation', 'state': state})
+            if args.modifier_upkeep:
+                report = state['city']['City']
+                barracks = next(facility for facility in report['Facilities'] if facility['Item'] == 2)
+                assert barracks['Upkeep'] == 6, barracks
+                checks.append({'name': 'configured-barracks-upkeep', 'state': state})
+                click('city.manage')
+                wait(lambda s: s.get('cityOpen') and (s.get('cityControls', {}).get('production-tab') or {}).get('height', 0) > 0)
+                click('production-tab', 'cityControls')
+                subprocess.run(['import', '-window', str(window), str(args.output) + '.modifier-upkeep.png'], check=True, timeout=10)
+                click('close', 'cityControls')
+                wait(lambda s: not s.get('cityOpen'))
             if args.building_rejections:
                 rejected = next(option for option in state['productionChoices']['Unavailable'] if option['Id'] == -2)
                 assert rejected['Rejection']['RuleIdentity'] == 'advance.radio'

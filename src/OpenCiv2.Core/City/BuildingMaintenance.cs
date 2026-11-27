@@ -11,8 +11,6 @@ public sealed record ImprovementLostNotice(CitySlot City, int Owner, int Buildin
 /// forced losses do not invoke manual-sale policy, recalculate the city or repair capital hints.</summary>
 public sealed class BuildingMaintenance(GameState world, RuleTables rules, Action<ImprovementLostNotice> inHock)
 {
-    private bool Knows(int owner, int advance) => CivilizationKnowledge.KnowsAdvance(world.Civilizations, owner, advance);
-
     public int Quote(int owner, int building)
     {
         int cost = rules.Improvements[building].Upkeep;
@@ -23,28 +21,8 @@ public sealed class BuildingMaintenance(GameState world, RuleTables rules, Actio
                 --cost;
             }
 
-            if (Knows(owner, AdvanceIds.Gunpowder))
-            {
-                ++cost;
-            }
-
-            int advance = AdvanceIds.MobileWarfare;
-            var visited = new HashSet<int>();
-            while (advance >= 0 && !rules.Advances[advance].Enabled)
-            {
-                // The original walk does not terminate on a disabled cycle. Report a bounded stop
-                // rather than returning a fabricated quote or searching the second prerequisite.
-                if (!visited.Add(advance))
-                {
-                    throw new InvalidOperationException("Barracks upkeep reached a disabled prerequisite cycle");
-                }
-
-                advance = (int)rules.Advances[advance].Prerequisites[0];
-            }
-            if (Knows(owner, advance))
-            {
-                ++cost;
-            }
+            cost = unchecked(cost + RuleBehaviorEvaluation.Modifier(RuleModifierSite.BarracksGunpowderUpkeep, new(world, rules, owner)));
+            cost = unchecked(cost + RuleBehaviorEvaluation.Modifier(RuleModifierSite.BarracksMobileWarfareUpkeep, new(world, rules, owner)));
         }
         if (cost == 1 && BuildingQueries.HasWonder(world, rules, owner, WonderIds.AdamSmith))
         {

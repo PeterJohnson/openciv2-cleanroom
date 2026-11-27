@@ -6,11 +6,18 @@ namespace OpenCiv2.Core.Rules;
 
 /// <summary>Borrowed inputs on the simulation lane. Definitions bind once; facts are read when reached.</summary>
 public readonly record struct RuleBehaviorContext(GameState World, RuleTables Rules, int Owner,
-    CitySlot? City = null, UnitSlot? Unit = null, MapPoint? Location = null);
+    CitySlot? City = null, UnitSlot? Unit = null, MapPoint? Location = null, UnitType? SubjectType = null);
 
 /// <summary>M4a ordered, pure policy evaluation. Existing mechanics own effects and significant arithmetic.</summary>
 public static class RuleBehaviorEvaluation
 {
+    public static int Modifier(RuleModifierSite site, in RuleBehaviorContext context) =>
+        Operand(context.Rules.Behaviors.Modifiers[(int)site], context);
+
+    // U02 also accepts detached unit values, so a movement query need not invent a pool slot.
+    private static UnitType Type(in RuleBehaviorContext context) => context.Unit is { } slot
+        ? context.World.Entities.Units.At(slot).Type : context.SubjectType ?? throw Missing("unit");
+
     public static bool Requirement(RuleRequirementSite site, in RuleBehaviorContext context) =>
         Evaluate(context.Rules.Behaviors.Requirements[(int)site], context);
 
@@ -63,9 +70,9 @@ public static class RuleBehaviorEvaluation
             case RuleFact.Government:
                 return (int)world.Civilizations[owner].Government == condition.Reference;
             case RuleFact.UnitRole:
-                return (int)rules.Units[world.Entities.Units.At(context.Unit ?? throw Missing("unit")).Type.Value].Role == condition.Reference;
+                return (int)rules.Units[Type(context).Value].Role == condition.Reference;
             case RuleFact.UnitType:
-                return world.Entities.Units.At(context.Unit ?? throw Missing("unit")).Type.Value == condition.Reference;
+                return Type(context).Value == condition.Reference;
             case RuleFact.LocationFlag:
                 if (condition.Reference <= (int)RuleLocationFlag.HydroPossible)
                 {

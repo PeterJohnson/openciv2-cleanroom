@@ -4,7 +4,7 @@ Status: M4a-01 definitions/binding foundation in progress. The portable loader,
 identity binder and pure evaluator exist. Generated/loaded owners bind selections,
 rule continuations retain sources/identity, and replay rejects mismatches. Desktop
 selection/capture is implemented, and C06/W04 callers consume selected policies.
-Modifiers and the Lua pilot remain open. Executable hooks are explicitly rejected
+City/upkeep/naval modifiers are integrated; the Lua pilot remains open. Executable hooks are explicitly rejected
 until the pilot adapter is qualified. This is not M4a completion.
 
 `openciv2-gameplay/2` retains the six complete operand components, mode, identity,
@@ -98,8 +98,19 @@ in their existing order. Direct/queued work retains its separate admission and
 conversion bypasses; road and farmland completion reread live policy. Matching
 A03 policy reads use the same definitions with their current candidate/path/city
 location, preserving scans, scores, roles and ties. V03 farmland tutorial notices
-still use the installed Supermarket prerequisite independently. Modifier callers
-remain separate work.
+still use the installed Supermarket prerequisite independently.
+
+C03 and C04 read the six content operands independently at their original sites.
+Temple additions precede its Oracle factor; Colosseum retains its base three;
+Cathedral retains its separate technology gate and stored/active facility checks.
+C08 reads the two Barracks increments after difficulty adjustment and before
+exemptions/payment. The Mobile Warfare condition retains its disabled first-edge
+walk and sentinel behavior. U02 treats the naval operand as a signed count of
+road-movement units, before wonder increments and damage rounding. A detached
+unit query supplies its actual type rather than inventing a slot; role/type facts
+remain unavailable at owner-only sites. All custom arithmetic uses the owning
+signed-32-bit wrapping, narrowing and normalization. No subtotal is cached between
+C03/C04, and a failed later read preserves earlier writes.
 
 Validate with:
 

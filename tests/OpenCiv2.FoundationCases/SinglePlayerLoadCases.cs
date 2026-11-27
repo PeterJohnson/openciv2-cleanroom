@@ -32,6 +32,22 @@ public static partial class FoundationSuite
         });
     }
 
+    /// <summary>Authored ordinary modifier fixture: an enlarged city with a Barracks.</summary>
+    public static byte[] DesktopModifierGame(byte[] input)
+    {
+        var saved = ClassicFiles.DecodeStoredSave(DesktopCityManagement(input));
+        return ClassicFiles.EncodeStoredSave(saved with
+        {
+            Cities = new(saved.Cities.Select(stored =>
+            {
+                if (stored.Owner.Value != saved.Globals.SavedCurrentCiv) { return stored; }
+                var city = StateConversion.ToLive(stored);
+                city.Improvements = city.Improvements.With(2);
+                return StateConversion.ToStored(city);
+            }))
+        });
+    }
+
     /// <summary>Authored F06/S02 native-input fixture derived from a real generated
     /// desktop save. The driver supplies EVENTS.TXT and answers its actual decision.</summary>
     public static byte[] LoadDesktopScenario(byte[] input)

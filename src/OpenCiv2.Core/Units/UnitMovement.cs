@@ -61,19 +61,17 @@ public static class UnitMovement
         if (rule.Domain == RuleDomain.Sea)
         {
             int owner = unit.Owner.Value;
-            if (CivilizationKnowledge.KnowsAdvance(world.Civilizations, owner, AdvanceIds.NuclearPower))
-            {
-                moves += road;
-            }
+            moves = unchecked(moves + road * RuleBehaviorEvaluation.Modifier(RuleModifierSite.NavalNuclearMovement,
+                new(world, rules, owner, SubjectType: unit.Type)));
 
             if (BuildingQueries.HasWonder(world, rules, owner, WonderIds.Magellan))
             {
-                moves += 2 * road;
+                moves = unchecked(moves + 2 * road);
             }
 
             if (BuildingQueries.HasWonder(world, rules, owner, WonderIds.Lighthouse) && !rule.Abilities.CoastBound)
             {
-                moves += road;
+                moves = unchecked(moves + road);
             }
         }
 
@@ -88,10 +86,10 @@ public static class UnitMovement
         int remainder = scaled % road;
         if (remainder != 0)
         {
-            scaled += road - remainder;
+            scaled = unchecked(scaled + road - remainder);
         }
 
-        return Math.Max(rule.Domain == RuleDomain.Sea ? 2 * road : road, scaled);
+        return Math.Max(rule.Domain == RuleDomain.Sea ? unchecked(2 * road) : road, scaled);
     }
 
     public static int Left(GameState world, RuleTables rules, in Unit unit) =>

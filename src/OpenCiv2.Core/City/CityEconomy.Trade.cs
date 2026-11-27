@@ -7,6 +7,9 @@ namespace OpenCiv2.Core.City;
 
 public sealed partial class CityEconomy
 {
+    private int ContentModifier(CitySlot city, int owner, RuleModifierSite site) =>
+        RuleBehaviorEvaluation.Modifier(site, new(world, Rules, owner, city));
+
     public int TradeAndHappiness(CitySlot slot)
     {
         unchecked
@@ -111,32 +114,18 @@ public sealed partial class CityEconomy
             Work.BuildingContent = 0;
             if (Has(slot, BuildingIds.Temple))
             {
-                if (Knows(owner, AdvanceIds.Mysticism))
-                {
-                    ++Work.BuildingContent;
-                }
-
-                if (Knows(owner, AdvanceIds.CeremonialBurial))
-                {
-                    ++Work.BuildingContent;
-                }
-
-                if (Wonder(owner, WonderIds.Oracle))
-                {
-                    Work.BuildingContent *= 2;
-                }
+                Work.BuildingContent += ContentModifier(slot, owner, RuleModifierSite.TempleMysticismContent);
+                Work.BuildingContent += ContentModifier(slot, owner, RuleModifierSite.TempleBurialContent);
+                Work.BuildingContent *= ContentModifier(slot, owner, RuleModifierSite.TempleOracleFactor);
             }
             if (Has(slot, BuildingIds.Colosseum))
             {
                 Work.BuildingContent += 3;
-                if (Knows(owner, AdvanceIds.Electronics))
-                {
-                    ++Work.BuildingContent;
-                }
+                Work.BuildingContent += ContentModifier(slot, owner, RuleModifierSite.ColosseumTechnologyContent);
             }
-            if (Knows(owner, AdvanceIds.Monotheism) && (Has(slot, BuildingIds.Cathedral) || Wonder(owner, WonderIds.Michelangelo)))
+            if (RuleBehaviorEvaluation.Requirement(RuleRequirementSite.CathedralTechnology, new(world, Rules, owner, slot)) && (Has(slot, BuildingIds.Cathedral) || Wonder(owner, WonderIds.Michelangelo)))
             {
-                Work.BuildingContent += (Knows(owner, AdvanceIds.Communism) ? 0 : 1) + (Knows(owner, AdvanceIds.Theology) ? 3 : 2);
+                Work.BuildingContent += ContentModifier(slot, owner, RuleModifierSite.CathedralCommunismContent) + ContentModifier(slot, owner, RuleModifierSite.CathedralTheologyContent);
             }
 
             if (Wonder(owner, WonderIds.Bach))

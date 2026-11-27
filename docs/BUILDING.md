@@ -112,6 +112,11 @@ custom continuation bytes. For the building-rejection pilot, create the fixture
 with `--buildings` instead of `--terrain`, and pass `--building-rejections --rounds 2`
 to the same runner. This verifies the configured Barracks denial in both the
 command result and the city Production tab, followed by actual turns and replay.
+For modifiers, create the bundle with `--modifiers`, and author an ordinary save
+from a generated city save using `OpenCiv2.FoundationProbe.dll --desktop-modifiers
+INPUT.SAV NEW.SAV`. Run with `--resume NEW.SAV --gameplay MANIFEST
+--modifier-upkeep --rounds 2`; the city report must show the custom Barracks cost,
+and the same recording option verifies the continuation/replay.
 
 Launch a general generated game using an installed classic game's text data:
 
