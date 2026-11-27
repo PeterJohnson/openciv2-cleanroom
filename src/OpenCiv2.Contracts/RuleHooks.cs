@@ -34,7 +34,7 @@ public interface IRuleHookCompiler
 public static class RuleHookApi
 {
     public const string Version = "openciv2-rule-hooks/1";
-    public const string NumericProfile = "openciv2-numeric-lua-pilot/1";
+    public const string NumericProfile = "openciv2-numeric-lua-pilot/2";
 }
 
 /// <summary>Safe diagnostics contain identifiers and fixed codes, never Lua errors or captured facts.</summary>

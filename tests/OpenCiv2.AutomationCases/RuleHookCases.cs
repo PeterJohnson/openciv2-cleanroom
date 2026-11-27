@@ -117,12 +117,12 @@ public static partial class AutomationSuite
         HookFault(() => Hook("local t={" + string.Join(",", Enumerable.Repeat("1", 65)) + "}; return 1"), "source_budget");
         HookFault(() => Hook("this is not lua"), "syntax");
         HookFault(() => Hook("return '\ud800'"), "source_encoding");
-        // Allocation adversaries stay under deterministic instruction bounds. Sparse numeric keys
-        // must not request a dense int-sized array; tables/closures cannot escape the primitive result.
-        Check(Hook("local t={}; t[2147483647]=1; t[1e100]=2; return t[2147483647]+t[1e100]").Invoke(HookInputs()).Value == 3);
-        HookFault(() => Hook("local t={}; while true do t={t,t,t,t} end").Invoke(HookInputs()), "instruction_budget");
+        // Allocation adversaries have deterministic pre-instruction limits;
+        // tables/closures cannot escape the primitive result.
+        HookFault(() => Hook("local t={}; t[2147483647]=1; return 1").Invoke(HookInputs()), "table_index_budget");
+        HookFault(() => Hook("local t={}; while true do t={t,t,t,t} end").Invoke(HookInputs()), "table_budget");
         HookFault(() => Hook("local t={}; local n=0; while true do n=n+1; t[n]=function() return n end end")
-            .Invoke(HookInputs()), "instruction_budget");
+            .Invoke(HookInputs()), "closure_budget");
         Check(Hook("return 1").Invoke(HookInputs()).Value == 1, "Resource failure poisoned subsequent calls");
     }
 
@@ -147,5 +147,40 @@ public static partial class AutomationSuite
         // Deep valid syntax near the admitted nesting bound exercises both native and WASM parsers.
         Check(Hook("return " + new string('(', 12) + "1" + new string(')', 12)).Invoke(HookInputs()).Value == 1);
         Check(Hook("return " + string.Join("+", Enumerable.Repeat("1", 100))).Invoke(HookInputs()).Value == 100);
+    }
+
+    private static void PureHookAllocationBounds()
+    {
+        // Exact boundaries include the module's table/export write/closure.
+        Check(Hook("local t; for i=1,63 do t={} end return 1").Invoke(HookInputs()).Value == 1);
+        HookFault(() => Hook("local t; for i=1,64 do t={} end return 1").Invoke(HookInputs()), "table_budget");
+        Check(Hook("local f; for i=1,127 do f=function() return i end end return 1").Invoke(HookInputs()).Value == 1);
+        HookFault(() => Hook("local f; for i=1,128 do f=function() return i end end return 1").Invoke(HookInputs()), "closure_budget");
+        Check(Hook("local t={}; for i=1,255 do t[1]=i end return 1").Invoke(HookInputs()).Value == 1);
+        HookFault(() => Hook("local t={}; for i=1,256 do t[1]=i end return 1").Invoke(HookInputs()), "table_write_budget");
+        Check(Hook("local t={}; t[256]=1; return t[256]").Invoke(HookInputs()).Value == 1);
+        foreach (string index in new[] { "257", "2147483647", "1e100", "1/0" })
+            HookFault(() => Hook($"local t={{}}; t[{index}]=1; return 1").Invoke(HookInputs()), "table_index_budget");
+        HookFault(() => Hook("local t={}; t[1]=1; local n=8; for i=1,30 do t[n+1]=1; n=n*2 end return 1")
+            .Invoke(HookInputs()), "table_index_budget");
+        // Dynamic keys, upvalues, globals and pcall use the same pre-write guard.
+        HookFault(() => Hook("local t={}; t[ctx.size]=1; return 1").Invoke(HookInputs(257)), "table_index_budget");
+        HookFault(() => new LuaRuleHook(NumericHook, "local t={}; return {run=function(ctx) t[257]=1; return 1 end}")
+            .Invoke(HookInputs()), "table_index_budget");
+        HookFault(() => Hook("_ENV[257]=1; return 1").Invoke(HookInputs()), "table_index_budget");
+        HookFault(() => new LuaRuleHook(NumericHook, "_ENV[257]=1; return {run=function(ctx) return 1 end}")
+            .Invoke(HookInputs()), "table_index_budget");
+        HookFault(() => Hook("pcall(function() local t={}; t[257]=1 end); return 1").Invoke(HookInputs()), "table_index_budget");
+        HookFault(() => new LuaRuleHook(NumericHook, "local t; for i=1,65 do t={} end return {run=function(ctx) return 1 end}")
+            .Invoke(HookInputs()), "table_budget");
+        // Array-list writes include multiple returns. These count values, not opcodes.
+        Check(Hook("local function f() return 1,2,3 end local t={f()}; return t[3]").Invoke(HookInputs()).Value == 3);
+        HookFault(() => Hook("local function f() return 1,2,3,4,5 end local t; for i=1,52 do t={f()} end return 1")
+            .Invoke(HookInputs()), "table_write_budget");
+        // Fractional and negative keys remain valid. Collision work is bounded by writes.
+        Check(Hook("local t={}; t[-1e100]=1; t[256.5]=2; return t[-1e100]+t[256.5]").Invoke(HookInputs()).Value == 3);
+        HookFault(() => Hook("local t={}; for i=1,300 do t[1+i*(2^-20+2^-52)]=i end return 1")
+            .Invoke(HookInputs()), "table_write_budget");
+        Check(Hook("return 1").Invoke(HookInputs()).Value == 1);
     }
 }

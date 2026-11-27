@@ -6,7 +6,8 @@ rule continuations retain sources/identity, and replay rejects mismatches. Deskt
 selection/capture is implemented, and C06/W04 callers consume selected policies.
 City/upkeep/naval modifiers are integrated. Explicit hook sources, optional provider
 binding and hook-aware owner save/replay are implemented. Desktop provider wiring includes manual play, player automation and captured replay.
-Final resource/workload and fault qualification remain open. This is not M4a completion.
+Command/observation failure qualification is complete. Final resource/workload
+qualification remains open. This is not M4a completion.
 
 `openciv2-gameplay/2` retains the six complete operand components, mode, identity,
 provenance and source rules of [version 1](gameplay-format.md). It additionally
@@ -30,7 +31,7 @@ retained in identity. A descriptor has exactly these fields:
   "id": "fortress-gate",
   "site": "terrain.fortress.technology",
   "api": "openciv2-rule-hooks/1",
-  "profile": "openciv2-numeric-lua-pilot/1",
+  "profile": "openciv2-numeric-lua-pilot/2",
   "path": "rules.lua",
   "sha256": "<exact source SHA-256>",
   "export": "fortress",
@@ -65,6 +66,25 @@ and its encoding. Rule capsules carry exact Lua sources, and candidate load and
 replay reject provider/source/binding mismatches. No VM state is saved or reused.
 The current profile's measured scope and remaining qualification are recorded in
 [the M4a work record](../m4a-desktop.md).
+
+Numeric pilot profile 2 retains the source/token/nesting limits (4,096 UTF-8 bytes,
+256 tokens, depth 16), 16 input fields, 64 stack slots per function and a capacity
+of 64 for each literal's array/hash part. One invocation, including module execution and nested calls,
+admits 8,192 instructions, 128 calls, depth 32, 64 table creations, 128 closure
+creations and 256 table writes. List initialization charges each written value.
+Positive integral table keys must be at most 256; negative and fractional hash
+keys remain available. These are deterministic execution limits, not heap/RSS
+measurements. Violations abort before the allocating/writing instruction with
+`table_budget`, `closure_budget`, `table_write_budget` or `table_index_budget`.
+`pcall` cannot catch, reset or bypass resource failures. The host's private input
+and library tables and the module's host-created closure are fixed-size and
+excluded from script allocation counts.
+
+The profile version changes because the earlier pilot admitted array growth that
+its instruction budget did not adequately bound. Profile 1 is rejected explicitly;
+old hook saves/replays cannot silently adopt the new resource semantics. Data-only
+content and its identity remain unchanged. Full-game workload measurements still
+need to qualify the supported resource model and final budgets.
 
 ## Data-defined conditions and operands
 

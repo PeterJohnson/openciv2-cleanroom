@@ -45,7 +45,7 @@ class RuleBehaviorDataTests(unittest.TestCase):
         document.update(format='openciv2-gameplay/2', mode='custom',
                         behaviors={'path': 'behaviors.json', 'sha256': '0' * 64})
         hook = {'id': 'fortress-gate', 'site': 'terrain.fortress.technology',
-                'api': 'openciv2-rule-hooks/1', 'profile': 'openciv2-numeric-lua-pilot/1',
+                'api': 'openciv2-rule-hooks/1', 'profile': 'openciv2-numeric-lua-pilot/2',
                 'path': 'rules.lua', 'sha256': '0' * 64, 'export': 'fortress', 'binding': 'replace',
                 'inputs': [{'name': 'known', 'fact': {'knowsAdvance': 'advance.radio'}}],
                 'output': {'kind': 'boolean', 'minimum': 0, 'maximum': 1}}

@@ -17,7 +17,8 @@ public sealed class LuaRuleHook : IRuleHookProgram
 {
     public const string Profile = RuleHookApi.NumericProfile;
     public const int SourceBytes = 4096, Tokens = 256, Nesting = 16, Instructions = 8192,
-        CallDepth = 32, Calls = 128, InputFields = 16, StackSlots = 64, TableLiteralCapacity = 64;
+        CallDepth = 32, Calls = 128, InputFields = 16, StackSlots = 64, TableLiteralCapacity = 64,
+        Tables = 64, Closures = 128, TableWrites = 256, MaximumArrayIndex = 256;
     private readonly Prototype prototype;
     public RuleHookSignature Signature { get; }
 
@@ -79,7 +80,10 @@ public sealed class LuaRuleHook : IRuleHookProgram
         state.Environment["pcall"] = pcall;
         state.Environment["math"] = math;
 
-        int remaining = Instructions, calls = Calls;
+        // Lua-CSharp's initial count interval skips the module's first instruction.
+        // Charge it explicitly below; subsequent count callbacks precede each opcode.
+        int remaining = Instructions - 1, calls = Calls;
+        var allocation = new LuaRuleHookAllocationBudget();
         string failure = "script_error";
         void Abort(string code)
         {
@@ -107,9 +111,17 @@ public sealed class LuaRuleHook : IRuleHookProgram
                 Abort("call_budget");
             }
 
-            if (kind == "count" && --remaining < 0)
+            if (kind == "count")
             {
-                Abort("instruction_budget");
+                if (--remaining < 0)
+                {
+                    Abort("instruction_budget");
+                }
+
+                if (allocation.Charge(context.State) is { } code)
+                {
+                    Abort(code);
+                }
             }
 
             return new(0);
@@ -148,6 +160,11 @@ public sealed class LuaRuleHook : IRuleHookProgram
             if (cancellationToken.IsCancellationRequested)
             {
                 Abort("cancelled");
+            }
+
+            if (allocation.ChargeFirst(prototype) is { } initialFailure)
+            {
+                Abort(initialFailure);
             }
 
             var module = Call(new LuaClosure(state, prototype, state.Environment), []);

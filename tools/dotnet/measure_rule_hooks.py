@@ -51,7 +51,8 @@ def main():
         if report['Format'] != 'openciv2-rule-hook-pilot/1':
             raise ValueError('Unexpected pilot format')
         expected = [('cold-compile', 1, 1), ('cold-invoke', 1, 2), ('repeated-invoke', 1000, 2000),
-                    ('nested-table-budget', 8, 8), ('closure-table-budget', 8, 8), ('caught-error-budget', 8, 8)]
+                    ('nested-table-budget', 8, 8), ('closure-table-budget', 8, 8), ('caught-error-budget', 8, 8),
+                    ('array-growth', 8, 8), ('numeric-hash-collisions', 8, 8)]
         if [(r['Name'], r['Calls'], r['Outcomes']) for r in report['Measurements']] != expected:
             raise ValueError('Missing or divergent pilot outcomes')
         for build in report['Build']:

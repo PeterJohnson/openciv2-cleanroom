@@ -23,6 +23,7 @@ public static partial class AutomationSuite
         ("pure-hook-values", PureHookValues), ("pure-hook-isolation", PureHookIsolation),
         ("pure-hook-inputs", PureHookInputs), ("pure-hook-outputs", PureHookOutputs), ("pure-hook-budgets", PureHookBudgets),
         ("pure-hook-admission", PureHookAdmission),
+        ("pure-hook-allocation-bounds", PureHookAllocationBounds),
         ("pure-hook-gameplay-sites", () => OpenCiv2.FoundationCases.FoundationSuite.HookGameplayMechanics(new LuaRuleHookCompiler())),
         ("pure-hook-owner-continuations", () => OpenCiv2.FoundationCases.FoundationSuite.HookGameplayOwners(new LuaRuleHookCompiler())),
         ("pure-hook-owner-failures", () => OpenCiv2.FoundationCases.FoundationSuite.HookGameplayFailures(new LuaRuleHookCompiler()))

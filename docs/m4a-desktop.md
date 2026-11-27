@@ -12,7 +12,7 @@ No milestone exit gate is satisfied merely by defining types or passing leaf tes
 | M4a-01 definitions/binding | Complete classic behavior data, strict versioned loading and ID binding, ordered evaluator, rejection values and provenance; generated/loaded binding; exact-source custom save capsules with installed-rule checks, autosave rotation and replay identity; explicit hook source descriptors/provider identity and ordinary owner continuations | Desktop hook selection/replay and failure qualification are verified; final workload/resource qualification remains |
 | M4a-02 requirements | C06 location/dependency/plant policies feed production menus, commands, A02 and transfer repair; W04 bound player/menu, direct/queued completion and AI reads; configured terrain/building rejection messages and separate classic notices; custom generated owner turns/save/load/replay and native UI checks | Data-only caller scope qualified; hook variants remain part of M4a-04 |
 | M4a-03 modifiers | C03/C04 content, C08 Barracks upkeep and U02 naval movement consume ordered bound operands; custom arithmetic, live facts, failure prefixes, AI consumers, loaded owner rounds/save/load/replay and native upkeep display are verified | Data-only modifier scope qualified; hook variants and workload measurements remain in M4a-04 |
-| M4a-04 pure Lua | Primitive runtime isolation/resource checks; explicit provider binding reaches W04/C03/C04 and actual generated/loaded owners with exact save/replay and source/provider mismatch rejection | Final resource-model selection and measured baseline/data/Lua game workloads with selected resource budgets |
+| M4a-04 pure Lua | Primitive runtime isolation/resource checks and profile-2 allocation guards; explicit provider binding reaches W04/C03/C04 and actual generated/loaded owners with exact save/replay and source/provider mismatch rejection | Final resource-model selection and measured baseline/data/Lua game workloads with selected resource budgets |
 
 The content API is documented in [rule-behaviors-format](content/rule-behaviors-format.md).
 Desktop selection captures custom definitions and explicit hook providers; final qualification remains open. No custom
@@ -513,3 +513,76 @@ verifies 847 compiled inputs.
 Resource-model selection, adversarial resource qualification and measured
 classic/data/Lua full-turn, AI and UI-query workloads remain open. This increment
 closes the command/observation failure join, not the M4a milestone.
+
+
+## M4a-04 deterministic allocation guards
+
+A resource review of the pinned Lua-CSharp 0.5.8 source (NuGet repository commit
+`c735770a21407226cfd1204bbe11a25de27cddf9`) found that a small number of
+near-capacity integer writes can repeatedly double a table's backing array.
+Instruction counts alone therefore did not adequately bound allocation. A bounded
+fourteen-growth probe allocated 6,305,550 bytes per invocation before the fix.
+No dependency code or package pin changed.
+
+Numeric pilot profile 2 adds deterministic pre-instruction charges: 64 table
+creations, 128 closure creations, 256 writes and a maximum positive integral table
+key of 256. List initialization charges each value, including multiple returns.
+The existing source, prototype, instruction, call and depth limits remain. The
+host explicitly charges the module's first instruction because the runtime's
+initial count interval skips it. Counters span module and function execution;
+`pcall` cannot catch or reset them. Profile 1 rejects explicitly rather than
+silently changing old hook save/replay semantics. Data-only identity is unchanged.
+These are limits on admitted script operations, not a per-invocation heap cap or
+process-RSS guarantee. Final workload/resource-model selection remains open.
+
+The source-bound process receipts `build/test-results/m4a-hook-resource-before.json`
+and `m4a-hook-resource-after.json` interleave five ordinary and five 128 MiB
+managed-heap-limited subprocess trials. Before/after are separate compiled source
+identities. The ordinary-process medians are:
+
+| Probe | Before µs/call | After µs/call | Before allocated bytes/call | After allocated bytes/call |
+| --- | ---: | ---: | ---: | ---: |
+| Repeated numeric modifier | 16.726 | 18.295 | 13,904 | 13,944 |
+| Nested table exhaustion | 2,920.975 | 605.550 | 252,085 | 36,625 |
+| Closure/table exhaustion | 1,910.362 | 1,340.525 | 415,230 | 46,530 |
+| Caught-error exhaustion | 1,127.812 | 1,153.438 | 285,383 | 285,423 |
+| Fourteen-step array growth | 881.625 | 64.500 | 6,305,550 | 34,118 |
+| 250 colliding numeric keys | 742.800 | 848.612 | 44,454 | 44,494 |
+
+The growth case now fails before index 257 instead of completing its growth.
+Table/closure cases likewise stop at their new allocation bounds. The equivalent
+heap-limited repeated modifier measures 17.929 µs/13,944 bytes; growth rejection
+measures 60.987 µs/34,118 bytes. Cold ordinary compilation/invocation measure
+31.876/12.910 ms. These samples include fresh invocation state and runtime/JIT
+startup where applicable, and are not worst-case latency guarantees. The child
+process comparison is a primitive measurement harness, not a production IPC
+adapter or proof of full-process memory isolation.
+
+Required formatting/verification and root/Automation/Desktop.Automation Release
+builds pass without warnings/errors. Native xUnit passes 2,153 tests with the two
+existing platform/audio skips. The foundation receipt
+`m4a-hook-resource-foundation.json` passes 2,117 groups and verifies 1,061 compiled
+inputs. Coverage accounts for every group; four behavior-schema, 29 content-schema,
+20 gameplay-data, eight identity and three coverage-validator tests pass.
+
+The native/WASM receipts `m4a-hook-resource-native-lua.json` and
+`m4a-hook-resource-browser-lua.json` pass all 32 shared groups and bind 1,084/1,086
+compiled inputs. Exact boundary cases cover module charging, dynamic/upvalue/global
+keys, list writes, nested calls and uncaught resource violations through `pcall`.
+The complete production-task outcome matches between hosts. Shared WASM checks
+maintain the adapter; browser product delivery remains deferred.
+
+Native `m4a-hook-resource-city-desktop.json` passes two checks with an actual
+confirmed Library sale followed by `table_index_budget`, retaining gold/sound
+and avoiding automatic retries. Its screenshot was inspected.
+`m4a-hook-resource-terrain-desktop.json` passes twelve checks over four rounds,
+including exact recorded profile-2 custom replay. The nine classic checks in
+`m4a-hook-resource-classic-desktop.json` retain the established save digest
+`a2051ba957edc8383c9a462494ca9bcb1d895d556abae780e588ca4e51654ec4` and exact replay.
+Each desktop receipt verifies 848 compiled inputs. Worker heap/framing checks pass.
+
+Remaining qualification must measure equivalent classic/data/Lua ordinary-game
+turns, AI and repeated UI queries with allocation and invocation counts, including
+cold setup. Include adversarial repeated collision reads as well as the insertion
+probe before choosing final execution budgets and the supported resource model.
+Primitive guards and timings alone do not close M4a.

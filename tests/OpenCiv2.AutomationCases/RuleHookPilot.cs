@@ -32,8 +32,8 @@ public static class RuleHookPilot
         // Same deterministic limits as ordinary pilot calls, including module execution.
         foreach (var (name, body, code) in new[]
         {
-            ("nested-table-budget", "local t={}; while true do t={t,t,t,t} end", "instruction_budget"),
-            ("closure-table-budget", "local t={}; local n=0; while true do n=n+1; t[n]=function() return n end end", "instruction_budget"),
+            ("nested-table-budget", "local t={}; while true do t={t,t,t,t} end", "table_budget"),
+            ("closure-table-budget", "local t={}; local n=0; while true do n=n+1; t[n]=function() return n end end", "closure_budget"),
             ("caught-error-budget", "while true do pcall(function() error('bounded') end) end", "call_budget")
         })
         {
@@ -43,6 +43,21 @@ public static class RuleHookPilot
                 try { adversary.Invoke(inputs); }
                 catch (RuleHookException error) when (error.Code == code) { return 1; }
                 throw new InvalidOperationException("Allocation adversary did not stop at its resource bound");
+            });
+        }
+        // Bounded probes for host work that a simple instruction count underestimates.
+        // The growth probe deliberately stops at 131,072 slots even before a guard exists.
+        foreach (var (name, body) in new[]
+        {
+            ("array-growth", "local t={}; t[1]=1; local n=8; for i=1,14 do t[n+1]=1; n=n*2 end return 1"),
+            ("numeric-hash-collisions", "local t={}; for i=1,250 do t[1+i*(2^-20+2^-52)]=i end return 1")
+        })
+        {
+            var adversary = new LuaRuleHook(signature, "return {run=function(ctx) " + body + " end}");
+            Measure(name, 8, () =>
+            {
+                try { return adversary.Invoke(inputs).Value; }
+                catch (RuleHookException error) when (name == "array-growth" && error.Code == "table_index_budget") { return 1; }
             });
         }
         return new("openciv2-rule-hook-pilot/1", LuaRuleHook.Profile, rows.ToArray(),

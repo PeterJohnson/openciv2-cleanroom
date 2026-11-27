@@ -126,6 +126,8 @@ ordinary save with `--save`, the Release FoundationProbe with `--probe`, and the
 optional desktop launcher after `--adapter dotnet`. Each isolated run records a
 source-bound receipt and screenshot at `--output` and checks that the failed
 calculation is not automatically retried.
+Add `--fault growth` to exercise a deterministic table-index resource failure
+through the same query or confirmed-sale path.
 
 For the custom terrain-work desktop pilot, create a fresh fixture with
 `python3 tools/dotnet/rule_inputs.py NEW_DIRECTORY --terrain`, then pass
@@ -664,7 +666,7 @@ dotnet build solutions/OpenCiv2.Automation.slnx -c Release --no-restore
 dotnet test --project tests/OpenCiv2.Automation.Tests -c Release --no-build --no-restore
 ```
 
-SQLite adds four tests and the independent export CLI driver. Lua has thirty-one
+SQLite adds four tests and the independent export CLI driver. Lua has thirty-two
 shared production-session, pure-hook and resource groups. To test Lua-CSharp in WebAssembly:
 
 ```sh

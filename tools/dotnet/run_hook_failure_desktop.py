@@ -24,6 +24,7 @@ def main():
     parser.add_argument('--save', type=Path, required=True)
     parser.add_argument('--probe', type=Path, required=True)
     parser.add_argument('--mode', choices=['query', 'city'], required=True)
+    parser.add_argument('--fault', choices=['script', 'growth'], default='script')
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--adapter', nargs=argparse.REMAINDER, required=True)
     args = parser.parse_args()
@@ -46,8 +47,11 @@ def main():
         hook['id'] = 'fortress-fault' if query else 'temple-fault'
         hook['site'] = 'terrain.fortress.technology' if query else 'building.temple.mysticism-content'
         hook['inputs'] = [{'name': 'allowed', 'fact': {'knowsAdvance': 'advance.radio'} if query else {'hasBuilding': 'building.library'}}]
-        code = ("return {gate=function(ctx) if ctx.allowed then error('PRIVATE FACT') end return false end, "
-                "content=function(ctx) if not ctx.allowed then error('PRIVATE FACT') end return 0 end}").encode()
+        failure = "error('PRIVATE FACT')" if args.fault == 'script' else (
+            "local t={}; t[1]=1; local n=8; for i=1,30 do t[n+1]=1; n=n*2 end")
+        failure_code = 'script_error' if args.fault == 'script' else 'table_index_budget'
+        code = (f"return {{gate=function(ctx) if ctx.allowed then {failure} end return false end, "
+                f"content=function(ctx) if not ctx.allowed then {failure} end return 0 end}}").encode()
         hook['sha256'] = hashlib.sha256(code).hexdigest(); document['hooks'] = [hook]
         (manifest.parent / 'rules.lua').write_bytes(code); manifest.write_text(json.dumps(document))
         authored = {str(p.relative_to(root)): identity.sha(p) for p in (root / 'rules').rglob('*') if p.is_file()}
@@ -86,7 +90,7 @@ def main():
             if window is None: raise RuntimeError('No owned native window')
             driver.wait_placement(window)
             assert state['automation'] is None
-            expected = f"Rule hook '{hook['id']}' at '{hook['site']}': script_error"
+            expected = f"Rule hook '{hook['id']}' at '{hook['site']}': {failure_code}"
             if query:
                 state = wait(lambda s: s.get('message') == expected)
                 click('work-menu')
@@ -104,7 +108,7 @@ def main():
                 click('production-tab', 'cityControls'); click('sell.6', 'cityControls')
                 wait(lambda s: ((s.get('command') or {}).get('Interaction') or {}).get('Spec'))
                 click('1', 'choices')
-            state = wait(lambda s: (s.get('command') or {}).get('Code') == 'rule_hook_script_error' and s.get('message') == expected)
+            state = wait(lambda s: (s.get('command') or {}).get('Code') == 'rule_hook_' + failure_code and s.get('message') == expected)
             assert state['command']['Status'] == 5 and not state['play']['Stopped'] and not state['play']['CommandPending']
             assert 'PRIVATE FACT' not in json.dumps(state)
             if query:
@@ -124,7 +128,7 @@ def main():
             driver.close_window(window); assert process.wait(timeout=10) == 0
             assert all(identity.sha(Path(p)) == h for p, h in {**inputs, **artifacts}.items())
             assert all(identity.sha(identity.ROOT / p) == h for p, h in reporting.items())
-            report = {'format': 'openciv2-hook-failure-desktop/1', 'mode': args.mode, 'checks': checks, 'identity': build,
+            report = {'format': 'openciv2-hook-failure-desktop/1', 'mode': args.mode, 'fault': args.fault, 'checks': checks, 'identity': build,
                       'compiledSources': compiled, 'contentInputs': inputs, 'authoredRules': authored, 'fixtureCommand': fixture_command,
                       'fixtureSha256': fixture_hash, 'command': command, 'invokedArtifacts': artifacts, 'reportingSources': reporting}
             args.output.write_text(json.dumps(report, indent=2) + '\n')

@@ -86,6 +86,7 @@ public static partial class FoundationSuite
         foreach (var edit in new Action<JsonNode>[]
         {
             row => row["binding"] = "append", row => row["api"] = "unknown", row => row["profile"] = "unknown",
+            row => row["profile"] = "openciv2-numeric-lua-pilot/1",
             row => row["unexpected"] = true, row => row["output"]!["kind"] = "integer",
             row => row["inputs"] = new JsonArray(new JsonObject { ["name"] = "size", ["integer"] = "city-size" }),
             row => row["inputs"] = new JsonArray(new JsonObject { ["name"] = "known", ["fact"] = new JsonObject { ["any"] = new JsonArray(true) } })

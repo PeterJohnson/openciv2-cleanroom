@@ -28,7 +28,7 @@ def create_pilot(target, terrain=False, buildings=False, modifiers=False, hooks=
                 "content=function(ctx) if not ctx.known then return 0 end return math.min(2,math.floor(ctx.size/8)) end}").encode()
         (target / 'rules.lua').write_bytes(code)
         def hook(name, site, export, fields, boolean=False, maximum=2):
-            return {'id': name, 'site': site, 'api': 'openciv2-rule-hooks/1', 'profile': 'openciv2-numeric-lua-pilot/1',
+            return {'id': name, 'site': site, 'api': 'openciv2-rule-hooks/1', 'profile': 'openciv2-numeric-lua-pilot/2',
                     'path': 'rules.lua', 'sha256': hashlib.sha256(code).hexdigest(), 'export': export, 'binding': 'replace',
                     'inputs': fields, 'output': {'kind': 'boolean' if boolean else 'integer', 'minimum': 0, 'maximum': 1 if boolean else maximum}}
         document['id'] = 'm4a-hook-desktop-pilot'
