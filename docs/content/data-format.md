@@ -31,6 +31,10 @@ source file format. Their owning [algorithm specifications](../algorithms/README
 remain authoritative. These formats describe content, not saved runtime state,
 X02 fixtures, an executable script language or a new multiplayer protocol.
 
+The [exact source archive](content-archive-format.md) preserves resolved pack
+inputs for scenario persistence. World/event/task continuation and script
+authorization remain separate session responsibilities.
+
 ## 1. Ownership and compatibility boundary
 
 `oc2_formats` owns both JSON decoding and the classic text adapters. It consumes

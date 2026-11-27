@@ -387,6 +387,13 @@ implementation integration evidence, not independent original-game observations.
 The shared `P04.dialog-resource-*` groups separately cover section state changes,
 directive recognition, captured substitutions, edit defaults and append behavior.
 
+`Pack.archive-*` groups capture inherited/localized content and reload it after
+removing the original mounts. They cover nested custom gameplay, native event
+bindings and media bytes, declared Lua source without execution, canonical binary
+round-trips and rejection of malformed or inconsistent archives. They establish
+the exact-source persistence layer; complete scenario world/task resume still
+requires its owning integration evidence.
+
 P07 embassy cases execute actual A08 appraisal, preserving directed stored
 attitudes, nuclear/incident/mercenary effects, aggression-counter boundaries,
 retained declarations and reached government changes. Immutable report facts

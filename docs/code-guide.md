@@ -36,6 +36,13 @@ Projects live in `src/`; case libraries and executable hosts live in `tests/`.
 | `OpenCiv2.MapRendering` | Skia map drawing, scene indexing, camera, minimap geometry and presentation timelines | `MapPainter.cs`, `MapScene.cs`, `MapRendererSession.cs` |
 | `OpenCiv2.App`, `OpenCiv2.Desktop`, `OpenCiv2.Browser` | Avalonia integration, authored map/gallery, controls and input | `SeamSession.cs`, `SeamView.cs`, `MapControl.cs`, `Program.cs` |
 
+`Formats/Content/ContentArchive` captures the exact inputs read by pack resolution
+and remounts them from owned bytes. `ContentArchiveCodec` owns its bounded binary
+envelope. It preserves inherited owners, locale selection, nested gameplay sources
+and media receipts without filesystem access or script execution. Session still
+owns world/event/task continuation, installed identity checks and execution grants;
+the source archive alone is not a resumed game.
+
 Shared cases are in `tests/OpenCiv2.FoundationCases`; native and browser
 hosts execute the same portable cases. Native I/O and optional SQLite have their
 own tests. `OpenCiv2.Conformance` and its two hosts exercise the selected X02

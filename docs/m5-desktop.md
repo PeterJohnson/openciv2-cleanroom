@@ -214,3 +214,27 @@ accounts for all groups across 251 families. `m5-scenario-desktop.json` records
 nine passing native scenario checks, with briefing/game screenshots alongside it.
 `m5-scenario-load-regression.json` records nine passing ordinary-load checks
 against the final binaries and reporting sources.
+
+## Exact native content source persistence
+
+`ContentArchive` captures only the selected pack chain and actual resolver reads,
+retaining exact manifests, scoped source keys, backing identities, all resolved
+locales and bound resource ownership. `ContentArchiveCodec` persists these inputs
+in the bounded `OC2PACK1` envelope. Reload uses the existing pack and gameplay
+parsers with in-memory mounts; it neither discovers adjacent files nor executes
+declared scripts. The [format contract](content/content-archive-format.md) records
+byte/count budgets, canonical order and integrity/admission rules.
+
+Five shared groups remove the original mounts before restoring inherited/localized
+content, custom nested gameplay, native events and media/world resources. They
+preserve declared Lua bytes and signatures without a compiler or execution grant,
+and reject corrupted, extra, missing, duplicate, noncanonical and over-budget
+inputs. This supplies source persistence for the next native scenario owner join;
+world/event bindings, pending tasks, grants and complete save/replay remain open.
+
+Root formatting/verification and the Release build pass with zero warnings/errors.
+`build/test-results/m5-content-archive-final.json` passes all 2,146 foundation
+groups; `m5-content-archive-identity.json` verifies 1,079 compiled inputs. The native
+test run passes 2,182 tests with two existing skips. Coverage accounts for all
+groups across 252 families. This boundary changes no Lua interpreter/runtime
+machinery or desktop UI; browser delivery remains deferred.

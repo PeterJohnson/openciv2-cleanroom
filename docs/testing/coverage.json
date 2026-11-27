@@ -7716,6 +7716,27 @@
         "tools/dotnet/run_scenario_desktop.py"
       ],
       "sharedGroups": []
+    },
+    {
+      "id": "content-source-archive",
+      "status": "partial",
+      "contract": "M5 native scenario persistence; content data format pack inheritance and exact source ownership; content-archive-format.md version 1",
+      "publicSurface": "ContentArchive.Capture/Load; ArchivedContentPack/ArchivedContentFile; ContentArchiveCodec.Encode/Decode",
+      "review": "Captures the actual resolved manifest chain and exact source bytes with owner-scoped keys, provenance, selected locale and backing identities. Reuses pack/gameplay admission after original mounts disappear, including native event/media/world sources and explicitly declared Lua bytes without compilation or authority. Rejects inconsistent, extra, missing, duplicate, noncanonical, truncated, damaged and over-budget input. This source envelope is not a world/event/task continuation; scenario owner, runtime binding, grants and desktop package selection remain separate M5 integrations.",
+      "sources": [
+        "src/OpenCiv2.Formats/Content/ContentArchive.cs",
+        "src/OpenCiv2.Formats/ContentArchiveCodec.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.FoundationCases/ContentArchiveCases.cs"
+      ],
+      "sharedGroups": [
+        "Pack.archive-admission",
+        "Pack.archive-codec-admission",
+        "Pack.archive-declared-scripts",
+        "Pack.archive-gameplay-events",
+        "Pack.archive-selection"
+      ]
     }
   ]
 }
