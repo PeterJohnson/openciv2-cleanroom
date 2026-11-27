@@ -7658,6 +7658,27 @@
         "S01.setup-retries",
         "S01.setup-selection"
       ]
+    },
+    {
+      "id": "single-player-scenario-owner",
+      "status": "partial",
+      "contract": "S01 sections 3\u20134 and F06 complete loading before human selection; F04 selected-seat resumption",
+      "publicSurface": "SinglePlayerGame.StartScenario; ScenarioSinglePlayerServices; shared loaded graph composition",
+      "review": "The serialized candidate owner executes actual retained F06 events, private choices, title and invalid-unit cleanup before S01 setup. Reloads keep preferences and both RNG streams; each attempt has a distinct choice scope. Temporary observer leases are revoked before human selection and the final gameplay graph has the selected seat. Tests cover changed human, saved/resumed events, initial observer zero, alternative-file RNG across reloads and old-game isolation on cancellation/failure. Desktop launch prompts, native package/briefing continuation and custom scenario rules remain open; these authored cases do not establish original-game interoperability.",
+      "sources": [
+        "src/OpenCiv2.Session/CommandRuntime.cs",
+        "src/OpenCiv2.Session/SinglePlayerGame.Load.cs",
+        "src/OpenCiv2.Session/SinglePlayerGame.Scenario.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.FoundationCases/SinglePlayerScenarioCases.cs"
+      ],
+      "sharedGroups": [
+        "S01.owner-failure-isolation",
+        "S01.owner-loaded-observer-zero",
+        "S01.owner-new-human",
+        "S01.owner-reload-random"
+      ]
     }
   ]
 }

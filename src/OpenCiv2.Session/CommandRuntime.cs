@@ -398,6 +398,17 @@ public sealed partial class SessionRuntime
         }
     }
 
+    /// <summary>Owner-only graph replacement after all clients and work have ended.
+    /// Ordinary EndClientSession retains definitions for hosts which reuse their graph.</summary>
+    internal void ClearCommandDefinitions()
+    {
+        CheckAlive();
+        state.RequireQuiescent();
+        if (state.Active)
+        { throw new InvalidOperationException("End the client session before replacing command definitions"); }
+        state.Definitions.Clear();
+    }
+
     /// <summary>
     /// Consumes at most one ready input and resumes its continuation synchronously.
     /// </summary>

@@ -144,3 +144,31 @@ groups; `m5-scenario-setup-identity.json` verifies 1,072 compiled inputs. The na
 run in `m5-scenario-setup-tests.log` passes 2,169 tests with two existing skips.
 Coverage accounts for all groups across 248 families. No Lua runtime code changes
 in this boundary; browser product delivery remains deferred.
+
+## Classic single-player scenario owner
+
+`SinglePlayerGame.StartScenario` now owns the complete classic candidate workflow:
+file/alternative selection, actual retained F06 events and decisions, title and
+unit cleanup, S01 briefing and player setup, then reconstruction of gameplay for
+the selected human. It revokes the temporary load observer before selection and
+replaces only the inactive candidate's command registrations. Ordinary session
+restarts continue to retain their registrations. The returned game is ready for
+F04; setup has not run an ordinary round.
+
+Reloads keep preferences and both RNG streams, using distinct attempt scopes.
+The expected reload stream includes F06's 255 password-reset draws per load,
+between alternative-file draws. Four new groups cover a different selected
+human, classic save/resume with consumed events, the initial observer-zero case,
+exact reload choices/RNG and previous-game isolation on cancellation or failure.
+Fresh native event sources are rejected by these owners until packaged source/
+media continuation exists. Custom scenario rule bundles, native briefing/source
+continuation and the desktop scenario launch UI remain open.
+
+Root formatting/verification and Release build pass with zero warnings/errors.
+`build/test-results/m5-scenario-owner-final.json` passes all 2,137 foundation
+groups; `m5-scenario-owner-identity.json` verifies 1,074 compiled inputs. The native
+run in `m5-scenario-owner-tests.log` passes 2,173 tests with two existing skips.
+Coverage accounts for all groups across 249 families. The existing ordinary-load
+and player-session regressions remain green after sharing graph composition.
+No Lua runtime code changes in this boundary; browser product delivery remains
+deferred.

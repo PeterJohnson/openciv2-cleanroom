@@ -1974,9 +1974,19 @@ alive civilization 1–7, and applies human/resume fields before the separate
 difficulty/gender/name retry loop. Accepted effects survive a reload result or
 later failure; both title columns reset from installed government defaults.
 Its explicit input domain is nominal difficulty/gender and names of at most 23
-Unicode characters without NUL. The host still owns file selection/reload,
-native briefing identity mapping, candidate installation and desktop prompts;
-this phase is not the full S01 entry owner or hotseat setup.
+Unicode characters without NUL. This phase is not hotseat setup.
+
+`SinglePlayerGame.StartScenario` composes that phase with actual F06 loading and
+the full gameplay graph for classic single-player scenarios. The candidate lane
+asks for a file, selects its alternative, completes private load decisions/title/
+cleanup, then runs setup. A reload retains both RNG streams and preferences while
+using a distinct choice scope. It revokes the temporary load observer, clears
+inactive command definitions, and rebuilds the graph for the selected human.
+The returned owner is ready for F04 without having executed an ordinary round.
+Ordinary `LoadClassic` shares graph composition and keeps its prior behavior.
+Both owner entry paths reject fresh native event sources until their packaged
+source/media continuation exists. Native scenario/rule continuation, native
+briefing identity mapping, hotseat entry and desktop prompts remain open.
 
 `ScenarioTriggers` owns ordinary S02 matching for Turn, TurnInterval, RandomTurn,
 ScenarioLoaded, UnitKilled, CityTaken and ReceivedTechnology. It preserves live

@@ -70,7 +70,6 @@ public sealed partial class SinglePlayerGame
         { OrdinaryPreferences = preferences.Ordinary, MultiplayerPreferences = preferences.Multiplayer };
         PreferenceFiles.ReplaceImported(process, preferences.ImportedOrdinary);
         var runtime = new SessionRuntime(process, identity);
-        SinglePlayerSession? session = null;
         try
         {
             var files = new ClassicFileState();
@@ -79,6 +78,8 @@ public sealed partial class SinglePlayerGame
             var presentationRandom = new PresentationRandom(seeds.PresentationContent, call);
             runtime.BeginClientSession(random, presentationRandom);
             var input = services.Input(runtime, files);
+            if (input.NativeEvents is not null)
+            { throw new NotSupportedException("Native scenario event sources require packaged source/media continuation"); }
             var selectedInput = input.Input;
             input = input with { Input = selectedInput with { LoadContent = () => SinglePlayerRules.Bind(services.Bundle, selectedInput.LoadContent(), services.RuleHooks) } };
             input.Validate(selected: true, showTitle: false, retained: true);
@@ -103,13 +104,32 @@ public sealed partial class SinglePlayerGame
                 throw new InvalidDataException("Continuation selected rules do not match the installed rules");
             }
 
-            var autosave = SinglePlayerRules.Autosave(services.Bundle, ruleIdentity, services.Autosave);
             int human = runtime.World.Multiplayer.LocalHuman;
             if (runtime.World.Globals.Multiplayer != GameMode.SinglePlayer || human is < 1 or >= EntityLimits.Civilizations
                 || runtime.World.Globals.HumanPlayers.Except(CivilizationSet.Only(human)).Count != 0)
             { throw new NotSupportedException("This desktop host requires a single-player save with one local human seat"); }
             runtime.EndClientSession();
             var content = services.LoadGameplay(runtime, files) with { Values = services.Values, Starts = files.Starts };
+            return (status, ComposeLoaded(runtime, files, random, presentationRandom, content, services,
+                ruleIdentity, call, path, input));
+        }
+        catch
+        {
+            runtime.Dispose();
+            throw;
+        }
+    }
+
+    private static SinglePlayerGame ComposeLoaded(SessionRuntime runtime, ClassicFileState files,
+        GameplayRandom random, PresentationRandom presentationRandom, SinglePlayerGameplayContent content,
+        LoadedSinglePlayerServices services, GameRuleIdentity ruleIdentity, string call,
+        string? path = null, LoadDialogServices? completion = null, bool showTitle = false)
+    {
+        SinglePlayerSession? session = null;
+        try
+        {
+            var autosave = SinglePlayerRules.Autosave(services.Bundle, ruleIdentity, services.Autosave);
+            int human = runtime.World.Multiplayer.LocalHuman;
             ParticipantId? participant = null;
             ParticipantId Recipient(int civilization) => civilization == human && participant is { } seat
                 ? seat : throw new InvalidOperationException("No human participant owns this recipient");
@@ -126,22 +146,20 @@ public sealed partial class SinglePlayerGame
                         { Autosave = (context, civilization) => ClassicAutosave.Run(context, files, autosave, civilization) }
                     };
                 }, Recipient, services.Preferences, new(), services.Hall,
-                process.OrdinaryPreferences.AcceleratedStart, call + "/play", gameplay =>
+                runtime.Process.OrdinaryPreferences.AcceleratedStart, call + "/play", completion is null ? null : gameplay =>
                 {
                     var life = gameplay.Lifecycle;
                     return new ClassicLoadCompletionOperation(ClassicLoadDialog.BeginInstalled(runtime, files, new(),
-                        path, false, input, new(1_000_000, 64), call + "/finish", () => new(life.Triggers,
+                        path!, showTitle, completion, new(1_000_000, 64), call + "/finish", () => new(life.Triggers,
                             new(runtime.World, gameplay.Stacks, life.Elimination, life.Incidents))), Recipient, presentation!.Intelligence);
                 });
             participant = runtime.AddParticipant(new((byte)human));
             var player = runtime.Bind(participant.Value, ControllerKind.Frontend);
-            return (status, new(runtime, session, files, participant.Value, player, services.Bundle, ruleIdentity));
+            return new(runtime, session, files, participant.Value, player, services.Bundle, ruleIdentity);
         }
         catch
         {
-            try
-            { runtime.Dispose(); }
-            finally { session?.Dispose(); }
+            session?.Dispose();
             throw;
         }
     }
