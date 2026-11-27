@@ -86,7 +86,7 @@ try
     {
         Format = "openciv2-rule-workloads/1",
         Mode = mode,
-        Profile = RuleHookApi.NumericProfile,
+        Profile = compiler?.HasCalculations == true ? RuleCalculationApi.Profile : RuleHookApi.NumericProfile,
         InitialCities = initialCities,
         InitialUnits = initialUnits,
         Civs = Enumerable.Range(1, 7).Count(finalWorld.Globals.CivsAlive.Contains),
@@ -150,7 +150,7 @@ internal sealed record Measurement(string Name, int Calls, double Milliseconds, 
     Dictionary<string, long> HookCalls, double AiPumpMilliseconds, long AiPumpAllocatedBytes, long AiPumpSteps,
     Dictionary<string, long> AiPumpHookCalls);
 
-internal sealed class CountingCompiler : IRuleHookCompiler
+internal sealed class CountingCompiler : IRuleHookCompiler, IRuleCalculationCompiler
 {
     private readonly LuaRuleHookCompiler compiler = new();
     public string Profile => compiler.Profile;
@@ -167,6 +167,22 @@ internal sealed class CountingCompiler : IRuleHookCompiler
             Counts[signature.Site]++;
             if (AiLane) AiCounts[signature.Site]++;
         });
+    }
+    public bool HasCalculations { get; private set; }
+    public string CalculationProfile => RuleCalculationApi.Profile;
+    public IRuleCalculationProgram CompileCalculation(RuleCalculationSignature signature, string source)
+    {
+        HasCalculations = true;
+        string site = RuleCalculationApi.Name(signature.Site);
+        Counts.TryAdd(site, 0); AiCounts.TryAdd(site, 0);
+        return new Calculation(compiler.CompileCalculation(signature, source), () =>
+        { Counts[site]++; if (AiLane) AiCounts[site]++; });
+    }
+    private sealed class Calculation(IRuleCalculationProgram inner, Action count) : IRuleCalculationProgram
+    {
+        public RuleCalculationSignature Signature => inner.Signature;
+        public OwnedList<int> Invoke(Func<int, RuleHookValue> read, Func<OwnedList<int>> builtin, CancellationToken cancellationToken = default)
+        { count(); return inner.Invoke(read, builtin, cancellationToken); }
     }
     private sealed class Program(IRuleHookProgram inner, Action count) : IRuleHookProgram
     {

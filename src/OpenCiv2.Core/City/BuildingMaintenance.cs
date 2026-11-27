@@ -11,7 +11,28 @@ public sealed record ImprovementLostNotice(CitySlot City, int Owner, int Buildin
 /// forced losses do not invoke manual-sale policy, recalculate the city or repair capital hints.</summary>
 public sealed class BuildingMaintenance(GameState world, RuleTables rules, Action<ImprovementLostNotice> inHock)
 {
+    public bool HasCustomQuote => rules.Calculations?.Has(RuleCalculationSite.BuildingUpkeep) == true;
+    public int Quote(CitySlot city, int building)
+    {
+        int owner = unchecked((sbyte)world.Entities.Cities.At(city).Owner.Value);
+        return HasCustomQuote ? QuoteCustom(city, owner, building) : QuoteBuiltin(owner, building);
+    }
+    private int QuoteCustom(CitySlot city, int owner, int building) =>
+        rules.Calculations!.Invoke(RuleCalculationSite.BuildingUpkeep, new(world, rules, owner, city),
+            () => new([QuoteBuiltin(owner, building)]), building)[0];
+
+    // Retained for owner-wide classic callers. A custom city formula must never silently lose its context.
     public int Quote(int owner, int building)
+    {
+        if (HasCustomQuote)
+        {
+            throw new InvalidOperationException("Custom upkeep requires a city quote");
+        }
+
+        return QuoteBuiltin(owner, building);
+    }
+
+    private int QuoteBuiltin(int owner, int building)
     {
         int cost = rules.Improvements[building].Upkeep;
         if (building == BuildingIds.Barracks)
@@ -55,7 +76,9 @@ public sealed class BuildingMaintenance(GameState world, RuleTables rules, Actio
                 continue;
             }
 
-            world.Civilizations[owner].Gold = unchecked(world.Civilizations[owner].Gold - Quote(owner, building));
+            // The pass owns a captured payer even if a preceding loss notice changes city ownership.
+            int quote = HasCustomQuote ? QuoteCustom(slot, owner, building) : QuoteBuiltin(owner, building);
+            world.Civilizations[owner].Gold = unchecked(world.Civilizations[owner].Gold - quote);
             if (world.Civilizations[owner].Gold >= 0)
             {
                 continue;

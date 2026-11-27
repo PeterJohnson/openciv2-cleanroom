@@ -12,6 +12,7 @@ public sealed record GameplayBundle(GameplayValues Values, string Id, string Rev
     public RuleBehaviorDefinitions Behaviors { get; init; } = RuleBehaviorContent.Builtin;
     public string BehaviorSha256 { get; init; } = RuleBehaviorContent.ClassicSha256;
     public GameplayArchive? Archive { get; init; }
+    public OwnedList<GameplayCalculation> Calculations { get; init; } = OwnedList<GameplayCalculation>.Empty;
     public OwnedList<GameplayHook> Hooks { get; init; } = OwnedList<GameplayHook>.Empty;
 }
 
@@ -320,13 +321,16 @@ public static class GameplayContent
         }
         var root = new ContentReader(ContentJson.Parse(manifest, "gameplay.json"), "gameplay.json");
         string format = root.At("format").Text();
-        bool version2 = format == "openciv2-gameplay/2";
+        bool version3 = format == "openciv2-gameplay/3";
+        bool version2 = version3 || format == "openciv2-gameplay/2";
         if (!version2 && format != "openciv2-gameplay/1")
         {
             root.At("format").Error("unsupported gameplay format");
         }
 
-        root.Fields(version2
+        root.Fields(version3
+            ? ["format", "id", "revision", "target", "mode", "components", "provenance", "behaviors", "hooks", "calculations"]
+            : version2
             ? ["format", "id", "revision", "target", "mode", "components", "provenance", "behaviors", "hooks"]
             : ["format", "id", "revision", "target", "mode", "components", "provenance"], true);
         root.At("target").Constant(Target);
@@ -430,6 +434,7 @@ public static class GameplayContent
         var behaviors = RuleBehaviorContent.Builtin;
         string behaviorHash = RuleBehaviorContent.ClassicSha256;
         var hooks = OwnedList<GameplayHook>.Empty;
+        var calculations = OwnedList<GameplayCalculation>.Empty;
         bool classic = semantic == ClassicSha256;
         if (version2)
         {
@@ -466,7 +471,7 @@ public static class GameplayContent
             envelope["format"] = "openciv2-gameplay-values/2";
             envelope["behaviors"] = behaviorHash;
             Dictionary<string, (string Hash, ContentSource Source)> scripts = new(StringComparer.Ordinal);
-            hooks = RuleHookContent.Load(root.At("hooks"), (scriptPath, scriptHash) =>
+            ContentSource Script(string scriptPath, string scriptHash)
             {
                 if (scripts.TryGetValue(scriptPath, out var cached))
                 {
@@ -501,7 +506,18 @@ public static class GameplayContent
                 Retain(scriptPath, script);
                 scripts.Add(scriptPath, (scriptHash, script));
                 return script;
-            });
+            }
+            hooks = RuleHookContent.Load(root.At("hooks"), Script);
+            if (version3)
+            {
+                calculations = RuleCalculationContent.Load(root.At("calculations"), Script);
+                if (calculations.Count != 0)
+                {
+                    classic = false;
+                    envelope["format"] = "openciv2-gameplay-values/3";
+                    envelope["calculations"] = root.At("calculations").Value!.DeepClone();
+                }
+            }
             if (hooks.Count != 0)
             {
                 classic = false;
@@ -526,7 +542,7 @@ public static class GameplayContent
             mode == "custom",
             classic,
             new(files))
-        { Behaviors = behaviors, BehaviorSha256 = behaviorHash, Hooks = hooks, Archive = new(new(manifest.ToArray()), new(resources)) };
+        { Behaviors = behaviors, BehaviorSha256 = behaviorHash, Hooks = hooks, Calculations = calculations, Archive = new(new(manifest.ToArray()), new(resources)) };
     }
 
     private static readonly Lazy<GameplayBundle> BuiltinValue = new(() =>

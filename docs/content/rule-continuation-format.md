@@ -46,6 +46,13 @@ JSON; object order has no semantic effect. Unknown/duplicate fields, malformed
 values and unsupported identities reject. See [replay](../replay-format.md) for
 the canonical identity fingerprint's separate use.
 
+Identity version 2 adds required `HookBindingsSha256` and `HookProviderSha256`
+for numeric hooks. Version 3 requires `CalculationBindingsSha256` and
+`CalculationProviderSha256` for [whole calculations](../rule-calculations.md),
+and includes the numeric-hook pair only when those hooks are also selected.
+Executable identities require custom mode. Source archives and installed-binding
+checks cover both kinds; the capsule's binary envelope is unchanged.
+
 ## Selection and installation
 
 The archive reopens only its declared resolver entries in memory. The ordinary

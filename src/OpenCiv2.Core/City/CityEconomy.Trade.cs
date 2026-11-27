@@ -111,26 +111,35 @@ public sealed partial class CityEconomy
                 Work.Science -= Rules.Cosmic.FundamentalismScienceLossPercent * Work.Science / 100;
             }
 
-            Work.BuildingContent = 0;
-            if (Has(slot, BuildingIds.Temple))
+            var content = CityBuildingContent.Custom(world, Rules, slot, owner);
+            if (content is not null)
             {
-                Work.BuildingContent += ContentModifier(slot, owner, RuleModifierSite.TempleMysticismContent);
-                Work.BuildingContent += ContentModifier(slot, owner, RuleModifierSite.TempleBurialContent);
-                Work.BuildingContent *= ContentModifier(slot, owner, RuleModifierSite.TempleOracleFactor);
+                Work.BuildingContent = content[0] + content[1];
             }
-            if (Has(slot, BuildingIds.Colosseum))
+            else
             {
-                Work.BuildingContent += 3;
-                Work.BuildingContent += ContentModifier(slot, owner, RuleModifierSite.ColosseumTechnologyContent);
-            }
-            if (RuleBehaviorEvaluation.Requirement(RuleRequirementSite.CathedralTechnology, new(world, Rules, owner, slot)) && (Has(slot, BuildingIds.Cathedral) || Wonder(owner, WonderIds.Michelangelo)))
-            {
-                Work.BuildingContent += ContentModifier(slot, owner, RuleModifierSite.CathedralCommunismContent) + ContentModifier(slot, owner, RuleModifierSite.CathedralTheologyContent);
-            }
+                Work.BuildingContent = 0;
+                if (Has(slot, BuildingIds.Temple))
+                {
+                    Work.BuildingContent += ContentModifier(slot, owner, RuleModifierSite.TempleMysticismContent);
+                    Work.BuildingContent += ContentModifier(slot, owner, RuleModifierSite.TempleBurialContent);
+                    Work.BuildingContent *= ContentModifier(slot, owner, RuleModifierSite.TempleOracleFactor);
+                }
+                if (Has(slot, BuildingIds.Colosseum))
+                {
+                    Work.BuildingContent += 3;
+                    Work.BuildingContent += ContentModifier(slot, owner, RuleModifierSite.ColosseumTechnologyContent);
+                }
+                if (RuleBehaviorEvaluation.Requirement(RuleRequirementSite.CathedralTechnology, new(world, Rules, owner, slot)) && (Has(slot, BuildingIds.Cathedral) || Wonder(owner, WonderIds.Michelangelo)))
+                {
+                    Work.BuildingContent += ContentModifier(slot, owner, RuleModifierSite.CathedralCommunismContent) + ContentModifier(slot, owner, RuleModifierSite.CathedralTheologyContent);
+                }
 
-            if (Wonder(owner, WonderIds.Bach))
-            {
-                Work.BuildingContent += 2;
+                if (Wonder(owner, WonderIds.Bach))
+                {
+                    Work.BuildingContent += 2;
+                }
+
             }
 
             if (GovernmentOf(owner) == (int)Government.Fundamentalism)

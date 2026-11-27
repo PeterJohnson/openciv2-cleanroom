@@ -47,7 +47,7 @@ internal static class CityInformation
         for (int i = BuildingIds.First; i <= BuildingIds.Last; ++i)
         {
             if (BuildingQueries.HasBuilding(world, slot, i))
-            { facilities.Add(new(i, rules.Improvements[i].Identity.Name, maintenance.Quote(city.Owner.Value, i), false)); }
+            { facilities.Add(new(i, rules.Improvements[i].Identity.Name, maintenance.Quote(slot, i), false)); }
         }
         for (int i = 0; i < RuleLimits.Wonders; ++i)
         {

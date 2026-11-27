@@ -313,6 +313,9 @@ public static class RuleBehaviorContent
         return ConditionBinder(rules)(fact, inputs.City, inputs.Unit, inputs.Location, inputs.Walk);
     }
 
+    internal static BoundRuleCondition BindCalculationFact(RuleCondition fact, RuleDefinitions rules) =>
+        ConditionBinder(rules)(fact, true, false, true, true);
+
     internal static RuleCondition ParseHookFact(ContentReader value)
     {
         if (value.Value is JsonValue scalar && scalar.TryGetValue<bool>(out bool constant))

@@ -13,6 +13,11 @@ existing algorithms; they contain no formulas, scripts, dispatch programs or
 replacement AI/map-generation policy. The default target remains classic MGE
 5.4.0f, patch 3. Changing a built-in value requires explicit custom mode.
 
+Version 3 adds optional [whole-calculation bindings](../rule-calculations.md) alongside
+version-2 behaviors and numeric hooks. The six scalar components below remain
+unchanged. The C# loader owns version-2/3 admission; the original Python gameplay
+loader remains scoped to version 1.
+
 ## 1. Files, selection and common rules
 
 The shipped bundle is [data/gameplay/classic-mge-5.4.0f](../../data/gameplay/classic-mge-5.4.0f/README.md):

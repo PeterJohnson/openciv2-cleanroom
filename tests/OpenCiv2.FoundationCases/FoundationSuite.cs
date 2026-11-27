@@ -1581,6 +1581,8 @@ public static partial class FoundationSuite
         ("M4a.terrain-research-notice", TerrainBehaviorResearchNotice),
         ("M4a.terrain-owner-turn-replay", TerrainBehaviorOwnerTurnReplay),
         ("M4a.modifier-owner-turns", ModifierBehaviorOwnerTurns),
+        ("rules.calculation-admission", CalculationAdmission),
+        ("rules.calculation-mechanics", CalculationMechanics),
         ("M4a.hook-source-admission", HookSourceAdmission),
         ("M4a.hook-binding-admission", HookBindingAdmission),
         ("M4a.hook-mechanic-sites", HookMechanicSites),

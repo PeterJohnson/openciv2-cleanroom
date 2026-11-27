@@ -85,6 +85,26 @@ class ContentSchemaTests(unittest.TestCase):
             with self.subTest(name=name):
                 self.invalid(example(name))
 
+    def test_calculation_manifest(self):
+        document = content.read_json(ROOT / "data/gameplay/classic-mge-5.4.0f/gameplay.json")
+        document.update(format="openciv2-gameplay/3", mode="custom", hooks=[],
+                        behaviors={"path": "behaviors.json", "sha256": "0" * 64}, calculations=[])
+        self.valid(document)
+        binding = {"id": "upkeep", "site": "building.upkeep", "api": "openciv2-rule-calculations/1",
+                   "profile": "openciv2-calculation-lua/1", "path": "upkeep.lua", "sha256": "1" * 64,
+                   "export": "run", "binding": "replace", "facts": []}
+        document["calculations"] = [binding]
+        self.valid(document)
+        for key, value in (("site", "unknown"), ("profile", "openciv2-numeric-lua-pilot/2"),
+                           ("binding", "append"), ("export", "not a name")):
+            invalid = deepcopy(document)
+            invalid["calculations"][0][key] = value
+            self.invalid(invalid)
+        binding["facts"] = [{"name": "temple", "fact": {"hasBuilding": "building.temple"}}]
+        self.valid(document)
+        binding["facts"][0]["fact"] = {"unitType": "unit.engineers"}
+        self.invalid(document)
+
     def test_all_formats_reject_unknown_root_fields(self):
         documents = [example(path.name) for path in (ROOT / "docs/content/examples").glob("*.json")
                      if path.name not in ("rules.fragment.json", "council.en.json")]

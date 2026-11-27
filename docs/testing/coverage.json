@@ -7576,6 +7576,40 @@
         "M4a.terrain-projection-messages",
         "M4a.terrain-research-notice"
       ]
+    },
+    {
+      "id": "rule-calculations",
+      "status": "implemented",
+      "contract": "Whole-calculation extension in docs/rule-calculations.md; C03/C04 building content and happiness, C08 upkeep",
+      "publicSurface": "RuleCalculationContent; RuleCalculationBindings; IRuleCalculationCompiler/Program; LuaRuleCalculation; gameplay format 3 and calculation-aware rule identity/continuations",
+      "review": "Optional whole replacements preserve unselected C# paths and city-specific upkeep consumers. Shared cases cover strict admission, identity and archives, explicit builtin delegation, lazy facts, output publication, committed failure prefixes, all governments, actual loaded owner save/replay and fresh classic isolation. Shared native/WASM Lua tests exercise resource bounds and forbidden capabilities. Native workload measurements compare all three builtin delegations with classic/data-only results. Scenario integration, effect hooks, hotseat and desktop product qualification remain M5 work; this family does not establish those gates.",
+      "sources": [
+        "src/OpenCiv2.Automation/LuaRuleCalculation.cs",
+        "src/OpenCiv2.Automation/LuaRuleRuntime.cs",
+        "src/OpenCiv2.Contracts/RuleCalculations.cs",
+        "src/OpenCiv2.Core/AdvisorReports.cs",
+        "src/OpenCiv2.Core/City/BuildingMaintenance.cs",
+        "src/OpenCiv2.Core/City/CityBuildingContent.cs",
+        "src/OpenCiv2.Core/City/CityEconomy.Trade.cs",
+        "src/OpenCiv2.Core/City/CityHappiness.cs",
+        "src/OpenCiv2.Core/CivilizationRates.cs",
+        "src/OpenCiv2.Core/Rules/RuleCalculationBindings.cs",
+        "src/OpenCiv2.Formats/Content/GameRuleIdentityContent.cs",
+        "src/OpenCiv2.Formats/Content/GameplayContent.cs",
+        "src/OpenCiv2.Formats/Content/RuleCalculationContent.cs",
+        "src/OpenCiv2.Session/CityInformation.cs",
+        "src/OpenCiv2.Session/SinglePlayerRules.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.AutomationCases/RuleCalculationCases.cs",
+        "tests/OpenCiv2.FoundationCases/RuleCalculationCases.cs",
+        "tests/OpenCiv2.RuleHookWorkloads/Program.cs",
+        "tools/dotnet/measure_rule_workloads.py"
+      ],
+      "sharedGroups": [
+        "rules.calculation-admission",
+        "rules.calculation-mechanics"
+      ]
     }
   ]
 }

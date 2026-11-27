@@ -53,6 +53,59 @@ public sealed class CityHappiness(GameState world, RuleTables rules, StackOperat
 
     public void Calculate(CitySlot slot, int owner)
     {
+        if (rules.Calculations?.Has(RuleCalculationSite.CityHappiness) != true)
+        {
+            CalculateBuiltin(slot, owner);
+            return;
+        }
+        CalculateCustom(slot, owner);
+    }
+
+    private void CalculateCustom(CitySlot slot, int owner)
+    {
+        var result = rules.Calculations!.Invoke(RuleCalculationSite.CityHappiness, new(world, rules, owner, slot), () =>
+        {
+            CalculateBuiltin(slot, owner);
+            var values = new int[19];
+            values[0] = Mood.Happy;
+            values[1] = Mood.Unhappy;
+            values[2] = Work.ExcessUnhappy;
+            values[3] = Work.MartialLaw;
+            for (int i = 0; i < 5; ++i)
+            {
+                values[4 + i] = Work.HistoryHappy[i];
+                values[9 + i] = Work.HistoryUnhappy[i];
+                values[14 + i] = Work.HistoryExcess[i];
+            }
+            return new(values);
+        }, garrison: () =>
+        {
+            int count = 0;
+            for (int unit = stacks.FirstAt(world.Entities.Cities.At(slot).Position); unit >= 0; unit = stacks.Next(unit))
+            {
+                if (rules.Units[world.Entities.Units.Storage[unit].Type.Value].Attack != 0)
+                {
+                    ++count;
+                }
+            }
+
+            return count;
+        });
+        // Validate the complete result before publication. An explicit builtin call retains its own effects.
+        Mood.Happy = result[0];
+        Mood.Unhappy = result[1];
+        Work.ExcessUnhappy = result[2];
+        Work.MartialLaw = result[3];
+        for (int i = 0; i < 5; ++i)
+        {
+            Work.HistoryHappy[i] = (byte)result[4 + i];
+            Work.HistoryUnhappy[i] = (byte)result[9 + i];
+            Work.HistoryExcess[i] = (byte)result[14 + i];
+        }
+    }
+
+    private void CalculateBuiltin(CitySlot slot, int owner)
+    {
         unchecked
         {
             ref var city = ref world.Entities.Cities.At(slot);
@@ -94,23 +147,31 @@ public sealed class CityHappiness(GameState world, RuleTables rules, StackOperat
             Normalize(slot, 0);
             Mood.Happy = Work.Luxury >> 1;
             Normalize(slot, 1);
-            if (Has(slot, BuildingIds.Colosseum))
+            var contributions = CityBuildingContent.Custom(world, rules, slot, owner);
+            if (contributions is not null)
             {
-                Mood.Unhappy -= 3;
-                Mood.Unhappy -= Modifier(slot, owner, RuleModifierSite.ColosseumTechnologyContent);
+                Mood.Unhappy -= contributions[0];
             }
-            if (RuleBehaviorEvaluation.Requirement(RuleRequirementSite.CathedralTechnology, new(world, rules, owner, slot)) && (Has(slot, BuildingIds.Cathedral) || Wonder(owner, WonderIds.Michelangelo)))
+            else
             {
-                Mood.Unhappy -= Modifier(slot, owner, RuleModifierSite.CathedralCommunismContent) + Modifier(slot, owner, RuleModifierSite.CathedralTheologyContent);
-            }
+                if (Has(slot, BuildingIds.Colosseum))
+                {
+                    Mood.Unhappy -= 3;
+                    Mood.Unhappy -= Modifier(slot, owner, RuleModifierSite.ColosseumTechnologyContent);
+                }
+                if (RuleBehaviorEvaluation.Requirement(RuleRequirementSite.CathedralTechnology, new(world, rules, owner, slot)) && (Has(slot, BuildingIds.Cathedral) || Wonder(owner, WonderIds.Michelangelo)))
+                {
+                    Mood.Unhappy -= Modifier(slot, owner, RuleModifierSite.CathedralCommunismContent) + Modifier(slot, owner, RuleModifierSite.CathedralTheologyContent);
+                }
 
-            if (Has(slot, BuildingIds.Temple))
-            {
-                int content = Modifier(slot, owner, RuleModifierSite.TempleMysticismContent);
-                content += Modifier(slot, owner, RuleModifierSite.TempleBurialContent);
-                content *= Modifier(slot, owner, RuleModifierSite.TempleOracleFactor);
+                if (Has(slot, BuildingIds.Temple))
+                {
+                    int temple = Modifier(slot, owner, RuleModifierSite.TempleMysticismContent);
+                    temple += Modifier(slot, owner, RuleModifierSite.TempleBurialContent);
+                    temple *= Modifier(slot, owner, RuleModifierSite.TempleOracleFactor);
 
-                Mood.Unhappy -= content;
+                    Mood.Unhappy -= temple;
+                }
             }
             if ((Has(slot, BuildingIds.Courthouse) || Has(slot, BuildingIds.Palace)) && GovernmentOf(owner) == (int)Government.Democracy)
             {
@@ -174,7 +235,11 @@ public sealed class CityHappiness(GameState world, RuleTables rules, StackOperat
                 Mood.Unhappy = 0;
             }
 
-            if (Wonder(owner, WonderIds.Bach))
+            if (contributions is not null)
+            {
+                Mood.Unhappy -= contributions[1];
+            }
+            else if (Wonder(owner, WonderIds.Bach))
             {
                 Mood.Unhappy -= 2;
             }

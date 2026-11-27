@@ -53,6 +53,7 @@ public sealed class RuleInstaller
     {
         retained.Definitions.Behaviors = input.Definitions.Behaviors;
         retained.Definitions.Hooks = input.Hooks;
+        retained.Definitions.Calculations = input.Calculations;
         Cosmic();
         Advances();
         Improvements();

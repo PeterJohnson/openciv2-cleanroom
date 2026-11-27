@@ -1,0 +1,161 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openciv2.invalid/schemas/content/v1/gameplay-v3.schema.json",
+  "title": "Gameplay bundle with optional whole calculations",
+  "type": "object",
+  "properties": {
+    "format": {
+      "const": "openciv2-gameplay/3"
+    },
+    "id": {
+      "$ref": "gameplay-v2.schema.json#/properties/id"
+    },
+    "revision": {
+      "$ref": "gameplay-v2.schema.json#/properties/revision"
+    },
+    "target": {
+      "$ref": "gameplay-v2.schema.json#/properties/target"
+    },
+    "mode": {
+      "$ref": "gameplay-v2.schema.json#/properties/mode"
+    },
+    "components": {
+      "$ref": "gameplay-v2.schema.json#/properties/components"
+    },
+    "provenance": {
+      "$ref": "gameplay-v2.schema.json#/properties/provenance"
+    },
+    "extensions": {
+      "$ref": "gameplay-v2.schema.json#/properties/extensions"
+    },
+    "behaviors": {
+      "$ref": "gameplay-v2.schema.json#/properties/behaviors"
+    },
+    "hooks": {
+      "$ref": "gameplay-v2.schema.json#/properties/hooks"
+    },
+    "calculations": {
+      "type": "array",
+      "maxItems": 3,
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "common.schema.json#/$defs/id",
+            "maxLength": 96
+          },
+          "path": {
+            "$ref": "common.schema.json#/$defs/relativePath"
+          },
+          "sha256": {
+            "$ref": "common.schema.json#/$defs/sha256"
+          },
+          "export": {
+            "type": "string",
+            "maxLength": 96,
+            "pattern": "^[A-Za-z_][A-Za-z0-9_]*(?![\\s\\S])"
+          },
+          "binding": {
+            "const": "replace"
+          },
+          "site": {
+            "enum": [
+              "building.upkeep",
+              "city.building-content",
+              "city.happiness"
+            ]
+          },
+          "api": {
+            "const": "openciv2-rule-calculations/1"
+          },
+          "profile": {
+            "const": "openciv2-calculation-lua/1"
+          },
+          "facts": {
+            "type": "array",
+            "maxItems": 32,
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "maxLength": 96,
+                  "pattern": "^[A-Za-z_][A-Za-z0-9_]*(?![\\s\\S])"
+                },
+                "fact": {
+                  "oneOf": [
+                    {
+                      "type": "boolean"
+                    },
+                    {
+                      "type": "object",
+                      "minProperties": 1,
+                      "maxProperties": 1,
+                      "properties": {
+                        "knowsAdvance": {
+                          "$ref": "common.schema.json#/$defs/id"
+                        },
+                        "knowsBuildingPrerequisite": {
+                          "$ref": "common.schema.json#/$defs/id"
+                        },
+                        "hasBuilding": {
+                          "$ref": "common.schema.json#/$defs/id"
+                        },
+                        "hasActiveWonder": {
+                          "$ref": "common.schema.json#/$defs/id"
+                        },
+                        "wonderExists": {
+                          "$ref": "common.schema.json#/$defs/id"
+                        },
+                        "government": {
+                          "$ref": "common.schema.json#/$defs/id"
+                        },
+                        "locationFlag": {
+                          "$ref": "common.schema.json#/$defs/id"
+                        },
+                        "knowsEnabledAdvance": {
+                          "$ref": "common.schema.json#/$defs/id"
+                        }
+                      },
+                      "additionalProperties": false
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "name",
+                "fact"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "id",
+          "path",
+          "sha256",
+          "export",
+          "binding",
+          "site",
+          "api",
+          "profile",
+          "facts"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "format",
+    "id",
+    "revision",
+    "target",
+    "mode",
+    "components",
+    "provenance",
+    "behaviors",
+    "hooks",
+    "calculations"
+  ],
+  "additionalProperties": false
+}

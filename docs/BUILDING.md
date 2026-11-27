@@ -666,7 +666,7 @@ dotnet build solutions/OpenCiv2.Automation.slnx -c Release --no-restore
 dotnet test --project tests/OpenCiv2.Automation.Tests -c Release --no-build --no-restore
 ```
 
-SQLite adds four tests and the independent export CLI driver. Lua has thirty-two
+SQLite adds four tests and the independent export CLI driver. Lua has thirty-five
 shared production-session, pure-hook and resource groups. To test Lua-CSharp in WebAssembly:
 
 ```sh
@@ -693,6 +693,11 @@ python3 tools/dotnet/measure_rule_workloads.py \
   --assembly tests/OpenCiv2.RuleHookWorkloads/bin/Release/net11.0/OpenCiv2.RuleHookWorkloads.dll \
   --content /path/to/classic-text-content --report build/test-results/rule-workloads.json
 ```
+
+Add `--calculations` with a separate report path to measure all three whole-
+calculation replacements delegating explicitly to their C# built-ins. This
+measures replacement/dispatch overhead and equivalence, not the cost of arbitrary
+Lua algorithms. Its report is distinct from numeric-profile qualification.
 
 The default is five trials per mode and four rounds per trial. `--trials` and
 `--rounds` can shorten diagnostic runs; a shortened run is not the recorded

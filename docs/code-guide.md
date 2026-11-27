@@ -11,6 +11,11 @@ identify what remains. Contracts describe ownership and partial failure as well
 as successful results. Required file/wire layouts are explicit codecs, never
 runtime object layouts.
 
+Whole-calculation extension ownership is described in [rule-calculations](rule-calculations.md):
+`RuleCalculationBindings` dispatches optional C08 upkeep, shared C03/C04 building
+content and C04 happiness; Formats binds/archives sources, while the optional Lua
+adapter implements the guarded calculation profile. C# remains the default.
+
 ## Project map
 
 Projects live in `src/`; case libraries and executable hosts live in `tests/`.

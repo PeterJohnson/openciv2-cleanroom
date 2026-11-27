@@ -115,11 +115,32 @@ public sealed partial class AdvisorReports(GameState world, RuleState names, Cit
         int actor = heading.Actor.Value, tax = 0, science = 0, upkeep = 0;
         var maintenance = new BuildingMaintenance(world, rules, _ => throw new InvalidOperationException("Reports cannot pay maintenance"));
         var counts = new int[39];
+        var costs = maintenance.HasCustomQuote ? new int[39] : null;
         List<TradeCityRow> cities = [];
         foreach (var slot in Cities(actor))
         {
             for (int b = 0; b < counts.Length; ++b)
-            { if (maintenance.Quote(actor, b) != 0 && BuildingQueries.HasBuilding(world, slot, b)) { ++counts[b]; } }
+            {
+                if (maintenance.HasCustomQuote)
+                {
+                    if (!BuildingQueries.HasBuilding(world, slot, b))
+                    {
+                        continue;
+                    }
+
+                    int quote = maintenance.Quote(slot, b);
+                    if (quote != 0)
+                    {
+                        ++counts[b];
+                    }
+
+                    costs![b] = unchecked(costs[b] + quote);
+                }
+                else if (maintenance.Quote(actor, b) != 0 && BuildingQueries.HasBuilding(world, slot, b))
+                {
+                    ++counts[b];
+                }
+            }
             var city = world.Entities.Cities.At(slot);
             if (!city.Flags.Disorder)
             { tax = unchecked(tax + city.Tax); science = unchecked(science + city.Science); }
@@ -131,8 +152,16 @@ public sealed partial class AdvisorReports(GameState world, RuleState names, Cit
         {
             if (counts[b] == 0)
             { continue; }
-            upkeep = unchecked(upkeep + counts[b] * maintenance.Quote(actor, b));
-            buildings.Add(new(b, RuleText.Display(rules.Improvements[b].Identity.Name), counts[b], unchecked(counts[b] * maintenance.Quote(actor, b))));
+            if (maintenance.HasCustomQuote)
+            {
+                upkeep = unchecked(upkeep + costs![b]);
+                buildings.Add(new(b, RuleText.Display(rules.Improvements[b].Identity.Name), counts[b], costs[b]));
+            }
+            else
+            {
+                upkeep = unchecked(upkeep + counts[b] * maintenance.Quote(actor, b));
+                buildings.Add(new(b, RuleText.Display(rules.Improvements[b].Identity.Name), counts[b], unchecked(counts[b] * maintenance.Quote(actor, b))));
+            }
         }
         int cost = Research.Cost(world, rules, actor);
         int estimateScience = science < 2 ? 1 : science;

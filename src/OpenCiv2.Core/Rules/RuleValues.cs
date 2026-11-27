@@ -153,6 +153,8 @@ public sealed record LeaderTitleOverride(Government Government, TitlePair Titles
 public sealed record RuleInput
 {
     [System.Text.Json.Serialization.JsonIgnore]
+    public RuleCalculationBindings? Calculations { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore]
     public RuleHookBindings? Hooks { get; init; }
     public RuleDefinitions Definitions { get; init; } = new();
     public OwnedList<int> MovementPoints { get; init; } = new(new int[RuleLimits.UnitTypes]);
@@ -164,6 +166,7 @@ public sealed record RuleInput
 /// <summary>Mutable engine tables. Snapshot copies sequence storage for published observations.</summary>
 public sealed class RuleTables
 {
+    public RuleCalculationBindings? Calculations { get; set; }
     public RuleHookBindings? Hooks { get; set; }
     public BoundRuleBehaviors Behaviors { get; set; } = ClassicRuleBehaviors.Value;
     public CosmicRules Cosmic { get; set; } = new();

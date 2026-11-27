@@ -26,9 +26,10 @@ ASSEMBLIES = identity.LIBRARIES - {'OpenCiv2.FoundationCases'} | {
     'OpenCiv2.App', 'OpenCiv2.MapRendering', 'OpenCiv2.IO.Native',
     'OpenCiv2.Platform.Native', 'OpenCiv2.Automation', 'OpenCiv2.RuleHookWorkloads'}
 PROFILE = 'openciv2-numeric-lua-pilot/2'
+CALCULATION_PROFILE = 'openciv2-calculation-lua/1'
 
 
-def equivalent_bundle(target, hooks):
+def equivalent_bundle(target, hooks, calculations=False):
     source = ROOT / 'data/gameplay/classic-mge-5.4.0f'
     manifest, _ = snapshot_bundle(source / 'gameplay.json', target)
     document = json.loads(manifest.read_bytes())
@@ -37,7 +38,7 @@ def equivalent_bundle(target, hooks):
     (target / 'behaviors.json').write_bytes(behavior_bytes)
     document.update(format='openciv2-gameplay/2', id='m4a-workload-' + ('lua' if hooks else 'data'), mode='custom',
                     behaviors={'path': 'behaviors.json', 'sha256': identity.sha(target / 'behaviors.json')}, hooks=[])
-    if hooks:
+    if hooks and not calculations:
         # Shared exports preserve every classic leaf and its then/otherwise operand.
         code = ("return {gate=function(ctx) return ctx.known end, "
                 "bonus=function(ctx) if ctx.known then return 1 end return 0 end, "
@@ -57,14 +58,21 @@ def equivalent_bundle(target, hooks):
         for site, modifier in behavior['modifiers'].items():
             operands = (modifier['then'], modifier['otherwise'])
             document['hooks'].append(hook(site, modifier['when'], exports[operands], min(operands), max(operands), 'integer'))
+    if hooks and calculations:
+        document.update(format='openciv2-gameplay/3', id='calculation-workload', calculations=[])
+        (target / 'calculations.lua').write_text('return {run=function(ctx,builtin) return builtin() end}')
+        for site in ('building.upkeep', 'city.building-content', 'city.happiness'):
+            document['calculations'].append({'id': site, 'site': site, 'api': 'openciv2-rule-calculations/1',
+                'profile': CALCULATION_PROFILE, 'path': 'calculations.lua', 'sha256': identity.sha(target / 'calculations.lua'),
+                'export': 'run', 'binding': 'replace', 'facts': []})
     document['provenance']['notes'] = ['Authored performance fixture with equivalent classic behavior; no original-game observation claim.']
     manifest.write_text(json.dumps(document, indent=2) + '\n')
     return manifest
 
 
-def validate(report, mode, cities, rounds):
+def validate(report, mode, cities, rounds, calculations=False):
     if (report['Format'], report['Mode'], report['Profile'], report['InitialCities'], report['InitialUnits'], report['Civs']) != (
-            'openciv2-rule-workloads/1', mode, PROFILE, cities, cities * 2, 7):
+            'openciv2-rule-workloads/1', mode, CALCULATION_PROFILE if calculations and mode == 'lua' else PROFILE, cities, cities * 2, 7):
         raise ValueError('Unexpected workload or fixture: ' + str({k: report[k] for k in (
             'Format', 'Mode', 'Profile', 'InitialCities', 'InitialUnits', 'Civs')}))
     rows = report['Measurements']
@@ -85,7 +93,10 @@ def validate(report, mode, cities, rounds):
             raise ValueError('Stale or unpinned workload assembly: ' + build['Assembly'])
     calls = {site: sum(r['HookCalls'].get(site, 0) for r in rows) for site in rows[-1]['HookCalls']}
     if mode == 'lua':
-        if len(calls) != 17 or not calls['terrain.worker.role'] or not calls['building.colosseum.technology-content']:
+        if calculations:
+            if set(calls) != {'building.upkeep', 'city.building-content', 'city.happiness'} or not all(calls.values()):
+                raise ValueError('Missing whole-calculation gameplay calls')
+        elif len(calls) != 17 or not calls['terrain.worker.role'] or not calls['building.colosseum.technology-content']:
             raise ValueError('Missing requirement/modifier gameplay calls')
         if not sum(sum(r['AiPumpHookCalls'].values()) for r in rows):
             raise ValueError('Missing AI hook invocations')
@@ -102,6 +113,7 @@ def main():
     parser.add_argument('--report', type=Path, required=True)
     parser.add_argument('--trials', type=int, default=5)
     parser.add_argument('--rounds', type=int, default=4)
+    parser.add_argument('--calculations', action='store_true', help='Measure the three whole-calculation adapters delegating to C#')
     args = parser.parse_args()
     if args.trials < 1 or args.rounds < 1: parser.error('Trials and rounds must be positive')
     assembly = args.assembly.resolve()
@@ -124,7 +136,7 @@ def main():
     with tempfile.TemporaryDirectory(prefix='oc2-rule-workloads-') as directory:
         root = Path(directory); content = root / 'content'; content.mkdir()
         for p in selected: shutil.copyfile(p, content / p.name)
-        manifests = {mode: equivalent_bundle(root / mode, mode == 'lua') for mode in ('data', 'lua')}
+        manifests = {mode: equivalent_bundle(root / mode, mode == 'lua', args.calculations) for mode in ('data', 'lua')}
         authored = {p.relative_to(root).as_posix(): {'sha256': identity.sha(p), 'text': p.read_text()}
                     for mode in manifests for p in (root / mode).rglob('*') if p.is_file()}
         for cities in (7, 49):
@@ -146,7 +158,7 @@ def main():
                     wall = (time.perf_counter() - start) * 1000
                     report = json.loads(result.stdout, object_pairs_hook=identity.unique_object)
                     try:
-                        validate(report, mode, cities, args.rounds)
+                        validate(report, mode, cities, args.rounds, args.calculations)
                     except ValueError:
                         args.report.parent.mkdir(parents=True, exist_ok=True)
                         Path(str(args.report) + '.failure.json').write_text(json.dumps(report, indent=2) + '\n')
@@ -159,6 +171,7 @@ def main():
     if any(identity.sha(ROOT / p) != h for p, h in sources.items()) or any(identity.sha(Path(p)) != h for p, h in (artifacts | inputs).items()):
         raise ValueError('Workload sources, artifacts or selected content changed during measurement')
     output = {'format': 'openciv2-rule-workload-measurements/1', 'machine': platform.platform(),
+              'calculationDelegation': args.calculations,
               'revision': subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip(),
               'sources': sources, 'artifacts': artifacts, 'contentInputs': inputs, 'authoredRules': authored,
               'fixtures': fixtures, 'trials': trials,

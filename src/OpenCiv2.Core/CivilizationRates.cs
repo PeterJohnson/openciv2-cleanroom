@@ -216,7 +216,14 @@ public sealed class CivilizationRates(GameState world, ProcessContext process, S
             {
                 if (BuildingQueries.HasBuilding(world, slot, building))
                 {
-                    ++buildings[building];
+                    if (upkeep.HasCustomQuote)
+                    {
+                        totalUpkeep = unchecked(totalUpkeep + upkeep.Quote(slot, building));
+                    }
+                    else
+                    {
+                        ++buildings[building];
+                    }
                 }
             }
             if (!city.Flags.Disorder)

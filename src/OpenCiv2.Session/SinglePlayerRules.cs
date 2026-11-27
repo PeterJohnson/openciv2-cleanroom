@@ -28,7 +28,8 @@ public static class SinglePlayerRules
         ArgumentNullException.ThrowIfNull(content);
         var bound = RuleBehaviorContent.Bind(bundle.Behaviors, content.Rules.Definitions);
         var executable = RuleHookContent.Bind(bundle.Hooks, content.Rules.Definitions, hooks);
-        return content with { Rules = content.Rules with { Definitions = content.Rules.Definitions with { Behaviors = bound }, Hooks = executable } };
+        var calculations = RuleCalculationContent.Bind(bundle.Calculations, content.Rules.Definitions, hooks as IRuleCalculationCompiler);
+        return content with { Rules = content.Rules with { Definitions = content.Rules.Definitions with { Behaviors = bound }, Hooks = executable, Calculations = calculations } };
     }
 
     internal static LocalAutosaveTarget Autosave(GameplayBundle bundle, GameRuleIdentity identity, LocalAutosaveTarget target)

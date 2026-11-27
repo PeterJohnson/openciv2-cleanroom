@@ -1,5 +1,10 @@
 # Data driven rules and Lua hooks
 
+The [whole-calculation follow-up](rule-calculations.md) adds optional upkeep,
+shared building-content and happiness replacements while retaining C# defaults.
+Use that model for new formula customization; this document retains the M4a
+declarative requirements and existing numeric-hook contracts.
+
 Status: M4a desktop scope complete, 2026-11-27. See the
 [acceptance audit](m4a-acceptance.md), [resource policy](performance/rule-hooks.md)
 and historical [work record](m4a-desktop.md). The [implementation plan](implementation-plan.md)

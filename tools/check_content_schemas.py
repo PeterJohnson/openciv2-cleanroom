@@ -186,8 +186,8 @@ def main(argv=None):
     try:
         schemas = SchemaSet(args.root / "docs/content/schemas")
         if not args.files:
-            if len(schemas.schemas) != 24:
-                raise ValueError("expected twenty-three file-format/metadata schemas and shared definitions")
+            if len(schemas.schemas) != 25:
+                raise ValueError("expected twenty-four file-format/metadata schemas and shared definitions")
             print(check_examples(schemas, args.root))
         else:
             failures = 0

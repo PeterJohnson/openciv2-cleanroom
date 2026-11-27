@@ -727,6 +727,19 @@ explicit native/browser evidence. Data-only and scripting-disabled builds remain
 usable. M4's browser/cross-platform deferrals are neither erased nor evidence for
 the new adapter; record any new platform gap rather than claiming qualification.
 
+### Coarse calculation follow-up
+
+The [whole-calculation extension](rule-calculations.md) adds C# defaults with
+optional Lua replacements for building upkeep, shared C03/C04 building content,
+and complete C04 happiness. It includes city-specific upkeep consumers,
+versioned content/provider identity and ordinary continuation/replay integration.
+Existing declarative dependencies and numeric hooks remain supported. This is
+additional work beyond the completed M4a pilot; its regression/resource evidence
+does not relabel M4a's earlier performance receipts as calculation-profile results.
+Further formula boundaries require their own consumer/side-effect audit. M5 must
+carry these calculations through scenario content and continuations alongside
+the existing rule bindings.
+
 ## M5 — Complete scenarios, editors, UI, and hotseat
 
 Owners: S01–S04, N04, P01–P10; F03/F06 and the actual mutation owners.
