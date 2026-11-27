@@ -84,9 +84,23 @@ after authority activation. Native replay remains unavailable.
 
 An explicit classic export is a recovery operation subject to classic data
 representability; it is not a resumed scenario task. Durable data, accepted-command
-reconciliation, package-script activation, semantic event subscriptions, more owning
+reconciliation, semantic event subscriptions, more owning
 mechanics and hotseat authority are subsequent M5 work.
 
 `S02.scenario-client-*` tests exercise this boundary through real native owners.
 They are implementation evidence, not independent original-game observations or
 qualification of a complete scripted scenario.
+
+## Declared desktop activation
+
+The [task catalog](content/scenario-scripts.md) binds source hashes and API/read/
+operation/recipient requests to the selected scenario. `BindDeclaredScenarioScript`
+requires an explicitly enabled native owner, issues each task only once, and
+intersects recipient civilizations with its actual registered human seat.
+The optional desktop Lua launcher offers activation or a labeled recovery game.
+Each declared task uses a separate isolated worker; the owner advances tasks in
+round-robin order when its command lane is idle. Pausing keeps host replies and
+timeouts live. Hidden task output/errors are excluded from the frontend console.
+Saves are disabled immediately on activation, before the first task is issued.
+Private prompt withdrawal clears the frontend's retained dialog even though it
+never receives the issuer's terminal result.

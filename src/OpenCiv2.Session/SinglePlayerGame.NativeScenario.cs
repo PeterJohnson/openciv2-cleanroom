@@ -8,7 +8,7 @@ using OpenCiv2.IO;
 namespace OpenCiv2.Session;
 
 public sealed record NativeScenarioSelection(ContentArchive Content, string ScenarioId,
-    Action<ResolvedResource> PlayWave, Action<int> PlayMusic);
+    Action<ResolvedResource> PlayWave, Action<int> PlayMusic, bool EnableScripts = false);
 public sealed record NativeScenarioSetupServices(LoadedSinglePlayerServices Loading,
     Func<Interaction, ScenarioLoadReply> LoadDecision, ScenarioPlayerSetupServices Setup,
     Func<bool>? Retry = null);
@@ -16,7 +16,7 @@ public sealed record NativeScenarioSetupServices(LoadedSinglePlayerServices Load
 public sealed partial class SinglePlayerGame
 {
     private sealed record NativeScenarioProfile(ContentArchive Content, ResolvedPack Pack, string Id,
-        Action<ResolvedResource> PlayWave, Action<int> PlayMusic);
+        Action<ResolvedResource> PlayWave, Action<int> PlayMusic, bool EnableScripts = false);
     private sealed record NativeScenarioBinding(NativeScenarioProfile Profile, NativeScenarioEvents Events)
     {
         public IFileStorage Storage(IFileStorage target, GameRuleIdentity identity, GameState world, bool autosave = false)
@@ -31,11 +31,36 @@ public sealed partial class SinglePlayerGame
                 {
                     Storage = Storage(services.Storage, identity, world, autosave: true),
                     IncludeEvents = false,
-                    CanSave = () => !runtime.ScenarioAuthorityUsed && services.CanSave?.Invoke() != false,
+                    CanSave = () => !Profile.EnableScripts && !runtime.ScenarioAuthorityUsed && services.CanSave?.Invoke() != false,
                     Rename = (from, to) => services.Rename(RuleContinuationStorage.AutosavePath(from), RuleContinuationStorage.AutosavePath(to))
                 }
             };
         }
+    }
+
+    private readonly HashSet<string> activatedScenarioScripts = new(StringComparer.Ordinal);
+    public bool ScenarioScriptsEnabled => nativeScenario?.Profile.EnableScripts == true;
+    public OwnedList<ScenarioScript> DeclaredScenarioScripts => nativeScenario?.Profile.Pack.Scenarios
+        .Single(s => s.Id == nativeScenario.Profile.Id).Scripts ?? OwnedList<ScenarioScript>.Empty;
+    public bool CanSaveContinuation => Ready && !Busy && !runtime.ScenarioAuthorityUsed && !ScenarioScriptsEnabled;
+
+    /// <summary>Bind one explicitly enabled declared task once. Recipients are intersected with
+    /// this owner's registered human seat; no civilization number impersonates another participant.</summary>
+    public IScenarioClient BindDeclaredScenarioScript(string taskId)
+    {
+        CheckAlive();
+        if (!ScenarioScriptsEnabled)
+        { throw new InvalidOperationException("Scenario scripts have not been explicitly enabled"); }
+        if (activatedScenarioScripts.Contains(taskId))
+        { throw new InvalidOperationException("Scenario task has already been activated"); }
+        var script = DeclaredScenarioScripts.SingleOrDefault(s => s.Id == taskId)
+            ?? throw new ArgumentException("Scenario task is not declared", nameof(taskId));
+        var identity = Player.Identity;
+        var recipients = new OwnedList<ScenarioRecipient>(script.RecipientCivilizations.Contains(identity.Observer)
+            ? [new(identity.Participant, identity.Observer)] : []);
+        var client = BindScenario(script.File.Receipt.Sha256, script.ApiVersion, new(script.Read, script.Operations, recipients));
+        activatedScenarioScripts.Add(taskId);
+        return client;
     }
 
     /// <summary>Explicit host-issued scenario authority for this selected package. Durable scenario
@@ -86,7 +111,7 @@ public sealed partial class SinglePlayerGame
             first = false;
             return path;
         }
-        var profile = new NativeScenarioProfile(selection.Content, pack, selected.Id, selection.PlayWave, selection.PlayMusic);
+        var profile = new NativeScenarioProfile(selection.Content, pack, selected.Id, selection.PlayWave, selection.PlayMusic, selection.EnableScripts);
         return StartScenarioCore(identity, seeds, preferences,
             new(loading, Choose, services.LoadDecision, services.Setup), cancellation, call, profile);
     }

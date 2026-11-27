@@ -4,9 +4,9 @@ using OpenCiv2.IO.Native;
 
 /// <summary>Explicit desktop mounts and selection. Missing pinned parents are requested;
 /// the host never searches adjacent directories or executes scripts discovered there.</summary>
-internal sealed record DesktopNativeScenario(ContentArchive Content, ResolvedPack Pack, string Id, ScenarioBriefingContent Briefing)
+internal sealed record DesktopNativeScenario(ContentArchive Content, ResolvedPack Pack, string Id, ScenarioBriefingContent Briefing, bool EnableScripts)
 {
-    public static DesktopNativeScenario? Select(string path, Func<SetupPrompt, Task<SetupReply>> ask, CancellationToken cancellation)
+    public static DesktopNativeScenario? Select(string path, Func<SetupPrompt, Task<SetupReply>> ask, CancellationToken cancellation, bool scriptsAvailable = false)
     {
         SetupReply Ask(SetupPrompt prompt) => ask(prompt).WaitAsync(cancellation).GetAwaiter().GetResult();
         MountedPack Mount(string filename)
@@ -62,6 +62,23 @@ internal sealed record DesktopNativeScenario(ContentArchive Content, ResolvedPac
         if (response.Choice >= choices.Length)
         { throw new InvalidDataException("Unknown scenario selection"); }
         string id = choices[response.Choice].Id;
-        return new(content, pack, id, new(pack, id));
+        bool enableScripts = false;
+        var scripts = choices[response.Choice].Scripts;
+        if (scripts.Count > 0)
+        {
+            string description = "Declared tasks: " + string.Join(", ", scripts.Select(s => s.Id)) + ". "
+                + (scriptsAvailable ? "These scripts can read granted hidden state and change the game. Scripted continuation saves are not yet supported."
+                    : "Declared scenario scripting is unavailable in this launch mode.")
+                + " Starting without scripts is a recovery game, not the complete authored scenario.";
+            var reply = Ask(new("native-scripts", "Scenario scripts", description,
+                scriptsAvailable ? [new(0, "Enable declared scripts"), new(1, "Start without scripts (recovery)")]
+                    : [new(1, "Start without scripts (recovery)")], 1, CancelLabel: "Cancel scenario"));
+            if (reply.Choice < 0)
+            { return null; }
+            if (reply.Choice != 1 && (reply.Choice != 0 || !scriptsAvailable))
+            { throw new InvalidDataException("Unknown scenario script choice"); }
+            enableScripts = reply.Choice == 0;
+        }
+        return new(content, pack, id, new(pack, id), enableScripts);
     }
 }

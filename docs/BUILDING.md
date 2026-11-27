@@ -672,7 +672,7 @@ dotnet build solutions/OpenCiv2.Automation.slnx -c Release --no-restore
 dotnet test --project tests/OpenCiv2.Automation.Tests -c Release --no-build --no-restore
 ```
 
-SQLite adds four tests and the independent export CLI driver. Lua has thirty-nine
+SQLite adds four tests and the independent export CLI driver. Lua has forty
 shared player/scenario-session, pure-hook and resource groups. To test Lua-CSharp in WebAssembly:
 
 ```sh
@@ -894,3 +894,10 @@ invalid custom size/Back, advanced choices and custom names/titles, then compare
 replayed save bytes after moving input and storage paths away. Add `--map PATH`
 for a classic raw-map fixture; `--new-map-pattern` exercises the captured pattern
 clock. `--acceleration 1` or `2` exercises real accelerated initialization.
+
+Declared native scenario Lua tasks require the optional Desktop.Automation launcher
+in `--human` mode. **Start package** offers explicit enabling or **Start without
+scripts (recovery)**; recovery is the default. The ordinary desktop host offers
+recovery only. Enabled tasks have pause/resume/cancel controls and disable
+continuation saves/autosaves until durable task persistence is implemented. See
+[the declared script format](content/scenario-scripts.md).

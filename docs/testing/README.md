@@ -2198,3 +2198,14 @@ timeouts, pause/cancel/revocation, source identity and cross-profile dispatch.
 Worker resource tests select both player/scenario profiles and reject an unknown
 profile before execution. These do not qualify durable scenario tasks or UI
 package-script activation.
+
+`S01.scenario-script-*` validates source ownership/archive restoration, strict
+catalog admission and explicit once-per-owner grants. Its owner case follows an
+actual private prompt through accepted withdrawal, terminal privacy and a new
+prompt, rejecting stale dialog identities. The shared Lua `scenario-package`
+group runs archived declared source against this owner.
+`run_native_scenario_desktop.py --scenario-scripts` uses the optional Lua launcher
+in human mode and extends native setup checks with changed-source failure,
+activation cancellation, labeled recovery, multiple tasks, a paused private branch,
+hidden-log exclusion and untouched autosave files. These are implementation
+regressions, not independent original-game observations.

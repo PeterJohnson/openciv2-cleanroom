@@ -24,7 +24,8 @@ public static class DesktopHost
     public static int Run(string[] args, Func<LocalGame, SessionPanel, IDesktopAutomation>? automation = null,
         LocalReplayRecorder? replay = null,
         Func<SinglePlayerGame, SessionPanel, IDesktopAutomation>? singlePlayerAutomation = null,
-        DesktopReplayRecording? singlePlayerReplay = null, IRuleHookCompiler? ruleHooks = null, params Assembly[] optionalAssemblies)
+        DesktopReplayRecording? singlePlayerReplay = null, IRuleHookCompiler? ruleHooks = null,
+        Func<SinglePlayerGame, SessionPanel, IDesktopAutomation>? scenarioAutomation = null, params Assembly[] optionalAssemblies)
     {
         try
         {
@@ -252,14 +253,17 @@ public static class DesktopHost
             {
                 string saveDirectory = Path.GetFullPath(storageDirectory ?? Path.Combine(
                     Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "OpenCiv2", "storage"));
-                SeamApp.ConfigureSinglePlayerAutomation(singlePlayerAutomation);
+                SeamApp.ConfigureSinglePlayerAutomation(singlePlayerAutomation is null && scenarioAutomation is null ? null
+                    : (game, panel) => game.ScenarioScriptsEnabled
+                        ? scenarioAutomation?.Invoke(game, panel) ?? throw new InvalidOperationException("Scenario interpreter unavailable")
+                        : singlePlayerAutomation?.Invoke(game, panel));
                 SeamApp.ConfigureNewGames((request, presentation, ask, cancellation) => Task.Run(() =>
                 {
                     if (singlePlayerReplay is not null)
                     { return singlePlayerReplay.StartSetup(request, saveDirectory, presentation, ask, cancellation); }
                     if (request.NativeScenarioPath is { } package)
                     {
-                        var selected = DesktopNativeScenario.Select(package, ask, cancellation);
+                        var selected = DesktopNativeScenario.Select(package, ask, cancellation, scenarioAutomation is not null);
                         return selected is null ? null : LoadedGame.StartNativeScenario(Path.GetFullPath(request.Directory), saveDirectory,
                             request.Seed, presentation, ask, cancellation, selected, DesktopRuleSelection.Load(request.GameplayPath), ruleHooks);
                     }

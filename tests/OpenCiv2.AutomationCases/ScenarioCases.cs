@@ -43,6 +43,21 @@ public static partial class AutomationSuite
             options={{id='go',label='Go'},{id='stay',label='Stay'}},timeout_ms=60000,default='stay'})
         """;
 
+    private static void ScenarioPackageLuaFlow()
+    {
+        const string script = "local i=scenario.identity(); assert(#i.recipients==1); "
+            + "local c=scenario.command('scenario.change-money civilization=4 amount=9'); "
+            + "while c.status=='Pending' do scenario.wait(); c=scenario.result(c.id) end; assert(c.status=='Completed')";
+        FoundationSuite.WithDeclaredScenarioOwner(script, (game, runtime) =>
+        {
+            int before = runtime.World.Civilizations[4].Gold;
+            var source = game.DeclaredScenarioScripts.Single();
+            using var task = new ScriptTask(game.BindDeclaredScenarioScript(source.Id), source.Source);
+            PumpScenario(game, task); Check(task.Status == ScriptStatus.Completed, task.Error);
+            Check(runtime.World.Civilizations[4].Gold == before + 9 && !game.CanSaveContinuation);
+        });
+    }
+
     private static void ScenarioLuaFlow() => FoundationSuite.WithNativeScenarioOwner((game, runtime) =>
     {
         var recipient = runtime.AddParticipant(new(2)); var frontend = runtime.Bind(recipient, ControllerKind.Frontend);

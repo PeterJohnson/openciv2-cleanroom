@@ -274,8 +274,9 @@ owner: hidden reads, a treasury effect, private choice and post-choice effect;
 forged host operations, source mismatch, denied scopes, timeout/pause/revocation,
 retained accepted effects and failure after effects. Both profiles use bounded
 requests/replies, output, instructions and calls; isolated desktop tests exercise
-both profiles' heap caps. This qualifies the shared task profile, not automatic
-package-script activation, task persistence, scenario replay or hotseat. Native
+both profiles' heap caps. The optional desktop launcher also supports explicitly enabled
+[declared package tasks](content/scenario-scripts.md). Task persistence, scenario
+replay and hotseat remain open. Native
 continuation saves remain guarded after scenario authority activation until those
 durable records are implemented. See [scenario authority](scenario-client.md).
 

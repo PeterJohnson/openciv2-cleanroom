@@ -26,7 +26,10 @@ public sealed class ResolvedDocument
 }
 public enum ResourceKind { Audio, Image, Video }
 public sealed record ResolvedResource(string Id, ResourceKind Kind, ResolvedFile File);
-public sealed record ResolvedScenario(string Id, ResolvedFile? World);
+public sealed record ResolvedScenario(string Id, ResolvedFile? World)
+{
+    public OwnedList<ScenarioScript> Scripts { get; init; } = OwnedList<ScenarioScript>.Empty;
+}
 public sealed record ResolvedGameplay(PackIdentity Owner, ResolvedFile? Manifest, GameplayBundle Bundle);
 public sealed record ResolvedPack(
     OwnedList<PackReceipt> Manifests,
@@ -83,7 +86,7 @@ public static class ContentPacks
 
     private sealed record Descriptor(string Path, string Sha256);
 
-    private sealed record Scenario(string Id, Descriptor? World);
+    private sealed record Scenario(string Id, Descriptor? World, Descriptor? Scripts);
 
     private sealed record Resource(string Id, ResourceKind Kind, Descriptor File);
 
@@ -250,14 +253,15 @@ public static class ContentPacks
             for (int i = 0; i < scenarios.ArraySize(); ++i)
             {
                 var row = scenarios.Element(i);
-                row.Fields(["id", "world"]);
+                row.Members(["id", "world"], ["scripts"]);
                 string id = row.At("id").Id();
                 if (!ids.Add(id))
                 {
                     row.Error("duplicate scenario identity");
                 }
 
-                result.Scenarios.Add(new(id, row.At("world").Value is null ? null : Describe(row.At("world"))));
+                result.Scenarios.Add(new(id, row.At("world").Value is null ? null : Describe(row.At("world")),
+                    row.Has("scripts") && row.At("scripts").Value is not null ? Describe(row.At("scripts")) : null));
             }
         }
         if (root.Has("resources"))
@@ -554,7 +558,12 @@ public static class ContentPacks
         }
         var scenarios = new OwnedList<ResolvedScenario>(
             scenarioOwner.Scenarios!.Select(
-                s => new ResolvedScenario(s.Id, s.World is null ? null : loader.Read(new(scenarioOwner, s.World)))));
+                s => new ResolvedScenario(s.Id, s.World is null ? null : loader.Read(new(scenarioOwner, s.World)))
+                {
+                    Scripts = s.Scripts is null ? OwnedList<ScenarioScript>.Empty : ScenarioScripts.Load(
+                        loader.Document(new(scenarioOwner, s.Scripts), "openciv2-scenario-scripts/1"),
+                        (path, hash) => loader.Read(new(scenarioOwner, new(path, hash))))
+                }));
         var resources = new OwnedList<ResolvedResource>(
             resourceOwner.Resources!.Select(
                 r => new ResolvedResource(r.Id, r.Kind, loader.Read(new(resourceOwner, r.File)))));

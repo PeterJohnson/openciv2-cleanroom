@@ -152,7 +152,7 @@ Conventional filename: `content.json`. Format: `openciv2-content-pack/1`.
 | `compatibility` | Null, or a descriptor for `openciv2-classic-compatibility/1`. Adds mappings not already supplied by the registered profile; no original files are required. |
 | `base` | Null for a standalone base pack; otherwise `{id,revision,sha256}` naming the exact parent manifest bytes. |
 | `files` | Component descriptors described below. |
-| `scenarios` | Array of `{id,world}` defining scenario identities. World is a descriptor for its F06 world file, or null for an externally supplied world. |
+| `scenarios` | Array of `{id,world}` defining scenario identities, with an optional `scripts` descriptor (or null). World is a descriptor for its F06 world file, or null for an externally supplied world. |
 | `resources` | Array of `{id,kind,path,sha256}` for loose media referenced by this pack; kinds `audio`, `image`, `video`. Empty is valid. |
 | `provenance` | `{authors,license,notes}`: arrays of author names and notes, plus a nonempty license identifier/statement. It records provenance, not automatic redistribution permission. |
 
@@ -198,6 +198,9 @@ all five. Resolve references within that selected locale. Do not combine missing
 messages or dangling label references across languages. Every advertised locale
 must provide all five components and the registry's required content for the
 supported operations. An incomplete translation is not an advertised locale.
+
+The optional `scripts` descriptor selects a [declared task catalog](scenario-scripts.md).
+Loading verifies and archives its sources without enabling execution.
 
 Scenario IDs are unique. A nonnull world descriptor follows the same path/hash
 rules as components and is selected explicitly, never by a nearby filename search.

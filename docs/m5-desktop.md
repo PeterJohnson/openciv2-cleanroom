@@ -14,7 +14,7 @@ an isolated passing test do not close an integrated gate.
 
 | Gate | Required desktop result | Initial state / next evidence |
 | --- | --- | --- |
-| Scenario authority | Separately enabled host-issued scenario client, owned near-global observations, explicit mechanic operations, identity and grants; player scripts cannot acquire these capabilities | Host-issued client and shared Lua tasks now join the native owner with bounded hidden reads, S02 treasury effects and private prompts; package activation, event/task composition and durable authority remain |
+| Scenario authority | Separately enabled host-issued scenario client, owned near-global observations, explicit mechanic operations, identity and grants; player scripts cannot acquire these capabilities | Host-issued client and shared Lua tasks now join the native owner with bounded hidden reads, S02 treasury effects and private prompts; explicit package activation is implemented; event/task composition and durable authority remain |
 | Event composition | Classic and native event definitions feed the same S02 model; reactive and random-turn callers retain action order, wildcard state, reentry and late one-shot publication | Native owner setup and quiescent save/resume now bind definitions, runtime state and exact media sources; platform playback and full reactive caller qualification remain |
 | Private choices and effects | A real authored scenario observes hidden state, performs effects and suspends for a private branch; remaining effects resume once | Actual Lua branches now exercise granted effects, private choices, accepted replies, timeouts and failure prefixes; persistent branches, event stages and nesting/cursors remain |
 | Scenario setup/content | Complete S01 setup, authored resources and final-alternative briefing association, safe candidate failure and ordinary saved event-state restoration | Classic and hybrid native desktop launch, briefing and quiescent continuation are integrated. Standalone catalogs, full media and durable pending tasks remain |
@@ -415,3 +415,39 @@ Notice generation was completed from the existing cached runtime archive and SDK
 licenses in a temporary layout, with the original pinned hash checks intact.
 Coverage accounts for 258 families and all 2,162 foundation groups. Logs and
 receipts use the `m5-scenario-lua-` prefix in `build/test-results/`.
+
+## Declared package tasks on desktop
+
+Scenario entries can select a strict hashed task catalog. Exact UTF-8 sources are
+archived relative to the owning manifest, including inherited packages; loading
+never executes them. The optional desktop Lua launcher's human mode offers explicit
+activation, cancellation or a labeled recovery game. A native owner binds each
+declared task once, limits recipient grants to its actual human seat and disables
+continuation saving immediately.
+
+The desktop coordinator runs separate isolated workers in declaration/round-robin
+order on the existing owner lane. It follows private prompts, supports pause/
+resume/cancel and keeps hidden logs/errors out of player output. Accepted choices
+withdraw immediately from the frontend; the issuer alone sees completion. The
+GUI test exposed a stale-result fallback in SessionPanel, now covered by a real
+recipient withdrawal/replacement regression.
+
+This implements initial package activation, not durable tasks, event subscriptions,
+scenario replay, hotseat or standalone content. The shared Lua suite adds an
+archived declared-source/actual-owner case. The native driver accepts
+`--scenario-scripts` to check changed-source isolation, cancellation, recovery,
+private branching while paused, source-independent execution, hidden output and
+autosave suppression and cancellation that preserves the committed prefix.
+
+Validation: root, App, Automation and Desktop.Automation formatting/verification
+pass, and Release builds have zero warnings/errors. The final foundation report
+passes 2,165 groups with 1,094 verified compiled inputs; native regression passes
+2,202 tests with two existing platform skips. All 40 shared Lua groups pass on
+native/WASM with matching outcomes and 1,122/1,124 verified inputs. Isolated worker
+instruction/heap/framing checks pass. WASM compilation and the separate notice
+verification use the same cached-runtime/SDK-license layout described above.
+The native desktop report passes 16 checks; the private-choice screenshot confirms
+readable choices and accessible task controls. The first withdrawal fix was refined
+after regression caught the existing terminal-receipt retention requirement.
+Coverage accounts for 259 families. Receipts and logs use the
+`build/test-results/m5-script-package-` prefix.

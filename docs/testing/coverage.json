@@ -7831,7 +7831,7 @@
       "status": "partial",
       "contract": "M5 scenario authority architecture; S02 treasury action; authored private-dialog contract",
       "publicSurface": "IScenarioClient owned reads and explicit grants; SinglePlayerGame.BindScenario/Revoke; Session scenario command lane",
-      "review": "Real native owners, hidden observations without RNG draws, independent grants, no player impersonation or developer escalation, private recipient/frontend replies, timeout and accepted-reply revocation, seat reassignment, bounded results, and prevention of incomplete saves/autosaves. Lua dispatch, task/event composition, durable authority and decisions, replay and hotseat remain open.",
+      "review": "Real native owners, hidden observations without RNG draws, independent grants, no player impersonation or developer escalation, private recipient/frontend replies, timeout and accepted-reply revocation, seat reassignment, bounded results, and prevention of incomplete saves/autosaves. Lua dispatch and declared desktop activation are covered by their own families; event composition, durable authority and decisions, replay and hotseat remain open.",
       "sources": [
         "src/OpenCiv2.Contracts/ScenarioClient.cs",
         "src/OpenCiv2.Core/ScenarioActions.cs",
@@ -7857,7 +7857,7 @@
       "status": "partial",
       "contract": "M5 scenario authority and task architecture; S02 treasury action; authored-dialog API 1",
       "publicSurface": "ScriptTask scenario constructor, owned Lua pages, explicit recipient dialogs, isolated worker profile",
-      "review": "Actual native scenario owners with source-hash admission, hidden reads, committed effects and private branches. Shared native/browser resource and authority groups; player cross-profile denial, timeout/pause/revocation and failure prefixes. Package activation, durable task/choice/grant state, replay and hotseat remain open.",
+      "review": "Actual native scenario owners with source-hash admission, hidden reads, committed effects and private branches. Shared native/browser resource and authority groups; player cross-profile denial, timeout/pause/revocation and failure prefixes. Declared package activation has its own family; durable task/choice/grant state, replay and hotseat remain open.",
       "sources": [
         "src/OpenCiv2.Automation/LuaMachine.cs",
         "src/OpenCiv2.Automation/Prelude.lua",
@@ -7872,6 +7872,30 @@
         "tests/desktop_automation_worker.py"
       ],
       "sharedGroups": []
+    },
+    {
+      "id": "scenario-script-package",
+      "status": "partial",
+      "contract": "M5 declared scenario activation; scenario-scripts.md API 1; S01 native owner; S02 effects and private choices",
+      "publicSurface": "ScenarioScripts catalog, NativeScenarioSelection.EnableScripts, BindDeclaredScenarioScript and DesktopScenarioScripts",
+      "review": "Archived owned sources, strict grants, explicit activation and once-per-owner leases; private prompt withdrawal/replacement; desktop recovery and round-robin isolated tasks. Durable state, event subscriptions, replay and hotseat remain open.",
+      "sources": [
+        "src/OpenCiv2.Desktop.Automation/DesktopScenarioScripts.cs",
+        "src/OpenCiv2.Desktop/DesktopNativeScenario.cs",
+        "src/OpenCiv2.Formats/Content/ScenarioScripts.cs",
+        "src/OpenCiv2.Session/SinglePlayerGame.NativeScenario.cs",
+        "src/OpenCiv2.ViewModels/SessionPanel.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.AutomationCases/ScenarioCases.cs",
+        "tests/OpenCiv2.FoundationCases/ScenarioScriptPackageCases.cs",
+        "tools/dotnet/run_native_scenario_desktop.py"
+      ],
+      "sharedGroups": [
+        "S01.scenario-script-admission",
+        "S01.scenario-script-owner",
+        "S01.scenario-script-sources"
+      ]
     }
   ]
 }

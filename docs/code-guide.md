@@ -1989,8 +1989,8 @@ binds the current F06 world, exact content archive and native snapshot;
 external replacement. `ClassicGameFiles.SaveWithoutEvents` omits only the encoded
 classic event block, preserving live records and native Unicode. Native autosaves
 retain F04 rotation with `.oc2save` names. Load checks installed rule identity and
-restores event bindings before F06 completion. Desktop package selection,
-standalone native rules/text consumption, platform playback, pending-operation
+restores event bindings before F06 completion. Standalone native rules/text
+consumption, platform playback, pending-operation
 persistence and native replay remain M5 joins.
 
 `Contracts/ScenarioClient` and `Session/ScenarioClient` define the initial host
@@ -2004,8 +2004,12 @@ autosaves and replay against missing scenario task/grant persistence.
 `Automation/ScriptTask.Scenario` joins bounded Lua observations, granted commands
 and explicit private choices to the common task loop. `LuaMachine` and the desktop
 worker select the prelude profile before source execution; host dispatch separately
-enforces capability boundaries. Package activation and durable task composition
-remain open; see [the profile](scenario-client.md).
+enforces capability boundaries. `Formats/Content/ScenarioScripts` validates declared
+source catalogs; `BindDeclaredScenarioScript` issues once-per-owner leases after
+explicit setup activation. `Desktop.Automation/DesktopScenarioScripts` schedules
+isolated tasks, keeps logs/errors private and follows only granted frontend prompts.
+`SessionPanel` clears withdrawn results so private choices cannot remain stale.
+Durable task composition remains open; see [the profile](scenario-client.md).
 
 `Session/ScenarioPlayerSetup.Select` owns the S01 single-player phase after a
 complete F06 load. It requires an inactive candidate so old player leases cannot

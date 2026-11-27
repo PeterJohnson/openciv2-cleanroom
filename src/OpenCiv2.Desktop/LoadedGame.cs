@@ -106,7 +106,7 @@ internal static class LoadedGame
                 var started = native is null ? SinglePlayerGame.StartScenario(identity, seeds, PreferenceFiles.Capture(preferences),
                     new(services, scenario.ChooseFile, scenario.LoadDecision, scenario.Services), cancellation)
                     : SinglePlayerGame.StartNativeScenario(identity, seeds, PreferenceFiles.Capture(preferences),
-                        new(native.Content, native.Id, resource => media!.PlayNativeWave(resource), track => media!.PlayNativeTrack(track)),
+                        new(native.Content, native.Id, resource => media!.PlayNativeWave(resource), track => media!.PlayNativeTrack(track), native.EnableScripts),
                         new(services, scenario.LoadDecision, scenario.Services, scenario.RetryNative), cancellation);
                 game = started.Game;
                 if (game is null)

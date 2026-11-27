@@ -47,6 +47,8 @@ public sealed class SessionPanel(bool observeMap = false)
         try
         {
             identity = client.Identity;
+            // A tracked result may disappear when a private scenario prompt is withdrawn.
+            // Retain terminal receipts after retirement, never a withdrawn pending prompt.
             current = command is { } id ? client.Result(id) : null;
             var units = client.OwnUnits();
             var cities = client.OwnCities();
@@ -56,14 +58,14 @@ public sealed class SessionPanel(bool observeMap = false)
             client.Updates();
             var map = observeMap && (View.Map?.Identity != identity || View.Map.Revision != units.Observation.Revision)
                 ? client.ObserveMap() : View.Map;
-            View = new(identity, units, cities, descriptors, current ?? View.Command, View.Message, map, play)
+            View = new(identity, units, cities, descriptors, current ?? (View.Command?.Status.Terminal() == true ? View.Command : null), View.Message, map, play)
             { Notices = client.ObserveNotices(), SinglePlayer = client.ObserveSinglePlayer() };
         }
         catch (RuleHookException error)
         {
             // A failed query is not a valid replacement observation. Keep the command
             // result, but clear live displays/controls instead of presenting stale values.
-            View = new(identity, null, null, OwnedList<CommandDescriptor>.Empty, current ?? View.Command, View.Message)
+            View = new(identity, null, null, OwnedList<CommandDescriptor>.Empty, current ?? (View.Command?.Status.Terminal() == true ? View.Command : null), View.Message)
             { ObservationError = error.Message };
         }
         catch (AccessException)

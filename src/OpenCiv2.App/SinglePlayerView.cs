@@ -182,12 +182,12 @@ internal sealed class SinglePlayerView : UserControl
         Refresh();
     }
 
-    public IDesktopAutomation? AttachAutomation(Func<SinglePlayerGame, SessionPanel, IDesktopAutomation>? factory)
+    public IDesktopAutomation? AttachAutomation(Func<SinglePlayerGame, SessionPanel, IDesktopAutomation?>? factory)
     {
         if (automation is not null || !owner.Game.Ready)
         { throw new InvalidOperationException("Attach automation once, after loading finishes"); }
         automation = factory?.Invoke(owner.Game, panel);
-        automationBar.IsVisible = automation is not null;
+        automationBar.IsVisible = automation is not null || owner.Game.DeclaredScenarioScripts.Count > 0;
         Refresh();
         return automation;
     }
@@ -273,7 +273,7 @@ internal sealed class SinglePlayerView : UserControl
     {
         try
         { feedback = owner.Save() == CoreSaveStatus.Success ? "Saved to " + owner.SavePath : "Could not save the game."; }
-        catch (Exception error) when (error is IOException or UnauthorizedAccessException or InvalidOperationException) { feedback = error.Message; }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException or InvalidOperationException or NotSupportedException) { feedback = error.Message; }
         Refresh();
     }
     public void Tick(bool resume = true)
@@ -379,7 +379,7 @@ internal sealed class SinglePlayerView : UserControl
             ToolTip.SetTip(control, option?.Message ?? job.Name);
             ToolTip.SetShowOnDisabled(control, true);
         }
-        save.IsEnabled = owner.Game.Ready && !owner.Game.Busy;
+        save.IsEnabled = owner.Game.CanSaveContinuation;
         if (controls.TryGetValue("new-game", out var newGame))
         { newGame.IsEnabled = owner.Game.Ready && !owner.Game.Busy; }
         if (controls.TryGetValue("cancel-load", out var cancelLoad))
@@ -407,6 +407,13 @@ internal sealed class SinglePlayerView : UserControl
             ((Button)controls["script.pause"]).Content = task.Paused ? "Resume script" : "Pause script";
             controls["script.cancel"].IsEnabled = task.CanCancel;
         }
+        if (automation is null && owner.Game.DeclaredScenarioScripts.Count > 0)
+        {
+            automationStatus.Text = "Scenario scripts disabled · recovery game";
+            controls["script.start"].IsEnabled = false;
+            controls["script.pause"].IsEnabled = false;
+            controls["script.cancel"].IsEnabled = false;
+        }
         dialog.Refresh(map);
     }
     public void RestoreModalFocus() => dialog.RestoreFocus();
@@ -426,6 +433,7 @@ internal sealed class SinglePlayerView : UserControl
             behavior = owner.Game.RuleIdentity.BehaviorSha256
         },
         automation = automation?.State,
+        scenarioScripts = new { declared = owner.Game.DeclaredScenarioScripts.Count, enabled = owner.Game.ScenarioScriptsEnabled },
         play = panel.View.SinglePlayer,
         cities = panel.View.Cities,
         selectedUnit = unit,

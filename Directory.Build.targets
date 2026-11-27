@@ -77,7 +77,7 @@
           $(Oc2RepositoryRoot)docs/algorithms/W02-map-generation.md;
           $(Oc2RepositoryRoot)docs/algorithms/X01-classic-compatibility-contract.md;$(Oc2RepositoryRoot)docs/architecture.md;$(Oc2RepositoryRoot)docs/m1-session-foundations.md;$(Oc2RepositoryRoot)docs/m1-command-contract.md;
           $(Oc2RepositoryRoot)docs/algorithms/X02-whole-game-conformance.md;$(Oc2RepositoryRoot)docs/m1-checkpoint.md;$(Oc2RepositoryRoot)docs/m1-closeout.md;$(Oc2RepositoryRoot)docs/application.md;
-          $(Oc2RepositoryRoot)docs/m1-content-conversion.md;$(Oc2RepositoryRoot)docs/content/data-format.md;$(Oc2RepositoryRoot)docs/content/gameplay-format.md;$(Oc2RepositoryRoot)docs/content/rule-behaviors-format.md;
+          $(Oc2RepositoryRoot)docs/m1-content-conversion.md;$(Oc2RepositoryRoot)docs/content/data-format.md;$(Oc2RepositoryRoot)docs/content/scenario-scripts.md;$(Oc2RepositoryRoot)docs/content/gameplay-format.md;$(Oc2RepositoryRoot)docs/content/rule-behaviors-format.md;
           $(Oc2RepositoryRoot)docs/content/rule-continuation-format.md;$(Oc2RepositoryRoot)docs/replay-format.md;
           $(Oc2RepositoryRoot)data/gameplay/classic-mge-5.4.0f/*.json">
       </_Oc2IdentityInput>

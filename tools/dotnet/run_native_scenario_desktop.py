@@ -25,6 +25,7 @@ def main():
     parser.add_argument('--save', type=Path, required=True)
     parser.add_argument('--probe', type=Path, required=True)
     parser.add_argument('--output', type=Path, required=True)
+    parser.add_argument('--scenario-scripts', action='store_true', help='Use the Lua desktop host and exercise explicit declared-script activation')
     parser.add_argument('--adapter', nargs=argparse.REMAINDER, required=True)
     args = parser.parse_args()
     args.output.parent.mkdir(parents=True, exist_ok=True)
@@ -34,7 +35,7 @@ def main():
                  for p in parent.rglob('*') if p.is_file() and p.suffix != '.pdb'}
     reporting = {str(p.relative_to(identity.ROOT)): identity.sha(p) for p in (identity.ROOT / 'tools/dotnet').glob('*.py')}
     inputs = {str(args.save.resolve()): identity.sha(args.save)}
-    checks = []
+    checks = []; scripted_fixture = {}
     with tempfile.TemporaryDirectory(prefix='oc2-scenario-input-') as directory, open(str(args.output) + '.log', 'w') as log:
         root = Path(directory); observation = root / 'state.json'
         source = root / 'source.SAV'; source.write_bytes(args.save.read_bytes())
@@ -90,7 +91,7 @@ def main():
             (directory / 'nearby.lua').write_text('error("Do not discover or run this")')
         authored = {str(p.relative_to(root)):identity.sha(p) for directory in (leaf,parent) for p in directory.iterdir()}
         bad = root / 'bad.SAV'; bad.write_bytes(b'not a save')
-        command = [*args.adapter, '--observe', str(observation), '--storage-directory', str(root / 'storage'),
+        command = [*args.adapter, *(['--human'] if args.scenario_scripts else []), '--observe', str(observation), '--storage-directory', str(root / 'storage'),
                    '--renderer-settings', str(root / 'renderer.json')]
         process = subprocess.Popen(command, stdout=log, stderr=subprocess.STDOUT)
         driver = X11()
@@ -245,14 +246,101 @@ def main():
             autos = list((root / 'storage').glob('*Auto*.oc2save'))
             assert autos and all(p.read_bytes().startswith(b'OC2SCN01') for p in autos)
             checks.append({'name':'native-human-ai-round-and-autosave','state':continued})
-            build = json.loads(Path(str(observation) + '.identity.json').read_text()); compiled = validate(build)
+            if args.scenario_scripts:
+                (root / 'removed-parent').rename(parent); (root / 'removed-leaf').rename(leaf)
+                script = b"""
+local r=scenario.identity().recipients[1]
+local function money(amount)
+  local c=scenario.command('scenario.change-money civilization='..r.civilization..' amount='..amount)
+  while c.status=='Pending' do scenario.wait(); c=scenario.result(c.id) end
+  assert(c.status=='Completed')
+end
+local hidden=scenario.units_page(); assert(hidden.total>0)
+money(7)
+local choice=ui.choose(r.participant,{prompt='Private package branch',options={{id='go',label='Go'},{id='stay',label='Stay'}}})
+if choice.choice=='go' then money(13) end
+scenario.log('HIDDEN SCENARIO OUTPUT MUST NOT REACH THE PLAYER')
+"""
+                source_desc = put_source(parent, 'task.lua', script)
+                catalog = {'format':'openciv2-scenario-scripts/1','tasks':[
+                    {'id':'task.branch','api':1,'source':source_desc,'read':['units'],
+                     'operations':['scenario.change-money','scenario.dialog'],'recipients':list(range(1,8))},
+                    {'id':'task.background','api':1,'source':put_source(parent,'background.lua',b"scenario.wait(); scenario.log('PRIVATE BACKGROUND')"),
+                     'read':[],'operations':[],'recipients':[]}]}
+                base['scenarios'][0]['scripts'] = put_source(parent, 'scripts.json', catalog)
+                put_source(parent, 'content.json', base); overlay['base']['sha256'] = identity.sha(parent_manifest)
+                put_source(leaf, 'content.json', overlay)
+                scripted_fixture = {str(p.relative_to(root)):identity.sha(p) for directory in (parent,leaf) for p in directory.iterdir()}
+
+                def script_selection():
+                    question('native-parent'); enter('parent-path', str(parent_manifest)); click('accept')
+                    choose('native-locale', 1); choose('native-scenario', 0); question('native-scripts')
+
+                (parent / 'task.lua').write_bytes(b'changed source')
+                click('new-game'); load(package, scenario_setup=True)
+                question('native-parent'); enter('parent-path', str(parent_manifest)); click('accept')
+                wait(lambda s: s.get('kind')=='new-game-setup' and 'Could not start' in s.get('message',''))
+                click('return'); unchanged=playable()
+                assert unchanged['play']['Observation']['Runtime']==continued['play']['Observation']['Runtime']
+                (parent / 'task.lua').write_bytes(script)
+                checks.append({'name':'changed-script-preserves-owner','state':unchanged})
+
+                click('new-game'); load(package, scenario_setup=True); script_selection(); click('cancel-setup')
+                wait(lambda s: s.get('kind')=='new-game-setup' and not s.get('busy')); click('return'); unchanged=playable()
+                assert unchanged['play']['Observation']['Runtime']==continued['play']['Observation']['Runtime']
+                checks.append({'name':'script-activation-cancel-preserves-owner','state':unchanged})
+
+                def finish_script_setup(enabled):
+                    choose('native-scripts', 0 if enabled else 1); question('scenario-load-decision'); click('accept')
+                    question('scenario-briefing'); click('accept')
+                    choose('scenario-civilization', old_observer); choose('scenario-difficulty', 2); choose('scenario-gender', 0)
+                    question('scenario-leader'); enter('leader', 'Script Pilot'); click('accept')
+
+                click('new-game'); load(package, scenario_setup=True); script_selection(); finish_script_setup(False)
+                recovery=playable(); assert recovery['automation'] is None and recovery['controls']['save']['enabled']
+                assert recovery['scenarioScripts']=={'declared':2,'enabled':False}
+                assert save('Scenario.oc2save').startswith(b'OC2SCN01')
+                checks.append({'name':'explicit-script-recovery','state':recovery})
+
+                autos_before={p.name:p.read_bytes() for p in (root/'storage').glob('*Auto*.oc2save')}
+                click('new-game'); load(package, scenario_setup=True); script_selection(); finish_script_setup(True)
+                prompt=wait(lambda s: ((s.get('command') or {}).get('Interaction') or {}).get('Spec',{}).get('Prompt')=='Private package branch'
+                            and bool(s.get('choices')))
+                assert not prompt['controls']['save']['enabled'] and not prompt['controls']['script.start']['enabled']
+                gold=prompt['play']['Gold']; interaction=prompt['command']['Interaction']['Id']
+                subprocess.run(['import','-window',str(window),str(args.output)+'.script-choice.png'],check=True,timeout=10)
+                parent.rename(root/'script-sources-removed'); leaf.rename(root/'script-leaf-removed')
+                click('script.pause'); wait(lambda s: (s.get('automation') or {}).get('Paused'))
+                driver.click(window, read()['choices']['0'])
+                paused=wait(lambda s: ((s.get('command') or {}).get('Interaction') or {}).get('Id')!=interaction
+                            and (s.get('automation') or {}).get('Paused'))
+                assert paused['play']['Gold']==gold
+                click('script.pause')
+                finished=wait(lambda s: (s.get('automation') or {}).get('Status')=='Completed')
+                assert finished['play']['Gold']==gold+13 and not finished['controls']['save']['enabled']
+                assert 'HIDDEN' not in json.dumps(finished) and 'PRIVATE BACKGROUND' not in json.dumps(finished)
+                checks.append({'name':'declared-private-branch-pause-resume','state':finished})
+                playable(); click('end'); after_script=playable(after=finished['play']['Turn'])
+                assert {p.name:p.read_bytes() for p in (root/'storage').glob('*Auto*.oc2save')}==autos_before
+                checks.append({'name':'scripted-owner-preserves-existing-autosaves','state':after_script})
+                (root/'script-sources-removed').rename(parent); (root/'script-leaf-removed').rename(leaf)
+                click('new-game'); load(package, scenario_setup=True); script_selection(); finish_script_setup(True)
+                pending=wait(lambda s: ((s.get('command') or {}).get('Interaction') or {}).get('Spec',{}).get('Prompt')=='Private package branch'
+                             and bool(s.get('choices')))
+                click('script.cancel')
+                cancelled=wait(lambda s: (s.get('automation') or {}).get('Status')=='Cancelled'
+                               and not (s.get('command') or {}).get('Interaction'))
+                assert cancelled['play']['Gold']==pending['play']['Gold'] and not cancelled['controls']['save']['enabled']
+                assert not cancelled['controls']['script.start']['enabled'] and not cancelled['controls']['script.cancel']['enabled']
+                checks.append({'name':'cancel-declared-task-prompt-preserves-prefix','state':cancelled})
+            build = json.loads(Path(str(observation) + '.identity.json').read_text()); compiled = validate(build, desktop_automation=args.scenario_scripts)
             driver.close_window(window); assert process.wait(timeout=10) == 0
             checks.append({'name': 'native-close', 'exitCode': 0})
             if any(identity.sha(Path(path)) != digest for path, digest in {**artifacts, **content, **inputs}.items()) or any(
                     identity.sha(identity.ROOT / path) != digest for path, digest in reporting.items()):
                 raise RuntimeError('Inputs changed during native run')
             args.output.write_text(json.dumps({'format': 'openciv2-native-scenario-desktop/1', 'checks': checks, 'identity': build,
-                'compiledSources': compiled, 'contentInputs': content, 'saveInputs': inputs, 'authoredFixture': authored,
+                'compiledSources': compiled, 'contentInputs': content, 'saveInputs': inputs, 'authoredFixture': authored, 'scriptedFixture':scripted_fixture,
                 'fixtureCommand': fixture_command, 'command': command, 'reportingSources': reporting, 'invokedArtifacts': artifacts}, indent=2) + '\n')
             print(f'{len(checks)} native scenario desktop checks passed.')
         except BaseException:

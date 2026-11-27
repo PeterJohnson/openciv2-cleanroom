@@ -11,7 +11,7 @@ namespace OpenCiv2.FoundationCases;
 
 public static partial class FoundationSuite
 {
-    private static NativeScenarioSelection NativeOwnerSelection(LoadedOwnerFixture f, List<ResolvedResource> sounds, bool once = true)
+    private static NativeScenarioSelection NativeOwnerSelection(LoadedOwnerFixture f, List<ResolvedResource> sounds, bool once = true, Action<PackInput>? configure = null)
     {
         f.Scenario(); var pack = new PackInput(); var bundle = CustomFortressBundle();
         foreach (var resource in bundle.Archive!.Resources) { pack.Files["rules/" + resource.Path] = resource.Bytes.ToArray(); }
@@ -27,6 +27,7 @@ public static partial class FoundationSuite
         }.ToJsonString());
         var audio = pack.Source("event.wav", [4, 3, 2, 1]); audio["id"] = "sound.event"; audio["kind"] = "audio";
         pack.Manifest["resources"] = new JsonArray(audio);
+        configure?.Invoke(pack);
         var archive = ContentArchive.Capture(pack.Mount()); pack.Files.Clear(); f.Bytes = [];
         return new(archive, "scenario.authored", sounds.Add, _ => { });
     }

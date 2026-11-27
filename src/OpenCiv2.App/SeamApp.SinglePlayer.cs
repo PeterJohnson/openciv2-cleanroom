@@ -9,8 +9,8 @@ namespace OpenCiv2.App;
 
 public sealed partial class SeamApp
 {
-    private static Func<SinglePlayerGame, SessionPanel, IDesktopAutomation>? singlePlayerAutomation;
-    public static void ConfigureSinglePlayerAutomation(Func<SinglePlayerGame, SessionPanel, IDesktopAutomation>? factory) =>
+    private static Func<SinglePlayerGame, SessionPanel, IDesktopAutomation?>? singlePlayerAutomation;
+    public static void ConfigureSinglePlayerAutomation(Func<SinglePlayerGame, SessionPanel, IDesktopAutomation?>? factory) =>
         singlePlayerAutomation = factory;
     private static NewGameFactory? newGameFactory;
     private static bool showNewGame, allowReplacement = true;

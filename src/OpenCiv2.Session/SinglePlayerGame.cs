@@ -190,7 +190,7 @@ public sealed partial class SinglePlayerGame : IDisposable
         CheckAlive();
         if (!Ready)
         { throw new InvalidOperationException("Complete loading before saving the game"); }
-        if (continuation && runtime.ScenarioAuthorityUsed)
+        if (continuation && (runtime.ScenarioAuthorityUsed || ScenarioScriptsEnabled))
         { throw new NotSupportedException("Scenario task/grant continuation is not yet encoded; use explicit classic recovery export or restart"); }
         if (continuation && nativeScenario is not null)
         {
