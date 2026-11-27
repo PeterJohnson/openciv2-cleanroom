@@ -18,6 +18,7 @@ transport bridge are outside the delivery plan.
 | M2 | Map renderer, Avalonia interaction, platform menus/storage and content installation | Development closed with explicit M2-F01–F08 deferrals; full performance/platform acceptance remains open. See the [closeout](m2-closeout.md). |
 | M3 | First playable local game slice | Alder Valley delivers the bounded Linux playable loop. Full cross-platform M3 acceptance is pending. |
 | M4 | Complete single-player mechanics, AI and expanded automation | Complete for desktop (2026-11-26); browser and cross-platform qualification deferred. See the [acceptance audit](m4-acceptance.md). |
+| M4a | Configurable rules and pure Lua hooks for ordinary games | Planned after M4; four slices in the [rule customization design](rule-customization.md). Scenario integration follows in M5. |
 | M5 | Scenarios, editors, complete UI and hotseat | Planned |
 | M6 | Desktop original-peer multiplayer | Planned |
 | M7 | Complete conformance evidence and distributable releases | Planned |
@@ -48,6 +49,12 @@ evidence limits and retained W02 independent original-target reconciliation gap.
 Browser delivery and cross-platform qualification remain deferred. M2's renderer
 and platform implementation is closed under the [explicit handoff](m2-closeout.md),
 with its failed/pending acceptance gates retained.
+
+The next ordinary-game extension is M4a's data-driven terrain requirements,
+building dependencies, technology modifiers and pure Lua hook pilot. The
+[design](rule-customization.md) separates its four shared slices from their M5
+scenario integrations. These are planned changes, not additions to M4's delivered
+scope; its closeout and retained platform/evidence limits remain unchanged.
 
 ## M0 — Build and evidence infrastructure
 
@@ -653,6 +660,65 @@ service while awaiting input. The desktop acceptance audit records concrete case
 and native evidence for these extensions separately from the initial production
 policy; the user-deferred browser qualification is not implied by those receipts.
 
+## M4a — Configurable rules and pure Lua hooks
+
+Owners: F03 content/rule binding; W04 terrain work; C06 eligibility; C03/C04/C08
+and U02 modifiers; corresponding A01–A08 policy reads; Contracts, Session and the
+optional Lua adapter. This follows the completed M4 desktop mechanics.
+
+Implement the [data-driven rules and Lua hooks design](rule-customization.md)
+for ordinary generated/loaded games. Classic defaults and custom data use one
+typed evaluator. C# retains state, arithmetic, mechanics, authority and operation
+continuations. Lua remains optional; pure rule functions do not gain player or
+scenario mutation capabilities. M5 owns scenario-specific content/state bindings,
+effect hooks, event continuations and hotseat integration.
+
+### Four implementation slices
+
+1. **M4a-01 — Definitions and binding.** Extend the gameplay bundle with versioned
+   behavior definitions and explicit hook descriptors, provisionally format 2.
+   Map version 1 to bundled classic behavior without adjacent-file discovery.
+   Resolve semantic identities and per-site typed operands; retain classic/custom
+   mode, byte hashes, provenance and effective fingerprints. Define structured
+   rejections with configured rule references and observer-safe presentation.
+   Bind selection and identity through actual generated/loaded sessions and
+   ordinary-game save/sidecar/replay metadata. Validate unknown fields, unresolved
+   references, significant list order, failed installation and fresh-session
+   isolation. Do not defer ordinary custom-game continuation identity to M5.
+2. **M4a-02 — Terrain and building checks.** Extract the declared advance,
+   role/type, location, building-prerequisite and wonder-exclusion policy reads.
+   Join player projections/commands, queued/direct work and corresponding AI
+   checks, preserving their different admission paths. Retain W04's conversion
+   bypasses and live completion checks, C06's no-city early return, nonrecursive
+   dependencies and ordered plant exceptions. Update rejection names and explicit
+   notice bindings without merging distinct classic predicates. Test each custom
+   requirement through real callers, repeated queries and changed live state.
+3. **M4a-03 — Technology modifiers.** Introduce ordered operands at named city
+   and unit sites, initially building content, Barracks upkeep and naval movement.
+   Share definitions across C03/C04 consumers while preserving their separate
+   writes and normalization. Keep direct/installed/disabled-walk references,
+   F01 arithmetic, later exemptions and partial-failure effects intact. Exercise
+   classic defaults and isolated custom changes through city/owner turns and
+   corresponding AI consumers; do not replace classic heuristic algorithms.
+4. **M4a-04 — Pure Lua pilot and qualification.** Bind one custom requirement
+   predicate and one numeric modifier to the same typed sites. Enforce declared
+   owned inputs, bounded outputs, no mutation/RNG/dialog/yield/reentry, and no
+   retained mutable globals/upvalues/library state. Explicitly fail a reached
+   hook rather than substituting default behavior. Prove repeat-query and replay
+   determinism with pinned rule/script/API/runtime identity. Measure data-only
+   and hook execution against the classic baseline in full-turn/AI and UI-query
+   workloads, including allocations and invocation counts, then select resource
+   limits and the supported isolation model. Run shared native/browser hook
+   cases and the shared Lua task/resource tests for changed adapter machinery.
+
+**Exit gate:** all four slices have actual ordinary-game callers, classic-default
+regressions and custom full-turn integrations. Rule selection survives supported
+save/load and replay without silent fallback; pure reads preserve world/RNG state.
+The pilot has recorded performance/resource budgets, deterministic failures and
+explicit native/browser evidence. Data-only and scripting-disabled builds remain
+usable. M4's browser/cross-platform deferrals are neither erased nor evidence for
+the new adapter; record any new platform gap rather than claiming qualification.
+
 ## M5 — Complete scenarios, editors, UI, and hotseat
 
 Owners: S01–S04, N04, P01–P10; F03/F06 and the actual mutation owners.
@@ -749,6 +815,50 @@ Replay recorded operations and choices without executing Lua again. Exercise tas
 failure after effects and two-player hotseat routing on native and browser hosts;
 retain the shared Lua resource tests for both profiles.
 
+### Scenario rule customization
+
+Extend M4a's four slices according to the
+[rule customization design](rule-customization.md#scope-and-delivery). Reuse its
+definitions, evaluator and pure-hook contract; do not introduce a second scenario
+rule engine. These tasks join the scenario client, event/dialog, editor and
+checkpoint work above. They do not move ordinary-game Lua rules out of M4a.
+
+1. **M5-R01 — Scenario definitions and binding.** Select behavior documents and
+   declared scripts through actual scenario packages and editor validation.
+   Capture their resources, fingerprints and grants in scenario saves/replay.
+   Require explicit enabling; classic import does not execute adjacent scripts.
+   Verify package/editor round trips, changed or missing resources and rejection
+   before installation without damaging the current session.
+2. **M5-R02 — Scenario terrain and building checks.** Bind declared scenario
+   facts/restrictions at their owning eligibility sites and exercise real
+   scenario/editor callers. Preserve the existing classic scenario gates and
+   separate player, direct/queued and AI paths. Test scenario-state changes,
+   absent cities, changed-owner/deleted targets, and observer-safe explanations.
+3. **M5-R03 — Scenario technology modifiers.** Supply declared persistent
+   scenario inputs to the existing modifier sites, keeping pure functions
+   stateless. Run actual scenario operations that change those inputs or grant
+   advances, then verify city/unit effects and supported save/load/replay.
+   Preserve arithmetic, event/mechanic ordering and already committed prefixes;
+   no script writes directly to calculation scratch or world fields.
+4. **M5-R04 — Scenario effects and continuations.** Bind effect hooks through
+   the host-issued scenario client and actual owning operations. Define exact
+   event stages, nested scheduling, one-shot order and failures before exposing
+   acquisition or other event effects. Preserve V03 grant/Library/government
+   ordering rather than replacing it with a deferred generic notification.
+   Integrate private branching dialogs, explicit versioned scenario variables
+   and pending operations, interruption/resume and hotseat authority. Replay
+   recorded task operations/choices once; pure rule hooks reevaluate under the
+   pinned behavior identity. Run shared native/browser resource and integration
+   cases, including task failure after committed effects.
+
+**Scenario rule exit gate:** all four integrations pass with an authored scenario
+using custom terrain/building requirements, a technology modifier and an actual
+effect/decision continuation. Verify save/resume during a private choice, unchanged
+earlier effects, changed/missing script handling, deterministic replay and two-seat
+hotseat privacy. Classic/default scenarios retain their contract behavior. These
+gates supplement M5's existing scenario/editor and original-interchange scope;
+arbitrary custom behavior is not a claim of original-peer compatibility.
+
 ## M6 — Complete desktop original-peer multiplayer
 
 Owners: N01–N05, with F04/F06, simulation, scenario, and P05 interaction joins.
@@ -839,15 +949,15 @@ and does not replace, X02's operation-level coverage ledger.
 
 | Specifications | Main delivery milestones |
 | --- | --- |
-| F01–F03 | M1 foundations; consuming-rule variants through M3–M7 |
+| F01–F03 | M1 foundations; M4a behavior definitions/binding; consuming-rule variants through M3–M7 |
 | F04–F05 | M3 turn/setup slice; M4 completion; M5/M6 mode integration |
 | F06 | M1 codecs; M3 playable round trip; M5/M6 scenario/session coverage |
-| W01–W06 | M1 geometry; M3 visibility/work; M4 complete world behavior |
-| U01–U07 | M3 lifecycle/movement/orders; M4 complete unit/combat behavior |
-| C01–C09 | M3 city slice; M4 complete economy/trade/capture |
+| W01–W06 | M1 geometry; M3 visibility/work; M4 complete world behavior; M4a terrain requirements |
+| U01–U07 | M3 lifecycle/movement/orders; M4 complete unit/combat behavior; M4a declared movement modifiers |
+| C01–C09 | M3 city slice; M4 complete economy/trade/capture; M4a building dependencies and modifiers |
 | V01–V08 | M3 basic government/research; M4 full civilization/outcome behavior |
-| A01–A08 | M4, with real mechanics and later scenario/network variants |
-| S01–S04 | Foundations/hooks in M1/M4; full scenario/editor domain in M5 |
+| A01–A08 | M4 real mechanics/policies; M4a configurable policy reads; later scenario/network variants |
+| S01–S04 | Foundations/hooks in M1/M4; full scenario/editor domain and M4a rule integrations in M5 |
 | N01–N03, N05 | M1/M2 protocol experiments; ongoing hooks; M6 desktop mixed peers |
 | N04 | M5 desktop/browser hotseat and mode adaptation |
 | P01–P03 | M2 complete map-rendering capabilities, interactions and map-facing content; M3–M5 live mechanics/editor joins and wider content |
@@ -857,13 +967,15 @@ and does not replace, X02's operation-level coverage ledger.
 
 ## Immediate implementation backlog
 
-1. Expand the [Linux playable profile](validation/m3-linux-playable.md) beyond
-   its authored world, one city and fixed human seat. Add generated starts,
-   unsupported gameplay joins and the remaining cross-platform M3 checks in
-   their owning subsystems.
-2. Extend the classic file workflow beyond the Alder Valley rules profile.
-   Preserve F06 failure effects, cancellation and explicit persistence completion
-   as desktop and browser file-library integration grows.
+1. Implement M4a-01–04 in dependency order from the
+   [rule customization design](rule-customization.md): bind definitions, integrate
+   terrain/building checks, extract modifiers, then qualify the pure Lua pilot.
+   Carry scenario-specific portions as M5-R01–R04. Preserve the completed M4
+   desktop behavior and its separately recorded qualification limits.
+2. Carry the remaining cross-platform M3 checks and F06 scenario/browser
+   file-library work into their owning milestones. Preserve failure effects,
+   cancellation and explicit persistence completion; generated/ordinary-loaded
+   desktop games are already covered by the M4 closeout.
 3. Preserve every MV01–MV30 row in the [map acceptance matrix](testing/map-rendering.md)
    as live providers replace authored fixtures. Run applicable Linux regressions
    and exact retained/fresh comparisons with source/content-bound evidence;
