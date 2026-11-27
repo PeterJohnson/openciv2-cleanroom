@@ -10,6 +10,7 @@ public sealed record ClassicAutosaveServices(IFileStorage Storage, Func<string, 
 {
     // Only a session-owned continuation wrapper may store event state outside the classic image.
     internal bool IncludeEvents { get; init; } = true;
+    internal Func<bool>? CanSave { get; init; }
 }
 
 /// <summary>Selected host directory and file services for local desktop autosaves.</summary>
@@ -33,7 +34,7 @@ public static class ClassicAutosave
         int civilization, string? outputDirectory)
     {
         var world = context.World;
-        if (!world.Globals.GameOptions.Autosave)
+        if (!world.Globals.GameOptions.Autosave || services.CanSave?.Invoke() == false)
         { return; }
         if (world.Globals.Multiplayer != GameMode.SinglePlayer || world.Production.CivilizationTurnInProgress
             || world.PlayerPhaseActive)

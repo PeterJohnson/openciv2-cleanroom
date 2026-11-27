@@ -63,11 +63,15 @@ public static class ScenarioActions
     /// <summary>S02 §9: signed32 sum, with saturation direction chosen from the amount's sign.</summary>
     public static int ChangeMoney(GameState world, Event entry)
     {
+        return ChangeMoney(world, ResolveCivilization(entry, entry.Values.MoneyReceiverCiv), entry.Values.MoneyAmount);
+    }
+
+    /// <summary>S02 treasury effect for an explicitly resolved civilization; shared by event and scenario-client callers.</summary>
+    public static int ChangeMoney(GameState world, int recipient, int amount)
+    {
         Units.MapKnowledge.RequireLocal(world);
-        int recipient = ResolveCivilization(entry, entry.Values.MoneyReceiverCiv);
         if (recipient is < 1 or > 7 || !world.Globals.CivsAlive.Contains(recipient))
         { return 0; }
-        int amount = entry.Values.MoneyAmount;
         int sum = unchecked(world.Civilizations[recipient].Gold + amount);
         world.Civilizations[recipient].Gold = sum is < 0 or > 30000 ? amount < 0 ? 0 : 30000 : sum;
         return 1;

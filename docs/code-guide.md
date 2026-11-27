@@ -1993,6 +1993,16 @@ restores event bindings before F06 completion. Desktop package selection,
 standalone native rules/text consumption, platform playback, pending-operation
 persistence and native replay remain M5 joins.
 
+`Contracts/ScenarioClient` and `Session/ScenarioClient` define the initial host
+scenario capability. `SinglePlayerGame.BindScenario` ties it to the selected native
+owner. Independent read/operation/recipient grants return owned bounded pages and
+queue S02 treasury/private-dialog operations without a player actor. Shared
+`AuthoredDialogOperation` owns typed choices/timeouts; `CommandRuntime` routes only
+the granted recipient's prompt and withholds scenario results/effects from player
+bindings. Revocation preserves an already accepted reply. The owner guards saves,
+autosaves and replay against missing scenario task/grant persistence. Lua dispatch
+and durable task composition remain open; see [the profile](scenario-client.md).
+
 `Session/ScenarioPlayerSetup.Select` owns the S01 single-player phase after a
 complete F06 load. It requires an inactive candidate so old player leases cannot
 survive human selection. It resets the specified live options, prepares the

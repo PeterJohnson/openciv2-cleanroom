@@ -21,8 +21,9 @@ public sealed partial class SinglePlayerGame
     {
         public IFileStorage Storage(IFileStorage target, GameRuleIdentity identity, GameState world, bool autosave = false)
             => new ScenarioContinuationStorage(target, identity, Profile.Content, Profile.Id, () => Events.Capture(world), autosave);
-        public LocalAutosaveTarget Autosave(LocalAutosaveTarget target, GameRuleIdentity identity, GameState world)
+        public LocalAutosaveTarget Autosave(LocalAutosaveTarget target, GameRuleIdentity identity, SessionRuntime runtime)
         {
+            var world = runtime.World;
             var services = target.Services;
             return target with
             {
@@ -30,10 +31,29 @@ public sealed partial class SinglePlayerGame
                 {
                     Storage = Storage(services.Storage, identity, world, autosave: true),
                     IncludeEvents = false,
+                    CanSave = () => !runtime.ScenarioAuthorityUsed && services.CanSave?.Invoke() != false,
                     Rename = (from, to) => services.Rename(RuleContinuationStorage.AutosavePath(from), RuleContinuationStorage.AutosavePath(to))
                 }
             };
         }
+    }
+
+    /// <summary>Explicit host-issued scenario authority for this selected package. Durable scenario
+    /// task state is not yet encoded: activating this profile disables continuation saves/autosaves.</summary>
+    public IScenarioClient BindScenario(string scriptSha256, uint apiVersion, ScenarioGrant grant)
+    {
+        CheckAlive();
+        if (nativeScenario is null || !Ready)
+        { throw new InvalidOperationException("Scenario authority requires a ready native scenario owner"); }
+        var client = runtime.BindScenario(nativeScenario.Profile.Id, scriptSha256, apiVersion, grant);
+        ownerWorkStarted = true;
+        return client;
+    }
+    public void Revoke(ScenarioIdentity identity)
+    {
+        CheckAlive();
+        if (identity.Runtime == Player.Identity.Runtime && identity.Session == Player.Identity.Session)
+        { runtime.Revoke(identity.Controller); }
     }
 
     /// <summary>Explicit native event/gameplay package over its declared classic scenario world.

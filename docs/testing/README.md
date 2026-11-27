@@ -2177,3 +2177,14 @@ resume and native autosaves after a human/AI round. Screenshots and the receipt
 are implementation integration evidence, not independent original-game observations
 or standalone native-content qualification. `S01.native-briefing-*` adds shared
 admission, missing/duplicate-reference, parameter/choice-domain and locale tests.
+
+
+`S02.scenario-client-*` exercises actual native owners with separately issued
+scenario leases: hidden owned reads, revision mismatch, independent read/operation/
+recipient grants, player/developer rejection, S02 treasury bounds and RNG stability,
+private recipient routing, frontend-only replies, timeout defaults, revocation
+before execution and after accepted replies, recipient reassignment, command budget
+and host retirement. It verifies that incomplete authority/task state cannot be
+saved, including autosave suppression before backup rotation after revocation.
+These are specification-derived and implementation-boundary tests; Lua task
+execution, durable choices, replay and hotseat are not qualified by these groups.

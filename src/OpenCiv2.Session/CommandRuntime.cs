@@ -13,8 +13,8 @@ public sealed partial class SessionRuntime
     /// Checks whether a binding may observe the initiating participant's command and effects.
     /// </summary>
     private static bool Owner(Lease lease, CommandRecord record) =>
-        lease.Identity.Participant == record.Actor.Participant
-        && lease.Identity.Observer == record.Actor.Civilization
+        record.PlayerActor is { } actor && lease.Identity.Participant == actor.Participant
+        && lease.Identity.Observer == actor.Civilization
         && Permitted(lease.Identity.Access, record.Definition.Descriptor.Access);
 
     private static bool Recipient(Lease lease, Interaction interaction) =>
@@ -26,7 +26,7 @@ public sealed partial class SessionRuntime
     private static bool DecisionAccess(Lease lease, CommandRecord record) =>
         record.Update.Interaction is { } interaction
         && Recipient(lease, interaction)
-        && (interaction.Recipient != record.Actor.Participant
+        && (record.Scenario is not null || interaction.Recipient != record.Actor.Participant
             || Permitted(lease.Identity.Access, record.Definition.Descriptor.Access));
 
     private static CommandUpdate Snapshot(CommandRecord record) =>
@@ -34,7 +34,7 @@ public sealed partial class SessionRuntime
 
     private static void PublishCityProduction(RuntimeState state, CommandRecord record, CityTarget city, int item)
     {
-        if (!state.LocalPlay || !state.World.Entities.Cities.Live(city.Slot))
+        if (record.Scenario is not null || !state.LocalPlay || !state.World.Entities.Cities.Live(city.Slot))
         {
             return;
         }
@@ -231,7 +231,7 @@ public sealed partial class SessionRuntime
             return EmptyUpdate(id, code: error);
         }
 
-        if (state.LocalPlay && state.Pending)
+        if ((state.LocalPlay || state.ScenarioAuthorityUsed) && state.Pending)
         {
             return EmptyUpdate(id, code: "decision_or_command_pending");
         }
@@ -359,10 +359,12 @@ public sealed partial class SessionRuntime
                 throw new InvalidOperationException("Invalid continuation interaction");
             }
 
-            var participant = spec.Recipient ?? record.Actor.Participant;
-            var observer = participant == record.Actor.Participant
-                ? record.Actor.Civilization
-                : state.Participants[participant.Value].Civilization;
+            var participant = spec.Recipient ?? record.PlayerActor?.Participant
+                ?? throw new InvalidOperationException("Scenario prompts require an explicit recipient");
+            if (record.Scenario is { } scenario && !ScenarioRecipientAllowed(state, scenario, participant))
+            { throw new InvalidOperationException("Scenario prompt recipient is outside its grant"); }
+            var observer = record.PlayerActor is { } actor && participant == actor.Participant
+                ? actor.Civilization : state.Participants[participant.Value].Civilization;
             record.Update = record.Update with
             {
                 Interaction = new(new(RuntimeState.Assign(ref state.NextInteraction)), participant, observer, spec)
@@ -465,7 +467,7 @@ public sealed partial class SessionRuntime
                     state.Process,
                     state.Gameplay!,
                     state.Presentation!,
-                    record.Actor,
+                    record.PlayerActor,
                     record.Update.Correlation,
                     (name, values) =>
                     {
@@ -483,7 +485,8 @@ public sealed partial class SessionRuntime
                         { state.Notices.Add(recipient, history = new()); }
                         history.Add(state.World.Globals.Turn, text);
                         state.Publish();
-                    });
+                    })
+                { Scenario = record.Scenario?.Identity };
                 step = record.Continuation.Resume(context, work.Input);
             }
             catch (RuleHookException hookError)
@@ -686,7 +689,7 @@ public sealed partial class SessionRuntime
         else if (state.Received.TryGetValue(key, out var old))
         {
             var record = state.Commands[old.Value];
-            if (record.Actor.Participant != participant || record.Actor.Civilization != seat.Civilization
+            if (record.Scenario is not null || record.Actor.Participant != participant || record.Actor.Civilization != seat.Civilization
                 || record.Request != request)
             {
                 update = EmptyUpdate(Correlation(state), code: "peer_correlation_reused");
@@ -855,7 +858,7 @@ public sealed partial class SessionRuntime
                 if (record.Update.Interaction is { } pending && pending.Id == interaction
                     && DecisionAccess(grant, record))
                 {
-                    if (record.Request.Name == PlayerDialog.CommandName && grant.Identity.Kind == ControllerKind.Automation)
+                    if ((record.Request.Name == PlayerDialog.CommandName || record.Scenario is not null) && grant.Identity.Kind == ControllerKind.Automation)
                     {
                         return new(false, "dialog_reply_requires_recipient_controller");
                     }

@@ -1,0 +1,223 @@
+using System.Globalization;
+using OpenCiv2.Base;
+using OpenCiv2.Contracts;
+using OpenCiv2.Core;
+using OpenCiv2.Core.State;
+
+namespace OpenCiv2.Session;
+
+internal sealed class ScenarioLease(ScenarioIdentity identity, ScenarioGrant grant)
+{
+    public ScenarioIdentity Identity { get; } = identity;
+    public ScenarioGrant Grant { get; } = grant;
+    public bool Active = true;
+}
+
+public sealed partial class SessionRuntime
+{
+    public const string ScenarioMoney = "scenario.change-money", ScenarioDialog = "scenario.dialog";
+    private static readonly OwnedList<CommandDescriptor> ScenarioDescriptors = new([
+        new(1, ScenarioMoney, "Apply the S02 treasury action to a civilization.", AccessClass.Player,
+            new([new("civilization", ValueKind.Civilization), new("amount", ValueKind.Integer)]), new([new("result")])),
+        new(1, ScenarioDialog, "Await a private choice from an explicitly granted participant.", AccessClass.Player,
+            new([new("recipient", ValueKind.Text), new("spec", ValueKind.Text)]),
+            new([new("outcome", ValueKind.Text), new("default_used", ValueKind.Boolean), new("choice", ValueKind.Text, false), new("text", ValueKind.Text, false)]))]);
+
+    internal bool ScenarioAuthorityUsed => state.ScenarioAuthorityUsed;
+
+    /// <summary>Explicit trusted-host activation, separate from every player/developer lease.
+    /// Initial profile supports local single-player scenarios. No script is loaded or executed here.</summary>
+    internal IScenarioClient BindScenario(string scenarioId, string scriptSha256, uint apiVersion, ScenarioGrant grant)
+    {
+        state.RequireActive();
+        if (state.Advancing || state.Pending || state.Replay is not null || state.SingleReplay is not null)
+        { throw new InvalidOperationException("Activate scenario authority between commands at an unrecorded owner boundary"); }
+        if (!state.World.Globals.Status.HasScenario || state.World.Globals.Multiplayer != GameMode.SinglePlayer)
+        { throw new NotSupportedException("Scenario authority currently requires a local single-player scenario"); }
+        ArgumentNullException.ThrowIfNull(grant);
+        if (string.IsNullOrEmpty(scenarioId) || scenarioId.Length > 256 || !char.IsAsciiLetterLower(scenarioId[0])
+            || scenarioId.Any(c => !char.IsAsciiLetterLower(c) && !char.IsAsciiDigit(c) && c is not ('.' or '_' or '-'))
+            || scriptSha256 is not { Length: 64 } || scriptSha256.Any(c => !char.IsAsciiDigit(c) && c is not (>= 'a' and <= 'f'))
+            || apiVersion != 1 || (grant.Read & ~ScenarioReadScope.All) != 0
+            || grant.Operations.Distinct(StringComparer.Ordinal).Count() != grant.Operations.Count
+            || grant.Operations.Any(n => !ScenarioDescriptors.Any(d => d.Name == n))
+            || grant.Recipients.Select(r => r.Participant).Distinct().Count() != grant.Recipients.Count
+            || grant.Recipients.Any(r => !state.Participants.TryGetValue(r.Participant.Value, out var seat)
+                || seat.Connection is not null || seat.Civilization != r.Civilization))
+        { throw new ArgumentException("Invalid scenario identity or grant"); }
+        var identity = new ScenarioIdentity(state.Identity, state.Session, new(RuntimeState.Assign(ref state.NextController)),
+            scenarioId, scriptSha256, apiVersion);
+        var lease = new ScenarioLease(identity, grant);
+        state.ScenarioLeases.Add(identity.Controller.Value, lease);
+        state.ScenarioAuthorityUsed = true;
+        dialogClock ??= new SystemPlatformClock();
+        return new ScenarioClient(state, lease, dialogClock);
+    }
+
+    private static bool ScenarioRecipientAllowed(RuntimeState state, ScenarioLease lease, ParticipantId participant)
+        => lease.Active && lease.Grant.Recipients.Any(r => r.Participant == participant
+            && state.Participants.TryGetValue(participant.Value, out var seat)
+            && seat.Connection is null && seat.Civilization == r.Civilization);
+
+    private static void RevokeScenario(RuntimeState state, ScenarioLease lease)
+    {
+        lease.Active = false;
+        foreach (var record in state.Commands.Values.Where(r => ReferenceEquals(r.Scenario, lease) && !r.Update.Status.Terminal()).ToArray())
+        {
+            if (record.Update.Interaction is not null)
+            { QueueInput(state, record, new(OperationInputKind.Cancel)); }
+            else if (record.Continuation is null)
+            { Finish(state, record, CommandStatus.Cancelled, new([]), "scenario_binding_revoked"); }
+            // Accepted replies/timeouts have already withdrawn their interaction; they settle once.
+        }
+    }
+
+    private sealed class ScenarioClient(RuntimeState runtime, ScenarioLease binding, IPlatformClock clock) : IScenarioClient
+    {
+        private readonly WeakReference<RuntimeState> runtime = new(runtime);
+        private readonly WeakReference<ScenarioLease> binding = new(binding);
+        private (RuntimeState State, ScenarioLease Lease) Checked()
+        {
+            if (!runtime.TryGetTarget(out var state) || !state.Active || state.Disposed)
+            { throw new AccessException(AccessFailure.SessionEnded); }
+            state.RequireOutsideCheckpoint();
+            if (!binding.TryGetTarget(out var lease) || !lease.Active || lease.Identity.Session != state.Session)
+            { throw new AccessException(AccessFailure.Revoked); }
+            return (state, lease);
+        }
+        public ScenarioIdentity Identity => Checked().Lease.Identity;
+        public ScenarioGrant Grant => Checked().Lease.Grant;
+        public OwnedList<CommandDescriptor> Commands()
+        {
+            var (_, lease) = Checked();
+            return new(ScenarioDescriptors.Where(d => lease.Grant.Operations.Contains(d.Name)));
+        }
+        private ScenarioPage<T> Page<T>(ScenarioReadScope scope, int offset, int limit, ulong? revision, Func<GameState, IEnumerable<T>> read)
+        {
+            var (state, lease) = Checked();
+            if (!lease.Grant.Read.HasFlag(scope))
+            { throw new UnauthorizedAccessException("scenario_read_not_granted"); }
+            if (offset < 0 || limit is < 1 or > 32)
+            { throw new ArgumentOutOfRangeException(nameof(limit)); }
+            if (revision is { } expected && expected != state.Revision)
+            { return new(lease.Identity, state.Revision, true, offset, 0, new([])); }
+            // Canonical bounded entity/map scans, with at most 32 copied rows returned.
+            var rows = read(state.World).ToArray();
+            return new(lease.Identity, state.Revision, false, offset, rows.Length, new(rows.Skip(offset).Take(limit)));
+        }
+        public ScenarioPage<ScenarioUnit> Units(int offset = 0, int limit = 32, ulong? revision = null)
+            => Page(ScenarioReadScope.Units, offset, limit, revision, world =>
+                world.Entities.Units.Scanned.ToArray().Select((u, i) => (u, i)).Where(p => p.u.Token.Occupied)
+                    .Select(p => new ScenarioUnit(new(new((ushort)p.i), p.u.Token), p.u.Owner, p.u.Position, p.u.Type,
+                        p.u.MovesUsed, p.u.Damage, p.u.Orders, p.u.Home)));
+        public ScenarioPage<ScenarioCity> Cities(int offset = 0, int limit = 32, ulong? revision = null)
+            => Page(ScenarioReadScope.Cities, offset, limit, revision, world =>
+                world.Entities.Cities.Scanned.ToArray().Select((c, i) => (c, i)).Where(p => p.c.Token.Occupied)
+                    .Select(p => new ScenarioCity(new(new((ushort)p.i), p.c.Token), p.c.Owner, p.c.Position, p.c.Name,
+                        p.c.Size, p.c.Production, p.c.FoodBox, p.c.ShieldBox)));
+        public ScenarioPage<ScenarioCivilization> Civilizations(int offset = 0, int limit = 32, ulong? revision = null)
+            => Page(ScenarioReadScope.Civilizations, offset, limit, revision, world => Enumerable.Range(0, EntityLimits.Civilizations).Select(i =>
+            {
+                var civ = world.Civilizations[i];
+                return new ScenarioCivilization(new((byte)i), world.Globals.CivsAlive.Contains(i), world.Globals.HumanPlayers.Contains(i),
+                    civ.Gold, (int)civ.Government, civ.Researching, civ.ResearchProgress,
+                    new(Enumerable.Range(0, RuleLimits.Advances).Where(civ.Advances.Contains)));
+            }));
+        public ScenarioMap Map(int offset = 0, int limit = 32, ulong? revision = null)
+        {
+            var page = Page(ScenarioReadScope.Map, offset, limit, revision, world => !world.Map.Allocated ? [] :
+                world.Map.Tiles.ToArray().Select((tile, i) => new ScenarioTile(world.Map.Geometry.Coordinates(i), (byte)tile.Terrain, tile.River, tile.Features)));
+            var world = Checked().State.World;
+            return new(world.Map.Allocated ? world.Map.Geometry.Width : 0, world.Map.Allocated ? world.Map.Geometry.Height : 0,
+                world.Globals.Rules.FlatWorld, page);
+        }
+
+        private static ParticipantId Recipient(CommandRequest request)
+        {
+            string text = ((CommandValue.Text)CommandDescriptor.Value(request.Arguments, "recipient")).Value;
+            if (text.Length > 20 || !ulong.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out ulong value)
+                || value == 0 || value.ToString(CultureInfo.InvariantCulture) != text)
+            { throw new ArgumentException("invalid_scenario_recipient"); }
+            return new(value);
+        }
+        public CommandUpdate Submit(CommandRequest request)
+        {
+            var (state, lease) = Checked();
+            var id = Correlation(state);
+            if (!lease.Grant.Operations.Contains(request.Name))
+            { return EmptyUpdate(id, code: "command_not_available"); }
+            var descriptor = ScenarioDescriptors.Single(d => d.Name == request.Name);
+            if (CommandDescriptor.ValidateValues(descriptor.Arguments, request.Arguments) is { } invalid)
+            { return EmptyUpdate(id, code: "invalid_arguments:" + invalid); }
+            if (state.Advancing || state.Pending)
+            { return EmptyUpdate(id, code: "decision_or_command_pending"); }
+            if (state.Commands.Values.Count(r => ReferenceEquals(r.Scenario, lease)) >= 64)
+            { return EmptyUpdate(id, code: "scenario_command_budget"); }
+            PlayerDialog? dialog = null;
+            ParticipantId? recipient = null;
+            if (request.Name == ScenarioDialog)
+            {
+                try
+                {
+                    recipient = Recipient(request);
+                    if (!ScenarioRecipientAllowed(state, lease, recipient.Value))
+                    { return EmptyUpdate(id, code: "recipient_not_granted"); }
+                    dialog = PlayerDialog.Parse(((CommandValue.Text)CommandDescriptor.Value(request.Arguments, "spec")).Value);
+                }
+                catch (ArgumentException error) { return EmptyUpdate(id, code: error.Message); }
+            }
+            var definition = new CommandDefinition(descriptor, (_, _, _) => throw new InvalidOperationException("Scenario dispatch has no player admission"),
+                _ => new ScenarioOperation(lease, request, dialog, recipient, clock));
+            var update = EmptyUpdate(id, CommandStatus.Pending);
+            state.Commands.Add(id.Command.Value, new(null, request, definition, update) { Scenario = lease });
+            state.Ready.Enqueue(new(id.Command, new()));
+            return update;
+        }
+        public CommandUpdate? Result(CommandId command)
+        {
+            var (state, lease) = Checked();
+            return state.Commands.TryGetValue(command.Value, out var record) && ReferenceEquals(record.Scenario, lease) ? Snapshot(record) : null;
+        }
+        public InputReceipt Cancel(CommandId command)
+        {
+            var (state, lease) = Checked();
+            if (!state.Commands.TryGetValue(command.Value, out var record) || !ReferenceEquals(record.Scenario, lease) || record.Update.Status.Terminal())
+            { return new(false, "command_not_available"); }
+            if (record.Update.Interaction is { Spec.Cancellable: false })
+            { return new(false, "not_cancellable"); }
+            if (record.Update.Interaction is not null)
+            { return QueueInput(state, record, new(OperationInputKind.Cancel)); }
+            if (record.Continuation is not null)
+            { return new(false, "input_already_queued"); }
+            Finish(state, record, CommandStatus.Cancelled, new([]), "scenario_command_cancelled");
+            return new(true, "cancelled");
+        }
+    }
+
+    private sealed class ScenarioOperation(ScenarioLease lease, CommandRequest request, PlayerDialog? dialog,
+        ParticipantId? recipient, IPlatformClock clock) : IContinuation
+    {
+        private IContinuation? child;
+        public OperationStep Resume(OperationContext context, OperationInput input)
+        {
+            if (input.Kind == OperationInputKind.Begin)
+            {
+                if (!lease.Active)
+                { return new(CommandStatus.Cancelled, Code: "scenario_binding_revoked"); }
+                if (request.Name == ScenarioMoney)
+                {
+                    var civ = ((CommandValue.Civilization)CommandDescriptor.Value(request.Arguments, "civilization")).Value;
+                    int amount = ((CommandValue.Integer)CommandDescriptor.Value(request.Arguments, "amount")).Value;
+                    int result = ScenarioActions.ChangeMoney(context.World, civ.Value, amount);
+                    var values = new OwnedList<NamedValue>([new("result", new CommandValue.Integer(result))]);
+                    if (result != 0)
+                    { context.Effect(ScenarioMoney, values); }
+                    return new(Result: values);
+                }
+                child = new AuthoredDialogOperation(dialog!, clock, null, recipient);
+            }
+            return child!.Resume(context, input);
+        }
+        public void Dispose() => child?.Dispose();
+    }
+}

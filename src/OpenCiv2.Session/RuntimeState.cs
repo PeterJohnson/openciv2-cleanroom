@@ -57,12 +57,14 @@ internal sealed class Lease(ClientIdentity identity)
 /// prevent double release.
 /// </remarks>
 internal sealed class CommandRecord(
-    CommandActor actor,
+    CommandActor? actor,
     CommandRequest request,
     CommandDefinition definition,
     CommandUpdate update)
 {
-    public CommandActor Actor { get; } = actor;
+    public CommandActor? PlayerActor { get; } = actor;
+    public CommandActor Actor => PlayerActor ?? throw new InvalidOperationException("Scenario command has no player actor");
+    public ScenarioLease? Scenario { get; init; }
     public CommandRequest Request { get; } = request;
     public CommandDefinition Definition { get; } = definition;
     public CommandUpdate Update = update;
@@ -106,6 +108,8 @@ internal sealed class RuntimeState(ProcessContext process, RuntimeId identity)
     public ulong NextCommand = 1, NextInteraction = 1;
     public SortedDictionary<ulong, Participant> Participants { get; } = new();
     public SortedDictionary<ulong, Lease> Leases { get; } = new();
+    public SortedDictionary<ulong, ScenarioLease> ScenarioLeases { get; } = new();
+    public bool ScenarioAuthorityUsed;
     public GameplayRandom? Gameplay;
     public PresentationRandom? Presentation;
     public SortedDictionary<string, CommandDefinition> Definitions { get; } = new(StringComparer.Ordinal);

@@ -881,8 +881,8 @@ Apply player filtering to query values, events, errors and retained output. Repo
 preparation that recalculates gameplay remains an explicit session operation;
 reading the resulting report is pure.
 
-Player scripts retain `IPlayerClient`. Introduce a separate scenario client in
-Contracts, provisionally `IScenarioClient`, implemented by Session. Its execution
+Player scripts retain `IPlayerClient`. Contracts now defines the separate
+`IScenarioClient`, with the initial host-issued implementation in Session. Its execution
 identity belongs to the scenario, with affected civilizations and decision
 recipients supplied separately; it does not impersonate a human seat. Both clients
 return owned values with revisions and stable entity identities. Near-global
@@ -903,7 +903,14 @@ filtered-map pages, full-session status, notice cursors, and explicitly prepared
 city/advisor report reads, plus production events/choices, command results and
 replies including bounded text replies.
 Player `ui.message` and `ui.choose` create bounded private dialogs through Session,
-with typed outcomes and host-side waiting. A scenario client remains unimplemented.
+with typed outcomes and host-side waiting. The initial scenario client exposes
+bounded owned world observations, the S02 treasury action and private authored
+dialogs under independent read/operation/recipient grants. Native scenario owners
+issue and revoke these leases explicitly. It shares the Session command lane and
+dialog outcomes without a player actor. Lua dispatch, event/task composition and
+durable authority/decision persistence remain unimplemented; activating this
+profile rejects continuation saves and suppresses autosaves before rotation.
+See [the current scenario client profile](scenario-client.md).
 `InteractionSpec` and the dialog models support private recipients and labelled choices. S02 has
 retained trigger/action execution and Session interaction adapters; these are
 foundations for the extension, not a Lua binding or complete scenario integration.

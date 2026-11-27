@@ -1,0 +1,91 @@
+# Host-issued scenario client
+
+Status: initial desktop M5 host capability. This document describes the implemented
+profile; Lua task dispatch, durable choices/grants, replay and hotseat are still
+open. Gameplay uses S02's existing actions. The capability, page and operation
+names are engine API design, not classic file or wire requirements.
+
+## Activation and lifetime
+
+`SinglePlayerGame.BindScenario(scriptSha256, apiVersion, grant)` explicitly enables
+authority for a ready native scenario owner between commands. It takes the
+scenario identity from the selected package, a lowercase SHA-256 script identity,
+and API version 1. No script is discovered, loaded or executed by this method;
+the trusted host must supply its verified identity. Session keeps its underlying
+lease factory internal so this initial activation always passes through the
+native owner and its persistence guards. No binding API is available on a player
+or scenario client.
+
+The identity includes runtime, session and a distinct controller ID. Its grant
+contains three independent capabilities: read scopes, operation names and exact
+participant/civilization recipients. Unknown or duplicate operations, unknown API
+versions and invalid/locality-mismatched recipients reject activation. Copying or
+changing a returned grant cannot change the private lease. Developer player
+bindings receive no scenario capability.
+
+Calls run on the existing serialized Session lane. World-lifetime pins held by
+the round scheduler do not prevent commands; executing steps and pending commands
+do. Issuance rejects active replay recording. Owner revocation, session teardown
+and world replacement invalidate clients. Seat changes do not transfer a recipient
+grant to the incoming civilization; they cancel unanswered prompts to that seat.
+
+## Owned observations
+
+`Units`, `Cities`, `Civilizations` and `Map` require their respective read flags.
+They include hidden world information, rather than a player's visibility-filtered
+projection. Each returns owned values with identity/revision and stable occupied
+entity tokens where applicable. Queries do not alter knowledge, caches or RNG.
+
+Pages use canonical slot/tile order, nonnegative offsets and limits from 1 to 32.
+An expected-revision mismatch returns a stale empty page. An offset beyond the
+end returns an empty page with the actual total. Map geometry is returned with
+its tile page. These are bounded initial observation fields, not every internal
+world field or arbitrary mutable access.
+
+## Commands and private decisions
+
+`Commands` lists only the lease's allowlisted operations. Submission allocates a
+correlation and validates the grant before arguments. It shares the same pending
+command/interaction exclusion as local player work. No player actor or affected
+civilization is inferred from the displayed seat.
+
+| Operation | Arguments | Behavior |
+| --- | --- | --- |
+| `scenario.change-money` | `civilization` (civilization), `amount` (signed integer) | Calls S02's existing treasury action, retaining its recipient rules, wrapping addition and clamp. Returns integer `result`; records an effect for an applied action. |
+| `scenario.dialog` | `recipient` (canonical decimal participant ID string), `spec` (PlayerDialog JSON) | Rechecks the exact recipient grant before publishing a private prompt. Uses existing authored-dialog limits, choices, optional text input and timeout/default semantics. |
+
+The issuer polls its own `Result`; other scenario leases cannot read it. Player
+clients cannot submit either operation. The recipient's frontend receives only
+the private prompt and its withdrawal, without scenario effects or terminal result.
+Other player bindings cannot see or answer it. Automation bindings cannot answer
+an authored scenario prompt. The scenario client itself has no reply API.
+
+The host owns the shared dialog clock and pumps `AdvanceOne`. Dialog results use
+`Accepted`, `Cancelled` or `TimedOut`, with `default_used` and optional semantic
+`choice`/`text`. An accepted reply or timeout withdraws the prompt immediately and
+settles once. Revoking its issuer does not discard that already accepted input.
+An unstarted revoked command is cancelled; an unanswered revoked prompt queues
+cancellation. Cancellation after an accepted input rejects.
+
+At most 64 command records are retained per lease. A further submission rejects
+with `scenario_command_budget`; the trusted owner can use `RetireCommand` after
+consuming results and draining recipient updates. Only terminal records can be
+retired. No unbounded scenario update queue is added.
+
+## Persistence boundary
+
+The current native capsule does not encode scenario task/grant/choice history.
+After activation, full continuation saves reject and native autosaves skip before
+directory changes, backup removal/rotation or writes. Revocation does not clear
+that historical guard. Native owners without activation retain their existing
+quiescent capsule behavior. The old local checkpoint profile also rejects capture
+after authority activation. Native replay remains unavailable.
+
+An explicit classic export is a recovery operation subject to classic data
+representability; it is not a resumed scenario task. Durable data, accepted-command
+reconciliation, script loading/dispatch, semantic event subscriptions, more owning
+mechanics and hotseat authority are subsequent M5 work.
+
+`S02.scenario-client-*` tests exercise this boundary through real native owners.
+They are implementation evidence, not independent original-game observations or
+qualification of a complete scripted scenario.

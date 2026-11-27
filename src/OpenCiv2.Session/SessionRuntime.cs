@@ -148,6 +148,9 @@ public sealed partial class SessionRuntime : IDisposable
             lease.Active = false;
         }
 
+        foreach (var grant in state.ScenarioLeases.Values)
+        { grant.Active = false; }
+        state.ScenarioLeases.Clear();
         state.Leases.Clear();
         state.Active = false;
         state.Disposed = true;
@@ -216,6 +219,9 @@ public sealed partial class SessionRuntime : IDisposable
             lease.Active = false;
         }
 
+        foreach (var grant in state.ScenarioLeases.Values)
+        { grant.Active = false; }
+        state.ScenarioLeases.Clear();
         state.Leases.Clear();
         state.Participants.Clear();
         state.Commands.Clear();
@@ -336,6 +342,8 @@ public sealed partial class SessionRuntime : IDisposable
     {
         CheckAlive();
         var replayView = state.SingleReplay?.CaptureView();
+        if (state.ScenarioLeases.Remove(controller.Value, out var scenario))
+        { RevokeScenario(state, scenario); return; }
         if (state.Leases.Remove(controller.Value, out var lease))
         {
             lease.Active = false;
@@ -349,6 +357,9 @@ public sealed partial class SessionRuntime : IDisposable
     /// </summary>
     private void RevokeParticipant(ParticipantId participant)
     {
+        foreach (var record in state.Commands.Values.Where(r => r.Scenario is not null
+            && r.Update.Interaction?.Recipient == participant).ToArray())
+        { QueueInput(state, record, new(OperationInputKind.Cancel)); }
         foreach (var id in state.Leases.Where(p => p.Value.Identity.Participant == participant).Select(p => p.Key)
             .ToArray())
         {

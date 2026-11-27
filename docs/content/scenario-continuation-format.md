@@ -14,7 +14,8 @@ world. The package supplies the starting world, gameplay bundle, event definitio
 and media resources. The host supplies installed classic rules, names, text and
 S01 presentation services. Archived native rule/text catalogs are retained but
 are not yet consumed by this owner. This profile does not establish standalone
-native-content startup or desktop package selection UI.
+native-content startup. Desktop package selection and localized briefings use
+[the registered briefing profile](scenario-briefing-profile.md).
 
 Fresh entry selects one declared scenario ID and requires a single-player scenario
 world without a saved classic event block. It runs F06 completion with native
@@ -41,8 +42,12 @@ failures retain their actual status. Current and backup autosave names map from
 
 Pending decisions/tasks, VM state, grants, RNG continuation and deterministic
 native scenario replay are not stored. Save during pending work and native replay
-recording currently reject. Durable private-choice resume, scenario authority,
-standalone content and desktop package UI remain required M5 work.
+recording currently reject. Activating the initial host-issued
+[scenario client](../scenario-client.md) rejects subsequent continuation saves,
+even after revocation, and skips autosaves before directory changes or backup
+rotation. This prevents a capsule from implying complete continuation while
+omitting authority/task history. Durable private-choice/task resume, scenario Lua
+binding and standalone content remain required M5 work.
 
 ## Binary envelope
 

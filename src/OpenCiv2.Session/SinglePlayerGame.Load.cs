@@ -139,7 +139,7 @@ public sealed partial class SinglePlayerGame
         try
         {
             var autosave = native is null ? SinglePlayerRules.Autosave(services.Bundle, ruleIdentity, services.Autosave)
-                : native.Autosave(services.Autosave, ruleIdentity, runtime.World);
+                : native.Autosave(services.Autosave, ruleIdentity, runtime);
             if (native is not null)
             { content = content with { Media = native.Events.WithClassicFallback(content.Media), PrepareScenarioText = static lines => lines }; }
             int human = runtime.World.Multiplayer.LocalHuman;

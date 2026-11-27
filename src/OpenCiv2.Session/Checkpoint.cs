@@ -72,6 +72,7 @@ public sealed partial class SessionRuntime
     {
         CheckpointRequire(
             current.Active && !current.Disposed && !current.Advancing && current.Activities == 0
+                && !current.ScenarioAuthorityUsed
                 && current.Participants.Count == 1
                 && current.Gameplay is not null
                 && current.Presentation is not null,
@@ -182,7 +183,7 @@ public sealed partial class SessionRuntime
                 && previous.Received.Count == 0,
             "Cannot replace queued destination work");
         CheckpointRequire(
-            previous.Commands.Values.All(r => r.Executor is null && r.ReplyTo is null && r.Actor.Source is null),
+            previous.Commands.Values.All(r => r.Executor is null && r.ReplyTo is null && r.PlayerActor?.Source is null),
             "Cannot replace remote destination work");
         CheckpointRequire(
             previous.Participants.Values.All(p => p.Connection is null),

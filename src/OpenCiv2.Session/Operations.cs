@@ -49,12 +49,16 @@ public sealed record OperationContext(
     ProcessContext Process,
     GameplayRandom Gameplay,
     PresentationRandom Presentation,
-    CommandActor Actor,
+    CommandActor? PlayerActor,
     CommandCorrelation Correlation,
     Action<string, OwnedList<NamedValue>> Effect,
     Action Publish,
     Action<CityTarget, int>? CityProductionCompleted = null,
-    Action<CivilizationSlot, string>? Notify = null);
+    Action<CivilizationSlot, string>? Notify = null)
+{
+    public CommandActor Actor { get => PlayerActor ?? throw new InvalidOperationException("Scenario operations have no player actor"); init => PlayerActor = value; }
+    public ScenarioIdentity? Scenario { get; init; }
+}
 /// <summary>
 /// Owns the explicit state needed to suspend and resume one admitted command.
 /// </summary>

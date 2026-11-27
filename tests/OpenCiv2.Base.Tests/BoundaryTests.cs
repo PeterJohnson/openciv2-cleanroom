@@ -13,7 +13,8 @@ public sealed class BoundaryTests
         Assembly contracts = typeof(CommandRequest).Assembly;
         foreach (Type exported in contracts.GetExportedTypes())
         {
-            Type type = exported == typeof(MapFact<>) ? typeof(MapFact<MapPresence>) : exported;
+            Type type = exported == typeof(MapFact<>) ? typeof(MapFact<MapPresence>)
+                : exported == typeof(ScenarioPage<>) ? typeof(ScenarioPage<ScenarioTile>) : exported;
             // Provider methods have explicit lifetimes; inspect observation storage here.
             if (type.IsInterface || type.IsEnum || typeof(Exception).IsAssignableFrom(type)) continue;
             foreach (PropertyInfo property in type.GetProperties(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly))
@@ -32,7 +33,7 @@ public sealed class BoundaryTests
         {
             Type definition = type.GetGenericTypeDefinition();
             return (definition == typeof(OwnedList<>) || definition == typeof(LiveRecords<>) || definition == typeof(Nullable<>) ||
-                definition == typeof(MapFact<>)) &&
+                definition == typeof(MapFact<>) || definition == typeof(ScenarioPage<>)) &&
                 type.GetGenericArguments().All(Immutable);
         }
         return type.Assembly == typeof(CommandRequest).Assembly ||
@@ -47,6 +48,17 @@ public sealed class BoundaryTests
             Assert.True(Immutable(method.ReturnType), $"Mutable player return: {method.Name}");
             foreach (var parameter in method.GetParameters())
                 Assert.True(Immutable(parameter.ParameterType), $"Mutable player argument: {method.Name}.{parameter.Name}");
+        }
+    }
+
+    [Fact]
+    public void Scenario_port_exposes_only_owned_contract_values()
+    {
+        foreach (var method in typeof(IScenarioClient).GetMethods())
+        {
+            Assert.True(Immutable(method.ReturnType), $"Mutable scenario return: {method.Name}");
+            foreach (var parameter in method.GetParameters())
+                Assert.True(Immutable(parameter.ParameterType), $"Mutable scenario argument: {method.Name}.{parameter.Name}");
         }
     }
 }

@@ -14,9 +14,9 @@ an isolated passing test do not close an integrated gate.
 
 | Gate | Required desktop result | Initial state / next evidence |
 | --- | --- | --- |
-| Scenario authority | Separately enabled host-issued scenario client, owned near-global observations, explicit mechanic operations, identity and grants; player scripts cannot acquire these capabilities | Player task and dialog infrastructure exists; scenario client and adversarial authority tests remain |
+| Scenario authority | Separately enabled host-issued scenario client, owned near-global observations, explicit mechanic operations, identity and grants; player scripts cannot acquire these capabilities | Host-issued client now joins the native owner with bounded hidden reads, S02 treasury effects and private prompts; Lua binding, event/task composition and durable authority remain |
 | Event composition | Classic and native event definitions feed the same S02 model; reactive and random-turn callers retain action order, wildcard state, reentry and late one-shot publication | Native owner setup and quiescent save/resume now bind definitions, runtime state and exact media sources; platform playback and full reactive caller qualification remain |
-| Private choices and effects | A real authored scenario observes hidden state, performs effects and suspends for a private branch; remaining effects resume once | Shared dialog routing exists; scenario decision owner, event stages, nesting/cursors/overflow and failure-after-effect tests remain |
+| Private choices and effects | A real authored scenario observes hidden state, performs effects and suspends for a private branch; remaining effects resume once | Scenario client now routes explicit recipient choices, accepted replies, timeouts and revocation through Session; authored Lua branches, event stages, nesting/cursors and failure-after-effect tests remain |
 | Scenario setup/content | Complete S01 setup, authored resources and final-alternative briefing association, safe candidate failure and ordinary saved event-state restoration | Classic and hybrid native desktop launch, briefing and quiescent continuation are integrated. Standalone catalogs, full media and durable pending tasks remain |
 | Standalone native content | Redistributable rules/names and every required runtime text family, provenance, semantic message/input/default registry, five-component locale selection, dynamic advice, credits and briefings | Format contracts and per-file inventory exist; full catalogs, executable consumers and original-file-free startup remain |
 | Editors/interchange | World/scenario/rules/asset operations, apply/cancel and classic exports; exported maps/scenarios/assets load in the original game | Audit S03/S04 operation foundations and join editors; obtain independent original-game interchange evidence, not cleanroom self-round-trips |
@@ -346,3 +346,41 @@ play. The driver waits for settled control coordinates before each click after
 an earlier run exposed a layout-timing miss during cancellation navigation.
 `m5-native-classic-regression.json` records nine passing classic scenario checks
 against the final binaries and reporting sources.
+
+
+## Host-issued scenario authority
+
+The initial `IScenarioClient` is separate from player/developer bindings. A native
+scenario owner explicitly issues a lease identified by scenario, script hash and
+API version. Read scope, operation names and participant/civilization recipients
+are independent grants. Owned unit/city/civilization/map pages include hidden
+world state without changing knowledge or RNG; requests cannot widen grants.
+
+Two operations use the existing Session lane: S02 treasury changes through
+`ScenarioActions`, and private authored dialogs through the shared typed-result
+continuation. They have no player actor. Player clients cannot submit these
+operations, other scenario clients cannot read their results, and only the
+explicit recipient's frontend can reply. Accepted replies settle once even when
+the issuer is revoked; reassignment withdraws unanswered prompts. Result retention
+is bounded and the trusted owner retires completed commands.
+
+This is the host capability boundary, not a Lua task implementation. Declared
+script loading, event dispatch, durable task/grant/choice state, replay and hotseat
+remain open. Activation rejects full continuation saves, even after revocation,
+and suppresses autosaves before any directory/backup/write operations. Existing
+native owners without this activation retain their save/resume profile. Explicit
+classic export remains a recovery path subject to classic representability.
+See [the current client contract](scenario-client.md).
+
+Validation: root, App and Desktop.Automation formatting/verification and Release
+builds pass with zero warnings/errors. The final foundation report
+`build/test-results/m5-scenario-authority-final.json` passes 2,162 groups;
+`m5-scenario-authority-identity.json` verifies 1,091 compiled inputs. Native
+regression passes 2,199 tests with two existing platform skips, including the
+expanded immutable-contract checks for the scenario port and generic pages.
+Coverage accounts for all groups across 257 families. The isolated normal-desktop
+run `m5-scenario-authority-desktop.json` passes ten native package/briefing/save/
+resume checks; its briefing and game screenshots were reviewed. The earlier
+wrong-executable invocation exited before setup and was rerun with the desktop
+host. These checks do not claim desktop Lua scenario execution or durable tasks.
+No Lua interpreter machinery changed; browser product delivery remains deferred.

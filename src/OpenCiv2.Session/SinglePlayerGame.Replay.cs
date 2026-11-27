@@ -17,7 +17,7 @@ public sealed partial class SinglePlayerGame
         Func<SinglePlayerReplayView>? captureView = null, bool compactAdvances = false)
     {
         CheckAlive();
-        if (nativeScenario is not null)
+        if (nativeScenario is not null || runtime.ScenarioAuthorityUsed)
         { throw new NotSupportedException("Native scenario replay requires its scenario initialization and operation profile"); }
         if (ownerWorkStarted)
         {

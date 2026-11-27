@@ -7825,6 +7825,32 @@
         "tools/dotnet/run_native_scenario_desktop.py"
       ],
       "sharedGroups": []
+    },
+    {
+      "id": "scenario-client",
+      "status": "partial",
+      "contract": "M5 scenario authority architecture; S02 treasury action; authored private-dialog contract",
+      "publicSurface": "IScenarioClient owned reads and explicit grants; SinglePlayerGame.BindScenario/Revoke; Session scenario command lane",
+      "review": "Real native owners, hidden observations without RNG draws, independent grants, no player impersonation or developer escalation, private recipient/frontend replies, timeout and accepted-reply revocation, seat reassignment, bounded results, and prevention of incomplete saves/autosaves. Lua dispatch, task/event composition, durable authority and decisions, replay and hotseat remain open.",
+      "sources": [
+        "src/OpenCiv2.Contracts/ScenarioClient.cs",
+        "src/OpenCiv2.Core/ScenarioActions.cs",
+        "src/OpenCiv2.Session/CommandRuntime.cs",
+        "src/OpenCiv2.Session/PlayerDialogOperation.cs",
+        "src/OpenCiv2.Session/ScenarioClient.cs",
+        "src/OpenCiv2.Session/SinglePlayerGame.NativeScenario.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.Base.Tests/BoundaryTests.cs",
+        "tests/OpenCiv2.FoundationCases/ScenarioClientCases.cs"
+      ],
+      "sharedGroups": [
+        "S02.scenario-client-admission-budget",
+        "S02.scenario-client-owner-persistence",
+        "S02.scenario-client-privacy",
+        "S02.scenario-client-reads",
+        "S02.scenario-client-revocation"
+      ]
     }
   ]
 }

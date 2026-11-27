@@ -31,6 +31,7 @@ public sealed partial class SessionRuntime
         state.Requests.Clear();
         state.Replies.Clear();
         state.World = world;
+        state.ScenarioAuthorityUsed = false;
         state.Process.Rules.SwapContents(rules);
         state.Process.TextParameters.Clear();
         state.Process.Fallback.Value = new();

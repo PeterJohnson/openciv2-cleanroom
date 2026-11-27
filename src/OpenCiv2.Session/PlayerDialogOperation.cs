@@ -29,14 +29,14 @@ public sealed partial class SessionRuntime
                 { _ = PlayerDialog.Parse(((CommandValue.Text)CommandDescriptor.Value(request.Arguments, "spec")).Value); }
                 catch (ArgumentException invalid) { return new(invalid.Message); }
                 return new();
-            }, request => new PlayerDialogOperation(PlayerDialog.Parse(((CommandValue.Text)CommandDescriptor.Value(request.Arguments, "spec")).Value),
+            }, request => new AuthoredDialogOperation(PlayerDialog.Parse(((CommandValue.Text)CommandDescriptor.Value(request.Arguments, "spec")).Value),
                 dialogClock ?? registeredClock, Allowed)));
         dialogClock = registeredClock;
     }
 
     private void CancelAuthoredDialogs(ControllerId controller)
     {
-        foreach (var record in state.Commands.Values.Where(r => r.Actor.Controller == controller
+        foreach (var record in state.Commands.Values.Where(r => r.PlayerActor?.Controller == controller
             && r.Request.Name == PlayerDialog.CommandName && !r.Update.Status.Terminal()))
         {
             if (record.Update.Interaction is not null)
@@ -52,20 +52,20 @@ public sealed partial class SessionRuntime
     }
 }
 
-internal sealed class PlayerDialogOperation(PlayerDialog dialog, IPlatformClock clock, Func<CommandActor, string?> admit) : IContinuation
+internal sealed class AuthoredDialogOperation(PlayerDialog dialog, IPlatformClock clock, Func<CommandActor, string?>? admit, ParticipantId? recipient = null) : IContinuation
 {
     public OperationStep Resume(OperationContext context, OperationInput input)
     {
         if (input.Kind == OperationInputKind.Begin)
         {
-            if (admit(context.Actor) is { } error)
+            if (admit is not null && admit(context.Actor) is { } error)
             {
                 return new(CommandStatus.Failed, Code: error);
             }
 
             var choices = Enumerable.Range(0, dialog.Options.Length).ToArray();
             int Index(string id) => Array.FindIndex(dialog.Options, o => o.Id == id);
-            return new(CommandStatus.AwaitingInteraction, Interaction: new(dialog.Prompt, context.Actor.Participant, null, new(choices),
+            return new(CommandStatus.AwaitingInteraction, Interaction: new(dialog.Prompt, recipient ?? context.Actor.Participant, null, new(choices),
                 dialog.TimeoutMs is { } duration ? checked(clock.Milliseconds + (ulong)duration) : null,
                 dialog.Default is { } selected ? Index(selected) : null)
             {
