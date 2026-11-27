@@ -1966,6 +1966,18 @@ Scenario owner/setup integration, map-aware admission, platform playback and
 durable native source/media restoration remain separate M5 joins; a fresh source
 does not rebind the runtime events in an imported save.
 
+`Session/ScenarioPlayerSetup.Select` owns the S01 single-player phase after a
+complete F06 load. It requires an inactive candidate so old player leases cannot
+survive human selection. It resets the specified live options, prepares the
+associated/generic briefing with F04 dates and eligible sprite, offers every
+alive civilization 1–7, and applies human/resume fields before the separate
+difficulty/gender/name retry loop. Accepted effects survive a reload result or
+later failure; both title columns reset from installed government defaults.
+Its explicit input domain is nominal difficulty/gender and names of at most 23
+Unicode characters without NUL. The host still owns file selection/reload,
+native briefing identity mapping, candidate installation and desktop prompts;
+this phase is not the full S01 entry owner or hotseat setup.
+
 `ScenarioTriggers` owns ordinary S02 matching for Turn, TurnInterval, RandomTurn,
 ScenarioLoaded, UnitKilled, CityTaken and ReceivedTechnology. It preserves live
 traversal, persistent wildcard binding and polling, and invokes the real retained

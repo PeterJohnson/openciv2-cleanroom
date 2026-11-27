@@ -117,3 +117,30 @@ Root formatting/verification and Release build pass with zero warnings/errors.
 `m5-native-media-tests.log` passes 2,164 tests with two existing skips. Coverage
 accounts for all groups across 247 families. This boundary changes no Lua runtime
 code; browser product delivery remains deferred.
+
+## Single-player scenario setup phase
+
+`ScenarioPlayerSetup.Select` implements S01 §§3–4 after the complete F06 load.
+The candidate must be inactive before changing the human identity. It applies
+remembered options with CheatMode cleared, retains other event effects, prepares
+the final selected file's briefing path, dates and eligible active-unit sprite,
+and offers every alive civilization 1–7. It preserves the previous human in both
+resume fields, selects the new human, then runs the difficulty/gender/name loop.
+Gender or name cancellation retries difficulty; briefing, civilization or
+difficulty cancellation requests file selection without rolling back accepted
+effects. Both title columns reset from installed government defaults. Accepted
+names use the existing live/custom-name model, with a 23-character limit.
+
+Five added groups cover those effects, calendar/sprite conditions, retry boundaries,
+input admission and actual retained F06 events/cleanup followed by S01 setup.
+The input domain explicitly admits nominal difficulty/gender replies. This is
+the after-load phase, not a completed scenario launch: outer file reloads, native
+briefing identity binding, owner reconstruction, desktop prompts and integrated
+play remain open, as do hotseat/network entry and complete native continuation.
+
+Root formatting/verification and Release build pass with zero warnings/errors.
+`build/test-results/m5-scenario-setup-final.json` passes all 2,133 foundation
+groups; `m5-scenario-setup-identity.json` verifies 1,072 compiled inputs. The native
+run in `m5-scenario-setup-tests.log` passes 2,169 tests with two existing skips.
+Coverage accounts for all groups across 248 families. No Lua runtime code changes
+in this boundary; browser product delivery remains deferred.

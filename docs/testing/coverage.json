@@ -7638,6 +7638,26 @@
         "S02.native-install-admission",
         "S02.native-media-bindings"
       ]
+    },
+    {
+      "id": "scenario-player-setup",
+      "status": "partial",
+      "contract": "S01 sections 3\u20134; F06 complete load boundary; F04 calendar; F03/P04 live name and title resolution",
+      "publicSurface": "ScenarioPlayerSetup.Select; ScenarioPlayerSetupServices; semantic briefing and civilization choices",
+      "review": "After a completed F06 load, an inactive candidate applies remembered options with CheatMode cleared, presents associated or generic briefing, offers all alive nonbarbarian civilizations, selects the human/resume fields, and performs difficulty/gender/leader retries. Nominal difficulty/gender input and 23-character names are enforced explicitly. Both title columns reset from installed defaults. Tests cover briefing calendar and sprite eligibility, exact retry boundaries and accepted effects on cancellation/failure, and actual retained F06 events/cleanup followed by setup. Outer file-reload orchestration, native briefing identity binding, complete owner/desktop installation and hotseat/network setup remain open.",
+      "sources": [
+        "src/OpenCiv2.Session/ScenarioPlayerSetup.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.FoundationCases/ScenarioPlayerSetupCases.cs"
+      ],
+      "sharedGroups": [
+        "S01.setup-admission",
+        "S01.setup-after-retained-load",
+        "S01.setup-briefing",
+        "S01.setup-retries",
+        "S01.setup-selection"
+      ]
     }
   ]
 }
