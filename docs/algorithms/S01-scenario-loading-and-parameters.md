@@ -228,10 +228,15 @@ Each of the three entry routines below performs this ordered phase:
 The briefing does not force selection of the objective civilization or require
 that it be alive. Out-of-range sprite/record reads require backing or a stop.
 
-The classic SCENARIO and SCENARIOLOADED substitution slots are STRING0 = scenario
-name, NUMBER0 = technology paradigm, STRING1 = formatted start date, and STRING2
-= formatted end date. These are file-content bindings, independent of native
-dialog layout. They are corroborated by the original installation's
+All three scenario-entry routines use the same classic SCENARIO and
+SCENARIOLOADED substitution slots: STRING0 = scenario name, NUMBER0 = the raw
+technology-paradigm integer (10 means normal cost; stock text supplies `/10`),
+STRING1 = the current turn converted through F04 and then date-formatted, and
+STRING2 = the formatted end date from step 4 (format 2000 directly when maximum
+turns is zero; otherwise convert maximum turns through F04 before formatting).
+The caller fills these before attempting the custom SCENARIO section; the
+SCENARIOLOADED fallback reuses those arguments unchanged. These are file-content
+bindings, independent of native dialog layout. The slots are corroborated by the original installation's
 `Game.txt` SCENARIOLOADED section (lines 4842–4847) and the ROME/WWII SCENARIO
 headers (lines 1–4), inspected as text data on 2026-11-27. The inspected
 `Game.txt` SHA-256 is
