@@ -2213,3 +2213,16 @@ matching world without mechanic callbacks or shared arrays. Applying twice to
 different targets produces independent workspace state. The owning native-save
 format still must bind entities/map, process/rules, RNG, events, commands and turn
 continuations and install a complete candidate atomically.
+
+
+`Formats/NativeEntityCodec` retains all unit/city backing and scan bounds under
+[OC2ENT01](content/native-entities-format.md), including unoccupied and unscanned
+payload. It preserves tokens without renewal, full coordinates, separate carrier
+and destination fields, nullable slots, independent specialists and UTF-16 city
+names. `NativeEntities.Apply` performs only value copies and scan installation.
+`Formats/NativeMapCodec` uses [OC2MAP01](content/native-map-format.md) for geometry,
+allocation state, logical tiles, player remembered layers, nullable coarse grids,
+region summaries and independent barbarian backing. `MapStorage.Capture` returns
+owned immutable storage; `Restore` validates and stages before swapping, preserving
+the destination process fallback binding and invalidating old spatial identities.
+These components require enclosing world/process/authority binding before play.

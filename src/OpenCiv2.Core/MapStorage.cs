@@ -9,6 +9,12 @@ public readonly record struct TileSyncControls(int MultiplayerMode, bool Client,
 public enum TileSyncRoute { ClientBatch, RequestHost, Broadcast }
 public readonly record struct TileSyncEffect(TileSyncRoute Route, TileChange Change);
 
+/// <summary>Owned W01 storage, including absent coarse cells and shape retained after release.
+/// The process fallback tile is separate. Nested lists and region values are immutable.</summary>
+public sealed record MapStorageState(Geometry? Geometry, bool Allocated, ushort PatternSeed, ushort StoredTopology,
+    OwnedList<Tile> Tiles, OwnedList<OwnedList<MapFeatures>> Remembered, OwnedList<OwnedList<byte?>> Coarse,
+    OwnedList<RegionSummary> Regions, OwnedList<MapFeatures> RememberedBarbarian);
+
 /// <summary>W01 owned spatial layers. Borrowed spans/references are for synchronous engine operations, never public
 /// client observations.</summary>
 public sealed class MapStorage
@@ -40,6 +46,62 @@ public sealed class MapStorage
     }
     public MapFeatures[] RememberedBarbarian { get; set; } = [];
     public Span<Tile> Tiles => tiles ?? throw new InvalidOperationException("Tile storage is unavailable");
+
+    public MapStorageState Capture() => new(shape, Allocated, PatternSeed, StoredTopology,
+        new(Allocated ? tiles! : []),
+        new(Allocated ? remembered.Skip(1).Select(layer => new OwnedList<MapFeatures>(layer!)) : []),
+        new(Allocated ? coarse.Select(layer => new OwnedList<byte?>(layer!)) : []),
+        new(regions), new(RememberedBarbarian));
+
+    public static void ValidateState(MapStorageState saved)
+    {
+        ArgumentNullException.ThrowIfNull(saved);
+        if (saved.Tiles is null || saved.Remembered is null || saved.Coarse is null || saved.Regions is null
+            || saved.RememberedBarbarian is null || saved.Regions.Count != MapLimits.Regions
+            || saved.Regions.Any(region => region is null))
+        { throw new ArgumentException("Incomplete spatial state"); }
+        if (!saved.Allocated)
+        {
+            if (saved.Tiles.Count != 0 || saved.Remembered.Count != 0 || saved.Coarse.Count != 0)
+            { throw new ArgumentException("Released spatial state cannot retain allocated layers"); }
+            return;
+        }
+        if (saved.Geometry is not { } geometry || saved.Tiles.Count != geometry.Area
+            || saved.Remembered.Count != 7 || saved.Remembered.Any(layer => layer is null || layer.Count != geometry.Area)
+            || saved.Coarse.Count != 4 || saved.Coarse.Any(layer => layer is null || layer.Count != geometry.CoarseWidth * geometry.CoarseHeight))
+        { throw new ArgumentException("Spatial layers do not match their geometry"); }
+    }
+
+    /// <summary>Stages allocation and copies before swapping storage. Invalid input leaves the
+    /// target untouched; old spatial views are invalidated only by a successful installation.</summary>
+    public void Restore(MapStorageState saved)
+    {
+        ValidateState(saved);
+        var staged = new MapStorage(fallback) { PatternSeed = saved.PatternSeed, StoredTopology = saved.StoredTopology };
+        staged.shape = saved.Geometry;
+        if (saved.Allocated)
+        {
+            staged.Allocate(saved.Geometry!);
+            for (int i = 0; i < saved.Tiles.Count; ++i)
+            { staged.Tiles[i] = saved.Tiles[i]; }
+            for (int c = 1; c < 8; ++c)
+            {
+                var layer = staged.RememberedLayer(c);
+                for (int i = 0; i < layer.Length; ++i)
+                { layer[i] = saved.Remembered[c - 1][i]; }
+            }
+            for (int grid = 0; grid < 4; ++grid)
+            {
+                var layer = staged.CoarseGrid(grid);
+                for (int i = 0; i < layer.Length; ++i)
+                { layer[i] = saved.Coarse[grid][i]; }
+            }
+        }
+        for (int i = 0; i < regions.Length; ++i)
+        { staged.regions[i] = saved.Regions[i]; }
+        staged.RememberedBarbarian = saved.RememberedBarbarian.ToArray();
+        SwapStorage(staged);
+    }
 
     public void Allocate(Geometry geometry)
     {

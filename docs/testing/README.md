@@ -2243,3 +2243,13 @@ preservation of fields outside its declared scope. The U03 integration case runs
 actual pathfinding, restores its nonempty costs/queue and then changes terrain
 costs: an unchanged goal reuses the retained flood; a changed goal recomputes it.
 This is a component continuation test, not a complete world or owner save/load.
+
+
+`NativeMapEntityCases` checks exact native entity backing above/below scan bounds,
+null/empty/Unicode/surrogate names, token preservation, wide coordinates and
+independent carrier/destination and specialist fields. It exercises spatial
+allocation/release, remembered terrain, nullable coarse cells, region bit 63,
+fallback binding, independent repeated installation and malformed inputs. The
+combined case installs map, entity and retained-workspace components before
+resuming actual U03 cache reuse; it does not recreate globals, civilizations,
+process rules/RNG or a complete session owner.

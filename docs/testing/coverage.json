@@ -7975,6 +7975,27 @@
         "F02.native-workspace-owned-roundtrip",
         "U03.native-workspace-path-continuation"
       ]
+    },
+    {
+      "id": "native-map-entities",
+      "status": "partial",
+      "contract": "F02/U01 full entity backing, independent scan/token state; W01 spatial layers and retained geometry; native-entities-format and native-map-format v1",
+      "publicSurface": "NativeEntityCodec.Encode/Decode; NativeEntities.Apply; NativeMapCodec.Encode/Decode; MapStorage.Capture/ValidateState/Restore",
+      "review": "Native entity records retain full backing, exact tokens, wide coordinates, independent destination/carrier fields, optional references and UTF-16 names without F06 narrowing or lifetime renewal. Spatial snapshots retain released shape, raw tiles, remembered and nullable coarse layers, independent barbarian backing and regions. Tests cover independent repeated installation, structural corruption, invalid typed snapshots without replacement, maximum geometry and combined map/entity/workspace continuation through actual U03. Globals/civilizations, process/rules/RNG, events, commands and atomic owner integration remain separate.",
+      "sources": [
+        "src/OpenCiv2.Core/MapStorage.cs",
+        "src/OpenCiv2.Formats/NativeEntityCodec.cs",
+        "src/OpenCiv2.Formats/NativeMapCodec.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.FoundationCases/NativeMapEntityCases.cs"
+      ],
+      "sharedGroups": [
+        "F02.native-entity-admission",
+        "F02.native-entity-backing",
+        "W01.native-map-admission-continuation",
+        "W01.native-map-layers"
+      ]
     }
   ]
 }

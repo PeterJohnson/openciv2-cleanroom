@@ -553,3 +553,28 @@ compiled inputs; coverage accounts for 263 families. The actual U03 cache
 continuation and codec admission/ownership groups pass. Logs and receipts use
 `build/test-results/m5-workspaces-`. Lua automation and desktop UI behavior are
 unchanged; earlier browser/UI evidence retains its recorded scope.
+
+
+## Native entities and spatial storage
+
+`OC2ENT01` retains complete logical unit/city backing and scan bounds. Native
+records preserve existing tokens, 32-bit coordinates, independent carrier and
+destination fields, optional slot references, specialist fields and exact UTF-16
+names. No F06 narrowing, classic name conversion or load-time lifetime renewal
+occurs. `OC2MAP01` retains geometry/allocation state, raw logical tiles, remembered
+terrain, nullable coarse grids, regional summaries and barbarian backing.
+Map installation stages all allocations before replacing storage and keeps the
+receiving process's fallback binding. Both formats are compiled identity inputs.
+
+This closes entity/spatial component persistence, not full owner continuation.
+Civilizations/globals and other world records, mutable process/rules, RNG, events,
+pending commands/tasks and atomic candidate installation remain required. The
+combined component test resumes actual pathfinding with its saved cache; it is
+not complete native save/load evidence. Scripted-save guards remain active.
+
+Validation: root and Desktop.Automation Release builds pass with zero warnings
+and errors. Native regression passes 2,216 tests with two existing platform skips;
+all 2,179 foundation groups pass, with 1,105 verified compiled inputs. Coverage
+accounts for 264 families. Root and optional-solution formatting verification
+pass. Logs and receipts use `build/test-results/m5-map-entities-`. No Lua runtime
+or desktop presentation behavior changes in this component boundary.
