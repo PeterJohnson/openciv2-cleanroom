@@ -12,7 +12,7 @@ No milestone exit gate is satisfied merely by defining types or passing leaf tes
 | M4a-01 definitions/binding | Complete classic behavior data, strict versioned loading and ID binding, ordered evaluator, rejection values and provenance; generated/loaded binding; exact-source custom save capsules with installed-rule checks, autosave rotation and replay identity; explicit hook source descriptors/provider identity and ordinary owner continuations | Desktop hook selection/replay and failure qualification are verified; final workload/resource qualification remains |
 | M4a-02 requirements | C06 location/dependency/plant policies feed production menus, commands, A02 and transfer repair; W04 bound player/menu, direct/queued completion and AI reads; configured terrain/building rejection messages and separate classic notices; custom generated owner turns/save/load/replay and native UI checks | Data-only caller scope qualified; hook variants remain part of M4a-04 |
 | M4a-03 modifiers | C03/C04 content, C08 Barracks upkeep and U02 naval movement consume ordered bound operands; custom arithmetic, live facts, failure prefixes, AI consumers, loaded owner rounds/save/load/replay and native upkeep display are verified | Data-only modifier scope qualified; hook variants and workload measurements remain in M4a-04 |
-| M4a-04 pure Lua | Primitive runtime isolation/resource checks and profile-2 allocation guards; explicit provider binding reaches W04/C03/C04 and actual generated/loaded owners with exact save/replay and source/provider mismatch rejection | Final resource-model selection and measured baseline/data/Lua game workloads with selected resource budgets |
+| M4a-04 pure Lua | Primitive runtime isolation/resource checks and profile-2 allocation guards; explicit provider binding reaches W04/C03/C04 and actual generated/loaded owners with exact save/replay and source/provider mismatch rejection; equivalent classic/data/Lua native game measurements and collision-read stress evidence | Final resource-model/budget selection and milestone completion audit |
 
 The content API is documented in [rule-behaviors-format](content/rule-behaviors-format.md).
 Desktop selection captures custom definitions and explicit hook providers; final qualification remains open. No custom
@@ -586,3 +586,85 @@ turns, AI and repeated UI queries with allocation and invocation counts, includi
 cold setup. Include adversarial repeated collision reads as well as the insertion
 probe before choosing final execution budgets and the supported resource model.
 Primitive guards and timings alone do not close M4a.
+
+## Ordinary-game workload measurements
+
+`tests/OpenCiv2.RuleHookWorkloads` uses production F05/W02 generation, F06 loading,
+native classic text/storage, desktop presentation services, scoped observations,
+and F04 command/AI continuations. It authors 7- and 49-city ordinary saves on the
+same generated medium map, with seven civilizations, size-eight developed cities,
+Warrior garrisons, Engineers and mixed technology knowledge. This is an authored
+integration workload, not an original-game capture. The native installation supplies
+only RULES, LABELS, CITY and GAME text; CITYPREF is optional and absent here.
+No original executable or reconstruction code is an input.
+
+The baseline is the **current built-in typed classic evaluator**, not a historical
+inline implementation. Data mode loads equivalent complete classic expressions;
+Lua mode replaces all 17 admitted sites with equivalent Boolean/numeric functions.
+The runtime/provider are unchanged. A counting wrapper adds dictionary increments
+to measured Lua costs. No rule arithmetic or AI algorithm is replaced by the harness.
+
+`build/test-results/m4a-rule-workloads.json` records five interleaved fresh processes
+per mode and fixture (30 runs), four full rounds per run, cold loading/initialization,
+one cold UI sweep and 100 repeated sweeps. It binds 915 distinct source/reporting
+inputs, invoked artifacts, selected text hashes, authored rule text and fixture hashes.
+Receipt SHA-256 is `4dd88fb3c29a75d185be2f7fd4afd92680136c320c4a3a321965e4485497262d`.
+Every trial/mode has identical exact initial query choices, per-round classic-save
+hashes and final RNG checkpoint hash for its fixture. Repeated observations also
+preserve the pre-query classic save and RNG checkpoint. These checks complement
+the retained-state/replay cases; classic saves alone do not encode every live cache.
+
+Measured medians on this Linux host (milliseconds):
+
+| Cities | Stage | Classic | Data | Lua |
+| ---: | --- | ---: | ---: | ---: |
+| 7 | Cold load | 498.480 | 481.751 | 531.984 |
+| 7 | First UI sweep | 10.671 | 10.299 | 21.952 |
+| 7 | Repeated UI sweep | 0.023 | 0.027 | 0.248 |
+| 7 | First full round | 101.118 | 100.472 | 104.467 |
+| 7 | Later full round | 10.319 | 10.428 | 13.077 |
+| 7 | Later round AI continuations | 9.747 | 9.849 | 12.064 |
+| 49 | Cold load | 475.034 | 506.376 | 540.137 |
+| 49 | First UI sweep | 10.992 | 10.739 | 23.768 |
+| 49 | Repeated UI sweep | 0.132 | 0.128 | 1.779 |
+| 49 | First full round | 168.500 | 167.405 | 200.876 |
+| 49 | Later full round | 37.779 | 38.670 | 64.718 |
+| 49 | Later round AI continuations | 34.158 | 35.041 | 57.147 |
+
+Later-round rows pool rounds 1–3 across the five processes; the first round is
+separate because it includes additional cold/JIT work. UI sweeps observe the
+single-player state and every owned unit's terrain-work and city's production
+choices; they do not render frames. AI timing, allocations and hook counts cover
+continuations whose starting turn owner is an AI civilization, including their
+gameplay children; they do not isolate policy functions. All allocation values
+are managed bytes allocated on the simulation thread, not peak heap or RSS.
+
+The 49-city repeated sweep invokes 119 hooks and allocates 1,822,840 bytes, versus
+136,470/136,463 for classic/data. Later Lua rounds invoke 1,466–1,470 hooks,
+including 1,251–1,255 during measured AI continuations. Their median allocation is
+23,042,896 bytes (AI 19,469,400), versus classic/data 2,215,936 (AI 1,702,648).
+The 7-city sweep invokes 17 hooks and allocates 261,984 bytes; later rounds invoke
+207–210 hooks, with 178–181 in AI continuations. The 49-city fixture reaches 16
+sites; neither fixture reaches naval nuclear movement, and the 7-city fixture
+does not reach the farmland gate. Their separate correctness cases remain necessary.
+These workload samples establish neither maximum-world latency nor an upper bound
+for every admitted script.
+
+The additional `m4a-hook-collision-read.json` receipt interleaves five ordinary and
+five 128 MiB managed-heap-limited processes. Repeated reads of both ends of a
+250-key collision chain fail deterministically at `instruction_budget`, with
+ordinary/limited medians 4.811/4.871 ms and 52,406 allocated bytes per call.
+Ordinary repeated numeric calls measure 18.851 µs/13,944 bytes; the limited process
+measures 18.064 µs/13,944 bytes. Whole primitive batches take 168.406/179.852 ms.
+This remains a primitive subprocess comparison, not a production IPC adapter or
+total-process memory guarantee. It exposes more CPU work than insertion alone.
+
+Root, Lua and desktop automation formatting/verification and Release builds pass.
+Native gameplay xUnit passes 2,153 tests with the two existing skips; Lua xUnit
+passes all 32 groups. `m4a-workloads-native-lua.json` and
+`m4a-workloads-browser-lua.json` bind 1,084/1,086 compiled inputs and pass all 32
+shared groups, including the collision-read regression, with identical complete
+production-task outcomes. Eight identity tests, three coverage-validator tests,
+Python compilation and current ownership checks pass. Browser product and other
+platform qualification remain deferred. Final resource-model/budget selection and
+the requirement-by-requirement milestone audit remain open.

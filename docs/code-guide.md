@@ -2031,7 +2031,13 @@ creation and table writes before pinned runtime instructions execute; the numeri
 profile 2 caps positive integral table indices to prevent exponential array growth. `AutomationCases/RuleHookCases` supplies shared
 native/WASM isolation and resource cases; `RuleHookPilot` and
 `tools/dotnet/measure_rule_hooks.py` compare primitive runtime calls in ordinary
-and managed-heap-limited processes. `RuleHookBindings` installs executable programs
+and managed-heap-limited processes. `tests/OpenCiv2.RuleHookWorkloads` composes native
+setup/load, presentation, observation and turn services with retained owner access
+for measurements. It links the unchanged desktop bootstrap/storage/media sources;
+`tools/dotnet/measure_rule_workloads.py` authors equivalent data/Lua definitions and
+binds interleaved full-game measurements to source, artifact and fixture identities.
+It times no rendering and replaces no mechanics or AI policies.
+`RuleHookBindings` installs executable programs
 separately from published snapshots and replaces reached named data operands.
 `SinglePlayerRules` receives the optional compiler from generated/loaded services;
 game-rule identity format 2 pins resolved hook declarations and provider identity,

@@ -17,4 +17,5 @@
   <Project Path="../tests/OpenCiv2.MapProbe/OpenCiv2.MapProbe.csproj" />
   <Project Path="../src/OpenCiv2.Automation/OpenCiv2.Automation.csproj" />
   <Project Path="../src/OpenCiv2.Desktop.Automation/OpenCiv2.Desktop.Automation.csproj" />
+  <Project Path="../tests/OpenCiv2.RuleHookWorkloads/OpenCiv2.RuleHookWorkloads.csproj" />
 </Solution>

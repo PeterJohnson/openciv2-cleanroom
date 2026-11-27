@@ -181,6 +181,10 @@ public static partial class AutomationSuite
         Check(Hook("local t={}; t[-1e100]=1; t[256.5]=2; return t[-1e100]+t[256.5]").Invoke(HookInputs()).Value == 3);
         HookFault(() => Hook("local t={}; for i=1,300 do t[1+i*(2^-20+2^-52)]=i end return 1")
             .Invoke(HookInputs()), "table_write_budget");
+        // Repeated reads of the oldest/newest colliding keys consume instructions
+        // even when the script performs no further writes or allocations.
+        HookFault(() => Hook("local t={}; local d=2^-20+2^-52; for i=1,250 do t[1+i*d]=i end " +
+            "local a,b; while true do a=t[1+d]; b=t[1+250*d] end").Invoke(HookInputs()), "instruction_budget");
         Check(Hook("return 1").Invoke(HookInputs()).Value == 1);
     }
 }

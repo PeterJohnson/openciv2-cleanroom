@@ -680,6 +680,25 @@ python3 tools/dotnet/compare_automation.py build/test-results/lua-native.json bu
 The browser command uses the Node/Playwright environment above. See the
 [Lua contract](automation.md) for budgets, permissions and lifetime rules.
 
+The optional desktop automation solution also builds the native ordinary-game
+rule workload harness. It snapshots only selected classic text files (CITYPREF is
+optional), authors 7- and 49-city saves from the production generated game, and
+interleaves fresh classic/data/Lua processes. The report requires identical query
+choices, round saves and final RNG state, and records compiled inputs, allocations,
+per-site invocation counts and AI continuation timing. This measures game services
+and UI observations, not frame rendering or an original-game comparison:
+
+```sh
+python3 tools/dotnet/measure_rule_workloads.py \
+  --assembly tests/OpenCiv2.RuleHookWorkloads/bin/Release/net11.0/OpenCiv2.RuleHookWorkloads.dll \
+  --content /path/to/classic-text-content --report build/test-results/rule-workloads.json
+```
+
+The default is five trials per mode and four rounds per trial. `--trials` and
+`--rounds` can shorten diagnostic runs; a shortened run is not the recorded
+qualification sample. The Lua fixture binds all 17 currently admitted sites to
+equivalent classic expressions; counts explicitly show which sites are reached.
+
 The optional desktop launcher uses the existing Avalonia host and an explicit
 script path. Build it separately from the normal desktop solution.
 

@@ -102,6 +102,8 @@ def expected_inputs(root, name):
     paths += sorted(p for p in (directory / "wwwroot").rglob("*") if p.is_file())
     if name == "OpenCiv2.Platform.Native":
         paths += [root / "native/audio/oc2_audio.c", root / "tools/dotnet/build_audio.py"]
+    if name == "OpenCiv2.RuleHookWorkloads":
+        paths += [root / "src/OpenCiv2.Desktop" / p for p in ("GeneratedGame.cs", "DesktopGameStorage.cs", "ClassicGameMedia.cs")]
     if name == "OpenCiv2.MapBrowser":
         paths += sorted((root / "src/OpenCiv2.Browser").glob("*.cs"))
         paths += [root / "src/OpenCiv2.Browser/wwwroot/index.html"]

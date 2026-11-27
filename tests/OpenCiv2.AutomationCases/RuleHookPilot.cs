@@ -34,7 +34,9 @@ public static class RuleHookPilot
         {
             ("nested-table-budget", "local t={}; while true do t={t,t,t,t} end", "table_budget"),
             ("closure-table-budget", "local t={}; local n=0; while true do n=n+1; t[n]=function() return n end end", "closure_budget"),
-            ("caught-error-budget", "while true do pcall(function() error('bounded') end) end", "call_budget")
+            ("caught-error-budget", "while true do pcall(function() error('bounded') end) end", "call_budget"),
+            ("collision-read-budget", "local t={}; local d=2^-20+2^-52; for i=1,250 do t[1+i*d]=i end " +
+                "local a,b; while true do a=t[1+d]; b=t[1+250*d] end", "instruction_budget")
         })
         {
             var adversary = new LuaRuleHook(signature, "return {run=function(ctx) " + body + " end}");
