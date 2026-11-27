@@ -43,50 +43,18 @@ public static class BuildingAvailability
         }
 
         bool Has(int building) => BuildingQueries.HasBuilding(world, slot, building);
-        bool Effect(int wonder) => BuildingQueries.HasWonder(world, rules, owner, wonder);
         if (Has(item))
         {
             return false;
         }
 
-        var flags = world.Entities.Cities.At(slot).Flags;
-        if (item is BuildingIds.Harbor or BuildingIds.OffshorePlatform && !flags.Coastal)
+        var behavior = rules.Behaviors.Buildings[item];
+        var context = new RuleBehaviorContext(world, rules, owner, slot);
+        if (!RuleBehaviorEvaluation.Evaluate(behavior.Location, context)
+            || !RuleBehaviorEvaluation.Evaluate(behavior.Dependencies, context)
+            || !RuleBehaviorEvaluation.Evaluate(behavior.Plant, context))
         {
             return false;
-        }
-
-        if (item is BuildingIds.PortFacility or BuildingIds.CoastalFortress && (!flags.Coastal || !flags.OceanAccess))
-        {
-            return false;
-        }
-
-        switch (item)
-        {
-            case BuildingIds.Granary when Effect(WonderIds.Pyramids):
-            case BuildingIds.Cathedral when Effect(WonderIds.Michelangelo):
-            case BuildingIds.Courthouse when Has(BuildingIds.Palace):
-            case BuildingIds.Bank when !Has(BuildingIds.Marketplace) || !Knows(BuildingIds.Marketplace):
-            case BuildingIds.StockExchange when !Has(BuildingIds.Bank) || !Knows(BuildingIds.Bank):
-            case BuildingIds.University when !Has(BuildingIds.Library) || !Knows(BuildingIds.Library):
-            case BuildingIds.ResearchLab when Effect(WonderIds.Seti) || !Has(BuildingIds.University) || !Knows(BuildingIds.University):
-            case BuildingIds.SewerSystem when !Has(BuildingIds.Aqueduct):
-            case BuildingIds.PoliceStation when Effect(WonderIds.WomensSuffrage):
-            case BuildingIds.ManufacturingPlant when !Has(BuildingIds.Factory) || !Knows(BuildingIds.Factory):
-            case BuildingIds.HydroPlant when !flags.HydroPossible:
-                return false;
-        }
-        if (item is BuildingIds.PowerPlant or BuildingIds.HydroPlant or BuildingIds.NuclearPlant or BuildingIds.SolarPlant)
-        {
-            if (!Has(BuildingIds.Factory) && !Has(BuildingIds.ManufacturingPlant))
-            {
-                return false;
-            }
-
-            if (item != BuildingIds.SolarPlant && (Effect(WonderIds.HooverDam) || Has(BuildingIds.HydroPlant)
-                || item != BuildingIds.HydroPlant && Has(BuildingIds.NuclearPlant) || Has(BuildingIds.SolarPlant)))
-            {
-                return false;
-            }
         }
         if (item is >= BuildingIds.Structural and <= BuildingIds.Module)
         {

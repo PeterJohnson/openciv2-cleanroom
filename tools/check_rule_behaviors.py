@@ -6,9 +6,11 @@ from check_gameplay import (SchemaSet, check_document, contained, digest, headin
                            leaf_paths, pointer_value, read_json)
 from check_content_schemas import ROOT
 import json
+from generate_rule_behaviors import check as check_generated
 
 
 def check(root=ROOT):
+    check_generated(root)
     schemas = SchemaSet(root / 'docs/content/schemas')
     ledger = read_json(root / 'docs/content/rule-behavior-defaults.json')
     check_document(ledger, schemas, 'openciv2-rule-behavior-defaults/1')

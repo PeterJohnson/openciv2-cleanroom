@@ -10,7 +10,7 @@ No milestone exit gate is satisfied merely by defining types or passing leaf tes
 | Slice | Current evidence | Required work still open |
 | --- | --- | --- |
 | M4a-01 definitions/binding | Complete classic behavior data, strict versioned loading and ID binding, ordered evaluator, rejection values and provenance; generated/loaded binding; exact-source custom save capsules with installed-rule checks, autosave rotation and replay identity; desktop selection UI and captured replay sources | Explicit hook descriptors/provider identity and full continuation qualification with migrated mechanics/hooks |
-| M4a-02 requirements | Data records preserve W04 and C06 policy distinctions; evaluator exercises live facts and short-circuit reads | Migrate player/menu, direct/queued completion and corresponding AI consumers; configured messages and notices; real custom caller integrations |
+| M4a-02 requirements | Data records preserve W04 and C06 policy distinctions; C06 building location/dependency/plant policies feed actual production menus, commands, A02 and transfer repair; custom generated owner turn/save/replay | Migrate W04 player/menu, direct/queued completion and corresponding AI consumers; configured rejection messages and distinct notices; remaining custom caller integrations |
 | M4a-03 modifiers | Named operands cover the declared building-content, upkeep and naval families; direct/installed/disabled-walk references remain distinct | Migrate significant reads/writes/arithmetic in each city/unit/AI owner and test custom full turns and failure prefixes |
 | M4a-04 pure Lua | No executable hooks admitted yet; reached custom hooks must never silently fall back | Predicate/numeric pilot, owned inputs, stateless isolation, deterministic errors/replay, measured baseline/data/Lua workloads and selected resource budgets; adapter qualification |
 
@@ -151,3 +151,40 @@ including missing/changed rule sources and malformed captured saves/transcripts.
 build without scripting: failed rule candidates and cancellations preserve the
 active game, a fresh custom replacement reproduces its save, and a subsequent
 default game restores the classic bundle. Browser delivery remains deferred.
+
+## C06 building policy callers
+
+`BuildingAvailability` now evaluates the selected location, dependency and plant
+conditions in their existing order. Own prerequisites, the no-city early return,
+stored presence and the separate wonder/spaceship rules remain in their owners.
+Production menus and player commands, A02 recommendations and transferred-city
+repair use this shared path. Existing completion semantics are unchanged: a saved
+production item does not gain a new eligibility check at completion.
+
+Core's immutable classic policy data is generated from the shipped behavior JSON
+and the binder's explicit canonical IDs. Bare rule tables have an explicit classic
+default; ordinary owners install their selected bindings. Both classic and custom
+queries use the same evaluator without parsing JSON. The behavior validator checks
+the generated source, and a shared test compares it with actual content binding.
+
+Four shared groups cover default equality, replaced location/dependency/plant
+rules, mandatory gates and no-city behavior, nonrecursive dependencies, changed
+live prerequisites, pure repeated observations, command rejection, AI advice and
+transfer repair. An actual generated custom owner founds a city, exposes the
+changed menu, traverses a human/AI round and saves/replays an exact rule capsule;
+a fresh default owner exposes the classic choice. An older espionage fixture
+copied a unit's ID along with its statistics; it now gives the authored Diplomat
+its own ID while preserving its display name so strict binding can admit it.
+
+Root and optional desktop formatting/verification and builds pass with no
+warnings/errors. `build/test-results/m4a-buildings-native.json` passes 2,098 groups
+and verifies 1,052 compiled inputs (SHA-256
+`60a75c8f9e03802a446cc5c83fb763fb43dfa5fd838c133b275a9fbc1e1be133`).
+xUnit passes 2,133 tests with two existing skips. Behavior provenance/generated
+data, identity and coverage checks pass. The nine native checks in
+`m4a-buildings-classic-desktop.json` include two rounds and exact replay; the save
+still matches the established classic digest
+`a2051ba957edc8383c9a462494ca9bcb1d895d556abae780e588ca4e51654ec4`.
+
+W04 caller migration, configured rejection presentation, modifiers and Lua remain
+open. This is the building-policy portion of M4a-02, not completion of that slice.

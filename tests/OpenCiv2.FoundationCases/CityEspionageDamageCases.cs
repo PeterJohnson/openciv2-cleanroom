@@ -31,7 +31,8 @@ public static partial class FoundationSuite
             Data.AddUnit(0, 1, 47, new(10, 8)); Data.AddCity(0, 2, new(12, 8));
             City.Name = "Birch"; City.Production = 4;
             Data.Rules.Units[4] = Data.Rules.Units[4] with { Identity = new("target", "Long custom production " + new string('x', 120)) };
-            Data.Rules.Units[46] = Data.Rules.Units[47];
+            Data.Rules.Units[46] = Data.Rules.Units[47] with
+            { Identity = new("authored.diplomat", Data.Rules.Units[47].Identity.Name) };
             for (int i = 1; i <= 38; ++i)
                 Data.Rules.Improvements[i] = Data.Rules.Improvements[i] with { Identity = new("building" + i, "Building " + i) };
             World.Civilizations[1].Government = World.Civilizations[2].Government = Government.Despotism;

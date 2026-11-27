@@ -1987,6 +1987,13 @@ checks per-site inputs. `GameplayContent` maps v1 to classic behaviors and loads
 an explicit v2 behavior descriptor; nonempty hook lists currently fail. The
 Contracts rejection model contains no hidden observed values. The data and its
 six-specification provenance ledger are checked by `tools/check_rule_behaviors.py`.
+`tools/generate_rule_behaviors.py` produces Core's immutable `ClassicRuleBehaviors`
+from that data and the explicit binding profile. Unselected low-level tables use
+this default; selected ordinary owners replace it with their bound definitions.
+The validator detects stale generated data and the shared suite checks equality
+with the content binder. `BuildingAvailability` evaluates its selected location,
+dependency and plant conditions after the prerequisite/no-city/presence gates;
+its existing player, production-menu, A02 and transfer consumers share the result.
 
 `SinglePlayerRules` binds the selected bundle before actual generated/loaded rule
 installation. Each owner publishes an immutable `GameRuleIdentity`; the format-4

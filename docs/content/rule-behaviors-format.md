@@ -60,15 +60,30 @@ classic `BehaviorSha256` separately. Ordinary owners bind before rule installati
 and publish both values in `GameRuleIdentity`, together with resolved-binding and
 normalized installed-table fingerprints. Replay format 4 pins the complete identity.
 Custom [save continuations](rule-continuation-format.md) retain the exact selected
-source archive and verify installed identity before gameplay. Desktop selection
-and replay resource capture remain required.
+source archive and verify installed identity before gameplay. Desktop setup and
+CLI selection use these same bindings; explicit replay profiles capture all
+declared sources. See the [desktop work record](../m4a-desktop.md).
 Classic mode requires both trusted baselines. Custom mode remains explicit even
 when its values happen to match classic defaults.
 
 The [default data](../../data/gameplay/classic-mge-5.4.0f/behaviors.json) is covered
 by the [provenance ledger](rule-behavior-defaults.json). It pins six specifications,
 55 ordered site/building bindings and all 210 data leaves. The validator checks
-source sections, byte/semantic hashes and the runtime trust pin:
+source sections, byte/semantic hashes and the runtime trust pin. Core's typed
+`ClassicRuleBehaviors` data is generated from that JSON and the binder's explicit
+canonical IDs with `python tools/generate_rule_behaviors.py`. Low-level unselected
+rule tables use this immutable default; ordinary owners always install their
+explicitly bound selection. The validator rejects stale generated data, and a
+shared case compares it with the real content binder. Runtime evaluation performs
+no JSON parsing.
+
+C06 building availability now consumes its selected location, dependency and
+plant conditions through the shared evaluator. The own prerequisite, no-city
+return, stored presence and separate wonder/spaceship rules retain their owning
+order. Production menus, player commands, A02 and transferred-city repair share
+that availability path. Terrain gates and modifier callers remain separate work.
+
+Validate with:
 
 ```sh
 python tools/check_rule_behaviors.py
