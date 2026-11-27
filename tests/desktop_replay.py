@@ -38,9 +38,9 @@ def string(value):
 
 
 def advance_runs(document):
-    """Locate run fields in a valid version 3/4 fixture using the declared wire layout."""
+    """Locate run fields in a valid version 3–5 fixture using the declared wire layout."""
     version, = struct.unpack_from('<I', document, 8)
-    if version not in (3, 4): return []
+    if version not in (3, 4, 5): return []
     manifest_size, = struct.unpack_from('<i', document, 12)
     position = 16 + manifest_size + 64 + (32 if version >= 4 else 0) + 148
     def take(count):
@@ -77,7 +77,9 @@ def advance_runs(document):
             else: raise AssertionError('Unknown command step')
         elif kind == 1: take(9)
         elif kind == 2: take(8)
-        elif kind == 3: skip_text(); take(1); optional(32)
+        elif kind == 3:
+            if version >= 5: take(1)
+            skip_text(); take(1); optional(32)
         elif kind == 4: pass
         elif kind == 5:
             offset = position; count = integer(); take(32)

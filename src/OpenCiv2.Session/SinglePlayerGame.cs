@@ -33,6 +33,7 @@ public sealed partial class SinglePlayerGame : IDisposable
     private readonly SinglePlayerSession session;
     private readonly ClassicFileState files;
     private readonly ParticipantId participant;
+    private readonly GameplayBundle bundle;
     private bool disposed, ownerWorkStarted;
     public IPlayerClient Player { get; }
     public GameRuleIdentity RuleIdentity { get; }
@@ -44,9 +45,10 @@ public sealed partial class SinglePlayerGame : IDisposable
     public PreferenceSnapshot Preferences { get { CheckAlive(); return PreferenceFiles.Capture(runtime.Process); } }
 
     private SinglePlayerGame(SessionRuntime runtime, SinglePlayerSession session, ClassicFileState files,
-        ParticipantId participant, IPlayerClient player, GameplayBundle bundle)
+        ParticipantId participant, IPlayerClient player, GameplayBundle bundle, GameRuleIdentity ruleIdentity)
     {
-        RuleIdentity = GameRuleIdentityContent.Create(bundle, runtime.Process.Rules.Definitions);
+        this.bundle = bundle;
+        RuleIdentity = ruleIdentity;
         this.runtime = runtime;
         this.session = session;
         this.files = files;
@@ -113,6 +115,8 @@ public sealed partial class SinglePlayerGame : IDisposable
             if (human is < 1 or >= EntityLimits.Civilizations || runtime.World.Globals.HumanPlayers != CivilizationSet.Only(human))
             { throw new InvalidOperationException("Generated single-player play requires exactly one human civilization"); }
             var content = services.LoadGameplay(runtime, files.Starts) with { Values = services.Values, Starts = files.Starts };
+            var ruleIdentity = GameRuleIdentityContent.Create(services.Bundle, runtime.Process.Rules.Definitions);
+            var autosave = SinglePlayerRules.Autosave(services.Bundle, ruleIdentity, services.Autosave);
             files.ScenarioDirectory = services.Autosave.Directory;
             ParticipantId? participant = null;
             ParticipantId Recipient(int civilization) => civilization == human && participant is { } seat
@@ -126,13 +130,13 @@ public sealed partial class SinglePlayerGame : IDisposable
                     return presentation with
                     {
                         Civilization = presentation.Civilization with
-                        { Autosave = (context, civilization) => ClassicAutosave.Run(context, files, services.Autosave, civilization) }
+                        { Autosave = (context, civilization) => ClassicAutosave.Run(context, files, autosave, civilization) }
                     };
                 }, Recipient, services.Setup.Parameters.Preferences, new(), services.Hall,
                 process.OrdinaryPreferences.AcceleratedStart, call + "/play");
             participant = runtime.AddParticipant(new((byte)human));
             var player = runtime.Bind(participant.Value, ControllerKind.Frontend);
-            return new(runtime, session, files, participant.Value, player, services.Bundle);
+            return new(runtime, session, files, participant.Value, player, services.Bundle, ruleIdentity);
         }
         catch
         {
@@ -163,28 +167,47 @@ public sealed partial class SinglePlayerGame : IDisposable
         session.RequestStop();
         runtime.SinglePlayerRecorder?.Record(new SinglePlayerReplayInput.Stop(), replayView);
     }
-    public CoreSaveStatus SaveClassic(string path, IFileStorage storage)
+    public CoreSaveStatus SaveClassic(string path, IFileStorage storage) => Save(path, storage, continuation: false);
+
+    /// <summary>Persist selected rule sources outside classic reserved bytes. F06 world
+    /// import and host-selected RNG seeds still define resume; this is not a VM checkpoint.</summary>
+    public CoreSaveStatus SaveContinuation(string path, IFileStorage storage)
+    {
+        if (!path.EndsWith(".oc2save", StringComparison.OrdinalIgnoreCase))
+        {
+            throw new ArgumentException("Rule continuations require the .oc2save extension", nameof(path));
+        }
+
+        return Save(path, storage, continuation: true);
+    }
+
+    private CoreSaveStatus Save(string path, IFileStorage storage, bool continuation)
     {
         CheckAlive();
         if (!Ready)
         { throw new InvalidOperationException("Complete loading before saving the game"); }
+        if (continuation && (runtime.World.Globals.Status.HasScenario || runtime.World.Events.Loaded || runtime.World.Events.Collection.Count != 0))
+        { throw new NotSupportedException("Rule continuations currently require an ordinary game without scenario events"); }
         ownerWorkStarted = true;
         if (runtime.SinglePlayerRecorder is not { } recorder)
         {
-            return ClassicGameFiles.Save(runtime, files, path, false, storage);
+            return ClassicGameFiles.Save(runtime, files, path, false,
+                continuation ? new RuleContinuationStorage(storage, RuleIdentity, bundle) : storage);
         }
 
         var replayView = recorder.CaptureView();
         using var observed = new ReplaySaveStorage(storage);
         try
         {
-            var result = ClassicGameFiles.Save(runtime, files, path, false, observed);
+            var result = ClassicGameFiles.Save(runtime, files, path, false,
+                continuation ? new RuleContinuationStorage(observed, RuleIdentity, bundle) : observed);
             recorder.Record(new SinglePlayerReplayInput.Save(path, result switch
             {
                 CoreSaveStatus.Success => ReplaySaveStatus.Success,
                 CoreSaveStatus.Output => ReplaySaveStatus.Output,
                 _ => throw new InvalidOperationException("Unknown replay save status.")
-            }, observed.AttemptedSha256()), replayView);
+            }, observed.AttemptedSha256())
+            { RuleContinuation = continuation }, replayView);
             return result;
         }
         catch { recorder.Invalidate(); throw; }

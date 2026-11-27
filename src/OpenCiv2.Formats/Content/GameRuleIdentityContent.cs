@@ -22,4 +22,34 @@ public static class GameRuleIdentityContent
     }
 
     public static string Fingerprint(GameRuleIdentity identity) => Digest("openciv2-game-rule-identity/1", identity);
+
+    public static byte[] Encode(GameRuleIdentity identity)
+    {
+        var bytes = ContentJson.CanonicalBytes(JsonSerializer.SerializeToNode(identity)!);
+        _ = Decode(bytes);
+        return bytes;
+    }
+
+    public static GameRuleIdentity Decode(ReadOnlySpan<byte> bytes)
+    {
+        var root = new ContentReader(ContentJson.Parse(bytes, "game rule identity"), "game rule identity");
+        root.Fields(["Format", "Target", "BundleId", "Revision", "CustomMode", "GameplaySha256", "BehaviorSha256", "BindingSha256", "RulesSha256"]);
+        root.At("Format").Constant("openciv2-game-rules/1");
+        root.At("Target").Constant(GameplayContent.Target);
+        var mode = root.At("CustomMode");
+        if (mode.Value?.GetValueKind() is not (JsonValueKind.True or JsonValueKind.False))
+        {
+            mode.Error("expected a Boolean custom mode");
+        }
+
+        string revision = root.At("Revision").Text();
+        if (revision[0] is < '1' or > '9' || revision.Any(c => c is < '0' or > '9'))
+        {
+            root.At("Revision").Error("expected a canonical positive decimal revision string");
+        }
+
+        return new("openciv2-game-rules/1", GameplayContent.Target, root.At("BundleId").Id(), revision,
+            mode.Value!.GetValue<bool>(), root.At("GameplaySha256").Sha256(), root.At("BehaviorSha256").Sha256(),
+            root.At("BindingSha256").Sha256(), root.At("RulesSha256").Sha256());
+    }
 }

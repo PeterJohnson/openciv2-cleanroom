@@ -34,6 +34,9 @@ Components contains exactly the six named descriptors `{path,sha256}`. Each path
 is relative to the gameplay manifest's directory, obeying the
 [content path rules](data-format.md#3-pack-manifest). Validate file hashes against
 the exact bytes decoded. There is no network retrieval or nearby-file discovery.
+Manifest plus selected source bytes have a combined 16 MiB admission budget.
+The loader retains an immutable `GameplayArchive` of those exact bytes and source
+receipts for [ordinary rule continuation capsules](rule-continuation-format.md).
 
 Each component is a complete document. No field-level merge, hidden fallback or
 separate component inheritance occurs in this version. To customize one value,

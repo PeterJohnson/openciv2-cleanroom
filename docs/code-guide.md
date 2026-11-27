@@ -788,7 +788,7 @@ retains one bounded run for adjacent advances with equal pre-input views, using
 `SinglePlayerReplayCodec.AdvanceAudit` to chain every original receipt and boundary.
 The codec bounds both retained frames and expanded execution; the replay runner
 restores views and drains updates on every actual advance. Current owners write
-version 4, adding the selected/installed rule fingerprint before the initial
+version 4 or 5, adding the selected/installed rule fingerprint before the initial
 boundary. Missing or mismatched rule identity rejects before replay attachment;
 historical versions 1–3 remain available for codec inspection. Compression retains
 all inputs and intermediate execution audits.
@@ -1988,5 +1988,12 @@ six-specification provenance ledger are checked by `tools/check_rule_behaviors.p
 installation. Each owner publishes an immutable `GameRuleIdentity`; the format-4
 replay tape pins its canonical fingerprint and rejects a missing/mismatched
 selection before execution. Candidate failures preserve the previous owner.
-Desktop selection/capture, ordinary save continuation metadata, mechanic/AI callers
-and the pure Lua pilot remain required; follow [the M4a work record](m4a-desktop.md).
+`GameplayArchive` retains exact selected sources. `RuleContinuationCodec` and
+Session's `SaveContinuation`/`LoadContinuation` preserve them with the effective
+identity outside classic bytes, reject installed-rule mismatches before gameplay,
+and retain F06 preparation/failure behavior. Custom F04 autosaves use `.oc2save`
+names and ordinary current/backup rotation. Replay version 5 distinguishes these
+capsule saves from explicit classic exports. Loading remains an F06 continuation
+with host-selected fresh RNG seeds, not a full-engine checkpoint.
+Desktop selection/capture, mechanic/AI callers and the pure Lua pilot remain
+required; follow [the M4a work record](m4a-desktop.md).

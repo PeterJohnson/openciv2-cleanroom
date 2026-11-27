@@ -9,7 +9,7 @@ No milestone exit gate is satisfied merely by defining types or passing leaf tes
 
 | Slice | Current evidence | Required work still open |
 | --- | --- | --- |
-| M4a-01 definitions/binding | Complete classic behavior data, strict explicit version-2 loading, version-1 classic mapping, resolved references, ordered evaluator, rejection values, source/hash ledger; generated/loaded owner binding and effective rule identity in replay version 4 | Desktop selection UI/capture, ordinary save continuation metadata, explicit hook descriptors/provider identity and full continuation qualification |
+| M4a-01 definitions/binding | Complete classic behavior data, strict versioned loading and ID binding, ordered evaluator, rejection values and provenance; generated/loaded binding; exact-source custom save capsules with installed-rule checks, autosave rotation and replay identity | Desktop selection UI/resource capture, explicit hook descriptors/provider identity and full continuation qualification |
 | M4a-02 requirements | Data records preserve W04 and C06 policy distinctions; evaluator exercises live facts and short-circuit reads | Migrate player/menu, direct/queued completion and corresponding AI consumers; configured messages and notices; real custom caller integrations |
 | M4a-03 modifiers | Named operands cover the declared building-content, upkeep and naval families; direct/installed/disabled-walk references remain distinct | Migrate significant reads/writes/arithmetic in each city/unit/AI owner and test custom full turns and failure prefixes |
 | M4a-04 pure Lua | No executable hooks admitted yet; reached custom hooks must never silently fall back | Predicate/numeric pilot, owned inputs, stateless isolation, deterministic errors/replay, measured baseline/data/Lua workloads and selected resource budgets; adapter qualification |
@@ -78,3 +78,40 @@ This increment qualifies owner binding and replay rejection, not a custom deskto
 launch or resumable custom save. Ordinary save metadata/capture, desktop selection,
 mechanic/AI migration and hooks remain open. Existing classic save bytes are
 unchanged; no custom continuation claim is made for an unmarked classic export.
+
+## Custom ordinary save continuations
+
+`GameplayContent` retains exact selected sources in an immutable, bounded archive;
+ordinary owners reject a missing/inconsistent archive before candidate setup.
+The [rule continuation capsule](content/rule-continuation-format.md) stores that
+archive, effective identity and classic world bytes outside reserved fields.
+`SaveContinuation`/`LoadContinuation` are real owner operations. Load verifies
+the selected installed rules before constructing gameplay, while custom F04
+autosaves preserve current/backup rotation using `.oc2save` names. Replay version
+5 distinguishes capsule saves and explicit classic recovery exports, hashing
+actual attempted output even on write/close failure. Ordinary F06 loading still
+uses explicit fresh RNG seeds; this is not a full-engine/VM checkpoint.
+
+Four shared groups cover source closure and hash checks, malformed capsule and
+metadata admission, generated-to-loaded identity, changed-rule rejection without
+replacing the active owner, backup rotation, open/write/close failures, mixed save
+kinds, and loaded custom full-turn replay with exact capsule output. A valid F06
+edge case permits stored events without scenario flags; custom continuations now
+reject that case as well as flagged scenarios, before their effects. Classic
+scenario loading remains available and cannot claim a custom continuation export.
+
+Both required solution builds and formatting/verification pass. The final native
+receipt `build/test-results/m4a-continuation-native-final.json` passes 2,094 groups
+and verifies 1,050 compiled inputs (SHA-256
+`ee831201381574234b6f6f825d3a336cbe62d933af1f3eee5e4881aa7c51565f`).
+xUnit passes 2,129 tests with the two existing platform/audio skips. The 29 schema,
+20 gameplay-data, three behavior-ledger, eight source-identity and three
+coverage-validator tests pass; coverage accounts for every shared group.
+
+`build/test-results/m4a-continuation-desktop.json` passes eight checks across two
+classic generated rounds, including exact recorded replay. Its save digest remains
+`a2051ba957edc8383c9a462494ca9bcb1d895d556abae780e588ca4e51654ec4`.
+The native replay rejection/output driver passes 20 checks. This desktop run uses
+the existing classic profile; custom desktop selection/resource capture and its
+native acceptance remain the next join. The format-5 custom save/replay evidence
+above is through actual portable owners. Mechanic/AI migrations and Lua remain open.

@@ -1,0 +1,133 @@
+using System.Security.Cryptography;
+using System.Text;
+using OpenCiv2.Base;
+using OpenCiv2.Contracts;
+using OpenCiv2.Formats.Content;
+using OpenCiv2.IO;
+
+namespace OpenCiv2.Formats;
+
+/// <summary>Ordinary classic-world continuation with exact selected rule sources.
+/// This is not a VM/full-engine checkpoint; F06 loading still uses the host's selected RNG seeds.</summary>
+public sealed record RuleContinuation(GameRuleIdentity Identity, GameplayBundle Bundle, OwnedList<byte> ClassicSave);
+
+/// <summary>Bounded version-1 rule capsule. No paths are opened, no code executes, and the
+/// installed-rule fingerprint must additionally match at the candidate installation boundary.</summary>
+public static class RuleContinuationCodec
+{
+    public const int MaximumSaveBytes = 32 * 1024 * 1024;
+    public const int MaximumBytes = MaximumSaveBytes + GameplayArchive.MaximumBytes + 512 * 1024;
+    private const int MaximumIdentityBytes = 64 * 1024, MaximumTextBytes = 4096;
+    private static ReadOnlySpan<byte> Magic => "OC2RULE1"u8;
+    private static readonly UTF8Encoding Utf8 = new(false, true);
+
+    private static void Match(GameRuleIdentity identity, GameplayBundle bundle)
+    {
+        if (identity.BundleId != bundle.Id || identity.Revision != bundle.Revision || identity.CustomMode != bundle.CustomMode
+            || identity.GameplaySha256 != bundle.SemanticSha256 || identity.BehaviorSha256 != bundle.BehaviorSha256)
+        {
+            throw new InvalidDataException("Continuation rule identity does not match its selected sources.");
+        }
+    }
+
+    public static byte[] Encode(GameRuleIdentity identity, GameplayBundle bundle, ReadOnlySpan<byte> classicSave)
+    {
+        var archive = bundle.Archive ?? throw new InvalidDataException("Continuation requires the exact selected gameplay sources.");
+        if (archive.Load() != bundle)
+        {
+            throw new InvalidDataException("Selected gameplay values differ from their source archive.");
+        }
+
+        Match(identity, bundle);
+        var output = new ByteWriter();
+        output.Append(Magic);
+        void Block(ReadOnlySpan<byte> value, int maximum)
+        {
+            if (value.Length == 0 || value.Length > maximum || (long)output.Count + value.Length + 4 + 32 > MaximumBytes)
+            {
+                throw new InvalidDataException("Continuation block exceeds its byte budget.");
+            }
+
+            output.I32(value.Length);
+            output.Append(value);
+        }
+        void Text(string value) => Block(Utf8.GetBytes(value), MaximumTextBytes);
+        Block(GameRuleIdentityContent.Encode(identity), MaximumIdentityBytes);
+        Block(archive.Manifest.ToArray(), GameplayArchive.MaximumBytes);
+        output.I32(archive.Resources.Count);
+        foreach (var resource in archive.Resources.OrderBy(r => r.Path, StringComparer.Ordinal))
+        {
+            Text(resource.Path);
+            Text(resource.Identity);
+            Block(resource.Bytes.ToArray(), GameplayArchive.MaximumBytes);
+        }
+        Block(classicSave, MaximumSaveBytes);
+        output.Append(SHA256.HashData(output.ToArray()));
+        return output.ToArray();
+    }
+
+    public static RuleContinuation Decode(ReadOnlySpan<byte> bytes)
+    {
+        if (bytes.Length is < 60 or > MaximumBytes || !bytes.StartsWith(Magic))
+        {
+            throw new InvalidDataException("Unsupported rule continuation capsule.");
+        }
+
+        if (!SHA256.HashData(bytes[..^32]).AsSpan().SequenceEqual(bytes[^32..]))
+        {
+            throw new InvalidDataException("Rule continuation integrity failure.");
+        }
+
+        try
+        {
+            var input = new ByteReader(bytes[..^32]);
+            input.Take(8);
+            static byte[] Block(ref ByteReader input, int maximum)
+            {
+                int length = input.I32();
+                if (length < 1 || length > maximum)
+                {
+                    throw new InvalidDataException("Continuation block length is invalid.");
+                }
+
+                return input.Take(length).ToArray();
+            }
+            var identity = GameRuleIdentityContent.Decode(Block(ref input, MaximumIdentityBytes));
+            var manifest = Block(ref input, GameplayArchive.MaximumBytes);
+            int count = input.I32();
+            if (count is < 1 or > GameplayArchive.MaximumResources)
+            {
+                throw new InvalidDataException("Continuation resource count is invalid.");
+            }
+
+            var resources = new List<GameplayResource>();
+            long total = manifest.Length;
+            string? previous = null;
+            for (int i = 0; i < count; ++i)
+            {
+                string path = Utf8.GetString(Block(ref input, MaximumTextBytes));
+                if (previous is not null && string.CompareOrdinal(previous, path) >= 0)
+                {
+                    throw new InvalidDataException("Continuation resources must have unique canonical ordering.");
+                }
+
+                previous = path;
+                string source = Utf8.GetString(Block(ref input, MaximumTextBytes));
+                byte[] data = Block(ref input, checked((int)(GameplayArchive.MaximumBytes - total)));
+                total += data.Length;
+                resources.Add(new(path, source, new(data)));
+            }
+            var save = Block(ref input, MaximumSaveBytes);
+            if (!input.Remaining.IsEmpty)
+            {
+                throw new InvalidDataException("Trailing continuation bytes.");
+            }
+
+            var bundle = new GameplayArchive(new(manifest), new(resources)).Load();
+            Match(identity, bundle);
+            return new(identity, bundle, new(save));
+        }
+        catch (DecodeException error) { throw new InvalidDataException("Truncated rule continuation.", error); }
+        catch (DecoderFallbackException error) { throw new InvalidDataException("Invalid continuation text.", error); }
+    }
+}

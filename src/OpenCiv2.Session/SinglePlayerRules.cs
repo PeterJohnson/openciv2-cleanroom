@@ -1,3 +1,4 @@
+using OpenCiv2.Contracts;
 using OpenCiv2.Core;
 using OpenCiv2.Core.Rules;
 using OpenCiv2.Formats.Content;
@@ -15,6 +16,10 @@ public static class SinglePlayerRules
         {
             throw new ArgumentException("Selected gameplay bundle and session operands differ", nameof(values));
         }
+        if (bundle.Archive is null || bundle.Archive.Load() != bundle)
+        {
+            throw new InvalidDataException("Selected rules require their exact admitted gameplay sources");
+        }
     }
 
     public static LoadedContent Bind(GameplayBundle bundle, LoadedContent content)
@@ -23,6 +28,24 @@ public static class SinglePlayerRules
         ArgumentNullException.ThrowIfNull(content);
         var bound = RuleBehaviorContent.Bind(bundle.Behaviors, content.Rules.Definitions);
         return content with { Rules = content.Rules with { Definitions = content.Rules.Definitions with { Behaviors = bound } } };
+    }
+
+    internal static LocalAutosaveTarget Autosave(GameplayBundle bundle, GameRuleIdentity identity, LocalAutosaveTarget target)
+    {
+        if (!bundle.CustomMode)
+        {
+            return target;
+        }
+
+        var services = target.Services;
+        return target with
+        {
+            Services = services with
+            {
+                Storage = new RuleContinuationStorage(services.Storage, identity, bundle, autosave: true),
+                Rename = (from, to) => services.Rename(RuleContinuationStorage.AutosavePath(from), RuleContinuationStorage.AutosavePath(to))
+            }
+        };
     }
 
 }

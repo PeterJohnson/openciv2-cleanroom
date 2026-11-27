@@ -1,0 +1,80 @@
+# Ordinary rule continuation capsules
+
+`RuleContinuationCodec` version 1 stores an ordinary classic-world save together
+with its explicit gameplay selection. Session exposes `SaveContinuation` and
+`LoadContinuation`; custom owners also write these capsules through ordinary F04
+autosave rotation. The extension is `.oc2save`. `SaveClassic` remains an explicit
+classic-only export/recovery operation. No reserved classic bytes are repurposed.
+
+This is a rule-bound F06 continuation, not a full-engine or Lua VM checkpoint.
+Loading uses the host's explicit fresh F01 RNG seeds, as ordinary classic loading
+does. Pending commands cannot be saved; loaded candidates finish existing F06
+completion before becoming ready. Scenario extension bindings remain M5 work.
+Desktop selection/capture UI and executable hooks are not implied by this codec.
+
+## Binary envelope
+
+Integers are little-endian signed i32. A block is a positive byte count followed
+by those bytes. Text is a block of strict UTF-8, at most 4,096 bytes. No path is
+opened by the codec; resource names are contained resolver keys, and backing
+identities are retained source receipts.
+
+Fields, in order:
+
+1. Eight ASCII bytes `OC2RULE1`.
+2. Effective identity JSON block, at most 64 KiB.
+3. Exact gameplay manifest block.
+4. Resource count, 1–64.
+5. Each resource: path text, backing-identity text, exact byte block. Records
+   have unique ascending ordinal path order.
+6. Classic save byte block, at most 32 MiB.
+7. SHA-256 of all preceding bytes, 32 raw bytes.
+
+The complete capsule is at most 48 MiB + 512 KiB. Manifest plus selected source
+bytes are at most 16 MiB in both `GameplayContent` admission and `GameplayArchive`.
+Lengths and remaining input are checked before allocation; duplicate/unsorted
+resources, trailing bytes, malformed UTF-8 and damaged digests reject. The digest
+detects damage and binds content, not author authenticity or execution authority.
+
+Identity JSON is the `GameRuleIdentity` object with exactly these fields:
+`Format`, `Target`, `BundleId`, `Revision`, `CustomMode`, `GameplaySha256`,
+`BehaviorSha256`, `BindingSha256`, `RulesSha256`. `Format` is
+`openciv2-game-rules/1`, `Target` is `classic-mge-5.4.0f`, `BundleId` is a semantic
+ID, and `Revision` is a canonical positive decimal **string**. `CustomMode` is a
+Boolean and each hash is 64 lowercase hex characters. The writer uses canonical
+JSON; object order has no semantic effect. Unknown/duplicate fields, malformed
+values and unsupported identities reject. See [replay](../replay-format.md) for
+the canonical identity fingerprint's separate use.
+
+## Selection and installation
+
+The archive reopens only its declared resolver entries in memory. The ordinary
+gameplay parser validates the manifest and each exact source hash; missing,
+additional, aliased or unresolved sources reject. Version 1 explicitly maps to
+the bundled classic behavior definition, whose semantic identity remains pinned
+separately. No adjacent behavior or script file is discovered. Resource receipts
+and provenance survive re-encoding independently of semantic identity.
+
+The capsule's bundle ID/revision/mode and gameplay/behavior fingerprints must match
+the reloaded archive. The host still supplies the selected classic rules and text.
+Session then binds and installs those rules into a fresh candidate, compares the
+complete effective identity (including resolved bindings and normalized installed
+tables), and only then constructs gameplay/presentation. A changed installed rule
+rejects without replacing the active owner or beginning scenario/load effects.
+Scenario saves and saved event catalogs reject even if wrapped in an otherwise
+valid capsule; this also covers an event block without scenario flags. Session
+does not write these unsupported continuations.
+
+F06 still owns preparation effects and coherent classic encoding. The wrapper
+encodes the complete capsule before opening the external output; open, write and
+close failures retain their truthful status. Storage owns atomic replacement.
+Custom autosaves map the ordinary current/backup `.SAV` names to `.oc2save`, while
+retaining F04's rotation and output-directory behavior. Classic-mode autosaves
+remain classic files. Explicit classic exports do not claim custom continuation.
+
+Replay version 5 distinguishes capsule saves from classic exports and hashes the
+actual attempted outer bytes. The producer source archive is therefore part of
+initialization capture; an equivalent semantic bundle with different source bytes
+is insufficient for exact-output replay. Loaded continuations replay from the
+same capsule and explicit load seeds, without implicitly restoring an old VM or
+substituting default rules.

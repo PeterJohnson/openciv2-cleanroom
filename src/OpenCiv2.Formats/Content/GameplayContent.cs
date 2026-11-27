@@ -11,6 +11,7 @@ public sealed record GameplayBundle(GameplayValues Values, string Id, string Rev
 {
     public RuleBehaviorDefinitions Behaviors { get; init; } = RuleBehaviorContent.Builtin;
     public string BehaviorSha256 { get; init; } = RuleBehaviorContent.ClassicSha256;
+    public GameplayArchive? Archive { get; init; }
 }
 
 public static class GameplayContent
@@ -304,6 +305,18 @@ public static class GameplayContent
 
     public static GameplayBundle Load(ReadOnlySpan<byte> manifest, ContentResolver resolve, bool requireClassic = false)
     {
+        long sourceBytes = manifest.Length;
+        var resources = new List<GameplayResource>();
+        void Retain(string path, ContentSource source)
+        {
+            sourceBytes += source.Bytes.Count;
+            if (sourceBytes > GameplayArchive.MaximumBytes || resources.Count == GameplayArchive.MaximumResources)
+            {
+                throw new ContentException("resource-limit", path, "selected sources exceed the archive budget");
+            }
+
+            resources.Add(new(path, source.Identity, source.Bytes));
+        }
         var root = new ContentReader(ContentJson.Parse(manifest, "gameplay.json"), "gameplay.json");
         string format = root.At("format").Text();
         bool version2 = format == "openciv2-gameplay/2";
@@ -377,6 +390,7 @@ public static class GameplayContent
             }
 
             files[i] = file with { Identity = source.Identity };
+            Retain(file.Path, source);
             var component = ContentJson.Parse(bytes, file.Path);
             var reader = new ContentReader(component, file.Path);
             string name = GameplayNames.Components[i];
@@ -452,6 +466,7 @@ public static class GameplayContent
             behaviorHash = RuleBehaviorContent.Fingerprint(bytes, path);
             classic &= behaviorHash == RuleBehaviorContent.ClassicSha256;
             files.Add(new(path, source.Identity, sha));
+            Retain(path, source);
             envelope["format"] = "openciv2-gameplay-values/2";
             envelope["behaviors"] = behaviorHash;
             semantic = ContentIdentity.Sha256(ContentJson.CanonicalBytes(envelope));
@@ -473,7 +488,7 @@ public static class GameplayContent
             mode == "custom",
             classic,
             new(files))
-        { Behaviors = behaviors, BehaviorSha256 = behaviorHash };
+        { Behaviors = behaviors, BehaviorSha256 = behaviorHash, Archive = new(new(manifest.ToArray()), new(resources)) };
     }
 
     private static readonly Lazy<GameplayBundle> BuiltinValue = new(() =>

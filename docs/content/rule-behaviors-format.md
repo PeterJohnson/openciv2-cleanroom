@@ -1,9 +1,9 @@
 # Ordinary-game behavior definitions
 
 Status: M4a-01 definitions/binding foundation in progress. The portable loader,
-identity binder and pure evaluator exist. Generated/loaded session selection,
-ordinary custom save/replay identity and mechanic caller migration are not yet
-implemented. Executable hooks are explicitly rejected until the pilot adapter is
+identity binder and pure evaluator exist. Generated/loaded owners bind selections,
+rule continuations retain sources/identity, and replay rejects mismatches. Desktop
+selection/capture and mechanic caller migration remain open. Executable hooks are explicitly rejected until the pilot adapter is
 qualified. This is not M4a completion or a supported custom desktop launch profile.
 
 `openciv2-gameplay/2` retains the six complete operand components, mode, identity,
@@ -59,7 +59,9 @@ Version 1 retains its existing six-component digest and publishes the explicit
 classic `BehaviorSha256` separately. Ordinary owners bind before rule installation
 and publish both values in `GameRuleIdentity`, together with resolved-binding and
 normalized installed-table fingerprints. Replay format 4 pins the complete identity.
-Desktop selection/capture and custom save continuation metadata remain required.
+Custom [save continuations](rule-continuation-format.md) retain the exact selected
+source archive and verify installed identity before gameplay. Desktop selection
+and replay resource capture remain required.
 Classic mode requires both trusted baselines. Custom mode remains explicit even
 when its values happen to match classic defaults.
 

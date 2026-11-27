@@ -4,6 +4,7 @@ using OpenCiv2.Contracts;
 using OpenCiv2.Core;
 using OpenCiv2.Core.State;
 using OpenCiv2.Core.Units;
+using OpenCiv2.Formats;
 using OpenCiv2.Formats.Content;
 
 namespace OpenCiv2.Session;
@@ -31,6 +32,33 @@ public sealed partial class SinglePlayerGame
     /// the caller explicitly supplies a fresh reproducible F01 stream.</summary>
     public static (CoreLoadStatus Status, SinglePlayerGame? Game) LoadClassic(RuntimeId identity, Seeds seeds,
         PreferenceSnapshot preferences, string path, LoadedSinglePlayerServices services, string call = "loaded-single-player")
+        => Load(identity, seeds, preferences, path, services, call, null);
+
+    /// <summary>Load an explicitly selected ordinary rule capsule. Its sources select the
+    /// gameplay bundle, while the host supplies matching classic rules/text and fresh RNG seeds.</summary>
+    public static (CoreLoadStatus Status, SinglePlayerGame? Game) LoadContinuation(RuntimeId identity, Seeds seeds,
+        PreferenceSnapshot preferences, string path, ReadOnlySpan<byte> capsule, LoadedSinglePlayerServices services,
+        string call = "loaded-rule-continuation")
+    {
+        ArgumentNullException.ThrowIfNull(services);
+        var selected = RuleContinuationCodec.Decode(capsule);
+        var input = new RuleContinuationInput(path, selected.ClassicSave.ToArray());
+        var original = services.Input;
+        var configured = services with
+        {
+            Bundle = selected.Bundle,
+            Values = selected.Bundle.Values,
+            Input = (runtime, files) =>
+            {
+                var load = original(runtime, files);
+                return load with { Input = load.Input with { Storage = input } };
+            }
+        };
+        return Load(identity, seeds, preferences, path, configured, call, selected.Identity);
+    }
+
+    private static (CoreLoadStatus Status, SinglePlayerGame? Game) Load(RuntimeId identity, Seeds seeds,
+        PreferenceSnapshot preferences, string path, LoadedSinglePlayerServices services, string call, GameRuleIdentity? requiredIdentity)
     {
         ArgumentNullException.ThrowIfNull(services);
         SinglePlayerRules.Validate(services.Bundle, services.Values);
@@ -53,12 +81,28 @@ public sealed partial class SinglePlayerGame
             var selectedInput = input.Input;
             input = input with { Input = selectedInput with { LoadContent = () => SinglePlayerRules.Bind(services.Bundle, selectedInput.LoadContent()) } };
             input.Validate(selected: true, showTitle: false, retained: true);
-            path = ClassicLoadDialog.SelectPath(runtime, path, input, call + "/selection");
+            if (requiredIdentity is null)
+            {
+                path = ClassicLoadDialog.SelectPath(runtime, path, input, call + "/selection");
+            }
+            else if (path.Contains('\0') || !path.Contains('\\'))
+            {
+                throw new ArgumentException("Continuation requires a qualified path without NUL", nameof(path));
+            }
+
             var status = ClassicGameFiles.Load(runtime, files, path, input.Input, call + "/read");
             if (status != CoreLoadStatus.Success)
             { runtime.Dispose(); return (status, null); }
-            if (services.Bundle.CustomMode && runtime.World.Globals.Status.HasScenario)
+            if ((services.Bundle.CustomMode || requiredIdentity is not null)
+                && (runtime.World.Globals.Status.HasScenario || runtime.World.Events.Loaded || runtime.World.Events.Collection.Count != 0))
             { throw new NotSupportedException("Custom rule behavior selection currently requires an ordinary game"); }
+            var ruleIdentity = GameRuleIdentityContent.Create(services.Bundle, runtime.Process.Rules.Definitions);
+            if (requiredIdentity is not null && requiredIdentity != ruleIdentity)
+            {
+                throw new InvalidDataException("Continuation selected rules do not match the installed rules");
+            }
+
+            var autosave = SinglePlayerRules.Autosave(services.Bundle, ruleIdentity, services.Autosave);
             int human = runtime.World.Multiplayer.LocalHuman;
             if (runtime.World.Globals.Multiplayer != GameMode.SinglePlayer || human is < 1 or >= EntityLimits.Civilizations
                 || runtime.World.Globals.HumanPlayers.Except(CivilizationSet.Only(human)).Count != 0)
@@ -78,7 +122,7 @@ public sealed partial class SinglePlayerGame
                     return presentation with
                     {
                         Civilization = presentation.Civilization with
-                        { Autosave = (context, civilization) => ClassicAutosave.Run(context, files, services.Autosave, civilization) }
+                        { Autosave = (context, civilization) => ClassicAutosave.Run(context, files, autosave, civilization) }
                     };
                 }, Recipient, services.Preferences, new(), services.Hall,
                 process.OrdinaryPreferences.AcceleratedStart, call + "/play", gameplay =>
@@ -90,7 +134,7 @@ public sealed partial class SinglePlayerGame
                 });
             participant = runtime.AddParticipant(new((byte)human));
             var player = runtime.Bind(participant.Value, ControllerKind.Frontend);
-            return (status, new(runtime, session, files, participant.Value, player, services.Bundle));
+            return (status, new(runtime, session, files, participant.Value, player, services.Bundle, ruleIdentity));
         }
         catch
         {

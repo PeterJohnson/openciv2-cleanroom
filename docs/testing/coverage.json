@@ -7485,20 +7485,24 @@
       "id": "rule-behavior-definitions",
       "status": "partial",
       "contract": "M4a-01 definitions and binding; W04/C06/C03/C04/C08/U02 policy operands",
-      "publicSurface": "RuleBehaviorContent.Parse/Bind/Fingerprint; GameplayContent version 2; RuleBehaviorEvaluation; RuleRejection; SinglePlayerRules; GameRuleIdentityContent; ordinary owner RuleIdentity; replay format 4",
-      "review": "Strict behavior admission and v1 mapping; ordered pure evaluation; generated/loaded binding before installation, failed candidate isolation, effective identity and replay mismatch rejection. Desktop selection/capture, custom save continuation, hooks and mechanic migrations remain required M4a work.",
+      "publicSurface": "RuleBehaviorContent.Parse/Bind/Fingerprint; GameplayContent version 2; RuleBehaviorEvaluation; RuleRejection; SinglePlayerRules; GameRuleIdentityContent; ordinary owner RuleIdentity; replay format 4; GameplayArchive; RuleContinuationCodec; SaveContinuation/LoadContinuation; custom autosaves; replay format 5",
+      "review": "Strict behavior/source admission and v1 mapping; ordered pure evaluation; generated/loaded binding, failed candidate isolation, exact-source rule capsules, custom manual/auto save and replay, and installed-rule mismatch rejection before gameplay. Desktop selection/capture, hooks and mechanic migrations remain required M4a work.",
       "sources": [
         "src/OpenCiv2.Contracts/GameRuleIdentity.cs",
         "src/OpenCiv2.Contracts/RuleRejection.cs",
         "src/OpenCiv2.Core/Rules/RuleBehaviorEvaluation.cs",
         "src/OpenCiv2.Core/Rules/RuleBehaviors.cs",
         "src/OpenCiv2.Formats/Content/GameRuleIdentityContent.cs",
+        "src/OpenCiv2.Formats/Content/GameplayArchive.cs",
         "src/OpenCiv2.Formats/Content/GameplayContent.cs",
         "src/OpenCiv2.Formats/Content/RuleBehaviorContent.cs",
+        "src/OpenCiv2.Formats/RuleContinuationCodec.cs",
+        "src/OpenCiv2.Session/RuleContinuationStorage.cs",
         "src/OpenCiv2.Session/SinglePlayerRules.cs"
       ],
       "tests": [
         "tests/OpenCiv2.FoundationCases/RuleBehaviorCases.cs",
+        "tests/OpenCiv2.FoundationCases/RuleContinuationCases.cs",
         "tests/OpenCiv2.FoundationCases/SinglePlayerRuleCases.cs"
       ],
       "sharedGroups": [
@@ -7506,6 +7510,10 @@
         "M4a.behavior-bundle-selection",
         "M4a.behavior-document-admission",
         "M4a.behavior-ordered-live-evaluation",
+        "M4a.continuation-owner-round-trip",
+        "M4a.continuation-replay-codec",
+        "M4a.continuation-replay-failures",
+        "M4a.continuation-source-admission",
         "M4a.owner-rule-candidate-failure",
         "M4a.owner-rule-replay-codec",
         "M4a.owner-rule-replay-identity",

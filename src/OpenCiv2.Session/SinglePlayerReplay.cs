@@ -106,7 +106,15 @@ public static class SinglePlayerReplay
                     clients.Remove(revoke.Controller);
                     break;
                 case SinglePlayerReplayInput.Save save:
-                    game.SaveClassic(save.Path, saveStorage(save.Path));
+                    if (save.RuleContinuation)
+                    {
+                        game.SaveContinuation(save.Path, saveStorage(save.Path));
+                    }
+                    else
+                    {
+                        game.SaveClassic(save.Path, saveStorage(save.Path));
+                    }
+
                     break;
                 case SinglePlayerReplayInput.Stop:
                     game.RequestStop();

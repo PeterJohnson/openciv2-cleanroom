@@ -12,7 +12,10 @@ public abstract record SinglePlayerReplayInput
     public sealed record Command(ControllerId? Controller, LocalReplayStep Step) : SinglePlayerReplayInput;
     public sealed record Bind(ControllerId Controller, ControllerKind Kind) : SinglePlayerReplayInput;
     public sealed record Revoke(ControllerId Controller) : SinglePlayerReplayInput;
-    public sealed record Save(string Path, ReplaySaveStatus Status, string? AttemptedSha256) : SinglePlayerReplayInput;
+    public sealed record Save(string Path, ReplaySaveStatus Status, string? AttemptedSha256) : SinglePlayerReplayInput
+    {
+        public bool RuleContinuation { get; init; }
+    }
     public sealed record Stop : SinglePlayerReplayInput;
     /// <summary>Consecutive owner advances with one pre-input view. The digest chains every
     /// original advance receipt and execution boundary, including intermediate results.</summary>

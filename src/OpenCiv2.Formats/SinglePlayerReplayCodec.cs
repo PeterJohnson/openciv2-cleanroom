@@ -6,7 +6,7 @@ using OpenCiv2.IO;
 
 namespace OpenCiv2.Formats;
 
-/// <summary>Native full-session replay formats 1/2/3/4. Hashes detect damage and bind inputs;
+/// <summary>Native full-session replay formats 1–5. Hashes detect damage and bind inputs;
 /// they do not authenticate a recording or grant access to files, controllers or commands.</summary>
 public static class SinglePlayerReplayCodec
 {
@@ -32,12 +32,18 @@ public static class SinglePlayerReplayCodec
 
         bool runs = document.Tape.Frames.Any(frame => frame.Input is SinglePlayerReplayInput.AdvanceRun);
         bool rules = document.Tape.RulesSha256 is not null;
+        bool continuations = document.Tape.Frames.Any(frame => frame.Input is SinglePlayerReplayInput.Save { RuleContinuation: true });
+        if (continuations && !rules)
+        {
+            throw new ArgumentException("Continuation replay requires effective rule identity");
+        }
+
         bool views = rules || runs || document.Tape.Frames.Any(frame => frame.View is not null);
         var tape = new Writer(MaximumTapeBytes);
-        WriteTape(tape, document.Tape, views);
+        WriteTape(tape, document.Tape, views, continuations);
         var output = new Writer(MaximumBytes);
         output.Raw(Magic);
-        output.U32(rules ? 4u : runs ? 3u : views ? 2u : 1u);
+        output.U32(continuations ? 5u : rules ? 4u : runs ? 3u : views ? 2u : 1u);
         output.I32(manifest.Length);
         output.Raw(manifest);
         output.Raw(tape.Bytes());
@@ -68,7 +74,7 @@ public static class SinglePlayerReplayCodec
         var reader = new Reader(payload);
         bool magic = reader.Raw(8).SequenceEqual(Magic);
         uint version = reader.U32();
-        if (!magic || version is not (1 or 2 or 3 or 4))
+        if (!magic || version is not (1 or 2 or 3 or 4 or 5))
         {
             throw new ArgumentException("Unsupported full-session replay format.");
         }
@@ -89,7 +95,7 @@ public static class SinglePlayerReplayCodec
             throw new ArgumentException("Replay tape exceeds limit.");
         }
 
-        var tape = ReadTape(ref reader, version >= 2, version >= 3, version >= 4);
+        var tape = ReadTape(ref reader, version >= 2, version >= 3, version >= 4, version >= 5);
         reader.End();
         if (tape.InitializationSha256 != Convert.ToHexStringLower(SHA256.HashData(manifest)))
         {
@@ -176,7 +182,7 @@ public static class SinglePlayerReplayCodec
         return new(profile, engine, new(files), new(parameters));
     }
 
-    private static void WriteTape(Writer writer, SinglePlayerReplayTape tape, bool views)
+    private static void WriteTape(Writer writer, SinglePlayerReplayTape tape, bool views, bool continuations)
     {
         writer.Hash(tape.InitializationSha256);
         writer.Hash(tape.ScriptSha256);
@@ -222,6 +228,11 @@ public static class SinglePlayerReplayCodec
                     break;
                 case SinglePlayerReplayInput.Save save:
                     writer.U8(3);
+                    if (continuations)
+                    {
+                        writer.Bool(save.RuleContinuation);
+                    }
+
                     writer.Text(save.Path);
                     writer.Enum(save.Status);
                     writer.Bool(save.AttemptedSha256 is not null);
@@ -246,7 +257,7 @@ public static class SinglePlayerReplayCodec
         }
     }
 
-    private static SinglePlayerReplayTape ReadTape(ref Reader reader, bool views, bool runs, bool rules)
+    private static SinglePlayerReplayTape ReadTape(ref Reader reader, bool views, bool runs, bool rules, bool continuations)
     {
         string initialization = reader.Hash(), script = reader.Hash();
         string? ruleIdentity = rules ? reader.Hash() : null;
@@ -284,9 +295,11 @@ public static class SinglePlayerReplayCodec
                     input = new SinglePlayerReplayInput.Revoke(new(reader.Id()));
                     break;
                 case 3:
+                    bool continuation = continuations && reader.Bool();
                     string path = reader.Text();
                     var status = reader.Enum<ReplaySaveStatus>();
-                    input = new SinglePlayerReplayInput.Save(path, status, reader.Bool() ? reader.Hash() : null);
+                    input = new SinglePlayerReplayInput.Save(path, status, reader.Bool() ? reader.Hash() : null)
+                    { RuleContinuation = continuation };
                     break;
                 case 4:
                     input = new SinglePlayerReplayInput.Stop();
