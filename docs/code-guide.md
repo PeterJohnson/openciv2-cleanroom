@@ -1953,11 +1953,18 @@ resolved content pack and binds installed rule IDs and current civilization name
 into the same S02 records. It stages the complete catalog before installation;
 saved event continuations must not be replaced with these fresh definitions.
 `NativeEventDefinition` retains the exact resolved sound resource and its owner
-alongside the classic-compatible path payload. A native scenario media adapter
-must consume that binding, rather than rediscovering a same-named file under the
-classic SOUND search path. Logical music tracks likewise need the native media
-port rather than classic CD-device admission. Scenario owner/setup integration,
-map-aware admission and media playback remain separate M5 joins.
+alongside the classic-compatible path payload. `Session/NativeScenarioEvents`
+installs fresh definitions into one candidate and binds media to those actual
+event objects. Its media wrapper supplies exact resolved resources and positive
+logical music tracks to the host; it preserves classic path/CD behavior for
+classic records. A removed native event or mismatched sound binding fails without
+filename fallback. `LoadDialogServices.NativeEvents` explicitly selects this
+source only when a scenario has no saved event state. The retained F06 wrapper
+keeps its music gate and executes ScenarioLoaded before later cleanup. Hosts
+compose the bound media wrapper into the gameplay graph before dispatch.
+Scenario owner/setup integration, map-aware admission, platform playback and
+durable native source/media restoration remain separate M5 joins; a fresh source
+does not rebind the runtime events in an imported save.
 
 `ScenarioTriggers` owns ordinary S02 matching for Turn, TurnInterval, RandomTurn,
 ScenarioLoaded, UnitKilled, CityTaken and ReceivedTechnology. It preserves live

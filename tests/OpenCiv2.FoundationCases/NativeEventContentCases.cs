@@ -21,14 +21,17 @@ public static partial class FoundationSuite
         return rules.Snapshot();
     }
     private static NativeEventCatalog NativeEvents(JsonArray events, RuleDefinitions? rules = null)
+        => NativeEventContent.Load(NativeEventPack(events), rules ?? NativeEventRules(),
+            new(Enumerable.Range(0, 8).Select(i => "Civ" + i)));
+
+    private static ResolvedPack NativeEventPack(JsonArray events, string owner = "authored.root", byte[]? soundBytes = null)
     {
-        var pack = new PackInput();
+        var pack = new PackInput(owner);
         pack.Manifest["files"]!["events"] = pack.Source("events.json", new JsonObject
         { ["format"] = "openciv2-events/1", ["events"] = events.DeepClone() }.ToJsonString());
-        var sound = pack.Source("event.wav", new byte[] { 1, 2, 3 }); sound["id"] = "sound.event"; sound["kind"] = "audio";
+        var sound = pack.Source("event.wav", soundBytes ?? [1, 2, 3]); sound["id"] = "sound.event"; sound["kind"] = "audio";
         pack.Manifest["resources"] = new JsonArray(sound);
-        return NativeEventContent.Load(ContentPacks.Resolve(pack.Mount()), rules ?? NativeEventRules(),
-            new(Enumerable.Range(0, 8).Select(i => "Civ" + i)));
+        return ContentPacks.Resolve(pack.Mount());
     }
     private static JsonObject NativeEventRow(string trigger, string actions = "{}", bool once = false) => new()
     {

@@ -36,7 +36,7 @@ public static partial class FoundationSuite
         public RetainedGrantFixture Grant => Contact.F.T.T.Retained!;
         public EliminationFixture Life => Contact.F.T.T.Damage.Lifecycle;
         public ScenarioMedia Media { get; } = new();
-        public ScenarioPresentationActions Presentation { get; }
+        public ScenarioPresentationActions Presentation { get; private set; }
         public ScenarioPermissionActions Permissions { get; }
         public ScenarioDispatcher Dispatcher { get; private set; } = null!;
         public ScenarioTriggers Triggers { get; private set; } = null!;
@@ -57,6 +57,11 @@ public static partial class FoundationSuite
             CivilWar = new(World, Data.Process.Rules, Data.Stacks, Create, Permissions, this);
         }
         private CivilizationCreation Create(int owner) { ++Created; return (Recreate ?? throw new InvalidOperationException("Unexpected civilization reset"))(owner); }
+        public void BindMedia(IScenarioMedia media)
+        {
+            Presentation = new(World, media, lines => { Texts.Add(lines); return lines; }, () => ++Suppressed);
+            RebindDispatcher();
+        }
         public void RebindDispatcher(DiplomaticContact? contact = null, ResearchGrants? grants = null, DiplomaticWar? war = null)
         {
             var incidents = Contact.F.T.T.Damage.Incidents.Incidents;

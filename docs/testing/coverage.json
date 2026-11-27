@@ -7615,20 +7615,28 @@
       "id": "native-event-content",
       "status": "partial",
       "contract": "Native content section 8; S02 triggers, action payloads, ordered execution and late one-shot publication",
-      "publicSurface": "NativeEventContent.Load; NativeEventCatalog; NativeEventDefinition; staged EventInput installation",
-      "review": "All nine native trigger types bind to the existing S02 records with rule identities, current civilization/unit display names and classic selector meanings. All eleven action payloads are decoded independently of object order; consumed/runtime state is excluded. Shared tests compare nominal classic/native trigger records, check strict admission and failure before installation, retain resource ownership and empty/absent strings, execute actual scenario mechanics, preserve private text continuation and sticky wildcard state, and round-trip runtime records through the F06 codec. Scenario setup/package owner joins, map-aware admission, native audio/music adapters and full save/replay continuation remain M5 work; this parser does not establish original-game interchange or desktop product acceptance.",
+      "publicSurface": "NativeEventContent.Load; NativeEventCatalog; NativeEventDefinition; staged EventInput installation; NativeScenarioEvents.Install/WithClassicFallback; LoadDialogServices.NativeEvents",
+      "review": "All nine native trigger types bind to the existing S02 records with rule identities, current civilization/unit display names and classic selector meanings. All eleven action payloads are decoded independently of object order; consumed/runtime state is excluded. Shared tests compare nominal classic/native trigger records, check strict admission and failure before installation, retain resource ownership and empty/absent strings, execute actual scenario mechanics, preserve private text continuation and sticky wildcard state, and round-trip runtime records through the F06 codec. Fresh F06 installation explicitly selects native events without classic filename discovery and preserves saved runtime events. Bound media uses exact declared resources and positive logical tracks, retains sound gating and classic fallback for classic records, and rejects stale/mismatched native bindings. Actual retained load tests cover private text, one-shot effects, music gating and later cleanup. Scenario setup/package owner joins, map-aware admission, platform playback and full native save/replay continuation remain M5 work; this parser does not establish original-game interchange or desktop product acceptance.",
       "sources": [
-        "src/OpenCiv2.Formats/Content/EventContent.cs"
+        "src/OpenCiv2.Core/ScenarioPresentationActions.cs",
+        "src/OpenCiv2.Formats/Content/EventContent.cs",
+        "src/OpenCiv2.Session/ClassicLoadDialog.cs",
+        "src/OpenCiv2.Session/NativeScenarioEvents.cs"
       ],
       "tests": [
-        "tests/OpenCiv2.FoundationCases/NativeEventContentCases.cs"
+        "tests/OpenCiv2.FoundationCases/NativeEventContentCases.cs",
+        "tests/OpenCiv2.FoundationCases/NativeScenarioEventCases.cs"
       ],
       "sharedGroups": [
+        "F06.native-events-retained-load",
+        "F06.native-events-saved-state",
         "S02.native-event-actions",
         "S02.native-event-admission",
         "S02.native-event-gameplay-actions",
         "S02.native-event-mechanics",
-        "S02.native-event-triggers"
+        "S02.native-event-triggers",
+        "S02.native-install-admission",
+        "S02.native-media-bindings"
       ]
     }
   ]

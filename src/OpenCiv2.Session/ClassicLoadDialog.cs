@@ -27,6 +27,10 @@ public sealed record LoadDialogServices(
     List<StackDiagnostic>? Diagnostics = null,
     Action? Placement = null)
 {
+    /// <summary>Explicit fresh-definition source, used only when the scenario has no saved events.
+    /// Classic import never discovers native event sources.</summary>
+    public NativeScenarioEvents? NativeEvents { get; init; }
+
     internal void Validate(bool selected, bool showTitle, bool retained = false)
     {
         ArgumentNullException.ThrowIfNull(Input);
@@ -296,7 +300,13 @@ public static class ClassicLoadDialog
         if (!events.Loaded && world.Globals.Status.Scenario)
         {
             Publish(runtime);
-            if (services.Input.Exists(files.ScenarioDirectory, "EVENTS." + files.Text.Extension))
+            if (services.NativeEvents is { } native)
+            {
+                native.Install(world, runtime.Process.Rules.Definitions.Snapshot(),
+                    new(Enumerable.Range(0, EntityLimits.Civilizations)
+                        .Select(c => CivilizationText.Plural(world, runtime.Process.Rules, c))));
+            }
+            else if (services.Input.Exists(files.ScenarioDirectory, "EVENTS." + files.Text.Extension))
             {
                 Publish(runtime);
                 if (services.LoadEvents() is { } catalog)

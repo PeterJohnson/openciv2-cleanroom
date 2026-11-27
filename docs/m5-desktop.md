@@ -87,6 +87,33 @@ boundary; M5 browser product delivery remains deferred.
 Each definition retains its resolved audio resource, including owner, exact bytes
 and declared path. The native playback adapter must use that binding; classic
 SOUND directory search and CD-device rules are not native resource resolution.
-Map-aware admission, package/setup installation, complete scenario continuation
-and native media integration remain open. Those joins are the next boundary;
-the loader alone does not close the scenario-content gate.
+Map-aware admission, complete package/setup installation, native platform playback
+and complete scenario continuation remain open. The loader alone does not close
+the scenario-content gate.
+
+## Fresh event installation and bound media
+
+`LoadDialogServices.NativeEvents` explicitly selects a fresh native event source
+when a scenario has no saved runtime events. It bypasses classic EVENTS filename
+discovery, stages admission and binds installed event objects to their exact
+resource owners and bytes. Saved runtime records retain consumed/wildcard state
+and are never replaced by the fresh source. Hosts compose the supplied media
+wrapper into the gameplay graph; positive native music tracks bypass classic CD
+device admission, while sound keeps its live option gate. Classic events retain
+their path and CD rules. Stale/mismatched bindings and failed native playback
+never retry through classic filename lookup.
+
+Four added groups check these bindings and actual retained F06 loading: native
+ScenarioLoaded effects run under the existing music gate, private text retains
+the action cursor, treasury effects occur once, and title/music/invalid-unit
+cleanup follow completion. Different candidates with identical audio paths use
+their own declared resources. These are specification-derived checks. Fresh
+installation does not restore native source/media metadata from a classic save;
+the full owner, native continuation and desktop launch joins remain open.
+
+Root formatting/verification and Release build pass with zero warnings/errors.
+`build/test-results/m5-native-media-final.json` passes all 2,128 foundation groups;
+`m5-native-media-identity.json` verifies 1,070 compiled inputs. The native run in
+`m5-native-media-tests.log` passes 2,164 tests with two existing skips. Coverage
+accounts for all groups across 247 families. This boundary changes no Lua runtime
+code; browser product delivery remains deferred.

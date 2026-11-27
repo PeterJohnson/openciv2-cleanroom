@@ -16,6 +16,14 @@ public interface IScenarioMedia
     void PlayCdTrack(int track, bool forced);
 }
 
+/// <summary>Explicit authored-resource bindings. Returning false leaves a classic event
+/// to the legacy resource policy. A handled native selection never falls back by filename.</summary>
+public interface IBoundScenarioMedia
+{
+    bool TryPlayWave(Event entry);
+    bool TryPlayMusic(Event entry);
+}
+
 public sealed record ScenarioText(int Recipient, OwnedList<string> Lines) : LifecycleDecision;
 
 /// <summary>S02 §10 local presentation actions. prepareText owns P04 authored substitutions with
@@ -29,6 +37,8 @@ public sealed class ScenarioPresentationActions(GameState world, IScenarioMedia 
         MapKnowledge.RequireLocal(world);
         if (!world.Globals.GameOptions.Sound)
         { return 0; }
+        if (media is IBoundScenarioMedia bound && bound.TryPlayWave(entry))
+        { return 1; }
         if (entry.Strings[WaveNameField].Present)
         {
             string path = media.ScenarioDirectory + "\\SOUND\\" + entry.Strings[WaveNameField].Value;
@@ -46,6 +56,8 @@ public sealed class ScenarioPresentationActions(GameState world, IScenarioMedia 
     public int Cd(Event entry)
     {
         MapKnowledge.RequireLocal(world);
+        if (media is IBoundScenarioMedia bound && bound.TryPlayMusic(entry))
+        { return 1; }
         int count = 0;
         for (int attempt = 0; attempt < 10; ++attempt)
         {
