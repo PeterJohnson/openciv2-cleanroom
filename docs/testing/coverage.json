@@ -8035,6 +8035,27 @@
         "F03.native-process-bindings",
         "F03.native-process-consumers"
       ]
+    },
+    {
+      "id": "native-world-container",
+      "status": "partial",
+      "contract": "F02 exact world/process ownership; S02 identities, retained operands and event text aliases; native-event-state-format and native-world-format v1",
+      "publicSurface": "EventCollection.Capture/ValidateSnapshot/Restore; NativeEventStateCodec; NativeEventState.Apply; NativeWorldCodec.Encode/Decode",
+      "review": "Six bounded components restore into a newly owned world/process pair with the correct fallback binding, exact event IDs and aliases, without classic load transformations. Tests cover independent installations, exhausted/reset identity cursors, malformed snapshots/streams, late component failure, actual consumed treasury-event dispatch and retained U03 cache continuation. RNG, authority, media and pending operation/task restoration remain with the full owner.",
+      "sources": [
+        "src/OpenCiv2.Core/State/Events.cs",
+        "src/OpenCiv2.Formats/NativeEventStateCodec.cs",
+        "src/OpenCiv2.Formats/NativeWorldCodec.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.FoundationCases/NativeWorldContainerCases.cs"
+      ],
+      "sharedGroups": [
+        "F02.native-world-container-owned",
+        "S02.native-event-state-admission",
+        "S02.native-event-state-owned",
+        "S02.native-world-container-consumers"
+      ]
     }
   ]
 }

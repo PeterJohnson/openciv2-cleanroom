@@ -2271,3 +2271,12 @@ text/list and condition-tree budgets, missing/changed executable bindings and
 zero invocation during serialization. Real token wrap, city naming and rule
 condition evaluation continue from saved state. Test executable stubs isolate
 binding/ownership behavior; they do not qualify Lua or complete save/resume.
+
+`NativeWorldContainerCases` exercises event aliases across fields/records,
+independent equal-text backing, text after holes, raw scalar operands, preserved
+runtime IDs, reset/exhausted cursors and malformed snapshots/streams. The world
+container case joins every component with a fresh process fallback and rejects
+late inner corruption without exposing a partial pair. Real S02 treasury dispatch
+skips saved consumed effects, commits a later one-shot once, and preserves the
+append cursor. Real U03 resumes its saved flood after terrain costs change. These
+are whole-world component tests, not a complete session/pending-event checkpoint.

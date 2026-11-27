@@ -60,6 +60,11 @@ public readonly struct EventString : IEquatable<EventString>
     public static bool operator !=(EventString left, EventString right) => !left.Equals(right);
 }
 public sealed record EventInput(EventValues Values, OwnedList<string?> Strings);
+/// <summary>Owned continuation payload. String references address the snapshot's shared text pool,
+/// preserving aliases without sharing mutable EventString backing with a running collection.</summary>
+public sealed record EventCollectionRecord(ulong Identity, EventValues Values, OwnedList<int?> Strings);
+public sealed record EventCollectionSnapshot(ulong NextIdentity, OwnedList<string> Text,
+    OwnedList<EventCollectionRecord> Events);
 public sealed class Event
 {
     public const int StringCount = 35, TextBegin = 4, OtherBegin = 24;
@@ -85,6 +90,77 @@ public sealed class EventCollection
     public bool Contains(Event? value) => value is not null && entries.Contains(value);
 
     public Event? Find(ulong identity) => entries.Find(e => e.Identity == identity);
+
+    public EventCollectionSnapshot Capture()
+    {
+        var indices = new Dictionary<EventString, int>();
+        var text = new List<string>();
+        var records = new List<EventCollectionRecord>();
+        foreach (var entry in entries)
+        {
+            var references = new int?[Event.StringCount];
+            for (int field = 0; field < references.Length; ++field)
+            {
+                var value = entry.Strings[field];
+                if (!value.Present)
+                { continue; }
+                if (!indices.TryGetValue(value, out int index))
+                {
+                    index = text.Count;
+                    indices.Add(value, index);
+                    text.Add(value.Value);
+                }
+                references[field] = index;
+            }
+            records.Add(new(entry.Identity, entry.Values, new(references)));
+        }
+        return new(nextIdentity, new(text), new(records));
+    }
+
+    public static void ValidateSnapshot(EventCollectionSnapshot saved)
+    {
+        ArgumentNullException.ThrowIfNull(saved);
+        if (saved.NextIdentity == 0 || saved.Text is null || saved.Events is null || saved.Text.Any(text => text is null))
+        { throw new ArgumentException("Incomplete event collection snapshot"); }
+        ulong previous = 0;
+        int nextText = 0;
+        foreach (var entry in saved.Events)
+        {
+            if (entry is null || entry.Identity <= previous || entry.Identity >= saved.NextIdentity
+                || entry.Strings is null || entry.Strings.Count != Event.StringCount)
+            { throw new ArgumentException("Invalid event identity or string backing"); }
+            previous = entry.Identity;
+            foreach (var index in entry.Strings)
+            {
+                if (index is not { } i)
+                { continue; }
+                if (i < 0 || i >= saved.Text.Count || i > nextText)
+                { throw new ArgumentException("Invalid event text reference"); }
+                if (i == nextText)
+                { ++nextText; }
+            }
+        }
+        if (nextText != saved.Text.Count)
+        { throw new ArgumentException("Unreferenced event text backing"); }
+    }
+
+    /// <summary>Install retained IDs and aliases without running S02. Allocation and validation
+    /// finish before replacing the collection; old Event references are invalid after success.</summary>
+    public void Restore(EventCollectionSnapshot saved)
+    {
+        ValidateSnapshot(saved);
+        var text = saved.Text.Select(value => new EventString(value)).ToArray();
+        var replacement = new List<Event>(saved.Events.Count);
+        foreach (var record in saved.Events)
+        {
+            var entry = new Event(record.Identity) { Values = record.Values };
+            for (int field = 0; field < Event.StringCount; ++field)
+            { if (record.Strings[field] is { } index) { entry.SetString(field, text[index]); } }
+            replacement.Add(entry);
+        }
+        entries = replacement;
+        nextIdentity = saved.NextIdentity;
+    }
 
     public Event Append()
     {

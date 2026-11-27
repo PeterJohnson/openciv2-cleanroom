@@ -2244,3 +2244,14 @@ actual table contents. Optional executable hooks/calculations require matching
 provider/definition fingerprints and explicitly supplied fresh bindings; decode
 never invokes them. Construct the candidate world with the returned process,
 then restore the other components and install the complete owner atomically.
+
+`Core/State/EventCollection.Capture/Restore` retains monotonic runtime IDs and
+shared mutable-string topology using an owned, first-use-ordered text pool.
+Restore validates and stages allocation before replacing any collection backing.
+`Formats/NativeEventStateCodec` supplies the exact [OC2EST01](content/native-event-state-format.md)
+layout, independently of quiescent OC2EVT01 package snapshots. `NativeWorldCodec`
+joins process, world records, entities, map, workspaces and events under
+[OC2WLD01](content/native-world-format.md), constructing the candidate world against
+its decoded process fallback. It returns only a complete staged pair. Session
+identity/authority, RNG, content/media and pending continuations still belong to
+the enclosing owner and are not inferred by this decoder.

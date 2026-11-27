@@ -626,3 +626,30 @@ existing platform skips. All 2,186 foundation groups pass, with 1,113 verified
 compiled inputs; coverage accounts for 266 families. Logs and receipts use
 `build/test-results/m5-process-`. No Lua runtime or desktop presentation behavior
 changed; prior browser/UI evidence retains its recorded scope.
+
+## Exact events and staged world restoration
+
+`OC2EST01` preserves runtime event IDs and next cursor, raw semantic values,
+Loaded state and shared mutable-string aliases. Equal strings with separate
+backing stay separate; text after holes survives. Core restoration validates all
+IDs/references and allocates replacement backing before publication. This fills
+continuation requirements that quiescent OC2EVT01 package snapshots do not cover.
+
+`OC2WLD01` joins all six logical process/world components. Decoding constructs the
+world against its restored process fallback and exposes the pair only after the
+last component and outer framing validate. No F06 completion, S01 setup, event
+execution, census, rule rescaling or identity renewal runs during restoration.
+Actual S02 treasury and U03 cache consumers continue from the decoded world.
+
+This closes logical world/process component assembly. RNG, full session authority
+and queues, event media bindings and pending event/turn/command/task continuations
+still require complete-owner integration. Scripted save guards remain active;
+this is not desktop pending-choice save/resume acceptance.
+
+Validation: root and Desktop.Automation formatting/verification and Release builds
+pass with zero warnings/errors. Native regression passes 2,227 tests with two
+existing platform skips. All 2,190 foundation groups pass with 1,118 verified
+compiled inputs; coverage accounts for 267 families. The real treasury/cache
+continuation and late-corruption cases pass. Logs and receipts use
+`build/test-results/m5-world-container-`. No Lua runtime or desktop presentation
+behavior changed; prior browser/UI evidence retains its recorded scope.
