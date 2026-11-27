@@ -528,3 +528,28 @@ existing platform skips. All 2,172 foundation groups pass with 1,097 verified
 compiled inputs; coverage accounts for 262 families. Logs and receipts use the
 `build/test-results/m5-session-input-` prefix. No Lua or desktop UI code changed;
 previous shared Lua/browser and native UI evidence retains its recorded scope.
+
+## Native retained-world workspaces
+
+The new `OC2WRK01` component retains the world workspaces that an F06 load would
+otherwise recreate or omit: U01 state, F04 runtime fields and wonder summaries,
+city/mood work, production snapshots/notices, diplomacy/espionage, score,
+spaceship work and full U03 costs/queue/cursors. The field audit covers every
+declared scalar and fixed array in those workspaces; derived city food/shield/trade
+properties share the retained totals. Its explicit endian layout is source-bound
+through the compiled identity manifest. Decode checks the complete bounded input
+before exposing owned data; installation copies without mechanics or shared arrays.
+
+This is the retained-workspace portion of native world restoration. Entity/map
+records and semantic strings, mutable process/rule state, RNG, command/task
+records and atomic owner installation still need to join the container. No classic
+load transformations are used as a substitute for those values. Existing scripted
+save guards remain active.
+
+Validation: root and Desktop.Automation formatting/verification and Release builds
+pass with zero warnings/errors. Native regression passes 2,212 tests with two
+existing platform skips. All 2,175 foundation groups pass with 1,100 verified
+compiled inputs; coverage accounts for 263 families. The actual U03 cache
+continuation and codec admission/ownership groups pass. Logs and receipts use
+`build/test-results/m5-workspaces-`. Lua automation and desktop UI behavior are
+unchanged; earlier browser/UI evidence retains its recorded scope.

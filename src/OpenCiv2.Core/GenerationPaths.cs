@@ -1,7 +1,14 @@
+using OpenCiv2.Base;
 using OpenCiv2.Contracts;
 using OpenCiv2.Core.Rules;
 
 namespace OpenCiv2.Core;
+
+/// <summary>Owned U03/W02 retained search storage. Queued entries and indices are data,
+/// not a suspended search continuation; restore only on the owning idle lane.</summary>
+public sealed record GenerationPathState(OwnedList<int> Costs, OwnedList<MapPoint> Queue,
+    int Head, int Tail, MapPoint? CachedGoal, MapPoint Goal, MapPoint CoarseStart, MapPoint GridCenter,
+    int SelectedUnitType, int ResultCost, int Owner, bool UniformCost, bool RoadsOnly);
 
 /// <summary>U03 retained reverse-flood state for W02 connectivity and F05 accelerated roads.
 /// Reuse within a generation or explicitly retained game; use a new workspace for a fresh game.
@@ -20,6 +27,29 @@ public sealed class GenerationPathWorkspace
     public int Owner { get; set; } = -1;
     public bool UniformCost { get; set; }
     public bool RoadsOnly { get; set; }
+
+    public GenerationPathState Capture() => new(new(Costs), new(Queue), Head, Tail, CachedGoal,
+        Goal, CoarseStart, GridCenter, SelectedUnitType, ResultCost, Owner, UniformCost, RoadsOnly);
+
+    public void Restore(GenerationPathState saved)
+    {
+        ArgumentNullException.ThrowIfNull(saved);
+        if (saved.Costs is null || saved.Costs.Count != Costs.Length || saved.Queue is null || saved.Queue.Count != Queue.Length)
+        { throw new ArgumentException("Retained path storage requires both complete 48 by 48 arrays"); }
+        for (int i = 0; i < Costs.Length; ++i)
+        { Costs[i] = saved.Costs[i]; Queue[i] = saved.Queue[i]; }
+        Head = saved.Head;
+        Tail = saved.Tail;
+        CachedGoal = saved.CachedGoal;
+        Goal = saved.Goal;
+        CoarseStart = saved.CoarseStart;
+        GridCenter = saved.GridCenter;
+        SelectedUnitType = saved.SelectedUnitType;
+        ResultCost = saved.ResultCost;
+        Owner = saved.Owner;
+        UniformCost = saved.UniformCost;
+        RoadsOnly = saved.RoadsOnly;
+    }
 
     internal void Reset()
     {

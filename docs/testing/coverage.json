@@ -7956,6 +7956,25 @@
         "F04.single-player-input-latch",
         "F04.single-player-input-scenario-choice"
       ]
+    },
+    {
+      "id": "native-world-workspaces",
+      "status": "partial",
+      "contract": "F02 retained world ownership; U01 operation flags; U03 path cache; C02-C04 calculations; C06 production; F04 wonder ranges; V04/V06-V08 retained workspaces; native-workspaces-format v1",
+      "publicSurface": "NativeWorkspaceCodec.Encode/Decode; NativeWorldWorkspaces.Apply; GenerationPathWorkspace.Capture/Restore",
+      "review": "Explicit bounded endian codec stages and checks canonical flags, optional presence, integrity, truncation and trailing bytes before installation. Owned results preserve signed/stale workspace data and can be independently installed more than once. Actual U03 continuation preserves cached costs after terrain changes, then refloods when the goal changes. This component omits entities/map/rules/events/process/RNG/command/turn state and does not enable complete saved-owner restoration.",
+      "sources": [
+        "src/OpenCiv2.Core/GenerationPaths.cs",
+        "src/OpenCiv2.Formats/NativeWorkspaceCodec.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.FoundationCases/NativeWorkspaceCases.cs"
+      ],
+      "sharedGroups": [
+        "F02.native-workspace-codec-admission",
+        "F02.native-workspace-owned-roundtrip",
+        "U03.native-workspace-path-continuation"
+      ]
     }
   ]
 }

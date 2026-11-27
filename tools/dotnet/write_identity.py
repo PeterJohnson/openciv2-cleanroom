@@ -72,7 +72,7 @@ COMMON = (
     "docs/algorithms/X01-classic-compatibility-contract.md", "docs/architecture.md", "docs/m1-session-foundations.md", "docs/m1-command-contract.md",
     "docs/algorithms/X02-whole-game-conformance.md", "docs/m1-checkpoint.md", "docs/m1-closeout.md", "docs/application.md",
     "docs/m1-content-conversion.md", "docs/content/data-format.md", "docs/content/scenario-scripts.md", "docs/content/gameplay-format.md", "docs/content/rule-behaviors-format.md",
-    "docs/content/rule-continuation-format.md", "docs/replay-format.md",
+    "docs/content/rule-continuation-format.md", "docs/content/native-workspaces-format.md", "docs/replay-format.md",
     *["data/gameplay/classic-mge-5.4.0f/" + name + ".json" for name in
       ("gameplay", "calendar", "spaceship", "governments", "difficulty", "combat", "scoring", "behaviors")],
 )

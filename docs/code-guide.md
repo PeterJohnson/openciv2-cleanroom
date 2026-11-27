@@ -2198,3 +2198,18 @@ transport. `ScenarioStepCheckpointCodec` persists bounded explicit metadata, whi
 `IScenarioClient.SubmissionCursor` fences competing submissions. Full native owner
 restoration and package activation of this profile remain separate joins; the
 metadata codec does not weaken current save guards.
+
+
+### Native retained workspaces
+
+`Formats/NativeWorkspaceCodec` owns the [versioned workspace component](content/native-workspaces-format.md).
+It retains stack/deletion flags and replies, human/turn runtime fields, unit totals,
+city calculation/mood arrays, wonder summaries, production notices, diplomacy,
+espionage, score, spaceship work and complete U03 path costs/queue/cursors.
+`GenerationPathWorkspace.Capture/Restore` supplies an owned path snapshot without
+exposing its mutable backing. The codec uses explicit fields, not CLR layout.
+Decode stages complete checked data; `NativeWorldWorkspaces.Apply` copies into a
+matching world without mechanic callbacks or shared arrays. Applying twice to
+different targets produces independent workspace state. The owning native-save
+format still must bind entities/map, process/rules, RNG, events, commands and turn
+continuations and install a complete candidate atomically.

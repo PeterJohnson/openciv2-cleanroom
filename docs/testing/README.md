@@ -2234,3 +2234,12 @@ cursors, invalid state/source/schema, forged calls and resource limits. Worker
 tests also cover `ScenarioSteps` framing and instruction/heap caps. These tests
 do not establish full world/Session save restoration or desktop package activation
 of step source.
+
+
+`NativeWorkspaceCases` verifies the native retained-world component's fixed byte
+prefix, canonical bool/optional reader, digest, truncation, trailing-data and size
+admission, signed/stale data, fixed arrays, independent repeated installation and
+preservation of fields outside its declared scope. The U03 integration case runs
+actual pathfinding, restores its nonempty costs/queue and then changes terrain
+costs: an unchanged goal reuses the retained flood; a changed goal recomputes it.
+This is a component continuation test, not a complete world or owner save/load.
