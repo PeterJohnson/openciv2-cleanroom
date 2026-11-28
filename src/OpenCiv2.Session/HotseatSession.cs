@@ -28,6 +28,7 @@ public sealed partial class HotseatSession : LocalGameplaySession
     public override long CompletedRounds => rounds.CompletedRounds;
     public HotseatRoundHandoff? PendingHandoff => rounds.PendingHandoff;
     internal bool RoundRequested => advanceRequested || inputHandled || rounds.NeedsInput && !runtime.World.PlayerPhaseActive;
+    internal HotseatRoundHost RoundHost => rounds;
 
     public HotseatSession(SessionRuntime runtime, GameplayRandom random, PresentationRandom presentationRandom,
         SinglePlayerGameplayContent content, MovementDispatchInputs inputs, IBarbarianRansomText ransomText,

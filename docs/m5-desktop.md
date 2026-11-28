@@ -1985,3 +1985,36 @@ project/coverage checks account for 44 projects and 293 API families. The new
 cases use the actual shared gameplay/round graph, while graphical native-save
 qualification remains with the unfinished enclosing owner. No Lua interpreter or
 task-runtime code changed.
+
+## Native hotseat engine owner
+
+Native capture now joins the settled input continuation with world/process/RNG
+state, gameplay source identity, all participant seats, terminal player and host
+commands, private update/effect cursors, notices and prepared reports. It retains
+classic adapter scratch and opaque event/map records for later HOT exports.
+The full roster remains distinct from the temporary single-actor simulation mask.
+
+Restoration builds an independent candidate without loading through F06, replaying
+S01/N01 or starting a new turn. The saved frontend identity and its delivery state
+remain inactive until the returning player authenticates, even when the saved
+pending-password flag was already clear. Authentication preserves report caches
+and revision; a still-active timed phase resumes only after access is accepted.
+External view capture and timer resumption guard owner reentry. Failed/cancelled
+candidates retain the existing game.
+
+Three shared groups compare real two-player play, private authentication, advisor
+state, queued results, future handoff identities, world/RNG state and exact HOT
+exports, including a loaded classic scenario's consumed event and opaque records.
+This is the in-memory engine owner. Durable encoding, desktop native save/load,
+resource capture, custom-rule autosaves, player/scenario tasks, suspended
+operations and mode-adapted fallback remain unfinished. Browser product delivery
+remains deferred. Validation receipts use `m5-hotseat-native-owner-` under
+`build/test-results/`.
+
+Root and Desktop.Automation formatting verification and Release builds pass
+with no warnings or errors.
+All 2,340 shared groups and 2,382 native tests pass, with two existing skips.
+The report identity verifies 1,199 compiled inputs; project/coverage checks
+account for 44 projects and 294 API families. No Lua interpreter or task-runtime
+code changed. The shared engine cases provide this boundary's evidence; graphical
+native hotseat save/load qualification awaits the desktop integration.

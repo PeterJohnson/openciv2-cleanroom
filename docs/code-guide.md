@@ -2672,3 +2672,17 @@ Player/host commands must settle first; queued/accepted replies, password change
 and handoffs are not this capture boundary. Scenario commands are separate state.
 The primitive supplies no participant authentication, owner queues, timer deadline,
 file format or task restoration; those remain the enclosing native owner's work.
+
+`HotseatGame.CaptureNativeOwner` joins that input state with exact native
+world/process/RNG data, the gameplay source archive, the full participant roster,
+terminal player/host commands, private update/effect cursors, notices/reports,
+classic file scratch and the retained call scope. Capture requires one active
+frontend and excludes extra pins, scenario authority and unfinished owner work.
+`RestoreNativeOwner` stages a fresh graph without F06/S01/N01, preserving participant
+and future identity allocation even while the simulation human set contains only
+one actor. The saved frontend grant starts inactive. A private access prompt checks
+any saved password before activation; it preserves the saved observation revision
+and prepared reports. The host restores external view/timer state first, and the
+accepted access resumes only a still-active timed phase. Source and candidate stay
+independent. This in-memory owner boundary still needs a durable codec, desktop
+installation and scenario/player task integration.

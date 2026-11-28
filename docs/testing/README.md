@@ -2698,3 +2698,15 @@ reject pending host/player work, unanswered and accepted replies, password chang
 and malformed/mismatched input state. These are shared scheduler integrations,
 not durable owner/file/task or desktop native-save qualification. Mid-handoff,
 private-operation and mode-adapted single-player fallback checkpoints remain open.
+
+`NativeHotseatOwnerStateCases` captures an actual generated two-player owner after
+city founding, a handoff, password setting and advisor preparation. Restoration
+keeps the frontend inaccessible until authentication, rejects a wrong password
+without exposing private state, and retains exact observations, reports, queued
+updates and result visibility. It resumes accepted input through the next handoff,
+compares future client identities, native world/process bytes, both RNGs and HOT
+output, and verifies source/candidate independence. Other cases cover pending
+End Turn, extra controllers/pins, password-change exclusion, cancelled/failed
+candidates, guarded view/timer callbacks and classic scenario event/opaque-record
+retention. This is in-memory engine-owner evidence, not a durable hotseat file,
+desktop save/load UI, task continuation or original-game interchange result.

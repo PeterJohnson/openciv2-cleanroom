@@ -42,6 +42,10 @@ public sealed partial class HotseatGame : IDisposable
     private readonly Dictionary<int, ParticipantId> seats;
     private readonly HotseatGameEffects effects;
     private readonly Func<HumanMovementView> view;
+    private readonly GameplayBundle bundle;
+    private readonly string call;
+    private ClientIdentity? restoredFrontend;
+    private bool restoreTimedHuman;
     private readonly List<CommandId> retiredRounds = [];
     private CommandId? round;
     private ParticipantId? normalSeat;
@@ -84,7 +88,7 @@ public sealed partial class HotseatGame : IDisposable
 
     private HotseatGame(SessionRuntime runtime, HotseatSession session, ClassicFileState files,
         Dictionary<int, ParticipantId> seats, HotseatGameEffects effects, Func<HumanMovementView> view,
-        GameRuleIdentity identity, OwnedList<StartingNotice> notices)
+        GameRuleIdentity identity, OwnedList<StartingNotice> notices, GameplayBundle bundle, string call)
     {
         this.runtime = runtime;
         this.session = session;
@@ -94,6 +98,8 @@ public sealed partial class HotseatGame : IDisposable
         this.view = view;
         RuleIdentity = identity;
         StartingNotices = notices;
+        this.bundle = bundle;
+        this.call = call;
     }
 
     public static HotseatGame? StartNew(RuntimeId identity, Seeds seeds, PreferenceSnapshot preferences,
@@ -182,7 +188,7 @@ public sealed partial class HotseatGame : IDisposable
     private static HotseatGame Compose(SessionRuntime runtime, ClassicFileState files, GameplayRandom random,
         PresentationRandom presentationRandom, SinglePlayerGameplayContent content, PlayServices services,
         OwnedList<StartingNotice> notices, string call, Func<SinglePlayerGameplay, IContinuation>? initialize = null,
-        bool initializeOnly = false)
+        bool initializeOnly = false, HotseatInputState? restoredInput = null, HotseatRuntimeState? restoredOwner = null)
     {
         HotseatSession? session = null;
         try
@@ -219,12 +225,21 @@ public sealed partial class HotseatGame : IDisposable
                     var installed = GameRuleIdentityContent.Create(services.Bundle, runtime.Process.Rules.Definitions);
                     owner!.RuleIdentity = installed;
                     autosave = SinglePlayerRules.Autosave(services.Bundle, installed, services.Autosave);
-                }, initializeOnly: initializeOnly);
-            for (int civ = 0; civ < EntityLimits.Civilizations; ++civ)
-            { if (initializeOnly || humans.Contains(civ)) { seats.Add(civ, runtime.AddParticipant(new((byte)civ))); } }
+                }, initializeOnly: initializeOnly, restoredInput: restoredInput);
+            if (restoredOwner is not null)
+            {
+                runtime.RestoreHotseatParticipants(restoredOwner.Participants);
+                foreach (var participant in restoredOwner.Participants)
+                { seats.Add(participant.Civilization.Value, participant.Id); }
+            }
+            else
+            {
+                for (int civ = 0; civ < EntityLimits.Civilizations; ++civ)
+                { if (initializeOnly || humans.Contains(civ)) { seats.Add(civ, runtime.AddParticipant(new((byte)civ))); } }
+            }
             var ruleIdentity = GameRuleIdentityContent.Create(services.Bundle, runtime.Process.Rules.Definitions);
             autosave = SinglePlayerRules.Autosave(services.Bundle, ruleIdentity, services.Autosave);
-            owner = new(runtime, session, files, seats, services.Handoff, view!, ruleIdentity, notices);
+            owner = new(runtime, session, files, seats, services.Handoff, view!, ruleIdentity, notices, services.Bundle, call);
             return owner;
         }
         catch { session?.Dispose(); throw; }
@@ -290,10 +305,28 @@ public sealed partial class HotseatGame : IDisposable
             LocalPasswordCheck.Validate(true, password);
             if (!LocalPasswordCheck.Matches(runtime.World, expected.Civilization.Value, password!))
             { PendingAccess = expected with { IncorrectPassword = true }; return false; }
-            runtime.World.Multiplayer.Passwords.Pending[expected.Civilization.Value] = false;
-            runtime.Publish();
+            if (restoredFrontend is null)
+            {
+                runtime.World.Multiplayer.Passwords.Pending[expected.Civilization.Value] = false;
+                runtime.Publish();
+            }
         }
-        Player = runtime.Bind(seats[expected.Civilization.Value], ControllerKind.Frontend);
+        if (restoredFrontend is { } frontend)
+        {
+            advancing = true;
+            try
+            {
+                Player = runtime.ActivateRestoredHotseatFrontend(frontend);
+                restoredFrontend = null;
+                if (restoreTimedHuman && runtime.World.PlayerPhaseActive)
+                { effects.ResumeHumanTimer(); }
+                restoreTimedHuman = false;
+            }
+            catch { FailClosed("hotseat_restore_access_failed"); throw; }
+            finally { advancing = false; }
+        }
+        else
+        { Player = runtime.Bind(seats[expected.Civilization.Value], ControllerKind.Frontend); }
         temporaryAccess = !returning;
         PendingAccess = null;
         accessInteraction = null;

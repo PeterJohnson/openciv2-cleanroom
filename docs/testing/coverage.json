@@ -8809,6 +8809,27 @@
         "N04.input-admission",
         "N04.input-resume"
       ]
+    },
+    {
+      "id": "native-hotseat-owner-state",
+      "status": "partial",
+      "contract": "N04 actor/participant/privacy and saved views; F04 retained input; N01 authentication; F06 opaque record retention; X01 exact native restoration",
+      "publicSurface": "HotseatGame.CanCaptureNativeOwner/CaptureNativeOwner/RestoreNativeOwner; NativeHotseatOwnerState; inactive restored frontend activation",
+      "review": "Owned world/process/RNG, gameplay archive, full participant identities, terminal player/host commands, queued frontend updates/effect cursors, private notices/reports, classic file scratch and hotseat input state restore without F06/S01/N01 or a new turn. The saved frontend remains inactive until case-sensitive authentication, even if its saved pending-password flag is clear. Authentication preserves observation revision/reports and resumes only a still-active timed phase. Tests compare private observations, queued results, report caches, exact world/RNG/input state, next-seat identities and HOT export, including consumed classic scenario events. Extra controllers/pins, pending work, password changes and failed/cancelled candidates reject; callback reentry is guarded. Durable codec/desktop files, native package/custom-rule autosaves, scenario/player tasks, suspended operations and mode-adapted fallback remain open; browser delivery is deferred.",
+      "sources": [
+        "src/OpenCiv2.Session/HotseatGame.cs",
+        "src/OpenCiv2.Session/HotseatRuntimeState.cs",
+        "src/OpenCiv2.Session/HotseatSession.cs",
+        "src/OpenCiv2.Session/NativeHotseatOwnerState.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.FoundationCases/NativeHotseatOwnerStateCases.cs"
+      ],
+      "sharedGroups": [
+        "N04.native-owner-admission",
+        "N04.native-owner-classic-scenario",
+        "N04.native-owner-resume"
+      ]
     }
   ]
 }
