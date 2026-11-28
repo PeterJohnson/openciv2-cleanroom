@@ -19,7 +19,8 @@ public sealed record PlayerStepCheckpoint(ClientIdentity Identity, string Script
 /// runs each next step; only explicit data/results cross the boundary, never a VM stack.</summary>
 public sealed class PlayerStepTask : IDisposable
 {
-    private IPlayerClient client;
+    private IPlayerClient? binding;
+    private IPlayerClient client => binding ?? throw new AccessException(AccessFailure.Revoked);
     private ClientIdentity scope;
     private readonly string source;
     private readonly uint stateVersion;
@@ -50,7 +51,7 @@ public sealed class PlayerStepTask : IDisposable
     {
         ArgumentNullException.ThrowIfNull(client);
         ArgumentNullException.ThrowIfNull(source);
-        this.client = client;
+        binding = client;
         scope = client.Identity;
         this.source = source;
         this.stateVersion = stateVersion;
@@ -92,6 +93,38 @@ public sealed class PlayerStepTask : IDisposable
         return task;
     }
 
+    private PlayerStepTask(string source, PlayerStepCheckpoint saved, Func<string, ScriptLimits, IScriptMachine>? machineFactory)
+    {
+        this.source = source;
+        stateVersion = saved.StateVersion;
+        limits = saved.Limits;
+        factory = machineFactory ?? ((text, budget) => new LuaMachine(text, budget, ScriptProfile.PlayerSteps));
+        scope = saved.Identity;
+        Status = saved.Status;
+        phase = saved.Phase;
+        data = saved.Data;
+        pending = saved.Pending;
+        previous = saved.Previous;
+        cursor = saved.SubmissionCursor;
+        inheritedCursor = saved.InheritedSubmissionCursor;
+        resumes = saved.Resumes;
+        attempts = saved.Attempts;
+        Error = saved.Error;
+        commands.AddRange(saved.Commands);
+        SuspendedForHandoff = true;
+    }
+
+    /// <summary>Restore inert explicit state for an absent seat. The enclosing owner must
+    /// validate its identity and command history; no player capability or interpreter is created.</summary>
+    public static PlayerStepTask RestoreSuspended(string source, uint stateVersion, PlayerStepCheckpoint saved,
+        Func<string, ScriptLimits, IScriptMachine>? machineFactory = null)
+    {
+        Validate(saved);
+        if (saved.StateVersion != stateVersion || saved.ScriptSha256 != ContentIdentity.Sha256(LuaMachine.Utf8.GetBytes(source)))
+        { throw new ArgumentException("player_step_checkpoint_mismatch"); }
+        return new(source, saved, machineFactory);
+    }
+
     private static void Reconcile(IPlayerClient client, PlayerStepCheckpoint checkpoint)
     {
         foreach (var id in checkpoint.Commands)
@@ -108,11 +141,25 @@ public sealed class PlayerStepTask : IDisposable
         if (!AtCheckpoint)
         { throw new InvalidOperationException("player_step_not_at_checkpoint"); }
         CheckCursor();
-        var checkpoint = new PlayerStepCheckpoint(client.Identity, ContentIdentity.Sha256(LuaMachine.Utf8.GetBytes(source)), 1, stateVersion, limits, Status, phase, data, pending, previous,
+        var checkpoint = Snapshot(client.Identity);
+        Reconcile(client, checkpoint);
+        return checkpoint;
+    }
+
+    public PlayerStepCheckpoint CaptureSuspended()
+    {
+        ObjectDisposedException.ThrowIf(disposed, this);
+        if (!SuspendedForHandoff || !AtCheckpoint)
+        { throw new InvalidOperationException("player_step_not_suspended"); }
+        return Snapshot(scope);
+    }
+
+    private PlayerStepCheckpoint Snapshot(ClientIdentity identity)
+    {
+        var checkpoint = new PlayerStepCheckpoint(identity, ContentIdentity.Sha256(LuaMachine.Utf8.GetBytes(source)), 1, stateVersion, limits, Status, phase, data, pending, previous,
             new(commands), cursor, resumes, attempts, Error)
         { InheritedSubmissionCursor = inheritedCursor };
         Validate(checkpoint);
-        Reconcile(client, checkpoint);
         return checkpoint;
     }
 
@@ -296,6 +343,7 @@ public sealed class PlayerStepTask : IDisposable
         machine = null;
         reply = null;
         contextSent = false;
+        binding = null;
         SuspendedForHandoff = true;
     }
 
@@ -319,7 +367,7 @@ public sealed class PlayerStepTask : IDisposable
         }
         inheritedCursor = Math.Max(inheritedCursor, cursor);
         cursor = 0;
-        client = incoming;
+        binding = incoming;
         scope = identity;
         SuspendedForHandoff = false;
     }

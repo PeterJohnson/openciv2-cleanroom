@@ -103,7 +103,7 @@ def expected_inputs(root, name):
     if name == "OpenCiv2.Platform.Native":
         paths += [root / "native/audio/oc2_audio.c", root / "tools/dotnet/build_audio.py"]
     if name == "OpenCiv2.AutomationCases":
-        paths += [root / "src/OpenCiv2.Desktop.Automation" / p for p in ("DeclaredScenarioTasks.cs", "DeclaredScenarioCheckpointCodec.cs", "DesktopScenarioCheckpointCodec.cs", "PlayerScenarioTasks.cs", "PlayerScenarioCheckpointCodec.cs")]
+        paths += [root / "src/OpenCiv2.Desktop.Automation" / p for p in ("DeclaredScenarioTasks.cs", "DeclaredScenarioCheckpointCodec.cs", "DesktopScenarioCheckpointCodec.cs", "PlayerScenarioTasks.cs", "PlayerScenarioCheckpointCodec.cs", "HotseatPlayerCheckpointCodec.cs")]
         paths += [root / "src/OpenCiv2.App/SinglePlayerDesktopState.cs"]
     if name == "OpenCiv2.RuleHookWorkloads":
         paths += [root / "src/OpenCiv2.Desktop" / p for p in ("GeneratedGame.cs", "DesktopGameStorage.cs", "ClassicGameMedia.cs", "DesktopClassicGameplayContent.cs", "DesktopSinglePlayerPersistence.cs", "DesktopSinglePlayerSaveCodec.cs", "IDesktopScenarioPersistence.cs", "DesktopRuleSelection.cs")]

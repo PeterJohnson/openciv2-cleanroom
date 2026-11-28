@@ -2848,3 +2848,13 @@ authenticates. The host claims each lease once and reconciles its task before
 pumping. Authentication rebases pending dialog deadlines without replaying input.
 OC2DHT01 remains game-only and rejects such task owners until a task envelope joins
 source and explicit state for every active or suspended seat.
+
+
+`HotseatPlayerCheckpointCodec` in Desktop.Automation owns the inert OC2HPT01
+source/per-seat archive. It joins task metadata to `NativeHotseatOwnerState`
+through `ValidatePlayerTask`, including active grant/cursor equality and private
+retained command references. `PlayerStepTask.CaptureSuspended` and
+`RestoreSuspended` preserve absent-seat explicit state without a client or Lua
+machine. Authentication and fresh-lease rebinding remain mandatory. Shared
+`HotseatPlayerImageCases` exercise native engine round trips and later return;
+the enclosing desktop hotseat task file/approval flow remains separate work.

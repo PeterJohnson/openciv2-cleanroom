@@ -27,6 +27,46 @@ public sealed class NativeHotseatOwnerState
     public GameplayBundle ReadGameplay() => Gameplay.Load();
     public OwnedList<ClientIdentity> PlayerAuthorizations => new(Owner.Automations.Select(a => a.Identity));
     public CommandId? PendingPlayerCommand => Owner.Dialog?.Update.Correlation.Command;
+    public OwnedList<Participant> Participants => new(Owner.Participants);
+
+    /// <summary>Validate a trusted host's explicit task references against this inert owner.
+    /// Suspended tasks carry historical identity only; this method grants no player access.</summary>
+    public void ValidatePlayerTask(ClientIdentity identity, ulong cursor, ulong inheritedCursor, OwnedList<CommandId> commands,
+        CommandId? pending, bool suspended)
+    {
+        ArgumentNullException.ThrowIfNull(identity);
+        ArgumentNullException.ThrowIfNull(commands);
+        var front = Owner.Frontend;
+        if (identity.Runtime != front.Runtime || identity.Session != front.Session || identity.Kind != ControllerKind.Automation
+            || identity.Access != AccessClass.Player || identity.Controller.Value == 0 || identity.Controller.Value >= Owner.Counters.Controller
+            || identity.Controller == front.Controller || cursor >= Owner.Counters.Command || inheritedCursor >= Owner.Counters.Command
+            || suspended && cursor != 0 && !commands.Contains(new(cursor))
+            || pending is { } waiting && !commands.Contains(waiting)
+            || !Owner.Participants.Any(p => p.Id == identity.Participant && p.Civilization == identity.Observer))
+        { throw new InvalidDataException("Hotseat task identity does not match its engine"); }
+        var active = Owner.Automations.FirstOrDefault(a => a.Identity.Controller == identity.Controller);
+        if (suspended ? active is not null : active is null || active.Identity != identity || active.SubmissionCursor != cursor)
+        { throw new InvalidDataException("Hotseat task binding does not match its engine"); }
+        var records = Owner.PlayerCommands.AsEnumerable();
+        if (Owner.Dialog is { } dialog)
+        { records = records.Append(new(dialog.Actor, dialog.Request, dialog.Descriptor, dialog.Update)); }
+        var history = records.ToDictionary(c => c.Update.Correlation.Command);
+        foreach (var command in commands)
+        {
+            if (!history.TryGetValue(command, out var record) || record.Actor.Participant != identity.Participant
+                || record.Actor.Civilization != identity.Observer || record.Actor.Access != identity.Access
+                || record.Descriptor.Access != AccessClass.Player || command != pending && !record.Update.Status.Terminal()
+                || (record.Actor.Controller == identity.Controller ? command.Value > cursor
+                    : record.Actor.Controller is not { } prior || prior.Value >= identity.Controller.Value || command.Value > inheritedCursor)
+                || suspended && !record.Update.Status.Terminal())
+            { throw new InvalidDataException("Hotseat task command history is missing or belongs to another player"); }
+        }
+        if (history.Values.Any(c => c.Actor.Controller == identity.Controller
+                && (c.Update.Correlation.Command.Value > cursor || !commands.Contains(c.Update.Correlation.Command)))
+            || history.TryGetValue(new(cursor), out var last) && last.Actor.Controller != identity.Controller
+            || Owner.HostCommands.Any(c => c.Update.Correlation.Command.Value == cursor))
+        { throw new InvalidDataException("Hotseat task submission history changed"); }
+    }
 
     internal NativeHotseatOwnerState(OwnedList<byte> world, OwnedList<byte> gameplayRandom, OwnedList<byte> presentationRandom,
         GameplayArchive gameplay, HotseatRuntimeState owner, HotseatInputState input, ClassicFileSnapshot files,

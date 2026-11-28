@@ -2928,3 +2928,11 @@ Dialog cases include queued begin/cancel, pending messages, accepted choice/text
 frontend/owner cancellation and timeout. A long authentication wait cannot consume
 the rebased deadline. Desktop hotseat file probes reject task owners inside a
 game-only envelope, both before opening output and on forged-envelope admission.
+
+
+`HotseatPlayerImageCases` adds shared native/WASM checks for the OC2HPT01 archive:
+archived source and per-seat status, exact current-seat grants, inert absent-seat
+restoration, repeated engine/task round trips, private pending/accepted authored
+replies, later paused-seat return and one-time receipt consumption. Malformed
+images and source/schema/seat/cursor/history mismatches reject. This validates
+the task/engine join, not the still-pending desktop hotseat task-file flow.

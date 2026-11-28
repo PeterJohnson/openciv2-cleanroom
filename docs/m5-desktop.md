@@ -24,7 +24,7 @@ an isolated passing test do not close an integrated gate.
 | Council/media | Accepted-state/same-line/seen-category/opinion/three-chapter semantics; supported authored media decoding, fallback, completion, skip/cancel and incoming events during playback | Presentation foundations exist; content/media adapters and integrated tests remain; stock audio availability is separate |
 | Hotseat | N04 roster/password/setup, one world, correct humans/participants/actor/resume transitions, per-seat views, save/resume and two concealed handoffs | Signed introduction state, retained password/view handoff, shared gameplay commands, Quit/Retire, local options/roster selection and actual Session round scheduling are implemented with an outgoing-seat authority barrier; desktop generated/classic scenario setup, protected handoffs, timers, HOT save/resume and settled native save/resume with captured resources are integrated; ordinary custom rules and their autosaves/native manual continuation are integrated; custom scenarios/tasks and original-game interchange remain |
 | Automation handoff | Conceal console/output/completion/observation caches; detach outgoing subscriptions and suspend/resume tasks under restored authority | Player task suspension/rebinding joins session revocation and current-target checks; desktop per-seat coroutine/step tasks, output/control concealment, pause retention and replacement disposal are integrated; durable task continuation remains |
-| Durable task continuation | Versioned sidecars/checkpoints, script hashes, cursors, accepted-command reconciliation, typed scenario data and pending private choices; no persisted VM stacks | Declared scenario steps, typed values, grants and private decisions have complete native desktop checkpoints and explicit recovery; joint player/scenario engine images now have native desktop controls, archived-source save/load and private dialog restoration; ordinary-game full task owners now retain archived resources and scripts; OC2HOT03 preserves current-seat engine authority and private dialogs; event cursors beyond supported boundaries, player-step replay and complete hotseat task packaging remain |
+| Durable task continuation | Versioned sidecars/checkpoints, script hashes, cursors, accepted-command reconciliation, typed scenario data and pending private choices; no persisted VM stacks | Declared scenario steps, typed values, grants and private decisions have complete native desktop checkpoints and explicit recovery; joint player/scenario engine images now have native desktop controls, archived-source save/load and private dialog restoration; ordinary-game full task owners now retain archived resources and scripts; OC2HOT03 preserves current-seat engine authority and private dialogs, and OC2HPT01 joins archived per-seat task state to engine history; event cursors beyond supported boundaries, player-step replay and complete hotseat task packaging remain |
 | Replay and editor authority | Replay task operations and choices without executing producer Lua; retain scenario authority across handoff and explicitly separate editor capabilities | Owned native engine replay now records scenario authority, operations and private decisions without producer Lua; desktop captured-resource replay is integrated; handoff and editor grants remain |
 | M5-R01 | Scenario package/editor rule selection, exact resources/fingerprints/grants, explicit enabling and safe missing/changed-resource rejection | Native package/owner binding, source/grant capture and failure isolation are integrated; editor selection and round trips remain |
 | M5-R02 | Scenario facts/restrictions at existing terrain/building sites, actual editor/player/direct/queued/AI callers and safe explanations | Declared values bind through existing terrain/building checks and survive desktop saves/replay; expanded editor/queued/AI and changed-owner/deleted-target qualification remains |
@@ -2618,3 +2618,38 @@ Chromium 157.0.8103.50 supplied shared maintenance evidence only. Graph/coverage
 checks account for 44 projects, 308 families and 2,363 foundation groups; identity
 and coverage checker tests pass. Logs and receipts use `m5-hotseat-player-` under
 `build/test-results/`. Browser product delivery remains deferred.
+
+
+## Hotseat source and per-seat task archive
+
+OC2HPT01 archives the selected player-step source/schema and up to eight private
+seat records. Ready and terminal UI states remain distinct from an executing
+task. Active tasks must exactly match every saved automation grant and cursor;
+suspended tasks have historical identity and retained receipts but no live grant.
+The join rejects changed source/schema, foreign seats, omitted active tasks,
+stale cursors, missing or foreign receipts and malformed or oversized metadata.
+
+`PlayerStepTask` now captures and restores suspended explicit state without a
+client or interpreter. The returning player still needs authentication and a
+fresh matching lease, and reconciles its old results before continuing. Spent
+budgets, phase/data and explicit pause survive; terminal tasks cannot be revived.
+Shared real-engine/Lua cases save both an active and an absent seat, resave them,
+return to the paused first seat and consume its end-turn receipt without replay.
+Private pending/accepted dialogs and inert Ready/terminal metadata also round trip.
+
+This completes the inert task/engine join. Desktop file-envelope integration,
+archived-script approval and attachment after private authentication, cold-start
+file tests and the broader M5 acceptance gates remain open. No browser product
+work is included.
+
+Root, Desktop.Automation and Automation formatting/verification and Release
+builds pass. The core suite passes 2,411 tests with two existing platform skips.
+All 71 shared native/WebAssembly Lua groups pass with matching production
+outcomes, binding 1,273/1,275 compiled inputs; the isolated Lua worker also passes.
+The first identity-checked native report correctly rejected a missing expected
+linked-source entry for the archive codec; adding that entry and rerunning the
+report resolves it without changing C# behavior. Chromium 157.0.8103.50 supplies
+shared-runtime maintenance evidence only. Graph/coverage checks account for 44
+projects, 308 API families and all 2,363 foundation groups; identity/coverage
+checker tests pass. Logs and receipts use `m5-hotseat-archive-` under
+`build/test-results/`. No graphical cold-load claim is made for this component.

@@ -7,7 +7,8 @@ world, private interaction, accepted reply, deadline, controller lease or event
 subscription. Complete native scenario desktop images compose these bytes through
 the [desktop task owner](desktop-scenario-checkpoint-format.md#joint-player-and-scenario-tasks-oc2dsk02).
 Ordinary desktop images compose it through OC2DSP01. Hotseat step-task rebinding
-is supported in process; complete hotseat task files remain separate work.
+and the inert OC2HPT01 multi-seat archive are supported; complete desktop hotseat
+task files remain separate work.
 Existing coroutine player tasks retain their separate in-process behavior.
 
 The trusted host selects `ScriptProfile.PlayerSteps` and a nonzero unsigned
@@ -116,6 +117,53 @@ with `Task` (the exact OC2PST01 JSON object) followed by the unsigned u64
 limit and canonical-field checks apply. Zero inherited cursor continues to encode
 as version 1; version 2 with zero rejects as noncanonical. This preserves existing
 version 1 files while binding receipts from earlier controllers to the returning
-player. Suspended tasks cannot capture through their revoked lease. This is not
-a complete multi-seat engine checkpoint; native hotseat task persistence still
-requires a host profile for every active and suspended task.
+player. Suspended tasks cannot capture through their revoked lease.
+
+`CaptureSuspended` instead captures inert explicit state without accessing a
+client. `RestoreSuspended` validates source/schema and metadata and creates no
+interpreter or capability. The enclosing host must first validate the identity
+and command references against its exact engine image. A returning authenticated
+seat still needs a fresh matching lease and ordinary receipt reconciliation;
+restoration cannot revive a terminal task. This is not itself a desktop file.
+
+## Multi-seat archive: OC2HPT01
+
+`HotseatPlayerCheckpointCodec` joins an inert source archive and up to eight
+per-seat task records to an independently encoded `NativeHotseatOwnerState`.
+It does not execute source, approve scripts, authenticate a participant or create
+player capabilities. Full desktop file packaging and installation remain separate.
+
+The image uses eight ASCII magic bytes `OC2HPT01`, the fields below, then SHA-256
+over the preceding bytes. Integers are little-endian; strings are strict UTF-8
+with signed i32 byte lengths. Total size is at most 1 MiB.
+
+1. Script name (1,024-byte limit), source (65,536-byte limit), u32 nonzero state
+   schema, and u8 seat count (0–8). Source naming follows the ordinary player
+   archive contract; whitespace-only names and embedded NUL reject.
+2. Each seat, in strictly increasing participant-ID order: u64 participant ID,
+   u8 status, u8 optional-detail flag and optional text (16,384-byte limit),
+   u8 suspended flag, u8 task-present flag, and optional i32-length-prefixed
+   OC2PST01/02 task bytes (32 KiB limit).
+
+Flags must be 0 or 1. Status values 0–6 mean Ready, Running, Paused, Completed,
+Failed, Cancelled and Stopped. A missing task cannot be Running, Paused or
+suspended. Present task status must match, except Stopped represents a cancelled
+departed player's task. Unvisited seats are implicitly Ready under the archived
+definition; saved terminal UI state does not imply restarting a task.
+
+Every seat must belong to the engine's retained roster. Present tasks have the
+exact archived source hash/schema and their seat's participant identity, with
+unique controllers. Nonsuspended tasks exhaustively match the engine's active
+automation identities and exact submission cursors. Suspended identities must
+have no active grant. All identities match the engine runtime/session and roster
+observer and precede its next controller counter.
+
+Every referenced command must still exist with that player's observer/access.
+Only the pending command may be unfinished, and suspended-seat commands must all
+be terminal. Commands submitted by the saved controller cannot exceed its exact
+cursor. Inherited commands must have an earlier controller and be within the
+inherited cursor. Every retained command submitted through the saved controller
+must appear in the task; its cursor cannot identify another player's/controller's
+command or a host operation. Unknown, duplicate, missing, stale or inconsistent
+metadata rejects before activation. Checksums detect corruption; they are not
+script approval or cryptographic authentication of an archive.
