@@ -2279,6 +2279,17 @@ and `Formats/RecordCompatibilityState` rebind opaque imported records and map/ev
 bytes to the new world lifetimes without converting semantic state through F06.
 The original event-binding rules/names are retained separately from mutable live
 tables. Capture permits only the single frontend at a settled human-input yield;
-other owner workflows and player bindings must finish or detach first. The full
-checkpoint still needs durable encoding and explicit scenario task/presentation
-composition before desktop scripted save/resume can be enabled.
+other owner workflows and player bindings must finish or detach first. The checkpoint needs explicit scenario task/presentation composition and desktop
+installation before scripted save/resume can be enabled; durable encoding is
+described below.
+
+
+`Session/NativeScenarioOwnerStateCodec` persists that complete engine checkpoint
+as [OC2OWN01](content/native-owner-state-format.md). Explicit metadata fields retain
+player delivery, reports, round locals and classic adapter data, including raw
+UTF-16 text. The closed schema lists field order and polymorphic tags; production
+uses no reflection or arbitrary type activation. Original event-binding rules use
+`NativeProcessCodec.EncodeDefinitions/DecodeDefinitions`, sharing bounded process
+rule encoding in a canonical definitions-only carrier. Decode remains inert;
+complete world/binding validation and independent authority approval occur when
+staging the fresh owner. Task checkpoints and desktop installation remain separate.

@@ -2309,3 +2309,12 @@ check source/candidate independence and retained input consumption, and cover
 wrong authority, extra controller/workflow rejection, failed presentation cleanup
 and rebased prompt expiry. This is engine-owner regression evidence, not an
 independent original-game comparison or desktop durable save/resume acceptance.
+
+
+Those native-owner restoration cases now cross the OC2OWN01 file boundary before
+restoration, including exact re-encoding and independence from the input buffer.
+`NativeScenarioOwnerCodecCases` also restores all nine prepared advisor report
+alternatives and a populated city report and checks malformed metadata with recomputed checksums, separating
+structural/authority admission from accidental corruption. File scratch includes
+a lone UTF-16 surrogate. This verifies durable engine-owner state; it does not
+yet exercise a desktop save with a restored script task.

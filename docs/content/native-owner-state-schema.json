@@ -1,0 +1,2080 @@
+{
+  "format": "OC2OWN01",
+  "types": {
+    "OpenCiv2.Session.SinglePlayerOwnerState": {
+      "kind": "record", "valueType": false,
+      "members": [
+        {"name": "Frontend", "type": "OpenCiv2.Contracts.ClientIdentity", "optional": false},
+        {"name": "Counters", "type": "OpenCiv2.Formats.CheckpointCounters", "optional": false},
+        {"name": "PlayerCommands", "type": "OpenCiv2.Base.OwnedList<OpenCiv2.Session.TerminalPlayerCommand>", "optional": false},
+        {"name": "Updates", "type": "OpenCiv2.Base.OwnedList<OpenCiv2.Contracts.CommandUpdate>", "optional": false},
+        {"name": "DeliveredEffects", "type": "OpenCiv2.Base.OwnedList<System.Collections.Generic.KeyValuePair<OpenCiv2.Base.CommandId,System.Int32>>", "optional": false},
+        {"name": "Notices", "type": "OpenCiv2.Base.OwnedList<System.Collections.Generic.KeyValuePair<OpenCiv2.Contracts.CivilizationSlot,OpenCiv2.Session.PlayerNoticeState>>", "optional": false},
+        {"name": "CityReports", "type": "OpenCiv2.Base.OwnedList<System.Collections.Generic.KeyValuePair<OpenCiv2.Contracts.CityTarget,OpenCiv2.Contracts.PreparedCityReport>>", "optional": false},
+        {"name": "AdvisorReports", "type": "OpenCiv2.Base.OwnedList<System.Collections.Generic.KeyValuePair<System.ValueTuple<OpenCiv2.Contracts.CivilizationSlot,OpenCiv2.Contracts.AdvisorKind>,OpenCiv2.Contracts.PreparedAdvisorReport>>", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Session.ClassicFileSnapshot": {
+      "kind": "record", "valueType": false,
+      "members": [
+        {"name": "Working", "type": "System.String", "optional": false},
+        {"name": "Search", "type": "System.String", "optional": false},
+        {"name": "Home", "type": "System.String", "optional": false},
+        {"name": "TextExtension", "type": "System.String", "optional": false},
+        {"name": "Extension", "type": "System.String", "optional": false},
+        {"name": "OpenedPath", "type": "System.String", "optional": false},
+        {"name": "ScenarioDirectory", "type": "System.String", "optional": false},
+        {"name": "DefaultGameStem", "type": "System.String", "optional": false},
+        {"name": "GameStem", "type": "System.String", "optional": false},
+        {"name": "LoadedFilename", "type": "System.String", "optional": false},
+        {"name": "RememberedSubdirectory", "type": "System.String", "optional": false},
+        {"name": "Starts", "type": "OpenCiv2.Core.State.StartingPositions", "optional": false},
+        {"name": "Cursor", "type": "OpenCiv2.Contracts.MapPoint", "optional": false},
+        {"name": "PackedLayout", "type": "OpenCiv2.Formats.SavedLayout", "optional": false},
+        {"name": "CurrentScreen", "type": "OpenCiv2.Core.State.Rectangle", "optional": false},
+        {"name": "Records", "type": "OpenCiv2.Formats.RecordCompatibilityState", "optional": true},
+        {"name": "RetainedRegions", "type": "OpenCiv2.Base.OwnedList<OpenCiv2.Formats.StoredRegionSummary>", "optional": true},
+        {"name": "Events", "type": "OpenCiv2.Base.OwnedList<OpenCiv2.Session.ClassicEventSnapshot>", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Session.SinglePlayerInputState": {
+      "kind": "record", "valueType": false,
+      "members": [
+        {"name": "InputHandled", "type": "System.Boolean", "optional": false},
+        {"name": "Round", "type": "OpenCiv2.Session.SinglePlayerRoundInputState", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Session.NativeEventBindingState": {
+      "kind": "record", "valueType": false,
+      "members": [
+        {"name": "Owner", "type": "OpenCiv2.Formats.Content.PackIdentity", "optional": false},
+        {"name": "Source", "type": "OpenCiv2.Formats.Content.FileReceipt", "optional": false},
+        {"name": "Events", "type": "OpenCiv2.Base.OwnedList<System.String>", "optional": false},
+        {"name": "Rules", "type": "OpenCiv2.Core.Rules.RuleDefinitions", "optional": false},
+        {"name": "CivilizationNames", "type": "OpenCiv2.Base.OwnedList<System.String>", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Session.PreferenceSnapshot": {
+      "kind": "record", "valueType": true,
+      "members": [
+        {"name": "Ordinary", "type": "OpenCiv2.Core.State.OrdinaryPreferences", "optional": false},
+        {"name": "Multiplayer", "type": "OpenCiv2.Core.State.MultiplayerPreferences", "optional": false},
+        {"name": "ImportedOrdinary", "type": "OpenCiv2.Formats.StoredOrdinaryPreferences", "optional": true}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Contracts.GameRuleIdentity": {
+      "kind": "record", "valueType": false,
+      "members": [
+        {"name": "Format", "type": "System.String", "optional": false},
+        {"name": "Target", "type": "System.String", "optional": false},
+        {"name": "BundleId", "type": "System.String", "optional": false},
+        {"name": "Revision", "type": "System.String", "optional": false},
+        {"name": "CustomMode", "type": "System.Boolean", "optional": false},
+        {"name": "GameplaySha256", "type": "System.String", "optional": false},
+        {"name": "BehaviorSha256", "type": "System.String", "optional": false},
+        {"name": "BindingSha256", "type": "System.String", "optional": false},
+        {"name": "RulesSha256", "type": "System.String", "optional": false},
+        {"name": "HookBindingsSha256", "type": "System.String", "optional": true},
+        {"name": "HookProviderSha256", "type": "System.String", "optional": true},
+        {"name": "CalculationBindingsSha256", "type": "System.String", "optional": true},
+        {"name": "CalculationProviderSha256", "type": "System.String", "optional": true}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Contracts.ClientIdentity": {
+      "kind": "record", "valueType": false,
+      "members": [
+        {"name": "Runtime", "type": "OpenCiv2.Base.RuntimeId", "optional": false},
+        {"name": "Session", "type": "OpenCiv2.Base.SessionId", "optional": false},
+        {"name": "Participant", "type": "OpenCiv2.Base.ParticipantId", "optional": false},
+        {"name": "Controller", "type": "OpenCiv2.Base.ControllerId", "optional": false},
+        {"name": "Observer", "type": "OpenCiv2.Contracts.CivilizationSlot", "optional": false},
+        {"name": "Kind", "type": "OpenCiv2.Contracts.ControllerKind", "optional": false},
+        {"name": "Access", "type": "OpenCiv2.Contracts.AccessClass", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Formats.CheckpointCounters": {
+      "kind": "record", "valueType": false,
+      "members": [
+        {"name": "Session", "type": "System.UInt64", "optional": false},
+        {"name": "Participant", "type": "System.UInt64", "optional": false},
+        {"name": "Controller", "type": "System.UInt64", "optional": false},
+        {"name": "Command", "type": "System.UInt64", "optional": false},
+        {"name": "Interaction", "type": "System.UInt64", "optional": false},
+        {"name": "Revision", "type": "System.UInt64", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Base.OwnedList<OpenCiv2.Session.TerminalPlayerCommand>": {
+      "kind": "list", "valueType": false,
+      "members": [
+        {"name": "value", "type": "OpenCiv2.Session.TerminalPlayerCommand", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Base.OwnedList<OpenCiv2.Contracts.CommandUpdate>": {
+      "kind": "list", "valueType": false,
+      "members": [
+        {"name": "value", "type": "OpenCiv2.Contracts.CommandUpdate", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Base.OwnedList<System.Collections.Generic.KeyValuePair<OpenCiv2.Base.CommandId,System.Int32>>": {
+      "kind": "list", "valueType": false,
+      "members": [
+        {"name": "value", "type": "System.Collections.Generic.KeyValuePair<OpenCiv2.Base.CommandId,System.Int32>", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Base.OwnedList<System.Collections.Generic.KeyValuePair<OpenCiv2.Contracts.CivilizationSlot,OpenCiv2.Session.PlayerNoticeState>>": {
+      "kind": "list", "valueType": false,
+      "members": [
+        {"name": "value", "type": "System.Collections.Generic.KeyValuePair<OpenCiv2.Contracts.CivilizationSlot,OpenCiv2.Session.PlayerNoticeState>", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Base.OwnedList<System.Collections.Generic.KeyValuePair<OpenCiv2.Contracts.CityTarget,OpenCiv2.Contracts.PreparedCityReport>>": {
+      "kind": "list", "valueType": false,
+      "members": [
+        {"name": "value", "type": "System.Collections.Generic.KeyValuePair<OpenCiv2.Contracts.CityTarget,OpenCiv2.Contracts.PreparedCityReport>", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Base.OwnedList<System.Collections.Generic.KeyValuePair<System.ValueTuple<OpenCiv2.Contracts.CivilizationSlot,OpenCiv2.Contracts.AdvisorKind>,OpenCiv2.Contracts.PreparedAdvisorReport>>": {
+      "kind": "list", "valueType": false,
+      "members": [
+        {"name": "value", "type": "System.Collections.Generic.KeyValuePair<System.ValueTuple<OpenCiv2.Contracts.CivilizationSlot,OpenCiv2.Contracts.AdvisorKind>,OpenCiv2.Contracts.PreparedAdvisorReport>", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "System.String": {
+      "kind": "text", "valueType": false,
+      "members": [
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Core.State.StartingPositions": {
+      "kind": "record", "valueType": true,
+      "members": [
+        {"name": "Positions", "type": "OpenCiv2.Core.State.TribeArray<OpenCiv2.Contracts.MapPoint>", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Contracts.MapPoint": {
+      "kind": "record", "valueType": true,
+      "members": [
+        {"name": "X", "type": "System.Int32", "optional": false},
+        {"name": "Y", "type": "System.Int32", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Formats.SavedLayout": {
+      "kind": "record", "valueType": false,
+      "members": [
+        {"name": "Valid", "type": "System.Int16", "optional": false},
+        {"name": "Rectangles", "type": "OpenCiv2.Base.OwnedList<OpenCiv2.Formats.SavedRectangle>", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Core.State.Rectangle": {
+      "kind": "record", "valueType": true,
+      "members": [
+        {"name": "Left", "type": "System.Int32", "optional": false},
+        {"name": "Top", "type": "System.Int32", "optional": false},
+        {"name": "Right", "type": "System.Int32", "optional": false},
+        {"name": "Bottom", "type": "System.Int32", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Formats.RecordCompatibilityState": {
+      "kind": "record", "valueType": false,
+      "members": [
+        {"name": "Globals", "type": "OpenCiv2.Formats.StoredGlobals", "optional": false},
+        {"name": "Civilizations", "type": "OpenCiv2.Base.OwnedList<OpenCiv2.Formats.StoredCivilization>", "optional": false},
+        {"name": "Scenario", "type": "OpenCiv2.Formats.ScenarioParameters", "optional": true},
+        {"name": "Multiplayer", "type": "OpenCiv2.Formats.MultiplayerRecord", "optional": true},
+        {"name": "Units", "type": "OpenCiv2.Base.OwnedList<System.Collections.Generic.KeyValuePair<OpenCiv2.Contracts.UnitToken,OpenCiv2.Formats.StoredUnit>>", "optional": false},
+        {"name": "Cities", "type": "OpenCiv2.Base.OwnedList<System.Collections.Generic.KeyValuePair<OpenCiv2.Contracts.CityToken,OpenCiv2.Formats.StoredCity>>", "optional": false},
+        {"name": "Map", "type": "OpenCiv2.Formats.MapCompatibilityState", "optional": true}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Base.OwnedList<OpenCiv2.Formats.StoredRegionSummary>": {
+      "kind": "list", "valueType": false,
+      "members": [
+        {"name": "value", "type": "OpenCiv2.Formats.StoredRegionSummary", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Base.OwnedList<OpenCiv2.Session.ClassicEventSnapshot>": {
+      "kind": "list", "valueType": false,
+      "members": [
+        {"name": "value", "type": "OpenCiv2.Session.ClassicEventSnapshot", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "System.Boolean": {
+      "kind": "primitive", "valueType": true,
+      "members": [
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Session.SinglePlayerRoundInputState": {
+      "kind": "record", "valueType": false,
+      "members": [
+        {"name": "CompletedRounds", "type": "System.Int64", "optional": false},
+        {"name": "NextCivilization", "type": "System.Int32", "optional": false},
+        {"name": "Civilization", "type": "System.Int32", "optional": false},
+        {"name": "HumanMoved", "type": "System.Boolean", "optional": false},
+        {"name": "Fallback", "type": "System.Boolean", "optional": false},
+        {"name": "Failure", "type": "System.String", "optional": false},
+        {"name": "Human", "type": "OpenCiv2.Core.HumanMovementInputState", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Formats.Content.PackIdentity": {
+      "kind": "record", "valueType": false,
+      "members": [
+        {"name": "Id", "type": "System.String", "optional": false},
+        {"name": "Revision", "type": "System.String", "optional": false},
+        {"name": "Sha256", "type": "System.String", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Formats.Content.FileReceipt": {
+      "kind": "record", "valueType": false,
+      "members": [
+        {"name": "Path", "type": "System.String", "optional": false},
+        {"name": "Identity", "type": "System.String", "optional": false},
+        {"name": "Sha256", "type": "System.String", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Base.OwnedList<System.String>": {
+      "kind": "list", "valueType": false,
+      "members": [
+        {"name": "value", "type": "System.String", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Core.Rules.RuleDefinitions": {
+      "kind": "rules", "valueType": false,
+      "members": [
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Core.State.OrdinaryPreferences": {
+      "kind": "record", "valueType": true,
+      "members": [
+        {"name": "Rules", "type": "OpenCiv2.Core.State.GameRules", "optional": false},
+        {"name": "DefaultLevel", "type": "System.Int16", "optional": false},
+        {"name": "Tribe", "type": "System.Int16", "optional": false},
+        {"name": "Difficulty", "type": "OpenCiv2.Contracts.Difficulty", "optional": false},
+        {"name": "Gender", "type": "OpenCiv2.Contracts.Gender", "optional": false},
+        {"name": "Science", "type": "System.Int16", "optional": false},
+        {"name": "Tax", "type": "System.Int16", "optional": false},
+        {"name": "GameOptions", "type": "OpenCiv2.Core.State.GameOptions", "optional": false},
+        {"name": "DisabledMessages", "type": "OpenCiv2.Core.State.MessageSuppression", "optional": false},
+        {"name": "Opponents", "type": "System.Int16", "optional": false},
+        {"name": "Barbarians", "type": "System.Int16", "optional": false},
+        {"name": "MapSize", "type": "OpenCiv2.Contracts.WorldSize", "optional": false},
+        {"name": "WorldParameters", "type": "OpenCiv2.Core.State.Fixed5<System.Int16>", "optional": false},
+        {"name": "Text", "type": "System.String", "optional": false},
+        {"name": "AcceleratedStart", "type": "System.Int16", "optional": false},
+        {"name": "RulesChoice", "type": "OpenCiv2.Contracts.RuleSelection", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Core.State.MultiplayerPreferences": {
+      "kind": "record", "valueType": true,
+      "members": [
+        {"name": "KillOnRetirement", "type": "System.Boolean", "optional": false},
+        {"name": "ShowHumanStarts", "type": "System.Boolean", "optional": false},
+        {"name": "ChatFromStart", "type": "System.Boolean", "optional": false},
+        {"name": "Simultaneous", "type": "System.Boolean", "optional": false},
+        {"name": "MainMenu", "type": "System.Int16", "optional": false},
+        {"name": "Type", "type": "System.Int16", "optional": false},
+        {"name": "HotseatMenu", "type": "System.Int16", "optional": false},
+        {"name": "LanMenu", "type": "System.Int16", "optional": false},
+        {"name": "EmailMenu", "type": "System.Int16", "optional": false},
+        {"name": "Protocol", "type": "OpenCiv2.Contracts.NetworkProtocol", "optional": false},
+        {"name": "OpenGame", "type": "System.Boolean", "optional": false},
+        {"name": "GameName", "type": "System.String", "optional": false},
+        {"name": "PlayerName", "type": "System.String", "optional": false},
+        {"name": "EmailAddress", "type": "System.String", "optional": false},
+        {"name": "IpAddress", "type": "System.String", "optional": false},
+        {"name": "Timer", "type": "System.Int16", "optional": false},
+        {"name": "CustomTimer", "type": "System.String", "optional": false},
+        {"name": "HotseatPlayers", "type": "System.Int16", "optional": false},
+        {"name": "Parley", "type": "OpenCiv2.Core.State.Rectangle", "optional": false},
+        {"name": "Chat", "type": "OpenCiv2.Core.State.Rectangle", "optional": false},
+        {"name": "ClearChatNewGame", "type": "System.Boolean", "optional": false},
+        {"name": "ClearChatBoot", "type": "System.Boolean", "optional": false},
+        {"name": "DoubleProduction", "type": "System.Boolean", "optional": false},
+        {"name": "DoubleMovement", "type": "System.Boolean", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Formats.StoredOrdinaryPreferences": {
+      "kind": "record", "valueType": false,
+      "members": [
+        {"name": "Rules", "type": "System.UInt16", "optional": false},
+        {"name": "DefaultLevel", "type": "System.Int16", "optional": false},
+        {"name": "Difficulty", "type": "System.Int16", "optional": false},
+        {"name": "Tribe", "type": "System.Int16", "optional": false},
+        {"name": "Gender", "type": "System.Int16", "optional": false},
+        {"name": "Science", "type": "System.Int16", "optional": false},
+        {"name": "Tax", "type": "System.Int16", "optional": false},
+        {"name": "GameOptions", "type": "System.UInt32", "optional": false},
+        {"name": "DisabledMessages", "type": "System.UInt16", "optional": false},
+        {"name": "Opponents", "type": "System.Int16", "optional": false},
+        {"name": "MapSize", "type": "System.Int16", "optional": false},
+        {"name": "Barbarians", "type": "System.Int16", "optional": false},
+        {"name": "WorldParameters", "type": "OpenCiv2.Base.OwnedList<System.Int16>", "optional": false},
+        {"name": "Text", "type": "OpenCiv2.Base.OwnedList<System.Byte>", "optional": false},
+        {"name": "RulesChoice", "type": "System.Int16", "optional": false},
+        {"name": "AcceleratedStart", "type": "System.Int16", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Base.RuntimeId": {
+      "kind": "record", "valueType": true,
+      "members": [
+        {"name": "Value", "type": "System.UInt64", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Base.SessionId": {
+      "kind": "record", "valueType": true,
+      "members": [
+        {"name": "Value", "type": "System.UInt64", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Base.ParticipantId": {
+      "kind": "record", "valueType": true,
+      "members": [
+        {"name": "Value", "type": "System.UInt64", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Base.ControllerId": {
+      "kind": "record", "valueType": true,
+      "members": [
+        {"name": "Value", "type": "System.UInt64", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Contracts.CivilizationSlot": {
+      "kind": "record", "valueType": true,
+      "members": [
+        {"name": "Value", "type": "System.Byte", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Contracts.ControllerKind": {
+      "kind": "enum", "valueType": true,
+      "members": [
+        {"name": "value", "type": "System.Int32", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Contracts.AccessClass": {
+      "kind": "enum", "valueType": true,
+      "members": [
+        {"name": "value", "type": "System.Int32", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "System.UInt64": {
+      "kind": "primitive", "valueType": true,
+      "members": [
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Session.TerminalPlayerCommand": {
+      "kind": "record", "valueType": false,
+      "members": [
+        {"name": "Actor", "type": "OpenCiv2.Session.CommandActor", "optional": false},
+        {"name": "Request", "type": "OpenCiv2.Contracts.CommandRequest", "optional": false},
+        {"name": "Descriptor", "type": "OpenCiv2.Contracts.CommandDescriptor", "optional": false},
+        {"name": "Update", "type": "OpenCiv2.Contracts.CommandUpdate", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Contracts.CommandUpdate": {
+      "kind": "record", "valueType": false,
+      "members": [
+        {"name": "Correlation", "type": "OpenCiv2.Contracts.CommandCorrelation", "optional": false},
+        {"name": "Status", "type": "OpenCiv2.Contracts.CommandStatus", "optional": false},
+        {"name": "Code", "type": "System.String", "optional": false},
+        {"name": "Result", "type": "OpenCiv2.Base.OwnedList<OpenCiv2.Contracts.NamedValue>", "optional": false},
+        {"name": "Interaction", "type": "OpenCiv2.Contracts.Interaction", "optional": true},
+        {"name": "Committed", "type": "OpenCiv2.Base.OwnedList<OpenCiv2.Contracts.Effect>", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "System.Collections.Generic.KeyValuePair<OpenCiv2.Base.CommandId,System.Int32>": {
+      "kind": "record", "valueType": true,
+      "members": [
+        {"name": "Key", "type": "OpenCiv2.Base.CommandId", "optional": false},
+        {"name": "Value", "type": "System.Int32", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "System.Collections.Generic.KeyValuePair<OpenCiv2.Contracts.CivilizationSlot,OpenCiv2.Session.PlayerNoticeState>": {
+      "kind": "record", "valueType": true,
+      "members": [
+        {"name": "Key", "type": "OpenCiv2.Contracts.CivilizationSlot", "optional": false},
+        {"name": "Value", "type": "OpenCiv2.Session.PlayerNoticeState", "optional": true}
+      ],
+      "variants": [], "length": 0
+    },
+    "System.Collections.Generic.KeyValuePair<OpenCiv2.Contracts.CityTarget,OpenCiv2.Contracts.PreparedCityReport>": {
+      "kind": "record", "valueType": true,
+      "members": [
+        {"name": "Key", "type": "OpenCiv2.Contracts.CityTarget", "optional": false},
+        {"name": "Value", "type": "OpenCiv2.Contracts.PreparedCityReport", "optional": true}
+      ],
+      "variants": [], "length": 0
+    },
+    "System.Collections.Generic.KeyValuePair<System.ValueTuple<OpenCiv2.Contracts.CivilizationSlot,OpenCiv2.Contracts.AdvisorKind>,OpenCiv2.Contracts.PreparedAdvisorReport>": {
+      "kind": "record", "valueType": true,
+      "members": [
+        {"name": "Key", "type": "System.ValueTuple<OpenCiv2.Contracts.CivilizationSlot,OpenCiv2.Contracts.AdvisorKind>", "optional": false},
+        {"name": "Value", "type": "OpenCiv2.Contracts.PreparedAdvisorReport", "optional": true}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Core.State.TribeArray<OpenCiv2.Contracts.MapPoint>": {
+      "kind": "inline", "valueType": true,
+      "members": [
+        {"name": "value", "type": "OpenCiv2.Contracts.MapPoint", "optional": false}
+      ],
+      "variants": [], "length": 21
+    },
+    "System.Int32": {
+      "kind": "primitive", "valueType": true,
+      "members": [
+      ],
+      "variants": [], "length": 0
+    },
+    "System.Int16": {
+      "kind": "primitive", "valueType": true,
+      "members": [
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Base.OwnedList<OpenCiv2.Formats.SavedRectangle>": {
+      "kind": "list", "valueType": false,
+      "members": [
+        {"name": "value", "type": "OpenCiv2.Formats.SavedRectangle", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Formats.StoredGlobals": {
+      "kind": "record", "valueType": false,
+      "members": [
+        {"name": "Rules", "type": "System.UInt16", "optional": false},
+        {"name": "GameOptions", "type": "System.UInt32", "optional": false},
+        {"name": "TransientFlags", "type": "System.UInt16", "optional": false},
+        {"name": "GameFlags", "type": "System.UInt16", "optional": false},
+        {"name": "MessageOptions", "type": "System.UInt16", "optional": false},
+        {"name": "ShownEventFlags", "type": "System.UInt16", "optional": false},
+        {"name": "Retained0e", "type": "System.UInt16", "optional": false},
+        {"name": "Turn", "type": "System.Int16", "optional": false},
+        {"name": "Year", "type": "System.Int16", "optional": false},
+        {"name": "FirstLaunchTurn", "type": "System.Int16", "optional": false},
+        {"name": "ActiveUnit", "type": "System.Int16", "optional": false},
+        {"name": "MovingUnit", "type": "System.Int16", "optional": false},
+        {"name": "Multiplayer", "type": "System.Byte", "optional": false},
+        {"name": "PlayerCiv", "type": "System.SByte", "optional": false},
+        {"name": "SavedCurrentCiv", "type": "System.SByte", "optional": false},
+        {"name": "TurnCiv", "type": "System.SByte", "optional": false},
+        {"name": "ViewCiv", "type": "System.SByte", "optional": false},
+        {"name": "RevealMap", "type": "System.Byte", "optional": false},
+        {"name": "Difficulty", "type": "System.Byte", "optional": false},
+        {"name": "BarbarianActivity", "type": "System.Byte", "optional": false},
+        {"name": "CivsAlive", "type": "System.Byte", "optional": false},
+        {"name": "HumanPlayers", "type": "System.Byte", "optional": false},
+        {"name": "CivsAtStart", "type": "System.Byte", "optional": false},
+        {"name": "NumEnemies", "type": "System.Byte", "optional": false},
+        {"name": "WarmingCounter", "type": "System.SByte", "optional": false},
+        {"name": "GlobalWarmings", "type": "System.SByte", "optional": false},
+        {"name": "WarmingPollution", "type": "System.Int16", "optional": false},
+        {"name": "PollutedTiles", "type": "System.Int16", "optional": false},
+        {"name": "PeaceTurns", "type": "System.Int16", "optional": false},
+        {"name": "UnitEnd", "type": "System.Int16", "optional": false},
+        {"name": "CityEnd", "type": "System.Int16", "optional": false},
+        {"name": "NumAdvances", "type": "System.Int16", "optional": false},
+        {"name": "Retained34", "type": "System.Int16", "optional": false},
+        {"name": "FirstDiscoverer", "type": "OpenCiv2.Base.OwnedList<System.Byte>", "optional": false},
+        {"name": "AdvanceKnownBy", "type": "OpenCiv2.Base.OwnedList<System.Byte>", "optional": false},
+        {"name": "WonderCity", "type": "OpenCiv2.Base.OwnedList<System.Int16>", "optional": false},
+        {"name": "NextHistoryTurn", "type": "System.Int16", "optional": false},
+        {"name": "BestHumanRank", "type": "System.Byte", "optional": false},
+        {"name": "WorstHumanRank", "type": "System.Byte", "optional": false},
+        {"name": "PowerRank", "type": "OpenCiv2.Base.OwnedList<System.Byte>", "optional": false},
+        {"name": "CivByRank", "type": "OpenCiv2.Base.OwnedList<System.Byte>", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Base.OwnedList<OpenCiv2.Formats.StoredCivilization>": {
+      "kind": "list", "valueType": false,
+      "members": [
+        {"name": "value", "type": "OpenCiv2.Formats.StoredCivilization", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Formats.ScenarioParameters": {
+      "kind": "record", "valueType": false,
+      "members": [
+        {"name": "Flags", "type": "System.UInt16", "optional": false},
+        {"name": "Name", "type": "OpenCiv2.Base.OwnedList<System.Byte>", "optional": false},
+        {"name": "TechnologyParadigm", "type": "System.Int16", "optional": false},
+        {"name": "YearIncrement", "type": "System.Int16", "optional": false},
+        {"name": "StartYear", "type": "System.Int16", "optional": false},
+        {"name": "MaximumTurns", "type": "System.Int16", "optional": false},
+        {"name": "ObjectiveCiv", "type": "System.Int16", "optional": false},
+        {"name": "VictoryThresholds", "type": "OpenCiv2.Base.OwnedList<System.Int16>", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Formats.MultiplayerRecord": {
+      "kind": "record", "valueType": false,
+      "members": [
+        {"name": "CenterX", "type": "OpenCiv2.Base.OwnedList<System.Int16>", "optional": false},
+        {"name": "CenterY", "type": "OpenCiv2.Base.OwnedList<System.Int16>", "optional": false},
+        {"name": "Introduced", "type": "OpenCiv2.Base.OwnedList<System.Int16>", "optional": false},
+        {"name": "TurnTimeLimit", "type": "System.Int32", "optional": false},
+        {"name": "EncodedPasswords", "type": "OpenCiv2.Base.OwnedList<System.Byte>", "optional": false},
+        {"name": "OpenGame", "type": "System.Int16", "optional": false},
+        {"name": "KillOnRetirement", "type": "System.Int16", "optional": false},
+        {"name": "ShowHumanStarts", "type": "System.Int16", "optional": false},
+        {"name": "ChatFromStart", "type": "System.Int16", "optional": false},
+        {"name": "Simultaneous", "type": "System.Int16", "optional": false},
+        {"name": "CheatTurnTime", "type": "System.Int32", "optional": false},
+        {"name": "Retained142", "type": "OpenCiv2.Base.OwnedList<System.Byte>", "optional": false},
+        {"name": "Emails", "type": "OpenCiv2.Base.OwnedList<OpenCiv2.Base.OwnedList<System.Byte>>", "optional": false},
+        {"name": "PlayerSetup", "type": "OpenCiv2.Base.OwnedList<OpenCiv2.Base.OwnedList<System.Byte>>", "optional": false},
+        {"name": "ResumeCiv", "type": "System.Byte", "optional": false},
+        {"name": "Retained465", "type": "System.Byte", "optional": false},
+        {"name": "ResumeEvent", "type": "System.Int16", "optional": false},
+        {"name": "AutoplayActive", "type": "System.Int16", "optional": false},
+        {"name": "AutoplayTurns", "type": "System.Int16", "optional": false},
+        {"name": "DoubleProduction", "type": "System.Int16", "optional": false},
+        {"name": "DoubleMovement", "type": "System.Int16", "optional": false},
+        {"name": "ClaimedHumans", "type": "System.Int16", "optional": false},
+        {"name": "Retained472", "type": "OpenCiv2.Base.OwnedList<System.Byte>", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Base.OwnedList<System.Collections.Generic.KeyValuePair<OpenCiv2.Contracts.UnitToken,OpenCiv2.Formats.StoredUnit>>": {
+      "kind": "list", "valueType": false,
+      "members": [
+        {"name": "value", "type": "System.Collections.Generic.KeyValuePair<OpenCiv2.Contracts.UnitToken,OpenCiv2.Formats.StoredUnit>", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Base.OwnedList<System.Collections.Generic.KeyValuePair<OpenCiv2.Contracts.CityToken,OpenCiv2.Formats.StoredCity>>": {
+      "kind": "list", "valueType": false,
+      "members": [
+        {"name": "value", "type": "System.Collections.Generic.KeyValuePair<OpenCiv2.Contracts.CityToken,OpenCiv2.Formats.StoredCity>", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Formats.MapCompatibilityState": {
+      "kind": "record", "valueType": false,
+      "members": [
+        {"name": "TilesBound", "type": "System.Boolean", "optional": false},
+        {"name": "Tiles", "type": "OpenCiv2.Base.OwnedList<OpenCiv2.Formats.StoredTile>", "optional": false},
+        {"name": "Fallback", "type": "OpenCiv2.Formats.StoredTile", "optional": false},
+        {"name": "RegionsBound", "type": "System.Boolean", "optional": false},
+        {"name": "Regions", "type": "OpenCiv2.Base.OwnedList<OpenCiv2.Formats.StoredRegionSummary>", "optional": true},
+        {"name": "RetainedRegions", "type": "OpenCiv2.Base.OwnedList<OpenCiv2.Formats.StoredRegionSummary>", "optional": true}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Formats.StoredRegionSummary": {
+      "kind": "record", "valueType": false,
+      "members": [
+        {"name": "Land", "type": "System.Int16", "optional": false},
+        {"name": "Fertile", "type": "System.Int16", "optional": false},
+        {"name": "Water", "type": "System.Int16", "optional": false},
+        {"name": "NeighboringWater", "type": "System.UInt64", "optional": false},
+        {"name": "Retained", "type": "OpenCiv2.Base.OwnedList<System.Byte>", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Session.ClassicEventSnapshot": {
+      "kind": "record", "valueType": false,
+      "members": [
+        {"name": "Identity", "type": "System.UInt64", "optional": false},
+        {"name": "Retained", "type": "OpenCiv2.Base.OwnedList<System.Byte>", "optional": false},
+        {"name": "Record", "type": "OpenCiv2.Formats.EventRecord", "optional": true}
+      ],
+      "variants": [], "length": 0
+    },
+    "System.Int64": {
+      "kind": "primitive", "valueType": true,
+      "members": [
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Core.HumanMovementInputState": {
+      "kind": "record", "valueType": false,
+      "members": [
+        {"name": "PreviousBound", "type": "System.Int32", "optional": false},
+        {"name": "Iteration", "type": "System.Int32", "optional": false},
+        {"name": "Observer", "type": "System.Int32", "optional": false},
+        {"name": "WaitedForInput", "type": "System.Boolean", "optional": false},
+        {"name": "StopRequested", "type": "System.Boolean", "optional": false},
+        {"name": "View", "type": "OpenCiv2.Core.HumanMovementView", "optional": false},
+        {"name": "Active", "type": "OpenCiv2.Core.Units.ActiveUnitInputState", "optional": true},
+        {"name": "PresentationFailures", "type": "OpenCiv2.Base.OwnedList<System.String>", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Core.State.GameRules": {
+      "kind": "record", "valueType": true,
+      "members": [
+        {"name": "ExpandedBarbarianTypes", "type": "System.Boolean", "optional": false},
+        {"name": "NormalCombat", "type": "System.Boolean", "optional": false},
+        {"name": "Bloodlust", "type": "System.Boolean", "optional": false},
+        {"name": "NoRestart", "type": "System.Boolean", "optional": false},
+        {"name": "FlatWorld", "type": "System.Boolean", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Contracts.Difficulty": {
+      "kind": "enum", "valueType": true,
+      "members": [
+        {"name": "value", "type": "System.Int32", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Contracts.Gender": {
+      "kind": "enum", "valueType": true,
+      "members": [
+        {"name": "value", "type": "System.Int32", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Core.State.GameOptions": {
+      "kind": "record", "valueType": true,
+      "members": [
+        {"name": "Music", "type": "System.Boolean", "optional": false},
+        {"name": "Sound", "type": "System.Boolean", "optional": false},
+        {"name": "Grid", "type": "System.Boolean", "optional": false},
+        {"name": "EnterClosesCity", "type": "System.Boolean", "optional": false},
+        {"name": "MouseGoTo", "type": "System.Boolean", "optional": false},
+        {"name": "Tutorial", "type": "System.Boolean", "optional": false},
+        {"name": "Advice", "type": "System.Boolean", "optional": false},
+        {"name": "FastSlide", "type": "System.Boolean", "optional": false},
+        {"name": "SkipEnemyPauses", "type": "System.Boolean", "optional": false},
+        {"name": "EnemyMoves", "type": "System.Boolean", "optional": false},
+        {"name": "Autosave", "type": "System.Boolean", "optional": false},
+        {"name": "Wait", "type": "System.Boolean", "optional": false},
+        {"name": "CheatMode", "type": "System.Boolean", "optional": false},
+        {"name": "WonderMovies", "type": "System.Boolean", "optional": false},
+        {"name": "Throne", "type": "System.Boolean", "optional": false},
+        {"name": "Diplomacy", "type": "System.Boolean", "optional": false},
+        {"name": "AdvanceCivilopedia", "type": "System.Boolean", "optional": false},
+        {"name": "Council", "type": "System.Boolean", "optional": false},
+        {"name": "Heralds", "type": "System.Boolean", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Core.State.MessageSuppression": {
+      "kind": "record", "valueType": true,
+      "members": [
+        {"name": "GrowthHalted", "type": "System.Boolean", "optional": false},
+        {"name": "ImprovementBuilt", "type": "System.Boolean", "optional": false},
+        {"name": "UnitBuilt", "type": "System.Boolean", "optional": false},
+        {"name": "InvalidBuild", "type": "System.Boolean", "optional": false},
+        {"name": "Disorder", "type": "System.Boolean", "optional": false},
+        {"name": "OrderRestored", "type": "System.Boolean", "optional": false},
+        {"name": "Celebration", "type": "System.Boolean", "optional": false},
+        {"name": "FoodLow", "type": "System.Boolean", "optional": false},
+        {"name": "Pollution", "type": "System.Boolean", "optional": false},
+        {"name": "ProductionPenalty", "type": "System.Boolean", "optional": false},
+        {"name": "ZoomToCity", "type": "System.Boolean", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Contracts.WorldSize": {
+      "kind": "enum", "valueType": true,
+      "members": [
+        {"name": "value", "type": "System.Int32", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Core.State.Fixed5<System.Int16>": {
+      "kind": "inline", "valueType": true,
+      "members": [
+        {"name": "value", "type": "System.Int16", "optional": false}
+      ],
+      "variants": [], "length": 5
+    },
+    "OpenCiv2.Contracts.RuleSelection": {
+      "kind": "enum", "valueType": true,
+      "members": [
+        {"name": "value", "type": "System.Int32", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Contracts.NetworkProtocol": {
+      "kind": "enum", "valueType": true,
+      "members": [
+        {"name": "value", "type": "System.Int32", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "System.UInt16": {
+      "kind": "primitive", "valueType": true,
+      "members": [
+      ],
+      "variants": [], "length": 0
+    },
+    "System.UInt32": {
+      "kind": "primitive", "valueType": true,
+      "members": [
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Base.OwnedList<System.Int16>": {
+      "kind": "list", "valueType": false,
+      "members": [
+        {"name": "value", "type": "System.Int16", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Base.OwnedList<System.Byte>": {
+      "kind": "list", "valueType": false,
+      "members": [
+        {"name": "value", "type": "System.Byte", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "System.Byte": {
+      "kind": "primitive", "valueType": true,
+      "members": [
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Session.CommandActor": {
+      "kind": "record", "valueType": false,
+      "members": [
+        {"name": "Participant", "type": "OpenCiv2.Base.ParticipantId", "optional": false},
+        {"name": "Civilization", "type": "OpenCiv2.Contracts.CivilizationSlot", "optional": false},
+        {"name": "Controller", "type": "System.Nullable<OpenCiv2.Base.ControllerId>", "optional": false},
+        {"name": "Access", "type": "OpenCiv2.Contracts.AccessClass", "optional": false},
+        {"name": "Source", "type": "System.Nullable<OpenCiv2.Base.ConnectionId>", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Contracts.CommandRequest": {
+      "kind": "record", "valueType": false,
+      "members": [
+        {"name": "Name", "type": "System.String", "optional": false},
+        {"name": "Arguments", "type": "OpenCiv2.Base.OwnedList<OpenCiv2.Contracts.NamedValue>", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Contracts.CommandDescriptor": {
+      "kind": "record", "valueType": false,
+      "members": [
+        {"name": "Version", "type": "System.UInt32", "optional": false},
+        {"name": "Name", "type": "System.String", "optional": false},
+        {"name": "Help", "type": "System.String", "optional": false},
+        {"name": "Access", "type": "OpenCiv2.Contracts.AccessClass", "optional": false},
+        {"name": "Arguments", "type": "OpenCiv2.Base.OwnedList<OpenCiv2.Contracts.ValueSchema>", "optional": false},
+        {"name": "Result", "type": "OpenCiv2.Base.OwnedList<OpenCiv2.Contracts.ValueSchema>", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Contracts.CommandCorrelation": {
+      "kind": "record", "valueType": true,
+      "members": [
+        {"name": "Runtime", "type": "OpenCiv2.Base.RuntimeId", "optional": false},
+        {"name": "Session", "type": "OpenCiv2.Base.SessionId", "optional": false},
+        {"name": "Command", "type": "OpenCiv2.Base.CommandId", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Contracts.CommandStatus": {
+      "kind": "enum", "valueType": true,
+      "members": [
+        {"name": "value", "type": "System.Int32", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Base.OwnedList<OpenCiv2.Contracts.NamedValue>": {
+      "kind": "list", "valueType": false,
+      "members": [
+        {"name": "value", "type": "OpenCiv2.Contracts.NamedValue", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Contracts.Interaction": {
+      "kind": "record", "valueType": false,
+      "members": [
+        {"name": "Id", "type": "OpenCiv2.Base.InteractionId", "optional": false},
+        {"name": "Recipient", "type": "OpenCiv2.Base.ParticipantId", "optional": false},
+        {"name": "Observer", "type": "OpenCiv2.Contracts.CivilizationSlot", "optional": false},
+        {"name": "Spec", "type": "OpenCiv2.Contracts.InteractionSpec", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Base.OwnedList<OpenCiv2.Contracts.Effect>": {
+      "kind": "list", "valueType": false,
+      "members": [
+        {"name": "value", "type": "OpenCiv2.Contracts.Effect", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Base.CommandId": {
+      "kind": "record", "valueType": true,
+      "members": [
+        {"name": "Value", "type": "System.UInt64", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Session.PlayerNoticeState": {
+      "kind": "record", "valueType": false,
+      "members": [
+        {"name": "Next", "type": "System.UInt64", "optional": false},
+        {"name": "Omitted", "type": "System.UInt64", "optional": false},
+        {"name": "Items", "type": "OpenCiv2.Base.OwnedList<OpenCiv2.Contracts.PlayerNotice>", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Contracts.CityTarget": {
+      "kind": "record", "valueType": true,
+      "members": [
+        {"name": "Slot", "type": "OpenCiv2.Contracts.CitySlot", "optional": false},
+        {"name": "Token", "type": "OpenCiv2.Contracts.CityToken", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Contracts.PreparedCityReport": {
+      "kind": "record", "valueType": false,
+      "members": [
+        {"name": "Observation", "type": "OpenCiv2.Contracts.LiveObservation", "optional": false},
+        {"name": "City", "type": "OpenCiv2.Contracts.CityManagementReport", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "System.ValueTuple<OpenCiv2.Contracts.CivilizationSlot,OpenCiv2.Contracts.AdvisorKind>": {
+      "kind": "record", "valueType": true,
+      "members": [
+        {"name": "Item1", "type": "OpenCiv2.Contracts.CivilizationSlot", "optional": false},
+        {"name": "Item2", "type": "OpenCiv2.Contracts.AdvisorKind", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Contracts.PreparedAdvisorReport": {
+      "kind": "record", "valueType": false,
+      "members": [
+        {"name": "Observation", "type": "OpenCiv2.Contracts.LiveObservation", "optional": false},
+        {"name": "Report", "type": "OpenCiv2.Contracts.AdvisorReport", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Formats.SavedRectangle": {
+      "kind": "record", "valueType": false,
+      "members": [
+        {"name": "Left", "type": "System.Int16", "optional": false},
+        {"name": "Top", "type": "System.Int16", "optional": false},
+        {"name": "Right", "type": "System.Int16", "optional": false},
+        {"name": "Bottom", "type": "System.Int16", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "System.SByte": {
+      "kind": "primitive", "valueType": true,
+      "members": [
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Formats.StoredCivilization": {
+      "kind": "record", "valueType": false,
+      "members": [
+        {"name": "Flags", "type": "System.UInt16", "optional": false},
+        {"name": "Gold", "type": "System.Int32", "optional": false},
+        {"name": "Tribe", "type": "System.Int16", "optional": false},
+        {"name": "ResearchProgress", "type": "System.Int16", "optional": false},
+        {"name": "Researching", "type": "System.Int16", "optional": false},
+        {"name": "CapitalX", "type": "System.Int16", "optional": false},
+        {"name": "LastCityTurn", "type": "System.Int16", "optional": false},
+        {"name": "NumAdvances", "type": "System.Byte", "optional": false},
+        {"name": "FutureTechs", "type": "System.Byte", "optional": false},
+        {"name": "ResearchCostAdvances", "type": "System.Byte", "optional": false},
+        {"name": "ScienceRate", "type": "System.Byte", "optional": false},
+        {"name": "TaxRate", "type": "System.Byte", "optional": false},
+        {"name": "Government", "type": "System.Byte", "optional": false},
+        {"name": "DiploRandom", "type": "System.Byte", "optional": false},
+        {"name": "WondersByGroup", "type": "OpenCiv2.Base.OwnedList<System.Byte>", "optional": false},
+        {"name": "Retained1b", "type": "System.Byte", "optional": false},
+        {"name": "SubversionCount", "type": "System.Int16", "optional": false},
+        {"name": "Reputation", "type": "System.Byte", "optional": false},
+        {"name": "DiploRequestCount", "type": "System.SByte", "optional": false},
+        {"name": "Treaties", "type": "OpenCiv2.Base.OwnedList<System.UInt32>", "optional": false},
+        {"name": "Attitude", "type": "OpenCiv2.Base.OwnedList<System.Byte>", "optional": false},
+        {"name": "ReputationCredit", "type": "OpenCiv2.Base.OwnedList<System.SByte>", "optional": false},
+        {"name": "AggressionCounter", "type": "OpenCiv2.Base.OwnedList<System.Byte>", "optional": false},
+        {"name": "Advances", "type": "OpenCiv2.Base.OwnedList<System.Byte>", "optional": false},
+        {"name": "Retained65", "type": "System.Byte", "optional": false},
+        {"name": "MilitaryCount", "type": "System.Int16", "optional": false},
+        {"name": "CityCount", "type": "System.Int16", "optional": false},
+        {"name": "ShipCount", "type": "System.Int16", "optional": false},
+        {"name": "TotalCitySize", "type": "System.Int16", "optional": false},
+        {"name": "MilitaryStrength", "type": "System.UInt16", "optional": false},
+        {"name": "TotalAttack", "type": "System.Int16", "optional": false},
+        {"name": "PopulationMilestone", "type": "System.Int16", "optional": false},
+        {"name": "AdvanceSource", "type": "OpenCiv2.Base.OwnedList<System.Byte>", "optional": false},
+        {"name": "UnitsActive", "type": "OpenCiv2.Base.OwnedList<System.Byte>", "optional": false},
+        {"name": "UnitsLost", "type": "OpenCiv2.Base.OwnedList<System.Byte>", "optional": false},
+        {"name": "UnitsInProduction", "type": "OpenCiv2.Base.OwnedList<System.Byte>", "optional": false},
+        {"name": "ContinentMilitary", "type": "OpenCiv2.Base.OwnedList<System.UInt16>", "optional": false},
+        {"name": "ContinentAttack", "type": "OpenCiv2.Base.OwnedList<System.UInt16>", "optional": false},
+        {"name": "ContinentCities", "type": "OpenCiv2.Base.OwnedList<System.Byte>", "optional": false},
+        {"name": "ContinentCitySize", "type": "OpenCiv2.Base.OwnedList<System.Byte>", "optional": false},
+        {"name": "ContinentTradeUnits", "type": "OpenCiv2.Base.OwnedList<System.Byte>", "optional": false},
+        {"name": "ContinentFlags", "type": "OpenCiv2.Base.OwnedList<System.Byte>", "optional": false},
+        {"name": "ContinentPolicy", "type": "OpenCiv2.Base.OwnedList<System.Byte>", "optional": false},
+        {"name": "BestShieldSurplus", "type": "System.Int16", "optional": false},
+        {"name": "GovernmentScore", "type": "OpenCiv2.Base.OwnedList<System.Int16>", "optional": false},
+        {"name": "LastContactTurn", "type": "OpenCiv2.Base.OwnedList<System.Int16>", "optional": false},
+        {"name": "LeaderPortrait", "type": "System.Byte", "optional": false},
+        {"name": "ThroneRoom", "type": "OpenCiv2.Base.OwnedList<System.Byte>", "optional": false},
+        {"name": "Retained3fd", "type": "System.Byte", "optional": false},
+        {"name": "ThroneRoomUpgrades", "type": "System.Int16", "optional": false},
+        {"name": "SpaceshipFlags", "type": "System.Byte", "optional": false},
+        {"name": "Retained401", "type": "System.Byte", "optional": false},
+        {"name": "SpaceshipArrivalYear", "type": "System.Int16", "optional": false},
+        {"name": "SpaceshipLaunchYear", "type": "System.Int16", "optional": false},
+        {"name": "SpaceshipPopulation", "type": "System.Int16", "optional": false},
+        {"name": "SpaceshipParts", "type": "OpenCiv2.Base.OwnedList<System.Int16>", "optional": false},
+        {"name": "Goals", "type": "OpenCiv2.Base.OwnedList<OpenCiv2.Core.CivilizationGoal>", "optional": false},
+        {"name": "StandingGoals", "type": "OpenCiv2.Base.OwnedList<OpenCiv2.Core.CivilizationGoal>", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Base.OwnedList<OpenCiv2.Base.OwnedList<System.Byte>>": {
+      "kind": "list", "valueType": false,
+      "members": [
+        {"name": "value", "type": "OpenCiv2.Base.OwnedList<System.Byte>", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "System.Collections.Generic.KeyValuePair<OpenCiv2.Contracts.UnitToken,OpenCiv2.Formats.StoredUnit>": {
+      "kind": "record", "valueType": true,
+      "members": [
+        {"name": "Key", "type": "OpenCiv2.Contracts.UnitToken", "optional": false},
+        {"name": "Value", "type": "OpenCiv2.Formats.StoredUnit", "optional": true}
+      ],
+      "variants": [], "length": 0
+    },
+    "System.Collections.Generic.KeyValuePair<OpenCiv2.Contracts.CityToken,OpenCiv2.Formats.StoredCity>": {
+      "kind": "record", "valueType": true,
+      "members": [
+        {"name": "Key", "type": "OpenCiv2.Contracts.CityToken", "optional": false},
+        {"name": "Value", "type": "OpenCiv2.Formats.StoredCity", "optional": true}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Base.OwnedList<OpenCiv2.Formats.StoredTile>": {
+      "kind": "list", "valueType": false,
+      "members": [
+        {"name": "value", "type": "OpenCiv2.Formats.StoredTile", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Formats.StoredTile": {
+      "kind": "record", "valueType": true,
+      "members": [
+        {"name": "Terrain", "type": "OpenCiv2.Core.Terrain", "optional": false},
+        {"name": "TerrainFlags", "type": "System.Byte", "optional": false},
+        {"name": "Features", "type": "System.Byte", "optional": false},
+        {"name": "Claimant", "type": "System.Byte", "optional": false},
+        {"name": "RadiusOther", "type": "System.Byte", "optional": false},
+        {"name": "Region", "type": "System.Byte", "optional": false},
+        {"name": "Revelation", "type": "System.Byte", "optional": false},
+        {"name": "Fertility", "type": "System.Byte", "optional": false},
+        {"name": "Owner", "type": "System.Nullable<System.Byte>", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Formats.EventRecord": {
+      "kind": "record", "valueType": false,
+      "members": [
+        {"name": "Triggers", "type": "System.UInt32", "optional": false},
+        {"name": "Actions", "type": "System.UInt32", "optional": false},
+        {"name": "UnitName", "type": "System.UInt32", "optional": false},
+        {"name": "UnitType", "type": "System.Int32", "optional": false},
+        {"name": "CityName", "type": "System.UInt32", "optional": false},
+        {"name": "WhoName", "type": "System.UInt32", "optional": false},
+        {"name": "WhoCiv", "type": "System.Int32", "optional": false},
+        {"name": "TalkerType", "type": "System.Int32", "optional": false},
+        {"name": "WhomName", "type": "System.UInt32", "optional": false},
+        {"name": "WhomCiv", "type": "System.Int32", "optional": false},
+        {"name": "ListenerType", "type": "System.Int32", "optional": false},
+        {"name": "Turn", "type": "System.Int32", "optional": false},
+        {"name": "Denominator", "type": "System.Int32", "optional": false},
+        {"name": "Technology", "type": "System.Int32", "optional": false},
+        {"name": "Text", "type": "OpenCiv2.Base.OwnedList<System.UInt32>", "optional": false},
+        {"name": "MoveOwnerName", "type": "System.UInt32", "optional": false},
+        {"name": "MoveOwnerCiv", "type": "System.Int32", "optional": false},
+        {"name": "MoveUnitName", "type": "System.UInt32", "optional": false},
+        {"name": "MoveUnitType", "type": "System.Int32", "optional": false},
+        {"name": "MoveCount", "type": "System.Int32", "optional": false},
+        {"name": "MoveRectangle", "type": "OpenCiv2.Base.OwnedList<System.Int32>", "optional": false},
+        {"name": "MoveX", "type": "System.Int32", "optional": false},
+        {"name": "MoveY", "type": "System.Int32", "optional": false},
+        {"name": "AggressionWhomName", "type": "System.UInt32", "optional": false},
+        {"name": "AggressionWhomCiv", "type": "System.Int32", "optional": false},
+        {"name": "AggressionWhoName", "type": "System.UInt32", "optional": false},
+        {"name": "AggressionWhoCiv", "type": "System.Int32", "optional": false},
+        {"name": "CreateOwnerName", "type": "System.UInt32", "optional": false},
+        {"name": "CreateOwnerCiv", "type": "System.Int32", "optional": false},
+        {"name": "CreateUnitName", "type": "System.UInt32", "optional": false},
+        {"name": "CreateUnitType", "type": "System.Int32", "optional": false},
+        {"name": "CreateLocations", "type": "OpenCiv2.Base.OwnedList<System.Int32>", "optional": false},
+        {"name": "CreateLocationCount", "type": "System.Int32", "optional": false},
+        {"name": "CreateVeteran", "type": "System.Int32", "optional": false},
+        {"name": "CreateHomecity", "type": "System.UInt32", "optional": false},
+        {"name": "AuxiliaryCivName", "type": "System.UInt32", "optional": false},
+        {"name": "AuxiliaryScalar", "type": "System.Int32", "optional": false},
+        {"name": "AuxiliaryUnitName", "type": "System.UInt32", "optional": false},
+        {"name": "Retained", "type": "OpenCiv2.Base.OwnedList<System.Byte>", "optional": false},
+        {"name": "MoneyReceiverName", "type": "System.UInt32", "optional": false},
+        {"name": "MoneyReceiverCiv", "type": "System.Int32", "optional": false},
+        {"name": "MoneyAmount", "type": "System.Int32", "optional": false},
+        {"name": "NegotiationFlag", "type": "System.Int32", "optional": false},
+        {"name": "WaveFile", "type": "System.UInt32", "optional": false},
+        {"name": "CdTrack", "type": "System.Int32", "optional": false},
+        {"name": "TerrainType", "type": "System.Int32", "optional": false},
+        {"name": "TerrainRectangle", "type": "OpenCiv2.Base.OwnedList<System.Int32>", "optional": false},
+        {"name": "DestroyCiv", "type": "System.Int32", "optional": false},
+        {"name": "GiveTech", "type": "System.Int32", "optional": false},
+        {"name": "GiveTechCiv", "type": "System.Int32", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Core.HumanMovementView": {
+      "kind": "record", "valueType": true,
+      "members": [
+        {"name": "Cursor", "type": "OpenCiv2.Contracts.MapPoint", "optional": false},
+        {"name": "SelectedCity", "type": "System.Nullable<OpenCiv2.Contracts.CitySlot>", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Core.Units.ActiveUnitInputState": {
+      "kind": "record", "valueType": false,
+      "members": [
+        {"name": "Actor", "type": "OpenCiv2.Contracts.UnitSlot", "optional": false},
+        {"name": "Bound", "type": "System.Int32", "optional": false},
+        {"name": "Iteration", "type": "System.Int32", "optional": false},
+        {"name": "AutomatedIterations", "type": "System.Int32", "optional": false},
+        {"name": "Observer", "type": "System.Int32", "optional": false},
+        {"name": "StopRequested", "type": "System.Boolean", "optional": false},
+        {"name": "PresentationFailures", "type": "OpenCiv2.Base.OwnedList<System.String>", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "System.Nullable<OpenCiv2.Base.ControllerId>": {
+      "kind": "nullable", "valueType": true,
+      "members": [
+        {"name": "value", "type": "OpenCiv2.Base.ControllerId", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "System.Nullable<OpenCiv2.Base.ConnectionId>": {
+      "kind": "nullable", "valueType": true,
+      "members": [
+        {"name": "value", "type": "OpenCiv2.Base.ConnectionId", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Base.OwnedList<OpenCiv2.Contracts.ValueSchema>": {
+      "kind": "list", "valueType": false,
+      "members": [
+        {"name": "value", "type": "OpenCiv2.Contracts.ValueSchema", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Contracts.NamedValue": {
+      "kind": "record", "valueType": false,
+      "members": [
+        {"name": "Name", "type": "System.String", "optional": false},
+        {"name": "Value", "type": "OpenCiv2.Contracts.CommandValue", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Base.InteractionId": {
+      "kind": "record", "valueType": true,
+      "members": [
+        {"name": "Value", "type": "System.UInt64", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Contracts.InteractionSpec": {
+      "kind": "record", "valueType": false,
+      "members": [
+        {"name": "Prompt", "type": "System.String", "optional": false},
+        {"name": "Recipient", "type": "System.Nullable<OpenCiv2.Base.ParticipantId>", "optional": false},
+        {"name": "Target", "type": "OpenCiv2.Contracts.CommandValue", "optional": true},
+        {"name": "Choices", "type": "OpenCiv2.Base.OwnedList<System.Int32>", "optional": false},
+        {"name": "Deadline", "type": "System.Nullable<System.UInt64>", "optional": false},
+        {"name": "DefaultChoice", "type": "System.Nullable<System.Int32>", "optional": false},
+        {"name": "Cancellable", "type": "System.Boolean", "optional": false},
+        {"name": "Options", "type": "OpenCiv2.Base.OwnedList<OpenCiv2.Contracts.InteractionOption>", "optional": false},
+        {"name": "PowerHistory", "type": "OpenCiv2.Contracts.PowerHistoryReport", "optional": true},
+        {"name": "CityReport", "type": "OpenCiv2.Contracts.CityManagementReport", "optional": true},
+        {"name": "TextInput", "type": "OpenCiv2.Contracts.InteractionTextInput", "optional": true}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Contracts.Effect": {
+      "kind": "record", "valueType": false,
+      "members": [
+        {"name": "Index", "type": "System.UInt64", "optional": false},
+        {"name": "Name", "type": "System.String", "optional": false},
+        {"name": "Values", "type": "OpenCiv2.Base.OwnedList<OpenCiv2.Contracts.NamedValue>", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Base.OwnedList<OpenCiv2.Contracts.PlayerNotice>": {
+      "kind": "list", "valueType": false,
+      "members": [
+        {"name": "value", "type": "OpenCiv2.Contracts.PlayerNotice", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Contracts.CitySlot": {
+      "kind": "record", "valueType": true,
+      "members": [
+        {"name": "Value", "type": "System.UInt16", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Contracts.CityToken": {
+      "kind": "record", "valueType": true,
+      "members": [
+        {"name": "Value", "type": "System.UInt32", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Contracts.LiveObservation": {
+      "kind": "record", "valueType": false,
+      "members": [
+        {"name": "Runtime", "type": "OpenCiv2.Base.RuntimeId", "optional": false},
+        {"name": "Session", "type": "OpenCiv2.Base.SessionId", "optional": false},
+        {"name": "Revision", "type": "System.UInt64", "optional": false},
+        {"name": "Observer", "type": "OpenCiv2.Contracts.CivilizationSlot", "optional": false},
+        {"name": "Provenance", "type": "OpenCiv2.Contracts.LiveProvenance", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Contracts.CityManagementReport": {
+      "kind": "record", "valueType": false,
+      "members": [
+        {"name": "City", "type": "OpenCiv2.Contracts.CityTarget", "optional": false},
+        {"name": "Owner", "type": "OpenCiv2.Contracts.CivilizationSlot", "optional": false},
+        {"name": "Name", "type": "System.String", "optional": false},
+        {"name": "Position", "type": "OpenCiv2.Contracts.MapPoint", "optional": false},
+        {"name": "Size", "type": "System.Int32", "optional": false},
+        {"name": "FoodStock", "type": "System.Int32", "optional": false},
+        {"name": "Disorder", "type": "System.Boolean", "optional": false},
+        {"name": "Celebrating", "type": "System.Boolean", "optional": false},
+        {"name": "ImprovementSold", "type": "System.Boolean", "optional": false},
+        {"name": "Resources", "type": "OpenCiv2.Contracts.CityResourceInfo", "optional": false},
+        {"name": "Rates", "type": "OpenCiv2.Contracts.PlayRates", "optional": false},
+        {"name": "Citizens", "type": "OpenCiv2.Contracts.CityCitizenInfo", "optional": false},
+        {"name": "Production", "type": "OpenCiv2.Contracts.CityProductionInfo", "optional": false},
+        {"name": "Tiles", "type": "OpenCiv2.Base.OwnedList<OpenCiv2.Contracts.CityTileInfo>", "optional": false},
+        {"name": "Facilities", "type": "OpenCiv2.Base.OwnedList<OpenCiv2.Contracts.CityFacilityInfo>", "optional": false},
+        {"name": "PresentUnits", "type": "OpenCiv2.Base.OwnedList<OpenCiv2.Contracts.CityUnitInfo>", "optional": false},
+        {"name": "SupportedUnits", "type": "OpenCiv2.Base.OwnedList<OpenCiv2.Contracts.CitySupportedUnitInfo>", "optional": false},
+        {"name": "Routes", "type": "OpenCiv2.Base.OwnedList<OpenCiv2.Contracts.CityRouteInfo>", "optional": false},
+        {"name": "Supplies", "type": "OpenCiv2.Base.OwnedList<System.Int32>", "optional": false},
+        {"name": "Demands", "type": "OpenCiv2.Base.OwnedList<System.Int32>", "optional": false},
+        {"name": "CommodityNames", "type": "OpenCiv2.Base.OwnedList<System.String>", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Contracts.AdvisorKind": {
+      "kind": "enum", "valueType": true,
+      "members": [
+        {"name": "value", "type": "System.Int32", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Contracts.AdvisorReport": {
+      "kind": "union", "valueType": false,
+      "members": [
+      ],
+      "variants": ["OpenCiv2.Contracts.CityAttitudesReport", "OpenCiv2.Contracts.CityStatusReport", "OpenCiv2.Contracts.DemographicsReport", "OpenCiv2.Contracts.MilitaryLossReport", "OpenCiv2.Contracts.MilitaryReport", "OpenCiv2.Contracts.ScienceAdvisorReport", "OpenCiv2.Contracts.TopCitiesReport", "OpenCiv2.Contracts.TradeAdvisorReport", "OpenCiv2.Contracts.WondersReport"], "length": 0
+    },
+    "OpenCiv2.Base.OwnedList<System.UInt32>": {
+      "kind": "list", "valueType": false,
+      "members": [
+        {"name": "value", "type": "System.UInt32", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Base.OwnedList<System.SByte>": {
+      "kind": "list", "valueType": false,
+      "members": [
+        {"name": "value", "type": "System.SByte", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Base.OwnedList<System.UInt16>": {
+      "kind": "list", "valueType": false,
+      "members": [
+        {"name": "value", "type": "System.UInt16", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Base.OwnedList<OpenCiv2.Core.CivilizationGoal>": {
+      "kind": "list", "valueType": false,
+      "members": [
+        {"name": "value", "type": "OpenCiv2.Core.CivilizationGoal", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Contracts.UnitToken": {
+      "kind": "record", "valueType": true,
+      "members": [
+        {"name": "Value", "type": "System.UInt32", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Formats.StoredUnit": {
+      "kind": "record", "valueType": false,
+      "members": [
+        {"name": "X", "type": "System.Int16", "optional": false},
+        {"name": "Y", "type": "System.Int16", "optional": false},
+        {"name": "Flags", "type": "System.UInt16", "optional": false},
+        {"name": "Type", "type": "OpenCiv2.Contracts.UnitType", "optional": false},
+        {"name": "Owner", "type": "OpenCiv2.Contracts.CivilizationSlot", "optional": false},
+        {"name": "MovesUsed", "type": "System.Byte", "optional": false},
+        {"name": "Visibility", "type": "System.Byte", "optional": false},
+        {"name": "Damage", "type": "System.Byte", "optional": false},
+        {"name": "LastDirection", "type": "System.Byte", "optional": false},
+        {"name": "AiTask", "type": "System.Byte", "optional": false},
+        {"name": "Counter", "type": "System.Byte", "optional": false},
+        {"name": "AuxiliaryTimer", "type": "System.Byte", "optional": false},
+        {"name": "Orders", "type": "OpenCiv2.Contracts.UnitOrder", "optional": false},
+        {"name": "Home", "type": "System.Nullable<OpenCiv2.Contracts.CitySlot>", "optional": false},
+        {"name": "RetainedByte", "type": "System.Byte", "optional": false},
+        {"name": "DestinationX", "type": "System.Int16", "optional": false},
+        {"name": "DestinationY", "type": "System.Int16", "optional": false},
+        {"name": "Previous", "type": "System.Int16", "optional": false},
+        {"name": "Next", "type": "System.Int16", "optional": false},
+        {"name": "Token", "type": "OpenCiv2.Contracts.UnitToken", "optional": false},
+        {"name": "RetainedWord", "type": "System.UInt16", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Formats.StoredCity": {
+      "kind": "record", "valueType": false,
+      "members": [
+        {"name": "X", "type": "System.Int16", "optional": false},
+        {"name": "Y", "type": "System.Int16", "optional": false},
+        {"name": "Flags", "type": "System.UInt32", "optional": false},
+        {"name": "Owner", "type": "OpenCiv2.Contracts.CivilizationSlot", "optional": false},
+        {"name": "Size", "type": "System.SByte", "optional": false},
+        {"name": "Founder", "type": "OpenCiv2.Contracts.CivilizationSlot", "optional": false},
+        {"name": "TurnsCaptured", "type": "System.Byte", "optional": false},
+        {"name": "KnownTo", "type": "System.Byte", "optional": false},
+        {"name": "RememberedSize", "type": "OpenCiv2.Base.OwnedList<System.Byte>", "optional": false},
+        {"name": "RetainedByte", "type": "System.Byte", "optional": false},
+        {"name": "SpecialistKinds", "type": "System.UInt32", "optional": false},
+        {"name": "FoodBox", "type": "System.Int16", "optional": false},
+        {"name": "ShieldBox", "type": "System.Int16", "optional": false},
+        {"name": "BaseTrade", "type": "System.Int16", "optional": false},
+        {"name": "Name", "type": "OpenCiv2.Base.OwnedList<System.Byte>", "optional": false},
+        {"name": "WorkedTiles", "type": "System.UInt32", "optional": false},
+        {"name": "Improvements", "type": "OpenCiv2.Base.OwnedList<System.Byte>", "optional": false},
+        {"name": "Production", "type": "System.SByte", "optional": false},
+        {"name": "RouteCount", "type": "System.Byte", "optional": false},
+        {"name": "Supplies", "type": "OpenCiv2.Base.OwnedList<System.SByte>", "optional": false},
+        {"name": "Demands", "type": "OpenCiv2.Base.OwnedList<System.SByte>", "optional": false},
+        {"name": "RouteGoods", "type": "OpenCiv2.Base.OwnedList<System.SByte>", "optional": false},
+        {"name": "RoutePartners", "type": "OpenCiv2.Base.OwnedList<System.Int16>", "optional": false},
+        {"name": "Science", "type": "System.Int16", "optional": false},
+        {"name": "Tax", "type": "System.Int16", "optional": false},
+        {"name": "Trade", "type": "System.Int16", "optional": false},
+        {"name": "TotalFood", "type": "System.Byte", "optional": false},
+        {"name": "TotalShields", "type": "System.Byte", "optional": false},
+        {"name": "Happy", "type": "System.Byte", "optional": false},
+        {"name": "Unhappy", "type": "System.Byte", "optional": false},
+        {"name": "Token", "type": "OpenCiv2.Contracts.CityToken", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Core.Terrain": {
+      "kind": "enum", "valueType": true,
+      "members": [
+        {"name": "value", "type": "System.Byte", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "System.Nullable<System.Byte>": {
+      "kind": "nullable", "valueType": true,
+      "members": [
+        {"name": "value", "type": "System.Byte", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Base.OwnedList<System.Int32>": {
+      "kind": "list", "valueType": false,
+      "members": [
+        {"name": "value", "type": "System.Int32", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "System.Nullable<OpenCiv2.Contracts.CitySlot>": {
+      "kind": "nullable", "valueType": true,
+      "members": [
+        {"name": "value", "type": "OpenCiv2.Contracts.CitySlot", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Contracts.UnitSlot": {
+      "kind": "record", "valueType": true,
+      "members": [
+        {"name": "Value", "type": "System.UInt16", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Base.ConnectionId": {
+      "kind": "record", "valueType": true,
+      "members": [
+        {"name": "Value", "type": "System.UInt16", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Contracts.ValueSchema": {
+      "kind": "record", "valueType": false,
+      "members": [
+        {"name": "Name", "type": "System.String", "optional": false},
+        {"name": "Kind", "type": "OpenCiv2.Contracts.ValueKind", "optional": false},
+        {"name": "Required", "type": "System.Boolean", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Contracts.CommandValue": {
+      "kind": "union", "valueType": false,
+      "members": [
+      ],
+      "variants": ["OpenCiv2.Contracts.CommandValue.Boolean", "OpenCiv2.Contracts.CommandValue.City", "OpenCiv2.Contracts.CommandValue.Civilization", "OpenCiv2.Contracts.CommandValue.Integer", "OpenCiv2.Contracts.CommandValue.Text", "OpenCiv2.Contracts.CommandValue.Unit"], "length": 0
+    },
+    "System.Nullable<OpenCiv2.Base.ParticipantId>": {
+      "kind": "nullable", "valueType": true,
+      "members": [
+        {"name": "value", "type": "OpenCiv2.Base.ParticipantId", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "System.Nullable<System.UInt64>": {
+      "kind": "nullable", "valueType": true,
+      "members": [
+        {"name": "value", "type": "System.UInt64", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "System.Nullable<System.Int32>": {
+      "kind": "nullable", "valueType": true,
+      "members": [
+        {"name": "value", "type": "System.Int32", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Base.OwnedList<OpenCiv2.Contracts.InteractionOption>": {
+      "kind": "list", "valueType": false,
+      "members": [
+        {"name": "value", "type": "OpenCiv2.Contracts.InteractionOption", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Contracts.PowerHistoryReport": {
+      "kind": "record", "valueType": false,
+      "members": [
+        {"name": "Interval", "type": "System.Int32", "optional": false},
+        {"name": "Maximum", "type": "System.Int32", "optional": false},
+        {"name": "Dates", "type": "OpenCiv2.Base.OwnedList<OpenCiv2.Contracts.PowerHistoryDate>", "optional": false},
+        {"name": "Series", "type": "OpenCiv2.Base.OwnedList<OpenCiv2.Contracts.PowerHistorySeries>", "optional": false},
+        {"name": "Monthly", "type": "System.Boolean", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Contracts.InteractionTextInput": {
+      "kind": "record", "valueType": false,
+      "members": [
+        {"name": "Label", "type": "System.String", "optional": false},
+        {"name": "InitialText", "type": "System.String", "optional": false},
+        {"name": "MaximumLength", "type": "System.Int32", "optional": false},
+        {"name": "SubmitChoice", "type": "System.Int32", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Contracts.PlayerNotice": {
+      "kind": "record", "valueType": false,
+      "members": [
+        {"name": "Sequence", "type": "System.UInt64", "optional": false},
+        {"name": "Turn", "type": "System.Int32", "optional": false},
+        {"name": "Text", "type": "System.String", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Contracts.LiveProvenance": {
+      "kind": "enum", "valueType": true,
+      "members": [
+        {"name": "value", "type": "System.Int32", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Contracts.CityResourceInfo": {
+      "kind": "record", "valueType": false,
+      "members": [
+        {"name": "Food", "type": "System.Int32", "optional": false},
+        {"name": "FoodRequired", "type": "System.Int32", "optional": false},
+        {"name": "FoodCapacity", "type": "System.Int32", "optional": false},
+        {"name": "FoodIn", "type": "System.Int32", "optional": false},
+        {"name": "FoodOut", "type": "System.Int32", "optional": false},
+        {"name": "Shields", "type": "System.Int32", "optional": false},
+        {"name": "ShieldSupport", "type": "System.Int32", "optional": false},
+        {"name": "ShieldWaste", "type": "System.Int32", "optional": false},
+        {"name": "Trade", "type": "System.Int32", "optional": false},
+        {"name": "Corruption", "type": "System.Int32", "optional": false},
+        {"name": "Luxury", "type": "System.Int32", "optional": false},
+        {"name": "Science", "type": "System.Int32", "optional": false},
+        {"name": "Tax", "type": "System.Int32", "optional": false},
+        {"name": "Pollution", "type": "System.Int32", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Contracts.PlayRates": {
+      "kind": "record", "valueType": false,
+      "members": [
+        {"name": "Tax", "type": "System.Int32", "optional": false},
+        {"name": "Science", "type": "System.Int32", "optional": false},
+        {"name": "Luxury", "type": "System.Int32", "optional": false},
+        {"name": "Maximum", "type": "System.Int32", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Contracts.CityCitizenInfo": {
+      "kind": "record", "valueType": false,
+      "members": [
+        {"name": "Happy", "type": "System.Int32", "optional": false},
+        {"name": "Unhappy", "type": "System.Int32", "optional": false},
+        {"name": "ExcessUnhappy", "type": "System.Int32", "optional": false},
+        {"name": "Specialists", "type": "OpenCiv2.Base.OwnedList<System.Int32>", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Contracts.CityProductionInfo": {
+      "kind": "record", "valueType": false,
+      "members": [
+        {"name": "Item", "type": "System.Int32", "optional": false},
+        {"name": "Name", "type": "System.String", "optional": false},
+        {"name": "Stock", "type": "System.Int32", "optional": false},
+        {"name": "Cost", "type": "System.Int32", "optional": false},
+        {"name": "Turns", "type": "System.Int32", "optional": false},
+        {"name": "Automated", "type": "System.Boolean", "optional": false},
+        {"name": "UnitsOnly", "type": "System.Boolean", "optional": false},
+        {"name": "ImprovementsOnly", "type": "System.Boolean", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Base.OwnedList<OpenCiv2.Contracts.CityTileInfo>": {
+      "kind": "list", "valueType": false,
+      "members": [
+        {"name": "value", "type": "OpenCiv2.Contracts.CityTileInfo", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Base.OwnedList<OpenCiv2.Contracts.CityFacilityInfo>": {
+      "kind": "list", "valueType": false,
+      "members": [
+        {"name": "value", "type": "OpenCiv2.Contracts.CityFacilityInfo", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Base.OwnedList<OpenCiv2.Contracts.CityUnitInfo>": {
+      "kind": "list", "valueType": false,
+      "members": [
+        {"name": "value", "type": "OpenCiv2.Contracts.CityUnitInfo", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Base.OwnedList<OpenCiv2.Contracts.CitySupportedUnitInfo>": {
+      "kind": "list", "valueType": false,
+      "members": [
+        {"name": "value", "type": "OpenCiv2.Contracts.CitySupportedUnitInfo", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Base.OwnedList<OpenCiv2.Contracts.CityRouteInfo>": {
+      "kind": "list", "valueType": false,
+      "members": [
+        {"name": "value", "type": "OpenCiv2.Contracts.CityRouteInfo", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Contracts.CityAttitudesReport": {
+      "kind": "record", "valueType": false,
+      "members": [
+        {"name": "Cities", "type": "OpenCiv2.Base.OwnedList<OpenCiv2.Contracts.CityAttitudeRow>", "optional": false},
+        {"name": "Heading", "type": "OpenCiv2.Contracts.AdvisorHeading", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Contracts.CityStatusReport": {
+      "kind": "record", "valueType": false,
+      "members": [
+        {"name": "Cities", "type": "OpenCiv2.Base.OwnedList<OpenCiv2.Contracts.CityStatusRow>", "optional": false},
+        {"name": "Heading", "type": "OpenCiv2.Contracts.AdvisorHeading", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Contracts.DemographicsReport": {
+      "kind": "record", "valueType": false,
+      "members": [
+        {"name": "Rows", "type": "OpenCiv2.Base.OwnedList<OpenCiv2.Contracts.DemographicRow>", "optional": false},
+        {"name": "Heading", "type": "OpenCiv2.Contracts.AdvisorHeading", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Contracts.MilitaryLossReport": {
+      "kind": "record", "valueType": false,
+      "members": [
+        {"name": "Units", "type": "OpenCiv2.Base.OwnedList<OpenCiv2.Contracts.MilitaryLossRow>", "optional": false},
+        {"name": "Heading", "type": "OpenCiv2.Contracts.AdvisorHeading", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Contracts.MilitaryReport": {
+      "kind": "record", "valueType": false,
+      "members": [
+        {"name": "Units", "type": "OpenCiv2.Base.OwnedList<OpenCiv2.Contracts.MilitaryUnitRow>", "optional": false},
+        {"name": "Heading", "type": "OpenCiv2.Contracts.AdvisorHeading", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Contracts.ScienceAdvisorReport": {
+      "kind": "record", "valueType": false,
+      "members": [
+        {"name": "Research", "type": "System.Nullable<System.Int32>", "optional": false},
+        {"name": "ResearchName", "type": "System.String", "optional": true},
+        {"name": "Cost", "type": "System.Int32", "optional": false},
+        {"name": "Progress", "type": "System.Int32", "optional": false},
+        {"name": "Science", "type": "System.Int32", "optional": false},
+        {"name": "ResearchTurns", "type": "System.Nullable<System.Int32>", "optional": false},
+        {"name": "Advances", "type": "OpenCiv2.Base.OwnedList<OpenCiv2.Contracts.ScienceAdvanceRow>", "optional": false},
+        {"name": "Heading", "type": "OpenCiv2.Contracts.AdvisorHeading", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Contracts.TopCitiesReport": {
+      "kind": "record", "valueType": false,
+      "members": [
+        {"name": "Cities", "type": "OpenCiv2.Base.OwnedList<OpenCiv2.Contracts.TopCityRow>", "optional": false},
+        {"name": "Heading", "type": "OpenCiv2.Contracts.AdvisorHeading", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Contracts.TradeAdvisorReport": {
+      "kind": "record", "valueType": false,
+      "members": [
+        {"name": "Cities", "type": "OpenCiv2.Base.OwnedList<OpenCiv2.Contracts.TradeCityRow>", "optional": false},
+        {"name": "Buildings", "type": "OpenCiv2.Base.OwnedList<OpenCiv2.Contracts.TradeBuildingRow>", "optional": false},
+        {"name": "Tax", "type": "System.Int32", "optional": false},
+        {"name": "Science", "type": "System.Int32", "optional": false},
+        {"name": "Upkeep", "type": "System.Int32", "optional": false},
+        {"name": "ResearchTurns", "type": "System.Int32", "optional": false},
+        {"name": "Heading", "type": "OpenCiv2.Contracts.AdvisorHeading", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Contracts.WondersReport": {
+      "kind": "record", "valueType": false,
+      "members": [
+        {"name": "Wonders", "type": "OpenCiv2.Base.OwnedList<OpenCiv2.Contracts.WonderReportRow>", "optional": false},
+        {"name": "Heading", "type": "OpenCiv2.Contracts.AdvisorHeading", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Core.CivilizationGoal": {
+      "kind": "record", "valueType": true,
+      "members": [
+        {"name": "Position", "type": "OpenCiv2.Contracts.MapPoint", "optional": false},
+        {"name": "Role", "type": "System.SByte", "optional": false},
+        {"name": "Priority", "type": "System.SByte", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Contracts.UnitType": {
+      "kind": "record", "valueType": true,
+      "members": [
+        {"name": "Value", "type": "System.Byte", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Contracts.UnitOrder": {
+      "kind": "enum", "valueType": true,
+      "members": [
+        {"name": "value", "type": "System.SByte", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Contracts.ValueKind": {
+      "kind": "enum", "valueType": true,
+      "members": [
+        {"name": "value", "type": "System.Int32", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Contracts.CommandValue.Boolean": {
+      "kind": "record", "valueType": false,
+      "members": [
+        {"name": "Value", "type": "System.Boolean", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Contracts.CommandValue.City": {
+      "kind": "record", "valueType": false,
+      "members": [
+        {"name": "Value", "type": "OpenCiv2.Contracts.CityTarget", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Contracts.CommandValue.Civilization": {
+      "kind": "record", "valueType": false,
+      "members": [
+        {"name": "Value", "type": "OpenCiv2.Contracts.CivilizationSlot", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Contracts.CommandValue.Integer": {
+      "kind": "record", "valueType": false,
+      "members": [
+        {"name": "Value", "type": "System.Int32", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Contracts.CommandValue.Text": {
+      "kind": "record", "valueType": false,
+      "members": [
+        {"name": "Value", "type": "System.String", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Contracts.CommandValue.Unit": {
+      "kind": "record", "valueType": false,
+      "members": [
+        {"name": "Value", "type": "OpenCiv2.Contracts.UnitTarget", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Contracts.InteractionOption": {
+      "kind": "record", "valueType": false,
+      "members": [
+        {"name": "Value", "type": "System.Int32", "optional": false},
+        {"name": "Label", "type": "System.String", "optional": false},
+        {"name": "Detail", "type": "System.String", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Base.OwnedList<OpenCiv2.Contracts.PowerHistoryDate>": {
+      "kind": "list", "valueType": false,
+      "members": [
+        {"name": "value", "type": "OpenCiv2.Contracts.PowerHistoryDate", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Base.OwnedList<OpenCiv2.Contracts.PowerHistorySeries>": {
+      "kind": "list", "valueType": false,
+      "members": [
+        {"name": "value", "type": "OpenCiv2.Contracts.PowerHistorySeries", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Contracts.CityTileInfo": {
+      "kind": "record", "valueType": false,
+      "members": [
+        {"name": "Index", "type": "System.Int32", "optional": false},
+        {"name": "Position", "type": "OpenCiv2.Contracts.MapPoint", "optional": false},
+        {"name": "Worked", "type": "System.Boolean", "optional": false},
+        {"name": "Available", "type": "System.Boolean", "optional": false},
+        {"name": "Food", "type": "System.Nullable<System.Int32>", "optional": false},
+        {"name": "Shields", "type": "System.Nullable<System.Int32>", "optional": false},
+        {"name": "Trade", "type": "System.Nullable<System.Int32>", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Contracts.CityFacilityInfo": {
+      "kind": "record", "valueType": false,
+      "members": [
+        {"name": "Item", "type": "System.Int32", "optional": false},
+        {"name": "Name", "type": "System.String", "optional": false},
+        {"name": "Upkeep", "type": "System.Int32", "optional": false},
+        {"name": "Expired", "type": "System.Boolean", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Contracts.CityUnitInfo": {
+      "kind": "record", "valueType": false,
+      "members": [
+        {"name": "Target", "type": "System.Nullable<OpenCiv2.Contracts.UnitTarget>", "optional": false},
+        {"name": "Type", "type": "OpenCiv2.Contracts.UnitType", "optional": false},
+        {"name": "Owner", "type": "OpenCiv2.Contracts.CivilizationSlot", "optional": false},
+        {"name": "Name", "type": "System.String", "optional": false},
+        {"name": "Owned", "type": "OpenCiv2.Contracts.OwnUnit", "optional": true}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Contracts.CitySupportedUnitInfo": {
+      "kind": "record", "valueType": false,
+      "members": [
+        {"name": "Target", "type": "OpenCiv2.Contracts.UnitTarget", "optional": false},
+        {"name": "Type", "type": "OpenCiv2.Contracts.UnitType", "optional": false},
+        {"name": "Owner", "type": "OpenCiv2.Contracts.CivilizationSlot", "optional": false},
+        {"name": "Position", "type": "OpenCiv2.Contracts.MapPoint", "optional": false},
+        {"name": "Name", "type": "System.String", "optional": false},
+        {"name": "Owned", "type": "OpenCiv2.Contracts.OwnUnit", "optional": true}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Contracts.CityRouteInfo": {
+      "kind": "record", "valueType": false,
+      "members": [
+        {"name": "Partner", "type": "System.Nullable<OpenCiv2.Contracts.CityTarget>", "optional": false},
+        {"name": "PartnerName", "type": "System.String", "optional": false},
+        {"name": "Commodity", "type": "System.Int32", "optional": false},
+        {"name": "Trade", "type": "System.Int32", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Base.OwnedList<OpenCiv2.Contracts.CityAttitudeRow>": {
+      "kind": "list", "valueType": false,
+      "members": [
+        {"name": "value", "type": "OpenCiv2.Contracts.CityAttitudeRow", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Contracts.AdvisorHeading": {
+      "kind": "record", "valueType": false,
+      "members": [
+        {"name": "Actor", "type": "OpenCiv2.Contracts.CivilizationSlot", "optional": false},
+        {"name": "Civilization", "type": "System.String", "optional": false},
+        {"name": "RulerTitle", "type": "System.String", "optional": false},
+        {"name": "Ruler", "type": "System.String", "optional": false},
+        {"name": "Government", "type": "System.String", "optional": false},
+        {"name": "Year", "type": "System.Int32", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Base.OwnedList<OpenCiv2.Contracts.CityStatusRow>": {
+      "kind": "list", "valueType": false,
+      "members": [
+        {"name": "value", "type": "OpenCiv2.Contracts.CityStatusRow", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Base.OwnedList<OpenCiv2.Contracts.DemographicRow>": {
+      "kind": "list", "valueType": false,
+      "members": [
+        {"name": "value", "type": "OpenCiv2.Contracts.DemographicRow", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Base.OwnedList<OpenCiv2.Contracts.MilitaryLossRow>": {
+      "kind": "list", "valueType": false,
+      "members": [
+        {"name": "value", "type": "OpenCiv2.Contracts.MilitaryLossRow", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Base.OwnedList<OpenCiv2.Contracts.MilitaryUnitRow>": {
+      "kind": "list", "valueType": false,
+      "members": [
+        {"name": "value", "type": "OpenCiv2.Contracts.MilitaryUnitRow", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Base.OwnedList<OpenCiv2.Contracts.ScienceAdvanceRow>": {
+      "kind": "list", "valueType": false,
+      "members": [
+        {"name": "value", "type": "OpenCiv2.Contracts.ScienceAdvanceRow", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Base.OwnedList<OpenCiv2.Contracts.TopCityRow>": {
+      "kind": "list", "valueType": false,
+      "members": [
+        {"name": "value", "type": "OpenCiv2.Contracts.TopCityRow", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Base.OwnedList<OpenCiv2.Contracts.TradeCityRow>": {
+      "kind": "list", "valueType": false,
+      "members": [
+        {"name": "value", "type": "OpenCiv2.Contracts.TradeCityRow", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Base.OwnedList<OpenCiv2.Contracts.TradeBuildingRow>": {
+      "kind": "list", "valueType": false,
+      "members": [
+        {"name": "value", "type": "OpenCiv2.Contracts.TradeBuildingRow", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Base.OwnedList<OpenCiv2.Contracts.WonderReportRow>": {
+      "kind": "list", "valueType": false,
+      "members": [
+        {"name": "value", "type": "OpenCiv2.Contracts.WonderReportRow", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Contracts.UnitTarget": {
+      "kind": "record", "valueType": true,
+      "members": [
+        {"name": "Slot", "type": "OpenCiv2.Contracts.UnitSlot", "optional": false},
+        {"name": "Token", "type": "OpenCiv2.Contracts.UnitToken", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Contracts.PowerHistoryDate": {
+      "kind": "record", "valueType": false,
+      "members": [
+        {"name": "Turn", "type": "System.Int32", "optional": false},
+        {"name": "Year", "type": "System.Int32", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Contracts.PowerHistorySeries": {
+      "kind": "record", "valueType": false,
+      "members": [
+        {"name": "Civilization", "type": "System.Int32", "optional": false},
+        {"name": "Name", "type": "System.String", "optional": false},
+        {"name": "Values", "type": "OpenCiv2.Base.OwnedList<System.Byte>", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "System.Nullable<OpenCiv2.Contracts.UnitTarget>": {
+      "kind": "nullable", "valueType": true,
+      "members": [
+        {"name": "value", "type": "OpenCiv2.Contracts.UnitTarget", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Contracts.OwnUnit": {
+      "kind": "record", "valueType": false,
+      "members": [
+        {"name": "Slot", "type": "OpenCiv2.Contracts.UnitSlot", "optional": false},
+        {"name": "Token", "type": "OpenCiv2.Contracts.UnitToken", "optional": false},
+        {"name": "Position", "type": "OpenCiv2.Contracts.MapPoint", "optional": false},
+        {"name": "Type", "type": "OpenCiv2.Contracts.UnitType", "optional": false},
+        {"name": "MovesUsed", "type": "System.Byte", "optional": false},
+        {"name": "Damage", "type": "System.Byte", "optional": false},
+        {"name": "Orders", "type": "OpenCiv2.Contracts.UnitOrder", "optional": false},
+        {"name": "Home", "type": "System.Nullable<OpenCiv2.Contracts.CitySlot>", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "System.Nullable<OpenCiv2.Contracts.CityTarget>": {
+      "kind": "nullable", "valueType": true,
+      "members": [
+        {"name": "value", "type": "OpenCiv2.Contracts.CityTarget", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Contracts.CityAttitudeRow": {
+      "kind": "record", "valueType": false,
+      "members": [
+        {"name": "City", "type": "OpenCiv2.Contracts.CityTarget", "optional": false},
+        {"name": "Owner", "type": "OpenCiv2.Contracts.CivilizationSlot", "optional": false},
+        {"name": "Name", "type": "System.String", "optional": false},
+        {"name": "Size", "type": "System.Int32", "optional": false},
+        {"name": "Attitude", "type": "OpenCiv2.Contracts.CityAttitude", "optional": false},
+        {"name": "Happy", "type": "System.Int32", "optional": false},
+        {"name": "Ordinary", "type": "System.Int32", "optional": false},
+        {"name": "Unhappy", "type": "System.Int32", "optional": false},
+        {"name": "Specialists", "type": "OpenCiv2.Base.OwnedList<System.Int32>", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Contracts.CityStatusRow": {
+      "kind": "record", "valueType": false,
+      "members": [
+        {"name": "City", "type": "OpenCiv2.Contracts.CityTarget", "optional": false},
+        {"name": "Name", "type": "System.String", "optional": false},
+        {"name": "Food", "type": "System.Int32", "optional": false},
+        {"name": "Shields", "type": "System.Int32", "optional": false},
+        {"name": "Trade", "type": "System.Int32", "optional": false},
+        {"name": "Production", "type": "System.Int32", "optional": false},
+        {"name": "ProductionName", "type": "System.String", "optional": false},
+        {"name": "ShieldStock", "type": "System.Int32", "optional": false},
+        {"name": "ShieldCost", "type": "System.Int32", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Contracts.DemographicRow": {
+      "kind": "record", "valueType": false,
+      "members": [
+        {"name": "Metric", "type": "OpenCiv2.Contracts.DemographicMetric", "optional": false},
+        {"name": "Value", "type": "System.Int32", "optional": false},
+        {"name": "Rank", "type": "System.Int32", "optional": false},
+        {"name": "Leader", "type": "OpenCiv2.Contracts.DemographicLeader", "optional": true}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Contracts.MilitaryLossRow": {
+      "kind": "record", "valueType": false,
+      "members": [
+        {"name": "Type", "type": "System.Int32", "optional": false},
+        {"name": "Name", "type": "System.String", "optional": false},
+        {"name": "Losses", "type": "OpenCiv2.Base.OwnedList<OpenCiv2.Contracts.CivilizationLoss>", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Contracts.MilitaryUnitRow": {
+      "kind": "record", "valueType": false,
+      "members": [
+        {"name": "Type", "type": "System.Int32", "optional": false},
+        {"name": "Name", "type": "System.String", "optional": false},
+        {"name": "Attack", "type": "System.Int32", "optional": false},
+        {"name": "Defense", "type": "System.Int32", "optional": false},
+        {"name": "Movement", "type": "System.Int32", "optional": false},
+        {"name": "HitPoints", "type": "System.Int32", "optional": false},
+        {"name": "Firepower", "type": "System.Int32", "optional": false},
+        {"name": "Capacity", "type": "System.Int32", "optional": false},
+        {"name": "Abilities", "type": "OpenCiv2.Base.OwnedList<OpenCiv2.Contracts.MilitaryAbility>", "optional": false},
+        {"name": "Owned", "type": "System.Int32", "optional": false},
+        {"name": "InProduction", "type": "System.Int32", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Contracts.ScienceAdvanceRow": {
+      "kind": "record", "valueType": false,
+      "members": [
+        {"name": "Advance", "type": "System.Int32", "optional": false},
+        {"name": "Name", "type": "System.String", "optional": false},
+        {"name": "Category", "type": "System.Int32", "optional": false},
+        {"name": "Epoch", "type": "System.Int32", "optional": false},
+        {"name": "FirstDiscoverer", "type": "System.Boolean", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Contracts.TopCityRow": {
+      "kind": "record", "valueType": false,
+      "members": [
+        {"name": "City", "type": "OpenCiv2.Contracts.CityAttitudeRow", "optional": false},
+        {"name": "Score", "type": "System.Int32", "optional": false},
+        {"name": "Wonders", "type": "OpenCiv2.Base.OwnedList<System.Int32>", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Contracts.TradeCityRow": {
+      "kind": "record", "valueType": false,
+      "members": [
+        {"name": "City", "type": "OpenCiv2.Contracts.CityTarget", "optional": false},
+        {"name": "Name", "type": "System.String", "optional": false},
+        {"name": "Disorder", "type": "System.Boolean", "optional": false},
+        {"name": "Tax", "type": "System.Nullable<System.Int32>", "optional": false},
+        {"name": "Science", "type": "System.Nullable<System.Int32>", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Contracts.TradeBuildingRow": {
+      "kind": "record", "valueType": false,
+      "members": [
+        {"name": "Building", "type": "System.Int32", "optional": false},
+        {"name": "Name", "type": "System.String", "optional": false},
+        {"name": "Count", "type": "System.Int32", "optional": false},
+        {"name": "Upkeep", "type": "System.Int32", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Contracts.WonderReportRow": {
+      "kind": "record", "valueType": false,
+      "members": [
+        {"name": "Wonder", "type": "System.Int32", "optional": false},
+        {"name": "Era", "type": "System.Int32", "optional": false},
+        {"name": "Name", "type": "System.String", "optional": false},
+        {"name": "Destroyed", "type": "System.Boolean", "optional": false},
+        {"name": "Location", "type": "System.Nullable<OpenCiv2.Contracts.CitySlot>", "optional": false},
+        {"name": "CityName", "type": "System.String", "optional": true},
+        {"name": "Owner", "type": "OpenCiv2.Contracts.CivilizationSlot", "optional": false},
+        {"name": "OwnerAdjective", "type": "System.String", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Contracts.CityAttitude": {
+      "kind": "enum", "valueType": true,
+      "members": [
+        {"name": "value", "type": "System.Int32", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Contracts.DemographicMetric": {
+      "kind": "enum", "valueType": true,
+      "members": [
+        {"name": "value", "type": "System.Int32", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Contracts.DemographicLeader": {
+      "kind": "record", "valueType": false,
+      "members": [
+        {"name": "Civilization", "type": "OpenCiv2.Contracts.CivilizationSlot", "optional": false},
+        {"name": "Name", "type": "System.String", "optional": false},
+        {"name": "Value", "type": "System.Int32", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Base.OwnedList<OpenCiv2.Contracts.CivilizationLoss>": {
+      "kind": "list", "valueType": false,
+      "members": [
+        {"name": "value", "type": "OpenCiv2.Contracts.CivilizationLoss", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Base.OwnedList<OpenCiv2.Contracts.MilitaryAbility>": {
+      "kind": "list", "valueType": false,
+      "members": [
+        {"name": "value", "type": "OpenCiv2.Contracts.MilitaryAbility", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Contracts.CivilizationLoss": {
+      "kind": "record", "valueType": false,
+      "members": [
+        {"name": "Civilization", "type": "OpenCiv2.Contracts.CivilizationSlot", "optional": false},
+        {"name": "Name", "type": "System.String", "optional": false},
+        {"name": "Count", "type": "System.Int32", "optional": false}
+      ],
+      "variants": [], "length": 0
+    },
+    "OpenCiv2.Contracts.MilitaryAbility": {
+      "kind": "enum", "valueType": true,
+      "members": [
+        {"name": "value", "type": "System.Int32", "optional": false}
+      ],
+      "variants": [], "length": 0
+    }
+  }
+}

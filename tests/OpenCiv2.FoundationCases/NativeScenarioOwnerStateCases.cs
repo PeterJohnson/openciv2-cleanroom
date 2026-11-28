@@ -9,6 +9,14 @@ namespace OpenCiv2.FoundationCases;
 
 public static partial class FoundationSuite
 {
+    private static NativeScenarioOwnerState RoundTripNativeOwner(NativeScenarioOwnerState saved)
+    {
+        byte[] bytes = NativeScenarioOwnerStateCodec.Encode(saved);
+        var decoded = NativeScenarioOwnerStateCodec.Decode(bytes);
+        Sequence(bytes, NativeScenarioOwnerStateCodec.Encode(decoded));
+        Array.Fill(bytes, (byte)0); // Decode retains no caller-owned byte storage.
+        return decoded;
+    }
     private static LoadedSinglePlayerServices NativeOwnerRestoreServices(LoadedOwnerFixture fixture,
         Action<ClassicFileState>? captureFiles = null)
     {
@@ -54,7 +62,7 @@ public static partial class FoundationSuite
             var money = client.Submit(ScenarioMoneyRequest(19)); Equal(true, game.AdvanceOne());
             var choice = client.Submit(ScenarioChoiceRequest(game.Player.Identity.Participant)); Equal(true, game.AdvanceOne());
             if (accepted) { Equal(true, game.Player.Reply(client.Result(choice.Correlation.Command)!.Interaction!.Id, 0).Accepted); }
-            var saved = game.CaptureNativeScenarioOwner(); var before = game.Player.ObserveSinglePlayer();
+            var saved = RoundTripNativeOwner(game.CaptureNativeScenarioOwner()); var before = game.Player.ObserveSinglePlayer();
             var updates = game.Player.Updates(); var notices = game.Player.ObserveNotices();
             int originalSounds = sounds.Count;
             using var next = new LoadedOwnerFixture(); next.Services = NativeOwnerNoticeServices(next.Services); next.Source.Views.Clear();
@@ -109,8 +117,8 @@ public static partial class FoundationSuite
         var entry = runtime.World.Events.Collection.At(0);
         entry.SetString(5, entry.Strings[4]);
         sourceFiles!.EventBytes[entry.Identity] = new(entry, new(Enumerable.Repeat((byte)0x5a, 40)));
-        sourceFiles.RememberedSubdirectory = "retained-scenario"; sourceFiles.Cursor = new(6, 8);
-        var saved = game.CaptureNativeScenarioOwner();
+        sourceFiles.RememberedSubdirectory = "retained-scenario\ud800"; sourceFiles.Cursor = new(6, 8);
+        var saved = RoundTripNativeOwner(game.CaptureNativeScenarioOwner());
         using var next = new LoadedOwnerFixture(); ClassicFileState? targetFiles = null;
         var result = SinglePlayerGame.RestoreNativeScenarioOwner(saved, NativeOwnerRestoreServices(next, files => targetFiles = files),
             _ => { }, _ => { }, saved.Authorizations, new ManualPlatformClock(DateTimeOffset.UnixEpoch));
@@ -157,7 +165,7 @@ public static partial class FoundationSuite
             Arguments = new(request.Arguments.Select(v => v.Name == "spec"
             ? v with { Value = new CommandValue.Text(((CommandValue.Text)v.Value).Value.Replace("100", "60000", StringComparison.Ordinal)) } : v))
         };
-        var choice = client.Submit(request); Equal(true, game.AdvanceOne()); var saved = game.CaptureNativeScenarioOwner();
+        var choice = client.Submit(request); Equal(true, game.AdvanceOne()); var saved = RoundTripNativeOwner(game.CaptureNativeScenarioOwner());
         byte[] before = NativeWorldCodec.Encode(runtime.World, runtime.Process); var random = runtime.GameplayRandom.Capture();
         using var next = new LoadedOwnerFixture(); var services = NativeOwnerRestoreServices(next); int factories = 0;
         var original = services.LoadGameplay;

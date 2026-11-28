@@ -741,3 +741,30 @@ resumed world/process/RNG/round state and classic exports, retained private choi
 and player input, candidate failure isolation and prompt timeout delivery. Logs
 and receipts use `build/test-results/m5-native-owner-`. No Lua interpreter or
 desktop UI behavior changed; browser execution remains deferred.
+
+
+## Durable native engine owner
+
+`NativeScenarioOwnerStateCodec` now persists the integrated engine checkpoint
+under [OC2OWN01](content/native-owner-state-format.md). Its envelope joins world,
+RNG, source and command components with bounded explicit metadata for frontend
+history/delivery, notices/reports, round input, original event bindings and opaque
+classic adapter state. Required fields, private identity relationships, counters,
+command references, duplicate keys and framing are checked before exposing inert
+owned data. Source storage is copied. Restore still requires independent authority
+approval and matching executable bindings; it never uses F06/S01 as a shortcut.
+
+The original owner integration cases now restore from encoded bytes. Separate
+cases retain every advisor report alternative and a populated city report without recalculation and reject
+checksum-valid malformed metadata. This closes durable engine-owner encoding.
+Explicit task metadata composition, desktop save/install/resume, pending event
+stacks and the broader M5 requirements remain open. Scripted save guards remain
+active, and this is not desktop save/resume acceptance.
+
+Validation: root and Desktop.Automation formatting/verification and Release builds
+pass with zero warnings/errors. Native regression passes 2,239 tests with two
+existing platform skips; all 2,202 foundation groups pass with 1,136 verified
+compiled inputs. Coverage accounts for 269 families. The format contract and
+closed field schema are compiled-identity inputs. Logs and receipts use
+`build/test-results/m5-owner-envelope-`. No Lua interpreter or desktop UI behavior
+changed; browser execution remains deferred.

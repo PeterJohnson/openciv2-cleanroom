@@ -8089,22 +8089,31 @@
       "id": "native-scenario-owner-state",
       "status": "partial",
       "contract": "M5 explicit native owner continuation; F04 human input; F06 opaque adapters; S02 scenario identity and media",
-      "publicSurface": "SinglePlayerGame.CaptureNativeScenarioOwner/RestoreNativeScenarioOwner; NativeScenarioOwnerState; NativeScenarioEvents.CaptureBindings/Rebind; RecordCompatibilityState",
-      "review": "Owned in-memory engine checkpoint joins exact world/process/RNG, round input, command authority, terminal player history, frontend queues and file adapter bytes. Fresh candidate restoration skips F06/S01, preserves event aliases and media identity, rebases live prompt deadlines and disposes failed candidates. Full durable owner encoding, task composition and desktop save/resume remain open; scripted save guards remain enabled.",
+      "publicSurface": "SinglePlayerGame.CaptureNativeScenarioOwner/RestoreNativeScenarioOwner; NativeScenarioOwnerState; NativeScenarioEvents.CaptureBindings/Rebind; RecordCompatibilityState; NativeScenarioOwnerStateCodec OC2OWN01",
+      "review": "OC2OWN01 durably joins exact world/process/RNG, round input, scenario authority, terminal player history, frontend queues and file adapter bytes. Fresh candidate restoration skips F06/S01, preserves event aliases and media identity, rebases live prompt deadlines and disposes failed candidates. Owner restoration cases cross encoding/decoding with exact re-encoding and input-buffer independence; all nine prepared advisor alternatives and a populated city report retain their facts. Checksum-valid malformed flags, counters, domain tags, counts and component lengths are rejected. Explicit task composition and desktop save/resume remain open; scripted save guards remain enabled.",
       "sources": [
+        "docs/content/native-owner-state-format.md",
+        "docs/content/native-owner-state-schema.json",
         "src/OpenCiv2.Formats/MapCompatibility.cs",
+        "src/OpenCiv2.Formats/NativeProcessCodec.Definitions.cs",
         "src/OpenCiv2.Formats/RecordCompatibilityState.cs",
         "src/OpenCiv2.Session/ClassicFileSnapshot.cs",
         "src/OpenCiv2.Session/NativeScenarioEvents.cs",
         "src/OpenCiv2.Session/NativeScenarioOwnerState.cs",
+        "src/OpenCiv2.Session/NativeScenarioOwnerStateCodec.Validation.cs",
+        "src/OpenCiv2.Session/NativeScenarioOwnerStateCodec.Values.cs",
+        "src/OpenCiv2.Session/NativeScenarioOwnerStateCodec.cs",
         "src/OpenCiv2.Session/PlayerNotices.cs",
         "src/OpenCiv2.Session/SinglePlayerOwnerState.cs"
       ],
       "tests": [
+        "tests/OpenCiv2.FoundationCases/NativeScenarioOwnerCodecCases.cs",
         "tests/OpenCiv2.FoundationCases/NativeScenarioOwnerStateCases.cs"
       ],
       "sharedGroups": [
         "F06.native-owner-state-files-input",
+        "P07.native-owner-codec-reports",
+        "S02.native-owner-codec-admission",
         "S02.native-owner-state-admission",
         "S02.native-owner-state-decisions"
       ]

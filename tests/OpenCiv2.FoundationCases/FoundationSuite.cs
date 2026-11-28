@@ -1770,6 +1770,8 @@ public static partial class FoundationSuite
             ("S02.scenario-command-codec-admission", ScenarioCommandCodecAdmission),
             ("S02.scenario-command-codec-limits", ScenarioCommandCodecLimits),
             ("S02.scenario-command-codec-queued-money", ScenarioCommandCodecQueuedMoney),
+            ("S02.native-owner-codec-admission", NativeOwnerCodecAdmission),
+            ("P07.native-owner-codec-reports", NativeOwnerCodecReports),
             ("S02.native-owner-state-decisions", NativeScenarioOwnerDecisions),
             ("F06.native-owner-state-files-input", NativeScenarioOwnerFilesAndInput),
             ("S02.native-owner-state-admission", NativeScenarioOwnerAdmission),

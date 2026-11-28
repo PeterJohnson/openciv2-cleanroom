@@ -1,0 +1,141 @@
+using System.Security.Cryptography;
+using OpenCiv2.Base;
+using OpenCiv2.Contracts;
+using OpenCiv2.Core;
+using OpenCiv2.Core.Rules;
+using OpenCiv2.Formats;
+using OpenCiv2.Formats.Content;
+using OpenCiv2.IO;
+
+namespace OpenCiv2.Session;
+
+/// <summary>Durable native engine owner at settled human input. Decode is inert and grants
+/// no authority. Task and external presentation state belong to the enclosing desktop save.</summary>
+public static partial class NativeScenarioOwnerStateCodec
+{
+    public const int MaximumMetadataBytes = 64 * 1024 * 1024, MaximumTextUnits = 65536, MaximumListItems = 1048576;
+    public const int MaximumBytes = NativeWorldCodec.MaximumBytes + ContentArchiveCodec.MaximumBytes
+        + ScenarioCommandStateCodec.MaximumBytes + MaximumMetadataBytes + 2 * ContentJson.MaximumBytes + 64;
+    private static ReadOnlySpan<byte> Magic => "OC2OWN01"u8;
+    private static T Required<T>(T? value) where T : class => value ?? throw new InvalidDataException("Missing native owner field");
+    private static void Require(bool valid, string message)
+    { if (!valid) { throw new InvalidDataException("Native owner: " + message); } }
+    private static void Budget(ByteWriter output) => Require(output.Count <= MaximumMetadataBytes, "metadata byte budget exceeded");
+    private static void Flag(ByteWriter output, bool value) => output.U8(value ? (byte)1 : (byte)0);
+    private static bool Flag(ref ByteReader input) => input.U8() switch
+    { 0 => false, 1 => true, _ => throw new InvalidDataException("Invalid native owner flag") };
+    private static void Count(ByteWriter output, int count)
+    { Require(count is >= -1 and <= MaximumListItems, "collection budget exceeded"); output.I32(count); Budget(output); }
+    private static int Count(ref ByteReader input)
+    {
+        int count = input.I32();
+        Require(count is >= -1 and <= MaximumListItems && count <= input.Remaining.Length, "invalid collection length");
+        return count;
+    }
+    private static void Write(ByteWriter output, string? value)
+    {
+        Require(value is null || value.Length <= MaximumTextUnits, "text budget exceeded");
+        output.I32(value?.Length ?? -1);
+        if (value is not null)
+        { foreach (char unit in value) { output.U16(unit); } }
+        Budget(output);
+    }
+    private static string ReadString(ref ByteReader input)
+    {
+        int count = input.I32();
+        Require(count is >= -1 and <= MaximumTextUnits, "invalid text length");
+        if (count == -1)
+        { return null!; }
+        var data = new ByteReader(input.Take(count * 2));
+        var chars = new char[count];
+        for (int i = 0; i < count; ++i)
+        { chars[i] = (char)data.U16(); }
+        return new(chars);
+    }
+    private static void Write(ByteWriter output, RuleDefinitions? value)
+    { Flag(output, value is not null); if (value is not null) { Block(output, NativeProcessCodec.EncodeDefinitions(value), MaximumMetadataBytes); } Budget(output); }
+    private static RuleDefinitions ReadRuleDefinitions(ref ByteReader input)
+        => Flag(ref input) ? NativeProcessCodec.DecodeDefinitions(Block(ref input, MaximumMetadataBytes)) : null!;
+    private static void Block(ByteWriter output, ReadOnlySpan<byte> bytes, int maximum)
+    {
+        Require(bytes.Length <= maximum && (long)output.Count + bytes.Length + 4 + 32 <= MaximumBytes, "component byte budget exceeded");
+        output.I32(bytes.Length);
+        output.Append(bytes);
+    }
+    private static ReadOnlySpan<byte> Block(ref ByteReader input, int maximum)
+    { int length = input.I32(); Require(length >= 0 && length <= maximum, "invalid component length"); return input.Take(length); }
+
+    public static byte[] Encode(NativeScenarioOwnerState saved)
+    {
+        ArgumentNullException.ThrowIfNull(saved);
+        Validate(saved);
+        var metadata = new ByteWriter();
+        Write(metadata, saved.Owner);
+        Write(metadata, saved.Files);
+        Write(metadata, saved.Input);
+        Write(metadata, saved.Events);
+        Write(metadata, saved.InitialRules);
+        Write(metadata, saved.LiveRules);
+        Write(metadata, saved.Preferences);
+        Write(metadata, saved.Scenario);
+        Write(metadata, saved.Call);
+        Flag(metadata, saved.ScriptsEnabled);
+        Write(metadata, saved.ActivatedScripts);
+        Budget(metadata);
+        var output = new ByteWriter();
+        output.Append(Magic);
+        Block(output, saved.World.ToArray(), NativeWorldCodec.MaximumBytes);
+        Block(output, saved.GameplayRandom.ToArray(), ContentJson.MaximumBytes);
+        Block(output, saved.PresentationRandom.ToArray(), ContentJson.MaximumBytes);
+        Block(output, saved.Content.ToArray(), ContentArchiveCodec.MaximumBytes);
+        Block(output, saved.Commands.ToArray(), ScenarioCommandStateCodec.MaximumBytes);
+        Block(output, metadata.ToArray(), MaximumMetadataBytes);
+        output.Append(SHA256.HashData(output.ToArray()));
+        return output.ToArray();
+    }
+    public static NativeScenarioOwnerState Decode(ReadOnlySpan<byte> bytes, ulong replayLimit = RandomCheckpointCodec.DefaultReplayLimit)
+    {
+        Require(bytes.Length is >= 64 and <= MaximumBytes && bytes.StartsWith(Magic), "unsupported envelope");
+        Require(SHA256.HashData(bytes[..^32]).AsSpan().SequenceEqual(bytes[^32..]), "integrity failure");
+        try
+        {
+            var input = new ByteReader(bytes[..^32]);
+            input.Take(8);
+            var world = new OwnedList<byte>(Block(ref input, NativeWorldCodec.MaximumBytes).ToArray());
+            var gameplay = new OwnedList<byte>(Block(ref input, ContentJson.MaximumBytes).ToArray());
+            var presentation = new OwnedList<byte>(Block(ref input, ContentJson.MaximumBytes).ToArray());
+            var content = new OwnedList<byte>(Block(ref input, ContentArchiveCodec.MaximumBytes).ToArray());
+            var commands = new OwnedList<byte>(Block(ref input, ScenarioCommandStateCodec.MaximumBytes).ToArray());
+            var metadata = new ByteReader(Block(ref input, MaximumMetadataBytes));
+            Require(input.Remaining.IsEmpty, "trailing envelope bytes");
+            var owner = Required(ReadSinglePlayerOwnerState(ref metadata));
+            var files = Required(ReadClassicFileSnapshot(ref metadata));
+            var round = Required(ReadSinglePlayerInputState(ref metadata));
+            var events = Required(ReadNativeEventBindingState(ref metadata));
+            var initial = Required(ReadGameRuleIdentity(ref metadata));
+            var live = Required(ReadGameRuleIdentity(ref metadata));
+            var preferences = ReadPreferenceSnapshot(ref metadata);
+            string scenario = Required(ReadString(ref metadata)), call = Required(ReadString(ref metadata));
+            bool scriptsEnabled = Flag(ref metadata);
+            var activated = Required(ReadOwnedListString(ref metadata));
+            Require(metadata.Remaining.IsEmpty, "trailing metadata bytes");
+            // Full world schema and executable binding checks run when staging the candidate.
+            // The inert envelope still validates component integrity and independently readable inputs.
+            byte[] worldBytes = world.ToArray();
+            Require(worldBytes.Length >= 64 && worldBytes.AsSpan().StartsWith("OC2WLD01"u8)
+                && SHA256.HashData(worldBytes.AsSpan(0, worldBytes.Length - 32)).AsSpan().SequenceEqual(worldBytes.AsSpan(worldBytes.Length - 32)), "world component integrity failure");
+            _ = ContentArchiveCodec.Decode(content.ToArray());
+            _ = RandomCheckpointCodec.Decode(gameplay.ToArray(), replayLimit);
+            _ = RandomCheckpointCodec.Decode(presentation.ToArray(), replayLimit);
+            var authorizations = commands.Count == 0 ? OwnedList<ScenarioAuthorization>.Empty
+                : ScenarioCommandStateCodec.Decode(commands.ToArray()).Authorizations;
+            var saved = new NativeScenarioOwnerState(world, gameplay, presentation, content, commands, owner, files, round,
+                events, initial, live, preferences, scenario, call, scriptsEnabled, activated, authorizations);
+            Validate(saved);
+            return saved;
+        }
+        catch (ContentException error) { throw new InvalidDataException("Invalid native owner component", error); }
+        catch (DecodeException error) { throw new InvalidDataException("Truncated native owner state", error); }
+        catch (ArgumentException error) { throw new InvalidDataException("Invalid native owner metadata", error); }
+    }
+}
