@@ -11,6 +11,7 @@ namespace OpenCiv2.AutomationCases;
 public static partial class AutomationSuite
 {
     private static readonly (string Name, Action Run)[] cases = [
+        ("hotseat-scenario-tasks", HotseatScenarioTasks),
         ("hotseat-player-image-flow", HotseatPlayerImageFlow),
         ("hotseat-player-image-dialogs", HotseatPlayerImageDialogs),
         ("hotseat-player-image-lifecycle", HotseatPlayerImageLifecycle),

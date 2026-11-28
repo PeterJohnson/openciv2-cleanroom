@@ -513,3 +513,15 @@ budgets survive. The optional desktop launcher selects this path with `--steps`.
 Classic HOT files still omit tasks. Native OC2DHT02 files retain explicit
 per-seat tasks, including paused and concealed seats; coroutine stacks remain
 excluded. See the [step handoff contract](content/player-step-checkpoint-format.md#hotseat-rebinding-and-oc2pst02).
+
+Declared scenario tasks now have a hotseat engine owner path. Their identity and
+grants belong to the session, so private access and normal turn handoffs retain
+the same client. Coroutine tasks may remain paused across a handoff; explicit
+step tasks may detach/rebind their task checkpoint against that retained client.
+Recipients come from `scenario.identity().recipients`, not civilization-number
+aliases. The shared `hotseat-scenario-tasks` case uses both task forms to commit a
+treasury effect, wait for a different player's authenticated choice, remain paused
+through a normal handoff, then execute the later effect once. This is live engine
+and interpreter coverage. Full hotseat scenario/task files, replay and desktop
+task scheduling remain separate work; the current desktop selector still offers
+recovery without scenario tasks.

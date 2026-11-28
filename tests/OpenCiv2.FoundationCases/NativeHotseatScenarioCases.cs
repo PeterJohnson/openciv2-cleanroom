@@ -12,7 +12,7 @@ namespace OpenCiv2.FoundationCases;
 public static partial class FoundationSuite
 {
     private static NativeScenarioSelection NativeHotseatSelection(HotseatScenarioFixture fixture, List<ResolvedResource> sounds,
-        bool variables = false, bool singlePlayer = false)
+        bool variables = false, bool singlePlayer = false, Action<PackInput>? configure = null)
     {
         var pack = new PackInput(); var bundle = variables ? ScenarioVariableBundle() : CustomFortressBundle();
         foreach (var resource in bundle.Archive!.Resources) { pack.Files["rules/" + resource.Path] = resource.Bytes.ToArray(); }
@@ -40,6 +40,7 @@ public static partial class FoundationSuite
         { ["format"] = "openciv2-events/1", ["events"] = new JsonArray(load, turn) }.ToJsonString());
         var audio = pack.Source("native.wav", [4, 3, 2, 1]); audio["id"] = "sound.native"; audio["kind"] = "audio";
         pack.Manifest["resources"] = new JsonArray(audio);
+        configure?.Invoke(pack);
         var archive = ContentArchive.Capture(pack.Mount());
         pack.Files.Clear(); fixture.Load.Input.Bytes = [];
         return new(archive, "scenario.hotseat", sounds.Add, _ => { });
@@ -159,7 +160,6 @@ public static partial class FoundationSuite
     {
         using var f = new HotseatScenarioFixture(protect: false); var selection = NativeHotseatSelection(f, []);
         var before = SinglePlayerSnapshot.Capture(f.Load.Original.Game!.Player!);
-        Throws<NotSupportedException>(() => StartNativeHotseat(f, selection with { EnableScripts = true }));
         Throws<InvalidDataException>(() => StartNativeHotseat(f, selection with { ScenarioId = "scenario.absent" }));
         int briefings = 0, retries = 0;
         f.Services = f.Services with

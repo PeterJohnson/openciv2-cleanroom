@@ -47,7 +47,7 @@ public sealed class HotseatDesktopGame : IDesktopGame
     public string ModeName => "Hotseat";
     public string SavePath { get; private set; }
     public int ScenarioScriptCount => Game.DeclaredScenarioScriptCount;
-    public bool ScenarioScriptsEnabled => false;
+    public bool ScenarioScriptsEnabled => Game.ScenarioScriptsEnabled;
     internal HotseatRoundHandoff? Handoff => stopped ? null : Game.PendingHandoff;
     internal HotseatPrivateAccess? Access => stopped ? null : Game.PendingAccess;
     internal HotseatPasswordChange? PasswordChange => stopped ? null : Game.PendingPasswordChange;

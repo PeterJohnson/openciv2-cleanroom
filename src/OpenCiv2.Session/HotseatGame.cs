@@ -45,7 +45,7 @@ public sealed partial class HotseatGame : IDisposable
     private readonly GameplayBundle bundle;
     private readonly NativeScenarioBinding? nativeScenario;
     public string? NativeScenarioId => nativeScenario?.Profile.Id;
-    public int DeclaredScenarioScriptCount => nativeScenario?.Profile.Pack.Scenarios.Single(s => s.Id == NativeScenarioId).Scripts.Count ?? 0;
+    public int DeclaredScenarioScriptCount => DeclaredScenarioScripts.Count;
     private readonly string call;
     private ClientIdentity? restoredFrontend;
     private PendingPlayerDialog? restoredDialog;

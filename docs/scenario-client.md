@@ -4,7 +4,9 @@ Status: initial desktop M5 host capability. This document describes the implemen
 profile. Shared [Lua task dispatch](automation.md#scenario-profile-api-1) now
 uses this client; declared desktop package activation is implemented. Durable
 choices/grants and native replay are implemented for the checkpoint profiles
-below; hotseat remains open. Gameplay uses S02's existing actions. The capability, page and operation
+below. Declared hotseat authority now survives private access and normal handoffs;
+desktop hotseat task hosting and full authority continuation remain open.
+Gameplay uses S02's existing actions. The capability, page and operation
 names are engine API design, not classic file or wire requirements.
 
 ## Activation and lifetime
@@ -105,7 +107,33 @@ the component alone does not relax the older save guards.
 
 An explicit classic export is a recovery operation subject to classic data
 representability; it is not a resumed scenario task. Semantic event subscriptions, more owning
-mechanics and hotseat authority are subsequent M5 work.
+mechanics and complete hotseat task continuation are subsequent M5 work.
+
+## Declared hotseat authority
+
+`HotseatGame.StartNativeScenario` retains the host's explicit `EnableScripts`
+selection without executing tasks. At authenticated human input, the host calls
+`BindDeclaredScenarioScript` once per declared task. The selected package supplies
+the source hash, API, read scopes and operation allowlist. Recipient grants
+intersect the declaration with the retained human roster in civilization order;
+N04's narrowed active-human mask does not remove other players from this grant.
+Binding during setup, a pending command or temporary private access is rejected.
+
+Private choices use the existing concealed access path. Outgoing player leases
+are revoked; the scenario lease survives. Only the authenticated recipient sees
+the choice, with no scenario effects or terminal results. Accepted input settles
+before returning to the interrupted player's view, without changing the simulation
+actor or turn. Timeout and issuer revocation withdraw unanswered choices while
+access is concealed; stale access replies reject, and advancing the owner restores
+the interrupted player. Revocation preserves already accepted input.
+
+Normal turn handoffs retain the same scenario identity, recipients and task state.
+`Revoke(ScenarioIdentity)` works while no player is displayed and accepts only an
+identity issued by this owner. A revoked task cannot activate again. Shutdown
+invalidates every scenario lease. Enabling tasks disables OC2HOT04 capture even
+before the first binding, and native autosaves skip without writing or rotating
+files. Full task/authority persistence requires its own joined owner profile.
+Desktop package selection remains recovery-only until that task host is integrated.
 
 `S02.scenario-client-*` tests exercise this boundary through real native owners.
 They are implementation evidence, not independent original-game observations or

@@ -8,9 +8,45 @@ namespace OpenCiv2.Session;
 
 public sealed partial class HotseatGame
 {
+    private readonly Dictionary<string, ScenarioIdentity> activatedScenarioScripts = new(StringComparer.Ordinal);
+    public bool ScenarioScriptsEnabled => nativeScenario?.Profile.EnableScripts == true;
+    public OwnedList<ScenarioScript> DeclaredScenarioScripts => nativeScenario?.Profile.Pack.Scenarios
+        .Single(s => s.Id == nativeScenario.Profile.Id).Scripts ?? OwnedList<ScenarioScript>.Empty;
+    public OwnedList<string> ActivatedScenarioScripts => new(activatedScenarioScripts.Keys.Order(StringComparer.Ordinal));
+
+    /// <summary>Activate one explicitly enabled task between commands at authenticated
+    /// human input. Recipients are the declared civilizations in the retained roster,
+    /// independent of the temporary active-human mask or displayed player.</summary>
+    public IScenarioClient BindDeclaredScenarioScript(string taskId)
+    {
+        RequireRunning();
+        if (!ScenarioScriptsEnabled || !Ready || Busy || !NeedsInput)
+        { throw new InvalidOperationException("Scenario activation requires enabled scripts and authenticated human input"); }
+        if (activatedScenarioScripts.ContainsKey(taskId))
+        { throw new InvalidOperationException("Scenario task has already been activated"); }
+        var script = DeclaredScenarioScripts.SingleOrDefault(s => s.Id == taskId)
+            ?? throw new ArgumentException("Scenario task is not declared", nameof(taskId));
+        var recipients = new OwnedList<ScenarioRecipient>(seats.OrderBy(s => s.Key)
+            .Where(s => script.RecipientCivilizations.Contains(new((byte)s.Key)))
+            .Select(s => new ScenarioRecipient(s.Value, new((byte)s.Key))));
+        var client = runtime.BindScenario(nativeScenario!.Profile.Id, script.File.Receipt.Sha256,
+            script.ApiVersion, new(script.Read, script.Operations, recipients));
+        activatedScenarioScripts.Add(taskId, client.Identity);
+        return client;
+    }
+
+    /// <summary>Revoke an issued scenario lease even while every player view is concealed.
+    /// Handoffs do not revoke this session authority or permit a task to activate twice.</summary>
+    public void Revoke(ScenarioIdentity identity)
+    {
+        RequireRunning();
+        if (activatedScenarioScripts.Values.Contains(identity))
+        { runtime.Revoke(identity.Controller); }
+    }
+
     /// <summary>Explicit native package over a declared Classic world. S01/N04 still owns
-    /// load-time authentication, local options and the final roster. Scripts require a separate
-    /// session-authority host; rejecting EnableScripts never silently starts a recovery game.</summary>
+    /// load-time authentication, local options and the final roster. Enabling scripts permits
+    /// later explicit task binding; this method never executes a script.</summary>
     public static (CoreLoadStatus? Status, HotseatGame? Game) StartNativeScenario(RuntimeId identity, Seeds seeds,
         PreferenceSnapshot preferences, NativeScenarioSelection selection, ScenarioHotseatServices services,
         Func<bool>? retry = null, CancellationToken cancellation = default, string call = "native-hotseat-scenario")
@@ -19,8 +55,6 @@ public sealed partial class HotseatGame
         ArgumentNullException.ThrowIfNull(services);
         ArgumentNullException.ThrowIfNull(selection.PlayWave);
         ArgumentNullException.ThrowIfNull(selection.PlayMusic);
-        if (selection.EnableScripts)
-        { throw new NotSupportedException("Native hotseat scenario tasks require their session-authority host"); }
         var pack = selection.Content.Load();
         var selected = pack.Scenarios.SingleOrDefault(s => s.Id == selection.ScenarioId)
             ?? throw new InvalidDataException("Selected native scenario is not declared in the pack");
@@ -40,7 +74,7 @@ public sealed partial class HotseatGame
             first = false;
             return path;
         }
-        var profile = new NativeScenarioProfile(selection.Content, pack, selected.Id, selection.PlayWave, selection.PlayMusic);
+        var profile = new NativeScenarioProfile(selection.Content, pack, selected.Id, selection.PlayWave, selection.PlayMusic, selection.EnableScripts);
         return StartScenarioCore(identity, seeds, preferences,
             services with { Loading = services.Loading with { Common = common }, ChooseFile = Choose }, cancellation, call, profile);
     }

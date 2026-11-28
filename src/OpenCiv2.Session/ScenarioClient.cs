@@ -42,14 +42,14 @@ public sealed partial class SessionRuntime
     internal bool ScenarioAuthorityUsed => state.ScenarioAuthorityUsed;
 
     /// <summary>Explicit trusted-host activation, separate from every player/developer lease.
-    /// Initial profile supports local single-player scenarios. No script is loaded or executed here.</summary>
+    /// Supports local single-player and hotseat scenarios. No script is loaded or executed here.</summary>
     internal IScenarioClient BindScenario(string scenarioId, string scriptSha256, uint apiVersion, ScenarioGrant grant)
     {
         state.RequireActive();
         if (state.Advancing || state.Pending || state.Replay is not null || state.SingleReplay is { NativeScenario: false })
         { throw new InvalidOperationException("Activate scenario authority between commands at a supported owner boundary"); }
-        if (!state.World.Globals.Status.HasScenario || state.World.Globals.Multiplayer != GameMode.SinglePlayer)
-        { throw new NotSupportedException("Scenario authority currently requires a local single-player scenario"); }
+        if (!state.World.Globals.Status.HasScenario || state.World.Globals.Multiplayer is not (GameMode.SinglePlayer or GameMode.Hotseat))
+        { throw new NotSupportedException("Scenario authority requires a local scenario"); }
         ArgumentNullException.ThrowIfNull(grant);
         if (string.IsNullOrEmpty(scenarioId) || scenarioId.Length > 256 || !char.IsAsciiLetterLower(scenarioId[0])
             || scenarioId.Any(c => !char.IsAsciiLetterLower(c) && !char.IsAsciiDigit(c) && c is not ('.' or '_' or '-'))

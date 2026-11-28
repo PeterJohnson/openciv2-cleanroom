@@ -2893,5 +2893,14 @@ and plays native audio from declared bytes; package events bypass Classic wave
 lookup and substitutions. OC2DHT01/02 retain their enclosing layouts. The separate
 OC2SCN02 autosave capsule resumes through F06 with fresh seeds and explicit Classic
 content, retaining native event records and package sources. Single-player and
-hotseat capsule loaders reject the other mode. Declared scenario scripts remain
-explicit recovery-only in this hotseat package profile.
+hotseat capsule loaders reject the other mode. Desktop selection remains recovery-only
+until its scenario task host and complete authority continuation are integrated.
+
+`HotseatGame.BindDeclaredScenarioScript` activates the selected package's declared
+source/grants once, at settled authenticated input. Recipient identities come from
+the complete `seats` roster. `SessionRuntime.BindScenario` admits both local modes;
+scenario leases remain separate from the player leases revoked by handoff.
+The existing private-decision owner handles authentication, timeout, withdrawal
+and return to the interrupted view. Enabled task profiles cannot use OC2HOT04
+capture, including before activation or after revocation. Full authority/task
+capture and desktop scheduling remain separate integration work.

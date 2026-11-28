@@ -14,12 +14,14 @@ public static partial class AutomationSuite
         try { action(); } catch (ArgumentException) { return; } catch (InvalidOperationException) { return; }
         throw new InvalidOperationException("Expected rejected step metadata or operation");
     }
-    private static string BranchSteps(ParticipantId recipient)
+    private static string BranchSteps(ParticipantId recipient, string? recipientExpression = null)
     {
         const string spec = """{"version":1,"kind":"choose","prompt":"Private durable branch 世界","options":[{"id":"go","label":"Go"},{"id":"stay","label":"Stay"}]}""";
-        string command = "scenario.dialog recipient=" + recipient.Value + " spec=\"" + spec.Replace("\\", "\\\\").Replace("\"", "\\\"") + "\"";
+        string tail = " spec=\"" + spec.Replace("\\", "\\\\").Replace("\"", "\\\"") + "\"";
         // Keep Unicode literal and escape quotes/backslashes for the containing Lua string.
-        string quoted = System.Text.Json.Nodes.JsonValue.Create(command)!.ToJsonString(new JsonSerializerOptions { Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping });
+        static string Quote(string value) => System.Text.Json.Nodes.JsonValue.Create(value)!.ToJsonString(new JsonSerializerOptions { Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping });
+        string quoted = recipientExpression is null ? Quote("scenario.dialog recipient=" + recipient.Value + tail)
+            : Quote("scenario.dialog recipient=") + " .. " + recipientExpression + " .. " + Quote(tail);
         return """
             assert(game==nil and ui==nil and scenario.command==nil and scenario.reply==nil)
             return function(s)
