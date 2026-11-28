@@ -14,6 +14,14 @@ cursor failures and restoration at each phase retain their prescribed effects.
 These checks do not qualify frontend concealment, participant reassignment, the
 hotseat round loop or complete HOT save/resume.
 
+`HotseatTurnEntryCases` joins actual global resets, retirement and V08 reports to
+the N04 opening and all four S02 passes. It checks captured human counts against
+roster/actor changes during reports, unchanged participant storage, Hall failures,
+warning/end ordering and the selected all-humans-dead exit after a roster change.
+Real Session routing keeps a nested technology decision private to its recipient.
+These are turn-entry integrations; they do not establish desktop handoff privacy
+or a restorable native hotseat owner.
+
 `SinglePlayerSpaceshipCases` loads authored ordinary saves through the full owner:
 launch decline/retry, standard and scaled custom flight timing, human/rival arrival,
 ordered ending reports, Continue/End, Hall output failure and exact saved-byte

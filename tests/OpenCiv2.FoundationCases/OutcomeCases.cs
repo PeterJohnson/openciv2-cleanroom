@@ -132,7 +132,7 @@ public static partial class FoundationSuite
         for (int i = 0; i < 3; ++i) { next = changedMode.Resume(ctx, AcknowledgeOutcome); }
         world.Globals.Multiplayer = (GameMode)1; // The final decision observes mode after the real report children.
         next = changedMode.Resume(ctx, AcknowledgeOutcome);
-        Equal(CommandStatus.Failed, next.Status); Equal("single_player_required", next.Code); // The single-player Hall reports the mode change.
+        Equal(CommandStatus.Completed, next.Status); // Local Hall presentation remains valid after entering hotseat.
         Equal(true, changedMode.Quit); Equal(false, world.Globals.Status.Scored); Equal(EndReason.None, world.PendingEndReason);
     }
 

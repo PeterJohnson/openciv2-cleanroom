@@ -8330,6 +8330,30 @@
         "N04.handoff-views",
         "N04.introduction-state-roundtrips"
       ]
+    },
+    {
+      "id": "hotseat-turn-entry",
+      "status": "partial",
+      "contract": "N04 \u00a74 round opening and outcome transition; V08 \u00a7\u00a74\u20136 local retirement/Hall/report tail; S02 four turn passes",
+      "publicSurface": "HotseatTurnEntryOperation; HotseatOutcomeOperation; local-game ScheduledRetirementOperation and HallOfFameOperation",
+      "review": "Actual global advancement with reset selector -1, retirement/report completion, captured pre-report human count, live local/roster removal, selected all-humans-dead exit and ordered S02 passes run before the civilization scan. Real Session interaction tests route a nested technology choice privately. Saved/runtime resume fields remain distinct and accepted effects survive disposal/failure. Full hotseat scheduler, concealed frontend authority, native continuation and HOT interchange remain unimplemented.",
+      "sources": [
+        "src/OpenCiv2.Session/HallOfFameOperation.cs",
+        "src/OpenCiv2.Session/HotseatOutcomeOperation.cs",
+        "src/OpenCiv2.Session/HotseatTurnEntryOperation.cs",
+        "src/OpenCiv2.Session/OutcomeOperations.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.FoundationCases/HotseatTurnEntryCases.cs"
+      ],
+      "sharedGroups": [
+        "N04.entry-admission",
+        "N04.entry-events",
+        "N04.entry-failures",
+        "N04.entry-private-session",
+        "N04.entry-retirement",
+        "N04.outcome-roster"
+      ]
     }
   ]
 }

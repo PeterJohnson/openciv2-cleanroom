@@ -20,7 +20,7 @@ internal static class OutcomeText
     public static bool Acknowledged(OperationInput input) => input.Kind is OperationInputKind.Choice or OperationInputKind.Cancel or OperationInputKind.Timeout;
 }
 
-/// <summary>V08 §5 single-player equality check. No one-shot or autoplay suppression; completion follows the notice.</summary>
+/// <summary>V08 §5 local-game equality check. No one-shot or autoplay suppression; completion follows the notice.</summary>
 public sealed class ScheduledRetirementOperation(CalendarValues? calendar = null) : IContinuation
 {
     private readonly CalendarValues calendar = calendar ?? GameplayContent.Builtin.Values.Calendar;
@@ -31,8 +31,8 @@ public sealed class ScheduledRetirementOperation(CalendarValues? calendar = null
         var world = context.World;
         if (!checkedSchedule)
         {
-            if (world.Globals.Multiplayer != GameMode.SinglePlayer)
-            { return new(CommandStatus.Failed, Code: "single_player_required"); }
+            if (world.Globals.Multiplayer is not (GameMode.SinglePlayer or GameMode.Hotseat))
+            { return new(CommandStatus.Failed, Code: "local_game_required"); }
             checkedSchedule = true;
             if (world.Globals.Status.Won || world.PendingEndReason != EndReason.None)
             { return new(); }

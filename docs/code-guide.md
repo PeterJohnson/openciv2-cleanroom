@@ -2418,3 +2418,14 @@ desktop UI are separate required joins, not implemented by this core operation.
 preserves them through classic blocks; the native world-record component selects
 version 2 for non-0/1 values. Existing version-1 bytes keep their encoding and
 meaning. N04's exact-one test belongs to the handoff, not the file decoder.
+
+`Session/HotseatTurnEntryOperation` owns N04's opening phase before civilization
+scanning. It calls actual global advancement with reset selector -1, then local
+retirement, `HotseatOutcomeOperation`, the all-humans-dead notice and S02's four
+ordered passes. The outcome wrapper captures human count before V08 reports and
+uses the live actor/membership afterward; it returns the enclosing loop's exit
+decision without changing session-active or participant-roster fields. Retirement
+and Hall presentation admit both single-player and hotseat; network transport is
+not part of these local adapters. Pending operations retain their children in
+memory, but do not yet expose native checkpoint state. Full round scheduling,
+handoff/client binding and desktop presentation remain required owners.
