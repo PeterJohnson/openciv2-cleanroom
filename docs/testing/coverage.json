@@ -8535,6 +8535,29 @@
         "N04.world-premade",
         "N04.world-retry-retention"
       ]
+    },
+    {
+      "id": "hotseat-session-start",
+      "status": "partial",
+      "contract": "N01 \u00a713 local session begin; F03 \u00a78 double movement; W01 \u00a76 exploration writes; V04 \u00a73 contact flags",
+      "publicSurface": "HotseatSession construction before N04 round admission",
+      "review": "Actual session startup applies the saved double-movement setting after rules installation, starts the loop, shares explored tiles only at turn zero without live resume, and establishes human contacts at any turn/resume state under ShowHumanStarts/Chieftain. Separate knowledge channels and unrelated treaty flags remain intact. Cases cover imported nonzero option words, dead/barbarian human membership, already-transformed rules, live versus remembered settings, no repetition at handoff, and real generated world setup through both authenticated human input phases. Desktop presentation, scenario/load startup and native hotseat owner persistence remain separate.",
+      "sources": [
+        "src/OpenCiv2.Core/DiplomaticRelations.cs",
+        "src/OpenCiv2.Core/MapStorage.cs",
+        "src/OpenCiv2.Core/Rules/DoubleMovement.cs",
+        "src/OpenCiv2.Session/HotseatSession.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.FoundationCases/HotseatSessionStartCases.cs"
+      ],
+      "sharedGroups": [
+        "N01.hotseat-generated-start",
+        "N01.hotseat-start-knowledge-channels",
+        "N01.hotseat-start-movement",
+        "N01.hotseat-start-once",
+        "N01.hotseat-start-sharing-policy"
+      ]
     }
   ]
 }

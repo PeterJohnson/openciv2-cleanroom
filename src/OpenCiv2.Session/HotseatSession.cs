@@ -3,6 +3,7 @@ using OpenCiv2.Base.Randomness;
 using OpenCiv2.Contracts;
 using OpenCiv2.Core;
 using OpenCiv2.Core.City;
+using OpenCiv2.Core.Rules;
 using OpenCiv2.Core.Units;
 
 namespace OpenCiv2.Session;
@@ -35,7 +36,7 @@ public sealed class HotseatSession : LocalGameplaySession
         RegisterTurnCommand(EndTurn, true);
         RegisterDepartureCommand(Quit, false, hall, recipient, call);
         RegisterDepartureCommand(Retire, true, hall, recipient, call);
-        runtime.BeginClientSession(random, presentationRandom);
+        BeginSession(random, presentationRandom);
         rounds = new(runtime, Global, Gameplay, Civilization, Units, random, content.Starts, inputs, hall,
             call + "/round", effects with
             {
@@ -50,6 +51,42 @@ public sealed class HotseatSession : LocalGameplaySession
                 _ => null, _ => throw new InvalidOperationException("The round segment is already owned"), false,
                 new RoundStep(this, child)));
         runtime.AttachLocalGameplay(this);
+    }
+
+    // N01 §13, after setup's final rule installation and before N04 or any player binding.
+    // Sharing explored tiles does not reveal occupants, city sizes or remembered improvements.
+    private void BeginSession(GameplayRandom random, PresentationRandom presentationRandom)
+    {
+        var world = runtime.World;
+        DoubleMovement.Apply(world.Globals.Multiplayer, world.Multiplayer.Saved.DoubleMovement,
+            runtime.Process.Rules, static _ => { }); // The first player snapshot uses the completed rule table.
+        runtime.BeginClientSession(random, presentationRandom);
+        world.TurnLoopActive = true;
+        if (world.Multiplayer.ResumeCiv == 0 && world.Globals.Turn == 0
+            && (world.Multiplayer.Saved.ShowHumanStarts != 0 || world.Globals.Difficulty == Difficulty.Chieftain))
+        {
+            for (int index = 0; index < world.Map.Geometry.Area; ++index)
+            {
+                if (world.Map.Tiles[index].RevealedTo.Intersects(world.Globals.HumanPlayers))
+                {
+                    world.Map.Mutate(new TileChange.Revelation(world.Map.Geometry.Coordinates(index),
+                        world.Globals.HumanPlayers), synchronize: true,
+                        controls: new((int)world.Globals.Multiplayer, false, false, false));
+                }
+            }
+        }
+        if (world.Multiplayer.Saved.ShowHumanStarts != 0 || world.Globals.Difficulty == Difficulty.Chieftain)
+        {
+            for (int source = 0; source < EntityLimits.Civilizations; ++source)
+            {
+                for (int target = 0; target < EntityLimits.Civilizations; ++target)
+                {
+                    if (world.Globals.HumanPlayers.Contains(source) && world.Globals.HumanPlayers.Contains(target))
+                    { DiplomaticRelations.Set(world, source, target, new() { Contact = true }); }
+                }
+            }
+        }
+        runtime.Publish();
     }
 
     protected override string? OwnerAdmission(CommandActor actor) => base.OwnerAdmission(actor)

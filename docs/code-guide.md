@@ -2524,3 +2524,14 @@ compatibility and start hints. Neither owner binds controllers or implements the
 scenario/load branches. Local starting research, compensation and acceleration
 admit single-player and hotseat turn zero; email/network startup remains outside
 these entry services.
+
+`HotseatSession` applies N01's session-begin effects after the configured world's
+last rules installation and before round scheduling or frontend binding. F03
+double movement uses the live saved option and the installed-table latch; the
+first player snapshot sees the resulting table without invoking a player-scoped
+presentation callback. Beginning the session activates the loop. ShowHumanStarts
+or Chieftain shares explored tiles only at turn zero with no live resume; it
+establishes contact between all human pairs at any turn/resume state, including
+self-pairs and human membership outside the alive set. Tile sharing uses the
+actual W01 primitive and leaves remembered features, city knowledge and unit
+visibility alone. Neither effect repeats on ordinary N04 seat changes.

@@ -85,6 +85,16 @@ creation releases its world pin and leaves controllers unbound. These are
 specification-derived checks, not original-game observations or desktop launch,
 scenario/save-entry, timer scheduling or hotseat persistence evidence.
 
+`HotseatSessionStartCases` checks N01's startup through the actual session
+constructor: signed ShowHumanStarts settings, Chieftain, current versus saved
+resume state, later turns, all human contact pairs, unchanged knowledge channels
+and unrelated treaties. Double movement uses the live option, handles previously
+transformed tables and leaves existing movement counters and sea/air definitions
+alone. Actual handoffs do not repeat startup. A generated world passes through
+real N04 setup, N01 beginning and the first two authenticated human input phases,
+with outgoing controller revocation. Desktop cache concealment and saved-game
+owner restoration still require their own evidence.
+
 `SinglePlayerSpaceshipCases` loads authored ordinary saves through the full owner:
 launch decline/retry, standard and scaled custom flight timing, human/rival arrival,
 ordered ending reports, Continue/End, Hall output failure and exact saved-byte

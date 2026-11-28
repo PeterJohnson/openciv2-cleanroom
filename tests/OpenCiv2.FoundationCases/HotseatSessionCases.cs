@@ -13,7 +13,8 @@ public static partial class FoundationSuite
         public PlaySessionFixture Shared { get; }
         public HotseatSession Session => (HotseatSession)Shared.Session;
         public int Conceals, Starts, Stops;
-        public HotseatPlayFixture((int Round, int Owner)[]? upkeeps = null, bool twoHumans = true, HallOfFame? hall = null)
+        public HotseatPlayFixture((int Round, int Owner)[]? upkeeps = null, bool twoHumans = true, HallOfFame? hall = null,
+            Action<CityPassFixture>? prepare = null)
         {
             Shared = new(upkeeps, prepare: f =>
             {
@@ -24,6 +25,7 @@ public static partial class FoundationSuite
                     f.Data.World.UnitTotals[2] = 1; f.Data.World.Civilizations[2].UnitsActive[4] = 1;
                     f.Data.World.Civilizations[2].MilitaryCount = 1;
                 }
+                prepare?.Invoke(f);
             }, hotseat: common => new(common, () =>
             {
                 ++Conceals;

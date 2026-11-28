@@ -1571,3 +1571,29 @@ pass, with two existing native skips. The foundation receipt verifies 1,180
 compiled inputs; coverage accounts for all groups across 281 families. No Lua
 interpreter or task-runtime implementation changed. Browser delivery remains
 deferred.
+
+## Hotseat session-begin effects
+
+`HotseatSession` now performs N01 §13 before admitting the round loop or player
+bindings. It applies F03 double movement to the installed land-unit table using
+the live saved option, then activates the session/turn loop. With ShowHumanStarts
+or Chieftain, turn zero without a live resume shares exploration across the
+whole human set through the actual W01 setter. Remembered improvements, unit
+visibility and city knowledge remain separate. Contact uses V04's actual flag
+operation for every human pair, including self-pairs and humans absent from the
+alive set, at any turn/resume state. N04 handoffs do not repeat these effects.
+
+Five shared groups cover those gates and preserved knowledge/treaty channels,
+imported nonzero option words, live versus remembered options, already-applied
+movement tables and unchanged existing movement counters. A complete generated
+world now passes from N04 setup through session beginning into both human input
+phases, revoking the outgoing frontend at handoff. These are specification-derived
+headless integrations. Graphical launch/concealment, scenario/saved-game startup,
+timer scheduling and native hotseat owner persistence remain open.
+
+Validation receipts use `m5-hotseat-start-` in `build/test-results/`. Root and
+Desktop.Automation Release builds pass with zero warnings/errors; both solutions
+pass formatting verification. All 2,303 shared groups and 2,345 native tests pass,
+with two existing native skips. The foundation receipt verifies 1,181 compiled
+inputs; coverage accounts for all groups across 282 families. No Lua interpreter
+or task-runtime implementation changed. Browser delivery remains deferred.
