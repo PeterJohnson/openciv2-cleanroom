@@ -30,7 +30,8 @@ public sealed record ScriptCommandAttempt(CommandRequest Request, CommandCorrela
 /// Host bindings suspend Lua before accessing the session. Cancellation never rolls back completed effects.</summary>
 public sealed partial class ScriptTask : IDisposable
 {
-    private readonly IPlayerClient? player;
+    private IPlayerClient? player;
+    private readonly ClientIdentity? playerScope;
     private readonly IScenarioClient? scenario;
     private IPlayerClient client => player ?? throw new InvalidOperationException("player_profile_required");
     private OwnedList<CommandDescriptor> Descriptors() => scenario?.Commands() ?? client.Commands();
@@ -48,13 +49,14 @@ public sealed partial class ScriptTask : IDisposable
     public bool WaitingForDialog => waitingDialog is not null;
     private bool disposed;
     public ScriptStatus Status { get; private set; }
+    public bool SuspendedForHandoff { get; private set; }
     public string Error { get; private set; } = "";
     public string Output => output.ToString();
     public OwnedList<CommandId> SubmittedCommands => new(commands);
     public OwnedList<ScriptCommandAttempt> CommandAttempts => new(commandAttempts);
 
-    /// <summary>Current command outcomes/effects through the original lease. Read after the
-    /// owner pumps cancellation and before retiring commands; revoked leases still fail.</summary>
+    /// <summary>Current command outcomes/effects through the task's active lease. Read after
+    /// the owner pumps cancellation and before retiring commands; revoked leases still fail.</summary>
     public OwnedList<CommandUpdate> Results => new(commands.Select(id => GetResult(id) ??
         throw new InvalidOperationException("command_unavailable")));
 
@@ -81,6 +83,7 @@ public sealed partial class ScriptTask : IDisposable
         if (scenario is not null && (scenario.Identity.ApiVersion != 1 || scenario.Identity.ScriptSha256 != ContentIdentity.Sha256(LuaMachine.Utf8.GetBytes(script))))
         { throw new ArgumentException("scenario_script_identity_mismatch", nameof(script)); }
         this.player = player;
+        playerScope = player?.Identity;
         this.scenario = scenario;
         machine = machineFactory is null ? new LuaMachine(script, this.limits,
             scenario is null ? ScriptProfile.Player : ScriptProfile.Scenario) : machineFactory(script, this.limits);
@@ -89,7 +92,7 @@ public sealed partial class ScriptTask : IDisposable
     public void Tick()
     {
         ObjectDisposedException.ThrowIf(disposed, this);
-        if (Status != ScriptStatus.Running)
+        if (Status != ScriptStatus.Running || SuspendedForHandoff)
         {
             return;
         }
@@ -388,6 +391,39 @@ public sealed partial class ScriptTask : IDisposable
         {
             Status = ScriptStatus.Running;
         }
+    }
+
+    /// <summary>Host-only handoff barrier after the session revokes the outgoing
+    /// player lease. Retains the private VM and accepted command IDs without polling
+    /// or dispatching another request. Scenario tasks retain their separate authority.</summary>
+    public void SuspendForHandoff()
+    {
+        ObjectDisposedException.ThrowIf(disposed, this);
+        if (playerScope is null || Status is not (ScriptStatus.Running or ScriptStatus.Paused))
+        { throw new InvalidOperationException("Only a live player task can suspend for handoff"); }
+        try
+        {
+            _ = client.Identity;
+            throw new InvalidOperationException("Revoke the outgoing player binding before suspending its task");
+        }
+        catch (AccessException error) when (error.Failure == AccessFailure.Revoked) { }
+        SuspendedForHandoff = true;
+    }
+
+    /// <summary>Resume only under a fresh authenticated lease for the original
+    /// player/session/access scope. Explicit user pause survives this rebind.
+    /// Commands already admitted remain owned receipts, never resubmitted.</summary>
+    public void RebindAfterHandoff(IPlayerClient incoming)
+    {
+        ObjectDisposedException.ThrowIf(disposed, this);
+        ArgumentNullException.ThrowIfNull(incoming);
+        if (!SuspendedForHandoff || Status is not (ScriptStatus.Running or ScriptStatus.Paused))
+        { throw new InvalidOperationException("Suspend the player task before rebinding"); }
+        var identity = incoming.Identity;
+        if (playerScope is null || identity with { Controller = playerScope.Controller } != playerScope)
+        { throw new ArgumentException("The returning binding must retain the task's player and session scope", nameof(incoming)); }
+        player = incoming;
+        SuspendedForHandoff = false;
     }
 
     public void Dispose()

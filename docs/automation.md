@@ -15,7 +15,7 @@ binding or an explicitly issued `IScenarioClient`, then calls `Tick()` on the se
 Lua resume and processes at most one yielded request. The owner advances session operations
 separately, reads task `Results`/`SubmittedCommands`, drains relevant presentation
 updates, and retires commands only after their consumers finish. `Results` uses
-the same client lease; revocation still prevents queries. Tasks do not own worlds.
+the task's active client lease; revocation still prevents queries. Tasks do not own worlds.
 The optional native/browser test hosts supply the production session as their
 composition root.
 The normal headless solution, CLI, console and Avalonia host do not require Lua.
@@ -74,6 +74,28 @@ All three games produce identical saved state. The task exposes the parsed
 requests and admission receipts in `CommandAttempts`, including rejected
 requests. The desktop recorder also captures replies and cancellations at the
 session boundary.
+
+### Player task handoff boundary
+
+The trusted host may call `SuspendForHandoff` only after the session has revoked
+the outgoing player's binding. While `SuspendedForHandoff` is true, ticks do not
+resume or poll the interpreter and no yielded request reaches the game. The VM,
+private output and accepted command IDs stay with that player's task; they must
+not be displayed in an incoming player's panel. Revocation detaches the binding's
+delivery queues. Queries through the suspended task still fail through its revoked
+lease. This is in-process suspension, not a durable VM checkpoint.
+
+After authenticating the same player, the host calls `RebindAfterHandoff` with a
+fresh automation lease matching the original runtime, session, participant,
+observer and access class. A different seat, replaced session or changed grant
+is rejected without resuming the task. Explicit user pause survives rebinding;
+completed or cancelled tasks cannot be revived. Retained command results are
+polled through the new lease without resubmitting earlier commands. The host
+must retain their records until the task releases them. Cached entity targets
+still undergo the ordinary live token/ownership checks when used after return.
+Scenario tasks use their separate session authority and cannot use this player
+handoff API. Desktop per-seat task ownership and durable task saves remain
+separate integrations.
 
 ## Bounded player observations
 

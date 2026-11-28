@@ -14,7 +14,8 @@ LIBRARIES = identity.LIBRARIES | {'OpenCiv2.Automation', 'OpenCiv2.AutomationCas
 HOSTS = {'OpenCiv2.AutomationProbe', 'OpenCiv2.AutomationBrowser'}
 CASES = ['scenario-step-flow', 'scenario-step-admission', 'scenario-step-lifetime', 'declared-task-image-flow', 'declared-task-image-scheduling', 'declared-task-image-admission', 'scenario-variables', 'scenario-variable-steps', 'scenario-variable-hooks', 'scenario-unit-order', 'scenario-package', 'scenario-replay', 'scenario-flow', 'scenario-lifetime', 'scenario-authority', 'scenario-budgets', 'command-equivalence', 'observer-and-descriptor', 'instruction-budget', 'lua-csharp-runtime',
          'host-output-command-budgets', 'script-errors', 'cancel-before-and-after-effects', 'disposal-and-gc',
-         'revoked-authority', 'task-command-ownership', 'stale-target', 'sandbox-and-limits', 'error-preserves-effects',
+         'revoked-authority', 'task-command-ownership', 'hotseat-task-receipts', 'hotseat-task-scope',
+         'hotseat-task-targets', 'stale-target', 'sandbox-and-limits', 'error-preserves-effects',
          'city-production-policy-replay', 'text-replies', 'observation-pages', 'observation-page-bounds', 'observation-reports',
          'authored-dialog-flow', 'authored-dialog-lifetime', 'authored-dialog-bounds', 'authored-dialog-replay',
          'calculation-gameplay', 'calculation-owners', 'calculation-runtime',

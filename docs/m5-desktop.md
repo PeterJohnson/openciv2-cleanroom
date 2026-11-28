@@ -23,7 +23,7 @@ an isolated passing test do not close an integrated gate.
 | Reports and presentation | Complete advisors/history, diplomacy/chat, Civilopedia/technology links, council/throne and meaningful media; explicit preparation, read-only drawing and layout-independent outcomes | M4 ordinary-game presentations are a starting point; audit all P01–P10 contracts and integrate missing consumers |
 | Council/media | Accepted-state/same-line/seen-category/opinion/three-chapter semantics; supported authored media decoding, fallback, completion, skip/cancel and incoming events during playback | Presentation foundations exist; content/media adapters and integrated tests remain; stock audio availability is separate |
 | Hotseat | N04 roster/password/setup, one world, correct humans/participants/actor/resume transitions, per-seat views, save/resume and two concealed handoffs | Signed introduction state, retained password/view handoff, shared gameplay commands, Quit/Retire, local options/roster selection and actual Session round scheduling are implemented with an outgoing-seat authority barrier; desktop generated/classic scenario setup, protected handoffs, timers, HOT save/resume and settled native save/resume with captured resources are integrated; ordinary custom rules and their autosaves/native manual continuation are integrated; custom scenarios/tasks and original-game interchange remain |
-| Automation handoff | Conceal console/output/completion/observation caches; detach outgoing subscriptions and suspend/resume tasks under restored authority | Player runtime exists; integrate seat revocation and current-target checks |
+| Automation handoff | Conceal console/output/completion/observation caches; detach outgoing subscriptions and suspend/resume tasks under restored authority | Player task suspension/rebinding now joins session revocation and current-target checks; desktop per-seat task ownership and concealment controls remain |
 | Durable task continuation | Versioned sidecars/checkpoints, script hashes, cursors, accepted-command reconciliation, typed scenario data and pending private choices; no persisted VM stacks | Declared scenario steps, typed values, grants and private decisions have complete native desktop checkpoints and explicit recovery; durable player tasks, event cursors and hotseat remain |
 | Replay and editor authority | Replay task operations and choices without executing producer Lua; retain scenario authority across handoff and explicitly separate editor capabilities | Owned native engine replay now records scenario authority, operations and private decisions without producer Lua; desktop captured-resource replay is integrated; handoff and editor grants remain |
 | M5-R01 | Scenario package/editor rule selection, exact resources/fingerprints/grants, explicit enabling and safe missing/changed-resource rejection | Native package/owner binding, source/grant capture and failure isolation are integrated; editor selection and round trips remain |
@@ -2175,3 +2175,30 @@ original-game interchange evidence. Graph/coverage checks account for 44 project
 and 300 API families. Receipts use `m5-hotseat-rules-` under `build/test-results/`.
 No Lua interpreter or task-runtime implementation changed; browser delivery
 remains deferred.
+
+## Player task suspension across hotseat handoffs
+
+`ScriptTask` now has an explicit host-only handoff boundary. Suspension requires
+the outgoing lease to have been revoked; it retains the private VM and command
+IDs while stopping interpreter polling and game dispatch. Rebinding requires the
+same runtime, session, participant, observer, controller kind and access class.
+An explicit user pause remains paused. Cancelled tasks cannot resume, and scenario
+tasks retain their separate session authority.
+
+Shared Lua cases use the actual generated hotseat owner to end a turn, conceal
+the task through two handoffs, restore the original player and consume the earlier
+receipt without resubmitting it. Additional cases check queued-command cancellation,
+revoked queries, replaced sessions, wrong seats/grants/observers, and cached unit
+targets rejected after ownership or lifetime changes. The desktop must still own
+one private task adapter per seat, detach displayed output and retain command
+records until their task releases them. This boundary does not provide desktop
+task controls or durable task save/resume.
+
+The optional Automation Release build passes with zero warnings/errors. Root
+and Automation formatting verification passes. All 54 native Lua contract/resource
+tests pass; source-bound native and WebAssembly reports also pass all 54 groups
+and agree on their semantic result. They verify 1,249 and 1,251 compiled inputs,
+respectively. The browser maintenance run uses Chromium 157.0.8103.50 and pinned
+Playwright 1.58.2; it does not qualify browser product delivery. Graph/coverage
+checks account for 44 projects, 301 API families and 2,349 foundation groups.
+Receipts use `m5-hotseat-task-` under `build/test-results/`.

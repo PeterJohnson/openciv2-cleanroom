@@ -26,6 +26,8 @@ public static partial class AutomationSuite
         ("host-output-command-budgets", HostBudgets), ("script-errors", ScriptErrors),
         ("cancel-before-and-after-effects", Cancellation), ("disposal-and-gc", DisposalAndGc),
         ("revoked-authority", RevokedAuthority), ("task-command-ownership", TaskCommandOwnership),
+        ("hotseat-task-receipts", HotseatTaskReceipts), ("hotseat-task-scope", HotseatTaskScope),
+        ("hotseat-task-targets", HotseatTaskTargets),
         ("stale-target", StaleTarget), ("sandbox-and-limits", SandboxAndLimits), ("error-preserves-effects", ErrorPreservesEffects),
         ("city-production-policy-replay", CityProductionPolicyReplay), ("text-replies", TextReplies), ("observation-pages", ObservationPages),
         ("observation-page-bounds", ObservationPageBounds), ("observation-reports", ObservationReports), ("authored-dialog-flow", DialogFlow), ("authored-dialog-lifetime", DialogLifetime),

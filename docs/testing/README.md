@@ -2808,3 +2808,12 @@ For the same workflow with real pure Lua rules, add `--hooks` and select
 validates the optional provider’s compiled identity, and captures hashes for all
 six reporting inputs. Both variants require actual handoff controls, skipping
 transient preparation screens until a reply or player input is available.
+
+`HotseatTaskCases` in the shared automation suite uses the actual Session handoff
+barrier and generated two-seat owner. It verifies suspended ticks, revoked queries,
+retained committed and cancelled receipts without resubmission, repeated handoffs,
+explicit pause retention, scope rejection and token/ownership revalidation after
+return. Scenario authority cannot enter this player suspension API. Run both
+native and WebAssembly task/resource suites using `run_automation.py` and compare
+their reports. These tests qualify the in-process task boundary, not desktop
+per-seat task controls or durable script continuation.

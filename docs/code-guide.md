@@ -2476,6 +2476,14 @@ not alter ordinary `Revoke`'s accepted-work/rebinding behavior. Desktop caches,
 automation suspension/rebinding, replay/checkpoint persistence and HOT I/O still
 need their complete host integration.
 
+`ScriptTask.SuspendForHandoff` joins that revocation boundary without retaining
+an active player lease. It stops interpreter polling while preserving the private
+VM, pause state and command IDs. `RebindAfterHandoff` checks the complete original
+player/session/access scope before using a new lease; prior receipts remain
+queryable and cached targets still pass ordinary command admission. The runtime
+owns queue detachment and pending-command settlement. Desktop per-seat task
+ownership, privacy controls and durable task save/resume remain separate work.
+
 `HotseatSession` composes that scheduler with the shared gameplay graph and player
 commands. An accepted password/view handoff enables the current civilization's
 input admission; concealment clears it before the outgoing barrier. Player

@@ -8955,6 +8955,23 @@
         "N04.rule-autosave-resume",
         "N04.rule-continuation-admission"
       ]
+    },
+    {
+      "id": "hotseat-player-task-handoff",
+      "status": "partial",
+      "contract": "M5 automation handoff; N04 outgoing-seat revocation; scoped player command receipts and target lifetime validation",
+      "publicSurface": "ScriptTask.SuspendForHandoff/RebindAfterHandoff/SuspendedForHandoff",
+      "review": "Explicit in-process suspension requires prior session revocation and preserves a private VM, explicit user pause and accepted command IDs. Rebinding admits only the original runtime/session/participant/observer/kind/access scope. Shared native/WASM Lua tests use the production hotseat authority barrier to check cancellation of queued commands, retained committed receipts without resubmission, two handoffs, revocation, changed session/grants/observer and stale/changed-owner targets. Scenario authority is excluded. Desktop per-seat task ownership and durable task save/resume remain open; this API alone does not close their integrated gates.",
+      "sources": [
+        "src/OpenCiv2.Automation/ScriptTask.cs",
+        "src/OpenCiv2.Session/SessionRuntime.Hotseat.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.AutomationCases/HotseatTaskCases.cs",
+        "tests/OpenCiv2.FoundationCases/HotseatAutomationFixture.cs",
+        "tools/dotnet/run_automation.py"
+      ],
+      "sharedGroups": []
     }
   ]
 }
