@@ -22,7 +22,7 @@ an isolated passing test do not close an integrated gate.
 | Editors/interchange | World/scenario/rules/asset operations, apply/cancel and classic exports; exported maps/scenarios/assets load in the original game | Audit S03/S04 operation foundations and join editors; obtain independent original-game interchange evidence, not cleanroom self-round-trips |
 | Reports and presentation | Complete advisors/history, diplomacy/chat, Civilopedia/technology links, council/throne and meaningful media; explicit preparation, read-only drawing and layout-independent outcomes | M4 ordinary-game presentations are a starting point; audit all P01–P10 contracts and integrate missing consumers |
 | Council/media | Accepted-state/same-line/seen-category/opinion/three-chapter semantics; supported authored media decoding, fallback, completion, skip/cancel and incoming events during playback | Presentation foundations exist; content/media adapters and integrated tests remain; stock audio availability is separate |
-| Hotseat | N04 roster/password/setup, one world, correct humans/participants/actor/resume transitions, per-seat views, save/resume and two concealed handoffs | Signed introduction state, retained password/view handoff, shared gameplay commands, Quit/Retire and actual Session round scheduling are implemented with an outgoing-seat authority barrier; complete desktop roster/setup, concealed presentation and save/resume remain |
+| Hotseat | N04 roster/password/setup, one world, correct humans/participants/actor/resume transitions, per-seat views, save/resume and two concealed handoffs | Signed introduction state, retained password/view handoff, shared gameplay commands, Quit/Retire, local options/roster selection and actual Session round scheduling are implemented with an outgoing-seat authority barrier; complete desktop roster/setup, concealed presentation and save/resume remain |
 | Automation handoff | Conceal console/output/completion/observation caches; detach outgoing subscriptions and suspend/resume tasks under restored authority | Player runtime exists; integrate seat revocation and current-target checks |
 | Durable task continuation | Versioned sidecars/checkpoints, script hashes, cursors, accepted-command reconciliation, typed scenario data and pending private choices; no persisted VM stacks | Declared scenario steps, typed values, grants and private decisions have complete native desktop checkpoints and explicit recovery; durable player tasks, event cursors and hotseat remain |
 | Replay and editor authority | Replay task operations and choices without executing producer Lua; retain scenario authority across handoff and explicitly separate editor capabilities | Owned native engine replay now records scenario authority, operations and private decisions without producer Lua; desktop captured-resource replay is integrated; handoff and editor grants remain |
@@ -1492,10 +1492,9 @@ seventh checkbox is read. No timer scheduling, in-game vote or network packet is
 introduced by setup.
 
 Seven shared groups cover these paths, including failures/retries and selected
-calendar years. This is a prerequisite for N04's complete setup: participant
-count, tribe/password/name selection, opponent selection, world creation and
-the desktop launch/continuation owner still need their joins. It does not close
-the hotseat product gate.
+calendar years. Complete N04 entry still needs to join these options and the
+roster child below with world creation and the desktop launch/continuation owner.
+This foundation does not close the hotseat product gate.
 
 Validation receipts use `m5-hotseat-options-` in `build/test-results/`. Root and
 Desktop.Automation Release builds pass with zero warnings/errors, and both
@@ -1504,3 +1503,36 @@ tests pass, with two existing native skips. The foundation receipt verifies
 1,173 compiled inputs; coverage accounts for all groups across 279 families.
 No Lua interpreter or task-runtime implementation changed. Browser product
 delivery remains deferred.
+
+## Hotseat participant and tribe selection
+
+`HotseatRosterSetup` now selects N04's participant count, runs the actual local
+N01 tribe chooser and fills AI slots. It clears claimed membership once and
+restarts count attempts with empty alive/human membership. Cancelling a later
+player restores and removes the preceding player before retrying that player;
+earlier names, preferences and other admitted effects remain. Player-count
+choices retain their installed/optional rows, disabled entries, unclamped
+default and full-width result. The full roster stops safely if that result
+exceeds its two-to-seven-player input profile.
+
+The tribe child handles occupied/claimed colors, gender and local-actor
+publication, case-sensitive password retries, ordinary empty-name retries,
+custom names/titles, city-style selection and failure cleanup. The shared
+`LocalPasswordCheck` is also used by the existing retained handoff. No network
+claim/lock protocol or password-creation UI is implied by this local checker.
+
+Opponent selection uses the captured human count, consumes duplicate random
+draws, normalizes the specified tribe rows 1–7 and retains Random overrides.
+Cancelling its chooser returns normally so the outer setup can create the
+world. A retained custom name outside the normalized rows resolves through its
+color's local names. The eight new shared groups cover these semantics and
+failure prefixes. Full world creation, scenario/saved-game roster entry,
+desktop launch/concealment, timer scheduling and hotseat persistence remain open.
+
+Validation receipts use `m5-hotseat-roster-` in `build/test-results/`. Root and
+Desktop.Automation Release builds pass with zero warnings/errors; both solutions
+pass formatting verification. All 2,292 shared groups and 2,334 native tests pass,
+with two existing native skips. The foundation receipt verifies 1,177 compiled
+inputs, and coverage accounts for every group across 280 families. No Lua
+interpreter or task-runtime implementation changed. Browser delivery remains
+deferred.

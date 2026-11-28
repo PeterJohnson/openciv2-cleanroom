@@ -65,6 +65,16 @@ sampling laws, multiplayer preference/live-state differences, fixed/custom
 timers, autoplay toggles and retained/missing custom text. These candidate-level
 checks do not qualify N04 participant selection or desktop hotseat startup.
 
+`HotseatRosterCases` joins N04's count/tribe retry loop with real N01 local
+selection and password checks. It covers preceding-player cleanup, count retries,
+claimed colors, ordinary/custom names and titles, style cancellation and safety
+limits, password mismatch/cancellation, retained prefixes on resource/session
+failure, and successful roster return after opponent cancellation. Opponent
+tests distinguish captured human count from membership and tribe-row cleanup
+from civilization ownership. Existing handoff cases exercise the shared password
+comparison. World generation, desktop launch and saved-game roster entry remain
+separate integrations.
+
 `SinglePlayerSpaceshipCases` loads authored ordinary saves through the full owner:
 launch decline/retry, standard and scaled custom flight timing, human/rival arrival,
 ordered ending reports, Continue/End, Hall output failure and exact saved-byte

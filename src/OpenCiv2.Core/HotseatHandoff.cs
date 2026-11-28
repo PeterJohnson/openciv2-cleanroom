@@ -77,9 +77,8 @@ public sealed class HotseatHandoff
             { return Pending; }
             if (Pending is null && reply is not null)
             { throw new ArgumentException("Hotseat reply requires a decision"); }
-            if (state.Phase == HotseatHandoffPhase.Password && reply is { Accepted: true }
-                && (reply.Password is null || reply.Password.Length > 31))
-            { throw new ArgumentException("Password reply requires at most 31 UTF-16 code units"); }
+            if (state.Phase == HotseatHandoffPhase.Password && reply is not null)
+            { LocalPasswordCheck.Validate(reply.Accepted, reply.Password); }
             try
             {
                 advancing = true;
@@ -97,15 +96,11 @@ public sealed class HotseatHandoff
                         state = state with { PasswordAccepted = true };
                         return Await(HotseatHandoffPhase.PassComputer);
                     case HotseatHandoffPhase.Password:
-                        if (!reply!.Accepted)
-                        { world.TurnLoopActive = false; }
-                        else if (!string.Equals(reply.Password, world.Multiplayer.Saved.Passwords[civilization], StringComparison.Ordinal))
-                        { world.TurnLoopActive = true; return Await(HotseatHandoffPhase.Password, true); }
-                        else
-                        {
-                            world.Multiplayer.Passwords.Pending[civilization] = false;
-                            state = state with { PasswordAccepted = true };
-                        }
+                        var password = LocalPasswordCheck.Reply(world, civilization, reply!.Accepted, reply.Password);
+                        if (password == LocalPasswordResult.Incorrect)
+                        { return Await(HotseatHandoffPhase.Password, true); }
+                        if (password == LocalPasswordResult.Accepted)
+                        { state = state with { PasswordAccepted = true }; }
                         return Await(HotseatHandoffPhase.PassComputer);
                     case HotseatHandoffPhase.PassComputer:
                         // HOTSEATTURN's reply is informational, including dismissal. Capture

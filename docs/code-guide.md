@@ -2498,4 +2498,16 @@ hotseat while their remembered defaults retain the accepted checks.
 `SetupTurnTimer` supplies N03's actual setup timer chooser, including custom text,
 autoplay controls, retries and preference semantics. Neither helper creates
 participants, starts the game, writes preferences or sends network messages.
-N04's outer setup, tribe/password selection and desktop launch remain separate.
+N04's outer world entry and desktop launch remain separate.
+
+`HotseatRosterSetup` owns N04's player-count choices, preceding-player retry loop
+and opponent selection. `HotseatTribeSetup` supplies the local N01 new-tribe child:
+availability, gender/identity publication, password checking, ordinary/custom
+names, titles, city style and cancellation cleanup. Count selection preserves
+its full returned scalar and narrowed preference; the complete roster admits
+two through seven backed player slots. Opponent cancellation leaves accepted
+choices and allows the caller to continue world creation. Default-name cleanup
+uses N04's specified tribe-row indices, independently of each civilization's
+chosen tribe. `LocalPasswordCheck` shares the case-sensitive check with
+`HotseatHandoff`. These helpers do not create a world, bind player controllers,
+write preferences or implement network claims.

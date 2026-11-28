@@ -8481,6 +8481,33 @@
         "N03.setup-timer-ordinary",
         "N03.setup-timer-retry-text"
       ]
+    },
+    {
+      "id": "hotseat-roster-setup",
+      "status": "partial",
+      "contract": "N04 \u00a7\u00a72\u20133 participant count, retries and opponents; N01 \u00a7\u00a78\u20139 local new tribes and password checking",
+      "publicSurface": "HotseatRosterSetup.Select/ChoosePlayerCount/ChooseOpponents; IHotseatRosterInteraction; LocalPasswordCheck",
+      "review": "Actual local tribe and password children join the N04 roster loop. Cases cover count choices and narrowing, preceding-player backtracking, claimed membership, names/titles/styles, password retries and cancellation, resource/session failure prefixes, captured opponent count, row-based default-name restoration, retained Random overrides and successful return after opponent cancellation. The roster admits two through seven players; world generation, scenario/load roster entry, desktop ownership and network claims remain separate.",
+      "sources": [
+        "src/OpenCiv2.Contracts/Setup.cs",
+        "src/OpenCiv2.Core/HotseatHandoff.cs",
+        "src/OpenCiv2.Core/LocalPasswordCheck.cs",
+        "src/OpenCiv2.Session/HotseatRosterSetup.cs",
+        "src/OpenCiv2.Session/HotseatTribeSetup.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.FoundationCases/HotseatRosterCases.cs"
+      ],
+      "sharedGroups": [
+        "N04.setup-opponent-cancel",
+        "N04.setup-opponent-count-names",
+        "N04.setup-player-count",
+        "N04.setup-roster-backtracking",
+        "N04.setup-roster-failure-prefixes",
+        "N04.setup-roster-names-style",
+        "N04.setup-roster-ordinary",
+        "N04.setup-roster-passwords"
+      ]
     }
   ]
 }

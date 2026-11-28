@@ -110,3 +110,23 @@ public interface IHotseatOptionsInteraction : IGameOptionsInteraction, ISetupTim
     // remain visible; the caller separately forces their live values off.
     SetupMultiplayerResponse ChooseMultiplayer(SetupMultiplayerChoices defaults, bool simultaneousAvailable);
 }
+
+public sealed record SetupPlayerCountOption(int Choice, int Players, bool Enabled);
+public sealed record SetupAvailableTribe(int Tribe, string Plural, short PreferredColor, bool Enabled);
+public sealed record SetupPasswordResponse(bool Accepted, string? Password = null);
+public interface IHotseatRosterInteraction
+{
+    int ChoosePlayerCount(OwnedList<SetupPlayerCountOption> options, short remembered);
+    int ChooseGender(Gender remembered);
+    // Null denotes unavailable tribe content; a negative choice returns to Gender.
+    int? ChooseTribe(int player, OwnedList<SetupAvailableTribe> options, int selected);
+    // Read after password checking, since it is the current selected naming mode.
+    bool CustomNamesRequested { get; }
+    bool SessionLost => false;
+    SetupPasswordResponse CheckPassword(CivilizationSlot civilization, string leader, bool incorrect);
+    SetupNameResponse ChooseNames(bool custom, SetupNames current);
+    SetupTitleResponse ChooseTitles(GovernmentTitles current);
+    int ChooseCityStyle(short tribeStyle, short currentOverride);
+    // 21 is Random. Negative ends this void child; previous selections survive.
+    int ChooseOpponentTribe(CivilizationSlot civilization, int opponent, OwnedList<SetupTribeOption> options);
+}
