@@ -103,6 +103,8 @@ public sealed partial class HotseatGame
             hooks is null && calculations is null ? rules => new(
                 RuleHookContent.Bind(bundle.Hooks, rules, services.Common.RuleHooks),
                 RuleCalculationContent.Bind(bundle.Calculations, rules, services.Common.RuleHooks as IRuleCalculationCompiler)) : null);
+        if (bundle.CustomMode && (world.World.Globals.Status.HasScenario || world.World.Events.Loaded || world.World.Events.Collection.Count != 0))
+        { throw new NotSupportedException("Custom hotseat scenarios require their native package continuation profile"); }
         if (GameRuleIdentityContent.Create(bundle, world.Process.Rules.Definitions) != saved.LiveRules)
         { throw new InvalidDataException("Restored hotseat rules do not match their saved identity"); }
         var randomState = RandomCheckpointCodec.Decode(saved.GameplayRandom.ToArray(), replayLimit);

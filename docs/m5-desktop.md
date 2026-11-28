@@ -22,7 +22,7 @@ an isolated passing test do not close an integrated gate.
 | Editors/interchange | World/scenario/rules/asset operations, apply/cancel and classic exports; exported maps/scenarios/assets load in the original game | Audit S03/S04 operation foundations and join editors; obtain independent original-game interchange evidence, not cleanroom self-round-trips |
 | Reports and presentation | Complete advisors/history, diplomacy/chat, Civilopedia/technology links, council/throne and meaningful media; explicit preparation, read-only drawing and layout-independent outcomes | M4 ordinary-game presentations are a starting point; audit all P01–P10 contracts and integrate missing consumers |
 | Council/media | Accepted-state/same-line/seen-category/opinion/three-chapter semantics; supported authored media decoding, fallback, completion, skip/cancel and incoming events during playback | Presentation foundations exist; content/media adapters and integrated tests remain; stock audio availability is separate |
-| Hotseat | N04 roster/password/setup, one world, correct humans/participants/actor/resume transitions, per-seat views, save/resume and two concealed handoffs | Signed introduction state, retained password/view handoff, shared gameplay commands, Quit/Retire, local options/roster selection and actual Session round scheduling are implemented with an outgoing-seat authority barrier; desktop generated/classic scenario setup, protected handoffs, timers, HOT save/resume and settled native save/resume with captured resources are integrated; native custom-rule/task continuation and original-game interchange remain |
+| Hotseat | N04 roster/password/setup, one world, correct humans/participants/actor/resume transitions, per-seat views, save/resume and two concealed handoffs | Signed introduction state, retained password/view handoff, shared gameplay commands, Quit/Retire, local options/roster selection and actual Session round scheduling are implemented with an outgoing-seat authority barrier; desktop generated/classic scenario setup, protected handoffs, timers, HOT save/resume and settled native save/resume with captured resources are integrated; ordinary custom rules and their autosaves/native manual continuation are integrated; custom scenarios/tasks and original-game interchange remain |
 | Automation handoff | Conceal console/output/completion/observation caches; detach outgoing subscriptions and suspend/resume tasks under restored authority | Player runtime exists; integrate seat revocation and current-target checks |
 | Durable task continuation | Versioned sidecars/checkpoints, script hashes, cursors, accepted-command reconciliation, typed scenario data and pending private choices; no persisted VM stacks | Declared scenario steps, typed values, grants and private decisions have complete native desktop checkpoints and explicit recovery; durable player tasks, event cursors and hotseat remain |
 | Replay and editor authority | Replay task operations and choices without executing producer Lua; retain scenario authority across handoff and explicitly separate editor capabilities | Owned native engine replay now records scenario authority, operations and private decisions without producer Lua; desktop captured-resource replay is integrated; handoff and editor grants remain |
@@ -2142,3 +2142,36 @@ or audio-device qualification. Graph/coverage checks account for 44 projects and
 299 API families. Receipts use `m5-hotseat-native-file-`,
 `m5-hotseat-native-file/`, `m5-hotseat-native-file-owner/` and
 `m5-hotseat-native-continuation` under `build/test-results/`.
+
+## Ordinary custom-rule hotseat continuation
+
+Generated and ordinary classic-loaded desktop hotseat can select an explicit
+custom gameplay bundle. Manual saves use OC2DHT01 with exact rules, world/RNG,
+resources, private inputs and countdown. F04 autosaves retain their specified
+rotation and HOT preparation inside OC2RULE1; loading those rule-bound autosaves
+requires classic content and fresh seeds. Their captured source archive supplies
+the original custom rule selection. Full native loading ignores a new seed and
+requires no original content directory. The setup UI preserves seed validity
+until the selected file format is known.
+
+`HotseatGame.LoadContinuation` checks the effective installed-rule fingerprint
+before gameplay composition, F06 completion or preference writes. N01 double
+movement is previewed on an owned definition snapshot using the same transform
+as real startup; admission does not mutate tables or the applied flag. Both
+movement settings have actual autosave/restore/handoff coverage. Custom scenario
+and event-catalog inputs remain rejected pending their package profile; durable
+tasks, pending mechanics and replay remain open.
+
+Root and Desktop.Automation Release builds pass with zero warnings/errors;
+root, Desktop.Automation and App formatting verification passes. The native suite
+passes 2,397 tests with two existing platform skips; all 2,349 shared groups pass
+with 1,207 verified compiled inputs. Built-in and custom desktop file probes each
+verify 1,350 inputs. The actual graphical custom workflow passes all nine checks
+with both data rules and the Lua provider, verifying 946 and 976 compiled inputs
+respectively and six reporting inputs per run. The classic hotseat regression
+passes all 31 checks with 946 compiled inputs. Restored screenshots were inspected;
+original text inputs remain unchanged. These are cleanroom regressions, not
+original-game interchange evidence. Graph/coverage checks account for 44 projects
+and 300 API families. Receipts use `m5-hotseat-rules-` under `build/test-results/`.
+No Lua interpreter or task-runtime implementation changed; browser delivery
+remains deferred.

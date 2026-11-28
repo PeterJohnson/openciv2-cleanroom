@@ -16,7 +16,7 @@ using OpenCiv2.Session;
 
 internal static class DesktopHotseatFileChecks
 {
-    internal static void Run(AssetAtlas atlas, PinnedFonts fonts, string output)
+    internal static void Run(AssetAtlas atlas, PinnedFonts fonts, string output, bool customRules = false)
     {
         AppBuilder.Configure<Application>().UsePlatformDetect().SetupWithoutStarting();
         Application.Current!.Styles.Add(new FluentTheme());
@@ -26,7 +26,7 @@ internal static class DesktopHotseatFileChecks
         Directory.CreateDirectory(source); Directory.CreateDirectory(storage);
         try
         {
-            using var fixture = new FoundationSuite.DesktopHotseatOwnerFixture();
+            using var fixture = new FoundationSuite.DesktopHotseatOwnerFixture(customRules);
             var resources = ClassicGameplayResources.Capture(new(source), new(source, source, source), "GAME", new(), source, source);
             var selected = fixture.SourcePlayer.OwnUnits().Records[0];
             var view = new SinglePlayerDesktopState(fixture.Saved.View.Cursor, null, null, null, 3, true,
@@ -62,6 +62,8 @@ internal static class DesktopHotseatFileChecks
             Require(owner.Player is null && owner.Access!.IncorrectPassword, "wrong password stays private");
             owner.Answer(owner.Access!, true, "Secret");
             Require(owner.Ready && owner.CanSaveNative && owner.CanSave, "saved player authenticates");
+            Require(owner.RuleIdentity.CustomMode == customRules && owner.RuleIdentity.BundleId == fixture.Saved.ReadGameplay().Id,
+                "saved rule selection survives file admission and authentication");
             Require(presentation.Capture() == view, "file restores private desktop inputs");
             Require(owner.Player!.Identity == fixture.SourcePlayer.Identity, "file retains frontend identity");
             Require(World(state.Engine).AsSpan().SequenceEqual(World(owner.CaptureNative().Engine)), "file restores exact world/process state");
@@ -79,7 +81,7 @@ internal static class DesktopHotseatFileChecks
             try { DesktopHotseatPersistence.Load(path, storage, new(), null, null, cancellation.Token); throw new Exception("Cancelled load ran"); }
             catch (OperationCanceledException) { }
             File.WriteAllText(Path.Combine(output, "desktop-hotseat-file.json"), JsonSerializer.Serialize(new
-            { passed = true, sourceRemoved = true, privateAuthentication = true, nativeResave = true, malformedAdmission = true, replacementFailures = true }));
+            { passed = true, customRules, sourceRemoved = true, privateAuthentication = true, nativeResave = true, malformedAdmission = true, replacementFailures = true }));
             File.WriteAllText(Path.Combine(output, "desktop-hotseat-file.identity.json"), ApplicationIdentity.Read(typeof(DesktopHotseatFileChecks).Assembly,
                 typeof(FoundationSuite).Assembly, typeof(DesktopHost).Assembly, typeof(ClassicStorage).Assembly, typeof(ClassicGameplayResources).Assembly));
         }

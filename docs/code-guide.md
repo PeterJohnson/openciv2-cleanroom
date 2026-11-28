@@ -2730,8 +2730,18 @@ scenario desktop hotseat graphs. `DesktopHotseatSaveCodec` combines resources,
 engine, private presentation and timer as [OC2DHT01](content/desktop-hotseat-save-format.md).
 `DesktopHotseatPersistence` encodes before atomic replacement and stages native
 loading without F06/S01/N01. `HotseatDesktopGame.ConfigureNativeSave` supplies the
-host write callback; ordinary games retain HOT saving plus **Save native game**.
-Native-loaded games use native saving as their primary action. Event coverage and
+host write callback; classic-mode games retain HOT saving plus **Save native game**.
+Native-loaded and custom games use native saving as their primary action. Event coverage and
 selected-rule matching precede installation; saved-player authentication remains
-mandatory. Setup readers remain separate from frozen gameplay inputs. Custom-rule
-autosaves, suspended mechanics, tasks, native packages and replay remain open.
+mandatory. Setup readers remain separate from frozen gameplay inputs. Custom
+scenarios, suspended mechanics, tasks, native packages and replay remain open.
+
+Ordinary custom hotseat now uses `SinglePlayerRules` for binding and rule-bound
+F04 HOT autosaves. `HotseatGame.LoadContinuation` admits the owned rule capsule,
+preflights installed identity using `DoubleMovement.Preview`, then follows actual
+F06 completion and N04 handoffs. The preview shares the real movement transform
+and does not alter the candidate. `LoadedHotseatGame` dispatches owned input bytes
+by magic: rule capsules require content and a valid seed, while OC2DHT01 restores
+exact native state. `NewGameRequest.SeedValid` retains UI validation until that
+format-specific admission. Generated/loaded custom games use native manual saving;
+custom scenarios and scenario packages remain separate integrations.

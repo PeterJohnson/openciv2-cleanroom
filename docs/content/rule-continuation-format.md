@@ -1,9 +1,11 @@
 # Ordinary rule continuation capsules
 
 `RuleContinuationCodec` version 1 stores an ordinary classic-world save together
-with its explicit gameplay selection. Session exposes `SaveContinuation` and
-`LoadContinuation`; custom owners also write these capsules through ordinary F04
-autosave rotation. The extension is `.oc2save`. `SaveClassic` remains an explicit
+with its explicit gameplay selection. Ordinary single-player and hotseat owners
+load these capsules through `LoadContinuation`; custom owners write them through
+F04 autosave rotation. Single-player also exposes `SaveContinuation`; desktop
+hotseat manual saves use the exact [native owner format](desktop-hotseat-save-format.md).
+The extension is `.oc2save`. `SaveClassic` remains an explicit
 classic-only export/recovery operation. No reserved classic bytes are repurposed.
 
 This is a rule-bound F06 continuation, not a full-engine or Lua VM checkpoint.
@@ -77,7 +79,7 @@ does not write these unsupported continuations.
 F06 still owns preparation effects and coherent classic encoding. The wrapper
 encodes the complete capsule before opening the external output; open, write and
 close failures retain their truthful status. Storage owns atomic replacement.
-Custom autosaves map the ordinary current/backup `.SAV` names to `.oc2save`, while
+Custom autosaves map the local current/backup `.SAV` or `.HOT` names to `.oc2save`, while
 retaining F04's rotation and output-directory behavior. Classic-mode autosaves
 remain classic files. Explicit classic exports do not claim custom continuation.
 
@@ -87,3 +89,13 @@ initialization capture; an equivalent semantic bundle with different source byte
 is insufficient for exact-output replay. Loaded continuations replay from the
 same capsule and explicit load seeds, without implicitly restoring an old VM or
 substituting default rules.
+
+Hotseat loading retains the roster, saved civilization, private authentication and
+F06 completion before N04 play. Rule identity admission previews N01’s specified
+double-movement transform on an owned definition snapshot; the real table and
+applied flag remain untouched until startup. This permits both ordinary movement
+settings without accepting changed base rules or replaying a transform. The rule
+capsule does not contain future classic text/media or the engine RNG checkpoint:
+hotseat autosave loading still requires selected classic content and explicit fresh
+seeds. The separate full native manual-save route requires neither. Custom hotseat
+scenarios and scenario event catalogs require their own package profile.

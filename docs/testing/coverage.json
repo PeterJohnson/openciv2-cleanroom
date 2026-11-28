@@ -8927,6 +8927,34 @@
         "tools/dotnet/run_hotseat_desktop.py"
       ],
       "sharedGroups": []
+    },
+    {
+      "id": "hotseat-rule-continuation",
+      "status": "partial",
+      "contract": "N04 local owner; F04 section 9 autosave; N01 double movement; explicit rule archives and native desktop persistence",
+      "publicSurface": "HotseatGame.LoadContinuation; custom HOT autosave capsules; DoubleMovement.Preview; projected GameRuleIdentityContent.Create; desktop custom hotseat setup/load/save",
+      "review": "Generated and ordinary loaded custom hotseat binds selected behaviors. Rule-bound HOT autosaves retain F04 rotation and require explicit classic content and fresh RNG seeds on load. Admission checks projected N01 identity before gameplay without mutating rules. Full native manual saves retain exact world/RNG and captured resources. Shared tests cover both movement settings, rotation, subsequent handoffs, archive-only rule selection and changed installed rules/scenario rejection. Native file and graphical probes cover actual host entry, validation, resaving and source removal. Custom scenarios, durable tasks, suspended mechanics and replay remain separate gates.",
+      "sources": [
+        "src/OpenCiv2.App/HotseatDesktopGame.cs",
+        "src/OpenCiv2.App/NewGameView.cs",
+        "src/OpenCiv2.Core/Rules/DoubleMovement.cs",
+        "src/OpenCiv2.Desktop/DesktopHotseatPersistence.cs",
+        "src/OpenCiv2.Desktop/GeneratedHotseatGame.cs",
+        "src/OpenCiv2.Desktop/LoadedHotseatGame.cs",
+        "src/OpenCiv2.Formats/Content/GameRuleIdentityContent.cs",
+        "src/OpenCiv2.Session/HotseatGame.Load.cs",
+        "src/OpenCiv2.Session/NativeHotseatOwnerState.cs",
+        "src/OpenCiv2.Session/RuleContinuationStorage.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.FoundationCases/HotseatRuleContinuationCases.cs",
+        "tests/OpenCiv2.MapProbe/DesktopHotseatFileChecks.cs",
+        "tools/dotnet/run_hotseat_rules_desktop.py"
+      ],
+      "sharedGroups": [
+        "N04.rule-autosave-resume",
+        "N04.rule-continuation-admission"
+      ]
     }
   ]
 }

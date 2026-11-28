@@ -20,8 +20,6 @@ internal static class GeneratedHotseatGame
     {
         if (request.LoadPath is not null || request.ScenarioPath is not null || request.NativeScenarioPath is not null)
         { throw new NotSupportedException("Use Load game or Start scenario for classic files. Native hotseat scenario packages are not available yet."); }
-        if (bundle.CustomMode)
-        { throw new NotSupportedException("Custom-rule hotseat games are not available yet."); }
         var data = new ClassicStorage(Path.GetFullPath(request.Directory));
         var storage = DesktopGameStorage.Native(saveDirectory);
         var preferences = new ProcessContext();
@@ -70,7 +68,7 @@ internal static class GeneratedHotseatGame
         if (owner is not null)
         {
             try
-            { DesktopHotseatPersistence.Attach(owner, gameplay!.Resources, false, Path.Combine(storage.Working, "Generated.oc2save"), storage.Files); }
+            { DesktopHotseatPersistence.Attach(owner, gameplay!.Resources, false, Path.Combine(storage.Working, "Generated.oc2save"), storage.Files, primary: bundle.CustomMode); }
             catch { owner.Dispose(); throw; }
         }
         return owner;

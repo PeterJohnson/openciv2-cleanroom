@@ -16,10 +16,13 @@ public static class GameRuleIdentityContent
     { ["format"] = format, ["values"] = JsonSerializer.SerializeToNode(value, type) }));
 
     public static GameRuleIdentity Create(GameplayBundle bundle, RuleTables installed)
+        => Create(bundle, installed.Snapshot(), installed.Hooks, installed.Calculations);
+
+    /// <summary>Fingerprint an owned definition projection with its admitted executable bindings.</summary>
+    public static GameRuleIdentity Create(GameplayBundle bundle, RuleDefinitions installed,
+        RuleHookBindings? hooks, RuleCalculationBindings? calculations)
     {
         var bound = installed.Behaviors ?? throw new InvalidOperationException("Rule behaviors were not installed");
-        var hooks = installed.Hooks;
-        var calculations = installed.Calculations;
         if ((bundle.Hooks.Count != 0) != (hooks is not null) || (bundle.Calculations.Count != 0) != (calculations is not null))
         {
             throw new InvalidOperationException("Selected executable rules were not installed");
@@ -27,7 +30,7 @@ public static class GameRuleIdentityContent
 
         return new(calculations is not null ? "openciv2-game-rules/3" : hooks is null ? "openciv2-game-rules/1" : "openciv2-game-rules/2", GameplayContent.Target, bundle.Id, bundle.Revision, bundle.CustomMode,
             bundle.SemanticSha256, bundle.BehaviorSha256, Digest("openciv2-rule-bindings/1", bound, GameRuleIdentityJson.Default.BoundRuleBehaviors),
-            Digest("openciv2-installed-rules/1", installed.Snapshot(), GameRuleIdentityJson.Default.RuleDefinitions))
+            Digest("openciv2-installed-rules/1", installed, GameRuleIdentityJson.Default.RuleDefinitions))
         {
             HookBindingsSha256 = hooks is null ? null : Digest("openciv2-rule-hook-bindings/1", hooks.Definitions.ToArray(), GameRuleIdentityJson.Default.BoundRuleHookDefinitionArray),
             HookProviderSha256 = hooks?.ProviderIdentity,

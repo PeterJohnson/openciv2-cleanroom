@@ -12,7 +12,10 @@ using OpenCiv2.Contracts;
 namespace OpenCiv2.App;
 
 public sealed record NewGameRequest(string Directory, ulong Seed, bool Customize, string? LoadPath = null, string? MapPath = null,
-    string? GameplayPath = null, string? ScenarioPath = null, string? NativeScenarioPath = null, bool Hotseat = false);
+    string? GameplayPath = null, string? ScenarioPath = null, string? NativeScenarioPath = null, bool Hotseat = false)
+{
+    public bool SeedValid { get; init; } = true;
+}
 public sealed record SetupOption(int Id, string Label);
 public sealed record SetupField(string Id, string Label, string Value, int? MaximumLength = null, bool Secret = false);
 public sealed record SetupCheck(string Id, string Label, bool Value, bool Enabled = true);
@@ -91,7 +94,7 @@ internal sealed class NewGameView : UserControl
     private void Home()
     {
         prompt = null;
-        Reset("Local game", "Choose your Civilization II content folder to create a world, start a scenario, or load a classic game. Native hotseat saves need no content folder or new seed.");
+        Reset("Local game", "Choose your Civilization II content folder to create a world, start a scenario, or load a classic game. Full native hotseat saves need no content folder or new seed; custom-rule autosaves still need both.");
         Add("directory", "Classic content folder", directory);
         Button("browse", "Browse…", async () => await Browse());
         Add("gameplay-path", "Rules bundle (optional; custom saves retain their own rules)", gameplayPath);
@@ -185,16 +188,17 @@ internal sealed class NewGameView : UserControl
         { return; }
         bool nativeHotseat = load && hotseat.IsChecked == true
             && string.Equals(Path.GetExtension(loadPath.Text), ".oc2save", StringComparison.OrdinalIgnoreCase);
-        ulong number = 0;
+        bool validSeed = ulong.TryParse(seed.Text, NumberStyles.None, CultureInfo.InvariantCulture, out ulong number);
         if (!nativeHotseat && (string.IsNullOrWhiteSpace(directory.Text)
-            || !ulong.TryParse(seed.Text, NumberStyles.None, CultureInfo.InvariantCulture, out number)))
+            || !validSeed))
         { message.Text = "Choose a content folder and enter a whole-number seed from 0 to 18446744073709551615."; return; }
         if ((load || premade || scenario || nativeScenario) && string.IsNullOrWhiteSpace(loadPath.Text))
         { message.Text = "Choose a saved game, scenario, classic map, or content package."; return; }
         var request = new NewGameRequest(directory.Text ?? "", number, customize.IsChecked == true,
             load ? loadPath.Text : null, premade ? loadPath.Text : null,
             string.IsNullOrWhiteSpace(gameplayPath.Text) ? null : gameplayPath.Text, scenario ? loadPath.Text : null, nativeScenario ? loadPath.Text : null,
-            hotseat.IsChecked == true);
+            hotseat.IsChecked == true)
+        { SeedValid = validSeed };
         await StartRequest(request);
     }
     internal async Task StartRequest(NewGameRequest request)

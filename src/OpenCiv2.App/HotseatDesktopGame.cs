@@ -84,11 +84,12 @@ public sealed class HotseatDesktopGame : IDesktopGame
 
     public static HotseatDesktopGame Load(RuntimeId identity, Seeds seeds, PreferenceSnapshot preferences,
         string selectedPath, LoadedSinglePlayerServices services, SinglePlayerDesktopPresentation presentation,
-        string path, Func<HotseatGame, CoreSaveStatus> save, Action release) =>
+        string path, Func<HotseatGame, CoreSaveStatus> save, Action release, byte[]? ruleCapsule = null) =>
         Start((effects, present) =>
         {
-            var result = HotseatGame.LoadClassic(identity, seeds, preferences, selectedPath,
-                new(services with { Present = present }, effects));
+            var loading = new LoadedHotseatServices(services with { Present = present }, effects);
+            var result = ruleCapsule is null ? HotseatGame.LoadClassic(identity, seeds, preferences, selectedPath, loading)
+                : HotseatGame.LoadContinuation(identity, seeds, preferences, selectedPath, ruleCapsule, loading);
             return result.Game ?? throw new InvalidDataException("Classic save could not be read: " + result.Status);
         }, services.Present, presentation, path, save, release)!;
 

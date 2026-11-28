@@ -2785,3 +2785,26 @@ This caught a V03 grant observer read through N04's absent local human; shared
 grant tests now preserve the emissary draw and technology effects while skipping
 undeliverable presentation. The owner probe also verifies that native saving at
 timer expiry does not enable the narrower password-change action.
+
+`HotseatRuleContinuationCases` exercises actual generated custom owners, both
+N01 movement settings, F04 HOT autosave rotation, rule-capsule loading, subsequent
+handoffs/autosaves and active-owner isolation. Changed installed tables reject
+before gameplay or load presentation; malformed archives and scenario capsules
+reject. `MapProbe --hotseat-custom-file-checks` repeats the desktop file probe with
+a custom rule archive, including source removal and exact native resaving.
+
+`run_hotseat_rules_desktop.py --content ORIGINAL_TEXT_FOLDER --output RECEIPT
+--adapter dotnet DESKTOP_DLL` runs on the isolated virtual display. It generates
+a real custom two-seat world with double movement, checks manual/native versus
+automatic/rule saves, requires content/valid seeds for rule autosaves, removes the
+rule directory, resumes the autosave, rejects a mismatched selected bundle, then
+removes classic content and resumes the full native file through another handoff.
+The fixture is authored repository rule data; original text inputs are hashed and
+left unchanged. Graphical and native file results remain cleanroom regressions,
+not original-game interchange or custom scenario/task qualification.
+
+For the same workflow with real pure Lua rules, add `--hooks` and select
+`OpenCiv2.Desktop.Automation.dll` as the adapter. The driver supplies `--human`,
+validates the optional provider’s compiled identity, and captures hashes for all
+six reporting inputs. Both variants require actual handoff controls, skipping
+transient preparation screens until a reply or player input is available.

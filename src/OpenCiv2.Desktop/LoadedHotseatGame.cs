@@ -20,11 +20,19 @@ internal static class LoadedHotseatGame
     {
         cancellation.ThrowIfCancellationRequested();
         string selectedPath = request.ScenarioPath ?? request.LoadPath ?? throw new ArgumentException("Select a classic game file");
+        byte[]? capsule = null;
         if (request.LoadPath is not null && DesktopRuleSelection.IsContinuation(selectedPath))
-        { return DesktopHotseatPersistence.Load(selectedPath, saveDirectory, presentation, selectedRules, hooks, cancellation); }
-        var bundle = selectedRules ?? GameplayContent.Builtin;
-        if (bundle.CustomMode || DesktopRuleSelection.IsContinuation(selectedPath))
-        { throw new NotSupportedException("Custom-rule hotseat games and native scenario packages are not available yet."); }
+        {
+            capsule = DesktopRuleSelection.ReadContinuation(selectedPath, DesktopHotseatSaveCodec.MaximumBytes);
+            if (DesktopHotseatSaveCodec.Recognizes(capsule))
+            { return DesktopHotseatPersistence.Load(selectedPath, saveDirectory, presentation, selectedRules, hooks, cancellation, capsule); }
+            if (string.IsNullOrWhiteSpace(request.Directory) || !request.SeedValid)
+            { throw new ArgumentException("Choose a classic content folder and a valid whole-number seed to load a custom-rule autosave."); }
+        }
+        var bundle = capsule is null ? selectedRules ?? GameplayContent.Builtin
+            : DesktopRuleSelection.Match(RuleContinuationCodec.Decode(capsule).Bundle, selectedRules);
+        if (request.ScenarioPath is not null && (bundle.CustomMode || DesktopRuleSelection.IsContinuation(selectedPath)))
+        { throw new NotSupportedException("Custom-rule hotseat scenarios and native scenario packages are not available yet."); }
         var scenario = request.ScenarioPath is null ? null : new DesktopScenarioSetup(Path.GetFullPath(selectedPath), ask, cancellation);
         var data = new ClassicStorage(Path.GetFullPath(request.Directory));
         var storage = DesktopGameStorage.Native(saveDirectory);
@@ -94,12 +102,12 @@ internal static class LoadedHotseatGame
         {
             owner = HotseatDesktopGame.Load(identity, seeds,
                 PreferenceFiles.Capture(preferences), ClassicStorage.ClassicPath(Path.GetFullPath(selectedPath)),
-                services, presentation, path, game => game.SaveClassic(path, storage.Files), () => gameplay?.Dispose());
+                services, presentation, path, game => game.SaveClassic(path, storage.Files), () => gameplay?.Dispose(), capsule);
         }
         if (owner is not null)
         {
             try
-            { DesktopHotseatPersistence.Attach(owner, gameplay!.Resources, true, Path.ChangeExtension(path, ".oc2save"), storage.Files); }
+            { DesktopHotseatPersistence.Attach(owner, gameplay!.Resources, true, Path.ChangeExtension(path, ".oc2save"), storage.Files, primary: bundle.CustomMode); }
             catch { owner.Dispose(); throw; }
         }
         return owner;

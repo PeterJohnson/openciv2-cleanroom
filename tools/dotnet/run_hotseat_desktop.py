@@ -79,7 +79,9 @@ def main():
                     else: driver.key({' ': 'space', '.': 'period', '-': 'minus', '/': 'slash'}.get(char, char))
 
             def enter(name, value):
-                click(name); driver.chord('Control_L', 'a'); type_text(value)
+                click(name); driver.chord('Control_L', 'a')
+                if not value: driver.key('BackSpace')
+                type_text(value)
 
             def question(name):
                 return wait(lambda s: isinstance(s.get('prompt'), dict) and s['prompt']['Id'] == name
@@ -141,7 +143,8 @@ def main():
                 nonlocal password_handoff_checked
                 for _ in range(50):
                     state = wait(lambda s: s.get('kind') == 'hotseat' and
-                                 (s.get('handoff') or (s.get('play') or {}).get('CanAct')
+                                 ((s.get('handoff') and ((s.get('handoffControls') or {}).get('continue') or 'ended' in s['handoff']))
+                                  or (s.get('play') or {}).get('CanAct')
                                   or ((s.get('command') or {}).get('Interaction') and s.get('choices'))))
                     if state.get('handoff'):
                         assert state['play'] is None and state['cities'] is None and state['command'] is None

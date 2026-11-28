@@ -23,13 +23,11 @@ internal static class DesktopHotseatPersistence
     }
 
     internal static HotseatDesktopGame Load(string path, string saveDirectory, SinglePlayerDesktopPresentation presentation,
-        GameplayBundle? requested, IRuleHookCompiler? hooks, CancellationToken cancellation)
+        GameplayBundle? requested, IRuleHookCompiler? hooks, CancellationToken cancellation, byte[]? image = null)
     {
         cancellation.ThrowIfCancellationRequested();
-        var saved = DesktopHotseatSaveCodec.Decode(DesktopRuleSelection.ReadContinuation(path, DesktopHotseatSaveCodec.MaximumBytes));
+        var saved = DesktopHotseatSaveCodec.Decode(image ?? DesktopRuleSelection.ReadContinuation(path, DesktopHotseatSaveCodec.MaximumBytes));
         var bundle = DesktopRuleSelection.Match(saved.State.Engine.ReadGameplay(), requested);
-        if (bundle.CustomMode)
-        { throw new NotSupportedException("Custom-rule hotseat games are not available yet."); }
         var storage = DesktopGameStorage.Native(saveDirectory);
         var content = new DesktopHotseatContent(saved.Resources);
         var services = new LoadedSinglePlayerServices(saved.Resources.Context.Home,

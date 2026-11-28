@@ -11,7 +11,8 @@ internal sealed class RuleContinuationStorage(IFileStorage inner, GameRuleIdenti
     bool autosave = false) : IFileStorage
 {
     internal static string AutosavePath(string path) => path.EndsWith(".SAV", StringComparison.OrdinalIgnoreCase)
-        ? path[..^4] + ".oc2save" : throw new InvalidOperationException("Custom autosave requires an ordinary classic save name");
+        || path.EndsWith(".HOT", StringComparison.OrdinalIgnoreCase)
+        ? path[..^4] + ".oc2save" : throw new InvalidOperationException("Custom autosave requires a local classic save name");
     private string Path(string path) => autosave ? AutosavePath(path) : path;
     public CoreInput? Read(string path) => inner.Read(Path(path));
     public bool Remove(string path) => inner.Remove(Path(path));

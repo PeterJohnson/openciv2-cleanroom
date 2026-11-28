@@ -4,8 +4,8 @@ This profile persists a settled, authenticated hotseat input phase. It combines
 the [OC2HOT01 engine](native-hotseat-owner-format.md),
 [OC2GRC01 gameplay resources](classic-gameplay-resource-format.md), private
 desktop inputs and paused N03 countdown. It contains no Lua VM, suspended
-mechanic, pending handoff or scenario/player task. Custom-rule autosaves,
-task profiles and single-player fallback remain separate work.
+mechanic, pending handoff or scenario/player task. Ordinary custom rules are
+supported. Task profiles and single-player fallback remain separate work.
 
 Capture occurs on the serialized desktop owner lane. It does not run F06 save
 preparation, advance the game, close windows, change the active player or consume
@@ -62,6 +62,8 @@ resource set even if the original directories no longer exist.
 
 The host's selected save directory remains the destination for preferences,
 Hall of Fame and ordinary classic autosaves; loading a native game does not roll
-back those application-wide files. This profile does not enable custom-rule
-hotseat play, player/scenario tasks, native scenario packages or unsupported
+back those application-wide files. Custom-rule autosaves use the separate
+rule-bound HOT capsule and require classic content plus fresh seeds when loading.
+This profile does not enable custom-rule
+hotseat scenarios, player/scenario tasks, native scenario packages or unsupported
 in-progress operation states.
