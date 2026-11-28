@@ -2,6 +2,7 @@ using OpenCiv2.Base;
 using OpenCiv2.Contracts;
 using OpenCiv2.Core;
 using OpenCiv2.Formats;
+using OpenCiv2.Formats.Content;
 using OpenCiv2.Session;
 using OpenCiv2.ViewModels;
 
@@ -45,7 +46,7 @@ public sealed class HotseatDesktopGame : IDesktopGame
     public GameRuleIdentity RuleIdentity => Game.RuleIdentity;
     public string ModeName => "Hotseat";
     public string SavePath { get; private set; }
-    public int ScenarioScriptCount => 0;
+    public int ScenarioScriptCount => Game.DeclaredScenarioScriptCount;
     public bool ScenarioScriptsEnabled => false;
     internal HotseatRoundHandoff? Handoff => stopped ? null : Game.PendingHandoff;
     internal HotseatPrivateAccess? Access => stopped ? null : Game.PendingAccess;
@@ -90,22 +91,27 @@ public sealed class HotseatDesktopGame : IDesktopGame
 
     public static HotseatDesktopGame Load(RuntimeId identity, Seeds seeds, PreferenceSnapshot preferences,
         string selectedPath, LoadedSinglePlayerServices services, SinglePlayerDesktopPresentation presentation,
-        string path, Func<HotseatGame, CoreSaveStatus> save, Action release, byte[]? ruleCapsule = null) =>
+        string path, Func<HotseatGame, CoreSaveStatus> save, Action release, byte[]? ruleCapsule = null, bool nativeScenario = false,
+        Action<ResolvedResource>? playWave = null, Action<int>? playMusic = null) =>
         Start((effects, present) =>
         {
             var loading = new LoadedHotseatServices(services with { Present = present }, effects);
             var result = ruleCapsule is null ? HotseatGame.LoadClassic(identity, seeds, preferences, selectedPath, loading)
+                : nativeScenario ? HotseatGame.LoadScenarioContinuation(identity, seeds, preferences, selectedPath, ruleCapsule, loading,
+                    playWave ?? throw new ArgumentNullException(nameof(playWave)), playMusic ?? throw new ArgumentNullException(nameof(playMusic)))
                 : HotseatGame.LoadContinuation(identity, seeds, preferences, selectedPath, ruleCapsule, loading);
             return result.Game ?? throw new InvalidDataException("Classic save could not be read: " + result.Status);
         }, services.Present, presentation, path, save, release)!;
 
     public static HotseatDesktopGame? StartScenario(RuntimeId identity, Seeds seeds, PreferenceSnapshot preferences,
         ScenarioHotseatServices services, SinglePlayerDesktopPresentation presentation,
-        string path, Func<HotseatGame, CoreSaveStatus> save, Action release, CancellationToken cancellation) =>
+        string path, Func<HotseatGame, CoreSaveStatus> save, Action release, CancellationToken cancellation,
+        NativeScenarioSelection? native = null, Func<bool>? retryNative = null) =>
         Start((effects, present) =>
         {
-            var result = HotseatGame.StartScenario(identity, seeds, preferences, services with
-            { Loading = new(services.Loading.Common with { Present = present }, effects) }, cancellation, "desktop-hotseat-scenario");
+            var configured = services with { Loading = new(services.Loading.Common with { Present = present }, effects) };
+            var result = native is null ? HotseatGame.StartScenario(identity, seeds, preferences, configured, cancellation, "desktop-hotseat-scenario")
+                : HotseatGame.StartNativeScenario(identity, seeds, preferences, native, configured, retryNative, cancellation, "desktop-native-hotseat-scenario");
             if (result.Status is { } status && status != CoreLoadStatus.Success)
             { throw new InvalidDataException("Classic scenario could not be read: " + status); }
             return result.Game;
@@ -197,14 +203,14 @@ public sealed class HotseatDesktopGame : IDesktopGame
 
     public static HotseatDesktopGame RestoreNative(HotseatDesktopState saved, LoadedSinglePlayerServices services,
         SinglePlayerDesktopPresentation presentation, string path, Func<HotseatGame, CoreSaveStatus> save, Action release,
-        OwnedList<ClientIdentity>? authorizedPlayers = null)
+        OwnedList<ClientIdentity>? authorizedPlayers = null, Action<ResolvedResource>? playWave = null, Action<int>? playMusic = null)
     {
         ArgumentNullException.ThrowIfNull(saved);
         TurnTimer.Validate(saved.Timer);
         if (saved.View.Cursor != saved.Engine.View.Cursor || saved.View.SelectedCity?.Slot != saved.Engine.View.SelectedCity)
         { throw new ArgumentException("Desktop view does not match the captured engine input"); }
         var owner = Start((effects, present) => HotseatGame.RestoreNativeOwner(saved.Engine,
-            new(services with { Present = present }, effects), SeamApp.Clock, authorizedPlayers: authorizedPlayers), services.Present, presentation, path, save, release)!;
+            new(services with { Present = present }, effects), SeamApp.Clock, authorizedPlayers: authorizedPlayers, playWave: playWave, playMusic: playMusic), services.Present, presentation, path, save, release)!;
         owner.restoredView = saved.View;
         owner.restoredTimer = saved.Timer;
         owner.concealedCursor = saved.View.Cursor;

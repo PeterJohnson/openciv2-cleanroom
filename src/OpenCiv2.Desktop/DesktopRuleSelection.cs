@@ -37,7 +37,7 @@ internal static class DesktopRuleSelection
         return Match(saved, requested);
     }
 
-    internal static bool IsScenarioContinuation(ReadOnlySpan<byte> capsule) => capsule.StartsWith("OC2SCN01"u8);
+    internal static bool IsScenarioContinuation(ReadOnlySpan<byte> capsule) => capsule.StartsWith("OC2SCN01"u8) || capsule.StartsWith("OC2SCN02"u8);
     internal static GameplayBundle Match(GameplayBundle saved, GameplayBundle? requested)
     {
         if (requested is not null && (saved.Id != requested.Id || saved.Revision != requested.Revision

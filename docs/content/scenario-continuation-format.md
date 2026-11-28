@@ -1,6 +1,6 @@
 # Native scenario continuation capsules
 
-`ScenarioContinuationCodec` version 1 joins a current F06 world, exact selected
+`ScenarioContinuationCodec` joins a current F06 world, exact selected
 content archive and logical native S02 event snapshot. Session exposes
 `StartNativeScenario`, `LoadScenarioContinuation` and the existing
 `SaveContinuation`; native owners also use `.oc2save` for F04 autosave rotation.
@@ -17,8 +17,9 @@ are not yet consumed by this owner. This profile does not establish standalone
 native-content startup. Desktop package selection and localized briefings use
 [the registered briefing profile](scenario-briefing-profile.md).
 
-Fresh entry selects one declared scenario ID and requires a single-player scenario
-world without a saved classic event block. It runs F06 completion with native
+Fresh entry selects one declared scenario ID without a saved classic event block.
+Single-player entry requires a single-player world; hotseat entry accepts
+single-player or hotseat worlds and performs the full N04 roster selection. It runs F06 completion with native
 events, then S01 briefing and player setup. Back retries the same package only when
 the host accepts a retry; otherwise the candidate is cancelled. Failure or cancel
 leaves the prior owner intact. There is no classic alternative-file selection or
@@ -54,7 +55,8 @@ binding and standalone content remain required M5 work.
 Integers are little-endian signed i32. Each block is a positive byte count followed
 by that many bytes. Fields in order:
 
-1. Eight ASCII bytes `OC2SCN01`.
+1. Eight ASCII bytes `OC2SCN01` for single-player or `OC2SCN02` for hotseat.
+   Both versions have the same remaining field layout.
 2. Effective identity JSON, at most 64 KiB; same identity schema as
    [ordinary rule capsules](rule-continuation-format.md).
 3. [Exact content archive](content-archive-format.md), at most 320 MiB.
@@ -67,7 +69,9 @@ The complete envelope is at most 416 MiB + 128 KiB. Lengths, remaining input,
 UTF-8, nested envelopes, integrity and trailing bytes are checked. The archive's
 gameplay identity must match the capsule identity. The selected scenario must
 exist, and the snapshot source owner/receipt must match the selected events
-component. The world must be a single-player scenario. Session additionally checks
+component. The world must be a scenario with the mode named by its envelope.
+Each owner rejects the other mode before loading; hotseat also checks the
+projected N01 double-movement rule identity without applying it early. Session additionally checks
 installed rule identity, event IDs/order and media bindings before effects.
 Integrity detects damage and binds bytes; it does not grant execution authority.
 

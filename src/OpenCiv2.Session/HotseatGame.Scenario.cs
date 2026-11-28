@@ -23,6 +23,11 @@ public sealed partial class HotseatGame
     public static (CoreLoadStatus? Status, HotseatGame? Game) StartScenario(RuntimeId identity, Seeds seeds,
         PreferenceSnapshot preferences, ScenarioHotseatServices services,
         CancellationToken cancellation = default, string call = "scenario-hotseat")
+        => StartScenarioCore(identity, seeds, preferences, services, cancellation, call, null);
+
+    private static (CoreLoadStatus? Status, HotseatGame? Game) StartScenarioCore(RuntimeId identity, Seeds seeds,
+        PreferenceSnapshot preferences, ScenarioHotseatServices services, CancellationToken cancellation, string call,
+        NativeScenarioProfile? native)
     {
         ArgumentNullException.ThrowIfNull(services);
         ArgumentNullException.ThrowIfNull(services.Loading);
@@ -45,7 +50,7 @@ public sealed partial class HotseatGame
         ArgumentException.ThrowIfNullOrEmpty(call);
         var common = services.Loading.Common;
         ArgumentException.ThrowIfNullOrEmpty(common.HomeDirectory);
-        SinglePlayerRules.Validate(common.Bundle, common.Values);
+        SinglePlayerRules.Validate(common.Bundle, common.Values, native is not null);
         var process = new ProcessContext { OrdinaryPreferences = preferences.Ordinary, MultiplayerPreferences = preferences.Multiplayer };
         PreferenceFiles.ReplaceImported(process, preferences.ImportedOrdinary);
         var runtime = new SessionRuntime(process, identity);
@@ -71,10 +76,21 @@ public sealed partial class HotseatGame
                 var input = common.Input(runtime, files);
                 if (input.NativeEvents is not null)
                 { throw new NotSupportedException("Native hotseat scenarios require packaged source/media continuation"); }
+                NativeScenarioBinding? binding = native is null ? null : new(native, new(native.Pack, native.PlayWave, native.PlayMusic));
+                if (binding is not null)
+                {
+                    var world = native!.Pack.Scenarios.Single(s => s.Id == native.Id).World!;
+                    input = input with
+                    {
+                        NativeEvents = binding.Events,
+                        Input = input.Input with { Storage = new RuleContinuationInput(path, world.Bytes.ToArray()) }
+                    };
+                }
                 var original = input.Input;
                 input = input with { Input = original with { LoadContent = () => SinglePlayerRules.Bind(common.Bundle, original.LoadContent(), common.RuleHooks) } };
                 input.Validate(selected: true, showTitle: true, retained: true);
-                path = ClassicLoadDialog.SelectPath(runtime, path, input, scope + "/selection");
+                if (native is null)
+                { path = ClassicLoadDialog.SelectPath(runtime, path, input, scope + "/selection"); }
                 var status = ClassicGameFiles.Load(runtime, files, path, input.Input, scope + "/read");
                 if (status != CoreLoadStatus.Success)
                 { files.ScenarioDirectory = files.Text.Home; return (status, null); }
@@ -87,7 +103,7 @@ public sealed partial class HotseatGame
                 var temporary = services.Loading with
                 { Handoff = new(() => { }, _ => { }, () => { }, () => { }, () => { }, () => { }) };
                 candidate = ComposeClassicLoad(runtime, files, random, presentationRandom, content,
-                    temporary, input, path, scope, showTitle: true, initializeOnly: true);
+                    temporary, input, path, scope, showTitle: true, initializeOnly: true, native: binding);
                 if (!CompleteScenarioLoad(candidate, services, cancellation))
                 { files.ScenarioDirectory = files.Text.Home; return (null, null); }
                 candidate.session.Dispose();
@@ -116,7 +132,7 @@ public sealed partial class HotseatGame
                 candidate = Compose(runtime, files, random, presentationRandom, content,
                     new(common.Movement, common.Ransom, common.Present, services.Loading.Handoff,
                         common.Preferences, common.Hall, common.Autosave, common.Bundle),
-                    OwnedList<StartingNotice>.Empty, scope + "/selected");
+                    OwnedList<StartingNotice>.Empty, scope + "/selected", native: binding);
                 installed = true;
                 return (CoreLoadStatus.Success, candidate);
             }

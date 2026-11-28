@@ -97,16 +97,18 @@ public static partial class NativeScenarioOwnerStateCodec
         { Write(output, command); }
         Write(output, saved.Call);
         Write(output, saved.View);
-        if (owner.Automations.Count > 0)
+        if (owner.Automations.Count > 0 || saved.NativeScenario is not null)
         { WritePlayers(output, HotseatPlayerState(owner)); }
         else if (owner.FrontendSubmissionCursor is { } cursor)
         { output.U64(cursor); }
+        if (saved.NativeScenario is { } native)
+        { Write(output, native.Id); Write(output, native.Events); }
         Budget(output);
         return output.ToArray();
     }
 
     internal static NativeHotseatOwnerState DecodeHotseatMetadata(ReadOnlySpan<byte> bytes,
-        OwnedList<byte> world, OwnedList<byte> gameplay, OwnedList<byte> presentation, GameplayArchive archive, bool exactCursor, bool players)
+        OwnedList<byte> world, OwnedList<byte> gameplay, OwnedList<byte> presentation, GameplayArchive archive, bool exactCursor, bool players, OwnedList<byte>? nativeContent = null)
     {
         var input = new ByteReader(bytes);
         var common = Required(ReadSinglePlayerOwnerState(ref input));
@@ -148,7 +150,7 @@ public static partial class NativeScenarioOwnerStateCodec
         var view = ReadHumanMovementView(ref input);
         if (players)
         {
-            var extended = ReadPlayers(ref input, common);
+            var extended = ReadPlayers(ref input, common, allowEmpty: nativeContent is not null);
             owner = owner with
             {
                 FrontendSubmissionCursor = extended.FrontendSubmissionCursor,
@@ -158,8 +160,10 @@ public static partial class NativeScenarioOwnerStateCodec
         }
         else if (exactCursor)
         { owner = owner with { FrontendSubmissionCursor = input.U64() }; }
+        var native = nativeContent is null ? null : new NativeHotseatScenarioState(nativeContent,
+            Required(ReadString(ref input)), Required(ReadNativeEventBindingState(ref input)));
         Require(input.Remaining.IsEmpty, "trailing hotseat metadata bytes");
         return new(world, gameplay, presentation, archive, owner, new(handled, advance, admitted, round), files,
-            initial, live, preferences, new(notices), new(retired), call, view);
+            initial, live, preferences, new(notices), new(retired), call, view, native);
     }
 }

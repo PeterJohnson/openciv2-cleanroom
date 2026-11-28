@@ -16,10 +16,10 @@ internal static class LoadedHotseatGame
 {
     public static HotseatDesktopGame? Start(NewGameRequest request, string saveDirectory,
         SinglePlayerDesktopPresentation presentation, CancellationToken cancellation,
-        GameplayBundle? selectedRules, IRuleHookCompiler? hooks, Func<SetupPrompt, Task<SetupReply>> ask, IDesktopHotseatPersistence? persistence = null)
+        GameplayBundle? selectedRules, IRuleHookCompiler? hooks, Func<SetupPrompt, Task<SetupReply>> ask, IDesktopHotseatPersistence? persistence = null, DesktopNativeScenario? native = null)
     {
         cancellation.ThrowIfCancellationRequested();
-        string selectedPath = request.ScenarioPath ?? request.LoadPath ?? throw new ArgumentException("Select a classic game file");
+        string selectedPath = request.ScenarioPath ?? request.LoadPath ?? (native is not null ? Path.Combine(request.Directory, "native.scn") : throw new ArgumentException("Select a game file"));
         byte[]? capsule = null;
         if (request.LoadPath is not null && DesktopRuleSelection.IsContinuation(selectedPath))
         {
@@ -29,11 +29,12 @@ internal static class LoadedHotseatGame
             if (string.IsNullOrWhiteSpace(request.Directory) || !request.SeedValid)
             { throw new ArgumentException("Choose a classic content folder and a valid whole-number seed to load a custom-rule autosave."); }
         }
-        var bundle = capsule is null ? selectedRules ?? GameplayContent.Builtin
-            : DesktopRuleSelection.Match(RuleContinuationCodec.Decode(capsule).Bundle, selectedRules);
+        bool nativeEvents = native is not null || capsule is not null && DesktopRuleSelection.IsScenarioContinuation(capsule);
+        var bundle = native is not null ? DesktopRuleSelection.Match(native.Pack.Gameplay.Bundle, selectedRules)
+            : capsule is null ? selectedRules ?? GameplayContent.Builtin : DesktopRuleSelection.SelectContinuation(capsule, selectedRules);
         if (request.ScenarioPath is not null && DesktopRuleSelection.IsContinuation(selectedPath))
         { throw new NotSupportedException("Choose a classic .SCN or .SAV file to start a hotseat scenario."); }
-        var scenario = request.ScenarioPath is null ? null : new DesktopScenarioSetup(Path.GetFullPath(selectedPath), ask, cancellation);
+        var scenario = request.ScenarioPath is null && native is null ? null : new DesktopScenarioSetup(Path.GetFullPath(selectedPath), ask, cancellation, native?.Briefing);
         var data = new ClassicStorage(Path.GetFullPath(request.Directory));
         var storage = DesktopGameStorage.Native(saveDirectory);
         var preferences = new ProcessContext();
@@ -71,10 +72,10 @@ internal static class LoadedHotseatGame
             gameplay?.Dispose();
             gameplay = null;
             gameplay = new(ClassicGameplayResources.Capture(data, selected.Text, selected.GameStem,
-                runtime.World.Events.Collection, selected.ScenarioDirectory, selected.Text.Home));
+                nativeEvents ? new EventCollection() : runtime.World.Events.Collection, selected.ScenarioDirectory, selected.Text.Home));
             presentation.ClearPrivateView();
             presentation.Restore(presentation.Capture() with { Cursor = selected.Cursor });
-            var loaded = gameplay.Load(runtime, selected.Starts, bundle, selected.RecordBytes!.Map!, true);
+            var loaded = gameplay.Load(runtime, selected.Starts, bundle, selected.RecordBytes!.Map!, !nativeEvents, nativeEvents);
             selected.Text.Working = selected.Text.Home; // Retain C01's post-name-load scratch effect.
             return loaded;
         }, new(new(false), 0, 0, "", "Diplomat", ""), new DesktopClassicRansom(() => gameplay!), presentation.Create,
@@ -96,18 +97,20 @@ internal static class LoadedHotseatGame
                 scenario.LoadDecision, scenario.LocalPreparation(options), scenario.LocalHumans, options.ChoosePlayerCount,
                 () => presentation.Restore(presentation.Capture() with { SuppressWonders = false }), () => presentation.SuppressWonders);
             owner = HotseatDesktopGame.StartScenario(identity, seeds, PreferenceFiles.Capture(preferences), setup,
-                presentation, path, game => game.SaveClassic(path, storage.Files), () => gameplay?.Dispose(), cancellation);
+                presentation, path, game => game.SaveClassic(path, storage.Files), () => gameplay?.Dispose(), cancellation,
+                native is null ? null : new(native.Content, native.Id, resource => gameplay!.PlayNativeWave(resource), track => gameplay!.PlayNativeTrack(track), native.EnableScripts),
+                native is null ? null : scenario.RetryNative);
         }
         else
         {
             owner = HotseatDesktopGame.Load(identity, seeds,
                 PreferenceFiles.Capture(preferences), ClassicStorage.ClassicPath(Path.GetFullPath(selectedPath)),
-                services, presentation, path, game => game.SaveClassic(path, storage.Files), () => gameplay?.Dispose(), capsule);
+                services, presentation, path, game => game.SaveClassic(path, storage.Files), () => gameplay?.Dispose(), capsule, nativeEvents, resource => gameplay!.PlayNativeWave(resource), track => gameplay!.PlayNativeTrack(track));
         }
         if (owner is not null)
         {
             try
-            { DesktopHotseatPersistence.Attach(owner, gameplay!.Resources, true, Path.ChangeExtension(path, ".oc2save"), storage.Files, primary: bundle.CustomMode, persistence: persistence); }
+            { DesktopHotseatPersistence.Attach(owner, gameplay!.Resources, !nativeEvents, Path.ChangeExtension(path, ".oc2save"), storage.Files, primary: bundle.CustomMode || nativeEvents, persistence: persistence); }
             catch { owner.Dispose(); throw; }
         }
         return owner;

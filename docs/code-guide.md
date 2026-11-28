@@ -2868,3 +2868,30 @@ the enclosing OC2DHT02 desktop file uses `IDesktopHotseatPersistence` and
 approves archived source before candidate creation, then attaches the task host
 only after private authentication. Task retirement remains owned until drained;
 no callback reenters the engine while the handoff barrier is active.
+
+### Native hotseat package owners
+
+`HotseatGame.StartNativeScenario` shares the S01/N04 candidate loop with Classic
+entry, while supplying the declared starting world and `NativeScenarioEvents`.
+`NativeScenarioBinding` now serves both local owners: it binds literal event text,
+archived media and the F04 scenario capsule writer. Hotseat setup admits both
+local world modes and issues its final roster only after authenticated load
+decisions, briefing, options and selection. Retry keeps the selected package;
+adjacent Classic event/script files are not inputs.
+
+`NativeHotseatOwnerState` optionally retains the native package and event-binding
+identity. `OC2HOT04` persists that metadata and exact sources alongside the
+existing world/RNG/private owner state. Restore validates identities and rebinds
+the saved event objects before composing gameplay, then requires the saved seat's
+authentication. Scenario-variable schemas initialize at native setup and survive
+exact restoration. The existing player-task authority extension also fits this
+version; scenario authority does not.
+
+`LoadedHotseatGame` joins native selection/localized briefings to this owner.
+`DesktopClassicGameplayContent` captures only the remaining Classic resources
+and plays native audio from declared bytes; package events bypass Classic wave
+lookup and substitutions. OC2DHT01/02 retain their enclosing layouts. The separate
+OC2SCN02 autosave capsule resumes through F06 with fresh seeds and explicit Classic
+content, retaining native event records and package sources. Single-player and
+hotseat capsule loaders reject the other mode. Declared scenario scripts remain
+explicit recovery-only in this hotseat package profile.

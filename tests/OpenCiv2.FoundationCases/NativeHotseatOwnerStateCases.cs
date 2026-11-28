@@ -2,6 +2,7 @@ using OpenCiv2.Base;
 using OpenCiv2.Contracts;
 using OpenCiv2.Core;
 using OpenCiv2.Formats;
+using OpenCiv2.Formats.Content;
 using OpenCiv2.Session;
 
 namespace OpenCiv2.FoundationCases;
@@ -17,7 +18,8 @@ public static partial class FoundationSuite
         public int Starts, Stops, Resumes, Conceals;
         public bool FailPresent, FailResume;
         public Action? Resuming;
-        public HotseatGame Restore(NativeHotseatOwnerState saved, OwnedList<ClientIdentity>? players = null, IPlatformClock? clock = null)
+        public HotseatGame Restore(NativeHotseatOwnerState saved, OwnedList<ClientIdentity>? players = null, IPlatformClock? clock = null,
+            Action<ResolvedResource>? playWave = null, Action<int>? playMusic = null)
         {
             Cursor = saved.View.Cursor;
             Input.Source.ReadView = () => new(Cursor, null);
@@ -33,7 +35,7 @@ public static partial class FoundationSuite
                 result => { if (result.CenterAndCursor is { } point) { Cursor = point; } },
                 () => ++Starts, () => ++Stops, () => { }, () =>
                 { ++Resumes; Resuming?.Invoke(); if (FailResume) { throw new IOException("Native timer unavailable"); } })),
-                clock ?? new ManualPlatformClock(DateTimeOffset.UnixEpoch), authorizedPlayers: players);
+                clock ?? new ManualPlatformClock(DateTimeOffset.UnixEpoch), authorizedPlayers: players, playWave: playWave, playMusic: playMusic);
         }
         public void Dispose() { Game?.Dispose(); Input.Dispose(); }
     }

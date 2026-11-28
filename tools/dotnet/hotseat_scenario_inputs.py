@@ -1,0 +1,48 @@
+"""Authored hybrid native hotseat package; no original-game observation claim."""
+import hashlib
+import io
+import json
+import shutil
+import wave
+
+
+def create_package(root, scenario, rules, message):
+    root.mkdir()
+    def source(name, value):
+        data = value if isinstance(value, bytes) else json.dumps(value, ensure_ascii=False).encode()
+        (root / name).write_bytes(data)
+        return {'path': name, 'sha256': hashlib.sha256(data).hexdigest()}
+    shutil.copytree(rules.parent, root / 'rules')
+    pack = {'format': 'openciv2-content-pack/1', 'id': 'fixture.hotseat', 'revision': 1,
+        'profile': 'classic-mge-5.4.0f', 'defaultLocale': 'en', 'base': None, 'compatibility': None,
+        'provenance': {'authors': ['OpenCiv2 test authors'], 'license': 'MIT',
+            'notes': ['Hybrid authored scenario; other gameplay services use installed Classic text.']},
+        'files': {}, 'gameplay': {'path': 'rules/gameplay.json', 'sha256': hashlib.sha256(rules.read_bytes()).hexdigest()}}
+    for key, form in {'rules': 'openciv2-rules/1', 'cityNames': 'openciv2-city-names/1',
+                      'cityPreferences': 'openciv2-city-preferences/1'}.items():
+        pack['files'][key] = source(key + '.json', {'format': form})
+    pack['files']['events'] = source('events.json', {'format': 'openciv2-events/1', 'events': [
+        {'id': 'event.load', 'trigger': {'type': 'scenarioLoaded'}, 'once': True,
+         'actions': {'showText': {'lines': [message]}, 'playSound': {'sound': 'sound.native'}}}]})
+    for locale in ('en', 'fr'):
+        text = {'format': 'openciv2-text/1', 'locale': locale, 'labels': [], 'helpTopics': [], 'facts': [],
+            'productionAdvice': {}, 'messages': [{'id': 'briefing.authored',
+            'parameters': {'name': 'text', 'technologyParadigm': 'integer', 'start': 'text', 'end': 'text'},
+            'title': [{'text': locale + ' package briefing'}],
+            'body': [{'text': 'Literal %STRING0 世界\n'}, {'parameter': 'name'}, {'text': '\nCost '},
+                {'parameter': 'technologyParadigm'}, {'text': '/10\n'}, {'parameter': 'start'}, {'text': ' to '}, {'parameter': 'end'}],
+            'choices': [{'id': 'continue', 'label': [{'text': 'Begin campaign'}]}], 'defaults': {'choice': 'continue'}}]}
+        documents = {'format': 'openciv2-documents/1', 'locale': locale, 'credits': [],
+            'briefings': [{'id': 'briefing.hotseat', 'scenario': 'scenario.hotseat', 'message': 'briefing.authored'}]}
+        for key, value in {'text': text, 'documents': documents,
+            **{key: {'format': f'openciv2-{key}/1', 'locale': locale} for key in ('menus', 'encyclopedia', 'council')}}.items():
+            pack['files'].setdefault(key, {})[locale] = source(key + '.' + locale + '.json', value)
+    pack['scenarios'] = [{'id': 'scenario.hotseat', 'world': source('world.scn', scenario.read_bytes())}]
+    buffer = io.BytesIO()
+    with wave.open(buffer, 'wb') as output:
+        output.setnchannels(1); output.setsampwidth(2); output.setframerate(8000); output.writeframes(bytes(160))
+    pack['resources'] = [{'id': 'sound.native', 'kind': 'audio', **source('native.wav', buffer.getvalue())}]
+    source('content.json', pack)
+    (root / 'EVENTS.TXT').write_text('Adjacent Classic events must not be imported.')
+    (root / 'nearby.lua').write_text('error("Adjacent scripts must not run")')
+    return root / 'content.json'

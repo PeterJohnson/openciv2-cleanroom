@@ -1,4 +1,4 @@
-# Native hotseat engine owner: OC2HOT01/02/03
+# Native hotseat engine owner: OC2HOT01/02/03/04
 
 This format persists the settled human-input `NativeHotseatOwnerState`. It retains
 the complete local roster independently of N04's temporary single-actor human
@@ -7,8 +7,9 @@ transaction, resource archive, timer deadline or task checkpoint. Suspended
 mechanics, handoffs, scenario authority and mode-adapted single-player fallback
 require additional profiles. Classic scenario events may coexist with explicitly
 selected custom rules: the world block retains event definitions/runtime state,
-and the gameplay archive retains rule sources. Declared scenario variables and
-native-package authority remain excluded. No Lua VM stack or executable delegate is stored.
+and the gameplay archive retains rule sources. Version 4 adds native packages and
+declared scenario variables; scenario authority remains excluded. No Lua VM stack
+or executable delegate is stored.
 
 ## Envelope
 
@@ -25,7 +26,7 @@ lengths and checksum failures are invalid.
 | Gameplay sources | Archive below | 16 MiB + 64 × (16,384 + 12) + 8 |
 | Metadata | Fields below | 64 MiB |
 
-The complete limit is the sum of the block limits plus 60 bytes. Decode validates
+The version 1–3 limit is the sum of the block limits plus 60 bytes. Decode validates
 outer/world integrity, RNG state, gameplay source resolution and metadata without
 creating a runtime, opening paths, executing rules or granting player access.
 Full world schema and live rule-binding checks run when staging restoration.
@@ -165,3 +166,31 @@ revokes restored player bindings through the ordinary outgoing-seat barrier.
 This engine profile does not archive the tasks or create bindings for suspended
 seats. Their explicit metadata must join the retained command history in the
 complete task owner. Desktop game-only OC2DHT01 files continue to exclude tasks.
+
+## Native scenario packages: OC2HOT04
+
+Version 4 retains the first five blocks and appends a sixth length-prefixed
+[content archive](content-archive-format.md) before the checksum, bounded by
+`ContentArchiveCodec.MaximumBytes` (320 MiB). The total maximum is the original
+five-block maximum plus this limit and four bytes. Versions 1–3 retain their
+existing bytes and meaning.
+
+The metadata uses the OC2HOT03 player extension, allowing an empty automation
+list while always retaining the exact frontend cursor. After that extension
+come the selected scenario ID (required UTF-16 string) and the frozen OC2OWN01
+`NativeEventBindingState` encoding: presence flag, source pack identity, source
+receipt, ordered event IDs, original binding rule definitions and civilization
+names. The package must declare the selected starting world; its gameplay bundle
+must equal the engine's gameplay archive, and event IDs/source must match the
+selected native catalog. Full world/mode, live-rule and event/media bindings are
+validated before restoration can publish a player.
+
+The world already retains exact event records and declared scenario values.
+Rebinding preserves record identities, consumed flags, wildcard choices and text;
+it does not reinstall fresh definitions or repeat load effects. Declared sounds
+resolve through the archived package, never through Classic wave paths.
+
+This profile carries no enabled scenario tasks or scenario authority. A package
+with declared tasks may be started only through explicit recovery without those
+tasks. Player task archives remain the enclosing host's responsibility, with
+the same exhaustive approval and saved-seat authentication as version 3.

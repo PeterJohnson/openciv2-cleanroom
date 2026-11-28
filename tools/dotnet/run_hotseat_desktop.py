@@ -15,6 +15,7 @@ import time
 from run_application_native import X11
 from run_application import validate
 from rule_inputs import create_pilot
+from hotseat_scenario_inputs import create_package
 import write_identity as identity
 
 
@@ -25,8 +26,11 @@ def main():
     parser.add_argument('--probe', type=Path, default=identity.ROOT / 'tests/OpenCiv2.FoundationProbe/bin/Release/net11.0/OpenCiv2.FoundationProbe.dll')
     parser.add_argument('--native-save', action='store_true', help='Qualify native save/load after removing source content')
     parser.add_argument('--custom-scenario', choices=['data', 'hooks'], help='Select authored custom rules for Classic scenario entry and native continuation')
+    parser.add_argument('--native-scenario', action='store_true', help='Start the authored native package and qualify its archive/autosaves')
     parser.add_argument('--adapter', nargs=argparse.REMAINDER, required=True)
     args = parser.parse_args()
+    if args.native_scenario and (not args.custom_scenario or not args.native_save):
+        parser.error('--native-scenario requires --custom-scenario and --native-save')
     args.output.parent.mkdir(parents=True, exist_ok=True)
     leaves = {'rules.txt', 'labels.txt', 'city.txt', 'citypref.txt', 'game.txt'}
     content = {str(p.resolve()): identity.sha(p) for p in args.content.iterdir() if p.is_file() and p.name.lower() in leaves}
@@ -34,7 +38,7 @@ def main():
     artifacts = {str(p.resolve()): identity.sha(p) for parent in [entrypoint.parent, args.probe.resolve().parent]
                  for p in parent.rglob('*') if p.is_file() and p.suffix != '.pdb'}
     reporting = {str(p): identity.sha(p) for p in [Path(__file__).resolve(),
-        *[identity.ROOT / 'tools/dotnet' / name for name in ('rule_inputs.py', 'run_application_native.py',
+        *[identity.ROOT / 'tools/dotnet' / name for name in ('rule_inputs.py', 'hotseat_scenario_inputs.py', 'run_application_native.py',
           'run_application.py', 'write_identity.py', 'run_xwayland_virtual.py')]]}
     checks = []
     with tempfile.TemporaryDirectory(prefix='oc2-hotseat-') as directory, open(str(args.output) + '.log', 'w') as log:
@@ -242,9 +246,9 @@ def main():
             events.write_text('@BEGINEVENTS\n@IF\nScenarioLoaded\n@THEN\nText\n' + load_message + '\nENDTEXT\nJustOnce\n@ENDIF\n@ENDEVENTS\n')
             authored = {'scenario': identity.sha(scenario), 'events': events.read_text(), 'command': fixture_command}
 
-            def load(path):
+            def load(path, with_content=False):
                 click('new-game'); wait(lambda s: s.get('kind') == 'new-game-setup')
-                enter('directory', '' if path.suffix == '.oc2save' else str(data)); enter('seed', '99')
+                enter('directory', str(data) if with_content or path.suffix != '.oc2save' else ''); enter('seed', '99')
                 enter('load-path', str(path)); click('hotseat'); click('load')
 
             load(bad)
@@ -293,11 +297,13 @@ def main():
             entry_dir = root / 'entry'; entry_dir.mkdir(); entry = entry_dir / 'start.SCN'
             entry_command = ['dotnet', str(args.probe), '--desktop-new-scenario', str(saved), str(entry)]
             subprocess.run(entry_command, check=True, stdout=log, stderr=subprocess.STDOUT)
-            entry_message = 'Private new hotseat scenario message'
+            entry_message = 'Private native %STRING0 世界' if args.native_scenario else 'Private new hotseat scenario message'
             entry_events = entry_dir / 'EVENTS.TXT'
             entry_events.write_text('@BEGINEVENTS\n@IF\nScenarioLoaded\n@THEN\nText\n' + entry_message + '\nENDTEXT\nJustOnce\n@ENDIF\n@ENDEVENTS\n')
             briefing = entry_dir / 'start.TXT'
             briefing.write_text('@SCENARIO\n@TITLE=%STRING0 briefing\n^^Technology %NUMBER0/10\n^^Dates %STRING1 to %STRING2\nAuthored hotseat instructions.\n\n@END\n')
+            package = create_package(root / 'native', entry, rules, entry_message) if args.native_scenario else None
+            native_sources = {str(p.relative_to(package.parent)): identity.sha(p) for p in package.parent.rglob('*') if p.is_file()} if package else None
             authored_entry = {'scenario': identity.sha(entry), 'events': entry_events.read_text(),
                               'briefing': briefing.read_text(), 'command': entry_command}
 
@@ -305,7 +311,10 @@ def main():
                 click('new-game'); wait(lambda s: s.get('kind') == 'new-game-setup')
                 enter('directory', str(data)); enter('seed', '99')
                 if rules: enter('gameplay-path', str(rules))
-                enter('load-path', str(path)); click('hotseat'); click('scenario')
+                native = package is not None and path == entry
+                enter('load-path', str(package if native else path)); click('hotseat'); click('native-scenario' if native else 'scenario')
+                if native:
+                    choose('native-locale', 1); choose('native-scenario', 0)
 
             start_scenario(bad)
             wait(lambda s: s.get('kind') == 'new-game-setup' and not s['busy'] and 'could not be read' in s.get('message', ''))
@@ -347,9 +356,10 @@ def main():
             def scenario_preparation():
                 private_scenario(); click('accept')
                 state = question('scenario-briefing')
-                assert state['prompt']['Title'] == 'Authored campaign briefing'
+                assert state['prompt']['Title'] == ('fr package briefing' if package else 'Authored campaign briefing')
                 assert '17/10' in state['prompt']['Description']
-                assert '%STRING' not in state['prompt']['Description'] and '%NUMBER' not in state['prompt']['Description']
+                if package: assert 'Literal %STRING0 世界' in state['prompt']['Description']
+                else: assert '%STRING' not in state['prompt']['Description'] and '%NUMBER' not in state['prompt']['Description']
                 subprocess.run(['import', '-window', str(window), str(args.output) + '.scenario-briefing.png'], check=True, timeout=10)
                 click('accept'); choose('scenario-difficulty', 2)
                 state = question('scenario-options')
@@ -357,7 +367,7 @@ def main():
                 click('accept'); choose('hotseat-timer', 0)
                 return question('hotseat-count')
 
-            scenario_preparation(); click('back'); question('scenario-file'); click('cancel-setup')
+            scenario_preparation(); click('back'); question('native-retry' if package else 'scenario-file'); click('cancel-setup')
             wait(lambda s: s.get('kind') == 'new-game-setup' and not s['busy'])
             click('return'); playable('Seat Two')
             checks.append({'name': 'hot-scenario-count-retries-file'})
@@ -388,6 +398,14 @@ def main():
             if rules:
                 assert scenario_save.read_bytes().startswith(b'OC2DHT01')
                 shutil.rmtree(rules.parent)
+            if package:
+                image = scenario_save.read_bytes(); assert image[12:20] == b'OC2HOT04'
+                auto = root / 'native-auto.oc2save'; auto.write_bytes((storage / 'Sc_Auto.oc2save').read_bytes())
+                assert auto.read_bytes().startswith(b'OC2SCN02')
+                shutil.rmtree(package.parent)
+                load(auto, with_content=True); auto_restored = playable('Scenario Two', forbidden_prompt=entry_message)
+                assert auto_restored['rules'] == started['rules']
+                checks.append({'name': 'native-package-autosave-without-package-sources', 'state': auto_restored})
             load(scenario_save); restored = playable('Scenario Two', forbidden_prompt=entry_message)
             assert restored['ready'] and restored['play']['Turn'] == started['play']['Turn']
             assert restored['rules'] == started['rules']
@@ -461,7 +479,7 @@ def main():
             args.output.write_text(json.dumps({'format': 'openciv2-hotseat-desktop/1', 'passed': True, 'checks': checks,
                 'identity': build, 'compiledSources': compiled, 'contentInputs': content,
                 'authoredLoadInputs': authored, 'authoredScenarioInputs': authored_entry,
-                'authoredRuleSources': rule_sources, 'reportingInputs': reporting,
+                'authoredRuleSources': rule_sources, 'authoredNativeSources': native_sources, 'reportingInputs': reporting,
                 'command': command, 'invokedArtifacts': artifacts}, indent=2) + '\n')
             print(f'{len(checks)} graphical hotseat checks passed.')
         finally:

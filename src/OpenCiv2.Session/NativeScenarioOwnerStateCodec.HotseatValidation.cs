@@ -10,6 +10,17 @@ public static partial class NativeScenarioOwnerStateCodec
     internal static void ValidateHotseat(NativeHotseatOwnerState saved)
     {
         var bundle = saved.Gameplay.Load();
+        if (saved.NativeScenario is { } native)
+        {
+            var pack = saved.ReadScenarioContent()!.Load();
+            Require(pack.Gameplay.Bundle == bundle && pack.Scenarios.Any(s => s.Id == native.Id && s.World is not null)
+                && saved.Owner.FrontendSubmissionCursor.HasValue, "invalid native hotseat scenario selection");
+            Require(native.Events.CivilizationNames.Count == EntityLimits.Civilizations
+                && native.Events.Events.Distinct(StringComparer.Ordinal).Count() == native.Events.Events.Count, "invalid native hotseat event identities");
+            var catalog = NativeEventContent.Load(pack, native.Events.Rules, native.Events.CivilizationNames);
+            Require(native.Events.Owner == catalog.Source.Owner && native.Events.Source == catalog.Source.Receipt
+                && native.Events.Events.SequenceEqual(catalog.Events.Select(e => e.Id)), "native hotseat event source mismatch");
+        }
         Rules(saved.InitialRules);
         Rules(saved.LiveRules);
         var owner = saved.Owner;

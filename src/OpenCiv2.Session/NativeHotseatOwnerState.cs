@@ -8,6 +8,8 @@ using OpenCiv2.Formats.Content;
 
 namespace OpenCiv2.Session;
 
+internal sealed record NativeHotseatScenarioState(OwnedList<byte> Content, string Id, NativeEventBindingState Events);
+
 /// <summary>Owned native hotseat engine state at human input or a supported player dialog.
 /// No mutable runtime, service callback or active player capability is retained.
 /// External media, desktop presentation, timer deadlines and task state belong to the host.</summary>
@@ -23,6 +25,9 @@ public sealed class NativeHotseatOwnerState
     internal readonly OwnedList<StartingNotice> Notices;
     internal readonly OwnedList<CommandId> RetiredRounds;
     internal readonly string Call;
+    internal readonly NativeHotseatScenarioState? NativeScenario;
+    public string? NativeScenarioId => NativeScenario?.Id;
+    public ContentArchive? ReadScenarioContent() => NativeScenario is { } native ? ContentArchiveCodec.Decode(native.Content.ToArray()) : null;
     public HumanMovementView View { get; }
     public GameplayBundle ReadGameplay() => Gameplay.Load();
     public OwnedList<ClientIdentity> PlayerAuthorizations => new(Owner.Automations.Select(a => a.Identity));
@@ -71,7 +76,7 @@ public sealed class NativeHotseatOwnerState
     internal NativeHotseatOwnerState(OwnedList<byte> world, OwnedList<byte> gameplayRandom, OwnedList<byte> presentationRandom,
         GameplayArchive gameplay, HotseatRuntimeState owner, HotseatInputState input, ClassicFileSnapshot files,
         GameRuleIdentity initialRules, GameRuleIdentity liveRules, PreferenceSnapshot preferences,
-        OwnedList<StartingNotice> notices, OwnedList<CommandId> retiredRounds, string call, HumanMovementView view)
+        OwnedList<StartingNotice> notices, OwnedList<CommandId> retiredRounds, string call, HumanMovementView view, NativeHotseatScenarioState? nativeScenario = null)
     {
         World = world;
         GameplayRandom = gameplayRandom;
@@ -87,6 +92,7 @@ public sealed class NativeHotseatOwnerState
         RetiredRounds = retiredRounds;
         Call = call;
         View = view;
+        NativeScenario = nativeScenario;
     }
 }
 
@@ -125,7 +131,9 @@ public sealed partial class HotseatGame
                 bundle.Archive!, runtime.CaptureHotseatOwner(Player!, seats, players), session.CaptureInput(),
                 ClassicFileSnapshot.Capture(files, runtime.World), RuleIdentity,
                 GameRuleIdentityContent.Create(bundle, runtime.Process.Rules.Definitions), Preferences,
-                StartingNotices, new(retiredRounds), call, capturedView);
+                StartingNotices, new(retiredRounds), call, capturedView, nativeScenario is null ? null : new(
+                    new(ContentArchiveCodec.Encode(nativeScenario.Profile.Content)), nativeScenario.Profile.Id,
+                    nativeScenario.Events.CaptureBindings(runtime.World)));
         }
         finally { advancing = false; }
     }
@@ -135,7 +143,8 @@ public sealed partial class HotseatGame
     /// Restore the external view and timer state before answering that access prompt.</summary>
     public static HotseatGame RestoreNativeOwner(NativeHotseatOwnerState saved, LoadedHotseatServices services,
         IPlatformClock clock, RuleHookBindings? hooks = null, RuleCalculationBindings? calculations = null,
-        ulong replayLimit = RandomCheckpointCodec.DefaultReplayLimit, OwnedList<ClientIdentity>? authorizedPlayers = null)
+        ulong replayLimit = RandomCheckpointCodec.DefaultReplayLimit, OwnedList<ClientIdentity>? authorizedPlayers = null,
+        Action<ResolvedResource>? playWave = null, Action<int>? playMusic = null)
     {
         ArgumentNullException.ThrowIfNull(saved);
         ArgumentNullException.ThrowIfNull(services);
@@ -146,11 +155,26 @@ public sealed partial class HotseatGame
         if (!saved.PlayerAuthorizations.Equals(authorizedPlayers ?? OwnedList<ClientIdentity>.Empty))
         { throw new InvalidDataException("Saved hotseat player task authority was not approved"); }
         var bundle = saved.Gameplay.Load();
-        SinglePlayerRules.Validate(bundle, bundle.Values);
+        SinglePlayerRules.Validate(bundle, bundle.Values, saved.NativeScenario is not null);
+        NativeScenarioBinding? native = null;
+        if (saved.NativeScenario is { } selected)
+        {
+            ArgumentNullException.ThrowIfNull(playWave);
+            ArgumentNullException.ThrowIfNull(playMusic);
+            var content = saved.ReadScenarioContent()!;
+            var pack = content.Load();
+            native = new(new(content, pack, selected.Id, playWave, playMusic), new(pack, playWave, playMusic));
+        }
         var world = NativeWorldCodec.Decode(saved.World.ToArray(), hooks, calculations,
             hooks is null && calculations is null ? rules => new(
                 RuleHookContent.Bind(bundle.Hooks, rules, services.Common.RuleHooks),
                 RuleCalculationContent.Bind(bundle.Calculations, rules, services.Common.RuleHooks as IRuleCalculationCompiler)) : null);
+        if (native is not null)
+        {
+            if (!world.World.Globals.Status.HasScenario || world.World.Globals.Multiplayer != GameMode.Hotseat)
+            { throw new InvalidDataException("Native hotseat scenario state requires a hotseat scenario world"); }
+            native.Events.Rebind(world.World, saved.NativeScenario!.Events);
+        }
         if (GameRuleIdentityContent.Create(bundle, world.Process.Rules.Definitions) != saved.LiveRules)
         { throw new InvalidDataException("Restored hotseat rules do not match their saved identity"); }
         var randomState = RandomCheckpointCodec.Decode(saved.GameplayRandom.ToArray(), replayLimit);
@@ -169,7 +193,7 @@ public sealed partial class HotseatGame
             var content = common.LoadGameplay(runtime, files) with { Values = common.Values, Starts = files.Starts };
             candidate = Compose(runtime, files, random, presentation, content,
                 new(common.Movement, common.Ransom, common.Present, services.Handoff, common.Preferences, common.Hall, common.Autosave, bundle),
-                saved.Notices, saved.Call, restoredInput: saved.Input, restoredOwner: saved.Owner);
+                saved.Notices, saved.Call, restoredInput: saved.Input, restoredOwner: saved.Owner, native: native);
             runtime.RestoreHotseatOwner(saved.Owner, candidate.session.RoundHost, clock);
             candidate.RuleIdentity = saved.InitialRules;
             candidate.retiredRounds.AddRange(saved.RetiredRounds);

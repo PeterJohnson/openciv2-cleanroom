@@ -20,9 +20,10 @@ internal sealed class DesktopClassicGameplayContent(ClassicGameplayResources res
     public string HomeDirectory => resources.MediaHome;
     private ClassicReader Reader() => new(workspace, directories, new(resources.Open), TextCase.Ascii);
     public SinglePlayerGameplayContent Load(SessionRuntime runtime, StartingPositions starts, GameplayBundle bundle,
-        MapCompatibility map, bool prepareScenarioText)
+        MapCompatibility map, bool prepareScenarioText, bool nativeEvents = false)
     {
-        resources.ValidateEvents(runtime.World.Events.Collection);
+        if (!nativeEvents)
+        { resources.ValidateEvents(runtime.World.Events.Collection); }
         return new ClassicGameplayContent(workspace, directories, new(resources.Open), TextCase.Ascii).Load(runtime.Process.Rules,
             new(), starts, bundle.Values, map, this,
             prepareScenarioText ? new ClassicScenarioText(runtime.Process).Prepare : lines => lines,
@@ -35,6 +36,14 @@ internal sealed class DesktopClassicGameplayContent(ClassicGameplayResources res
         var bytes = resources.ReadWave(path) ?? throw new IOException("Captured scenario wave is unavailable");
         _ = audio.PlayAsync(new(path, Path.GetFileName(path), WaveAudio.Decode(bytes.ToArray())), cancellation.Token);
     }
+    public void PlayNativeWave(ResolvedResource resource)
+    {
+        if (resource.Kind != ResourceKind.Audio || resource.File.Bytes.Count > 64 * 1024 * 1024)
+        { throw new InvalidDataException("Invalid or oversized native wave resource"); }
+        _ = audio.PlayAsync(new(resource.Id, resource.Id, WaveAudio.Decode(resource.File.Bytes.ToArray())), cancellation.Token);
+    }
+    // This host has no logical music library; unavailable native tracks are skipped.
+    public void PlayNativeTrack(int track) { }
     public int CdTrackCount() => 0;
     public void CloseCd() { }
     public void PlayCdTrack(int track, bool forced) => throw new NotSupportedException("No CD drive provider");

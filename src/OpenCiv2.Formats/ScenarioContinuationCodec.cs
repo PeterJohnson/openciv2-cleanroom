@@ -18,6 +18,7 @@ public static class ScenarioContinuationCodec
     public const int MaximumBytes = ContentArchiveCodec.MaximumBytes + NativeEventSnapshotCodec.MaximumBytes
         + RuleContinuationCodec.MaximumSaveBytes + 128 * 1024;
     private static ReadOnlySpan<byte> Magic => "OC2SCN01"u8;
+    private static ReadOnlySpan<byte> HotseatMagic => "OC2SCN02"u8;
     private static readonly UTF8Encoding Utf8 = new(false, true);
 
     private static ResolvedPack Match(GameRuleIdentity identity, ContentArchive content, string scenario,
@@ -30,8 +31,8 @@ public static class ScenarioContinuationCodec
         { throw new InvalidDataException("Scenario continuation sources do not match the selected scenario/events."); }
         var stored = ClassicFiles.DecodeStoredSave(world);
         var globals = StateConversion.ToLive(stored.Globals);
-        if (!globals.Status.HasScenario || globals.Multiplayer != GameMode.SinglePlayer || stored.Events is not null)
-        { throw new InvalidDataException("Scenario continuation requires a single-player scenario world without a classic event block."); }
+        if (!globals.Status.HasScenario || globals.Multiplayer is not (GameMode.SinglePlayer or GameMode.Hotseat) || stored.Events is not null)
+        { throw new InvalidDataException("Scenario continuation requires a local scenario world without a classic event block."); }
         return pack;
     }
 
@@ -42,7 +43,7 @@ public static class ScenarioContinuationCodec
         { throw new InvalidDataException("Scenario continuation world exceeds its byte budget."); }
         Match(identity, content, scenario, events, world);
         var output = new ByteWriter();
-        output.Append(Magic);
+        output.Append(ClassicFiles.DecodeStoredSave(world).Globals.Multiplayer == (short)GameMode.Hotseat ? HotseatMagic : Magic);
         void Block(ReadOnlySpan<byte> value, int maximum)
         {
             if (value.Length is 0 || value.Length > maximum || (long)output.Count + value.Length + 4 + 32 > MaximumBytes)
@@ -61,7 +62,7 @@ public static class ScenarioContinuationCodec
 
     public static ScenarioContinuation Decode(ReadOnlySpan<byte> bytes)
     {
-        if (bytes.Length is < 60 or > MaximumBytes || !bytes.StartsWith(Magic))
+        if (bytes.Length is < 60 or > MaximumBytes || !(bytes.StartsWith(Magic) || bytes.StartsWith(HotseatMagic)))
         { throw new InvalidDataException("Unsupported scenario continuation."); }
         if (!SHA256.HashData(bytes[..^32]).AsSpan().SequenceEqual(bytes[^32..]))
         { throw new InvalidDataException("Scenario continuation integrity failure."); }
@@ -84,6 +85,9 @@ public static class ScenarioContinuationCodec
             if (!input.Remaining.IsEmpty)
             { throw new InvalidDataException("Trailing scenario continuation bytes."); }
             var pack = Match(identity, content, scenario, events, world);
+            bool hotseat = ClassicFiles.DecodeStoredSave(world).Globals.Multiplayer == (short)GameMode.Hotseat;
+            if (hotseat != bytes.StartsWith(HotseatMagic))
+            { throw new InvalidDataException("Scenario continuation mode does not match its envelope"); }
             return new(identity, content, pack, scenario, events, new(world));
         }
         catch (DecodeException error) { throw new InvalidDataException("Truncated scenario continuation.", error); }

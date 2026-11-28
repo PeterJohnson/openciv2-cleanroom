@@ -268,6 +268,12 @@ public static class DesktopHost
                     {
                         if (singlePlayerReplay is not null || singlePlayerAutomation is not null && hotseatAutomation is null && hotseatPersistence is null)
                         { throw new NotSupportedException("Hotseat requires its per-seat script host and does not yet support replay recording."); }
+                        if (request.NativeScenarioPath is { } hotseatPackage)
+                        {
+                            var selected = DesktopNativeScenario.Select(hotseatPackage, ask, cancellation);
+                            return selected is null ? null : LoadedHotseatGame.Start(request, saveDirectory, presentation, cancellation,
+                                DesktopRuleSelection.Load(request.GameplayPath), ruleHooks, ask, hotseatPersistence, selected);
+                        }
                         if (request.LoadPath is not null || request.ScenarioPath is not null)
                         {
                             return LoadedHotseatGame.Start(request, saveDirectory, presentation, cancellation,

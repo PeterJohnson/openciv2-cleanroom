@@ -1,9 +1,9 @@
 # Desktop hotseat saves: OC2DHT01 and OC2DHT02
 
 This profile persists a settled, authenticated hotseat input phase.
-OC2HOT03 owners carrying player authority require a complete task envelope and
+Owners carrying player authority require a complete task envelope and
 are rejected by this game-only profile on both encode and decode. It combines
-the [OC2HOT01/02 engine](native-hotseat-owner-format.md),
+the [OC2HOT01/02/04 engine](native-hotseat-owner-format.md),
 [OC2GRC01 gameplay resources](classic-gameplay-resource-format.md), private
 desktop inputs and paused N03 countdown. It contains no Lua VM, suspended
 mechanic, pending handoff or scenario/player task. Explicit custom rules are
@@ -23,7 +23,7 @@ All integers are little endian. A flag is a single byte, exactly 0 or 1. An
 optional value has a presence flag followed by its payload when present.
 
 1. Eight ASCII bytes `OC2DHT01`.
-2. i32 engine byte count, followed by OC2HOT01/02 bytes.
+2. i32 engine byte count, followed by OC2HOT01/02/04 bytes.
 3. i32 resource byte count, followed by OC2GRC01 bytes.
 4. Flag: prepare scenario text using the saved process's classic substitution
    state. Generated ordinary games retain their identity text preparation.
@@ -67,8 +67,8 @@ The host's selected save directory remains the destination for preferences,
 Hall of Fame and ordinary classic autosaves; loading a native game does not roll
 back those application-wide files. Custom-rule autosaves use the separate
 rule-bound HOT capsule and require classic content plus fresh seeds when loading.
-The game-only profile does not enable player/scenario tasks, native scenario
-packages or unsupported in-progress operation states. Version 2 below adds
+The game-only profile excludes player/scenario tasks, scenario session authority
+and unsupported in-progress operation states. Version 2 below adds
 explicit player tasks; scenario authority remains separate.
 
 
@@ -106,3 +106,17 @@ commands or reconstruct an already accepted reply. Failed loads, cancelled
 approval/password entry and replacement cleanup preserve the source game and
 release candidate resources. No native player-task replay or unsupported pending
 mechanic continuation is implied by this profile.
+
+## Native package owners
+
+OC2DHT01 also admits OC2HOT04 owners. The inner owner archives the native package,
+scenario identity and native event bindings; OC2GRC01 captures the remaining
+Classic gameplay text/names. Native event waves are excluded from Classic capture
+and validation, because the package supplies their exact resources. Native event
+text is literal and does not use Classic substitutions. The enclosing layout
+is unchanged; its bound follows the expanded inner owner maximum.
+
+Package starts use `Scenario.oc2save` as the primary save. Native restoration
+still requires the saved player's authentication and runs neither setup nor F06
+load events. OC2SCN02 autosaves are a separate profile requiring Classic content
+and new RNG seeds, with the selected package retained inside the capsule.

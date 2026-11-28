@@ -91,8 +91,12 @@ sources supply the behavior selection even if its original directory is gone.
 Classic scenarios accept these selected rules and use `Scenario.oc2save` for
 manual saves.
 The automation launcher also preserves explicit per-player step tasks in native
-files. Native scenario packages, scenario tasks and hotseat replay remain
-unfinished. Original-game interoperability of emitted HOT files is a separate
+files. **Hotseat → Start package** accepts declared native scenarios, including
+localized briefings, native events and selected custom rules. Their manual saves
+retain the package and remaining Classic resources; their OC2SCN02 autosaves
+need Classic content and a new seed. Scenario tasks and hotseat replay remain
+unfinished; packages declaring tasks require explicit recovery without them.
+Original-game interoperability of emitted HOT files is a separate
 qualification gate.
 
 Choose a classic content folder and seed. The wizard runs F05's actual size,

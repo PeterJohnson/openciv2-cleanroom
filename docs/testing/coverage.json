@@ -9176,6 +9176,35 @@
         "N04.native-player-dialogs",
         "N04.native-player-resume"
       ]
+    },
+    {
+      "id": "native-hotseat-scenario",
+      "status": "partial",
+      "contract": "S01/N04 local scenario setup; native package/event source binding; F04 autosaves; exact hotseat owner persistence",
+      "publicSurface": "HotseatGame.StartNativeScenario/LoadScenarioContinuation; NativeHotseatOwnerState.NativeScenarioId/ReadScenarioContent; OC2HOT04; OC2SCN02; desktop package selection and native continuation",
+      "review": "Explicit packages over either local Classic world mode run authenticated F06 loading, native literal text/media and S01/N04 roster setup. Native source archives and event bindings survive exact restoration and subsequent turns; hotseat scenario autosaves preserve separate F06 semantics. Declared values initialize from the package schema. Candidate retries/cancellation, missing identity, unsupported script enabling, envelope downgrade and metadata corruption reject without changing the previous owner. Desktop probes exercise package locale/briefing selection, rule eligibility, passwords, captured-source autosave/native restoration and later handoff. Session-authority scenario tasks, suspended native mechanics, replay and original-game interchange remain open; browser delivery is deferred.",
+      "sources": [
+        "src/OpenCiv2.Desktop/DesktopHotseatPersistence.cs",
+        "src/OpenCiv2.Desktop/LoadedHotseatGame.cs",
+        "src/OpenCiv2.Formats/ScenarioContinuationCodec.cs",
+        "src/OpenCiv2.Session/HotseatGame.NativeScenario.cs",
+        "src/OpenCiv2.Session/HotseatGame.Scenario.cs",
+        "src/OpenCiv2.Session/NativeHotseatOwnerState.cs",
+        "src/OpenCiv2.Session/NativeHotseatOwnerStateCodec.cs",
+        "src/OpenCiv2.Session/NativeScenarioBinding.cs",
+        "src/OpenCiv2.Session/NativeScenarioOwnerStateCodec.Hotseat.cs",
+        "src/OpenCiv2.Session/NativeScenarioOwnerStateCodec.HotseatValidation.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.FoundationCases/NativeHotseatScenarioCases.cs",
+        "tools/dotnet/hotseat_scenario_inputs.py",
+        "tools/dotnet/run_hotseat_desktop.py"
+      ],
+      "sharedGroups": [
+        "S01.native-hotseat-admission",
+        "S01.native-hotseat-entry",
+        "S01.native-hotseat-persistence"
+      ]
     }
   ]
 }

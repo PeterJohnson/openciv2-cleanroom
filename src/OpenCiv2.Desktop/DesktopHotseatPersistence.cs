@@ -49,7 +49,7 @@ internal static class DesktopHotseatPersistence
         var content = new DesktopClassicGameplayContent(saved.Resources);
         var services = new LoadedSinglePlayerServices(saved.Resources.Context.Home,
             (_, _) => throw new InvalidOperationException("Native hotseat restoration must not run F06 loading"), bundle.Values,
-            (runtime, files) => content.Load(runtime, files.Starts, bundle, files.RecordBytes?.Map ?? new(runtime.World.Map), saved.PrepareScenarioText),
+            (runtime, files) => content.Load(runtime, files.Starts, bundle, files.RecordBytes?.Map ?? new(runtime.World.Map), saved.PrepareScenarioText, saved.State.Engine.NativeScenarioId is not null),
             new(new(false), 0, 0, "", "Diplomat", ""), content, presentation.Create,
             new ClassicPreferenceWriter(storage.Files), new(storage.Files),
             new(storage.Working, new(storage.Files, storage.Rename, storage.ChangeDirectory, () => "Auto")))
@@ -57,7 +57,7 @@ internal static class DesktopHotseatPersistence
         string destination = Path.Combine(storage.Working, "Loaded.oc2save");
         // The desktop factory owns release once invoked, including construction failure.
         var owner = HotseatDesktopGame.RestoreNative(saved.State, services, presentation, destination,
-            _ => throw new InvalidOperationException("Native save binding is not installed"), content.Dispose, tasks?.PlayerAuthorizations);
+            _ => throw new InvalidOperationException("Native save binding is not installed"), content.Dispose, tasks?.PlayerAuthorizations, content.PlayNativeWave, content.PlayNativeTrack);
         try
         {
             cancellation.ThrowIfCancellationRequested();

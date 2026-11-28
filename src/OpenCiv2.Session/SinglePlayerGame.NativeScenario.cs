@@ -15,29 +15,6 @@ public sealed record NativeScenarioSetupServices(LoadedSinglePlayerServices Load
 
 public sealed partial class SinglePlayerGame
 {
-    private sealed record NativeScenarioProfile(ContentArchive Content, ResolvedPack Pack, string Id,
-        Action<ResolvedResource> PlayWave, Action<int> PlayMusic, bool EnableScripts = false);
-    private sealed record NativeScenarioBinding(NativeScenarioProfile Profile, NativeScenarioEvents Events)
-    {
-        public IFileStorage Storage(IFileStorage target, GameRuleIdentity identity, GameState world, bool autosave = false)
-            => new ScenarioContinuationStorage(target, identity, Profile.Content, Profile.Id, () => Events.Capture(world), autosave);
-        public LocalAutosaveTarget Autosave(LocalAutosaveTarget target, GameRuleIdentity identity, SessionRuntime runtime)
-        {
-            var world = runtime.World;
-            var services = target.Services;
-            return target with
-            {
-                Services = services with
-                {
-                    Storage = Storage(services.Storage, identity, world, autosave: true),
-                    IncludeEvents = false,
-                    CanSave = () => !Profile.EnableScripts && !runtime.ScenarioAuthorityUsed && services.CanSave?.Invoke() != false,
-                    Rename = (from, to) => services.Rename(RuleContinuationStorage.AutosavePath(from), RuleContinuationStorage.AutosavePath(to))
-                }
-            };
-        }
-    }
-
     private readonly HashSet<string> activatedScenarioScripts = new(StringComparer.Ordinal);
     public OwnedList<string> ActivatedScenarioScripts => new(activatedScenarioScripts.Order(StringComparer.Ordinal));
     public bool ScenarioScriptsEnabled => nativeScenario?.Profile.EnableScripts == true;
@@ -132,6 +109,8 @@ public sealed partial class SinglePlayerGame
         ArgumentNullException.ThrowIfNull(playWave);
         ArgumentNullException.ThrowIfNull(playMusic);
         var selected = ScenarioContinuationCodec.Decode(capsule);
+        if (ClassicFiles.DecodeStoredSave(selected.ClassicWorld.ToArray()).Globals.Multiplayer != (short)GameMode.SinglePlayer)
+        { throw new InvalidDataException("Single-player scenario continuation requires a single-player world"); }
         var original = services.Input;
         var configured = services with
         {

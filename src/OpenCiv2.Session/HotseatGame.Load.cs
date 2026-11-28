@@ -47,7 +47,7 @@ public sealed partial class HotseatGame
     }
 
     private static (CoreLoadStatus Status, HotseatGame? Game) Load(RuntimeId identity, Seeds seeds,
-        PreferenceSnapshot preferences, string path, LoadedHotseatServices services, string call, GameRuleIdentity? requiredIdentity)
+        PreferenceSnapshot preferences, string path, LoadedHotseatServices services, string call, GameRuleIdentity? requiredIdentity, NativeScenarioProfile? native = null, NativeEventSnapshot? savedEvents = null)
     {
         ArgumentNullException.ThrowIfNull(services);
         ArgumentNullException.ThrowIfNull(services.Common);
@@ -62,7 +62,7 @@ public sealed partial class HotseatGame
         ArgumentException.ThrowIfNullOrEmpty(path);
         ArgumentException.ThrowIfNullOrEmpty(call);
         ArgumentException.ThrowIfNullOrEmpty(common.HomeDirectory);
-        SinglePlayerRules.Validate(common.Bundle, common.Values);
+        SinglePlayerRules.Validate(common.Bundle, common.Values, native is not null);
         var process = new ProcessContext { OrdinaryPreferences = preferences.Ordinary, MultiplayerPreferences = preferences.Multiplayer };
         PreferenceFiles.ReplaceImported(process, preferences.ImportedOrdinary);
         var runtime = new SessionRuntime(process, identity);
@@ -77,6 +77,7 @@ public sealed partial class HotseatGame
             var input = common.Input(runtime, files);
             if (input.NativeEvents is not null)
             { throw new NotSupportedException("Native hotseat events require packaged source/media continuation"); }
+            NativeScenarioBinding? binding = native is null ? null : new(native, new(native.Pack, native.PlayWave, native.PlayMusic));
             var original = input.Input;
             input = input with { Input = original with { LoadContent = () => SinglePlayerRules.Bind(common.Bundle, original.LoadContent(), common.RuleHooks) } };
             input.Validate(selected: true, showTitle: false, retained: true);
@@ -97,9 +98,15 @@ public sealed partial class HotseatGame
                 if (GameRuleIdentityContent.Create(common.Bundle, projected, rules.Definitions.Hooks, rules.Definitions.Calculations) != requiredIdentity)
                 { throw new InvalidDataException("Continuation selected rules do not match the installed hotseat rules"); }
             }
+            if (binding is not null)
+            {
+                binding.Events.Restore(runtime.World, runtime.Process.Rules.Definitions.Snapshot(),
+                    new(Enumerable.Range(0, EntityLimits.Civilizations).Select(c => CivilizationText.Plural(runtime.World, runtime.Process.Rules, c))),
+                    savedEvents ?? throw new InvalidDataException("Native continuation has no event state"));
+            }
             runtime.EndClientSession();
             var content = common.LoadGameplay(runtime, files) with { Values = common.Values, Starts = files.Starts };
-            var game = ComposeClassicLoad(runtime, files, random, presentationRandom, content, services, input, path, call);
+            var game = ComposeClassicLoad(runtime, files, random, presentationRandom, content, services, input, path, call, native: binding);
             return (status, game);
         }
         catch { runtime.Dispose(); throw; }
@@ -108,7 +115,7 @@ public sealed partial class HotseatGame
     private static HotseatGame ComposeClassicLoad(SessionRuntime runtime, ClassicFileState files,
         GameplayRandom random, PresentationRandom presentationRandom, SinglePlayerGameplayContent content,
         LoadedHotseatServices services, LoadDialogServices input, string path, string call,
-        bool showTitle = false, bool initializeOnly = false)
+        bool showTitle = false, bool initializeOnly = false, NativeScenarioBinding? native = null)
     {
         var common = services.Common;
         // The shared composition supplies the actual gameplay graph. Its presentation
@@ -129,7 +136,7 @@ public sealed partial class HotseatGame
                 return new ClassicLoadCompletionOperation(ClassicLoadDialog.BeginInstalled(runtime, files, new(),
                     path, showTitle, input, new(1_000_000, 64), call + "/finish", () => new(life.Triggers,
                         new(runtime.World, gameplay.Stacks, life.Elimination, life.Incidents))), recipient!, intelligence!);
-            }, initializeOnly);
+            }, initializeOnly, native: native);
     }
 
 }

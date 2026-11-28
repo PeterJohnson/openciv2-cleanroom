@@ -2949,3 +2949,12 @@ the task/engine join. `run_hotseat_scripts_desktop.py --steps` additionally
 cold-loads both paused seats after deleting source/content, cancels script
 approval and checks wrong-password privacy. Add `--dialog` for cold restoration
 of a paused private authored choice, later effects and completed-state reload.
+
+`NativeHotseatScenarioCases` drives declared native package setup from both local
+world modes, private literal load text, two handoffs with rebound native media,
+source-independent exact restoration and OC2SCN02 autosaves. It checks package
+identity tampering, envelope downgrade, rejected script enabling, retry/cancel
+isolation and exact approved player bindings. `run_hotseat_desktop.py --native-save
+--custom-scenario data --native-scenario` exercises the graphical package path;
+use `--custom-scenario hooks` with the automation launcher to exercise pure Lua
+rules. These tests are specification-derived, not original-game evidence.

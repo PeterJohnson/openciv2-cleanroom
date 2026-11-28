@@ -43,6 +43,9 @@ public sealed partial class HotseatGame : IDisposable
     private readonly HotseatGameEffects effects;
     private readonly Func<HumanMovementView> view;
     private readonly GameplayBundle bundle;
+    private readonly NativeScenarioBinding? nativeScenario;
+    public string? NativeScenarioId => nativeScenario?.Profile.Id;
+    public int DeclaredScenarioScriptCount => nativeScenario?.Profile.Pack.Scenarios.Single(s => s.Id == NativeScenarioId).Scripts.Count ?? 0;
     private readonly string call;
     private ClientIdentity? restoredFrontend;
     private PendingPlayerDialog? restoredDialog;
@@ -98,7 +101,7 @@ public sealed partial class HotseatGame : IDisposable
 
     private HotseatGame(SessionRuntime runtime, HotseatSession session, ClassicFileState files,
         Dictionary<int, ParticipantId> seats, HotseatGameEffects effects, Func<HumanMovementView> view,
-        GameRuleIdentity identity, OwnedList<StartingNotice> notices, GameplayBundle bundle, string call)
+        GameRuleIdentity identity, OwnedList<StartingNotice> notices, GameplayBundle bundle, string call, NativeScenarioBinding? nativeScenario)
     {
         this.runtime = runtime;
         this.session = session;
@@ -109,6 +112,7 @@ public sealed partial class HotseatGame : IDisposable
         RuleIdentity = identity;
         StartingNotices = notices;
         this.bundle = bundle;
+        this.nativeScenario = nativeScenario;
         this.call = call;
     }
 
@@ -198,11 +202,27 @@ public sealed partial class HotseatGame : IDisposable
     private static HotseatGame Compose(SessionRuntime runtime, ClassicFileState files, GameplayRandom random,
         PresentationRandom presentationRandom, SinglePlayerGameplayContent content, PlayServices services,
         OwnedList<StartingNotice> notices, string call, Func<SinglePlayerGameplay, IContinuation>? initialize = null,
-        bool initializeOnly = false, HotseatInputState? restoredInput = null, HotseatRuntimeState? restoredOwner = null)
+        bool initializeOnly = false, HotseatInputState? restoredInput = null, HotseatRuntimeState? restoredOwner = null,
+        NativeScenarioBinding? native = null)
     {
         HotseatSession? session = null;
         try
         {
+            var schema = runtime.Process.Rules.Definitions.Behaviors.Scenario;
+            if (schema is not null)
+            {
+                if (native is null)
+                { throw new NotSupportedException("Scenario variables require a native owner"); }
+                if (runtime.World.ScenarioVariables.Schema is null)
+                { runtime.World.ScenarioVariables.Initialize(schema); }
+                else if (runtime.World.ScenarioVariables.Schema != schema)
+                { throw new InvalidDataException("Scenario variable schema changed"); }
+            }
+            if (native is not null)
+            { content = content with { Media = native.Events.WithClassicFallback(content.Media), PrepareScenarioText = static lines => lines }; }
+            LocalAutosaveTarget Autosave(GameRuleIdentity identity) => native is null
+                ? SinglePlayerRules.Autosave(services.Bundle, identity, services.Autosave)
+                : native.Autosave(services.Autosave, identity, runtime);
             var humans = runtime.World.Globals.HumanPlayers;
             var seats = new Dictionary<int, ParticipantId>();
             ParticipantId Recipient(int civilization) => seats.TryGetValue(civilization, out var seat)
@@ -234,7 +254,7 @@ public sealed partial class HotseatGame : IDisposable
                 {
                     var installed = GameRuleIdentityContent.Create(services.Bundle, runtime.Process.Rules.Definitions);
                     owner!.RuleIdentity = installed;
-                    autosave = SinglePlayerRules.Autosave(services.Bundle, installed, services.Autosave);
+                    autosave = Autosave(installed);
                 }, initializeOnly: initializeOnly, restoredInput: restoredInput);
             if (restoredOwner is not null)
             {
@@ -248,8 +268,8 @@ public sealed partial class HotseatGame : IDisposable
                 { if (initializeOnly || humans.Contains(civ)) { seats.Add(civ, runtime.AddParticipant(new((byte)civ))); } }
             }
             var ruleIdentity = GameRuleIdentityContent.Create(services.Bundle, runtime.Process.Rules.Definitions);
-            autosave = SinglePlayerRules.Autosave(services.Bundle, ruleIdentity, services.Autosave);
-            owner = new(runtime, session, files, seats, services.Handoff, view!, ruleIdentity, notices, services.Bundle, call);
+            autosave = Autosave(ruleIdentity);
+            owner = new(runtime, session, files, seats, services.Handoff, view!, ruleIdentity, notices, services.Bundle, call, native);
             return owner;
         }
         catch { session?.Dispose(); throw; }
