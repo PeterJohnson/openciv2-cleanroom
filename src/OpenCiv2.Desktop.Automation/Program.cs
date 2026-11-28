@@ -37,7 +37,7 @@ internal static class Program
                 { desktopOptions = ["--game", "new", .. desktopOptions]; }
                 int result = DesktopHost.Run(desktopOptions, singlePlayerReplay: recording, ruleHooks: hooks,
                     scenarioAutomation: (game, panel) => new DesktopScenarioScripts(game, panel),
-                    scenarioPersistence: new DesktopScenarioPersistence(),
+                    scenarioPersistence: new DesktopScenarioPersistence(), hotseatPersistence: new DesktopHotseatTaskPersistence(),
                     optionalAssemblies: [typeof(Program).Assembly, typeof(ScriptTask).Assembly]);
                 if (result == 0 && humanRecordingPath is not null)
                 { WriteNew(humanRecordingPath, recording!.Capture()); }
@@ -92,7 +92,7 @@ internal static class Program
             (game, panel) => new DesktopScript(game, panel, source, Path.GetFileName(path)), fullRecorder, ruleHooks,
             (game, panel) => new DesktopScenarioScripts(game, panel), new DesktopScenarioPersistence(),
             (game, panel) => new DesktopHotseatScripts(game, panel, source, Path.GetFileName(path)),
-            typeof(Program).Assembly, typeof(ScriptTask).Assembly);
+            new DesktopHotseatTaskPersistence(), typeof(Program).Assembly, typeof(ScriptTask).Assembly);
         if (result == 0 && recordPath is not null)
         {
             WriteNew(recordPath, fullRecorder is not null ? fullRecorder.Capture() : LocalReplayCodec.Encode(recorder!.Capture()));
@@ -115,7 +115,7 @@ internal static class Program
                 (source, limits, profile) => new IsolatedLuaMachine(source, limits, profile)));
         return DesktopHost.Run(options, singlePlayerAutomation: Attach, ruleHooks: new LuaRuleHookCompiler(),
             scenarioAutomation: Attach, scenarioPersistence: new DesktopScenarioPersistence(definition),
-            hotseatAutomation: (game, panel) => new DesktopHotseatScripts(game, panel, definition.Source, definition.Name, definition.StateVersion),
+            hotseatPersistence: new DesktopHotseatTaskPersistence(definition),
             optionalAssemblies: [typeof(Program).Assembly, typeof(ScriptTask).Assembly]);
     }
 

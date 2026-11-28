@@ -60,11 +60,29 @@ internal static class DesktopHotseatFileChecks
             taskImage.Append(image.AsSpan(tail, image.Length - 32 - tail));
             taskImage.Append(SHA256.HashData(taskImage.ToArray()));
             Reject(() => DesktopHotseatSaveCodec.Decode(taskImage.ToArray()));
+            // The outer envelope owns opaque task bytes; its optional provider validates
+            // source/history and obtains approval before resources or authority are restored.
+            var withTasks = saved with { State = state with { Engine = taskOwner }, Tasks = new([1, 2, 3]) };
+            byte[] taskFile = DesktopHotseatSaveCodec.Encode(withTasks);
+            Require(taskFile.AsSpan().StartsWith("OC2DHT02"u8), "task-bearing format is explicit");
+            var taskCopy = DesktopHotseatSaveCodec.Decode(taskFile);
+            Require(taskFile.AsSpan().SequenceEqual(DesktopHotseatSaveCodec.Encode(taskCopy)), "task envelope round trip");
+            try
+            {
+                DesktopHotseatPersistence.Load("unused", storage, new(), null, null, CancellationToken.None, taskFile);
+                throw new Exception("Unapproved task file loaded without its provider");
+            }
+            catch (NotSupportedException) { }
+            byte[] emptyTasks = new byte[taskFile.Length - 3];
+            taskFile.AsSpan(0, taskFile.Length - 39).CopyTo(emptyTasks);
+            SHA256.HashData(emptyTasks.AsSpan(0, emptyTasks.Length - 32)).CopyTo(emptyTasks, emptyTasks.Length - 32);
+            Reject(() => DesktopHotseatSaveCodec.Decode(emptyTasks));
+            Reject(() => DesktopHotseatSaveCodec.Encode(saved with { Tasks = new(new byte[DesktopHotseatSaveCodec.MaximumTaskBytes + 1]) }));
             string path = Path.Combine(storage, "test.oc2save");
             Require(DesktopHotseatPersistence.Write(saved, path, new ClassicStorage(storage)) == CoreSaveStatus.Success, "native atomic file commit");
             Directory.Delete(source, true);
             var presentation = new SinglePlayerDesktopPresentation();
-            using var owner = DesktopHotseatPersistence.Load(path, storage, presentation, null, null, CancellationToken.None);
+            using var owner = DesktopHotseatPersistence.Load(path, storage, presentation, null, null, CancellationToken.None) ?? throw new Exception("Expected native hotseat candidate");
             using var painter = new MapPainter(atlas, fonts);
             var screen = new SinglePlayerView(owner, presentation, painter, pinnedFonts: false, cancelLoad: () => { });
             var window = new Window { Width = 1200, Height = 850, Content = screen };
@@ -87,7 +105,7 @@ internal static class DesktopHotseatFileChecks
             Require(World(state.Engine).AsSpan().SequenceEqual(World(resaved.State.Engine)), "saving has no world effects");
             Require(Directory.GetFiles(storage).All(p => Path.GetExtension(p) == ".oc2save"), "native save does not emit an F06 intermediary");
             window.Close(); owner.Dispose();
-            using var cancelled = DesktopHotseatPersistence.Load(path, storage, new(), null, null, CancellationToken.None);
+            using var cancelled = DesktopHotseatPersistence.Load(path, storage, new(), null, null, CancellationToken.None) ?? throw new Exception("Expected native hotseat candidate");
             cancelled.Dispose(); Require(fixture.SourceRuntime.Active, "cancelled candidate leaves source live");
             using var cancellation = new CancellationTokenSource(); cancellation.Cancel();
             try { DesktopHotseatPersistence.Load(path, storage, new(), null, null, cancellation.Token); throw new Exception("Cancelled load ran"); }

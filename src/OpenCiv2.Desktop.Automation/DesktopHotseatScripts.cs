@@ -24,6 +24,14 @@ internal sealed class DesktopHotseatScripts(HotseatGame game, SessionPanel panel
     {
         private readonly ScriptTask? coroutine;
         private readonly PlayerStepTask? step;
+        private SeatTask(PlayerStepTask restored) { step = restored; }
+        public static SeatTask Restore(HotseatGame game, PlayerStepSource source, PlayerStepCheckpoint saved, bool suspended)
+            => new(suspended ? PlayerStepTask.RestoreSuspended(source.Source, source.StateVersion, saved, Machine)
+                : PlayerStepTask.Restore(game.RestorePlayerBinding(saved.Identity), source.Source, source.StateVersion, saved, Machine));
+        private static IScriptMachine Machine(string text, ScriptLimits limits) => new IsolatedLuaMachine(text, limits, ScriptProfile.PlayerSteps);
+        public bool AtCheckpoint => step?.AtCheckpoint == true;
+        public PlayerStepCheckpoint Capture() => step is null ? throw new InvalidOperationException("Coroutine tasks cannot be saved")
+            : step.SuspendedForHandoff ? step.CaptureSuspended() : step.Capture();
         public SeatTask(IPlayerClient client, string source, uint? version)
         {
             if (version is { } schema)
@@ -52,6 +60,39 @@ internal sealed class DesktopHotseatScripts(HotseatGame game, SessionPanel panel
     private Seat? Active => !disposed && frontend is not null && game.Player?.Identity == frontend ? current : null;
     private static bool Live(Seat seat) => seat.Task?.Status is ScriptStatus.Running or ScriptStatus.Paused;
     public bool HasLiveTasks => !disposed && seats.Values.Any(Live);
+    internal bool CanCapture => Active is not null && stateVersion is not null && retiring.Count == 0
+        && seats.Values.All(s => s.Task is null || s.Task.AtCheckpoint);
+    internal OwnedList<ClientIdentity> PlayerAuthorizations => new(seats.Values
+        .Where(s => s.Task is { SuspendedForHandoff: false }).Select(s => s.Binding!)
+        .OrderBy(identity => identity.Controller.Value));
+    internal HotseatPlayerCheckpoint Capture()
+    {
+        if (!CanCapture)
+        { throw new InvalidOperationException("Wait for all player steps to reach a save boundary"); }
+        return new(new(name, source, stateVersion!.Value), new(seats.OrderBy(s => s.Key.Value)
+            .Select(s => new HotseatPlayerSeat(s.Key, s.Value.Status, s.Value.Detail,
+                s.Value.Task?.Capture(), s.Value.Task?.SuspendedForHandoff == true))));
+    }
+    internal static DesktopHotseatScripts Restore(HotseatGame game, SessionPanel panel, HotseatPlayerCheckpoint saved)
+    {
+        var host = new DesktopHotseatScripts(game, panel, saved.Definition.Source, saved.Definition.Name, saved.Definition.StateVersion);
+        try
+        {
+            foreach (var row in saved.Seats)
+            {
+                var seat = new Seat { Status = row.Status, Detail = row.Detail };
+                host.seats.Add(row.Participant, seat);
+                if (row.Task is { } task)
+                {
+                    // Keep the claimed identity available for cleanup if reconciliation fails.
+                    seat.Binding = row.Suspended ? null : task.Identity;
+                    seat.Task = SeatTask.Restore(game, saved.Definition, task, row.Suspended);
+                }
+            }
+            return host;
+        }
+        catch { host.Dispose(); throw; }
+    }
     public DesktopAutomationState State
     {
         get
@@ -94,6 +135,8 @@ internal sealed class DesktopHotseatScripts(HotseatGame game, SessionPanel panel
         if (current is { } seat && Live(seat) && !seat.Task!.SuspendedForHandoff)
         { seat.Task.SuspendForHandoff(); }
         StopDeparted();
+        foreach (var finished in seats.Values.Where(value => value.Task is not null && !Live(value)))
+        { Release(finished, revoked: true); }
         current = null;
         frontend = null;
     }
@@ -199,7 +242,8 @@ internal sealed class DesktopHotseatScripts(HotseatGame game, SessionPanel panel
         }
     }
 
-    public bool Retains(CommandId command) => !disposed && seats.Values.Any(seat => seat.Task?.SubmittedCommands.Contains(command) == true);
+    public bool Retains(CommandId command) => !disposed && (retiring.Contains(command)
+        || seats.Values.Any(seat => seat.Task?.SubmittedCommands.Contains(command) == true));
 
     private void StopDeparted()
     {
@@ -227,12 +271,12 @@ internal sealed class DesktopHotseatScripts(HotseatGame game, SessionPanel panel
         seat.Detail = task.Error.Length > 0 ? task.Error : task.Output.Length > 0 ? task.Output.TrimEnd() : null;
     }
 
-    private void Release(Seat seat)
+    private void Release(Seat seat, bool revoked = false)
     {
         seat.Task?.Dispose();
         foreach (var command in seat.Task?.SubmittedCommands ?? OwnedList<CommandId>.Empty)
         { retiring.Add(command); }
-        if (!game.Stopped && seat.Binding is { } binding)
+        if (!revoked && !game.Stopped && seat.Binding is { } binding)
         {
             game.Revoke(binding);
         }

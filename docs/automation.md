@@ -105,10 +105,12 @@ Eligibility uses N04's retained roster and living civilizations, not its tempora
 active-human mask, so another player's turn cannot cancel a merely suspended task.
 
 Classic HOT saves and autosaves contain game state only; their loading does not
-resume scripts. Full native manual saving is unavailable while any player's task
-is running or paused, including concealed tasks, because the current native profile
-does not persist them. Finish or cancel tasks before that save. Durable player
-task checkpoints and replay remain separate integrations.
+resume scripts. Coroutine tasks still block full native saving while live, including concealed
+tasks. Explicit player steps use OC2DHT02 to save all seats, archived source,
+engine state, resources and supported private dialogs. The automation launcher's
+`--human` mode can load these files without the original source path, after
+script approval and saved-player authentication. Ready/terminal tasks do not
+start implicitly and paused tasks stay paused. Player-task replay remains open.
 
 ## Bounded player observations
 
@@ -508,5 +510,6 @@ Explicit player steps also follow hotseat seat authority. Handoff discards an
 uncommitted pure interpreter and resumes the last committed phase under fresh,
 authenticated access; accepted commands are reconciled once. Pause and cumulative
 budgets survive. The optional desktop launcher selects this path with `--steps`.
-Classic/native game files still omit hotseat tasks, and full native saving remains
-unavailable while any seat has a live task. See the [step handoff contract](content/player-step-checkpoint-format.md#hotseat-rebinding-and-oc2pst02).
+Classic HOT files still omit tasks. Native OC2DHT02 files retain explicit
+per-seat tasks, including paused and concealed seats; coroutine stacks remain
+excluded. See the [step handoff contract](content/player-step-checkpoint-format.md#hotseat-rebinding-and-oc2pst02).

@@ -136,6 +136,19 @@ public static partial class AutomationSuite
 
     private static void PlayerStepLifetime()
     {
+        using (var f = new Fixture())
+        {
+            const string source = "return function(s) return {done=true,data={value=1}} end";
+            using var task = new PlayerStepTask(f.Client, source, 1, new(Ticks: 2));
+            task.Tick(); Check(!task.AtCheckpoint); task.Pause();
+            var saved = task.Detach(); Check(saved.Resumes == 1 && saved.Status == ScriptStatus.Paused);
+            using var resumed = PlayerStepTask.Restore(f.Client, source, 1, saved);
+            resumed.Tick(); Check(resumed.Capture().Resumes == 1);
+            resumed.Resume(); resumed.Tick(); resumed.Pause();
+            Check(resumed.AtCheckpoint && resumed.Capture().Resumes == 2);
+            resumed.Resume(); resumed.Tick();
+            Check(resumed.Status == ScriptStatus.Failed && resumed.Error == "host_call_budget" && resumed.SubmittedCommands.Count == 0);
+        }
         foreach (string mode in new[] { "cancel-before", "cancel-after", "error-after", "revoke", "session", "stale" })
         {
             using var f = new Fixture(); string before = f.Stack();

@@ -1,4 +1,4 @@
-# Desktop hotseat save: OC2DHT01
+# Desktop hotseat saves: OC2DHT01 and OC2DHT02
 
 This profile persists a settled, authenticated hotseat input phase.
 OC2HOT03 owners carrying player authority require a complete task envelope and
@@ -7,7 +7,8 @@ the [OC2HOT01/02 engine](native-hotseat-owner-format.md),
 [OC2GRC01 gameplay resources](classic-gameplay-resource-format.md), private
 desktop inputs and paused N03 countdown. It contains no Lua VM, suspended
 mechanic, pending handoff or scenario/player task. Ordinary custom rules are
-supported. Task profiles and single-player fallback remain separate work.
+supported. The task-bearing version 2 profile is defined below; single-player
+fallback remains separate work.
 
 Capture occurs on the serialized desktop owner lane. It does not run F06 save
 preparation, advance the game, close windows, change the active player or consume
@@ -69,3 +70,39 @@ rule-bound HOT capsule and require classic content plus fresh seeds when loading
 This profile does not enable custom-rule
 hotseat scenarios, player/scenario tasks, native scenario packages or unsupported
 in-progress operation states.
+
+
+## Explicit player tasks: OC2DHT02
+
+Version 2 retains the version 1 field order through the timer. Its magic is
+`OC2DHT02`; immediately before the checksum it adds an i32-length-prefixed,
+nonempty OC2HPT01 [task archive](player-step-checkpoint-format.md#multi-seat-archive-oc2hpt01),
+limited to 1 MiB. The total limit is both nested engine/resource maxima plus
+1 MiB and 132 bytes. Empty task data encodes as version 1; an empty version 2
+payload rejects. Version 1 retains its original encoding and excludes task-bearing
+engines. Version 2 admits OC2HOT03 current-seat authority/private dialogs and
+OC2HOT02 owners with only Ready, terminal or suspended tasks.
+
+The optional desktop automation launcher owns this profile. `--script PATH
+--steps VERSION` gives hotseat games a primary native Save action. Captures join
+all per-seat explicit state, exact engine authority/history, resources, current
+private view and timer on one owner call. Every task is at an interpreter-free
+boundary; a paused uncommitted pure step is discarded while spent budgets and
+committed phase/data remain. Pending command retirement completes before capture.
+Coroutine stacks and scenario task authority are not admitted by this profile.
+
+Loading requires the automation launcher (`--human` needs no original script
+path). The provider first validates the source/schema/seat/history join, then
+asks to approve the archived source. Approval cancellation creates no candidate.
+The complete engine's grants remain inactive behind the saved player's password
+check. Only after successful authentication does the task adapter claim exact
+current-seat bindings and restore private prompts. Other seats have inert task
+state and acquire fresh scoped bindings at their own normal return. Ready and
+terminal states never start implicitly; explicit pause remains in effect.
+
+Archived source takes precedence over a launcher-selected script. Files do not
+reopen the original script or classic content folder, rerun setup, resubmit
+commands or reconstruct an already accepted reply. Failed loads, cancelled
+approval/password entry and replacement cleanup preserve the source game and
+release candidate resources. No native player-task replay or unsupported pending
+mechanic continuation is implied by this profile.

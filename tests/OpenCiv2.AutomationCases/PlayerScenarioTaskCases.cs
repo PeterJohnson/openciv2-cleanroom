@@ -211,7 +211,16 @@ public static partial class AutomationSuite
                 using var resumed = PlayerScenarioTasks.Restore(restored, ready, DeclaredMachine);
                 resumed.Tick(); Check(resumed.PlayerStatus is null && resumed.CanStartPlayer && factories == 0);
                 resumed.StartPlayer(); resumed.Tick(); Check(!resumed.CanCapture);
-                StepReject(() => resumed.Capture()); resumed.TogglePlayerPause(); resumed.Tick(); Check(!resumed.CanCapture);
+                StepReject(() => resumed.Capture()); resumed.TogglePlayerPause(); resumed.Tick(); Check(resumed.CanCapture);
+                var paused = PlayerScenarioCheckpointCodec.Decode(resumed.Capture());
+                Check(paused.Player is { Status: ScriptStatus.Paused, Resumes: 1, Attempts: 0 });
+                FoundationSuite.WithRestoredNativeOwnerState(paused.Scenario.Owner, (pausedOwner, _) =>
+                {
+                    using var pausedTasks = PlayerScenarioTasks.Restore(pausedOwner, paused,
+                        (_, _, _) => throw new Exception("Paused task started an interpreter"));
+                    pausedTasks.Tick();
+                    Check(pausedTasks.CanCapture && pausedTasks.PlayerStatus == ScriptStatus.Paused && pausedTasks.PlayerCommands.Count == 0);
+                }, paused.Scenario.Owner.PlayerAuthorizations);
                 resumed.TogglePlayerPause();
                 for (int i = 0; i < 80 && !resumed.PlayerCommands.Any(id => restored.Game.Player.Result(id)?.Interaction is not null); ++i)
                 { restored.Game.AdvanceOne(); resumed.Tick(); }

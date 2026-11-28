@@ -16,7 +16,7 @@ internal static class LoadedHotseatGame
 {
     public static HotseatDesktopGame? Start(NewGameRequest request, string saveDirectory,
         SinglePlayerDesktopPresentation presentation, CancellationToken cancellation,
-        GameplayBundle? selectedRules, IRuleHookCompiler? hooks, Func<SetupPrompt, Task<SetupReply>> ask)
+        GameplayBundle? selectedRules, IRuleHookCompiler? hooks, Func<SetupPrompt, Task<SetupReply>> ask, IDesktopHotseatPersistence? persistence = null)
     {
         cancellation.ThrowIfCancellationRequested();
         string selectedPath = request.ScenarioPath ?? request.LoadPath ?? throw new ArgumentException("Select a classic game file");
@@ -25,7 +25,7 @@ internal static class LoadedHotseatGame
         {
             capsule = DesktopRuleSelection.ReadContinuation(selectedPath, DesktopHotseatSaveCodec.MaximumBytes);
             if (DesktopHotseatSaveCodec.Recognizes(capsule))
-            { return DesktopHotseatPersistence.Load(selectedPath, saveDirectory, presentation, selectedRules, hooks, cancellation, capsule); }
+            { return DesktopHotseatPersistence.Load(selectedPath, saveDirectory, presentation, selectedRules, hooks, cancellation, capsule, persistence, ask); }
             if (string.IsNullOrWhiteSpace(request.Directory) || !request.SeedValid)
             { throw new ArgumentException("Choose a classic content folder and a valid whole-number seed to load a custom-rule autosave."); }
         }
@@ -107,7 +107,7 @@ internal static class LoadedHotseatGame
         if (owner is not null)
         {
             try
-            { DesktopHotseatPersistence.Attach(owner, gameplay!.Resources, true, Path.ChangeExtension(path, ".oc2save"), storage.Files, primary: bundle.CustomMode); }
+            { DesktopHotseatPersistence.Attach(owner, gameplay!.Resources, true, Path.ChangeExtension(path, ".oc2save"), storage.Files, primary: bundle.CustomMode, persistence: persistence); }
             catch { owner.Dispose(); throw; }
         }
         return owner;

@@ -322,7 +322,19 @@ public sealed class PlayerStepTask : IDisposable
         if (pending is { } id)
         { try { client.Cancel(id); } catch (AccessException) { } }
     }
-    public void Pause() { if (!disposed && Status == ScriptStatus.Running) { Status = ScriptStatus.Paused; } }
+    public void Pause()
+    {
+        if (!disposed && Status == ScriptStatus.Running)
+        {
+            // An unfinished step has no accepted effects. Discard its pure interpreter
+            // so pause is always a durable boundary, retaining spent budgets and data.
+            machine?.Dispose();
+            machine = null;
+            reply = null;
+            contextSent = false;
+            Status = ScriptStatus.Paused;
+        }
+    }
     public void Resume() { if (!disposed && Status == ScriptStatus.Paused) { Status = ScriptStatus.Running; } }
     public void Cancel() { if (!disposed && Status is ScriptStatus.Running or ScriptStatus.Paused) { Stop(ScriptStatus.Cancelled, ""); } }
 

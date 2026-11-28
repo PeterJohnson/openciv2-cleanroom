@@ -23,7 +23,7 @@ public interface IDesktopCombinedAutomation : IDesktopAutomation
 
 /// <summary>Host-owned private task collection for one hotseat game. Conceal follows
 /// controller revocation; BindPlayer follows authentication. No seat data is exposed
-/// while concealed, and native game capture must wait for live tasks to finish.</summary>
+/// while concealed. Live tasks require a complete task continuation for native saving.</summary>
 public interface IHotseatDesktopAutomation : IDesktopAutomation
 {
     bool HasLiveTasks { get; }

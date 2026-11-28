@@ -8909,8 +8909,8 @@
       "id": "desktop-hotseat-native-file",
       "status": "partial",
       "contract": "N04 private owner continuation; N03 countdown; F03/S02 captured resources; OC2DHT01 desktop format",
-      "publicSurface": "DesktopClassicGameplayContent; DesktopHotseatPersistence; DesktopHotseatSaveCodec; HotseatDesktopGame.ConfigureNativeSave/SaveNative; graphical Save native game and Hotseat Load game",
-      "review": "Actual generated/classic-loaded/scenario hosts bind owned text/wave resources and save settled native engine/view/timer state before atomic replacement. Native restoration bypasses F06/S01/N01 and waits for saved-player authentication. Probe covers source deletion, exact world/process/player observations, retained input, native resave, malformed admission and output failures. Graphical driver adds corrupt/cancelled/wrong-password loads, source-independent continuation and the next seat. Custom-rule autosaves, tasks, suspended mechanics, fallback, native packages and replay remain open.",
+      "publicSurface": "DesktopClassicGameplayContent; DesktopHotseatPersistence; DesktopHotseatSaveCodec; HotseatDesktopGame.ConfigureNativeSave/SaveNative; graphical Save native game and Hotseat Load game; OC2DHT02 optional approved player-step task envelope",
+      "review": "Actual generated/classic-loaded/scenario hosts bind owned text/wave resources and save settled native engine/view/timer state before atomic replacement. Native restoration bypasses F06/S01/N01 and waits for saved-player authentication. Probe covers source deletion, exact world/process/player observations, retained input, native resave, malformed admission and output failures. Graphical driver adds corrupt/cancelled/wrong-password loads, source-independent continuation and the next seat. Custom-rule autosaves, tasks, suspended mechanics, fallback, native packages and replay remain open. OC2DHT02 adds bounded nonempty task bytes and optional provider admission before content loading; the automation host validates the task/engine join and obtains script approval. Game-only v1 encoding remains unchanged.",
       "sources": [
         "docs/content/desktop-hotseat-save-format.md",
         "src/OpenCiv2.App/HotseatDesktopGame.cs",
@@ -8926,7 +8926,8 @@
         "tests/OpenCiv2.MapProbe/DesktopHotseatContinuationChecks.cs",
         "tests/OpenCiv2.MapProbe/DesktopHotseatFileChecks.cs",
         "tests/OpenCiv2.MapProbe/DesktopHotseatOwnerChecks.cs",
-        "tools/dotnet/run_hotseat_desktop.py"
+        "tools/dotnet/run_hotseat_desktop.py",
+        "tools/dotnet/run_hotseat_scripts_desktop.py"
       ],
       "sharedGroups": []
     },
@@ -8979,15 +8980,19 @@
       "id": "desktop-hotseat-automation",
       "status": "partial",
       "contract": "M5 per-seat automation and private view handoff; N04 authentication and revocation; accepted command receipts",
-      "publicSurface": "IHotseatDesktopAutomation; DesktopHotseatScripts; HotseatDesktopGame automation binding and native capture gate; optional launcher hotseat script factory; HotseatGame.HasHumanParticipant",
-      "review": "Independent explicitly started coroutine/step players retain private state, pause and accepted commands across actual N04 handoffs. Explicit steps discard unfinished pure interpreters and reevaluate current authorized observations on return. The outgoing adapter detaches after session revocation and returning tasks rebind only at authenticated input. Retained commands cannot retire while a suspended task consumes them. Replacement disposes every old worker; no script starts implicitly on loading. Native manual capture is blocked while any task is live; classic saves remain game-only and durable player tasks/replay remain open. Graphical tests exercise both seats, concealed controls and data, resume/pause/cancel, native-save gating and worker disposal on replacement. Retired/dead seats stop their tasks using retained roster/liveness, independently of the temporary active-human mask; actual departure tests cover both retirement policies and released native-save gating.",
+      "publicSurface": "IHotseatDesktopAutomation; DesktopHotseatScripts; HotseatDesktopGame automation binding and native capture gate; optional launcher hotseat script factory; HotseatGame.HasHumanParticipant; IHotseatDesktopContinuation; IDesktopHotseatPersistence; DesktopHotseatTaskPersistence; explicit native task capture/restore authorization",
+      "review": "Independent explicitly started coroutine/step players retain private state, pause and accepted commands across actual N04 handoffs. Explicit steps discard unfinished pure interpreters and reevaluate current authorized observations on return. The outgoing adapter detaches after session revocation and returning tasks rebind only at authenticated input. Retained commands cannot retire while a suspended task consumes them. Replacement disposes every old worker; no script starts implicitly on loading. Coroutine tasks still block native capture while live. Explicit steps use OC2DHT02/OC2HPT01, archive all seat states and restore current bindings only after source approval and private authentication; suspended tasks remain inert. Classic saves remain game-only and player-task replay remains open. Graphical tests exercise both seats, concealed controls and data, resume/pause/cancel, native-save gating and worker disposal on replacement. Retired/dead seats stop their tasks using retained roster/liveness, independently of the temporary active-human mask; actual departure tests cover both retirement policies and released native-save gating. Cold graphical runs remove original source/content, cancel approval, reject a wrong password, retain both paused seats, restore a private authored choice and resave completed state. Task retirement owns commands until drained; revoked terminal tasks release without reentering the handoff lane.",
       "sources": [
+        "docs/content/desktop-hotseat-save-format.md",
         "src/OpenCiv2.App/HotseatDesktopGame.cs",
         "src/OpenCiv2.App/IDesktopAutomation.cs",
+        "src/OpenCiv2.App/IDesktopGameContinuation.cs",
         "src/OpenCiv2.App/SeamApp.SinglePlayer.cs",
         "src/OpenCiv2.App/SinglePlayerView.cs",
         "src/OpenCiv2.Desktop.Automation/DesktopHotseatScripts.cs",
+        "src/OpenCiv2.Desktop.Automation/DesktopHotseatTaskPersistence.cs",
         "src/OpenCiv2.Desktop.Automation/Program.cs",
+        "src/OpenCiv2.Desktop/IDesktopHotseatPersistence.cs",
         "src/OpenCiv2.Desktop/Program.cs",
         "src/OpenCiv2.Session/HotseatGame.cs"
       ],
@@ -9005,7 +9010,7 @@
       "status": "partial",
       "contract": "M5 explicit player task data and accepted-command reconciliation; player-step-checkpoint-format.md",
       "publicSurface": "PlayerStepTask; PlayerStepCheckpointCodec; IPlayerClient.SubmissionCursor; PlayerSteps interpreter and isolated worker profile",
-      "review": "Fresh bounded player steps use shared observer-filtered read adapters, return validated data and at most one ordinary command, and publish the accepted correlation before any checkpoint boundary. Exact source/API/state/lease/cursor matching and retained-result reconciliation prevent command resubmission on metadata restore. Shared cases exercise effects, private pending and accepted replies, pause, cancellation, scope, stale targets, rejected admissions, malformed/corrupt images and instruction/host-call limits. Metadata alone does not restore an engine, lease, deadline or event subscription; ordinary/native-scenario desktop owner integration is covered separately. Hotseat steps discard only uncommitted interpreters after revocation, retain pause/budgets and accepted receipts, and require a fresh matching seat lease. OC2PST02 preserves inherited submission cursors across rebind and further checkpoints; full hotseat task files remain open. Suspended capture/restoration is inert and requires the enclosing native owner to validate historical identity and receipts before later fresh-lease rebinding.",
+      "review": "Fresh bounded player steps use shared observer-filtered read adapters, return validated data and at most one ordinary command, and publish the accepted correlation before any checkpoint boundary. Exact source/API/state/lease/cursor matching and retained-result reconciliation prevent command resubmission on metadata restore. Shared cases exercise effects, private pending and accepted replies, pause, cancellation, scope, stale targets, rejected admissions, malformed/corrupt images and instruction/host-call limits. Metadata alone does not restore an engine, lease, deadline or event subscription; ordinary/native-scenario desktop owner integration is covered separately. Hotseat steps discard only uncommitted interpreters after revocation, retain pause/budgets and accepted receipts, and require a fresh matching seat lease. OC2PST02 preserves inherited submission cursors across rebind and further checkpoints; desktop hotseat task files compose them through OC2DHT02. Pausing discards a pure uncommitted interpreter while retaining consumed budgets. Suspended capture/restoration is inert and requires the enclosing native owner to validate historical identity and receipts before later fresh-lease rebinding.",
       "sources": [
         "docs/content/player-step-checkpoint-format.md",
         "src/OpenCiv2.Automation/LuaMachine.cs",
@@ -9146,7 +9151,7 @@
       "status": "partial",
       "contract": "OC2HOT03 current-seat player authority and private authored-dialog continuation; N04 authentication/handoff; M5 durable tasks",
       "publicSurface": "HotseatGame.CanCaptureNativeOwnerWithPlayers/CaptureNativeOwner/RestorePlayerBinding; NativeHotseatOwnerState.PlayerAuthorizations/PendingPlayerCommand; NativeHotseatOwnerStateCodec OC2HOT03; NativeHotseatOwnerState.Participants/ValidatePlayerTask; HotseatPlayerCheckpointCodec",
-      "review": "Exhaustive approved current-seat automation bindings retain exact cursors, private deliveries and supported pending player dialogs. Restored grants remain inactive until the saved seat authenticates and are claimed once by the host. Dialog timeouts exclude file loading/password wait; accepted choice/text/cancel/timeout inputs execute once. Two-seat tests compare world/RNG and later handoff with private old-command receipts; malformed counts/identities/cursors and unapproved authority reject. OC2HPT01 now joins archived source and per-seat explicit state to the exact engine history, with inactive suspended tasks and exhaustive active authority. Shared Lua cases exercise repeated saves, private accepted replies, later seat return without replay, terminal/Ready status and malformed joins. Desktop task file packaging and installation remain open.",
+      "review": "Exhaustive approved current-seat automation bindings retain exact cursors, private deliveries and supported pending player dialogs. Restored grants remain inactive until the saved seat authenticates and are claimed once by the host. Dialog timeouts exclude file loading/password wait; accepted choice/text/cancel/timeout inputs execute once. Two-seat tests compare world/RNG and later handoff with private old-command receipts; malformed counts/identities/cursors and unapproved authority reject. OC2HPT01 now joins archived source and per-seat explicit state to the exact engine history, with inactive suspended tasks and exhaustive active authority. Shared Lua cases exercise repeated saves, private accepted replies, later seat return without replay, terminal/Ready status and malformed joins. Desktop task file packaging and installation use OC2DHT02 with separate source approval and password authentication.",
       "sources": [
         "docs/content/native-hotseat-owner-format.md",
         "docs/content/player-step-checkpoint-format.md",

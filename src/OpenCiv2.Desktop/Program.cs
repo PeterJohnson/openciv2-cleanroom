@@ -27,7 +27,7 @@ public static class DesktopHost
         DesktopReplayRecording? singlePlayerReplay = null, IRuleHookCompiler? ruleHooks = null,
         Func<SinglePlayerGame, SessionPanel, IDesktopAutomation>? scenarioAutomation = null,
         IDesktopScenarioPersistence? scenarioPersistence = null,
-        Func<HotseatGame, SessionPanel, IHotseatDesktopAutomation>? hotseatAutomation = null, params Assembly[] optionalAssemblies)
+        Func<HotseatGame, SessionPanel, IHotseatDesktopAutomation>? hotseatAutomation = null, IDesktopHotseatPersistence? hotseatPersistence = null, params Assembly[] optionalAssemblies)
     {
         try
         {
@@ -266,15 +266,15 @@ public static class DesktopHost
                 {
                     if (request.Hotseat)
                     {
-                        if (singlePlayerReplay is not null || singlePlayerAutomation is not null && hotseatAutomation is null)
+                        if (singlePlayerReplay is not null || singlePlayerAutomation is not null && hotseatAutomation is null && hotseatPersistence is null)
                         { throw new NotSupportedException("Hotseat requires its per-seat script host and does not yet support replay recording."); }
                         if (request.LoadPath is not null || request.ScenarioPath is not null)
                         {
                             return LoadedHotseatGame.Start(request, saveDirectory, presentation, cancellation,
-                            DesktopRuleSelection.Load(request.GameplayPath), ruleHooks, ask);
+                            DesktopRuleSelection.Load(request.GameplayPath), ruleHooks, ask, hotseatPersistence);
                         }
                         return GeneratedHotseatGame.Start(request, saveDirectory, presentation, ask, cancellation,
-                            DesktopRuleSelection.Load(request.GameplayPath) ?? GameplayContent.Builtin, ruleHooks);
+                            DesktopRuleSelection.Load(request.GameplayPath) ?? GameplayContent.Builtin, ruleHooks, hotseatPersistence);
                     }
                     if (singlePlayerReplay is not null)
                     { return singlePlayerReplay.StartSetup(request, saveDirectory, presentation, ask, cancellation, scenarioAutomation is not null, scenarioPersistence); }

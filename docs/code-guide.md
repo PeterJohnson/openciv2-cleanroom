@@ -2857,4 +2857,8 @@ retained command references. `PlayerStepTask.CaptureSuspended` and
 `RestoreSuspended` preserve absent-seat explicit state without a client or Lua
 machine. Authentication and fresh-lease rebinding remain mandatory. Shared
 `HotseatPlayerImageCases` exercise native engine round trips and later return;
-the enclosing desktop hotseat task file/approval flow remains separate work.
+the enclosing OC2DHT02 desktop file uses `IDesktopHotseatPersistence` and
+`IHotseatDesktopContinuation`. `DesktopHotseatTaskPersistence` validates and
+approves archived source before candidate creation, then attaches the task host
+only after private authentication. Task retirement remains owned until drained;
+no callback reenters the engine while the handoff barrier is active.

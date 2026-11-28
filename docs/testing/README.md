@@ -2935,4 +2935,7 @@ archived source and per-seat status, exact current-seat grants, inert absent-sea
 restoration, repeated engine/task round trips, private pending/accepted authored
 replies, later paused-seat return and one-time receipt consumption. Malformed
 images and source/schema/seat/cursor/history mismatches reject. This validates
-the task/engine join, not the still-pending desktop hotseat task-file flow.
+the task/engine join. `run_hotseat_scripts_desktop.py --steps` additionally
+cold-loads both paused seats after deleting source/content, cancels script
+approval and checks wrong-password privacy. Add `--dialog` for cold restoration
+of a paused private authored choice, later effects and completed-state reload.

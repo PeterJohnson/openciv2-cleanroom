@@ -7,8 +7,7 @@ world, private interaction, accepted reply, deadline, controller lease or event
 subscription. Complete native scenario desktop images compose these bytes through
 the [desktop task owner](desktop-scenario-checkpoint-format.md#joint-player-and-scenario-tasks-oc2dsk02).
 Ordinary desktop images compose it through OC2DSP01. Hotseat step-task rebinding
-and the inert OC2HPT01 multi-seat archive are supported; complete desktop hotseat
-task files remain separate work.
+and the OC2HPT01 multi-seat archive compose into desktop OC2DHT02 files.
 Existing coroutine player tasks retain their separate in-process behavior.
 
 The trusted host selects `ScriptProfile.PlayerSteps` and a nonzero unsigned
@@ -93,7 +92,9 @@ evaluated, its interpreter and uncommitted observation/reply scratch are discard
 its last committed phase/data, admitted commands and spent resource budgets remain.
 On return that phase starts a fresh interpreter and reads current authorized state.
 No command is issued until a complete validated transition is accepted atomically.
-Explicit pause remains in effect across suspension and rebinding.
+Explicit pause remains in effect across suspension and rebinding. Pausing also
+discards any unfinished pure interpreter, so every pause is a save boundary;
+spent resume budgets and committed data remain unchanged.
 
 Rebinding requires a fresh exclusive automation lease (submission cursor zero)
 for the exact original runtime/session/participant/observer/access scope, with a
@@ -131,7 +132,7 @@ restoration cannot revive a terminal task. This is not itself a desktop file.
 `HotseatPlayerCheckpointCodec` joins an inert source archive and up to eight
 per-seat task records to an independently encoded `NativeHotseatOwnerState`.
 It does not execute source, approve scripts, authenticate a participant or create
-player capabilities. Full desktop file packaging and installation remain separate.
+player capabilities. Full desktop file packaging and installation use OC2DHT02.
 
 The image uses eight ASCII magic bytes `OC2HPT01`, the fields below, then SHA-256
 over the preceding bytes. Integers are little-endian; strings are strict UTF-8

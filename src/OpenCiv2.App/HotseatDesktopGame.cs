@@ -21,6 +21,7 @@ public sealed class HotseatDesktopGame : IDesktopGame
     private bool primaryNativeSave;
     private Func<HotseatGame, SessionPanel, IHotseatDesktopAutomation>? automationFactory;
     private IHotseatDesktopAutomation? automation;
+    private IHotseatDesktopContinuation? continuation;
     private SinglePlayerView? view;
     private MapPoint concealedCursor;
     private SinglePlayerDesktopState? restoredView;
@@ -37,7 +38,9 @@ public sealed class HotseatDesktopGame : IDesktopGame
     public bool CanSave => primaryNativeSave ? CanSaveNative : !stopped && !concealed && Game.CanSave;
     public bool CanCaptureNative => !stopped && !concealed && !suspendedTimer
         && automation?.HasLiveTasks != true && Game.CanCaptureNativeOwner;
-    public bool CanSaveNative => nativeSave is not null && CanCaptureNative;
+    public bool CanSaveNative => nativeSave is not null && (continuation?.CanSave ?? CanCaptureNative);
+    public bool CanCaptureNativeWithPlayers(OwnedList<ClientIdentity> players) => !stopped && !concealed && !suspendedTimer
+        && Game.CanCaptureNativeOwnerWithPlayers(players);
     public string? NativeSavePath { get; private set; }
     public GameRuleIdentity RuleIdentity => Game.RuleIdentity;
     public string ModeName => "Hotseat";
@@ -152,7 +155,14 @@ public sealed class HotseatDesktopGame : IDesktopGame
         ObjectDisposedException.ThrowIf(disposed, this);
         if (!CanCaptureNative)
         { throw new InvalidOperationException("Native hotseat capture requires authenticated settled input"); }
-        var engine = Game.CaptureNativeOwner();
+        return CaptureNative(OwnedList<ClientIdentity>.Empty);
+    }
+    public HotseatDesktopState CaptureNative(OwnedList<ClientIdentity> players)
+    {
+        ObjectDisposedException.ThrowIf(disposed, this);
+        if (!CanCaptureNativeWithPlayers(players))
+        { throw new InvalidOperationException("Native hotseat task capture requires authenticated input"); }
+        var engine = Game.CaptureNativeOwner(players);
         var captured = presentation.Capture();
         ulong now = SeamApp.Clock.Milliseconds;
         int remaining = timerDeadline > now ? (int)Math.Min(500UL, timerDeadline - now) : 0;
@@ -172,18 +182,29 @@ public sealed class HotseatDesktopGame : IDesktopGame
         if (primary)
         { SavePath = path; }
     }
-    public CoreSaveStatus SaveNative() => CanSaveNative ? nativeSave!(CaptureNative())
+    public void SetContinuation(IHotseatDesktopContinuation value)
+    {
+        ObjectDisposedException.ThrowIf(disposed, this);
+        ArgumentNullException.ThrowIfNull(value);
+        if (installed || continuation is not null || nativeSave is null)
+        { throw new InvalidOperationException("Configure native saving and its task continuation before installation"); }
+        continuation = value;
+        primaryNativeSave = true;
+        SavePath = NativeSavePath!;
+    }
+    public CoreSaveStatus SaveNative() => CanSaveNative ? continuation?.Save() ?? nativeSave!(CaptureNative())
         : throw new InvalidOperationException("Native hotseat saving requires authenticated settled input");
 
     public static HotseatDesktopGame RestoreNative(HotseatDesktopState saved, LoadedSinglePlayerServices services,
-        SinglePlayerDesktopPresentation presentation, string path, Func<HotseatGame, CoreSaveStatus> save, Action release)
+        SinglePlayerDesktopPresentation presentation, string path, Func<HotseatGame, CoreSaveStatus> save, Action release,
+        OwnedList<ClientIdentity>? authorizedPlayers = null)
     {
         ArgumentNullException.ThrowIfNull(saved);
         TurnTimer.Validate(saved.Timer);
         if (saved.View.Cursor != saved.Engine.View.Cursor || saved.View.SelectedCity?.Slot != saved.Engine.View.SelectedCity)
         { throw new ArgumentException("Desktop view does not match the captured engine input"); }
         var owner = Start((effects, present) => HotseatGame.RestoreNativeOwner(saved.Engine,
-            new(services with { Present = present }, effects), SeamApp.Clock), services.Present, presentation, path, save, release)!;
+            new(services with { Present = present }, effects), SeamApp.Clock, authorizedPlayers: authorizedPlayers), services.Present, presentation, path, save, release)!;
         owner.restoredView = saved.View;
         owner.restoredTimer = saved.Timer;
         owner.concealedCursor = saved.View.Cursor;
@@ -302,7 +323,7 @@ public sealed class HotseatDesktopGame : IDesktopGame
         finally
         {
             try
-            { Game.Dispose(); }
+            { try { continuation?.Dispose(); } finally { Game.Dispose(); } }
             finally { timer.Dispose(); if (view is not null) { Conceal(); } }
         }
     }
@@ -337,7 +358,7 @@ public sealed class HotseatDesktopGame : IDesktopGame
     {
         if (fallback is not null || automation is not null || installed)
         { throw new InvalidOperationException("Attach hotseat automation once through its own host factory"); }
-        automation = automationFactory?.Invoke(Game, panel);
+        automation = continuation?.Attach(Game, panel) ?? automationFactory?.Invoke(Game, panel);
         automation?.BindPlayer();
         return automation;
     }

@@ -1,24 +1,29 @@
 using System.Security.Cryptography;
 using OpenCiv2.App;
+using OpenCiv2.Base;
 using OpenCiv2.Contracts;
 using OpenCiv2.IO;
 using OpenCiv2.Platform.Native;
 using OpenCiv2.Session;
 
-internal sealed record DesktopHotseatSave(HotseatDesktopState State, ClassicGameplayResources Resources, bool PrepareScenarioText);
+internal sealed record DesktopHotseatSave(HotseatDesktopState State, ClassicGameplayResources Resources, bool PrepareScenarioText)
+{
+    internal OwnedList<byte> Tasks { get; init; } = OwnedList<byte>.Empty;
+}
 
-/// <summary>OC2DHT01 settled desktop hotseat continuation. Decode never starts a game.</summary>
+/// <summary>OC2DHT01 game-only and OC2DHT02 task-bearing hotseat continuation. Decode never starts a game.</summary>
 internal static class DesktopHotseatSaveCodec
 {
-    internal const int MaximumBytes = NativeHotseatOwnerStateCodec.MaximumBytes + ClassicGameplayResourcesCodec.MaximumBytes + 128;
-    internal static bool Recognizes(ReadOnlySpan<byte> bytes) => bytes.StartsWith("OC2DHT01"u8);
+    internal const int MaximumTaskBytes = 1024 * 1024;
+    internal const int MaximumBytes = NativeHotseatOwnerStateCodec.MaximumBytes + ClassicGameplayResourcesCodec.MaximumBytes + MaximumTaskBytes + 132;
+    internal static bool Recognizes(ReadOnlySpan<byte> bytes) => bytes.StartsWith("OC2DHT01"u8) || bytes.StartsWith("OC2DHT02"u8);
     internal static byte[] Encode(DesktopHotseatSave saved)
     {
-        Validate(saved.State);
+        Validate(saved.State, saved.Tasks);
         byte[] engine = NativeHotseatOwnerStateCodec.Encode(saved.State.Engine);
         byte[] resources = ClassicGameplayResourcesCodec.Encode(saved.Resources);
         var output = new ByteWriter();
-        output.Append("OC2DHT01"u8);
+        output.Append(saved.Tasks.Count == 0 ? "OC2DHT01"u8 : "OC2DHT02"u8);
         output.I32(engine.Length);
         output.Append(engine);
         output.I32(resources.Length);
@@ -49,6 +54,8 @@ internal static class DesktopHotseatSaveCodec
         Flag(timer.Registered);
         Flag(timer.CallbackPending);
         output.I32(timer.RemainingMilliseconds);
+        if (saved.Tasks.Count != 0)
+        { output.I32(saved.Tasks.Count); output.Append(saved.Tasks.ToArray()); }
         output.Append(SHA256.HashData(output.ToArray()));
         return output.ToArray();
         void Flag(bool value) => output.U8(value ? (byte)1 : (byte)0);
@@ -75,11 +82,14 @@ internal static class DesktopHotseatSaveCodec
             UnitTarget? unit = Flag(ref input) ? new(new(input.U16()), new(input.U32())) : null;
             bool open = Flag(ref input), dirty = Flag(ref input);
             var timer = new TurnTimerState(input.I32(), input.U32(), input.U32(), Flag(ref input), Flag(ref input), Flag(ref input), input.I32());
+            var tasks = bytes.StartsWith("OC2DHT02"u8) ? new OwnedList<byte>(Blob(ref input, MaximumTaskBytes).ToArray()) : OwnedList<byte>.Empty;
+            if (bytes.StartsWith("OC2DHT02"u8) && tasks.Count == 0)
+            { throw new InvalidDataException("Task-bearing hotseat save has no task archive"); }
             if (!input.Remaining.IsEmpty)
             { throw new InvalidDataException("Trailing desktop hotseat bytes"); }
             var state = new HotseatDesktopState(engine, new(cursor, selected, pending, drop, ship, suppress, unit, open, dirty), timer);
-            Validate(state);
-            return new(state, resources, prepare);
+            Validate(state, tasks);
+            return new(state, resources, prepare) { Tasks = tasks };
         }
         catch (DecodeException error) { throw new InvalidDataException("Truncated desktop hotseat save", error); }
         catch (ArgumentException error) { throw new InvalidDataException("Invalid desktop hotseat state", error); }
@@ -94,10 +104,12 @@ internal static class DesktopHotseatSaveCodec
     private static bool Flag(ref ByteReader input) => input.U8() switch
     { 0 => false, 1 => true, _ => throw new InvalidDataException("Invalid desktop hotseat flag") };
     private static CityTarget? City(ref ByteReader input) => Flag(ref input) ? new(new(input.U16()), new(input.U32())) : null;
-    private static void Validate(HotseatDesktopState state)
+    private static void Validate(HotseatDesktopState state, OwnedList<byte> tasks)
     {
         TurnTimer.Validate(state.Timer);
-        if (state.Engine.PlayerAuthorizations.Count != 0 || state.Engine.PendingPlayerCommand is not null)
+        if (tasks.Count > MaximumTaskBytes)
+        { throw new InvalidDataException("Hotseat task archive exceeds its budget"); }
+        if (tasks.Count == 0 && (state.Engine.PlayerAuthorizations.Count != 0 || state.Engine.PendingPlayerCommand is not null))
         { throw new InvalidDataException("Hotseat player tasks require a complete task save profile"); }
         if (state.View.Cursor != state.Engine.View.Cursor || state.View.SelectedCity?.Slot != state.Engine.View.SelectedCity)
         { throw new InvalidDataException("Desktop hotseat view does not match its engine"); }

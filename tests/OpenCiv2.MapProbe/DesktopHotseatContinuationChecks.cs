@@ -35,7 +35,7 @@ internal static class DesktopHotseatContinuationChecks
         try
         {
             var presentation = new SinglePlayerDesktopPresentation();
-            using var owner = DesktopHotseatPersistence.Load(path, storage, presentation, null, null, CancellationToken.None);
+            using var owner = DesktopHotseatPersistence.Load(path, storage, presentation, null, null, CancellationToken.None) ?? throw new Exception("Expected native hotseat candidate");
             using var painter = new MapPainter(atlas, fonts);
             var view = new SinglePlayerView(owner, presentation, painter, pinnedFonts: false, cancelLoad: () => { });
             var window = new Window { Width = 1200, Height = 850, Content = view };
