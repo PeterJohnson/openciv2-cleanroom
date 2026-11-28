@@ -31,8 +31,8 @@ public sealed partial class SessionRuntime
     internal IScenarioClient BindScenario(string scenarioId, string scriptSha256, uint apiVersion, ScenarioGrant grant)
     {
         state.RequireActive();
-        if (state.Advancing || state.Pending || state.Replay is not null || state.SingleReplay is not null)
-        { throw new InvalidOperationException("Activate scenario authority between commands at an unrecorded owner boundary"); }
+        if (state.Advancing || state.Pending || state.Replay is not null || state.SingleReplay is { NativeScenario: false })
+        { throw new InvalidOperationException("Activate scenario authority between commands at a supported owner boundary"); }
         if (!state.World.Globals.Status.HasScenario || state.World.Globals.Multiplayer != GameMode.SinglePlayer)
         { throw new NotSupportedException("Scenario authority currently requires a local single-player scenario"); }
         ArgumentNullException.ThrowIfNull(grant);
@@ -145,6 +145,18 @@ public sealed partial class SessionRuntime
         public CommandUpdate Submit(CommandRequest request)
         {
             var (state, lease) = Checked();
+            var view = state.SingleReplay?.CaptureView();
+            try
+            {
+                var result = SubmitCore(state, lease, request);
+                state.SingleReplay?.Record(new SinglePlayerReplayInput.ScenarioSubmit(lease.Identity.Controller,
+                    request, result.Correlation.Command, result.Status, result.Code), view);
+                return result;
+            }
+            catch { state.SingleReplay?.Invalidate(); throw; }
+        }
+        private CommandUpdate SubmitCore(RuntimeState state, ScenarioLease lease, CommandRequest request)
+        {
             var id = Correlation(state);
             lease.SubmissionCursor = id.Command.Value;
             if (!lease.Grant.Operations.Contains(request.Name))
@@ -183,6 +195,17 @@ public sealed partial class SessionRuntime
         public InputReceipt Cancel(CommandId command)
         {
             var (state, lease) = Checked();
+            var view = state.SingleReplay?.CaptureView();
+            try
+            {
+                var result = CancelCore(state, lease, command);
+                state.SingleReplay?.Record(new SinglePlayerReplayInput.ScenarioCancel(lease.Identity.Controller, command, result), view);
+                return result;
+            }
+            catch { state.SingleReplay?.Invalidate(); throw; }
+        }
+        private static InputReceipt CancelCore(RuntimeState state, ScenarioLease lease, CommandId command)
+        {
             if (!state.Commands.TryGetValue(command.Value, out var record) || !ReferenceEquals(record.Scenario, lease) || record.Update.Status.Terminal())
             { return new(false, "command_not_available"); }
             if (record.Update.Interaction is { Spec.Cancellable: false })

@@ -343,7 +343,7 @@ public sealed partial class SessionRuntime : IDisposable
         CheckAlive();
         var replayView = state.SingleReplay?.CaptureView();
         if (state.ScenarioLeases.Remove(controller.Value, out var scenario))
-        { RevokeScenario(state, scenario); return; }
+        { RevokeScenario(state, scenario); state.SingleReplay?.Record(new SinglePlayerReplayInput.ScenarioRevoke(controller), replayView); return; }
         if (state.Leases.Remove(controller.Value, out var lease))
         {
             lease.Active = false;

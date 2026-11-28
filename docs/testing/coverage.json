@@ -8146,6 +8146,35 @@
         "S02.native-owner-state-admission",
         "S02.native-owner-state-decisions"
       ]
+    },
+    {
+      "id": "native-scenario-replay",
+      "status": "partial",
+      "contract": "M5 recorded scenario operations without producer Lua; S02 scenario authority and private decisions; replay-format.md OC2NRP01 and version 6",
+      "publicSurface": "SinglePlayerGame.BeginNativeReplayRecording; NativeScenarioReplayRecording; NativeScenarioReplay.Run; NativeScenarioReplayCodec; scenario replay inputs and boundary audit",
+      "review": "Initial owned engine checkpoint, explicit initial and later authority approval, declared activation, submitted commands/rejections, cancellation/revocation, accepted reply queues and deadlines. Full and compact journals replay world/RNG, private decisions and actual Lua success/failure prefixes without rerunning the producer. Bounded codecs reject malformed grants and mixed profiles; failed candidates dispose and journal overflow leaves gameplay running. Desktop resource capture, recording controls, task presentation and hotseat remain open.",
+      "sources": [
+        "docs/replay-format.md",
+        "src/OpenCiv2.Contracts/SinglePlayerReplay.cs",
+        "src/OpenCiv2.Formats/SinglePlayerReplayCodec.Scenario.cs",
+        "src/OpenCiv2.Formats/SinglePlayerReplayCodec.cs",
+        "src/OpenCiv2.Session/NativeScenarioReplay.cs",
+        "src/OpenCiv2.Session/NativeScenarioReplayCodec.cs",
+        "src/OpenCiv2.Session/ReplayAudit.Scenario.cs",
+        "src/OpenCiv2.Session/SinglePlayerReplay.cs",
+        "src/OpenCiv2.Session/SinglePlayerReplayRecorder.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.AutomationCases/ScenarioReplayCases.cs",
+        "tests/OpenCiv2.FoundationCases/NativeScenarioReplayCases.cs",
+        "tests/OpenCiv2.FoundationCases/NativeScenarioReplayCodecCases.cs"
+      ],
+      "sharedGroups": [
+        "S02.native-replay-codec-admission",
+        "S02.native-replay-commands",
+        "S02.native-replay-declared-admission",
+        "S02.native-replay-pending-timeout"
+      ]
     }
   ]
 }

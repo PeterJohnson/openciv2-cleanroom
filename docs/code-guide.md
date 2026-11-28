@@ -2343,3 +2343,15 @@ against fully decoded rule definitions, then verifies the stored fingerprints;
 `RestoreNativeScenarioOwner` supplies the archived source declarations and compiler.
 The [desktop image contract](content/desktop-scenario-checkpoint-format.md) records
 the admitted boundary and the remaining classic-content dependency.
+
+`Session/NativeScenarioReplay` starts a bounded journal at a supported owned engine
+checkpoint. `NativeScenarioReplayCodec` wraps that checkpoint and a version 6 input
+tape in OC2NRP01; `SinglePlayerReplayCodec.Scenario` owns scenario input encoding.
+The runner verifies owner/environment identity and explicit initial and subsequent
+authority approval before replaying on a staged owner. Declared task activation uses
+the normal package admission path, but never starts its producer interpreter.
+`ReplayAudit.Scenario` hashes authority, activation and accepted-input queues beside
+the existing RNG/command audit. Recording disposal detaches only its journal;
+failed replay disposes the candidate. Pending final decisions are supported, but
+the result has no inferred Lua checkpoint. Desktop resource capture and controls
+remain separate work; the ordinary desktop replay guard remains enabled.

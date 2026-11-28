@@ -101,10 +101,13 @@ approves the saved tasks and stages engine, task and view state before replacing
 the installed game; no accepted prefix is rerun.
 
 Coroutine task sets still reject checkpoint capture, even when finished. Automatic
-scripted saves, pending event stacks and scenario replay remain open. A capsule
+scripted saves and unsupported nested event stacks remain open. Engine replay now
+records operations and private decisions from an owned checkpoint without running
+producer Lua; see [the replay profile](../replay-format.md). Desktop replay controls
+and external-resource capture remain open. A capsule
 written without enabling scripts reloads without execution. Explicit classic
 export remains a recovery operation, not a complete task continuation.
 
 The activation choice describes the selected catalog's persistence support. Full
-M5 still requires scenario event/replay, complete native content, hotseat and
-editor integration.
+M5 still requires the remaining scenario event and desktop replay joins, complete
+native content, hotseat and editor integration.

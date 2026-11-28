@@ -17,6 +17,13 @@ public abstract record SinglePlayerReplayInput
         public bool RuleContinuation { get; init; }
     }
     public sealed record Stop : SinglePlayerReplayInput;
+    public sealed record ScenarioBind(ControllerId Controller, string ScriptSha256, uint ApiVersion, ScenarioGrant Grant) : SinglePlayerReplayInput
+    { public string? TaskId { get; init; } }
+    public sealed record ScenarioSubmit(ControllerId Controller, CommandRequest Request, CommandId Id,
+        CommandStatus Status, string Code) : SinglePlayerReplayInput;
+    public sealed record ScenarioCancel(ControllerId Controller, CommandId Id, InputReceipt Receipt) : SinglePlayerReplayInput;
+    public sealed record ScenarioRevoke(ControllerId Controller) : SinglePlayerReplayInput;
+
     /// <summary>Consecutive owner advances with one pre-input view. The digest chains every
     /// original advance receipt and execution boundary, including intermediate results.</summary>
     public sealed record AdvanceRun(int Count, string AuditSha256) : SinglePlayerReplayInput;
@@ -26,7 +33,11 @@ public abstract record SinglePlayerReplayInput
 /// must be reconstructed by the owner from the initialization manifest bound by the tape.</summary>
 public sealed record SinglePlayerReplayBoundary(ulong Session, byte Observer, ulong Revision,
     ulong NextCommand, ulong NextInteraction, ulong NextController, string GameplaySha256,
-    string PresentationSha256, string CommandsSha256, bool Ready, bool NeedsInput, bool Stopped, long CompletedRounds);
+    string PresentationSha256, string CommandsSha256, bool Ready, bool NeedsInput, bool Stopped, long CompletedRounds)
+{
+    /// <summary>Version 6 native scenario authority/queue audit. Null for ordinary replay profiles.</summary>
+    public string? ScenarioSha256 { get; init; }
+}
 /// <summary>Host view read by single-player presentation callbacks before an input runs.
 /// Selection is a retained target, not permission to reveal or mutate that city.</summary>
 public sealed record SinglePlayerReplayView(MapPoint Cursor, CityTarget? SelectedCity);

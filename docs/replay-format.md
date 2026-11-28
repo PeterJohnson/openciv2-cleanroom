@@ -1,4 +1,4 @@
-# Full-session replay files, versions 1–5
+# Full-session replay files, versions 1–6
 
 `SinglePlayerReplayCodec` stores one generated/loaded owner's input journal and
 an initialization manifest. This is a native project format, separate from the
@@ -9,7 +9,9 @@ The digest detects damage; it does not authenticate the author or authorize play
 The desktop-generated/1 capsule below supplies initialization capture, isolated
 reconstruction and launcher integration for generated presets. The desktop-loaded/1
 profile below covers ordinary single-player saves. The replacement sequence below
-contains accepted owners from these profiles; full scenario capture remains open. The generic codec does not establish that a manifest
+contains accepted owners from these profiles. The native scenario owner profile
+below adds engine-checkpoint initialization and scenario authority/inputs; desktop
+scenario recording controls and task-status presentation remain open. The generic codec does not establish that a manifest
 is complete. A replay owner must support the exact profile, verify its engine and selected input identities,
 reconstruct initialization with the declared parameters, and compare the initial
 execution audit before applying any recorded input. Unknown profiles cannot be
@@ -30,7 +32,7 @@ i32 count followed by its ordered elements. Negative lengths/counts are invalid.
 The envelope consists of:
 
 1. Eight ASCII bytes `OC2REPLY`.
-2. u32 version, 1, 2, 3, 4 or 5.
+2. u32 version, 1, 2, 3, 4, 5 or 6.
 3. i32 manifest byte length, followed by the manifest bytes.
 4. Tape bytes.
 5. SHA-256 of all preceding bytes, including magic, version and manifest length.
@@ -400,3 +402,94 @@ failure or aggregate limit invalidates export without canceling accepted gamepla
 Accumulated capsules are released on recording failure. Successful export requires
 all accepted owners to have completed their captures. Scenario resource capture
 and arbitrary external I/O failure timelines remain unsupported.
+
+
+## Version 6 scenario inputs and authority audit
+
+Version 6 preserves the version 5 tape structure and requires effective rule
+identity. Each execution boundary appends a required 32-byte scenario audit to
+its existing 148 bytes. All boundaries in one tape use the same profile; ordinary
+recordings continue emitting their previous version. A scenario advance-run link
+uses `OC2ADV06` and its full 180-byte boundary; ordinary `OC2ADV03` links are unchanged.
+The normal optional pre-input view and Save continuation Boolean are present in
+version 6 as in version 5.
+
+Four input tags extend the existing table. They do not impersonate a player role:
+
+| Tag | Input | Ordered payload |
+| --- | --- | --- |
+| 6 | Scenario bind | controller id, script hash, u32 API (1), grant, optional(task ID text) |
+| 7 | Scenario submit | controller id, request name text, list(named typed values), assigned command id, i32 command status, code text |
+| 8 | Scenario cancel | controller id, command u64 (including zero for rejected requests), input receipt |
+| 9 | Scenario revoke | controller id |
+
+A grant is i32 read-scope flags (only bits 0–3), a list of operation-name text
+(maximum 64, unique names), and a list of recipients (maximum seven, unique
+participant IDs). Each recipient is a nonzero u64 participant ID and u8
+civilization slot 1–7. Operation/task identities use the existing bounded manifest
+name grammar. Execution still checks the actual descriptor/grant set; syntactic
+file admission grants no capability. Declared task IDs replay through the real
+package activation path, preserving activation-once behavior and saved sources.
+Scenario submissions include rejected attempts and their consumed command IDs and
+submission cursors. Reads, polling and task implementation details are not inputs.
+
+The scenario audit hashes `OC2SCA01` followed by authority and queued-input state.
+Integers use their domain width, list counts are i32, flags are u8, and nullable
+strings use the existing UTF-16 count encoding (`-1` for null):
+
+1. Authority-used flag, then controller-sorted distinct scenario leases from the
+   live lease table and retained commands. Each stores controller u64, scenario ID
+   text, script hash text, API u32, active flag, submission cursor u64, read scope
+   i32, ordered operation texts and ordered `(participant u64, civilization u8)` grants.
+2. Controller-sorted player leases: controller/participant u64, observer u8,
+   kind/access i32 and active flag.
+3. The ordinally sorted activated-task ID list.
+4. The ready queue in execution order: command u64, input kind i32,
+   optional(choice i32), nullable text, optional source actor. The actor stores
+   participant u64, civilization u8, controller u64 (zero when absent), access i32
+   and peer source u64 (zero when absent).
+
+The command audit retains its existing player encoding. A scenario command
+instead encodes the text marker `scenario` and its issuer controller before its
+request/status/effects/private interaction fields. Runtime IDs, wall-clock
+values, frontend update delivery and UI polling are excluded. Recorded timeout
+inputs determine replay timing; an accepted choice remains queued once even if
+its issuer or responding controller is subsequently revoked.
+
+## Native scenario engine replay (`OC2NRP01`)
+
+`BeginNativeReplayRecording` captures a supported OC2OWN01/OC2OWN02 engine owner,
+then records actual player/owner/scenario inputs on the shared runtime lane.
+The initial checkpoint may include a pending or accepted scenario decision.
+Capture may also end at a pending decision. Disposing the journal stops recording
+without disposing, rewinding or advancing the game. Budget exhaustion invalidates
+export while admitted gameplay continues. This journal records engine behavior;
+it does not reconstruct Lua stacks, task-local output/status or a task checkpoint.
+
+The outer envelope is eight ASCII bytes `OC2NRP01`, i32 owner length plus exact
+owner bytes, i32 replay-document length plus exact `OC2REPLY` version 6 bytes,
+then SHA-256 of all preceding bytes. Component lengths use their existing codec
+maxima; the complete limit is their sum plus 48 bytes. Decode checks both component
+formats, their binding and outer integrity without executing a game or script.
+
+The exact initialization profile is `native-scenario-owner/1`. It has one file,
+`native-owner`, whose length/hash cover the owner bytes; one text parameter,
+`services`, whose value is a lowercase SHA-256; and the compiled engine hash.
+The trusted host must bind **all** external text, presentation callbacks and
+initial host state in the services hash and supply the matching environment.
+This engine format does not silently discover external files. Mutable cursor and
+selection inputs use the existing explicit view capture/restoration port.
+
+Before staging any candidate, `NativeScenarioReplay.Run` checks the environment
+identities, bounded tape and the caller's explicit ordered approval of every new
+scenario binding. Initial authority separately uses the owner's existing explicit
+approval list. New declared bindings must still match their archived package.
+Recorded filenames grant no storage access: any Save input requires a separately
+supplied isolated storage provider. Restoration skips F06/S01 and producer Lua;
+pure calculation hooks retain their existing fingerprint/binding requirements.
+Every recorded receipt, audit and intermediate advance-run result must match.
+Failure disposes the isolated candidate. Success detaches the audit recorder and
+returns the replayed owner, including any pending engine interaction.
+
+This is the engine replay profile. Desktop recording/import/export UI, task-status
+presentation, hotseat and browser product activation remain M5 integration work.

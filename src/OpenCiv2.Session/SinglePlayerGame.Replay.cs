@@ -32,21 +32,23 @@ public sealed partial class SinglePlayerGame
 public sealed partial class SessionRuntime
 {
     internal SinglePlayerReplayRecorder BeginSinglePlayerReplay(SinglePlayerGame game, string initialization,
-        string script, IPlatformClock? clock, int maximumFrames, int maximumBytes, Func<SinglePlayerReplayView>? captureView, bool compactAdvances)
+        string script, IPlatformClock? clock, int maximumFrames, int maximumBytes, Func<SinglePlayerReplayView>? captureView, bool compactAdvances, bool nativeScenario = false)
     {
         CheckAlive();
         state.RequireActive();
         if (state.SinglePlayer is null || state.SingleReplay is not null || state.Replay is not null
-            || state.Advancing || state.Commands.Count != 0 || state.Ready.Count != 0
-            || state.NextCommand != 1 || state.NextInteraction != 1
-            || state.NextController != game.Player.Identity.Controller.Value + 1
-            || state.Participants.Count != 1 || state.Leases.Count != 1
-            || state.Leases.Values.Single().Identity != game.Player.Identity)
+            || state.Advancing || (nativeScenario ? !CanCaptureSinglePlayerOwner(game.Player)
+                : state.Commands.Count != 0 || state.Ready.Count != 0 || state.NextCommand != 1 || state.NextInteraction != 1
+                    || state.NextController != game.Player.Identity.Controller.Value + 1
+                    || state.Participants.Count != 1 || state.Leases.Count != 1
+                    || state.Leases.Values.Single().Identity != game.Player.Identity))
         {
-            throw new InvalidOperationException("Replay recording requires a fresh full single-player owner.");
+            throw new InvalidOperationException(nativeScenario
+                ? "Native replay recording requires a supported owner checkpoint without an active journal."
+                : "Replay recording requires a fresh full single-player owner.");
         }
 
-        var recorder = new SinglePlayerReplayRecorder(state, game, initialization, script, maximumFrames, maximumBytes, captureView, compactAdvances);
+        var recorder = new SinglePlayerReplayRecorder(state, game, initialization, script, maximumFrames, maximumBytes, captureView, compactAdvances, nativeScenario);
         state.SingleReplay = recorder;
         if (clock is not null)
         {

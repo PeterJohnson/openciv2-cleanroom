@@ -11,7 +11,7 @@ namespace OpenCiv2.Session;
 
 /// <summary>Canonical execution receipts. Deliberately excludes wall-clock deadline values
 /// and runtime IDs; recreated sessions retain semantic command/controller/target identities.</summary>
-internal static class ReplayAudit
+internal static partial class ReplayAudit
 {
     internal static string Random(RandomContext random)
     {
@@ -82,9 +82,14 @@ internal static class ReplayAudit
         foreach (var (id, record) in state.Commands.OrderBy(p => p.Key))
         {
             Scalar(id);
-            Scalar(record.Actor.Participant.Value);
-            Scalar(record.Actor.Civilization.Value);
-            Text(record.Actor.Controller?.Value.ToString(CultureInfo.InvariantCulture));
+            if (record.PlayerActor is { } actor)
+            {
+                Scalar(actor.Participant.Value);
+                Scalar(actor.Civilization.Value);
+                Text(actor.Controller?.Value.ToString(CultureInfo.InvariantCulture));
+            }
+            else
+            { Text("scenario"); Scalar(record.Scenario!.Identity.Controller.Value); }
             Text(record.Request.Name);
             Values(record.Request.Arguments);
             Text(record.Update.Status.ToString());

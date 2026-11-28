@@ -6,9 +6,9 @@ using OpenCiv2.IO;
 
 namespace OpenCiv2.Formats;
 
-/// <summary>Native full-session replay formats 1–5. Hashes detect damage and bind inputs;
+/// <summary>Native full-session replay formats 1–6. Hashes detect damage and bind inputs;
 /// they do not authenticate a recording or grant access to files, controllers or commands.</summary>
-public static class SinglePlayerReplayCodec
+public static partial class SinglePlayerReplayCodec
 {
     public const int MaximumFrames = 65536;
     public const int MaximumAdvanceSteps = 16 * 1024 * 1024;
@@ -30,20 +30,21 @@ public static class SinglePlayerReplayCodec
             throw new ArgumentException("Replay initialization identity does not match.");
         }
 
+        bool scenarios = document.Tape.Initial.ScenarioSha256 is not null;
         bool runs = document.Tape.Frames.Any(frame => frame.Input is SinglePlayerReplayInput.AdvanceRun);
         bool rules = document.Tape.RulesSha256 is not null;
         bool continuations = document.Tape.Frames.Any(frame => frame.Input is SinglePlayerReplayInput.Save { RuleContinuation: true });
-        if (continuations && !rules)
+        if ((continuations || scenarios) && !rules)
         {
             throw new ArgumentException("Continuation replay requires effective rule identity");
         }
 
         bool views = rules || runs || document.Tape.Frames.Any(frame => frame.View is not null);
         var tape = new Writer(MaximumTapeBytes);
-        WriteTape(tape, document.Tape, views, continuations);
+        WriteTape(tape, document.Tape, views, continuations || scenarios, scenarios);
         var output = new Writer(MaximumBytes);
         output.Raw(Magic);
-        output.U32(continuations ? 5u : rules ? 4u : runs ? 3u : views ? 2u : 1u);
+        output.U32(scenarios ? 6u : continuations ? 5u : rules ? 4u : runs ? 3u : views ? 2u : 1u);
         output.I32(manifest.Length);
         output.Raw(manifest);
         output.Raw(tape.Bytes());
@@ -74,7 +75,7 @@ public static class SinglePlayerReplayCodec
         var reader = new Reader(payload);
         bool magic = reader.Raw(8).SequenceEqual(Magic);
         uint version = reader.U32();
-        if (!magic || version is not (1 or 2 or 3 or 4 or 5))
+        if (!magic || version is not (1 or 2 or 3 or 4 or 5 or 6))
         {
             throw new ArgumentException("Unsupported full-session replay format.");
         }
@@ -95,7 +96,7 @@ public static class SinglePlayerReplayCodec
             throw new ArgumentException("Replay tape exceeds limit.");
         }
 
-        var tape = ReadTape(ref reader, version >= 2, version >= 3, version >= 4, version >= 5);
+        var tape = ReadTape(ref reader, version >= 2, version >= 3, version >= 4, version >= 5, version >= 6);
         reader.End();
         if (tape.InitializationSha256 != Convert.ToHexStringLower(SHA256.HashData(manifest)))
         {
@@ -182,13 +183,13 @@ public static class SinglePlayerReplayCodec
         return new(profile, engine, new(files), new(parameters));
     }
 
-    private static void WriteTape(Writer writer, SinglePlayerReplayTape tape, bool views, bool continuations)
+    private static void WriteTape(Writer writer, SinglePlayerReplayTape tape, bool views, bool continuations, bool scenarios)
     {
         writer.Hash(tape.InitializationSha256);
         writer.Hash(tape.ScriptSha256);
         if (tape.RulesSha256 is { } rules)
         { writer.Hash(rules); }
-        WriteBoundary(writer, tape.Initial);
+        WriteBoundary(writer, tape.Initial, scenarios);
         writer.Count(tape.Frames.Count, MaximumFrames);
         var budget = new FrameBudget();
         foreach (var frame in tape.Frames)
@@ -251,20 +252,22 @@ public static class SinglePlayerReplayCodec
                     writer.Hash(run.AuditSha256);
                     break;
                 default:
-                    throw new ArgumentException("Unknown replay input.");
+                    if (!scenarios || !WriteScenarioInput(writer, frame.Input))
+                    { throw new ArgumentException("Unknown replay input."); }
+                    break;
             }
-            WriteBoundary(writer, frame.After);
+            WriteBoundary(writer, frame.After, scenarios);
         }
     }
 
-    private static SinglePlayerReplayTape ReadTape(ref Reader reader, bool views, bool runs, bool rules, bool continuations)
+    private static SinglePlayerReplayTape ReadTape(ref Reader reader, bool views, bool runs, bool rules, bool continuations, bool scenarios)
     {
         string initialization = reader.Hash(), script = reader.Hash();
         string? ruleIdentity = rules ? reader.Hash() : null;
-        var initial = ReadBoundary(ref reader);
+        var initial = ReadBoundary(ref reader, scenarios);
         int count = reader.Count(MaximumFrames);
-        // Each frame contains at least its one-byte discriminant and 148-byte boundary.
-        if (count > reader.Remaining / (views ? 150 : 149))
+        // A frame includes its discriminant, boundary and optional-view presence byte.
+        if (count > reader.Remaining / (scenarios ? 182 : views ? 150 : 149))
         {
             throw new ArgumentException("Truncated replay frames.");
         }
@@ -275,7 +278,8 @@ public static class SinglePlayerReplayCodec
         {
             var view = views ? ReadView(ref reader) : null;
             SinglePlayerReplayInput input;
-            switch (reader.U8())
+            byte tag = reader.U8();
+            switch (tag)
             {
                 case 0:
                     ControllerId? controller = reader.Bool() ? new(reader.Id()) : null;
@@ -308,10 +312,11 @@ public static class SinglePlayerReplayCodec
                     input = new SinglePlayerReplayInput.AdvanceRun(reader.I32(), reader.Hash());
                     break;
                 default:
-                    throw new ArgumentException("Unknown replay input.");
+                    input = scenarios ? ReadScenarioInput(ref reader, tag) : throw new ArgumentException("Unknown replay input.");
+                    break;
             }
             budget.Spend(input);
-            frames[i] = new(input, ReadBoundary(ref reader)) { View = view };
+            frames[i] = new(input, ReadBoundary(ref reader, scenarios)) { View = view };
         }
         return new(initialization, script, initial, new(frames)) { RulesSha256 = ruleIdentity };
     }
@@ -322,11 +327,11 @@ public static class SinglePlayerReplayCodec
         LocalReplayStep.Advance step, SinglePlayerReplayBoundary after)
     {
         var writer = new Writer(MaximumTapeBytes);
-        writer.Raw("OC2ADV03"u8);
+        writer.Raw(after.ScenarioSha256 is null ? "OC2ADV03"u8 : "OC2ADV06"u8);
         writer.Hash(previous ?? new string('0', 64));
         WriteView(writer, view);
         WriteStep(writer, step);
-        WriteBoundary(writer, after);
+        WriteBoundary(writer, after, after.ScenarioSha256 is not null);
         return Convert.ToHexStringLower(SHA256.HashData(writer.Bytes()));
     }
 
@@ -360,7 +365,7 @@ public static class SinglePlayerReplayCodec
         return new(cursor, city);
     }
 
-    private static void WriteBoundary(Writer w, SinglePlayerReplayBoundary b)
+    private static void WriteBoundary(Writer w, SinglePlayerReplayBoundary b, bool scenarios)
     {
         w.Id(b.Session);
         w.U8(b.Observer);
@@ -380,9 +385,13 @@ public static class SinglePlayerReplayCodec
         }
 
         w.U64((ulong)b.CompletedRounds);
+        if (scenarios)
+        { w.Hash(b.ScenarioSha256 ?? throw new ArgumentException("Missing scenario replay audit")); }
+        else if (b.ScenarioSha256 is not null)
+        { throw new ArgumentException("Mixed replay profiles"); }
     }
 
-    private static SinglePlayerReplayBoundary ReadBoundary(ref Reader r)
+    private static SinglePlayerReplayBoundary ReadBoundary(ref Reader r, bool scenarios)
     {
         ulong session = r.Id();
         byte observer = r.U8();
@@ -397,7 +406,8 @@ public static class SinglePlayerReplayCodec
         }
 
         return new(session, observer, revision, command, interaction, controller, gameplay, presentation, commands,
-            ready, needsInput, stopped, (long)rounds);
+            ready, needsInput, stopped, (long)rounds)
+        { ScenarioSha256 = scenarios ? r.Hash() : null };
     }
 
     private static void WriteStep(Writer w, LocalReplayStep step)
@@ -563,7 +573,7 @@ public static class SinglePlayerReplayCodec
         private long advances;
         public void Spend(SinglePlayerReplayInput input)
         {
-            long bytes = 1024;
+            long bytes = 1024 + ScenarioInputCost(input);
             void Text(string value)
             {
                 if (value is null || value.Length > MaximumText)

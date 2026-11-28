@@ -12,7 +12,7 @@ import write_identity as identity
 ROOT = identity.ROOT
 LIBRARIES = identity.LIBRARIES | {'OpenCiv2.Automation', 'OpenCiv2.AutomationCases'}
 HOSTS = {'OpenCiv2.AutomationProbe', 'OpenCiv2.AutomationBrowser'}
-CASES = ['scenario-step-flow', 'scenario-step-admission', 'scenario-step-lifetime', 'declared-task-image-flow', 'declared-task-image-scheduling', 'declared-task-image-admission', 'scenario-package', 'scenario-flow', 'scenario-lifetime', 'scenario-authority', 'scenario-budgets', 'command-equivalence', 'observer-and-descriptor', 'instruction-budget', 'lua-csharp-runtime',
+CASES = ['scenario-step-flow', 'scenario-step-admission', 'scenario-step-lifetime', 'declared-task-image-flow', 'declared-task-image-scheduling', 'declared-task-image-admission', 'scenario-package', 'scenario-replay', 'scenario-flow', 'scenario-lifetime', 'scenario-authority', 'scenario-budgets', 'command-equivalence', 'observer-and-descriptor', 'instruction-budget', 'lua-csharp-runtime',
          'host-output-command-budgets', 'script-errors', 'cancel-before-and-after-effects', 'disposal-and-gc',
          'revoked-authority', 'task-command-ownership', 'stale-target', 'sandbox-and-limits', 'error-preserves-effects',
          'city-production-policy-replay', 'text-replies', 'observation-pages', 'observation-page-bounds', 'observation-reports',

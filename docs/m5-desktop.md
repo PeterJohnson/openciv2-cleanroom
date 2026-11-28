@@ -25,7 +25,7 @@ an isolated passing test do not close an integrated gate.
 | Hotseat | N04 roster/password/setup, one world, correct humans/participants/actor/resume transitions, per-seat views, save/resume and two concealed handoffs | No complete desktop hotseat owner; reject outgoing queued input/replies before revealing incoming information |
 | Automation handoff | Conceal console/output/completion/observation caches; detach outgoing subscriptions and suspend/resume tasks under restored authority | Player runtime exists; integrate seat revocation and current-target checks |
 | Durable task continuation | Versioned sidecars/checkpoints, script hashes, cursors, accepted-command reconciliation, typed scenario data and pending private choices; no persisted VM stacks | Ordinary rule capsules/replay exist; durable player/scenario task state and explicit incomplete-scenario recovery remain |
-| Replay and editor authority | Replay task operations and choices without executing producer Lua; retain scenario authority across handoff and explicitly separate editor capabilities | Existing player command replay is a foundation; scenario operations/decisions and editor grants remain |
+| Replay and editor authority | Replay task operations and choices without executing producer Lua; retain scenario authority across handoff and explicitly separate editor capabilities | Owned native engine replay now records scenario authority, operations and private decisions without producer Lua; desktop resource/UI integration, handoff and editor grants remain |
 | M5-R01 | Scenario package/editor rule selection, exact resources/fingerprints/grants, explicit enabling and safe missing/changed-resource rejection | Carry M4a bindings plus the whole-calculation extension into actual scenario packages/owners |
 | M5-R02 | Scenario facts/restrictions at existing terrain/building sites, actual editor/player/direct/queued/AI callers and safe explanations | Preserve classic scenario gates; integrate declared persistent inputs and changed-owner/deleted-target tests |
 | M5-R03 | Scenario changes to technology/persistent inputs reach city/unit operands and calculations with correct arithmetic/failure prefixes and save/replay | Ordinary calculation baseline is committed; scenario input binding and owning operations remain |
@@ -940,3 +940,35 @@ prompt identity/treasury prefix, once-only completion and fresh-process step-tas
 resume. The restored-event screenshot was reviewed. Reports and receipts use
 `build/test-results/m5-native-event-`. These are authored implementation regression
 checks, not independent original-game captures or whole-M5 qualification.
+
+## Native scenario engine replay
+
+OC2NRP01 binds an exact initial engine owner image to a version 6 command journal.
+The journal retains separately issued scenario authority, declared task activation,
+submitted commands and rejections, cancellation, revocation and private decisions.
+Its boundary audit includes grants, activation cursors and accepted-input queues.
+The host must approve initial and subsequent grants and supply the matching engine
+and external-service identity. Replay stages an isolated owner and executes recorded
+inputs without starting a producer Lua task. Failed candidates are disposed.
+
+Recording begins at a supported owner checkpoint and can end with a pending
+decision. Both full and compact advancement journals are supported. Disposing the
+recorder detaches recording without stopping the owner; overflow rejects incomplete
+capture while gameplay continues. This engine profile does not infer task stacks,
+checkpoints or task presentation from command history. Desktop recording controls
+and external text/media capture remain open, as do broader M5 requirements. Browser
+product work remains deferred; shared Lua browser runs are maintenance checks.
+
+Four shared groups cover owner/world/RNG equality, private decisions, retained
+effects, command and authority lifecycle, environment approval, codec corruption
+and limits, and previous replay format compatibility. A shared real-Lua case
+replays successful and failed branches after hidden reads and accepted effects.
+Validation reports for this boundary use `build/test-results/m5-scenario-replay-`.
+
+Validation: root and Automation formatting/verification pass. Root, Automation and
+Desktop.Automation Release builds report zero warnings/errors. Native regression
+passes 2,261 tests with the two existing platform skips; all 2,224 foundation
+groups pass with 1,146 verified compiled inputs and 270 coverage families. All 47
+native/browser Lua cases and their production outcomes match; isolated worker
+replies, resource limits and framing pass. No desktop replay UI is claimed by
+these authored engine checks, and no original-game comparison was performed.

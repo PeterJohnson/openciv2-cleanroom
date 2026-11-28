@@ -6,8 +6,8 @@ using OpenCiv2.Formats.Content;
 
 namespace OpenCiv2.Session;
 
-/// <summary>Bounded, owner-only input journal for one generated/loaded game. Exhaustion
-/// invalidates export while ordinary play continues. Capture requires a settled live owner.</summary>
+/// <summary>Bounded, owner-only input journal. Exhaustion invalidates export while play
+/// continues. Ordinary capture requires a settled owner; the native profile also admits pending decisions.</summary>
 public sealed class SinglePlayerReplayRecorder
 {
     private readonly RuntimeState state;
@@ -22,11 +22,12 @@ public sealed class SinglePlayerReplayRecorder
     private int advances;
     private readonly Func<SinglePlayerReplayView>? captureView;
     public SinglePlayerReplayBoundary Initial { get; }
+    internal bool NativeScenario { get; }
     internal int Count => frames.Count;
     internal SinglePlayerReplayFrame Last => frames[^1];
 
     internal SinglePlayerReplayRecorder(RuntimeState state, SinglePlayerGame game, string initialization, string script,
-        int maximumFrames, int maximumBytes, Func<SinglePlayerReplayView>? captureView, bool compactAdvances)
+        int maximumFrames, int maximumBytes, Func<SinglePlayerReplayView>? captureView, bool compactAdvances, bool nativeScenario = false)
     {
         static bool Hash(string value) => value is { Length: 64 } && value.All(c => c is >= '0' and <= '9' or >= 'a' and <= 'f');
         if (!Hash(initialization) || !Hash(script) || maximumFrames is < 1 or > 65536 || maximumBytes is < 1024 or > 67108864)
@@ -34,6 +35,7 @@ public sealed class SinglePlayerReplayRecorder
             throw new ArgumentException("Invalid full-session replay identity or bounds.");
         }
 
+        NativeScenario = nativeScenario;
         this.captureView = captureView;
         this.compactAdvances = compactAdvances;
         this.state = state;
@@ -52,9 +54,9 @@ public sealed class SinglePlayerReplayRecorder
             throw new InvalidOperationException("Full-session replay recording is invalid or exceeded its limits: " + failure);
         }
 
-        if (game.Busy || Boundary() != (frames.Count == 0 ? Initial : Last.After))
+        if ((!NativeScenario && game.Busy) || Boundary() != (frames.Count == 0 ? Initial : Last.After))
         {
-            throw new InvalidOperationException("Replay capture requires a settled, unchanged execution boundary.");
+            throw new InvalidOperationException("Replay capture requires an unchanged execution boundary supported by its profile.");
         }
 
         return new(initialization, script, Initial, new(frames))
@@ -107,7 +109,7 @@ public sealed class SinglePlayerReplayRecorder
                 }
                 input = run;
             }
-            long bytes = 1024;
+            long bytes = 1024 + SinglePlayerReplayCodec.ScenarioInputCost(input);
             void Text(string value)
             {
                 if (value is null || value.Length > 65536)
@@ -169,5 +171,6 @@ public sealed class SinglePlayerReplayRecorder
     private SinglePlayerReplayBoundary Boundary() => new(state.Session.Value, game.Player.Identity.Observer.Value,
         state.Revision, state.NextCommand, state.NextInteraction, state.NextController,
         ReplayAudit.Random(state.Gameplay!), ReplayAudit.Random(state.Presentation!), ReplayAudit.Commands(state),
-        game.Ready, game.NeedsInput, game.Stopped, game.CompletedRounds);
+        game.Ready, game.NeedsInput, game.Stopped, game.CompletedRounds)
+    { ScenarioSha256 = NativeScenario ? ReplayAudit.Scenario(state, game.ActivatedScenarioScripts) : null };
 }

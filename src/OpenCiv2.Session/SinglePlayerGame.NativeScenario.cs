@@ -59,20 +59,25 @@ public sealed partial class SinglePlayerGame
         var identity = Player.Identity;
         var recipients = new OwnedList<ScenarioRecipient>(script.RecipientCivilizations.Contains(identity.Observer)
             ? [new(identity.Participant, identity.Observer)] : []);
-        var client = BindScenario(script.File.Receipt.Sha256, script.ApiVersion, new(script.Read, script.Operations, recipients));
-        activatedScenarioScripts.Add(taskId);
-        return client;
+        return BindScenarioCore(script.File.Receipt.Sha256, script.ApiVersion, new(script.Read, script.Operations, recipients), taskId);
     }
 
     /// <summary>Explicit host-issued scenario authority for this selected package. Durable scenario
     /// task state is not yet encoded: activating this profile disables continuation saves/autosaves.</summary>
     public IScenarioClient BindScenario(string scriptSha256, uint apiVersion, ScenarioGrant grant)
+        => BindScenarioCore(scriptSha256, apiVersion, grant, null);
+    private IScenarioClient BindScenarioCore(string scriptSha256, uint apiVersion, ScenarioGrant grant, string? taskId)
     {
         CheckAlive();
         if (nativeScenario is null || !Ready)
         { throw new InvalidOperationException("Scenario authority requires a ready native scenario owner"); }
+        var view = runtime.SinglePlayerRecorder?.CaptureView();
         var client = runtime.BindScenario(nativeScenario.Profile.Id, scriptSha256, apiVersion, grant);
         ownerWorkStarted = true;
+        if (taskId is not null)
+        { activatedScenarioScripts.Add(taskId); }
+        runtime.SinglePlayerRecorder?.Record(new SinglePlayerReplayInput.ScenarioBind(client.Identity.Controller, scriptSha256, apiVersion, grant)
+        { TaskId = taskId }, view);
         return client;
     }
     public void Revoke(ScenarioIdentity identity)

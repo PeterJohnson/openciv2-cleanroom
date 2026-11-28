@@ -2372,3 +2372,16 @@ restores it after removing the original package mounts, checks its identity and
 prior treasury effect, then compares resumed completion with the uninterrupted
 owner. This covers the OC2DSK01/OC2TASK1/OC2OWN02 join with completed declared
 steps; other nested mechanics and coroutine checkpoints remain unsupported.
+
+`S02.native-replay-*` exercises OC2NRP01 initial owner images and version 6 scenario
+input journals. Full and compact replay compare world bytes and both RNG states,
+authority admission, declared activation, private replies, timeout/cancellation,
+revocation, retirement and actual player turns. Pending and already accepted
+decisions can be initial or final boundaries. Codec cases check all new inputs,
+UTF-16 preservation, malformed grants/limits and unchanged version 5 saves.
+Candidate failure disposes the staged game; journal overflow leaves live commands
+working while rejecting incomplete capture. The optional shared Lua `scenario-replay`
+case records a real hidden-state read, treasury effect and private branch, then
+replays both success and failure-after-effects without executing producer Lua.
+These are engine regression checks; desktop recording controls, resource capture
+and hotseat remain outside this profile's qualification.

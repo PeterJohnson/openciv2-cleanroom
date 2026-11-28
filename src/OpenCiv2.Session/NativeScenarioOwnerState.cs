@@ -61,7 +61,7 @@ public sealed record NativeScenarioOwnerRestoration(SinglePlayerGame Game, Owned
 
 public sealed partial class SinglePlayerGame
 {
-    public bool CanCaptureNativeScenarioOwner => nativeScenario is not null && Ready && runtime.CanCaptureSinglePlayerOwner(Player);
+    public bool CanCaptureNativeScenarioOwner => nativeScenario is not null && Ready && runtime.SinglePlayerRecorder is null && runtime.CanCaptureSinglePlayerOwner(Player);
     /// <summary>Capture the complete local owner at human input or a suspended turn-entry event
     /// without advancing commands or consuming an accepted reply. The caller separately checkpoints every scenario task
     /// and supplies external presentation state. Other player bindings must first be detached.</summary>

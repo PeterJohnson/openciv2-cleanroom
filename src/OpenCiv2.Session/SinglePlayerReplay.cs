@@ -17,8 +17,14 @@ public static class SinglePlayerReplay
 {
     public static void Run(SinglePlayerReplayTape tape, SinglePlayerGame game, string initializationSha256,
         Func<string, IFileStorage> saveStorage, SinglePlayerReplayViewHost? viewHost = null)
+        => RunCore(tape, game, initializationSha256, saveStorage, viewHost, null);
+
+    internal static void RunCore(SinglePlayerReplayTape tape, SinglePlayerGame game, string initializationSha256,
+        Func<string, IFileStorage> saveStorage, SinglePlayerReplayViewHost? viewHost, OwnedList<IScenarioClient>? initialScenarios)
     {
         ArgumentNullException.ThrowIfNull(tape);
+        if ((tape.Initial.ScenarioSha256 is not null) != (initialScenarios is not null))
+        { throw new InvalidDataException("Replay profile does not match its owner"); }
         ArgumentNullException.ThrowIfNull(game);
         ArgumentNullException.ThrowIfNull(saveStorage);
         if (tape.Frames.Count > 65536)
@@ -52,9 +58,12 @@ public static class SinglePlayerReplay
             ArgumentNullException.ThrowIfNull(viewHost.Restore);
         }
 
-        var observed = game.BeginReplayRecording(initializationSha256, tape.ScriptSha256,
-            new ManualPlatformClock(DateTimeOffset.UnixEpoch), captureView: hasView ? viewHost!.Capture : null,
-            compactAdvances: runs.Length != 0);
+        var observed = initialScenarios is null
+            ? game.BeginReplayRecording(initializationSha256, tape.ScriptSha256,
+                new ManualPlatformClock(DateTimeOffset.UnixEpoch), captureView: hasView ? viewHost!.Capture : null,
+                compactAdvances: runs.Length != 0)
+            : game.BeginNativeReplayJournal(initializationSha256, tape.ScriptSha256,
+                hasView ? viewHost!.Capture : null, runs.Length != 0);
         if (observed.Initial != tape.Initial)
         {
             throw new InvalidDataException("Replay initial execution boundary does not match.");
@@ -63,6 +72,9 @@ public static class SinglePlayerReplay
         var clients = new Dictionary<ControllerId, IPlayerClient> { [game.Player.Identity.Controller] = game.Player };
         IPlayerClient Client(ControllerId? id) => id is { } controller && clients.TryGetValue(controller, out var client)
             ? client : throw new InvalidDataException("Replay controller is unavailable.");
+        var scenarios = (initialScenarios ?? OwnedList<IScenarioClient>.Empty).ToDictionary(s => s.Identity.Controller);
+        IScenarioClient Scenario(ControllerId id) => scenarios.GetValueOrDefault(id)
+            ?? throw new InvalidDataException("Replay scenario controller is unavailable");
         for (int i = 0; i < tape.Frames.Count; ++i)
         {
             var expected = tape.Frames[i];
@@ -92,6 +104,22 @@ public static class SinglePlayerReplay
                         foreach (var bound in clients.Values)
                         { bound.Updates(); }
                     }
+                    break;
+                case SinglePlayerReplayInput.ScenarioBind bind:
+                    var scenario = bind.TaskId is { } task ? game.BindDeclaredScenarioScript(task)
+                        : game.BindScenario(bind.ScriptSha256, bind.ApiVersion, bind.Grant);
+                    if (scenario.Identity.Controller != bind.Controller || !scenarios.TryAdd(bind.Controller, scenario))
+                    { throw new InvalidDataException("Replay scenario binding diverged"); }
+                    break;
+                case SinglePlayerReplayInput.ScenarioSubmit submit:
+                    Scenario(submit.Controller).Submit(submit.Request);
+                    break;
+                case SinglePlayerReplayInput.ScenarioCancel cancel:
+                    Scenario(cancel.Controller).Cancel(cancel.Id);
+                    break;
+                case SinglePlayerReplayInput.ScenarioRevoke revoke:
+                    game.Revoke(Scenario(revoke.Controller).Identity);
+                    scenarios.Remove(revoke.Controller);
                     break;
                 case SinglePlayerReplayInput.Bind bind:
                     var client = game.Bind(bind.Kind);
@@ -165,6 +193,6 @@ public static class SinglePlayerReplay
                 bound.Updates();
             }
         }
-        _ = observed.Capture(); // No pending operation, overflow or unrecorded trailing mutation.
+        _ = observed.Capture(); // Enforce profile capture guards, overflow and trailing mutation checks.
     }
 }
