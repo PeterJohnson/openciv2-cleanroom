@@ -17,6 +17,10 @@ public sealed class HotseatSession : LocalGameplaySession
     private readonly HotseatRoundHost rounds;
     private int? admittedCivilization;
     private bool advanceRequested = true;
+    private Func<SinglePlayerGameplay, IContinuation>? initialize;
+    private readonly IPreferenceWriter preferences;
+    private readonly Action? initialized;
+    public override bool Initialized => initialize is null;
     internal bool PasswordChangeActive { get; set; }
     protected override bool HasInputBoundary => !advanceRequested && rounds.NeedsInput && runtime.World.PlayerPhaseActive;
     public override bool Stopped => disposed || failed || rounds.Stopped;
@@ -29,16 +33,23 @@ public sealed class HotseatSession : LocalGameplaySession
         Func<Func<OperationContext>, SinglePlayerSessionPresentation> present,
         Func<SinglePlayerRoundEffects, HotseatRoundEffects> hotseatEffects,
         Func<int, ParticipantId> recipient, IPreferenceWriter preferences, RateDecisionPreferences rateChoices,
-        HallOfFame hall, string call, byte? incomingSavedActor = null)
+        HallOfFame hall, string call, byte? incomingSavedActor = null,
+        Func<SinglePlayerGameplay, IContinuation>? initialize = null, Action? initialized = null)
         : base(RequireMode(runtime, GameMode.Hotseat), random, content, inputs, ransomText, present,
             recipient, preferences, rateChoices, hall, call)
     {
+        this.initialize = initialize;
+        this.preferences = preferences;
+        this.initialized = initialized;
         var effects = hotseatEffects(presentation.Rounds);
         RegisterTurnCommand(Advance, false);
         RegisterTurnCommand(EndTurn, true);
         RegisterDepartureCommand(Quit, false, hall, recipient, call);
         RegisterDepartureCommand(Retire, true, hall, recipient, call);
-        BeginSession(random, presentationRandom);
+        runtime.BeginClientSession(random, presentationRandom);
+        runtime.World.TurnLoopActive = true;
+        if (initialize is null)
+        { BeginSession(); }
         rounds = new(runtime, Global, Gameplay, Civilization, Units, random, content.Starts, inputs, hall,
             call + "/round", effects with
             {
@@ -55,15 +66,13 @@ public sealed class HotseatSession : LocalGameplaySession
         runtime.AttachLocalGameplay(this);
     }
 
-    // N01 §13, after setup's final rule installation and before N04 or any player binding.
+    // N01 §13, after setup/load completion and before N04's normal turn binding.
     // Sharing explored tiles does not reveal occupants, city sizes or remembered improvements.
-    private void BeginSession(GameplayRandom random, PresentationRandom presentationRandom)
+    private void BeginSession()
     {
         var world = runtime.World;
         DoubleMovement.Apply(world.Globals.Multiplayer, world.Multiplayer.Saved.DoubleMovement,
-            runtime.Process.Rules, static _ => { }); // The first player snapshot uses the completed rule table.
-        runtime.BeginClientSession(random, presentationRandom);
-        world.TurnLoopActive = true;
+            runtime.Process.Rules, static _ => { }); // Normal turn input uses the completed rule table.
         if (world.Multiplayer.ResumeCiv == 0 && world.Globals.Turn == 0
             && (world.Multiplayer.Saved.ShowHumanStarts != 0 || world.Globals.Difficulty == Difficulty.Chieftain))
         {
@@ -104,6 +113,11 @@ public sealed class HotseatSession : LocalGameplaySession
         ObjectDisposedException.ThrowIf(disposed, this);
         if (failed)
         { throw new InvalidOperationException("A failed hotseat session cannot continue"); }
+        if (initialize is { } load)
+        {
+            return runtime.SubmitHotseatLoad(rounds, noticeRecipient, () => new Scoped(this,
+                _ => null, _ => new Initialization(this, load(Gameplay)), false));
+        }
         // N03 expiry clears movement without applying the End Turn unit-order effects.
         // Consume the retained input boundary after any admitted command finishes.
         var result = rounds.SubmitSegment(noticeRecipient, inputHandled || !runtime.World.PlayerPhaseActive);
@@ -159,6 +173,41 @@ public sealed class HotseatSession : LocalGameplaySession
     public override void RequestStop()
     { ObjectDisposedException.ThrowIf(disposed, this); if (!failed) { rounds.RequestStop(); } }
     protected override void DisposeRounds() => rounds.Dispose();
+
+    private sealed class Initialization(HotseatSession owner, IContinuation child) : IContinuation
+    {
+        private bool completed;
+        public OperationStep Resume(OperationContext context, OperationInput input)
+        {
+            var result = input.Kind is OperationInputKind.Cancel or OperationInputKind.Timeout
+                ? new OperationStep(CommandStatus.Cancelled, Code: "load_cancelled") : child.Resume(context, input);
+            if (!result.Status.Terminal())
+            { return result; }
+            if (result.Status == CommandStatus.Completed && context.World.Globals.Multiplayer != GameMode.Hotseat)
+            { result = new(CommandStatus.Failed, Code: "hotseat_load_mode"); }
+            if (result.Status == CommandStatus.Completed)
+            {
+                _ = owner.preferences.Write(PreferenceFiles.Capture(context.Process));
+                owner.BeginSession();
+                owner.initialized?.Invoke();
+                owner.initialize = null;
+            }
+            else
+            { owner.failed = true; }
+            completed = true;
+            context.Publish();
+            return result with
+            {
+                Result = new([
+                new("input_required", new CommandValue.Boolean(false)),
+                new("handoff_required", new CommandValue.Boolean(false)),
+                new("round_complete", new CommandValue.Boolean(false)),
+                new("session_stopped", new CommandValue.Boolean(owner.failed))])
+            };
+        }
+        public void Dispose()
+        { if (!completed) { owner.failed = true; } child.Dispose(); }
+    }
 
     private sealed class RoundStep(HotseatSession owner, IContinuation child) : IContinuation
     {

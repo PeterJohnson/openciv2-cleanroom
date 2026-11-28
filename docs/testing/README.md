@@ -2633,3 +2633,12 @@ publication, retained edits after notice dismissal, stale prompts and gameplay
 admission during a pending change. Its real hotseat owner writes a HOT save whose
 decoded password is checked through F06. This is an implementation round trip,
 not original-game interoperability evidence.
+
+`HotseatLoadCases` runs actual HOT read/completion and N04 resume through
+`HotseatGame.LoadClassic`. It checks an unchanged saved turn/treasury, per-seat
+view restoration, N01 doubled movement and final rule identity, protected private
+load messages, retained money effects and invalid-unit cleanup, ordinary-save
+mode conversion, post-load mode rejection, malformed input, throwing presentation
+and cancellation before/after an accepted reply. A separate installed owner stays
+usable. These authored integration cases do not qualify desktop HOT loading or
+original-game file interchange.

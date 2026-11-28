@@ -2613,3 +2613,14 @@ timer on entry and resumes it on normal completion, including cancellation and
 old-password mismatch. `HotseatGate` masks inputs, disables undo and clears input
 on reply, prompt replacement and visual detachment. Network/e-mail Ensure Password
 and native persistence of a pending change remain separate work.
+
+`HotseatGame.LoadClassic` reuses F06 local content ports through
+`LoadedHotseatServices`. Generated and loaded games share gameplay composition;
+the loaded session first queues a private `host.hotseat-load` continuation, using
+the same host authority and recipient filtering as round work. F06 load events
+and invalid-unit cleanup finish before N01 session-start effects, preference
+publication, final rule identity and `Ready`. A private decision authenticates its
+recipient before binding; it cannot admit gameplay or saving. N04 then resumes
+the saved civilization through the normal handoff. Failed host work closes the
+candidate promptly without closing the previous owner. This session API does not
+yet provide the desktop saved-hotseat entry adapter or native continuation.

@@ -1778,3 +1778,34 @@ All fourteen graphical checks pass, including protected handoff, password
 clearing, real timer expiry and a fresh single-player replacement. The masked
 entry screenshot and observation checks retain no entered password text.
 No Lua interpreter or task-runtime code changed; browser delivery remains deferred.
+
+## Classic hotseat load owner
+
+`HotseatGame.LoadClassic` reads a separate candidate using the F06 local content
+ports. Its first host-owned continuation completes scenario-loaded events and
+unit cleanup through authenticated private decisions. Only then does it check the
+live hotseat mode, save preferences and apply N01's session-start effects. Final
+rule identity and autosave configuration reflect those effects. N04 subsequently
+resumes the saved civilization through the usual concealed handoff, without
+repeating its already completed upkeep.
+
+New and loaded games share gameplay composition. The load command is absent from
+player descriptors, and private load access admits neither gameplay nor saving.
+Failures close the candidate while retaining the previous owner. Five shared
+groups cover HOT resume/re-save, saved views, doubled movement, protected load
+messages, accepted event effects, actual invalid-unit deletion, ordinary-save
+conversion, post-load mode rejection, malformed input, throwing presentation and
+cancellation before/after a reply.
+
+This boundary is the session-level loader. Desktop HOT entry, new-scenario hotseat
+selection, native custom rules/tasks/checkpoint continuation, zero-human or
+barbarian-observer files and independent original-game interoperability remain
+open. Browser delivery remains deferred. Validation receipts use
+`m5-hotseat-load-` under `build/test-results/`.
+Root and Desktop.Automation formatting verification and Release builds pass
+without warnings or errors. All 2,324 foundation groups and 2,366 native tests
+pass, with two existing skips; the foundation identity verifies 1,189 compiled
+inputs. Coverage accounts for every shared group across 288 families. The existing
+fourteen-check desktop new-world/password/timer regression also passes after
+sharing gameplay composition; it does not exercise graphical HOT loading.
+No Lua interpreter or task-runtime code changed.

@@ -8682,6 +8682,29 @@
         "N01.password-change-branches",
         "N04.owner-password-change"
       ]
+    },
+    {
+      "id": "hotseat-classic-load-owner",
+      "status": "partial",
+      "contract": "N04 \u00a72 saved-game entry; N01 \u00a713 session start; F06 accepted-file completion and mode adaptation; S02 private load events",
+      "publicSurface": "HotseatGame.LoadClassic; LoadedHotseatServices; HotseatSession deferred initialization; host.hotseat-load",
+      "review": "An isolated classic candidate uses the actual F06 reader and retained events/unit cleanup before N01 start effects and N04 rounds. Private load decisions use existing password gates and scoped clients; no player owns the host load command. Readiness, final mode checks, preference saving, refreshed rule identity, saved-civilization resume and HOT output are tested with original-owner isolation, malformed input, throwing presentation, cancellation and accepted replies. Scope requires at least one ordinary human participant and builtin classic rule identity. Desktop saved-game entry, scenario-new-game setup, native custom-rule/task/checkpoint continuation, zero-human/barbarian-observer saves and original-game interoperability remain open.",
+      "sources": [
+        "src/OpenCiv2.Session/HotseatGame.Load.cs",
+        "src/OpenCiv2.Session/HotseatGame.cs",
+        "src/OpenCiv2.Session/HotseatRoundCommands.cs",
+        "src/OpenCiv2.Session/HotseatSession.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.FoundationCases/HotseatLoadCases.cs"
+      ],
+      "sharedGroups": [
+        "N04.loaded-cancellation",
+        "N04.loaded-failures",
+        "N04.loaded-mode-adaptation",
+        "N04.loaded-private-events",
+        "N04.loaded-resume"
+      ]
     }
   ]
 }

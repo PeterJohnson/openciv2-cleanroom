@@ -31,10 +31,10 @@ public sealed record GeneratedHotseatServices(HotseatWorldEntryServices Setup, G
 public sealed record HotseatPrivateAccess(CivilizationSlot Civilization, string Leader,
     bool PasswordRequired, bool IncorrectPassword = false);
 
-/// <summary>Trusted local owner of generated/premade hotseat play. Pumping, private decision access,
+/// <summary>Trusted local owner of generated, premade and loaded hotseat play. Pumping, private decision access,
 /// normal handoffs and controller lifetime share one serialized lane. Controllers receive only Player;
 /// none of these host methods or mutable setup services belongs in the script command API.</summary>
-public sealed class HotseatGame : IDisposable
+public sealed partial class HotseatGame : IDisposable
 {
     private readonly SessionRuntime runtime;
     private readonly HotseatSession session;
@@ -52,10 +52,10 @@ public sealed class HotseatGame : IDisposable
     public IPlayerClient? Player { get; private set; }
     public HotseatPrivateAccess? PendingAccess { get; private set; }
     public HotseatRoundHandoff? PendingHandoff { get { CheckAlive(); return closed ? null : session.PendingHandoff; } }
-    public GameRuleIdentity RuleIdentity { get; }
+    public GameRuleIdentity RuleIdentity { get; private set; }
     public OwnedList<StartingNotice> StartingNotices { get; }
     public string Failure { get; private set; } = "";
-    public bool Ready { get { CheckAlive(); return true; } }
+    public bool Ready { get { CheckAlive(); return !closed && session.Initialized; } }
     public bool Busy { get { CheckAlive(); return !closed && (passwordChange is not null || round is not null || runtime.HasPendingCommands || PendingHandoff is not null || PendingAccess is not null); } }
     public bool Stopped { get { CheckAlive(); return closed || session.Stopped; } }
     public bool NeedsInput { get { CheckAlive(); return !closed && passwordChange is null && Player is not null && !temporaryAccess && PendingAccess is null && !session.RoundRequested && session.NeedsInput; } }
@@ -135,7 +135,6 @@ public sealed class HotseatGame : IDisposable
         var process = new ProcessContext { OrdinaryPreferences = preferences.Ordinary, MultiplayerPreferences = preferences.Multiplayer };
         PreferenceFiles.ReplaceImported(process, preferences.ImportedOrdinary);
         var runtime = new SessionRuntime(process, identity);
-        HotseatSession? session = null;
         bool installed = false;
         try
         {
@@ -161,13 +160,40 @@ public sealed class HotseatGame : IDisposable
             { throw new InvalidOperationException("New hotseat play requires at least two ordinary human civilizations"); }
             var content = services.LoadGameplay(runtime, files.Starts) with { Values = services.Values, Starts = files.Starts };
             files.ScenarioDirectory = services.Autosave.Directory;
+            var owner = Compose(runtime, files, random, new(seeds.PresentationContent, call), content,
+                new(services.Movement, services.Ransom, services.Present, services.Handoff,
+                    services.Setup.Parameters.Preferences, services.Hall, services.Autosave, services.Bundle), notices, call);
+            installed = true;
+            return owner;
+        }
+        finally
+        {
+            if (!installed)
+            {
+                runtime.Dispose();
+            }
+        }
+    }
+
+    private sealed record PlayServices(MovementDispatchInputs Movement, IBarbarianRansomText Ransom,
+        Func<SessionRuntime, Func<OperationContext>, Func<int, ParticipantId>, Func<SinglePlayerGameplay>, SinglePlayerSessionPresentation> Present,
+        HotseatGameEffects Handoff, IPreferenceWriter Preferences, HallOfFame Hall, LocalAutosaveTarget Autosave, GameplayBundle Bundle);
+
+    private static HotseatGame Compose(SessionRuntime runtime, ClassicFileState files, GameplayRandom random,
+        PresentationRandom presentationRandom, SinglePlayerGameplayContent content, PlayServices services,
+        OwnedList<StartingNotice> notices, string call, Func<SinglePlayerGameplay, IContinuation>? initialize = null)
+    {
+        HotseatSession? session = null;
+        try
+        {
+            var humans = runtime.World.Globals.HumanPlayers;
             var seats = new Dictionary<int, ParticipantId>();
             ParticipantId Recipient(int civilization) => seats.TryGetValue(civilization, out var seat)
                 ? seat : throw new InvalidOperationException("No hotseat participant owns this recipient");
             HotseatGame? owner = null;
             LocalAutosaveTarget? autosave = null;
             Func<HumanMovementView>? view = null;
-            session = new(runtime, random, new(seeds.PresentationContent, call), content, services.Movement, services.Ransom,
+            session = new(runtime, random, presentationRandom, content, services.Movement, services.Ransom,
                 current =>
                 {
                     var presentation = services.Present(runtime, current, Recipient,
@@ -187,24 +213,20 @@ public sealed class HotseatGame : IDisposable
                     };
                 }, common => new(common, () => owner!.ConcealTurn(), result => owner!.ApplyTurn(result),
                     services.Handoff.StartHumanTimer, services.Handoff.StopHumanTimer, services.Handoff.ResetTurnPrompt),
-                Recipient, services.Setup.Parameters.Preferences, new(), services.Hall, call + "/play");
+                Recipient, services.Preferences, new(), services.Hall, call + "/play", initialize: initialize, initialized: () =>
+                {
+                    var installed = GameRuleIdentityContent.Create(services.Bundle, runtime.Process.Rules.Definitions);
+                    owner!.RuleIdentity = installed;
+                    autosave = SinglePlayerRules.Autosave(services.Bundle, installed, services.Autosave);
+                });
             for (int civ = 1; civ < EntityLimits.Civilizations; ++civ)
             { if (humans.Contains(civ)) { seats.Add(civ, runtime.AddParticipant(new((byte)civ))); } }
-            var ruleIdentity = GameRuleIdentityContent.Create(services.Bundle, process.Rules.Definitions);
+            var ruleIdentity = GameRuleIdentityContent.Create(services.Bundle, runtime.Process.Rules.Definitions);
             autosave = SinglePlayerRules.Autosave(services.Bundle, ruleIdentity, services.Autosave);
             owner = new(runtime, session, files, seats, services.Handoff, view!, ruleIdentity, notices);
-            installed = true;
             return owner;
         }
-        finally
-        {
-            if (!installed)
-            {
-                try
-                { runtime.Dispose(); }
-                finally { session?.Dispose(); }
-            }
-        }
+        catch { session?.Dispose(); throw; }
     }
 
     private void CheckAlive() => ObjectDisposedException.ThrowIf(disposed, this);
@@ -322,14 +344,14 @@ public sealed class HotseatGame : IDisposable
                     Access(waiting.Interaction.Recipient, waiting.Interaction.Id, false);
                     return true;
                 }
-                return runtime.AdvanceOne();
+                return AdvanceRuntime();
             }
             if (temporaryAccess)
             {
                 // An accepted reply withdraws the prompt before its retained operation runs.
                 // Apply that input before revoking its source or attempting a return handoff.
                 if (runtime.HasPendingCommands)
-                { return runtime.AdvanceOne(); }
+                { return AdvanceRuntime(); }
                 Conceal();
                 temporaryAccess = false;
                 if (normalSeat is { } restore)
@@ -353,7 +375,7 @@ public sealed class HotseatGame : IDisposable
                 return true;
             }
             if (runtime.HasPendingCommands)
-            { return runtime.AdvanceOne(); }
+            { return AdvanceRuntime(); }
             if (!session.Stopped && (session.RoundRequested || !session.NeedsInput))
             {
                 int local = runtime.World.Multiplayer.LocalHuman;
@@ -365,6 +387,14 @@ public sealed class HotseatGame : IDisposable
         }
         catch { FailClosed("hotseat_owner_failed"); throw; }
         finally { advancing = false; }
+    }
+
+    private bool AdvanceRuntime()
+    {
+        bool changed = runtime.AdvanceOne();
+        if (round is { } command && session.RoundResult(command) is { Status: CommandStatus.Failed or CommandStatus.Cancelled } result)
+        { FailClosed(result.Code); }
+        return changed;
     }
 
     public IPlayerClient Bind(ControllerKind kind)
