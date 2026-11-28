@@ -85,6 +85,7 @@ internal static class Program
             (game, panel) => new DesktopScript(game, panel, source, Path.GetFileName(path)), recorder,
             (game, panel) => new DesktopScript(game, panel, source, Path.GetFileName(path)), fullRecorder, ruleHooks,
             (game, panel) => new DesktopScenarioScripts(game, panel), new DesktopScenarioPersistence(),
+            (game, panel) => new DesktopHotseatScripts(game, panel, source, Path.GetFileName(path)),
             typeof(Program).Assembly, typeof(ScriptTask).Assembly);
         if (result == 0 && recordPath is not null)
         {

@@ -1799,6 +1799,7 @@ public static partial class FoundationSuite
         ("N04.loaded-resume", HotseatLoadedResume),
         ("N04.rule-autosave-resume", HotseatRuleAutosaveResume),
         ("N04.rule-continuation-admission", HotseatRuleContinuationAdmission),
+        ("N04.owner-participant-lifetime", HotseatOwnerParticipantLifetime),
         ("N04.loaded-private-events", HotseatLoadedPrivateEvents),
         ("N04.loaded-failures", HotseatLoadedFailures),
         ("N04.loaded-mode-adaptation", HotseatLoadedModeAdaptation),

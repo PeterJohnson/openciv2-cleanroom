@@ -26,7 +26,8 @@ public static class DesktopHost
         Func<SinglePlayerGame, SessionPanel, IDesktopAutomation>? singlePlayerAutomation = null,
         DesktopReplayRecording? singlePlayerReplay = null, IRuleHookCompiler? ruleHooks = null,
         Func<SinglePlayerGame, SessionPanel, IDesktopAutomation>? scenarioAutomation = null,
-        IDesktopScenarioPersistence? scenarioPersistence = null, params Assembly[] optionalAssemblies)
+        IDesktopScenarioPersistence? scenarioPersistence = null,
+        Func<HotseatGame, SessionPanel, IHotseatDesktopAutomation>? hotseatAutomation = null, params Assembly[] optionalAssemblies)
     {
         try
         {
@@ -258,12 +259,13 @@ public static class DesktopHost
                     : (game, panel) => game.ScenarioScriptsEnabled
                         ? scenarioAutomation?.Invoke(game, panel) ?? throw new InvalidOperationException("Scenario interpreter unavailable")
                         : singlePlayerAutomation?.Invoke(game, panel));
+                SeamApp.ConfigureHotseatAutomation(hotseatAutomation);
                 SeamApp.ConfigureNewGames((request, presentation, ask, cancellation) => Task.Run<IDesktopGame?>(() =>
                 {
                     if (request.Hotseat)
                     {
-                        if (singlePlayerReplay is not null || singlePlayerAutomation is not null)
-                        { throw new NotSupportedException("Start hotseat without a single-player script or replay recording."); }
+                        if (singlePlayerReplay is not null || singlePlayerAutomation is not null && hotseatAutomation is null)
+                        { throw new NotSupportedException("Hotseat requires its per-seat script host and does not yet support replay recording."); }
                         if (request.LoadPath is not null || request.ScenarioPath is not null)
                         {
                             return LoadedHotseatGame.Start(request, saveDirectory, presentation, cancellation,

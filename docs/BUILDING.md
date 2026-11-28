@@ -88,7 +88,7 @@ also accept an explicit **Rules bundle**; custom games use full native files for
 manual saves. Their rotating autosaves are rule-bound `.oc2save` files that still
 need the classic content folder and a fresh seed when loading. The captured rule
 sources supply the behavior selection even if its original directory is gone.
-Custom-rule hotseat scenarios, per-player scripts and native replay remain unfinished. The original-game interoperability of emitted HOT files is a separate
+Custom-rule hotseat scenarios, durable per-player scripts and native replay remain unfinished. The original-game interoperability of emitted HOT files is a separate
 qualification gate.
 
 Choose a classic content folder and seed. The wizard runs F05's actual size,
@@ -781,6 +781,14 @@ Use `--game new` after the script path for the full setup/load screen, or
 Scripts attach to the human participant after loading completes. Start, pause,
 resume and cancel controls sit above the map/dialog area; replacing a game
 stops its task. Without `--game`, the launcher retains the Alder Valley default.
+
+With `--script PATH --game new`, choose **Hotseat** to give each participant an
+independent instance of the selected script. Each player starts their own task;
+handoffs conceal its controls/output and suspend it until that player returns.
+An explicit pause remains paused after return. New/load replacement stops every
+old task. Classic saves do not contain task state, and full native saving is
+disabled until every running or paused task has finished or been cancelled.
+Hotseat replay recording and durable task continuation are still pending.
 
 Add `--record TRACE` immediately after the script path to record Alder Valley,
 a `--game generated` preset, or an ordinary `--game loaded --classic-content HOME

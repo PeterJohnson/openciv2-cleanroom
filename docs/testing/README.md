@@ -2817,3 +2817,19 @@ return. Scenario authority cannot enter this player suspension API. Run both
 native and WebAssembly task/resource suites using `run_automation.py` and compare
 their reports. These tests qualify the in-process task boundary, not desktop
 per-seat task controls or durable script continuation.
+
+`run_hotseat_scripts_desktop.py --content ORIGINAL_TEXT_FOLDER --output RECEIPT
+--adapter dotnet DESKTOP_AUTOMATION_DLL` drives the actual optional launcher on
+the isolated native display. Two players independently start a script that ends
+one turn, consumes its retained receipt after returning and then waits. The driver
+checks private output/control removal at every handoff, both returning tasks,
+pause retention, cancellation and the native-save gate while another seat's task
+is suspended. After both tasks stop it saves, starts a new outgoing task and loads
+the native game; old worker processes must exit and the new owner's script must
+remain Ready. The report binds original text inputs, the authored script, compiled
+sources, invoked artifacts and reporting inputs. This is cleanroom desktop
+regression evidence, not durable task persistence or original-game interchange.
+The final case departs while a task is paused and requires that worker to exit
+and native saving to become available to the remaining player. The foundation
+`N04.owner-participant-lifetime` case checks actual departures with both retirement
+policies and the retained-roster versus active-human distinction.

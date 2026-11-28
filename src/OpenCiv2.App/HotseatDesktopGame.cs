@@ -19,6 +19,8 @@ public sealed class HotseatDesktopGame : IDesktopGame
     private readonly TurnTimer timer;
     private Func<HotseatDesktopState, CoreSaveStatus>? nativeSave;
     private bool primaryNativeSave;
+    private Func<HotseatGame, SessionPanel, IHotseatDesktopAutomation>? automationFactory;
+    private IHotseatDesktopAutomation? automation;
     private SinglePlayerView? view;
     private MapPoint concealedCursor;
     private SinglePlayerDesktopState? restoredView;
@@ -33,7 +35,8 @@ public sealed class HotseatDesktopGame : IDesktopGame
     public bool Busy => !stopped && Game.Busy;
     public bool Stopped => stopped;
     public bool CanSave => primaryNativeSave ? CanSaveNative : !stopped && !concealed && Game.CanSave;
-    public bool CanCaptureNative => !stopped && !concealed && !suspendedTimer && Game.CanCaptureNativeOwner;
+    public bool CanCaptureNative => !stopped && !concealed && !suspendedTimer
+        && automation?.HasLiveTasks != true && Game.CanCaptureNativeOwner;
     public bool CanSaveNative => nativeSave is not null && CanCaptureNative;
     public string? NativeSavePath { get; private set; }
     public GameRuleIdentity RuleIdentity => Game.RuleIdentity;
@@ -209,8 +212,10 @@ public sealed class HotseatDesktopGame : IDesktopGame
         { concealedCursor = presentation.Cursor; }
         concealed = true;
         var attached = view ?? throw new InvalidOperationException("Attach a private desktop view before pumping hotseat");
-        if (attached.DetachAutomation() is not null)
-        { throw new InvalidOperationException("Hotseat automation requires per-seat task ownership"); }
+        var previous = attached.DetachAutomation();
+        if (previous is not null && !ReferenceEquals(previous, automation))
+        { throw new InvalidOperationException("The outgoing task does not belong to this hotseat owner"); }
+        automation?.Conceal();
         attached.Conceal();
     }
     private void Apply(HotseatHandoffResult result)
@@ -231,6 +236,8 @@ public sealed class HotseatDesktopGame : IDesktopGame
             { presentation.Restore(presentation.Capture() with { Cursor = concealedCursor }); }
             concealed = false;
             view!.BindPlayer();
+            automation?.BindPlayer();
+            view.BindAutomation(automation);
         }
     }
     public bool AdvanceOne()
@@ -291,10 +298,15 @@ public sealed class HotseatDesktopGame : IDesktopGame
         Failure = failure;
         stopped = true;
         try
-        { Game.Dispose(); }
-        finally { timer.Dispose(); if (view is not null) { Conceal(); } }
+        { automation?.Dispose(); }
+        finally
+        {
+            try
+            { Game.Dispose(); }
+            finally { timer.Dispose(); if (view is not null) { Conceal(); } }
+        }
     }
-    public bool RetireCommand(CommandId command) => !stopped && Game.RetireCommand(command);
+    public bool RetireCommand(CommandId command) => !stopped && automation?.Retains(command) != true && Game.RetireCommand(command);
     public CoreSaveStatus Save() => CanSave ? primaryNativeSave ? SaveNative() : save(Game)
         : throw new InvalidOperationException("Finish the current hotseat decision before saving");
     public void NotifyExecutionBoundary() { }
@@ -315,8 +327,20 @@ public sealed class HotseatDesktopGame : IDesktopGame
         if (!stopped && suspendedTimer)
         { suspendedTimer = false; timer.Resume(); }
     }
-    public IDesktopAutomation? AttachAutomation(SessionPanel panel, Func<SinglePlayerGame, SessionPanel, IDesktopAutomation?>? fallback) =>
-        fallback is null ? null : throw new NotSupportedException("Per-player hotseat automation is not installed in this host");
+    internal void ConfigureAutomation(Func<HotseatGame, SessionPanel, IHotseatDesktopAutomation>? factory)
+    {
+        if (installed || automation is not null)
+        { throw new InvalidOperationException("Configure hotseat automation before installing the owner"); }
+        automationFactory = factory;
+    }
+    public IDesktopAutomation? AttachAutomation(SessionPanel panel, Func<SinglePlayerGame, SessionPanel, IDesktopAutomation?>? fallback)
+    {
+        if (fallback is not null || automation is not null || installed)
+        { throw new InvalidOperationException("Attach hotseat automation once through its own host factory"); }
+        automation = automationFactory?.Invoke(Game, panel);
+        automation?.BindPlayer();
+        return automation;
+    }
     public void Dispose()
     {
         if (disposed)

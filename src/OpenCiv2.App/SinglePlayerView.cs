@@ -201,10 +201,18 @@ internal sealed class SinglePlayerView : UserControl
     {
         if (automation is not null || !owner.Ready)
         { throw new InvalidOperationException("Attach automation once, after loading finishes"); }
-        automation = owner.AttachAutomation(panel, factory);
+        var attached = owner.AttachAutomation(panel, factory);
+        BindAutomation(boundPlayer is null ? null : attached);
+        return attached;
+    }
+
+    internal void BindAutomation(IDesktopAutomation? adapter)
+    {
+        if (automation is not null || boundPlayer is null && adapter is not null)
+        { throw new InvalidOperationException("Detach outgoing tasks and authenticate before binding automation"); }
+        automation = adapter;
         automationBar.IsVisible = automation is not null || owner.ScenarioScriptCount > 0;
         Refresh();
-        return automation;
     }
 
     /// <summary>Transfer the adapter back to its host for seat suspension. The view

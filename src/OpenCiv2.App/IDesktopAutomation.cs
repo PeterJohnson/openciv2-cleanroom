@@ -13,5 +13,15 @@ public interface IDesktopAutomation : IDisposable
     bool Retains(CommandId command);
 }
 
+/// <summary>Host-owned private task collection for one hotseat game. Conceal follows
+/// controller revocation; BindPlayer follows authentication. No seat data is exposed
+/// while concealed, and native game capture must wait for live tasks to finish.</summary>
+public interface IHotseatDesktopAutomation : IDesktopAutomation
+{
+    bool HasLiveTasks { get; }
+    void Conceal();
+    void BindPlayer();
+}
+
 public sealed record DesktopAutomationState(string Status, string Detail,
     bool CanStart = false, bool CanPause = false, bool CanCancel = false, bool Paused = false);

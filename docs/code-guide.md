@@ -2473,16 +2473,30 @@ accepted effect is rolled back. Scenario commands/authority and waiting private
 scenario or host-round prompts survive the barrier. The incoming frontend must be bound by the
 outer owner only after the handoff permits disclosure. This explicit barrier does
 not alter ordinary `Revoke`'s accepted-work/rebinding behavior. Desktop caches,
-automation suspension/rebinding, replay/checkpoint persistence and HOT I/O still
-need their complete host integration.
+automation handoffs and HOT I/O join through their owners below; durable task
+metadata and replay remain separate integrations.
 
 `ScriptTask.SuspendForHandoff` joins that revocation boundary without retaining
 an active player lease. It stops interpreter polling while preserving the private
 VM, pause state and command IDs. `RebindAfterHandoff` checks the complete original
 player/session/access scope before using a new lease; prior receipts remain
 queryable and cached targets still pass ordinary command admission. The runtime
-owns queue detachment and pending-command settlement. Desktop per-seat task
-ownership, privacy controls and durable task save/resume remain separate work.
+owns queue detachment and pending-command settlement. The desktop join below owns
+private task adapters; durable task save/resume remains separate work.
+
+The desktop join uses `IHotseatDesktopAutomation` and `DesktopHotseatScripts`.
+`HotseatDesktopGame` detaches the adapter after session revocation, clears the
+private view, then reattaches it only after authentication. The optional host
+retains separate task/output records per participant and acquires a fresh script
+binding only at an admitted input boundary. `Retains` protects command records
+across concealed seats; terminal cleanup revokes bindings and retries retirement.
+`SeamApp` owns replacement/disposal, and native capture checks all live tasks,
+including suspended ones. The launcher selects the same explicitly supplied
+source for independently started per-seat workers. Durable tasks and hotseat
+replay remain separate work.
+`HotseatGame.HasHumanParticipant` exposes retained roster/liveness to this host;
+`StopDeparted` cancels unreachable tasks without confusing temporary active-human
+masks with departed seats. Native saving can therefore recover after departure.
 
 `HotseatSession` composes that scheduler with the shared gameplay graph and player
 commands. An accepted password/view handoff enables the current civilization's

@@ -12,6 +12,9 @@ public sealed partial class SeamApp
     private static Func<SinglePlayerGame, SessionPanel, IDesktopAutomation?>? singlePlayerAutomation;
     public static void ConfigureSinglePlayerAutomation(Func<SinglePlayerGame, SessionPanel, IDesktopAutomation?>? factory) =>
         singlePlayerAutomation = factory;
+    private static Func<HotseatGame, SessionPanel, IHotseatDesktopAutomation>? hotseatAutomation;
+    public static void ConfigureHotseatAutomation(Func<HotseatGame, SessionPanel, IHotseatDesktopAutomation>? factory) =>
+        hotseatAutomation = factory;
     private static NewGameFactory? newGameFactory;
     private static bool showNewGame, allowReplacement = true;
     private static NewGameRequest? initialRequest;
@@ -29,6 +32,8 @@ public sealed partial class SeamApp
         desktop.MainWindow = window;
         void Finish(IDesktopGame candidate, SinglePlayerView next)
         {
+            if (candidate is HotseatDesktopGame hotseat)
+            { hotseat.ConfigureAutomation(hotseatAutomation); }
             var nextAutomation = next.AttachAutomation(candidate is HotseatDesktopGame ? null : singlePlayerAutomation);
             automation?.Dispose();
             automation = nextAutomation;

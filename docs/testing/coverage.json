@@ -8972,6 +8972,31 @@
         "tools/dotnet/run_automation.py"
       ],
       "sharedGroups": []
+    },
+    {
+      "id": "desktop-hotseat-automation",
+      "status": "partial",
+      "contract": "M5 per-seat automation and private view handoff; N04 authentication and revocation; accepted command receipts",
+      "publicSurface": "IHotseatDesktopAutomation; DesktopHotseatScripts; HotseatDesktopGame automation binding and native capture gate; optional launcher hotseat script factory; HotseatGame.HasHumanParticipant",
+      "review": "Independent explicitly started player workers retain private output, pause and accepted commands across actual N04 handoffs. The outgoing adapter detaches after session revocation and returning tasks rebind only at authenticated input. Retained commands cannot retire while a suspended task consumes them. Replacement disposes every old worker; no script starts implicitly on loading. Native manual capture is blocked while any task is live; classic saves remain game-only and durable player tasks/replay remain open. Graphical tests exercise both seats, concealed controls and data, resume/pause/cancel, native-save gating and worker disposal on replacement. Retired/dead seats stop their tasks using retained roster/liveness, independently of the temporary active-human mask; actual departure tests cover both retirement policies and released native-save gating.",
+      "sources": [
+        "src/OpenCiv2.App/HotseatDesktopGame.cs",
+        "src/OpenCiv2.App/IDesktopAutomation.cs",
+        "src/OpenCiv2.App/SeamApp.SinglePlayer.cs",
+        "src/OpenCiv2.App/SinglePlayerView.cs",
+        "src/OpenCiv2.Desktop.Automation/DesktopHotseatScripts.cs",
+        "src/OpenCiv2.Desktop.Automation/Program.cs",
+        "src/OpenCiv2.Desktop/Program.cs",
+        "src/OpenCiv2.Session/HotseatGame.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.AutomationCases/HotseatTaskCases.cs",
+        "tests/OpenCiv2.FoundationCases/HotseatParticipantCases.cs",
+        "tools/dotnet/run_hotseat_scripts_desktop.py"
+      ],
+      "sharedGroups": [
+        "N04.owner-participant-lifetime"
+      ]
     }
   ]
 }

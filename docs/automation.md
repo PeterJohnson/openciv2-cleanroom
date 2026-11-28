@@ -94,8 +94,21 @@ polled through the new lease without resubmitting earlier commands. The host
 must retain their records until the task releases them. Cached entity targets
 still undergo the ordinary live token/ownership checks when used after return.
 Scenario tasks use their separate session authority and cannot use this player
-handoff API. Desktop per-seat task ownership and durable task saves remain
-separate integrations.
+handoff API. The optional desktop launcher owns a separate task and isolated
+worker for each hotseat participant. Each player explicitly starts the selected
+script on their own turn; a returning player resumes only after authentication
+and admission to their input phase. A handoff removes script controls and output
+along with the console and other private views. Replacing the game disposes all
+old workers and opens the selected script in the Ready state without executing it.
+Tasks for retired or eliminated participants stop and release their workers.
+Eligibility uses N04's retained roster and living civilizations, not its temporary
+active-human mask, so another player's turn cannot cancel a merely suspended task.
+
+Classic HOT saves and autosaves contain game state only; their loading does not
+resume scripts. Full native manual saving is unavailable while any player's task
+is running or paused, including concealed tasks, because the current native profile
+does not persist them. Finish or cancel tasks before that save. Durable player
+task checkpoints and replay remain separate integrations.
 
 ## Bounded player observations
 

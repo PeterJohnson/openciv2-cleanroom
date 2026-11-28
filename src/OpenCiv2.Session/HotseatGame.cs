@@ -64,6 +64,15 @@ public sealed partial class HotseatGame : IDisposable
     public bool Stopped { get { CheckAlive(); return closed || session.Stopped; } }
     public bool NeedsInput { get { CheckAlive(); return !closed && passwordChange is null && Player is not null && !temporaryAccess && PendingAccess is null && !session.RoundRequested && session.NeedsInput; } }
     public long CompletedRounds { get { CheckAlive(); return session.CompletedRounds; } }
+    /// <summary>N04 §§1,7: retained roster membership, independent of the narrowed
+    /// active-human mask. Hosts use this to release tasks for departed/dead seats.</summary>
+    public bool HasHumanParticipant(ParticipantId participant)
+    {
+        CheckAlive();
+        return !closed && seats.Any(seat => seat.Value == participant
+            && runtime.World.Multiplayer.HotseatParticipants.Contains(seat.Key)
+            && runtime.World.Globals.CivsAlive.Contains(seat.Key));
+    }
     public PreferenceSnapshot Preferences { get { CheckAlive(); return PreferenceFiles.Capture(runtime.Process); } }
     public bool CanSave
     {
