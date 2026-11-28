@@ -8072,7 +8072,7 @@
     {
       "id": "native-world-records",
       "status": "partial",
-      "contract": "F02 globals and civilizations; F04 retained calendar operands; S01 parameters; N04 distinct hotseat fields; native-world-records-format v1",
+      "contract": "F02 globals and civilizations; F04 retained calendar operands; S01 parameters; N04 distinct hotseat fields; native-world-records-format v1/v2",
       "publicSurface": "NativeWorldRecordCodec.Encode/Decode; NativeWorldRecords.Apply",
       "review": "Explicit logical globals/civilizations, names, setup, multiplayer, scenario, layout/views, power/elimination/casualty histories retain all fields independently. Tests cover default and adversarial values, owned repeated installation, native admission, actual calendar/advance consumers and absence of implicit classic census. Complete process/event/command/task binding and atomic owner installation remain.",
       "sources": [
@@ -8307,6 +8307,28 @@
         "S02.scenario-variable-content",
         "S02.scenario-variable-owner",
         "S02.scenario-variable-rule-sites"
+      ]
+    },
+    {
+      "id": "hotseat-handoff",
+      "status": "partial",
+      "contract": "N04 \u00a7\u00a75/8; N01 \u00a79; F06 multiplayer introduction words; native-world-records-format v2",
+      "publicSurface": "HotseatHandoff Begin/Restore/Capture and typed private decisions; signed MultiplayerValues.Introduced",
+      "review": "Password retries/cancellation retain required handoff effects; outgoing cursor is saved once, exact-one introduction flags choose saved views or first occupied owned cities, no unit fallback, actor/timer operands survive retained restoration. Classic/native block and world-container round trips preserve signed words. The desktop roster/round owner, authority revocation, full HOT interchange and automation concealment are still required.",
+      "sources": [
+        "src/OpenCiv2.Core/HotseatHandoff.cs",
+        "src/OpenCiv2.Core/State/Multiplayer.cs",
+        "src/OpenCiv2.Formats/NativeWorldRecordCodec.cs",
+        "src/OpenCiv2.Formats/StateAuxConversion.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.FoundationCases/HotseatHandoffCases.cs"
+      ],
+      "sharedGroups": [
+        "N04.handoff-passwords",
+        "N04.handoff-restoration",
+        "N04.handoff-views",
+        "N04.introduction-state-roundtrips"
       ]
     }
   ]

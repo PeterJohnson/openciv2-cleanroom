@@ -106,7 +106,7 @@ public static partial class FoundationSuite
             world.PendingLeaderOverrides[c] = (sbyte)(c - 7);
             world.Names[c] = new() { CityStyle = (short)(c - 12), Leader = $"領袖{c}\0\ud800", Tribe = $"Tribe{c}", Adjective = $"adj{c}", Titles = new(["", null!, "title\udfff"]) };
             world.Views[c] = new(c % 2 == 0, c % 3 == 0, new(70000 + c, -70000), (short)(c - 20));
-            world.Multiplayer.Saved.Centers[c] = new(-70000, c + 70000); world.Multiplayer.Saved.Introduced[c] = c % 2 == 0;
+            world.Multiplayer.Saved.Centers[c] = new(-70000, c + 70000); world.Multiplayer.Saved.Introduced[c] = (short)(c % 2 == 0 ? 1 : 0);
             world.Multiplayer.Passwords.Pending[c] = c % 2 != 0; world.Multiplayer.Passwords.Present[c] = c % 3 == 0;
             world.Civilizations[c] = new()
             {

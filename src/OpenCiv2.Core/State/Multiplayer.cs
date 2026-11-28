@@ -9,7 +9,8 @@ public record struct MultiplayerValues
     public MultiplayerValues() { }
 
     public CivilizationArray<MapPoint> Centers;
-    public CivilizationArray<bool> Introduced;
+    /// <summary>F06 signed words; N04 restores a saved center only when the value is exactly 1.</summary>
+    public CivilizationArray<short> Introduced;
     public int TurnTimeLimit;
     public OwnedList<string> Passwords = new(Enumerable.Repeat("", EntityLimits.Civilizations));
     public bool OpenGame, KillOnRetirement, ChatFromStart, Simultaneous;

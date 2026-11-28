@@ -1,10 +1,19 @@
-# Native world records v1
+# Native world records v1/v2
 
-`OC2REC01` preserves F02 logical globals, civilizations, names, setup, multiplayer,
+`OC2REC01` / `OC2REC02` preserve F02 logical globals, civilizations, names, setup, multiplayer,
 scenario parameters, views and histories without F06 load transformations. It is
 one native continuation component, not a saved owner. Entity/map/workspace and
 event components, process/rules/RNG, command/task authority and atomic candidate
 installation must be bound by the enclosing owner before play.
+
+Version 2 retains the signed introduction/center-initialized words from F06.
+N04 restores a saved center only for exactly 1; 2 and other values take the
+introduction path. The encoder emits version 1 when all eight words are 0 or 1,
+preserving its existing byte representation, and version 2 otherwise. Version 2
+replaces only the eight one-byte introduction flags with eight signed i16 words;
+all other field order and encodings are identical. Decoding version 1 yields
+its stored 0/1 values and does not infer previously discarded classic values.
+The enclosing world container accepts either component version independently.
 
 The stream begins with eight ASCII magic bytes and ends with SHA-256 of all
 preceding bytes. Integers are little-endian; no CLR storage layout is used.
@@ -340,7 +349,7 @@ encodings above. MapPoint/Rectangle coordinates are i32, without classic narrowi
 | Field | Encoding |
 | --- | --- |
 | `Centers` | `MapPoint × 8` |
-| `Introduced` | `bool × 8` |
+| `Introduced` | v1: `bool × 8`; v2: signed `i16 × 8` |
 | `TurnTimeLimit` | `int` |
 | `Passwords` | `OwnedList<string>` |
 | `OpenGame` | `bool` |

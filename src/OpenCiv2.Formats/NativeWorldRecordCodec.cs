@@ -28,15 +28,19 @@ public static class NativeWorldRecordCodec
     {
         ArgumentNullException.ThrowIfNull(world);
         var output = new ByteWriter();
-        output.Append(Magic);
-        WriteWorld(output, world);
+        bool extended = false;
+        for (int c = 0; c < EntityLimits.Civilizations; ++c)
+        { extended |= world.Multiplayer.Saved.Introduced[c] is not (0 or 1); }
+        output.Append(extended ? "OC2REC02"u8 : Magic);
+        WriteWorld(output, world, extended);
         Budget(output, 32);
         output.Append(SHA256.HashData(output.ToArray()));
         return output.ToArray();
     }
     public static NativeWorldRecords Decode(ReadOnlySpan<byte> bytes)
     {
-        if (bytes.Length is < 40 or > MaximumBytes || !bytes.StartsWith(Magic))
+        bool extended = bytes.StartsWith("OC2REC02"u8);
+        if (bytes.Length is < 40 or > MaximumBytes || !(bytes.StartsWith(Magic) || extended))
         { throw new InvalidDataException("Unsupported native world records"); }
         if (!SHA256.HashData(bytes[..^32]).AsSpan().SequenceEqual(bytes[^32..]))
         { throw new InvalidDataException("Native world record integrity failure"); }
@@ -45,18 +49,18 @@ public static class NativeWorldRecordCodec
             var input = new ByteReader(bytes[..^32]);
             input.Take(8);
             var world = new GameState(new());
-            ReadWorld(ref input, world);
+            ReadWorld(ref input, world, extended);
             if (!input.Remaining.IsEmpty)
             { throw new InvalidDataException("Trailing native world record bytes"); }
             return new(world);
         }
         catch (DecodeException error) { throw new InvalidDataException("Truncated native world records", error); }
     }
-    private static void WriteWorld(ByteWriter output, GameState world)
+    private static void WriteWorld(ByteWriter output, GameState world, bool extended)
     {
         Write(output, world.Globals);
         Write(output, world.WorldSetup);
-        Write(output, world.Multiplayer);
+        Write(output, world.Multiplayer, extended);
         Write(output, world.Eliminations);
         Write(output, world.Scenario);
         Write(output, world.Layout);
@@ -78,11 +82,11 @@ public static class NativeWorldRecordCodec
         }
     }
 
-    private static void ReadWorld(ref ByteReader input, GameState world)
+    private static void ReadWorld(ref ByteReader input, GameState world, bool extended)
     {
         world.Globals = ReadGlobalValues(ref input);
         world.WorldSetup = ReadWorldSetup(ref input);
-        world.Multiplayer = ReadMultiplayerState(ref input);
+        world.Multiplayer = ReadMultiplayerState(ref input, extended);
         world.Eliminations = ReadEliminationHistory(ref input);
         world.Scenario = ReadScenarioParameters(ref input);
         world.Layout = ReadLayout(ref input);
@@ -749,9 +753,9 @@ public static class NativeWorldRecordCodec
         return value;
     }
 
-    private static void Write(ByteWriter output, in MultiplayerState value)
+    private static void Write(ByteWriter output, in MultiplayerState value, bool extended)
     {
-        Write(output, value.Saved);
+        Write(output, value.Saved, extended);
         Write(output, value.Passwords);
         output.I32(value.LocalHuman);
         output.I32(value.ResumeCiv);
@@ -764,10 +768,10 @@ public static class NativeWorldRecordCodec
         Write(output, value.Vote);
     }
 
-    private static MultiplayerState ReadMultiplayerState(ref ByteReader input)
+    private static MultiplayerState ReadMultiplayerState(ref ByteReader input, bool extended)
     {
         var value = new MultiplayerState();
-        value.Saved = ReadMultiplayerValues(ref input);
+        value.Saved = ReadMultiplayerValues(ref input, extended);
         value.Passwords = ReadPasswordFlags(ref input);
         value.LocalHuman = input.I32();
         value.ResumeCiv = input.I32();
@@ -781,12 +785,12 @@ public static class NativeWorldRecordCodec
         return value;
     }
 
-    private static void Write(ByteWriter output, in MultiplayerValues value)
+    private static void Write(ByteWriter output, in MultiplayerValues value, bool extended)
     {
         for (int i = 0; i < 8; ++i)
         { Write(output, value.Centers[i]); }
         for (int i = 0; i < 8; ++i)
-        { Flag(output, value.Introduced[i]); }
+        { if (extended) { output.I16(value.Introduced[i]); } else { Flag(output, value.Introduced[i] == 1); } }
         output.I32(value.TurnTimeLimit);
         Texts(output, value.Passwords);
         Flag(output, value.OpenGame);
@@ -805,13 +809,13 @@ public static class NativeWorldRecordCodec
         Flag(output, value.DoubleMovement);
     }
 
-    private static MultiplayerValues ReadMultiplayerValues(ref ByteReader input)
+    private static MultiplayerValues ReadMultiplayerValues(ref ByteReader input, bool extended)
     {
         var value = new MultiplayerValues();
         for (int i = 0; i < 8; ++i)
         { value.Centers[i] = ReadMapPoint(ref input); }
         for (int i = 0; i < 8; ++i)
-        { value.Introduced[i] = Flag(ref input); }
+        { value.Introduced[i] = extended ? input.I16() : Flag(ref input) ? (short)1 : (short)0; }
         value.TurnTimeLimit = input.I32();
         value.Passwords = Texts(ref input)!;
         value.OpenGame = Flag(ref input);

@@ -37,7 +37,6 @@ public static partial class FoundationSuite
         var stored = ClassicRecords.DecodeMultiplayerRecord(Enumerable.Repeat((byte)0xa5, 1172).ToArray()); var live = StateConversion.ToLive(stored);
         var expected = stored with
         {
-            Introduced = new(Enumerable.Repeat((short)1, 8)),
             OpenGame = 1,
             KillOnRetirement = 1,
             ChatFromStart = 1,
@@ -53,7 +52,7 @@ public static partial class FoundationSuite
         Equal(expected, StateConversion.ToStored(live)); var retained = StateConversion.PreserveOpaque(expected, stored);
         Equal(stored with { Introduced = expected.Introduced, OpenGame = 1, KillOnRetirement = 1, ChatFromStart = 1, Simultaneous = 1, AutoplayActive = 1, DoubleProduction = 1, DoubleMovement = 1 }, retained);
         Equal(live, StateConversion.ToLive(ClassicRecords.DecodeMultiplayerRecord(ClassicRecords.Encode(retained))));
-        var snapshot = StateConversion.ToStored(live); live.Passwords = new(Enumerable.Repeat("changed", 8)); Equal((byte)0xa5, snapshot.EncodedPasswords[255]); live.Introduced[7] = false; Equal((short)0, StateConversion.ToStored(live).Introduced[7]);
+        var snapshot = StateConversion.ToStored(live); live.Passwords = new(Enumerable.Repeat("changed", 8)); Equal((byte)0xa5, snapshot.EncodedPasswords[255]); live.Introduced[7] = 0; Equal((short)0, StateConversion.ToStored(live).Introduced[7]);
         Throws<ArgumentException>(() => StateConversion.ToLive(stored with { Introduced = new(new short[7]) }));
         Throws<ArgumentException>(() => StateConversion.ToLive(stored with { EncodedPasswords = new(new byte[255]) }));
         live.Emails = new(Enumerable.Repeat(new string('a', 33), 8)); Throws<ArgumentException>(() => StateConversion.ToStored(live));

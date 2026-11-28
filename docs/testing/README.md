@@ -6,6 +6,14 @@ and the browser host. Native I/O/API boundary tests are in `OpenCiv2.Base.Tests`
 Optional Lua/SQLite and the X02 adapter have separate test hosts. See
 [implementation coverage](coverage.md) for admitted APIs and exclusions.
 
+`HotseatHandoffCases` checks N04's retained password and view handoff independently
+of a desktop owner. Classic/native round trips preserve signed introduction
+words, including the distinction between 1 and 2. Password mismatch/cancellation,
+first-city selection after ownership/deletion changes, cityless players, outgoing
+cursor failures and restoration at each phase retain their prescribed effects.
+These checks do not qualify frontend concealment, participant reassignment, the
+hotseat round loop or complete HOT save/resume.
+
 `SinglePlayerSpaceshipCases` loads authored ordinary saves through the full owner:
 launch decline/retry, standard and scaled custom flight timing, human/rival arrival,
 ordered ending reports, Continue/End, Hall output failure and exact saved-byte

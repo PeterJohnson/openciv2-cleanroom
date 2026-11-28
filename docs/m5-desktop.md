@@ -22,7 +22,7 @@ an isolated passing test do not close an integrated gate.
 | Editors/interchange | World/scenario/rules/asset operations, apply/cancel and classic exports; exported maps/scenarios/assets load in the original game | Audit S03/S04 operation foundations and join editors; obtain independent original-game interchange evidence, not cleanroom self-round-trips |
 | Reports and presentation | Complete advisors/history, diplomacy/chat, Civilopedia/technology links, council/throne and meaningful media; explicit preparation, read-only drawing and layout-independent outcomes | M4 ordinary-game presentations are a starting point; audit all P01–P10 contracts and integrate missing consumers |
 | Council/media | Accepted-state/same-line/seen-category/opinion/three-chapter semantics; supported authored media decoding, fallback, completion, skip/cancel and incoming events during playback | Presentation foundations exist; content/media adapters and integrated tests remain; stock audio availability is separate |
-| Hotseat | N04 roster/password/setup, one world, correct humans/participants/actor/resume transitions, per-seat views, save/resume and two concealed handoffs | No complete desktop hotseat owner; reject outgoing queued input/replies before revealing incoming information |
+| Hotseat | N04 roster/password/setup, one world, correct humans/participants/actor/resume transitions, per-seat views, save/resume and two concealed handoffs | Signed introduction state and a retained core password/view handoff are implemented; the complete desktop roster/turn owner and authority revocation before revealing incoming information remain |
 | Automation handoff | Conceal console/output/completion/observation caches; detach outgoing subscriptions and suspend/resume tasks under restored authority | Player runtime exists; integrate seat revocation and current-target checks |
 | Durable task continuation | Versioned sidecars/checkpoints, script hashes, cursors, accepted-command reconciliation, typed scenario data and pending private choices; no persisted VM stacks | Declared scenario steps, typed values, grants and private decisions have complete native desktop checkpoints and explicit recovery; durable player tasks, event cursors and hotseat remain |
 | Replay and editor authority | Replay task operations and choices without executing producer Lua; retain scenario authority across handoff and explicitly separate editor capabilities | Owned native engine replay now records scenario authority, operations and private decisions without producer Lua; desktop captured-resource replay is integrated; handoff and editor grants remain |
@@ -1257,3 +1257,38 @@ documents the observed constructor loss and the span-constructor correction;
 no diagnostic round trips, altered media checks or runtime flags remain in the
 implementation. Shared WASM checks are maintenance evidence, not completion of
 the deferred browser product.
+
+## Hotseat handoff state and classic view restoration
+
+The N04 audit found that F06's signed introduction words were normalized to
+Booleans on import. That changes the required exact-one test: a stored value 2
+must introduce the player and select its first occupied owned city. The live
+model and classic block adapter now retain the signed words. OC2REC02 extends the
+native component for those values while canonical 0/1 states retain OC2REC01
+bytes; full native world containers accept either version.
+
+`HotseatHandoff` implements the retained core handoff: case-sensitive N01 password
+retries, cancellation's inactive state, the subsequent informational handoff,
+outgoing cursor capture, exact-one saved-view restoration or live first-owned-city
+selection, introduction publication, actor switching and signed timer-seconds
+preparation. It never selects a unit as a cityless player's fallback. Private
+passwords are not stored in its decision/checkpoint objects. Restoration runs no
+callbacks and does not repeat an already completed outgoing-cursor write.
+
+This is a prerequisite for the desktop hotseat owner, not a playable hotseat
+profile. The parent must revoke outgoing controller access and conceal cached
+views/reports/console information before prompting; a handoff result cannot itself
+create a participant binding. The complete N04 roster, turn loop, upkeep joins,
+password/setup UI, timer ownership, HOT save/resume and automation handoff remain
+required. The core operation admits mode 1 and player slots 1–7; dormant e-mail
+and network mode changes are outside this operation's profile.
+
+Validation uses the `m5-hotseat-handoff-` receipts in `build/test-results/`.
+The root and Desktop.Automation Release builds pass with zero warnings/errors;
+formatting and verification pass for both solutions. The native suite passes
+2,291 tests with two existing skips. All 2,249 foundation
+groups pass, and their receipt verifies 1,158 compiled inputs. Coverage accounts
+for all groups across 274 families. These are specification-derived core and
+format checks, not original-game interoperability or graphical hotseat evidence.
+No Lua interpreter or automation code changed; browser product delivery remains
+deferred.

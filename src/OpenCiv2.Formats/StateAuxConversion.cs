@@ -132,7 +132,7 @@ public static partial class StateConversion
 
         for (int i = 0; i < EntityLimits.Civilizations; ++i)
         {
-            result.Introduced[i] = value.Introduced[i] != 0;
+            result.Introduced[i] = value.Introduced[i];
         }
 
         result.TurnTimeLimit = value.TurnTimeLimit;
@@ -158,7 +158,7 @@ public static partial class StateConversion
     {
         CenterX = new(((ReadOnlySpan<MapPoint>)value.Centers).ToArray().Select(p => unchecked((short)p.X))),
         CenterY = new(((ReadOnlySpan<MapPoint>)value.Centers).ToArray().Select(p => unchecked((short)p.Y))),
-        Introduced = new(((ReadOnlySpan<bool>)value.Introduced).ToArray().Select(flag => flag ? (short)1 : (short)0)),
+        Introduced = new(((ReadOnlySpan<short>)value.Introduced).ToArray()),
         TurnTimeLimit = value.TurnTimeLimit,
         EncodedPasswords = PasswordConversion.Encode(value.Passwords),
         OpenGame = value.OpenGame ? (short)1 : (short)0,

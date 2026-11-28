@@ -2255,7 +2255,7 @@ owned immutable storage; `Restore` validates and stages before swapping, preserv
 the destination process fallback binding and invalidating old spatial identities.
 These components require enclosing world/process/authority binding before play.
 
-`Formats/NativeWorldRecordCodec` owns [OC2REC01](content/native-world-records-format.md):
+`Formats/NativeWorldRecordCodec` owns [OC2REC01/02](content/native-world-records-format.md):
 logical globals/civilizations, names, setup, multiplayer, scenario parameters,
 layout/views and power/elimination/casualty histories. It preserves independent
 semantic flags, saved/runtime resume fields, counters and every fixed backing slot.
@@ -2400,3 +2400,21 @@ the native command names one tokenized target. The command-state codec retains
 queued requests and validates the exact one-effect result without introducing a
 new continuation or wire tag. The scenario script catalog explicitly lists the
 new grant; ordinary player/developer clients cannot acquire it.
+
+### Hotseat handoff prerequisite
+
+`Core/HotseatHandoff` retains N01 password retries and N04's outgoing-cursor,
+introduction and actor transition over a matching world. Its decisions contain no
+password value. State capture retains only phase, recipient and accepted-result
+facts; restoration executes no gameplay or cursor read. The parent must conceal
+views and revoke outgoing input before beginning, route host-only prompts, and
+apply a returned center/cursor intent within the same handoff boundary before
+exposing an incoming frontend. Password cancellation still commits the prescribed
+handoff fields while retaining an inactive loop; it grants no frontend authority.
+The round owner, roster/setup, timers, participant binding, task concealment and
+desktop UI are separate required joins, not implemented by this core operation.
+
+`MultiplayerValues.Introduced` retains F06 signed words. `StateAuxConversion`
+preserves them through classic blocks; the native world-record component selects
+version 2 for non-0/1 values. Existing version-1 bytes keep their encoding and
+meaning. N04's exact-one test belongs to the handoff, not the file decoder.
