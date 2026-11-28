@@ -237,6 +237,104 @@ public static partial class FoundationSuite
         Equal(2, visits); Equal(gold + 20, f.World.Civilizations[2].Gold); Equal((byte)2, f.World.Civilizations[2].NumAdvances); Equal(true, e.Values.Actions.Consumed);
         using var consumed = f.Dispatcher.Begin(e, "consumed"); Equal(null, consumed.Resume()); Equal(0, consumed.Result); Equal(2, visits); f.Consumed();
     }
+    // S02 §8 continuation checkpoints retain prepared text and the already accepted effect prefix.
+    private static void ScenarioDispatchTextRestoration()
+    {
+        byte[]? expected = null;
+        foreach (bool restore in new[] { false, true })
+        {
+            var f = new EventFixture(prepareText: lines => new(lines.Select(line => "Prepared " + line)));
+            var e = f.Text("before"); e.Values.Actions.ChangeMoney = e.Values.Actions.JustOnce = true;
+            e.Values.Actions.PlayWaveFile = e.Values.Actions.PlayCdTrack = e.Values.Actions.SuppressWonderMovies = true;
+            e.Values.MoneyReceiverCiv = 1; e.Values.MoneyAmount = 7; e.Values.CdTrack = 2;
+            e.SetString(34, new("event.wav")); f.World.Globals.GameOptions.Sound = true;
+            f.Media.Waves.Add("scenario\\SOUND\\event.wav"); f.Media.Counts.Enqueue(12);
+            int gold = f.World.Civilizations[1].Gold;
+            var op = f.Dispatcher.Begin(e, "checkpoint"); Equal(true, op.CanCapture);
+            var text = (ScenarioText)op.Resume()!; Equal("Prepared before", text.Lines[0]);
+            var saved = op.Capture(); Equal(ScenarioDispatchPhase.Text, saved.Phase);
+            Equal(gold + 7, f.World.Civilizations[1].Gold); Equal(false, e.Values.Actions.Consumed);
+            e.Strings[4].Value = "after"; e.Values.MoneyAmount = 100;
+            // Reentering this invocation must not repeat entry's Consumed check either.
+            e.Values.Actions.Consumed = true;
+            if (restore)
+            {
+                var image = f.World.Events.Collection.Capture(); op.Dispose();
+                f.World.Events.Collection.Restore(image);
+                byte[] before = NativeWorldCodec.Encode(f.World, f.Data.Process);
+                op = f.Dispatcher.Restore(saved);
+                Sequence(before, NativeWorldCodec.Encode(f.World, f.Data.Process));
+                Equal(false, ReferenceEquals(e, f.World.Events.Collection.Find(e.Identity)));
+            }
+            using (op)
+            {
+                Equal(text, op.Resume()); Equal(text, op.Resume()); Equal(1, f.Texts.Count);
+                Equal(4, f.Media.Calls.Count); Equal(0, f.Suppressed);
+                Equal(null, op.Resume(new(0))); Equal(1, op.Result); Equal(1, f.Suppressed);
+                Equal(gold + 7, f.World.Civilizations[1].Gold);
+                using var done = f.Dispatcher.Restore(op.Capture()); Equal(1, done.Result); Equal(null, done.Resume(new(0)));
+                Equal(1, f.Suppressed); Equal(4, f.Media.Calls.Count);
+            }
+            var after = NativeWorldCodec.Encode(f.World, f.Data.Process);
+            if (expected is null) { expected = after; } else { Sequence(expected, after); }
+            f.Consumed();
+        }
+    }
+    private static void ScenarioDispatchCheckpointBoundaries()
+    {
+        var f = new EventFixture(); var e = f.Library(); e.Values.Actions.Text = e.Values.Actions.JustOnce = true;
+        using var op = f.Dispatcher.Begin(e, "nested");
+        Equal(true, op.Resume() is ResearchGrantDecision.Government); Equal(false, op.CanCapture);
+        Throws<InvalidOperationException>(() => op.Capture());
+        // The admitted grant resumes even if its live action flag changes while it is pending.
+        e.Values.Actions.GiveTechnology = false;
+        Equal(true, op.Resume(new(0)) is ScenarioText); Equal(true, op.CanCapture);
+        var saved = op.Capture(); op.Dispose();
+        using var resumed = f.Dispatcher.Restore(saved);
+        e.Values.Actions.Text = e.Values.Actions.JustOnce = false;
+        Equal(true, resumed.Resume() is ScenarioText); Equal(null, resumed.Resume(new(0)));
+        Equal(1, resumed.Result); Equal(false, e.Values.Actions.Consumed); Equal(1, f.Texts.Count);
+        Throws<ObjectDisposedException>(() => op.Capture()); f.Consumed();
+
+        f = new(); e = f.Text(); e.Values.Actions.PlayWaveFile = true; e.SetString(34, new("bad.wav"));
+        f.World.Globals.GameOptions.Sound = true; f.Media.FailProbe = true;
+        using var failed = f.Dispatcher.Begin(e, "fault"); Throws<IOException>(() => failed.Resume());
+        Equal(false, failed.CanCapture); Throws<InvalidOperationException>(() => failed.Capture());
+    }
+    private static void ScenarioDispatchCheckpointDiagnostics()
+    {
+        var f = new EventFixture(); var grants = new RestartGrantFixture(f.Data);
+        f.Recreate = _ => grants.Create(); f.FailMap = true;
+        var e = f.Text(); e.Values.Actions.DestroyCivilization = e.Values.Actions.JustOnce = true; e.Values.DestroyCiv = 2;
+        using var op = f.Dispatcher.Begin(e, "diagnostics");
+        Equal(true, op.Resume() is ResearchGrantDecision.Government);
+        Equal(true, op.Resume(new(0)) is ScenarioText); Equal(1, op.PresentationFailures.Count);
+        var saved = op.Capture(); op.Dispose();
+        using var restored = f.Dispatcher.Restore(saved);
+        Sequence(saved.PresentationFailures, restored.PresentationFailures.Select(error => error.Message));
+        Equal(null, restored.Resume(new(0))); Equal(1, restored.Result);
+        Equal(1, restored.PresentationFailures.Count); Equal(1, f.MapRedraws); Equal(1, f.Created);
+        grants.Random.RequireChoicesConsumed(); f.Consumed();
+    }
+    private static void ScenarioDispatchCheckpointValidation()
+    {
+        var f = new EventFixture(); var e = f.Text(); e.Values.Actions.JustOnce = e.Values.Actions.Consumed = true;
+        using var initial = f.Dispatcher.Begin(e, "initial"); var saved = initial.Capture();
+        using var restored = f.Dispatcher.Restore(saved); Equal(0, f.Texts.Count);
+        Equal(null, restored.Resume()); Equal(0, restored.Result);
+        using var consumed = f.Dispatcher.Restore(restored.Capture()); Equal(0, consumed.Result); Equal(null, consumed.Resume());
+        foreach (var bad in new[]
+        {
+            saved with { EventIdentity = 0 }, saved with { Call = "" }, saved with { Phase = (ScenarioDispatchPhase)99 },
+            saved with { Phase = ScenarioDispatchPhase.Text }, saved with { Text = new(1, new(["unexpected"])) },
+            saved with { PresentationFailures = new(["impossible before entry"]) }, saved with { PresentationFailures = null! },
+            saved with { Phase = ScenarioDispatchPhase.Text, Text = new(8, new(["bad recipient"])) },
+            saved with { Phase = ScenarioDispatchPhase.Text, Text = new(1, new([null!])) }
+        }) { Throws<ArgumentException>(() => f.Dispatcher.Restore(bad)); }
+        Throws<ArgumentException>(() => f.Dispatcher.Restore(saved with { EventIdentity = 999 }));
+        f.World.Events.Collection.Reset(); Equal(false, initial.CanCapture);
+        Throws<InvalidOperationException>(() => initial.Capture()); Throws<ArgumentException>(() => f.Dispatcher.Restore(saved));
+    }
     private static void ScenarioPermissionRetainedSelection()
     {
         var f = new EventFixture(); var e = f.Text("First permission");

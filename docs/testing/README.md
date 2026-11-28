@@ -70,6 +70,15 @@ opening stock are required so those checks exercise actual retained values.
 after a stopped session rejects another command. The projection supplements classic
 saves; it is neither a restorable full-engine checkpoint nor original-game evidence.
 
+`S02.dispatch-*-restoration`, `S02.trigger-*-restoration` and their checkpoint
+boundary/validation/diagnostic groups exercise local event continuation over a
+matching retained world. They compare uninterrupted/restored world bytes, retain
+prepared text after source edits, avoid repeating money/media/random draws, continue
+wildcard technology scans and live city-name lookup, and preserve failures across
+completed dispatches. Unsupported nested children and callback-backed city names
+reject capture. These checks do not establish desktop save/load of pending classic
+events or persistence of their parent turn/command stacks.
+
 The unified local gameplay factory is exercised through actual movement contact,
 recursive scenario creation/contact/Library grants, capture and automatic AI
 production. Its content and presentation fixtures do not replace gameplay

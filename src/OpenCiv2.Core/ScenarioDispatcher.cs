@@ -1,7 +1,16 @@
+using OpenCiv2.Base;
+using OpenCiv2.Contracts;
 using OpenCiv2.Core.State;
 using OpenCiv2.Core.Units;
 
 namespace OpenCiv2.Core;
+
+public enum ScenarioDispatchPhase { Initial, Text, Completed, PreviouslyConsumed }
+
+/// <summary>Owned S02 dispatch continuation at entry, text acknowledgment or completion.
+/// Restore requires the matching world/event image. Nested mechanic decisions are not yet captured.</summary>
+public sealed record ScenarioDispatchState(ulong EventIdentity, string Call, ScenarioDispatchPhase Phase,
+    ScenarioText? Text, OwnedList<string> PresentationFailures);
 
 /// <summary>S02 §8 retained action dispatch with actual gameplay children. No early consumption
 /// or recursion guard: each reached action and the final JustOnce flag are read live.</summary>
@@ -9,26 +18,76 @@ public sealed class ScenarioDispatcher(GameState world, ScenarioUnitActions unit
     ScenarioCivilizationActions civilizations, ScenarioDestruction destruction, ScenarioPresentationActions presentation)
 {
     private GameState World => world;
+    private ScenarioUnitActions Units => units;
+    private ScenarioTerrain Terrain => terrain;
+    private ScenarioCivilizationActions Civilizations => civilizations;
+    private ScenarioDestruction Destruction => destruction;
+    private ScenarioPresentationActions Presentation => presentation;
     public Operation Begin(Event entry, string call) => new(this, entry, call);
+    public Operation Restore(ScenarioDispatchState saved)
+    {
+        ValidateState(saved);
+        var entry = world.Events.Collection.Find(saved.EventIdentity)
+            ?? throw new ArgumentException("Scenario dispatch event is absent from the restored world");
+        return new(this, entry, saved.Call, saved);
+    }
+    public static void ValidateState(ScenarioDispatchState saved)
+    {
+        ArgumentNullException.ThrowIfNull(saved);
+        if (saved.EventIdentity == 0 || string.IsNullOrEmpty(saved.Call) || !Enum.IsDefined(saved.Phase)
+            || (saved.Phase == ScenarioDispatchPhase.Text) != (saved.Text is not null)
+            || saved.PresentationFailures is null || saved.PresentationFailures.Any(message => message is null)
+            || saved.Phase is ScenarioDispatchPhase.Initial or ScenarioDispatchPhase.PreviouslyConsumed && saved.PresentationFailures.Count != 0)
+        { throw new ArgumentException("Invalid scenario dispatch state"); }
+        if (saved.Text is { } text && (text.Recipient is < 0 or >= EntityLimits.Civilizations
+            || text.Lines is null || text.Lines.Any(line => line is null)))
+        { throw new ArgumentException("Invalid retained scenario text"); }
+    }
     public sealed class Operation : IDisposable
     {
         private readonly ScenarioDispatcher parent;
-        private readonly IEnumerator<LifecycleDecision?> steps;
+        private readonly Event entry;
+        private readonly string call;
         private readonly List<Exception> failures = [];
-        private ResearchReply? reply;
-        private bool disposed, faulted;
-        public int? Result { get; internal set; }
+        private ScenarioUnitActions.CreateOperation? creation;
+        private ScenarioTerrain.Operation? terrain;
+        private ScenarioDestruction.Operation? destruction;
+        private ScenarioCivilizationActions.GrantOperation? grant;
+        private bool started, advancing, disposed, faulted;
+        private int nextAction;
+        public int? Result { get; private set; }
         public LifecycleDecision? Pending { get; private set; }
         public IReadOnlyList<Exception> PresentationFailures => failures.AsReadOnly();
-        internal Operation(ScenarioDispatcher parent, Event entry, string call)
+        public bool CanCapture => !disposed && !faulted && !advancing && creation is null && terrain is null
+            && destruction is null && grant is null && parent.World.Events.Collection.Contains(entry);
+        internal Operation(ScenarioDispatcher parent, Event entry, string call, ScenarioDispatchState? saved = null)
         {
             ArgumentNullException.ThrowIfNull(entry);
             ArgumentException.ThrowIfNullOrEmpty(call);
             this.parent = parent;
-            steps = parent.Execute(this, entry, call).GetEnumerator();
+            this.entry = entry;
+            this.call = call;
+            if (saved is null)
+            { return; }
+            started = saved.Phase != ScenarioDispatchPhase.Initial;
+            nextAction = saved.Phase == ScenarioDispatchPhase.Text ? ScenarioActions.Order.TakeWhile(action => action != ScenarioAction.Text).Count() + 1
+                : saved.Phase == ScenarioDispatchPhase.Completed ? ScenarioActions.Order.Count : 0;
+            Result = saved.Phase switch { ScenarioDispatchPhase.Completed => 1, ScenarioDispatchPhase.PreviouslyConsumed => 0, _ => null };
+            Pending = saved.Text;
+            failures.AddRange(saved.PresentationFailures.Select(message => new InvalidOperationException(message)));
         }
-        internal ResearchReply? TakeReply() { var value = reply; reply = null; return value; }
-        internal void Report(IEnumerable<Exception> errors) => failures.AddRange(errors);
+        public ScenarioDispatchState Capture()
+        {
+            ObjectDisposedException.ThrowIf(disposed, this);
+            if (!CanCapture)
+            { throw new InvalidOperationException("Scenario dispatch has no supported checkpoint boundary"); }
+            return new(entry.Identity, call, Result switch
+            {
+                0 => ScenarioDispatchPhase.PreviouslyConsumed,
+                1 => ScenarioDispatchPhase.Completed,
+                _ => started ? ScenarioDispatchPhase.Text : ScenarioDispatchPhase.Initial
+            }, Pending as ScenarioText, new(failures.Select(error => error.Message)));
+        }
         public LifecycleDecision? Resume(ResearchReply? answer = null)
         {
             ObjectDisposedException.ThrowIf(disposed, this);
@@ -41,103 +100,119 @@ public sealed class ScenarioDispatcher(GameState world, ScenarioUnitActions unit
                 MapKnowledge.RequireLocal(parent.World);
                 if (Pending is not null && answer is null)
                 { return Pending; }
-                reply = Pending is null ? null : answer;
+                // Text consumes its acknowledgment here; a mechanic keeps the complete reply.
+                if (Pending is null || creation is null && terrain is null && destruction is null && grant is null)
+                { answer = null; }
                 Pending = null;
-                if (steps.MoveNext())
-                { return Pending = steps.Current; }
-                steps.Dispose();
-                return null;
+                advancing = true;
+                return Pending = Advance(answer);
             }
-            catch { faulted = true; steps.Dispose(); throw; }
+            catch { faulted = true; DisposeChildren(); throw; }
+            finally { advancing = false; }
         }
-        public void Dispose() { disposed = true; steps.Dispose(); }
-    }
-    private IEnumerable<LifecycleDecision?> Execute(Operation op, Event entry, string call)
-    {
-        if (entry.Values.Actions.JustOnce && entry.Values.Actions.Consumed)
-        { op.Result = 0; yield break; }
-        foreach (var action in ScenarioActions.Order)
+        private LifecycleDecision? Advance(ResearchReply? answer)
         {
-            if (!ScenarioActions.Enabled(entry.Values.Actions, action))
-            { continue; }
-            switch (action)
+            if (!started)
             {
-                case ScenarioAction.PlayWaveFile:
-                    _ = presentation.Wave(entry);
-                    break;
-                case ScenarioAction.PlayCdTrack:
-                    _ = presentation.Cd(entry);
-                    break;
-                case ScenarioAction.CreateUnit:
-                    using (var child = units.BeginCreate(entry, call + "/create"))
-                    {
-                        while (!child.Completed)
-                        {
-                            var pending = child.Resume(op.TakeReply());
-                            if (!child.Completed)
-                            { yield return pending is null ? null : new LifecycleContact(pending); }
-                        }
-                        op.Report(child.PresentationFailures);
-                    }
-                    break;
-                case ScenarioAction.MoveUnit:
-                    _ = units.Move(entry);
-                    break;
-                case ScenarioAction.ChangeTerrain:
-                    using (var child = terrain.Begin(entry, call + "/terrain"))
-                    {
-                        while (child.Result is null)
-                        {
-                            var pending = child.Resume(op.TakeReply());
-                            if (child.Result is null)
-                            { yield return pending; }
-                        }
-                        op.Report(child.PresentationFailures);
-                    }
-                    break;
-                case ScenarioAction.MakeAggression:
-                    _ = civilizations.MakeAggression(entry);
-                    break;
-                case ScenarioAction.ChangeMoney:
-                    _ = ScenarioActions.ChangeMoney(world, entry);
-                    break;
-                case ScenarioAction.DestroyCivilization:
-                    using (var child = destruction.Begin(entry, call + "/destroy"))
-                    {
-                        while (child.Result is null)
-                        {
-                            var pending = child.Resume(op.TakeReply());
-                            if (child.Result is null)
-                            { yield return pending; }
-                        }
-                        op.Report(child.PresentationFailures);
-                    }
-                    break;
-                case ScenarioAction.GiveTechnology:
-                    using (var child = civilizations.BeginGrant(entry, call + "/technology"))
-                    {
-                        while (child.Result is null)
-                        {
-                            var pending = child.Resume(op.TakeReply()?.Selected);
-                            if (child.Result is null)
-                            { yield return pending; }
-                        }
-                        op.Report(child.PresentationFailures);
-                    }
-                    break;
-                case ScenarioAction.Text:
-                    if (presentation.Text(entry) is { } text)
-                    { yield return text; _ = op.TakeReply(); }
-                    break;
-                case ScenarioAction.SuppressWonderMovies:
-                    presentation.SuppressWonders();
-                    break;
-                default:
-                    throw new InvalidOperationException("Unknown scenario action");
+                started = true;
+                if (entry.Values.Actions.JustOnce && entry.Values.Actions.Consumed)
+                { Result = 0; return null; }
+            }
+            while (true)
+            {
+                if (creation is not null)
+                {
+                    var pending = creation.Resume(answer);
+                    answer = null;
+                    if (!creation.Completed)
+                    { return pending is null ? null : new LifecycleContact(pending); }
+                    failures.AddRange(creation.PresentationFailures);
+                    creation.Dispose();
+                    creation = null;
+                }
+                else if (terrain is not null)
+                {
+                    var pending = terrain.Resume(answer);
+                    answer = null;
+                    if (terrain.Result is null)
+                    { return pending; }
+                    failures.AddRange(terrain.PresentationFailures);
+                    terrain.Dispose();
+                    terrain = null;
+                }
+                else if (destruction is not null)
+                {
+                    var pending = destruction.Resume(answer);
+                    answer = null;
+                    if (destruction.Result is null)
+                    { return pending; }
+                    failures.AddRange(destruction.PresentationFailures);
+                    destruction.Dispose();
+                    destruction = null;
+                }
+                else if (grant is not null)
+                {
+                    var pending = grant.Resume(answer?.Selected);
+                    answer = null;
+                    if (grant.Result is null)
+                    { return pending; }
+                    failures.AddRange(grant.PresentationFailures);
+                    grant.Dispose();
+                    grant = null;
+                }
+                if (nextAction == ScenarioActions.Order.Count)
+                {
+                    if (entry.Values.Actions.JustOnce)
+                    { entry.Values.Actions.Consumed = true; }
+                    Result = 1;
+                    return null;
+                }
+                var action = ScenarioActions.Order[nextAction++];
+                if (!ScenarioActions.Enabled(entry.Values.Actions, action))
+                { continue; }
+                switch (action)
+                {
+                    case ScenarioAction.PlayWaveFile:
+                        _ = parent.Presentation.Wave(entry);
+                        break;
+                    case ScenarioAction.PlayCdTrack:
+                        _ = parent.Presentation.Cd(entry);
+                        break;
+                    case ScenarioAction.CreateUnit:
+                        creation = parent.Units.BeginCreate(entry, call + "/create");
+                        break;
+                    case ScenarioAction.MoveUnit:
+                        _ = parent.Units.Move(entry);
+                        break;
+                    case ScenarioAction.ChangeTerrain:
+                        terrain = parent.Terrain.Begin(entry, call + "/terrain");
+                        break;
+                    case ScenarioAction.MakeAggression:
+                        _ = parent.Civilizations.MakeAggression(entry);
+                        break;
+                    case ScenarioAction.ChangeMoney:
+                        _ = ScenarioActions.ChangeMoney(parent.World, entry);
+                        break;
+                    case ScenarioAction.DestroyCivilization:
+                        destruction = parent.Destruction.Begin(entry, call + "/destroy");
+                        break;
+                    case ScenarioAction.GiveTechnology:
+                        grant = parent.Civilizations.BeginGrant(entry, call + "/technology");
+                        break;
+                    case ScenarioAction.Text:
+                        if (parent.Presentation.Text(entry) is { } text)
+                        { return text; }
+                        break;
+                    case ScenarioAction.SuppressWonderMovies:
+                        parent.Presentation.SuppressWonders();
+                        break;
+                    default:
+                        throw new InvalidOperationException("Unknown scenario action");
+                }
             }
         }
-        if (entry.Values.Actions.JustOnce)
-        { entry.Values.Actions.Consumed = true; }
-        op.Result = 1;
+        private void DisposeChildren()
+        { creation?.Dispose(); terrain?.Dispose(); destruction?.Dispose(); grant?.Dispose(); }
+        public void Dispose() { disposed = true; DisposeChildren(); }
     }
 }

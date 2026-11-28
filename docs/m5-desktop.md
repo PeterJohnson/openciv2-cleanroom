@@ -836,3 +836,32 @@ restored-choice screenshot confirms readable choices and accessible file/task
 controls. Coverage remains 269 families. Logs, receipts and screenshots use
 `build/test-results/m5-desktop-resume-`. An initial GUI driver wait was tightened
 to wait for actual restored choice geometry before clicking it.
+
+## Explicit classic event continuation state
+
+S02 action dispatch and ordinary trigger scans now retain progress in explicit
+fields rather than iterator stacks. Local capture/restore supports entry, prepared
+text acknowledgments and completion against the matching world/event image. It
+keeps the accepted effect prefix, final-only one-shot consumption, call identity,
+random match, captured technology wildcard branch and receiver, live city slot,
+and presentation failure messages. Restore and unanswered polling perform no
+media, text preparation, random sampling or gameplay effects.
+
+Nine additional shared groups compare uninterrupted/restored world bytes and
+exercise source edits, already-consumed pending invocations, appended events,
+live knowledge/name changes, repeated restoration and diagnostics from earlier
+completed events. Malformed state, missing event identities, disposed/faulted
+operations, nested mechanic decisions and arbitrary name callbacks reject.
+Existing nested creation/contact, terrain, destruction, research, reentry and
+private Session caller checks remain passing.
+
+These are local continuation APIs. No owner save format or desktop admission
+limit changes: parent turn/command state, remaining nested mechanics, codec and
+prompt joins still need implementation before saving pending classic events.
+The broader M5 requirements remain open; browser product work stays deferred.
+
+Validation: root formatting and verification pass; the Release build reports zero
+warnings/errors. Native regression passes 2,248 tests with two existing platform
+skips. All 2,211 foundation groups pass with 1,138 verified compiled inputs;
+coverage accounts for 269 families. Reports use `build/test-results/m5-event-state-`.
+No Lua automation or desktop presentation code changed in this boundary.

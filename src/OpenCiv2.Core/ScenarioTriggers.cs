@@ -6,6 +6,12 @@ using OpenCiv2.Core.Units;
 
 namespace OpenCiv2.Core;
 
+/// <summary>Owned S02 scan locals at entry, retained dispatch text or completion. CityTaken
+/// stores a live city slot; arbitrary name callbacks cannot be checkpointed.</summary>
+public sealed record ScenarioTriggerState(EventTrigger Trigger, int Value, int Who, int Whom, CitySlot? City,
+    string Call, bool Matched, int? Result, bool Wildcard, int Civilization, ScenarioDispatchState? Dispatch,
+    OwnedList<string> PresentationFailures);
+
 /// <summary>S02 §7 ordinary local trigger scans. Callers own Loaded, Music and phase gates;
 /// actual event actions retain decisions before the next live record is inspected.</summary>
 public sealed class ScenarioTriggers(GameState world, GameplayRandom random, Func<ScenarioDispatcher> dispatcher)
@@ -20,30 +26,104 @@ public sealed class ScenarioTriggers(GameState world, GameplayRandom random, Fun
     public Operation BeginKilled(CombatDeath death, string call) => new(this, EventTrigger.UnitKilled,
         death.Type.Value, death.Winner, death.Loser, null, call);
     public Operation BeginTaken(CitySlot city, int newOwner, int oldOwner, string call) =>
-        BeginTaken(() => world.Entities.Cities.At(city).Name, newOwner, oldOwner, call);
+        new(this, EventTrigger.CityTaken, 0, newOwner, oldOwner, () => world.Entities.Cities.At(city).Name, call, city);
     public Operation BeginTaken(Func<string> liveName, int newOwner, int oldOwner, string call)
     {
         ArgumentNullException.ThrowIfNull(liveName);
         return new(this, EventTrigger.CityTaken, 0, newOwner, oldOwner, liveName, call);
     }
+    public Operation Restore(ScenarioTriggerState saved)
+    {
+        ValidateState(saved);
+        ScenarioDispatcher.Operation? child = saved.Dispatch is null ? null : dispatcher().Restore(saved.Dispatch);
+        return new(this, saved.Trigger, saved.Value, saved.Who, saved.Whom,
+            saved.City is { } city ? () => world.Entities.Cities.At(city).Name : null, saved.Call, saved.City, saved, child);
+    }
+    public static void ValidateState(ScenarioTriggerState saved)
+    {
+        ArgumentNullException.ThrowIfNull(saved);
+        if (string.IsNullOrEmpty(saved.Call) || saved.Trigger is not (EventTrigger.Turn or EventTrigger.TurnInterval
+            or EventTrigger.RandomTurn or EventTrigger.ScenarioLoaded or EventTrigger.ReceivedTechnology
+            or EventTrigger.UnitKilled or EventTrigger.CityTaken)
+            || (saved.Trigger == EventTrigger.CityTaken) != (saved.City is not null)
+            || saved.City is { } city && city.Value >= EntityLimits.Cities
+            || saved.PresentationFailures is null || saved.PresentationFailures.Any(message => message is null))
+        { throw new ArgumentException("Invalid scenario trigger state"); }
+        if (saved.Dispatch is { } dispatch)
+        {
+            ScenarioDispatcher.ValidateState(dispatch);
+            if (dispatch.Phase != ScenarioDispatchPhase.Text || saved.Result is not null || !saved.Matched
+                || saved.Wildcard && saved.Trigger != EventTrigger.ReceivedTechnology
+                || saved.Civilization < 0 || saved.Civilization >= (saved.Wildcard ? EntityLimits.Civilizations : 1)
+                || dispatch.Call != ChildCall(saved.Call, dispatch.EventIdentity, saved.Wildcard, saved.Civilization))
+            { throw new ArgumentException("Invalid pending scenario trigger dispatch"); }
+        }
+        else if (saved.Wildcard || saved.Civilization != 0
+            || saved.Result is null && (saved.Matched || saved.PresentationFailures.Count != 0)
+            || saved.Result is not null && saved.Result != (saved.Matched ? 1 : 0))
+        { throw new ArgumentException("Invalid scenario trigger progress"); }
+    }
+    private static string ChildCall(string call, ulong identity, bool wildcard, int civilization) =>
+        call + "/event/" + identity + (wildcard ? "/receiver/" + civilization : "");
+    private ScenarioDispatcher Dispatcher() => dispatcher();
     public sealed class Operation : IDisposable
     {
         private readonly ScenarioTriggers parent;
-        private readonly IEnumerator<LifecycleDecision?> steps;
+        private readonly EventTrigger trigger;
+        private readonly int value, who, whom;
+        private readonly Func<string>? name;
+        private readonly CitySlot? city;
+        private readonly string call;
         private readonly List<Exception> failures = [];
-        private ResearchReply? reply;
-        private bool disposed, faulted;
-        public int? Result { get; internal set; }
+        private ScenarioDispatcher.Operation? child;
+        private Event? current;
+        private int index, civilization;
+        private bool entered, wildcard, matched, advancing, disposed, faulted;
+        public int? Result { get; private set; }
         public LifecycleDecision? Pending { get; private set; }
         public IReadOnlyList<Exception> PresentationFailures => failures.AsReadOnly();
-        internal Operation(ScenarioTriggers parent, EventTrigger trigger, int value, int who, int whom, Func<string>? name, string call)
+        public bool CanCapture => !disposed && !faulted && !advancing
+            && (trigger != EventTrigger.CityTaken || city is { } slot && slot.Value < EntityLimits.Cities)
+            && (child?.CanCapture ?? true);
+        internal Operation(ScenarioTriggers parent, EventTrigger trigger, int value, int who, int whom, Func<string>? name,
+            string call, CitySlot? city = null, ScenarioTriggerState? saved = null, ScenarioDispatcher.Operation? child = null)
         {
             ArgumentException.ThrowIfNullOrEmpty(call);
             this.parent = parent;
-            steps = parent.Execute(this, trigger, value, who, whom, name, call).GetEnumerator();
+            this.trigger = trigger;
+            this.value = value;
+            this.who = who;
+            this.whom = whom;
+            this.name = name;
+            this.call = call;
+            this.city = city;
+            if (saved is null)
+            { return; }
+            Result = saved.Result;
+            matched = saved.Matched;
+            wildcard = saved.Wildcard;
+            civilization = saved.Civilization;
+            failures.AddRange(saved.PresentationFailures.Select(message => new InvalidOperationException(message)));
+            this.child = child;
+            Pending = child?.Pending;
+            if (saved.Dispatch is { } dispatch)
+            {
+                var events = parent.World.Events.Collection;
+                current = events.Find(dispatch.EventIdentity)!; // Dispatcher.Restore validated this identity.
+                while (!ReferenceEquals(events.At(index), current))
+                { ++index; }
+                entered = true;
+            }
         }
-        internal ResearchReply? TakeReply() { var value = reply; reply = null; return value; }
-        internal void Report(IEnumerable<Exception> errors) => failures.AddRange(errors);
+        public ScenarioTriggerState Capture()
+        {
+            ObjectDisposedException.ThrowIf(disposed, this);
+            if (!CanCapture)
+            { throw new InvalidOperationException("Scenario trigger has no supported checkpoint boundary"); }
+            return new(trigger, value, who, whom, city, call, matched, Result,
+                child is not null && wildcard, child is null ? 0 : civilization,
+                child?.Capture(), new(failures.Select(error => error.Message)));
+        }
         public LifecycleDecision? Resume(ResearchReply? answer = null)
         {
             ObjectDisposedException.ThrowIf(disposed, this);
@@ -56,58 +136,65 @@ public sealed class ScenarioTriggers(GameState world, GameplayRandom random, Fun
                 MapKnowledge.RequireLocal(parent.World);
                 if (Pending is not null && answer is null)
                 { return Pending; }
-                reply = Pending is null ? null : answer;
+                if (Pending is null)
+                { answer = null; }
                 Pending = null;
-                if (steps.MoveNext())
-                { return Pending = steps.Current; }
-                steps.Dispose();
-                return null;
+                advancing = true;
+                return Pending = Advance(answer);
             }
-            catch { faulted = true; steps.Dispose(); throw; }
+            catch { faulted = true; child?.Dispose(); throw; }
+            finally { advancing = false; }
         }
-        public void Dispose() { disposed = true; steps.Dispose(); }
-    }
-    private IEnumerable<LifecycleDecision?> Execute(Operation op, EventTrigger trigger, int value, int who, int whom, Func<string>? name, string call)
-    {
-        bool matched = false;
-        var events = world.Events.Collection;
-        for (int i = 0; i < events.Count; ++i)
+        private LifecycleDecision? Advance(ResearchReply? answer)
         {
-            var entry = events.At(i);
-            if (entry.Values.Trigger != trigger)
-            { continue; }
-            // Capture the wildcard branch once; action mutations do not end the first polling scan.
-            bool wildcard = trigger == EventTrigger.ReceivedTechnology && entry.Values.WhomCiv == -2;
-            for (int civilization = 0; civilization < (wildcard ? EntityLimits.Civilizations : 1); ++civilization)
+            var events = parent.World.Events.Collection;
+            while (index < events.Count || child is not null)
             {
+                if (child is not null)
+                {
+                    var pending = child.Resume(answer);
+                    answer = null;
+                    if (child.Result is null)
+                    { return pending; }
+                    failures.AddRange(child.PresentationFailures);
+                    child.Dispose();
+                    child = null;
+                    if (!events.Contains(current))
+                    { throw new InvalidOperationException("Scenario action invalidated the current event"); }
+                    ++civilization;
+                }
+                if (!entered)
+                {
+                    current = events.At(index);
+                    if (current.Values.Trigger != trigger)
+                    { ++index; continue; }
+                    // Capture once; publishing Whom does not end the first wildcard polling scan.
+                    wildcard = trigger == EventTrigger.ReceivedTechnology && current.Values.WhomCiv == -2;
+                    civilization = 0;
+                    entered = true;
+                }
+                if (civilization >= (wildcard ? EntityLimits.Civilizations : 1))
+                { ++index; entered = false; continue; }
                 bool hit;
                 if (trigger == EventTrigger.ReceivedTechnology)
                 {
-                    int receiver = wildcard ? civilization : entry.Values.WhomCiv;
-                    hit = world.Globals.CivsAlive.Contains(receiver & 31)
-                        && CivilizationKnowledge.KnowsAdvance(world.Civilizations, receiver, entry.Values.Technology);
+                    int receiver = wildcard ? civilization : current!.Values.WhomCiv;
+                    hit = parent.World.Globals.CivsAlive.Contains(receiver & 31)
+                        && CivilizationKnowledge.KnowsAdvance(parent.World.Civilizations, receiver, current!.Values.Technology);
                     if (hit && wildcard)
-                    { entry.Values.WhomCiv = receiver; }
+                    { current!.Values.WhomCiv = receiver; }
                 }
                 else
-                { hit = Matches(entry, trigger, value, who, whom, name, call); }
+                { hit = parent.Matches(current!, trigger, value, who, whom, name, call); }
                 if (!hit)
-                { continue; }
+                { ++civilization; continue; }
                 matched = true;
-                string childCall = call + "/event/" + entry.Identity + (wildcard ? "/receiver/" + civilization : "");
-                using var child = dispatcher().Begin(entry, childCall);
-                while (child.Result is null)
-                {
-                    var pending = child.Resume(op.TakeReply());
-                    if (child.Result is null)
-                    { yield return pending; }
-                }
-                op.Report(child.PresentationFailures);
-                if (!events.Contains(entry))
-                { throw new InvalidOperationException("Scenario action invalidated the current event"); }
+                child = parent.Dispatcher().Begin(current!, ChildCall(call, current!.Identity, wildcard, civilization));
             }
+            Result = matched ? 1 : 0;
+            return null;
         }
-        op.Result = matched ? 1 : 0;
+        public void Dispose() { disposed = true; child?.Dispose(); }
     }
     private bool Matches(Event entry, EventTrigger trigger, int value, int who, int whom, Func<string>? name, string call)
     {

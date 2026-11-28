@@ -1939,7 +1939,13 @@ The retained dispatcher now composes both actions.
 
 `ScenarioDispatcher` composes all eleven S02 action types with actual gameplay
 children, live flags and final-only one-shot consumption. It retains complete
-research replies through creation/contact and lifecycle chains. `ScenarioEventOperation`
+research replies through creation/contact and lifecycle chains. Dispatch and ordinary
+trigger scans use explicit progress fields. `Capture`/`Restore` retain entry, prepared
+text acknowledgments and completion against a matching event/world image, including
+call identity, wildcard receiver progress, live city slots and diagnostic messages.
+Nested mechanic decisions and arbitrary city-name callbacks reject capture. These
+local checkpoints are not yet joined to owner save files or parent command stacks.
+`ScenarioEventOperation`
 uses the shared private decision routing, including local scenario text acknowledgements.
 `ScenarioPermissionActions` performs first-match negotiation and all-match NoSchism
 execution through this dispatcher. Retained constructors on `DiplomaticContact`,

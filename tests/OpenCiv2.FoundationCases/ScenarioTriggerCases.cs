@@ -131,6 +131,130 @@ public static partial class FoundationSuite
         f.World.Globals.Multiplayer = GameMode.Tcp;
         using (var op = f.Triggers.BeginLoaded("network")) { Throws<InvalidOperationException>(() => op.Resume()); }
     }
+    // S02 §7: restoring a pending dispatch must not rematch, redraw or restart the live scan.
+    private static void ScenarioTriggerRandomRestoration()
+    {
+        var f = new EventFixture(choices:
+        [
+            Choice.Create(new("S02.random-turn", "resume/event/1"), new SamplingLaw.PrimaryCode(), ChoiceCode.Primary(4)),
+            Choice.Create(new("S02.random-turn", "resume/event/2"), new SamplingLaw.PrimaryCode(), ChoiceCode.Primary(3))
+        ]);
+        var e = TriggerMoney(f, EventTrigger.RandomTurn, 7); e.Values.Denominator = 5;
+        e.Values.Actions.Text = e.Values.Actions.JustOnce = true; e.SetString(4, new("Accepted roll"));
+        TriggerMoney(f, EventTrigger.RandomTurn, 100).Values.Denominator = 5;
+        int gold = f.World.Civilizations[1].Gold;
+        using var initial = f.Triggers.BeginRandom("resume"); Equal(true, initial.Resume() is ScenarioText);
+        var saved = initial.Capture(); initial.Dispose();
+        var events = f.World.Events.Collection.Capture(); f.World.Events.Collection.Restore(events);
+        // The current record is already matched; these changes only affect later invocations.
+        f.World.Events.Collection.At(0).Values.Trigger = EventTrigger.None;
+        f.World.Events.Collection.At(0).Values.Denominator = 0;
+        TriggerMoney(f, EventTrigger.RandomTurn, 3).Values.Denominator = 1;
+        using var restored = f.Triggers.Restore(saved);
+        Equal(gold + 7, f.World.Civilizations[1].Gold); Equal(1, f.Texts.Count);
+        Equal(true, restored.Resume() is ScenarioText); Equal(true, restored.Resume() is ScenarioText);
+        Equal(null, restored.Resume(new(0))); Equal(1, restored.Result); Equal(gold + 10, f.World.Civilizations[1].Gold);
+        using var terminal = f.Triggers.Restore(restored.Capture()); Equal(1, terminal.Result); Equal(null, terminal.Resume());
+        Equal(gold + 10, f.World.Civilizations[1].Gold); f.Consumed();
+    }
+    private static void ScenarioTriggerWildcardRestoration()
+    {
+        foreach (bool once in new[] { false, true })
+        {
+            var f = new EventFixture(); var e = TriggerMoney(f, EventTrigger.ReceivedTechnology);
+            e.Values.Actions.Text = true; e.Values.Actions.JustOnce = once; e.SetString(4, new("Technology"));
+            e.Values.WhomCiv = -2; e.Values.Technology = 54;
+            f.World.Globals.CivsAlive = CivilizationSet.Only(1).With(2);
+            f.World.Civilizations[1].Advances = f.World.Civilizations[2].Advances = default(AdvanceSet).With(54);
+            int gold = f.World.Civilizations[1].Gold;
+            using var initial = f.Triggers.BeginTechnology("technology"); Equal(true, initial.Resume() is ScenarioText);
+            var saved = initial.Capture(); Equal(true, saved.Wildcard); Equal(1, saved.Civilization); Equal(1, e.Values.WhomCiv);
+            initial.Dispose(); f.World.Events.Collection.Restore(f.World.Events.Collection.Capture());
+            e = f.World.Events.Collection.At(0);
+            f.World.Globals.CivsAlive = CivilizationSet.Only(1).With(3);
+            f.World.Civilizations[3].Advances = default(AdvanceSet).With(55); e.Values.Technology = 55;
+            using var restored = f.Triggers.Restore(saved);
+            Equal(gold + 1, f.World.Civilizations[1].Gold); Equal(1, f.Texts.Count);
+            var pending = restored.Resume(new(0));
+            if (once) { Equal(null, pending); }
+            else
+            {
+                Equal(true, pending is ScenarioText); Equal(3, restored.Capture().Civilization);
+                Equal(null, restored.Resume(new(0)));
+            }
+            Equal(1, restored.Result); Equal(3, e.Values.WhomCiv); Equal(once, e.Values.Actions.Consumed);
+            Equal(gold + (once ? 1 : 2), f.World.Civilizations[1].Gold); f.Consumed();
+        }
+    }
+    private static void ScenarioTriggerCityRestoration()
+    {
+        var f = new EventFixture(); f.Data.AddCity(0, 1, new(4, 4)); f.World.Entities.Cities.At(new(0)).Name = "Birch";
+        var first = f.Text(); first.Values.Trigger = EventTrigger.CityTaken; first.SetString(1, new("bIrCh"));
+        first.Values.WhoCiv = first.Values.WhomCiv = -2;
+        var next = TriggerMoney(f, EventTrigger.CityTaken, 9); next.SetString(1, new("OAK"));
+        next.Values.WhoCiv = next.Values.WhomCiv = -2;
+        int gold = f.World.Civilizations[1].Gold;
+        using var initial = f.Triggers.BeginTaken(new CitySlot(0), 1, 2, "city"); Equal(true, initial.Resume() is ScenarioText);
+        var saved = initial.Capture(); Equal(new CitySlot(0), saved.City); initial.Dispose();
+        f.World.Entities.Cities.At(new(0)).Name = "Oak";
+        f.World.Events.Collection.Restore(f.World.Events.Collection.Capture());
+        using var restored = f.Triggers.Restore(saved); Equal(true, restored.Resume() is ScenarioText);
+        Equal(null, restored.Resume(new(0))); Equal(1, restored.Result); Equal(gold + 9, f.World.Civilizations[1].Gold);
+        Equal(1, f.World.Events.Collection.At(1).Values.WhoCiv); Equal(2, f.World.Events.Collection.At(1).Values.WhomCiv);
+        int reads = 0;
+        using var callback = f.Triggers.BeginTaken(() => { ++reads; return "Birch"; }, 1, 2, "callback");
+        Equal(false, callback.CanCapture); Throws<InvalidOperationException>(() => callback.Capture()); Equal(0, reads);
+        Equal(true, callback.Resume() is ScenarioText); Throws<InvalidOperationException>(() => callback.Capture()); Equal(1, reads);
+        f.Consumed();
+    }
+    private static void ScenarioTriggerCheckpointDiagnostics()
+    {
+        var f = new EventFixture(); var grants = new RestartGrantFixture(f.Data);
+        f.Recreate = _ => grants.Create(); f.FailMap = true;
+        var e = f.Text("First"); e.Values.Trigger = EventTrigger.ScenarioLoaded;
+        e.Values.Actions.DestroyCivilization = true; e.Values.DestroyCiv = 2;
+        f.Text("Second").Values.Trigger = EventTrigger.ScenarioLoaded;
+        using var initial = f.Triggers.BeginLoaded("diagnostics");
+        Equal(true, initial.Resume() is ResearchGrantDecision.Government);
+        Equal(false, initial.CanCapture); Throws<InvalidOperationException>(() => initial.Capture());
+        Equal(true, initial.Resume(new(0)) is ScenarioText);
+        var saved = initial.Capture(); Equal(1, saved.Dispatch!.PresentationFailures.Count); initial.Dispose();
+        using var first = f.Triggers.Restore(saved);
+        Equal("Second", ((ScenarioText)first.Resume(new(0))!).Lines[0]);
+        saved = first.Capture(); Equal(1, saved.PresentationFailures.Count); Equal(0, saved.Dispatch!.PresentationFailures.Count);
+        first.Dispose();
+        using var second = f.Triggers.Restore(saved);
+        Equal(null, second.Resume(new(0))); Equal(1, second.Result);
+        Sequence(saved.PresentationFailures, second.PresentationFailures.Select(error => error.Message));
+        Equal(1, f.Created); Equal(1, f.MapRedraws); Equal(2, f.Texts.Count);
+        grants.Random.RequireChoicesConsumed(); f.Consumed();
+    }
+    private static void ScenarioTriggerCheckpointValidation()
+    {
+        var f = new EventFixture(); var e = f.Text(); e.Values.Trigger = EventTrigger.Turn; e.Values.Turn = 12;
+        using var initial = f.Triggers.BeginTurn(12, "validation"); var start = initial.Capture();
+        using var restored = f.Triggers.Restore(start); Equal(0, f.Texts.Count);
+        f.World.Globals.Turn = 99; Equal(true, restored.Resume() is ScenarioText);
+        var saved = restored.Capture();
+        foreach (var bad in new[]
+        {
+            saved with { Trigger = EventTrigger.Negotiation }, saved with { Call = "wrong" },
+            saved with { City = new(0) }, saved with { Trigger = EventTrigger.CityTaken },
+            saved with { Result = 1 }, saved with { Matched = false }, saved with { Wildcard = true },
+            saved with { Civilization = 1 }, saved with { Dispatch = null },
+            saved with { Dispatch = saved.Dispatch! with { Phase = ScenarioDispatchPhase.Initial, Text = null } },
+            start with { Result = 2 }, start with { Result = 1 }, start with { Matched = true },
+            start with { PresentationFailures = new(["impossible before entry"]) }, start with { PresentationFailures = null! }
+        }) { Throws<ArgumentException>(() => f.Triggers.Restore(bad)); }
+        Equal(1, f.Texts.Count); Equal(false, e.Values.Actions.Consumed);
+        f.World.Events.Collection.Reset(); Equal(false, restored.CanCapture);
+        Throws<InvalidOperationException>(() => restored.Capture()); Throws<ArgumentException>(() => f.Triggers.Restore(saved));
+        Throws<InvalidOperationException>(() => restored.Resume(new(0))); Throws<InvalidOperationException>(() => restored.Capture());
+        restored.Dispose(); Throws<ObjectDisposedException>(() => restored.Capture());
+        using var miss = f.Triggers.BeginLoaded("empty"); FinishTrigger(miss, 0);
+        using var terminal = f.Triggers.Restore(miss.Capture()); Equal(0, terminal.Result); Equal(null, terminal.Resume());
+        f.Consumed();
+    }
     private static void ScenarioCasualtyRetainedTrigger()
     {
         var f = new EventFixture(CargoFixture(4, 4, 4)); var casualty = new CasualtyFixture(f.Triggers, f.Data);
