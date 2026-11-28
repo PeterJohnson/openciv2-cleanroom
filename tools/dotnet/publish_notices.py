@@ -160,6 +160,11 @@ def generate(project, assets_path, lock_path, output, dotnet_root, sdk, runtime,
     if browser:
         pack = dotnet_root / 'packs/Microsoft.NETCore.App.Runtime.Mono.browser-wasm' / runtime
         archive = pack / 'Microsoft.NETCore.App.Runtime.Mono.browser-wasm.nupkg'
+        if not archive.is_file():
+            package = 'microsoft.netcore.app.runtime.mono.browser-wasm'
+            archive = next((Path(folder) / package / runtime / (package + '.' + runtime + '.nupkg')
+                            for folder in assets['packageFolders']
+                            if (Path(folder) / package / runtime / (package + '.' + runtime + '.nupkg')).is_file()), archive)
         runtime_key = 'browser-wasm'
     elif self_contained:
         if not rid:

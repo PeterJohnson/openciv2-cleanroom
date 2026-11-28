@@ -147,6 +147,29 @@ class PublicationTests(unittest.TestCase):
                 notices.generate(self.project, self.assets, self.lock, self.output,
                                  self.sdk, '11.0.100', '11.0.0', 'linux-x64', False, True, True)
 
+    def test_browser_accepts_pinned_restored_runtime_archive(self):
+        package = 'microsoft.netcore.app.runtime.mono.browser-wasm'
+        archive = self.root / 'cache' / package / '11.0.0' / (package + '.11.0.0.nupkg')
+        archive.parent.mkdir(parents=True)
+        with zipfile.ZipFile(archive, 'w') as bundle:
+            bundle.writestr('LICENSE.TXT', 'Mono license fixture')
+            bundle.writestr('THIRD-PARTY-NOTICES.TXT', 'Mono notices fixture')
+        (self.root / 'global.json').write_bytes((notices.ROOT / 'global.json').read_bytes())
+        (self.root / 'LICENSE').write_text('Project license fixture')
+        (self.root / 'packaging').mkdir()
+        (self.root / 'packaging/runtime-packs.json').write_text(json.dumps({
+            'version': '11.0.0', 'sha512': {'browser-wasm': notices.sha512(archive.read_bytes())}}))
+        with patch.object(notices, 'ROOT', self.root):
+            notices.generate(self.project, self.assets, self.lock, self.output,
+                             self.sdk, '11.0.100', '11.0.0', 'browser-wasm', True, True)
+            report = notices.verify(self.output)
+            self.assertEqual(report['runtime']['kind'], 'mono')
+            self.assertEqual((self.output / 'DEPENDENCY-NOTICES/dotnet/LICENSE.TXT').read_text(), 'Mono license fixture')
+            archive.write_bytes(archive.read_bytes() + b'tampered')
+            with self.assertRaisesRegex(ValueError, 'Runtime archive differs from pin'):
+                notices.generate(self.project, self.assets, self.lock, self.output,
+                                 self.sdk, '11.0.100', '11.0.0', 'browser-wasm', True, True)
+
     def test_native_aot_rejects_browser_and_framework_dependent_metadata(self):
         for rid, browser, self_contained in [('', False, True), ('linux-x64', True, True), ('linux-x64', False, False)]:
             with self.subTest(rid=rid, browser=browser, self_contained=self_contained):
