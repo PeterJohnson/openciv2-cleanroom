@@ -36,10 +36,11 @@ normal explicit operation scheduling; drawing remains read-only.
 ## Desktop lifecycle
 
 The Save action is available only when every task has disposed its step
-interpreter and the engine has one frontend at a supported OC2OWN01/OC2OWN02
+interpreter and the engine has one frontend at a supported OC2OWN01/OC2OWN02/OC2OWN03
 boundary. Pending or accepted scenario choices can coexist with settled human
 input. The supported pending player command is a turn-entry event text
-acknowledgment, including one accepted queued reply. Other outstanding player
+acknowledgment or nested GiveTechnology decision, including one accepted queued
+reply. Nested government/emissary/report prompts use the version 3 owner state. Other outstanding player
 commands, extra bindings and owner workflows reject capture. The
 ordinary/classic continuation and autosave guards stay in place for scripted
 games; this format uses a separate trusted persistence owner.

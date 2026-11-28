@@ -15,9 +15,9 @@ an isolated passing test do not close an integrated gate.
 | Gate | Required desktop result | Current evidence / remaining work |
 | --- | --- | --- |
 | Scenario authority | Separately enabled host-issued scenario client, owned near-global observations, explicit mechanic operations, identity and grants; player scripts cannot acquire these capabilities | Host-issued client and shared Lua tasks now join the native owner with bounded hidden reads, S02 treasury effects and private prompts; explicit package activation, durable native authority and producer-free replay are implemented; additional mechanics, event hooks and hotseat remain |
-| Event composition | Classic and native event definitions feed the same S02 model; reactive and random-turn callers retain action order, wildcard state, reentry and late one-shot publication | Native setup, quiescent saves and turn-entry text checkpoints bind definitions, runtime state and exact media sources; full nested mechanic checkpoints, platform playback and reactive caller qualification remain |
+| Event composition | Classic and native event definitions feed the same S02 model; reactive and random-turn callers retain action order, wildcard state, reentry and late one-shot publication | Native setup, quiescent saves, turn-entry text and nested technology owner checkpoints bind definitions, runtime state and exact media sources; other nested mechanic checkpoints, graphical grant qualification, platform playback and reactive caller qualification remain |
 | Private choices and effects | A real authored scenario observes hidden state, performs effects and suspends for a private branch; remaining effects resume once | Actual Lua branches now exercise granted effects, private choices, accepted replies, timeouts and failure prefixes; native step branches and declared values now survive desktop save/resume/replay; event stages, nesting/cursors and hotseat remain |
-| Scenario setup/content | Complete S01 setup, authored resources and final-alternative briefing association, safe candidate failure and ordinary saved event-state restoration | Classic and hybrid native desktop launch, briefing and quiescent continuation are integrated. Declared step-task and turn-entry text continuation is integrated. Standalone catalogs and full media remain |
+| Scenario setup/content | Complete S01 setup, authored resources and final-alternative briefing association, safe candidate failure and ordinary saved event-state restoration | Classic and hybrid native desktop launch, briefing and quiescent continuation are integrated. Declared step-task and turn-entry text continuation is integrated; nested technology engine continuation now has save/replay coverage. Its graphical acceptance, standalone catalogs and full media remain |
 | Standalone native content | Redistributable rules/names and every required runtime text family, provenance, semantic message/input/default registry, five-component locale selection, dynamic advice, credits and briefings | Format contracts and per-file inventory exist; full catalogs, executable consumers and original-file-free startup remain |
 | Editors/interchange | World/scenario/rules/asset operations, apply/cancel and classic exports; exported maps/scenarios/assets load in the original game | Audit S03/S04 operation foundations and join editors; obtain independent original-game interchange evidence, not cleanroom self-round-trips |
 | Reports and presentation | Complete advisors/history, diplomacy/chat, Civilopedia/technology links, council/throne and meaningful media; explicit preparation, read-only drawing and layout-independent outcomes | M4 ordinary-game presentations are a starting point; audit all P01–P10 contracts and integrate missing consumers |
@@ -1125,3 +1125,36 @@ This boundary changes no Lua automation API and adds no new GUI acceptance or
 original-game comparison evidence. The next owner integration must also retain
 prepared intelligence windows and already accepted replies without repeating
 report preparation or granting effects twice.
+
+
+## Nested scenario technology owner checkpoints
+
+S02 GiveTechnology now captures its admitted V03 grant rather than re-resolving
+live event fields on resume. Dispatch and ordinary trigger scans carry the nested
+state through turn entry and the native owner. Government and emissary decisions,
+recursive Great Library grants and prepared intelligence windows preserve their
+committed prefix, original call and diagnostic messages. Session snapshots retain
+the displayed interaction independently of world state; restoration invokes no
+report preparation or random draw.
+
+OC2OWN03 adds the nested grant and prepared interaction only at this boundary.
+Existing settled and text-only saves keep their version 1/2 layouts. The owner
+preserves both unanswered choices and accepted queued choice/cancel input;
+version/phase, recipient, choices and parent/child consistency are checked before
+installation. Actual cancellation retains the round stop semantics. Later event
+text returns to version 2, and successful human input to version 1. The native
+replay path accepts these snapshots and resumes recorded choices without producer
+scripts. Other nested lifecycle/mechanic states, broader editor/event work and
+hotseat remain open. This boundary does not claim new graphical or independent
+original-game acceptance; browser product work remains deferred.
+
+Validation: root formatting and verification pass. Root and Desktop.Automation
+Release builds have zero warnings/errors. The native suite passes 2,283 tests
+with the two existing platform skips; all 2,241 foundation groups pass with
+1,153 verified compiled inputs. Coverage accounts for all groups in 273 families.
+The desktop driver's owner-container reader accepts version 3 and passes Python
+compilation. Reports use `build/test-results/m5-scenario-grant-`. Full-owner tests
+exercise government/Library and emissary reception across pending and accepted
+choice/cancel boundaries, later text and normal city research; the local adapter
+test exercises prepared intelligence restoration without report recomputation.
+GUI acceptance for the new owner boundary remains the next validation step.

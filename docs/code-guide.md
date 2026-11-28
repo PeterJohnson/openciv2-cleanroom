@@ -315,10 +315,10 @@ fallback state, failure code and nested human input locals between segments.
 require the matching world/process/RNG, command state, session input-handled
 latch, call scope and gameplay inputs. They do not enable saved-game continuation on their own.
 `CaptureEvent`/`RestoreEvent` also retain the active segment at a turn-entry text
-acknowledgment, including its input-handled latch and suspended event pass. Restore
+acknowledgment or nested technology grant, including its input-handled latch and suspended event pass. Restore
 returns the segment for the owning command instead of repeating round entry.
 Its command correlation, private interaction and queued reply still require owner
-persistence; desktop saves continue to admit only the settled-input profile.
+persistence; the native owner codec joins these states with those identities.
 `SinglePlayerRoundEffects` supplies presentation only.
 The general desktop profile still needs to bind its commands and presentation
 and qualify generated games.
@@ -2305,9 +2305,11 @@ their original controller provenance even if that controller has since detached.
 
 
 `Session/NativeScenarioOwnerStateCodec` persists that complete engine checkpoint
-as [OC2OWN01/OC2OWN02](content/native-owner-state-format.md). Version 1 retains
+as [OC2OWN01/OC2OWN02/OC2OWN03](content/native-owner-state-format.md). Version 1 retains
 its exact encoding for settled human input; version 2 replaces the input state
-with an explicit pending round command. The extension schema names every field
+with an explicit pending round command. Version 3 adds GiveTechnology state and
+the prepared private interaction, including nested Library choices. Restoring it
+does not repeat grant effects, report preparation or random draws. The extension schema names every field
 and its order. Explicit metadata fields retain
 player delivery, reports, round locals and classic adapter data, including raw
 UTF-16 text. The closed schema lists field order and polymorphic tags; production

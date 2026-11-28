@@ -5,7 +5,7 @@ using OpenCiv2.Core.State;
 
 namespace OpenCiv2.Session;
 
-/// <summary>F04 turn entry at admission, an ordinary S02 text acknowledgment or completion.
+/// <summary>F04 turn entry at admission, an ordinary S02 text/technology decision or completion.
 /// The matching world/RNG and owning command state must be restored separately.</summary>
 public sealed record SinglePlayerTurnEntryState(short AccelerationSelection, string Call, int Stage,
     string Failure, bool Quit, bool Completed, ScenarioTriggerOperationState? Trigger);

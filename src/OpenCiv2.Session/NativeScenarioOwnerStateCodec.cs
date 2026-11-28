@@ -9,7 +9,7 @@ using OpenCiv2.IO;
 
 namespace OpenCiv2.Session;
 
-/// <summary>Durable native owner at human input or pending turn-entry text. Decode is inert and grants
+/// <summary>Durable native owner at human input or supported pending turn-entry choices. Decode is inert and grants
 /// no authority. Task and external presentation state belong to the enclosing desktop save.</summary>
 public static partial class NativeScenarioOwnerStateCodec
 {
@@ -18,6 +18,8 @@ public static partial class NativeScenarioOwnerStateCodec
         + ScenarioCommandStateCodec.MaximumBytes + MaximumMetadataBytes + 2 * ContentJson.MaximumBytes + 64;
     private static ReadOnlySpan<byte> Magic => "OC2OWN01"u8;
     private static ReadOnlySpan<byte> EventMagic => "OC2OWN02"u8;
+    private static ReadOnlySpan<byte> GrantMagic => "OC2OWN03"u8;
+    private static bool HasGrant(PendingRoundCommand? pending) => pending?.Round.Entry.Trigger?.Trigger.Dispatch?.Phase == ScenarioDispatchPhase.Technology;
     private static T Required<T>(T? value) where T : class => value ?? throw new InvalidDataException("Missing native owner field");
     private static void Require(bool valid, string message)
     { if (!valid) { throw new InvalidDataException("Native owner: " + message); } }
@@ -86,7 +88,7 @@ public static partial class NativeScenarioOwnerStateCodec
         { Write(metadata, pending); }
         Budget(metadata);
         var output = new ByteWriter();
-        output.Append(saved.RoundCommand is null ? Magic : EventMagic);
+        output.Append(saved.RoundCommand is null ? Magic : HasGrant(saved.RoundCommand) ? GrantMagic : EventMagic);
         Block(output, saved.World.ToArray(), NativeWorldCodec.MaximumBytes);
         Block(output, saved.GameplayRandom.ToArray(), ContentJson.MaximumBytes);
         Block(output, saved.PresentationRandom.ToArray(), ContentJson.MaximumBytes);
@@ -98,9 +100,10 @@ public static partial class NativeScenarioOwnerStateCodec
     }
     public static NativeScenarioOwnerState Decode(ReadOnlySpan<byte> bytes, ulong replayLimit = RandomCheckpointCodec.DefaultReplayLimit)
     {
-        Require(bytes.Length is >= 64 and <= MaximumBytes && (bytes.StartsWith(Magic) || bytes.StartsWith(EventMagic)), "unsupported envelope");
+        Require(bytes.Length is >= 64 and <= MaximumBytes && (bytes.StartsWith(Magic) || bytes.StartsWith(EventMagic) || bytes.StartsWith(GrantMagic)), "unsupported envelope");
         Require(SHA256.HashData(bytes[..^32]).AsSpan().SequenceEqual(bytes[^32..]), "integrity failure");
-        bool eventCheckpoint = bytes.StartsWith(EventMagic);
+        bool grantCheckpoint = bytes.StartsWith(GrantMagic);
+        bool eventCheckpoint = bytes.StartsWith(EventMagic) || grantCheckpoint;
         try
         {
             var input = new ByteReader(bytes[..^32]);
@@ -124,6 +127,7 @@ public static partial class NativeScenarioOwnerStateCodec
             bool scriptsEnabled = Flag(ref metadata);
             var activated = Required(ReadOwnedListString(ref metadata));
             var pending = eventCheckpoint ? Required(ReadPendingRoundCommand(ref metadata)) : null;
+            Require(grantCheckpoint == HasGrant(pending), "owner version does not match nested grant state");
             Require(metadata.Remaining.IsEmpty, "trailing metadata bytes");
             // Full world schema and executable binding checks run when staging the candidate.
             // The inert envelope still validates component integrity and independently readable inputs.

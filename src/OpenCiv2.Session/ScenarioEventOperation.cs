@@ -6,13 +6,14 @@ namespace OpenCiv2.Session;
 
 /// <summary>Local adapter state; command/interaction identity and accepted queued input remain
 /// owned by SessionRuntime. Only the core operation's supported boundaries are admitted.</summary>
-public sealed record ScenarioEventOperationState(ScenarioDispatchState Dispatch, bool CompletionPublished);
+public sealed record ScenarioEventOperationState(ScenarioDispatchState Dispatch, bool CompletionPublished)
+{ public InteractionSpec? PreparedInteraction { get; init; } }
 
 /// <summary>S02 event dispatch with actual retained actions and private child choices.</summary>
 public sealed class ScenarioEventOperation(ScenarioDispatcher.Operation operation, Func<int, ParticipantId> recipient,
     Func<EmissaryIntelligence, InteractionSpec>? intelligence = null) : IContinuation
 {
-    private InteractionSpec? window;
+    private InteractionSpec? window, prepared;
     private OperationStep? completed;
     private bool faulted, disposed, advancing;
     public bool CanCapture => !disposed && !faulted && !advancing && operation.CanCapture;
@@ -21,12 +22,13 @@ public sealed class ScenarioEventOperation(ScenarioDispatcher.Operation operatio
         ObjectDisposedException.ThrowIf(disposed, this);
         if (!CanCapture)
         { throw new InvalidOperationException("Scenario event presentation has no supported checkpoint boundary"); }
-        return new(operation.Capture(), completed is not null);
+        return new(operation.Capture(), completed is not null) { PreparedInteraction = prepared };
     }
     public static void ValidateState(ScenarioEventOperationState saved)
     {
         ArgumentNullException.ThrowIfNull(saved);
         ScenarioDispatcher.ValidateState(saved.Dispatch);
+        ScenarioGrantCheckpointInteraction.Validate(saved.Dispatch, saved.PreparedInteraction);
         if (saved.CompletionPublished && saved.Dispatch.Phase is not (ScenarioDispatchPhase.Completed or ScenarioDispatchPhase.PreviouslyConsumed))
         { throw new ArgumentException("Scenario completion was published before execution finished"); }
     }
@@ -34,7 +36,7 @@ public sealed class ScenarioEventOperation(ScenarioDispatcher.Operation operatio
         Func<int, ParticipantId> recipient, Func<EmissaryIntelligence, InteractionSpec>? intelligence = null)
     {
         ValidateState(saved);
-        var restored = new ScenarioEventOperation(executor.Restore(saved.Dispatch), recipient, intelligence);
+        var restored = new ScenarioEventOperation(executor.Restore(saved.Dispatch), recipient, intelligence) { prepared = saved.PreparedInteraction };
         if (saved.CompletionPublished)
         { restored.completed = restored.Completion(); }
         return restored;
@@ -58,11 +60,14 @@ public sealed class ScenarioEventOperation(ScenarioDispatcher.Operation operatio
             var previous = operation.Pending;
             var pending = operation.Resume(LifecycleInteraction.ResearchReply(previous, input));
             if (!ReferenceEquals(previous, pending))
-            { window = null; }
+            { window = prepared = null; }
             if (pending is not null)
             {
                 context.Publish();
-                return new(CommandStatus.AwaitingInteraction, Interaction: LifecycleInteraction.Prompt(context, pending, recipient, ref window, intelligence));
+                var prompt = prepared ?? LifecycleInteraction.Prompt(context, pending, recipient, ref window, intelligence);
+                if (pending is ResearchGrantDecision)
+                { prepared = prompt; }
+                return new(CommandStatus.AwaitingInteraction, Interaction: prompt);
             }
             if (operation.Result is null)
             { context.Publish(); return new(CommandStatus.Pending) { ReadyToContinue = true }; }

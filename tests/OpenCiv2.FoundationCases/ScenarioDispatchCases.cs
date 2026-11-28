@@ -283,9 +283,11 @@ public static partial class FoundationSuite
     private static void ScenarioDispatchCheckpointBoundaries()
     {
         var f = new EventFixture(); var e = f.Library(); e.Values.Actions.Text = e.Values.Actions.JustOnce = true;
-        using var op = f.Dispatcher.Begin(e, "nested");
-        Equal(true, op.Resume() is ResearchGrantDecision.Government); Equal(false, op.CanCapture);
-        Throws<InvalidOperationException>(() => op.Capture());
+        using var initial = f.Dispatcher.Begin(e, "nested");
+        Equal(true, initial.Resume() is ResearchGrantDecision.Government); Equal(true, initial.CanCapture);
+        var grantState = initial.Capture(); initial.Dispose();
+        using var op = f.Dispatcher.Restore(grantState);
+        Equal(grantState, op.Capture()); Equal(true, op.Resume() is ResearchGrantDecision.Government);
         // The admitted grant resumes even if its live action flag changes while it is pending.
         e.Values.Actions.GiveTechnology = false;
         Equal(true, op.Resume(new(0)) is ScenarioText); Equal(true, op.CanCapture);

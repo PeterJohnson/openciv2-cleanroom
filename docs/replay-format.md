@@ -459,7 +459,7 @@ its issuer or responding controller is subsequently revoked.
 
 ## Native scenario engine replay (`OC2NRP01`)
 
-`BeginNativeReplayRecording` captures a supported OC2OWN01/OC2OWN02 engine owner,
+`BeginNativeReplayRecording` captures a supported OC2OWN01/OC2OWN02/OC2OWN03 engine owner,
 then records actual player/owner/scenario inputs on the shared runtime lane.
 The initial checkpoint may include a pending or accepted scenario decision.
 Capture may also end at a pending decision. Disposing the journal stops recording

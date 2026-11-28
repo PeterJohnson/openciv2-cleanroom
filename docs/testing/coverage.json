@@ -5790,10 +5790,15 @@
       "id": "scenario-civilization-actions",
       "contract": "S02 \u00a79 MakeAggression/GiveTechnology; actual V04 force-war and V03 retained grant",
       "publicSurface": "ScenarioCivilizationActions.MakeAggression/BeginGrant; ScenarioTechnologyOperation",
-      "review": "One-level selector resolution and recipient/alive gates; forced war returns the real V04 result, admits same-civilization inputs to the child, performs actual alliance expulsion and preserves zero-result effects through ordinary dispatch. Technology captures recipient/advance once, uses source zero without an extra duplicate/technology gate or immediate ReceivedTechnology dispatch, and retains actual recursive Library government and emissary decisions. Cases cover turn-zero storage, future technologies, duplicate counts, retained child parameters, real city recalculation on revolution, disposal/failure prefixes, private reply authority, cancellation/timeout and completion diagnostics. Retained action dispatch is covered by scenario-retained-dispatch; general desktop composition remains pending; browser, cross-platform and network execution are deferred. The scenario-retained-dispatch family covers actual action composition and retained negotiation/schism callers; remaining trigger families and desktop adapter composition are separate gates.",
+      "review": "One-level selector resolution and recipient/alive gates; forced war returns the real V04 result, admits same-civilization inputs to the child, performs actual alliance expulsion and preserves zero-result effects through ordinary dispatch. Technology captures recipient/advance once, uses source zero without an extra duplicate/technology gate or immediate ReceivedTechnology dispatch, and retains actual recursive Library government and emissary decisions. Cases cover turn-zero storage, future technologies, duplicate counts, retained child parameters, real city recalculation on revolution, disposal/failure prefixes, private reply authority, cancellation/timeout and completion diagnostics. Retained action dispatch is covered by scenario-retained-dispatch; general desktop composition remains pending; browser, cross-platform and network execution are deferred. The scenario-retained-dispatch family covers actual action composition and retained negotiation/schism callers; remaining trigger families and desktop adapter composition are separate gates. S02 technology checkpoints now retain the admitted research child, recursive Library state and prepared private interactions. OC2OWN03 joins pending and accepted choices to the actual turn-entry owner and replay; no earlier money, grant, text/media or report preparation is repeated. Cancellation preserves the existing stopped-round behavior. Creation/terrain/destruction checkpoints and graphical acceptance of this new boundary remain open.",
       "sharedGroups": [
+        "M5.native-owner-grant-checkpoints",
+        "M5.native-owner-grant-codec-validation",
+        "M5.native-owner-grant-replay",
         "S02.aggression-actual-effects",
         "S02.aggression-admission",
+        "S02.grant-checkpoint-resolved-inputs",
+        "S02.grant-prepared-interaction-checkpoint",
         "S02.technology-admission-storage",
         "S02.technology-failure-disposal",
         "S02.technology-private-session",
@@ -5806,15 +5811,19 @@
         "src/OpenCiv2.Session/ScenarioTechnologyOperation.cs"
       ],
       "tests": [
-        "tests/OpenCiv2.FoundationCases/ScenarioCivilizationCases.cs"
+        "tests/OpenCiv2.FoundationCases/ScenarioCivilizationCases.cs",
+        "tests/OpenCiv2.FoundationCases/ScenarioGrantCheckpointCases.cs"
       ]
     },
     {
       "id": "scenario-retained-dispatch",
       "contract": "S02 \u00a7\u00a77\u201310 retained action dispatch and negotiation/schism matching; actual U01/W03/V04/V05/V03/V01 children",
       "publicSurface": "ScenarioDispatcher.Begin/Operation; ScenarioPermissionActions.BeginNegotiation/BeginSchism; ScenarioPresentationActions; ScenarioEventOperation; retained DiplomaticContact/DiplomaticAudience/CivilWar constructors",
-      "review": "All eleven actions execute in live flag order, ordinary child results do not short-circuit, and JustOnce consumption occurs only after completion. Actual research-notice re-entry can run the same event before consumption. Wave search, Sound gating, CD retry/close/forced-track policy, sparse text lines, autoplay preparation and local acknowledgement are implemented through required media/P04/suppression ports. Actual terrain/reset, destruction, creation/contact and Library children retain decisions and presentation diagnostics. Negotiation captures the first-match permission before actions; NoSchism processes all matches without a Loaded gate and rejects invalidated current events. Real event\u2192creation\u2192contact\u2192permission\u2192Library tests and private Session replies cover delayed money/text/consumption, actor isolation, stale replies, cancellation/timeout, disposal and failure prefixes. Direct audience permission waits after meeting-active publication and before pair/offer initialization; civil war waits before rebel selection. Platform playback, authored substitution implementations, S01 suppression consumption, other trigger families/caller hooks, pending-operation persistence and general desktop/graphical acceptance remain open. Browser, cross-platform and network execution are deferred. Civil-war callers preserve operation-specific replay identifiers across retained scenario permission actions. The scenario-trigger-callers family covers ordinary retained S02 matching and actual C09 capture/U06 casualty hooks; F04, F06 post-load and V05 cession hooks and general desktop composition remain open. Explicit dispatch/scan state now captures entry, prepared text acknowledgments and completion against a matching world/event image. Restoration retains action prefixes, random-match results, wildcard progress, live city slots, call identity and presentation diagnostics; nested mechanic checkpoints and arbitrary name callbacks reject. The native-scenario-owner-state family now joins supported ordinary turn-entry text with command/round state and OC2OWN02; other enclosing continuations remain open. Session adapter checkpoints now distinguish core completion from an already published completion effect and restore supported private text boundaries; runtime interaction identity and queued replies are separate owner work.",
+      "review": "All eleven actions execute in live flag order, ordinary child results do not short-circuit, and JustOnce consumption occurs only after completion. Actual research-notice re-entry can run the same event before consumption. Wave search, Sound gating, CD retry/close/forced-track policy, sparse text lines, autoplay preparation and local acknowledgement are implemented through required media/P04/suppression ports. Actual terrain/reset, destruction, creation/contact and Library children retain decisions and presentation diagnostics. Negotiation captures the first-match permission before actions; NoSchism processes all matches without a Loaded gate and rejects invalidated current events. Real event\u2192creation\u2192contact\u2192permission\u2192Library tests and private Session replies cover delayed money/text/consumption, actor isolation, stale replies, cancellation/timeout, disposal and failure prefixes. Direct audience permission waits after meeting-active publication and before pair/offer initialization; civil war waits before rebel selection. Platform playback, authored substitution implementations, S01 suppression consumption, other trigger families/caller hooks, pending-operation persistence and general desktop/graphical acceptance remain open. Browser, cross-platform and network execution are deferred. Civil-war callers preserve operation-specific replay identifiers across retained scenario permission actions. The scenario-trigger-callers family covers ordinary retained S02 matching and actual C09 capture/U06 casualty hooks; F04, F06 post-load and V05 cession hooks and general desktop composition remain open. Explicit dispatch/scan state now captures entry, prepared text acknowledgments and completion against a matching world/event image. Restoration retains action prefixes, random-match results, wildcard progress, live city slots, call identity and presentation diagnostics; nested creation/terrain/destruction checkpoints and arbitrary name callbacks reject. The native-scenario-owner-state family now joins supported ordinary turn-entry text with command/round state and OC2OWN02; other enclosing continuations remain open. Session adapter checkpoints now distinguish core completion from an already published completion effect and restore supported private text boundaries; runtime interaction identity and queued replies are separate owner work. S02 technology checkpoints now retain the admitted research child, recursive Library state and prepared private interactions. OC2OWN03 joins pending and accepted choices to the actual turn-entry owner and replay; no earlier money, grant, text/media or report preparation is repeated. Cancellation preserves the existing stopped-round behavior. Creation/terrain/destruction checkpoints and graphical acceptance of this new boundary remain open.",
       "sharedGroups": [
+        "M5.native-owner-grant-checkpoints",
+        "M5.native-owner-grant-codec-validation",
+        "M5.native-owner-grant-replay",
         "S02.audience-retained-entry",
         "S02.creation-nested-permission",
         "S02.dispatch-actual-reentry",
@@ -5826,6 +5835,8 @@
         "S02.dispatch-retained-lifecycle",
         "S02.dispatch-text-restoration",
         "S02.event-private-session",
+        "S02.grant-checkpoint-resolved-inputs",
+        "S02.grant-prepared-interaction-checkpoint",
         "S02.media-cd-retries",
         "S02.media-wave-search",
         "S02.permission-retained-selection",
@@ -5852,17 +5863,23 @@
         "src/OpenCiv2.Session/ScenarioEventOperation.cs"
       ],
       "tests": [
-        "tests/OpenCiv2.FoundationCases/ScenarioDispatchCases.cs"
+        "tests/OpenCiv2.FoundationCases/ScenarioDispatchCases.cs",
+        "tests/OpenCiv2.FoundationCases/ScenarioGrantCheckpointCases.cs"
       ]
     },
     {
       "id": "scenario-trigger-callers",
       "contract": "S02 \u00a7\u00a77,11 ordinary trigger matching; C09 takeover and U06 casualty event boundaries",
       "publicSurface": "ScenarioTriggers; ScenarioTriggerOperation; retained CityCapture/CombatCasualties constructors and Session adapters",
-      "review": "Seven ordinary trigger kinds use live collection traversal, captured turn arguments, signed remainder, controlled primary RandomTurn rolls, sticky UnitKilled/CityTaken selectors and live city names. Technology polling captures the wildcard branch once, checks live Alive/knowledge and retains the final successful receiver, including consumed events. Actual capture pauses after owner/radius/reveal and before center-owner/announcements; casualties pause after loss/history/kill count and before actual deletion. Real recursive Library and emissary choices, appended events at player decisions, invalidation/fault/disposal prefixes, private replies, cancellation/timeout and post-completion diagnostics are covered. Foreign-minister hooks, parser/desktop presentation composition, broader enclosing diagnostic propagation and generated complete-game/graphical acceptance remain open. Specification-derived tests are not original-game observations. Browser, cross-platform and network execution are deferred. F06 post-load now composes actual retained triggers and cleanup in retained-load-workflow; desktop host presentation remains pending. F04 turn-pass orchestration is now covered by single-player-turn-entry; general desktop scenario composition remains open. V05 city-taken cession is now composed by diplomatic-city-transfer; enclosing offer/UI integration remains open. Explicit dispatch/scan state now captures entry, prepared text acknowledgments and completion against a matching world/event image. Restoration retains action prefixes, random-match results, wildcard progress, live city slots, call identity and presentation diagnostics; nested mechanic checkpoints and arbitrary name callbacks reject. The native-scenario-owner-state family now joins supported ordinary turn-entry text with command/round state and OC2OWN02; other enclosing continuations remain open. Session adapter checkpoints now distinguish core completion from an already published completion effect and restore supported private text boundaries; runtime interaction identity and queued replies are separate owner work.",
+      "review": "Seven ordinary trigger kinds use live collection traversal, captured turn arguments, signed remainder, controlled primary RandomTurn rolls, sticky UnitKilled/CityTaken selectors and live city names. Technology polling captures the wildcard branch once, checks live Alive/knowledge and retains the final successful receiver, including consumed events. Actual capture pauses after owner/radius/reveal and before center-owner/announcements; casualties pause after loss/history/kill count and before actual deletion. Real recursive Library and emissary choices, appended events at player decisions, invalidation/fault/disposal prefixes, private replies, cancellation/timeout and post-completion diagnostics are covered. Foreign-minister hooks, parser/desktop presentation composition, broader enclosing diagnostic propagation and generated complete-game/graphical acceptance remain open. Specification-derived tests are not original-game observations. Browser, cross-platform and network execution are deferred. F06 post-load now composes actual retained triggers and cleanup in retained-load-workflow; desktop host presentation remains pending. F04 turn-pass orchestration is now covered by single-player-turn-entry; general desktop scenario composition remains open. V05 city-taken cession is now composed by diplomatic-city-transfer; enclosing offer/UI integration remains open. Explicit dispatch/scan state now captures entry, prepared text acknowledgments and completion against a matching world/event image. Restoration retains action prefixes, random-match results, wildcard progress, live city slots, call identity and presentation diagnostics; nested creation/terrain/destruction checkpoints and arbitrary name callbacks reject. The native-scenario-owner-state family now joins supported ordinary turn-entry text with command/round state and OC2OWN02; other enclosing continuations remain open. Session adapter checkpoints now distinguish core completion from an already published completion effect and restore supported private text boundaries; runtime interaction identity and queued replies are separate owner work. S02 technology checkpoints now retain the admitted research child, recursive Library state and prepared private interactions. OC2OWN03 joins pending and accepted choices to the actual turn-entry owner and replay; no earlier money, grant, text/media or report preparation is repeated. Cancellation preserves the existing stopped-round behavior. Creation/terrain/destruction checkpoints and graphical acceptance of this new boundary remain open.",
       "sharedGroups": [
+        "M5.native-owner-grant-checkpoints",
+        "M5.native-owner-grant-codec-validation",
+        "M5.native-owner-grant-replay",
         "S02.capture-retained-trigger",
         "S02.casualty-retained-trigger",
+        "S02.grant-checkpoint-resolved-inputs",
+        "S02.grant-prepared-interaction-checkpoint",
         "S02.random-trigger-scans",
         "S02.scenario-trigger-adapter-checkpoint",
         "S02.sticky-trigger-bindings",
@@ -5887,6 +5904,7 @@
         "src/OpenCiv2.Session/ScenarioTriggerOperation.cs"
       ],
       "tests": [
+        "tests/OpenCiv2.FoundationCases/ScenarioGrantCheckpointCases.cs",
         "tests/OpenCiv2.FoundationCases/ScenarioTriggerCases.cs"
       ]
     },
@@ -8136,8 +8154,8 @@
       "id": "native-scenario-owner-state",
       "status": "partial",
       "contract": "M5 explicit native owner continuation; F04 human input; F06 opaque adapters; S02 scenario identity and media; F04 four ordinary turn-entry event passes",
-      "publicSurface": "SinglePlayerGame.CaptureNativeScenarioOwner/RestoreNativeScenarioOwner; NativeScenarioOwnerState; NativeScenarioEvents.CaptureBindings/Rebind; RecordCompatibilityState; NativeScenarioOwnerStateCodec OC2OWN01 and OC2OWN02",
-      "review": "OC2OWN01 retains settled human input; OC2OWN02 adds the supported turn-entry ScenarioText boundary, including a pending prompt or accepted queued choice/cancel. Exact world/process/RNG, round and command wrappers, scenario authority/history, frontend queues, prompt identities and delivery cursors restore without repeating global advancement, event effects, text preparation or media. Restored stop/cancel paths complete once. Tests cover all four event passes, revoked accepted-reply controllers, extra pin/lease rejection, checksum-valid malformed phases/calls/recipients/replies and v1 compatibility. Desktop step-task envelopes compose this boundary; unsupported nested mechanics, coroutine stacks and scripted autosaves remain guarded.",
+      "publicSurface": "SinglePlayerGame.CaptureNativeScenarioOwner/RestoreNativeScenarioOwner; NativeScenarioOwnerState; NativeScenarioEvents.CaptureBindings/Rebind; RecordCompatibilityState; NativeScenarioOwnerStateCodec OC2OWN01 and OC2OWN02 and OC2OWN03 nested technology",
+      "review": "OC2OWN01 retains settled human input; OC2OWN02 adds the supported turn-entry ScenarioText boundary, including a pending prompt or accepted queued choice/cancel. Exact world/process/RNG, round and command wrappers, scenario authority/history, frontend queues, prompt identities and delivery cursors restore without repeating global advancement, event effects, text preparation or media. Restored stop/cancel paths complete once. Tests cover all four event passes, revoked accepted-reply controllers, extra pin/lease rejection, checksum-valid malformed phases/calls/recipients/replies and v1 compatibility. Desktop step-task envelopes compose this boundary; unsupported nested mechanics, coroutine stacks and scripted autosaves remain guarded. S02 technology checkpoints now retain the admitted research child, recursive Library state and prepared private interactions. OC2OWN03 joins pending and accepted choices to the actual turn-entry owner and replay; no earlier money, grant, text/media or report preparation is repeated. Cancellation preserves the existing stopped-round behavior. Creation/terrain/destruction checkpoints and graphical acceptance of this new boundary remain open.",
       "sources": [
         "docs/content/native-owner-round-state-schema.json",
         "docs/content/native-owner-state-format.md",
@@ -8148,20 +8166,28 @@
         "src/OpenCiv2.Session/ClassicFileSnapshot.cs",
         "src/OpenCiv2.Session/NativeScenarioEvents.cs",
         "src/OpenCiv2.Session/NativeScenarioOwnerState.cs",
+        "src/OpenCiv2.Session/NativeScenarioOwnerStateCodec.Grants.cs",
         "src/OpenCiv2.Session/NativeScenarioOwnerStateCodec.Round.cs",
         "src/OpenCiv2.Session/NativeScenarioOwnerStateCodec.Validation.cs",
         "src/OpenCiv2.Session/NativeScenarioOwnerStateCodec.Values.cs",
         "src/OpenCiv2.Session/NativeScenarioOwnerStateCodec.cs",
         "src/OpenCiv2.Session/PlayerNotices.cs",
+        "src/OpenCiv2.Session/ScenarioGrantCheckpointInteraction.cs",
         "src/OpenCiv2.Session/SinglePlayerOwnerState.cs"
       ],
       "tests": [
         "tests/OpenCiv2.FoundationCases/NativeScenarioOwnerCodecCases.cs",
-        "tests/OpenCiv2.FoundationCases/NativeScenarioOwnerStateCases.cs"
+        "tests/OpenCiv2.FoundationCases/NativeScenarioOwnerStateCases.cs",
+        "tests/OpenCiv2.FoundationCases/ScenarioGrantCheckpointCases.cs"
       ],
       "sharedGroups": [
         "F06.native-owner-state-files-input",
+        "M5.native-owner-grant-checkpoints",
+        "M5.native-owner-grant-codec-validation",
+        "M5.native-owner-grant-replay",
         "P07.native-owner-codec-reports",
+        "S02.grant-checkpoint-resolved-inputs",
+        "S02.grant-prepared-interaction-checkpoint",
         "S02.native-owner-codec-admission",
         "S02.native-owner-pending-codec-admission",
         "S02.native-owner-pending-round-events",

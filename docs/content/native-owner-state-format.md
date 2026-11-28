@@ -1,4 +1,4 @@
-# Native scenario engine owner: OC2OWN01 / OC2OWN02
+# Native scenario engine owner: OC2OWN01 / OC2OWN02 / OC2OWN03
 
 Version 1 persists `NativeScenarioOwnerState` at settled F04 human input,
 including pending S02 scenario commands. It joins the independently specified
@@ -11,19 +11,21 @@ never authorizes a saved scenario grant.
 Version 2 adds an ordinary S02 turn-entry event awaiting text acknowledgment,
 including a reply accepted but not yet executed. Settled-input saves continue to
 encode as version 1, preserving its exact field order and readability. Nested
-mechanic decisions, other turn stages and arbitrary name callbacks remain outside
-this event checkpoint profile.
+mechanic decisions remain outside version 2. Version 3 adds a suspended
+GiveTechnology action and its V03/V05 government, emissary or intelligence choice,
+including a recursively admitted Great Library grant. Other nested mechanics,
+turn stages and arbitrary name callbacks remain outside this checkpoint profile.
 
 ## Envelope
 
-All integers are little endian. The eight ASCII magic bytes `OC2OWN01` or `OC2OWN02` are
+All integers are little endian. The eight ASCII magic bytes `OC2OWN01`, `OC2OWN02` or `OC2OWN03` are
 followed by six blocks in this order. Each block is an i32 byte length followed
 by exactly that many bytes. A final SHA-256 covers everything preceding it.
 Trailing bytes are invalid.
 
 | Block | Contents | Maximum bytes |
 | --- | --- | --- |
-| World | Exact OC2WLD01 process/world container | `NativeWorldCodec.MaximumBytes` |
+| World | Exact OC2WLD01/OC2WLD02 process/world container | `NativeWorldCodec.MaximumBytes` |
 | Gameplay RNG | `openciv2-random-checkpoint/2` | 16 MiB |
 | Presentation RNG | `openciv2-random-checkpoint/2` | 16 MiB |
 | Content | OC2PACK1 source archive | `ContentArchiveCodec.MaximumBytes` |
@@ -126,6 +128,46 @@ the round command wrapper with its existing segment. It does not rerun admission
 End Turn mutations, execution factories, global/outcome processing, earlier event
 passes, text preparation or media. The saved stop-request flag survives graph
 construction. Queueing or pumping the saved input remains a later host action.
+
+## Version 3 nested technology extension
+
+Version 3 uses the same six-block envelope and pending-round root sequence as
+version 2. It is required only while the dispatch phase is Technology (u8 tag 4).
+The [extension schema](native-owner-round-state-schema.json)'s `OC2OWN03` section
+specifies two conditional fields: the required `ScenarioGrantState` immediately
+after dispatch Text, and the required prepared `InteractionSpec` after the
+trigger adapter's CompletionPublished flag. There are no added fields in version
+1 or 2. A version/boundary mismatch rejects even with a valid checksum. After the
+grant reaches later event text, the owner again emits version 2; settled human
+input emits version 1.
+
+The S02 child retains event identity, call, admission/result and the V03 state.
+V03 retains arguments, phase, first-discovery flag, government/reception child,
+recursive Library child and diagnostic messages. Government and emissary snapshots
+are the explicit owned Core states. Reference records use the usual presence flag;
+emissary decision tags use inline payloads (0 absent, 1 reception, 2 intelligence),
+and speaker records are inline. Government values are i32; the two phase enums
+are u8. Nullable focus uses u8 presence followed by the existing MapPoint encoding;
+nullable acceptance uses u8 presence then u8 Boolean. No CLR/iterator state is saved.
+
+A maximum of 64 grant nodes bounds both reading and writing. Validators reject
+transient execution phases, missing or competing children, invalid identities,
+and inconsistent parent/child arguments or call scopes before restoration. The
+already resolved recipient and advance are retained even if live event fields or
+alive flags later change. The dispatcher resumes after GiveTechnology, then reads
+later action flags live and publishes Consumed only after the event completes.
+
+The prepared private interaction is retained independently of the core decision,
+including after its reply is accepted. This preserves displayed names and report
+content; restoring or polling cannot prepare an intelligence report or evaluate
+stance again. It must belong to the actual leaf decision's observer and the sole
+frontend. Its choices must match that decision. Pending delivery must match this
+saved interaction exactly. Accepted choice/cancel input retains its provenance and
+is validated against the saved choices before being queued once. The desktop
+profile currently has no deadline/default, targeted object, text input or embedded
+city/history report at these boundaries, so timeout and those payloads reject.
+Cancellation retains the round owner's existing stop request while the event
+finishes; it does not undo already applied actions.
 
 ## Admission and installation
 

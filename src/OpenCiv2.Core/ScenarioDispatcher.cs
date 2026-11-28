@@ -5,12 +5,13 @@ using OpenCiv2.Core.Units;
 
 namespace OpenCiv2.Core;
 
-public enum ScenarioDispatchPhase { Initial, Text, Completed, PreviouslyConsumed }
+public enum ScenarioDispatchPhase { Initial, Text, Completed, PreviouslyConsumed, Technology }
 
-/// <summary>Owned S02 dispatch continuation at entry, text acknowledgment or completion.
-/// Restore requires the matching world/event image. Nested mechanic decisions are not yet captured.</summary>
+/// <summary>Owned S02 dispatch continuation at entry, text/technology decisions or completion.
+/// Restore requires the matching world/event image. Technology grants retain their actual child.</summary>
 public sealed record ScenarioDispatchState(ulong EventIdentity, string Call, ScenarioDispatchPhase Phase,
-    ScenarioText? Text, OwnedList<string> PresentationFailures);
+    ScenarioText? Text, OwnedList<string> PresentationFailures)
+{ public ScenarioGrantState? Technology { get; init; } }
 
 /// <summary>S02 §8 retained action dispatch with actual gameplay children. No early consumption
 /// or recursion guard: each reached action and the final JustOnce flag are read live.</summary>
@@ -36,9 +37,17 @@ public sealed class ScenarioDispatcher(GameState world, ScenarioUnitActions unit
         ArgumentNullException.ThrowIfNull(saved);
         if (saved.EventIdentity == 0 || string.IsNullOrEmpty(saved.Call) || !Enum.IsDefined(saved.Phase)
             || (saved.Phase == ScenarioDispatchPhase.Text) != (saved.Text is not null)
+            || (saved.Phase == ScenarioDispatchPhase.Technology) != (saved.Technology is not null)
             || saved.PresentationFailures is null || saved.PresentationFailures.Any(message => message is null)
             || saved.Phase is ScenarioDispatchPhase.Initial or ScenarioDispatchPhase.PreviouslyConsumed && saved.PresentationFailures.Count != 0)
         { throw new ArgumentException("Invalid scenario dispatch state"); }
+        if (saved.Technology is { } technology)
+        {
+            ScenarioCivilizationActions.ValidateGrantState(technology);
+            if (!technology.Started || technology.Result is not null || technology.EventIdentity != saved.EventIdentity
+                || technology.Call != saved.Call + "/technology")
+            { throw new ArgumentException("Invalid pending scenario technology"); }
+        }
         if (saved.Text is { } text && (text.Recipient is < 0 or >= EntityLimits.Civilizations
             || text.Lines is null || text.Lines.Any(line => line is null)))
         { throw new ArgumentException("Invalid retained scenario text"); }
@@ -59,7 +68,7 @@ public sealed class ScenarioDispatcher(GameState world, ScenarioUnitActions unit
         public LifecycleDecision? Pending { get; private set; }
         public IReadOnlyList<Exception> PresentationFailures => failures.AsReadOnly();
         public bool CanCapture => !disposed && !faulted && !advancing && creation is null && terrain is null
-            && destruction is null && grant is null && parent.World.Events.Collection.Contains(entry);
+            && destruction is null && (grant?.CanCapture ?? true) && parent.World.Events.Collection.Contains(entry);
         internal Operation(ScenarioDispatcher parent, Event entry, string call, ScenarioDispatchState? saved = null)
         {
             ArgumentNullException.ThrowIfNull(entry);
@@ -71,9 +80,12 @@ public sealed class ScenarioDispatcher(GameState world, ScenarioUnitActions unit
             { return; }
             started = saved.Phase != ScenarioDispatchPhase.Initial;
             nextAction = saved.Phase == ScenarioDispatchPhase.Text ? ScenarioActions.Order.TakeWhile(action => action != ScenarioAction.Text).Count() + 1
+                : saved.Phase == ScenarioDispatchPhase.Technology ? ScenarioActions.Order.TakeWhile(action => action != ScenarioAction.GiveTechnology).Count() + 1
                 : saved.Phase == ScenarioDispatchPhase.Completed ? ScenarioActions.Order.Count : 0;
             Result = saved.Phase switch { ScenarioDispatchPhase.Completed => 1, ScenarioDispatchPhase.PreviouslyConsumed => 0, _ => null };
             Pending = saved.Text;
+            if (saved.Technology is { } technology)
+            { grant = parent.Civilizations.RestoreGrant(technology); Pending = grant.Pending; }
             failures.AddRange(saved.PresentationFailures.Select(message => new InvalidOperationException(message)));
         }
         public ScenarioDispatchState Capture()
@@ -85,13 +97,14 @@ public sealed class ScenarioDispatcher(GameState world, ScenarioUnitActions unit
             {
                 0 => ScenarioDispatchPhase.PreviouslyConsumed,
                 1 => ScenarioDispatchPhase.Completed,
-                _ => started ? ScenarioDispatchPhase.Text : ScenarioDispatchPhase.Initial
-            }, Pending as ScenarioText, new(failures.Select(error => error.Message)));
+                _ => grant is not null ? ScenarioDispatchPhase.Technology : started ? ScenarioDispatchPhase.Text : ScenarioDispatchPhase.Initial
+            }, Pending as ScenarioText, new(failures.Select(error => error.Message)))
+            { Technology = grant?.Capture() };
         }
         public LifecycleDecision? Resume(ResearchReply? answer = null)
         {
             ObjectDisposedException.ThrowIf(disposed, this);
-            if (faulted)
+            if (faulted || advancing)
             { throw new InvalidOperationException("A failed scenario event cannot resume"); }
             if (Result is not null)
             { return null; }

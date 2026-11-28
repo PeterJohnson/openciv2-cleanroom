@@ -75,7 +75,7 @@ boundary/validation/diagnostic groups exercise local event continuation over a
 matching retained world. They compare uninterrupted/restored world bytes, retain
 prepared text after source edits, avoid repeating money/media/random draws, continue
 wildcard technology scans and live city-name lookup, and preserve failures across
-completed dispatches. Unsupported nested children and callback-backed city names
+completed dispatches. Unsupported nested creation/terrain/destruction children and callback-backed city names
 reject capture. These checks do not establish desktop save/load of pending classic
 events. The Session adapter checks distinguish completed core execution from an
 already published completion effect, retain private text routing and exercise
@@ -94,8 +94,11 @@ preserve advance/count prefixes, first-discovery state, Library recursion,
 prepared government/speaker data, intelligence retries and failure messages.
 Acceptance continues against live post-choice state. Capture is refused inside
 callbacks and after failure/disposal; malformed state is rejected before mutation.
-These are local continuation regressions. S02 dispatcher, owner-file and desktop
-checkpoint support for the nested decisions remains separate work.
+These local regressions are now joined by `ScenarioGrantCheckpointCases` through
+S02 dispatch/trigger and the OC2OWN03 native owner codec. Pending and accepted
+choices, cancellation/stop, recursive Library grants, later event text, exact
+world/RNG state, prepared intelligence, malformed metadata and producer-free
+replay are covered. Other nested mechanics and graphical acceptance remain open.
 
 The unified local gameplay factory is exercised through actual movement contact,
 recursive scenario creation/contact/Library grants, capture and automatic AI

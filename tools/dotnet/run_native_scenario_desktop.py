@@ -37,7 +37,7 @@ def scenario_values(image):
     if image.startswith(b'OC2DSK01'):
         checked(image, b'OC2DSK01'); image, _ = block(image, 8)
         checked(image, b'OC2TASK1'); image, _ = block(image, 8)
-        checked(image, (b'OC2OWN01', b'OC2OWN02')); image, _ = block(image, 8)
+        checked(image, (b'OC2OWN01', b'OC2OWN02', b'OC2OWN03')); image, _ = block(image, 8)
     checked(image, b'OC2WLD02')
     offset = 8
     for _ in range(7): component, offset = block(image, offset)

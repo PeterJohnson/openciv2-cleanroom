@@ -135,13 +135,27 @@ public static partial class NativeScenarioOwnerStateCodec
         // ComposeLoaded uses the retained owner call for the round graph.
         Require(pending.Round.Entry.Call == saved.Call + "/play/round/" + pending.Round.CompletedRounds,
             "pending round call does not match its owner");
-        var text = pending.Round.Entry.Trigger!.Trigger.Dispatch!.Text!;
-        Require(text.Recipient == front.Observer.Value, "foreign pending scenario text");
+        var trigger = pending.Round.Entry.Trigger!;
+        var dispatch = trigger.Trigger.Dispatch!;
+        InteractionSpec spec;
+        if (dispatch.Phase == ScenarioDispatchPhase.Technology)
+        {
+            Require(ScenarioGrantCheckpointInteraction.Observer(dispatch) == front.Observer.Value, "foreign pending grant choice");
+            spec = Required(trigger.PreparedInteraction);
+            Require(spec.Recipient == front.Participant && spec.Deadline is null && spec.DefaultChoice is null
+                && spec.Target is null && spec.TextInput is null && spec.CityReport is null && spec.PowerHistory is null,
+                "unsupported nested grant prompt");
+        }
+        else
+        {
+            var text = Required(dispatch.Text);
+            Require(text.Recipient == front.Observer.Value, "foreign pending scenario text");
+            spec = new InteractionSpec(string.Join("\n", text.Lines), front.Participant, null, new([0]))
+            { Options = new([new(0, "Continue")]) };
+        }
         if (pending.Input is null)
         {
             var interaction = pending.Update.Interaction;
-            var spec = new InteractionSpec(string.Join("\n", text.Lines), front.Participant, null, new([0]))
-            { Options = new([new(0, "Continue")]) };
             Require(pending.Update.Status == CommandStatus.AwaitingInteraction && interaction is not null
                 && interaction.Spec == spec, "pending round prompt does not match retained text");
         }
@@ -158,8 +172,8 @@ public static partial class NativeScenarioOwnerStateCodec
                     && Enum.IsDefined(actor.Access) && actor.Source is null,
                     "invalid round reply authority");
             }
-            Require(reply.Kind == OperationInputKind.Choice && reply.Choice == 0 && reply.Source is not null
-                || reply.Kind == OperationInputKind.Cancel && reply.Choice is null, "unsupported round reply");
+            Require(reply.Kind == OperationInputKind.Choice && reply.Choice is { } choice && spec.Choices.Contains(choice) && reply.Source is not null
+                || reply.Kind == OperationInputKind.Cancel && reply.Choice is null && spec.Cancellable, "unsupported round reply");
         }
     }
     private static void Unique<T>(IEnumerable<T> keys)

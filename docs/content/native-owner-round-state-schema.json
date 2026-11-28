@@ -324,5 +324,373 @@
       "variants": [],
       "length": 0
     }
+  },
+  "extensions": {
+    "OC2OWN03": {
+      "extends": "OC2OWN02",
+      "boundary": "Required pending turn-entry dispatch phase Technology (4); prepared private interaction required, including after a reply has been accepted.",
+      "conditionalMembers": [
+        {
+          "type": "OpenCiv2.Core.ScenarioDispatchState",
+          "when": "Phase == Technology (4)",
+          "after": "Text",
+          "member": {
+            "name": "Technology",
+            "type": "OpenCiv2.Core.ScenarioGrantState",
+            "optional": false
+          }
+        },
+        {
+          "type": "OpenCiv2.Session.ScenarioTriggerOperationState",
+          "when": "Trigger.Dispatch.Phase == Technology (4)",
+          "after": "CompletionPublished",
+          "member": {
+            "name": "PreparedInteraction",
+            "type": "OpenCiv2.Contracts.InteractionSpec",
+            "optional": false
+          }
+        }
+      ],
+      "types": {
+        "OpenCiv2.Core.ScenarioGrantState": {
+          "kind": "record",
+          "valueType": false,
+          "members": [
+            {
+              "name": "EventIdentity",
+              "type": "System.UInt64",
+              "optional": false
+            },
+            {
+              "name": "Call",
+              "type": "System.String",
+              "optional": false
+            },
+            {
+              "name": "Started",
+              "type": "System.Boolean",
+              "optional": false
+            },
+            {
+              "name": "Result",
+              "type": "System.Nullable<System.Int32>",
+              "optional": true
+            },
+            {
+              "name": "Grant",
+              "type": "OpenCiv2.Core.ResearchGrantState",
+              "optional": true
+            }
+          ],
+          "variants": [],
+          "length": 0
+        },
+        "OpenCiv2.Core.ResearchGrantState": {
+          "kind": "record",
+          "valueType": false,
+          "members": [
+            {
+              "name": "Civilization",
+              "type": "System.Int32",
+              "optional": false
+            },
+            {
+              "name": "Advance",
+              "type": "System.Int32",
+              "optional": false
+            },
+            {
+              "name": "Source",
+              "type": "System.Int32",
+              "optional": false
+            },
+            {
+              "name": "SkipPedia",
+              "type": "System.Boolean",
+              "optional": false
+            },
+            {
+              "name": "Call",
+              "type": "System.String",
+              "optional": false
+            },
+            {
+              "name": "Retained",
+              "type": "System.Boolean",
+              "optional": false
+            },
+            {
+              "name": "Phase",
+              "type": "System.Byte",
+              "optional": false
+            },
+            {
+              "name": "FirstDiscovery",
+              "type": "System.Boolean",
+              "optional": false
+            },
+            {
+              "name": "Emissary",
+              "type": "OpenCiv2.Core.EmissaryReceptionState",
+              "optional": true
+            },
+            {
+              "name": "Government",
+              "type": "OpenCiv2.Core.ResearchGovernmentState",
+              "optional": true
+            },
+            {
+              "name": "Library",
+              "type": "OpenCiv2.Core.ResearchGrantState",
+              "optional": true
+            },
+            {
+              "name": "PresentationFailures",
+              "type": "OpenCiv2.Base.OwnedList<System.String>",
+              "optional": false
+            }
+          ],
+          "variants": [],
+          "length": 0
+        },
+        "OpenCiv2.Core.ResearchGovernmentState": {
+          "kind": "record",
+          "valueType": false,
+          "members": [
+            {
+              "name": "Civilization",
+              "type": "System.Int32",
+              "optional": false
+            },
+            {
+              "name": "Advance",
+              "type": "System.Int32",
+              "optional": false
+            },
+            {
+              "name": "Completed",
+              "type": "System.Boolean",
+              "optional": false
+            },
+            {
+              "name": "Pending",
+              "type": "OpenCiv2.Core.ResearchGovernmentChoice",
+              "optional": true
+            }
+          ],
+          "variants": [],
+          "length": 0
+        },
+        "OpenCiv2.Core.ResearchGovernmentChoice": {
+          "kind": "record",
+          "valueType": false,
+          "members": [
+            {
+              "name": "Civilization",
+              "type": "System.Int32",
+              "optional": false
+            },
+            {
+              "name": "Advance",
+              "type": "System.Int32",
+              "optional": false
+            },
+            {
+              "name": "Current",
+              "type": "System.Int32",
+              "optional": false
+            },
+            {
+              "name": "Proposed",
+              "type": "System.Int32",
+              "optional": false
+            },
+            {
+              "name": "Monarchy",
+              "type": "System.Boolean",
+              "optional": false
+            }
+          ],
+          "variants": [],
+          "length": 0
+        },
+        "OpenCiv2.Core.EmissaryReceptionState": {
+          "kind": "record",
+          "valueType": false,
+          "members": [
+            {
+              "name": "Actor",
+              "type": "System.Int32",
+              "optional": false
+            },
+            {
+              "name": "Counterpart",
+              "type": "System.Int32",
+              "optional": false
+            },
+            {
+              "name": "Focus",
+              "type": "System.Nullable<OpenCiv2.Contracts.MapPoint>",
+              "optional": true
+            },
+            {
+              "name": "Call",
+              "type": "System.String",
+              "optional": false
+            },
+            {
+              "name": "Phase",
+              "type": "System.Byte",
+              "optional": false
+            },
+            {
+              "name": "Attempt",
+              "type": "System.Int32",
+              "optional": false
+            },
+            {
+              "name": "Forced",
+              "type": "System.Boolean",
+              "optional": false
+            },
+            {
+              "name": "Accepted",
+              "type": "System.Nullable<System.Boolean>",
+              "optional": true
+            },
+            {
+              "name": "Pending",
+              "type": "OpenCiv2.Core.EmissaryDecision",
+              "optional": true
+            },
+            {
+              "name": "PresentationFailures",
+              "type": "OpenCiv2.Base.OwnedList<System.String>",
+              "optional": false
+            }
+          ],
+          "variants": [],
+          "length": 0
+        },
+        "OpenCiv2.Core.EmissarySpeaker": {
+          "kind": "record",
+          "valueType": true,
+          "members": [
+            {
+              "name": "Civilization",
+              "type": "System.Int32",
+              "optional": false
+            },
+            {
+              "name": "Leader",
+              "type": "System.String",
+              "optional": false
+            },
+            {
+              "name": "Title",
+              "type": "System.String",
+              "optional": false
+            },
+            {
+              "name": "Plural",
+              "type": "System.String",
+              "optional": false
+            },
+            {
+              "name": "Adjective",
+              "type": "System.String",
+              "optional": false
+            },
+            {
+              "name": "Female",
+              "type": "System.Boolean",
+              "optional": false
+            }
+          ],
+          "variants": [],
+          "length": 0
+        },
+        "OpenCiv2.Core.EmissaryDecision": {
+          "kind": "tagged-inline",
+          "tag": "System.Byte",
+          "variants": [
+            {
+              "tag": 0,
+              "name": "null",
+              "members": []
+            },
+            {
+              "tag": 1,
+              "name": "Receive",
+              "members": [
+                {
+                  "name": "Actor",
+                  "type": "OpenCiv2.Core.EmissarySpeaker",
+                  "optional": false
+                },
+                {
+                  "name": "Counterpart",
+                  "type": "OpenCiv2.Core.EmissarySpeaker",
+                  "optional": false
+                },
+                {
+                  "name": "AttitudeCategory",
+                  "type": "System.Int32",
+                  "optional": false
+                },
+                {
+                  "name": "AllowIntelligence",
+                  "type": "System.Boolean",
+                  "optional": false
+                }
+              ]
+            },
+            {
+              "tag": 2,
+              "name": "Intelligence",
+              "members": [
+                {
+                  "name": "Observer",
+                  "type": "System.Int32",
+                  "optional": false
+                },
+                {
+                  "name": "Counterpart",
+                  "type": "System.Int32",
+                  "optional": false
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "enums": {
+        "ScenarioDispatchPhase": {
+          "Technology": 4
+        },
+        "ResearchGrantPhase": {
+          "Initial": 0,
+          "Emissary": 1,
+          "GovernmentEntry": 2,
+          "Government": 3,
+          "Effects": 4,
+          "Library": 5,
+          "Completed": 6
+        },
+        "EmissaryPhase": {
+          "Initial": 0,
+          "Receive": 1,
+          "Intelligence": 2,
+          "Completed": 3
+        }
+      },
+      "constraints": [
+        "All prior record/string/list encodings and budgets remain unchanged. Tagged emissary payloads and speakers are inline, without additional reference presence flags.",
+        "Grant tree depth is at most 64; transient GovernmentEntry and Effects phases reject.",
+        "Pending scenario grant has Started=true, Result=null, source=0, skipPedia=false; nested Library children have source=-2 and matching advance/call.",
+        "Prepared interaction belongs to the actual leaf decision observer and sole frontend. Choices match government [0,1], reception [0,1] or [0,1,2], or intelligence [0].",
+        "The version must match the boundary: v3 requires Technology; v2 excludes it. Versions 1 and 2 preserve exact byte layouts."
+      ]
+    }
   }
 }

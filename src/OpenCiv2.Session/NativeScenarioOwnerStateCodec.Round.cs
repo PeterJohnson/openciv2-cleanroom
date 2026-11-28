@@ -4,7 +4,7 @@ using OpenCiv2.IO;
 
 namespace OpenCiv2.Session;
 
-// OC2OWN02 extension. Base value encodings remain the OC2OWN01 schema.
+// OC2OWN02/03 extensions. Base value encodings remain the OC2OWN01 schema.
 public static partial class NativeScenarioOwnerStateCodec
 {
     private static void Write(ByteWriter output, PendingRoundCommand? value)
@@ -74,10 +74,18 @@ public static partial class NativeScenarioOwnerStateCodec
         { return; }
         Write(output, Required(value.Trigger));
         Write(output, value.CompletionPublished);
+        if (value.Trigger.Dispatch?.Phase == ScenarioDispatchPhase.Technology)
+        { Write(output, value.PreparedInteraction); }
         Budget(output);
     }
-    private static ScenarioTriggerOperationState ReadScenarioTriggerOperationState(ref ByteReader input) => !Flag(ref input) ? null! : new(
-        Required(ReadScenarioTriggerState(ref input)), Flag(ref input));
+    private static ScenarioTriggerOperationState ReadScenarioTriggerOperationState(ref ByteReader input)
+    {
+        if (!Flag(ref input))
+        { return null!; }
+        var value = new ScenarioTriggerOperationState(Required(ReadScenarioTriggerState(ref input)), Flag(ref input));
+        return value.Trigger.Dispatch?.Phase == ScenarioDispatchPhase.Technology
+            ? value with { PreparedInteraction = ReadInteractionSpec(ref input) } : value;
+    }
     private static void Write(ByteWriter output, ScenarioTriggerState? value)
     {
         Flag(output, value is not null);
@@ -109,11 +117,22 @@ public static partial class NativeScenarioOwnerStateCodec
         Write(output, Required(value.Call));
         output.U8((byte)value.Phase);
         Write(output, value.Text);
+        if (value.Phase == ScenarioDispatchPhase.Technology)
+        { Write(output, value.Technology); }
         Write(output, Required(value.PresentationFailures));
         Budget(output);
     }
-    private static ScenarioDispatchState ReadScenarioDispatchState(ref ByteReader input) => !Flag(ref input) ? null! : new(
-        input.U64(), Required(ReadString(ref input)), (ScenarioDispatchPhase)input.U8(), ReadScenarioText(ref input), Required(ReadOwnedListString(ref input)));
+    private static ScenarioDispatchState ReadScenarioDispatchState(ref ByteReader input)
+    {
+        if (!Flag(ref input))
+        { return null!; }
+        ulong identity = input.U64();
+        string call = Required(ReadString(ref input));
+        var phase = (ScenarioDispatchPhase)input.U8();
+        var text = ReadScenarioText(ref input);
+        var technology = phase == ScenarioDispatchPhase.Technology ? ReadScenarioGrantState(ref input) : null;
+        return new(identity, call, phase, text, Required(ReadOwnedListString(ref input))) { Technology = technology };
+    }
     private static void Write(ByteWriter output, ScenarioText? value)
     {
         Flag(output, value is not null);

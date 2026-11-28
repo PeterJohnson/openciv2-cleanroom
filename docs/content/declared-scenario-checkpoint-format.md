@@ -40,7 +40,7 @@ intersection must match. Extra authority or missing tasks reject capture.
 Integers are little endian. The file consists of:
 
 1. Eight ASCII bytes `OC2TASK1`.
-2. An i32 byte count and complete [OC2OWN01 or OC2OWN02](native-owner-state-format.md) engine
+2. An i32 byte count and complete [OC2OWN01, OC2OWN02 or OC2OWN03](native-owner-state-format.md) engine
    checkpoint, bounded by that codec's maximum.
 3. An i32 next-task index.
 4. An i32 task count, 0–32.
