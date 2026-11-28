@@ -61,6 +61,8 @@ internal static class LoadedGame
         byte[]? capsule = DesktopRuleSelection.IsContinuation(selectedPath)
             ? DesktopRuleSelection.ReadContinuation(selectedPath, persistence?.MaximumBytes ?? ScenarioContinuationCodec.MaximumBytes) : null;
         var resume = capsule is null ? null : persistence?.Read(capsule);
+        if (recording is not null && resume is { SupportsReplay: false })
+        { throw new InvalidOperationException("Player step recording is not supported yet"); }
         if (scenario is not null && capsule is not null)
         { throw new NotSupportedException("Choose a classic .SCN or .SAV file to start a scenario."); }
         if (resume is not null && (approve is null || !resume.Approve(approve, cancellation)))
@@ -135,7 +137,7 @@ internal static class LoadedGame
             {
                 restored = SinglePlayerGame.RestoreNativeScenarioOwner(resume.Owner, services,
                     resource => media!.PlayNativeWave(resource), track => media!.PlayNativeTrack(track),
-                    resume.Owner.Authorizations, new SystemPlatformClock());
+                    resume.Owner.Authorizations, new SystemPlatformClock(), authorizedPlayers: resume.PlayerAuthorizations);
                 game = restored.Game;
             }
             else if (scenario is not null)
@@ -173,8 +175,8 @@ internal static class LoadedGame
             try
             {
                 if (resume is not null)
-                { resume.Attach(owner, restored!.Scenarios, presentation); }
-                else if (candidate.ScenarioScriptsEnabled)
+                { resume.Attach(owner, restored!, presentation); }
+                else if (candidate.NativeScenarioId is not null)
                 { persistence?.Prepare(owner, presentation); }
                 recording?.Attach(owner, presentation);
                 return owner;

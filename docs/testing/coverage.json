@@ -9056,16 +9056,27 @@
       "id": "player-scenario-task-composition",
       "status": "partial",
       "contract": "M5 joint ordinary/scenario explicit task persistence; OC2PLAY1; private decisions and retained accepted commands",
-      "publicSurface": "PlayerScenarioTasks; PlayerScenarioCheckpointCodec; shared DeclaredScenarioTasks capture and step scheduling",
-      "review": "One serialized owner captures archived ordinary source/state, all enabled scenario tasks, scheduler and exact native engine together. Ready never starts implicitly; pause, completion, queued cancellation, restart and command reconciliation retain exact scope. At most one step interpreter is active; coroutine scenarios still prevent durable capture. Shared real-Lua tests cover treasury prefixes, pending/accepted private replies, source/schema/authority mismatch, malformed data and stale submission cursors. Native owner validation admits same-player automation cancellation, including before first display, while still forbidding automatic authored answers. Desktop controls/view/atomic file installation and hotseat remain open.",
+      "publicSurface": "PlayerScenarioTasks; PlayerScenarioCheckpointCodec; shared DeclaredScenarioTasks capture and step scheduling; OC2DSK02; desktop player/scenario controls and approved restoration",
+      "review": "One serialized owner captures archived ordinary source/state, all enabled scenario tasks, scheduler and exact native engine together. Ready never starts implicitly; pause, completion, queued cancellation, restart and command reconciliation retain exact scope. At most one step interpreter is active; coroutine scenarios still prevent durable capture. Shared real-Lua tests cover treasury prefixes, pending/accepted private replies, source/schema/authority mismatch, malformed data and stale submission cursors. Native owner validation admits same-player automation cancellation, including before first display, while still forbidding automatic authored answers. Desktop controls explicitly start the player task and independently pause/cancel player and scenario profiles on a shared scheduler. OC2DSK02 archives source and view inputs, approves restored authority before installation, follows retained player prompts and uses atomic file replacement. Hotseat task persistence, ordinary-game full owners and player-step replay remain open.",
       "sources": [
+        "docs/content/desktop-scenario-checkpoint-format.md",
         "docs/content/player-scenario-checkpoint-format.md",
+        "src/OpenCiv2.App/IDesktopAutomation.cs",
+        "src/OpenCiv2.App/SinglePlayerView.cs",
         "src/OpenCiv2.Desktop.Automation/DeclaredScenarioTasks.cs",
+        "src/OpenCiv2.Desktop.Automation/DesktopPlayerScenarioScripts.cs",
+        "src/OpenCiv2.Desktop.Automation/DesktopScenarioCheckpointCodec.cs",
+        "src/OpenCiv2.Desktop.Automation/DesktopScenarioPersistence.cs",
         "src/OpenCiv2.Desktop.Automation/PlayerScenarioCheckpointCodec.cs",
-        "src/OpenCiv2.Desktop.Automation/PlayerScenarioTasks.cs"
+        "src/OpenCiv2.Desktop.Automation/PlayerScenarioTasks.cs",
+        "src/OpenCiv2.Desktop.Automation/Program.cs",
+        "src/OpenCiv2.Desktop/DesktopReplaySegment.cs",
+        "src/OpenCiv2.Desktop/IDesktopScenarioPersistence.cs",
+        "src/OpenCiv2.Desktop/LoadedGame.cs"
       ],
       "tests": [
-        "tests/OpenCiv2.AutomationCases/PlayerScenarioTaskCases.cs"
+        "tests/OpenCiv2.AutomationCases/PlayerScenarioTaskCases.cs",
+        "tools/dotnet/run_native_scenario_desktop.py"
       ],
       "sharedGroups": []
     }

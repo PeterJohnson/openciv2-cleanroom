@@ -1,4 +1,4 @@
-# Desktop scenario continuation: OC2DSK01
+# Desktop scenario continuation: OC2DSK01 and OC2DSK02
 
 The optional desktop automation host saves explicitly enabled, all-step native
 scenario task sets at settled human input or a supported ordinary turn-entry
@@ -68,3 +68,41 @@ host: the selected classic content installation supplies other gameplay text and
 services. Original-file-free native content and relocation of those external
 resources retain their separate M5 gates. The optional host's initial command-line
 `--human --game loaded` request enters the same load and approval UI.
+
+## Joint player and scenario tasks: OC2DSK02
+
+Version 2 uses magic `OC2DSK02` and replaces the length-prefixed OC2TASK1 payload
+with a complete [OC2PLAY1 image](player-scenario-checkpoint-format.md). The desktop
+view fields and SHA-256 follow unchanged. Its maximum is the OC2PLAY1 maximum
+plus 84 bytes. Version 1 remains readable and retains its exact encoding.
+
+The optional launcher selects this profile with `--script PATH --steps VERSION`,
+where VERSION is the positive state schema used by the player step task. Start is
+explicit. Player pause/resume/cancel controls and scenario pause/resume/cancel
+controls are independent, but their tasks share one serialized scheduler. Scenario
+errors and results are never copied into ordinary player status. A saved Ready
+task remains Ready; paused and terminal states also retain their behavior.
+
+Native scenario saves include enabled scenario tasks, the archived player source,
+its name/schema and state, complete native engine authority and desktop inputs.
+Save is enabled only at the joint owner's supported checkpoint. Pending player
+dialogs use OC2OWN04. Both script profiles must have disposed their current step
+interpreters. Atomic installation uses the same temporary-file/flush/rename path
+as version 1. Neither capture nor reconstruction executes a script step.
+
+Loading explicitly describes the archived player script and its ordinary command
+authority, along with any privileged scenario tasks. Approval occurs before new
+leases are created; cancellation keeps the current game. The loader passes only
+the approved matching ordinary identities to engine restoration and reconciles
+both task sets before installing the candidate. A pending player prompt is followed
+through the restored frontend even if its update queue was already drained.
+Loading with `--human` uses the archived source; the original player script and
+scenario package mounts are not needed. Classic supporting content is still needed.
+
+Player steps can run on generated and ordinary loaded single-player games, but
+their complete desktop task persistence currently requires a native scenario
+owner. Ordinary game saves omit script progress; their restored scripts stay Ready
+until explicitly started again. The controls label that limitation. Hotseat step tasks and player-step replay remain unsupported and explicitly
+guarded. A version 2 image is rejected by recording loads even when the archived
+task is Ready. The existing coroutine launcher and version 1 scenario saves retain
+their prior workflows. Browser delivery remains deferred.

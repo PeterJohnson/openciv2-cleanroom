@@ -770,6 +770,15 @@ task starts a separate interpreter process with a 128 MiB managed heap cap and
 a five-second exchange deadline. The native runner also tests heap exhaustion
 and a stalled worker while continuing to use the game.
 
+For an explicit player step task, use `--script PATH --steps VERSION`, where
+VERSION is its positive state schema. This opens new-game setup by default;
+`--game generated` and `--game loaded` are also supported. Native scenario owners
+save the player task together with enabled scenario tasks and desktop input state.
+Separate controls pause or cancel each profile. Load the resulting `.oc2save`
+with `--human` and approve its archived scripts; their original files are not
+needed. Ordinary-game task persistence, hotseat steps and player-step recording
+remain unavailable. See the [desktop format](content/desktop-scenario-checkpoint-format.md).
+
 Run the private worker protocol/resource checks without a display:
 
 ```sh

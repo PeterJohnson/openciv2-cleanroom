@@ -2,6 +2,7 @@ using System.Buffers.Binary;
 using System.Security.Cryptography;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using OpenCiv2.App;
 using OpenCiv2.Automation;
 using OpenCiv2.Base;
 using OpenCiv2.Contracts;
@@ -60,6 +61,12 @@ public static partial class AutomationSuite
                 tasks.TogglePlayerPause(); tasks.ToggleScenarioPause();
                 if (accepted) { Check(game.Player.Reply(prompt.Id, 0).Accepted); }
                 byte[] bytes = tasks.Capture(); var saved = PlayerScenarioCheckpointCodec.Decode(bytes);
+                var view = new SinglePlayerDesktopState(new(-8, 9), new(new(0), new(2)), new(new(1), new(3)), new(4), 5, true, new(new(6), new(7)), true, false);
+                byte[] desktopBytes = DesktopScenarioCheckpointCodec.EncodePlayer(bytes, view);
+                var desktop = DesktopScenarioCheckpointCodec.DecodePlayer(desktopBytes);
+                Check(desktop.View == view && DesktopScenarioCheckpointCodec.RecognizesPlayer(desktopBytes));
+                Check(desktopBytes.SequenceEqual(DesktopScenarioCheckpointCodec.EncodePlayer(PlayerScenarioCheckpointCodec.Encode(desktop.Engine), desktop.View)));
+                JointImageReject(() => DesktopScenarioCheckpointCodec.Decode(desktopBytes));
                 Check(bytes.SequenceEqual(PlayerScenarioCheckpointCodec.Encode(saved))); Array.Fill(bytes, (byte)0);
                 Check(saved.Player?.Status == ScriptStatus.Paused && saved.Scenario.Tasks[0].State.Status == ScriptStatus.Paused);
                 FoundationSuite.WithRestoredNativeOwnerState(saved.Scenario.Owner, (restored, target) =>
@@ -139,22 +146,33 @@ public static partial class AutomationSuite
             for (int i = 0; i < 80 && !tasks.PlayerCommands.Any(id => game.Player.Result(id)?.Interaction is not null); ++i)
             { game.AdvanceOne(); tasks.Tick(); }
             var saved = PlayerScenarioCheckpointCodec.Decode(tasks.Capture());
-            ImageReject(() => PlayerScenarioCheckpointCodec.Encode(saved with { Definition = saved.Definition with { Source = saved.Definition.Source + " " } }));
-            ImageReject(() => PlayerScenarioCheckpointCodec.Encode(saved with { Definition = saved.Definition with { StateVersion = 99 } }));
-            ImageReject(() => PlayerScenarioCheckpointCodec.Encode(saved with { Player = null }));
-            ImageReject(() => PlayerScenarioCheckpointCodec.Encode(saved with { Player = saved.Player! with { Identity = saved.Player.Identity with { Access = AccessClass.Developer } } }));
+            JointImageReject(() => PlayerScenarioCheckpointCodec.Encode(saved with { Definition = saved.Definition with { Source = saved.Definition.Source + " " } }));
+            JointImageReject(() => PlayerScenarioCheckpointCodec.Encode(saved with { Definition = saved.Definition with { StateVersion = 99 } }));
+            JointImageReject(() => PlayerScenarioCheckpointCodec.Encode(saved with { Player = null }));
+            JointImageReject(() => PlayerScenarioCheckpointCodec.Encode(saved with { Player = saved.Player! with { Identity = saved.Player.Identity with { Access = AccessClass.Developer } } }));
             var extra = game.Bind(ControllerKind.Automation); Check(!tasks.CanCapture); StepReject(() => tasks.Capture()); game.Revoke(extra.Identity);
             byte[] bytes = tasks.Capture(); int nameLength = 12 + BinaryPrimitives.ReadInt32LittleEndian(bytes.AsSpan(8));
+            var view = new SinglePlayerDesktopState(default, null, null, null, null, false, null, false, false);
+            byte[] desktop = DesktopScenarioCheckpointCodec.EncodePlayer(bytes, view);
+            Check(DesktopScenarioCheckpointCodec.DecodePlayer(desktop).View == view);
+            foreach (int count in new[] { 0, 8, desktop.Length - 1 })
+            { JointImageReject(() => DesktopScenarioCheckpointCodec.DecodePlayer(desktop.AsSpan(0, count))); }
+            byte[] malformed = (byte[])desktop.Clone(); malformed[12 + bytes.Length + 8] = 2;
+            SHA256.HashData(malformed.AsSpan(0, malformed.Length - 32)).CopyTo(malformed, malformed.Length - 32);
+            JointImageReject(() => DesktopScenarioCheckpointCodec.DecodePlayer(malformed));
+            malformed = (byte[])desktop.Clone(); BinaryPrimitives.WriteInt32LittleEndian(malformed.AsSpan(8), int.MaxValue);
+            SHA256.HashData(malformed.AsSpan(0, malformed.Length - 32)).CopyTo(malformed, malformed.Length - 32);
+            JointImageReject(() => DesktopScenarioCheckpointCodec.DecodePlayer(malformed));
             Reject(b => BinaryPrimitives.WriteInt32LittleEndian(b.AsSpan(nameLength), 1025));
             Reject(b => b[nameLength + 4] = 0xff); // Invalid UTF-8.
             int sourceLength = nameLength + 4 + BinaryPrimitives.ReadInt32LittleEndian(bytes.AsSpan(nameLength));
             int version = sourceLength + 4 + BinaryPrimitives.ReadInt32LittleEndian(bytes.AsSpan(sourceLength));
             Reject(b => BinaryPrimitives.WriteUInt32LittleEndian(b.AsSpan(version), 0));
             Reject(b => b[version + 4] = 2); Reject(b => b[version + 5] = 2);
-            foreach (int count in new[] { 0, 8, bytes.Length - 1 }) { ImageReject(() => PlayerScenarioCheckpointCodec.Decode(bytes.AsSpan(0, count))); }
+            foreach (int count in new[] { 0, 8, bytes.Length - 1 }) { JointImageReject(() => PlayerScenarioCheckpointCodec.Decode(bytes.AsSpan(0, count))); }
             FoundationSuite.WithRestoredNativeOwnerState(saved.Scenario.Owner, (restored, _) =>
             {
-                ImageReject(() => PlayerScenarioTasks.Restore(restored with { Players = new([]) }, saved,
+                JointImageReject(() => PlayerScenarioTasks.Restore(restored with { Players = new([]) }, saved,
                     (_, _, _) => throw new InvalidOperationException("Invalid task image executed")));
             }, saved.Scenario.Owner.PlayerAuthorizations);
             // A task checkpoint predating a later submission on the same saved lease must reject.
@@ -167,10 +185,10 @@ public static partial class AutomationSuite
             {
                 var invalid = (byte[])bytes.Clone(); edit(invalid);
                 SHA256.HashData(invalid.AsSpan(0, invalid.Length - 32)).CopyTo(invalid, invalid.Length - 32);
-                ImageReject(() => PlayerScenarioCheckpointCodec.Decode(invalid));
+                JointImageReject(() => PlayerScenarioCheckpointCodec.Decode(invalid));
             }
         }, stateVersion: 1);
-        static void ImageReject(Action action)
-        { try { action(); } catch (InvalidDataException) { return; } throw new InvalidOperationException("Invalid joint image accepted"); }
     }
+    private static void JointImageReject(Action action)
+    { try { action(); } catch (InvalidDataException) { return; } throw new InvalidOperationException("Invalid joint image accepted"); }
 }

@@ -13,6 +13,14 @@ public interface IDesktopAutomation : IDisposable
     bool Retains(CommandId command);
 }
 
+/// <summary>Independent scenario controls sharing the primary adapter's single Tick and lifetime.</summary>
+public interface IDesktopCombinedAutomation : IDesktopAutomation
+{
+    DesktopAutomationState? ScenarioState { get; }
+    void ToggleScenarioPause();
+    void CancelScenarios();
+}
+
 /// <summary>Host-owned private task collection for one hotseat game. Conceal follows
 /// controller revocation; BindPlayer follows authentication. No seat data is exposed
 /// while concealed, and native game capture must wait for live tasks to finish.</summary>

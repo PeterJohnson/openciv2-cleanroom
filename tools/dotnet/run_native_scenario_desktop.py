@@ -21,6 +21,26 @@ from run_application import validate
 import write_identity as identity
 
 
+JOINT_SCENARIO_SOURCE = br"""
+return function(s)
+  local r=scenario.identity().recipients[1]
+  if s.phase=='start' then
+    return {next='choice',data={},command='scenario.change-money civilization='..r.civilization..' amount=7'}
+  elseif s.phase=='choice' then
+    assert(s.previous.status=='Completed')
+    local spec=[[{\"version\":1,\"kind\":\"choose\",\"prompt\":\"Saved package branch\",\"options\":[{\"id\":\"go\",\"label\":\"Go\"},{\"id\":\"stay\",\"label\":\"Stay\"}]}]]
+    return {next='branch',data={},command='scenario.dialog recipient='..r.participant..' spec="'..spec..'"'}
+  elseif s.phase=='branch' then
+    assert(s.previous.result.outcome=='Accepted' and s.previous.result.choice=='go')
+    return {next='done',data={},command='scenario.change-money civilization='..r.civilization..' amount=13'}
+  else
+    assert(s.previous.status=='Completed')
+    return {done=true,data={}}
+  end
+end
+"""
+
+
 def owner_version(image):
     """Validate the desktop/task/owner envelopes and report the actual owner boundary."""
     for magic in (b'OC2DSK01', b'OC2TASK1'):
@@ -120,11 +140,13 @@ def main():
     parser.add_argument('--probe', type=Path, required=True)
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--scenario-scripts', action='store_true', help='Use the Lua desktop host and exercise explicit declared-script activation')
+    parser.add_argument('--player-steps', action='store_true', help='Run joint player/scenario continuation checks instead of the legacy scenario regression')
     parser.add_argument('--scenario-values', action='store_true', help='Exercise declared values across private choices, desktop checkpoints and replay')
     parser.add_argument('--scenario-grants', action='store_true', help='Exercise a nested Great Library government checkpoint; requires a multi-civilization city save')
     parser.add_argument('--record-replay', action='store_true', help='Record accepted owners and replay from captured resources after hiding their source directories')
     parser.add_argument('--adapter', nargs=argparse.REMAINDER, required=True)
     args = parser.parse_args()
+    if args.player_steps and (not args.scenario_scripts or args.record_replay): parser.error('--player-steps requires --scenario-scripts without recording')
     if args.record_replay and not args.scenario_scripts: parser.error('--record-replay requires --scenario-scripts')
     if args.scenario_values and not args.record_replay: parser.error('--scenario-values requires --record-replay and --scenario-scripts')
     if args.scenario_grants and not args.record_replay: parser.error('--scenario-grants requires --record-replay and --scenario-scripts')
@@ -371,80 +393,91 @@ def main():
             old_observer = first['play']['Observation']['Observer']['Value']
             checks.append({'name': 'existing-game-baseline', 'state': first})
 
-            click('new-game'); load(bad, scenario_setup=True)
-            wait(lambda s: s.get('kind') == 'new-game-setup' and 'Could not start' in s.get('message', ''))
-            click('return'); returned = playable()
-            assert returned['play']['Observation']['Runtime'] == old_identity and save() == initial
-            checks.append({'name':'invalid-package-preserves-game','state':returned})
+            def script_selection():
+                question('native-parent'); enter('parent-path', str(parent_manifest)); click('accept')
+                choose('native-locale', 1); choose('native-scenario', 0); question('native-scripts')
 
-            click('new-game'); load(package, scenario_setup=True); question('native-parent'); click('back')
-            wait(lambda s: s.get('kind') == 'new-game-setup' and not s.get('busy')); click('return'); returned = playable()
-            assert returned['play']['Observation']['Runtime'] == old_identity and save() == initial
-            checks.append({'name':'missing-parent-cancel-preserves-game','state':returned})
+            def finish_script_setup(enabled):
+                choose('native-scripts', 0 if enabled else 1); question('scenario-load-decision'); click('accept')
+                question('scenario-briefing'); click('accept')
+                choose('scenario-civilization', old_observer); choose('scenario-difficulty', 2); choose('scenario-gender', 0)
+                question('scenario-leader'); enter('leader', 'Script Pilot'); click('accept')
 
-            click('new-game'); load(package, scenario_setup=True); brief = package_briefing()
-            assert brief['prompt']['Title'] == 'fr package briefing'
-            assert 'Literal %STRING0 世界' in brief['prompt']['Description'] and 'Cost 17/10' in brief['prompt']['Description']
-            assert 'scenario.campaign' in brief['prompt']['Description'] and '249' in brief['prompt']['Description']
-            assert brief['prompt']['Selected'] == 0 and [o['Id'] for o in brief['prompt']['Options']] == [-1,0]
-            subprocess.run(['import', '-window', str(window), str(args.output) + '.briefing.png'], check=True, timeout=10)
-            choose('scenario-briefing', -1); question('native-retry'); click('back')
-            wait(lambda s: s.get('kind') == 'new-game-setup' and not s.get('busy')); click('return'); returned = playable()
-            assert returned['play']['Observation']['Runtime'] == old_identity and save() == initial
-            checks.append({'name':'localized-literal-briefing-and-reselect','briefing':brief})
+            if not args.player_steps:
+                click('new-game'); load(bad, scenario_setup=True)
+                wait(lambda s: s.get('kind') == 'new-game-setup' and 'Could not start' in s.get('message', ''))
+                click('return'); returned = playable()
+                assert returned['play']['Observation']['Runtime'] == old_identity and save() == initial
+                checks.append({'name':'invalid-package-preserves-game','state':returned})
 
-            click('new-game'); load(package, scenario_setup=True); generic = package_briefing(1)
-            assert generic['prompt']['Description'].startswith('fr generic scenario.fallback')
-            click('cancel-setup'); wait(lambda s: s.get('kind') == 'new-game-setup' and not s.get('busy')); click('return'); playable()
-            checks.append({'name':'native-generic-fallback','briefing':generic})
+                click('new-game'); load(package, scenario_setup=True); question('native-parent'); click('back')
+                wait(lambda s: s.get('kind') == 'new-game-setup' and not s.get('busy')); click('return'); returned = playable()
+                assert returned['play']['Observation']['Runtime'] == old_identity and save() == initial
+                checks.append({'name':'missing-parent-cancel-preserves-game','state':returned})
 
-            click('new-game'); load(package, scenario_setup=True); package_briefing(); click('accept')
-            choose('scenario-civilization', old_observer); choose('scenario-difficulty', 2); choose('scenario-gender', 0)
-            question('scenario-leader'); enter('leader', 'Native Pilot'); click('accept'); loaded = playable()
-            completed = save('Scenario.oc2save'); assert completed.startswith(b'OC2SCN01')
-            capsule = root / 'continued.oc2save'; capsule.write_bytes(completed)
-            Path(str(args.output) + '.oc2save').write_bytes(completed)
-            checks.append({'name':'native-package-play-and-save','state':loaded})
-            subprocess.run(['import', '-window', str(window), str(args.output) + '.game.png'], check=True, timeout=10)
-            # A damaged capsule must leave the active native owner available.
-            damaged = root / 'damaged.oc2save'; data = bytearray(completed); data[20] ^= 1; damaged.write_bytes(data)
-            click('new-game'); load(damaged)
-            wait(lambda s: s.get('kind') == 'new-game-setup' and 'Could not start' in s.get('message', ''))
-            click('return'); returned = playable()
-            assert returned['play']['Observation']['Runtime'] == loaded['play']['Observation']['Runtime']
-            assert save('Scenario.oc2save') == completed
-            checks.append({'name':'invalid-native-capsule-preserves-game','state':returned})
-            parent.rename(root / 'removed-parent'); leaf.rename(root / 'removed-leaf')
-            click('new-game'); load(capsule); resumed = playable()
-            assert semantic(resumed) == semantic(loaded)
-            assert save('Loaded.oc2save').startswith(b'OC2SCN01')
-            assert not parent.exists() and not leaf.exists()
-            checks.append({'name':'native-save-resume-without-mounts','state':resumed})
-            click('end'); continued = playable(after=resumed['play']['Turn'])
-            autos = list((root / 'storage').glob('*Auto*.oc2save'))
-            assert autos and all(p.read_bytes().startswith(b'OC2SCN01') for p in autos)
-            checks.append({'name':'native-human-ai-round-and-autosave','state':continued})
-            if args.scenario_scripts:
-                (root / 'removed-parent').rename(parent); (root / 'removed-leaf').rename(leaf)
-                if args.scenario_values:
-                    baseline=identity.ROOT/'data/gameplay/classic-mge-5.4.0f'
-                    gameplay=json.loads((baseline/'gameplay.json').read_bytes())
-                    for path in [baseline/'gameplay.json', baseline/'behaviors.json', *[baseline/source['path'] for source in gameplay['components'].values()]]:
-                        inputs[str(path)]=identity.sha(path)
-                    for source in gameplay['components'].values():
-                        put_source(parent,source['path'],(baseline/source['path']).read_bytes())
-                    behavior=json.loads((baseline/'behaviors.json').read_bytes())
-                    behavior.update(format='openciv2-rule-behaviors/2',scenario={'version':3,'variables':[
-                        {'id':'campaign.open','initial':False},{'id':'campaign.phase','initial':0}]})
-                    gate={'scenarioEquals':{'id':'campaign.open','value':True}}
-                    behavior['requirements']['terrain.fortress.technology']={'all':[behavior['requirements']['terrain.fortress.technology'],gate]}
-                    bank=next(row for row in behavior['buildings'] if row['building']=='building.bank')
-                    bank['dependencies']={'all':[bank['dependencies'],gate]}
-                    behavior['modifiers']['unit.naval.nuclear-movement']={'when':{'scenarioAtLeast':{'id':'campaign.phase','value':2}},'then':2,'otherwise':0}
-                    gameplay.update(format='openciv2-gameplay/2',id='fixture.scenario-values',mode='custom',hooks=[],
-                                    behaviors=put_source(parent,'behaviors.json',behavior))
-                    base['gameplay']=put_source(parent,'gameplay.json',gameplay)
-                script = b"""
+                click('new-game'); load(package, scenario_setup=True); brief = package_briefing()
+                assert brief['prompt']['Title'] == 'fr package briefing'
+                assert 'Literal %STRING0 世界' in brief['prompt']['Description'] and 'Cost 17/10' in brief['prompt']['Description']
+                assert 'scenario.campaign' in brief['prompt']['Description'] and '249' in brief['prompt']['Description']
+                assert brief['prompt']['Selected'] == 0 and [o['Id'] for o in brief['prompt']['Options']] == [-1,0]
+                subprocess.run(['import', '-window', str(window), str(args.output) + '.briefing.png'], check=True, timeout=10)
+                choose('scenario-briefing', -1); question('native-retry'); click('back')
+                wait(lambda s: s.get('kind') == 'new-game-setup' and not s.get('busy')); click('return'); returned = playable()
+                assert returned['play']['Observation']['Runtime'] == old_identity and save() == initial
+                checks.append({'name':'localized-literal-briefing-and-reselect','briefing':brief})
+
+                click('new-game'); load(package, scenario_setup=True); generic = package_briefing(1)
+                assert generic['prompt']['Description'].startswith('fr generic scenario.fallback')
+                click('cancel-setup'); wait(lambda s: s.get('kind') == 'new-game-setup' and not s.get('busy')); click('return'); playable()
+                checks.append({'name':'native-generic-fallback','briefing':generic})
+
+                click('new-game'); load(package, scenario_setup=True); package_briefing(); click('accept')
+                choose('scenario-civilization', old_observer); choose('scenario-difficulty', 2); choose('scenario-gender', 0)
+                question('scenario-leader'); enter('leader', 'Native Pilot'); click('accept'); loaded = playable()
+                completed = save('Scenario.oc2save'); assert completed.startswith(b'OC2SCN01')
+                capsule = root / 'continued.oc2save'; capsule.write_bytes(completed)
+                Path(str(args.output) + '.oc2save').write_bytes(completed)
+                checks.append({'name':'native-package-play-and-save','state':loaded})
+                subprocess.run(['import', '-window', str(window), str(args.output) + '.game.png'], check=True, timeout=10)
+                # A damaged capsule must leave the active native owner available.
+                damaged = root / 'damaged.oc2save'; data = bytearray(completed); data[20] ^= 1; damaged.write_bytes(data)
+                click('new-game'); load(damaged)
+                wait(lambda s: s.get('kind') == 'new-game-setup' and 'Could not start' in s.get('message', ''))
+                click('return'); returned = playable()
+                assert returned['play']['Observation']['Runtime'] == loaded['play']['Observation']['Runtime']
+                assert save('Scenario.oc2save') == completed
+                checks.append({'name':'invalid-native-capsule-preserves-game','state':returned})
+                parent.rename(root / 'removed-parent'); leaf.rename(root / 'removed-leaf')
+                click('new-game'); load(capsule); resumed = playable()
+                assert semantic(resumed) == semantic(loaded)
+                assert save('Loaded.oc2save').startswith(b'OC2SCN01')
+                assert not parent.exists() and not leaf.exists()
+                checks.append({'name':'native-save-resume-without-mounts','state':resumed})
+                click('end'); continued = playable(after=resumed['play']['Turn'])
+                autos = list((root / 'storage').glob('*Auto*.oc2save'))
+                assert autos and all(p.read_bytes().startswith(b'OC2SCN01') for p in autos)
+                checks.append({'name':'native-human-ai-round-and-autosave','state':continued})
+                if args.scenario_scripts:
+                    (root / 'removed-parent').rename(parent); (root / 'removed-leaf').rename(leaf)
+                    if args.scenario_values:
+                        baseline=identity.ROOT/'data/gameplay/classic-mge-5.4.0f'
+                        gameplay=json.loads((baseline/'gameplay.json').read_bytes())
+                        for path in [baseline/'gameplay.json', baseline/'behaviors.json', *[baseline/source['path'] for source in gameplay['components'].values()]]:
+                            inputs[str(path)]=identity.sha(path)
+                        for source in gameplay['components'].values():
+                            put_source(parent,source['path'],(baseline/source['path']).read_bytes())
+                        behavior=json.loads((baseline/'behaviors.json').read_bytes())
+                        behavior.update(format='openciv2-rule-behaviors/2',scenario={'version':3,'variables':[
+                            {'id':'campaign.open','initial':False},{'id':'campaign.phase','initial':0}]})
+                        gate={'scenarioEquals':{'id':'campaign.open','value':True}}
+                        behavior['requirements']['terrain.fortress.technology']={'all':[behavior['requirements']['terrain.fortress.technology'],gate]}
+                        bank=next(row for row in behavior['buildings'] if row['building']=='building.bank')
+                        bank['dependencies']={'all':[bank['dependencies'],gate]}
+                        behavior['modifiers']['unit.naval.nuclear-movement']={'when':{'scenarioAtLeast':{'id':'campaign.phase','value':2}},'then':2,'otherwise':0}
+                        gameplay.update(format='openciv2-gameplay/2',id='fixture.scenario-values',mode='custom',hooks=[],
+                                        behaviors=put_source(parent,'behaviors.json',behavior))
+                        base['gameplay']=put_source(parent,'gameplay.json',gameplay)
+                    script = b"""
 local r=scenario.identity().recipients[1]
 local function money(amount)
   local c=scenario.command('scenario.change-money civilization='..r.civilization..' amount='..amount)
@@ -457,285 +490,397 @@ local choice=ui.choose(r.participant,{prompt='Private package branch',options={{
 if choice.choice=='go' then money(13) end
 scenario.log('HIDDEN SCENARIO OUTPUT MUST NOT REACH THE PLAYER')
 """
-                if args.scenario_values:
-                    script=script.replace(b'money(7)', b"""local page=scenario.variables_page(); assert(page.items[1].value==false and page.items[2].value==0)
+                    if args.scenario_values:
+                        script=script.replace(b'money(7)', b"""local page=scenario.variables_page(); assert(page.items[1].value==false and page.items[2].value==0)
 local c=scenario.command('scenario.set-boolean name=campaign.open value=true')
 while c.status=='Pending' do scenario.wait(); c=scenario.result(c.id) end
 assert(c.status=='Completed' and c.result.changed and page.items[1].value==false)
 money(7)""")
-                source_desc = put_source(parent, 'task.lua', script)
-                catalog = {'format':'openciv2-scenario-scripts/1','tasks':[
-                    {'id':'task.branch','api':1,'source':source_desc,'read':['units'],
-                     'operations':['scenario.change-money','scenario.dialog'],'recipients':list(range(1,8))},
-                    {'id':'task.background','api':1,'source':put_source(parent,'background.lua',b"scenario.wait(); scenario.log('PRIVATE BACKGROUND')"),
-                     'read':[],'operations':[],'recipients':[]}]}
-                if args.scenario_values:
-                    catalog['tasks'][0]['read'].append('variables')
-                    catalog['tasks'][0]['operations'] += ['scenario.set-boolean','scenario.set-integer']
-                base['scenarios'][0]['scripts'] = put_source(parent, 'scripts.json', catalog)
-                put_source(parent, 'content.json', base); overlay['base']['sha256'] = identity.sha(parent_manifest)
-                put_source(leaf, 'content.json', overlay)
-                scripted_fixture = {str(p.relative_to(root)):identity.sha(p) for directory in (parent,leaf) for p in directory.iterdir()}
+                    source_desc = put_source(parent, 'task.lua', script)
+                    catalog = {'format':'openciv2-scenario-scripts/1','tasks':[
+                        {'id':'task.branch','api':1,'source':source_desc,'read':['units'],
+                         'operations':['scenario.change-money','scenario.dialog'],'recipients':list(range(1,8))},
+                        {'id':'task.background','api':1,'source':put_source(parent,'background.lua',b"scenario.wait(); scenario.log('PRIVATE BACKGROUND')"),
+                         'read':[],'operations':[],'recipients':[]}]}
+                    if args.scenario_values:
+                        catalog['tasks'][0]['read'].append('variables')
+                        catalog['tasks'][0]['operations'] += ['scenario.set-boolean','scenario.set-integer']
+                    base['scenarios'][0]['scripts'] = put_source(parent, 'scripts.json', catalog)
+                    put_source(parent, 'content.json', base); overlay['base']['sha256'] = identity.sha(parent_manifest)
+                    put_source(leaf, 'content.json', overlay)
+                    scripted_fixture = {str(p.relative_to(root)):identity.sha(p) for directory in (parent,leaf) for p in directory.iterdir()}
 
-                def script_selection():
+                    (parent / 'task.lua').write_bytes(b'changed source')
+                    click('new-game'); load(package, scenario_setup=True)
                     question('native-parent'); enter('parent-path', str(parent_manifest)); click('accept')
-                    choose('native-locale', 1); choose('native-scenario', 0); question('native-scripts')
+                    wait(lambda s: s.get('kind')=='new-game-setup' and 'Could not start' in s.get('message',''))
+                    click('return'); unchanged=playable()
+                    assert unchanged['play']['Observation']['Runtime']==continued['play']['Observation']['Runtime']
+                    (parent / 'task.lua').write_bytes(script)
+                    checks.append({'name':'changed-script-preserves-owner','state':unchanged})
 
-                (parent / 'task.lua').write_bytes(b'changed source')
-                click('new-game'); load(package, scenario_setup=True)
-                question('native-parent'); enter('parent-path', str(parent_manifest)); click('accept')
-                wait(lambda s: s.get('kind')=='new-game-setup' and 'Could not start' in s.get('message',''))
-                click('return'); unchanged=playable()
-                assert unchanged['play']['Observation']['Runtime']==continued['play']['Observation']['Runtime']
-                (parent / 'task.lua').write_bytes(script)
-                checks.append({'name':'changed-script-preserves-owner','state':unchanged})
+                    click('new-game'); load(package, scenario_setup=True); script_selection(); click('cancel-setup')
+                    wait(lambda s: s.get('kind')=='new-game-setup' and not s.get('busy')); click('return'); unchanged=playable()
+                    assert unchanged['play']['Observation']['Runtime']==continued['play']['Observation']['Runtime']
+                    checks.append({'name':'script-activation-cancel-preserves-owner','state':unchanged})
 
-                click('new-game'); load(package, scenario_setup=True); script_selection(); click('cancel-setup')
-                wait(lambda s: s.get('kind')=='new-game-setup' and not s.get('busy')); click('return'); unchanged=playable()
-                assert unchanged['play']['Observation']['Runtime']==continued['play']['Observation']['Runtime']
-                checks.append({'name':'script-activation-cancel-preserves-owner','state':unchanged})
+                    click('new-game'); load(package, scenario_setup=True); script_selection(); finish_script_setup(False)
+                    recovery=playable(); assert recovery['automation'] is None and recovery['controls']['save']['enabled']
+                    assert recovery['scenarioScripts']=={'declared':2,'enabled':False}
+                    assert save('Scenario.oc2save').startswith(b'OC2SCN01')
+                    checks.append({'name':'explicit-script-recovery','state':recovery})
 
-                def finish_script_setup(enabled):
-                    choose('native-scripts', 0 if enabled else 1); question('scenario-load-decision'); click('accept')
-                    question('scenario-briefing'); click('accept')
-                    choose('scenario-civilization', old_observer); choose('scenario-difficulty', 2); choose('scenario-gender', 0)
-                    question('scenario-leader'); enter('leader', 'Script Pilot'); click('accept')
+                    autos_before={p.name:p.read_bytes() for p in (root/'storage').glob('*Auto*.oc2save')}
+                    click('new-game'); load(package, scenario_setup=True); script_selection(); finish_script_setup(True)
+                    prompt=wait(lambda s: ((s.get('command') or {}).get('Interaction') or {}).get('Spec',{}).get('Prompt')=='Private package branch'
+                                and bool(s.get('choices')))
+                    assert not prompt['controls']['save']['enabled'] and not prompt['controls']['script.start']['enabled']
+                    if args.scenario_values: assert 'campaign.open' not in json.dumps(prompt) and 'campaign.phase' not in json.dumps(prompt)
+                    gold=prompt['play']['Gold']; interaction=prompt['command']['Interaction']['Id']
+                    subprocess.run(['import','-window',str(window),str(args.output)+'.script-choice.png'],check=True,timeout=10)
+                    parent.rename(root/'script-sources-removed'); leaf.rename(root/'script-leaf-removed')
+                    click('script.pause'); wait(lambda s: (s.get('automation') or {}).get('Paused'))
+                    driver.click(window, read()['choices']['0'])
+                    paused=wait(lambda s: ((s.get('command') or {}).get('Interaction') or {}).get('Id')!=interaction
+                                and (s.get('automation') or {}).get('Paused'))
+                    assert paused['play']['Gold']==gold
+                    click('script.pause')
+                    finished=wait(lambda s: (s.get('automation') or {}).get('Status')=='Completed')
+                    assert finished['play']['Gold']==gold+13 and not finished['controls']['save']['enabled']
+                    assert 'HIDDEN' not in json.dumps(finished) and 'PRIVATE BACKGROUND' not in json.dumps(finished)
+                    checks.append({'name':'declared-private-branch-pause-resume','state':finished})
+                    playable(); click('end'); after_script=playable(after=finished['play']['Turn'])
+                    assert {p.name:p.read_bytes() for p in (root/'storage').glob('*Auto*.oc2save')}==autos_before
+                    checks.append({'name':'scripted-owner-preserves-existing-autosaves','state':after_script})
+                    (root/'script-sources-removed').rename(parent); (root/'script-leaf-removed').rename(leaf)
+                    click('new-game'); load(package, scenario_setup=True); script_selection(); finish_script_setup(True)
+                    pending=wait(lambda s: ((s.get('command') or {}).get('Interaction') or {}).get('Spec',{}).get('Prompt')=='Private package branch'
+                                 and bool(s.get('choices')))
+                    click('script.cancel')
+                    cancelled=wait(lambda s: (s.get('automation') or {}).get('Status')=='Cancelled'
+                                   and not (s.get('command') or {}).get('Interaction'))
+                    assert cancelled['play']['Gold']==pending['play']['Gold'] and not cancelled['controls']['save']['enabled']
+                    assert not cancelled['controls']['script.start']['enabled'] and not cancelled['controls']['script.cancel']['enabled']
+                    checks.append({'name':'cancel-declared-task-prompt-preserves-prefix','state':cancelled})
 
-                click('new-game'); load(package, scenario_setup=True); script_selection(); finish_script_setup(False)
-                recovery=playable(); assert recovery['automation'] is None and recovery['controls']['save']['enabled']
-                assert recovery['scenarioScripts']=={'declared':2,'enabled':False}
-                assert save('Scenario.oc2save').startswith(b'OC2SCN01')
-                checks.append({'name':'explicit-script-recovery','state':recovery})
-
-                autos_before={p.name:p.read_bytes() for p in (root/'storage').glob('*Auto*.oc2save')}
-                click('new-game'); load(package, scenario_setup=True); script_selection(); finish_script_setup(True)
-                prompt=wait(lambda s: ((s.get('command') or {}).get('Interaction') or {}).get('Spec',{}).get('Prompt')=='Private package branch'
-                            and bool(s.get('choices')))
-                assert not prompt['controls']['save']['enabled'] and not prompt['controls']['script.start']['enabled']
-                if args.scenario_values: assert 'campaign.open' not in json.dumps(prompt) and 'campaign.phase' not in json.dumps(prompt)
-                gold=prompt['play']['Gold']; interaction=prompt['command']['Interaction']['Id']
-                subprocess.run(['import','-window',str(window),str(args.output)+'.script-choice.png'],check=True,timeout=10)
-                parent.rename(root/'script-sources-removed'); leaf.rename(root/'script-leaf-removed')
-                click('script.pause'); wait(lambda s: (s.get('automation') or {}).get('Paused'))
-                driver.click(window, read()['choices']['0'])
-                paused=wait(lambda s: ((s.get('command') or {}).get('Interaction') or {}).get('Id')!=interaction
-                            and (s.get('automation') or {}).get('Paused'))
-                assert paused['play']['Gold']==gold
-                click('script.pause')
-                finished=wait(lambda s: (s.get('automation') or {}).get('Status')=='Completed')
-                assert finished['play']['Gold']==gold+13 and not finished['controls']['save']['enabled']
-                assert 'HIDDEN' not in json.dumps(finished) and 'PRIVATE BACKGROUND' not in json.dumps(finished)
-                checks.append({'name':'declared-private-branch-pause-resume','state':finished})
-                playable(); click('end'); after_script=playable(after=finished['play']['Turn'])
-                assert {p.name:p.read_bytes() for p in (root/'storage').glob('*Auto*.oc2save')}==autos_before
-                checks.append({'name':'scripted-owner-preserves-existing-autosaves','state':after_script})
-                (root/'script-sources-removed').rename(parent); (root/'script-leaf-removed').rename(leaf)
-                click('new-game'); load(package, scenario_setup=True); script_selection(); finish_script_setup(True)
-                pending=wait(lambda s: ((s.get('command') or {}).get('Interaction') or {}).get('Spec',{}).get('Prompt')=='Private package branch'
-                             and bool(s.get('choices')))
-                click('script.cancel')
-                cancelled=wait(lambda s: (s.get('automation') or {}).get('Status')=='Cancelled'
-                               and not (s.get('command') or {}).get('Interaction'))
-                assert cancelled['play']['Gold']==pending['play']['Gold'] and not cancelled['controls']['save']['enabled']
-                assert not cancelled['controls']['script.start']['enabled'] and not cancelled['controls']['script.cancel']['enabled']
-                checks.append({'name':'cancel-declared-task-prompt-preserves-prefix','state':cancelled})
-
-                step_script = br"""
-return function(s)
-  local r=scenario.identity().recipients[1]
-  if s.phase=='start' then
-    return {next='choice',data={},command='scenario.change-money civilization='..r.civilization..' amount=7'}
-  elseif s.phase=='choice' then
-    assert(s.previous.status=='Completed')
-    local spec=[[{\"version\":1,\"kind\":\"choose\",\"prompt\":\"Saved package branch\",\"options\":[{\"id\":\"go\",\"label\":\"Go\"},{\"id\":\"stay\",\"label\":\"Stay\"}]}]]
-    return {next='branch',data={},command='scenario.dialog recipient='..r.participant..' spec="'..spec..'"'}
-  elseif s.phase=='branch' then
-    assert(s.previous.result.outcome=='Accepted' and s.previous.result.choice=='go')
-    return {next='done',data={},command='scenario.change-money civilization='..r.civilization..' amount=13'}
-  else
-    assert(s.previous.status=='Completed')
-    return {done=true,data={}}
-  end
-end
-"""
-                if args.scenario_values:
-                    step_script=step_script.replace(b"if s.phase=='start' then", b"""if s.phase=='start' then
+                    step_script = JOINT_SCENARIO_SOURCE
+                    if args.scenario_values:
+                        step_script=step_script.replace(b"if s.phase=='start' then", b"""if s.phase=='start' then
     local page=scenario.variables_page(); assert(page.items[1].value==false and page.items[2].value==0)
     return {next='money',data={},command='scenario.set-boolean name=campaign.open value=true'}
   elseif s.phase=='money' then
     assert(s.previous.status=='Completed' and scenario.variables_page().items[1].value==true)""")
-                    step_script=step_script.replace(b"next='done'", b"next='phase'")
-                    step_script=step_script.replace(b"  else\n    assert(s.previous.status=='Completed')", b"""  elseif s.phase=='phase' then
+                        step_script=step_script.replace(b"next='done'", b"next='phase'")
+                        step_script=step_script.replace(b"  else\n    assert(s.previous.status=='Completed')", b"""  elseif s.phase=='phase' then
     assert(s.previous.status=='Completed' and scenario.variables_page().items[2].value==0)
     return {next='done',data={},command='scenario.set-integer name=campaign.phase value=2'}
   else
     assert(scenario.variables_page().items[1].value==true and scenario.variables_page().items[2].value==2)
     assert(s.previous.status=='Completed')""")
-                catalog['tasks'][0]['source']=put_source(parent,'task.lua',step_script)
-                catalog['tasks'][1]['source']=put_source(parent,'background.lua',b'return function(s) return {done=true,data={}} end')
-                for task in catalog['tasks']: task.update(execution='steps',stateVersion=1)
-                # A real turn-entry event runs after the declared steps have completed.
-                event_catalog=json.loads((parent/'events.json').read_bytes())
-                event_catalog['events'].append({'id':'event.turn.checkpoint','trigger':{'type':'turn','turn':recovery['play']['Turn']+1},
-                    'once':True,'actions':{'changeTreasury':{'receiver':{'civilizationSlot':old_observer},'amount':31},
-                    'showText':{'lines':['Saved turn event 世界']}}})
-                if args.scenario_grants:
-                    event_catalog['events'][-1]['actions']['grantTechnology'] = {
-                        'receiver':{'civilizationSlot':2 if old_observer==1 else 1}, 'technology':'advance.monarchy'}
-                base['files']['events']=put_source(parent,'events.json',event_catalog)
+                    catalog['tasks'][0]['source']=put_source(parent,'task.lua',step_script)
+                    catalog['tasks'][1]['source']=put_source(parent,'background.lua',b'return function(s) return {done=true,data={}} end')
+                    for task in catalog['tasks']: task.update(execution='steps',stateVersion=1)
+                    # A real turn-entry event runs after the declared steps have completed.
+                    event_catalog=json.loads((parent/'events.json').read_bytes())
+                    event_catalog['events'].append({'id':'event.turn.checkpoint','trigger':{'type':'turn','turn':recovery['play']['Turn']+1},
+                        'once':True,'actions':{'changeTreasury':{'receiver':{'civilizationSlot':old_observer},'amount':31},
+                        'showText':{'lines':['Saved turn event 世界']}}})
+                    if args.scenario_grants:
+                        event_catalog['events'][-1]['actions']['grantTechnology'] = {
+                            'receiver':{'civilizationSlot':2 if old_observer==1 else 1}, 'technology':'advance.monarchy'}
+                    base['files']['events']=put_source(parent,'events.json',event_catalog)
+                    base['scenarios'][0]['scripts']=put_source(parent,'scripts.json',catalog)
+                    put_source(parent,'content.json',base); overlay['base']['sha256']=identity.sha(parent_manifest)
+                    put_source(leaf,'content.json',overlay)
+                    scripted_fixture.update({'steps/'+str(p.relative_to(root)):identity.sha(p) for directory in (parent,leaf) for p in directory.iterdir()})
+                    click('new-game'); load(package,scenario_setup=True); script_selection(); finish_script_setup(True)
+                    pending=wait(lambda s: ((s.get('command') or {}).get('Interaction') or {}).get('Spec',{}).get('Prompt')=='Saved package branch'
+                                 and bool(s.get('choices')) and s['controls']['save']['enabled'])
+                    click('script.pause'); wait(lambda s: (s.get('automation') or {}).get('Paused'))
+                    checkpoint=save('Scenario.oc2save'); assert checkpoint.startswith(b'OC2DSK01')
+                    saved=root/'task-pending.oc2save'; saved.write_bytes(checkpoint)
+                    gold=pending['play']['Gold']; prompt_id=pending['command']['Interaction']['Id']
+                    if args.scenario_values:
+                        pending_values=scenario_values(checkpoint)
+                        assert pending_values['revision']==1 and pending_values['values']=={'campaign.open':True,'campaign.phase':0}
+                        Path(str(args.output)+'.pending.oc2save').write_bytes(checkpoint)
+                        checks.append({'name':'declared-values-pending-checkpoint','values':pending_values})
+                    checks.append({'name':'desktop-step-save-pending-choice','state':read()})
+
+                    corrupt=root/'task-corrupt.oc2save'; damaged=bytearray(checkpoint); damaged[-1]^=1; corrupt.write_bytes(damaged)
+                    click('new-game'); load(corrupt)
+                    wait(lambda s:s.get('kind')=='new-game-setup' and 'Could not start' in s.get('message',''))
+                    click('return'); same=wait(lambda s:s.get('ready') and s.get('command',{}).get('Interaction') is not None)
+                    assert same['command']['Interaction']['Id']==prompt_id and same['play']['Gold']==gold
+                    click('new-game'); load(saved); question('resume-scenario-scripts'); click('cancel-setup')
+                    wait(lambda s:s.get('kind')=='new-game-setup' and not s.get('busy')); click('return')
+                    same=wait(lambda s:s.get('ready') and s.get('command',{}).get('Interaction') is not None)
+                    assert same['command']['Interaction']['Id']==prompt_id and same['play']['Gold']==gold
+                    checks.append({'name':'desktop-step-rejected-load-preserves-owner','state':same})
+
+                    parent.rename(root/'step-parent-removed'); leaf.rename(root/'step-leaf-removed')
+                    click('new-game'); load(saved); question('resume-scenario-scripts'); click('accept')
+                    resumed=wait(lambda s:((s.get('command') or {}).get('Interaction') or {}).get('Spec',{}).get('Prompt')=='Saved package branch'
+                                 and (s.get('choices',{}).get('0') or {}).get('enabled') and (s.get('automation') or {}).get('Paused'))
+                    assert resumed['play']['Gold']==gold and resumed['command']['Interaction']['Id']==prompt_id
+                    assert resumed['cursor']==pending['cursor']
+                    checks.append({'name':'desktop-step-restore-pending-without-mounts','state':resumed})
+                    subprocess.run(['import','-window',str(window),str(args.output)+'.restored-choice.png'],check=True,timeout=10)
+                    driver.click(window,resumed['choices']['0'])
+                    wait(lambda s:not (s.get('command') or {}).get('Interaction') and (s.get('automation') or {}).get('Paused'))
+                    accepted=save('Loaded.oc2save'); accepted_path=root/'task-accepted.oc2save'; accepted_path.write_bytes(accepted)
+                    if args.scenario_values:
+                        assert scenario_values(accepted)==pending_values
+                        Path(str(args.output)+'.accepted.oc2save').write_bytes(accepted)
+                        checks.append({'name':'declared-values-accepted-checkpoint','values':scenario_values(accepted)})
+                    click('new-game'); load(accepted_path); question('resume-scenario-scripts'); click('accept')
+                    accepted_state=wait(lambda s:s.get('ready') and (s.get('automation') or {}).get('Paused') and s['controls']['save']['enabled'])
+                    assert accepted_state['play']['Gold']==gold and not (accepted_state.get('command') or {}).get('Interaction')
+                    click('script.pause'); finished=wait(lambda s:(s.get('automation') or {}).get('Status')=='Completed')
+                    assert finished['play']['Gold']==gold+13 and finished['controls']['save']['enabled']
+                    checks.append({'name':'desktop-step-accepted-branch-runs-once','state':finished})
+                    done=save('Loaded.oc2save'); done_path=root/'task-complete.oc2save'; done_path.write_bytes(done)
+                    if args.scenario_values:
+                        values=scenario_values(done)
+                        assert values['revision']==2 and values['values']=={'campaign.open':True,'campaign.phase':2}
+                        Path(str(args.output)+'.complete.oc2save').write_bytes(done)
+                        checks.append({'name':'declared-values-completed-checkpoint','values':values})
+                    click('new-game'); load(done_path); question('resume-scenario-scripts'); click('accept')
+                    complete=wait(lambda s:s.get('ready') and (s.get('automation') or {}).get('Status')=='Completed')
+                    assert complete['play']['Gold']==gold+13 and complete['controls']['save']['enabled']
+                    checks.append({'name':'desktop-step-complete-restoration','state':complete})
+                    click('end')
+                    for _ in range(80):
+                        event=wait(lambda s:((s.get('command') or {}).get('Interaction') or {}).get('Spec')
+                                   and any(box and box.get('enabled') and box.get('height',0)>0 for box in s.get('choices',{}).values()))
+                        interaction=event['command']['Interaction']
+                        if interaction['Spec']['Prompt']=='Saved turn event 世界': break
+                        if args.scenario_grants and interaction['Spec']['Prompt'].startswith('Begin a revolution'):
+                            grant_id=interaction['Id']; grant_spec=interaction['Spec']; grant_gold=event['play']['Gold']
+                            assert grant_spec['Choices']==[0,1] and event['controls']['save']['enabled']
+                            grant_image=save('Loaded.oc2save'); assert owner_version(grant_image)=='OC2OWN03'
+                            grant_path=root/'grant-pending.oc2save'; grant_path.write_bytes(grant_image)
+                            Path(str(args.output)+'.grant-pending.oc2save').write_bytes(grant_image)
+                            if args.scenario_values: assert scenario_values(grant_image)==values
+                            checks.append({'name':'desktop-nested-grant-save-pending','state':event,'ownerVersion':owner_version(grant_image)})
+                            click('new-game'); load(grant_path); question('resume-scenario-scripts'); click('accept')
+                            grant_restored=wait(lambda s:((s.get('command') or {}).get('Interaction') or {}).get('Id')==grant_id
+                                and (s.get('choices',{}).get('1') or {}).get('enabled'))
+                            assert grant_restored['command']['Interaction']['Spec']==grant_spec
+                            assert grant_restored['play']['Gold']==grant_gold and grant_restored['cursor']==event['cursor']
+                            assert grant_checkpoint_state(save('Loaded.oc2save'))==grant_checkpoint_state(grant_image)
+                            wait(lambda s:s.get('mapDrawn') and ((s.get('command') or {}).get('Interaction') or {}).get('Id')==grant_id)
+                            time.sleep(.3)
+                            subprocess.run(['import','-window',str(window),str(args.output)+'.restored-grant.png'],check=True,timeout=10)
+                            checks.append({'name':'desktop-nested-grant-restore-without-mounts','state':grant_restored})
+                            driver.click(window,grant_restored['choices']['1'])
+                            wait(lambda s:((s.get('command') or {}).get('Interaction') or {}).get('Id')!=grant_id)
+                            continue
+                        spec=interaction['Spec']; choice=spec['DefaultChoice'] if spec['DefaultChoice'] is not None else spec['Choices'][0]
+                        driver.click(window,event['choices'][str(choice)])
+                        wait(lambda s:((s.get('command') or {}).get('Interaction') or {}).get('Id')!=interaction['Id'])
+                    else: raise RuntimeError('Turn event did not reach its checkpoint')
+                    assert event['controls']['save']['enabled']
+                    event_id=interaction['Id']; event_gold=event['play']['Gold']
+                    event_image=save('Loaded.oc2save'); event_path=root/'turn-event.oc2save'; event_path.write_bytes(event_image)
+                    if args.scenario_grants:
+                        Path(str(args.output)+'.turn-event.oc2save').write_bytes(event_image)
+                        assert 'grant_path' in locals(), 'Turn event skipped the required Great Library government choice'
+                        assert owner_version(event_image)=='OC2OWN02'
+                        assert event['play']['Government']['Id']==0
+                        checks.append({'name':'desktop-nested-grant-continues-to-text','state':event,'ownerVersion':owner_version(event_image)})
+                    if args.scenario_values:
+                        assert scenario_values(event_image)==values
+                        checks.append({'name':'declared-values-turn-event-checkpoint','values':scenario_values(event_image)})
+                    checks.append({'name':'desktop-turn-event-save-pending','state':event})
+                    event_ready=wait(lambda s:((s.get('command') or {}).get('Interaction') or {}).get('Id')==event_id
+                                     and (s.get('choices',{}).get('0') or {}).get('enabled'))
+                    driver.click(window,event_ready['choices']['0']); event_done=playable()
+                    click('new-game'); load(event_path); question('resume-scenario-scripts'); click('accept')
+                    restored_event=wait(lambda s:((s.get('command') or {}).get('Interaction') or {}).get('Spec',{}).get('Prompt')=='Saved turn event 世界'
+                                        and (s.get('choices',{}).get('0') or {}).get('enabled'))
+                    assert restored_event['command']['Interaction']['Id']==event_id and restored_event['play']['Gold']==event_gold
+                    assert restored_event['controls']['save']['enabled']
+                    checks.append({'name':'desktop-turn-event-restore-without-mounts','state':restored_event})
+                    wait(lambda s:s.get('mapDrawn') and ((s.get('command') or {}).get('Interaction') or {}).get('Id')==event_id)
+                    time.sleep(.3)  # Let the native window present the observed restored scene.
+                    subprocess.run(['import','-window',str(window),str(args.output)+'.restored-event.png'],check=True,timeout=10)
+                    driver.click(window,restored_event['choices']['0']); restored_done=playable()
+                    assert restored_done['play']['Gold']==event_done['play']['Gold'] and restored_done['play']['Turn']==event_done['play']['Turn']
+                    assert restored_done['controls']['save']['enabled']
+                    checks.append({'name':'desktop-turn-event-resume-once','state':restored_done})
+                    driver.close_window(window); assert process.wait(timeout=10)==0
+                    if args.record_replay: replay_recording(replay_path)
+                    observation.unlink()
+                    if args.record_replay:
+                        replay_path=Path(str(args.output)+'.cold.replay').resolve()
+                        command=command.copy(); command[command.index('--record')+1]=str(replay_path)
+                    startup=[*command,'--game','loaded','--classic-content',str(args.content.resolve()),'--load-save',str(grant_path if args.scenario_grants else saved),'--seed','999']
+                    process=subprocess.Popen(startup,stdout=log,stderr=subprocess.STDOUT)
+                    question('resume-scenario-scripts')
+                    window=driver.window_for(process.pid)
+                    if window is None: raise RuntimeError('No resumed desktop window')
+                    driver.wait_placement(window); click('accept')
+                    if args.scenario_grants:
+                        cold=wait(lambda s:((s.get('command') or {}).get('Interaction') or {}).get('Id')==grant_id
+                                  and (s.get('choices',{}).get('1') or {}).get('enabled'))
+                        assert cold['command']['Interaction']['Spec']==grant_spec and cold['play']['Gold']==grant_gold
+                        driver.click(window,cold['choices']['1'])
+                        cold_event=wait(lambda s:((s.get('command') or {}).get('Interaction') or {}).get('Spec',{}).get('Prompt')=='Saved turn event 世界'
+                                       and (s.get('choices',{}).get('0') or {}).get('enabled'))
+                        assert cold_event['play']['Gold']==event_gold and cold_event['play']['Government']['Id']==0
+                        driver.click(window,cold_event['choices']['0']); cold_done=playable()
+                        assert semantic(cold_done)==semantic(restored_done)
+                        assert owner_version(save('Loaded.oc2save'))=='OC2OWN01'
+                        checks.append({'name':'desktop-nested-grant-fresh-process-resume-once','state':cold_done,'command':startup})
+                    else:
+                        cold=wait(lambda s:((s.get('command') or {}).get('Interaction') or {}).get('Spec',{}).get('Prompt')=='Saved package branch'
+                                  and (s.get('choices',{}).get('0') or {}).get('enabled') and (s.get('automation') or {}).get('Paused'))
+                        assert cold['play']['Gold']==gold and cold['command']['Interaction']['Id']==prompt_id
+                        driver.click(window,cold['choices']['0'])
+                        wait(lambda s:not (s.get('command') or {}).get('Interaction') and (s.get('automation') or {}).get('Paused'))
+                        click('script.pause'); cold_done=wait(lambda s:(s.get('automation') or {}).get('Status')=='Completed')
+                        assert cold_done['play']['Gold']==gold+13
+                        checks.append({'name':'desktop-step-fresh-process-launch-resume','state':cold_done,'command':startup})
+
+            if args.player_steps:
+                driver.close_window(window); assert process.wait(timeout=10)==0
+                observation.unlink()
+                catalog = {'format':'openciv2-scenario-scripts/1','tasks':[
+                    {'id':'task.branch','api':1,'execution':'steps','stateVersion':1,
+                     'source':put_source(parent,'task.lua',JOINT_SCENARIO_SOURCE),'read':['units'],
+                     'operations':['scenario.change-money','scenario.dialog'],'recipients':list(range(1,8))},
+                    {'id':'task.background','api':1,'execution':'steps','stateVersion':1,
+                     'source':put_source(parent,'background.lua',b'return function(s) return {done=true,data={}} end'),
+                     'read':[],'operations':[],'recipients':[]}]}
                 base['scenarios'][0]['scripts']=put_source(parent,'scripts.json',catalog)
                 put_source(parent,'content.json',base); overlay['base']['sha256']=identity.sha(parent_manifest)
                 put_source(leaf,'content.json',overlay)
-                scripted_fixture.update({'steps/'+str(p.relative_to(root)):identity.sha(p) for directory in (parent,leaf) for p in directory.iterdir()})
-                click('new-game'); load(package,scenario_setup=True); script_selection(); finish_script_setup(True)
-                pending=wait(lambda s: ((s.get('command') or {}).get('Interaction') or {}).get('Spec',{}).get('Prompt')=='Saved package branch'
-                             and bool(s.get('choices')) and s['controls']['save']['enabled'])
-                click('script.pause'); wait(lambda s: (s.get('automation') or {}).get('Paused'))
-                checkpoint=save('Scenario.oc2save'); assert checkpoint.startswith(b'OC2DSK01')
-                saved=root/'task-pending.oc2save'; saved.write_bytes(checkpoint)
-                gold=pending['play']['Gold']; prompt_id=pending['command']['Interaction']['Id']
-                if args.scenario_values:
-                    pending_values=scenario_values(checkpoint)
-                    assert pending_values['revision']==1 and pending_values['values']=={'campaign.open':True,'campaign.phase':0}
-                    Path(str(args.output)+'.pending.oc2save').write_bytes(checkpoint)
-                    checks.append({'name':'declared-values-pending-checkpoint','values':pending_values})
-                checks.append({'name':'desktop-step-save-pending-choice','state':read()})
-
-                corrupt=root/'task-corrupt.oc2save'; damaged=bytearray(checkpoint); damaged[-1]^=1; corrupt.write_bytes(damaged)
+                scripted_fixture={str(p.relative_to(root)):identity.sha(p) for directory in (parent,leaf) for p in directory.iterdir()}
+                player_source = root/'player-step.lua'
+                player_source.write_text(r'''
+return function(s)
+  assert(scenario==nil and game.command==nil)
+  if s.phase=='start' then
+    local spec=[[{\"version\":1,\"kind\":\"choose\",\"prompt\":\"Saved player branch\",\"options\":[{\"id\":\"go\",\"label\":\"Go\"}]}]]
+    return {next='done',data={visits=1},command='ui.dialog spec="'..spec..'"'}
+  else
+    assert(s.data.visits==1 and s.previous.status=='Completed' and s.previous.result.choice=='go')
+    return {done=true,data=s.data}
+  end
+end
+''')
+                scripted_fixture['player-step.lua']=identity.sha(player_source)
+                for extra, expected in [(['--steps','0'],'positive state version'), (['--steps','1','--record',str(root/'rejected.replay')],'recording is not supported')]:
+                    rejected=subprocess.run([*args.adapter,'--script',str(player_source),*extra],capture_output=True,text=True,timeout=30)
+                    assert rejected.returncode==2 and expected in rejected.stderr
+                assert not (root/'rejected.replay').exists()
+                joint_command=[*args.adapter,'--script',str(player_source),'--steps','1',*command[len(args.adapter)+1:]]
+                process=subprocess.Popen(joint_command,stdout=log,stderr=subprocess.STDOUT)
+                wait(lambda s:s.get('kind')=='new-game-setup' and s.get('controls',{}).get('load'))
+                window=driver.window_for(process.pid); assert window is not None; driver.wait_placement(window)
+                load(source); ordinary=playable()
+                assert ordinary['automation']['Status']=='Ready' and 'Game saves omit script progress' in ordinary['automation']['Detail']
+                assert ordinary['scenarioAutomation'] is None
+                click('script.start')
+                wait(lambda s:((s.get('command') or {}).get('Interaction') or {}).get('Spec',{}).get('Prompt')=='Saved player branch')
+                click('script.cancel')
+                wait(lambda s:(s.get('automation') or {}).get('Status')=='Cancelled' and s['controls']['save']['enabled'])
+                ordinary_path=root/'ordinary-player.SAV'; ordinary_path.write_bytes(save())
+                click('new-game'); load(ordinary_path); ordinary=playable()
+                assert ordinary['automation']['Status']=='Ready' and ordinary['controls']['script.start']['enabled']
+                checks.append({'name':'ordinary-player-steps-label-game-only-saves-and-explicit-restart','state':ordinary})
+                click('new-game')
+                load(package,scenario_setup=True); script_selection(); finish_script_setup(False)
+                recovery=playable()
+                assert recovery['automation']['Status']=='Ready' and recovery['scenarioAutomation']['Status']=='Disabled'
+                assert recovery['controls']['script.start']['enabled'] and not recovery['controls']['scenario-script.pause']['enabled']
+                assert save('Scenario.oc2save').startswith(b'OC2DSK02')
+                checks.append({'name':'joint-player-ready-with-scenario-recovery','state':recovery})
+                click('new-game')
+                load(package,scenario_setup=True); script_selection(); finish_script_setup(True)
+                joint_ready=wait(lambda s:(s.get('automation') or {}).get('Status')=='Ready'
+                    and ((s.get('command') or {}).get('Interaction') or {}).get('Spec',{}).get('Prompt')=='Saved package branch'
+                    and s['controls']['save']['enabled'] and (s.get('choices',{}).get('0') or {}).get('enabled'))
+                click('scenario-script.pause'); wait(lambda s:(s.get('scenarioAutomation') or {}).get('Paused'))
+                ready_image=save('Scenario.oc2save'); assert ready_image.startswith(b'OC2DSK02')
+                ready_path=root/'joint-ready.oc2save'; ready_path.write_bytes(ready_image)
+                ready_gold=joint_ready['play']['Gold']
+                checks.append({'name':'joint-ready-explicit-start-independent-controls','state':read(),'command':joint_command})
+                parent.rename(root/'joint-parent-removed'); leaf.rename(root/'joint-leaf-removed'); player_source.unlink()
+                click('new-game'); load(ready_path); question('resume-player-scenario-scripts'); click('accept')
+                joint_ready=wait(lambda s:(s.get('automation') or {}).get('Status')=='Ready'
+                    and (s.get('scenarioAutomation') or {}).get('Paused') and (s.get('choices',{}).get('0') or {}).get('enabled'))
+                assert joint_ready['play']['Gold']==ready_gold
+                driver.click(window,joint_ready['choices']['0'])
+                wait(lambda s:not (s.get('command') or {}).get('Interaction') and s['controls']['script.start']['enabled'])
+                click('script.start')
+                pending=wait(lambda s:((s.get('command') or {}).get('Interaction') or {}).get('Spec',{}).get('Prompt')=='Saved player branch'
+                    and (s.get('choices',{}).get('0') or {}).get('enabled') and s['controls']['save']['enabled'])
+                click('script.pause'); wait(lambda s:(s.get('automation') or {}).get('Paused'))
+                player_image=save('Loaded.oc2save'); player_path=root/'joint-player.oc2save'; player_path.write_bytes(player_image)
+                pending_id=pending['command']['Interaction']['Id']
+                assert pending['play']['Gold']==ready_gold and pending['scenarioAutomation']['Paused']
+                assert not list((root/'storage').glob('.oc2-*.tmp'))
+                checks.append({'name':'joint-paused-player-dialog-save','state':read()})
+                subprocess.run(['import','-window',str(window),str(args.output)+'.player-choice.png'],check=True,timeout=10)
+                damaged=bytearray(player_image); damaged[-1]^=1; corrupt=root/'joint-corrupt.oc2save'; corrupt.write_bytes(damaged)
                 click('new-game'); load(corrupt)
                 wait(lambda s:s.get('kind')=='new-game-setup' and 'Could not start' in s.get('message',''))
-                click('return'); same=wait(lambda s:s.get('ready') and s.get('command',{}).get('Interaction') is not None)
-                assert same['command']['Interaction']['Id']==prompt_id and same['play']['Gold']==gold
-                click('new-game'); load(saved); question('resume-scenario-scripts'); click('cancel-setup')
+                click('return')
+                same=wait(lambda s:((s.get('command') or {}).get('Interaction') or {}).get('Id')==pending_id)
+                assert same['play']['Gold']==ready_gold
+                click('new-game'); load(player_path); question('resume-player-scenario-scripts'); click('cancel-setup')
                 wait(lambda s:s.get('kind')=='new-game-setup' and not s.get('busy')); click('return')
-                same=wait(lambda s:s.get('ready') and s.get('command',{}).get('Interaction') is not None)
-                assert same['command']['Interaction']['Id']==prompt_id and same['play']['Gold']==gold
-                checks.append({'name':'desktop-step-rejected-load-preserves-owner','state':same})
-
-                parent.rename(root/'step-parent-removed'); leaf.rename(root/'step-leaf-removed')
-                click('new-game'); load(saved); question('resume-scenario-scripts'); click('accept')
-                resumed=wait(lambda s:((s.get('command') or {}).get('Interaction') or {}).get('Spec',{}).get('Prompt')=='Saved package branch'
-                             and (s.get('choices',{}).get('0') or {}).get('enabled') and (s.get('automation') or {}).get('Paused'))
-                assert resumed['play']['Gold']==gold and resumed['command']['Interaction']['Id']==prompt_id
-                assert resumed['cursor']==pending['cursor']
-                checks.append({'name':'desktop-step-restore-pending-without-mounts','state':resumed})
-                subprocess.run(['import','-window',str(window),str(args.output)+'.restored-choice.png'],check=True,timeout=10)
-                driver.click(window,resumed['choices']['0'])
-                wait(lambda s:not (s.get('command') or {}).get('Interaction') and (s.get('automation') or {}).get('Paused'))
-                accepted=save('Loaded.oc2save'); accepted_path=root/'task-accepted.oc2save'; accepted_path.write_bytes(accepted)
-                if args.scenario_values:
-                    assert scenario_values(accepted)==pending_values
-                    Path(str(args.output)+'.accepted.oc2save').write_bytes(accepted)
-                    checks.append({'name':'declared-values-accepted-checkpoint','values':scenario_values(accepted)})
-                click('new-game'); load(accepted_path); question('resume-scenario-scripts'); click('accept')
-                accepted_state=wait(lambda s:s.get('ready') and (s.get('automation') or {}).get('Paused') and s['controls']['save']['enabled'])
-                assert accepted_state['play']['Gold']==gold and not (accepted_state.get('command') or {}).get('Interaction')
-                click('script.pause'); finished=wait(lambda s:(s.get('automation') or {}).get('Status')=='Completed')
-                assert finished['play']['Gold']==gold+13 and finished['controls']['save']['enabled']
-                checks.append({'name':'desktop-step-accepted-branch-runs-once','state':finished})
-                done=save('Loaded.oc2save'); done_path=root/'task-complete.oc2save'; done_path.write_bytes(done)
-                if args.scenario_values:
-                    values=scenario_values(done)
-                    assert values['revision']==2 and values['values']=={'campaign.open':True,'campaign.phase':2}
-                    Path(str(args.output)+'.complete.oc2save').write_bytes(done)
-                    checks.append({'name':'declared-values-completed-checkpoint','values':values})
-                click('new-game'); load(done_path); question('resume-scenario-scripts'); click('accept')
-                complete=wait(lambda s:s.get('ready') and (s.get('automation') or {}).get('Status')=='Completed')
-                assert complete['play']['Gold']==gold+13 and complete['controls']['save']['enabled']
-                checks.append({'name':'desktop-step-complete-restoration','state':complete})
-                click('end')
-                for _ in range(80):
-                    event=wait(lambda s:((s.get('command') or {}).get('Interaction') or {}).get('Spec')
-                               and any(box and box.get('enabled') and box.get('height',0)>0 for box in s.get('choices',{}).values()))
-                    interaction=event['command']['Interaction']
-                    if interaction['Spec']['Prompt']=='Saved turn event 世界': break
-                    if args.scenario_grants and interaction['Spec']['Prompt'].startswith('Begin a revolution'):
-                        grant_id=interaction['Id']; grant_spec=interaction['Spec']; grant_gold=event['play']['Gold']
-                        assert grant_spec['Choices']==[0,1] and event['controls']['save']['enabled']
-                        grant_image=save('Loaded.oc2save'); assert owner_version(grant_image)=='OC2OWN03'
-                        grant_path=root/'grant-pending.oc2save'; grant_path.write_bytes(grant_image)
-                        Path(str(args.output)+'.grant-pending.oc2save').write_bytes(grant_image)
-                        if args.scenario_values: assert scenario_values(grant_image)==values
-                        checks.append({'name':'desktop-nested-grant-save-pending','state':event,'ownerVersion':owner_version(grant_image)})
-                        click('new-game'); load(grant_path); question('resume-scenario-scripts'); click('accept')
-                        grant_restored=wait(lambda s:((s.get('command') or {}).get('Interaction') or {}).get('Id')==grant_id
-                            and (s.get('choices',{}).get('1') or {}).get('enabled'))
-                        assert grant_restored['command']['Interaction']['Spec']==grant_spec
-                        assert grant_restored['play']['Gold']==grant_gold and grant_restored['cursor']==event['cursor']
-                        assert grant_checkpoint_state(save('Loaded.oc2save'))==grant_checkpoint_state(grant_image)
-                        wait(lambda s:s.get('mapDrawn') and ((s.get('command') or {}).get('Interaction') or {}).get('Id')==grant_id)
-                        time.sleep(.3)
-                        subprocess.run(['import','-window',str(window),str(args.output)+'.restored-grant.png'],check=True,timeout=10)
-                        checks.append({'name':'desktop-nested-grant-restore-without-mounts','state':grant_restored})
-                        driver.click(window,grant_restored['choices']['1'])
-                        wait(lambda s:((s.get('command') or {}).get('Interaction') or {}).get('Id')!=grant_id)
-                        continue
-                    spec=interaction['Spec']; choice=spec['DefaultChoice'] if spec['DefaultChoice'] is not None else spec['Choices'][0]
-                    driver.click(window,event['choices'][str(choice)])
-                    wait(lambda s:((s.get('command') or {}).get('Interaction') or {}).get('Id')!=interaction['Id'])
-                else: raise RuntimeError('Turn event did not reach its checkpoint')
-                assert event['controls']['save']['enabled']
-                event_id=interaction['Id']; event_gold=event['play']['Gold']
-                event_image=save('Loaded.oc2save'); event_path=root/'turn-event.oc2save'; event_path.write_bytes(event_image)
-                if args.scenario_grants:
-                    Path(str(args.output)+'.turn-event.oc2save').write_bytes(event_image)
-                    assert 'grant_path' in locals(), 'Turn event skipped the required Great Library government choice'
-                    assert owner_version(event_image)=='OC2OWN02'
-                    assert event['play']['Government']['Id']==0
-                    checks.append({'name':'desktop-nested-grant-continues-to-text','state':event,'ownerVersion':owner_version(event_image)})
-                if args.scenario_values:
-                    assert scenario_values(event_image)==values
-                    checks.append({'name':'declared-values-turn-event-checkpoint','values':scenario_values(event_image)})
-                checks.append({'name':'desktop-turn-event-save-pending','state':event})
-                event_ready=wait(lambda s:((s.get('command') or {}).get('Interaction') or {}).get('Id')==event_id
-                                 and (s.get('choices',{}).get('0') or {}).get('enabled'))
-                driver.click(window,event_ready['choices']['0']); event_done=playable()
-                click('new-game'); load(event_path); question('resume-scenario-scripts'); click('accept')
-                restored_event=wait(lambda s:((s.get('command') or {}).get('Interaction') or {}).get('Spec',{}).get('Prompt')=='Saved turn event 世界'
-                                    and (s.get('choices',{}).get('0') or {}).get('enabled'))
-                assert restored_event['command']['Interaction']['Id']==event_id and restored_event['play']['Gold']==event_gold
-                assert restored_event['controls']['save']['enabled']
-                checks.append({'name':'desktop-turn-event-restore-without-mounts','state':restored_event})
-                wait(lambda s:s.get('mapDrawn') and ((s.get('command') or {}).get('Interaction') or {}).get('Id')==event_id)
-                time.sleep(.3)  # Let the native window present the observed restored scene.
-                subprocess.run(['import','-window',str(window),str(args.output)+'.restored-event.png'],check=True,timeout=10)
-                driver.click(window,restored_event['choices']['0']); restored_done=playable()
-                assert restored_done['play']['Gold']==event_done['play']['Gold'] and restored_done['play']['Turn']==event_done['play']['Turn']
-                assert restored_done['controls']['save']['enabled']
-                checks.append({'name':'desktop-turn-event-resume-once','state':restored_done})
-                driver.close_window(window); assert process.wait(timeout=10)==0
-                if args.record_replay: replay_recording(replay_path)
-                observation.unlink()
-                if args.record_replay:
-                    replay_path=Path(str(args.output)+'.cold.replay').resolve()
-                    command=command.copy(); command[command.index('--record')+1]=str(replay_path)
-                startup=[*command,'--game','loaded','--classic-content',str(args.content.resolve()),'--load-save',str(grant_path if args.scenario_grants else saved),'--seed','999']
+                same=wait(lambda s:((s.get('command') or {}).get('Interaction') or {}).get('Id')==pending_id)
+                assert same['automation']['Paused'] and same['scenarioAutomation']['Paused']
+                checks.append({'name':'joint-rejected-load-preserves-dialog-and-tasks','state':same})
+                driver.close_window(window); assert process.wait(timeout=10)==0; observation.unlink()
+                # Cold resume supplies no player source; the image is the sole script source.
+                startup=[*command,'--game','loaded','--classic-content',str(args.content.resolve()),'--load-save',str(player_path)]
                 process=subprocess.Popen(startup,stdout=log,stderr=subprocess.STDOUT)
-                question('resume-scenario-scripts')
-                window=driver.window_for(process.pid)
-                if window is None: raise RuntimeError('No resumed desktop window')
+                question('resume-player-scenario-scripts'); window=driver.window_for(process.pid); assert window is not None
                 driver.wait_placement(window); click('accept')
-                if args.scenario_grants:
-                    cold=wait(lambda s:((s.get('command') or {}).get('Interaction') or {}).get('Id')==grant_id
-                              and (s.get('choices',{}).get('1') or {}).get('enabled'))
-                    assert cold['command']['Interaction']['Spec']==grant_spec and cold['play']['Gold']==grant_gold
-                    driver.click(window,cold['choices']['1'])
-                    cold_event=wait(lambda s:((s.get('command') or {}).get('Interaction') or {}).get('Spec',{}).get('Prompt')=='Saved turn event 世界'
-                                   and (s.get('choices',{}).get('0') or {}).get('enabled'))
-                    assert cold_event['play']['Gold']==event_gold and cold_event['play']['Government']['Id']==0
-                    driver.click(window,cold_event['choices']['0']); cold_done=playable()
-                    assert semantic(cold_done)==semantic(restored_done)
-                    assert owner_version(save('Loaded.oc2save'))=='OC2OWN01'
-                    checks.append({'name':'desktop-nested-grant-fresh-process-resume-once','state':cold_done,'command':startup})
-                else:
-                    cold=wait(lambda s:((s.get('command') or {}).get('Interaction') or {}).get('Spec',{}).get('Prompt')=='Saved package branch'
-                              and (s.get('choices',{}).get('0') or {}).get('enabled') and (s.get('automation') or {}).get('Paused'))
-                    assert cold['play']['Gold']==gold and cold['command']['Interaction']['Id']==prompt_id
-                    driver.click(window,cold['choices']['0'])
-                    wait(lambda s:not (s.get('command') or {}).get('Interaction') and (s.get('automation') or {}).get('Paused'))
-                    click('script.pause'); cold_done=wait(lambda s:(s.get('automation') or {}).get('Status')=='Completed')
-                    assert cold_done['play']['Gold']==gold+13
-                    checks.append({'name':'desktop-step-fresh-process-launch-resume','state':cold_done,'command':startup})
+                resumed=wait(lambda s:((s.get('command') or {}).get('Interaction') or {}).get('Id')==pending_id
+                    and (s.get('choices',{}).get('0') or {}).get('enabled'))
+                assert resumed['automation']['Paused'] and resumed['scenarioAutomation']['Paused']
+                assert resumed['play']['Gold']==ready_gold and resumed['cursor']==pending['cursor']
+                checks.append({'name':'joint-cold-restore-archived-source-and-prompt','state':resumed,'command':startup})
+                driver.click(window,resumed['choices']['0'])
+                wait(lambda s:not (s.get('command') or {}).get('Interaction') and s['controls']['save']['enabled'])
+                accepted_path=root/'joint-accepted.oc2save'; accepted_path.write_bytes(save('Loaded.oc2save'))
+                click('new-game'); load(accepted_path); question('resume-player-scenario-scripts'); click('accept')
+                wait(lambda s:s.get('ready') and (s.get('automation') or {}).get('Paused') and s['controls']['script.pause']['enabled'])
+                click('script.pause'); done=wait(lambda s:(s.get('automation') or {}).get('Status')=='Completed')
+                assert done['scenarioAutomation']['Paused'] and done['play']['Gold']==ready_gold
+                click('scenario-script.pause'); done=wait(lambda s:(s.get('scenarioAutomation') or {}).get('Status')=='Completed')
+                assert done['play']['Gold']==ready_gold+13 and done['automation']['Status']=='Completed'
+                assert 'HIDDEN' not in json.dumps(done) and 'PRIVATE BACKGROUND' not in json.dumps(done)
+                complete_path=root/'joint-done.oc2save'; complete_path.write_bytes(save('Loaded.oc2save'))
+                click('new-game'); load(complete_path); question('resume-player-scenario-scripts'); click('accept')
+                done=wait(lambda s:s.get('ready') and (s.get('automation') or {}).get('Status')=='Completed')
+                assert done['scenarioAutomation']['Status']=='Completed' and done['play']['Gold']==ready_gold+13
+                checks.append({'name':'joint-accepted-branch-and-terminal-restore-once','state':done})
+                click('script.start')
+                prompt=wait(lambda s:((s.get('command') or {}).get('Interaction') or {}).get('Spec',{}).get('Prompt')=='Saved player branch')
+                assert prompt['command']['Interaction']['Id']!=pending_id
+                click('script.cancel')
+                cancelled=wait(lambda s:(s.get('automation') or {}).get('Status')=='Cancelled' and not (s.get('command') or {}).get('Interaction')
+                    and s['controls']['save']['enabled'])
+                cancel_path=root/'joint-cancelled.oc2save'; cancel_path.write_bytes(save('Loaded.oc2save'))
+                click('new-game'); load(cancel_path); question('resume-player-scenario-scripts'); click('accept')
+                cancelled=wait(lambda s:s.get('ready') and (s.get('automation') or {}).get('Status')=='Cancelled')
+                assert cancelled['scenarioAutomation']['Status']=='Completed' and cancelled['play']['Gold']==ready_gold+13
+                checks.append({'name':'joint-explicit-restart-cancel-and-restore','state':cancelled})
+                driver.close_window(window); assert process.wait(timeout=10)==0; observation.unlink()
+                recording_command=[*args.adapter,'--human','--record',str(root/'guard.replay'),*command[len(args.adapter)+1:],
+                    '--game','loaded','--classic-content',str(args.content.resolve()),'--load-save',str(ready_path)]
+                process=subprocess.Popen(recording_command,stdout=log,stderr=subprocess.STDOUT)
+                rejected=wait(lambda s:s.get('kind')=='new-game-setup' and 'Player step recording is not supported yet' in s.get('message',''))
+                checks.append({'name':'joint-ready-recording-load-rejected','state':rejected,'command':recording_command})
+                window=driver.window_for(process.pid); assert window is not None; driver.wait_placement(window)
+                # Rejection leaves setup usable and does not poison a later ordinary recording.
+                load(source); playable()
 
             build = json.loads(Path(str(observation) + '.identity.json').read_text()); compiled = validate(build, desktop_automation=args.scenario_scripts)
             driver.close_window(window); assert process.wait(timeout=10) == 0

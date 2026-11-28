@@ -5,18 +5,26 @@ using OpenCiv2.Contracts;
 using OpenCiv2.Session;
 using OpenCiv2.ViewModels;
 
-internal sealed class DesktopScenarioPersistence : IDesktopScenarioPersistence
+internal sealed class DesktopScenarioPersistence(PlayerStepSource? player = null) : IDesktopScenarioPersistence
 {
-    public int MaximumBytes => DesktopScenarioCheckpointCodec.MaximumBytes;
-    public IDesktopScenarioRestore? Read(byte[] bytes) => DesktopScenarioCheckpointCodec.Recognizes(bytes)
-        ? new Restoration(DesktopScenarioCheckpointCodec.Decode(bytes)) : null;
+    public int MaximumBytes => DesktopScenarioCheckpointCodec.PlayerMaximumBytes;
+    public IDesktopScenarioRestore? Read(byte[] bytes) => DesktopScenarioCheckpointCodec.RecognizesPlayer(bytes)
+        ? new PlayerRestoration(DesktopScenarioCheckpointCodec.DecodePlayer(bytes))
+        : DesktopScenarioCheckpointCodec.Recognizes(bytes) ? new Restoration(DesktopScenarioCheckpointCodec.Decode(bytes)) : null;
     public void Prepare(SinglePlayerDesktopGame owner, SinglePlayerDesktopPresentation presentation)
-        => owner.SetContinuation(new Continuation(owner, presentation));
+    {
+        if (player is not null)
+        { owner.SetContinuation(new PlayerContinuation(owner, presentation, player)); }
+        else if (owner.Game.ScenarioScriptsEnabled)
+        { owner.SetContinuation(new Continuation(owner, presentation)); }
+    }
     private static IScriptMachine Machine(string source, ScriptLimits limits, ScriptProfile profile) => new IsolatedLuaMachine(source, limits, profile);
 
     private sealed class Restoration(DesktopScenarioCheckpoint saved) : IDesktopScenarioRestore
     {
         public NativeScenarioOwnerState Owner => saved.Engine.Owner;
+        public bool SupportsReplay => true;
+        public OwnedList<ClientIdentity> PlayerAuthorizations => OwnedList<ClientIdentity>.Empty;
         public bool Approve(Func<SetupPrompt, Task<SetupReply>> ask, CancellationToken cancellation)
         {
             var reply = ask(new("resume-scenario-scripts", "Resume scenario scripts",
@@ -30,9 +38,9 @@ internal sealed class DesktopScenarioPersistence : IDesktopScenarioPersistence
             { throw new InvalidDataException("Unknown scenario resume choice"); }
             return true;
         }
-        public void Attach(SinglePlayerDesktopGame owner, OwnedList<IScenarioClient> clients, SinglePlayerDesktopPresentation presentation)
+        public void Attach(SinglePlayerDesktopGame owner, NativeScenarioOwnerRestoration restoration, SinglePlayerDesktopPresentation presentation)
         {
-            var tasks = DeclaredScenarioTasks.Restore(owner.Game, clients, saved.Engine, Machine);
+            var tasks = DeclaredScenarioTasks.Restore(owner.Game, restoration.Scenarios, saved.Engine, Machine);
             try
             {
                 presentation.Restore(saved.View);
@@ -40,6 +48,73 @@ internal sealed class DesktopScenarioPersistence : IDesktopScenarioPersistence
             }
             catch { tasks.Dispose(); throw; }
         }
+    }
+
+    private sealed class PlayerRestoration(DesktopPlayerScenarioCheckpoint saved) : IDesktopScenarioRestore
+    {
+        private bool approved;
+        public NativeScenarioOwnerState Owner => saved.Engine.Scenario.Owner;
+        public bool SupportsReplay => false;
+        public OwnedList<ClientIdentity> PlayerAuthorizations => approved ? Owner.PlayerAuthorizations
+            : throw new InvalidOperationException("Approve saved player tasks before restoring authority");
+        public bool Approve(Func<SetupPrompt, Task<SetupReply>> ask, CancellationToken cancellation)
+        {
+            approved = false;
+            string scenario = saved.Engine.Scenario.Tasks.Count == 0 ? ""
+                : " Scenario tasks: " + string.Join(", ", saved.Engine.Scenario.Tasks.Select(t => t.Id))
+                    + ". These scenario scripts can read granted hidden state and change the game.";
+            var reply = ask(new("resume-player-scenario-scripts", "Resume saved scripts",
+                "Load " + Owner.ScenarioId + " with archived player script " + saved.Engine.Definition.Name
+                    + " (state version " + saved.Engine.Definition.StateVersion + ", " + (saved.Engine.Player?.Status.ToString() ?? "Ready")
+                    + "). This player script can issue commands with your ordinary player access. Ready scripts wait for Start; paused scripts wait for Resume."
+                    + scenario, [new(0, "Resume saved game and scripts")], CancelLabel: "Cancel loading"))
+                .WaitAsync(cancellation).GetAwaiter().GetResult();
+            if (reply.Choice < 0)
+            { return false; }
+            if (reply.Choice != 0)
+            { throw new InvalidDataException("Unknown player task resume choice"); }
+            approved = true;
+            return true;
+        }
+        public void Attach(SinglePlayerDesktopGame owner, NativeScenarioOwnerRestoration restoration, SinglePlayerDesktopPresentation presentation)
+        {
+            if (!approved)
+            { throw new InvalidOperationException("Saved scripts were not approved"); }
+            var tasks = PlayerScenarioTasks.Restore(restoration, saved.Engine, Machine);
+            try
+            {
+                presentation.Restore(saved.View);
+                owner.SetContinuation(new PlayerContinuation(owner, presentation, saved.Engine.Definition, tasks, Owner.PendingPlayerCommand));
+            }
+            catch { tasks.Dispose(); throw; }
+        }
+    }
+
+    private sealed class PlayerContinuation(SinglePlayerDesktopGame owner, SinglePlayerDesktopPresentation presentation,
+        PlayerStepSource definition, PlayerScenarioTasks? restored = null, CommandId? restoredCommand = null) : IDesktopGameContinuation
+    {
+        private PlayerScenarioTasks? tasks = restored;
+        private bool attached, disposed;
+        public bool CanSave => !disposed && tasks?.CanCapture == true;
+        public IDesktopAutomation Attach(SessionPanel panel)
+        {
+            ObjectDisposedException.ThrowIf(disposed, this);
+            if (attached)
+            { throw new InvalidOperationException("Player task controls already attached"); }
+            tasks ??= new(owner.Game, definition, Machine);
+            attached = true;
+            if (restoredCommand is { } command)
+            { panel.Follow(command); }
+            return new DesktopPlayerScenarioScripts(owner.Game, panel, tasks, externalOwner: true);
+        }
+        public CoreSaveStatus Save()
+        {
+            if (!CanSave)
+            { throw new InvalidOperationException("Wait for a settled player and scenario step before saving"); }
+            return Write(owner.SavePath, DesktopScenarioCheckpointCodec.EncodePlayer(tasks!.Capture(), presentation.Capture()));
+        }
+        public void Dispose()
+        { if (disposed) { return; } disposed = true; tasks?.Dispose(); tasks = null; }
     }
 
     private sealed class Continuation(SinglePlayerDesktopGame owner, SinglePlayerDesktopPresentation presentation,
@@ -64,20 +139,24 @@ internal sealed class DesktopScenarioPersistence : IDesktopScenarioPersistence
             if (!CanSave)
             { throw new InvalidOperationException("Wait for a settled scenario step before saving"); }
             byte[] bytes = DesktopScenarioCheckpointCodec.Encode(tasks!.Capture(), presentation.Capture());
-            string path = Path.GetFullPath(owner.SavePath);
-            string temporary = Path.Combine(Path.GetDirectoryName(path)!, ".oc2-" + Guid.NewGuid().ToString("N") + ".tmp");
-            bool created = false;
-            try
-            {
-                using (var file = new FileStream(temporary, FileMode.CreateNew, FileAccess.Write, FileShare.None))
-                { created = true; file.Write(bytes); file.Flush(flushToDisk: true); }
-                File.Move(temporary, path, overwrite: true);
-                created = false;
-                return CoreSaveStatus.Success;
-            }
-            finally { if (created) { File.Delete(temporary); } }
+            return Write(owner.SavePath, bytes);
         }
         public void Dispose()
         { if (disposed) { return; } disposed = true; tasks?.Dispose(); tasks = null; }
+    }
+    private static CoreSaveStatus Write(string destination, byte[] bytes)
+    {
+        string path = Path.GetFullPath(destination);
+        string temporary = Path.Combine(Path.GetDirectoryName(path)!, ".oc2-" + Guid.NewGuid().ToString("N") + ".tmp");
+        bool created = false;
+        try
+        {
+            using (var file = new FileStream(temporary, FileMode.CreateNew, FileAccess.Write, FileShare.None))
+            { created = true; file.Write(bytes); file.Flush(flushToDisk: true); }
+            File.Move(temporary, path, overwrite: true);
+            created = false;
+            return CoreSaveStatus.Success;
+        }
+        finally { if (created) { File.Delete(temporary); } }
     }
 }

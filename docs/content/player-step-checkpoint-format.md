@@ -4,8 +4,10 @@
 it creates a fresh bounded interpreter for each step and retains only declared
 state, command correlations and budgets. These metadata bytes do not restore the
 world, private interaction, accepted reply, deadline, controller lease or event
-subscription. Desktop save/load integration and hotseat step-task rebinding remain
-open. Existing coroutine player tasks retain their separate in-process behavior.
+subscription. Complete native scenario desktop images compose these bytes through
+the [desktop task owner](desktop-scenario-checkpoint-format.md#joint-player-and-scenario-tasks-oc2dsk02).
+Ordinary-game full task persistence and hotseat step-task rebinding remain open.
+Existing coroutine player tasks retain their separate in-process behavior.
 
 The trusted host selects `ScriptProfile.PlayerSteps` and a nonzero unsigned
 state-schema version. The client must be an exclusive automation binding with

@@ -1,8 +1,9 @@
 # Joint player/scenario task image: OC2PLAY1
 
 Status: trusted desktop task composition with shared native/WASM maintenance
-coverage. Desktop controls, view-state wrapping and atomic file installation are
-separate integration work. This format stores explicit task data, never VM stacks.
+coverage. The [desktop wrapper](desktop-scenario-checkpoint-format.md#joint-player-and-scenario-tasks-oc2dsk02)
+supplies controls, view-state wrapping and atomic file installation for native
+scenario owners. This format stores explicit task data, never VM stacks.
 
 ## Ownership and execution
 

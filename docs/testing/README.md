@@ -2844,6 +2844,19 @@ after cancellation/error. The isolated worker framing/resource suite also runs
 These cases do not establish complete desktop owner save/resume or step-task
 hotseat handoff; metadata does not contain the engine or a Lua VM stack.
 
+`run_native_scenario_desktop.py --scenario-scripts --player-steps` runs the joint
+player/scenario controls separately from the legacy `--scenario-scripts` regression.
+It saves Ready and paused tasks, removes their original script/package sources,
+rejects corrupt and cancelled loads without replacing the current dialog, resumes
+the player prompt in a fresh `--human` process, restores an accepted reply, then
+independently finishes both task sets. It also checks terminal restoration,
+explicit restart and cancellation, unchanged treasury prefixes and cursor, and
+temporary-file cleanup. Ordinary game saves explicitly omit script progress and
+reload with the selected script Ready instead of silently resuming it. Run with the optional Desktop.Automation adapter on an
+isolated display. Shared Lua cases separately exercise OC2DSK02 view round trips,
+version separation, malformed lengths/flags and truncation. These are cleanroom
+regressions; ordinary-game full task persistence and hotseat steps remain open.
+
 `NativePlayerOwnerCases` checks OC2OWN04's explicit ordinary automation bindings
 in a full native scenario owner: submission cursors, private update/effect queues,
 production notifications and overflow, and authored dialogs before display,

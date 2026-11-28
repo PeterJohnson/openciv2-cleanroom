@@ -23,6 +23,8 @@ internal sealed class SinglePlayerView : UserControl
     private IDesktopAutomation? automation;
     private readonly StackPanel automationBar = new() { Orientation = Orientation.Horizontal, Spacing = 6, IsVisible = false };
     private readonly TextBlock automationStatus = new() { MaxWidth = 650, MaxLines = 2, TextWrapping = TextWrapping.Wrap };
+    private readonly StackPanel scenarioAutomationBar = new() { Orientation = Orientation.Horizontal, Spacing = 6, IsVisible = false };
+    private readonly TextBlock scenarioAutomationStatus = new() { MaxWidth = 650, MaxLines = 2, TextWrapping = TextWrapping.Wrap };
     private readonly IDesktopGame owner;
     private IPlayerClient? boundPlayer;
     private readonly SinglePlayerDesktopPresentation presentation;
@@ -151,11 +153,14 @@ internal sealed class SinglePlayerView : UserControl
         automationBar.Children.Add(Button("script.pause", "Pause script", () => { automation?.TogglePause(); Refresh(); }));
         automationBar.Children.Add(Button("script.cancel", "Cancel script", () => { automation?.Cancel(); Refresh(); }));
         automationBar.Children.Add(automationStatus);
+        scenarioAutomationBar.Children.Add(Button("scenario-script.pause", "Pause scenario scripts", () => { (automation as IDesktopCombinedAutomation)?.ToggleScenarioPause(); Refresh(); }));
+        scenarioAutomationBar.Children.Add(Button("scenario-script.cancel", "Cancel scenario scripts", () => { (automation as IDesktopCombinedAutomation)?.CancelScenarios(); Refresh(); }));
+        scenarioAutomationBar.Children.Add(scenarioAutomationStatus);
         var body = new Grid { Children = { main, cityManagement, dialog } };
         if (owner is HotseatDesktopGame hotseat)
         { hotseatGate = new(hotseat); body.Children.Add(hotseatGate); }
         Grid.SetRow(body, 1);
-        var toolbar = new StackPanel { Children = { fileActions, automationBar } };
+        var toolbar = new StackPanel { Children = { fileActions, automationBar, scenarioAutomationBar } };
         Content = new Grid { RowDefinitions = new("Auto,*"), Children = { toolbar, body } };
         if (cancelLoad is not null)
         {
@@ -223,6 +228,8 @@ internal sealed class SinglePlayerView : UserControl
         automation = null;
         automationStatus.Text = "";
         automationBar.IsVisible = false;
+        scenarioAutomationStatus.Text = "";
+        scenarioAutomationBar.IsVisible = false;
         return previous;
     }
 
@@ -269,6 +276,8 @@ internal sealed class SinglePlayerView : UserControl
             map.Conceal();
             dialog.Conceal(map);
             automationBar.IsVisible = false;
+            scenarioAutomationStatus.Text = "";
+            scenarioAutomationBar.IsVisible = false;
             save.IsEnabled = false;
             if (controls.TryGetValue("save-native", out var nativeSave))
             { nativeSave.IsEnabled = false; }
@@ -537,6 +546,12 @@ internal sealed class SinglePlayerView : UserControl
             ((Button)controls["script.pause"]).Content = task.Paused ? "Resume script" : "Pause script";
             controls["script.cancel"].IsEnabled = task.CanCancel;
         }
+        var scenarioTask = (automation as IDesktopCombinedAutomation)?.ScenarioState;
+        scenarioAutomationBar.IsVisible = scenarioTask is not null;
+        scenarioAutomationStatus.Text = scenarioTask is null ? "" : scenarioTask.Status + " · " + scenarioTask.Detail;
+        controls["scenario-script.pause"].IsEnabled = scenarioTask?.CanPause == true;
+        ((Button)controls["scenario-script.pause"]).Content = scenarioTask?.Paused == true ? "Resume scenario scripts" : "Pause scenario scripts";
+        controls["scenario-script.cancel"].IsEnabled = scenarioTask?.CanCancel == true;
         if (automation is null && owner.ScenarioScriptCount > 0)
         {
             automationStatus.Text = "Scenario scripts disabled · recovery game";
@@ -566,6 +581,7 @@ internal sealed class SinglePlayerView : UserControl
             behavior = owner.RuleIdentity.BehaviorSha256
         },
         automation = automation?.State,
+        scenarioAutomation = (automation as IDesktopCombinedAutomation)?.ScenarioState,
         scenarioScripts = new { declared = owner.ScenarioScriptCount, enabled = owner.ScenarioScriptsEnabled },
         play = panel.View.SinglePlayer,
         cities = panel.View.Cities,

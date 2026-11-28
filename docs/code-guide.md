@@ -2792,5 +2792,11 @@ source, schema, player state, scenario state and one complete native owner under
 [OC2PLAY1](content/player-scenario-checkpoint-format.md). Restore reconciles exact
 lease cursors and retained commands without running Lua. Ready/paused/terminal
 states persist; ordinary and scenario controls remain distinct. The production
-composition sources are linked into native/WASM Lua maintenance tests. Desktop
-controls, presentation wrapping and installation still require integration.
+composition sources are linked into native/WASM Lua maintenance tests.
+`DesktopPlayerScenarioScripts` exposes independent player/scenario controls through
+`IDesktopCombinedAutomation`, sharing one Tick and lifetime. `DesktopScenarioPersistence`
+wraps the complete image and view inputs as OC2DSK02, approves saved authority,
+reconciles both returned client sets and installs the continuation atomically.
+The launcher selects player steps with `--script PATH --steps VERSION`; `--human`
+can resume an archived source. Durable player tasks currently require a native
+scenario owner; hotseat steps and player-step recording remain guarded.

@@ -14,6 +14,8 @@ public interface IDesktopScenarioPersistence
 public interface IDesktopScenarioRestore
 {
     NativeScenarioOwnerState Owner { get; }
+    bool SupportsReplay { get; }
+    OwnedList<ClientIdentity> PlayerAuthorizations { get; }
     bool Approve(Func<SetupPrompt, Task<SetupReply>> ask, CancellationToken cancellation);
-    void Attach(SinglePlayerDesktopGame owner, OwnedList<IScenarioClient> clients, SinglePlayerDesktopPresentation presentation);
+    void Attach(SinglePlayerDesktopGame owner, NativeScenarioOwnerRestoration restoration, SinglePlayerDesktopPresentation presentation);
 }

@@ -45,7 +45,7 @@ internal static class Program
             }
             if (args is not ["--script", var path, ..])
             {
-                System.Console.Error.WriteLine("Usage: OpenCiv2.Desktop.Automation --script PATH [--record TRACE] [desktop options]");
+                System.Console.Error.WriteLine("Usage: OpenCiv2.Desktop.Automation --script PATH [--steps VERSION | --record TRACE] [desktop options]");
                 System.Console.Error.WriteLine("       OpenCiv2.Desktop.Automation --replay TRACE --output SAVE");
                 System.Console.Error.WriteLine("       OpenCiv2.Desktop.Automation --human [--record TRACE] [desktop options]");
                 return 2;
@@ -66,6 +66,12 @@ internal static class Program
         byte[] bytes = ReadBounded(path, 65536);
         int start = bytes.AsSpan().StartsWith(Encoding.UTF8.Preamble) ? Encoding.UTF8.Preamble.Length : 0;
         string source = new UTF8Encoding(false, true).GetString(bytes.AsSpan(start));
+        if (options is ["--steps", var version, ..])
+        {
+            if (!uint.TryParse(version, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out uint schema) || schema == 0)
+            { throw new ArgumentException("Step scripts require a positive state version"); }
+            return RunSteps(new(Path.GetFileName(path), source, schema), options[2..]);
+        }
         bool record = options is ["--record", _, ..];
         string? recordPath = record ? options[1] : null;
         if (recordPath is not null && File.Exists(recordPath))
@@ -92,6 +98,24 @@ internal static class Program
             WriteNew(recordPath, fullRecorder is not null ? fullRecorder.Capture() : LocalReplayCodec.Encode(recorder!.Capture()));
         }
         return result;
+    }
+
+    private static int RunSteps(PlayerStepSource definition, string[] options)
+    {
+        PlayerScenarioCheckpointCodec.ValidateSource(definition);
+        if (options.Contains("--record"))
+        { throw new ArgumentException("Player step recording is not supported yet"); }
+        if (!options.Contains("--game"))
+        { options = ["--game", "new", .. options]; }
+        int mode = Array.IndexOf(options, "--game");
+        if (mode + 1 >= options.Length || options[mode + 1] is not ("new" or "generated" or "loaded"))
+        { throw new ArgumentException("Player steps support --game new, generated or loaded"); }
+        OpenCiv2.App.IDesktopAutomation Attach(SinglePlayerGame game, OpenCiv2.ViewModels.SessionPanel panel)
+            => new DesktopPlayerScenarioScripts(game, panel, new(game, definition,
+                (source, limits, profile) => new IsolatedLuaMachine(source, limits, profile)));
+        return DesktopHost.Run(options, singlePlayerAutomation: Attach, ruleHooks: new LuaRuleHookCompiler(),
+            scenarioAutomation: Attach, scenarioPersistence: new DesktopScenarioPersistence(definition),
+            optionalAssemblies: [typeof(Program).Assembly, typeof(ScriptTask).Assembly]);
     }
 
     private static byte[] ReadBounded(string path, int limit)
