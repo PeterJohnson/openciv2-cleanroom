@@ -972,3 +972,28 @@ groups pass with 1,146 verified compiled inputs and 270 coverage families. All 4
 native/browser Lua cases and their production outcomes match; isolated worker
 replies, resource limits and framing pass. No desktop replay UI is claimed by
 these authored engine checks, and no original-game comparison was performed.
+
+## External native text for scenario replay
+
+The native text capture freezes bytes, resolved paths and absent-file results on
+first lookup, with the storage working directory in each identity. Replayed
+lookups require a declared tuple and never consult the original filesystem.
+OC2TXT01 owns and bounds these inputs independently of an engine checkpoint.
+Captured and native files share text-mode processing, including physical seeks
+beyond EOF. Failed or over-budget capture refuses export without blocking native
+reads that gameplay can still perform.
+
+Five native tests cover real section/file fallback after source deletion, changed
+and newly created files, relative working contexts, case aliases and symlink parent
+traversal, CRLF/window/control behavior, malformed images and limit failure. These
+are authored native I/O regressions. The desktop scenario recorder still needs
+to join this text component with storage, media, initial view/service identity and
+recording controls; the complete desktop replay gate remains open. Reports use
+`build/test-results/m5-replay-text-`.
+
+Validation: root formatting/verification and the root and Desktop.Automation
+Release builds pass with zero warnings/errors. Native regression passes 2,266
+tests with the two existing platform skips. All 2,224 foundation groups pass with
+1,146 verified compiled inputs; coverage accounts for 271 families. No interpreter
+or desktop presentation flow changed in this boundary; no new GUI or browser
+product qualification is claimed.

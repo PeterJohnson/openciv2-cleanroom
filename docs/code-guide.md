@@ -2355,3 +2355,12 @@ the existing RNG/command audit. Recording disposal detaches only its journal;
 failed replay disposes the candidate. Pending final decisions are supported, but
 the result has no inferred Lua checkpoint. Desktop resource capture and controls
 remain separate work; the ordinary desktop replay guard remains enabled.
+
+`Platform.Native/ClassicTextCapture` freezes actual native text lookups, including
+absence and current storage working-directory context. `ClassicTextSnapshot`
+reopens only declared owned resources and never touches disk. Its OC2TXT01 codec
+checks canonical ordering, bounded UTF-16 identities, byte limits and integrity.
+Captured streams share `ClassicTextFiles`' text implementation with a seekable
+owned byte source; offsets beyond EOF retain native End behavior. This is the
+external text component for desktop scenario replay; it is not yet connected to
+the desktop scenario recorder, storage/media capture or service identity.

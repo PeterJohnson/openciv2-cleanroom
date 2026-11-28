@@ -493,3 +493,45 @@ returns the replayed owner, including any pending engine interaction.
 
 This is the engine replay profile. Desktop recording/import/export UI, task-status
 presentation, hotseat and browser product activation remain M5 integration work.
+
+## Captured native classic text (`OC2TXT01`)
+
+`ClassicTextCapture` freezes each first native lookup and supplies fresh streams
+from its owned bytes on subsequent opens. A lookup is the exact ordinal tuple
+`(storage working directory, requested directory, requested name)`. This retains
+relative-name context without lexically collapsing symlinks, parent traversal or
+case aliases. The native resolver selects the file once; the image retains its
+resolved classic path. An absent file is a retained result, distinct from an empty
+file. A new file appearing later does not replace that captured absence.
+
+`ClassicTextSnapshot.Open` requires an exact declared tuple. It never resolves a
+recorded path, reads the filesystem or treats an undeclared request as absence.
+It preserves the same native text windows, CRLF conversion, physical seek offsets
+(including beyond EOF), unsupported NUL/control-Z behavior and stream closure.
+Each returned stream has an independent cursor and owns its backing bytes.
+
+The image contains, in order:
+
+1. Eight ASCII bytes `OC2TXT01`.
+2. An i32 resource count (0–128).
+3. Resources in ordinal `(working, directory, name)` order. Each has four texts:
+   working directory, requested directory, requested name, resolved path. Text is
+   i32 UTF-16 code-unit count followed by little-endian u16 units, at most 32,768
+   units with no embedded NUL. Then i32 byte count and raw bytes. A count of `-1`
+   means absence and requires an empty resolved path. A present resource requires
+   a nonempty resolved path; zero bytes is valid.
+4. SHA-256 over all preceding bytes.
+
+Duplicate and out-of-order tuples are rejected. Each file is at most 4 MiB; the
+sum of encoded resource fields is at most 64 MiB. The complete image is at most
+64 MiB plus 44 bytes. Decode validates bounds and integrity before returning owned
+resources and never accesses the recorded directories. The digest detects damage,
+not authorship or permission.
+
+Capture overflow or an unsuccessful snapshot invalidates export. Uncaptured reads
+then use ordinary native I/O, while already frozen lookups stay frozen; a recording
+failure does not block otherwise valid gameplay reads. `Capture` rejects the
+incomplete recording. This component supplies text dependencies to the enclosing
+native scenario replay host; storage, media, initial desktop state, environment
+identity and desktop recording controls must still be joined. An OC2TXT01 image
+alone does not establish a complete scenario recording.

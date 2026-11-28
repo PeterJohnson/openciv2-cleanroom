@@ -2385,3 +2385,12 @@ case records a real hidden-state read, treasury effect and private branch, then
 replays both success and failure-after-effects without executing producer Lua.
 These are engine regression checks; desktop recording controls, resource capture
 and hotseat remain outside this profile's qualification.
+
+Native `ClassicTextCaptureTests` compares captured and disk text streams, including
+254-byte windows, CRLF boundaries, wide physical seeks, repeated control-byte
+failures and closure. Real `TextReader` file/section fallback survives changed
+and deleted sources, retains missing files and refuses undeclared lookups. Relative
+working contexts and native alias/symlink resolution remain distinct. Capture
+limits leave live reads running while refusing incomplete export; checksum-valid
+malformed snapshots exercise count, ordering, length, missing/empty and total-byte
+admission. These qualify the external text component, not desktop scenario replay.
