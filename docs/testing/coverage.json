@@ -9139,6 +9139,32 @@
         "tools/dotnet/run_setup_desktop.py"
       ],
       "sharedGroups": []
+    },
+    {
+      "id": "native-hotseat-player-owner",
+      "status": "partial",
+      "contract": "OC2HOT03 current-seat player authority and private authored-dialog continuation; N04 authentication/handoff; M5 durable tasks",
+      "publicSurface": "HotseatGame.CanCaptureNativeOwnerWithPlayers/CaptureNativeOwner/RestorePlayerBinding; NativeHotseatOwnerState.PlayerAuthorizations/PendingPlayerCommand; NativeHotseatOwnerStateCodec OC2HOT03",
+      "review": "Exhaustive approved current-seat automation bindings retain exact cursors, private deliveries and supported pending player dialogs. Restored grants remain inactive until the saved seat authenticates and are claimed once by the host. Dialog timeouts exclude file loading/password wait; accepted choice/text/cancel/timeout inputs execute once. Two-seat tests compare world/RNG and later handoff with private old-command receipts; malformed counts/identities/cursors and unapproved authority reject. Full task source/metadata joins and desktop task files remain open.",
+      "sources": [
+        "docs/content/native-hotseat-owner-format.md",
+        "src/OpenCiv2.Session/HotseatGame.cs",
+        "src/OpenCiv2.Session/HotseatRuntimeState.cs",
+        "src/OpenCiv2.Session/NativeHotseatOwnerState.cs",
+        "src/OpenCiv2.Session/NativeHotseatOwnerStateCodec.cs",
+        "src/OpenCiv2.Session/NativeScenarioOwnerStateCodec.Hotseat.cs",
+        "src/OpenCiv2.Session/NativeScenarioOwnerStateCodec.HotseatValidation.cs",
+        "src/OpenCiv2.Session/NativeScenarioOwnerStateCodec.Players.cs",
+        "src/OpenCiv2.Session/PlayerOwnerState.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.FoundationCases/NativeHotseatPlayerCases.cs"
+      ],
+      "sharedGroups": [
+        "N04.native-player-admission",
+        "N04.native-player-dialogs",
+        "N04.native-player-resume"
+      ]
     }
   ]
 }

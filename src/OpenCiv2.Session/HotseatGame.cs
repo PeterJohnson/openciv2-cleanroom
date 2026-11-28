@@ -45,6 +45,7 @@ public sealed partial class HotseatGame : IDisposable
     private readonly GameplayBundle bundle;
     private readonly string call;
     private ClientIdentity? restoredFrontend;
+    private PendingPlayerDialog? restoredDialog;
     private bool restoreTimedHuman;
     private readonly List<CommandId> retiredRounds = [];
     private CommandId? round;
@@ -325,8 +326,9 @@ public sealed partial class HotseatGame : IDisposable
             advancing = true;
             try
             {
-                Player = runtime.ActivateRestoredHotseatFrontend(frontend);
+                Player = runtime.ActivateRestoredHotseatFrontend(frontend, restoredDialog);
                 restoredFrontend = null;
+                restoredDialog = null;
                 if (restoreTimedHuman && runtime.World.PlayerPhaseActive)
                 { effects.ResumeHumanTimer(); }
                 restoreTimedHuman = false;
@@ -462,7 +464,11 @@ public sealed partial class HotseatGame : IDisposable
         retiredRounds.Remove(command);
         return true;
     }
-    public int ExpireInteractions(ulong now) { RequireRunning(); return runtime.ExpireInteractions(now); }
+    public int ExpireInteractions(ulong now)
+    {
+        RequireRunning();
+        return restoredFrontend is null ? runtime.ExpireInteractions(now) : 0;
+    }
     public HotseatPasswordChange BeginPasswordChange()
     {
         RequireRunning();

@@ -18,6 +18,8 @@ internal sealed record HotseatRuntimeState(ClientIdentity Frontend, CheckpointCo
     // Version 1 omitted this value. Null preserves that legacy wire profile;
     // newly captured owners retain the exact cursor, including zero.
     internal ulong? FrontendSubmissionCursor { get; init; }
+    internal OwnedList<PlayerAutomationState> Automations { get; init; } = OwnedList<PlayerAutomationState>.Empty;
+    internal PendingPlayerDialog? Dialog { get; init; }
 }
 
 public sealed partial class SessionRuntime
@@ -31,38 +33,53 @@ public sealed partial class SessionRuntime
         finally { state.Checkpointing = false; }
     }
 
-    internal bool CanCaptureHotseatOwner(IPlayerClient frontend, IReadOnlyDictionary<int, ParticipantId> seats)
+    internal bool CanCaptureHotseatOwner(IPlayerClient frontend, IReadOnlyDictionary<int, ParticipantId> seats,
+        OwnedList<ClientIdentity> automations)
     {
         var identity = frontend.Identity;
+        var dialog = PendingPlayerDialogRecord();
         return Active && !state.Advancing && !state.Checkpointing && state.Activities == 2
             && state.LocalGameplay is HotseatSession && !state.ScenarioAuthorityUsed
-            && state.Replay is null && state.SingleReplay is null && state.Ready.Count == 0
+            && state.Replay is null && state.SingleReplay is null
+            && CanCaptureAutomations(identity, automations)
+            && (dialog is null ? state.Ready.Count == 0 : automations.Any(a => a.Controller == dialog.Actor.Controller)
+                && CanCapturePlayerDialog(dialog))
             && state.Requests.Count == 0 && state.Replies.Count == 0 && state.Received.Count == 0
-            && state.Leases.Count == 1 && state.Leases.TryGetValue(identity.Controller.Value, out var lease)
+            && state.Leases.Count == automations.Count + 1 && state.Leases.TryGetValue(identity.Controller.Value, out var lease)
             && lease.Active && lease.Identity == identity && identity.Kind == ControllerKind.Frontend && identity.Access == AccessClass.Player
             && state.Participants.Count == seats.Count && state.Participants.Values.All(p => p.Connection is null
                 && seats.TryGetValue(p.Civilization.Value, out var seat) && seat == p.Id)
-            && state.Commands.Values.All(c => c.Update.Status.Terminal() && c.Continuation is null && c.Scenario is null
+            && state.Commands.Values.All(c => (c.Update.Status.Terminal() && c.Continuation is null || ReferenceEquals(c, dialog)) && c.Scenario is null
                 && c.PlayerActor?.Source is null && (c.PlayerActor is not null || c.HotseatRound is not null)
                 && c.Executor is null && c.ReplyTo is null && !c.ResultApplication && c.Resolved.Count == 0);
     }
 
-    internal HotseatRuntimeState CaptureHotseatOwner(IPlayerClient frontend, IReadOnlyDictionary<int, ParticipantId> seats)
+    internal HotseatRuntimeState CaptureHotseatOwner(IPlayerClient frontend, IReadOnlyDictionary<int, ParticipantId> seats,
+        OwnedList<ClientIdentity> automations)
     {
         state.RequireActive();
-        if (!CanCaptureHotseatOwner(frontend, seats))
-        { throw new InvalidOperationException("Native hotseat capture requires one frontend and settled local owner work"); }
+        if (!CanCaptureHotseatOwner(frontend, seats, automations))
+        { throw new InvalidOperationException("Native hotseat capture requires the authenticated seat and a supported owner boundary"); }
         var lease = state.Leases[frontend.Identity.Controller.Value];
         return new(frontend.Identity, new(state.NextSession, state.NextParticipant, state.NextController,
             state.NextCommand, state.NextInteraction, state.Revision), new(state.Participants.Values),
-            new(state.Commands.Values.Where(c => c.PlayerActor is not null)
+            new(state.Commands.Values.Where(c => c.PlayerActor is not null && c.Update.Status.Terminal())
                 .Select(c => new TerminalPlayerCommand(c.Actor, c.Request, c.Definition.Descriptor, Snapshot(c)))),
             new(state.Commands.Values.Where(c => c.HotseatRound is not null)
                 .Select(c => new TerminalHotseatCommand(c.HotseatNoticeRecipient!.Id, c.Request, c.Definition.Descriptor, Snapshot(c)))),
             new(lease.Updates), new(lease.DeliveredEffects),
             new(state.Notices.Select(p => new KeyValuePair<CivilizationSlot, PlayerNoticeState>(p.Key, p.Value.Capture()))),
             new(state.CityReports), new(state.AdvisorReports))
-        { FrontendSubmissionCursor = lease.SubmissionCursor };
+        {
+            FrontendSubmissionCursor = lease.SubmissionCursor,
+            Automations = new(automations.OrderBy(a => a.Controller.Value).Select(a =>
+            {
+                var automation = state.Leases[a.Controller.Value];
+                return new PlayerAutomationState(a, automation.SubmissionCursor, new(automation.Updates),
+                    new(automation.DeliveredEffects), automation.CaptureProductionEvents());
+            })),
+            Dialog = CapturePlayerDialog()
+        };
     }
 
     internal static SessionRuntime StageHotseatOwner(NativeWorldState world, HotseatRuntimeState saved)
@@ -117,6 +134,12 @@ public sealed partial class SessionRuntime
             record.Effects.AddRange(command.Update.Committed);
             state.Commands.Add(command.Update.Correlation.Command.Value, record);
         }
+        if (saved.Dialog is { } dialog)
+        {
+            state.Commands.Add(dialog.Update.Correlation.Command.Value, RestorePlayerDialog(dialog, clock));
+            if (dialog.Input is { } input)
+            { state.Ready.Enqueue(new(dialog.Update.Correlation.Command, input)); }
+        }
         state.NextSession = saved.Counters.Session;
         state.NextParticipant = saved.Counters.Participant;
         state.NextController = saved.Counters.Controller;
@@ -131,11 +154,15 @@ public sealed partial class SessionRuntime
                 .Where(c => c.Actor.Controller == frontend.Controller)
                 .Select(c => c.Update.Correlation.Command.Value).DefaultIfEmpty().Max()
         };
-        foreach (var update in saved.Updates)
-        { lease.Updates.Enqueue(update); }
-        foreach (var cursor in saved.DeliveredEffects)
-        { lease.DeliveredEffects.Add(cursor.Key, cursor.Value); }
+        RestorePlayerDelivery(lease, saved.Updates, saved.DeliveredEffects);
         state.Leases.Add(frontend.Controller.Value, lease);
+        foreach (var automation in saved.Automations)
+        {
+            var restored = new Lease(automation.Identity) { Active = false, SubmissionCursor = automation.SubmissionCursor };
+            RestorePlayerDelivery(restored, automation.Updates, automation.DeliveredEffects);
+            restored.RestoreProductionEvents(automation.Production);
+            state.Leases.Add(automation.Identity.Controller.Value, restored);
+        }
         foreach (var notice in saved.Notices)
         { state.Notices.Add(notice.Key, PlayerNoticeHistory.Restore(notice.Value)); }
         foreach (var report in saved.CityReports)
@@ -145,12 +172,35 @@ public sealed partial class SessionRuntime
         dialogClock = clock;
     }
 
-    internal IPlayerClient ActivateRestoredHotseatFrontend(ClientIdentity identity)
+    internal IPlayerClient ActivateRestoredHotseatFrontend(ClientIdentity identity, PendingPlayerDialog? dialog)
     {
         state.RequireActive();
-        if (state.Leases.Count != 1 || !state.Leases.TryGetValue(identity.Controller.Value, out var lease)
-            || lease.Active || lease.Identity != identity)
+        if (!state.Leases.TryGetValue(identity.Controller.Value, out var lease)
+            || lease.Active || lease.Identity != identity || state.Leases.Values.Any(l => l.Active
+                || l.Identity.Controller != identity.Controller && (l.Identity.Kind != ControllerKind.Automation
+                    || l.Identity.Access != AccessClass.Player || l.Identity.Participant != identity.Participant)))
         { throw new InvalidOperationException("The saved frontend is no longer awaiting authentication"); }
+        if (dialog is not null)
+        {
+            // Time spent reading the file or authenticating is not player decision time.
+            var record = state.Commands[dialog.Update.Correlation.Command.Value];
+            record.Update = RestoredPlayerDialogUpdate(dialog, dialogClock!);
+            foreach (var saved in state.Leases.Values)
+            { RestorePlayerDelivery(saved, new(saved.Updates), new(saved.DeliveredEffects)); }
+        }
+        lease.Active = true;
+        return new PlayerClient(state, lease);
+    }
+
+    internal IPlayerClient ActivateRestoredHotseatPlayer(ClientIdentity identity, IPlayerClient frontend)
+    {
+        state.RequireActive();
+        var current = frontend.Identity;
+        if (identity.Runtime != current.Runtime || identity.Session != current.Session
+            || identity.Participant != current.Participant || identity.Observer != current.Observer
+            || identity.Kind != ControllerKind.Automation || identity.Access != AccessClass.Player
+            || !state.Leases.TryGetValue(identity.Controller.Value, out var lease) || lease.Active || lease.Identity != identity)
+        { throw new InvalidOperationException("The approved player binding is not awaiting authenticated restoration"); }
         lease.Active = true;
         return new PlayerClient(state, lease);
     }

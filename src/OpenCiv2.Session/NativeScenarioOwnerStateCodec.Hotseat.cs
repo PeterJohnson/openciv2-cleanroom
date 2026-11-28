@@ -10,6 +10,13 @@ namespace OpenCiv2.Session;
 // envelope. No existing OC2OWN version changes. See native-hotseat-owner-format.md.
 public static partial class NativeScenarioOwnerStateCodec
 {
+    private static SinglePlayerOwnerState HotseatPlayerState(HotseatRuntimeState owner) => new(owner.Frontend, owner.Counters,
+        owner.PlayerCommands, owner.Updates, owner.DeliveredEffects, owner.Notices, owner.CityReports, owner.AdvisorReports)
+    {
+        FrontendSubmissionCursor = owner.FrontendSubmissionCursor ?? 0,
+        Automations = owner.Automations,
+        Dialog = owner.Dialog
+    };
     internal static byte[] EncodeGameplayArchive(GameplayArchive archive)
     {
         _ = archive.Load();
@@ -52,8 +59,7 @@ public static partial class NativeScenarioOwnerStateCodec
     {
         var output = new ByteWriter();
         var owner = saved.Owner;
-        Write(output, new SinglePlayerOwnerState(owner.Frontend, owner.Counters, owner.PlayerCommands,
-            owner.Updates, owner.DeliveredEffects, owner.Notices, owner.CityReports, owner.AdvisorReports));
+        Write(output, HotseatPlayerState(owner));
         Count(output, owner.Participants.Count);
         foreach (var seat in owner.Participants)
         { Write(output, seat.Id); Write(output, seat.Civilization); }
@@ -91,14 +97,16 @@ public static partial class NativeScenarioOwnerStateCodec
         { Write(output, command); }
         Write(output, saved.Call);
         Write(output, saved.View);
-        if (owner.FrontendSubmissionCursor is { } cursor)
+        if (owner.Automations.Count > 0)
+        { WritePlayers(output, HotseatPlayerState(owner)); }
+        else if (owner.FrontendSubmissionCursor is { } cursor)
         { output.U64(cursor); }
         Budget(output);
         return output.ToArray();
     }
 
     internal static NativeHotseatOwnerState DecodeHotseatMetadata(ReadOnlySpan<byte> bytes,
-        OwnedList<byte> world, OwnedList<byte> gameplay, OwnedList<byte> presentation, GameplayArchive archive, bool exactCursor)
+        OwnedList<byte> world, OwnedList<byte> gameplay, OwnedList<byte> presentation, GameplayArchive archive, bool exactCursor, bool players)
     {
         var input = new ByteReader(bytes);
         var common = Required(ReadSinglePlayerOwnerState(ref input));
@@ -138,7 +146,17 @@ public static partial class NativeScenarioOwnerStateCodec
         { retired[i] = ReadCommandId(ref input); }
         string call = Required(ReadString(ref input));
         var view = ReadHumanMovementView(ref input);
-        if (exactCursor)
+        if (players)
+        {
+            var extended = ReadPlayers(ref input, common);
+            owner = owner with
+            {
+                FrontendSubmissionCursor = extended.FrontendSubmissionCursor,
+                Automations = extended.Automations,
+                Dialog = extended.Dialog
+            };
+        }
+        else if (exactCursor)
         { owner = owner with { FrontendSubmissionCursor = input.U64() }; }
         Require(input.Remaining.IsEmpty, "trailing hotseat metadata bytes");
         return new(world, gameplay, presentation, archive, owner, new(handled, advance, admitted, round), files,

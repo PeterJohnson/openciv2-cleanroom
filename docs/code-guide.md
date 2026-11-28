@@ -2836,3 +2836,15 @@ legacy `OC2HOT01` metadata from exact new `OC2HOT02` captures. The codec appends
 validates the version 2 u64; restoration installs it before private authentication.
 Legacy decoding preserves its original bytes and recovers only retained command
 IDs when creating a lease. Rejected/retired submission history needs version 2.
+
+
+`NativeHotseatOwnerState` also exposes inert player authorizations and a pending
+player-dialog correlation. `HotseatGame.CanCaptureNativeOwnerWithPlayers` joins
+an exhaustive current-seat automation list at settled input or an authored dialog.
+OC2HOT03 reuses the explicit player queue/dialog encoding and validates it against
+the hotseat roster. Native restoration requires exact host approval, stages all
+leases inactive and permits `RestorePlayerBinding` only after the saved frontend
+authenticates. The host claims each lease once and reconciles its task before
+pumping. Authentication rebases pending dialog deadlines without replaying input.
+OC2DHT01 remains game-only and rejects such task owners until a task envelope joins
+source and explicit state for every active or suspended seat.

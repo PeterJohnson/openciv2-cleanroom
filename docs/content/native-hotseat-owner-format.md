@@ -1,4 +1,4 @@
-# Native hotseat engine owner: OC2HOT01/02
+# Native hotseat engine owner: OC2HOT01/02/03
 
 This format persists the settled human-input `NativeHotseatOwnerState`. It retains
 the complete local roster independently of N04's temporary single-actor human
@@ -9,7 +9,7 @@ require additional profiles. No Lua VM stack or executable delegate is stored.
 
 ## Envelope
 
-All integers are little endian. Eight ASCII bytes `OC2HOT01` or `OC2HOT02` precede five blocks,
+All integers are little endian. Eight ASCII bytes `OC2HOT01`, `OC2HOT02` or `OC2HOT03` precede five blocks,
 each an i32 byte count followed by exactly that many bytes. A final SHA-256 covers
 all preceding bytes. Unknown versions, trailing bytes, negative or excessive
 lengths and checksum failures are invalid.
@@ -90,7 +90,7 @@ human phase resumes afterward. Failed candidates leave the running game intact.
 
 ## Exact submission cursor: OC2HOT02
 
-New captures use version 2. Its metadata appends one required little-endian u64
+Captures without automation bindings use version 2. Its metadata appends one required little-endian u64
 `FrontendSubmissionCursor` after the view. All earlier fields and block limits
 are unchanged. The cursor is less than the next command counter and is at least
 every retained command ID owned by that frontend controller. If it identifies a
@@ -111,3 +111,54 @@ cannot be recovered from old files. Capturing a restored version 1 game upgrades
 to version 2 and preserves its then-current cursor. This compatibility rule does
 not make legacy files suitable as exact task checkpoints. Full hotseat task
 persistence remains a separate owner profile.
+
+## Current-seat automation and private dialogs: OC2HOT03
+
+A capture with one or more automation bindings uses version 3. The host supplies
+an exhaustive list of the active current-seat player automation identities;
+extra controllers, duplicates, changed scope, foreign seats and revoked bindings
+reject. The frontend and all listed bindings retain exact submission cursors.
+The owner may be at settled human input or one admitted player-authored dialog
+boundary. Other unfinished mechanics, owner rounds, scenario authority and private
+handoffs require additional profiles. No interpreter or script source is stored.
+
+Version 3 keeps the version 1 metadata prefix through `HumanMovementView`. In
+place of the version 2 cursor suffix it appends the exact player extension used
+by [OC2OWN04](native-owner-state-format.md): frontend cursor, automation list,
+then optional pending player dialog. The list contains 1–128 bindings ordered by
+controller ID. Each entry stores its identity, cursor, queued updates, delivered
+effect cursors and bounded production-event queue (including its dropped count).
+All automation identities belong to the frontend runtime/session/participant/
+observer, have Automation kind and Player access, and precede the next controller
+counter. Cursors are unique when nonzero, cover their retained owned commands,
+and cannot identify another controller's command. Private deliveries and effect
+cursors remain limited to visible player commands; all existing queue budgets
+and command/interaction checks apply. Versions 1 and 2 are unchanged.
+
+The optional dialog retains its actor, request, descriptor, current update,
+accepted input, started flag and capture clock. Supported states are queued begin,
+queued cancellation, awaiting a private choice, or an already accepted choice,
+text, cancellation or timeout. The declaring controller must be in the automation
+list. The same player-dialog schema, default/text rules, recipient checks and
+accepted-input validation as OC2OWN04 apply. It is separate from terminal command
+history. Capture includes it without executing a transition or draining delivery.
+
+`PlayerAuthorizations` exposes only inert identities. `RestoreNativeOwner` requires
+exact host approval of that list before loading resources or constructing the
+candidate. Restoration installs the frontend and automation grants inactive.
+No player capability is returned before the saved player's normal password check.
+After authentication, the host claims each saved automation exactly once with
+`RestorePlayerBinding`, reconciles its task, then installs/pumps the candidate.
+Fresh binding, wrong scope, duplicate claiming and temporary foreign decision
+access cannot recover those grants.
+
+Authentication rebases a still-live dialog's remaining timeout into the current
+clock domain and adjusts its queued deliveries without changing gameplay revision.
+File loading, failed passwords and authentication wait do not consume the player's
+response window. Already accepted replies retain their input and execute once;
+historical withdrawn prompts do not acquire a new deadline. Subsequent N04 handoff
+revokes restored player bindings through the ordinary outgoing-seat barrier.
+
+This engine profile does not archive the tasks or create bindings for suspended
+seats. Their explicit metadata must join the retained command history in the
+complete task owner. Desktop game-only OC2DHT01 files continue to exclude tasks.

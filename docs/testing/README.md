@@ -2917,3 +2917,14 @@ restored lease, resaves identically, checks subsequent command allocation and
 rejects forged cursor bounds. Authored version 1 byte images still round trip and
 upgrade to version 2 on live recapture; missing legacy submission history cannot
 be reconstructed. Existing native-owner resume tests also compare live cursors.
+
+
+`N04.native-player-*` covers OC2HOT03 automation authority and private dialogs
+through the actual hotseat owner. Tests preserve retained old-seat receipts,
+submission/delivery cursors, fresh returned-seat privacy and subsequent world/RNG.
+Saved grants require both exact host approval and player authentication; wrong
+passwords, mismatched scope, duplicate claims and malformed metadata reject.
+Dialog cases include queued begin/cancel, pending messages, accepted choice/text,
+frontend/owner cancellation and timeout. A long authentication wait cannot consume
+the rebased deadline. Desktop hotseat file probes reject task owners inside a
+game-only envelope, both before opening output and on forged-envelope admission.

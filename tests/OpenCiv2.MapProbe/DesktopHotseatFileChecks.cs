@@ -48,6 +48,18 @@ internal static class DesktopHotseatFileChecks
             Reject(() => DesktopHotseatPersistence.Write(saved with { State = state with { Timer = state.Timer with { CallbackPending = true } } }, "saved", faults));
             Require(faults.Opens == opens, "invalid capture never opens replacement");
             Malformed(image);
+            var taskOwner = fixture.CaptureWithPlayer();
+            Reject(() => DesktopHotseatPersistence.Write(saved with { State = state with { Engine = taskOwner } }, "saved", faults));
+            Require(faults.Opens == opens, "game-only files cannot omit approved task metadata");
+            // Construct a valid outer checksum around an independently valid task engine.
+            // Admission must reject the missing task join before restoring authority.
+            var taskImage = new ByteWriter(); taskImage.Append("OC2DHT01"u8);
+            byte[] taskEngine = NativeHotseatOwnerStateCodec.Encode(taskOwner);
+            taskImage.I32(taskEngine.Length); taskImage.Append(taskEngine);
+            int tail = 12 + BinaryPrimitives.ReadInt32LittleEndian(image.AsSpan(8));
+            taskImage.Append(image.AsSpan(tail, image.Length - 32 - tail));
+            taskImage.Append(SHA256.HashData(taskImage.ToArray()));
+            Reject(() => DesktopHotseatSaveCodec.Decode(taskImage.ToArray()));
             string path = Path.Combine(storage, "test.oc2save");
             Require(DesktopHotseatPersistence.Write(saved, path, new ClassicStorage(storage)) == CoreSaveStatus.Success, "native atomic file commit");
             Directory.Delete(source, true);

@@ -8,7 +8,7 @@ using OpenCiv2.Formats.Content;
 
 namespace OpenCiv2.Session;
 
-/// <summary>Owned native hotseat engine state at a settled human input boundary.
+/// <summary>Owned native hotseat engine state at human input or a supported player dialog.
 /// No mutable runtime, service callback or active player capability is retained.
 /// External media, desktop presentation, timer deadlines and task state belong to the host.</summary>
 public sealed class NativeHotseatOwnerState
@@ -25,6 +25,8 @@ public sealed class NativeHotseatOwnerState
     internal readonly string Call;
     public HumanMovementView View { get; }
     public GameplayBundle ReadGameplay() => Gameplay.Load();
+    public OwnedList<ClientIdentity> PlayerAuthorizations => new(Owner.Automations.Select(a => a.Identity));
+    public CommandId? PendingPlayerCommand => Owner.Dialog?.Update.Correlation.Command;
 
     internal NativeHotseatOwnerState(OwnedList<byte> world, OwnedList<byte> gameplayRandom, OwnedList<byte> presentationRandom,
         GameplayArchive gameplay, HotseatRuntimeState owner, HotseatInputState input, ClassicFileSnapshot files,
@@ -50,26 +52,29 @@ public sealed class NativeHotseatOwnerState
 
 public sealed partial class HotseatGame
 {
-    public bool CanCaptureNativeOwner
+    public bool CanCaptureNativeOwner => CanCaptureNativeOwnerWithPlayers(OwnedList<ClientIdentity>.Empty);
+    public bool CanCaptureNativeOwnerWithPlayers(OwnedList<ClientIdentity> players)
     {
-        get
-        {
-            CheckAlive();
-            return !closed && !advancing && Ready && passwordChange is null && Player is { } player
-                && normalSeat == player.Identity.Participant && !temporaryAccess && PendingAccess is null
-                && PendingHandoff is null && round is null && runtime.World.Globals.Multiplayer == GameMode.Hotseat
-                && runtime.World.TurnLoopActive
-                && runtime.CanCaptureHotseatOwner(player, seats);
-        }
+        ArgumentNullException.ThrowIfNull(players);
+        CheckAlive();
+        return !closed && !advancing && Ready && passwordChange is null && Player is { } player
+            && normalSeat == player.Identity.Participant && !temporaryAccess && PendingAccess is null
+            && PendingHandoff is null && round is null && runtime.World.Globals.Multiplayer == GameMode.Hotseat
+            && runtime.World.TurnLoopActive
+            && runtime.CanCaptureHotseatOwner(player, seats, players);
     }
 
     /// <summary>Capture without pumping, draining updates, saving through F06 or consuming input.
-    /// Extra controllers and scenario authority require their own native owner/task profile.</summary>
+    /// Extra controllers require the explicit player overload; scenario authority needs another profile.</summary>
     public NativeHotseatOwnerState CaptureNativeOwner(ulong replayLimit = RandomCheckpointCodec.DefaultReplayLimit)
+        => CaptureNativeOwner(OwnedList<ClientIdentity>.Empty, replayLimit);
+
+    public NativeHotseatOwnerState CaptureNativeOwner(OwnedList<ClientIdentity> players,
+        ulong replayLimit = RandomCheckpointCodec.DefaultReplayLimit)
     {
         RequireRunning();
-        if (!CanCaptureNativeOwner)
-        { throw new InvalidOperationException("Native hotseat capture requires a settled authenticated frontend"); }
+        if (!CanCaptureNativeOwnerWithPlayers(players))
+        { throw new InvalidOperationException("Native hotseat capture requires an authenticated frontend at a supported owner boundary"); }
         advancing = true;
         try
         {
@@ -77,7 +82,7 @@ public sealed partial class HotseatGame
             return new(new(NativeWorldCodec.Encode(runtime.World, runtime.Process)),
                 new(RandomCheckpointCodec.Encode(runtime.GameplayRandom.Capture(), replayLimit)),
                 new(RandomCheckpointCodec.Encode(runtime.PresentationRandom.Capture(), replayLimit)),
-                bundle.Archive!, runtime.CaptureHotseatOwner(Player!, seats), runtime.CaptureHotseatInput(),
+                bundle.Archive!, runtime.CaptureHotseatOwner(Player!, seats, players), session.CaptureInput(),
                 ClassicFileSnapshot.Capture(files, runtime.World), RuleIdentity,
                 GameRuleIdentityContent.Create(bundle, runtime.Process.Rules.Definitions), Preferences,
                 StartingNotices, new(retiredRounds), call, capturedView);
@@ -90,13 +95,16 @@ public sealed partial class HotseatGame
     /// Restore the external view and timer state before answering that access prompt.</summary>
     public static HotseatGame RestoreNativeOwner(NativeHotseatOwnerState saved, LoadedHotseatServices services,
         IPlatformClock clock, RuleHookBindings? hooks = null, RuleCalculationBindings? calculations = null,
-        ulong replayLimit = RandomCheckpointCodec.DefaultReplayLimit)
+        ulong replayLimit = RandomCheckpointCodec.DefaultReplayLimit, OwnedList<ClientIdentity>? authorizedPlayers = null)
     {
         ArgumentNullException.ThrowIfNull(saved);
         ArgumentNullException.ThrowIfNull(services);
         ArgumentNullException.ThrowIfNull(services.Common);
         ArgumentNullException.ThrowIfNull(services.Handoff);
         ArgumentNullException.ThrowIfNull(clock);
+        NativeScenarioOwnerStateCodec.ValidateHotseat(saved);
+        if (!saved.PlayerAuthorizations.Equals(authorizedPlayers ?? OwnedList<ClientIdentity>.Empty))
+        { throw new InvalidDataException("Saved hotseat player task authority was not approved"); }
         var bundle = saved.Gameplay.Load();
         SinglePlayerRules.Validate(bundle, bundle.Values);
         var world = NativeWorldCodec.Decode(saved.World.ToArray(), hooks, calculations,
@@ -129,6 +137,7 @@ public sealed partial class HotseatGame
             candidate.retiredRounds.AddRange(saved.RetiredRounds);
             candidate.normalSeat = saved.Owner.Frontend.Participant;
             candidate.restoredFrontend = saved.Owner.Frontend;
+            candidate.restoredDialog = saved.Owner.Dialog;
             candidate.restoreTimedHuman = saved.Input.Round.TimedHuman;
             candidate.returning = true;
             int civilization = saved.Owner.Frontend.Observer.Value;
@@ -145,5 +154,15 @@ public sealed partial class HotseatGame
             { candidate.Dispose(); }
             throw;
         }
+    }
+
+    /// <summary>Claim one approved saved automation lease after the saved player authenticates.
+    /// Reconcile its host task before pumping the owner; a binding can be claimed only once.</summary>
+    public IPlayerClient RestorePlayerBinding(ClientIdentity identity)
+    {
+        RequireRunning();
+        if (Player is not { } frontend || PendingAccess is not null || temporaryAccess || advancing)
+        { throw new InvalidOperationException("Authenticate the saved seat before restoring player tasks"); }
+        return runtime.ActivateRestoredHotseatPlayer(identity, frontend);
     }
 }

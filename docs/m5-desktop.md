@@ -24,7 +24,7 @@ an isolated passing test do not close an integrated gate.
 | Council/media | Accepted-state/same-line/seen-category/opinion/three-chapter semantics; supported authored media decoding, fallback, completion, skip/cancel and incoming events during playback | Presentation foundations exist; content/media adapters and integrated tests remain; stock audio availability is separate |
 | Hotseat | N04 roster/password/setup, one world, correct humans/participants/actor/resume transitions, per-seat views, save/resume and two concealed handoffs | Signed introduction state, retained password/view handoff, shared gameplay commands, Quit/Retire, local options/roster selection and actual Session round scheduling are implemented with an outgoing-seat authority barrier; desktop generated/classic scenario setup, protected handoffs, timers, HOT save/resume and settled native save/resume with captured resources are integrated; ordinary custom rules and their autosaves/native manual continuation are integrated; custom scenarios/tasks and original-game interchange remain |
 | Automation handoff | Conceal console/output/completion/observation caches; detach outgoing subscriptions and suspend/resume tasks under restored authority | Player task suspension/rebinding joins session revocation and current-target checks; desktop per-seat coroutine/step tasks, output/control concealment, pause retention and replacement disposal are integrated; durable task continuation remains |
-| Durable task continuation | Versioned sidecars/checkpoints, script hashes, cursors, accepted-command reconciliation, typed scenario data and pending private choices; no persisted VM stacks | Declared scenario steps, typed values, grants and private decisions have complete native desktop checkpoints and explicit recovery; joint player/scenario engine images now have native desktop controls, archived-source save/load and private dialog restoration; ordinary-game full task owners now retain archived resources and scripts; event cursors beyond supported boundaries, player-step replay and hotseat remain |
+| Durable task continuation | Versioned sidecars/checkpoints, script hashes, cursors, accepted-command reconciliation, typed scenario data and pending private choices; no persisted VM stacks | Declared scenario steps, typed values, grants and private decisions have complete native desktop checkpoints and explicit recovery; joint player/scenario engine images now have native desktop controls, archived-source save/load and private dialog restoration; ordinary-game full task owners now retain archived resources and scripts; OC2HOT03 preserves current-seat engine authority and private dialogs; event cursors beyond supported boundaries, player-step replay and complete hotseat task packaging remain |
 | Replay and editor authority | Replay task operations and choices without executing producer Lua; retain scenario authority across handoff and explicitly separate editor capabilities | Owned native engine replay now records scenario authority, operations and private decisions without producer Lua; desktop captured-resource replay is integrated; handoff and editor grants remain |
 | M5-R01 | Scenario package/editor rule selection, exact resources/fingerprints/grants, explicit enabling and safe missing/changed-resource rejection | Native package/owner binding, source/grant capture and failure isolation are integrated; editor selection and round trips remain |
 | M5-R02 | Scenario facts/restrictions at existing terrain/building sites, actual editor/player/direct/queued/AI callers and safe explanations | Declared values bind through existing terrain/building checks and survive desktop saves/replay; expanded editor/queued/AI and changed-owner/deleted-target qualification remains |
@@ -2582,3 +2582,39 @@ malformed-input rejection, replacement failures and native resaving, each bindin
 307 families and all 2,360 foundation groups; identity/coverage checker tests pass.
 Logs and desktop receipts use `m5-hotseat-cursor-` under `build/test-results/`.
 No interpreter or Lua adapter behavior changes in this boundary.
+
+## Hotseat engine player authority and private dialogs
+
+OC2HOT03 adds current-seat automation bindings and supported pending player dialogs
+to the native engine owner. Each binding retains exact submission and delivery
+cursors, updates and production notifications. Capture requires the exhaustive
+active automation list; restoration requires exact host approval and stages every
+grant inactive. Only the saved player's password authentication exposes the
+frontend. The trusted task host then claims each approved player binding once and
+reconciles task metadata before pumping the candidate.
+
+Private dialogs preserve queued begin/cancel, awaiting choices and accepted
+choice/text/cancel/timeout input. Authentication rebases a live remaining deadline,
+excluding file loading and password-entry time. Capturing a supported dialog uses
+the owner-validated input phase while the standalone input checkpoint API retains
+its settled-command guard. Earlier-seat receipts remain private and become visible
+again only through that player's later normal handoff. Game-only OC2DHT01 files
+reject task owners before output creation or restoration. Full per-seat source and
+step metadata packaging remains the next join; this engine profile alone does not
+complete durable hotseat tasks.
+
+Root and Desktop.Automation formatting/verification pass. Root, Desktop.Automation
+and Automation Release builds pass with zero warnings/errors. The native engine
+suite passes 2,411 tests with two existing skips, including the three new hotseat
+player groups. Review added pre-authentication expiration suppression and rejection
+of retained command actors that disagree with a saved automation identity.
+
+Ordinary and custom-rule desktop file probes pass, each binding 1,366 current
+compiled inputs. They also reject valid task engines inside a game-only envelope
+and prove that rejected captures never open output. The isolated Lua worker passes
+its protocol/resource checks. All 67 native/WebAssembly Lua groups and their
+production stack/effect outcomes agree, binding 1,271/1,273 compiled inputs;
+Chromium 157.0.8103.50 supplied shared maintenance evidence only. Graph/coverage
+checks account for 44 projects, 308 families and 2,363 foundation groups; identity
+and coverage checker tests pass. Logs and receipts use `m5-hotseat-player-` under
+`build/test-results/`. Browser product delivery remains deferred.

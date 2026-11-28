@@ -17,7 +17,7 @@ public static partial class FoundationSuite
         public int Starts, Stops, Resumes, Conceals;
         public bool FailPresent, FailResume;
         public Action? Resuming;
-        public HotseatGame Restore(NativeHotseatOwnerState saved)
+        public HotseatGame Restore(NativeHotseatOwnerState saved, OwnedList<ClientIdentity>? players = null, IPlatformClock? clock = null)
         {
             Cursor = saved.View.Cursor;
             Input.Source.ReadView = () => new(Cursor, null);
@@ -33,7 +33,7 @@ public static partial class FoundationSuite
                 result => { if (result.CenterAndCursor is { } point) { Cursor = point; } },
                 () => ++Starts, () => ++Stops, () => { }, () =>
                 { ++Resumes; Resuming?.Invoke(); if (FailResume) { throw new IOException("Native timer unavailable"); } })),
-                new ManualPlatformClock(DateTimeOffset.UnixEpoch));
+                clock ?? new ManualPlatformClock(DateTimeOffset.UnixEpoch), authorizedPlayers: players);
         }
         public void Dispose() { Game?.Dispose(); Input.Dispose(); }
     }

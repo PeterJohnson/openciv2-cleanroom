@@ -142,11 +142,15 @@ public static partial class NativeScenarioOwnerStateCodec
     }
 
     private static void ValidatePlayerDialog(OwnerValidation saved, PendingPlayerDialog pending)
+        => ValidatePlayerDialog(saved.Owner, saved.RoundCommand is null && saved.Input is not null, saved.Authorizations, pending);
+
+    private static void ValidatePlayerDialog(SinglePlayerOwnerState owner, bool supportedBoundary,
+        OwnedList<ScenarioAuthorization> authorizations, PendingPlayerDialog pending)
     {
-        var front = saved.Owner.Frontend;
-        Require(saved.RoundCommand is null && saved.Input is not null
+        var front = owner.Frontend;
+        Require(supportedBoundary
             && pending.Actor.Participant == front.Participant && pending.Actor.Civilization == front.Observer
-            && saved.Owner.Automations.Any(a => a.Identity.Controller == pending.Actor.Controller)
+            && owner.Automations.Any(a => a.Identity.Controller == pending.Actor.Controller)
             && pending.Actor.Access == AccessClass.Player && pending.Actor.Source is null,
             "invalid pending player dialog authority/boundary");
         Require(pending.Descriptor == SessionRuntime.PlayerDialogDescriptor && pending.Request.Name == PlayerDialog.CommandName
@@ -179,11 +183,11 @@ public static partial class NativeScenarioOwnerStateCodec
         if (input.Source is { } source)
         {
             Require(source.Participant == front.Participant && source.Civilization == front.Observer && source.Source is null
-                && source.Controller is { Value: > 0 } controller && controller.Value < saved.Owner.Counters.Controller
-                && saved.Authorizations.All(a => a.Identity.Controller != controller)
-                && (input.Kind == OperationInputKind.Cancel || saved.Owner.Automations.All(a => a.Identity.Controller != controller))
+                && source.Controller is { Value: > 0 } controller && controller.Value < owner.Counters.Controller
+                && authorizations.All(a => a.Identity.Controller != controller)
+                && (input.Kind == OperationInputKind.Cancel || owner.Automations.All(a => a.Identity.Controller != controller))
                 && (controller != front.Controller || source.Access == front.Access)
-                && saved.Owner.Automations.All(a => a.Identity.Controller != controller || a.Identity.Access == source.Access)
+                && owner.Automations.All(a => a.Identity.Controller != controller || a.Identity.Access == source.Access)
                 && Enum.IsDefined(source.Access),
                 "invalid player dialog reply authority");
         }

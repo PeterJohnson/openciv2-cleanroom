@@ -97,6 +97,8 @@ internal static class DesktopHotseatSaveCodec
     private static void Validate(HotseatDesktopState state)
     {
         TurnTimer.Validate(state.Timer);
+        if (state.Engine.PlayerAuthorizations.Count != 0 || state.Engine.PendingPlayerCommand is not null)
+        { throw new InvalidDataException("Hotseat player tasks require a complete task save profile"); }
         if (state.View.Cursor != state.Engine.View.Cursor || state.View.SelectedCity?.Slot != state.Engine.View.SelectedCity)
         { throw new InvalidDataException("Desktop hotseat view does not match its engine"); }
     }

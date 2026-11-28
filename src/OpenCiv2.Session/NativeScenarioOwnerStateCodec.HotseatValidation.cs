@@ -49,6 +49,10 @@ public static partial class NativeScenarioOwnerStateCodec
             Require(command.Actor.Controller != front.Controller
                 || command.Actor.Participant == front.Participant && command.Actor.Civilization == front.Observer
                     && command.Actor.Access == front.Access, "hotseat frontend command scope mismatch");
+            var automation = owner.Automations.FirstOrDefault(a => a.Identity.Controller == command.Actor.Controller)?.Identity;
+            Require(automation is null || command.Actor.Participant == automation.Participant
+                && command.Actor.Civilization == automation.Observer && command.Actor.Access == automation.Access,
+                "hotseat automation command scope mismatch");
             Terminal(command.Update);
             playerCommands.Add(command.Update.Correlation.Command, command);
         }
@@ -60,34 +64,27 @@ public static partial class NativeScenarioOwnerStateCodec
             Terminal(command.Update);
             hosts.Add(command.Update.Correlation.Command);
         }
-        if (owner.FrontendSubmissionCursor is { } submission)
+        if (owner.Dialog is { } dialog)
         {
-            Require(submission < counters.Command
-                && owner.PlayerCommands.All(c => c.Actor.Controller != front.Controller
-                    || c.Update.Correlation.Command.Value <= submission)
-                && (!commands.ContainsKey(new(submission)) || playerCommands.TryGetValue(new(submission), out var command)
-                    && command.Actor.Controller == front.Controller), "invalid hotseat frontend submission cursor");
+            ValidatePlayerDialog(HotseatPlayerState(owner), true, OwnedList<ScenarioAuthorization>.Empty, dialog);
+            Update(dialog.Update);
+            Require(commands.TryAdd(dialog.Update.Correlation.Command, dialog.Update), "duplicate hotseat player dialog");
+            playerCommands.Add(dialog.Update.Correlation.Command, new(dialog.Actor, dialog.Request, dialog.Descriptor, dialog.Update));
+        }
+        Require(owner.FrontendSubmissionCursor.HasValue || owner.Automations.Count == 0 && owner.Dialog is null,
+            "hotseat tasks require exact cursors");
+        if (owner.FrontendSubmissionCursor.HasValue)
+        {
+            ValidatePlayers(new(HotseatPlayerState(owner), saved.Files, null, null, OwnedList<byte>.Empty,
+            OwnedList<ScenarioAuthorization>.Empty, saved.Call, ExactFrontendCursor: true), commands, Delivery);
         }
         Unique(saved.RetiredRounds);
         Require(saved.RetiredRounds.All(hosts.Contains) && saved.Notices.All(Enum.IsDefined), "invalid hotseat owner bookkeeping");
         foreach (var update in owner.Updates)
-        {
-            Update(update);
-            Require(commands.TryGetValue(update.Correlation.Command, out var terminal), "delivery references missing command");
-            bool own = playerCommands.TryGetValue(update.Correlation.Command, out var command)
-                && command.Actor.Participant == front.Participant && command.Descriptor.Access == AccessClass.Player;
-            if (!own)
-            { Require(update.Committed.Count == 0 && update.Result.Count == 0 && update.Code.Length == 0, "foreign command delivery"); }
-            else
-            { Require(update.Committed.All(e => terminal!.Committed.Contains(e)), "uncommitted delivered effect"); }
-        }
-        Unique(owner.DeliveredEffects.Select(p => p.Key));
-        foreach (var cursor in owner.DeliveredEffects)
-        {
-            Require(playerCommands.TryGetValue(cursor.Key, out var command) && command.Actor.Participant == front.Participant
-                && command.Descriptor.Access == AccessClass.Player && cursor.Value >= 0 && cursor.Value <= command.Update.Committed.Count,
-                "invalid hotseat effect cursor");
-        }
+        { Delivery(update); }
+        Effects(owner.DeliveredEffects);
+        foreach (var automation in owner.Automations)
+        { Effects(automation.DeliveredEffects); }
         Unique(owner.Notices.Select(p => p.Key));
         foreach (var notice in owner.Notices)
         { Require(civilizations.Contains(notice.Key), "notice outside hotseat roster"); _ = PlayerNoticeHistory.Restore(notice.Value); }
@@ -107,6 +104,27 @@ public static partial class NativeScenarioOwnerStateCodec
         }
         ValidateFiles(saved.Files);
 
+        void Effects(OwnedList<KeyValuePair<CommandId, int>> effects)
+        {
+            Unique(effects.Select(p => p.Key));
+            foreach (var cursor in effects)
+            {
+                Require(playerCommands.TryGetValue(cursor.Key, out var command) && command.Actor.Participant == front.Participant
+                    && command.Descriptor.Access == AccessClass.Player && cursor.Value >= 0 && cursor.Value <= command.Update.Committed.Count,
+                    "invalid hotseat effect cursor");
+            }
+        }
+        void Delivery(CommandUpdate update)
+        {
+            Update(update);
+            Require(commands.TryGetValue(update.Correlation.Command, out var terminal), "delivery references missing command");
+            bool own = playerCommands.TryGetValue(update.Correlation.Command, out var command)
+                && command.Actor.Participant == front.Participant && command.Descriptor.Access == AccessClass.Player;
+            if (!own)
+            { Require(update.Committed.Count == 0 && update.Result.Count == 0 && update.Code.Length == 0, "foreign command delivery"); }
+            else
+            { Require(update.Committed.All(e => terminal!.Committed.Contains(e)), "uncommitted delivered effect"); }
+        }
         void Rules(GameRuleIdentity identity)
         {
             _ = GameRuleIdentityContent.Encode(identity);

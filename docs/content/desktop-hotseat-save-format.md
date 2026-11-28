@@ -1,6 +1,8 @@
 # Desktop hotseat save: OC2DHT01
 
-This profile persists a settled, authenticated hotseat input phase. It combines
+This profile persists a settled, authenticated hotseat input phase.
+OC2HOT03 owners carrying player authority require a complete task envelope and
+are rejected by this game-only profile on both encode and decode. It combines
 the [OC2HOT01/02 engine](native-hotseat-owner-format.md),
 [OC2GRC01 gameplay resources](classic-gameplay-resource-format.md), private
 desktop inputs and paused N03 countdown. It contains no Lua VM, suspended

@@ -30,6 +30,12 @@ public static partial class FoundationSuite
             Services = NativeOwnerRestoreServices(target);
         }
         public void CheckWorld() => SameHotseatOwners(source.Runtime, target.Candidate!);
+        public NativeHotseatOwnerState CaptureWithPlayer()
+        {
+            var player = source.Game!.Bind(ControllerKind.Automation);
+            try { return source.Game.CaptureNativeOwner(new OwnedList<ClientIdentity>([player.Identity])); }
+            finally { source.Game.Revoke(player.Identity); }
+        }
         public void ExpireAndAdvanceSource()
         {
             using var clock = new TurnTimerFixture(source.Runtime.World);

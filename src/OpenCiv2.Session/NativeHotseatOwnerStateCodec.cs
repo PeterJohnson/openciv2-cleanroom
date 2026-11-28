@@ -6,7 +6,7 @@ using OpenCiv2.IO;
 
 namespace OpenCiv2.Session;
 
-/// <summary>OC2HOT01/02: inert, bounded native hotseat engine owner. External resources,
+/// <summary>OC2HOT01/02/03: inert, bounded native hotseat engine owner. External resources,
 /// timer deadlines and tasks belong to the enclosing desktop save transaction.</summary>
 public static class NativeHotseatOwnerStateCodec
 {
@@ -16,13 +16,14 @@ public static class NativeHotseatOwnerStateCodec
         + MaximumArchiveBytes + MaximumMetadataBytes + 60;
     private static ReadOnlySpan<byte> Magic => "OC2HOT01"u8;
     private static ReadOnlySpan<byte> CursorMagic => "OC2HOT02"u8;
+    private static ReadOnlySpan<byte> PlayerMagic => "OC2HOT03"u8;
 
     public static byte[] Encode(NativeHotseatOwnerState saved)
     {
         ArgumentNullException.ThrowIfNull(saved);
         NativeScenarioOwnerStateCodec.ValidateHotseat(saved);
         var output = new ByteWriter();
-        output.Append(saved.Owner.FrontendSubmissionCursor.HasValue ? CursorMagic : Magic);
+        output.Append(saved.Owner.Automations.Count > 0 ? PlayerMagic : saved.Owner.FrontendSubmissionCursor.HasValue ? CursorMagic : Magic);
         Block(output, saved.World.ToArray(), NativeWorldCodec.MaximumBytes);
         Block(output, saved.GameplayRandom.ToArray(), ContentJson.MaximumBytes);
         Block(output, saved.PresentationRandom.ToArray(), ContentJson.MaximumBytes);
@@ -35,7 +36,7 @@ public static class NativeHotseatOwnerStateCodec
     public static NativeHotseatOwnerState Decode(ReadOnlySpan<byte> bytes,
         ulong replayLimit = RandomCheckpointCodec.DefaultReplayLimit)
     {
-        bool exactCursor = bytes.StartsWith(CursorMagic);
+        bool players = bytes.StartsWith(PlayerMagic), exactCursor = players || bytes.StartsWith(CursorMagic);
         Require(bytes.Length is >= 60 and <= MaximumBytes && (exactCursor || bytes.StartsWith(Magic)), "unsupported envelope");
         Require(SHA256.HashData(bytes[..^32]).AsSpan().SequenceEqual(bytes[^32..]), "integrity failure");
         try
@@ -47,7 +48,7 @@ public static class NativeHotseatOwnerStateCodec
             var presentation = new OwnedList<byte>(Block(ref input, ContentJson.MaximumBytes).ToArray());
             var archive = NativeScenarioOwnerStateCodec.DecodeGameplayArchive(Block(ref input, MaximumArchiveBytes));
             var saved = NativeScenarioOwnerStateCodec.DecodeHotseatMetadata(
-                Block(ref input, MaximumMetadataBytes), world, gameplay, presentation, archive, exactCursor);
+                Block(ref input, MaximumMetadataBytes), world, gameplay, presentation, archive, exactCursor, players);
             Require(input.Remaining.IsEmpty, "trailing envelope bytes");
             byte[] worldBytes = world.ToArray();
             Require(worldBytes.Length >= 64 && (worldBytes.AsSpan().StartsWith("OC2WLD01"u8) || worldBytes.AsSpan().StartsWith("OC2WLD02"u8))

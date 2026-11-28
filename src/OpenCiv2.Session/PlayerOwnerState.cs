@@ -45,13 +45,18 @@ public sealed partial class SessionRuntime
             || state.Commands.ContainsKey(saved.Update.Correlation.Command.Value))
         { throw new InvalidDataException("Player dialog descriptor changed"); }
         var dialog = PlayerDialog.Parse(((CommandValue.Text)CommandDescriptor.Value(saved.Request.Arguments, "spec")).Value);
+        return new(saved.Actor, saved.Request, definition, RestoredPlayerDialogUpdate(saved, clock))
+        { Continuation = saved.Started ? new AuthoredDialogOperation(dialog, clock, null) : null };
+    }
+
+    private static CommandUpdate RestoredPlayerDialogUpdate(PendingPlayerDialog saved, IPlatformClock clock)
+    {
         var update = saved.Update;
         if (update.Interaction is { Spec.Deadline: { } deadline } interaction)
         {
             ulong remaining = deadline > saved.Clock ? deadline - saved.Clock : 0;
             update = update with { Interaction = interaction with { Spec = interaction.Spec with { Deadline = checked(clock.Milliseconds + remaining) } } };
         }
-        return new(saved.Actor, saved.Request, definition, update)
-        { Continuation = saved.Started ? new AuthoredDialogOperation(dialog, clock, null) : null };
+        return update;
     }
 }
