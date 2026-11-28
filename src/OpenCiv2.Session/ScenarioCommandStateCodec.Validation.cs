@@ -112,8 +112,9 @@ public static partial class ScenarioCommandStateCodec
             if (update.Status == CommandStatus.Completed)
             { Require(CommandDescriptor.ValidateValues(descriptor.Result, update.Result) is null, "invalid completed result"); }
             bool money = command.Request.Name == SessionRuntime.ScenarioMoney;
+            bool order = command.Request.Name == SessionRuntime.ScenarioOrderUnit;
             bool variable = command.Request.Name is SessionRuntime.ScenarioSetInteger or SessionRuntime.ScenarioSetBoolean or SessionRuntime.ScenarioSetText;
-            bool mutation = money || variable;
+            bool mutation = money || variable || order;
             PlayerDialog? dialog = mutation ? null : Dialog(command.Request);
             var recipient = mutation ? default : Recipient(command.Request);
             var granted = mutation ? null : grant.Recipients.SingleOrDefault(r => r.Participant == recipient);
@@ -129,14 +130,14 @@ public static partial class ScenarioCommandStateCodec
             {
                 ValuesValid(effect.Values);
                 Require(effect.Index == 1 && effect.Name == command.Request.Name
-                    && effect.Values.Equals(variable ? new OwnedList<NamedValue>([
+                    && effect.Values.Equals(order ? command.Request.Arguments : variable ? new OwnedList<NamedValue>([
                         new("name", CommandDescriptor.Value(command.Request.Arguments, "name")), new("value", CommandDescriptor.Value(command.Request.Arguments, "value"))])
                         : new OwnedList<NamedValue>([new("result", new CommandValue.Integer(1))])), "invalid scenario mutation effect");
             }
             if (variable && update.Status == CommandStatus.Completed)
             { Require(CommandDescriptor.Value(update.Result, "changed") == new CommandValue.Boolean(update.Committed.Count != 0), "inconsistent scenario variable result"); }
-            if (money && update.Status == CommandStatus.Completed)
-            { Require(CommandDescriptor.Value(update.Result, "result") == new CommandValue.Integer(update.Committed.Count), "inconsistent treasury result"); }
+            if ((money || order) && update.Status == CommandStatus.Completed)
+            { Require(CommandDescriptor.Value(update.Result, "result") == new CommandValue.Integer(update.Committed.Count), "inconsistent scenario action result"); }
             if (dialog is not null && update.Status == CommandStatus.Completed)
             { DialogResult(dialog, update.Result); }
             ready.TryGetValue(update.Correlation.Command, out var input);

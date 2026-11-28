@@ -130,22 +130,51 @@ public sealed class ScenarioUnitActions(GameState world, RuleTables rules, UnitC
         for (int i = count - 1; i >= 0; --i)
         {
             ref var unit = ref world.Entities.Units.Storage[i];
-            if (!unit.Token.Occupied || entry.Values.MoveUnitType != i && entry.Values.MoveUnitType != -2
-                || unit.Owner.Value != owner || unchecked((sbyte)rules.Units[unit.Type.Value].Attack) > 98
-                || unit.Orders == UnitOrder.AiIdle || (sbyte)unit.Orders > 3 || unit.Orders == UnitOrder.Sleeping)
+            if (entry.Values.MoveUnitType != i && entry.Values.MoveUnitType != -2
+                || !CanOrder(world, rules, i, owner))
             { continue; }
             var point = unit.Position;
             if (!world.Map.Geometry.InBounds(point) || point.X < rectangle[0].X || point.X > rectangle[1].X
                 || point.X > rectangle[2].X || point.X < rectangle[3].X || point.Y < rectangle[0].Y || point.Y < rectangle[1].Y
                 || point.Y > rectangle[2].Y || point.Y > rectangle[3].Y)
             { continue; }
-            unit.Orders = UnitOrder.GoTo;
-            unit.AiTask = 55;
-            unit.Destination = new(unchecked((short)entry.Values.MoveTo.X), unchecked((short)entry.Values.MoveTo.Y));
+            AssignOrder(world, i, entry.Values.MoveTo);
             ++moved;
             if (moved >= entry.Values.MoveCount && entry.Values.MoveCount != -2)
             { break; }
         }
         return moved;
+    }
+
+    /// <summary>Native scenario command for one identified unit. Uses the S02 MoveUnit
+    /// eligibility and assignment; the caller owns token and expected-owner validation.
+    /// This assigns an AI order without executing movement or spending movement points.</summary>
+    public static bool Order(GameState world, RuleTables rules, UnitSlot slot, int owner, MapPoint destination)
+    {
+        MapKnowledge.RequireLocal(world);
+        if (owner is < 0 or >= EntityLimits.Civilizations || !world.Globals.CivsAlive.Contains(owner)
+            || world.Globals.HumanPlayers.Contains(owner) || !CanOrder(world, rules, slot.Value, owner))
+        { return false; }
+        AssignOrder(world, slot.Value, destination);
+        return true;
+    }
+
+    private static bool CanOrder(GameState world, RuleTables rules, int slot, int owner)
+    {
+        if (slot < 0 || slot >= world.Entities.Units.End)
+        { return false; }
+        ref readonly var unit = ref world.Entities.Units.Storage[slot];
+        return unit.Token.Occupied && unit.Owner.Value == owner
+            && unchecked((sbyte)rules.Units[unit.Type.Value].Attack) <= 98
+            && unit.Orders != UnitOrder.AiIdle && (sbyte)unit.Orders <= 3 && unit.Orders != UnitOrder.Sleeping
+            && world.Map.Geometry.InBounds(unit.Position);
+    }
+
+    private static void AssignOrder(GameState world, int slot, MapPoint destination)
+    {
+        ref var unit = ref world.Entities.Units.Storage[slot];
+        unit.Orders = UnitOrder.GoTo;
+        unit.AiTask = 55;
+        unit.Destination = new(unchecked((short)destination.X), unchecked((short)destination.Y));
     }
 }

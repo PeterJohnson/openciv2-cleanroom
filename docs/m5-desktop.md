@@ -14,7 +14,7 @@ an isolated passing test do not close an integrated gate.
 
 | Gate | Required desktop result | Current evidence / remaining work |
 | --- | --- | --- |
-| Scenario authority | Separately enabled host-issued scenario client, owned near-global observations, explicit mechanic operations, identity and grants; player scripts cannot acquire these capabilities | Host-issued client and shared Lua tasks now join the native owner with bounded hidden reads, S02 treasury effects and private prompts; explicit package activation, durable native authority and producer-free replay are implemented; additional mechanics, event hooks and hotseat remain |
+| Scenario authority | Separately enabled host-issued scenario client, owned near-global observations, explicit mechanic operations, identity and grants; player scripts cannot acquire these capabilities | Host-issued client and shared Lua tasks now join the native owner with bounded hidden reads, S02 treasury effects, tokenized AI unit orders and private prompts; explicit package activation, durable native authority and producer-free replay are implemented; additional mechanics, event hooks and hotseat remain |
 | Event composition | Classic and native event definitions feed the same S02 model; reactive and random-turn callers retain action order, wildcard state, reentry and late one-shot publication | Native setup, quiescent saves, turn-entry text and nested technology owner checkpoints bind definitions, runtime state and exact media sources; Library government choices now have desktop save/load/replay evidence; other nested mechanic checkpoints, graphical emissary/intelligence qualification, platform playback and reactive caller qualification remain |
 | Private choices and effects | A real authored scenario observes hidden state, performs effects and suspends for a private branch; remaining effects resume once | Actual Lua branches now exercise granted effects, private choices, accepted replies, timeouts and failure prefixes; native step branches and declared values now survive desktop save/resume/replay; event stages, nesting/cursors and hotseat remain |
 | Scenario setup/content | Complete S01 setup, authored resources and final-alternative briefing association, safe candidate failure and ordinary saved event-state restoration | Classic and hybrid native desktop launch, briefing and quiescent continuation are integrated. Declared step-task and turn-entry text continuation is integrated; nested technology engine continuation now has save/replay coverage, including desktop Library government choices. Graphical emissary/intelligence, standalone catalogs and full media remain |
@@ -1216,3 +1216,44 @@ above; no Lua interpreter or browser product change is included.
 This closes the graphical Library-government checkpoint slice. Emissary and
 intelligence GUI cases, other nested mechanic/parent checkpoints, further scenario
 effects, editors, standalone content and hotseat remain within the active M5 goal.
+
+## Scenario commands for AI unit orders
+
+`scenario.order-unit` adds an independently granted mechanic to the scenario
+client and declared script catalog. It identifies one unit by slot/token and
+expected owner, revalidating both at admission and execution. S02 MoveUnit's
+eligibility and order assignment are shared with the classic event path; native
+commands leave rectangle/quantity selection to their producer and never relocate
+units directly. Invalid destinations fail before mutation. Human/dead owners,
+sleeping/working/AI-idle units and off-map units receive no order.
+
+The existing native command component now validates this mutation's request,
+result and exact effect arguments. Full native owner tests save a queued order,
+execute it after restoration, retain completed results without reissuing effects,
+and replay the recorded command without a producer. Separate tests replace,
+delete or change the owner of a target after admission, cancel queued work and
+revoke its authority. Lua tests use hidden unit observations, issue the real
+command and preserve its completed effect after a producer error.
+
+This extends scenario mechanic authority. It does not complete event-stage hooks,
+hotseat, editors or the standalone native content gates. The new command's tests
+qualify assignment and continuation, not an end-to-end authored campaign's later
+AI path execution or original-game interchange.
+
+Validation for this boundary: Release builds for the root, shared automation and
+desktop automation solutions completed without warnings or errors; root/affected
+optional formatting and verification passed. Native tests passed 2,287 with the
+two existing native-audio/Windows-only skips. All 2,245 foundation groups passed,
+with 1,156 compiled inputs verified. All 51 shared Lua groups passed and matched
+on native and WASM, and the desktop worker resource/lifecycle checks passed.
+Receipts use `build/test-results/m5-unit-order-*`; the successful shared browser
+receipt is `m5-unit-order-lua-browser-final.json`. An earlier concurrent browser
+run hit its driver timeout; the final run completed alone without changing runtime
+settings or time limits.
+
+Those shared checks exposed a separate event text restoration defect following
+empty UTF-16 pool entries. The [event-state format record](content/native-event-state-format.md#text-construction-regression)
+documents the observed constructor loss and the span-constructor correction;
+no diagnostic round trips, altered media checks or runtime flags remain in the
+implementation. Shared WASM checks are maintenance evidence, not completion of
+the deferred browser product.

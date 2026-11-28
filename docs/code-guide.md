@@ -2389,3 +2389,14 @@ checkpoint and replay semantics. The Foundation and shared Lua scenario-variable
 cases cover real mechanics, queued writes, private decisions, step restoration
 and producer-free replay. This is an M5 integration boundary, not completion of
 scenario editor, nested event or hotseat work.
+
+### Scenario unit orders
+
+`Session/ScenarioUnitCommand` owns the independently granted `scenario.order-unit`
+command, with live token/expected-owner checks at admission and execution.
+`Core/ScenarioUnitActions.Order` shares the classic MoveUnit eligibility and
+assignment helpers. The classic event retains its rectangle/quantity/slot scan;
+the native command names one tokenized target. The command-state codec retains
+queued requests and validates the exact one-effect result without introducing a
+new continuation or wire tag. The scenario script catalog explicitly lists the
+new grant; ordinary player/developer clients cannot acquire it.

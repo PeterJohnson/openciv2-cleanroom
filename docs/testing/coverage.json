@@ -7886,27 +7886,32 @@
     {
       "id": "scenario-client",
       "status": "partial",
-      "contract": "M5 scenario authority architecture; S02 treasury action; authored private-dialog contract",
+      "contract": "M5 scenario authority architecture; S02 treasury action; authored private-dialog contract; S02 MoveUnit eligibility and native token/owner admission",
       "publicSurface": "IScenarioClient owned reads and explicit grants; SinglePlayerGame.BindScenario/Revoke; Session scenario command lane",
-      "review": "Real native owners, hidden observations without RNG draws, independent grants, no player impersonation or developer escalation, private recipient/frontend replies, timeout and accepted-reply revocation, seat reassignment, bounded results, and prevention of incomplete saves/autosaves. Lua dispatch and declared desktop activation are covered by their own families; event composition, durable authority and decisions, replay and hotseat remain open.",
+      "review": "Real native owners, hidden observations without RNG draws, independent grants, no player impersonation or developer escalation, private recipient/frontend replies, timeout and accepted-reply revocation, seat reassignment, bounded results, and prevention of incomplete saves/autosaves. Lua dispatch and declared desktop activation are covered by their own families; event composition, durable authority and decisions, replay and hotseat remain open. Native AI unit orders retain expected-owner/token checks, S02 eligibility, queued/settled full-owner checkpoints and producer-free replay; failure/cancellation cannot retarget reused slots.",
       "sources": [
         "src/OpenCiv2.Contracts/ScenarioClient.cs",
         "src/OpenCiv2.Core/ScenarioActions.cs",
+        "src/OpenCiv2.Core/ScenarioUnitActions.cs",
         "src/OpenCiv2.Session/CommandRuntime.cs",
         "src/OpenCiv2.Session/PlayerDialogOperation.cs",
         "src/OpenCiv2.Session/ScenarioClient.cs",
+        "src/OpenCiv2.Session/ScenarioUnitCommand.cs",
         "src/OpenCiv2.Session/SinglePlayerGame.NativeScenario.cs"
       ],
       "tests": [
         "tests/OpenCiv2.Base.Tests/BoundaryTests.cs",
-        "tests/OpenCiv2.FoundationCases/ScenarioClientCases.cs"
+        "tests/OpenCiv2.FoundationCases/ScenarioClientCases.cs",
+        "tests/OpenCiv2.FoundationCases/ScenarioUnitCommandCases.cs"
       ],
       "sharedGroups": [
         "S02.scenario-client-admission-budget",
         "S02.scenario-client-owner-persistence",
         "S02.scenario-client-privacy",
         "S02.scenario-client-reads",
-        "S02.scenario-client-revocation"
+        "S02.scenario-client-revocation",
+        "S02.scenario-unit-command-admission",
+        "S02.scenario-unit-command-owner"
       ]
     },
     {
@@ -7926,6 +7931,7 @@
       ],
       "tests": [
         "tests/OpenCiv2.AutomationCases/ScenarioCases.cs",
+        "tests/OpenCiv2.AutomationCases/ScenarioUnitCommandCases.cs",
         "tests/desktop_automation_worker.py"
       ],
       "sharedGroups": []

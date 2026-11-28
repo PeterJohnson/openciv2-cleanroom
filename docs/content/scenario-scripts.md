@@ -23,7 +23,7 @@ objects with these required fields:
 | `api` | Integer 1 for the implemented scenario Lua profile. |
 | `source` | `{path,sha256}` for the exact source bytes. |
 | `read` | Unique names from `units`, `cities`, `civilizations`, `map`, `variables`; an empty array grants no world reads. |
-| `operations` | Unique names from `scenario.change-money`, `scenario.dialog`, `scenario.set-integer`, `scenario.set-boolean`, `scenario.set-text`; an empty array grants no commands. |
+| `operations` | Unique names from `scenario.change-money`, `scenario.dialog`, `scenario.order-unit`, `scenario.set-integer`, `scenario.set-boolean`, `scenario.set-text`; an empty array grants no commands. |
 | `recipients` | Unique civilization-slot integers 1–7 that may receive this task's private dialogs. |
 
 Two optional fields select checkpointable execution. `execution` is `coroutine`
@@ -115,3 +115,31 @@ native content, hotseat and editor integration.
 The variable read/write operations use [declared native scenario values](scenario-variables.md).
 Their schemas belong to the selected gameplay behavior resource; tasks cannot add
 or change declarations. Read and write grants remain independent.
+
+## Native unit orders
+
+`scenario.order-unit unit=SLOT:TOKEN civilization=OWNER x=X y=Y` is an independently
+granted API 1 operation. The script obtains an owned target through its separately
+granted `units` page. Admission and execution both require that exact live token
+and expected owner, and a destination within the map and signed 16-bit coordinates.
+Deleted/reused targets fail with `stale_unit`; changed ownership fails with
+`unit_owner_changed`; malformed destinations fail with `invalid_destination`.
+A request does not grant observations, player authority or dialog recipients.
+
+The operation uses S02 §9 MoveUnit's per-unit eligibility and assignment: the
+owner must be alive and outside the active human set, the unit must have an
+in-bounds position, signed attack at most 98, and an eligible current order
+(neither AIIdle nor Sleep, signed order at most 3). An ineligible live unit
+completes with `result=0` and no effect. Otherwise it assigns GoTo, AI task 55 and
+the destination, completes with `result=1`, and publishes one effect bearing the
+command's arguments. Movement and its costs remain with the ordinary U04/AI turn
+callers. No immediate relocation, path search, random draw or action-point cost
+occurs. This native command selects one tokenized unit; classic event rectangle,
+slot-selector and quantity semantics remain unchanged.
+
+Queued orders and terminal results use the existing command-state encoding in
+full native owner checkpoints. Restore revalidates the target when executing a
+queued order; it does not reissue a completed order. Cancellation or lease
+revocation before execution leaves the unit unchanged. Failure of the producing
+Lua task after completion retains the order. Replay executes the recorded command
+once without running the producer Lua source.

@@ -16,7 +16,7 @@ internal sealed class ScenarioLease(ScenarioIdentity identity, ScenarioGrant gra
 
 public sealed partial class SessionRuntime
 {
-    public const string ScenarioMoney = "scenario.change-money", ScenarioDialog = "scenario.dialog",
+    public const string ScenarioMoney = "scenario.change-money", ScenarioDialog = "scenario.dialog", ScenarioOrderUnit = "scenario.order-unit",
         ScenarioSetInteger = "scenario.set-integer", ScenarioSetBoolean = "scenario.set-boolean", ScenarioSetText = "scenario.set-text";
     private static bool ScenarioVariableCommand(string name) => name is ScenarioSetInteger or ScenarioSetBoolean or ScenarioSetText;
     private static ScenarioValue VariableValue(CommandValue value) => value switch
@@ -24,6 +24,9 @@ public sealed partial class SessionRuntime
     private static CommandValue VariableValue(ScenarioValue value) => value.Integer is { } n ? new CommandValue.Integer(n)
         : value.Boolean is { } b ? new CommandValue.Boolean(b) : new CommandValue.Text(value.Text!);
     internal static readonly OwnedList<CommandDescriptor> ScenarioDescriptors = new([
+        new(1, ScenarioOrderUnit, "Assign an S02 go-to order to an identified AI unit.", AccessClass.Player,
+            new([new("unit", ValueKind.Unit), new("civilization", ValueKind.Civilization), new("x", ValueKind.Integer), new("y", ValueKind.Integer)]),
+            new([new("result")])),
         new(1, ScenarioSetInteger, "Set a declared scenario integer.", AccessClass.Player,
             new([new("name", ValueKind.Text), new("value", ValueKind.Integer)]), new([new("changed", ValueKind.Boolean)])),
         new(1, ScenarioSetBoolean, "Set a declared scenario Boolean.", AccessClass.Player,
@@ -183,6 +186,8 @@ public sealed partial class SessionRuntime
             { return EmptyUpdate(id, code: "decision_or_command_pending"); }
             if (state.Commands.Values.Count(r => ReferenceEquals(r.Scenario, lease)) >= 64)
             { return EmptyUpdate(id, code: "scenario_command_budget"); }
+            if (request.Name == ScenarioOrderUnit && ScenarioOrderError(state.World, request) is { } orderError)
+            { return EmptyUpdate(id, code: orderError); }
             if (ScenarioVariableCommand(request.Name))
             {
                 string name = ((CommandValue.Text)CommandDescriptor.Value(request.Arguments, "name")).Value;
@@ -263,6 +268,8 @@ public sealed partial class SessionRuntime
             {
                 if (!lease.Active)
                 { return new(CommandStatus.Cancelled, Code: "scenario_binding_revoked"); }
+                if (request.Name == ScenarioOrderUnit)
+                { return OrderScenarioUnit(context, request); }
                 if (ScenarioVariableCommand(request.Name))
                 {
                     string name = ((CommandValue.Text)CommandDescriptor.Value(request.Arguments, "name")).Value;

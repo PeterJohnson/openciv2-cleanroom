@@ -60,6 +60,10 @@ public static partial class FoundationSuite
         var steps = new PackInput(); var step = ScenarioTaskInput(steps); step["execution"] = "steps"; step["stateVersion"] = 7;
         DeclareScenarioTask(steps, step); var declared = ContentArchive.Capture(steps.Mount()).Load().Scenarios.Single().Scripts.Single();
         Equal(ScenarioScriptExecution.Steps, declared.Execution); Equal(7U, declared.StateVersion);
+        var orders = new PackInput(); var order = ScenarioTaskInput(orders);
+        order["operations"] = new JsonArray(SessionRuntime.ScenarioOrderUnit);
+        DeclareScenarioTask(orders, order);
+        Sequence(new[] { SessionRuntime.ScenarioOrderUnit }, ContentArchive.Capture(orders.Mount()).Load().Scenarios.Single().Scripts.Single().Operations);
         Equal(2, archive.Packs.Count); Equal(true, archive.Packs[0].Files.Any(f => f.Path == "tasks/main.lua"));
     }
     private static void ScenarioScriptPackageAdmission()

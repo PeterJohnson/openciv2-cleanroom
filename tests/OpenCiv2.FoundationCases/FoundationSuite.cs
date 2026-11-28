@@ -1786,6 +1786,8 @@ public static partial class FoundationSuite
             ("S02.scenario-client-revocation", ScenarioClientRevocationAndRecipients),
             ("S02.scenario-client-owner-persistence", ScenarioClientOwnerPersistenceBoundary),
             ("S02.scenario-client-admission-budget", ScenarioClientAdmissionAndBudget),
+            ("S02.scenario-unit-command-owner", ScenarioUnitCommandOwner),
+            ("S02.scenario-unit-command-admission", ScenarioUnitCommandAdmission),
             ("S02.scenario-command-state-decisions", ScenarioCommandStateDecisions),
             ("S02.scenario-command-state-revocation", ScenarioCommandStateRevocation),
             ("S02.scenario-command-state-admission", ScenarioCommandStateAdmission),

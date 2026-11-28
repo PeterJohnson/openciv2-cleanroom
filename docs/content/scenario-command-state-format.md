@@ -7,14 +7,15 @@ data. `RestoreScenarioCommands` still requires a separately staged matching
 session and independent host approval of every saved scenario identity and grant.
 A checksum establishes integrity, not authority or source authenticity.
 
-The current profile admits `scenario.change-money` and `scenario.dialog`, with
+The current profile admits `scenario.change-money`, `scenario.order-unit`, the
+three declared-value setters, and `scenario.dialog`, with
 one nonterminal scenario command globally. It preserves active leases and revoked
 leases still referenced by retained commands, including queued accepted replies.
 Presence of this component retains the session's authority-used latch, even when
 all bindings and commands have subsequently been retired.
 It does not encode a coroutine, callback, engine object or arbitrary continuation.
-The enclosing complete-owner file and desktop task integration remain M5 work;
-this component does not enable scripted saves by itself.
+The enclosing native owner and desktop task images compose this component with
+the world and producer checkpoints; this component alone is not a full save.
 
 ## Encoding
 
@@ -110,3 +111,10 @@ again. Clock reads and parsing do not execute the scenario or consume gameplay R
 This format is an implementation contract derived from the repository's scenario
 client and explicit continuation design, not an original-game file format or
 independent original-game behavior capture.
+
+For `scenario.order-unit`, queued requests retain the unit slot/token, expected
+civilization and integer destination. A completed result is 0 or 1 and equals the
+number of committed effects. Its one possible effect has the command name and
+exact request arguments. It cannot retain an interaction or a started dialog.
+World-dependent target checks occur at execution, including after restoration;
+the inert codec does not assume that a queued target still exists.

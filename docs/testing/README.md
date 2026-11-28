@@ -2451,3 +2451,12 @@ replay outputs. Lua assertions verify restored pages, while the frontend
 observation must not expose variable names/values. Retained checkpoint files
 support subsequent independent inspection. The original empty-schema fixture
 remains available by omitting `--scenario-values`.
+
+`S02.scenario-unit-command-owner` and `S02.scenario-unit-command-admission`
+exercise the granted native AI-order command through full scenario owners:
+queued/terminal owner images, producer-free replay, exact target identity and
+owner revalidation, cancellation/revocation, S02 eligibility and unchanged
+movement/RNG. The shared Lua `scenario-unit-order` case verifies hidden unit
+observations and retained effects after producer failure on native and WASM.
+These cases exercise order assignment; ordinary turn movement remains covered by
+its existing U04/AI callers and is not redefined by the command.
