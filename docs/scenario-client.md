@@ -3,7 +3,8 @@
 Status: initial desktop M5 host capability. This document describes the implemented
 profile. Shared [Lua task dispatch](automation.md#scenario-profile-api-1) now
 uses this client; declared desktop package activation is implemented. Durable
-choices/grants, replay and hotseat are still open. Gameplay uses S02's existing actions. The capability, page and operation
+choices/grants and native replay are implemented for the checkpoint profiles
+below; hotseat remains open. Gameplay uses S02's existing actions. The capability, page and operation
 names are engine API design, not classic file or wire requirements.
 
 ## Activation and lifetime
@@ -26,13 +27,13 @@ bindings receive no scenario capability.
 
 Calls run on the existing serialized Session lane. World-lifetime pins held by
 the round scheduler do not prevent commands; executing steps and pending commands
-do. Issuance rejects active replay recording. Owner revocation, session teardown
+do. Issuance is captured by active native replay recording. Owner revocation, session teardown
 and world replacement invalidate clients. Seat changes do not transfer a recipient
 grant to the incoming civilization; they cancel unanswered prompts to that seat.
 
 ## Owned observations
 
-`Units`, `Cities`, `Civilizations` and `Map` require their respective read flags.
+`Units`, `Cities`, `Civilizations`, `Map` and `Variables` require their respective read flags.
 They include hidden world information, rather than a player's visibility-filtered
 projection. Each returns owned values with identity/revision and stable occupied
 entity tokens where applicable. Queries do not alter knowledge, caches or RNG.
@@ -56,7 +57,7 @@ civilization is inferred from the displayed seat.
 | `scenario.dialog` | `recipient` (canonical decimal participant ID string), `spec` (PlayerDialog JSON) | Rechecks the exact recipient grant before publishing a private prompt. Uses existing authored-dialog limits, choices, optional text input and timeout/default semantics. |
 
 The issuer polls its own `Result`; other scenario leases cannot read it. Player
-clients cannot submit either operation. The recipient's frontend receives only
+clients cannot submit these operations. The recipient's frontend receives only
 the private prompt and its withdrawal, without scenario effects or terminal result.
 Other player bindings cannot see or answer it. Automation bindings cannot answer
 an authored scenario prompt. The scenario client itself has no reply API.
@@ -75,12 +76,13 @@ retired. No unbounded scenario update queue is added.
 
 ## Persistence boundary
 
-The current native capsule does not encode scenario task/grant/choice history.
+The older quiescent native capsule does not encode scenario task/grant/choice history.
 After activation, full continuation saves reject and native autosaves skip before
 directory changes, backup removal/rotation or writes. Revocation does not clear
 that historical guard. Native owners without activation retain their existing
 quiescent capsule behavior. The old local checkpoint profile also rejects capture
-after authority activation. Native replay remains unavailable.
+after authority activation. Complete OC2OWN/OC2TASK/OC2DSK checkpoints and native
+replay separately retain this state; see [the native replay contract](replay-format.md#native-scenario-engine-replay-oc2nrp01).
 
 The trusted Session host now has an owned `ScenarioCommandState` component.
 It captures scenario leases (including inactive owners of retained work), exact
@@ -98,12 +100,11 @@ This snapshot does not contain the world, RNG, round state, player delivery queu
 content or script task metadata. Its bounded [OC2CMD01 encoding](content/scenario-command-state-format.md)
 validates references, lifecycle, queued inputs and dialog semantics before
 returning inert data. It must be joined to the other inputs in a separately staged
-complete owner before desktop save/resume can use it. It does not relax the
-existing save guards.
+complete owner for desktop save/resume. The complete owner/task codecs perform this join;
+the component alone does not relax the older save guards.
 
 An explicit classic export is a recovery operation subject to classic data
-representability; it is not a resumed scenario task. Durable data, accepted-command
-reconciliation, semantic event subscriptions, more owning
+representability; it is not a resumed scenario task. Semantic event subscriptions, more owning
 mechanics and hotseat authority are subsequent M5 work.
 
 `S02.scenario-client-*` tests exercise this boundary through real native owners.
@@ -131,3 +132,12 @@ The lease's `SubmissionCursor` exposes only its latest submission correlation,
 including rejected attempts. Explicit [step tasks](content/scenario-step-checkpoint-format.md)
 use it to reject stale metadata and competing submissions before further effects.
 It neither grants a command nor reveals another lease's results.
+
+## Declared variable operations
+
+[Scenario values](content/scenario-variables.md) add `Variables` owned pages and
+`scenario.set-integer`, `scenario.set-boolean`, `scenario.set-text` commands. Each
+requires its own grant. They accept a declared `name` and a correctly typed
+`value`, return `changed`, and retain committed writes across native checkpoints
+and replay. Pure behavior conditions/hooks consume these values through the
+existing evaluator. No client can replace the schema or acquire mutable state.

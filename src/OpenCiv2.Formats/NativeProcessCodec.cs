@@ -25,7 +25,8 @@ public static partial class NativeProcessCodec
     {
         ArgumentNullException.ThrowIfNull(process);
         var output = new ByteWriter();
-        output.Append(Magic);
+        var scenario = process.Rules.Definitions.Behaviors?.Scenario;
+        output.Append(scenario is null ? Magic : "OC2PRC02"u8);
         Binding(output, HookFingerprint(process.Rules.Definitions.Hooks));
         Binding(output, CalculationFingerprint(process.Rules.Definitions.Calculations));
         output.U32(process.Tokens.NextUnit);
@@ -76,6 +77,12 @@ public static partial class NativeProcessCodec
         foreach (var value in tables.DiplomaticAttitudes)
         { Write(output, value); }
         WriteBehaviors(output, tables.Behaviors);
+        if (scenario is not null)
+        {
+            byte[] declaration = NativeScenarioVariableCodec.Encode(new(scenario, 0, new(scenario.Definitions.Select(d => d.Initial))));
+            output.I32(declaration.Length);
+            output.Append(declaration);
+        }
         Budget(output, 32);
         output.Append(SHA256.HashData(output.ToArray()));
         return output.ToArray();
@@ -86,7 +93,8 @@ public static partial class NativeProcessCodec
     {
         if (bind is not null && (hooks is not null || calculations is not null))
         { throw new ArgumentException("Supply either existing bindings or a binding factory"); }
-        if (bytes.Length is < 42 or > MaximumBytes || !bytes.StartsWith(Magic))
+        bool extended = bytes.StartsWith("OC2PRC02"u8);
+        if (bytes.Length is < 42 or > MaximumBytes || !(bytes.StartsWith(Magic) || extended))
         { throw new InvalidDataException("Unsupported native process component"); }
         if (!SHA256.HashData(bytes[..^32]).AsSpan().SequenceEqual(bytes[^32..]))
         { throw new InvalidDataException("Native process integrity failure"); }
@@ -146,7 +154,17 @@ public static partial class NativeProcessCodec
             { tables.Difficulties[i] = ReadRuleName(ref input); }
             for (int i = 0; i < 9; ++i)
             { tables.DiplomaticAttitudes[i] = ReadRuleName(ref input); }
-            tables.Behaviors = ReadBehaviors(ref input);
+            tables.Behaviors = ReadBehaviors(ref input, extended);
+            if (extended)
+            {
+                int length = input.I32();
+                if (length is < 1 or > NativeScenarioVariableCodec.MaximumBytes)
+                { throw new InvalidDataException("Invalid scenario declaration length"); }
+                var declaration = NativeScenarioVariableCodec.Decode(input.Take(length));
+                if (declaration.Revision != 0 || !declaration.Values.SequenceEqual(declaration.Schema.Definitions.Select(d => d.Initial)) || tables.Behaviors is null)
+                { throw new InvalidDataException("Native process declarations contain mutable scenario values"); }
+                tables.Behaviors = tables.Behaviors with { Scenario = declaration.Schema };
+            }
             if (!input.Remaining.IsEmpty)
             { throw new InvalidDataException("Trailing native process bytes"); }
             if (bind is not null)

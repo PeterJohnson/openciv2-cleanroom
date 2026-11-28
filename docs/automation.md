@@ -455,3 +455,9 @@ cannot checkpoint. The optional desktop host saves all-step sets with retained
 view inputs, independent resume approval and atomic candidate/file replacement;
 see the [desktop image contract](content/desktop-scenario-checkpoint-format.md).
 Scripted autosaves remain suppressed.
+
+The scenario profiles also expose `scenario.variables_page(offset, limit, revision)`
+under the `variables` read grant, returning owned `{id,value}` rows. Declared
+integer/Boolean/text values change only through their explicitly granted set
+commands; [the variable contract](content/scenario-variables.md) defines persistence
+and pure rule access. The player profile does not expose this page or its writes.

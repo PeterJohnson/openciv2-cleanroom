@@ -102,6 +102,7 @@ if profile == 'Scenario' or profile == 'ScenarioSteps' then
     function scenario.units_page(offset, limit, revision) return call('scenario_units_page', page(offset, limit, revision)) end
     function scenario.cities_page(offset, limit, revision) return call('scenario_cities_page', page(offset, limit, revision)) end
     function scenario.civilizations_page(offset, limit, revision) return call('scenario_civilizations_page', page(offset, limit, revision)) end
+    function scenario.variables_page(offset, limit, revision) return call('scenario_variables_page', page(offset, limit, revision)) end
     function scenario.map_page(offset, limit, revision) return call('scenario_map_page', page(offset, limit, revision)) end
     function ui.message(recipient, spec) return dialog('message', spec, recipient) end
     function ui.choose(recipient, spec) return dialog('choose', spec, recipient) end

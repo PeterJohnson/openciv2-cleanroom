@@ -118,6 +118,9 @@
                         }
                       },
                       "additionalProperties": false
+                    },
+                    {
+                      "$ref": "rule-behaviors-v2.schema.json#/$defs/scenarioFact"
                     }
                   ]
                 }

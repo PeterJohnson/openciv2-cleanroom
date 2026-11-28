@@ -14,7 +14,7 @@ public static partial class FoundationSuite
         ["id"] = "task.main",
         ["api"] = 1,
         ["source"] = input.Source("tasks/main.lua", script),
-        ["read"] = new JsonArray("units", "cities", "civilizations", "map"),
+        ["read"] = new JsonArray("units", "cities", "civilizations", "map", "variables"),
         ["operations"] = new JsonArray("scenario.change-money", "scenario.dialog"),
         ["recipients"] = new JsonArray(1, 2, 3, 4, 5, 6, 7)
     };
@@ -25,7 +25,7 @@ public static partial class FoundationSuite
         input.Manifest["scenarios"]![0]!["scripts"] = input.Source("tasks/catalog.json", new JsonObject
         { ["format"] = "openciv2-scenario-scripts/1", ["tasks"] = new JsonArray(task) }.ToJsonString());
     }
-    public static void WithDeclaredScenarioOwner(string source, Action<SinglePlayerGame, SessionRuntime> run, bool enabled = true, uint? stateVersion = null, int taskCount = 1)
+    public static void WithDeclaredScenarioOwner(string source, Action<SinglePlayerGame, SessionRuntime> run, bool enabled = true, uint? stateVersion = null, int taskCount = 1, bool scenarioVariables = false)
     {
         using var fixture = new LoadedOwnerFixture();
         var selection = NativeOwnerSelection(fixture, [], configure: pack =>
@@ -34,12 +34,13 @@ public static partial class FoundationSuite
             for (int i = 0; i < taskCount; ++i)
             {
                 var task = ScenarioTaskInput(pack, source); task["id"] = i == 0 ? "task.main" : "task.extra" + i;
+                if (scenarioVariables) { task["operations"] = new JsonArray(SessionRuntime.ScenarioSetBoolean, SessionRuntime.ScenarioSetInteger, SessionRuntime.ScenarioSetText, SessionRuntime.ScenarioDialog); }
                 if (stateVersion is { } version) { task["execution"] = "steps"; task["stateVersion"] = version; }
                 tasks.Add((JsonNode)task);
             }
             pack.Manifest["scenarios"]![0]!["scripts"] = pack.Source("tasks/catalog.json", new JsonObject
             { ["format"] = "openciv2-scenario-scripts/1", ["tasks"] = tasks }.ToJsonString());
-        })
+        }, selectedBundle: scenarioVariables ? ScenarioVariableBundle() : null)
             with
         { EnableScripts = enabled };
         using var game = StartNativeOwner(fixture, selection);

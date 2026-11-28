@@ -40,6 +40,29 @@ class RuleBehaviorDataTests(unittest.TestCase):
         document['format'] = 'openciv2-gameplay/1'
         self.assertTrue(self.schemas.errors(document))
 
+    def test_scenario_declarations_and_typed_facts(self):
+        document = copy.deepcopy(self.document)
+        document.update(format='openciv2-rule-behaviors/2', scenario={
+            'version': 3, 'variables': [{'id': 'campaign.open', 'initial': False}]})
+        document['requirements']['terrain.fortress.technology'] = {
+            'all': [{'scenarioEquals': {'id': 'campaign.open', 'value': True}},
+                    {'not': {'scenarioAtLeast': {'id': 'campaign.phase', 'value': 2}}}]}
+        self.assertEqual([], self.schemas.errors(document))  # References bind in the runtime.
+        for invalid in [None, {}, [], 1.5, 2147483648, 'x' * 257]:
+            changed = copy.deepcopy(document)
+            changed['scenario']['variables'][0]['initial'] = invalid
+            self.assertTrue(self.schemas.errors(changed), repr(invalid))
+        for invalid in ['Uppercase', 'with space', 'a' * 129, 'name\n']:
+            changed = copy.deepcopy(document)
+            changed['scenario']['variables'][0]['id'] = invalid
+            self.assertTrue(self.schemas.errors(changed), repr(invalid))
+        changed = copy.deepcopy(document)
+        changed['format'] = 'openciv2-rule-behaviors/1'
+        self.assertTrue(self.schemas.errors(changed))
+        changed = copy.deepcopy(document)
+        changed['requirements']['terrain.fortress.technology'] = {'scenarioAtLeast': {'id': 'campaign.open', 'value': True}}
+        self.assertTrue(self.schemas.errors(changed))
+
     def test_explicit_hook_descriptor(self):
         document = read_json(ROOT / 'data/gameplay/classic-mge-5.4.0f/gameplay.json')
         document.update(format='openciv2-gameplay/2', mode='custom',

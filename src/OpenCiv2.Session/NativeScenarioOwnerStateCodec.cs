@@ -128,7 +128,7 @@ public static partial class NativeScenarioOwnerStateCodec
             // Full world schema and executable binding checks run when staging the candidate.
             // The inert envelope still validates component integrity and independently readable inputs.
             byte[] worldBytes = world.ToArray();
-            Require(worldBytes.Length >= 64 && worldBytes.AsSpan().StartsWith("OC2WLD01"u8)
+            Require(worldBytes.Length >= 64 && (worldBytes.AsSpan().StartsWith("OC2WLD01"u8) || worldBytes.AsSpan().StartsWith("OC2WLD02"u8))
                 && SHA256.HashData(worldBytes.AsSpan(0, worldBytes.Length - 32)).AsSpan().SequenceEqual(worldBytes.AsSpan(worldBytes.Length - 32)), "world component integrity failure");
             _ = ContentArchiveCodec.Decode(content.ToArray());
             _ = RandomCheckpointCodec.Decode(gameplay.ToArray(), replayLimit);

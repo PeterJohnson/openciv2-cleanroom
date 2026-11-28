@@ -1,0 +1,330 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openciv2.invalid/schemas/content/v1/rule-behaviors-v2.schema.json",
+  "title": "Finite native scenario rule behaviors",
+  "type": "object",
+  "properties": {
+    "format": {
+      "const": "openciv2-rule-behaviors/2"
+    },
+    "requirements": {
+      "type": "object",
+      "properties": {
+        "terrain.fortress.technology": {
+          "$ref": "#/$defs/condition"
+        },
+        "terrain.airbase.technology": {
+          "$ref": "#/$defs/condition"
+        },
+        "terrain.bridge.technology": {
+          "$ref": "#/$defs/condition"
+        },
+        "terrain.railroad.technology": {
+          "$ref": "#/$defs/condition"
+        },
+        "terrain.farmland.technology": {
+          "$ref": "#/$defs/condition"
+        },
+        "terrain.worker.role": {
+          "$ref": "#/$defs/condition"
+        },
+        "terrain.transform.type": {
+          "$ref": "#/$defs/condition"
+        },
+        "building.cathedral.technology": {
+          "$ref": "#/$defs/condition"
+        }
+      },
+      "required": [
+        "terrain.fortress.technology",
+        "terrain.airbase.technology",
+        "terrain.bridge.technology",
+        "terrain.railroad.technology",
+        "terrain.farmland.technology",
+        "terrain.worker.role",
+        "terrain.transform.type",
+        "building.cathedral.technology"
+      ],
+      "additionalProperties": false
+    },
+    "buildings": {
+      "type": "array",
+      "minItems": 38,
+      "maxItems": 38,
+      "items": {
+        "type": "object",
+        "properties": {
+          "building": {
+            "$ref": "common.schema.json#/$defs/id"
+          },
+          "location": {
+            "$ref": "#/$defs/condition"
+          },
+          "dependencies": {
+            "$ref": "#/$defs/condition"
+          },
+          "plant": {
+            "$ref": "#/$defs/condition"
+          }
+        },
+        "required": [
+          "building",
+          "location",
+          "dependencies",
+          "plant"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "modifiers": {
+      "type": "object",
+      "properties": {
+        "building.colosseum.technology-content": {
+          "$ref": "#/$defs/operand"
+        },
+        "building.temple.mysticism-content": {
+          "$ref": "#/$defs/operand"
+        },
+        "building.temple.burial-content": {
+          "$ref": "#/$defs/operand"
+        },
+        "building.cathedral.communism-content": {
+          "$ref": "#/$defs/operand"
+        },
+        "building.cathedral.theology-content": {
+          "$ref": "#/$defs/operand"
+        },
+        "building.barracks.gunpowder-upkeep": {
+          "$ref": "#/$defs/operand"
+        },
+        "unit.naval.nuclear-movement": {
+          "$ref": "#/$defs/operand"
+        },
+        "building.temple.oracle-factor": {
+          "$ref": "#/$defs/operand"
+        },
+        "building.barracks.mobile-warfare-upkeep": {
+          "$ref": "#/$defs/operand"
+        }
+      },
+      "required": [
+        "building.colosseum.technology-content",
+        "building.temple.mysticism-content",
+        "building.temple.burial-content",
+        "building.cathedral.communism-content",
+        "building.cathedral.theology-content",
+        "building.barracks.gunpowder-upkeep",
+        "unit.naval.nuclear-movement",
+        "building.temple.oracle-factor",
+        "building.barracks.mobile-warfare-upkeep"
+      ],
+      "additionalProperties": false
+    },
+    "scenario": {
+      "type": "object",
+      "properties": {
+        "version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "variables": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 128,
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/id"
+              },
+              "initial": {
+                "$ref": "#/$defs/scalar"
+              }
+            },
+            "required": [
+              "id",
+              "initial"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "version",
+        "variables"
+      ],
+      "additionalProperties": false
+    },
+    "extensions": {
+      "$ref": "common.schema.json#/$defs/extensions"
+    }
+  },
+  "required": [
+    "format",
+    "requirements",
+    "buildings",
+    "modifiers",
+    "scenario"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "id": {
+      "type": "string",
+      "maxLength": 128,
+      "pattern": "^[a-z][a-z0-9._-]*(?![\\s\\S])"
+    },
+    "scalar": {
+      "oneOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "integer",
+          "minimum": -2147483648,
+          "maximum": 2147483647
+        },
+        {
+          "type": "string",
+          "maxLength": 256
+        }
+      ]
+    },
+    "scenarioFact": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "scenarioEquals": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "$ref": "#/$defs/id"
+                },
+                "value": {
+                  "$ref": "#/$defs/scalar"
+                }
+              },
+              "required": [
+                "id",
+                "value"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "scenarioEquals"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "scenarioAtLeast": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "$ref": "#/$defs/id"
+                },
+                "value": {
+                  "type": "integer",
+                  "minimum": -2147483648,
+                  "maximum": 2147483647
+                }
+              },
+              "required": [
+                "id",
+                "value"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "scenarioAtLeast"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "condition": {
+      "anyOf": [
+        {
+          "$ref": "rule-behaviors.schema.json#/$defs/condition"
+        },
+        {
+          "$ref": "#/$defs/scenarioFact"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "all": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 32,
+              "items": {
+                "$ref": "#/$defs/condition"
+              }
+            }
+          },
+          "required": [
+            "all"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "any": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 32,
+              "items": {
+                "$ref": "#/$defs/condition"
+              }
+            }
+          },
+          "required": [
+            "any"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "not": {
+              "$ref": "#/$defs/condition"
+            }
+          },
+          "required": [
+            "not"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "operand": {
+      "type": "object",
+      "properties": {
+        "when": {
+          "$ref": "#/$defs/condition"
+        },
+        "then": {
+          "type": "integer",
+          "minimum": -2147483648,
+          "maximum": 2147483647
+        },
+        "otherwise": {
+          "type": "integer",
+          "minimum": -2147483648,
+          "maximum": 2147483647
+        }
+      },
+      "required": [
+        "when",
+        "then",
+        "otherwise"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

@@ -1,4 +1,4 @@
-# Native process component v1
+# Native process component
 
 `OC2PRC01` restores process-owned F02/F03 values into a fresh `ProcessContext`.
 It does not install an owner, execute setup, adapt multiplayer mode, renew entity
@@ -358,3 +358,10 @@ unit values remain independent, avoiding duplicate rule transformations. Process
 and preference object identities are new; identity counter values are retained.
 This format is a native continuation design, not an original-game file format or
 independent compatibility observation.
+
+## Declared scenario schemas (version 2)
+
+[OC2PRC02](scenario-variables.md#oc2var01-component) appends immutable declarations
+and encodes the compared scalars of scenario condition nodes. Binding factories
+receive the restored schema before hooks/calculations are bound. Processes without
+declarations continue to use unchanged OC2PRC01 encoding.

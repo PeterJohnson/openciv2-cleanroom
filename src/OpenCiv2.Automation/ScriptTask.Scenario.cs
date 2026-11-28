@@ -68,6 +68,8 @@ public sealed partial class ScriptTask
                 ("slot", w.Integer(civ.Slot.Value)), ("alive", w.Boolean(civ.Alive)), ("human", w.Boolean(civ.Human)),
                 ("gold", w.Integer(civ.Gold)), ("government", w.Integer(civ.Government)), ("researching", w.Integer(civ.Researching)),
                 ("research_progress", w.Integer(civ.ResearchProgress)), ("advances", w.Array(civ.Advances.Select(w.Integer))))),
+            "scenario_variables_page" => ScenarioPageValue(w, source.Variables(page.Offset, page.Limit, page.Revision), variable => w.Object(
+                ("id", w.Text(variable.Id)), ("value", WriteValue(w, variable.Value)))),
             "scenario_map_page" => Map(source.Map(page.Offset, page.Limit, page.Revision)),
             _ => throw new ArgumentException("unknown_host_operation")
         };

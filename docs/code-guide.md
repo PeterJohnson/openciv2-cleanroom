@@ -2374,3 +2374,16 @@ launcher exposes `--human --record` and replays to an OC2WLD01 world image witho
 producer tasks. `ExecutionBoundary` runs before task attachment and around engine
 pumping; capture during a native journal remains non-mutating. Native continuation
 saves still record status and attempted output digests through the shared save path.
+
+### Declared scenario rule inputs
+
+`Core/State/ScenarioVariables` owns typed per-world values.
+`Formats/Content/RuleBehaviorContent` binds version 2 declarations and facts through
+the existing evaluator and hook/calculation inputs. `Session/ScenarioClient` owns
+the separately granted pages and set commands; `Formats/NativeScenarioVariableCodec`
+and native process/world version 2 retain declarations and current values. The
+[contract](content/scenario-variables.md) defines bounds, identity, revision,
+checkpoint and replay semantics. The Foundation and shared Lua scenario-variable
+cases cover real mechanics, queued writes, private decisions, step restoration
+and producer-free replay. This is an M5 integration boundary, not completion of
+scenario editor, nested event or hotseat work.

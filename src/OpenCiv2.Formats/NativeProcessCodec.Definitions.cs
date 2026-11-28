@@ -6,7 +6,7 @@ namespace OpenCiv2.Formats;
 
 public static partial class NativeProcessCodec
 {
-    /// <summary>Canonical OC2PRC01 carrier for original event-binding definitions. The rest of
+    /// <summary>Canonical native process carrier for original event-binding definitions. The rest of
     /// the process is default state, without executable bindings or live-game preferences.</summary>
     public static byte[] EncodeDefinitions(RuleDefinitions definitions)
     {

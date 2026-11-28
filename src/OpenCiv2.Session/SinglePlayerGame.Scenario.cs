@@ -39,7 +39,7 @@ public sealed partial class SinglePlayerGame
         ArgumentException.ThrowIfNullOrEmpty(call);
         var loading = services.Loading;
         ArgumentException.ThrowIfNullOrEmpty(loading.HomeDirectory);
-        SinglePlayerRules.Validate(loading.Bundle, loading.Values);
+        SinglePlayerRules.Validate(loading.Bundle, loading.Values, native is not null);
         if (loading.Bundle.CustomMode && native is null)
         { throw new NotSupportedException("Scenario rule bundles require the scenario continuation profile"); }
         var process = new ProcessContext

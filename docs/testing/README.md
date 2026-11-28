@@ -2407,3 +2407,13 @@ Checksum-valid malformed envelope/environment inputs must reject without output.
 continuation writes, exact replayed save bytes and unchanged final world/RNGs.
 These are authored desktop integration and regression checks, not original-game
 interchange evidence, task-stack reconstruction or complete M5 qualification.
+
+
+`S02.scenario-variable-*` covers versioned native declarations, bounded typed
+values, exact old/new process/world images, actual fortress/building/naval rule
+sites, pure hook inputs, queued writes, private choices and producer-free replay.
+The shared Lua `scenario-variables`, `scenario-variable-steps` and
+`scenario-variable-hooks` groups add real interpreter execution, failure after
+committed writes and OC2DSK step restoration before/after an accepted choice.
+These are authored regressions for the declared-value boundary, not original-game
+interchange, editor or hotseat qualification.

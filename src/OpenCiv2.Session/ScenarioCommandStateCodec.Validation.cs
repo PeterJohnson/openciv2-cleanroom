@@ -1,6 +1,7 @@
 using System.Globalization;
 using OpenCiv2.Base;
 using OpenCiv2.Contracts;
+using OpenCiv2.Core.State;
 
 namespace OpenCiv2.Session;
 
@@ -111,17 +112,29 @@ public static partial class ScenarioCommandStateCodec
             if (update.Status == CommandStatus.Completed)
             { Require(CommandDescriptor.ValidateValues(descriptor.Result, update.Result) is null, "invalid completed result"); }
             bool money = command.Request.Name == SessionRuntime.ScenarioMoney;
-            PlayerDialog? dialog = money ? null : Dialog(command.Request);
-            var recipient = money ? default : Recipient(command.Request);
-            var granted = money ? null : grant.Recipients.SingleOrDefault(r => r.Participant == recipient);
-            Require(money || granted is not null, "dialog recipient outside its grant");
-            Require(update.Committed.Count <= (money ? 1 : 0), "invalid committed effects");
+            bool variable = command.Request.Name is SessionRuntime.ScenarioSetInteger or SessionRuntime.ScenarioSetBoolean or SessionRuntime.ScenarioSetText;
+            bool mutation = money || variable;
+            PlayerDialog? dialog = mutation ? null : Dialog(command.Request);
+            var recipient = mutation ? default : Recipient(command.Request);
+            var granted = mutation ? null : grant.Recipients.SingleOrDefault(r => r.Participant == recipient);
+            Require(mutation || granted is not null, "dialog recipient outside its grant");
+            if (variable)
+            {
+                Require(ScenarioVariableSchema.ValidId(((CommandValue.Text)CommandDescriptor.Value(command.Request.Arguments, "name")).Value), "invalid scenario variable identity");
+                if (CommandDescriptor.Value(command.Request.Arguments, "value") is CommandValue.Text text)
+                { Require(text.Value.Length <= ScenarioValue.MaximumTextLength, "scenario text budget"); }
+            }
+            Require(update.Committed.Count <= (mutation ? 1 : 0), "invalid committed effects");
             foreach (var effect in update.Committed)
             {
                 ValuesValid(effect.Values);
-                Require(effect.Index == 1 && effect.Name == SessionRuntime.ScenarioMoney
-                    && effect.Values.Equals(new OwnedList<NamedValue>([new("result", new CommandValue.Integer(1))])), "invalid treasury effect");
+                Require(effect.Index == 1 && effect.Name == command.Request.Name
+                    && effect.Values.Equals(variable ? new OwnedList<NamedValue>([
+                        new("name", CommandDescriptor.Value(command.Request.Arguments, "name")), new("value", CommandDescriptor.Value(command.Request.Arguments, "value"))])
+                        : new OwnedList<NamedValue>([new("result", new CommandValue.Integer(1))])), "invalid scenario mutation effect");
             }
+            if (variable && update.Status == CommandStatus.Completed)
+            { Require(CommandDescriptor.Value(update.Result, "changed") == new CommandValue.Boolean(update.Committed.Count != 0), "inconsistent scenario variable result"); }
             if (money && update.Status == CommandStatus.Completed)
             { Require(CommandDescriptor.Value(update.Result, "result") == new CommandValue.Integer(update.Committed.Count), "inconsistent treasury result"); }
             if (dialog is not null && update.Status == CommandStatus.Completed)

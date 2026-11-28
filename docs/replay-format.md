@@ -558,7 +558,7 @@ owned content archive. The host has no CD provider or logical music library;
 replay preserves those policies and validates wave decoding without audio output.
 
 The envelope contains eight ASCII bytes `OC2DNR01`, i32 OC2NRP01 byte length and
-image, i32 OC2ENV01 byte length and image, the 32-byte SHA-256 of the final OC2WLD01
+image, i32 OC2ENV01 byte length and image, the 32-byte SHA-256 of the final native world
 world/process image, then SHA-256 of all preceding bytes. The complete limit is
 144 MiB. Component codecs retain their own limits. No trailing bytes are allowed.
 
@@ -586,8 +586,13 @@ path. Pure owner/task checkpoint capture remains available during recording and
 does not itself advance gameplay. Producer task interpreters never execute;
 archived pure rule calculations retain their normal verified compiler requirement.
 
-`--replay TRACE --output WORLD` returns OC2WLD01 for this profile. This is a world
+`--replay TRACE --output WORLD` returns OC2WLD01 (or OC2WLD02 with declared scenario values) for this profile. This is a world
 comparison artifact, not a task-resumable save. OC2MULT1 accepts both OC2CAPS1 and
 OC2DNR01 segments, checks every accepted owner, and emits the last owner's output.
 Capture bounds or storage/resource failure invalidate export while gameplay
 continues. A failed or cancelled candidate never enters the accepted sequence.
+
+Declared scenario variables participate in native replay audit and final world
+identity. Their set operations use ordinary scenario submission frames; no new
+producer callback is needed. [The variable contract](content/scenario-variables.md)
+defines the versioned world/process extension and unchanged empty-schema images.

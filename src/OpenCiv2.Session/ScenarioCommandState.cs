@@ -130,6 +130,13 @@ public sealed partial class SessionRuntime
             || state.NextInteraction > saved.NextInteraction || state.Revision > saved.Revision)
         { throw new ArgumentException("Scenario command state identity, authority, seats or counters do not match the candidate"); }
 
+        foreach (var command in saved.Commands.Where(c => ScenarioVariableCommand(c.Request.Name)))
+        {
+            string name = ((CommandValue.Text)CommandDescriptor.Value(command.Request.Arguments, "name")).Value;
+            int index = state.World.ScenarioVariables.Find(name);
+            if (index < 0 || !state.World.ScenarioVariables.Read(index).SameType(VariableValue(CommandDescriptor.Value(command.Request.Arguments, "value"))))
+            { throw new InvalidDataException("Saved scenario command no longer matches its variable declaration"); }
+        }
         state.Checkpointing = true;
         try
         { return RestoreScenarioCommandsCore(saved, clock); }

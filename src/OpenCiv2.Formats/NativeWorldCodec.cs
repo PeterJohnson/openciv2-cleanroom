@@ -15,7 +15,7 @@ public static class NativeWorldCodec
 {
     public const int MaximumBytes = 64 + NativeProcessCodec.MaximumBytes + NativeWorldRecordCodec.MaximumBytes
         + NativeEntityCodec.MaximumBytes + NativeMapCodec.MaximumBytes + NativeWorkspaceCodec.MaximumBytes
-        + NativeEventStateCodec.MaximumBytes;
+        + NativeEventStateCodec.MaximumBytes + 4 + NativeScenarioVariableCodec.MaximumBytes;
     private static ReadOnlySpan<byte> Magic => "OC2WLD01"u8;
 
     public static byte[] Encode(GameState world, ProcessContext process)
@@ -23,7 +23,10 @@ public static class NativeWorldCodec
         ArgumentNullException.ThrowIfNull(world);
         ArgumentNullException.ThrowIfNull(process);
         var output = new ByteWriter();
-        output.Append(Magic);
+        var variables = world.ScenarioVariables.Capture();
+        if (variables?.Schema != process.Rules.Definitions.Behaviors?.Scenario)
+        { throw new InvalidDataException("World scenario variables do not match the installed declarations"); }
+        output.Append(variables is null ? Magic : "OC2WLD02"u8);
         void Block(byte[] bytes)
         { output.I32(bytes.Length); output.Append(bytes); }
         Block(NativeProcessCodec.Encode(process));
@@ -32,6 +35,8 @@ public static class NativeWorldCodec
         Block(NativeMapCodec.Encode(world.Map));
         Block(NativeWorkspaceCodec.Encode(world));
         Block(NativeEventStateCodec.Encode(world.Events));
+        if (variables is not null)
+        { Block(NativeScenarioVariableCodec.Encode(variables)); }
         if (output.Count > MaximumBytes - 32)
         { throw new InvalidDataException("Native world exceeds its byte budget"); }
         output.Append(SHA256.HashData(output.ToArray()));
@@ -41,7 +46,8 @@ public static class NativeWorldCodec
     public static NativeWorldState Decode(ReadOnlySpan<byte> bytes, RuleHookBindings? hooks = null,
         RuleCalculationBindings? calculations = null, Func<RuleDefinitions, NativeRuleBindings>? bind = null)
     {
-        if (bytes.Length is < 64 or > MaximumBytes || !bytes.StartsWith(Magic))
+        bool extended = bytes.StartsWith("OC2WLD02"u8);
+        if (bytes.Length is < 64 or > MaximumBytes || !(bytes.StartsWith(Magic) || extended))
         { throw new InvalidDataException("Unsupported native world container"); }
         if (!SHA256.HashData(bytes[..^32]).AsSpan().SequenceEqual(bytes[^32..]))
         { throw new InvalidDataException("Native world integrity failure"); }
@@ -56,6 +62,10 @@ public static class NativeWorldCodec
             world.Map.Restore(NativeMapCodec.Decode(Block(ref input, NativeMapCodec.MaximumBytes)));
             NativeWorkspaceCodec.Decode(Block(ref input, NativeWorkspaceCodec.MaximumBytes)).Apply(world);
             NativeEventStateCodec.Decode(Block(ref input, NativeEventStateCodec.MaximumBytes)).Apply(world.Events);
+            if (extended)
+            { world.ScenarioVariables.Restore(NativeScenarioVariableCodec.Decode(Block(ref input, NativeScenarioVariableCodec.MaximumBytes))); }
+            if (world.ScenarioVariables.Schema != process.Rules.Definitions.Behaviors?.Scenario)
+            { throw new InvalidDataException("Native world scenario declarations do not match"); }
             if (!input.Remaining.IsEmpty)
             { throw new InvalidDataException("Trailing native world bytes"); }
             return new(process, world);

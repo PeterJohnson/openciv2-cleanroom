@@ -67,6 +67,7 @@ public sealed class GameState
     public sbyte[] PendingLeaderOverrides { get; } = Enumerable.Repeat((sbyte)-1, EntityLimits.Civilizations).ToArray();
     public MultiplayerState Multiplayer = new();
     public EventState Events { get; } = new();
+    public ScenarioVariables ScenarioVariables { get; } = new();
     public PowerHistoryArray<CivilizationArray<byte>> PowerHistory;
     public EliminationHistory Eliminations = new();
     public CasualtyHistory Casualties { get; } = new();

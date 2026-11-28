@@ -1031,3 +1031,32 @@ capsule/environment rejections per replay. The mixed sequence also passes 24
 standalone segment/sequence checks. Retained restored-choice/event and
 briefing images were visually checked. This qualifies the described desktop replay
 profile, not original-game interoperability or the broader M5 exit gates.
+
+
+## Persistent scenario values in rule evaluation
+
+Native behavior format 2 declares bounded, typed scenario values as part of the
+selected gameplay archive. Separately granted scenario writes update the same
+world facts read by existing terrain/building/modifier conditions and declared
+pure hooks. Private pages return owned values; player clients receive neither
+these reads nor the write capability.
+
+OC2VAR01 and process/world version 2 retain defaults, schema identity, current
+values and revision. Complete owner and desktop step checkpoints preserve queued
+writes and private decisions; native replay repeats recorded writes without
+producer Lua. Empty-schema owners continue to emit unchanged version 1 world
+and process images. The [contract](content/scenario-variables.md) defines admission,
+revision, save/recovery and replay semantics. Editor integration, event stages,
+additional scenario mechanics and hotseat remain open; browser product work is
+still deferred. Validation reports use `build/test-results/m5-scenario-variables-`.
+
+Validation: root, Automation and Desktop.Automation formatting and verification
+pass; all three Release builds have zero warnings/errors. Native regression
+passes 2,271 tests with the two existing platform skips. All 2,229 foundation
+groups pass with 1,149 verified compiled inputs; coverage accounts for 273
+families. All 50 shared Lua cases and production outcomes match on native/browser,
+and isolated worker resource/framing checks pass. The 55 Python schema/gameplay
+data tests pass, including the new format and unchanged classic provenance.
+These cases exercise the production desktop task codec and owner restoration;
+this boundary does not add a new graphical acceptance run or original-game
+comparison. Editor, nested-event and hotseat gates remain open.

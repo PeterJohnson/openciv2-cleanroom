@@ -1,4 +1,4 @@
-# Native world/process container v1
+# Native world/process container
 
 `OC2WLD01` composes six exact logical components into a newly owned world/process
 pair. It is the world portion of a native continuation, not a complete saved
@@ -30,3 +30,10 @@ identity renewal or rule reinstallation occurs. The caller must still validate
 its complete admitted domain and restore matching continuation/authority before
 play. Restored Event references and world lifetime are new identities; saved
 numeric entity/event tokens and internal event string aliases are retained.
+
+## Declared scenario values (version 2)
+
+[OC2WLD02](scenario-variables.md#oc2var01-component) adds a seventh bounded component
+for declared scenario values and uses OC2PRC02 for their immutable schema. The
+world/process schemas must match. Empty-schema worlds retain unchanged version 1
+output; the maximum supported container size includes the seventh block.

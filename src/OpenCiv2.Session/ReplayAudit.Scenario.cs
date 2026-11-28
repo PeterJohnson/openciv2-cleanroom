@@ -69,6 +69,8 @@ internal static partial class ReplayAudit
                 w.U64(source.Source?.Value ?? 0);
             }
         }
+        if (state.World.ScenarioVariables.Capture() is { } variables)
+        { w.Append(OpenCiv2.Formats.NativeScenarioVariableCodec.Encode(variables)); }
         return Convert.ToHexStringLower(SHA256.HashData(w.ToArray()));
     }
 }

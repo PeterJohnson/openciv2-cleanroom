@@ -136,14 +136,14 @@ public static partial class AutomationSuite
         try { using var invalid = new ScriptTask(client, script + " "); }
         catch (ArgumentException error) { mismatch = error.Message.Contains("scenario_script_identity_mismatch", StringComparison.Ordinal); }
         Check(mismatch);
-        foreach (string operation in new[] { "scenario_units_page", "scenario_cities_page", "scenario_civilizations_page", "scenario_map_page", "units", "reply" })
+        foreach (string operation in new[] { "scenario_units_page", "scenario_cities_page", "scenario_civilizations_page", "scenario_map_page", "scenario_variables_page", "units", "reply" })
         {
             using var task = new ScriptTask(client, script, machineFactory: (_, _) => new ScenarioRequestMachine(operation,
                 operation.StartsWith("scenario_", StringComparison.Ordinal) ? "0:32:" : ""));
             task.Tick(); Check(task.Status == ScriptStatus.Failed && task.SubmittedCommands.Count == 0);
         }
         var player = game.Bind(ControllerKind.Automation);
-        foreach (string operation in new[] { "scenario_identity", "scenario_units_page", "scenario_dialog" })
+        foreach (string operation in new[] { "scenario_identity", "scenario_units_page", "scenario_variables_page", "scenario_dialog" })
         {
             using var task = new ScriptTask(player, "", machineFactory: (_, _) => new ScenarioRequestMachine(operation, ""));
             task.Tick(); Check(task.Status == ScriptStatus.Failed && task.Error == "scenario_profile_required");

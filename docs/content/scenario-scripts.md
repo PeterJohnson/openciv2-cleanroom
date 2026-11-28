@@ -22,8 +22,8 @@ objects with these required fields:
 | `id` | Unique semantic task ID within this catalog. |
 | `api` | Integer 1 for the implemented scenario Lua profile. |
 | `source` | `{path,sha256}` for the exact source bytes. |
-| `read` | Unique names from `units`, `cities`, `civilizations`, `map`; an empty array grants no world reads. |
-| `operations` | Unique names from `scenario.change-money`, `scenario.dialog`; an empty array grants no commands. |
+| `read` | Unique names from `units`, `cities`, `civilizations`, `map`, `variables`; an empty array grants no world reads. |
+| `operations` | Unique names from `scenario.change-money`, `scenario.dialog`, `scenario.set-integer`, `scenario.set-boolean`, `scenario.set-text`; an empty array grants no commands. |
 | `recipients` | Unique civilization-slot integers 1–7 that may receive this task's private dialogs. |
 
 Two optional fields select checkpointable execution. `execution` is `coroutine`
@@ -111,3 +111,7 @@ export remains a recovery operation, not a complete task continuation.
 The activation choice describes the selected catalog's persistence support. Full
 M5 still requires the remaining scenario event and task-persistence joins, complete
 native content, hotseat and editor integration.
+
+The variable read/write operations use [declared native scenario values](scenario-variables.md).
+Their schemas belong to the selected gameplay behavior resource; tasks cannot add
+or change declarations. Read and write grants remain independent.

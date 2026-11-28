@@ -46,7 +46,7 @@ rejects standalone instances. The inventory is metadata, not a runtime pack
 component. Existing asset, build and conformance JSON contracts are separate from
 this content-format schema family. The [built-in gameplay contract](../gameplay-format.md)
 defines the six additional operands documents, bundle selection and provenance.
-There are 24 schemas: 20 content formats, three metadata formats and shared definitions.
+There are 26 schemas: 22 content formats, three metadata formats and shared definitions.
 M4a adds the explicit gameplay `/2` and behavior definitions described in
 [the behavior format](../rule-behaviors-format.md); its caller/save/hook integration is in progress.
 
@@ -147,3 +147,7 @@ across its records. Standard JSON Schema cannot express them merely by adding
 `uniqueItems` (which compares whole values) or numeric field bounds. Keep these
 gaps explicit when adding the runtime validator; do not treat schema acceptance
 as evidence of algorithm conformance.
+
+`rule-behaviors-v2.schema.json` adds declared native scenario values to the finite
+behavior document. Runtime binding also checks identities, types, UTF-16 bounds
+and selected native-owner admission; see [the contract](../scenario-variables.md).

@@ -17,7 +17,7 @@ public static partial class NativeProcessCodec
         if (values is not null)
         { foreach (var value in values) { Condition(output, value, depth, ref nodes); } }
     }
-    private static OwnedList<BoundRuleCondition>? Conditions(ref ByteReader input, int depth, ref int nodes)
+    private static OwnedList<BoundRuleCondition>? Conditions(ref ByteReader input, int depth, ref int nodes, bool extended)
     {
         int count = Count(ref input);
         if (count == -1)
@@ -26,7 +26,7 @@ public static partial class NativeProcessCodec
         { throw new InvalidDataException("Native condition count exceeds budget"); }
         var values = new BoundRuleCondition[count];
         for (int i = 0; i < count; ++i)
-        { values[i] = Condition(ref input, depth, ref nodes); }
+        { values[i] = Condition(ref input, depth, ref nodes, extended); }
         return new(values);
     }
     private static void Condition(ByteWriter output, BoundRuleCondition? value, int depth, ref int nodes)
@@ -39,8 +39,15 @@ public static partial class NativeProcessCodec
         output.I32(value.Reference);
         Text(output, value.Identity);
         Conditions(output, value.Children, depth + 1, ref nodes);
+        if (value.Fact is RuleFact.ScenarioEquals or RuleFact.ScenarioAtLeast)
+        {
+            if (value.ScenarioValue is null)
+            { throw new InvalidDataException("Scenario condition requires a scalar"); }
+            value.ScenarioValue.Validate();
+            NativeScenarioVariableCodec.WriteValue(output, value.ScenarioValue);
+        }
     }
-    private static BoundRuleCondition Condition(ref ByteReader input, int depth, ref int nodes)
+    private static BoundRuleCondition Condition(ref ByteReader input, int depth, ref int nodes, bool extended)
     {
         Node(depth, ref nodes);
         if (!Flag(ref input))
@@ -48,7 +55,14 @@ public static partial class NativeProcessCodec
         var fact = (RuleFact)input.I32();
         int reference = input.I32();
         string? identity = Text(ref input);
-        return new(fact, reference, identity, Conditions(ref input, depth + 1, ref nodes)!);
+        var children = Conditions(ref input, depth + 1, ref nodes, extended)!;
+        if (fact is RuleFact.ScenarioEquals or RuleFact.ScenarioAtLeast)
+        {
+            if (!extended)
+            { throw new InvalidDataException("Scenario conditions require native process version 2"); }
+            return new(fact, reference, identity, children) { ScenarioValue = NativeScenarioVariableCodec.ReadValue(ref input) };
+        }
+        return new(fact, reference, identity, children);
     }
     private static void WriteBehaviors(ByteWriter output, BoundRuleBehaviors? value)
     {
@@ -84,12 +98,12 @@ public static partial class NativeProcessCodec
             }
         }
     }
-    private static BoundRuleBehaviors ReadBehaviors(ref ByteReader input)
+    private static BoundRuleBehaviors ReadBehaviors(ref ByteReader input, bool extended)
     {
         if (!Flag(ref input))
         { return null!; }
         int nodes = 0;
-        var requirements = Conditions(ref input, 1, ref nodes);
+        var requirements = Conditions(ref input, 1, ref nodes, extended);
         int count = Count(ref input);
         BoundBuildingBehavior[]? buildings = count == -1 ? null : new BoundBuildingBehavior[count];
         if (buildings is not null)
@@ -98,7 +112,7 @@ public static partial class NativeProcessCodec
             {
                 if (!Flag(ref input))
                 { buildings[i] = null!; continue; }
-                buildings[i] = new(Condition(ref input, 1, ref nodes), Condition(ref input, 1, ref nodes), Condition(ref input, 1, ref nodes));
+                buildings[i] = new(Condition(ref input, 1, ref nodes, extended), Condition(ref input, 1, ref nodes, extended), Condition(ref input, 1, ref nodes, extended));
             }
         }
         count = Count(ref input);
@@ -109,7 +123,7 @@ public static partial class NativeProcessCodec
             {
                 if (!Flag(ref input))
                 { modifiers[i] = null!; continue; }
-                modifiers[i] = new(Condition(ref input, 1, ref nodes), input.I32(), input.I32());
+                modifiers[i] = new(Condition(ref input, 1, ref nodes, extended), input.I32(), input.I32());
             }
         }
         return new(requirements!, buildings is null ? null! : new(buildings), modifiers is null ? null! : new(modifiers));

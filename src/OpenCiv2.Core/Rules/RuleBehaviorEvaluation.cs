@@ -37,6 +37,13 @@ public static class RuleBehaviorEvaluation
                 return true;
             case RuleFact.False:
                 return false;
+            case RuleFact.ScenarioEquals:
+            case RuleFact.ScenarioAtLeast:
+                if (world.ScenarioVariables.Schema != rules.Behaviors.Scenario || world.ScenarioVariables.Schema is null)
+                { throw Missing("matching scenario variables"); }
+                var value = world.ScenarioVariables.Read(condition.Reference);
+                return condition.Fact == RuleFact.ScenarioEquals ? value == condition.ScenarioValue
+                    : value.Integer!.Value >= condition.ScenarioValue!.Integer!.Value;
             case RuleFact.All:
                 foreach (var child in condition.Children)
                 {

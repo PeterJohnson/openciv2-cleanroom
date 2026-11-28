@@ -60,11 +60,12 @@ public static class ScenarioScripts
                     "cities" => ScenarioReadScope.Cities,
                     "civilizations" => ScenarioReadScope.Civilizations,
                     "map" => ScenarioReadScope.Map,
+                    "variables" => ScenarioReadScope.Variables,
                     _ => throw new ContentException("invalid-content", task.Path, "unknown scenario read scope")
                 };
             }
             var operations = Names(task.At("operations"));
-            if (operations.Any(n => n is not ("scenario.change-money" or "scenario.dialog")))
+            if (operations.Any(n => n is not ("scenario.change-money" or "scenario.dialog" or "scenario.set-integer" or "scenario.set-boolean" or "scenario.set-text")))
             { task.At("operations").Error("unknown scenario operation for API 1"); }
             var recipients = task.At("recipients");
             var civilizations = new OwnedList<CivilizationSlot>(Enumerable.Range(0, recipients.ArraySize())

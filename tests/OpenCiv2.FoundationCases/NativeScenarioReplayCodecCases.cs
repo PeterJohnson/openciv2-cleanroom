@@ -40,7 +40,7 @@ public static partial class FoundationSuite
         }));
         foreach (var bad in new[] {
             bind with { Controller = new(0) }, bind with { ApiVersion = 2 }, bind with { ScriptSha256 = "bad" }, bind with { TaskId = "bad task" },
-            bind with { Grant = grant with { Read = (ScenarioReadScope)16 } },
+            bind with { Grant = grant with { Read = (ScenarioReadScope)32 } },
             bind with { Grant = grant with { Operations = new(["repeat", "repeat"]) } },
             bind with { Grant = grant with { Recipients = new([new(new(1), new(0))]) } },
             bind with { Grant = grant with { Recipients = new([new(new(1), new(4)), new(new(1), new(5))]) } } })
@@ -52,7 +52,7 @@ public static partial class FoundationSuite
         Equal((byte)6, bytes[tag]);
         Reject(b => b[tag] = 255);
         Reject(b => BinaryPrimitives.WriteUInt32LittleEndian(b.AsSpan(tag + 41), 2));
-        Reject(b => BinaryPrimitives.WriteInt32LittleEndian(b.AsSpan(tag + 45), 16));
+        Reject(b => BinaryPrimitives.WriteInt32LittleEndian(b.AsSpan(tag + 45), 32));
         Reject(b => BinaryPrimitives.WriteInt32LittleEndian(b.AsSpan(tag + 49), 65));
         void Reject(Action<byte[]> change)
         {

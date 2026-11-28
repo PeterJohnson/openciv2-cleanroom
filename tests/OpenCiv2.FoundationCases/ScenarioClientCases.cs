@@ -149,7 +149,7 @@ public static partial class FoundationSuite
         using var f = new LoadedOwnerFixture(); using var game = StartNativeOwner(f, NativeOwnerSelection(f, []));
         var grant = ScenarioAccess(ScenarioReadScope.None, [SessionRuntime.ScenarioMoney]);
         Throws<ArgumentException>(() => game.BindScenario(ReplayScript, 2, grant));
-        Throws<ArgumentException>(() => game.BindScenario(ReplayScript, 1, grant with { Read = (ScenarioReadScope)16 }));
+        Throws<ArgumentException>(() => game.BindScenario(ReplayScript, 1, grant with { Read = (ScenarioReadScope)32 }));
         Throws<ArgumentException>(() => game.BindScenario(ReplayScript, 1, grant with { Operations = new(["unit.move"]) }));
         Throws<ArgumentException>(() => game.BindScenario(ReplayScript, 1, grant with
         { Operations = new([SessionRuntime.ScenarioMoney, SessionRuntime.ScenarioMoney]) }));

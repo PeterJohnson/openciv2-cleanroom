@@ -115,7 +115,7 @@ def main():
                     result=Path(str(path)+'.world')
                     replay_command=[*args.adapter,'--replay',str(path),'--output',str(result)]
                     subprocess.run(replay_command,check=True,stdout=log,stderr=subprocess.STDOUT,timeout=90)
-                    world=result.read_bytes(); assert world.startswith(b'OC2WLD01')
+                    world=result.read_bytes(); assert world.startswith((b'OC2WLD01', b'OC2WLD02'))
                     assert not any(original.exists() for original,_ in hidden), 'Replay recreated a source directory'
                     trace=path.read_bytes(); segments=[]
                     if trace.startswith(b'OC2MULT1'):

@@ -9,9 +9,11 @@ namespace OpenCiv2.Session;
 /// neither binding nor identity creation executes a hook or reads nearby resources.</summary>
 public static class SinglePlayerRules
 {
-    public static void Validate(GameplayBundle bundle, GameplayValues values)
+    public static void Validate(GameplayBundle bundle, GameplayValues values, bool nativeScenario = false)
     {
         ArgumentNullException.ThrowIfNull(bundle);
+        if (!nativeScenario && bundle.Behaviors.Scenario is not null)
+        { throw new NotSupportedException("Declared scenario variables require a native scenario owner"); }
         if (bundle.Values != values)
         {
             throw new ArgumentException("Selected gameplay bundle and session operands differ", nameof(values));
@@ -27,9 +29,10 @@ public static class SinglePlayerRules
         ArgumentNullException.ThrowIfNull(bundle);
         ArgumentNullException.ThrowIfNull(content);
         var bound = RuleBehaviorContent.Bind(bundle.Behaviors, content.Rules.Definitions);
-        var executable = RuleHookContent.Bind(bundle.Hooks, content.Rules.Definitions, hooks);
-        var calculations = RuleCalculationContent.Bind(bundle.Calculations, content.Rules.Definitions, hooks as IRuleCalculationCompiler);
-        return content with { Rules = content.Rules with { Definitions = content.Rules.Definitions with { Behaviors = bound }, Hooks = executable, Calculations = calculations } };
+        var definitions = content.Rules.Definitions with { Behaviors = bound };
+        var executable = RuleHookContent.Bind(bundle.Hooks, definitions, hooks);
+        var calculations = RuleCalculationContent.Bind(bundle.Calculations, definitions, hooks as IRuleCalculationCompiler);
+        return content with { Rules = content.Rules with { Definitions = definitions, Hooks = executable, Calculations = calculations } };
     }
 
     internal static LocalAutosaveTarget Autosave(GameplayBundle bundle, GameRuleIdentity identity, LocalAutosaveTarget target)

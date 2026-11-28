@@ -80,7 +80,7 @@ public static partial class FoundationSuite
         Bad(body => body[positions["active"]] = 2);
         Bad(body => body[positions["active"]] = 0); // A revoked prompt must already be withdrawn.
         Bad(body => BinaryPrimitives.WriteUInt64LittleEndian(body.AsSpan(positions["cursor"]), 0));
-        Bad(body => BinaryPrimitives.WriteInt32LittleEndian(body.AsSpan(positions["scope"]), 16));
+        Bad(body => BinaryPrimitives.WriteInt32LittleEndian(body.AsSpan(positions["scope"]), 32));
         Bad(body => BinaryPrimitives.WriteUInt64LittleEndian(body.AsSpan(positions["owner"]), 0));
         Bad(body => body[positions["status"]] = (byte)CommandStatus.Completed);
         Bad(body => body[positions["started"]] = 0);

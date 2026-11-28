@@ -63,7 +63,7 @@ public sealed partial class SinglePlayerGame
         NativeScenarioProfile? native = null, NativeEventSnapshot? savedEvents = null)
     {
         ArgumentNullException.ThrowIfNull(services);
-        SinglePlayerRules.Validate(services.Bundle, services.Values);
+        SinglePlayerRules.Validate(services.Bundle, services.Values, native is not null);
         ArgumentException.ThrowIfNullOrEmpty(path);
         ArgumentException.ThrowIfNullOrEmpty(call);
         ArgumentException.ThrowIfNullOrEmpty(services.HomeDirectory);
@@ -138,6 +138,16 @@ public sealed partial class SinglePlayerGame
         SinglePlayerSession? session = null;
         try
         {
+            var schema = runtime.Process.Rules.Definitions.Behaviors.Scenario;
+            if (schema is not null)
+            {
+                if (native is null)
+                { throw new NotSupportedException("Scenario variables require a native owner"); }
+                if (runtime.World.ScenarioVariables.Schema is null)
+                { runtime.World.ScenarioVariables.Initialize(schema); }
+                else if (runtime.World.ScenarioVariables.Schema != schema)
+                { throw new InvalidDataException("Scenario variable schema changed"); }
+            }
             var autosave = native is null ? SinglePlayerRules.Autosave(services.Bundle, ruleIdentity, services.Autosave)
                 : native.Autosave(services.Autosave, ruleIdentity, runtime);
             if (native is not null)

@@ -8215,6 +8215,40 @@
         "tools/dotnet/run_native_scenario_desktop.py"
       ],
       "sharedGroups": []
+    },
+    {
+      "id": "S02.scenario-variables",
+      "status": "partial",
+      "contract": "docs/content/scenario-variables.md; M5-R02/R03/R04 declared persistent inputs",
+      "publicSurface": "ScenarioVariables, RuleBehaviorContent, IScenarioClient.Variables, scenario.set-* and native process/world version 2",
+      "review": "Typed declaration/binding, actual terrain/building/naval rule sites, native owner and desktop task checkpoints, private decisions and producer-free replay. Editor callers, event subscriptions and hotseat remain open.",
+      "sources": [
+        "src/OpenCiv2.Automation/ScenarioStepTask.cs",
+        "src/OpenCiv2.Automation/ScriptTask.Scenario.cs",
+        "src/OpenCiv2.Core/Rules/RuleBehaviorEvaluation.cs",
+        "src/OpenCiv2.Core/State/ScenarioVariables.cs",
+        "src/OpenCiv2.Formats/Content/RuleBehaviorContent.cs",
+        "src/OpenCiv2.Formats/NativeProcessCodec.cs",
+        "src/OpenCiv2.Formats/NativeScenarioVariableCodec.cs",
+        "src/OpenCiv2.Formats/NativeWorldCodec.cs",
+        "src/OpenCiv2.Session/ReplayAudit.Scenario.cs",
+        "src/OpenCiv2.Session/ScenarioClient.cs",
+        "src/OpenCiv2.Session/ScenarioCommandState.cs",
+        "src/OpenCiv2.Session/ScenarioCommandStateCodec.Validation.cs",
+        "src/OpenCiv2.Session/SinglePlayerGame.Load.cs",
+        "src/OpenCiv2.Session/SinglePlayerRules.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.AutomationCases/ScenarioVariableCases.cs",
+        "tests/OpenCiv2.FoundationCases/ScenarioVariableCases.cs",
+        "tests/test_rule_behaviors.py"
+      ],
+      "sharedGroups": [
+        "S02.scenario-variable-codec",
+        "S02.scenario-variable-content",
+        "S02.scenario-variable-owner",
+        "S02.scenario-variable-rule-sites"
+      ]
     }
   ]
 }

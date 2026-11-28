@@ -172,6 +172,7 @@ public sealed class ScenarioStepTask : IDisposable
                 case "scenario_cities_page":
                 case "scenario_civilizations_page":
                 case "scenario_map_page":
+                case "scenario_variables_page":
                     reply = ScriptTask.ScenarioObservation(client, response.Operation, response.Argument, new());
                     break;
                 default:

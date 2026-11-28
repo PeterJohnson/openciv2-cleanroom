@@ -3,6 +3,7 @@ using OpenCiv2.Base;
 using OpenCiv2.Contracts;
 using OpenCiv2.Core;
 using OpenCiv2.Core.Rules;
+using OpenCiv2.Core.State;
 
 namespace OpenCiv2.Formats.Content;
 
@@ -55,8 +56,10 @@ public static class RuleBehaviorContent
         }
 
         var root = new ContentReader(ContentJson.Parse(bytes, source), source);
-        root.Fields(["format", "requirements", "buildings", "modifiers"], true);
-        root.At("format").Constant("openciv2-rule-behaviors/1");
+        bool extended = root.At("format").Text() == "openciv2-rule-behaviors/2";
+        root.Fields(extended ? ["format", "requirements", "buildings", "modifiers", "scenario"] : ["format", "requirements", "buildings", "modifiers"], true);
+        root.At("format").Constant(extended ? "openciv2-rule-behaviors/2" : "openciv2-rule-behaviors/1");
+        ScenarioVariableSchema? scenario = extended ? Schema(root.At("scenario")) : null;
         int nodes = 0;
         RuleCondition Condition(ContentReader value, int depth = 0)
         {
@@ -73,6 +76,12 @@ public static class RuleBehaviorContent
             if (value.Value is not JsonObject obj || obj.Count != 1)
             { value.Error("condition must be a Boolean or a single operator"); return null!; }
             string key = obj.First().Key;
+            if (key is "scenarioEquals" or "scenarioAtLeast")
+            {
+                if (!extended)
+                { value.Error("scenario conditions require behavior format 2"); }
+                return ScenarioCondition(value, key);
+            }
             var child = value.At(key);
             if (key is "all" or "any")
             {
@@ -119,7 +128,53 @@ public static class RuleBehaviorContent
             row.Fields(["when", "then", "otherwise"]);
             return new RuleOperand(Condition(row.At("when")), row.At("then").Integer(), row.At("otherwise").Integer());
         }));
-        return new(conditions, new(policies), operands);
+        return new(conditions, new(policies), operands) { Scenario = scenario };
+    }
+
+    private static ScenarioValue Scalar(ContentReader value)
+    {
+        if (value.Value is JsonValue scalar)
+        {
+            if (scalar.TryGetValue<bool>(out bool boolean))
+            { return new(Boolean: boolean); }
+            if (scalar.TryGetValue<int>(out int integer))
+            { return new(Integer: integer); }
+            if (scalar.TryGetValue<string>(out string? text) && text is not null && text.Length <= ScenarioValue.MaximumTextLength)
+            { return new(Text: text); }
+        }
+        throw new ContentException("invalid-scenario-value", value.Path, "expected an int32, Boolean or text of at most 256 UTF-16 units");
+    }
+    private static RuleCondition ScenarioCondition(ContentReader value, string key)
+    {
+        var row = value.At(key);
+        row.Fields(["id", "value"]);
+        var scalar = Scalar(row.At("value"));
+        if (key == "scenarioAtLeast" && scalar.Integer is null)
+        { row.Error("scenarioAtLeast requires an integer"); }
+        return RuleCondition.Leaf(key == "scenarioAtLeast" ? RuleFact.ScenarioAtLeast : RuleFact.ScenarioEquals, row.At("id").Id())
+        with
+        { ScenarioValue = scalar };
+    }
+    private static ScenarioVariableSchema Schema(ContentReader value)
+    {
+        value.Fields(["version", "variables"]);
+        uint version = (uint)value.At("version").Integer(1, int.MaxValue);
+        var variables = value.At("variables");
+        int count = variables.ArraySize();
+        if (count is < 1 or > ScenarioVariableSchema.MaximumVariables)
+        { variables.Error("expected 1..128 declared scenario variables"); }
+        var definitions = new List<ScenarioVariableDefinition>();
+        for (int i = 0; i < count; ++i)
+        {
+            var row = variables.Element(i);
+            row.Fields(["id", "initial"]);
+            definitions.Add(new(row.At("id").Id(), Scalar(row.At("initial"))));
+        }
+        var schema = new ScenarioVariableSchema(version, new(definitions.OrderBy(d => d.Id, StringComparer.Ordinal)));
+        try
+        { schema.Validate(); }
+        catch (ArgumentException error) { value.Error(error.Message); }
+        return schema;
     }
 
     // Fixed classic identities are an explicit profile, never inferred from labels or array order.
@@ -193,7 +248,7 @@ public static class RuleBehaviorContent
     private static readonly string[] Roles = ["attack", "defend", "naval-superiority", "air-superiority", "sea-transport", "settle", "diplomacy", "trade"];
     private static readonly string[] Flags = ["coastal", "ocean-access", "hydro-possible", "river", "ocean", "city"];
 
-    private static Func<RuleCondition, bool, bool, bool, bool, BoundRuleCondition> ConditionBinder(RuleDefinitions rules)
+    private static Func<RuleCondition, bool, bool, bool, bool, BoundRuleCondition> ConditionBinder(RuleDefinitions rules, ScenarioVariableSchema? scenario = null)
     {
         if (rules.Advances.Count != RuleLimits.Advances || rules.Improvements.Count != RuleLimits.Improvements
             || rules.Units.Count != RuleLimits.UnitTypes)
@@ -280,6 +335,17 @@ public static class RuleBehaviorContent
                 throw new ContentException("unsupported-input", condition.Reference ?? "condition", "fact is unavailable at this site");
             }
 
+            if (condition.Fact is RuleFact.ScenarioEquals or RuleFact.ScenarioAtLeast)
+            {
+                int index = scenario?.Definitions.ToList().FindIndex(d => d.Id == condition.Reference) ?? -1;
+                if (condition.Children.Count != 0 || index < 0 || condition.ScenarioValue is null || !scenario!.Definitions[index].Initial.SameType(condition.ScenarioValue)
+                    || condition.Fact == RuleFact.ScenarioAtLeast && condition.ScenarioValue.Integer is null)
+                { throw new ContentException("invalid-scenario-input", condition.Reference ?? "condition", "undeclared or incorrectly typed scenario fact"); }
+                condition.ScenarioValue.Validate();
+                return new(condition.Fact, index, condition.Reference, new([])) { ScenarioValue = condition.ScenarioValue };
+            }
+            if (condition.ScenarioValue is not null)
+            { throw new ContentException("invalid-condition", condition.Reference ?? "condition", "only scenario facts accept a scalar operand"); }
             int reference = condition.Reference is { } id ? Resolve(condition.Fact, id) : -1;
             return new(condition.Fact, reference, condition.Reference,
                 new(condition.Children.Select(c => BindCondition(c, city, unit, location, walk))));
@@ -310,11 +376,11 @@ public static class RuleBehaviorContent
     internal static BoundRuleCondition BindHookFact(RuleCondition fact, string site, RuleDefinitions rules)
     {
         var inputs = HookInputs(site);
-        return ConditionBinder(rules)(fact, inputs.City, inputs.Unit, inputs.Location, inputs.Walk);
+        return ConditionBinder(rules, rules.Behaviors.Scenario)(fact, inputs.City, inputs.Unit, inputs.Location, inputs.Walk);
     }
 
     internal static BoundRuleCondition BindCalculationFact(RuleCondition fact, RuleDefinitions rules) =>
-        ConditionBinder(rules)(fact, true, false, true, true);
+        ConditionBinder(rules, rules.Behaviors.Scenario)(fact, true, false, true, true);
 
     internal static RuleCondition ParseHookFact(ContentReader value)
     {
@@ -326,6 +392,8 @@ public static class RuleBehaviorContent
         if (value.Value is not JsonObject obj || obj.Count != 1)
         { value.Error("expected one declared Boolean fact"); return null!; }
         string key = obj.First().Key;
+        if (key is "scenarioEquals" or "scenarioAtLeast")
+        { return ScenarioCondition(value, key); }
         if (!Facts.TryGetValue(key, out var fact))
         {
             value.Error("unknown Boolean fact");
@@ -336,7 +404,8 @@ public static class RuleBehaviorContent
 
     public static BoundRuleBehaviors Bind(RuleBehaviorDefinitions definitions, RuleDefinitions rules)
     {
-        var bind = ConditionBinder(rules);
+        definitions.Scenario?.Validate();
+        var bind = ConditionBinder(rules, definitions.Scenario);
         BoundRuleCondition BindCondition(RuleCondition condition, bool city, bool unit, bool location, bool walk = false) =>
             bind(condition, city, unit, location, walk);
         if (definitions.Requirements.Count != RuleBehaviorSites.Requirements.Count || definitions.Modifiers.Count != RuleBehaviorSites.Modifiers.Count)
@@ -369,6 +438,6 @@ public static class RuleBehaviorContent
         var operands = new OwnedList<BoundRuleOperand>(definitions.Modifiers.Select((value, i) =>
             new BoundRuleOperand(BindCondition(value.When, i < 6, i == (int)RuleModifierSite.NavalNuclearMovement, false,
                 i == (int)RuleModifierSite.BarracksMobileWarfareUpkeep), value.Then, value.Otherwise)));
-        return new(requirements, new(policies), operands);
+        return new(requirements, new(policies), operands) { Scenario = definitions.Scenario };
     }
 }

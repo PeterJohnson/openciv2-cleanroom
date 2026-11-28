@@ -872,6 +872,11 @@ checkpoint work above. They do not move ordinary-game Lua rules out of M4a.
    pinned behavior identity. Run shared native/browser resource and integration
    cases, including task failure after committed effects.
 
+The implemented [declared-value boundary](content/scenario-variables.md) joins native
+package schemas, scenario writes, existing terrain/building/modifier conditions,
+pure hook inputs and native owner/step checkpoint/replay. It does not close the
+remaining editor, event-stage or hotseat integrations in M5-R01–R04.
+
 **Scenario rule exit gate:** all four integrations pass with an authored scenario
 using custom terrain/building requirements, a technology modifier and an actual
 effect/decision continuation. Verify save/resume during a private choice, unchanged

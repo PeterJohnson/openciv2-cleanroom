@@ -16,8 +16,20 @@ internal sealed class ScenarioLease(ScenarioIdentity identity, ScenarioGrant gra
 
 public sealed partial class SessionRuntime
 {
-    public const string ScenarioMoney = "scenario.change-money", ScenarioDialog = "scenario.dialog";
+    public const string ScenarioMoney = "scenario.change-money", ScenarioDialog = "scenario.dialog",
+        ScenarioSetInteger = "scenario.set-integer", ScenarioSetBoolean = "scenario.set-boolean", ScenarioSetText = "scenario.set-text";
+    private static bool ScenarioVariableCommand(string name) => name is ScenarioSetInteger or ScenarioSetBoolean or ScenarioSetText;
+    private static ScenarioValue VariableValue(CommandValue value) => value switch
+    { CommandValue.Integer n => new(Integer: n.Value), CommandValue.Boolean b => new(Boolean: b.Value), CommandValue.Text t => new(Text: t.Value), _ => throw new ArgumentException("invalid_scenario_value") };
+    private static CommandValue VariableValue(ScenarioValue value) => value.Integer is { } n ? new CommandValue.Integer(n)
+        : value.Boolean is { } b ? new CommandValue.Boolean(b) : new CommandValue.Text(value.Text!);
     internal static readonly OwnedList<CommandDescriptor> ScenarioDescriptors = new([
+        new(1, ScenarioSetInteger, "Set a declared scenario integer.", AccessClass.Player,
+            new([new("name", ValueKind.Text), new("value", ValueKind.Integer)]), new([new("changed", ValueKind.Boolean)])),
+        new(1, ScenarioSetBoolean, "Set a declared scenario Boolean.", AccessClass.Player,
+            new([new("name", ValueKind.Text), new("value", ValueKind.Boolean)]), new([new("changed", ValueKind.Boolean)])),
+        new(1, ScenarioSetText, "Set declared scenario text.", AccessClass.Player,
+            new([new("name", ValueKind.Text), new("value", ValueKind.Text)]), new([new("changed", ValueKind.Boolean)])),
         new(1, ScenarioMoney, "Apply the S02 treasury action to a civilization.", AccessClass.Player,
             new([new("civilization", ValueKind.Civilization), new("amount", ValueKind.Integer)]), new([new("result")])),
         new(1, ScenarioDialog, "Await a private choice from an explicitly granted participant.", AccessClass.Player,
@@ -125,6 +137,9 @@ public sealed partial class SessionRuntime
                     civ.Gold, (int)civ.Government, civ.Researching, civ.ResearchProgress,
                     new(Enumerable.Range(0, RuleLimits.Advances).Where(civ.Advances.Contains)));
             }));
+        public ScenarioPage<ScenarioVariable> Variables(int offset = 0, int limit = 32, ulong? revision = null)
+            => Page(ScenarioReadScope.Variables, offset, limit, revision, world => Enumerable.Range(0, world.ScenarioVariables.Count)
+                .Select(i => new ScenarioVariable(world.ScenarioVariables.Schema!.Definitions[i].Id, VariableValue(world.ScenarioVariables.Read(i)))));
         public ScenarioMap Map(int offset = 0, int limit = 32, ulong? revision = null)
         {
             var page = Page(ScenarioReadScope.Map, offset, limit, revision, world => !world.Map.Allocated ? [] :
@@ -168,6 +183,19 @@ public sealed partial class SessionRuntime
             { return EmptyUpdate(id, code: "decision_or_command_pending"); }
             if (state.Commands.Values.Count(r => ReferenceEquals(r.Scenario, lease)) >= 64)
             { return EmptyUpdate(id, code: "scenario_command_budget"); }
+            if (ScenarioVariableCommand(request.Name))
+            {
+                string name = ((CommandValue.Text)CommandDescriptor.Value(request.Arguments, "name")).Value;
+                int index = state.World.ScenarioVariables.Find(name);
+                if (index < 0)
+                { return EmptyUpdate(id, code: "scenario_variable_unknown"); }
+                var value = VariableValue(CommandDescriptor.Value(request.Arguments, "value"));
+                if (!state.World.ScenarioVariables.Read(index).SameType(value))
+                { return EmptyUpdate(id, code: "scenario_variable_type"); }
+                try
+                { value.Validate(); }
+                catch (ArgumentException) { return EmptyUpdate(id, code: "scenario_variable_value"); }
+            }
             PlayerDialog? dialog = null;
             ParticipantId? recipient = null;
             if (request.Name == ScenarioDialog)
@@ -235,6 +263,18 @@ public sealed partial class SessionRuntime
             {
                 if (!lease.Active)
                 { return new(CommandStatus.Cancelled, Code: "scenario_binding_revoked"); }
+                if (ScenarioVariableCommand(request.Name))
+                {
+                    string name = ((CommandValue.Text)CommandDescriptor.Value(request.Arguments, "name")).Value;
+                    var value = CommandDescriptor.Value(request.Arguments, "value");
+                    int index = context.World.ScenarioVariables.Find(name);
+                    if (index < 0)
+                    { return new(CommandStatus.Failed, Code: "scenario_variable_unknown"); }
+                    bool changed = context.World.ScenarioVariables.Set(index, VariableValue(value));
+                    if (changed)
+                    { context.Effect(request.Name, new([new("name", new CommandValue.Text(name)), new("value", value)])); }
+                    return new(Result: new([new("changed", new CommandValue.Boolean(changed))]));
+                }
                 if (request.Name == ScenarioMoney)
                 {
                     var civ = ((CommandValue.Civilization)CommandDescriptor.Value(request.Arguments, "civilization")).Value;
