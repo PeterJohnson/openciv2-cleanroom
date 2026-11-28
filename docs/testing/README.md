@@ -22,6 +22,17 @@ Real Session routing keeps a nested technology decision private to its recipient
 These are turn-entry integrations; they do not establish desktop handoff privacy
 or a restorable native hotseat owner.
 
+`HotseatRoundCases` drives real N04 round segments, retained handoffs, city and
+post-city upkeep, AI passes and human input. It covers two human seats, separate
+participant storage, signed/unsigned actor and resume behavior, timer cleanup
+after a limit change, password cancellation and fail-closed concealment. A real
+Session command finishes at the handoff boundary; its queued successor is cancelled
+by the outgoing-seat barrier before its factory runs. Further cases preserve
+started effects, reject queued reply handoff, revoke all outgoing controllers and
+restore waiting private scenario choices under a later binding. These are headless
+owner/authority integrations, not graphical cache concealment, Lua task resumption
+or native hotseat save/replay evidence.
+
 `SinglePlayerSpaceshipCases` loads authored ordinary saves through the full owner:
 launch decline/retry, standard and scaled custom flight timing, human/rival arrival,
 ordered ending reports, Continue/End, Hall output failure and exact saved-byte

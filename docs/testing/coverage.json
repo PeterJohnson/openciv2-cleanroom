@@ -8354,6 +8354,34 @@
         "N04.entry-retirement",
         "N04.outcome-roster"
       ]
+    },
+    {
+      "id": "hotseat-round-scheduler",
+      "status": "partial",
+      "contract": "N04 \u00a7\u00a74\u20135 local civilization scan, handoff, AI actor and timer tails; F04 upkeep/movement; M5 outgoing binding and queued-input barrier",
+      "publicSurface": "HotseatRoundHost BeginSegment/PendingHandoff/ResumeHandoff; SessionRuntime.PrepareHotseatHandoff; local upkeep and explicit government/rate children",
+      "review": "Actual resume-aware human/AI rounds compose the retained handoff and existing upkeep/movement. Distinct humans/participants, unsigned resume filtering, zero-extended saved actor, selected timer tails and cancellation prefixes are covered. Handoff releases the outgoing command before required concealment/revocation; stale prompt objects fail, queued unstarted commands cancel without factories, running work and accepted replies must settle, and scenario private choices survive recipient revocation/rebinding. The unsafe sentinel casualty notification is omitted without alias writes. Desktop composition, concealed caches/tasks, full scenario/mode transitions, native checkpoints and HOT interchange remain required.",
+      "sources": [
+        "src/OpenCiv2.Session/CivilizationFinanceOperation.cs",
+        "src/OpenCiv2.Session/CivilizationPoliticsOperation.cs",
+        "src/OpenCiv2.Session/CivilizationPostCityOperation.cs",
+        "src/OpenCiv2.Session/CivilizationRateDecision.cs",
+        "src/OpenCiv2.Session/GovernmentSelectionOperation.cs",
+        "src/OpenCiv2.Session/HotseatRoundHost.cs",
+        "src/OpenCiv2.Session/SessionRuntime.Hotseat.cs",
+        "src/OpenCiv2.Session/SinglePlayerCivilizationTurns.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.FoundationCases/HotseatRoundCases.cs"
+      ],
+      "sharedGroups": [
+        "N04.handoff-pending-choices",
+        "N04.round-authority-boundary",
+        "N04.round-cancelled-handoff",
+        "N04.round-resume",
+        "N04.round-scan-actors",
+        "N04.round-two-humans"
+      ]
     }
   ]
 }

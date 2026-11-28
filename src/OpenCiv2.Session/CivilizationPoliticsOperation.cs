@@ -25,8 +25,8 @@ public sealed class CivilizationPoliticsOperation(int owner, DiplomacyTurn diplo
         { return completed; }
         try
         {
-            if (context.World.Globals.Multiplayer != GameMode.SinglePlayer)
-            { throw new InvalidOperationException("Local politics turn requires single-player mode"); }
+            if (context.World.Globals.Multiplayer is not (GameMode.SinglePlayer or GameMode.Hotseat))
+            { throw new InvalidOperationException("Politics upkeep requires a supported local game"); }
             if (owner < 0 || owner >= EntityLimits.Civilizations)
             { throw new ArgumentOutOfRangeException(nameof(owner)); }
             ArgumentException.ThrowIfNullOrEmpty(call);

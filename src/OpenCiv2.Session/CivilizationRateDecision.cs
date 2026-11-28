@@ -49,7 +49,7 @@ public sealed class CivilizationRateDecision(IPreferenceWriter preferences, Rate
             return new(CommandStatus.Cancelled, Code: "cancelled");
         }
         string? error = civilization is null ? LocalPlayCommands.ValidatePhase(context.Actor, context.World, !duringTurn)
-            : context.World.Globals.Multiplayer != GameMode.SinglePlayer ? "single_player_required" : null;
+            : context.World.Globals.Multiplayer is not (GameMode.SinglePlayer or GameMode.Hotseat) ? "local_game_required" : null;
         if (error is not null)
         {
             return new(CommandStatus.Failed, Code: error);

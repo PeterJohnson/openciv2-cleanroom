@@ -20,6 +20,7 @@ public static partial class FoundationSuite
         public UnitExecutionFixture Units { get; }
         public SinglePlayerRoundHost Host { get; private set; }
         public Func<SinglePlayerRoundHost> CreateHost { get; }
+        public Func<HotseatRoundEffects, byte?, HotseatRoundHost> CreateHotseatHost { get; }
         public OperationContext Context { get; }
         public List<int> Indicators { get; } = [];
         public List<int> Saves { get; } = [];
@@ -29,7 +30,8 @@ public static partial class FoundationSuite
         public int Entered, TimerStops, ResumeRefreshes;
         public bool FailCasualties, InputHandled;
         private OperationContext? current;
-        public RoundFixture((int Round, int Owner)[]? upkeeps = null, bool commands = false, bool presentation = false)
+        public RoundFixture((int Round, int Owner)[]? upkeeps = null, bool commands = false, bool presentation = false, bool secondHuman = false,
+            Action<SessionRuntime>? register = null)
         {
             var display = presentation ? new SinglePlayerTurnPresentation(
                 () => current ?? throw new InvalidOperationException("No turn scope"), () => World.Multiplayer.LocalHuman) : null;
@@ -47,6 +49,8 @@ public static partial class FoundationSuite
                     foreach (int city in new[] { 2, 0 })
                     { choices.Add(Choice.Create(new("W05.city-risk", prefix + $"/cities/city/{city}/maintenance"), new SamplingLaw.PrimaryModulo(256), ChoiceCode.Primary(255))); }
                 }
+                if (owner == 2 && secondHuman)
+                { choices.Add(Choice.Create(new("W05.city-risk", prefix + "/cities/city/1/maintenance"), new SamplingLaw.PrimaryModulo(256), ChoiceCode.Primary(255))); }
             }
             Cities = new(maintenance: [], data: new(Runtime.Process, World), additional: choices);
             var game = Cities.Game; var random = game.F.Life.Random; var life = game.Services.Lifecycle;
@@ -92,6 +96,7 @@ public static partial class FoundationSuite
                 Runtime.RegisterCommand(new(new(1, "test.fortify", "Fortify", AccessClass.Player, new([]), new([])),
                     (_, _, _) => new(), _ => new CycleFortify(new(0))));
             }
+            register?.Invoke(Runtime);
             Runtime.BeginClientSession(random, new(3, "round"));
             void History(LocalCasualtyNotice notice)
             {
@@ -110,6 +115,11 @@ public static partial class FoundationSuite
                 _ => throw new InvalidOperationException("Unexpected intelligence"), _ => throw new InvalidOperationException("Unexpected capture"),
                 _ => throw new InvalidOperationException("Unexpected hut"));
             Host = CreateHost();
+            CreateHotseatHost = (effects, savedActor) => new(Runtime, global, game.Services, turns, Units.Services, random, new(), game.F.F.Inputs,
+                new(new BufferedHallStorage()), "round", effects, () => new(new(8, 8), null), c => new((ulong)c),
+                _ => throw new InvalidOperationException("Unexpected visit"), _ => throw new InvalidOperationException("Unexpected intelligence"),
+                _ => throw new InvalidOperationException("Unexpected capture"), _ => throw new InvalidOperationException("Unexpected hut"),
+                incomingSavedActor: savedActor);
             Context = Cities.Context with { Effect = (name, _) => Events.Add(name) };
         }
         public OperationStep Advance(IContinuation segment, OperationInput? input = null)

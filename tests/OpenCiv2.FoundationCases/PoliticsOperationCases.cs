@@ -18,32 +18,34 @@ public static partial class FoundationSuite
         OutcomeContext(f.Data, effects) with { Actor = new(new(2), new(2)) };
     private static void PoliticsHumanPrefixAndRates()
     {
-        foreach (bool failOutput in new[] { false, true })
-        {
-            var f = new ContactTurnFixture(data: WorkingFixture()); var effects = new List<string>(); var context = PoliticsContext(f, effects);
-            var w = f.World; w.Globals.Turn = (short)(failOutput ? 4 : 12); w.Globals.TurnCiv = 2; w.PlayerPhaseActive = false;
-            w.Civilizations[1].Government = Government.Anarchy; w.Civilizations[1].Flags.Revolution = false;
-            w.Civilizations[1].Flags.GovernmentChanged = true; w.Civilizations[1].DiploRequestCount = 7;
-            w.Civilizations[1].TaxRate = 4; w.Civilizations[1].ScienceRate = 6;
-            w.Civilizations[1].Treaties[3].ChangedThisTurn = true;
-            var opaque = new RecordCompatibility(w.Lifetime); opaque.Civilizations[1] = new() { Flags = 0x8040 }; opaque.Attach(w.Lifetime);
-            using var op = Politics(f, preferences: failOutput ? new FailedRatePreferences() : new BufferedPreferenceWriter());
-            var menu = op.Resume(context, new()); Equal(CommandStatus.AwaitingInteraction, menu.Status);
-            Equal(new ParticipantId(1), menu.Interaction!.Recipient!.Value); Equal((ushort)0x8000, opaque.Civilizations[1].Flags);
-            Equal(Government.Anarchy, w.Civilizations[1].Government); Equal((sbyte)7, w.Civilizations[1].DiploRequestCount);
-            var rates = op.Resume(context, new(OperationInputKind.Choice, 1)); Equal(CommandStatus.AwaitingInteraction, rates.Status);
-            Equal(new ParticipantId(1), rates.Interaction!.Recipient!.Value); Equal(Government.Despotism, w.Civilizations[1].Government);
-            Equal((sbyte)7, w.Civilizations[1].DiploRequestCount); Equal(true, w.Civilizations[1].Treaties[3].ChangedThisTurn);
-            var result = op.Resume(context, new(OperationInputKind.Choice, 1));
-            Equal(failOutput ? CommandStatus.Failed : CommandStatus.Completed, result.Status);
-            Equal(failOutput ? "preferences_output_failed" : "", result.Code);
-            // Request aging is every third turn; only the early-turn case persists preferences.
-            Equal((sbyte)(failOutput ? 7 : 6), w.Civilizations[1].DiploRequestCount);
-            Equal(false, w.Civilizations[1].Treaties[3].ChangedThisTurn);
-            Equal(true, effects.IndexOf("civilization.government.established") < effects.IndexOf("diplomacy.turn.completed"));
-            int count = effects.Count; Equal(result, op.Resume(context, new())); Equal(count, effects.Count);
-            f.F.F.T.T.Random.RequireChoicesConsumed();
-        }
+        foreach (var mode in new[] { GameMode.SinglePlayer, GameMode.Hotseat })
+            foreach (bool failOutput in new[] { false, true })
+            {
+                var f = new ContactTurnFixture(data: WorkingFixture()); var effects = new List<string>(); var context = PoliticsContext(f, effects);
+                var w = f.World; w.Globals.Turn = (short)(failOutput ? 4 : 12); w.Globals.TurnCiv = 2; w.PlayerPhaseActive = false;
+                w.Globals.Multiplayer = mode;
+                w.Civilizations[1].Government = Government.Anarchy; w.Civilizations[1].Flags.Revolution = false;
+                w.Civilizations[1].Flags.GovernmentChanged = true; w.Civilizations[1].DiploRequestCount = 7;
+                w.Civilizations[1].TaxRate = 4; w.Civilizations[1].ScienceRate = 6;
+                w.Civilizations[1].Treaties[3].ChangedThisTurn = true;
+                var opaque = new RecordCompatibility(w.Lifetime); opaque.Civilizations[1] = new() { Flags = 0x8040 }; opaque.Attach(w.Lifetime);
+                using var op = Politics(f, preferences: failOutput ? new FailedRatePreferences() : new BufferedPreferenceWriter());
+                var menu = op.Resume(context, new()); Equal(CommandStatus.AwaitingInteraction, menu.Status);
+                Equal(new ParticipantId(1), menu.Interaction!.Recipient!.Value); Equal((ushort)0x8000, opaque.Civilizations[1].Flags);
+                Equal(Government.Anarchy, w.Civilizations[1].Government); Equal((sbyte)7, w.Civilizations[1].DiploRequestCount);
+                var rates = op.Resume(context, new(OperationInputKind.Choice, 1)); Equal(CommandStatus.AwaitingInteraction, rates.Status);
+                Equal(new ParticipantId(1), rates.Interaction!.Recipient!.Value); Equal(Government.Despotism, w.Civilizations[1].Government);
+                Equal((sbyte)7, w.Civilizations[1].DiploRequestCount); Equal(true, w.Civilizations[1].Treaties[3].ChangedThisTurn);
+                var result = op.Resume(context, new(OperationInputKind.Choice, 1));
+                Equal(failOutput ? CommandStatus.Failed : CommandStatus.Completed, result.Status);
+                Equal(failOutput ? "preferences_output_failed" : "", result.Code);
+                // Request aging is every third turn; only the early-turn case persists preferences.
+                Equal((sbyte)(failOutput ? 7 : 6), w.Civilizations[1].DiploRequestCount);
+                Equal(false, w.Civilizations[1].Treaties[3].ChangedThisTurn);
+                Equal(true, effects.IndexOf("civilization.government.established") < effects.IndexOf("diplomacy.turn.completed"));
+                int count = effects.Count; Equal(result, op.Resume(context, new())); Equal(count, effects.Count);
+                f.F.F.T.T.Random.RequireChoicesConsumed();
+            }
     }
     private static void GovernmentSelectionCapturedChoices()
     {

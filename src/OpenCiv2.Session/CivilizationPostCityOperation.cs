@@ -28,8 +28,8 @@ public sealed class CivilizationPostCityOperation(int owner, int startGold, Dipl
         { return completed; }
         try
         {
-            if (context.World.Globals.Multiplayer != GameMode.SinglePlayer)
-            { throw new InvalidOperationException("Local post-city upkeep requires single-player mode"); }
+            if (context.World.Globals.Multiplayer is not (GameMode.SinglePlayer or GameMode.Hotseat))
+            { throw new InvalidOperationException("Post-city upkeep requires a supported local game"); }
             if (owner < 0 || owner >= EntityLimits.Civilizations)
             { throw new ArgumentOutOfRangeException(nameof(owner)); }
             ArgumentOutOfRangeException.ThrowIfNegativeOrZero(candidateBudget);

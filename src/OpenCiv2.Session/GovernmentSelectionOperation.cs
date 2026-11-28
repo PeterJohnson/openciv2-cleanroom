@@ -26,8 +26,8 @@ public sealed class GovernmentSelectionOperation(int owner, ParticipantId recipi
         {
             if (owner < 0 || owner >= EntityLimits.Civilizations)
             { throw new ArgumentOutOfRangeException(nameof(owner)); }
-            if (context.World.Globals.Multiplayer != GameMode.SinglePlayer)
-            { throw new InvalidOperationException("Local government selection requires single-player mode"); }
+            if (context.World.Globals.Multiplayer is not (GameMode.SinglePlayer or GameMode.Hotseat))
+            { throw new InvalidOperationException("Government selection requires a supported local game"); }
             var result = ResumeStep(context, input);
             if (result.Status.Terminal())
             { completed = result; }

@@ -2427,5 +2427,28 @@ uses the live actor/membership afterward; it returns the enclosing loop's exit
 decision without changing session-active or participant-roster fields. Retirement
 and Hall presentation admit both single-player and hotseat; network transport is
 not part of these local adapters. Pending operations retain their children in
-memory, but do not yet expose native checkpoint state. Full round scheduling,
-handoff/client binding and desktop presentation remain required owners.
+memory, but do not yet expose native checkpoint state. The round scheduler below
+consumes them; desktop bindings and native continuation remain separate work.
+
+`Session/HotseatRoundHost` composes the actual N04 civilization scan with those
+opening/outcome services, `HotseatHandoff`, local civilization upkeep, start
+notices and human/AI movement. A command segment completes at each hotseat
+transition; after disposal, the trusted host drives `ResumeHandoff` using its
+current boundary object. Stale objects cannot answer later prompts. The required
+`ConcealAndRevoke` callback runs before any incoming password/view work and failures
+abort the owner. The host applies the result without granting an incoming binding
+on password cancellation. Cosmetic round ports retain diagnostics independently.
+The scheduler preserves roster narrowing/restoration, saved actor production,
+unsigned resume eligibility, selected timer cleanup and normal finish. It omits
+N04's excluded sentinel casualty notification/write, with no ninth casualty log or
+private deferred-drawing state in production.
+
+`SessionRuntime.PrepareHotseatHandoff` revokes every outgoing participant binding
+and cancels only accepted local commands whose continuation has not started.
+Started commands, peer work and queued outgoing replies must settle first; no
+accepted effect is rolled back. Scenario commands/authority and a waiting private
+scenario prompt survive the barrier. The incoming frontend must be bound by the
+outer owner only after the handoff permits disclosure. This explicit barrier does
+not alter ordinary `Revoke`'s accepted-work/rebinding behavior. Desktop caches,
+automation suspension/rebinding, replay/checkpoint persistence and HOT I/O still
+need their complete host integration.

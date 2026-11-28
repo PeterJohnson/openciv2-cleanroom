@@ -22,7 +22,7 @@ an isolated passing test do not close an integrated gate.
 | Editors/interchange | World/scenario/rules/asset operations, apply/cancel and classic exports; exported maps/scenarios/assets load in the original game | Audit S03/S04 operation foundations and join editors; obtain independent original-game interchange evidence, not cleanroom self-round-trips |
 | Reports and presentation | Complete advisors/history, diplomacy/chat, Civilopedia/technology links, council/throne and meaningful media; explicit preparation, read-only drawing and layout-independent outcomes | M4 ordinary-game presentations are a starting point; audit all P01–P10 contracts and integrate missing consumers |
 | Council/media | Accepted-state/same-line/seen-category/opinion/three-chapter semantics; supported authored media decoding, fallback, completion, skip/cancel and incoming events during playback | Presentation foundations exist; content/media adapters and integrated tests remain; stock audio availability is separate |
-| Hotseat | N04 roster/password/setup, one world, correct humans/participants/actor/resume transitions, per-seat views, save/resume and two concealed handoffs | Signed introduction state, a retained core password/view handoff and Session turn entry/outcome composition are implemented; the complete desktop roster/turn owner and authority revocation before revealing incoming information remain |
+| Hotseat | N04 roster/password/setup, one world, correct humans/participants/actor/resume transitions, per-seat views, save/resume and two concealed handoffs | Signed introduction state, retained password/view handoff and actual Session round scheduling are implemented with an outgoing-seat authority barrier; complete desktop roster/setup, concealed presentation and save/resume remain |
 | Automation handoff | Conceal console/output/completion/observation caches; detach outgoing subscriptions and suspend/resume tasks under restored authority | Player runtime exists; integrate seat revocation and current-target checks |
 | Durable task continuation | Versioned sidecars/checkpoints, script hashes, cursors, accepted-command reconciliation, typed scenario data and pending private choices; no persisted VM stacks | Declared scenario steps, typed values, grants and private decisions have complete native desktop checkpoints and explicit recovery; durable player tasks, event cursors and hotseat remain |
 | Replay and editor authority | Replay task operations and choices without executing producer Lua; retain scenario authority across handoff and explicitly separate editor capabilities | Owned native engine replay now records scenario authority, operations and private decisions without producer Lua; desktop captured-resource replay is integrated; handoff and editor grants remain |
@@ -1328,3 +1328,47 @@ nonzero turn: V03's turn-zero initialization skips the presentation it exercises
 No Lua interpreter or automation implementation changed; browser delivery remains
 deferred. These authored integrations do not establish original-game interchange
 or graphical hotseat acceptance.
+
+## Hotseat civilization rounds and outgoing authority
+
+`HotseatRoundHost` now joins actual opening/outcome handling, password/view
+handoff, civilization upkeep, start notices and human/AI movement. Each hotseat
+civilization transition completes its command segment before asking the host to
+conceal and revoke outgoing access. Host-owned prompts require the current
+boundary object; old prompt replies cannot advance another decision. A concealment
+failure aborts the owner, while cosmetic report failures retain diagnostics.
+Human movement narrows the simulation human set to its civilization and later
+restores the live participant roster. AI phases clear the human set, publish local
+actor -1 and restore the produced saved byte with zero extension afterward.
+Resume eligibility uses unsigned comparison; skipped scans get no hotseat fallback.
+Selected human timer cleanup survives a changed time limit. Password cancellation
+retains its state-change prefix and reaches normal loop cleanup.
+
+The N04 invalid sentinel casualty notification is omitted as the specified safety
+repair. The scheduler neither invents a ninth casualty log nor writes civilization
+7's counter through an invalid index. Original deferred-drawing backing remains
+comparison-only; production does not depend on that private renderer storage.
+
+`PrepareHotseatHandoff` provides the required host authority barrier. It cancels
+only outgoing accepted local commands that have not started, without running their
+factories, then revokes all outgoing controllers. Running player operations and
+queued accepted replies must settle first. Ordinary revocation still retains
+accepted work for rebinding. Session-owned scenario authority and waiting private
+choices survive handoff and can resume under the recipient's later binding.
+The local upkeep/politics/government/rate adapters now admit hotseat with the same
+captured-owner and private-recipient semantics.
+
+These scheduler and authority integrations do not expose a desktop hotseat mode.
+Full N01 setup/roster controls, concealed map/dialog/report/console caches, actual
+timer services, suspended Lua tasks, native continuation/replay and HOT interchange
+remain required. The scenario authority test uses an existing scenario fixture
+only to exercise the barrier, not to claim conversion of its single-player owner.
+
+Validation receipts use `m5-hotseat-round-` in `build/test-results/`. Root and
+Desktop.Automation Release builds pass with zero warnings/errors; both solutions
+pass formatting verification. All 2,261 foundation groups pass, including six new
+round/authority groups; the receipt verifies 1,164 compiled inputs. The native
+suite passes 2,303 tests with two existing skips. The government/rate composition
+also runs in both local modes. Coverage
+accounts for every group across 276 families. No Lua interpreter or task-runtime
+implementation changed; browser product delivery remains deferred.

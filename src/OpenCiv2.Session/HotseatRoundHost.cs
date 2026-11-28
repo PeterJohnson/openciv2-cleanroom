@@ -1,0 +1,420 @@
+using OpenCiv2.Base;
+using OpenCiv2.Base.Randomness;
+using OpenCiv2.Contracts;
+using OpenCiv2.Core;
+using OpenCiv2.Core.City;
+using OpenCiv2.Core.State;
+using OpenCiv2.Core.Units;
+
+namespace OpenCiv2.Session;
+
+/// <summary>One host-owned transition. Replies must carry the current object;
+/// an earlier prompt or civilization boundary cannot advance a later handoff.</summary>
+public sealed record HotseatRoundHandoff(int Civilization, bool Human, bool ReadyForReply, HotseatHandoffDecision? Decision);
+
+/// <summary>ConcealAndRevoke is a required authority barrier, not cosmetic drawing.
+/// ApplyHandoff applies the view intent and may disclose/bind only after accepted
+/// password checking in an active loop. Neither callback may enqueue player work.
+/// Common.StopTimer is final cleanup (notify 0); StopHumanTimer is the selected
+/// timed-movement tail (notify 1), independent of a later mode/limit change.</summary>
+public sealed record HotseatRoundEffects(SinglePlayerRoundEffects Common, Action ConcealAndRevoke,
+    Action<HotseatHandoffResult> ApplyHandoff, Action StartHumanTimer, Action StopHumanTimer, Action ResetTurnPrompt);
+
+/// <summary>N04 §4 over the actual global, upkeep, start-notice and movement services.
+/// A segment ends before each hotseat handoff so the trusted host can revoke the
+/// outgoing command owner without cancelling its continuation. Handoff prompts
+/// run through ResumeHandoff outside command segments; they are not player commands.
+/// Setup, frontend bindings, native checkpoints and HOT serialization are outer owners.</summary>
+public sealed class HotseatRoundHost : IDisposable
+{
+    public static OwnedList<ValueSchema> ResultSchema { get; } = new([
+        new("input_required", ValueKind.Boolean), new("handoff_required", ValueKind.Boolean),
+        new("round_complete", ValueKind.Boolean), new("session_stopped", ValueKind.Boolean)]);
+    private enum Stage { Entry, Scan, Upkeep, Movement, StartHuman, Human, AfterAi, AfterMovement, AfterFallback, Boundary }
+    private readonly SessionRuntime runtime;
+    private readonly GameState world;
+    private readonly GlobalTurn global;
+    private readonly SinglePlayerGameplay gameplay;
+    private readonly SinglePlayerCivilizationTurns upkeep;
+    private readonly SinglePlayerUnitExecution units;
+    private readonly HumanTurnNotices notices;
+    private readonly StartingPositions starts;
+    private readonly MovementDispatchInputs inputs;
+    private readonly HallOfFame hall;
+    private readonly GameReportServices? reports;
+    private readonly string call;
+    private readonly HotseatRoundEffects effects;
+    private readonly Func<HumanMovementView> view;
+    private readonly Func<int, ParticipantId> recipient;
+    private readonly Func<CityEspionageVisit, InteractionSpec> visit;
+    private readonly Func<EmissaryIntelligence, InteractionSpec> intelligence;
+    private readonly Func<CaptureCityVisit, InteractionSpec> capture;
+    private readonly Func<HutCityVisit, InteractionSpec> hut;
+    private SessionActivity? pin;
+    private IContinuation? child;
+    private HumanMovementPhaseHost? human;
+    private HotseatHandoff.Operation? handoff;
+    private Stage stage;
+    private int nextCivilization, civilization;
+    private byte? savedActor;
+    private bool entered, disposed, segmentActive, handoffActive, humanSegment, timedHuman, timerStopped, fallback, humanMoved;
+    private string failure = "";
+    private string RoundCall => call + "/" + CompletedRounds;
+    private string CivilizationCall => RoundCall + "/civilization/" + civilization;
+    public HotseatRoundHandoff? PendingHandoff { get; private set; }
+    public bool NeedsInput => human?.NeedsInput == true;
+    public bool Stopped { get; private set; }
+    public long CompletedRounds { get; private set; }
+
+    public HotseatRoundHost(SessionRuntime runtime, GlobalTurn global, SinglePlayerGameplay gameplay,
+        SinglePlayerCivilizationTurns upkeep, SinglePlayerUnitExecution units, GameplayRandom random,
+        StartingPositions starts, MovementDispatchInputs inputs, HallOfFame hall, string call,
+        HotseatRoundEffects effects, Func<HumanMovementView> view, Func<int, ParticipantId> recipient,
+        Func<CityEspionageVisit, InteractionSpec> visit, Func<EmissaryIntelligence, InteractionSpec> intelligence,
+        Func<CaptureCityVisit, InteractionSpec> capture, Func<HutCityVisit, InteractionSpec> hut,
+        GameReportServices? reports = null, byte? incomingSavedActor = null)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(call);
+        this.runtime = runtime;
+        world = runtime.World;
+        if (world.Globals.Multiplayer != GameMode.Hotseat)
+        { throw new InvalidOperationException("Hotseat round admission requires hotseat mode"); }
+        this.global = global;
+        this.gameplay = gameplay;
+        this.upkeep = upkeep;
+        this.units = units;
+        this.starts = starts;
+        this.inputs = inputs;
+        this.hall = hall;
+        this.call = call;
+        this.effects = effects;
+        this.view = view;
+        this.recipient = recipient;
+        this.visit = visit;
+        this.intelligence = intelligence;
+        this.capture = capture;
+        this.hut = hut;
+        this.reports = reports;
+        notices = new(world, random, effects.Common.CenterNotice);
+        savedActor = incomingSavedActor;
+        pin = runtime.PinWorld();
+    }
+
+    public IContinuation BeginSegment(bool inputHandled)
+    {
+        ObjectDisposedException.ThrowIf(disposed, this);
+        if (Stopped || segmentActive || PendingHandoff is not null)
+        { throw new InvalidOperationException("Finish the current hotseat boundary before beginning a segment"); }
+        segmentActive = true;
+        return new Segment(this, inputHandled);
+    }
+
+    public HotseatRoundHandoff? ResumeHandoff(HotseatRoundHandoff expected, HotseatHandoffReply? reply = null)
+    {
+        ObjectDisposedException.ThrowIf(disposed, this);
+        if (Stopped || segmentActive || handoffActive || PendingHandoff is null || !ReferenceEquals(expected, PendingHandoff))
+        { throw new InvalidOperationException("Handoff reply does not belong to the settled current boundary"); }
+        if (!expected.ReadyForReply && reply is not null)
+        { throw new ArgumentException("Conceal the outgoing seat before answering a handoff"); }
+        if (expected.Decision?.Phase == HotseatHandoffPhase.Password && reply is { Accepted: true }
+            && (reply.Password is null || reply.Password.Length > 31))
+        { throw new ArgumentException("Password reply requires at most 31 UTF-16 code units"); }
+        if (expected.ReadyForReply && reply is null)
+        { return expected; }
+        try
+        {
+            handoffActive = true;
+            if (!expected.ReadyForReply)
+            {
+                effects.ConcealAndRevoke(); // Required; never swallow an authority/concealment failure.
+                if (expected.Human)
+                {
+                    handoff = new HotseatHandoff(world, () => view().Cursor).Begin(civilization);
+                    return PendingHandoff = expected with { ReadyForReply = true, Decision = handoff.Resume() };
+                }
+                return PendingHandoff = expected with { ReadyForReply = true };
+            }
+            if (handoff is not null)
+            {
+                var next = handoff.Resume(reply);
+                if (next is not null)
+                { return PendingHandoff = expected with { Decision = next }; }
+                effects.ApplyHandoff(handoff.Result!);
+                handoff.Dispose();
+                handoff = null;
+            }
+            // The AI notice is informational: either acceptance or dismissal continues.
+            PendingHandoff = null;
+            return null;
+        }
+        catch { Dispose(); throw; }
+        finally { handoffActive = false; if (runtime.Active) { runtime.Publish(); } }
+    }
+
+    public void RequestStop()
+    {
+        ObjectDisposedException.ThrowIf(disposed, this);
+        world.TurnLoopActive = false;
+        human?.RequestStop();
+    }
+    private void Present(Action action)
+    { try { action(); } catch { if (failure.Length == 0) { failure = "round_presentation_failed"; } } }
+    private void StopHumanTimer()
+    { if (timedHuman) { timedHuman = false; Present(effects.StopHumanTimer); } }
+    private void CleanupTimer()
+    { if (entered && !timerStopped) { timerStopped = true; Present(effects.Common.StopTimer); } }
+    public void Dispose()
+    {
+        if (disposed)
+        { return; }
+        disposed = true;
+        try
+        { child?.Dispose(); child = null; }
+        finally
+        {
+            try
+            { human?.Dispose(); human = null; handoff?.Dispose(); handoff = null; StopHumanTimer(); CleanupTimer(); }
+            finally { PendingHandoff = null; pin?.Dispose(); pin = null; }
+        }
+    }
+    private OperationStep Boundary(OperationContext context, bool roundComplete)
+    {
+        context.Publish();
+        return new(failure.Length == 0 ? CommandStatus.Completed : CommandStatus.Failed, new([
+            new("input_required", new CommandValue.Boolean(NeedsInput)),
+            new("handoff_required", new CommandValue.Boolean(PendingHandoff is not null)),
+            new("round_complete", new CommandValue.Boolean(roundComplete)),
+            new("session_stopped", new CommandValue.Boolean(Stopped))]), failure);
+    }
+    private OperationStep Stop(OperationContext context)
+    {
+        Stopped = true;
+        world.TurnLoopActive = false;
+        StopHumanTimer();
+        CleanupTimer();
+        pin?.Dispose();
+        pin = null;
+        return Boundary(context, false);
+    }
+    private void PrepareSinglePlayerView()
+    {
+        world.Globals.PlayerCiv = (sbyte)civilization;
+        bool refresh = world.Multiplayer.LocalHuman != civilization || world.Multiplayer.ResumeCiv != 0;
+        world.Multiplayer.LocalHuman = civilization;
+        int? seconds = refresh && world.Multiplayer.Saved.TurnTimeLimit != 0 ? world.Multiplayer.Saved.TurnTimeLimit / 1000 : null;
+        Present(() => effects.Common.PrepareHumanView(new(civilization, refresh, seconds)));
+    }
+    private void ReportCasualties()
+    {
+        int local = world.Multiplayer.LocalHuman;
+        // N04 excludes the sentinel's unsafe notification/write. Omit that operation
+        // entirely; do not create a ninth log or mutate civilization 7 via aliasing.
+        if (local == -1)
+        { return; }
+        if (local is < 0 or >= EntityLimits.Civilizations)
+        { throw new InvalidOperationException("Local casualty report has no civilization"); }
+        var log = world.Casualties[local];
+        int count = unchecked(log.Count - log.Reported);
+        if (world.Multiplayer.Saved.AutoplayActive || count <= 0)
+        { return; }
+        log.Reported = log.Count;
+        var records = new List<CasualtyRecord>();
+        for (int i = 0; i < log.Count; ++i)
+        { records.Add(log.At((log.First + i) % CasualtyLog.Capacity)); }
+        Present(() => effects.Common.Casualties(new(local, count, new(records))));
+    }
+    private OperationStep Advance(OperationContext context, OperationInput input, bool inputHandled)
+    {
+        if (!ReferenceEquals(context.World, world) || !ReferenceEquals(context.Process, runtime.Process))
+        { throw new InvalidOperationException("Hotseat round belongs to its original world and process"); }
+        if (world.Globals.Multiplayer is not (GameMode.SinglePlayer or GameMode.Hotseat))
+        { throw new InvalidOperationException("Hotseat round requires a supported local mode"); }
+        if (input.Kind is OperationInputKind.Cancel or OperationInputKind.Timeout)
+        { RequestStop(); }
+        while (true)
+        {
+            if (child is not null)
+            {
+                var result = child.Resume(context, input);
+                if (!result.Status.Terminal())
+                { return result; }
+                if (result.Status == CommandStatus.Failed && failure.Length == 0)
+                { failure = result.Code; }
+                bool quit = child is HotseatTurnEntryOperation { Quit: true } or HotseatOutcomeOperation { Quit: true }
+                    or SinglePlayerTurnEntryOperation { Quit: true };
+                child.Dispose();
+                child = null;
+                input = new();
+                if (quit)
+                { return Stop(context); }
+                if (humanSegment)
+                {
+                    humanSegment = false;
+                    if (human!.NeedsInput)
+                    { return Boundary(context, false); }
+                    human.Dispose();
+                    human = null;
+                    StopHumanTimer();
+                    if (!fallback)
+                    { humanMoved = true; }
+                    stage = fallback ? Stage.AfterFallback : Stage.AfterMovement;
+                }
+            }
+            switch (stage)
+            {
+                case Stage.Entry:
+                    failure = "";
+                    if (!entered)
+                    {
+                        entered = true;
+                        Present(effects.Common.Enter);
+                        if (world.Globals.Multiplayer == GameMode.Hotseat)
+                        { world.Multiplayer.HotseatParticipants = world.Globals.HumanPlayers; }
+                    }
+                    humanMoved = fallback = false;
+                    nextCivilization = 0;
+                    child = world.Globals.Multiplayer == GameMode.Hotseat
+                        ? new HotseatTurnEntryOperation(global, () => gameplay.Lifecycle.Triggers, hall, recipient, RoundCall, intelligence, reports)
+                        : new SinglePlayerTurnEntryOperation(global, () => gameplay.Lifecycle.Triggers, hall, recipient, -1, RoundCall, intelligence, reports);
+                    stage = Stage.Scan;
+                    break;
+                case Stage.Scan:
+                    while (nextCivilization < EntityLimits.Civilizations && world.TurnLoopActive)
+                    {
+                        civilization = nextCivilization++;
+                        if (unchecked((uint)world.Multiplayer.ResumeCiv) > civilization || !world.Globals.CivsAlive.Contains(civilization))
+                        { continue; }
+                        world.Globals.TurnCiv = (sbyte)civilization;
+                        stage = Stage.Upkeep;
+                        if (world.Globals.Multiplayer == GameMode.Hotseat)
+                        {
+                            world.Multiplayer.HotseatParticipants = world.Globals.HumanPlayers;
+                            world.Multiplayer.NetworkTurnCiv = civilization;
+                            PendingHandoff = new(civilization, world.Globals.HumanPlayers.Contains(civilization), false, null);
+                            return Boundary(context, false);
+                        }
+                        if (world.Globals.HumanPlayers.Contains(civilization))
+                        { PrepareSinglePlayerView(); }
+                        break;
+                    }
+                    if (stage != Stage.Scan)
+                    { break; }
+                    if (!humanMoved && world.Globals.Multiplayer == GameMode.SinglePlayer)
+                    {
+                        fallback = true;
+                        world.Globals.TurnCiv = unchecked((sbyte)world.Multiplayer.LocalHuman);
+                        stage = Stage.StartHuman;
+                    }
+                    else
+                    { stage = Stage.Boundary; }
+                    break;
+                case Stage.Upkeep:
+                    Present(() => effects.Common.CivilizationIndicator(civilization));
+                    if (world.Globals.Multiplayer == GameMode.Hotseat && !world.Globals.HumanPlayers.Contains(civilization))
+                    {
+                        world.Globals.HumanPlayers = default;
+                        savedActor = unchecked((byte)world.Multiplayer.LocalHuman);
+                        world.Multiplayer.LocalHuman = -1;
+                    }
+                    stage = Stage.Movement;
+                    if (world.Multiplayer.ResumeCiv == 0 || world.Multiplayer.ResumeEvent != 0)
+                    {
+                        if (world.Multiplayer.ResumeCiv != 0)
+                        { Present(effects.Common.RefreshResumedViews); }
+                        ReportCasualties();
+                        child = upkeep.Begin(civilization, recipient, intelligence, CivilizationCall + "/upkeep");
+                    }
+                    break;
+                case Stage.Movement:
+                    if (world.Globals.HumanPlayers.Contains(civilization))
+                    {
+                        if (world.Globals.Multiplayer == GameMode.Hotseat)
+                        { world.Globals.HumanPlayers = CivilizationSet.Only(civilization); }
+                        child = new HumanTurnNoticesOperation(notices.Begin(world.Multiplayer.LocalHuman, CivilizationCall + "/notices"), recipient);
+                        stage = Stage.StartHuman;
+                    }
+                    else
+                    {
+                        child = new AiUnitPassOperation(units.Ai.Begin(starts, inputs, CivilizationCall + "/ai"), recipient, visit, intelligence, capture, hut);
+                        stage = Stage.AfterAi;
+                    }
+                    break;
+                case Stage.StartHuman:
+                    if (world.Globals.Multiplayer == GameMode.Hotseat && world.Multiplayer.Saved.TurnTimeLimit != 0)
+                    { timedHuman = true; Present(effects.StartHumanTimer); }
+                    human = new(runtime, units.Human.Begin(starts, inputs, fallback ? RoundCall + "/fallback" : CivilizationCall + "/human"),
+                        view, recipient, visit, intelligence, capture, hut);
+                    stage = Stage.Human;
+                    break;
+                case Stage.Human:
+                    child = human!.BeginSegment(inputHandled);
+                    humanSegment = true;
+                    break;
+                case Stage.AfterAi:
+                    if (world.Globals.Multiplayer == GameMode.Hotseat)
+                    {
+                        Present(effects.ResetTurnPrompt);
+                        world.Multiplayer.LocalHuman = savedActor ?? throw new InvalidOperationException("AI actor restoration has no established saved byte");
+                    }
+                    stage = Stage.AfterMovement;
+                    break;
+                case Stage.AfterMovement:
+                    if (world.Globals.Multiplayer == GameMode.Hotseat)
+                    { world.Globals.HumanPlayers = world.Multiplayer.HotseatParticipants; }
+                    world.Multiplayer.ResumeCiv = world.Multiplayer.Saved.ResumeCiv = 0;
+                    world.Multiplayer.ResumeEvent = world.Multiplayer.Saved.ResumeEvent = 0;
+                    world.Globals.TransientFlags.EndOfTurn = false;
+                    if (!world.TurnLoopActive)
+                    { return Stop(context); }
+                    stage = Stage.Scan;
+                    if (world.PendingEndReason != EndReason.None)
+                    { child = new HotseatOutcomeOperation(hall, reports); }
+                    break;
+                case Stage.AfterFallback:
+                    stage = Stage.Boundary;
+                    if (world.PendingEndReason != EndReason.None)
+                    { child = new HotseatOutcomeOperation(hall, reports); }
+                    break;
+                case Stage.Boundary:
+                    for (int c = 0; c < EntityLimits.Civilizations; ++c)
+                    { if (!world.Globals.CivsAlive.Contains(c)) { world.Globals.HumanPlayers = world.Globals.HumanPlayers.With(c, false); } }
+                    if (!world.TurnLoopActive)
+                    { return Stop(context); }
+                    ++CompletedRounds;
+                    stage = Stage.Entry;
+                    return Boundary(context, true);
+                default:
+                    throw new InvalidOperationException("Unknown hotseat round phase");
+            }
+            input = new();
+        }
+    }
+    private sealed class Segment(HotseatRoundHost owner, bool inputHandled) : IContinuation
+    {
+        private OperationStep? completed;
+        private bool disposed;
+        public OperationStep Resume(OperationContext context, OperationInput input)
+        {
+            ObjectDisposedException.ThrowIf(disposed || owner.disposed, this);
+            if (completed is not null)
+            { return completed; }
+            try
+            {
+                var result = owner.Advance(context, input, inputHandled);
+                if (result.Status.Terminal())
+                { completed = result; }
+                return result;
+            }
+            catch { owner.Dispose(); context.Publish(); throw; }
+        }
+        public void Dispose()
+        {
+            if (disposed)
+            { return; }
+            disposed = true;
+            owner.segmentActive = false;
+            if (completed is null)
+            { owner.Dispose(); }
+        }
+    }
+}
