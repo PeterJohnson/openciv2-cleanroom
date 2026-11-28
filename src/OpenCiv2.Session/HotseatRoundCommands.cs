@@ -22,7 +22,7 @@ public sealed partial class SessionRuntime
         // BeginSegment reserves the retained owner before queueing. It performs no game
         // step; cancellation, execution failure and runtime disposal release it once.
         var id = Correlation(state);
-        var segment = round.BeginSegment(inputHandled);
+        var segment = round.BeginOwnedSegment(inputHandled);
         var definition = new CommandDefinition(HotseatRoundDescriptor, (_, _, _) => new("host_only"),
             _ => throw new InvalidOperationException("A queued round already owns its segment"));
         var record = new CommandRecord(null, new(HotseatRoundDescriptor.Name, new([])), definition,

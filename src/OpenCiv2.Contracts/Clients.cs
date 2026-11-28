@@ -40,8 +40,8 @@ public interface IPlayerClient
     /// <summary>Returns the observer's status and city-window data in a supported local game.</summary>
     LocalPlayObservation? ObserveLocalPlay() => null;
 
-    /// <summary>Reads general single-player phase, civilization and owned-unit facts.
-    /// Returns null when no general single-player host is attached.</summary>
+    /// <summary>Reads local gameplay phase, civilization and owned-unit facts for this observer.
+    /// Supports single-player and authenticated hotseat bindings; returns null without a gameplay host.</summary>
     SinglePlayerObservation? ObserveSinglePlayer() => null;
 
     /// <summary>Reads explicitly prepared owned-city information. Returns null after any published

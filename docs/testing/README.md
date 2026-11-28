@@ -41,6 +41,16 @@ descriptor or interrupt a round through an unrelated command. A real S02 turn
 event keeps its explicit recipient and commits its treasury effect once. These cases do not
 yet qualify the complete hotseat player-command graph or desktop presentation.
 
+`HotseatSessionCases` now joins the shared gameplay graph to that lane. Two
+authenticated seats execute movement, fortification, city rename/preparation and
+rates; outgoing frontend/automation capabilities are revoked before the second
+seat is bound. Private revolution choices and accepted replies exclude round
+advancement. N04 handles pending outcomes after movement and preserves another
+human's game. AI upkeep runs without a frontend under the real presentation scope;
+password cancellation never binds an incoming controller. Single-player owner
+checkpoint/replay regressions remain in the shared suite. V08 explicit multiplayer
+departure, graphical concealment, setup and native hotseat persistence remain open.
+
 `SinglePlayerSpaceshipCases` loads authored ordinary saves through the full owner:
 launch decline/retry, standard and scaled custom flight timing, human/rival arrival,
 ordered ending reports, Continue/End, Hall output failure and exact saved-byte

@@ -4,7 +4,7 @@ using OpenCiv2.Core;
 
 namespace OpenCiv2.Session;
 
-public sealed partial class SinglePlayerSession
+public abstract partial class LocalGameplaySession
 {
     public const string Rates = "civilization.rates", EditRates = "civilization.rates.edit",
         Revolution = "civilization.revolution", ResearchGoal = "research.goal",
@@ -37,8 +37,13 @@ public sealed partial class SinglePlayerSession
             new SpaceshipSelectionOperation(_ => Cities.Spaceship, (_, _) => null, content.Values.Spaceship, content.Values.Calendar));
         Register(Commodities, "Search known commodity supply and demand after discovering Trade.", [], [],
             (context, _) => new CommoditySearchOperation(context.Actor.Civilization.Value, context.Actor.Participant));
-        Register(Retire, "Retire after reviewing the game reports.", [], [], (_, _) => new RetireGameOperation(true, hall, Reports));
-        Register(Quit, "Quit the current game after confirmation.", [], [], (_, _) => new RetireGameOperation(false, hall, Reports));
+        // V08's multiplayer departure has a distinct roster/elimination tail. Do not
+        // expose the single-player close-game operation through a hotseat binding.
+        if (runtime.World.Globals.Multiplayer == GameMode.SinglePlayer)
+        {
+            Register(Retire, "Retire after reviewing the game reports.", [], [], (_, _) => new RetireGameOperation(true, hall, Reports));
+            Register(Quit, "Quit the current game after confirmation.", [], [], (_, _) => new RetireGameOperation(false, hall, Reports));
+        }
 
         void Register(string name, string help, ValueSchema[] arguments, ValueSchema[] result,
             Func<OperationContext, CommandRequest, IContinuation> create) =>

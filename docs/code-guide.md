@@ -346,10 +346,12 @@ The owner must supply the matching world, process, RNG, call scope and gameplay
 inputs; no setup/load completion, accepted order or upkeep is replayed. These
 trusted APIs do not expose a player capability or enable scripted native saves.
 
-`SinglePlayerSession` constructs the shared gameplay, unit execution, city,
-civilization, score and global-turn services over configured inactive state. It
-registers player movement/selection and turn commands, starts the client session,
-then owns the round pin. Its command scope borrows presentation context only while
+`LocalGameplaySession` constructs the shared gameplay, unit execution, city,
+civilization, score and global-turn services over configured inactive state and
+registers the common player commands. `SinglePlayerSession` adds its initialization,
+round commands and checkpoint profile; `HotseatSession` selects the N04 owner
+described below. Each starts its client session and owns its round pin. The shared
+command scope borrows presentation context only while
 resuming, rechecks admission at execution and rejects further commands after a
 fatal round failure. Setup/load, additional commands and desktop view wiring
 remain outer-host work; the existing Alder Valley profile is unchanged.
@@ -464,7 +466,7 @@ storage/naming internals or explicit custom-marker resolution. Premade setup,
 ordinary load, city management and player automation are integrated. Full scenario
 setup/resources and graphical advisor panels remain M5 work.
 
-`SinglePlayerSession.Units` binds ordinary unit orders to the existing Core
+`LocalGameplaySession.Units` binds ordinary unit orders to the existing Core
 services and retained Session interactions. U04 selectable-actor admission guards
 ordinary orders; Disband retains P05's separate admission for exhausted units.
 Work and map-coordinate Goto begin their real execution immediately. Wait owns
@@ -490,7 +492,7 @@ and private notices. `Paradrop.BeginPlayer` shares `Enter`'s entry checks with
 the actual target operation without changing cursor state. Direct `Begin` keeps
 AI target semantics. Both paths share capture and revelation continuations.
 
-`SinglePlayerSession.Cities` binds full production selection, direct changes,
+`LocalGameplaySession.Cities` binds full production selection, direct changes,
 purchases, sales and explicit advice/automation to `PlayerProductionOperation`.
 The adapter retains actual C06 transactions and the opening switch snapshot
 across private decisions. A02 advice is an explicit mutating operation; polling
@@ -506,7 +508,7 @@ and checks the current identity and owner. Every published gameplay change and
 client-session end invalidates prepared reports. Desktop views consume these
 facts; they do not use the authored profile's one-city worker projection.
 
-`SinglePlayerSession.Civilizations` binds rates, revolution, research goals,
+`LocalGameplaySession.Civilizations` binds rates, revolution, research goals,
 commodity search, spaceship selection/launch, score, history, Hall, Quit and
 Retire. `PlayerRevolutionOperation` is shared with the authored host and retains
 actual government/rate children. Research goals use P07's exclude-current entry;
@@ -2463,3 +2465,21 @@ outer owner only after the handoff permits disclosure. This explicit barrier doe
 not alter ordinary `Revoke`'s accepted-work/rebinding behavior. Desktop caches,
 automation suspension/rebinding, replay/checkpoint persistence and HOT I/O still
 need their complete host integration.
+
+`HotseatSession` composes that scheduler with the shared gameplay graph and player
+commands. An accepted password/view handoff enables the current civilization's
+input admission; concealment clears it before the outgoing barrier. Player
+`turn.advance` and `turn.end` request the next engine step. The trusted owner calls
+`SubmitRound` after player commands/replies settle, then pumps the runtime and
+reads `RoundResult`. Engine steps borrow the same presentation scope and traversal
+guard as player steps, without a player actor. Explicit research notices retain
+their civilization recipient. Hotseat pending outcomes remain with N04 after the
+movement phase; player action wrappers do not run the single-player close-game tail.
+
+The existing `ObserveSinglePlayer`/`SinglePlayerObservation` names are retained for
+API compatibility and now serve the current local gameplay owner. Facts stay
+observer-filtered and command availability uses the hotseat admission boundary.
+Only `SinglePlayerSession` attaches the single-player checkpoint/replay owner.
+Hotseat V08 explicit Quit/Retire departure is still unimplemented and does not
+register the single-player close-game commands. Configured-world construction is
+not N01 setup, native hotseat persistence or a desktop hotseat launch path.

@@ -42,6 +42,7 @@ public sealed class HotseatRoundHost : IDisposable
     private readonly MovementDispatchInputs inputs;
     private readonly HallOfFame hall;
     private readonly GameReportServices? reports;
+    private readonly Func<IContinuation, IContinuation>? scope;
     private readonly string call;
     private readonly HotseatRoundEffects effects;
     private readonly Func<HumanMovementView> view;
@@ -72,7 +73,8 @@ public sealed class HotseatRoundHost : IDisposable
         HotseatRoundEffects effects, Func<HumanMovementView> view, Func<int, ParticipantId> recipient,
         Func<CityEspionageVisit, InteractionSpec> visit, Func<EmissaryIntelligence, InteractionSpec> intelligence,
         Func<CaptureCityVisit, InteractionSpec> capture, Func<HutCityVisit, InteractionSpec> hut,
-        GameReportServices? reports = null, byte? incomingSavedActor = null)
+        GameReportServices? reports = null, byte? incomingSavedActor = null,
+        Func<IContinuation, IContinuation>? scope = null)
     {
         ArgumentException.ThrowIfNullOrEmpty(call);
         this.runtime = runtime;
@@ -95,6 +97,7 @@ public sealed class HotseatRoundHost : IDisposable
         this.capture = capture;
         this.hut = hut;
         this.reports = reports;
+        this.scope = scope;
         notices = new(world, random, effects.Common.CenterNotice);
         savedActor = incomingSavedActor;
         pin = runtime.PinWorld();
@@ -107,6 +110,14 @@ public sealed class HotseatRoundHost : IDisposable
         { throw new InvalidOperationException("Finish the current hotseat boundary before beginning a segment"); }
         segmentActive = true;
         return new Segment(this, inputHandled);
+    }
+
+    internal IContinuation BeginOwnedSegment(bool inputHandled)
+    {
+        var segment = BeginSegment(inputHandled);
+        try
+        { return scope is null ? segment : scope(segment) ?? throw new InvalidOperationException("Missing round scope"); }
+        catch { segment.Dispose(); throw; }
     }
 
     /// <summary>Queues a round segment on the session lane without binding or impersonating

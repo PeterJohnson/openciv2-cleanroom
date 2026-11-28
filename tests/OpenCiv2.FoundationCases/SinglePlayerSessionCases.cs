@@ -17,9 +17,11 @@ public static partial class FoundationSuite
     {
         public SessionRuntime Runtime { get; } = new(new(), new(814));
         public CityPassFixture F { get; }
-        public SinglePlayerSession Session { get; }
-        public IPlayerClient Player { get; }
-        public IPlayerClient Other { get; }
+        public LocalGameplaySession Session { get; }
+        public IPlayerClient Player { get; set; } = null!;
+        public IPlayerClient Other { get; } = null!;
+        public ParticipantId FirstSeat { get; }
+        public ParticipantId SecondSeat { get; }
         public List<int> Saved { get; } = [];
         public List<HumanTurnView> Views { get; } = [];
         public List<CityTarget> CompletedCities { get; } = [];
@@ -33,7 +35,8 @@ public static partial class FoundationSuite
         public GameState World => Runtime.World;
         public PlaySessionFixture((int Round, int Owner)[]? upkeeps = null, Action<CityPassFixture>? prepare = null,
             GameplayValues? values = null, IPreferenceWriter? preferences = null,
-            Action<SessionRuntime>? register = null)
+            Action<SessionRuntime>? register = null, Func<SinglePlayerRoundEffects, HotseatRoundEffects>? hotseat = null,
+            bool secondHuman = false)
         {
             List<Choice> choices = [];
             foreach (var (round, owner) in upkeeps ?? [(0, 2)])
@@ -41,6 +44,8 @@ public static partial class FoundationSuite
                 string prefix = $"play/round/{round}/civilization/{owner}/upkeep";
                 choices.Add(Choice.Create(new("V04.turn-random", prefix + "/politics"), new SamplingLaw.PrimaryModulo(100), ChoiceCode.Primary(42)));
                 choices.Add(Choice.Create(new("V04.turn-senate", prefix + "/politics"), new SamplingLaw.PrimaryModulo(3), ChoiceCode.Primary(1)));
+                if (owner == 2 && secondHuman)
+                { choices.Add(Choice.Create(new("W05.city-risk", prefix + "/cities/city/1/maintenance"), new SamplingLaw.PrimaryModulo(256), ChoiceCode.Primary(255))); }
                 if (owner == 1)
                 {
                     foreach (int city in new[] { 2, 0 })
@@ -49,7 +54,7 @@ public static partial class FoundationSuite
             }
             F = new(maintenance: [], data: new(Runtime.Process, World), additional: choices);
             var w = World; var rules = F.Data.Rules;
-            w.Globals.Multiplayer = GameMode.SinglePlayer; w.TurnLoopActive = true; w.MovementMode = MovementMode.MoveUnits;
+            w.Globals.Multiplayer = hotseat is null ? GameMode.SinglePlayer : GameMode.Hotseat; w.TurnLoopActive = true; w.MovementMode = MovementMode.MoveUnits;
             w.Multiplayer.ResumeCiv = w.Multiplayer.Saved.ResumeCiv = 1;
             w.Multiplayer.ResumeEvent = 0; w.Multiplayer.Saved.ResumeEvent = -9;
             w.Multiplayer.Saved.TurnTimeLimit = 1999;
@@ -64,32 +69,46 @@ public static partial class FoundationSuite
             }
             F.Data.AddUnit(0, 1, 4, new(8, 8));
             w.UnitTotals[1] = 1; w.Civilizations[1].UnitsActive[4] = 1; w.Civilizations[1].MilitaryCount = 1;
+            if (secondHuman) { w.Globals.HumanPlayers = w.Globals.HumanPlayers.With(2); }
             prepare?.Invoke(F);
             var text = new ClassicTextInput(); text.Files["scenario/CITY.TXT"] = "@BARBARIANS\n1\nPay the ransom\n";
             register?.Invoke(Runtime);
-            Session = new(Runtime, F.Game.F.Life.Random, new(3, "play"), F.Game.Content with
-            { Values = values ?? F.Game.Content.Values }, F.Game.F.F.Inputs,
-                new ClassicRansomText(text.Reader()), current =>
-                {
-                    Presentation = new(current, () => w.Multiplayer.LocalHuman, _ => 197,
-                        _ => throw new InvalidOperationException("Unexpected targeting"), () => { });
-                    var city = Presentation.Cities(() => false, (target, _) => CompletedCities.Add(target), _ => { }, _ => { });
-                    var units = new SinglePlayerUnitExecutionPresentation(current, () => w.Multiplayer.LocalHuman, () => null, () => { }, _ => { });
-                    return new(Presentation, city, units,
-                        Presentation.Turns.Civilization((_, _) => null, (_, owner) =>
-                        { Saved.Add(owner); if (FailSave) { throw new IOException("Storage unavailable"); } }),
-                        Presentation.Turns.Rounds(() => { }, Views.Add, _ => { }, () => { }, _ => { }, () => ++TimerStops),
-                        () => new(new(8, 8), null), _ => throw new InvalidOperationException("Unexpected visit"),
-                        _ => throw new InvalidOperationException("Unexpected intelligence"),
-                        visit =>
-                        {
-                            CityVisits.Add(visit);
-                            return new("City: " + visit.Name, new((ulong)visit.Owner), new CommandValue.City(visit.City), new([0]))
-                            { Options = new([new(0, "Close city")]) };
-                        }, _ => throw new InvalidOperationException("Unexpected hut"))
-                    { UnrestrictedReports = () => UnrestrictedReports };
-                }, c => new((ulong)c), preferences ?? Preferences, RateChoices, new(new BufferedHallStorage()), 0, "play");
-            Player = SessionClient(Runtime); Other = SessionClient(Runtime, 2);
+            SinglePlayerSessionPresentation Present(Func<OperationContext> current)
+            {
+                Presentation = new(current, () => w.Multiplayer.LocalHuman, _ => 197,
+                    _ => throw new InvalidOperationException("Unexpected targeting"), () => { });
+                var city = Presentation.Cities(() => false, (target, _) => CompletedCities.Add(target), _ => { }, _ => { });
+                var units = new SinglePlayerUnitExecutionPresentation(current, () => w.Multiplayer.LocalHuman, () => null, () => { }, _ => { });
+                return new(Presentation, city, units,
+                    Presentation.Turns.Civilization((_, _) => null, (_, owner) =>
+                    { Saved.Add(owner); if (FailSave) { throw new IOException("Storage unavailable"); } }),
+                    Presentation.Turns.Rounds(() => { }, Views.Add, _ => { }, () => { }, _ => { }, () => ++TimerStops),
+                    () => new(new(8, 8), null), _ => throw new InvalidOperationException("Unexpected visit"),
+                    _ => throw new InvalidOperationException("Unexpected intelligence"),
+                    visit =>
+                    {
+                        CityVisits.Add(visit);
+                        return new("City: " + visit.Name, new((ulong)visit.Owner), new CommandValue.City(visit.City), new([0]))
+                        { Options = new([new(0, "Close city")]) };
+                    }, _ => throw new InvalidOperationException("Unexpected hut"))
+                { UnrestrictedReports = () => UnrestrictedReports };
+            }
+            var content = F.Game.Content with { Values = values ?? F.Game.Content.Values };
+            var ransom = new ClassicRansomText(text.Reader());
+            Session = hotseat is null
+                ? new SinglePlayerSession(Runtime, F.Game.F.Life.Random, new(3, "play"), content, F.Game.F.F.Inputs,
+                    ransom, Present, c => new((ulong)c), preferences ?? Preferences, RateChoices, new(new BufferedHallStorage()), 0, "play")
+                : new HotseatSession(Runtime, F.Game.F.Life.Random, new(3, "play"), content, F.Game.F.F.Inputs,
+                    ransom, Present, hotseat, c => new((ulong)c), preferences ?? Preferences, RateChoices, new(new BufferedHallStorage()), "play");
+            if (hotseat is null)
+            {
+                Player = SessionClient(Runtime); Other = SessionClient(Runtime, 2);
+                FirstSeat = Player.Identity.Participant; SecondSeat = Other.Identity.Participant;
+            }
+            else
+            {
+                FirstSeat = Runtime.AddParticipant(new(1)); SecondSeat = Runtime.AddParticipant(new(2));
+            }
         }
         public CommandRequest UnitRequest(string name, int slot = 0, int? direction = null) => new(name,
             new([new("unit", new CommandValue.Unit(new(new((ushort)slot), F.Data.Unit(slot).Token))),

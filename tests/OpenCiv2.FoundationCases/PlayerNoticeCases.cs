@@ -134,5 +134,15 @@ public static partial class FoundationSuite
         Equal(true, owner.ObserveNotices()!.Items[1].Text.Contains("Inscribed records", StringComparison.Ordinal));
         Equal(true, owner.ObserveNotices()!.Items[1].Text.Contains("Envoy", StringComparison.Ordinal));
         Equal(false, runtime.World.Civilizations[2].Advances.Contains(5)); Equal(0UL, runtime.GameplayRandom.Draws);
+        // Host-owned round steps have no player actor. Their private effect log is
+        // distinct from notices, which must still name the actual civilization.
+        List<string> hostEffects = []; List<int> hostRecipients = [];
+        var hostContext = new OperationContext(runtime.World, runtime.Process, runtime.GameplayRandom,
+            new(1, "host-notices"), null, default, (name, _) => hostEffects.Add(name), () => { },
+            Notify: (recipient, _) => hostRecipients.Add(recipient.Value));
+        var host = new SinglePlayerResearchPresentation(() => hostContext, () => 1);
+        host.Selected(1, 6); host.Completed(new(2, 5, "Other", "Shared discovery", false, null));
+        Sequence(new[] { "research.selected", "research.completed" }, hostEffects);
+        Sequence(new[] { 2 }, hostRecipients);
     }
 }

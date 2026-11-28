@@ -6,7 +6,7 @@ using OpenCiv2.Core.Units;
 
 namespace OpenCiv2.Session;
 
-public sealed partial class SinglePlayerSession
+public abstract partial class LocalGameplaySession
 {
     public const string Fortify = "unit.fortify", Sleep = "unit.sleep", Home = "unit.home", Wait = "unit.wait",
         Automate = "unit.automate", Work = "unit.work", Goto = "unit.goto", Found = "city.found",
@@ -118,7 +118,7 @@ public sealed partial class SinglePlayerSession
     private static int Number(CommandRequest request, string name) => ((CommandValue.Integer)CommandDescriptor.Value(request.Arguments, name)).Value;
     private static string Call(OperationContext context, string action) =>
         FormattableString.Invariant($"{action}/{context.Correlation.Session.Value}/{context.Correlation.Command.Value}");
-    private static IContinuation Immediate(Func<OperationStep> execute) => new ImmediateUnitAction(execute);
+    protected static IContinuation Immediate(Func<OperationStep> execute) => new ImmediateUnitAction(execute);
     private sealed class ImmediateUnitAction(Func<OperationStep> execute) : IContinuation
     {
         private OperationStep? completed;
@@ -138,8 +138,8 @@ public sealed partial class SinglePlayerSession
         return result.PresentationFailures.Count == 0 ? step : step with { Status = CommandStatus.Failed, Code = "unit_order_presentation_failed" };
     }
 
-    // Commands can remove the final unit or reach another end condition. Complete the actual
-    // outcome before releasing the command, preserving the original command's typed result.
+    // Single-player commands retain their immediate outcome tail and typed result.
+    // Hotseat leaves the pending reason for N04 after the complete movement phase.
     private sealed class PlayerActionTail(IContinuation action, HallOfFame hall, GameReportServices reports) : IContinuation
     {
         private OperationStep? actionResult, completed;
@@ -156,7 +156,7 @@ public sealed partial class SinglePlayerSession
                 actionResult = step;
                 action.Dispose();
                 input = new();
-                if (context.World.PendingEndReason != EndReason.None)
+                if (context.World.Globals.Multiplayer != GameMode.Hotseat && context.World.PendingEndReason != EndReason.None)
                 { outcome = new(hall, reports); }
             }
             if (outcome is not null)

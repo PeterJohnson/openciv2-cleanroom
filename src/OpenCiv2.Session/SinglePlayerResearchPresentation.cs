@@ -24,8 +24,9 @@ public sealed class SinglePlayerResearchPresentation(Func<OperationContext> curr
     private void Tell(string text) => Tell(viewer(), text);
     private void Record(int recipient, string name, params NamedValue[] values)
     {
-        // Command effects are visible to the initiator; foreign decisions are not.
-        if (Current.Actor.Civilization.Value == recipient)
+        // Player command effects are visible to the initiator; foreign decisions are not.
+        // Host/scenario effects have their own authority owner, without a player actor.
+        if (Current.PlayerActor is not { } actor || actor.Civilization.Value == recipient)
         {
             Current.Effect(name, new(values));
         }

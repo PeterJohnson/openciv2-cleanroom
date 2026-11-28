@@ -6953,6 +6953,7 @@
       "review": "Constructs actual gameplay, unit execution, city/civilization upkeep, score and global-turn services from installed content, then registers local player commands, starts the runtime session and pins its world through the round host. Commands borrow presentation context only during Resume and recheck local seat, input phase and entity lifetimes. Concrete tests drive selection/movement, AI upkeep and a fresh round through Session, retain private tutorial replies, reject stale commands and preserve completed upkeep after autosave failure. A fatal round rejects further commands. General desktop window wiring, remaining player commands, generated complete games and M4 acceptance remain open; browser/cross-platform work is deferred. The authored Alder Valley projection is separately gated; this host uses general observer-scoped player queries. General observation/view and replay integration remain open.",
       "status": "partial",
       "sources": [
+        "src/OpenCiv2.Session/LocalGameplaySession.cs",
         "src/OpenCiv2.Session/LocalPlayProjection.cs",
         "src/OpenCiv2.Session/PlayerMovementCommands.cs",
         "src/OpenCiv2.Session/RuntimeState.cs",
@@ -6977,9 +6978,10 @@
       "review": "The shared host admits ordinary unit orders with U04 actor eligibility and reserves separate identity/phase-only admission for disband and the U05 commands. Real services implement Wait, Fortify, Sleep, Home, automation, work, coordinate Goto, Skip, founding, pillage and disband. Retained report/outcome tails preserve the original typed result and close the game on actual defeat. Shared cases cover field preservation, off-city recovery, multi-round terrain completion, actual Goto movement, Skip completion, private naming/cancellation, pillage replies, exhausted-unit disband and last-settler defeat through all reports. Cosmetic Goto/pillage failure reports retain committed results. The session-air-transport family adds airlift, unloading and player paradrop. Goto City UI, remaining city/civilization commands, desktop binding, generated games and general replay binding remain open. Browser/cross-platform execution is deferred.",
       "status": "partial",
       "sources": [
+        "src/OpenCiv2.Session/LocalGameplaySession.Units.cs",
+        "src/OpenCiv2.Session/LocalGameplaySession.cs",
         "src/OpenCiv2.Session/PillageCommandOperation.cs",
         "src/OpenCiv2.Session/PlayerMovementCommands.cs",
-        "src/OpenCiv2.Session/SinglePlayerSession.Units.cs",
         "src/OpenCiv2.Session/SinglePlayerSession.cs",
         "src/OpenCiv2.Session/SinglePlayerUnitExecutionPresentation.cs",
         "src/OpenCiv2.Session/UnitOrderOperation.cs"
@@ -7019,11 +7021,12 @@
       "sources": [
         "src/OpenCiv2.Session/CivilizationScoreOperation.cs",
         "src/OpenCiv2.Session/EndGameReports.cs",
+        "src/OpenCiv2.Session/LocalGameplaySession.Units.cs",
+        "src/OpenCiv2.Session/LocalGameplaySession.cs",
         "src/OpenCiv2.Session/OutcomeOperations.cs",
         "src/OpenCiv2.Session/PlayerMovementCommands.cs",
         "src/OpenCiv2.Session/RetireGameOperation.cs",
         "src/OpenCiv2.Session/SinglePlayerRoundHost.cs",
-        "src/OpenCiv2.Session/SinglePlayerSession.Units.cs",
         "src/OpenCiv2.Session/SinglePlayerSession.cs",
         "src/OpenCiv2.Session/SinglePlayerTurnEntryOperation.cs"
       ],
@@ -7048,9 +7051,9 @@
         "src/OpenCiv2.Core/Units/Paradrop.cs",
         "src/OpenCiv2.Core/Units/PlayerAirlift.cs",
         "src/OpenCiv2.Core/Units/TransportMovement.cs",
+        "src/OpenCiv2.Session/LocalGameplaySession.Units.cs",
         "src/OpenCiv2.Session/ParadropOperation.cs",
         "src/OpenCiv2.Session/PlayerAirliftOperation.cs",
-        "src/OpenCiv2.Session/SinglePlayerSession.Units.cs",
         "src/OpenCiv2.Session/SinglePlayerUnitExecutionPresentation.cs"
       ],
       "tests": [
@@ -7074,9 +7077,10 @@
       "sources": [
         "src/OpenCiv2.Core/City/PlayerProduction.cs",
         "src/OpenCiv2.Core/City/ProductionOrders.cs",
+        "src/OpenCiv2.Session/LocalGameplaySession.Cities.cs",
+        "src/OpenCiv2.Session/LocalGameplaySession.Units.cs",
+        "src/OpenCiv2.Session/LocalGameplaySession.cs",
         "src/OpenCiv2.Session/PlayerProductionOperation.cs",
-        "src/OpenCiv2.Session/SinglePlayerSession.Cities.cs",
-        "src/OpenCiv2.Session/SinglePlayerSession.Units.cs",
         "src/OpenCiv2.Session/SinglePlayerSession.cs"
       ],
       "tests": [
@@ -7105,9 +7109,9 @@
         "src/OpenCiv2.Core/City/PlayerCityAssignments.cs",
         "src/OpenCiv2.Session/CityInformation.cs",
         "src/OpenCiv2.Session/CityReportPublication.cs",
+        "src/OpenCiv2.Session/LocalGameplaySession.Cities.cs",
         "src/OpenCiv2.Session/RuntimeState.cs",
-        "src/OpenCiv2.Session/SessionRuntime.cs",
-        "src/OpenCiv2.Session/SinglePlayerSession.Cities.cs"
+        "src/OpenCiv2.Session/SessionRuntime.cs"
       ],
       "tests": [
         "tests/OpenCiv2.FoundationCases/SessionCityManagementCases.cs"
@@ -7129,10 +7133,11 @@
       "review": "General-session admission and outcome handling wrap real retained rate, government, research-goal, commodity, ship and report operations. Authored and general hosts share revolution behavior. Rates preserve normalization/preview and failed preference-write prefixes. Science goals use excludeCurrent=1 and never alter research or knowledge. Score/history/retirement use selected scoring/calendar services; ship viewing and launch use selected content and actual city-turn construction. Shared cases cover private decisions, queued phase changes, caps/holds, startup preference failure, Anarchy and government selection, informational Help/path/cancellation, custom reports and calendar, existing ships without alive/contact filtering, Trade-gated private commodity search and completed quit/retirement. Remaining advisor views, desktop binding, generated games, general replay and full M4 acceptance remain open; browser/cross-platform execution is deferred.",
       "status": "partial",
       "sources": [
+        "src/OpenCiv2.Session/LocalGameplaySession.Civilizations.cs",
+        "src/OpenCiv2.Session/LocalGameplaySession.cs",
         "src/OpenCiv2.Session/LocalPlayCommands.Government.cs",
         "src/OpenCiv2.Session/PlayerResearchGoalOperation.cs",
         "src/OpenCiv2.Session/PlayerRevolutionOperation.cs",
-        "src/OpenCiv2.Session/SinglePlayerSession.Civilizations.cs",
         "src/OpenCiv2.Session/SinglePlayerSession.cs"
       ],
       "tests": [
@@ -7161,9 +7166,10 @@
         "src/OpenCiv2.Contracts/Clients.cs",
         "src/OpenCiv2.Core/AdvisorReports.cs",
         "src/OpenCiv2.Session/AdvisorReportPublication.cs",
+        "src/OpenCiv2.Session/LocalGameplaySession.Advisors.cs",
+        "src/OpenCiv2.Session/LocalGameplaySession.cs",
         "src/OpenCiv2.Session/RuntimeState.cs",
         "src/OpenCiv2.Session/SessionRuntime.cs",
-        "src/OpenCiv2.Session/SinglePlayerSession.Advisors.cs",
         "src/OpenCiv2.Session/SinglePlayerSession.cs"
       ],
       "tests": [
@@ -7191,7 +7197,8 @@
         "src/OpenCiv2.Core/AdvisorReports.Demographics.cs",
         "src/OpenCiv2.Core/AdvisorReports.cs",
         "src/OpenCiv2.Core/Rules/RuleIdentities.cs",
-        "src/OpenCiv2.Session/SinglePlayerSession.Advisors.cs",
+        "src/OpenCiv2.Session/LocalGameplaySession.Advisors.cs",
+        "src/OpenCiv2.Session/LocalGameplaySession.cs",
         "src/OpenCiv2.Session/SinglePlayerSession.cs"
       ],
       "tests": [
@@ -7215,6 +7222,7 @@
       "sources": [
         "src/OpenCiv2.Contracts/Clients.cs",
         "src/OpenCiv2.Contracts/SinglePlayerObservation.cs",
+        "src/OpenCiv2.Session/LocalGameplaySession.cs",
         "src/OpenCiv2.Session/RuntimeState.cs",
         "src/OpenCiv2.Session/SessionRuntime.cs",
         "src/OpenCiv2.Session/SinglePlayerProjection.cs",
@@ -7244,6 +7252,7 @@
         "src/OpenCiv2.Session/ClassicGameFiles.cs",
         "src/OpenCiv2.Session/ClassicWorldEntry.cs",
         "src/OpenCiv2.Session/GeneratedGameInitialization.cs",
+        "src/OpenCiv2.Session/LocalGameplaySession.cs",
         "src/OpenCiv2.Session/SinglePlayerRoundHost.cs",
         "src/OpenCiv2.Session/SinglePlayerSession.cs",
         "src/OpenCiv2.Session/WorldEntry.cs"
@@ -7277,6 +7286,7 @@
         "src/OpenCiv2.Formats/SinglePlayerReplayCodec.cs",
         "src/OpenCiv2.Session/ClassicAutosave.cs",
         "src/OpenCiv2.Session/ClassicWorldEntry.cs",
+        "src/OpenCiv2.Session/LocalGameplaySession.cs",
         "src/OpenCiv2.Session/ReplayAudit.cs",
         "src/OpenCiv2.Session/SinglePlayerGame.Replay.cs",
         "src/OpenCiv2.Session/SinglePlayerGame.cs",
@@ -7352,6 +7362,7 @@
         "src/OpenCiv2.Session/ClassicAutosave.cs",
         "src/OpenCiv2.Session/ClassicLoadCompletionOperation.cs",
         "src/OpenCiv2.Session/ClassicLoadDialog.cs",
+        "src/OpenCiv2.Session/LocalGameplaySession.cs",
         "src/OpenCiv2.Session/SinglePlayerGame.Load.cs",
         "src/OpenCiv2.Session/SinglePlayerGame.cs",
         "src/OpenCiv2.Session/SinglePlayerSession.cs"
@@ -7486,6 +7497,8 @@
         "src/OpenCiv2.Core/Units/UnitExpulsion.cs",
         "src/OpenCiv2.Core/Units/UnitStackSelection.cs",
         "src/OpenCiv2.Session/CommoditySearchOperation.cs",
+        "src/OpenCiv2.Session/LocalGameplaySession.Units.cs",
+        "src/OpenCiv2.Session/LocalGameplaySession.cs",
         "src/OpenCiv2.Session/LocalPlayCommands.City.cs",
         "src/OpenCiv2.Session/LocalPlayCommands.Turn.cs",
         "src/OpenCiv2.Session/LocalPlayCommands.cs",
@@ -7504,7 +7517,6 @@
         "src/OpenCiv2.Session/SinglePlayerProjection.cs",
         "src/OpenCiv2.Session/SinglePlayerResearch.cs",
         "src/OpenCiv2.Session/SinglePlayerResearchPresentation.cs",
-        "src/OpenCiv2.Session/SinglePlayerSession.Units.cs",
         "src/OpenCiv2.Session/SinglePlayerSession.cs",
         "src/OpenCiv2.Session/SinglePlayerTurnPresentation.cs"
       ],
@@ -8016,6 +8028,7 @@
       "publicSurface": "SessionRuntime.CaptureSinglePlayerInput/RestoreSinglePlayerInput; SinglePlayerInputState",
       "review": "Captures the handled-input latch and round locals between player commands. Fresh-graph restore preserves an accepted fortify command without repeating it; unanswered input remains unanswered. Pending player commands, retained choices, queued player replies and callbacks cannot capture. Scenario queued work, private choices and accepted replies coexist without setting the player latch. Matching world/process/RNG, command queues and authority remain separate; these APIs are not a durable save format.",
       "sources": [
+        "src/OpenCiv2.Session/LocalGameplaySession.cs",
         "src/OpenCiv2.Session/SinglePlayerInputState.cs",
         "src/OpenCiv2.Session/SinglePlayerRoundHost.cs",
         "src/OpenCiv2.Session/SinglePlayerSession.cs"
@@ -8386,6 +8399,37 @@
         "N04.round-resume",
         "N04.round-scan-actors",
         "N04.round-two-humans"
+      ]
+    },
+    {
+      "id": "hotseat-gameplay-session",
+      "status": "partial",
+      "contract": "N04 human input, authority and civilization-boundary outcomes; F04 upkeep/movement; existing U02/U04/C02/V02/P07 player mechanics",
+      "publicSurface": "LocalGameplaySession shared command graph; HotseatSession SubmitRound/RoundResult/ResumeHandoff; observer-filtered gameplay projection",
+      "review": "Two authenticated human seats execute real movement, unit orders, city changes and reports, rates and private revolution decisions. Turn commands request host execution without borrowing player authority. Old frontend/automation controllers are revoked at handoff. Real AI upkeep runs with no frontend and a scoped presentation context. Pending hotseat outcomes remain with the N04 boundary and do not prematurely close the game. Password cancellation binds no incoming client. Existing single-player owner checkpoint/replay remains separate and is regression tested. N01 setup, V08 explicit multiplayer departure, desktop concealed presentation/timers/tasks, native hotseat continuation/replay and HOT interchange remain open.",
+      "sources": [
+        "src/OpenCiv2.Session/HotseatRoundCommands.cs",
+        "src/OpenCiv2.Session/HotseatRoundHost.cs",
+        "src/OpenCiv2.Session/HotseatSession.cs",
+        "src/OpenCiv2.Session/LocalGameplaySession.Advisors.cs",
+        "src/OpenCiv2.Session/LocalGameplaySession.Cities.cs",
+        "src/OpenCiv2.Session/LocalGameplaySession.Civilizations.cs",
+        "src/OpenCiv2.Session/LocalGameplaySession.Units.cs",
+        "src/OpenCiv2.Session/LocalGameplaySession.cs",
+        "src/OpenCiv2.Session/LocalPlayCommands.cs",
+        "src/OpenCiv2.Session/PlayerMovementCommands.cs",
+        "src/OpenCiv2.Session/SinglePlayerProjection.cs",
+        "src/OpenCiv2.Session/SinglePlayerResearchPresentation.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.FoundationCases/HotseatSessionCases.cs"
+      ],
+      "sharedGroups": [
+        "N04.session-ai-scope",
+        "N04.session-outcome-boundary",
+        "N04.session-password-cancel",
+        "N04.session-private-orders",
+        "N04.session-two-seats"
       ]
     }
   ]

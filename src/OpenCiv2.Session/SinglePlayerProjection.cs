@@ -7,24 +7,24 @@ namespace OpenCiv2.Session;
 
 public sealed partial class SessionRuntime
 {
-    internal void AttachSinglePlayer(SinglePlayerSession host)
+    internal void AttachLocalGameplay(LocalGameplaySession host)
     {
         state.RequireActive();
-        if (state.SinglePlayer is not null)
-        { throw new InvalidOperationException("A general single-player host is already attached"); }
-        state.SinglePlayer = host;
+        if (state.LocalGameplay is not null)
+        { throw new InvalidOperationException("A local gameplay host is already attached"); }
+        state.LocalGameplay = host;
     }
-    internal void DetachSinglePlayer(SinglePlayerSession host)
+    internal void DetachLocalGameplay(LocalGameplaySession host)
     {
-        if (ReferenceEquals(state.SinglePlayer, host))
-        { state.SinglePlayer = null; }
+        if (ReferenceEquals(state.LocalGameplay, host))
+        { state.LocalGameplay = null; }
     }
     private sealed partial class PlayerClient
     {
         public TerrainWorkChoices? ObserveTerrainWorkChoices(UnitTarget target)
         {
             var (current, grant) = Checked();
-            if (current.SinglePlayer is not { } host)
+            if (current.LocalGameplay is not { } host)
             { return null; }
             var units = current.World.Entities.Units;
             if (!units.Live(target.Slot) || units.At(target.Slot).Token != target.Token
@@ -43,7 +43,7 @@ public sealed partial class SessionRuntime
         public CityProductionChoices? ObserveProductionChoices(CityTarget target)
         {
             var (current, grant) = Checked();
-            if (current.SinglePlayer is not { } host)
+            if (current.LocalGameplay is not { } host)
             {
                 var play = ObserveLocalPlay();
                 return play?.City is { } local && local.Target == target
@@ -66,7 +66,7 @@ public sealed partial class SessionRuntime
         public SinglePlayerObservation? ObserveSinglePlayer()
         {
             var (current, grant) = Checked();
-            if (current.SinglePlayer is not { } host)
+            if (current.LocalGameplay is not { } host)
             { return null; }
             var world = current.World;
             var rules = current.Process.Rules.Definitions;

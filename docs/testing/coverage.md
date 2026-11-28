@@ -256,7 +256,7 @@ and retained replies while preserving uninterrupted traversal limits. See
 [SinglePlayerSessionCases.cs](../../tests/OpenCiv2.FoundationCases/SinglePlayerSessionCases.cs).
 Additional commands, general desktop wiring and generated-game acceptance remain open.
 
-The `single-player-session-orders` family binds [ordinary unit commands](../../src/OpenCiv2.Session/SinglePlayerSession.Units.cs)
+The `single-player-session-orders` family binds [ordinary unit commands](../../src/OpenCiv2.Session/LocalGameplaySession.Units.cs)
 to the actual Core services and retained interactions. Cases cover order-field
 preservation, work across full round boundaries, Goto/Skip, private naming,
 pillage, disband credit and the last-settler defeat/report tail. See

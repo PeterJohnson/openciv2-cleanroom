@@ -42,7 +42,7 @@ public static partial class LocalPlayCommands
 
     internal static string? ValidatePhase(CommandActor actor, GameState world, bool playerPhase = true)
     {
-        if (world.Globals.Multiplayer != GameMode.SinglePlayer || actor.Source is not null
+        if (world.Globals.Multiplayer is not (GameMode.SinglePlayer or GameMode.Hotseat) || actor.Source is not null
             || actor.Civilization.Value != world.Globals.TurnCiv
             || !world.Globals.HumanPlayers.Contains(actor.Civilization.Value) || !world.TurnLoopActive
             || world.PlayerPhaseActive != playerPhase)

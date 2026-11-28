@@ -7,7 +7,7 @@ public sealed record PlayerUnitStatus(OwnUnit Unit, string Name, int Domain, int
 public sealed record PlayerResearchStatus(int? Advance, string? Name, int Progress, int Cost, int FutureTechnologies,
     OwnedList<PlayOption> Discovered);
 
-/// <summary>General single-player facts for this observer. Reads never calculate city/advisor
+/// <summary>Local gameplay facts for this observer, shared by single-player and hotseat. Reads never calculate city/advisor
 /// information, change damage, consume RNG or select a unit. Command availability is a live hint
 /// for the current lane state; admission and execution still validate every submitted command.
 /// GameActive is the game-loop flag; Stopped also covers a failed host. InputRequired describes
@@ -25,7 +25,7 @@ public sealed record SinglePlayerSnapshot(SinglePlayerObservation Play, LiveReco
 {
     public static SinglePlayerSnapshot Capture(IPlayerClient client)
     {
-        var play = client.ObserveSinglePlayer() ?? throw new ArgumentException("A general single-player binding is required");
+        var play = client.ObserveSinglePlayer() ?? throw new ArgumentException("A local gameplay binding is required");
         var cities = client.OwnCities();
         var map = client.ObserveMap() ?? throw new InvalidOperationException("Map is unavailable");
         var stamp = play.Observation;

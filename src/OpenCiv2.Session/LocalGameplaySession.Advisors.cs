@@ -5,7 +5,7 @@ using OpenCiv2.Core.City;
 
 namespace OpenCiv2.Session;
 
-public sealed partial class SinglePlayerSession
+public abstract partial class LocalGameplaySession
 {
     public const string PrepareAdvisor = "advisor.prepare";
     private void RegisterAdvisorCommands()

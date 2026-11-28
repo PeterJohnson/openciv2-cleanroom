@@ -97,7 +97,8 @@ internal sealed class RuntimeState(ProcessContext process, RuntimeId identity)
     public int Activities;
     public bool LocalPlay;
     public bool AuthoredLocalProjection;
-    public SinglePlayerSession? SinglePlayer;
+    public LocalGameplaySession? LocalGameplay;
+    public SinglePlayerSession? SinglePlayer => LocalGameplay as SinglePlayerSession;
     public LocalReplayRecorder? Replay;
     public SinglePlayerReplayRecorder? SingleReplay;
     public void RecordReplay(LocalReplayStep input, ControllerId? controller = null, SinglePlayerReplayView? view = null)

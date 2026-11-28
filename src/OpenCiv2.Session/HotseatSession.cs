@@ -1,0 +1,115 @@
+using OpenCiv2.Base;
+using OpenCiv2.Base.Randomness;
+using OpenCiv2.Contracts;
+using OpenCiv2.Core;
+using OpenCiv2.Core.City;
+using OpenCiv2.Core.Units;
+
+namespace OpenCiv2.Session;
+
+/// <summary>Shared gameplay commands under N04's round and authenticated-seat ownership.
+/// The outer owner supplies a configured inactive hotseat world, participant bindings,
+/// concealed presentation and persistence. Player turn commands request an owner step;
+/// only SubmitRound runs the scheduler, without borrowing player authority.</summary>
+public sealed class HotseatSession : LocalGameplaySession
+{
+    private readonly HotseatRoundHost rounds;
+    private int? admittedCivilization;
+    private bool advanceRequested = true;
+    protected override bool HasInputBoundary => !advanceRequested && rounds.NeedsInput;
+    public override bool Stopped => disposed || failed || rounds.Stopped;
+    public override long CompletedRounds => rounds.CompletedRounds;
+    public HotseatRoundHandoff? PendingHandoff => rounds.PendingHandoff;
+
+    public HotseatSession(SessionRuntime runtime, GameplayRandom random, PresentationRandom presentationRandom,
+        SinglePlayerGameplayContent content, MovementDispatchInputs inputs, IBarbarianRansomText ransomText,
+        Func<Func<OperationContext>, SinglePlayerSessionPresentation> present,
+        Func<SinglePlayerRoundEffects, HotseatRoundEffects> hotseatEffects,
+        Func<int, ParticipantId> recipient, IPreferenceWriter preferences, RateDecisionPreferences rateChoices,
+        HallOfFame hall, string call, byte? incomingSavedActor = null)
+        : base(RequireMode(runtime, GameMode.Hotseat), random, content, inputs, ransomText, present,
+            recipient, preferences, rateChoices, hall, call)
+    {
+        var effects = hotseatEffects(presentation.Rounds);
+        RegisterTurnCommand(Advance, false);
+        RegisterTurnCommand(EndTurn, true);
+        runtime.BeginClientSession(random, presentationRandom);
+        rounds = new(runtime, Global, Gameplay, Civilization, Units, random, content.Starts, inputs, hall,
+            call + "/round", effects with
+            {
+                ConcealAndRevoke = () => { admittedCivilization = null; effects.ConcealAndRevoke(); },
+                ApplyHandoff = result =>
+                {
+                    effects.ApplyHandoff(result);
+                    admittedCivilization = result.PasswordAccepted && runtime.World.TurnLoopActive ? result.Civilization : null;
+                }
+            }, presentation.View, recipient, presentation.Visit, presentation.Intelligence, presentation.Capture,
+            presentation.Hut, Reports, incomingSavedActor, child => new Scoped(this,
+                _ => null, _ => throw new InvalidOperationException("The round segment is already owned"), false,
+                new RoundStep(this, child)));
+        runtime.AttachLocalGameplay(this);
+    }
+
+    protected override string? OwnerAdmission(CommandActor actor) => base.OwnerAdmission(actor)
+        ?? (admittedCivilization != actor.Civilization.Value || PendingHandoff is not null ? "hotseat_handoff_required" : null);
+    internal override bool CanAdvance(CommandActor actor) => CanAct(actor);
+
+    /// <summary>Continue the engine after setup, an authenticated handoff, or player input.
+    /// The notice seat must be the participant entitled to otherwise unaddressed reports.
+    /// Accepted player work and replies must finish first.</summary>
+    public CommandUpdate SubmitRound(ParticipantId noticeRecipient)
+    {
+        ObjectDisposedException.ThrowIf(disposed, this);
+        if (failed)
+        { throw new InvalidOperationException("A failed hotseat session cannot continue"); }
+        var result = rounds.SubmitSegment(noticeRecipient, inputHandled);
+        inputHandled = false;
+        advanceRequested = true;
+        return result;
+    }
+    public CommandUpdate? RoundResult(CommandId command) => rounds.SegmentResult(command);
+    public HotseatRoundHandoff? ResumeHandoff(HotseatRoundHandoff expected, HotseatHandoffReply? reply = null) =>
+        rounds.ResumeHandoff(expected, reply);
+
+    private void RegisterTurnCommand(string name, bool endTurn) => runtime.RegisterCommand(new(
+        new(1, name, endTurn ? "End this human phase and request the next host round step." : "Request the next host round step.",
+            AccessClass.Player, new([]), SinglePlayerRoundHost.ResultSchema),
+        (actor, _, _) => new(PlayerAdmission(actor)), _ => new Scoped(this,
+            context => PlayerAdmission(context.Actor), context => Immediate(() =>
+            {
+                if (endTurn)
+                {
+                    UnitPlayerOrders.EndPlayerTurn(context.World, context.Process.Rules.Definitions);
+                    context.World.PlayerPhaseActive = false;
+                    inputHandled = true;
+                }
+                advanceRequested = true;
+                context.Publish();
+                return new(Result: new([
+                    new("input_required", new CommandValue.Boolean(false)),
+                    new("round_complete", new CommandValue.Boolean(false)),
+                    new("session_stopped", new CommandValue.Boolean(Stopped))]));
+            }), false)));
+
+    public override void RequestStop()
+    { ObjectDisposedException.ThrowIf(disposed, this); if (!failed) { rounds.RequestStop(); } }
+    protected override void DisposeRounds() => rounds.Dispose();
+
+    private sealed class RoundStep(HotseatSession owner, IContinuation child) : IContinuation
+    {
+        private bool completed;
+        public OperationStep Resume(OperationContext context, OperationInput input)
+        {
+            var step = child.Resume(context, input);
+            if (step.Status.Terminal())
+            { completed = true; owner.advanceRequested = false; }
+            return step;
+        }
+        public void Dispose()
+        {
+            if (!completed)
+            { owner.failed = true; }
+            child.Dispose();
+        }
+    }
+}

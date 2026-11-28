@@ -4,7 +4,7 @@ using OpenCiv2.Core.City;
 
 namespace OpenCiv2.Session;
 
-public sealed partial class SinglePlayerSession
+public abstract partial class LocalGameplaySession
 {
     public const string Production = "city.production", ChooseProduction = "city.production.choose",
         ProductionAdvice = "city.production.advice", AutomateProduction = "city.production.automate",

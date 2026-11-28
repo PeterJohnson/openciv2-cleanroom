@@ -1404,3 +1404,40 @@ native tests pass, with two existing native skips; the foundation receipt verifi
 No Lua interpreter or task-runtime implementation changed. Browser product
 delivery remains deferred; these headless cases do not establish desktop hotseat
 presentation or original-game interchange.
+
+## Shared gameplay commands in hotseat
+
+`LocalGameplaySession` now owns the common gameplay graph, scoped presentation,
+traversal guard and player command implementations. `SinglePlayerSession` retains
+its initialization, round scheduler and checkpoint/replay profile over that graph.
+`HotseatSession` composes the N04 scheduler and authenticates input admission after
+the password/view handoff. Concealment clears that admission before revocation.
+Player turn commands request an engine step; only the trusted owner advances the
+round, without using the outgoing or incoming player's authority. The shared
+observer projection reports the current seat's facts and actual command admission.
+Engine research notices work without a player actor and retain their explicit
+civilization recipients.
+
+Hotseat movement and city action wrappers leave pending outcomes for N04 after
+the civilization's movement phase. This preserves the surrounding roster/count
+transition and another human's game. The single-player immediate outcome and
+save/replay paths remain separate. Explicit multiplayer Quit/Retire still needs
+V08's distinct departure/elimination tail; hotseat does not register the
+single-player close-game commands.
+
+Five new N04 groups exercise actual movement, fortification, city rename/report,
+rates, private revolution decisions and accepted-reply exclusion across two
+authenticated seats. They also cover the outcome boundary, cancelled passwords
+without incoming binding, and AI upkeep with no frontend under real presentation
+scope. The existing research-notice privacy case now checks actorless host effects
+and explicit notice recipients. This is a configured-world session composition,
+not complete N01 setup, desktop concealed UI/timers, automation task handoff,
+native hotseat persistence/replay or HOT interchange.
+
+Validation receipts use `m5-hotseat-session-` in `build/test-results/`. Root and
+Desktop.Automation Release builds pass with zero warnings/errors; both solutions
+pass formatting verification. All 2,270 foundation groups and 2,312 native tests
+pass, with two existing native skips. The foundation receipt verifies 1,168
+compiled inputs, and coverage accounts for every group across 277 families.
+No Lua interpreter or task-runtime implementation changed. Browser delivery
+remains deferred.

@@ -105,7 +105,7 @@ public static class PlayerMovementCommands
                     switch (stage++)
                     {
                         case 0:
-                            if (context.World.PendingEndReason != EndReason.None)
+                            if (context.World.Globals.Multiplayer != GameMode.Hotseat && context.World.PendingEndReason != EndReason.None)
                             { child = outcome = new(binding.Hall, binding.Reports); }
                             break;
                         case 1:

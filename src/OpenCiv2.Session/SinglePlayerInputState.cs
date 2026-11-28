@@ -48,7 +48,7 @@ public sealed partial class SinglePlayerSession
     }
 
     internal bool CanCaptureRound(IContinuation? continuation) => !disposed && !failed && Initialized && current is null
-        && !inputHandled && continuation is Scoped scoped && scoped.CanCaptureRound(this);
+        && !inputHandled && continuation is Scoped scoped && rounds.OwnsEventSegment(scoped.RetainedChild(this));
     internal SinglePlayerRoundEventState CaptureRound(IContinuation continuation)
     {
         if (!CanCaptureRound(continuation))
