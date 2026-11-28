@@ -14,6 +14,7 @@ import time
 
 from run_application_native import X11
 from run_application import validate
+from rule_inputs import create_pilot
 import write_identity as identity
 
 
@@ -23,13 +24,18 @@ def main():
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--probe', type=Path, default=identity.ROOT / 'tests/OpenCiv2.FoundationProbe/bin/Release/net11.0/OpenCiv2.FoundationProbe.dll')
     parser.add_argument('--native-save', action='store_true', help='Qualify native save/load after removing source content')
+    parser.add_argument('--custom-scenario', choices=['data', 'hooks'], help='Select authored custom rules for Classic scenario entry and native continuation')
     parser.add_argument('--adapter', nargs=argparse.REMAINDER, required=True)
     args = parser.parse_args()
     args.output.parent.mkdir(parents=True, exist_ok=True)
     leaves = {'rules.txt', 'labels.txt', 'city.txt', 'citypref.txt', 'game.txt'}
     content = {str(p.resolve()): identity.sha(p) for p in args.content.iterdir() if p.is_file() and p.name.lower() in leaves}
-    artifacts = {str(p.resolve()): identity.sha(p) for parent in [Path(args.adapter[-1]).resolve().parent, args.probe.resolve().parent]
+    entrypoint = next(Path(arg).resolve() for arg in args.adapter if arg.endswith('.dll') and Path(arg).is_file())
+    artifacts = {str(p.resolve()): identity.sha(p) for parent in [entrypoint.parent, args.probe.resolve().parent]
                  for p in parent.rglob('*') if p.is_file() and p.suffix != '.pdb'}
+    reporting = {str(p): identity.sha(p) for p in [Path(__file__).resolve(),
+        *[identity.ROOT / 'tools/dotnet' / name for name in ('rule_inputs.py', 'run_application_native.py',
+          'run_application.py', 'write_identity.py', 'run_xwayland_virtual.py')]]}
     checks = []
     with tempfile.TemporaryDirectory(prefix='oc2-hotseat-') as directory, open(str(args.output) + '.log', 'w') as log:
         root = Path(directory); observation = root / 'state.json'; storage = root / 'storage'
@@ -38,7 +44,10 @@ def main():
             data.mkdir(exist_ok=True)
             for path in content: shutil.copy2(path, data / Path(path).name)
         copy_content()
-        command = [*args.adapter, '--observe', str(observation), '--storage-directory', str(storage), '--renderer-settings', str(root / 'renderer.json')]
+        rules = create_pilot(root / 'rules', terrain=True, hooks=args.custom_scenario == 'hooks') if args.custom_scenario else None
+        rule_sources = {str(p.relative_to(rules.parent)): p.read_text() for p in rules.parent.rglob('*') if p.is_file()} if rules else None
+        command = [*args.adapter, *(['--human'] if args.custom_scenario == 'hooks' and '--human' not in args.adapter else []),
+                   '--observe', str(observation), '--storage-directory', str(storage), '--renderer-settings', str(root / 'renderer.json')]
         process = subprocess.Popen(command, stdout=log, stderr=subprocess.STDOUT)
         driver = X11()
         try:
@@ -295,6 +304,7 @@ def main():
             def start_scenario(path):
                 click('new-game'); wait(lambda s: s.get('kind') == 'new-game-setup')
                 enter('directory', str(data)); enter('seed', '99')
+                if rules: enter('gameplay-path', str(rules))
                 enter('load-path', str(path)); click('hotseat'); click('scenario')
 
             start_scenario(bad)
@@ -363,17 +373,28 @@ def main():
             started = playable('Scenario Two', forbidden_prompt=entry_message)
             assert started['ready'] and started['play']['Turn'] == second['play']['Turn']
             assert 'Hidden One' not in json.dumps(started)
+            if rules:
+                assert started['rules']['custom'] and started['rules']['id'] == ('m4a-hook-desktop-pilot' if args.custom_scenario == 'hooks' else 'm4a-terrain-pilot')
+                started = wait(lambda s: (s.get('terrainWork') or {}).get('Ready'))
+                work = {row['Id']: row for row in started['terrainWork']['Options']}
+                assert work[4]['Rejection'] is None
+                assert work[10]['Rejection']['RuleIdentity'] == ('airbase-gate' if args.custom_scenario == 'hooks' else 'advance.refrigeration')
+                checks.append({'name': 'scenario-custom-terrain-eligibility', 'state': started})
             subprocess.run(['import', '-window', str(window), str(args.output) + '.scenario-play.png'], check=True, timeout=10)
             click('save'); wait(lambda s: s.get('message', '').startswith('Saved to '))
-            scenario_save = storage / 'Scenario.HOT'; assert scenario_save.is_file()
-            Path(str(args.output) + '.scenario.HOT').write_bytes(scenario_save.read_bytes())
+            scenario_save = storage / ('Scenario.oc2save' if rules else 'Scenario.HOT'); assert scenario_save.is_file()
+            Path(str(args.output) + '.scenario' + scenario_save.suffix).write_bytes(scenario_save.read_bytes())
             checks.append({'name': 'hot-scenario-selected-seat-and-save', 'state': started, 'sha256': identity.sha(scenario_save)})
+            if rules:
+                assert scenario_save.read_bytes().startswith(b'OC2DHT01')
+                shutil.rmtree(rules.parent)
             load(scenario_save); restored = playable('Scenario Two', forbidden_prompt=entry_message)
             assert restored['ready'] and restored['play']['Turn'] == started['play']['Turn']
+            assert restored['rules'] == started['rules']
             checks.append({'name': 'hot-scenario-save-resumes-without-load-event', 'state': restored})
             if args.native_save:
                 before_native = read()
-                click('save-native')
+                click('save' if rules else 'save-native')
                 native = storage / 'Loaded.oc2save'
                 wait(lambda s: s.get('message', '') == 'Saved to ' + str(native))
                 assert native.read_bytes().startswith(b'OC2DHT01')
@@ -403,6 +424,8 @@ def main():
                 native_restored = wait(lambda s: s.get('kind') == 'hotseat' and s.get('ready')
                                        and (s.get('play') or {}).get('CanAct') and s.get('mapDrawn'))
                 assert native_restored['play'] == before_native['play']
+                assert native_restored['rules'] == before_native['rules']
+                if rules: assert native_restored['terrainWork'] == before_native['terrainWork']
                 assert native_restored['cities'] == before_native['cities']
                 assert native_restored['selectedUnit'] == before_native['selectedUnit']
                 assert native_restored['selectedCity'] == before_native['selectedCity']
@@ -415,6 +438,7 @@ def main():
                 checks.append({'name': 'native-primary-resave'})
                 click('end'); incoming = playable('Scenario One', forbidden_prompt=entry_message)
                 assert incoming['play']['Ruler'] == 'Scenario One'
+                assert incoming['rules'] == before_native['rules']
                 checks.append({'name': 'native-restored-next-seat', 'state': incoming})
                 copy_content()
             # A complete new candidate replaces the hotseat owner. Its map must
@@ -430,13 +454,14 @@ def main():
             assert 'Hidden One' not in json.dumps(solo)
             subprocess.run(['import', '-window', str(window), str(args.output) + '.replacement.png'], check=True, timeout=10)
             checks.append({'name': 'single-player-replacement-rendered', 'state': solo})
-            build = json.loads(Path(str(observation) + '.identity.json').read_text()); compiled = validate(build)
+            build = json.loads(Path(str(observation) + '.identity.json').read_text()); compiled = validate(build, desktop_automation=args.custom_scenario == 'hooks')
             assert all(secret not in json.dumps(checks) for secret in secrets.values())
             driver.close_window(window); assert process.wait(timeout=10) == 0
-            for path, digest in {**content, **artifacts}.items(): assert identity.sha(Path(path)) == digest, path
+            for path, digest in {**content, **artifacts, **reporting}.items(): assert identity.sha(Path(path)) == digest, path
             args.output.write_text(json.dumps({'format': 'openciv2-hotseat-desktop/1', 'passed': True, 'checks': checks,
                 'identity': build, 'compiledSources': compiled, 'contentInputs': content,
                 'authoredLoadInputs': authored, 'authoredScenarioInputs': authored_entry,
+                'authoredRuleSources': rule_sources, 'reportingInputs': reporting,
                 'command': command, 'invokedArtifacts': artifacts}, indent=2) + '\n')
             print(f'{len(checks)} graphical hotseat checks passed.')
         finally:

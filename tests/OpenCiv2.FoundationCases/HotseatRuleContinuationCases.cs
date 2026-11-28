@@ -80,8 +80,10 @@ public static partial class FoundationSuite
         var capsule = RuleContinuationCodec.Decode(bytes); var saved = ClassicFiles.DecodeStoredSave(capsule.ClassicSave.ToArray());
         byte[] scenarioBytes = ClassicFiles.EncodeStoredSave(saved with
         { Globals = saved.Globals with { GameFlags = (ushort)(saved.Globals.GameFlags | 0x40) }, Scenario = new() });
-        Throws<NotSupportedException>(() => LoadHotseatRuleCandidate(scenario,
-            RuleContinuationCodec.Encode(capsule.Identity, capsule.Bundle, scenarioBytes)));
-        Equal(0, scenario.Music); Equal(false, scenario.Candidate!.Active);
+        using var loaded = LoadHotseatRuleCandidate(scenario,
+            RuleContinuationCodec.Encode(capsule.Identity, capsule.Bundle, scenarioBytes));
+        PumpHotseatOwner(loaded, () => loaded.CanSave);
+        Equal(true, scenario.Candidate!.World.Globals.Status.Scenario);
+        Equal(game.RuleIdentity, loaded.RuleIdentity);
     }
 }

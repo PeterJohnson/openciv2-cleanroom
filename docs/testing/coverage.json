@@ -8756,7 +8756,7 @@
       "status": "partial",
       "contract": "N04 scenario caller; S01 sections 3,5,7; F06 retained load/events/cleanup; N01 session startup; authenticated private decisions",
       "publicSurface": "HotseatGame.StartScenario; ScenarioHotseatServices; load-only HotseatSession composition",
-      "review": "Classic scenario attempts use actual F06 loading and private password checks before local briefing/options/count/human selection. Temporary participant capabilities cover the initial observer, including civilization zero, without changing imported human membership or admitting gameplay. They are revoked before setup. Only the final roster receives N01 startup effects, preference publication and normal rounds. Tests cover password retry, accepted event effects, unit cleanup, movie suppression, delayed double movement, selected-seat play and HOT output, file/briefing/count/selection retries with retained RNG, cancellation/failure isolation, and an initial zero-human observer. Desktop scenario entry is covered by desktop-hotseat-scenario. Native scenario/custom-rule continuation and original-game interoperability remain separate integrations; browser delivery is deferred.",
+      "review": "Classic scenario attempts use actual F06 loading and private password checks before local briefing/options/count/human selection. Temporary participant capabilities cover the initial observer, including civilization zero, without changing imported human membership or admitting gameplay. They are revoked before setup. Only the final roster receives N01 startup effects, preference publication and normal rounds. Tests cover password retry, accepted event effects, unit cleanup, movie suppression, delayed double movement, selected-seat play and HOT output, file/briefing/count/selection retries with retained RNG, cancellation/failure isolation, and an initial zero-human observer. Desktop scenario entry is covered by desktop-hotseat-scenario. Selected custom rules now survive setup, one-shot events, native restoration and rule-bound autosaves, with two-handoff equality and failed candidate isolation. Native scenario packages/authority and original-game interoperability remain separate integrations; browser delivery is deferred.",
       "sources": [
         "src/OpenCiv2.Session/HotseatGame.Load.cs",
         "src/OpenCiv2.Session/HotseatGame.Scenario.cs",
@@ -8767,9 +8767,11 @@
         "tests/OpenCiv2.FoundationCases/HotseatScenarioCases.cs"
       ],
       "sharedGroups": [
+        "S01.hotseat-scenario-custom-rules",
         "S01.hotseat-scenario-failures",
         "S01.hotseat-scenario-initial-observer",
         "S01.hotseat-scenario-retries",
+        "S01.hotseat-scenario-rule-admission",
         "S01.hotseat-scenario-selection"
       ]
     },
@@ -8936,7 +8938,7 @@
       "status": "partial",
       "contract": "N04 local owner; F04 section 9 autosave; N01 double movement; explicit rule archives and native desktop persistence",
       "publicSurface": "HotseatGame.LoadContinuation; custom HOT autosave capsules; DoubleMovement.Preview; projected GameRuleIdentityContent.Create; desktop custom hotseat setup/load/save",
-      "review": "Generated and ordinary loaded custom hotseat binds selected behaviors. Rule-bound HOT autosaves retain F04 rotation and require explicit classic content and fresh RNG seeds on load. Admission checks projected N01 identity before gameplay without mutating rules. Full native manual saves retain exact world/RNG and captured resources. Shared tests cover both movement settings, rotation, subsequent handoffs, archive-only rule selection and changed installed rules/scenario rejection. Native file and graphical probes cover actual host entry, validation, resaving and source removal. Custom scenarios, durable tasks, suspended mechanics and replay remain separate gates.",
+      "review": "Custom rules bind in generated, loaded and Classic scenario hotseat games. Rule-bound HOT autosaves retain F04 rotation and require explicit classic content and fresh RNG seeds on load. Admission checks projected N01 identity before gameplay without mutating rules. Full native manual saves retain exact world/RNG and captured resources. Shared tests cover both movement settings, rotation, subsequent handoffs, archive-only rule selection, changed installed rules rejection and Classic scenario admission. Native file and graphical probes cover actual host entry, validation, resaving and source removal. Native scenario packages/authority, suspended mechanics and replay remain separate gates. Explicit player-task continuation is covered by its dedicated families.",
       "sources": [
         "src/OpenCiv2.App/HotseatDesktopGame.cs",
         "src/OpenCiv2.App/NewGameView.cs",

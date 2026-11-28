@@ -2698,7 +2698,12 @@ offers S01's six local options and existing human-civilization choices. The actu
 N03 timer and N04 count choosers are shared with generated games. Empty available
 civilization lists disable acceptance while preserving cancellation and file retry.
 Retries release old media and private presentation caches; normal handoff effects
-belong to the final graph. Successful scenarios save to `Scenario.HOT`.
+belong to the final graph. Built-in scenarios save to `Scenario.HOT`; explicitly
+selected custom rules use `Scenario.oc2save` as the primary save. The selected
+bundle binds before F06 effects and again on retries. Rule-bound autosaves retain
+the Classic event records and source archive; native saves retain exact world/RNG,
+private state and captured resources. Both profiles accept Classic scenario events
+without admitting native-package variables or scenario authority.
 
 `SessionRuntime.CaptureHotseatInput` captures the N04 scheduler's settled F04
 human-input continuation, including completed-input and explicit-advance latches.
@@ -2782,7 +2787,8 @@ and does not alter the candidate. `LoadedHotseatGame` dispatches owned input byt
 by magic: rule capsules require content and a valid seed, while OC2DHT01 restores
 exact native state. `NewGameRequest.SeedValid` retains UI validation until that
 format-specific admission. Generated/loaded custom games use native manual saving;
-custom scenarios and scenario packages remain separate integrations.
+Classic scenario custom rules share these bindings and save profiles. Native
+scenario packages and scenario authority remain separate integrations.
 
 
 `Desktop.Automation/PlayerScenarioTasks` composes one explicitly started ordinary

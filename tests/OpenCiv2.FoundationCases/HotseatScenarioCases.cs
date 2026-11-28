@@ -3,6 +3,7 @@ using OpenCiv2.Base;
 using OpenCiv2.Base.Randomness;
 using OpenCiv2.Contracts;
 using OpenCiv2.Core;
+using OpenCiv2.Core.Rules;
 using OpenCiv2.Core.State;
 using OpenCiv2.Formats;
 using OpenCiv2.Formats.Content;
@@ -23,10 +24,11 @@ public static partial class FoundationSuite
         public bool Suppressed;
         public List<int> Selected = [];
         public SessionRuntime Runtime => Load.Runtime;
-        public HotseatScenarioFixture()
+        public HotseatScenarioFixture(bool custom = false, bool protect = true)
         {
-            Removed = Load.Scenario(protect: true);
+            Removed = Load.Scenario(protect);
             var common = Load.Services.Common;
+            if (custom) { common = common with { Bundle = CustomFortressBundle() }; }
             var load = common.Input; var present = common.Present;
             common = common with
             {
@@ -60,8 +62,10 @@ public static partial class FoundationSuite
 
     // S01 §§3,5,7; N04 scenario caller; actual F06 effects and N01 session startup.
     private static void HotseatScenarioSelection()
+        => HotseatScenarioSelection(false);
+    private static void HotseatScenarioSelection(bool custom)
     {
-        using var f = new HotseatScenarioFixture();
+        using var f = new HotseatScenarioFixture(custom);
         var original = SinglePlayerSnapshot.Capture(f.Load.Original.Game!.Player!);
         var saved = ClassicFiles.DecodeStoredSave(f.Load.Input.Bytes);
         int gold = saved.Civilizations[2].Gold;
@@ -109,7 +113,8 @@ public static partial class FoundationSuite
         Equal(f.Selected[0], f.Runtime.World.Multiplayer.LocalHuman); Equal((sbyte)f.Selected[1], f.Runtime.World.Globals.PlayerCiv);
         Equal(CivilizationSet.Only(f.Selected[0]).With(f.Selected[1]), f.Runtime.World.Globals.HumanPlayers);
         Equal(1, f.Runtime.World.Multiplayer.ResumeEvent);
-        Equal(GameRuleIdentityContent.Create(GameplayContent.Builtin, f.Runtime.Process.Rules.Definitions), game.RuleIdentity);
+        Equal(GameRuleIdentityContent.Create(f.Services.Loading.Common.Bundle, f.Runtime.Process.Rules.Definitions), game.RuleIdentity);
+        Equal(custom ? AdvanceIds.Radio : AdvanceIds.Construction, f.Runtime.Process.Rules.Definitions.Behaviors.Requirements[0].Reference);
         PumpHotseatOwner(game, () => game.CanSave);
         Equal((byte)f.Selected[0], game.Player!.Identity.Observer.Value); Equal(true, game.Player.Identity.Session != oldSession);
         Equal(CoreSaveStatus.Success, game.SaveClassic("scenario.HOT", f.Load.Input.Source.Storage));
@@ -117,6 +122,74 @@ public static partial class FoundationSuite
         Equal((short)GameMode.Hotseat, exported.Globals.Multiplayer); Equal(gold + 7, exported.Civilizations[2].Gold);
         Equal(true, StateConversion.DecodeEventActions(exported.Events![0].Record.Actions).Consumed);
         Equal(original, SinglePlayerSnapshot.Capture(f.Load.Original.Game.Player!));
+    }
+
+    // M5 rules/S01/N04: the selected behavior survives F06 setup, load events,
+    // both save profiles and subsequent seats; Classic events retain their one-shot state.
+    private static void HotseatScenarioCustomRules()
+    {
+        HotseatScenarioSelection(true);
+        using var source = new HotseatScenarioFixture(custom: true, protect: false);
+        var game = source.Start().Game!; PumpHotseatOwner(game, () => game.CanSave);
+        var bundle = source.Services.Loading.Common.Bundle;
+        Equal(true, source.Runtime.World.Events.Collection.At(0).Values.Actions.Consumed);
+        var saved = RoundTripHotseatOwner(game.CaptureNativeOwner());
+        using var target = new HotseatNativeRestoreFixture(); var restored = target.Restore(saved);
+        Equal(null, restored.Player); Equal(0, target.Input.Parses); Equal(0, target.Input.Music);
+        Equal(true, restored.AnswerAccess(restored.PendingAccess!, true));
+        Equal(game.RuleIdentity, restored.RuleIdentity); SameHotseatOwners(source.Runtime, target.Runtime);
+        foreach (var owner in new[] { game, restored })
+        {
+            int first = owner.Player!.Identity.Observer.Value;
+            _ = owner.Player.Submit(new(LocalGameplaySession.EndTurn, new([])));
+            PumpHotseatOwner(owner, () => owner.CanSave && owner.Player!.Identity.Observer.Value != first);
+            _ = owner.Player!.Submit(new(LocalGameplaySession.EndTurn, new([])));
+            PumpHotseatOwner(owner, () => owner.CanSave && owner.Player!.Identity.Observer.Value == first);
+        }
+        SameHotseatOwners(source.Runtime, target.Runtime);
+        var auto = source.Load.Input.Source.Files.First(p => p.Key.EndsWith("_Auto.oc2save", StringComparison.Ordinal));
+        var capsule = RuleContinuationCodec.Decode(auto.Value);
+        Equal(bundle, capsule.Bundle); Equal(game.RuleIdentity, capsule.Identity);
+        var classic = ClassicFiles.DecodeStoredSave(capsule.ClassicSave.ToArray());
+        Equal(true, StateConversion.DecodeEventActions(classic.Events![0].Record.Actions).Consumed);
+        int gold = classic.Civilizations[2].Gold;
+        using var load = new LoadedOwnerFixture();
+        using var loaded = LoadHotseatRuleCandidate(load, auto.Value);
+        PumpHotseatOwner(loaded, () => loaded.CanSave);
+        Equal(0, load.Reads); Equal(0, load.Parses); Equal(gold, load.Candidate!.World.Civilizations[2].Gold);
+        Equal(game.RuleIdentity, loaded.RuleIdentity);
+        Equal(AdvanceIds.Radio, load.Candidate.Process.Rules.Definitions.Behaviors.Requirements[0].Reference);
+        Equal(true, load.Candidate.World.Events.Collection.At(0).Values.Actions.Consumed);
+    }
+
+    private static void HotseatScenarioRuleAdmission()
+    {
+        foreach (string fault in new[] { "reference", "archive", "variables", "cancel" })
+        {
+            using var source = new HotseatScenarioFixture(custom: true);
+            var before = SinglePlayerSnapshot.Capture(source.Load.Original.Game!.Player!);
+            var common = source.Services.Loading.Common;
+            var bundle = fault switch
+            {
+                "reference" => CustomFortressBundle("authored.missing"),
+                "archive" => common.Bundle with { Archive = null },
+                "variables" => ScenarioVariableBundle(),
+                _ => common.Bundle
+            };
+            source.Services = source.Services with { Loading = source.Services.Loading with { Common = common with { Bundle = bundle } } };
+            if (fault == "reference") { ContentError("unresolved-reference", () => source.Start()); }
+            if (fault == "archive") { Throws<InvalidDataException>(() => source.Start()); }
+            if (fault == "variables") { Throws<NotSupportedException>(() => source.Start()); }
+            if (fault == "cancel")
+            {
+                source.Services = source.Services with { LoadDecision = _ => throw new OperationCanceledException() };
+                Throws<OperationCanceledException>(() => source.Start());
+                Equal(false, source.Runtime.Active);
+            }
+            else { Equal(0, source.Decisions); Equal(0, source.Titles); }
+            Equal(0, source.Preferences.Snapshots.Count);
+            Equal(before, SinglePlayerSnapshot.Capture(source.Load.Original.Game.Player!));
+        }
     }
 
     private static void HotseatScenarioRetries()

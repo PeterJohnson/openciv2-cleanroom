@@ -31,8 +31,8 @@ internal static class LoadedHotseatGame
         }
         var bundle = capsule is null ? selectedRules ?? GameplayContent.Builtin
             : DesktopRuleSelection.Match(RuleContinuationCodec.Decode(capsule).Bundle, selectedRules);
-        if (request.ScenarioPath is not null && (bundle.CustomMode || DesktopRuleSelection.IsContinuation(selectedPath)))
-        { throw new NotSupportedException("Custom-rule hotseat scenarios and native scenario packages are not available yet."); }
+        if (request.ScenarioPath is not null && DesktopRuleSelection.IsContinuation(selectedPath))
+        { throw new NotSupportedException("Choose a classic .SCN or .SAV file to start a hotseat scenario."); }
         var scenario = request.ScenarioPath is null ? null : new DesktopScenarioSetup(Path.GetFullPath(selectedPath), ask, cancellation);
         var data = new ClassicStorage(Path.GetFullPath(request.Directory));
         var storage = DesktopGameStorage.Native(saveDirectory);

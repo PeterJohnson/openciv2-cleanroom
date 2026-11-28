@@ -83,12 +83,16 @@ to later players. Successful starts save to `Scenario.HOT` and resume through
 restores these files without the original content directories, behind the saved
 player's password. Native loading retains exact world/RNG, private inputs and
 countdown instead of running classic load/setup events. In a native-loaded game,
-**Save game** writes `Loaded.oc2save`. Ordinary generated or loaded hotseat games
-also accept an explicit **Rules bundle**; custom games use full native files for
+**Save game** writes `Loaded.oc2save`. Generated, loaded and Classic scenario
+hotseat games also accept an explicit **Rules bundle**; custom games use full native files for
 manual saves. Their rotating autosaves are rule-bound `.oc2save` files that still
 need the classic content folder and a fresh seed when loading. The captured rule
 sources supply the behavior selection even if its original directory is gone.
-Custom-rule hotseat scenarios, durable per-player scripts and native replay remain unfinished. The original-game interoperability of emitted HOT files is a separate
+Classic scenarios accept these selected rules and use `Scenario.oc2save` for
+manual saves.
+The automation launcher also preserves explicit per-player step tasks in native
+files. Native scenario packages, scenario tasks and hotseat replay remain
+unfinished. Original-game interoperability of emitted HOT files is a separate
 qualification gate.
 
 Choose a classic content folder and seed. The wizard runs F05's actual size,

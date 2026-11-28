@@ -21,7 +21,7 @@ public sealed partial class HotseatGame
         PreferenceSnapshot preferences, string path, LoadedHotseatServices services, string call = "loaded-hotseat")
         => Load(identity, seeds, preferences, path, services, call, null);
 
-    /// <summary>Restore an ordinary rule-bound HOT capsule using explicit fresh RNG seeds.
+    /// <summary>Restore a rule-bound HOT capsule using explicit fresh RNG seeds.
     /// The archive supplies behavior sources; classic content is still supplied by the host.</summary>
     public static (CoreLoadStatus Status, HotseatGame? Game) LoadContinuation(RuntimeId identity, Seeds seeds,
         PreferenceSnapshot preferences, string path, ReadOnlySpan<byte> capsule, LoadedHotseatServices services,
@@ -90,9 +90,6 @@ public sealed partial class HotseatGame
             var humans = runtime.World.Globals.HumanPlayers;
             if (runtime.World.Globals.Multiplayer != GameMode.Hotseat || humans.Contains(0) || humans.Count == 0)
             { throw new NotSupportedException("Loaded hotseat play requires ordinary human participants"); }
-            if ((common.Bundle.CustomMode || requiredIdentity is not null)
-                && (runtime.World.Globals.Status.HasScenario || runtime.World.Events.Loaded || runtime.World.Events.Collection.Count != 0))
-            { throw new NotSupportedException("Custom hotseat rules currently require an ordinary game"); }
             if (requiredIdentity is not null)
             {
                 var rules = runtime.Process.Rules;

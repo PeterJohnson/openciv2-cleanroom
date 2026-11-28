@@ -18,7 +18,8 @@ public sealed partial class HotseatGame
     /// F06 with authenticated private decisions before preparation/count/human selection.
     /// Retries retain preferences and RNG streams; successful selection gets fresh sessions
     /// and seats. Null status means cancellation; failure status is an F06 read failure.
-    /// Native package/custom-rule continuation is a separate profile.</summary>
+    /// Selected rules are archived by rule-bound autosaves and native owner saves;
+    /// native scenario packages and their session authority remain a separate profile.</summary>
     public static (CoreLoadStatus? Status, HotseatGame? Game) StartScenario(RuntimeId identity, Seeds seeds,
         PreferenceSnapshot preferences, ScenarioHotseatServices services,
         CancellationToken cancellation = default, string call = "scenario-hotseat")
@@ -45,8 +46,6 @@ public sealed partial class HotseatGame
         var common = services.Loading.Common;
         ArgumentException.ThrowIfNullOrEmpty(common.HomeDirectory);
         SinglePlayerRules.Validate(common.Bundle, common.Values);
-        if (common.Bundle.CustomMode)
-        { throw new NotSupportedException("Custom hotseat scenarios require native continuation metadata"); }
         var process = new ProcessContext { OrdinaryPreferences = preferences.Ordinary, MultiplayerPreferences = preferences.Multiplayer };
         PreferenceFiles.ReplaceImported(process, preferences.ImportedOrdinary);
         var runtime = new SessionRuntime(process, identity);

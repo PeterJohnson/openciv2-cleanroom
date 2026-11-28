@@ -5,7 +5,10 @@ the complete local roster independently of N04's temporary single-actor human
 mask. This is the engine component of a desktop save, not the enclosing file
 transaction, resource archive, timer deadline or task checkpoint. Suspended
 mechanics, handoffs, scenario authority and mode-adapted single-player fallback
-require additional profiles. No Lua VM stack or executable delegate is stored.
+require additional profiles. Classic scenario events may coexist with explicitly
+selected custom rules: the world block retains event definitions/runtime state,
+and the gameplay archive retains rule sources. Declared scenario variables and
+native-package authority remain excluded. No Lua VM stack or executable delegate is stored.
 
 ## Envelope
 

@@ -1919,6 +1919,8 @@ public static partial class FoundationSuite
         ("F06.native-events-retained-load", NativeScenarioRetainedLoad),
         ("F06.native-events-saved-state", NativeScenarioLoadSavedState),
         ("S01.hotseat-scenario-selection", HotseatScenarioSelection),
+        ("S01.hotseat-scenario-custom-rules", HotseatScenarioCustomRules),
+        ("S01.hotseat-scenario-rule-admission", HotseatScenarioRuleAdmission),
         ("S01.hotseat-scenario-retries", HotseatScenarioRetries),
         ("S01.hotseat-scenario-failures", HotseatScenarioFailures),
         ("S01.hotseat-scenario-initial-observer", HotseatScenarioInitialObserver),

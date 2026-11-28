@@ -75,6 +75,16 @@ from civilization ownership. Existing handoff cases exercise the shared password
 comparison. World generation, desktop launch and saved-game roster entry remain
 separate integrations.
 
+`HotseatScenarioCases` exercises selected custom rules through private F06 load
+messages, S01 preparation and final N04 selection. Native restore retains exact
+world/RNG, rules and consumed events across two handoffs; rule-bound autosave
+loading retains its separate F06 semantics. Missing rule references/archives,
+unsupported scenario-variable schemas and cancelled decisions preserve the
+previous owner. `run_hotseat_desktop.py --native-save --custom-scenario data`
+exercises graphical entry and continuation without source files;
+`--custom-scenario hooks` uses the automation-capable launcher for pure Lua rules. These are
+specification-derived regressions, not original-game interoperability evidence.
+
 `HotseatWorldEntryCases` joins actual options, roster, W02 generation, F05/V01
 creation, balancing/research and acceleration. It covers generated/custom and
 classic premade worlds with multiple human starts, unique controlled-choice
