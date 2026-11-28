@@ -20,7 +20,7 @@ public static partial class FoundationSuite
         public HotseatGame? Game;
         public SessionRuntime Runtime => Shared.Loaded!;
         public MapPoint Cursor = new(8, 8);
-        public int Conceals, Starts, Stops;
+        public int Conceals, Starts, Stops, Resumes;
         public bool FailConceal, FailApply;
         public Action? Concealing;
         public List<int> Applied = [];
@@ -46,7 +46,7 @@ public static partial class FoundationSuite
                     if (FailApply) { throw new IOException("View preparation failed"); }
                     Applied.Add(result.Civilization);
                     if (result.CenterAndCursor is { } point) { Cursor = point; }
-                }, () => ++Starts, () => ++Stops, () => { }), services.Hall, services.Autosave);
+                }, () => ++Starts, () => ++Stops, () => { }, () => ++Resumes), services.Hall, services.Autosave);
         }
         public HotseatGame? Start(Func<short, NewWorldChoice?>? choose = null) => Game = HotseatGame.StartNew(new(923), new(99, 100),
             PreferenceFiles.Capture(Shared.Entry.Runtime.Process), choose ?? (_ => NewWorldChoice.Random), Services, "hotseat-owner");

@@ -20,10 +20,12 @@ internal sealed class HotseatGate(HotseatDesktopGame owner) : Border
     public Dictionary<string, Control> Controls { get; } = [];
     public string Title => title;
     public string Detail { get; private set; } = "";
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    { password?.Clear(); base.OnDetachedFromVisualTree(e); }
     public void Refresh()
     {
-        object? current = owner.Access ?? (object?)(owner.Handoff is { ReadyForReply: true } handoff ? handoff : null);
-        IsVisible = owner.Player is null;
+        object? current = (object?)owner.PasswordChange ?? owner.Access ?? (object?)(owner.Handoff is { ReadyForReply: true } handoff ? handoff : null);
+        IsVisible = owner.Player is null || owner.PasswordChange is not null;
         if (!IsVisible)
         {
             password?.Clear();
@@ -55,7 +57,21 @@ internal sealed class HotseatGate(HotseatDesktopGame owner) : Border
         string detail = owner.Stopped ? owner.Failure : "Private views are concealed.";
         Action<bool, string?>? respond = null;
         bool secret = false, cancel = false;
-        if (current is HotseatPrivateAccess access)
+        if (current is HotseatPasswordChange change)
+        {
+            title = "Change password for " + change.Leader;
+            detail = change.Phase switch
+            {
+                LocalPasswordChangePhase.OldPassword => "Enter the current password.",
+                LocalPasswordChangePhase.NewPassword => "Enter a new password. Leave it empty to remove the password.",
+                LocalPasswordChangePhase.IncorrectPassword => "Incorrect password. The password has not changed.",
+                _ => "Password changed."
+            };
+            secret = change.Phase is LocalPasswordChangePhase.OldPassword or LocalPasswordChangePhase.NewPassword;
+            cancel = secret;
+            respond = (accepted, text) => owner.Answer(change, accepted, text);
+        }
+        else if (current is HotseatPrivateAccess access)
         {
             title = "Pass the computer to " + access.Leader;
             detail = access.IncorrectPassword ? "Incorrect password. Try again." : "A private decision or view is ready for this player.";
@@ -104,7 +120,7 @@ internal sealed class HotseatGate(HotseatDesktopGame owner) : Border
             { password.KeyUp += (_, args) => { if (args.Key == Key.Enter) { Reply(true); args.Handled = true; } }; }
             if (cancel)
             {
-                var decline = new Button { Content = "Cancel password check" };
+                var decline = new Button { Content = current is HotseatPasswordChange ? "Cancel password change" : "Cancel password check" };
                 AutomationProperties.SetAutomationId(decline, "hotseat.cancel");
                 Controls.Add("cancel", decline);
                 body.Children.Add(decline);

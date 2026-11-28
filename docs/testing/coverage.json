@@ -8640,7 +8640,7 @@
       "status": "partial",
       "contract": "N01 local options and password checks; N03 countdown; N04 setup/handoff; F05 world generation; F06 HOT save; W03 privacy",
       "publicSurface": "GeneratedHotseatGame; GeneratedGameSetup hotseat interfaces; HotseatDesktopGame; HotseatGate; NewGameRequest.Hotseat; desktop view activation",
-      "review": "Actual graphical random/custom/premade setup joins the existing N04 owner, concealed handoff/access gates, native timer, HOT saving and shared player controls. Retained city and intelligence reports use their close replies; new-game setup suspends the countdown and returning rebinds the shared renderer. Native UI regression exercises two seats, city founding, HOT output, real timer expiry and return to the first private view. Loaded/scenario hotseat entry, password changing, per-seat automation, native checkpoints/replay and standalone throne/Civilopedia modals remain open. The new-world driver does not qualify password-protected saves, original-game interchange or browser delivery.",
+      "review": "Actual graphical random/custom/premade setup joins the existing N04 owner, concealed handoff/access gates, native timer, HOT saving and shared player controls. Retained city and intelligence reports use their close replies; new-game setup suspends the countdown and returning rebinds the shared renderer. Native UI regression exercises two seats, city founding, HOT output, real timer expiry and return to the first private view. Password changing is covered by local-password-change. Loaded/scenario hotseat entry, per-seat automation, native checkpoints/replay and standalone throne/Civilopedia modals remain open. The new-world driver does not qualify password-protected saves, original-game interchange or browser delivery.",
       "sources": [
         "src/OpenCiv2.App/HotseatDesktopGame.cs",
         "src/OpenCiv2.App/HotseatGate.cs",
@@ -8659,6 +8659,29 @@
         "tools/dotnet/run_setup_desktop.py"
       ],
       "sharedGroups": []
+    },
+    {
+      "id": "local-password-change",
+      "status": "partial",
+      "contract": "N01 \u00a79 Change Password; N04 local authentication; F06 password flags and HOT output",
+      "publicSurface": "LocalPasswordChange; HotseatGame.BeginPasswordChange/AnswerPasswordChange; HotseatPasswordChange; desktop password controls",
+      "review": "Host-owned password changes stop/resume the timer, retain accepted edits, perform case-sensitive old-password checks and refresh all password flags while clearing the current seat pending flag. Secret input bypasses player command history, observations and replay. Session admission blocks commands and controller attachment until the exact pending prompt is answered; malformed and stale replies retain the operation. Headless cases cover cancellation, mismatch, replacement, clearing, flags and HOT password output. The graphical driver sets both passwords, tests a failed handoff while concealed, cancels a change and clears a password. Saved-game loading, ensure-password in e-mail/network paths, native checkpoint/replay and browser delivery remain open.",
+      "sources": [
+        "src/OpenCiv2.App/HotseatDesktopGame.cs",
+        "src/OpenCiv2.App/HotseatGate.cs",
+        "src/OpenCiv2.App/SinglePlayerView.cs",
+        "src/OpenCiv2.Core/LocalPasswordChange.cs",
+        "src/OpenCiv2.Session/HotseatGame.cs",
+        "src/OpenCiv2.Session/HotseatSession.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.FoundationCases/LocalPasswordChangeCases.cs",
+        "tools/dotnet/run_hotseat_desktop.py"
+      ],
+      "sharedGroups": [
+        "N01.password-change-branches",
+        "N04.owner-password-change"
+      ]
     }
   ]
 }

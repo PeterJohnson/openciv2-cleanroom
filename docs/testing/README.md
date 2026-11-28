@@ -2619,7 +2619,17 @@ The driver covers candidate cancellation, two human seats, city founding,
 concealed handoffs, HOT saving, real countdown expiry and restoration of the first
 player's view, then replaces the game with a freshly rendered single-player world.
 It records screenshots, the saved file, compiled-source identities
-and selected input/artifact hashes. Its fresh roster has empty passwords: it does
-not qualify password-protected HOT loading, changing passwords, original-game
-interchange, native checkpoints or player automation. Run the ordinary setup
-driver and native seat-binding probe as shared-control regressions.
+and selected input/artifact hashes. It sets passwords for both fresh seats,
+tests old-password mismatch and cancellation, checks that a failed handoff stays
+concealed, authenticates the returning player, and clears a password. Observation
+receipts exclude entered secrets. It does not qualify password-protected HOT
+loading, original-game interchange, native checkpoints or player automation.
+Run the ordinary setup driver and native seat-binding probe as shared-control
+regressions.
+
+`LocalPasswordChangeCases` covers N01 §9's normal/cancel/mismatch exits,
+case-sensitive comparison, explicit empty versus missing input, password flag
+publication, retained edits after notice dismissal, stale prompts and gameplay
+admission during a pending change. Its real hotseat owner writes a HOT save whose
+decoded password is checked through F06. This is an implementation round trip,
+not original-game interoperability evidence.

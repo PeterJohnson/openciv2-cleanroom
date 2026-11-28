@@ -2603,3 +2603,13 @@ it never guesses a window type from rendered text or cancels unrelated choices.
 has used the shared renderer. New-game setup suspends/resumes an existing
 hotseat countdown. Per-seat automation, native hotseat persistence and saved-game
 entry are not supplied by this new-world wrapper.
+
+`Core/LocalPasswordChange` owns N01 §9's old/new password and notice phases,
+accepted edits and final flag refresh. `HotseatGame.BeginPasswordChange` requires
+settled authenticated input and blocks gameplay admission, pumping, saving and
+new controller binding until the exact current prompt is answered. Password text
+never becomes a player command, observation or replay record. The host stops the
+timer on entry and resumes it on normal completion, including cancellation and
+old-password mismatch. `HotseatGate` masks inputs, disables undo and clears input
+on reply, prompt replacement and visual detachment. Network/e-mail Ensure Password
+and native persistence of a pending change remain separate work.

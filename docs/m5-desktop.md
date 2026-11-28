@@ -1750,3 +1750,31 @@ both graphical drivers verify their compiled identities and selected input hashe
 Coverage accounts for all 2,317 shared groups across 286 families. Screenshots
 confirm the located first-player unit and the fresh single-player replacement.
 No Lua interpreter or task-runtime code changed.
+
+## Hotseat password management
+
+The desktop **Change password** action uses N01 §9 through a host-owned retained
+operation. It checks a nonempty old password case-sensitively, accepts replacement
+or explicit empty input, retains an accepted edit across its confirmation, refreshes
+all password flags and clears the current player's pending flag on normal exit.
+Cancellation and incorrect-old-password notices resume the stopped turn timer.
+Missing output and stale replies cannot commit an empty or replacement password.
+
+During a change the owner blocks gameplay commands, saving, pumping and new
+controller attachment. Secret text bypasses command history and replay; the native
+controls mask it, disable undo and clear it on reply or detachment. The graphical
+driver sets both seats' passwords, exercises mismatch/cancel paths, verifies a
+failed handoff remains concealed, authenticates the returning player and clears
+the first password. Core/session cases also check the password in actual HOT
+output. These are implementation integration checks; protected HOT loading,
+native pending-operation persistence and original-game interchange remain open.
+
+Validation receipts use `m5-password-` under `build/test-results/`.
+Root and Desktop.Automation formatting verification and Release builds pass
+without warnings or errors. All 2,319 foundation groups and 2,361 native tests
+pass, with two existing native skips. The foundation identity verifies 1,187
+compiled inputs; coverage accounts for every shared group across 287 families.
+All fourteen graphical checks pass, including protected handoff, password
+clearing, real timer expiry and a fresh single-player replacement. The masked
+entry screenshot and observation checks retain no entered password text.
+No Lua interpreter or task-runtime code changed; browser delivery remains deferred.

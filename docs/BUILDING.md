@@ -69,7 +69,8 @@ Players use concealed handoff screens and the same gameplay controls as ordinary
 single-player games. **Center on selected unit** locates a unit explicitly; N04's
 cityless introduction retains the previous cursor rather than choosing a unit.
 This path currently supports generated/customized worlds and classic maps and
-saves to `Generated.HOT`. Hotseat save/scenario loading, password changing,
+saves to `Generated.HOT`. **Change password** sets, replaces or clears the current
+player's password while pausing the turn timer. Hotseat save/scenario loading,
 custom-rule native saves, per-player scripts and native checkpoint/replay remain
 unfinished. The original-game interoperability of emitted HOT files is a separate
 qualification gate.

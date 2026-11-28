@@ -1794,6 +1794,8 @@ public static partial class FoundationSuite
         ("N04.owner-conceal-failure", HotseatOwnerConcealFailure),
         ("N04.owner-host-decision", HotseatOwnerHostDecision),
         ("N04.owner-password-handoff", HotseatOwnerPasswordHandoff),
+        ("N01.password-change-branches", PasswordChangeBranches),
+        ("N04.owner-password-change", HotseatOwnerPasswordChange),
         ("N03.turn-timer-lifecycle", TurnTimerLifecycle),
         ("N03.turn-timer-arithmetic", TurnTimerArithmetic),
         ("N03.turn-timer-live-reads", TurnTimerLiveReads),

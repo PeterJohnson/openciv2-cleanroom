@@ -17,6 +17,7 @@ public sealed class HotseatSession : LocalGameplaySession
     private readonly HotseatRoundHost rounds;
     private int? admittedCivilization;
     private bool advanceRequested = true;
+    internal bool PasswordChangeActive { get; set; }
     protected override bool HasInputBoundary => !advanceRequested && rounds.NeedsInput && runtime.World.PlayerPhaseActive;
     public override bool Stopped => disposed || failed || rounds.Stopped;
     public override long CompletedRounds => rounds.CompletedRounds;
@@ -91,6 +92,7 @@ public sealed class HotseatSession : LocalGameplaySession
     }
 
     protected override string? OwnerAdmission(CommandActor actor) => base.OwnerAdmission(actor)
+        ?? (PasswordChangeActive ? "password_change_pending" : null)
         ?? (admittedCivilization != actor.Civilization.Value || PendingHandoff is not null ? "hotseat_handoff_required" : null);
     internal override bool CanAdvance(CommandActor actor) => CanAct(actor);
 

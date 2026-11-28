@@ -100,8 +100,35 @@ def main():
                 tribe = state['prompt']['Options'][0]['Id']; assert tribe not in tribes; tribes.append(tribe)
                 choose('hotseat-tribe', tribe); question('names'); enter('leader', name); click('accept'); choose('style', 0)
             checks.append({'name': 'two-player-roster', 'tribes': tribes})
+            secrets = {'Seat One': 'SeatSecretOne', 'Seat Two': 'SeatSecretTwo'}
+            password_handoff_checked = False
+            password_captured = False
+
+            def secret_reply(value):
+                nonlocal password_captured
+                click('password', 'handoffControls'); driver.chord('Control_L', 'a'); type_text(value)
+                # Observations carry control bounds, never the entered secret.
+                if value:
+                    assert value not in json.dumps(read())
+                    if not password_captured:
+                        driver.chord('Control_L', 'z') # Secret fields have no undo history.
+                        subprocess.run(['import', '-window', str(window), str(args.output) + '.password.png'], check=True, timeout=10)
+                        password_captured = True
+                click('continue', 'handoffControls')
+
+            def password_prompt(fragment):
+                return wait(lambda s: (s.get('handoff') or '').startswith('Change password for ')
+                            and fragment in (s.get('handoffText') or ''))
+
+            def set_password(name):
+                click('password'); password_prompt('new password')
+                secret_reply(secrets[name]); password_prompt('Password changed.')
+                click('continue', 'handoffControls')
+                wait(lambda s: not s.get('handoff') and (s.get('play') or {}).get('CanAct'))
+                checks.append({'name': 'password-set-' + name.replace(' ', '-').lower()})
 
             def playable(name):
+                nonlocal password_handoff_checked
                 for _ in range(50):
                     state = wait(lambda s: s.get('kind') == 'hotseat' and
                                  (s.get('handoff') or (s.get('play') or {}).get('CanAct')
@@ -111,7 +138,17 @@ def main():
                         assert state['cursor'] is None and not state['mapDrawn']
                         if 'ended' in state['handoff']: raise RuntimeError(state['handoffText'])
                         old = (state['handoff'], state['handoffText'])
-                        click('continue', 'handoffControls')
+                        if 'password' in (state.get('handoffControls') or {}):
+                            if not password_handoff_checked:
+                                secret_reply(secrets[name].lower())
+                                rejected = wait(lambda s: 'Incorrect password' in (s.get('handoffText') or ''))
+                                assert rejected['play'] is None and not rejected['mapDrawn']
+                                checks.append({'name': 'incorrect-handoff-remains-concealed', 'state': rejected})
+                                password_handoff_checked = True
+                                old = (rejected['handoff'], rejected['handoffText'])
+                            secret_reply(secrets[name])
+                        else:
+                            click('continue', 'handoffControls')
                         wait(lambda s: (s.get('handoff'), s.get('handoffText')) != old)
                         continue
                     if (state.get('play') or {}).get('CanAct'):
@@ -126,6 +163,14 @@ def main():
                 raise RuntimeError('Hotseat startup exceeded its decision budget')
 
             first = playable('Seat One')
+            set_password('Seat One')
+            click('password'); password_prompt('current password'); secret_reply(secrets['Seat One'].lower())
+            password_prompt('Incorrect password'); click('continue', 'handoffControls')
+            wait(lambda s: not s.get('handoff') and (s.get('play') or {}).get('CanAct'))
+            click('password'); password_prompt('current password'); secret_reply(secrets['Seat One'])
+            password_prompt('new password'); click('cancel', 'handoffControls')
+            wait(lambda s: not s.get('handoff') and (s.get('play') or {}).get('CanAct'))
+            checks.append({'name': 'incorrect-old-password-and-cancelled-change'})
             position = first['play']['Units'][0]['Unit']['Position']; click('locate')
             first = wait(lambda s: s.get('cursor') == position and s.get('mapDrawn'))
             checks.append({'name': 'first-authenticated-player', 'state': first})
@@ -139,6 +184,7 @@ def main():
             # active unit, so N04 proceeds automatically to the next player.
             wait(lambda s: s.get('handoff'))
             second = playable('Seat Two')
+            set_password('Seat Two')
             assert 'Hidden One' not in json.dumps(second)
             checks.append({'name': 'second-player-private-view', 'state': second})
             click('save'); wait(lambda s: s.get('message', '').startswith('Saved to '))
@@ -153,6 +199,11 @@ def main():
             returned = playable('Seat One')
             assert any(c['Name'] == 'Hidden One' for c in returned['cities']['Records'])
             checks.append({'name': 'restored-first-player-view', 'state': returned})
+            assert password_handoff_checked
+            click('password'); password_prompt('current password'); secret_reply(secrets['Seat One'])
+            password_prompt('new password'); secret_reply('')
+            wait(lambda s: not s.get('handoff') and (s.get('play') or {}).get('CanAct'))
+            checks.append({'name': 'password-cleared'})
             click('new-game'); wait(lambda s: s.get('kind') == 'new-game-setup')
             click('return'); playable('Seat One')
             checks.append({'name': 'return-from-new-game'})
@@ -170,6 +221,7 @@ def main():
             subprocess.run(['import', '-window', str(window), str(args.output) + '.replacement.png'], check=True, timeout=10)
             checks.append({'name': 'single-player-replacement-rendered', 'state': solo})
             build = json.loads(Path(str(observation) + '.identity.json').read_text()); compiled = validate(build)
+            assert all(secret not in json.dumps(checks) for secret in secrets.values())
             driver.close_window(window); assert process.wait(timeout=10) == 0
             for path, digest in {**content, **artifacts}.items(): assert identity.sha(Path(path)) == digest, path
             args.output.write_text(json.dumps({'format': 'openciv2-hotseat-desktop/1', 'passed': True, 'checks': checks,

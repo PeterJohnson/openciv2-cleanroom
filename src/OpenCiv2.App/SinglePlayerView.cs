@@ -135,6 +135,8 @@ internal sealed class SinglePlayerView : UserControl
             new Expander { Header = "Messages", IsExpanded = true, Content = notices } }
         };
         var fileActions = new WrapPanel { Children = { save } };
+        if (owner is HotseatDesktopGame passwords)
+        { fileActions.Children.Add(Button("password", "Change password…", () => { passwords.BeginPasswordChange(); Refresh(); })); }
         if (newGame is not null)
         { fileActions.Children.Add(Button("new-game", "New / load game…", newGame)); }
         main = new Grid { ColumnDefinitions = new("*,370"), Children = { map } };
@@ -419,6 +421,8 @@ internal sealed class SinglePlayerView : UserControl
     private void Refresh()
     {
         hotseatGate?.Refresh();
+        if (controls.TryGetValue("password", out var passwordControl))
+        { passwordControl.IsEnabled = owner.CanSave; }
         if (boundPlayer is null)
         { return; }
         panel.Refresh();

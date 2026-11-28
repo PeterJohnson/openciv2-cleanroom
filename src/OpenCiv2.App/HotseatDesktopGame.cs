@@ -34,6 +34,7 @@ public sealed class HotseatDesktopGame : IDesktopGame
     public bool ScenarioScriptsEnabled => false;
     internal HotseatRoundHandoff? Handoff => stopped ? null : Game.PendingHandoff;
     internal HotseatPrivateAccess? Access => stopped ? null : Game.PendingAccess;
+    internal HotseatPasswordChange? PasswordChange => stopped ? null : Game.PendingPasswordChange;
     internal CommandUpdate? Decision => stopped ? null : Game.Decision;
     internal string TimerText => Player is not null && timer.Shown ? $"Time remaining: {timer.Seconds} seconds" : "";
     internal string PlayerName(int civilization) => CivilizationText.Leader(runtime.World, runtime.Process.Rules, civilization)
@@ -87,7 +88,7 @@ public sealed class HotseatDesktopGame : IDesktopGame
                 };
             },
             Handoff = new(() => owner!.Conceal(), result => owner!.Apply(result),
-                () => owner!.timer.Start(), () => owner!.timer.Stop(), () => { })
+                () => owner!.timer.Start(), () => owner!.timer.Stop(), () => { }, () => owner!.timer.Resume())
         };
         try
         {
@@ -154,6 +155,8 @@ public sealed class HotseatDesktopGame : IDesktopGame
     { Game.AnswerHandoff(expected, new(accepted, password)); Synchronize(); }
     internal void Answer(HotseatPrivateAccess expected, bool accepted, string? password)
     { Game.AnswerAccess(expected, accepted, password); Synchronize(); }
+    internal void BeginPasswordChange() => Game.BeginPasswordChange();
+    internal void Answer(HotseatPasswordChange expected, bool accepted, string? password) => Game.AnswerPasswordChange(expected, accepted, password);
     private void CloseCity()
     {
         view?.CloseCityForTimer();

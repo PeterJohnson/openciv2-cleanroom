@@ -12,7 +12,9 @@ namespace OpenCiv2.Session;
 /// <summary>Required host presentation barriers. Conceal clears every outgoing private view/cache;
 /// Apply changes view state after the actual N04 handoff. The owner alone revokes and binds controllers.</summary>
 public sealed record HotseatGameEffects(Action Conceal, Action<HotseatHandoffResult> Apply,
-    Action StartHumanTimer, Action StopHumanTimer, Action ResetTurnPrompt);
+    Action StartHumanTimer, Action StopHumanTimer, Action ResetTurnPrompt, Action ResumeHumanTimer);
+
+public sealed record HotseatPasswordChange(CivilizationSlot Civilization, string Leader, LocalPasswordChangePhase Phase);
 
 public sealed record GeneratedHotseatServices(HotseatWorldEntryServices Setup, GameplayValues Values,
     Func<SessionRuntime, StartingPositions, SinglePlayerGameplayContent> LoadGameplay,
@@ -45,6 +47,8 @@ public sealed class HotseatGame : IDisposable
     private ParticipantId? normalSeat;
     private bool temporaryAccess, returning, advancing, closed, disposed;
     private InteractionId? accessInteraction;
+    private LocalPasswordChange? passwordChange;
+    public HotseatPasswordChange? PendingPasswordChange { get; private set; }
     public IPlayerClient? Player { get; private set; }
     public HotseatPrivateAccess? PendingAccess { get; private set; }
     public HotseatRoundHandoff? PendingHandoff { get { CheckAlive(); return closed ? null : session.PendingHandoff; } }
@@ -52,9 +56,9 @@ public sealed class HotseatGame : IDisposable
     public OwnedList<StartingNotice> StartingNotices { get; }
     public string Failure { get; private set; } = "";
     public bool Ready { get { CheckAlive(); return true; } }
-    public bool Busy { get { CheckAlive(); return !closed && (round is not null || runtime.HasPendingCommands || PendingHandoff is not null || PendingAccess is not null); } }
+    public bool Busy { get { CheckAlive(); return !closed && (passwordChange is not null || round is not null || runtime.HasPendingCommands || PendingHandoff is not null || PendingAccess is not null); } }
     public bool Stopped { get { CheckAlive(); return closed || session.Stopped; } }
-    public bool NeedsInput { get { CheckAlive(); return !closed && Player is not null && !temporaryAccess && PendingAccess is null && !session.RoundRequested && session.NeedsInput; } }
+    public bool NeedsInput { get { CheckAlive(); return !closed && passwordChange is null && Player is not null && !temporaryAccess && PendingAccess is null && !session.RoundRequested && session.NeedsInput; } }
     public long CompletedRounds { get { CheckAlive(); return session.CompletedRounds; } }
     public PreferenceSnapshot Preferences { get { CheckAlive(); return PreferenceFiles.Capture(runtime.Process); } }
     public bool CanSave
@@ -62,7 +66,7 @@ public sealed class HotseatGame : IDisposable
         get
         {
             CheckAlive();
-            return !closed && Player is not null && !temporaryAccess && PendingAccess is null
+            return !closed && passwordChange is null && Player is not null && !temporaryAccess && PendingAccess is null
         && PendingHandoff is null && round is null && !runtime.HasPendingCommands && session.NeedsInput && !session.RoundRequested;
         }
     }
@@ -117,6 +121,7 @@ public sealed class HotseatGame : IDisposable
         ArgumentNullException.ThrowIfNull(services.Handoff.StartHumanTimer);
         ArgumentNullException.ThrowIfNull(services.Handoff.StopHumanTimer);
         ArgumentNullException.ThrowIfNull(services.Handoff.ResetTurnPrompt);
+        ArgumentNullException.ThrowIfNull(services.Handoff.ResumeHumanTimer);
         ArgumentNullException.ThrowIfNull(services.Hall);
         ArgumentNullException.ThrowIfNull(services.Autosave);
         ArgumentNullException.ThrowIfNull(services.Autosave.Services);
@@ -292,7 +297,7 @@ public sealed class HotseatGame : IDisposable
     public bool AdvanceOne()
     {
         CheckAlive();
-        if (closed)
+        if (closed || passwordChange is not null)
         { return false; }
         RequireRunning();
         advancing = true;
@@ -365,7 +370,7 @@ public sealed class HotseatGame : IDisposable
     public IPlayerClient Bind(ControllerKind kind)
     {
         RequireRunning();
-        if (Player is null || temporaryAccess || PendingAccess is not null || !session.NeedsInput || runtime.HasPendingCommands)
+        if (passwordChange is not null || Player is null || temporaryAccess || PendingAccess is not null || !session.NeedsInput || runtime.HasPendingCommands)
         { throw new InvalidOperationException("Controllers require an authenticated human input phase"); }
         return runtime.Bind(Player.Identity.Participant, kind);
     }
@@ -385,6 +390,45 @@ public sealed class HotseatGame : IDisposable
         return true;
     }
     public int ExpireInteractions(ulong now) { RequireRunning(); return runtime.ExpireInteractions(now); }
+    public HotseatPasswordChange BeginPasswordChange()
+    {
+        RequireRunning();
+        if (!CanSave)
+        { throw new InvalidOperationException("Password changes require a settled authenticated human input phase"); }
+        advancing = true;
+        try
+        {
+            var civilization = Player!.Identity.Observer;
+            session.PasswordChangeActive = true;
+            passwordChange = new(runtime.World, civilization.Value, effects.StopHumanTimer, effects.ResumeHumanTimer);
+            PendingPasswordChange = new(civilization, CivilizationText.Leader(runtime.World, runtime.Process.Rules, civilization.Value), passwordChange.Phase);
+            runtime.Publish();
+            return PendingPasswordChange;
+        }
+        catch { FailClosed("hotseat_password_change_failed"); throw; }
+        finally { advancing = false; }
+    }
+
+    public void AnswerPasswordChange(HotseatPasswordChange expected, bool accepted, string? password = null)
+    {
+        RequireRunning();
+        if (passwordChange is null || !ReferenceEquals(expected, PendingPasswordChange))
+        { throw new InvalidOperationException("Stale password-change prompt"); }
+        if (expected.Phase is LocalPasswordChangePhase.OldPassword or LocalPasswordChangePhase.NewPassword)
+        { LocalPasswordCheck.Validate(accepted, password); }
+        advancing = true;
+        try
+        {
+            passwordChange.Reply(accepted, password);
+            if (passwordChange.Phase == LocalPasswordChangePhase.Completed)
+            { passwordChange = null; PendingPasswordChange = null; session.PasswordChangeActive = false; }
+            else
+            { PendingPasswordChange = expected with { Phase = passwordChange.Phase }; }
+            runtime.Publish();
+        }
+        catch { FailClosed("hotseat_password_change_failed"); throw; }
+        finally { advancing = false; }
+    }
     public CoreSaveStatus SaveClassic(string path, IFileStorage storage)
     {
         RequireRunning();
@@ -418,6 +462,8 @@ public sealed class HotseatGame : IDisposable
         closed = true;
         Player = null;
         PendingAccess = null;
+        PendingPasswordChange = null;
+        passwordChange = null;
         try
         { runtime.Dispose(); }
         finally { session.Dispose(); }

@@ -51,7 +51,7 @@ internal static class GeneratedHotseatGame
             new ClassicGameplayContent(workspace, directories, text, TextCase.Ascii).Load(runtime.Process.Rules,
                 new(), starts, bundle.Values, map?.MapBytes ?? new(runtime.World.Map), media, lines => lines, "Food", " (Spy)"),
             new(new(false), 0, 0, "", "Diplomat", ""), new ClassicRansomText(Reader()), presentation.Create,
-            new(() => { }, _ => { }, () => { }, () => { }, () => { }), // Replaced by HotseatDesktopGame's required host bindings.
+            new(() => { }, _ => { }, () => { }, () => { }, () => { }, () => { }), // Replaced by HotseatDesktopGame's required host bindings.
             new(storage.Files), new(storage.Working, new(storage.Files, storage.Rename, storage.ChangeDirectory, () => "Auto")))
         { Bundle = bundle, RuleHooks = hooks };
         string path = Path.Combine(storage.Working, "Generated.HOT");
