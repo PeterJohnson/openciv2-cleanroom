@@ -54,6 +54,17 @@ public sealed partial class SessionRuntime
 
 internal sealed class AuthoredDialogOperation(PlayerDialog dialog, IPlatformClock clock, Func<CommandActor, string?>? admit, ParticipantId? recipient = null) : IContinuation
 {
+    internal static InteractionSpec Specification(PlayerDialog dialog, ParticipantId recipient, ulong? deadline)
+    {
+        int Index(string id) => Array.FindIndex(dialog.Options, o => o.Id == id);
+        return new(dialog.Prompt, recipient, null, new(Enumerable.Range(0, dialog.Options.Length)), deadline,
+            dialog.Default is { } selected ? Index(selected) : null)
+        {
+            Options = new(dialog.Options.Select((option, index) => new InteractionOption(index, option.Label, option.Detail))),
+            TextInput = dialog.Text is { } text ? new(text.Label, text.Initial, text.MaximumLength, Index(text.Submit)) : null
+        };
+    }
+
     public OperationStep Resume(OperationContext context, OperationInput input)
     {
         if (input.Kind == OperationInputKind.Begin)
@@ -63,15 +74,8 @@ internal sealed class AuthoredDialogOperation(PlayerDialog dialog, IPlatformCloc
                 return new(CommandStatus.Failed, Code: error);
             }
 
-            var choices = Enumerable.Range(0, dialog.Options.Length).ToArray();
-            int Index(string id) => Array.FindIndex(dialog.Options, o => o.Id == id);
-            return new(CommandStatus.AwaitingInteraction, Interaction: new(dialog.Prompt, recipient ?? context.Actor.Participant, null, new(choices),
-                dialog.TimeoutMs is { } duration ? checked(clock.Milliseconds + (ulong)duration) : null,
-                dialog.Default is { } selected ? Index(selected) : null)
-            {
-                Options = new(dialog.Options.Select((option, index) => new InteractionOption(index, option.Label, option.Detail))),
-                TextInput = dialog.Text is { } text ? new(text.Label, text.Initial, text.MaximumLength, Index(text.Submit)) : null
-            });
+            return new(CommandStatus.AwaitingInteraction, Interaction: Specification(dialog, recipient ?? context.Actor.Participant,
+                dialog.TimeoutMs is { } duration ? checked(clock.Milliseconds + (ulong)duration) : null));
         }
         bool timeout = input.Kind == OperationInputKind.Timeout;
         string outcome = timeout ? "TimedOut" : input.Kind == OperationInputKind.Cancel ? "Cancelled" : "Accepted";

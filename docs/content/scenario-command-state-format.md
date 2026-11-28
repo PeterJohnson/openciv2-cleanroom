@@ -1,0 +1,112 @@
+# Scenario command state
+
+`ScenarioCommandStateCodec` stores the Session-owned portion of a scenario
+continuation. It does not contain a world, process, RNG, round, player-controller
+queues, content archive or script task checkpoint. Decoding yields inert owned
+data. `RestoreScenarioCommands` still requires a separately staged matching
+session and independent host approval of every saved scenario identity and grant.
+A checksum establishes integrity, not authority or source authenticity.
+
+The current profile admits `scenario.change-money` and `scenario.dialog`, with
+one nonterminal scenario command globally. It preserves active leases and revoked
+leases still referenced by retained commands, including queued accepted replies.
+Presence of this component retains the session's authority-used latch, even when
+all bindings and commands have subsequently been retired.
+It does not encode a coroutine, callback, engine object or arbitrary continuation.
+The enclosing complete-owner file and desktop task integration remain M5 work;
+this component does not enable scripted saves by itself.
+
+## Encoding
+
+All integers are little-endian. Boolean and presence tags are one byte, exactly
+0 or 1. `text` is a nonnegative i32 UTF-16 code-unit count followed by those u16
+units, without normalization or replacement. Lists start with a nonnegative i32
+count. Optional values have a presence tag followed by the value when present.
+There is no padding or implicit platform object layout.
+
+The outer sequence is:
+
+1. Eight ASCII bytes `OC2CMD01`.
+2. Nine u64 fields: runtime ID, session ID, next session ID, next participant ID,
+   next controller ID, next command ID, next interaction ID, observation revision,
+   captured monotonic milliseconds.
+3. Participant list. Each entry is participant ID u64 and civilization u8.
+   This profile has no peer connections.
+4. Scenario binding list. Each entry has controller ID u64, scenario ID text,
+   script SHA-256 text, API version u32, active boolean, submission cursor u64,
+   read-scope i32, an operation-name text list, and a recipient list. Each recipient
+   is participant ID u64 and civilization u8. Runtime/session IDs are inherited
+   from the header. Operation and recipient order is preserved.
+5. Command list. Each entry has owner controller ID u64, command ID u64, request
+   name text, request named values, status u8, result code text, result named
+   values, committed effects, dialog-started boolean, and optional interaction.
+   Each effect has index u64, name text and named values. An interaction has ID
+   u64, recipient u64, observer civilization u8 and optional deadline u64. Its
+   prompt/options/default/text field are derived from the retained request using
+   the same pure specification builder as normal dialog execution. Encoding
+   rejects a snapshot whose interaction differs from that specification.
+6. Ready-input list, preserving queue order. Each entry has command ID u64,
+   input-kind u8, optional choice i32, optional source actor, and optional text.
+   A source actor has participant ID u64, civilization u8, optional controller ID
+   u64 and access-class u8. Peer sources are outside this profile.
+7. SHA-256 of all preceding bytes, as 32 raw bytes. No trailing bytes are allowed.
+
+Named values are a list of name text, tag u8 and payload. Tags use the Contracts
+`ValueKind` values: 0 integer i32, 1 canonical boolean, 2 text, 3 civilization u8,
+4 unit target (slot u16, token u32), 5 city target (slot u16, token u32). Request
+and completed-result schemas still constrain which alternatives a command can
+use. Failed-command diagnostic values retain the same bounded union.
+
+Status values use `CommandStatus`: 1 Pending, 2 AwaitingInteraction, 3 Completed,
+4 Cancelled, 5 Failed. Rejected submissions advance the binding cursor but do not
+create command records. Input kinds use `OperationInputKind`: 0 Begin, 2 Choice,
+3 Cancel, 4 Timeout. Proceed is outside this profile. Access classes are 0 Player
+and 1 Developer. Read scope retains its declared `ScenarioReadScope` bit mask.
+
+## Admission and ownership
+
+The component is at most 32 MiB, including integrity bytes. It admits at most 256
+participants, 256 retained bindings, 64 command records per binding (16,384 total),
+16,384 ready entries, 32 named values per list and 32,768 UTF-16 units per text.
+Operation lists contain only the two supported descriptors; recipient lists have
+at most 256 unique participants. A treasury command has at most one committed
+effect; a dialog has none. Limits apply before large allocations. The ordinary
+authored-dialog parser's UTF-8, option, text, timeout and JSON limits also apply.
+
+Participant, binding and command entries are in strictly ascending, positive ID
+order below their next counters. Runtime/session IDs are nonzero, and the session
+is below its next counter. Exhausted u64 next-counter sentinels are preserved.
+Scenario names, lowercase SHA-256 identities, API version 1 and grants satisfy
+the activation contract. Historical recipients may have left or changed seats;
+only a currently waiting prompt requires the current matching recipient seat.
+Every command references one retained binding and an operation in its grant.
+Its ID is no greater than that lease's submission cursor. Positive cursors are
+unique, below the next command ID and cannot name another lease's command.
+
+A pending unstarted command has exactly one empty Begin input and an active
+issuer. A waiting dialog has a started continuation, a live private interaction
+and no ready input. A started pending dialog has no interaction and exactly one
+accepted choice, cancellation or timeout. Accepted choices require an explicit
+local recipient actor, a valid option and the required bounded text. Timeouts
+retain exactly the declared default and its initial submitted text, if any.
+Accepted input remains valid when its issuer is revoked or its recipient later
+changes seats; restoration does not ask the recipient again.
+
+Terminal records have no continuation or interaction. A cancelled unstarted
+command has no result or committed effect but may still have its original Begin
+entry queued; normal advancement skips that entry without executing it. Other
+terminal records have no ready input.
+Duplicate/unknown ready IDs, impossible lifecycle combinations, altered prompt
+content, invalid recipients, result schemas, defaults and treasury effect/result
+relationships reject before the decoded snapshot is exposed.
+
+Deadline values remain absolute within the saved clock domain. A deadline's
+remaining duration cannot exceed its declared timeout. Restoration rebases that
+remaining duration onto the destination clock, with overflow checked before
+publication; elapsed time outside the owner does not count. Expired pending
+deadlines remain due. An accepted queued timeout has no live deadline to schedule
+again. Clock reads and parsing do not execute the scenario or consume gameplay RNG.
+
+This format is an implementation contract derived from the repository's scenario
+client and explicit continuation design, not an original-game file format or
+independent original-game behavior capture.

@@ -6,8 +6,18 @@ namespace OpenCiv2.FoundationCases;
 
 public static partial class FoundationSuite
 {
-    // M5 explicit scenario continuation: this component restores command/authority state over an
-    // independently restored world. It does not claim complete owner or durable-file restoration.
+    // M5 explicit scenario continuation: durable command/authority state over an independently
+    // restored world. It does not claim complete owner/task restoration.
+    private static ScenarioCommandState RoundTripScenarioCommands(SessionRuntime runtime)
+    {
+        var saved = runtime.CaptureScenarioCommands();
+        byte[] bytes = ScenarioCommandStateCodec.Encode(saved);
+        var decoded = ScenarioCommandStateCodec.Decode(bytes);
+        Equal(saved.Authorizations, decoded.Authorizations);
+        Sequence(bytes, ScenarioCommandStateCodec.Encode(decoded));
+        Array.Clear(bytes); // The decoded state does not borrow input bytes.
+        return decoded;
+    }
     private static void ClearScenarioCandidateHistory(SinglePlayerGame game, SessionRuntime runtime)
     {
         foreach (var id in game.Player.Updates().Select(u => u.Correlation.Command).Distinct())
@@ -50,7 +60,7 @@ public static partial class FoundationSuite
             if (phase == 3) { Equal(1, runtime.ExpireInteractions(interaction!.Spec.Deadline!.Value)); }
             if (phase == 4) { Equal(true, client.Cancel(choice.Correlation.Command).Accepted); }
             Equal("decision_or_command_pending", client.Submit(ScenarioMoneyRequest(1)).Code);
-            var snapshot = runtime.CaptureScenarioCommands();
+            var snapshot = RoundTripScenarioCommands(runtime);
             ulong cursor = client.SubmissionCursor;
             var savedResult = client.Result(money.Correlation.Command);
 
@@ -103,7 +113,7 @@ public static partial class FoundationSuite
             var prompt = client.Result(choice.Correlation.Command)!.Interaction!;
             if (accepted) { Equal(true, game.Player.Reply(prompt.Id, 0).Accepted); }
             game.Revoke(client.Identity);
-            var saved = runtime.CaptureScenarioCommands();
+            var saved = RoundTripScenarioCommands(runtime);
             using var next = new LoadedOwnerFixture(); using var restored = StartNativeOwner(next, NativeOwnerSelection(next, [])); var target = next.Candidate!;
             ClearScenarioCandidateHistory(restored, target);
             Equal(0, target.RestoreScenarioCommands(saved, saved.Authorizations, new ManualPlatformClock(DateTimeOffset.UnixEpoch)).Count);
@@ -127,7 +137,7 @@ public static partial class FoundationSuite
         var client = game.BindScenario(ReplayScript, 1, ScenarioAccess(ScenarioReadScope.None,
             [SessionRuntime.ScenarioDialog], new ScenarioRecipient(seat, game.Player.Identity.Observer)));
         var choice = client.Submit(ScenarioChoiceRequest(seat)); Equal(true, game.AdvanceOne());
-        var saved = runtime.CaptureScenarioCommands();
+        var saved = RoundTripScenarioCommands(runtime);
         using var next = new LoadedOwnerFixture(); using var restored = StartNativeOwner(next, NativeOwnerSelection(next, [])); var target = next.Candidate!;
         var clock = new ManualPlatformClock(DateTimeOffset.UnixEpoch);
         ClearScenarioCandidateHistory(restored, target);
@@ -155,13 +165,13 @@ public static partial class FoundationSuite
         var client = game.BindScenario(ReplayScript, 1, ScenarioAccess(ScenarioReadScope.None,
             [SessionRuntime.ScenarioDialog], new ScenarioRecipient(seat, game.Player.Identity.Observer)));
         // Capture before Begin so the first restored execution uses a deterministic clock.
-        var choice = client.Submit(ScenarioChoiceRequest(seat, timeout: true)); var saved = runtime.CaptureScenarioCommands();
+        var choice = client.Submit(ScenarioChoiceRequest(seat, timeout: true)); var saved = RoundTripScenarioCommands(runtime);
         using var next = new LoadedOwnerFixture(); using var restored = StartNativeOwner(next, NativeOwnerSelection(next, [])); var target = next.Candidate!;
         ClearScenarioCandidateHistory(restored, target);
         var clock = new ManualPlatformClock(DateTimeOffset.UnixEpoch); clock.Advance(1000);
         var active = target.RestoreScenarioCommands(saved, saved.Authorizations, clock)[0]; Equal(true, restored.AdvanceOne());
         Equal((ulong?)1100, active.Result(choice.Correlation.Command)!.Interaction!.Spec.Deadline);
-        clock.Advance(30); var second = target.CaptureScenarioCommands();
+        clock.Advance(30); var second = RoundTripScenarioCommands(target);
         using var last = new LoadedOwnerFixture(); using var final = StartNativeOwner(last, NativeOwnerSelection(last, [])); var destination = last.Candidate!;
         ClearScenarioCandidateHistory(final, destination);
         Throws<OverflowException>(() => destination.RestoreScenarioCommands(second, second.Authorizations, new ScenarioRestoreClock(ulong.MaxValue)));

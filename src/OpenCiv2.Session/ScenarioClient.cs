@@ -17,7 +17,7 @@ internal sealed class ScenarioLease(ScenarioIdentity identity, ScenarioGrant gra
 public sealed partial class SessionRuntime
 {
     public const string ScenarioMoney = "scenario.change-money", ScenarioDialog = "scenario.dialog";
-    private static readonly OwnedList<CommandDescriptor> ScenarioDescriptors = new([
+    internal static readonly OwnedList<CommandDescriptor> ScenarioDescriptors = new([
         new(1, ScenarioMoney, "Apply the S02 treasury action to a civilization.", AccessClass.Player,
             new([new("civilization", ValueKind.Civilization), new("amount", ValueKind.Integer)]), new([new("result")])),
         new(1, ScenarioDialog, "Await a private choice from an explicitly granted participant.", AccessClass.Player,

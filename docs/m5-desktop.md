@@ -682,3 +682,33 @@ an overly strict storage-pin guard; the final implementation permits the round
 host's lifetime pin while excluding active execution. Logs and receipts use
 `build/test-results/m5-scenario-command-`. No Lua interpreter or desktop UI
 behavior changed; browser execution remains deferred.
+
+## Durable scenario command component
+
+`ScenarioCommandStateCodec` now persists the preceding owned component as
+[OC2CMD01](content/scenario-command-state-format.md). The bounded, integrity-checked
+image includes authority/grants, counters, submission cursors, retained command
+results/effects, prompt identities/deadlines and ordered accepted inputs. Dialog
+specifications come from the retained validated request through the same pure
+builder used by execution. Decode validates authority references, supported
+operation schemas, command/queue lifecycle and private recipient/default/text
+relationships before exposing inert data. It never issues authority, starts a
+dialog, executes an effect or consumes RNG. Restore still needs independent host
+approval and a matching staged candidate.
+
+This closes the command component's file encoding, including unexecuted treasury
+work and accepted choices, timeouts and cancellation after issuer revocation.
+Every existing command restoration case now uses encode/decode and exact
+re-encoding. Dedicated malformed-file cases recompute checksums so semantic
+admission is tested independently of corruption detection. Maximum binding and
+byte/count limits are covered. Full native-owner assembly, classic adapter
+scratch, player delivery/task metadata, content/media rebinding and desktop step
+task activation remain open; scripted saves stay guarded.
+
+Validation: root and Desktop.Automation formatting/verification and Release builds
+pass with zero warnings/errors. Native regression passes 2,234 tests with two
+existing platform skips; all 2,197 foundation groups pass with 1,124 verified
+compiled inputs. Coverage accounts for 268 families. Source-integrity inputs now
+include the OC2CMD01 contract. Receipts and logs use
+`build/test-results/m5-command-codec-`. Shared player-dialog regression is covered
+by the native foundation suite; no Lua interpreter or browser execution changed.

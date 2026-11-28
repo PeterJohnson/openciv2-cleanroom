@@ -2288,4 +2288,12 @@ revoked leases and retained completed treasury effects. Recipient privacy and
 submission/interaction identities survive; earlier effects are not replayed.
 Manual clocks verify remaining durations, timeout once, overflow rejection and
 reentrant-clock rejection before publication. These tests use a separately
-prepared world; durable owner/task/file assembly remains open.
+prepared world; complete owner/task/file assembly remains open. The command-state
+tests now pass every snapshot through OC2CMD01 encode/decode and verify exact
+re-encoding and input-buffer independence. `ScenarioCommandCodecCases` adds
+queued/completed treasury restoration without repeated effects, maximum binding
+admission, and checksum-valid malformed counters, authority, private recipients,
+lifecycle, choices, input actors and queue references. These are authored codec
+and Session integration cases, not original-game compatibility captures.
+Cancellation before execution skips the retained Begin entry; clearing all
+retired command/lease records still preserves the authority-used save guard.

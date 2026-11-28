@@ -2042,8 +2042,11 @@ retained command results/effects and ready inputs. Restoration requires a fresh
 matching candidate and independent approval of the saved identities/grants.
 Explicit dialog locals resume without Begin; accepted replies stay queued and
 withdrawn prompts do not reappear. Remaining timeout durations move to the new
-clock. This is a trusted in-memory component, not a serialized full-owner save;
-world/RNG/round/task and player delivery state are separate integration inputs.
+clock. `ScenarioCommandStateCodec` persists this component as bounded
+[OC2CMD01](content/scenario-command-state-format.md), checking authority references,
+command lifecycle, ready inputs and private dialog semantics before exposing
+decoded data. World/RNG/round/task and player delivery state remain separate
+integration inputs; this does not enable full-owner saves.
 
 `Session/ScenarioPlayerSetup.Select` owns the S01 single-player phase after a
 complete F06 load. It requires an inactive candidate so old player leases cannot

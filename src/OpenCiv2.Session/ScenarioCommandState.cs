@@ -10,7 +10,7 @@ public sealed record ScenarioAuthorization(ScenarioIdentity Identity, ScenarioGr
 
 /// <summary>Owned scenario authority, command results and queued decisions, without live continuations.
 /// This component is not a full save: the world, RNG, round, player task/delivery state and content
-/// must be restored separately. Only the runtime can construct it; no VM stack or callback is retained.</summary>
+/// must be restored separately. Capture and the validating codec construct it; no VM stack or callback is retained.</summary>
 public sealed class ScenarioCommandState
 {
     internal sealed record Binding(ScenarioAuthorization Authorization, bool Active, ulong SubmissionCursor);
@@ -23,6 +23,26 @@ public sealed class ScenarioCommandState
     internal readonly OwnedList<Command> Commands;
     internal readonly OwnedList<Work> Ready;
     public OwnedList<ScenarioAuthorization> Authorizations { get; }
+
+    internal ScenarioCommandState(RuntimeId runtime, SessionId session, ulong nextSession, ulong nextParticipant,
+        ulong nextController, ulong nextCommand, ulong nextInteraction, ulong revision, ulong clock,
+        OwnedList<Participant> participants, OwnedList<Binding> bindings, OwnedList<Command> commands, OwnedList<Work> ready)
+    {
+        Runtime = runtime;
+        Session = session;
+        NextSession = nextSession;
+        NextParticipant = nextParticipant;
+        NextController = nextController;
+        NextCommand = nextCommand;
+        NextInteraction = nextInteraction;
+        Revision = revision;
+        Clock = clock;
+        Participants = participants;
+        Bindings = bindings;
+        Commands = commands;
+        Ready = ready;
+        Authorizations = new(bindings.Select(b => b.Authorization));
+    }
 
     internal ScenarioCommandState(RuntimeState state, ulong clock)
     {
