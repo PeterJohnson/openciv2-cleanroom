@@ -306,6 +306,7 @@ public sealed class ResearchGrants(GameState world, RuleState ruleState, Gamepla
     private bool ShouldReceive(int civilization, bool first, string call) =>
         !world.Multiplayer.Saved.AutoplayActive && !Human(civilization) && first
         && random.SecondaryRange(new ChoiceKey("V03.emissary", call), 0, 2) == 0
+        && world.Multiplayer.LocalHuman is >= 0 and < EntityLimits.Civilizations
         && world.Civilizations[civilization].Treaties[world.Multiplayer.LocalHuman].Contact
         && !world.Civilizations[civilization].Treaties[world.Multiplayer.LocalHuman].Alliance
         && !world.Civilizations[world.Multiplayer.LocalHuman].Treaties[civilization].Embassy
@@ -369,6 +370,9 @@ public sealed class ResearchGrants(GameState world, RuleState ruleState, Gamepla
         }
 
         int local = world.Multiplayer.LocalHuman;
+        // V03 absent-observer repair: N04 publishes -1 during the AI segment.
+        if (local is < 0 or >= EntityLimits.Civilizations)
+        { return false; }
         if (local == c)
         {
             return source < 0 || source == c && !world.Globals.GameOptions.AdvanceCivilopedia;

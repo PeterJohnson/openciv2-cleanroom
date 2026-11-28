@@ -575,6 +575,23 @@ to receive c's emissary using the two absent-topic arguments. A nonzero answer
 sets c's plural name and advance name and shows Gape. Reset the diplomacy session
 after either answer. A refusal still resets it; a failed earlier gate does not.
 
+#### Absent local observer repair
+
+N04 publishes local human −1 during its AI segment. The observer and emissary
+treaty reads above cannot index that value. Under X01's range-check/skip policy,
+an out-of-range local human suppresses the announcement. The emissary branch
+retains its autoplay, AI, first-discovery and secondary-draw gates, then rejects
+the absent recipient before any treaty or wonder lookup. It neither asks a
+question nor resets diplomacy. Valid grants and subsequent gameplay effects
+continue; do not substitute the previous human or disclose the AI result to them.
+This also applies to other out-of-range local-human values. In-range observers
+retain the existing rules, including the secondary draw before treaty gates.
+
+This repair replaces an invalid record read with no local presentation and can
+therefore differ from arbitrary adjacent-memory outcomes. Validation uses
+specification-derived grant tests and a native hotseat continuation regression;
+it does not claim an independent original-game capture of the invalid read.
+
 ### Barracks sale
 
 Scan live cities by ascending slot and live upper bound. For cities whose signed

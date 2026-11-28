@@ -210,6 +210,21 @@ public static partial class FoundationSuite
         f.Grant(c: 2); f.Random.RequireChoicesConsumed(); Equal(0, f.Order.Count);
         f = new(); f.World.Globals.AdvanceKnownBy[5] = CivilizationSet.Only(7); f.Grant(c: 2); f.Random.RequireChoicesConsumed();
         f = new(); f.World.Multiplayer.Saved.AutoplayActive = true; f.Grant(c: 2); f.Random.RequireChoicesConsumed();
+        // V03 absent-observer repair / N04 AI segment. Preserve the emissary draw
+        // and grant while avoiding both announcement and recipient treaty reads.
+        foreach (int absent in new[] { -1, 8 })
+        {
+            f = new(draw) { Session = true }; f.World.Multiplayer.LocalHuman = absent;
+            f.World.Globals.RevealMap = 1;
+            f.World.Globals.CivsAlive = f.World.Globals.CivsAlive.With(2);
+            f.Grant(c: 2); f.Random.RequireChoicesConsumed();
+            Equal(true, f.World.Civilizations[2].Advances.Contains(5));
+            Equal((byte)1, f.World.Civilizations[2].NumAdvances);
+            Equal(0, f.Order.Count); Equal(true, f.Session);
+            f.Grant(c: 2); f.Random.RequireChoicesConsumed(); // Already known: no second draw.
+            Equal((byte)2, f.World.Civilizations[2].NumAdvances);
+            Equal(0, f.Order.Count);
+        }
     }
 
     private static void ResearchGrantBarracksAndFailure()
