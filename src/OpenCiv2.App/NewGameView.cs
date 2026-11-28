@@ -12,10 +12,10 @@ using OpenCiv2.Contracts;
 namespace OpenCiv2.App;
 
 public sealed record NewGameRequest(string Directory, ulong Seed, bool Customize, string? LoadPath = null, string? MapPath = null,
-    string? GameplayPath = null, string? ScenarioPath = null, string? NativeScenarioPath = null);
+    string? GameplayPath = null, string? ScenarioPath = null, string? NativeScenarioPath = null, bool Hotseat = false);
 public sealed record SetupOption(int Id, string Label);
-public sealed record SetupField(string Id, string Label, string Value, int? MaximumLength = null);
-public sealed record SetupCheck(string Id, string Label, bool Value);
+public sealed record SetupField(string Id, string Label, string Value, int? MaximumLength = null, bool Secret = false);
+public sealed record SetupCheck(string Id, string Label, bool Value, bool Enabled = true);
 public sealed record SetupPrompt(string Id, string Title, string Description, SetupOption[] Options,
     int Selected = 0, SetupField[]? Fields = null, SetupCheck[]? Checks = null,
     string CancelLabel = "Back", SetupOption[]? Actions = null, string AcceptLabel = "Continue",
@@ -31,6 +31,7 @@ internal sealed class NewGameView : UserControl
     private readonly TextBox directory = new() { PlaceholderText = "Folder containing RULES.TXT and classic game text" };
     private readonly TextBox seed = new() { Text = unchecked((ulong)DateTime.UtcNow.Ticks).ToString(CultureInfo.InvariantCulture) };
     private readonly CheckBox customize = new() { Content = "Customize world parameters" };
+    private readonly CheckBox hotseat = new() { Content = "Hotseat: several people on this computer" };
     private readonly TextBox loadPath = new() { PlaceholderText = "Path to a saved game, scenario, map, or content package" };
     private readonly TextBox gameplayPath = new() { PlaceholderText = "Optional gameplay.json; leave empty for classic rules" };
     private readonly TextBlock message = new() { TextWrapping = TextWrapping.Wrap };
@@ -66,6 +67,7 @@ internal sealed class NewGameView : UserControl
 
     private void Reset(string title, string description)
     {
+        ClearSecrets();
         body.Children.Clear();
         controls.Clear();
         body.Children.Add(new TextBlock { Text = title, FontSize = 28, FontWeight = FontWeight.Bold });
@@ -89,13 +91,14 @@ internal sealed class NewGameView : UserControl
     private void Home()
     {
         prompt = null;
-        Reset("Single-player game", "Choose your Civilization II content folder to create a world, start a scenario, or load a saved game.");
+        Reset("Local game", "Choose your Civilization II content folder to create a world, start a scenario, or load a saved game.");
         Add("directory", "Classic content folder", directory);
         Button("browse", "Browse…", async () => await Browse());
         Add("gameplay-path", "Rules bundle (optional; custom saves retain their own rules)", gameplayPath);
         Button("browse-gameplay", "Browse rules…", async () => await BrowseGameplay());
         Add("seed", "Random seed (new world or resumed play)", seed);
         Add("customize", "", customize);
+        Add("hotseat", "", hotseat);
         message.Text = feedback;
         body.Children.Add(message);
         Button("start", "Set up game", async () => await Start());
@@ -186,7 +189,8 @@ internal sealed class NewGameView : UserControl
         { message.Text = "Choose a saved game, scenario, classic map, or content package."; return; }
         var request = new NewGameRequest(directory.Text, number, customize.IsChecked == true,
             load ? loadPath.Text : null, premade ? loadPath.Text : null,
-            string.IsNullOrWhiteSpace(gameplayPath.Text) ? null : gameplayPath.Text, scenario ? loadPath.Text : null, nativeScenario ? loadPath.Text : null);
+            string.IsNullOrWhiteSpace(gameplayPath.Text) ? null : gameplayPath.Text, scenario ? loadPath.Text : null, nativeScenario ? loadPath.Text : null,
+            hotseat.IsChecked == true);
         await StartRequest(request);
     }
     internal async Task StartRequest(NewGameRequest request)
@@ -198,6 +202,7 @@ internal sealed class NewGameView : UserControl
         loadPath.Text = request.LoadPath ?? request.ScenarioPath ?? request.NativeScenarioPath ?? request.MapPath;
         gameplayPath.Text = request.GameplayPath;
         customize.IsChecked = request.Customize;
+        hotseat.IsChecked = request.Hotseat;
         loading = request.LoadPath is not null || request.ScenarioPath is not null || request.NativeScenarioPath is not null;
         using var attempt = new CancellationTokenSource();
         cancellation = attempt;
@@ -257,13 +262,20 @@ internal sealed class NewGameView : UserControl
         var checks = new Dictionary<string, CheckBox>();
         foreach (var field in question.Fields ?? [])
         {
-            var input = new TextBox { Text = field.Value };
+            var input = new TextBox
+            {
+                Text = field.Value,
+                IsUndoEnabled = !field.Secret,
+                PasswordChar = field.Secret ? '●' : '\0'
+            };
+            if (field.Secret && field.MaximumLength is { } passwordLength)
+            { input.MaxLength = passwordLength; }
             fields.Add(field.Id, input);
             Add(field.Id, field.Label, input);
         }
         foreach (var check in question.Checks ?? [])
         {
-            var toggle = new CheckBox { Content = check.Label, IsChecked = check.Value };
+            var toggle = new CheckBox { Content = check.Label, IsChecked = check.Value, IsEnabled = check.Enabled };
             checks.Add(check.Id, toggle);
             Add(check.Id, "", toggle);
         }
@@ -295,6 +307,8 @@ internal sealed class NewGameView : UserControl
             }
             var reply = new SetupReply(choice, fields.ToDictionary(item => item.Key, item => item.Value.Text ?? ""),
                 checks.ToDictionary(item => item.Key, item => item.Value.IsChecked == true));
+            foreach (var field in question.Fields ?? [])
+            { if (field.Secret) { fields[field.Id].Clear(); } }
             answer = null;
             Working();
             source.SetResult(reply);
@@ -308,7 +322,12 @@ internal sealed class NewGameView : UserControl
         var focus = fields.Values.FirstOrDefault() as Control ?? options ?? controls["accept"];
         Dispatcher.UIThread.Post(() => { if (!closed && ReferenceEquals(prompt, question)) { focus.Focus(); } });
     }
-    public void Close() { closed = true; cancellation?.Cancel(); }
+    private void ClearSecrets()
+    {
+        foreach (var field in controls.Values.OfType<TextBox>())
+        { if (field.PasswordChar != '\0') { field.Clear(); } }
+    }
+    public void Close() { closed = true; ClearSecrets(); cancellation?.Cancel(); }
     public void ReturnFromCandidate(string text) { feedback = text; Home(); }
     public string Snapshot() => JsonSerializer.Serialize(new
     {

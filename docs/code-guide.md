@@ -2586,5 +2586,20 @@ commands/replies finish, allowing the owner to advance to the next seat.
 `App/DesktopTurnTimer` supplies the F01 clock conversion and one-shot Avalonia
 dispatcher registration. Window closure must use the owning operation's replies;
 the adapter does not invent modal cancellation or implement authentication.
-Native persistence of timer state and full graphical hotseat installation remain
-separate work.
+Native persistence of timer state remains separate work. The graphical hotseat
+new-world integration below supplies the current host bindings.
+
+`Desktop/GeneratedHotseatGame` composes selected classic content with the real
+N04 new-world owner. `GeneratedGameSetup` supplies N01 options, timer and roster
+questions through the same desktop setup adapter. `App/HotseatDesktopGame`
+owns the runtime-facing presentation, timer and HOT save ports, while
+`HotseatGate` renders only public handoff/access information and masked password
+entry. It captures the outgoing cursor before `SinglePlayerView.Conceal` and
+binds the incoming scoped client only after the owner has accepted the gate.
+Host/private decisions are explicitly followed by the shared session panel.
+The wrapper tracks actual retained intelligence specifications for timer closure;
+it never guesses a window type from rendered text or cancels unrelated choices.
+`MapControl.Activate` restores a retained view's binding after another candidate
+has used the shared renderer. New-game setup suspends/resumes an existing
+hotseat countdown. Per-seat automation, native hotseat persistence and saved-game
+entry are not supplied by this new-world wrapper.

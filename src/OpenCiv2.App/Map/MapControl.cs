@@ -231,6 +231,16 @@ internal sealed class MapControl : Control
         Volatile.Write(ref changedReceipt, null);
         Volatile.Write(ref firstReceipt, null);
     }
+    internal void Activate()
+    {
+        // Multiple candidate views share this renderer. A discarded owner may
+        // have released its binding after this control prepared its observation.
+        Volatile.Write(ref epoch, painter.SetScene(scene));
+        Volatile.Write(ref receipt, null);
+        Volatile.Write(ref changedReceipt, null);
+        Volatile.Write(ref firstReceipt, null);
+        InvalidateVisual();
+    }
 
     public void Select(MapPick? value, bool notify = false)
     {

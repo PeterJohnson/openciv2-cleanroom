@@ -29,11 +29,12 @@ public sealed partial class SeamApp
         desktop.MainWindow = window;
         void Finish(IDesktopGame candidate, SinglePlayerView next)
         {
-            var nextAutomation = next.AttachAutomation(singlePlayerAutomation);
+            var nextAutomation = next.AttachAutomation(candidate is HotseatDesktopGame ? null : singlePlayerAutomation);
             automation?.Dispose();
             automation = nextAutomation;
             singlePlayer?.Dispose();
             singlePlayer = candidate;
+            next.Activate();
             candidate.MarkInstalled();
             gameView = next;
             pendingSinglePlayer = null;
@@ -72,8 +73,9 @@ public sealed partial class SeamApp
         {
             if (newGameFactory is null)
             { return; }
+            singlePlayer?.Suspend();
             setupView = new(newGameFactory, Install, gameView is null ? null : () =>
-            { setupView?.Close(); setupView = null; window.Content = gameView; window.Title = "OpenCiv2 · " + singlePlayer!.ModeName; });
+            { setupView?.Close(); setupView = null; window.Content = gameView; gameView!.Activate(); singlePlayer!.Resume(); window.Title = "OpenCiv2 · " + singlePlayer.ModeName; });
             window.Content = setupView;
             window.Title = "OpenCiv2 · New / load game";
             if (initialRequest is { } request)

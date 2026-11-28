@@ -29,6 +29,7 @@ internal sealed class SinglePlayerView : UserControl
     private readonly SessionPanel panel = new(observeMap: true);
     private readonly MapControl map;
     private readonly InteractionDialogView dialog;
+    private readonly HotseatGate? hotseatGate;
     private readonly TextBlock status = new() { TextWrapping = TextWrapping.Wrap };
     private readonly TextBlock selection = new() { TextWrapping = TextWrapping.Wrap };
     private TerrainWorkChoices? terrainWork;
@@ -129,7 +130,7 @@ internal sealed class SinglePlayerView : UserControl
             Spacing = 10,
             Margin = new(12),
             Children =
-        { status, new TextBlock { Text = "Units" }, units, new TextBlock { Text = "Cities" }, cities, Button("city.manage", "Manage selected city…", OpenCity), selection, console, actions,
+        { status, new TextBlock { Text = "Units" }, units, Button("locate", "Center on selected unit", Locate), new TextBlock { Text = "Cities" }, cities, Button("city.manage", "Manage selected city…", OpenCity), selection, console, actions,
             message, cityReport,
             new Expander { Header = "Messages", IsExpanded = true, Content = notices } }
         };
@@ -145,6 +146,8 @@ internal sealed class SinglePlayerView : UserControl
         automationBar.Children.Add(Button("script.cancel", "Cancel script", () => { automation?.Cancel(); Refresh(); }));
         automationBar.Children.Add(automationStatus);
         var body = new Grid { Children = { main, cityManagement, dialog } };
+        if (owner is HotseatDesktopGame hotseat)
+        { hotseatGate = new(hotseat); body.Children.Add(hotseatGate); }
         Grid.SetRow(body, 1);
         var toolbar = new StackPanel { Children = { fileActions, automationBar } };
         Content = new Grid { RowDefinitions = new("Auto,*"), Children = { toolbar, body } };
@@ -183,6 +186,8 @@ internal sealed class SinglePlayerView : UserControl
         };
         map.SelectionChanged += Pick;
         map.OrderRequested += PrepareCity;
+        if (owner is HotseatDesktopGame local)
+        { local.Attach(this); }
         Refresh();
     }
 
@@ -265,6 +270,9 @@ internal sealed class SinglePlayerView : UserControl
         main.IsVisible = true;
         Refresh();
     }
+    internal void CloseCityForTimer()
+    { cityOpen = false; presentation.PendingCity = null; cityManagement.Close(); }
+    internal void Activate() { map.Activate(); Refresh(); }
 
     private Button Button(string id, string label, Action action)
     {
@@ -305,6 +313,16 @@ internal sealed class SinglePlayerView : UserControl
     private void Destination(string name) => UnitCommand(name, new("x", new CommandValue.Integer(presentation.Cursor.X)),
         new("y", new CommandValue.Integer(presentation.Cursor.Y)));
     private void PrepareCity() => CityCommand(SinglePlayerSession.PrepareCity);
+    private void Locate()
+    {
+        if (unit is { } target && panel.View.Units?.Records.FirstOrDefault(value => value.Slot == target.Slot && value.Token == target.Token) is { } selected)
+        {
+            presentation.Cursor = selected.Position;
+            map.Select(new(selected.Position, MapPickKind.Unit));
+            map.Recenter(selected.Position);
+            Refresh();
+        }
+    }
     private void OpenCity()
     {
         cityOpen = true;
@@ -357,6 +375,8 @@ internal sealed class SinglePlayerView : UserControl
         for (int i = 0; i < 64 && Stopwatch.GetElapsedTime(start).TotalMilliseconds < 8 && owner.AdvanceOne(); ++i)
         { }
         owner.NotifyExecutionBoundary();
+        if (owner is HotseatDesktopGame { Decision: { } decision })
+        { panel.Follow(decision.Correlation.Command); }
         panel.Refresh();
         if (panel.View.Command is { } completed && completed.Status.Terminal() && automation?.Retains(completed.Correlation.Command) != true)
         { owner.RetireCommand(completed.Correlation.Command); }
@@ -398,6 +418,7 @@ internal sealed class SinglePlayerView : UserControl
     }
     private void Refresh()
     {
+        hotseatGate?.Refresh();
         if (boundPlayer is null)
         { return; }
         panel.Refresh();
@@ -440,6 +461,8 @@ internal sealed class SinglePlayerView : UserControl
         status.Text = play is null ? "Preparing game…" : $"{play.RulerTitle} {play.Ruler} · {play.Civilization}\n" +
             $"Turn {play.Turn} · {Math.Abs(play.Year)} {(play.Year < 0 ? "BC" : "AD")} · {play.Gold} gold · {play.Government.Name}\n" +
             $"Research: {play.Research.Name ?? "None"} ({play.Research.Progress}/{play.Research.Cost})";
+        if (owner is HotseatDesktopGame timerOwner && timerOwner.TimerText.Length != 0)
+        { status.Text += "\n" + timerOwner.TimerText; }
         if (owner.RuleIdentity.CustomMode)
         {
             status.Text += "\nCustom rules: " + owner.RuleIdentity.BundleId;
@@ -499,7 +522,10 @@ internal sealed class SinglePlayerView : UserControl
     public string Failure => panel.View.Command?.Code ?? "load_failed";
     public string Snapshot() => JsonSerializer.Serialize(new
     {
-        kind = "generated-single-player",
+        kind = owner is HotseatDesktopGame ? "hotseat" : "generated-single-player",
+        handoff = hotseatGate?.IsVisible == true ? hotseatGate.Title : null,
+        handoffText = hotseatGate?.IsVisible == true ? hotseatGate.Detail : null,
+        handoffControls = hotseatGate?.Controls.ToDictionary(item => item.Key, item => Box(item.Value)),
         ready = owner.Ready,
         terrainWork,
         productionChoices,

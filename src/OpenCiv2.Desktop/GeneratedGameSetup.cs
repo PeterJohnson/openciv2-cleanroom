@@ -6,7 +6,7 @@ using OpenCiv2.Session;
 /// <summary>F05 choices on the candidate's serialized worker lane. UI questions carry
 /// owned values; neither the UI nor another game can access this candidate.</summary>
 internal sealed class GeneratedGameSetup(Func<SetupPrompt, Task<SetupReply>> ask, CancellationToken cancellation, Func<uint>? patternSeed = null)
-    : IWorldSizeInteraction, IPlayerSetupInteraction
+    : IWorldSizeInteraction, IPlayerSetupInteraction, IHotseatOptionsInteraction, IHotseatRosterInteraction
 {
     private string plural = "", leader = "";
     private SetupReply Ask(SetupPrompt question)
@@ -103,4 +103,55 @@ internal sealed class GeneratedGameSetup(Func<SetupPrompt, Task<SetupReply>> ask
     }
     public void Introduce(CivilizationSlot civilization, string advances) => Ask(new("introduction", $"{leader} of the {plural}",
         advances.Length == 0 ? "Your civilization is ready." : "Starting knowledge: " + advances.TrimEnd(',', ' '), [], CancelLabel: ""));
+
+    public SetupMultiplayerResponse ChooseMultiplayer(SetupMultiplayerChoices defaults, bool simultaneousAvailable)
+    {
+        var reply = Ask(new("hotseat-options", "Hotseat options", "", [], Checks: [
+            new("open", "Allow joining", defaults.OpenGame), new("kill", "Remove a civilization when its player retires", defaults.KillOnRetirement),
+            new("starts", "Share human starting knowledge", defaults.ShowHumanStarts),
+            new("chat", "Chat from start", defaults.ChatFromStart, false),
+            new("production", "Double production", defaults.DoubleProduction), new("movement", "Double movement", defaults.DoubleMovement),
+            new("simultaneous", "Simultaneous movement", defaults.Simultaneous, simultaneousAvailable)]));
+        return new(reply.Choice, new(reply.Checks["open"], reply.Checks["kill"], reply.Checks["starts"], reply.Checks["chat"],
+            reply.Checks["production"], reply.Checks["movement"], reply.Checks["simultaneous"]));
+    }
+    internal NewWorldChoice? HotseatWorld(bool hasMap, short remembered)
+    {
+        var options = new List<SetupOption> { new(0, "New random world"), new(1, "Customize a new world") };
+        if (hasMap)
+        { options.Add(new(2, "Use the selected map")); }
+        int choice = Ask(new("hotseat-world", "Hotseat world", "Choose another world setup or cancel.", options.ToArray(), remembered, CancelLabel: "Cancel")).Choice;
+        return choice < 0 ? null : choice == 2 ? NewWorldChoice.Premade : choice == 1 ? NewWorldChoice.Customize : NewWorldChoice.Random;
+    }
+    public int ChooseTimer(short remembered) => Choose("hotseat-timer", "Turn time limit",
+        ["No limit", "30 seconds", "1 minute", "2 minutes", "3 minutes", "5 minutes", "Custom"], remembered);
+    public SetupTimerTextResponse ChooseCustomTimer(string rememberedText)
+    {
+        var reply = Ask(new("hotseat-custom-timer", "Custom turn time", "Enter 10–3600 seconds.", [],
+            Fields: [new("seconds", "Seconds", rememberedText)]));
+        return new(reply.Choice, reply.Fields["seconds"]);
+    }
+    public int ChoosePlayerCount(OwnedList<SetupPlayerCountOption> options, short remembered) =>
+        Ask(new("hotseat-count", "Human players", "Each player takes a turn on this computer.",
+            options.Where(o => o.Enabled).Select(o => new SetupOption(o.Choice, o.Players.ToString())).ToArray(), remembered)).Choice;
+    public bool CustomNamesRequested { get; private set; }
+    public int? ChooseTribe(int player, OwnedList<SetupAvailableTribe> options, int selected)
+    {
+        var reply = Ask(new("hotseat-tribe", "Civilization for player " + (player + 1), "Claimed colors are unavailable.",
+            options.Where(o => o.Enabled).Select(o => new SetupOption(o.Tribe, o.Plural)).ToArray(), selected,
+            Checks: [new("custom", "Customize civilization names and titles", false)]));
+        CustomNamesRequested = reply.Checks["custom"];
+        if (reply.Choice >= 0)
+        { plural = options.Single(o => o.Tribe == reply.Choice).Plural; }
+        return reply.Choice;
+    }
+    public SetupPasswordResponse CheckPassword(CivilizationSlot civilization, string player, bool incorrect)
+    {
+        var reply = Ask(new("hotseat-password", "Password for " + player, incorrect ? "Incorrect password. Try again." : "", [],
+            Fields: [new("password", "Password", "", 31, Secret: true)], CancelLabel: "Cancel"));
+        return new(reply.Choice >= 0, reply.Fields["password"]);
+    }
+    public int ChooseOpponentTribe(CivilizationSlot civilization, int opponent, OwnedList<SetupTribeOption> options) =>
+        Ask(new("hotseat-opponent." + opponent, "Choose opponent civilization", "", [new(21, "Random"),
+            .. options.Select(o => new SetupOption(o.Tribe, o.Plural))], 21)).Choice;
 }

@@ -57,11 +57,22 @@ dotnet build solutions/OpenCiv2.App.slnx -c Release --no-restore
 dotnet publish src/OpenCiv2.Desktop -c Release --no-restore
 ```
 
-Launch the desktop without game arguments to open graphical single-player setup:
+Launch the desktop without game arguments to open graphical local-game setup:
 
 ```sh
 dotnet run --project src/OpenCiv2.Desktop -c Release --no-build
 ```
+
+Select **Hotseat** for a new world shared by multiple local players. The wizard
+selects multiplayer options, a turn timer, the human roster and each civilization.
+Players use concealed handoff screens and the same gameplay controls as ordinary
+single-player games. **Center on selected unit** locates a unit explicitly; N04's
+cityless introduction retains the previous cursor rather than choosing a unit.
+This path currently supports generated/customized worlds and classic maps and
+saves to `Generated.HOT`. Hotseat save/scenario loading, password changing,
+custom-rule native saves, per-player scripts and native checkpoint/replay remain
+unfinished. The original-game interoperability of emitted HOT files is a separate
+qualification gate.
 
 Choose a classic content folder and seed. The wizard runs F05's actual size,
 world-parameter and player choices, including custom sizes, advanced rules,

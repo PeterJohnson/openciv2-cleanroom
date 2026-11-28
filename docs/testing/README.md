@@ -2602,3 +2602,24 @@ and writes `desktop-timer.json` and the embedded compiled-source identity. It us
 authored window-closure ports, so it does not qualify modal report replies,
 authentication, network peers or full hotseat save/resume. Browser execution is
 deferred.
+
+### Graphical hotseat new worlds
+
+Run the actual new-world wizard and player controls on an isolated display:
+
+```sh
+python3 tools/dotnet/run_xwayland_virtual.py \
+  --compositor-log build/test-results/hotseat-desktop-compositor.log \
+  python3 tools/dotnet/run_hotseat_desktop.py \
+  --content /path/to/classic-content --output build/test-results/hotseat-desktop.json \
+  --adapter dotnet src/OpenCiv2.Desktop/bin/Release/net11.0/OpenCiv2.Desktop.dll
+```
+
+The driver covers candidate cancellation, two human seats, city founding,
+concealed handoffs, HOT saving, real countdown expiry and restoration of the first
+player's view, then replaces the game with a freshly rendered single-player world.
+It records screenshots, the saved file, compiled-source identities
+and selected input/artifact hashes. Its fresh roster has empty passwords: it does
+not qualify password-protected HOT loading, changing passwords, original-game
+interchange, native checkpoints or player automation. Run the ordinary setup
+driver and native seat-binding probe as shared-control regressions.

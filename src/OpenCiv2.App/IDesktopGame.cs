@@ -24,5 +24,7 @@ public interface IDesktopGame : IDisposable
     CoreSaveStatus Save();
     void NotifyExecutionBoundary();
     void MarkInstalled();
+    void Suspend() { }
+    void Resume() { }
     IDesktopAutomation? AttachAutomation(SessionPanel panel, Func<SinglePlayerGame, SessionPanel, IDesktopAutomation?>? fallback);
 }

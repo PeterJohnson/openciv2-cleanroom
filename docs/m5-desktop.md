@@ -1705,3 +1705,48 @@ with formatting verification for both solutions. All 2,317 shared groups and
 receipt verifies 1,185 compiled inputs. The native timer probe passes and verifies
 13 assemblies with 926 source inputs. Coverage accounts for all shared groups
 across 285 families. No Lua interpreter or task-runtime code changed.
+
+## Graphical hotseat new-world entry
+
+The desktop setup screen now selects hotseat for generated/customized worlds and
+classic maps. It uses the existing N01/N04 option, timer, participant, tribe,
+name/title and password-check operations on the isolated candidate lane. Cancelled
+world attempts return to the hotseat chooser; cancelling setup disposes the
+candidate. The shared single-player wizard retains its own behavior.
+
+`HotseatDesktopGame` connects the real owner to the shared player controls,
+concealment boundary, native countdown and `Generated.HOT` saving. Handoff and
+private-recipient gates show public identity information; secret inputs are
+masked, exclude undo and never enter observation files. The outgoing cursor is
+retained privately while all visible player data is cleared. Incoming binding
+follows accepted owner authentication. Pending host/private decisions are followed
+through their actual interaction identities. Timer closure acknowledges retained
+city/intelligence reports through their close replies, preserving prior effects.
+
+New-game setup suspends the active countdown; returning resumes it. An incoming
+or restored view explicitly reactivates its scene after a previous owner releases
+the shared map renderer. Ending a game revokes access and conceals its view.
+An explicit locate-unit action supplies convenient navigation without adding a
+unit fallback to N04's cityless introduction. It changes only view selection and
+cursor position.
+
+The native UI driver uses original-installation text data, real wizard controls,
+two named human players, a founded city, classic HOT output, actual dispatcher
+expiry and return to the first player. This is implementation integration evidence,
+including replacement by an ordinary single-player candidate and fresh rendering,
+not an original-game interchange claim. Password-protected saved-game entry and
+password changing, scenario/custom-rule hotseat owners, per-seat automation,
+native hotseat checkpoint/replay, joining and remaining modal windows are still
+open. Single-player recording/task launch configurations cannot silently become
+hotseat sessions. Browser delivery remains deferred.
+
+Validation receipts use `m5-hotseat-desktop-` and `m5-hotseat-desktop.json*` under
+`build/test-results/`.
+Root and Desktop.Automation formatting verification and Release builds pass with
+zero warnings/errors. The native suite passes 2,359 tests with two existing skips.
+All nine hotseat UI checks, eight ordinary setup checks and two concealed view
+handoffs pass. The binding probe verifies 13 assemblies and 928 source inputs;
+both graphical drivers verify their compiled identities and selected input hashes.
+Coverage accounts for all 2,317 shared groups across 286 families. Screenshots
+confirm the located first-player unit and the fresh single-player replacement.
+No Lua interpreter or task-runtime code changed.

@@ -260,6 +260,13 @@ public static class DesktopHost
                         : singlePlayerAutomation?.Invoke(game, panel));
                 SeamApp.ConfigureNewGames((request, presentation, ask, cancellation) => Task.Run<IDesktopGame?>(() =>
                 {
+                    if (request.Hotseat)
+                    {
+                        if (singlePlayerReplay is not null || singlePlayerAutomation is not null)
+                        { throw new NotSupportedException("Start hotseat without a single-player script or replay recording."); }
+                        return GeneratedHotseatGame.Start(request, saveDirectory, presentation, ask, cancellation,
+                            DesktopRuleSelection.Load(request.GameplayPath) ?? GameplayContent.Builtin, ruleHooks);
+                    }
                     if (singlePlayerReplay is not null)
                     { return singlePlayerReplay.StartSetup(request, saveDirectory, presentation, ask, cancellation, scenarioAutomation is not null, scenarioPersistence); }
                     if (request.NativeScenarioPath is { } package)
