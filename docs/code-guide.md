@@ -2293,3 +2293,17 @@ uses no reflection or arbitrary type activation. Original event-binding rules us
 rule encoding in a canonical definitions-only carrier. Decode remains inert;
 complete world/binding validation and independent authority approval occur when
 staging the fresh owner. Task checkpoints and desktop installation remain separate.
+
+
+`Desktop.Automation/DeclaredScenarioTasks` is the trusted engine/task composition
+owner; the Lua library still depends only on Contracts and the descriptor parser.
+Catalogs select coroutine execution by default or explicitly select steps plus a
+state version. The adapter retains one step interpreter until its transition,
+then rotates to the next task. Terminal step metadata and leases stay retained
+until disposal. `DeclaredScenarioCheckpointCodec` joins the exact native engine
+and every step checkpoint under [OC2TASK1](content/declared-scenario-checkpoint-format.md).
+Restore validates declared/activated tasks, scheduler, grants, hashes and schemas,
+then reconciles commands against the returned engine leases without creating Lua.
+The same host source is linked into shared automation cases so native and WASM
+maintenance checks exercise the production composition. Desktop save/load and
+presentation installation are still guarded and remain the next integration.

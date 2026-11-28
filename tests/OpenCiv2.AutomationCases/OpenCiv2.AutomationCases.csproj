@@ -1,5 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
+    <Compile Include="../../src/OpenCiv2.Desktop.Automation/DeclaredScenarioTasks.cs" Link="Desktop/DeclaredScenarioTasks.cs" />
+    <Compile Include="../../src/OpenCiv2.Desktop.Automation/DeclaredScenarioCheckpointCodec.cs" Link="Desktop/DeclaredScenarioCheckpointCodec.cs" />
+    <_Oc2IdentityInput Include="../../src/OpenCiv2.Desktop.Automation/DeclaredScenarioTasks.cs;../../src/OpenCiv2.Desktop.Automation/DeclaredScenarioCheckpointCodec.cs" />
     <ProjectReference Include="../../src/OpenCiv2.Automation/OpenCiv2.Automation.csproj" />
     <ProjectReference Include="../../src/OpenCiv2.Session/OpenCiv2.Session.csproj" />
     <ProjectReference Include="../OpenCiv2.FoundationCases/OpenCiv2.FoundationCases.csproj" />

@@ -2,7 +2,8 @@
 
 Status: initial M5 desktop package activation. This is a native extension; it does
 not change classic S01/S02 files or authorize script discovery beside a game file.
-Durable task/choice continuation, script event subscriptions and replay remain open.
+Explicit step task/engine continuation is implemented below; desktop save/install,
+script event subscriptions and replay remain open.
 
 ## Catalog and exact sources
 
@@ -24,6 +25,14 @@ objects with these required fields:
 | `read` | Unique names from `units`, `cities`, `civilizations`, `map`; an empty array grants no world reads. |
 | `operations` | Unique names from `scenario.change-money`, `scenario.dialog`; an empty array grants no commands. |
 | `recipients` | Unique civilization-slot integers 1–7 that may receive this task's private dialogs. |
+
+Two optional fields select checkpointable execution. `execution` is `coroutine`
+(the default when omitted) or `steps`. Only `steps` requires `stateVersion`, an
+integer from 1 through 2,147,483,647. Supplying `stateVersion` for a coroutine or
+omitting it for steps rejects the catalog. A step source returns the pure function
+described in [the step contract](scenario-step-checkpoint-format.md); existing
+coroutine sources keep their current interpretation. Both profiles use API 1 and
+the same explicit source hashes, read scopes, operations and private recipients.
 
 Source files contain strict UTF-8 without a BOM, at most 65,536 bytes. The resolver
 validates hashes and archives the exact catalog/source bytes. Unknown fields,
@@ -70,7 +79,9 @@ prefix by pressing Start again. The Lua task independently verifies the exact
 UTF-8 source hash and API version before creating its interpreter.
 
 Multiple tasks receive leases in declaration order and take turns at settled
-command boundaries. Pending gameplay or private decisions retain the shared
+command boundaries. An explicit step finishes before another step interpreter
+starts, so a task waiting on a private choice cannot strand another interpreter
+mid-evaluation. The scheduling cursor is retained in task checkpoints. Pending gameplay or private decisions retain the shared
 Session mutation lane. Each task has its own bounded interpreter worker and
 command/output budgets. Pause/cancel controls apply to this task set; accepted
 replies remain owned by Session and settle once. Only a prompt visible to the
@@ -82,8 +93,12 @@ data and are not copied into that player's console or status detail.
 Enabling scripts immediately disables full continuation saves and suppresses
 autosaves before directory/backup/write operations, even before the first task
 is bound. Finishing or cancelling tasks does not clear that guard. Current native
-capsules retain declarations and sources but cannot retain an enabled task's
-execution, grants or pending choice. A capsule written without enabling scripts
+capsules used by the desktop save button do not yet install a complete enabled
+scenario continuation. The trusted desktop adapter now captures/restores an
+[OC2TASK1 engine/task image](declared-scenario-checkpoint-format.md) for all-step
+catalogs, including pending and accepted private choices. Coroutine task sets
+still reject checkpoint capture, even when they have finished. Desktop loading,
+presentation restoration and atomic installation of this new image remain open. A capsule written without enabling scripts
 therefore reloads without execution. Explicit classic export remains a recovery
 operation, not a complete task continuation.
 

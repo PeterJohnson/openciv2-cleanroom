@@ -768,3 +768,34 @@ compiled inputs. Coverage accounts for 269 families. The format contract and
 closed field schema are compiled-identity inputs. Logs and receipts use
 `build/test-results/m5-owner-envelope-`. No Lua interpreter or desktop UI behavior
 changed; browser execution remains deferred.
+
+
+## Declared step task and engine continuation
+
+Scenario catalogs can now explicitly select `execution: "steps"` with a positive
+`stateVersion`; omitted execution retains the existing coroutine profile. The
+desktop automation host creates the corresponding isolated interpreter profile.
+Its trusted task owner finishes one explicit step before rotating to another,
+retains terminal task/command history and captures all-step sets with the complete
+engine state in OC2TASK1. Restore checks the archived declaration, all activated
+tasks, authority/source/schema identities and scheduling cursor, then reconciles
+accepted commands against fresh engine leases without starting Lua.
+
+Actual Lua integration cases restore pending and accepted choices and continue
+the branch once, compare exact world/RNG state, preserve paused two-task order and
+retain completed/cancelled tasks. Malformed metadata and coroutine/mid-step
+checkpoints reject. The shared maintenance suite links the actual desktop host
+composition source; the Lua assembly's Contracts-only boundary is unchanged.
+
+The desktop save button still uses its existing guard. View/input presentation
+restoration, atomic candidate installation and UI file selection for OC2TASK1
+remain open, along with pending event stacks and the broader M5 requirements.
+
+Validation: root, Automation and Desktop.Automation Release builds and formatting
+verification pass. Native regression passes 2,239 tests with two existing skips;
+all 2,202 foundation groups pass with 1,137 verified compiled inputs. All 46 shared
+Lua groups pass on native and WASM with matching results and verified source
+receipts (1,172 native / 1,174 browser inputs). The isolated desktop worker passes
+profile, instruction/heap and framing checks. Coverage accounts for 269 families.
+Logs and receipts use `build/test-results/m5-declared-steps-`. WASM is shared-code
+maintenance evidence; browser product work and full desktop save/load remain open.

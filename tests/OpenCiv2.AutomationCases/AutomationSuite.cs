@@ -13,6 +13,8 @@ public static partial class AutomationSuite
     private static readonly (string Name, Action Run)[] cases = [
         ("scenario-step-flow", ScenarioStepFlow), ("scenario-step-admission", ScenarioStepAdmission),
         ("scenario-step-lifetime", ScenarioStepLifetime),
+        ("declared-task-image-flow", DeclaredTaskImageFlow), ("declared-task-image-scheduling", DeclaredTaskImageScheduling),
+        ("declared-task-image-admission", DeclaredTaskImageAdmission),
         ("scenario-package", ScenarioPackageLuaFlow),
         ("scenario-flow", ScenarioLuaFlow), ("scenario-lifetime", ScenarioLuaLifetime),
         ("scenario-authority", ScenarioLuaAuthority), ("scenario-budgets", ScenarioLuaBudgets),

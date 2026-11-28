@@ -4,8 +4,14 @@ using OpenCiv2.Contracts;
 
 namespace OpenCiv2.Formats.Content;
 
+public enum ScenarioScriptExecution { Coroutine, Steps }
+
 public sealed record ScenarioScript(string Id, uint ApiVersion, ResolvedFile File, string Source,
-    ScenarioReadScope Read, OwnedList<string> Operations, OwnedList<CivilizationSlot> RecipientCivilizations);
+    ScenarioReadScope Read, OwnedList<string> Operations, OwnedList<CivilizationSlot> RecipientCivilizations)
+{
+    public ScenarioScriptExecution Execution { get; init; }
+    public uint StateVersion { get; init; }
+}
 
 /// <summary>Explicit source declarations and requested grants; loading does not authorize execution.</summary>
 public static class ScenarioScripts
@@ -26,7 +32,16 @@ public static class ScenarioScripts
         for (int i = 0; i < count; ++i)
         {
             var task = tasks.Element(i);
-            task.Fields(["id", "api", "source", "read", "operations", "recipients"]);
+            task.Members(["id", "api", "source", "read", "operations", "recipients"], ["execution", "stateVersion"]);
+            var execution = task.Has("execution") ? task.At("execution").Text() switch
+            {
+                "coroutine" => ScenarioScriptExecution.Coroutine,
+                "steps" => ScenarioScriptExecution.Steps,
+                _ => throw new ContentException("invalid-content", task.Path, "unknown scenario execution profile")
+            } : ScenarioScriptExecution.Coroutine;
+            if ((execution == ScenarioScriptExecution.Steps) != task.Has("stateVersion"))
+            { task.Error("only steps require a stateVersion"); }
+            uint version = execution == ScenarioScriptExecution.Steps ? (uint)task.At("stateVersion").Integer(1, int.MaxValue) : 0;
             string id = task.At("id").Id();
             if (!ids.Add(id))
             { task.Error("duplicate scenario task identity"); }
@@ -66,7 +81,7 @@ public static class ScenarioScripts
             try
             { text = Utf8.GetString(bytes); }
             catch (DecoderFallbackException) { throw new ContentException("invalid-content", source.Path, "scenario source is not UTF-8"); }
-            result.Add(new(id, api, file, text, scope, operations, civilizations));
+            result.Add(new(id, api, file, text, scope, operations, civilizations) { Execution = execution, StateVersion = version });
         }
         return new(result);
     }

@@ -39,6 +39,7 @@ public sealed partial class SinglePlayerGame
     }
 
     private readonly HashSet<string> activatedScenarioScripts = new(StringComparer.Ordinal);
+    public OwnedList<string> ActivatedScenarioScripts => new(activatedScenarioScripts.Order(StringComparer.Ordinal));
     public bool ScenarioScriptsEnabled => nativeScenario?.Profile.EnableScripts == true;
     public OwnedList<ScenarioScript> DeclaredScenarioScripts => nativeScenario?.Profile.Pack.Scenarios
         .Single(s => s.Id == nativeScenario.Profile.Id).Scripts ?? OwnedList<ScenarioScript>.Empty;

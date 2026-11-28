@@ -12,9 +12,8 @@ internal sealed class DesktopScenarioScripts : IDesktopAutomation
 {
     private readonly SinglePlayerGame game;
     private readonly SessionPanel panel;
-    private readonly List<(ScenarioIdentity Identity, ScriptTask Task)> tasks = [];
+    private DeclaredScenarioTasks? tasks;
     private bool started, disposed;
-    private int next;
     private string status = "Ready";
     public DesktopScenarioScripts(SinglePlayerGame game, SessionPanel panel)
     { this.game = game; this.panel = panel; Start(); }
@@ -22,8 +21,8 @@ internal sealed class DesktopScenarioScripts : IDesktopAutomation
     {
         get
         {
-            bool active = tasks.Any(t => t.Task.Status is ScriptStatus.Running or ScriptStatus.Paused);
-            bool paused = active && tasks.All(t => t.Task.Status != ScriptStatus.Running);
+            bool active = tasks?.Active == true;
+            bool paused = tasks?.Paused == true;
             return new(status, "Declared scenario tasks · continuation saving unavailable",
                 !started && game.Ready && !game.Busy, active, active, paused);
         }
@@ -35,76 +34,37 @@ internal sealed class DesktopScenarioScripts : IDesktopAutomation
         started = true;
         try
         {
-            foreach (var script in game.DeclaredScenarioScripts)
-            {
-                var client = game.BindDeclaredScenarioScript(script.Id);
-                try
-                {
-                    tasks.Add((client.Identity, new(client, script.Source, new(Ticks: 10000),
-                        (source, limits) => new IsolatedLuaMachine(source, limits, ScriptProfile.Scenario))));
-                }
-                catch { game.Revoke(client.Identity); throw; }
-            }
-            status = tasks.Count == 0 ? "Completed" : "Running";
+            tasks = new(game, (source, limits, profile) => new IsolatedLuaMachine(source, limits, profile));
+            status = tasks.Active ? "Running" : "Completed";
         }
         catch (Exception error) when (error is ArgumentException or IOException or InvalidOperationException or Win32Exception)
         { status = "Failed to start scenario tasks"; Release(); }
     }
     public void TogglePause()
     {
-        bool resume = tasks.All(t => t.Task.Status != ScriptStatus.Running);
-        foreach (var entry in tasks)
-        { if (resume) { entry.Task.Resume(); } else { entry.Task.Pause(); } }
-        status = resume ? "Running" : "Paused";
+        tasks?.TogglePause();
+        status = tasks?.Paused == true ? "Paused" : "Running";
     }
     public void Cancel()
     {
-        foreach (var entry in tasks)
-        { entry.Task.Cancel(); }
+        tasks?.Cancel();
         status = "Cancelled";
     }
     public void Tick()
     {
-        if (disposed || tasks.Count == 0)
+        if (disposed || tasks is null)
         { return; }
         // Follow only a prompt this actual frontend may see. Never expose issuer results.
-        foreach (var entry in tasks)
-        {
-            foreach (var command in entry.Task.SubmittedCommands)
-            { if (game.Player.Result(command)?.Interaction is not null) { panel.Follow(command); } }
-        }
-        if (!game.Busy)
-        {
-            for (int i = 0; i < tasks.Count; ++i)
-            {
-                var task = tasks[next++ % tasks.Count].Task;
-                if (next == int.MaxValue)
-                { next = 0; }
-                if (task.Status != ScriptStatus.Running)
-                { continue; }
-                task.Tick();
-                break;
-            }
-        }
-        if (tasks.All(t => t.Task.Status is not (ScriptStatus.Running or ScriptStatus.Paused)) && !game.Busy)
-        {
-            status = tasks.Any(t => t.Task.Status == ScriptStatus.Failed) ? "Scenario task failed"
-                : tasks.Any(t => t.Task.Status == ScriptStatus.Cancelled) ? "Cancelled" : "Completed";
-            Release();
-        }
+        foreach (var command in tasks.Commands)
+        { if (game.Player.Result(command)?.Interaction is not null) { panel.Follow(command); } }
+        tasks.Tick();
+        if (!tasks.Active && !game.Busy)
+        { status = tasks.Failed ? "Scenario task failed" : tasks.Cancelled ? "Cancelled" : "Completed"; }
     }
-    public bool Retains(CommandId command) => tasks.Any(t => t.Task.SubmittedCommands.Contains(command));
+    public bool Retains(CommandId command) => tasks?.Commands.Contains(command) == true;
     private void Release()
-    {
-        foreach (var entry in tasks)
-        {
-            entry.Task.Dispose();
-            foreach (var command in entry.Task.SubmittedCommands)
-            { game.RetireCommand(command); }
-            game.Revoke(entry.Identity);
-        }
-        tasks.Clear();
-    }
+    { tasks?.Dispose(); tasks = null; }
+
     public void Dispose()
     {
         if (disposed)

@@ -440,5 +440,17 @@ A fresh interpreter proposes one next phase/data and optional command, with only
 granted reads during evaluation. Pending IDs reconcile against the same private
 lease rather than resubmitting an accepted effect. Shared tests transfer a task
 before and after reply acceptance, preserve earlier effects and resume its branch
-once. This is task metadata; native world/Session restoration, desktop package
-selection of this profile, durable events and full scenario save/replay remain open.
+once. The task component is composed with native world/Session restoration and
+declared package selection below. Desktop save/install, pending event stacks and
+full scenario replay remain open.
+
+
+Declared native scenario catalogs may select `execution: "steps"` and a positive
+`stateVersion`. The desktop's `DeclaredScenarioTasks` composes those tasks through
+Contracts, retaining its scheduler and completed task histories. Its OC2TASK1
+image binds every step checkpoint to a complete OC2OWN01 engine image. Restoration
+checks the archived declaration, authority and accepted commands before any new
+interpreter is created. Existing coroutine catalogs retain their behavior and
+cannot checkpoint. The desktop save/load controls remain guarded until view
+restoration and candidate installation are connected; see the
+[engine/task image contract](content/declared-scenario-checkpoint-format.md).

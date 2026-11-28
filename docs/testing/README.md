@@ -2318,3 +2318,14 @@ alternatives and a populated city report and checks malformed metadata with reco
 structural/authority admission from accidental corruption. File scratch includes
 a lone UTF-16 surrogate. This verifies durable engine-owner state; it does not
 yet exercise a desktop save with a restored script task.
+
+
+The shared Lua suite includes the desktop host's production `DeclaredScenarioTasks`
+and OC2TASK1 codec as linked source. Three `declared-task-image-*` groups exercise
+actual declared Lua steps across complete encoded engine/task restoration: pending
+and accepted private choices, exact treasury effects/world/RNG state, completed
+no-op restoration, paused two-task scheduling, cancellation, coroutine/mid-step
+capture rejection, schema mismatch and checksum-valid malformed metadata. These
+are native/WASM maintenance checks; they do not claim browser product activation
+or desktop save-button installation. The existing isolated desktop worker tests
+also cover the ScenarioSteps profile and its instruction/heap limits.

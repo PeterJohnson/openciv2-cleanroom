@@ -3,14 +3,15 @@
 Status: shared M5 task runtime and metadata codec. The native owner still rejects
 scripted continuation saves. This task metadata does not restore a world, Session
 lease, command continuation, deadline or event cursor. Joining those records to
-native saves and desktop package activation remains required before advertising
-save/load during a choice. Existing declared package tasks retain their coroutine
-execution profile.
+desktop save/install remains required before advertising save/load during a
+choice. Declared catalogs can explicitly select `steps` and a state version;
+omitted execution still selects the coroutine profile.
 
 The separately restored [scenario command component](scenario-command-state-format.md)
 now supplies durable authority, command results and accepted input queues. The
-complete owner must still join it to this task checkpoint and the matching world,
-round, RNG and content before installing a resumed scenario.
+desktop task adapter now joins this checkpoint to exact world/round/RNG/content
+and authority in [OC2TASK1](declared-scenario-checkpoint-format.md). Desktop view
+restoration and atomic installation remain required before a complete UI resume.
 
 ## Step source
 

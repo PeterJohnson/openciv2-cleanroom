@@ -9,6 +9,14 @@ namespace OpenCiv2.FoundationCases;
 
 public static partial class FoundationSuite
 {
+    public static void WithRestoredNativeOwnerState(NativeScenarioOwnerState saved,
+        Action<NativeScenarioOwnerRestoration, SessionRuntime> run)
+    {
+        using var fixture = new LoadedOwnerFixture();
+        var restored = SinglePlayerGame.RestoreNativeScenarioOwner(saved, NativeOwnerRestoreServices(fixture), _ => { }, _ => { },
+            saved.Authorizations, new ManualPlatformClock(DateTimeOffset.UnixEpoch));
+        using var game = restored.Game; run(restored, fixture.Candidate!);
+    }
     private static NativeScenarioOwnerState RoundTripNativeOwner(NativeScenarioOwnerState saved)
     {
         byte[] bytes = NativeScenarioOwnerStateCodec.Encode(saved);

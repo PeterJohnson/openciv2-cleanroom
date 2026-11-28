@@ -25,10 +25,21 @@ public static partial class FoundationSuite
         input.Manifest["scenarios"]![0]!["scripts"] = input.Source("tasks/catalog.json", new JsonObject
         { ["format"] = "openciv2-scenario-scripts/1", ["tasks"] = new JsonArray(task) }.ToJsonString());
     }
-    public static void WithDeclaredScenarioOwner(string source, Action<SinglePlayerGame, SessionRuntime> run, bool enabled = true)
+    public static void WithDeclaredScenarioOwner(string source, Action<SinglePlayerGame, SessionRuntime> run, bool enabled = true, uint? stateVersion = null, int taskCount = 1)
     {
         using var fixture = new LoadedOwnerFixture();
-        var selection = NativeOwnerSelection(fixture, [], configure: pack => DeclareScenarioTask(pack, ScenarioTaskInput(pack, source)))
+        var selection = NativeOwnerSelection(fixture, [], configure: pack =>
+        {
+            var tasks = new JsonArray();
+            for (int i = 0; i < taskCount; ++i)
+            {
+                var task = ScenarioTaskInput(pack, source); task["id"] = i == 0 ? "task.main" : "task.extra" + i;
+                if (stateVersion is { } version) { task["execution"] = "steps"; task["stateVersion"] = version; }
+                tasks.Add((JsonNode)task);
+            }
+            pack.Manifest["scenarios"]![0]!["scripts"] = pack.Source("tasks/catalog.json", new JsonObject
+            { ["format"] = "openciv2-scenario-scripts/1", ["tasks"] = tasks }.ToJsonString());
+        })
             with
         { EnableScripts = enabled };
         using var game = StartNativeOwner(fixture, selection);
@@ -44,6 +55,10 @@ public static partial class FoundationSuite
         Equal("scenario.log('世界')", script.Source); Equal(ScenarioReadScope.All, script.Read);
         Equal(7, script.RecipientCivilizations.Count); Equal(2, script.Operations.Count);
         Equal(script.File.Receipt.Sha256, ContentIdentity.Sha256(System.Text.Encoding.UTF8.GetBytes(script.Source)));
+        Equal(ScenarioScriptExecution.Coroutine, script.Execution); Equal(0U, script.StateVersion);
+        var steps = new PackInput(); var step = ScenarioTaskInput(steps); step["execution"] = "steps"; step["stateVersion"] = 7;
+        DeclareScenarioTask(steps, step); var declared = ContentArchive.Capture(steps.Mount()).Load().Scenarios.Single().Scripts.Single();
+        Equal(ScenarioScriptExecution.Steps, declared.Execution); Equal(7U, declared.StateVersion);
         Equal(2, archive.Packs.Count); Equal(true, archive.Packs[0].Files.Any(f => f.Path == "tasks/main.lua"));
     }
     private static void ScenarioScriptPackageAdmission()
@@ -54,7 +69,10 @@ public static partial class FoundationSuite
             task => task["operations"] = new JsonArray("scenario.dialog", "scenario.dialog"),
             task => task["recipients"] = new JsonArray(0), task => task["recipients"] = new JsonArray(4, 4),
             task => task["source"]!["path"] = "../escape.lua", task => task["source"]!["sha256"] = new string('0',64),
-            task => task["extra"] = true })
+            task => task["extra"] = true, task => task["execution"] = "unknown",
+            task => task["execution"] = "steps", task => task["stateVersion"] = 1,
+            task => { task["execution"] = "steps"; task["stateVersion"] = 0; },
+            task => { task["execution"] = "coroutine"; task["stateVersion"] = 1; } })
         {
             var pack = new PackInput(); var task = ScenarioTaskInput(pack); change(task); DeclareScenarioTask(pack, task);
             Throws<ContentException>(() => ContentArchive.Capture(pack.Mount()));
