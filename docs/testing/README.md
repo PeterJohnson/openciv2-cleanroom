@@ -58,6 +58,13 @@ v3 preserves the departure latch while v1/v2 remain compatible. Graphical
 concealment, setup, native hotseat owner persistence
 and HOT interchange remain open.
 
+`HotseatOptionsCases` covers N01's local option wizard and its actual N03 setup
+timer child. It checks distinct Back transitions, cancelled advanced choices,
+accepted-rule and acceleration retention, premade topology defaults, random
+sampling laws, multiplayer preference/live-state differences, fixed/custom
+timers, autoplay toggles and retained/missing custom text. These candidate-level
+checks do not qualify N04 participant selection or desktop hotseat startup.
+
 `SinglePlayerSpaceshipCases` loads authored ordinary saves through the full owner:
 launch decline/retry, standard and scaled custom flight timing, human/rival arrival,
 ordered ending reports, Continue/End, Hall output failure and exact saved-byte

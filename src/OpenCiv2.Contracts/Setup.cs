@@ -62,13 +62,11 @@ public sealed record GovernmentTitles
 public enum SetupTitleStatus { Accept, Cancel, Unavailable }
 public sealed record SetupTitleResponse(SetupTitleStatus Status, GovernmentTitles Titles);
 public readonly record struct AccelerationYears(uint First, uint Second, uint Third);
-public interface IPlayerSetupInteraction
+public interface IGameOptionsInteraction
 {
     int ChooseDifficulty(Difficulty remembered);
 
     int ChooseRules(RuleSelection remembered);
-
-    int ChooseGender(Gender remembered);
 
     SetupNumericChoice ChooseOpponents(short remembered);
 
@@ -77,6 +75,10 @@ public interface IPlayerSetupInteraction
     SetupAdvancedResponse ChooseAdvanced(SetupAdvancedChoices defaults);
 
     int ChooseAcceleration(AccelerationYears years, short remembered);
+}
+public interface IPlayerSetupInteraction : IGameOptionsInteraction
+{
+    int ChooseGender(Gender remembered);
 
     SetupTribeChoice ChooseTribe(OwnedList<SetupTribeOption> options, short remembered);
 
@@ -91,3 +93,20 @@ public interface IPlayerSetupInteraction
     SetupNumericChoice ChooseOpponentTribe(CivilizationSlot civilization, OwnedList<SetupTribeOption> options);
 }
 public sealed record PlayerSetupResult(bool Accepted = false, bool PickOpponents = false, int Acceleration = 0);
+
+public sealed record SetupMultiplayerChoices(bool OpenGame = false, bool KillOnRetirement = false,
+    bool ShowHumanStarts = false, bool ChatFromStart = false, bool DoubleProduction = false,
+    bool DoubleMovement = false, bool Simultaneous = false);
+public sealed record SetupMultiplayerResponse(int ModalResult, SetupMultiplayerChoices Checks);
+public sealed record SetupTimerTextResponse(int ModalResult, string? Text, bool Available = true);
+public interface ISetupTimerInteraction
+{
+    int ChooseTimer(short remembered);
+    SetupTimerTextResponse ChooseCustomTimer(string rememberedText);
+}
+public interface IHotseatOptionsInteraction : IGameOptionsInteraction, ISetupTimerInteraction
+{
+    // Chat and simultaneous movement are disabled in hotseat. Remembered defaults
+    // remain visible; the caller separately forces their live values off.
+    SetupMultiplayerResponse ChooseMultiplayer(SetupMultiplayerChoices defaults, bool simultaneousAvailable);
+}

@@ -1473,3 +1473,34 @@ tests pass, with two existing native skips. The foundation receipt verifies
 1,170 compiled inputs; coverage accounts for every group across 278 families.
 No Lua interpreter or task-runtime implementation changed. Browser product
 delivery remains deferred.
+
+## Hotseat setup options and turn timer
+
+`HotseatOptionsSetup` now implements the local N01 game-option wizard rather
+than reusing F05's single-player navigation. It restores default name references,
+publishes difficulty/opponents/barbarians, installs standard rules on every Rules
+attempt, honors advanced cancellation and preserves accepted local choices across
+retries. The shared interaction interface exposes the common option questions;
+the hotseat wizard owns its multiplayer settings and Back behavior.
+
+The actual N03 setup timer child follows fixed and custom choices, outer-menu
+retry defaults, custom integer parsing, autoplay toggles and the overwritten
+modal-result rule for saving custom text. Missing accepted text requires a
+producer or explicit retained input. Hotseat forces live chat/simultaneous off
+while preserving accepted preferences; the startup gate controls whether the
+seventh checkbox is read. No timer scheduling, in-game vote or network packet is
+introduced by setup.
+
+Seven shared groups cover these paths, including failures/retries and selected
+calendar years. This is a prerequisite for N04's complete setup: participant
+count, tribe/password/name selection, opponent selection, world creation and
+the desktop launch/continuation owner still need their joins. It does not close
+the hotseat product gate.
+
+Validation receipts use `m5-hotseat-options-` in `build/test-results/`. Root and
+Desktop.Automation Release builds pass with zero warnings/errors, and both
+solutions pass formatting verification. All 2,284 shared groups and 2,326 native
+tests pass, with two existing native skips. The foundation receipt verifies
+1,173 compiled inputs; coverage accounts for all groups across 279 families.
+No Lua interpreter or task-runtime implementation changed. Browser product
+delivery remains deferred.

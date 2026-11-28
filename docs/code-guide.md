@@ -2488,3 +2488,14 @@ recipient. `HotseatSession` requests round cleanup after accepted departure, eve
 when a report or redraw failed. Native world-record v3 preserves the latch.
 Configured-world construction is not N01 setup, native hotseat persistence or a
 desktop hotseat launch path.
+
+`HotseatOptionsSetup` implements N01's local game-option wizard separately from
+F05's player wizard. `IGameOptionsInteraction` shares only the common choices;
+N01 owns its different Back transitions, standard-rule reset on every Rules
+attempt, advanced-rule cancellation, retained pick-opponent/acceleration locals,
+and multiplayer settings. Chat and simultaneous movement are forced off for
+hotseat while their remembered defaults retain the accepted checks.
+`SetupTurnTimer` supplies N03's actual setup timer chooser, including custom text,
+autoplay controls, retries and preference semantics. Neither helper creates
+participants, starts the game, writes preferences or sends network messages.
+N04's outer setup, tribe/password selection and desktop launch remain separate.

@@ -17,7 +17,7 @@ public static class PlayerSetup
 
     private enum Step { Difficulty, Opponents, Barbarians, Rules, Gender, Tribe, Names, CityStyle }
 
-    private static void RestoreNames(RuleState rules)
+    internal static void RestoreNames(RuleState rules)
     {
         foreach (var leader in rules.Leaders)
         {

@@ -8456,6 +8456,31 @@
         "N04.departure-removal-failure",
         "N04.departure-reports"
       ]
+    },
+    {
+      "id": "hotseat-setup-options",
+      "status": "partial",
+      "contract": "N01 \u00a77 local game-option wizard; N03 \u00a711 setup timer; F05 shared choice meanings and F04 calendar",
+      "publicSurface": "HotseatOptionsSetup.Select; SetupTurnTimer.Select; IGameOptionsInteraction/IHotseatOptionsInteraction/ISetupTimerInteraction",
+      "review": "Local candidate wizard composes actual fixed/custom timer selection, preserves accepted choices across N01-specific retries, and distinguishes live hotseat settings from preferences. Checks cover advanced cancellation, acceleration retention, topology defaults, random laws, timer retries, autoplay and missing/retained text. N04 participants/tribes/passwords/opponents/world creation, desktop launch and network in-game votes are not provided by this boundary.",
+      "sources": [
+        "src/OpenCiv2.Contracts/Setup.cs",
+        "src/OpenCiv2.Session/HotseatOptionsSetup.cs",
+        "src/OpenCiv2.Session/PlayerSetup.cs",
+        "src/OpenCiv2.Session/SetupTurnTimer.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.FoundationCases/HotseatOptionsCases.cs"
+      ],
+      "sharedGroups": [
+        "N01.hotseat-options-advanced",
+        "N01.hotseat-options-navigation",
+        "N01.hotseat-options-published",
+        "N01.hotseat-options-random",
+        "N03.setup-timer-custom-autoplay",
+        "N03.setup-timer-ordinary",
+        "N03.setup-timer-retry-text"
+      ]
     }
   ]
 }
