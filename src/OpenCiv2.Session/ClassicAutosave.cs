@@ -36,9 +36,9 @@ public static class ClassicAutosave
         var world = context.World;
         if (!world.Globals.GameOptions.Autosave || services.CanSave?.Invoke() == false)
         { return; }
-        if (world.Globals.Multiplayer != GameMode.SinglePlayer || world.Production.CivilizationTurnInProgress
+        if (world.Globals.Multiplayer is not (GameMode.SinglePlayer or GameMode.Hotseat) || world.Production.CivilizationTurnInProgress
             || world.PlayerPhaseActive)
-        { throw new InvalidOperationException("Autosave requires completed single-player upkeep before movement"); }
+        { throw new InvalidOperationException("Autosave requires completed local upkeep before movement"); }
 
         void Directory(string path)
         {

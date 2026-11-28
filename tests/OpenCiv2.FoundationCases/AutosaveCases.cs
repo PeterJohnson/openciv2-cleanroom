@@ -95,7 +95,7 @@ public static partial class FoundationSuite
         Throws<InvalidOperationException>(() => a.Run()); Equal(0, f.Trace.Count);
         f.Runtime.World.Production.CivilizationTurnInProgress = false; f.Runtime.World.PlayerPhaseActive = true;
         Throws<InvalidOperationException>(() => a.Run()); Equal(0, f.Trace.Count);
-        f.Runtime.World.PlayerPhaseActive = false; f.Runtime.World.Globals.Multiplayer = GameMode.Hotseat;
+        f.Runtime.World.PlayerPhaseActive = false; f.Runtime.World.Globals.Multiplayer = GameMode.Tcp;
         Throws<InvalidOperationException>(() => a.Run()); Equal(0, f.Trace.Count);
     }
 

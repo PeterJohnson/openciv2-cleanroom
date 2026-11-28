@@ -2535,3 +2535,25 @@ establishes contact between all human pairs at any turn/resume state, including
 self-pairs and human membership outside the alive set. Tile sharing uses the
 actual W01 primitive and leaves remembered features, city knowledge and unit
 visibility alone. Neither effect repeats on ordinary N04 seat changes.
+
+
+`Session/HotseatGame` owns the generated/premade candidate, N01 session beginning,
+N04 pumping, classic autosaves and manual HOT output. Setup retries stay inside
+one fresh candidate. Only the owner issues/revokes player bindings; the required
+host conceal callback runs after all outgoing controllers are revoked and before
+any incoming binding is issued. View preparation must succeed before normal
+handoff can expose the incoming seat. `Bind` supplies additional controllers
+only at authenticated human input, and `RequestStop` releases pending operations
+and all controllers, including when an access/handoff prompt is open.
+
+Private decisions can interrupt global/AI work or a retained player operation.
+The owner exposes only the addressed player's filtered update after a separate
+`HotseatPrivateAccess` gate. This gate reuses password comparison without changing
+N04's simulation actors, loop flag or saved views. Declining keeps the view
+concealed; expiry withdraws the old prompt. A foreign decision preserves its
+initiating operation while cancelling unstarted outgoing commands. Accepted
+replies run before the responding controller is revoked; return to the interrupted
+seat requires another access gate. These owner APIs are trusted host services,
+not script commands. The desktop must render private access/decision presentation
+and clear its map, dialog, console and automation caches; the headless owner alone
+does not implement those graphical surfaces, task resumption or native checkpoints.

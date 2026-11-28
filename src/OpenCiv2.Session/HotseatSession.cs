@@ -21,6 +21,7 @@ public sealed class HotseatSession : LocalGameplaySession
     public override bool Stopped => disposed || failed || rounds.Stopped;
     public override long CompletedRounds => rounds.CompletedRounds;
     public HotseatRoundHandoff? PendingHandoff => rounds.PendingHandoff;
+    internal bool RoundRequested => advanceRequested || inputHandled;
 
     public HotseatSession(SessionRuntime runtime, GameplayRandom random, PresentationRandom presentationRandom,
         SinglePlayerGameplayContent content, MovementDispatchInputs inputs, IBarbarianRansomText ransomText,

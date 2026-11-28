@@ -1597,3 +1597,40 @@ pass formatting verification. All 2,303 shared groups and 2,345 native tests pas
 with two existing native skips. The foundation receipt verifies 1,181 compiled
 inputs; coverage accounts for all groups across 282 families. No Lua interpreter
 or task-runtime implementation changed. Browser delivery remains deferred.
+
+
+## Hotseat game owner
+
+`HotseatGame` now joins actual random/custom/premade setup to session beginning,
+N04 pumping and classic HOT save/autosave operations. It retains a single fresh
+candidate across setup retries and owns all participant/controller binding.
+Required concealment runs after outgoing bindings are revoked; incoming view
+preparation must succeed before a frontend receives its new capability. Handled
+player commands request the next scheduler step, including automatic progression
+after the last active unit finishes.
+
+A private decision during a host segment or another player's retained command
+uses a separate authenticated recipient gate. Password comparison does not mutate
+simulation actors, saved views or loop state. The initiating operation and its
+committed effects survive; other unstarted outgoing commands are cancelled.
+The accepted reply runs before the responding controller is revoked. Returning
+to the interrupted player's view requires another gate. Stale prompts, duplicate
+replies, password mismatch, explicit expiry and shutdown while concealed are
+covered. Cancellation and content/presentation failure release the candidate;
+an unrelated active game remains usable.
+
+Seven shared groups cover actual generated play through two handoffs, city
+founding, HOT saves/autosaves, hidden S02 host text, foreign private decisions,
+normal password cancellation and failure cleanup. Expected outcomes come from
+the specifications and authority design, not original-game captures. Desktop
+launch and cache concealment, scheduled timers, scenario/saved-game entry,
+joining, automation task resumption and native hotseat checkpoint/replay remain
+open. This is an owner integration, not completion of the hotseat product gate.
+
+Validation receipts use `m5-hotseat-owner-` in `build/test-results/`.
+Root and Desktop.Automation Release builds pass with zero warnings/errors;
+both solutions pass formatting verification. All 2,310 shared groups and 2,352
+native tests pass, with two existing native skips. The foundation receipt verifies
+1,183 compiled inputs; coverage accounts for all groups across 283 families.
+No Lua interpreter or task-runtime implementation changed. Browser delivery
+remains deferred.

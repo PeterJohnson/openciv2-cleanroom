@@ -392,8 +392,8 @@ public static class ClassicGameFiles
         string path, IFileStorage storage, bool includeEvents = true)
     {
         if (context.World.Production.CivilizationTurnInProgress || context.World.PlayerPhaseActive
-            || context.World.Globals.Multiplayer != GameMode.SinglePlayer)
-        { throw new InvalidOperationException("Autosave requires completed single-player upkeep before movement"); }
+            || context.World.Globals.Multiplayer is not (GameMode.SinglePlayer or GameMode.Hotseat))
+        { throw new InvalidOperationException("Autosave requires completed local upkeep before movement"); }
         return Write(context.World, context.Process, context.Publish, retained, path, false, storage, includeEvents);
     }
 

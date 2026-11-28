@@ -95,6 +95,17 @@ real N04 setup, N01 beginning and the first two authenticated human input phases
 with outgoing controller revocation. Desktop cache concealment and saved-game
 owner restoration still require their own evidence.
 
+`HotseatGameCases` drives generated worlds through the trusted owner, actual
+commands, N04 handoffs and HOT file writers. Coverage includes founding and
+automatic continuation after handled input, full-roster saves/autosaves, stale
+controllers, private host events and foreign-recipient commands, password and
+reply retries, pending-command rejection, timeout withdrawal, return access,
+failed candidates and failed concealment/view preparation. Candidate failure
+leaves a separate active game untouched. Stop works at input, handoff and private
+access boundaries. These specification-derived headless checks do not qualify
+desktop cache concealment, scheduled timers, scenario/load entry, joining,
+automation task resumption or native hotseat persistence/replay.
+
 `SinglePlayerSpaceshipCases` loads authored ordinary saves through the full owner:
 launch decline/retry, standard and scaled custom flight timing, human/rival arrival,
 ordered ending reports, Continue/End, Hall output failure and exact saved-byte

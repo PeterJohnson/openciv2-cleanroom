@@ -8558,6 +8558,33 @@
         "N01.hotseat-start-once",
         "N01.hotseat-start-sharing-policy"
       ]
+    },
+    {
+      "id": "hotseat-game-owner",
+      "status": "partial",
+      "contract": "N01 \u00a713, N04 \u00a7\u00a72\u20136 local setup/session ownership; F04 \u00a79 and F06 HOT persistence; architecture authority and privacy",
+      "publicSurface": "HotseatGame; GeneratedHotseatServices; HotseatGameEffects; HotseatPrivateAccess",
+      "review": "Actual generated/premade setup feeds one trusted session owner. Host pumping, normal handoffs, private recipient authentication, controller revocation, retained actors and return-to-player access share a serialized lane. Cases cover generated play through two handoffs, founding, HOT saves/autosaves, hidden host events, foreign private decisions, passwords, stale/duplicate replies, pending-command rejection, timeout withdrawal, candidate isolation and teardown failures. These are headless owner checks; desktop caches, scheduled timers, load/scenario entry, joining, automation task restoration and native hotseat checkpoint/replay remain open.",
+      "sources": [
+        "src/OpenCiv2.Core/LocalPasswordCheck.cs",
+        "src/OpenCiv2.Session/ClassicAutosave.cs",
+        "src/OpenCiv2.Session/ClassicGameFiles.cs",
+        "src/OpenCiv2.Session/HotseatGame.cs",
+        "src/OpenCiv2.Session/HotseatSession.cs",
+        "src/OpenCiv2.Session/SessionRuntime.Hotseat.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.FoundationCases/HotseatGameCases.cs"
+      ],
+      "sharedGroups": [
+        "N04.owner-candidate-failures",
+        "N04.owner-conceal-failure",
+        "N04.owner-host-decision",
+        "N04.owner-password-handoff",
+        "N04.owner-play-files",
+        "N04.owner-private-decision",
+        "N04.owner-stop-withdrawal"
+      ]
     }
   ]
 }
