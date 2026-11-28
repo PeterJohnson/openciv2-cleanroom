@@ -78,8 +78,13 @@ game. Loaded games save to `Loaded.HOT`. For a new classic scenario, select
 difficulty, scenario options, timer, player count and existing-civilization choices.
 Each player selects a leader name and gender; claimed civilizations are unavailable
 to later players. Successful starts save to `Scenario.HOT` and resume through
-**Load game**. Custom-rule native saves, per-player scripts and native checkpoint/replay remain
-unfinished. The original-game interoperability of emitted HOT files is a separate
+**Load game**. **Save native game** additionally writes `Generated.oc2save`,
+`Loaded.oc2save` or `Scenario.oc2save` at settled human input. **Hotseat → Load game**
+restores these files without the original content directories, behind the saved
+player's password. Native loading retains exact world/RNG, private inputs and
+countdown instead of running classic load/setup events. In a native-loaded game,
+**Save game** writes `Loaded.oc2save`. Custom-rule hotseat autosaves, per-player
+scripts and native replay remain unfinished. The original-game interoperability of emitted HOT files is a separate
 qualification gate.
 
 Choose a classic content folder and seed. The wizard runs F05's actual size,

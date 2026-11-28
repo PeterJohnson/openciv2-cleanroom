@@ -21,7 +21,7 @@ internal static class GeneratedHotseatGame
         if (request.LoadPath is not null || request.ScenarioPath is not null || request.NativeScenarioPath is not null)
         { throw new NotSupportedException("Use Load game or Start scenario for classic files. Native hotseat scenario packages are not available yet."); }
         if (bundle.CustomMode)
-        { throw new NotSupportedException("Hotseat custom rules require native saves, which are not supported yet."); }
+        { throw new NotSupportedException("Custom-rule hotseat games are not available yet."); }
         var data = new ClassicStorage(Path.GetFullPath(request.Directory));
         var storage = DesktopGameStorage.Native(saveDirectory);
         var preferences = new ProcessContext();
@@ -46,17 +46,19 @@ internal static class GeneratedHotseatGame
             () => request.MapPath is null ? null : Path.GetFullPath(request.MapPath), premade,
             new(choices.Parameter, new ClassicPreferenceWriter(storage.Files)), choices, choices, () => { },
             new(unchecked((uint)request.Seed)), new(names), Cancellation: cancellation);
-        var media = new ClassicGameMedia(data, data.Working, data.Working);
+        DesktopHotseatContent? gameplay = null;
         var services = new GeneratedHotseatServices(setup, bundle.Values, (runtime, starts) =>
-            new ClassicGameplayContent(workspace, directories, text, TextCase.Ascii).Load(runtime.Process.Rules,
-                new(), starts, bundle.Values, map?.MapBytes ?? new(runtime.World.Map), media, lines => lines, "Food", " (Spy)"),
-            new(new(false), 0, 0, "", "Diplomat", ""), new ClassicRansomText(Reader()), presentation.Create,
+        {
+            gameplay = new(ClassicGameplayResources.Capture(data, directories, "GAME", runtime.World.Events.Collection, data.Working, data.Working));
+            return gameplay.Load(runtime, starts, bundle, map?.MapBytes ?? new(runtime.World.Map), false);
+        },
+            new(new(false), 0, 0, "", "Diplomat", ""), new DesktopHotseatRansom(() => gameplay!), presentation.Create,
             new(() => { }, _ => { }, () => { }, () => { }, () => { }, () => { }), // Replaced by HotseatDesktopGame's required host bindings.
             new(storage.Files), new(storage.Working, new(storage.Files, storage.Rename, storage.ChangeDirectory, () => "Auto")))
         { Bundle = bundle, RuleHooks = hooks };
         string path = Path.Combine(storage.Working, "Generated.HOT");
         bool first = true;
-        return HotseatDesktopGame.StartNew(GeneratedGameOptions.NextRuntime(), new(request.Seed, request.Seed ^ 0x9e3779b97f4a7c15UL),
+        var owner = HotseatDesktopGame.StartNew(GeneratedGameOptions.NextRuntime(), new(request.Seed, request.Seed ^ 0x9e3779b97f4a7c15UL),
             PreferenceFiles.Capture(preferences), remembered =>
             {
                 if (!first)
@@ -64,6 +66,13 @@ internal static class GeneratedHotseatGame
                 first = false;
                 return request.MapPath is not null ? NewWorldChoice.Premade : request.Customize ? NewWorldChoice.Customize : NewWorldChoice.Random;
             },
-            services, presentation, path, game => game.SaveClassic(path, storage.Files), media.Dispose);
+            services, presentation, path, game => game.SaveClassic(path, storage.Files), () => gameplay?.Dispose());
+        if (owner is not null)
+        {
+            try
+            { DesktopHotseatPersistence.Attach(owner, gameplay!.Resources, false, Path.Combine(storage.Working, "Generated.oc2save"), storage.Files); }
+            catch { owner.Dispose(); throw; }
+        }
+        return owner;
     }
 }

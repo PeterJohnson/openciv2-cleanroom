@@ -141,6 +141,15 @@
           "OpenCiv2.Contracts": "[1.0.0, )"
         }
       },
+      "openciv2.desktop": {
+        "type": "Project",
+        "dependencies": {
+          "Avalonia.Desktop": "[12.1.6, )",
+          "OpenCiv2.App": "[1.0.0, )",
+          "OpenCiv2.IO.Native": "[1.0.0, )",
+          "OpenCiv2.Platform.Native": "[1.0.0, )"
+        }
+      },
       "openciv2.formats": {
         "type": "Project",
         "dependencies": {
@@ -167,6 +176,12 @@
           "OpenCiv2.Base": "[1.0.0, )"
         }
       },
+      "openciv2.io.native": {
+        "type": "Project",
+        "dependencies": {
+          "OpenCiv2.IO": "[1.0.0, )"
+        }
+      },
       "openciv2.maprendering": {
         "type": "Project",
         "dependencies": {
@@ -181,6 +196,13 @@
         "dependencies": {
           "OpenCiv2.Core": "[1.0.0, )",
           "OpenCiv2.IO": "[1.0.0, )"
+        }
+      },
+      "openciv2.platform.native": {
+        "type": "Project",
+        "dependencies": {
+          "OpenCiv2.Formats": "[1.0.0, )",
+          "OpenCiv2.IO.Native": "[1.0.0, )"
         }
       },
       "openciv2.query": {

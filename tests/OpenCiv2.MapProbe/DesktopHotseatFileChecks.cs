@@ -1,0 +1,135 @@
+using System.Buffers.Binary;
+using System.Security.Cryptography;
+using System.Text.Json;
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Themes.Fluent;
+using Avalonia.Threading;
+using OpenCiv2.App;
+using OpenCiv2.Formats.Graphics;
+using OpenCiv2.FoundationCases;
+using OpenCiv2.IO;
+using OpenCiv2.IO.Native;
+using OpenCiv2.MapRendering;
+using OpenCiv2.Platform.Native;
+using OpenCiv2.Session;
+
+internal static class DesktopHotseatFileChecks
+{
+    internal static void Run(AssetAtlas atlas, PinnedFonts fonts, string output)
+    {
+        AppBuilder.Configure<Application>().UsePlatformDetect().SetupWithoutStarting();
+        Application.Current!.Styles.Add(new FluentTheme());
+        Directory.CreateDirectory(output);
+        string root = Path.Combine(Path.GetTempPath(), "oc2-hotseat-file-" + Guid.NewGuid().ToString("N"));
+        string source = Path.Combine(root, "content"), storage = Path.Combine(root, "storage");
+        Directory.CreateDirectory(source); Directory.CreateDirectory(storage);
+        try
+        {
+            using var fixture = new FoundationSuite.DesktopHotseatOwnerFixture();
+            var resources = ClassicGameplayResources.Capture(new(source), new(source, source, source), "GAME", new(), source, source);
+            var selected = fixture.SourcePlayer.OwnUnits().Records[0];
+            var view = new SinglePlayerDesktopState(fixture.Saved.View.Cursor, null, null, null, 3, true,
+                new(selected.Slot, selected.Token), false, true);
+            var state = new HotseatDesktopState(fixture.Saved, view, new(0, 0, 0, false, false, false, 0));
+            var saved = new DesktopHotseatSave(state, resources, false);
+            byte[] image = DesktopHotseatSaveCodec.Encode(saved);
+            var decoded = DesktopHotseatSaveCodec.Decode(image);
+            Require(image.AsSpan().SequenceEqual(DesktopHotseatSaveCodec.Encode(decoded)), "canonical owned round trip");
+            Require(decoded.State.View == view && decoded.State.Timer == state.Timer, "view and timer round trip");
+            var faults = new FaultStorage();
+            foreach (int failure in new[] { 1, 2, 3 })
+            {
+                faults.Failure = failure;
+                Require(DesktopHotseatPersistence.Write(saved, "saved", faults) == CoreSaveStatus.Output, "replacement failure is reported");
+            }
+            Require(faults.Opens == 3 && faults.Closes == 2, "failed writes still finalize once");
+            int opens = faults.Opens;
+            Reject(() => DesktopHotseatPersistence.Write(saved with { State = state with { Timer = state.Timer with { CallbackPending = true } } }, "saved", faults));
+            Require(faults.Opens == opens, "invalid capture never opens replacement");
+            Malformed(image);
+            string path = Path.Combine(storage, "test.oc2save");
+            Require(DesktopHotseatPersistence.Write(saved, path, new ClassicStorage(storage)) == CoreSaveStatus.Success, "native atomic file commit");
+            Directory.Delete(source, true);
+            var presentation = new SinglePlayerDesktopPresentation();
+            using var owner = DesktopHotseatPersistence.Load(path, storage, presentation, null, null, CancellationToken.None);
+            using var painter = new MapPainter(atlas, fonts);
+            var screen = new SinglePlayerView(owner, presentation, painter, pinnedFonts: false, cancelLoad: () => { });
+            var window = new Window { Width = 1200, Height = 850, Content = screen };
+            window.Show(); Dispatcher.UIThread.RunJobs();
+            Require(!owner.Ready && owner.Player is null && !owner.CanSaveNative, "file restores behind private access");
+            owner.Answer(owner.Access!, true, "secret");
+            Require(owner.Player is null && owner.Access!.IncorrectPassword, "wrong password stays private");
+            owner.Answer(owner.Access!, true, "Secret");
+            Require(owner.Ready && owner.CanSaveNative && owner.CanSave, "saved player authenticates");
+            Require(presentation.Capture() == view, "file restores private desktop inputs");
+            Require(owner.Player!.Identity == fixture.SourcePlayer.Identity, "file retains frontend identity");
+            Require(World(state.Engine).AsSpan().SequenceEqual(World(owner.CaptureNative().Engine)), "file restores exact world/process state");
+            Require(owner.Player.ObserveSinglePlayer() == fixture.SourcePlayer.ObserveSinglePlayer(), "actual gameplay observations match");
+            owner.MarkInstalled();
+            Require(owner.Save() == CoreSaveStatus.Success && owner.SavePath.EndsWith("Loaded.oc2save", StringComparison.Ordinal), "restored primary save remains native");
+            var resaved = DesktopHotseatSaveCodec.Decode(File.ReadAllBytes(owner.SavePath));
+            Require(resaved.State.View == view, "native resave retains private inputs");
+            Require(World(state.Engine).AsSpan().SequenceEqual(World(resaved.State.Engine)), "saving has no world effects");
+            Require(Directory.GetFiles(storage).All(p => Path.GetExtension(p) == ".oc2save"), "native save does not emit an F06 intermediary");
+            window.Close(); owner.Dispose();
+            using var cancelled = DesktopHotseatPersistence.Load(path, storage, new(), null, null, CancellationToken.None);
+            cancelled.Dispose(); Require(fixture.SourceRuntime.Active, "cancelled candidate leaves source live");
+            using var cancellation = new CancellationTokenSource(); cancellation.Cancel();
+            try { DesktopHotseatPersistence.Load(path, storage, new(), null, null, cancellation.Token); throw new Exception("Cancelled load ran"); }
+            catch (OperationCanceledException) { }
+            File.WriteAllText(Path.Combine(output, "desktop-hotseat-file.json"), JsonSerializer.Serialize(new
+            { passed = true, sourceRemoved = true, privateAuthentication = true, nativeResave = true, malformedAdmission = true, replacementFailures = true }));
+            File.WriteAllText(Path.Combine(output, "desktop-hotseat-file.identity.json"), ApplicationIdentity.Read(typeof(DesktopHotseatFileChecks).Assembly,
+                typeof(FoundationSuite).Assembly, typeof(DesktopHost).Assembly, typeof(ClassicStorage).Assembly, typeof(ClassicGameplayResources).Assembly));
+        }
+        finally { Directory.Delete(root, true); }
+    }
+    private static byte[] World(NativeHotseatOwnerState state)
+    {
+        byte[] bytes = NativeHotseatOwnerStateCodec.Encode(state);
+        return bytes.AsSpan(12, BinaryPrimitives.ReadInt32LittleEndian(bytes.AsSpan(8))).ToArray();
+    }
+    private static void Malformed(byte[] bytes)
+    {
+        byte[] corrupt = (byte[])bytes.Clone(); corrupt[^1] ^= 1;
+        Reject(() => DesktopHotseatSaveCodec.Decode(corrupt));
+        foreach (int length in new[] { 0, 7, 40, bytes.Length - 1 })
+        { Reject(() => DesktopHotseatSaveCodec.Decode(bytes.AsSpan(0, length))); }
+        Bad(b => BinaryPrimitives.WriteInt32LittleEndian(b.AsSpan(8), int.MaxValue));
+        int resource = 12 + BinaryPrimitives.ReadInt32LittleEndian(bytes.AsSpan(8));
+        Bad(b => BinaryPrimitives.WriteInt32LittleEndian(b.AsSpan(resource), -1));
+        int metadata = resource + 4 + BinaryPrimitives.ReadInt32LittleEndian(bytes.AsSpan(resource));
+        Bad(b => b[metadata] = 2);
+        Bad(b => BinaryPrimitives.WriteInt32LittleEndian(b.AsSpan(metadata + 1), 1234));
+        Bad(b => BinaryPrimitives.WriteInt32LittleEndian(b.AsSpan(b.Length - 36), 501));
+        byte[] extra = new byte[bytes.Length + 1]; bytes.AsSpan(0, bytes.Length - 32).CopyTo(extra);
+        SHA256.HashData(extra.AsSpan(0, extra.Length - 32)).CopyTo(extra, extra.Length - 32);
+        Reject(() => DesktopHotseatSaveCodec.Decode(extra));
+        void Bad(Action<byte[]> change)
+        {
+            byte[] bad = (byte[])bytes.Clone(); change(bad);
+            SHA256.HashData(bad.AsSpan(0, bad.Length - 32)).CopyTo(bad, bad.Length - 32);
+            Reject(() => DesktopHotseatSaveCodec.Decode(bad));
+        }
+    }
+    private sealed class FaultStorage : IFileStorage
+    {
+        public int Failure, Opens, Closes;
+        public CoreInput? Read(string path) => throw new InvalidOperationException();
+        public bool Remove(string path) => throw new InvalidOperationException();
+        public CoreOutput? Replace(string path) { ++Opens; return Failure == 1 ? null : new Output(this); }
+        private sealed class Output(FaultStorage storage) : CoreOutput
+        {
+            protected override bool WriteItem(ReadOnlySpan<byte> bytes) => storage.Failure != 2;
+            protected override bool Finish() { ++storage.Closes; return storage.Failure != 3; }
+        }
+    }
+    private static void Reject(Action action)
+    {
+        try { action(); throw new Exception("Malformed native save was accepted"); }
+        catch (InvalidDataException) { }
+        catch (ArgumentException) { }
+    }
+    private static void Require(bool value, string message) { if (!value) { throw new InvalidOperationException(message); } }
+}

@@ -22,7 +22,7 @@ an isolated passing test do not close an integrated gate.
 | Editors/interchange | World/scenario/rules/asset operations, apply/cancel and classic exports; exported maps/scenarios/assets load in the original game | Audit S03/S04 operation foundations and join editors; obtain independent original-game interchange evidence, not cleanroom self-round-trips |
 | Reports and presentation | Complete advisors/history, diplomacy/chat, Civilopedia/technology links, council/throne and meaningful media; explicit preparation, read-only drawing and layout-independent outcomes | M4 ordinary-game presentations are a starting point; audit all P01–P10 contracts and integrate missing consumers |
 | Council/media | Accepted-state/same-line/seen-category/opinion/three-chapter semantics; supported authored media decoding, fallback, completion, skip/cancel and incoming events during playback | Presentation foundations exist; content/media adapters and integrated tests remain; stock audio availability is separate |
-| Hotseat | N04 roster/password/setup, one world, correct humans/participants/actor/resume transitions, per-seat views, save/resume and two concealed handoffs | Signed introduction state, retained password/view handoff, shared gameplay commands, Quit/Retire, local options/roster selection and actual Session round scheduling are implemented with an outgoing-seat authority barrier; desktop generated/classic scenario setup, protected handoffs, timers and HOT save/resume are integrated; native custom-rule/task continuation and original-game interchange remain |
+| Hotseat | N04 roster/password/setup, one world, correct humans/participants/actor/resume transitions, per-seat views, save/resume and two concealed handoffs | Signed introduction state, retained password/view handoff, shared gameplay commands, Quit/Retire, local options/roster selection and actual Session round scheduling are implemented with an outgoing-seat authority barrier; desktop generated/classic scenario setup, protected handoffs, timers, HOT save/resume and settled native save/resume with captured resources are integrated; native custom-rule/task continuation and original-game interchange remain |
 | Automation handoff | Conceal console/output/completion/observation caches; detach outgoing subscriptions and suspend/resume tasks under restored authority | Player runtime exists; integrate seat revocation and current-target checks |
 | Durable task continuation | Versioned sidecars/checkpoints, script hashes, cursors, accepted-command reconciliation, typed scenario data and pending private choices; no persisted VM stacks | Declared scenario steps, typed values, grants and private decisions have complete native desktop checkpoints and explicit recovery; durable player tasks, event cursors and hotseat remain |
 | Replay and editor authority | Replay task operations and choices without executing producer Lua; retain scenario authority across handoff and explicitly separate editor capabilities | Owned native engine replay now records scenario authority, operations and private decisions without producer Lua; desktop captured-resource replay is integrated; handoff and editor grants remain |
@@ -2101,3 +2101,44 @@ existing skips, including all six new resource tests and 2,347 shared groups.
 Project and coverage checks account for 44 projects and 298 API families. Receipts
 use `m5-hotseat-resources-` under `build/test-results/`. No Lua interpreter, task
 runtime or graphical entry path changed in this boundary.
+
+## Desktop native hotseat file route
+
+The OC2DHT01 desktop envelope joins the engine, future resource archive, private
+view and countdown. Generated, classic-loaded and classic-scenario hotseat games
+freeze the selected gameplay resource set before composition and offer **Save
+native game** alongside HOT saving. **Hotseat → Load game** stages native files
+without classic load/setup events or original content access. Authentication
+precedes installation, and native-loaded games keep native saving as their
+primary action. Encoding finishes before opening the atomic file replacement.
+
+The file probe uses actual persistence/composition and Avalonia authentication
+after deleting source files. It covers malformed admission, failed output stages,
+exact world/process/player observation, retained private inputs, native resave
+and cancelled candidates. The graphical driver adds source-removal resume and a
+subsequent handoff to its existing classic setup/save/load checks. Custom-rule autosaves, suspended mechanics, player/scenario
+tasks, native packages, fallback and replay remain open; browser work is deferred.
+
+The restored AI segment exposed a V03 observer lookup through N04’s local-human
+−1. The documented range repair skips undeliverable notices, preserves the
+emissary secondary draw and continues the actual technology grant. Shared tests
+cover negative and above-range observers, reveal-map mode, repeated grants and
+diplomacy retention. Native saving after timer expiry also no longer enables the
+more restricted password-change action. The direct captured-file continuation
+now reaches the next human handoff through real AI processing.
+
+Root and Desktop.Automation Release builds pass with zero warnings/errors;
+root, Desktop.Automation and App formatting verification passes. The native
+suite passes 2,395 tests with two existing platform skips. All 2,347 shared
+groups pass in a fresh report whose 1,206 compiled inputs verify. File and
+continuation probes each verify 1,349 compiled inputs; the private owner/timer
+probe verifies 1,307. The full graphical workflow passes all 31 checks with
+946 compiled inputs, including source-removal native resume, wrong-password
+concealment, the next human handoff and replacement by a single-player game.
+The rendering assertion waits for the first restored frame before comparing the
+visible state. Private/restored screenshots were inspected. Original text inputs
+remain unchanged; these are cleanroom regressions, not original-game interchange
+or audio-device qualification. Graph/coverage checks account for 44 projects and
+299 API families. Receipts use `m5-hotseat-native-file-`,
+`m5-hotseat-native-file/`, `m5-hotseat-native-file-owner/` and
+`m5-hotseat-native-continuation` under `build/test-results/`.

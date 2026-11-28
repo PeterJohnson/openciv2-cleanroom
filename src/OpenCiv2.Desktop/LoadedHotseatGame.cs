@@ -16,12 +16,15 @@ internal static class LoadedHotseatGame
 {
     public static HotseatDesktopGame? Start(NewGameRequest request, string saveDirectory,
         SinglePlayerDesktopPresentation presentation, CancellationToken cancellation,
-        GameplayBundle bundle, IRuleHookCompiler? hooks, Func<SetupPrompt, Task<SetupReply>> ask)
+        GameplayBundle? selectedRules, IRuleHookCompiler? hooks, Func<SetupPrompt, Task<SetupReply>> ask)
     {
         cancellation.ThrowIfCancellationRequested();
         string selectedPath = request.ScenarioPath ?? request.LoadPath ?? throw new ArgumentException("Select a classic game file");
+        if (request.LoadPath is not null && DesktopRuleSelection.IsContinuation(selectedPath))
+        { return DesktopHotseatPersistence.Load(selectedPath, saveDirectory, presentation, selectedRules, hooks, cancellation); }
+        var bundle = selectedRules ?? GameplayContent.Builtin;
         if (bundle.CustomMode || DesktopRuleSelection.IsContinuation(selectedPath))
-        { throw new NotSupportedException("Hotseat native saves and custom-rule continuation are not supported yet."); }
+        { throw new NotSupportedException("Custom-rule hotseat games and native scenario packages are not available yet."); }
         var scenario = request.ScenarioPath is null ? null : new DesktopScenarioSetup(Path.GetFullPath(selectedPath), ask, cancellation);
         var data = new ClassicStorage(Path.GetFullPath(request.Directory));
         var storage = DesktopGameStorage.Native(saveDirectory);
@@ -32,7 +35,7 @@ internal static class LoadedHotseatGame
         var text = new TextFiles(new ClassicTextFiles(data).Open);
         ClassicFileState? files = null;
         ClassicReader Reader() => new(workspace, files!.Text, text, TextCase.Ascii);
-        ClassicGameMedia? media = null;
+        DesktopHotseatContent? gameplay = null;
         var services = new LoadedSinglePlayerServices(ClassicStorage.ClassicPath(data.Working), (runtime, selected) =>
         {
             files = selected;
@@ -57,14 +60,16 @@ internal static class LoadedHotseatGame
             cancellation.ThrowIfCancellationRequested();
             files = selected;
             selected.Text.Search = selected.ScenarioDirectory;
-            media?.Dispose();
-            media = new(data, selected.ScenarioDirectory, selected.Text.Home);
+            gameplay?.Dispose();
+            gameplay = null;
+            gameplay = new(ClassicGameplayResources.Capture(data, selected.Text, selected.GameStem,
+                runtime.World.Events.Collection, selected.ScenarioDirectory, selected.Text.Home));
             presentation.ClearPrivateView();
             presentation.Restore(presentation.Capture() with { Cursor = selected.Cursor });
-            return new ClassicGameplayContent(workspace, selected.Text, text, TextCase.Ascii).Load(runtime.Process.Rules,
-                new(), selected.Starts, bundle.Values, selected.RecordBytes!.Map!, media, new ClassicScenarioText(runtime.Process).Prepare,
-                "Food", " (Spy)", selected.GameStem);
-        }, new(new(false), 0, 0, "", "Diplomat", ""), new DeferredRansom(Reader), presentation.Create,
+            var loaded = gameplay.Load(runtime, selected.Starts, bundle, selected.RecordBytes!.Map!, true);
+            selected.Text.Working = selected.Text.Home; // Retain C01's post-name-load scratch effect.
+            return loaded;
+        }, new(new(false), 0, 0, "", "Diplomat", ""), new DesktopHotseatRansom(() => gameplay!), presentation.Create,
             new ClassicPreferenceWriter(storage.Files), new(storage.Files),
             new(storage.Working, new(storage.Files, storage.Rename, storage.ChangeDirectory, () => "Auto")))
         { Bundle = bundle, RuleHooks = hooks };
@@ -73,6 +78,7 @@ internal static class LoadedHotseatGame
         // releases it even when core reading or gameplay composition fails.
         var identity = GeneratedGameOptions.NextRuntime();
         var seeds = new Seeds(request.Seed, request.Seed ^ 0x9e3779b97f4a7c15UL);
+        HotseatDesktopGame? owner;
         if (scenario is not null)
         {
             var options = new GeneratedGameSetup(ask, cancellation);
@@ -81,16 +87,21 @@ internal static class LoadedHotseatGame
                 scenario.ChooseFile, scenario.LoadAccess,
                 scenario.LoadDecision, scenario.LocalPreparation(options), scenario.LocalHumans, options.ChoosePlayerCount,
                 () => presentation.Restore(presentation.Capture() with { SuppressWonders = false }), () => presentation.SuppressWonders);
-            return HotseatDesktopGame.StartScenario(identity, seeds, PreferenceFiles.Capture(preferences), setup,
-                presentation, path, game => game.SaveClassic(path, storage.Files), () => media?.Dispose(), cancellation);
+            owner = HotseatDesktopGame.StartScenario(identity, seeds, PreferenceFiles.Capture(preferences), setup,
+                presentation, path, game => game.SaveClassic(path, storage.Files), () => gameplay?.Dispose(), cancellation);
         }
-        return HotseatDesktopGame.Load(identity, seeds,
-            PreferenceFiles.Capture(preferences), ClassicStorage.ClassicPath(Path.GetFullPath(selectedPath)),
-            services, presentation, path, game => game.SaveClassic(path, storage.Files), () => media?.Dispose());
-    }
-
-    private sealed class DeferredRansom(Func<ClassicReader> reader) : IBarbarianRansomText
-    {
-        public BarbarianRansomText Read(MapPoint city) => new ClassicRansomText(reader()).Read(city);
+        else
+        {
+            owner = HotseatDesktopGame.Load(identity, seeds,
+                PreferenceFiles.Capture(preferences), ClassicStorage.ClassicPath(Path.GetFullPath(selectedPath)),
+                services, presentation, path, game => game.SaveClassic(path, storage.Files), () => gameplay?.Dispose());
+        }
+        if (owner is not null)
+        {
+            try
+            { DesktopHotseatPersistence.Attach(owner, gameplay!.Resources, true, Path.ChangeExtension(path, ".oc2save"), storage.Files); }
+            catch { owner.Dispose(); throw; }
+        }
+        return owner;
     }
 }

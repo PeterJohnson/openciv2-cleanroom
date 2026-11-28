@@ -4,4 +4,5 @@
   <ItemGroup><ProjectReference Include="../../src/OpenCiv2.App/OpenCiv2.App.csproj" /></ItemGroup>
   <ItemGroup><ProjectReference Include="../../src/OpenCiv2.MapRendering/OpenCiv2.MapRendering.csproj" /></ItemGroup>
   <ItemGroup><ProjectReference Include="../OpenCiv2.FoundationCases/OpenCiv2.FoundationCases.csproj" /></ItemGroup>
+  <ItemGroup><ProjectReference Include="../../src/OpenCiv2.Desktop/OpenCiv2.Desktop.csproj" /></ItemGroup>
 </Project>

@@ -2758,5 +2758,30 @@ language/explicit-extension selection, section fallback and missing alternatives
 The native tests also cover immutable bytes, changed disk contents, unknown future
 wave admission, count/byte budgets, incomplete contexts and malformed envelopes
 with recomputed checksums. Media bytes are authored test data; the S02 adapter
-records selection without claiming audio-device playback. The component is not
-yet a product native hotseat file or task continuation.
+records selection without claiming audio-device playback. These component tests
+alone do not qualify a product native hotseat file or task continuation.
+
+`--hotseat-file-checks` in MapProbe now exercises the actual desktop OC2DHT01
+codec, native file replacement, captured-resource gameplay composition and
+password-gated installation. It rejects malformed lengths/flags/timers/view
+bindings with recomputed checksums, reports output-open/write/finalization
+failure, and proves invalid captures never open a replacement. After deleting
+source resources, it authenticates the restored engine, compares exact world/
+process and player observations, resaves natively without an F06 intermediary,
+and cancels a second candidate without replacing the source.
+
+The existing graphical hotseat driver accepts `--native-save` before `--adapter`.
+It copies original text data into isolated temporary storage, runs ordinary HOT
+and scenario checks, then removes those copies before native resume. It exercises
+the actual save/load buttons, corrupt-file rejection, cancelled/wrong-password
+authentication, exact visible continuation, native resaving and the next seat.
+This remains a cleanroom regression, not independent original-game interchange.
+
+`--hotseat-continuation-checks FILE` replays the graphical driver's retained
+native save through the next human handoff, including intervening AI segments.
+Supply its test password with `OC2_HOTSEAT_TEST_PASSWORD`. It records bounded
+first-chance exception diagnostics on failure and compiled identities on success.
+This caught a V03 grant observer read through N04's absent local human; shared
+grant tests now preserve the emissary draw and technology effects while skipping
+undeliverable presentation. The owner probe also verifies that native saving at
+timer expiry does not enable the narrower password-change action.

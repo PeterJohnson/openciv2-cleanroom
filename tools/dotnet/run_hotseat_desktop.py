@@ -6,6 +6,7 @@ this is an implementation regression, not original-game interchange evidence.
 """
 import argparse
 import json
+import shutil
 from pathlib import Path
 import subprocess
 import tempfile
@@ -21,6 +22,7 @@ def main():
     parser.add_argument('--content', type=Path, required=True)
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--probe', type=Path, default=identity.ROOT / 'tests/OpenCiv2.FoundationProbe/bin/Release/net11.0/OpenCiv2.FoundationProbe.dll')
+    parser.add_argument('--native-save', action='store_true', help='Qualify native save/load after removing source content')
     parser.add_argument('--adapter', nargs=argparse.REMAINDER, required=True)
     args = parser.parse_args()
     args.output.parent.mkdir(parents=True, exist_ok=True)
@@ -31,6 +33,11 @@ def main():
     checks = []
     with tempfile.TemporaryDirectory(prefix='oc2-hotseat-') as directory, open(str(args.output) + '.log', 'w') as log:
         root = Path(directory); observation = root / 'state.json'; storage = root / 'storage'
+        data = root / 'content'; data.mkdir()
+        def copy_content():
+            data.mkdir(exist_ok=True)
+            for path in content: shutil.copy2(path, data / Path(path).name)
+        copy_content()
         command = [*args.adapter, '--observe', str(observation), '--storage-directory', str(storage), '--renderer-settings', str(root / 'renderer.json')]
         process = subprocess.Popen(command, stdout=log, stderr=subprocess.STDOUT)
         driver = X11()
@@ -85,7 +92,7 @@ def main():
                 for _ in range(index): driver.key('Down')
                 driver.key('Return'); click('accept')
 
-            enter('directory', str(args.content.resolve())); enter('seed', '99'); click('hotseat'); click('start')
+            enter('directory', str(data)); enter('seed', '99'); click('hotseat'); click('start')
             question('size'); click('cancel-setup')
             wait(lambda s: s.get('kind') == 'new-game-setup' and not s['busy'])
             checks.append({'name': 'cancelled-hotseat-candidate'})
@@ -225,7 +232,7 @@ def main():
 
             def load(path):
                 click('new-game'); wait(lambda s: s.get('kind') == 'new-game-setup')
-                enter('directory', str(args.content.resolve())); enter('seed', '99')
+                enter('directory', '' if path.suffix == '.oc2save' else str(data)); enter('seed', '99')
                 enter('load-path', str(path)); click('hotseat'); click('load')
 
             load(bad)
@@ -284,7 +291,7 @@ def main():
 
             def start_scenario(path):
                 click('new-game'); wait(lambda s: s.get('kind') == 'new-game-setup')
-                enter('directory', str(args.content.resolve())); enter('seed', '99')
+                enter('directory', str(data)); enter('seed', '99')
                 enter('load-path', str(path)); click('hotseat'); click('scenario')
 
             start_scenario(bad)
@@ -361,10 +368,56 @@ def main():
             load(scenario_save); restored = playable('Scenario Two', forbidden_prompt=entry_message)
             assert restored['ready'] and restored['play']['Turn'] == started['play']['Turn']
             checks.append({'name': 'hot-scenario-save-resumes-without-load-event', 'state': restored})
+            if args.native_save:
+                before_native = read()
+                click('save-native')
+                native = storage / 'Loaded.oc2save'
+                wait(lambda s: s.get('message', '') == 'Saved to ' + str(native))
+                assert native.read_bytes().startswith(b'OC2DHT01')
+                Path(str(args.output) + '.native.oc2save').write_bytes(native.read_bytes())
+                checks.append({'name': 'native-hotseat-save', 'sha256': identity.sha(native)})
+                shutil.rmtree(data); shutil.rmtree(scenario_dir); shutil.rmtree(entry_dir)
+                corrupt = root / 'corrupt.oc2save'; corrupt.write_bytes(native.read_bytes()[:-1])
+                load(corrupt)
+                wait(lambda s: s.get('kind') == 'new-game-setup' and not s['busy'] and 'Invalid desktop hotseat save' in s.get('message', ''))
+                click('return'); playable('Scenario Two')
+                checks.append({'name': 'corrupt-native-save-preserves-game'})
+                load(native)
+                gate = wait(lambda s: s.get('kind') == 'hotseat' and 'Pass the computer to Scenario Two' == s.get('handoff'))
+                assert not gate['ready'] and gate['play'] is None and not gate['mapDrawn']
+                assert not gate['controls']['save']['enabled']
+                click('cancel-load')
+                wait(lambda s: s.get('kind') == 'new-game-setup' and not s['busy'])
+                click('return'); playable('Scenario Two')
+                checks.append({'name': 'cancelled-native-authentication-preserves-game'})
+                load(native)
+                wait(lambda s: s.get('kind') == 'hotseat' and 'Pass the computer to Scenario Two' == s.get('handoff'))
+                secret_reply(secrets['Scenario Two'].lower())
+                rejected = wait(lambda s: 'Incorrect password' in (s.get('handoffText') or ''))
+                assert rejected['play'] is None and not rejected['mapDrawn'] and not rejected['ready']
+                subprocess.run(['import', '-window', str(window), str(args.output) + '.native-private.png'], check=True, timeout=10)
+                playable('Scenario Two', forbidden_prompt=entry_message)
+                native_restored = wait(lambda s: s.get('kind') == 'hotseat' and s.get('ready')
+                                       and (s.get('play') or {}).get('CanAct') and s.get('mapDrawn'))
+                assert native_restored['play'] == before_native['play']
+                assert native_restored['cities'] == before_native['cities']
+                assert native_restored['selectedUnit'] == before_native['selectedUnit']
+                assert native_restored['selectedCity'] == before_native['selectedCity']
+                assert native_restored['cursor'] == before_native['cursor']
+                assert native_restored['mapDrawn'] and not data.exists()
+                subprocess.run(['import', '-window', str(window), str(args.output) + '.native-restored.png'], check=True, timeout=10)
+                checks.append({'name': 'native-resume-without-source-files', 'state': native_restored})
+                click('save'); wait(lambda s: s.get('message', '') == 'Saved to ' + str(native))
+                assert native.read_bytes().startswith(b'OC2DHT01')
+                checks.append({'name': 'native-primary-resave'})
+                click('end'); incoming = playable('Scenario One', forbidden_prompt=entry_message)
+                assert incoming['play']['Ruler'] == 'Scenario One'
+                checks.append({'name': 'native-restored-next-seat', 'state': incoming})
+                copy_content()
             # A complete new candidate replaces the hotseat owner. Its map must
             # be rebound after disposing the outgoing view's shared renderer.
             click('new-game'); wait(lambda s: s.get('kind') == 'new-game-setup')
-            enter('directory', str(args.content.resolve())); enter('seed', '99')
+            enter('directory', str(data)); enter('seed', '99')
             click('start'); choose('size', 0); choose('difficulty', 2)
             choose('opponents', 4); choose('barbarians', 0); choose('rules', 0); choose('gender', 0)
             choose('tribe', 0); question('names'); enter('leader', 'Seat Solo'); click('accept'); choose('style', 0)

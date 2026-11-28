@@ -24,4 +24,5 @@
     <RestoreLockedMode>true</RestoreLockedMode>
   </PropertyGroup>
   <ItemGroup><PackageReference Include="Avalonia.Desktop" /><ProjectReference Include="../OpenCiv2.App/OpenCiv2.App.csproj" /><ProjectReference Include="../OpenCiv2.IO.Native/OpenCiv2.IO.Native.csproj" /><ProjectReference Include="../OpenCiv2.Platform.Native/OpenCiv2.Platform.Native.csproj" /></ItemGroup>
+  <ItemGroup><InternalsVisibleTo Include="OpenCiv2.MapProbe" /></ItemGroup>
 </Project>

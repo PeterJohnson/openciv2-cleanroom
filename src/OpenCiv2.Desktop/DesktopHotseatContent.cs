@@ -1,0 +1,46 @@
+using OpenCiv2.Core;
+using OpenCiv2.Core.State;
+using OpenCiv2.Formats;
+using OpenCiv2.Formats.Classic;
+using OpenCiv2.Formats.Content;
+using OpenCiv2.Platform.Native;
+using OpenCiv2.Session;
+using ClassicReader = OpenCiv2.Formats.Classic.TextReader;
+
+/// <summary>One owned resource set for both the live and restored hotseat graph.</summary>
+internal sealed class DesktopHotseatContent(ClassicGameplayResources resources) : IBarbarianRansomText, IScenarioMedia, IDisposable
+{
+    private readonly TextWorkspace workspace = new();
+    private readonly TextDirectories directories = resources.Context.Directories();
+    private readonly NativeAudio audio = new();
+    private readonly CancellationTokenSource cancellation = new();
+    public ClassicGameplayResources Resources => resources;
+    public string ScenarioDirectory => resources.ScenarioDirectory;
+    public string HomeDirectory => resources.MediaHome;
+    private ClassicReader Reader() => new(workspace, directories, new(resources.Open), TextCase.Ascii);
+    public SinglePlayerGameplayContent Load(SessionRuntime runtime, StartingPositions starts, GameplayBundle bundle,
+        MapCompatibility map, bool prepareScenarioText)
+    {
+        resources.ValidateEvents(runtime.World.Events.Collection);
+        return new ClassicGameplayContent(workspace, directories, new(resources.Open), TextCase.Ascii).Load(runtime.Process.Rules,
+            new(), starts, bundle.Values, map, this,
+            prepareScenarioText ? new ClassicScenarioText(runtime.Process).Prepare : lines => lines,
+            "Food", " (Spy)", resources.Context.MissionFilename);
+    }
+    public BarbarianRansomText Read(OpenCiv2.Contracts.MapPoint city) => new ClassicRansomText(Reader()).Read(city);
+    public bool WaveExists(string path) => resources.WaveExists(path);
+    public void PlayWave(string path)
+    {
+        var bytes = resources.ReadWave(path) ?? throw new IOException("Captured scenario wave is unavailable");
+        _ = audio.PlayAsync(new(path, Path.GetFileName(path), WaveAudio.Decode(bytes.ToArray())), cancellation.Token);
+    }
+    public int CdTrackCount() => 0;
+    public void CloseCd() { }
+    public void PlayCdTrack(int track, bool forced) => throw new NotSupportedException("No CD drive provider");
+    public void Dispose() { cancellation.Cancel(); cancellation.Dispose(); }
+}
+
+internal sealed class DesktopHotseatRansom(Func<DesktopHotseatContent> content) : IBarbarianRansomText
+{
+    public BarbarianRansomText Read(OpenCiv2.Contracts.MapPoint city) => content().Read(city);
+}

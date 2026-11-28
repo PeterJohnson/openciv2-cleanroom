@@ -136,7 +136,11 @@ internal sealed class SinglePlayerView : UserControl
         };
         var fileActions = new WrapPanel { Children = { save } };
         if (owner is HotseatDesktopGame passwords)
-        { fileActions.Children.Add(Button("password", "Change password…", () => { passwords.BeginPasswordChange(); Refresh(); })); }
+        {
+            if (passwords.NativeSavePath is not null && passwords.NativeSavePath != passwords.SavePath)
+            { fileActions.Children.Add(Button("save-native", "Save native game", () => SaveNative(passwords))); }
+            fileActions.Children.Add(Button("password", "Change password…", () => { passwords.BeginPasswordChange(); Refresh(); }));
+        }
         if (newGame is not null)
         { fileActions.Children.Add(Button("new-game", "New / load game…", newGame)); }
         main = new Grid { ColumnDefinitions = new("*,370"), Children = { map } };
@@ -258,6 +262,8 @@ internal sealed class SinglePlayerView : UserControl
             dialog.Conceal(map);
             automationBar.IsVisible = false;
             save.IsEnabled = false;
+            if (controls.TryGetValue("save-native", out var nativeSave))
+            { nativeSave.IsEnabled = false; }
         }
         finally { updating = false; }
     }
@@ -370,6 +376,14 @@ internal sealed class SinglePlayerView : UserControl
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or InvalidOperationException or NotSupportedException) { feedback = error.Message; }
         Refresh();
     }
+    private void SaveNative(HotseatDesktopGame game)
+    {
+        try
+        { feedback = game.SaveNative() == CoreSaveStatus.Success ? "Saved to " + game.NativeSavePath : "Could not save the game."; }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException or InvalidOperationException or NotSupportedException)
+        { feedback = error.Message; }
+        Refresh();
+    }
     public void Tick(bool resume = true)
     {
         owner.NotifyExecutionBoundary();
@@ -424,7 +438,7 @@ internal sealed class SinglePlayerView : UserControl
         if (controls.TryGetValue("cancel-load", out var cancelLoad))
         { cancelLoad.IsVisible = !owner.Ready; }
         if (controls.TryGetValue("password", out var passwordControl))
-        { passwordControl.IsEnabled = owner.CanSave; }
+        { passwordControl.IsEnabled = owner is HotseatDesktopGame passwords && passwords.CanSave && passwords.Game.CanSave; }
         if (boundPlayer is null)
         { return; }
         panel.Refresh();
@@ -488,6 +502,8 @@ internal sealed class SinglePlayerView : UserControl
             ToolTip.SetShowOnDisabled(control, true);
         }
         save.IsEnabled = owner.CanSave;
+        if (controls.TryGetValue("save-native", out var nativeSave) && owner is HotseatDesktopGame nativeOwner)
+        { nativeSave.IsEnabled = nativeOwner.CanSaveNative; }
         if (controls.TryGetValue("new-game", out var newGame))
         { newGame.IsEnabled = owner.Ready && (!owner.Busy || owner.CanSave); }
         message.Text = feedback.Length != 0 ? feedback : view.Command is { Status: CommandStatus.Failed or CommandStatus.Rejected } error

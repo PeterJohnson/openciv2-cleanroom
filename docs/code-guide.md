@@ -2723,6 +2723,15 @@ event lookup coverage without playing media. `ClassicGameplayResourcesCodec`
 stores this bounded inert component as [OC2GRC01](content/classic-gameplay-resource-format.md).
 It must be selected before composing live gameplay and reused by the restored
 graph; capturing only historical replay lookups is insufficient. Tests bind the
-actual gameplay text and S02 consumers after source deletion. The desktop native
-save route still needs to compose this component with its engine/view/timer
-envelope; ordinary classic hosts have not changed their resource policy.
+actual gameplay text and S02 consumers after source deletion.
+
+`DesktopHotseatContent` now binds that set to the actual generated/classic-loaded/
+scenario desktop hotseat graphs. `DesktopHotseatSaveCodec` combines resources,
+engine, private presentation and timer as [OC2DHT01](content/desktop-hotseat-save-format.md).
+`DesktopHotseatPersistence` encodes before atomic replacement and stages native
+loading without F06/S01/N01. `HotseatDesktopGame.ConfigureNativeSave` supplies the
+host write callback; ordinary games retain HOT saving plus **Save native game**.
+Native-loaded games use native saving as their primary action. Event coverage and
+selected-rule matching precede installation; saved-player authentication remains
+mandatory. Setup readers remain separate from frozen gameplay inputs. Custom-rule
+autosaves, suspended mechanics, tasks, native packages and replay remain open.

@@ -34,6 +34,7 @@ internal static class DesktopHotseatOwnerChecks
         int released = 0;
         using var owner = HotseatDesktopGame.RestoreNative(state, fixture.Services with { Present = presentation.Create },
             presentation, "test.oc2save", _ => throw new InvalidOperationException("No file transaction in the owner probe"), () => ++released);
+        owner.ConfigureNativeSave("test.oc2save", _ => throw new InvalidOperationException("No file transaction in the owner probe"), primary: true);
         var view = new SinglePlayerView(owner, presentation, painter, pinnedFonts: false, cancelLoad: () => { }) { Background = Brushes.White };
         var window = new Window { Width = 1200, Height = 850, Content = view };
         window.Show(); Dispatcher.UIThread.RunJobs(); Layout();
@@ -73,6 +74,12 @@ internal static class DesktopHotseatOwnerChecks
         var expired = owner.CaptureNative();
         Require(expired.Timer.Seconds == 0 && expired.Timer.Registered && !expired.Timer.CallbackPending,
             "expired registration is retained without scheduling another callback");
+        view.Activate();
+        using (var observed = JsonDocument.Parse(view.Snapshot()))
+        {
+            Require(owner.CanSave && !observed.RootElement.GetProperty("controls").GetProperty("password").GetProperty("enabled").GetBoolean(),
+                "native capture after expiry does not authorize a password change");
+        }
         for (int i = 0; i < 100000 && !(owner.CanSave && owner.Player!.Identity.Observer.Value == 2); ++i)
         {
             if (owner.Handoff is { ReadyForReply: true } handoff) { owner.Answer(handoff, true, ""); }

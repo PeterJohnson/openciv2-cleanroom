@@ -8902,6 +8902,31 @@
         "tests/OpenCiv2.Base.Tests/ClassicGameplayResourcesTests.cs"
       ],
       "sharedGroups": []
+    },
+    {
+      "id": "desktop-hotseat-native-file",
+      "status": "partial",
+      "contract": "N04 private owner continuation; N03 countdown; F03/S02 captured resources; OC2DHT01 desktop format",
+      "publicSurface": "DesktopHotseatContent; DesktopHotseatPersistence; DesktopHotseatSaveCodec; HotseatDesktopGame.ConfigureNativeSave/SaveNative; graphical Save native game and Hotseat Load game",
+      "review": "Actual generated/classic-loaded/scenario hosts bind owned text/wave resources and save settled native engine/view/timer state before atomic replacement. Native restoration bypasses F06/S01/N01 and waits for saved-player authentication. Probe covers source deletion, exact world/process/player observations, retained input, native resave, malformed admission and output failures. Graphical driver adds corrupt/cancelled/wrong-password loads, source-independent continuation and the next seat. Custom-rule autosaves, tasks, suspended mechanics, fallback, native packages and replay remain open.",
+      "sources": [
+        "docs/content/desktop-hotseat-save-format.md",
+        "src/OpenCiv2.App/HotseatDesktopGame.cs",
+        "src/OpenCiv2.App/NewGameView.cs",
+        "src/OpenCiv2.App/SinglePlayerView.cs",
+        "src/OpenCiv2.Desktop/DesktopHotseatContent.cs",
+        "src/OpenCiv2.Desktop/DesktopHotseatPersistence.cs",
+        "src/OpenCiv2.Desktop/DesktopHotseatSaveCodec.cs",
+        "src/OpenCiv2.Desktop/GeneratedHotseatGame.cs",
+        "src/OpenCiv2.Desktop/LoadedHotseatGame.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.MapProbe/DesktopHotseatContinuationChecks.cs",
+        "tests/OpenCiv2.MapProbe/DesktopHotseatFileChecks.cs",
+        "tests/OpenCiv2.MapProbe/DesktopHotseatOwnerChecks.cs",
+        "tools/dotnet/run_hotseat_desktop.py"
+      ],
+      "sharedGroups": []
     }
   ]
 }

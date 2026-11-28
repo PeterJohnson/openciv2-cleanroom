@@ -12,7 +12,7 @@ using OpenCiv2.Platform.Native;
 using OpenCiv2.Session;
 using OpenCiv2.ViewModels;
 
-internal static class Program
+internal static class DesktopEntryPoint
 {
     [STAThread]
     public static int Main(string[] args) => DesktopHost.Run(args);
@@ -267,7 +267,7 @@ public static class DesktopHost
                         if (request.LoadPath is not null || request.ScenarioPath is not null)
                         {
                             return LoadedHotseatGame.Start(request, saveDirectory, presentation, cancellation,
-                            DesktopRuleSelection.Load(request.GameplayPath) ?? GameplayContent.Builtin, ruleHooks, ask);
+                            DesktopRuleSelection.Load(request.GameplayPath), ruleHooks, ask);
                         }
                         return GeneratedHotseatGame.Start(request, saveDirectory, presentation, ask, cancellation,
                             DesktopRuleSelection.Load(request.GameplayPath) ?? GameplayContent.Builtin, ruleHooks);

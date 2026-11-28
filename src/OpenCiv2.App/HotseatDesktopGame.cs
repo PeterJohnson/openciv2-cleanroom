@@ -17,6 +17,8 @@ public sealed class HotseatDesktopGame : IDesktopGame
     private readonly Action release;
     private readonly Func<InteractionSpec?> intelligence;
     private readonly TurnTimer timer;
+    private Func<HotseatDesktopState, CoreSaveStatus>? nativeSave;
+    private bool primaryNativeSave;
     private SinglePlayerView? view;
     private MapPoint concealedCursor;
     private SinglePlayerDesktopState? restoredView;
@@ -30,11 +32,13 @@ public sealed class HotseatDesktopGame : IDesktopGame
     public bool Ready => installed || !stopped && !restoring && Game.Ready;
     public bool Busy => !stopped && Game.Busy;
     public bool Stopped => stopped;
-    public bool CanSave => !stopped && !concealed && Game.CanSave;
+    public bool CanSave => primaryNativeSave ? CanSaveNative : !stopped && !concealed && Game.CanSave;
     public bool CanCaptureNative => !stopped && !concealed && !suspendedTimer && Game.CanCaptureNativeOwner;
+    public bool CanSaveNative => nativeSave is not null && CanCaptureNative;
+    public string? NativeSavePath { get; private set; }
     public GameRuleIdentity RuleIdentity => Game.RuleIdentity;
     public string ModeName => "Hotseat";
-    public string SavePath { get; }
+    public string SavePath { get; private set; }
     public int ScenarioScriptCount => 0;
     public bool ScenarioScriptsEnabled => false;
     internal HotseatRoundHandoff? Handoff => stopped ? null : Game.PendingHandoff;
@@ -150,6 +154,22 @@ public sealed class HotseatDesktopGame : IDesktopGame
         int remaining = timerDeadline > now ? (int)Math.Min(500UL, timerDeadline - now) : 0;
         return new(engine, captured, timer.Capture(remaining));
     }
+
+    public void ConfigureNativeSave(string path, Func<HotseatDesktopState, CoreSaveStatus> write, bool primary = false)
+    {
+        ObjectDisposedException.ThrowIf(disposed, this);
+        ArgumentException.ThrowIfNullOrEmpty(path);
+        ArgumentNullException.ThrowIfNull(write);
+        if (nativeSave is not null || installed)
+        { throw new InvalidOperationException("Configure native persistence before installing the owner"); }
+        NativeSavePath = path;
+        nativeSave = write;
+        primaryNativeSave = primary;
+        if (primary)
+        { SavePath = path; }
+    }
+    public CoreSaveStatus SaveNative() => CanSaveNative ? nativeSave!(CaptureNative())
+        : throw new InvalidOperationException("Native hotseat saving requires authenticated settled input");
 
     public static HotseatDesktopGame RestoreNative(HotseatDesktopState saved, LoadedSinglePlayerServices services,
         SinglePlayerDesktopPresentation presentation, string path, Func<HotseatGame, CoreSaveStatus> save, Action release)
@@ -274,7 +294,8 @@ public sealed class HotseatDesktopGame : IDesktopGame
         finally { timer.Dispose(); if (view is not null) { Conceal(); } }
     }
     public bool RetireCommand(CommandId command) => !stopped && Game.RetireCommand(command);
-    public CoreSaveStatus Save() => CanSave ? save(Game) : throw new InvalidOperationException("Finish the current hotseat decision before saving");
+    public CoreSaveStatus Save() => CanSave ? primaryNativeSave ? SaveNative() : save(Game)
+        : throw new InvalidOperationException("Finish the current hotseat decision before saving");
     public void NotifyExecutionBoundary() { }
     public void MarkInstalled()
     {
