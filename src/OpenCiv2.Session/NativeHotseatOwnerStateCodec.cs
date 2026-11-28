@@ -25,7 +25,7 @@ public static class NativeHotseatOwnerStateCodec
         Block(output, saved.World.ToArray(), NativeWorldCodec.MaximumBytes);
         Block(output, saved.GameplayRandom.ToArray(), ContentJson.MaximumBytes);
         Block(output, saved.PresentationRandom.ToArray(), ContentJson.MaximumBytes);
-        Block(output, NativeScenarioOwnerStateCodec.EncodeHotseatArchive(saved.Gameplay), MaximumArchiveBytes);
+        Block(output, NativeScenarioOwnerStateCodec.EncodeGameplayArchive(saved.Gameplay), MaximumArchiveBytes);
         Block(output, NativeScenarioOwnerStateCodec.EncodeHotseatMetadata(saved), MaximumMetadataBytes);
         output.Append(SHA256.HashData(output.ToArray()));
         return output.ToArray();
@@ -43,7 +43,7 @@ public static class NativeHotseatOwnerStateCodec
             var world = new OwnedList<byte>(Block(ref input, NativeWorldCodec.MaximumBytes).ToArray());
             var gameplay = new OwnedList<byte>(Block(ref input, ContentJson.MaximumBytes).ToArray());
             var presentation = new OwnedList<byte>(Block(ref input, ContentJson.MaximumBytes).ToArray());
-            var archive = NativeScenarioOwnerStateCodec.DecodeHotseatArchive(Block(ref input, MaximumArchiveBytes));
+            var archive = NativeScenarioOwnerStateCodec.DecodeGameplayArchive(Block(ref input, MaximumArchiveBytes));
             var saved = NativeScenarioOwnerStateCodec.DecodeHotseatMetadata(
                 Block(ref input, MaximumMetadataBytes), world, gameplay, presentation, archive);
             Require(input.Remaining.IsEmpty, "trailing envelope bytes");

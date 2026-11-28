@@ -35,7 +35,9 @@ public sealed partial class SessionRuntime
         if (!CanCaptureAutomations(identity, automations) || automations.Count > 0 && state.SingleReplay is not null)
         { return false; }
         // The settled human boundary owns two pins; a pending entry event owns only the round pin.
-        if (state.Advancing || state.Requests.Count != 0 || state.Replies.Count != 0
+        if (state.Advancing || state.Requests.Count != 0 || state.Replies.Count != 0 || state.Received.Count != 0
+            || state.Replay is not null || state.SingleReplay is { NativeScenario: false }
+            || state.Participants.Values.Any(p => p.Connection is not null) || state.World.Globals.Multiplayer != GameMode.SinglePlayer
             || state.Participants.Count != 1 || state.Leases.Count != automations.Count + 1 || state.SinglePlayer is null
             || state.Activities != (round is null ? 2 : 1) || round is null && !state.SinglePlayer.NeedsInput
             || !state.Leases.TryGetValue(identity.Controller.Value, out var lease) || !lease.Active || lease.Identity != identity
@@ -69,9 +71,9 @@ public sealed partial class SessionRuntime
             state.Ready.SingleOrDefault(w => w.Command == record.Update.Correlation.Command)?.Input,
             state.SinglePlayer!.CaptureRound(record.Continuation!));
     }
-    internal SinglePlayerOwnerState CaptureSinglePlayerOwner(IPlayerClient frontend, OwnedList<ClientIdentity>? automations = null)
+    internal SinglePlayerOwnerState CaptureSinglePlayerOwner(IPlayerClient frontend, OwnedList<ClientIdentity>? automations = null, bool exactFrontendCursor = false)
     {
-        ScenarioStateBoundary(capture: true);
+        state.RequireActive();
         if (!CanCaptureSinglePlayerOwner(frontend, automations))
         { throw new InvalidOperationException("Native owner capture requires one frontend and a supported input or event boundary"); }
         var identity = frontend.Identity;
@@ -81,7 +83,7 @@ public sealed partial class SessionRuntime
             new(lease.Updates), new(lease.DeliveredEffects), new(state.Notices.Select(p => new KeyValuePair<CivilizationSlot, PlayerNoticeState>(p.Key, p.Value.Capture()))),
             new(state.CityReports), new(state.AdvisorReports))
         {
-            FrontendSubmissionCursor = automations is { Count: > 0 } ? lease.SubmissionCursor : 0,
+            FrontendSubmissionCursor = exactFrontendCursor || automations is { Count: > 0 } ? lease.SubmissionCursor : 0,
             Automations = new((automations ?? OwnedList<ClientIdentity>.Empty).OrderBy(a => a.Controller.Value).Select(a =>
             {
                 var automation = state.Leases[a.Controller.Value];
@@ -103,7 +105,7 @@ public sealed partial class SessionRuntime
         return runtime;
     }
 
-    internal OwnedList<IPlayerClient> RestoreSinglePlayerOwner(SinglePlayerOwnerState saved, IPlayerClient frontend, IPlatformClock clock, PendingRoundCommand? pending = null)
+    internal OwnedList<IPlayerClient> RestoreSinglePlayerOwner(SinglePlayerOwnerState saved, IPlayerClient frontend, IPlatformClock clock, PendingRoundCommand? pending = null, bool exactFrontendCursor = false)
     {
         state.RequireActive();
         if (frontend.Identity != saved.Frontend || state.Participants.Count != 1 || state.Leases.Count != 1
@@ -155,7 +157,7 @@ public sealed partial class SessionRuntime
         // Versions 1–3 predate lease cursors. Recover the retained frontend lower bound
         // so starting a new player task after an older save can emit a valid v4 image.
         // Version 4 keeps its exact persisted cursor, including retired submissions.
-        lease.SubmissionCursor = saved.Automations.Count > 0 ? saved.FrontendSubmissionCursor
+        lease.SubmissionCursor = exactFrontendCursor || saved.Automations.Count > 0 ? saved.FrontendSubmissionCursor
             : saved.PlayerCommands.Where(c => c.Actor.Controller == saved.Frontend.Controller)
                 .Select(c => c.Update.Correlation.Command.Value).Append(pending?.Update.Correlation.Command.Value ?? 0).Max();
         RestorePlayerDelivery(lease, saved.Updates, saved.DeliveredEffects);

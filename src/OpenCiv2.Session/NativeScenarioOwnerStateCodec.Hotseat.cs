@@ -10,7 +10,7 @@ namespace OpenCiv2.Session;
 // envelope. No existing OC2OWN version changes. See native-hotseat-owner-format.md.
 public static partial class NativeScenarioOwnerStateCodec
 {
-    internal static byte[] EncodeHotseatArchive(GameplayArchive archive)
+    internal static byte[] EncodeGameplayArchive(GameplayArchive archive)
     {
         _ = archive.Load();
         var output = new ByteWriter();
@@ -26,7 +26,7 @@ public static partial class NativeScenarioOwnerStateCodec
         return output.ToArray();
     }
 
-    internal static GameplayArchive DecodeHotseatArchive(ReadOnlySpan<byte> bytes)
+    internal static GameplayArchive DecodeGameplayArchive(ReadOnlySpan<byte> bytes)
     {
         var input = new ByteReader(bytes);
         var manifest = new OwnedList<byte>(Block(ref input, GameplayArchive.MaximumBytes).ToArray());

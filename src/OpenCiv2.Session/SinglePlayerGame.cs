@@ -143,7 +143,7 @@ public sealed partial class SinglePlayerGame : IDisposable
                 process.OrdinaryPreferences.AcceleratedStart, call + "/play");
             participant = runtime.AddParticipant(new((byte)human));
             var player = runtime.Bind(participant.Value, ControllerKind.Frontend);
-            return new(runtime, session, files, participant.Value, player, services.Bundle, ruleIdentity);
+            return new(runtime, session, files, participant.Value, player, services.Bundle, ruleIdentity, continuationCall: call);
         }
         catch
         {

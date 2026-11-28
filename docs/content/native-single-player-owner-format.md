@@ -1,0 +1,70 @@
+# Native ordinary single-player owner: OC2ONE01
+
+Version 1 persists an ordinary generated, loaded or admitted classic-scenario
+single-player owner at human input, a supported turn-entry event text/technology
+choice, or an authored player dialog. It retains exact world/RNG, classic file
+scratch, command histories and active ordinary automation leases. Native scenario
+packages use OC2OWN instead. No scenario authority, interpreter stack, executable
+delegate, external presentation or task state is stored here. This is an engine
+component; the host must checkpoint every admitted task in the same transaction.
+
+## Envelope
+
+All integers are little endian. Eight ASCII bytes `OC2ONE01` precede five blocks,
+each an i32 byte count and exactly that many bytes. A final SHA-256 covers all
+preceding bytes. Unknown versions, trailing bytes, invalid lengths and checksum
+failures reject.
+
+| Block | Contents | Maximum bytes |
+| --- | --- | --- |
+| World | OC2WLD01/OC2WLD02 process/world | `NativeWorldCodec.MaximumBytes` |
+| Gameplay RNG | `openciv2-random-checkpoint/2` | 16 MiB |
+| Presentation RNG | `openciv2-random-checkpoint/2` | 16 MiB |
+| Gameplay sources | OC2HOT01 gameplay source archive | 16 MiB + 64 × (16,384 + 12) + 8 |
+| Metadata | Fields below | 64 MiB |
+
+The total limit is the block limits plus 60 bytes. The gameplay source archive
+uses the [hotseat format](native-hotseat-owner-format.md)'s manifest/resource
+encoding; it does not contain hotseat owner data. Decode validates component
+integrity, RNG state, source resolution and metadata without executing rules,
+opening paths, creating a runtime or granting player authority. Full world schema
+and live rule bindings are checked during candidate restoration. The default RNG
+replay limit is one million draws and may be explicitly raised. Decoded values own
+their storage; checksums establish integrity, not authentication.
+
+## Metadata
+
+Fields reuse the frozen [OC2OWN value encodings](native-owner-state-format.md),
+including its version 3 pending-round and version 4 player extension:
+
+1. `SinglePlayerOwnerState` base record (frontend/counters, terminal commands,
+   queued deliveries/effect cursors, notices and prepared reports).
+2. `ClassicFileSnapshot`.
+3. Nullable `SinglePlayerInputState`.
+4. Nullable `PendingRoundCommand`.
+5. Player extension: exact frontend submission cursor (u64), automation list
+   (i32 count, **0–128** entries), then nullable pending player dialog. Each entry
+   uses the OC2OWN04 identity, cursor, deliveries, effect cursors and bounded
+   production-notification encoding. The extension is always present, including
+   when no automations exist, so retired frontend submissions remain represented.
+6. Initial `GameRuleIdentity`, then live `GameRuleIdentity`.
+7. `PreferenceSnapshot`.
+8. Retained call-scope string.
+
+Exactly one of human input or pending round is present. A player dialog requires
+human input and its explicitly captured automation. Other pending mechanics are
+unsupported. All OC2OWN04 ordinary owner, actor, command, private delivery,
+deadline, production-queue and file-scratch checks apply, with no scenario grants
+or commands. Submission cursors are checked even with an empty automation list.
+Both rule identities match the archived gameplay bundle. Native scenario variable
+declarations and custom classic-scenario/event combinations remain unsupported.
+
+Restoration requires exact explicit approval of every archived player identity
+before any lease is created. The saved world must be single-player with its local
+human matching the frontend and no other human civilization. Candidate staging
+restores world/RNG, live rules, files, input, pending replies and deliveries without
+F06 loading, S01 setup, new-turn work or replaying consumed event effects. Authored
+dialog deadlines rebase against the supplied clock. Restore runs no task; the host
+must bind its saved tasks and presentation before installing the candidate.
+Replay recording, native scenario authority and arbitrary pending mechanics are
+excluded from this profile.

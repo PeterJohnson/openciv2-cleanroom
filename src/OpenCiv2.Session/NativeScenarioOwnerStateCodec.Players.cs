@@ -42,11 +42,11 @@ public static partial class NativeScenarioOwnerStateCodec
         }
         Budget(output);
     }
-    private static SinglePlayerOwnerState ReadPlayers(ref ByteReader input, SinglePlayerOwnerState owner)
+    private static SinglePlayerOwnerState ReadPlayers(ref ByteReader input, SinglePlayerOwnerState owner, bool allowEmpty = false)
     {
         ulong cursor = input.U64();
         int count = Count(ref input);
-        Require(count is > 0 and <= 128, "invalid automation count");
+        Require(count >= (allowEmpty ? 0 : 1) && count <= 128, "invalid automation count");
         var players = new PlayerAutomationState[count];
         for (int i = 0; i < count; ++i)
         {
@@ -69,7 +69,7 @@ public static partial class NativeScenarioOwnerStateCodec
         return owner with { FrontendSubmissionCursor = cursor, Automations = new(players), Dialog = dialog };
     }
 
-    private static void ValidatePlayers(NativeScenarioOwnerState saved, Dictionary<CommandId, CommandUpdate> commands,
+    private static void ValidatePlayers(OwnerValidation saved, Dictionary<CommandId, CommandUpdate> commands,
         Action<CommandUpdate> validateUpdate)
     {
         var owner = saved.Owner;
@@ -77,8 +77,9 @@ public static partial class NativeScenarioOwnerStateCodec
         Require(owner.Automations.Count <= 128, "too many automation bindings");
         if (owner.Automations.Count == 0)
         {
-            Require(owner.FrontendSubmissionCursor == 0 && owner.Dialog is null, "player extension without bindings");
-            return;
+            Require(owner.Dialog is null, "player dialog without bindings");
+            if (!saved.ExactFrontendCursor)
+            { Require(owner.FrontendSubmissionCursor == 0, "player extension without bindings"); return; }
         }
         var cursors = new HashSet<ulong>();
         void Cursor(ControllerId controller, ulong value)
@@ -140,7 +141,7 @@ public static partial class NativeScenarioOwnerStateCodec
         }
     }
 
-    private static void ValidatePlayerDialog(NativeScenarioOwnerState saved, PendingPlayerDialog pending)
+    private static void ValidatePlayerDialog(OwnerValidation saved, PendingPlayerDialog pending)
     {
         var front = saved.Owner.Frontend;
         Require(saved.RoundCommand is null && saved.Input is not null

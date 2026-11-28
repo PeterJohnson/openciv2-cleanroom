@@ -12,6 +12,21 @@ public static partial class NativeScenarioOwnerStateCodec
     {
         _ = GameRuleIdentityContent.Encode(saved.InitialRules);
         _ = GameRuleIdentityContent.Encode(saved.LiveRules);
+        Require(!string.IsNullOrWhiteSpace(saved.Scenario) && !string.IsNullOrWhiteSpace(saved.Call)
+            && saved.ActivatedScripts.All(s => !string.IsNullOrWhiteSpace(s))
+            && saved.ActivatedScripts.Distinct(StringComparer.Ordinal).Count() == saved.ActivatedScripts.Count
+            && (saved.ScriptsEnabled || saved.ActivatedScripts.Count == 0), "invalid scenario/task identity");
+        Require(saved.Events.CivilizationNames.Count == EntityLimits.Civilizations
+            && saved.Events.Events.Distinct(StringComparer.Ordinal).Count() == saved.Events.Events.Count, "invalid event binding identities");
+        ValidateOwner(new(saved.Owner, saved.Files, saved.Input, saved.RoundCommand, saved.Commands, saved.Authorizations, saved.Call));
+    }
+
+    private sealed record OwnerValidation(SinglePlayerOwnerState Owner, ClassicFileSnapshot Files,
+        SinglePlayerInputState? Input, PendingRoundCommand? RoundCommand, OwnedList<byte> Commands,
+        OwnedList<ScenarioAuthorization> Authorizations, string Call, bool ExactFrontendCursor = false);
+
+    private static void ValidateOwner(OwnerValidation saved)
+    {
         var owner = saved.Owner;
         var front = owner.Frontend;
         var counters = owner.Counters;
@@ -21,10 +36,7 @@ public static partial class NativeScenarioOwnerStateCodec
             && front.Observer.Value is > 0 and < EntityLimits.Civilizations
             && front.Kind == ControllerKind.Frontend && front.Access == AccessClass.Player
             && counters.Command > 0 && counters.Interaction > 0, "invalid frontend identity or counters");
-        Require(!string.IsNullOrWhiteSpace(saved.Scenario) && !string.IsNullOrWhiteSpace(saved.Call)
-            && saved.ActivatedScripts.All(s => !string.IsNullOrWhiteSpace(s))
-            && saved.ActivatedScripts.Distinct(StringComparer.Ordinal).Count() == saved.ActivatedScripts.Count
-            && (saved.ScriptsEnabled || saved.ActivatedScripts.Count == 0), "invalid scenario/task identity");
+        Require(!string.IsNullOrWhiteSpace(saved.Call), "missing owner call");
         Require((saved.Input is null) != (saved.RoundCommand is null), "missing or competing owner input boundaries");
         if (saved.Input is { } input)
         {
@@ -96,8 +108,6 @@ public static partial class NativeScenarioOwnerStateCodec
         { Require(report.Key == report.Value.City.City && report.Value.City.Owner == front.Observer, "invalid city report owner"); Observation(report.Value.Observation); }
         foreach (var report in owner.AdvisorReports)
         { Require(report.Key.Item1 == front.Observer && report.Key.Item2 == report.Value.Report.Kind && report.Value.Report.Heading.Actor == front.Observer, "invalid advisor report owner"); Observation(report.Value.Observation); }
-        Require(saved.Events.CivilizationNames.Count == EntityLimits.Civilizations
-            && saved.Events.Events.Distinct(StringComparer.Ordinal).Count() == saved.Events.Events.Count, "invalid event binding identities");
         ValidateFiles(saved.Files);
         void Observation(LiveObservation observation) => Require(observation.Runtime == front.Runtime && observation.Session == front.Session
             && observation.Observer == front.Observer && observation.Revision <= counters.Revision, "invalid report observation");
@@ -131,7 +141,7 @@ public static partial class NativeScenarioOwnerStateCodec
         }
         Regions(files.RetainedRegions);
     }
-    private static void ValidatePendingRound(NativeScenarioOwnerState saved, PendingRoundCommand pending)
+    private static void ValidatePendingRound(OwnerValidation saved, PendingRoundCommand pending)
     {
         var front = saved.Owner.Frontend;
         SinglePlayerRoundHost.ValidateEventState(pending.Round);

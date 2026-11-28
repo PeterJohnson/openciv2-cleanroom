@@ -107,7 +107,7 @@ public static partial class FoundationSuite
         }
     }
 
-    private static CommandId SuspendNativeRoundEvent(LoadedOwnerFixture fixture, SinglePlayerGame game, EventTrigger trigger)
+    private static CommandId SuspendNativeRoundEvent(LoadedOwnerFixture fixture, SinglePlayerGame game, EventTrigger trigger, string text = "Checkpoint event 世界")
     {
         var world = fixture.Candidate!.World; int human = game.Player.Identity.Observer.Value;
         var entry = world.Events.Collection.At(0);
@@ -115,7 +115,7 @@ public static partial class FoundationSuite
         entry.Values.Denominator = 1; entry.Values.Technology = -1; entry.Values.WhomCiv = human;
         entry.Values.Actions.Consumed = false; entry.Values.Actions.JustOnce = true;
         entry.Values.MoneyReceiverCiv = human; entry.Values.MoneyAmount = 7;
-        entry.Strings[Event.TextBegin].Value = "Checkpoint event 世界";
+        entry.Strings[Event.TextBegin].Value = text;
         world.Multiplayer.ResumeEvent = 1;
         var receipt = game.Player.Submit(new(SinglePlayerSession.Advance, new([]))); Equal(CommandStatus.Pending, receipt.Status);
         for (int i = 0; i < 1000 && game.Player.Result(receipt.Correlation.Command)!.Status == CommandStatus.Pending; ++i)

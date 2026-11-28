@@ -9079,6 +9079,32 @@
         "tools/dotnet/run_native_scenario_desktop.py"
       ],
       "sharedGroups": []
+    },
+    {
+      "id": "native-single-player-owner",
+      "status": "partial",
+      "contract": "M5 ordinary player task owner; F04 human input and S02 pending turn-entry events; OC2ONE01",
+      "publicSurface": "SinglePlayerGame.CanCaptureNativeOwner/CaptureNativeOwner/RestoreNativeOwner; NativeSinglePlayerOwnerState; NativeSinglePlayerOwnerStateCodec",
+      "review": "Exact ordinary generated/loaded owners retain archived classic/custom gameplay, world/RNG, file scratch, commands, reports, private deliveries and explicit automation authority. Frontend cursors survive retired commands with zero automations. Pending authored dialogs preserve queued/displayed/accepted/cancelled/timed-out state; classic turn-entry event replies resume without repeating effects. Invalid authority, metadata and unsupported owner profiles reject. Desktop ordinary task composition, presentation packaging, arbitrary pending mechanics and replay remain open.",
+      "sources": [
+        "docs/content/native-single-player-owner-format.md",
+        "src/OpenCiv2.Session/NativeScenarioOwnerStateCodec.Players.cs",
+        "src/OpenCiv2.Session/NativeScenarioOwnerStateCodec.SinglePlayer.cs",
+        "src/OpenCiv2.Session/NativeScenarioOwnerStateCodec.Validation.cs",
+        "src/OpenCiv2.Session/NativeSinglePlayerOwnerState.cs",
+        "src/OpenCiv2.Session/NativeSinglePlayerOwnerStateCodec.cs",
+        "src/OpenCiv2.Session/SinglePlayerOwnerState.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.FoundationCases/NativeSinglePlayerOwnerCases.cs"
+      ],
+      "sharedGroups": [
+        "M5.native-single-owner-admission",
+        "M5.native-single-owner-classic-events",
+        "M5.native-single-owner-codec-admission",
+        "M5.native-single-owner-dialogs",
+        "M5.native-single-owner-resume"
+      ]
     }
   ]
 }

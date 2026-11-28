@@ -1,0 +1,59 @@
+using OpenCiv2.Base;
+using OpenCiv2.Contracts;
+using OpenCiv2.Formats.Content;
+using OpenCiv2.IO;
+
+namespace OpenCiv2.Session;
+
+// OC2ONE01 reuses frozen owner value encodings without inventing scenario authority.
+public static partial class NativeScenarioOwnerStateCodec
+{
+    internal static void ValidateSinglePlayer(NativeSinglePlayerOwnerState saved)
+    {
+        var bundle = saved.Gameplay.Load();
+        SinglePlayerRules.Validate(bundle, bundle.Values);
+        foreach (var identity in new[] { saved.InitialRules, saved.LiveRules })
+        {
+            _ = GameRuleIdentityContent.Encode(identity);
+            Require(identity.BundleId == bundle.Id && identity.Revision == bundle.Revision && identity.CustomMode == bundle.CustomMode
+                && identity.GameplaySha256 == bundle.SemanticSha256 && identity.BehaviorSha256 == bundle.BehaviorSha256
+                && (bundle.Hooks.Count != 0) == (identity.HookBindingsSha256 is not null)
+                && (bundle.Calculations.Count != 0) == (identity.CalculationBindingsSha256 is not null), "single-player gameplay identity mismatch");
+        }
+        ValidateOwner(new(saved.Owner, saved.Files, saved.Input, saved.RoundCommand, OwnedList<byte>.Empty,
+            OwnedList<ScenarioAuthorization>.Empty, saved.Call, ExactFrontendCursor: true));
+    }
+
+    internal static byte[] EncodeSinglePlayerMetadata(NativeSinglePlayerOwnerState saved)
+    {
+        var output = new ByteWriter();
+        Write(output, saved.Owner);
+        Write(output, saved.Files);
+        Write(output, saved.Input);
+        Write(output, saved.RoundCommand);
+        WritePlayers(output, saved.Owner);
+        Write(output, saved.InitialRules);
+        Write(output, saved.LiveRules);
+        Write(output, saved.Preferences);
+        Write(output, saved.Call);
+        Budget(output);
+        return output.ToArray();
+    }
+
+    internal static NativeSinglePlayerOwnerState DecodeSinglePlayerMetadata(ReadOnlySpan<byte> bytes,
+        OwnedList<byte> world, OwnedList<byte> gameplay, OwnedList<byte> presentation, GameplayArchive archive)
+    {
+        var input = new ByteReader(bytes);
+        var owner = Required(ReadSinglePlayerOwnerState(ref input));
+        var files = Required(ReadClassicFileSnapshot(ref input));
+        var human = ReadSinglePlayerInputState(ref input);
+        var round = ReadPendingRoundCommand(ref input);
+        owner = ReadPlayers(ref input, owner, allowEmpty: true);
+        var initial = Required(ReadGameRuleIdentity(ref input));
+        var live = Required(ReadGameRuleIdentity(ref input));
+        var preferences = ReadPreferenceSnapshot(ref input);
+        string call = Required(ReadString(ref input));
+        Require(input.Remaining.IsEmpty, "trailing single-player metadata bytes");
+        return new(world, gameplay, presentation, archive, owner, files, human, round, initial, live, preferences, call);
+    }
+}

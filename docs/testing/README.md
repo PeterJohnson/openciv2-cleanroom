@@ -2876,3 +2876,12 @@ cancellation/restart, coroutine/mid-step save guards, source/schema/authority
 admission and malformed envelopes. The same tests run in native and WebAssembly
 maintenance hosts. Desktop controls, save/load installation and hotseat remain
 separate acceptance obligations.
+
+`NativeSinglePlayerOwnerCases` exercises OC2ONE01 ordinary generated/loaded
+engine checkpoints under classic and custom gameplay. Real founding/report
+commands, retired frontend submissions, subsequent rounds, explicit automation
+authorization and pending authored dialogs survive encode/restore. A loaded
+classic scenario preserves consumed load events and resumes pending/accepted
+turn-entry text without repeating treasury effects. Component/metadata corruption
+rejects before granting authority. These are headless specification-derived
+checks; desktop ordinary task/presentation packaging remains separate work.

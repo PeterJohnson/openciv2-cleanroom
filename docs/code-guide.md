@@ -2800,3 +2800,14 @@ reconciles both returned client sets and installs the continuation atomically.
 The launcher selects player steps with `--script PATH --steps VERSION`; `--human`
 can resume an archived source. Durable player tasks currently require a native
 scenario owner; hotseat steps and player-step recording remain guarded.
+
+`NativeSinglePlayerOwnerState` and `NativeSinglePlayerOwnerStateCodec` add the
+ordinary single-player engine component (`OC2ONE01`). Generated/loaded owners
+retain their gameplay archive independently of a native scenario package. The
+codec shares frozen value encodings and ordinary owner validation with OC2OWN,
+including supported event choices and authored player dialogs, and always saves
+the exact frontend cursor even with zero automation leases. Restore approves
+explicit player identities before staging exact world/RNG and live rules, without
+classic load/setup or turn-entry repetition. External presentation and player task
+composition still belong to the desktop host; ordinary desktop saves do not yet
+use this component.

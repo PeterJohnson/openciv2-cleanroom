@@ -2405,3 +2405,44 @@ Receipts are `m5-player-desktop.json`, `m5-player-legacy.json` and
 `m5-player-hotseat.json`. A combined graphical run was terminated with SIGTERM
 before reporting; the driver now runs legacy and joint checks separately. These
 are cleanroom regressions, not independent original-game evidence or M5 closeout.
+
+## Ordinary single-player engine continuation
+
+`NativeSinglePlayerOwnerState` adds an exact engine checkpoint for ordinary
+single-player games, independent of a native scenario package. Its `OC2ONE01`
+image retains the gameplay archive, world/RNG, classic file scratch, input,
+terminal commands, prepared reports, private deliveries and explicitly admitted
+automation leases. It always preserves the frontend's submission cursor,
+including rejected/retired submissions when no automation is attached.
+
+Restore approves every saved player identity before creating capabilities,
+validates the local-human/mode and live rule identity, and composes the saved
+owner without F06 loading, setup or a fresh turn. Supported pending turn-entry
+events and authored player dialogs resume their accepted input once. The shared
+capture boundary now admits ordinary games while retaining native scenario,
+peer-work and replay restrictions at their respective owners.
+
+Five new shared groups cover generated/loaded games with classic/custom rules,
+real founding and report commands followed by another round, rejected/retired
+submission cursors, dialog display/choice/text/cancel/timeout states, a loaded
+classic scenario's turn-entry message, explicit authority mismatch and malformed
+images/world identities. The classic-event fixture uses CP1252-compatible text
+because its subsequent autosave is a classic file; native dialogs retain Unicode
+coverage. These are authored cleanroom regression checks, not original-game
+compatibility observations.
+
+This supplies the engine component for ordinary player-task persistence. Desktop
+resource/presentation packaging and task composition still need to consume it;
+existing ordinary desktop saves continue to omit script progress. Hotseat task
+persistence, player-step replay and the wider M5 gates remain open.
+
+Root, Automation and Desktop.Automation Release builds and formatting verification
+pass. The native engine suite passes 2,407 tests with two existing platform skips.
+Shared native and WebAssembly Lua maintenance reports pass all 61 groups and agree
+on their complete semantic outcomes, binding 1,268/1,270 compiled inputs. Desktop
+worker replies, framing and instruction/heap limits pass. The browser maintenance
+run uses Chromium 157.0.8103.50; browser product delivery remains deferred.
+Graph/coverage checks account for 44 projects, 306 API families and all 2,359
+foundation groups; identity and coverage checker tests pass. Receipts use
+`m5-single-owner-` under `build/test-results/`. No graphical host flow changed in
+this engine-only boundary, and this does not close an integrated M5 gate.
