@@ -786,7 +786,9 @@ script path is needed. Ready and paused tasks retain their explicit controls.
 Live legacy coroutine tasks prevent native capture; use the explicit step profile
 to save task progress. Native saving becomes available after a legacy task releases
 its lease on completion or cancellation.
-Hotseat steps and player-step recording remain unavailable. Native scenario task
+Hotseat setup also accepts player steps: each seat explicitly starts its own task,
+and handoff preserves pause and accepted commands. Hotseat task files and
+player-step recording remain unavailable. Native scenario task
 images retain their [existing desktop format](content/desktop-scenario-checkpoint-format.md).
 
 Run the private worker protocol/resource checks without a display:

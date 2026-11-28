@@ -115,6 +115,7 @@ internal static class Program
                 (source, limits, profile) => new IsolatedLuaMachine(source, limits, profile)));
         return DesktopHost.Run(options, singlePlayerAutomation: Attach, ruleHooks: new LuaRuleHookCompiler(),
             scenarioAutomation: Attach, scenarioPersistence: new DesktopScenarioPersistence(definition),
+            hotseatAutomation: (game, panel) => new DesktopHotseatScripts(game, panel, definition.Source, definition.Name, definition.StateVersion),
             optionalAssemblies: [typeof(Program).Assembly, typeof(ScriptTask).Assembly]);
     }
 

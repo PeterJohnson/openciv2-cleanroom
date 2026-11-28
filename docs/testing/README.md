@@ -2899,3 +2899,13 @@ components. Owner metadata also retains new runtime identities and imported
 preference/classic adapter records after setup first writes preferences; those
 are excluded from fresh-game comparison. Same-owner cancellation/failure checks
 still compare complete native images byte for byte.
+
+
+The `player-step-handoff-*` Lua cases exercise completed and handoff-cancelled
+commands over two actual N04 seats, private receipts, pause, wrong/reused binding
+rejection, discarded pure-step interpreters, repeated handoff, OC2PST02 checkpoints,
+current-cursor staleness and changed-owner/deleted targets. Run
+`run_hotseat_scripts_desktop.py --steps` with the automation launcher to qualify
+the same graphical per-seat controls and save guard as the coroutine profile.
+The step profile must leave no outgoing interpreter process alive after handoff;
+loading a game-only hotseat save still starts each selected script in Ready.

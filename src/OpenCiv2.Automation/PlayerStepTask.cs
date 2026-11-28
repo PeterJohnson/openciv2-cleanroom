@@ -10,13 +10,17 @@ namespace OpenCiv2.Automation;
 /// matching Session lease and its retained records, not to commands to submit again.</summary>
 public sealed record PlayerStepCheckpoint(ClientIdentity Identity, string ScriptSha256, uint ApiVersion, uint StateVersion, ScriptLimits Limits,
     ScriptStatus Status, string Phase, string Data, CommandId? Pending, CommandId? Previous,
-    OwnedList<CommandId> Commands, ulong SubmissionCursor, uint Resumes, int Attempts, string Error);
+    OwnedList<CommandId> Commands, ulong SubmissionCursor, uint Resumes, int Attempts, string Error)
+{
+    public ulong InheritedSubmissionCursor { get; init; }
+}
 
 /// <summary>One pure Lua step proposes one transition and at most one command. A fresh interpreter
 /// runs each next step; only explicit data/results cross the boundary, never a VM stack.</summary>
 public sealed class PlayerStepTask : IDisposable
 {
-    private readonly IPlayerClient client;
+    private IPlayerClient client;
+    private ClientIdentity scope;
     private readonly string source;
     private readonly uint stateVersion;
     private readonly ScriptLimits limits;
@@ -26,12 +30,13 @@ public sealed class PlayerStepTask : IDisposable
     private JsonNode? reply;
     private string phase = "start", data = "{}";
     private CommandId? pending, previous;
-    private ulong cursor;
+    private ulong cursor, inheritedCursor;
     private uint resumes;
     private int attempts;
     private bool contextSent, disposed;
     public ScriptStatus Status { get; private set; }
     public string Error { get; private set; } = "";
+    public bool SuspendedForHandoff { get; private set; }
     public bool AtCheckpoint => !disposed && machine is null;
     public bool WaitingForCommand => pending is not null;
     public OwnedList<CommandId> SubmittedCommands => new(commands);
@@ -46,6 +51,7 @@ public sealed class PlayerStepTask : IDisposable
         ArgumentNullException.ThrowIfNull(client);
         ArgumentNullException.ThrowIfNull(source);
         this.client = client;
+        scope = client.Identity;
         this.source = source;
         this.stateVersion = stateVersion;
         this.limits = limits ?? new();
@@ -79,6 +85,7 @@ public sealed class PlayerStepTask : IDisposable
             previous = checkpoint.Previous,
             resumes = checkpoint.Resumes,
             attempts = checkpoint.Attempts,
+            inheritedCursor = checkpoint.InheritedSubmissionCursor,
             Error = checkpoint.Error
         };
         task.commands.AddRange(checkpoint.Commands);
@@ -102,7 +109,8 @@ public sealed class PlayerStepTask : IDisposable
         { throw new InvalidOperationException("player_step_not_at_checkpoint"); }
         CheckCursor();
         var checkpoint = new PlayerStepCheckpoint(client.Identity, ContentIdentity.Sha256(LuaMachine.Utf8.GetBytes(source)), 1, stateVersion, limits, Status, phase, data, pending, previous,
-            new(commands), cursor, resumes, attempts, Error);
+            new(commands), cursor, resumes, attempts, Error)
+        { InheritedSubmissionCursor = inheritedCursor };
         Validate(checkpoint);
         Reconcile(client, checkpoint);
         return checkpoint;
@@ -127,7 +135,7 @@ public sealed class PlayerStepTask : IDisposable
     public void Tick()
     {
         ObjectDisposedException.ThrowIf(disposed, this);
-        if (Status != ScriptStatus.Running)
+        if (Status != ScriptStatus.Running || SuspendedForHandoff)
         { return; }
         try
         {
@@ -240,7 +248,9 @@ public sealed class PlayerStepTask : IDisposable
         if (value.StateVersion == 0 || !Enum.IsDefined(value.Status) || !Name(value.Phase) || Data(value.Data) != value.Data
             || value.Resumes > value.Limits.Ticks || value.Attempts < 0 || value.Attempts > value.Limits.Commands
             || value.Commands.Count > value.Attempts || value.Commands.Distinct().Count() != value.Commands.Count
-            || value.Commands.Any(c => c.Value == 0 || c.Value > value.SubmissionCursor)
+            || value.InheritedSubmissionCursor != 0 && !value.Commands.Contains(new(value.InheritedSubmissionCursor))
+            || value.SubmissionCursor != 0 && value.SubmissionCursor <= value.InheritedSubmissionCursor
+            || value.Commands.Any(c => c.Value == 0 || c.Value > Math.Max(value.SubmissionCursor, value.InheritedSubmissionCursor))
             || value.Pending is { } pending && !value.Commands.Contains(pending)
             || value.Previous is { } previous && (!value.Commands.Contains(previous) || value.Pending is not null)
             || value.Status == ScriptStatus.Completed && value.Pending is not null
@@ -268,5 +278,50 @@ public sealed class PlayerStepTask : IDisposable
     public void Pause() { if (!disposed && Status == ScriptStatus.Running) { Status = ScriptStatus.Paused; } }
     public void Resume() { if (!disposed && Status == ScriptStatus.Paused) { Status = ScriptStatus.Running; } }
     public void Cancel() { if (!disposed && Status is ScriptStatus.Running or ScriptStatus.Paused) { Stop(ScriptStatus.Cancelled, ""); } }
+
+    /// <summary>Discard only an uncommitted pure step after outgoing authority is revoked.
+    /// Accepted transitions, results and resource budgets remain owned by this seat.</summary>
+    public void SuspendForHandoff()
+    {
+        ObjectDisposedException.ThrowIf(disposed, this);
+        if (SuspendedForHandoff || Status is not (ScriptStatus.Running or ScriptStatus.Paused))
+        { throw new InvalidOperationException("Only a live player step can suspend for handoff"); }
+        try
+        {
+            _ = client.Identity;
+            throw new InvalidOperationException("Revoke the outgoing player binding before suspending its task");
+        }
+        catch (AccessException error) when (error.Failure == AccessFailure.Revoked) { }
+        machine?.Dispose();
+        machine = null;
+        reply = null;
+        contextSent = false;
+        SuspendedForHandoff = true;
+    }
+
+    /// <summary>Resume the same player under fresh exclusive authority. Earlier commands
+    /// are reconciled through that player's retained receipts, never submitted again.</summary>
+    public void RebindAfterHandoff(IPlayerClient incoming)
+    {
+        ObjectDisposedException.ThrowIf(disposed, this);
+        ArgumentNullException.ThrowIfNull(incoming);
+        if (!SuspendedForHandoff || Status is not (ScriptStatus.Running or ScriptStatus.Paused))
+        { throw new InvalidOperationException("Suspend the player step before rebinding"); }
+        var identity = incoming.Identity;
+        if (identity.Controller == scope.Controller || identity with { Controller = scope.Controller } != scope
+            || incoming.SubmissionCursor != 0)
+        { throw new ArgumentException("The returning binding must be fresh and retain the task's player and session scope", nameof(incoming)); }
+        foreach (var id in commands)
+        {
+            var result = incoming.Result(id) ?? throw new ArgumentException("player_step_command_missing");
+            if (id != pending && !result.Status.Terminal())
+            { throw new ArgumentException("player_step_command_unsettled"); }
+        }
+        inheritedCursor = Math.Max(inheritedCursor, cursor);
+        cursor = 0;
+        client = incoming;
+        scope = identity;
+        SuspendedForHandoff = false;
+    }
     public void Dispose() { if (!disposed) { Cancel(); machine?.Dispose(); disposed = true; } }
 }

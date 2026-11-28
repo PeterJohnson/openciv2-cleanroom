@@ -21,6 +21,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--content', type=Path, required=True)
     parser.add_argument('--output', type=Path, required=True)
+    parser.add_argument('--steps', action='store_true', help='Exercise explicit player steps instead of coroutine scripts')
     parser.add_argument('--adapter', nargs=argparse.REMAINDER, required=True)
     args = parser.parse_args()
     args.output.parent.mkdir(parents=True, exist_ok=True)
@@ -45,9 +46,26 @@ assert(turn.status=='Completed')
 game.log('returned:'..who)
 while true do game.wait() end
 """
+        if args.steps:
+            script_source = """return function(s)
+  local who=game.status().ruler
+  assert(who=='Script One' or who=='Script Two')
+  if s.phase=='start' then
+    return {next='returned',data={who=who},command='turn.end'}
+  end
+  assert(who==s.data.who)
+  if s.phase=='returned' then
+    assert(s.previous.status=='Completed')
+    local rates=who=='Script One' and 'tax=4 science=4' or 'tax=3 science=5'
+    return {next='applied',data=s.data,command='civilization.rates '..rates}
+  end
+  if s.phase=='applied' then assert(s.previous.status=='Completed') end
+  return {next='idle',data=s.data}
+end
+"""
         script = root / 'seat.lua'; script.write_text(script_source)
         observation = root / 'state.json'
-        command = [*args.adapter, '--script', str(script), '--game', 'new',
+        command = [*args.adapter, '--script', str(script), *(['--steps', '1'] if args.steps else []), '--game', 'new',
                    '--observe', str(observation), '--storage-directory', str(storage),
                    '--renderer-settings', str(root / 'renderer.json')]
         process = subprocess.Popen(command, stdout=log, stderr=subprocess.STDOUT)
@@ -117,7 +135,18 @@ while true do game.wait() end
                     else:
                         interaction = state['command']['Interaction']; spec = interaction['Spec']
                         choice = spec['DefaultChoice'] if spec['DefaultChoice'] is not None else spec['Choices'][0]
-                        click(str(choice), 'choices')
+                        previous = None; since = time.monotonic()
+                        def decision_ready(current):
+                            nonlocal previous, since
+                            if current.get('handoff') or ((current.get('command') or {}).get('Interaction') or {}).get('Id') != interaction['Id']:
+                                return True
+                            box = current.get('choices', {}).get(str(choice))
+                            if box != previous: previous = box; since = time.monotonic()
+                            return box and box['enabled'] and box['height'] > 0 and time.monotonic() - since >= .12
+                        current = wait(decision_ready)
+                        if current.get('handoff') or ((current.get('command') or {}).get('Interaction') or {}).get('Id') != interaction['Id']:
+                            continue
+                        driver.click(window, current['choices'][str(choice)])
                         wait(lambda s: ((s.get('command') or {}).get('Interaction') or {}).get('Id') != interaction['Id'])
                 raise RuntimeError('Custom hotseat startup exceeded its decision budget')
 
@@ -127,10 +156,14 @@ while true do game.wait() end
                 enter('load-path', str(path)); click('hotseat'); click('load')
 
             def task(status, ruler, contains=None):
+                returned = args.steps and contains is not None
+                if args.steps: contains = None
                 state = wait(lambda s: s.get('kind') == 'hotseat' and (s.get('play') or {}).get('Ruler') == ruler
                              and (s.get('automation') or {}).get('Status') == status
                              and (status != 'Ready' or s['automation']['CanStart'])
-                             and (contains is None or contains in s['automation']['Detail']))
+                             and (contains is None or contains in s['automation']['Detail'])
+                             and (not returned or (s['play']['Rates']['Tax'], s['play']['Rates']['Science'])
+                                  == ((4, 4) if ruler == 'Script One' else (3, 5))))
                 other = 'Script Two' if ruler == 'Script One' else 'Script One'
                 assert other not in state['automation']['Detail']
                 return state
@@ -153,7 +186,7 @@ while true do game.wait() end
             checks.append({'name': 'first-task-resumes-after-two-handoffs'})
             click('script.pause'); task('Paused', 'Script One'); click('end')
             playable('Script Two'); task('Running', 'Script Two', 'returned:Script Two')
-            checks.append({'name': 'second-task-resumes-with-own-output'})
+            checks.append({'name': 'second-step-applies-own-rates' if args.steps else 'second-task-resumes-with-own-output'})
             click('script.pause'); task('Paused', 'Script Two'); click('end')
             playable('Script One'); task('Paused', 'Script One', 'returned:Script One')
             checks.append({'name': 'explicit-pause-survives-handoff'})
@@ -172,11 +205,14 @@ while true do game.wait() end
             # Start another outgoing task, then replace the game while it is suspended.
             click('script.start'); playable('Script One'); task('Cancelled', 'Script One')
             children = Path(f'/proc/{process.pid}/task/{process.pid}/children')
-            workers = set(children.read_text().split()); assert workers, 'No isolated Lua worker survived its handoff'
+            workers = set(children.read_text().split())
+            if args.steps: assert not workers, 'Uncommitted step interpreter survived handoff'
+            else: assert workers, 'No isolated Lua worker survived its handoff'
             load(native, '', seed='invalid'); playable('Script Two'); restored = task('Ready', 'Script Two')
             wait(lambda s: all(not Path('/proc', pid).exists() for pid in workers))
             assert restored['automation']['Detail'] == 'seat.lua' and restored['automation']['CanStart']
             assert restored['controls']['save']['enabled']
+            time.sleep(.3)  # Observation publication precedes the compositor's final paint.
             subprocess.run(['import', '-window', str(window), str(args.output) + '.restored.png'], check=True, timeout=10)
             checks.append({'name': 'replacement-stops-old-workers-and-starts-no-tasks'})
             # A departing player cannot retain an unreachable live task or block saving.
@@ -186,18 +222,20 @@ while true do game.wait() end
             wait(lambda s: (s.get('automation') or {}).get('CanStart'))
             click('end'); playable('Script One'); task('Running', 'Script One', 'returned:Script One')
             click('script.pause'); task('Paused', 'Script One')
-            workers = set(children.read_text().split()); assert workers
+            workers = set(children.read_text().split())
+            if not args.steps: assert workers
             click('console'); enter('input', 'game.quit'); driver.key('Return')
             wait(lambda s: s.get('prompt') == 'Quit this game?'); click('1', 'choices')
             playable('Script Two'); task('Cancelled', 'Script Two')
             wait(lambda s: all(not Path('/proc', pid).exists() for pid in workers)
                  and (s.get('controls', {}).get('save') or {}).get('enabled'))
+            time.sleep(.3)
             subprocess.run(['import', '-window', str(window), str(args.output) + '.departed.png'], check=True, timeout=10)
             checks.append({'name': 'departed-seat-task-stops-and-releases-native-save'})
             build = json.loads(Path(str(observation) + '.identity.json').read_text()); compiled = validate(build, desktop_automation=True)
             driver.close_window(window); assert process.wait(timeout=10) == 0
             for path, digest in {**content, **artifacts, **reporting}.items(): assert identity.sha(Path(path)) == digest, path
-            args.output.write_text(json.dumps({'format': 'openciv2-hotseat-scripts-desktop/1', 'passed': True,
+            args.output.write_text(json.dumps({'format': 'openciv2-hotseat-scripts-desktop/1', 'passed': True, 'steps': args.steps,
                 'checks': checks, 'identity': build, 'compiledSources': compiled, 'contentInputs': content,
                 'authoredScript': script_source, 'invokedArtifacts': artifacts, 'reportingInputs': reporting}, indent=2) + '\n')
             print(f'{len(checks)} graphical hotseat script checks passed.')

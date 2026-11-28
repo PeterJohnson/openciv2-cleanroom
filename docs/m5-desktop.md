@@ -23,7 +23,7 @@ an isolated passing test do not close an integrated gate.
 | Reports and presentation | Complete advisors/history, diplomacy/chat, Civilopedia/technology links, council/throne and meaningful media; explicit preparation, read-only drawing and layout-independent outcomes | M4 ordinary-game presentations are a starting point; audit all P01–P10 contracts and integrate missing consumers |
 | Council/media | Accepted-state/same-line/seen-category/opinion/three-chapter semantics; supported authored media decoding, fallback, completion, skip/cancel and incoming events during playback | Presentation foundations exist; content/media adapters and integrated tests remain; stock audio availability is separate |
 | Hotseat | N04 roster/password/setup, one world, correct humans/participants/actor/resume transitions, per-seat views, save/resume and two concealed handoffs | Signed introduction state, retained password/view handoff, shared gameplay commands, Quit/Retire, local options/roster selection and actual Session round scheduling are implemented with an outgoing-seat authority barrier; desktop generated/classic scenario setup, protected handoffs, timers, HOT save/resume and settled native save/resume with captured resources are integrated; ordinary custom rules and their autosaves/native manual continuation are integrated; custom scenarios/tasks and original-game interchange remain |
-| Automation handoff | Conceal console/output/completion/observation caches; detach outgoing subscriptions and suspend/resume tasks under restored authority | Player task suspension/rebinding joins session revocation and current-target checks; desktop per-seat workers, output/control concealment, pause retention and replacement disposal are integrated; durable task continuation remains |
+| Automation handoff | Conceal console/output/completion/observation caches; detach outgoing subscriptions and suspend/resume tasks under restored authority | Player task suspension/rebinding joins session revocation and current-target checks; desktop per-seat coroutine/step tasks, output/control concealment, pause retention and replacement disposal are integrated; durable task continuation remains |
 | Durable task continuation | Versioned sidecars/checkpoints, script hashes, cursors, accepted-command reconciliation, typed scenario data and pending private choices; no persisted VM stacks | Declared scenario steps, typed values, grants and private decisions have complete native desktop checkpoints and explicit recovery; joint player/scenario engine images now have native desktop controls, archived-source save/load and private dialog restoration; ordinary-game full task owners now retain archived resources and scripts; event cursors beyond supported boundaries, player-step replay and hotseat remain |
 | Replay and editor authority | Replay task operations and choices without executing producer Lua; retain scenario authority across handoff and explicitly separate editor capabilities | Owned native engine replay now records scenario authority, operations and private decisions without producer Lua; desktop captured-resource replay is integrated; handoff and editor grants remain |
 | M5-R01 | Scenario package/editor rule selection, exact resources/fingerprints/grants, explicit enabling and safe missing/changed-resource rejection | Native package/owner binding, source/grant capture and failure isolation are integrated; editor selection and round trips remain |
@@ -2510,3 +2510,49 @@ match. The browser run on Chromium 157.0.8103.50 took
 expanded owner suite now has a 180-second browser deadline and records elapsed
 time. Individual Lua instruction, heap and command limits remain unchanged.
 Browser product delivery remains deferred.
+
+## Explicit player steps across hotseat handoffs
+
+`PlayerStepTask` now suspends after the Session outgoing-seat revocation barrier
+and rebinds only to a fresh exclusive lease for the same runtime, session,
+participant, observer and access scope. Accepted transitions and command IDs stay
+with their player. Rebinding reconciles retained receipts rather than replaying
+commands; queued handoff cancellation and completed commands retain their actual
+outcomes. Explicit pause and spent budgets survive. An unfinished pure interpreter
+is discarded, so its uncommitted phase reevaluates current authorized observations
+on return instead of retaining an old-seat observation cache.
+
+`OC2PST02` stores the inherited submission cursor alongside existing task metadata.
+A new submission belongs to the current lease; old accepted receipts remain bounded
+and ordered across repeated handoffs. Version 1 output remains unchanged for tasks
+without inherited submissions. Neither metadata profile replaces the complete
+hotseat engine/task file join: suspended tasks cannot capture through revoked
+leases, and native manual saves still exclude every live per-seat task.
+
+The desktop step launcher now uses the same per-seat concealment, explicit Start,
+pause/cancel, departure and replacement lifecycle as coroutine scripts. The shared
+Lua cases cover completed/cancelled receipts, private result filtering, fresh/wrong
+bindings, paused and cancelled tasks, uncommitted interpreter disposal, repeated
+handoff, metadata restore, stale cursors and changed-owner/deleted targets. The
+native graphical driver has a separate `--steps` profile; it requires no outgoing
+step interpreter process to survive handoff. These are cleanroom integration
+checks, not independent original-game observations or full hotseat persistence.
+
+Root, Automation and Desktop.Automation formatting/verification and Release builds
+pass. The native engine suite passes 2,407 tests with two existing skips. The
+isolated worker protocol/resource checks pass. Graph/coverage checks account for
+44 projects, 307 families and all 2,359 foundation groups; identity and coverage
+checker tests pass. Shared native/WebAssembly Lua executions pass all 67 groups,
+binding 1,270/1,272 compiled inputs, with identical case and production outcomes.
+The browser execution used Chromium 157.0.8103.50 for required shared maintenance;
+browser product delivery remains deferred.
+
+Both Linux graphical profiles pass nine checks and bind 994 compiled inputs
+(`m5-step-handoff-desktop.json` and `m5-step-handoff-coroutine.json`). The final
+step screenshots show Ready after replacement and Cancelled after departure,
+with native saving enabled. An initial coroutine attempt encountered an obsolete
+choice during a handoff; the driver now rechecks interaction identity before
+clicking, and its rerun passes. Screenshot captures wait for the compositor's
+final paint after observation publication. Logs and receipts use the
+`m5-step-handoff-` prefix under `build/test-results/`. This boundary implements
+in-process step handoff; full hotseat task files and the other M5 gates remain open.

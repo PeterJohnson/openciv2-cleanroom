@@ -42,7 +42,7 @@ All integers are little endian. The file contains these fields in order:
 5. u32 positive player state version.
 6. u8 next-profile flag: 1 for player, 0 for scenario. Other values reject.
 7. u8 player-task presence. If 1: i32 byte count plus a complete
-   [OC2PST01](player-step-checkpoint-format.md) player checkpoint. If 0, the task
+   [OC2PST01/02](player-step-checkpoint-format.md) player checkpoint. If 0, the task
    remains Ready and the engine must contain no ordinary automation authorization.
 8. SHA-256 of all preceding bytes.
 

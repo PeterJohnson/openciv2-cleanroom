@@ -8979,7 +8979,7 @@
       "status": "partial",
       "contract": "M5 per-seat automation and private view handoff; N04 authentication and revocation; accepted command receipts",
       "publicSurface": "IHotseatDesktopAutomation; DesktopHotseatScripts; HotseatDesktopGame automation binding and native capture gate; optional launcher hotseat script factory; HotseatGame.HasHumanParticipant",
-      "review": "Independent explicitly started player workers retain private output, pause and accepted commands across actual N04 handoffs. The outgoing adapter detaches after session revocation and returning tasks rebind only at authenticated input. Retained commands cannot retire while a suspended task consumes them. Replacement disposes every old worker; no script starts implicitly on loading. Native manual capture is blocked while any task is live; classic saves remain game-only and durable player tasks/replay remain open. Graphical tests exercise both seats, concealed controls and data, resume/pause/cancel, native-save gating and worker disposal on replacement. Retired/dead seats stop their tasks using retained roster/liveness, independently of the temporary active-human mask; actual departure tests cover both retirement policies and released native-save gating.",
+      "review": "Independent explicitly started coroutine/step players retain private state, pause and accepted commands across actual N04 handoffs. Explicit steps discard unfinished pure interpreters and reevaluate current authorized observations on return. The outgoing adapter detaches after session revocation and returning tasks rebind only at authenticated input. Retained commands cannot retire while a suspended task consumes them. Replacement disposes every old worker; no script starts implicitly on loading. Native manual capture is blocked while any task is live; classic saves remain game-only and durable player tasks/replay remain open. Graphical tests exercise both seats, concealed controls and data, resume/pause/cancel, native-save gating and worker disposal on replacement. Retired/dead seats stop their tasks using retained roster/liveness, independently of the temporary active-human mask; actual departure tests cover both retirement policies and released native-save gating.",
       "sources": [
         "src/OpenCiv2.App/HotseatDesktopGame.cs",
         "src/OpenCiv2.App/IDesktopAutomation.cs",
@@ -9004,7 +9004,7 @@
       "status": "partial",
       "contract": "M5 explicit player task data and accepted-command reconciliation; player-step-checkpoint-format.md",
       "publicSurface": "PlayerStepTask; PlayerStepCheckpointCodec; IPlayerClient.SubmissionCursor; PlayerSteps interpreter and isolated worker profile",
-      "review": "Fresh bounded player steps use shared observer-filtered read adapters, return validated data and at most one ordinary command, and publish the accepted correlation before any checkpoint boundary. Exact source/API/state/lease/cursor matching and retained-result reconciliation prevent command resubmission on metadata restore. Shared cases exercise effects, private pending and accepted replies, pause, cancellation, scope, stale targets, rejected admissions, malformed/corrupt images and instruction/host-call limits. Metadata alone does not restore an engine, lease, deadline or event subscription; desktop owner save integration and step-task hotseat rebinding remain open.",
+      "review": "Fresh bounded player steps use shared observer-filtered read adapters, return validated data and at most one ordinary command, and publish the accepted correlation before any checkpoint boundary. Exact source/API/state/lease/cursor matching and retained-result reconciliation prevent command resubmission on metadata restore. Shared cases exercise effects, private pending and accepted replies, pause, cancellation, scope, stale targets, rejected admissions, malformed/corrupt images and instruction/host-call limits. Metadata alone does not restore an engine, lease, deadline or event subscription; ordinary/native-scenario desktop owner integration is covered separately. Hotseat steps discard only uncommitted interpreters after revocation, retain pause/budgets and accepted receipts, and require a fresh matching seat lease. OC2PST02 preserves inherited submission cursors across rebind and further checkpoints; full hotseat task files remain open.",
       "sources": [
         "docs/content/player-step-checkpoint-format.md",
         "src/OpenCiv2.Automation/LuaMachine.cs",
@@ -9022,6 +9022,7 @@
       ],
       "tests": [
         "tests/OpenCiv2.AutomationCases/PlayerStepCases.cs",
+        "tests/OpenCiv2.AutomationCases/PlayerStepHandoffCases.cs",
         "tests/desktop_automation_worker.py",
         "tools/dotnet/run_automation.py"
       ],

@@ -436,7 +436,7 @@ Fresh bounded steps propose one command and preserve its retained result across
 metadata restore; script hashes, state/API versions and exclusive submission
 cursors prevent accidental restart of earlier work. Player observations use the
 existing scoped read adapters. This does not persist a Lua stack. Desktop owner
-save integration, step-task hotseat handoff and event subscription restoration
+save integration, durable hotseat task files and event subscription restoration
 remain M5 work. Browser resource isolation and
 Windows/macOS qualification of the desktop worker are deferred.
 
@@ -502,3 +502,11 @@ under the `variables` read grant, returning owned `{id,value}` rows. Declared
 integer/Boolean/text values change only through their explicitly granted set
 commands; [the variable contract](content/scenario-variables.md) defines persistence
 and pure rule access. The player profile does not expose this page or its writes.
+
+
+Explicit player steps also follow hotseat seat authority. Handoff discards an
+uncommitted pure interpreter and resumes the last committed phase under fresh,
+authenticated access; accepted commands are reconciled once. Pause and cumulative
+budgets survive. The optional desktop launcher selects this path with `--steps`.
+Classic/native game files still omit hotseat tasks, and full native saving remains
+unavailable while any seat has a live task. See the [step handoff contract](content/player-step-checkpoint-format.md#hotseat-rebinding-and-oc2pst02).

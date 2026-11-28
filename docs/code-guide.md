@@ -2799,7 +2799,8 @@ wraps the complete image and view inputs as OC2DSK02, approves saved authority,
 reconciles both returned client sets and installs the continuation atomically.
 The launcher selects player steps with `--script PATH --steps VERSION`; `--human`
 can resume an archived source. Ordinary games use OC2PLY01 with OC2DSP01 as
-described below; hotseat steps and player-step recording remain guarded.
+described below; hotseat step tasks use the per-seat suspension adapter, while
+durable hotseat task files and player-step recording remain guarded.
 
 `NativeSinglePlayerOwnerState` and `NativeSinglePlayerOwnerStateCodec` add the
 ordinary single-player engine component (`OC2ONE01`). Generated/loaded owners
@@ -2818,3 +2819,13 @@ OC2DSP01 before constructing classic file services or reading preferences. The
 optional host approves archived sources and restores `PlayerScenarioTasks` against
 the returned ordinary leases; Ready, pause, accepted replies and terminal state
 retain their exact meaning. Recording native ordinary checkpoints stays guarded.
+
+
+`PlayerStepTask.SuspendForHandoff/RebindAfterHandoff` join the existing Session
+revocation and private command-receipt boundary. An unfinished pure interpreter
+is discarded while committed phase/data and spent budgets survive; a returning
+fresh same-seat lease reconciles earlier receipts without resubmission. OC2PST02
+adds inherited submission cursors while retaining canonical version 1 images for
+non-rebound tasks. `DesktopHotseatScripts` selects either the coroutine or step
+runtime behind its existing per-seat concealment, pause, departure and replacement
+logic. Suspended step metadata still needs the complete hotseat native owner join.

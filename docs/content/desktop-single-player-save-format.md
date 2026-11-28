@@ -38,7 +38,7 @@ The optional automation launcher owns this independent component:
 3. i32 byte count and UTF-8 script source (at most 65,536 bytes).
 4. Positive u32 logical state version.
 5. Boolean task presence. If present, i32 byte count and
-   [OC2PST01](player-step-checkpoint-format.md), at most 32,768 bytes.
+   [OC2PST01/02](player-step-checkpoint-format.md), at most 32,768 bytes.
 6. SHA-256 of all preceding bytes.
 
 The component limit is 32,768 + 65,536 + 1,024 + 64 bytes. Invalid UTF-8 rejects.

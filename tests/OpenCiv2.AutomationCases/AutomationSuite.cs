@@ -11,6 +11,9 @@ namespace OpenCiv2.AutomationCases;
 public static partial class AutomationSuite
 {
     private static readonly (string Name, Action Run)[] cases = [
+        ("player-step-handoff-receipts", PlayerStepHandoffReceipts),
+        ("player-step-handoff-scope", PlayerStepHandoffScope),
+        ("player-step-handoff-targets", PlayerStepHandoffTargets),
         ("ordinary-player-image-flow", OrdinaryPlayerImageFlow),
         ("ordinary-player-image-lifecycle", OrdinaryPlayerImageLifecycle),
         ("ordinary-player-image-admission", OrdinaryPlayerImageAdmission),

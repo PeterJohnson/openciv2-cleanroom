@@ -9,16 +9,40 @@ using OpenCiv2.ViewModels;
 /// <summary>Private per-seat script lifetime on the desktop owner lane. Only the
 /// authenticated frontend can expose or operate its task; no incoming seat inherits
 /// a VM, command subscription or output from the outgoing player.</summary>
-internal sealed class DesktopHotseatScripts(HotseatGame game, SessionPanel panel, string source, string name)
+internal sealed class DesktopHotseatScripts(HotseatGame game, SessionPanel panel, string source, string name, uint? stateVersion = null)
     : IHotseatDesktopAutomation
 {
     private sealed class Seat
     {
-        public ScriptTask? Task;
+        public SeatTask? Task;
         public ClientIdentity? Binding;
         public CommandId? Followed;
         public string Status = "Ready";
         public string? Detail;
+    }
+    private sealed class SeatTask : IDisposable
+    {
+        private readonly ScriptTask? coroutine;
+        private readonly PlayerStepTask? step;
+        public SeatTask(IPlayerClient client, string source, uint? version)
+        {
+            if (version is { } schema)
+            { step = new(client, source, schema, new(Ticks: 10000), (text, limits) => new IsolatedLuaMachine(text, limits, ScriptProfile.PlayerSteps)); }
+            else
+            { coroutine = new(client, source, new(Ticks: 10000), (text, limits) => new IsolatedLuaMachine(text, limits)); }
+        }
+        public ScriptStatus Status => coroutine?.Status ?? step!.Status;
+        public string Error => coroutine?.Error ?? step!.Error;
+        public string Output => coroutine?.Output ?? "";
+        public bool SuspendedForHandoff => coroutine?.SuspendedForHandoff ?? step!.SuspendedForHandoff;
+        public OwnedList<CommandId> SubmittedCommands => coroutine?.SubmittedCommands ?? step!.SubmittedCommands;
+        public void Tick() { if (step is not null) { step.Tick(); } else { coroutine!.Tick(); } }
+        public void Pause() { if (step is not null) { step.Pause(); } else { coroutine!.Pause(); } }
+        public void Resume() { if (step is not null) { step.Resume(); } else { coroutine!.Resume(); } }
+        public void Cancel() { if (step is not null) { step.Cancel(); } else { coroutine!.Cancel(); } }
+        public void SuspendForHandoff() { if (step is not null) { step.SuspendForHandoff(); } else { coroutine!.SuspendForHandoff(); } }
+        public void RebindAfterHandoff(IPlayerClient client) { if (step is not null) { step.RebindAfterHandoff(client); } else { coroutine!.RebindAfterHandoff(client); } }
+        public void Dispose() { step?.Dispose(); coroutine?.Dispose(); }
     }
     private readonly Dictionary<ParticipantId, Seat> seats = [];
     private readonly HashSet<CommandId> retiring = [];
@@ -85,7 +109,7 @@ internal sealed class DesktopHotseatScripts(HotseatGame game, SessionPanel panel
         seat.Binding = client.Identity;
         try
         {
-            seat.Task = new(client, source, new(Ticks: 10000), (script, limits) => new IsolatedLuaMachine(script, limits));
+            seat.Task = new(client, source, stateVersion);
             seat.Status = "Running";
             seat.Detail = name;
         }

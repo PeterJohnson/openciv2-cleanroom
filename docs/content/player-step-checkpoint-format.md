@@ -6,7 +6,8 @@ state, command correlations and budgets. These metadata bytes do not restore the
 world, private interaction, accepted reply, deadline, controller lease or event
 subscription. Complete native scenario desktop images compose these bytes through
 the [desktop task owner](desktop-scenario-checkpoint-format.md#joint-player-and-scenario-tasks-oc2dsk02).
-Ordinary-game full task persistence and hotseat step-task rebinding remain open.
+Ordinary desktop images compose it through OC2DSP01. Hotseat step-task rebinding
+is supported in process; complete hotseat task files remain separate work.
 Existing coroutine player tasks retain their separate in-process behavior.
 
 The trusted host selects `ScriptProfile.PlayerSteps` and a nonzero unsigned
@@ -81,3 +82,40 @@ rejected. Missing/retired command records and revoked/replaced leases reject.
 These checks reconcile live retained state. An eventual desktop owner format must
 also preserve the exclusive cursor, command/interaction state and event cursors;
 this task codec alone is not that owner format.
+
+
+## Hotseat rebinding and OC2PST02
+
+The host suspends a live step task only after the outgoing lease has been revoked.
+Suspended ticks neither poll results nor run Lua. If a pure step was still being
+evaluated, its interpreter and uncommitted observation/reply scratch are discarded;
+its last committed phase/data, admitted commands and spent resource budgets remain.
+On return that phase starts a fresh interpreter and reads current authorized state.
+No command is issued until a complete validated transition is accepted atomically.
+Explicit pause remains in effect across suspension and rebinding.
+
+Rebinding requires a fresh exclusive automation lease (submission cursor zero)
+for the exact original runtime/session/participant/observer/access scope, with a
+new controller identity. Retained command results are reconciled before replacing
+the task's binding. Wrong seats, changed observers, replaced sessions, used leases
+and missing receipts reject without resuming. Cancelled/completed tasks cannot be
+revived. Targets carried in explicit state still undergo normal live validation.
+
+The task retains the greatest submission cursor from its earlier bindings as
+`InheritedSubmissionCursor`. Current submissions must exceed that inherited bound;
+the inherited bound must identify one of the retained accepted commands (rejected
+submission stops a task before it could rebind).
+All retained command IDs must be positive, ordered and at most the greater of the
+current and inherited cursors. The current lease cursor must still match exactly
+on capture and restore, including rejected submissions. Repeated handoff before
+any new submission preserves the inherited bound.
+
+A nonzero inherited cursor uses `OC2PST02`: eight magic bytes, canonical UTF-8 JSON
+with `Task` (the exact OC2PST01 JSON object) followed by the unsigned u64
+`InheritedSubmissionCursor`, then SHA-256 of the prefix/body. The existing 32 KiB
+limit and canonical-field checks apply. Zero inherited cursor continues to encode
+as version 1; version 2 with zero rejects as noncanonical. This preserves existing
+version 1 files while binding receipts from earlier controllers to the returning
+player. Suspended tasks cannot capture through their revoked lease. This is not
+a complete multi-seat engine checkpoint; native hotseat task persistence still
+requires a host profile for every active and suspended task.
