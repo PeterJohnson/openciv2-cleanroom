@@ -12,23 +12,23 @@ product. Existing M2/M3/M4 platform deferrals remain explicit.
 The following gates retain the original plan's scope. Existing foundations or
 an isolated passing test do not close an integrated gate.
 
-| Gate | Required desktop result | Initial state / next evidence |
+| Gate | Required desktop result | Current evidence / remaining work |
 | --- | --- | --- |
-| Scenario authority | Separately enabled host-issued scenario client, owned near-global observations, explicit mechanic operations, identity and grants; player scripts cannot acquire these capabilities | Host-issued client and shared Lua tasks now join the native owner with bounded hidden reads, S02 treasury effects and private prompts; explicit package activation is implemented; event/task composition and durable authority remain |
-| Event composition | Classic and native event definitions feed the same S02 model; reactive and random-turn callers retain action order, wildcard state, reentry and late one-shot publication | Native owner setup and quiescent save/resume now bind definitions, runtime state and exact media sources; platform playback and full reactive caller qualification remain |
-| Private choices and effects | A real authored scenario observes hidden state, performs effects and suspends for a private branch; remaining effects resume once | Actual Lua branches now exercise granted effects, private choices, accepted replies, timeouts and failure prefixes; persistent branches, event stages and nesting/cursors remain |
-| Scenario setup/content | Complete S01 setup, authored resources and final-alternative briefing association, safe candidate failure and ordinary saved event-state restoration | Classic and hybrid native desktop launch, briefing and quiescent continuation are integrated. Standalone catalogs, full media and durable pending tasks remain |
+| Scenario authority | Separately enabled host-issued scenario client, owned near-global observations, explicit mechanic operations, identity and grants; player scripts cannot acquire these capabilities | Host-issued client and shared Lua tasks now join the native owner with bounded hidden reads, S02 treasury effects and private prompts; explicit package activation, durable native authority and producer-free replay are implemented; additional mechanics, event hooks and hotseat remain |
+| Event composition | Classic and native event definitions feed the same S02 model; reactive and random-turn callers retain action order, wildcard state, reentry and late one-shot publication | Native setup, quiescent saves and turn-entry text checkpoints bind definitions, runtime state and exact media sources; full nested mechanic checkpoints, platform playback and reactive caller qualification remain |
+| Private choices and effects | A real authored scenario observes hidden state, performs effects and suspends for a private branch; remaining effects resume once | Actual Lua branches now exercise granted effects, private choices, accepted replies, timeouts and failure prefixes; native step branches and declared values now survive desktop save/resume/replay; event stages, nesting/cursors and hotseat remain |
+| Scenario setup/content | Complete S01 setup, authored resources and final-alternative briefing association, safe candidate failure and ordinary saved event-state restoration | Classic and hybrid native desktop launch, briefing and quiescent continuation are integrated. Declared step-task and turn-entry text continuation is integrated. Standalone catalogs and full media remain |
 | Standalone native content | Redistributable rules/names and every required runtime text family, provenance, semantic message/input/default registry, five-component locale selection, dynamic advice, credits and briefings | Format contracts and per-file inventory exist; full catalogs, executable consumers and original-file-free startup remain |
 | Editors/interchange | World/scenario/rules/asset operations, apply/cancel and classic exports; exported maps/scenarios/assets load in the original game | Audit S03/S04 operation foundations and join editors; obtain independent original-game interchange evidence, not cleanroom self-round-trips |
 | Reports and presentation | Complete advisors/history, diplomacy/chat, Civilopedia/technology links, council/throne and meaningful media; explicit preparation, read-only drawing and layout-independent outcomes | M4 ordinary-game presentations are a starting point; audit all P01–P10 contracts and integrate missing consumers |
 | Council/media | Accepted-state/same-line/seen-category/opinion/three-chapter semantics; supported authored media decoding, fallback, completion, skip/cancel and incoming events during playback | Presentation foundations exist; content/media adapters and integrated tests remain; stock audio availability is separate |
 | Hotseat | N04 roster/password/setup, one world, correct humans/participants/actor/resume transitions, per-seat views, save/resume and two concealed handoffs | No complete desktop hotseat owner; reject outgoing queued input/replies before revealing incoming information |
 | Automation handoff | Conceal console/output/completion/observation caches; detach outgoing subscriptions and suspend/resume tasks under restored authority | Player runtime exists; integrate seat revocation and current-target checks |
-| Durable task continuation | Versioned sidecars/checkpoints, script hashes, cursors, accepted-command reconciliation, typed scenario data and pending private choices; no persisted VM stacks | Ordinary rule capsules/replay exist; durable player/scenario task state and explicit incomplete-scenario recovery remain |
+| Durable task continuation | Versioned sidecars/checkpoints, script hashes, cursors, accepted-command reconciliation, typed scenario data and pending private choices; no persisted VM stacks | Declared scenario steps, typed values, grants and private decisions have complete native desktop checkpoints and explicit recovery; durable player tasks, event cursors and hotseat remain |
 | Replay and editor authority | Replay task operations and choices without executing producer Lua; retain scenario authority across handoff and explicitly separate editor capabilities | Owned native engine replay now records scenario authority, operations and private decisions without producer Lua; desktop captured-resource replay is integrated; handoff and editor grants remain |
-| M5-R01 | Scenario package/editor rule selection, exact resources/fingerprints/grants, explicit enabling and safe missing/changed-resource rejection | Carry M4a bindings plus the whole-calculation extension into actual scenario packages/owners |
-| M5-R02 | Scenario facts/restrictions at existing terrain/building sites, actual editor/player/direct/queued/AI callers and safe explanations | Preserve classic scenario gates; integrate declared persistent inputs and changed-owner/deleted-target tests |
-| M5-R03 | Scenario changes to technology/persistent inputs reach city/unit operands and calculations with correct arithmetic/failure prefixes and save/replay | Ordinary calculation baseline is committed; scenario input binding and owning operations remain |
+| M5-R01 | Scenario package/editor rule selection, exact resources/fingerprints/grants, explicit enabling and safe missing/changed-resource rejection | Native package/owner binding, source/grant capture and failure isolation are integrated; editor selection and round trips remain |
+| M5-R02 | Scenario facts/restrictions at existing terrain/building sites, actual editor/player/direct/queued/AI callers and safe explanations | Declared values bind through existing terrain/building checks and survive desktop saves/replay; expanded editor/queued/AI and changed-owner/deleted-target qualification remains |
+| M5-R03 | Scenario changes to technology/persistent inputs reach city/unit operands and calculations with correct arithmetic/failure prefixes and save/replay | Declared scenario writes feed existing modifier sites and native checkpoint/replay; full technology acquisition and city/unit integration coverage remains |
 | M5-R04 | Exact effect stages, V03 grant/Library/government order, private branching, persistent variables, pending operations, replay-once and hotseat privacy | Define extension ordering before exposing effects; integrate actual scenario task and decision continuations |
 | Integrated exit review | G13–G15/G19–G22, custom content, stale targets, timeout/reply, discarded drafts and retained accepted effects; native menus, console/scripted hotseat, interrupted resume and qualitative play review | All final integrated evidence remains open; retain browser deferral explicitly |
 
@@ -1060,3 +1060,35 @@ data tests pass, including the new format and unchanged classic provenance.
 These cases exercise the production desktop task codec and owner restoration;
 this boundary does not add a new graphical acceptance run or original-game
 comparison. Editor, nested-event and hotseat gates remain open.
+
+
+## Desktop acceptance of declared scenario values
+
+`run_native_scenario_desktop.py --scenario-scripts --scenario-values --record-replay`
+now authors a custom behavior package with fortress/Bank conditions and a naval
+modifier driven by two declared values. Actual isolated Lua tasks change them
+before and after a private choice. The driver inspects the documented native
+world component in saved files, rather than reading the engine's mutable state.
+Pending and accepted choice saves retain identical revision-1 state. Resuming the
+accepted branch changes the phase once, producing revision 2. A subsequent saved
+turn-entry event retains that same completed variable image.
+
+The complete Linux desktop run passes 33 checks, including source-hidden replay
+of 11 accepted owners (one ordinary and ten native), fresh-process pending-choice
+resume and replay, frontend hidden-value exclusion, and eight malformed replay
+variants per replay. Both replay outputs are OC2WLD02 and retain the completed
+variable component. The standalone mixed-owner sequence suite also passes all
+24 segment/sequence checks. Retained restored-choice and turn-event screenshots were
+visually checked. Reports and checkpoint artifacts use
+`build/test-results/m5-scenario-values-desktop`.
+
+This qualifies native package/task/checkpoint/replay integration of declared
+values. Existing foundation cases exercise their terrain/building/naval mechanic
+consumers; this GUI flow does not independently exercise every corresponding
+editor, AI or queued command. Those broader M5 gates, original-game interchange
+and hotseat remain open. No browser product behavior or C# implementation changed
+in this acceptance boundary.
+
+The refreshed shared Lua receipts also pass all 50 native/browser cases with
+identical production outcomes; the isolated worker resource and framing checks
+pass. Browser runs remain interpreter maintenance evidence only.

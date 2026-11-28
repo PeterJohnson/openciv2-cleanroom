@@ -917,3 +917,11 @@ The same accepted sequence may include ordinary and native owners. See the
 [format contract](replay-format.md#desktop-native-scenario-replay-oc2dnr01).
 Use `run_native_scenario_desktop.py --scenario-scripts --record-replay` with the
 optional host to exercise recording, source removal and fresh-process resume.
+
+
+Add `--scenario-values` to the native scenario driver's `--scenario-scripts
+--record-replay` invocation to test declared state in a custom behavior package.
+It retains pending/accepted/completed `.oc2save` artifacts beside the report and
+checks variable revisions through desktop restore, turn-entry event suspension,
+fresh-process resume and source-hidden OC2WLD02 replay. This is an authored
+integration fixture using installed classic data, not standalone native content.

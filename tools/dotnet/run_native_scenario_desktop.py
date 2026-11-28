@@ -21,6 +21,60 @@ from run_application import validate
 import write_identity as identity
 
 
+
+def scenario_values(image):
+    """Inspect the documented owned variable component, never an in-memory engine view."""
+    def checked(value, magic):
+        assert value.startswith(magic) and len(value) >= 40
+        assert hashlib.sha256(value[:-32]).digest() == value[-32:]
+        return value
+
+    def block(value, offset):
+        length, = struct.unpack_from('<i', value, offset)
+        assert 0 < length <= len(value) - offset - 4 - 32
+        return value[offset + 4:offset + 4 + length], offset + 4 + length
+
+    if image.startswith(b'OC2DSK01'):
+        checked(image, b'OC2DSK01'); image, _ = block(image, 8)
+        checked(image, b'OC2TASK1'); image, _ = block(image, 8)
+        checked(image, (b'OC2OWN01', b'OC2OWN02')); image, _ = block(image, 8)
+    checked(image, b'OC2WLD02')
+    offset = 8
+    for _ in range(7): component, offset = block(image, offset)
+    assert offset == len(image) - 32
+    checked(component, b'OC2VAR01')
+    version, count = struct.unpack_from('<Ii', component, 8)
+    assert version == 3 and count == 2
+    offset = 16
+
+    def number(fmt):
+        nonlocal offset
+        value, = struct.unpack_from(fmt, component, offset); offset += struct.calcsize(fmt)
+        return value
+
+    def text():
+        nonlocal offset
+        length = number('<i'); assert 0 <= length <= 256 and offset + length * 2 <= len(component) - 32
+        value = component[offset:offset + length * 2].decode('utf-16-le', errors='surrogatepass')
+        offset += length * 2
+        return value
+
+    def scalar():
+        tag = number('<B')
+        if tag == 0: return number('<i')
+        if tag == 1:
+            value = number('<B'); assert value in (0, 1)
+            return bool(value)
+        assert tag == 2
+        return text()
+
+    declarations = [(text(), scalar()) for _ in range(count)]
+    revision = number('<Q'); values = {name: scalar() for name, _ in declarations}
+    assert declarations == [('campaign.open', False), ('campaign.phase', 0)]
+    assert offset == len(component) - 32
+    return {'version': version, 'revision': revision, 'values': values, 'sha256': hashlib.sha256(component).hexdigest()}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--content', type=Path, required=True)
@@ -28,10 +82,12 @@ def main():
     parser.add_argument('--probe', type=Path, required=True)
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--scenario-scripts', action='store_true', help='Use the Lua desktop host and exercise explicit declared-script activation')
+    parser.add_argument('--scenario-values', action='store_true', help='Exercise declared values across private choices, desktop checkpoints and replay')
     parser.add_argument('--record-replay', action='store_true', help='Record accepted owners and replay from captured resources after hiding their source directories')
     parser.add_argument('--adapter', nargs=argparse.REMAINDER, required=True)
     args = parser.parse_args()
     if args.record_replay and not args.scenario_scripts: parser.error('--record-replay requires --scenario-scripts')
+    if args.scenario_values and not args.record_replay: parser.error('--scenario-values requires --record-replay and --scenario-scripts')
     args.output.parent.mkdir(parents=True, exist_ok=True)
     leaves = {'rules.txt', 'labels.txt', 'city.txt', 'citypref.txt', 'game.txt'}
     content = {str(p.resolve()): identity.sha(p) for p in args.content.iterdir() if p.is_file() and p.name.lower() in leaves}
@@ -117,6 +173,10 @@ def main():
                     subprocess.run(replay_command,check=True,stdout=log,stderr=subprocess.STDOUT,timeout=90)
                     world=result.read_bytes(); assert world.startswith((b'OC2WLD01', b'OC2WLD02'))
                     assert not any(original.exists() for original,_ in hidden), 'Replay recreated a source directory'
+                    if args.scenario_values:
+                        values=scenario_values(world)
+                        assert values['revision']==2 and values['values']=={'campaign.open':True,'campaign.phase':2}
+                        checks.append({'name':'declared-values-source-hidden-replay','values':values})
                     trace=path.read_bytes(); segments=[]
                     if trace.startswith(b'OC2MULT1'):
                         count=struct.unpack_from('<i',trace,8)[0]; offset=12
@@ -324,6 +384,24 @@ def main():
             checks.append({'name':'native-human-ai-round-and-autosave','state':continued})
             if args.scenario_scripts:
                 (root / 'removed-parent').rename(parent); (root / 'removed-leaf').rename(leaf)
+                if args.scenario_values:
+                    baseline=identity.ROOT/'data/gameplay/classic-mge-5.4.0f'
+                    gameplay=json.loads((baseline/'gameplay.json').read_bytes())
+                    for path in [baseline/'gameplay.json', baseline/'behaviors.json', *[baseline/source['path'] for source in gameplay['components'].values()]]:
+                        inputs[str(path)]=identity.sha(path)
+                    for source in gameplay['components'].values():
+                        put_source(parent,source['path'],(baseline/source['path']).read_bytes())
+                    behavior=json.loads((baseline/'behaviors.json').read_bytes())
+                    behavior.update(format='openciv2-rule-behaviors/2',scenario={'version':3,'variables':[
+                        {'id':'campaign.open','initial':False},{'id':'campaign.phase','initial':0}]})
+                    gate={'scenarioEquals':{'id':'campaign.open','value':True}}
+                    behavior['requirements']['terrain.fortress.technology']={'all':[behavior['requirements']['terrain.fortress.technology'],gate]}
+                    bank=next(row for row in behavior['buildings'] if row['building']=='building.bank')
+                    bank['dependencies']={'all':[bank['dependencies'],gate]}
+                    behavior['modifiers']['unit.naval.nuclear-movement']={'when':{'scenarioAtLeast':{'id':'campaign.phase','value':2}},'then':2,'otherwise':0}
+                    gameplay.update(format='openciv2-gameplay/2',id='fixture.scenario-values',mode='custom',hooks=[],
+                                    behaviors=put_source(parent,'behaviors.json',behavior))
+                    base['gameplay']=put_source(parent,'gameplay.json',gameplay)
                 script = b"""
 local r=scenario.identity().recipients[1]
 local function money(amount)
@@ -337,12 +415,21 @@ local choice=ui.choose(r.participant,{prompt='Private package branch',options={{
 if choice.choice=='go' then money(13) end
 scenario.log('HIDDEN SCENARIO OUTPUT MUST NOT REACH THE PLAYER')
 """
+                if args.scenario_values:
+                    script=script.replace(b'money(7)', b"""local page=scenario.variables_page(); assert(page.items[1].value==false and page.items[2].value==0)
+local c=scenario.command('scenario.set-boolean name=campaign.open value=true')
+while c.status=='Pending' do scenario.wait(); c=scenario.result(c.id) end
+assert(c.status=='Completed' and c.result.changed and page.items[1].value==false)
+money(7)""")
                 source_desc = put_source(parent, 'task.lua', script)
                 catalog = {'format':'openciv2-scenario-scripts/1','tasks':[
                     {'id':'task.branch','api':1,'source':source_desc,'read':['units'],
                      'operations':['scenario.change-money','scenario.dialog'],'recipients':list(range(1,8))},
                     {'id':'task.background','api':1,'source':put_source(parent,'background.lua',b"scenario.wait(); scenario.log('PRIVATE BACKGROUND')"),
                      'read':[],'operations':[],'recipients':[]}]}
+                if args.scenario_values:
+                    catalog['tasks'][0]['read'].append('variables')
+                    catalog['tasks'][0]['operations'] += ['scenario.set-boolean','scenario.set-integer']
                 base['scenarios'][0]['scripts'] = put_source(parent, 'scripts.json', catalog)
                 put_source(parent, 'content.json', base); overlay['base']['sha256'] = identity.sha(parent_manifest)
                 put_source(leaf, 'content.json', overlay)
@@ -383,6 +470,7 @@ scenario.log('HIDDEN SCENARIO OUTPUT MUST NOT REACH THE PLAYER')
                 prompt=wait(lambda s: ((s.get('command') or {}).get('Interaction') or {}).get('Spec',{}).get('Prompt')=='Private package branch'
                             and bool(s.get('choices')))
                 assert not prompt['controls']['save']['enabled'] and not prompt['controls']['script.start']['enabled']
+                if args.scenario_values: assert 'campaign.open' not in json.dumps(prompt) and 'campaign.phase' not in json.dumps(prompt)
                 gold=prompt['play']['Gold']; interaction=prompt['command']['Interaction']['Id']
                 subprocess.run(['import','-window',str(window),str(args.output)+'.script-choice.png'],check=True,timeout=10)
                 parent.rename(root/'script-sources-removed'); leaf.rename(root/'script-leaf-removed')
@@ -428,6 +516,19 @@ return function(s)
   end
 end
 """
+                if args.scenario_values:
+                    step_script=step_script.replace(b"if s.phase=='start' then", b"""if s.phase=='start' then
+    local page=scenario.variables_page(); assert(page.items[1].value==false and page.items[2].value==0)
+    return {next='money',data={},command='scenario.set-boolean name=campaign.open value=true'}
+  elseif s.phase=='money' then
+    assert(s.previous.status=='Completed' and scenario.variables_page().items[1].value==true)""")
+                    step_script=step_script.replace(b"next='done'", b"next='phase'")
+                    step_script=step_script.replace(b"  else\n    assert(s.previous.status=='Completed')", b"""  elseif s.phase=='phase' then
+    assert(s.previous.status=='Completed' and scenario.variables_page().items[2].value==0)
+    return {next='done',data={},command='scenario.set-integer name=campaign.phase value=2'}
+  else
+    assert(scenario.variables_page().items[1].value==true and scenario.variables_page().items[2].value==2)
+    assert(s.previous.status=='Completed')""")
                 catalog['tasks'][0]['source']=put_source(parent,'task.lua',step_script)
                 catalog['tasks'][1]['source']=put_source(parent,'background.lua',b'return function(s) return {done=true,data={}} end')
                 for task in catalog['tasks']: task.update(execution='steps',stateVersion=1)
@@ -448,6 +549,11 @@ end
                 checkpoint=save('Scenario.oc2save'); assert checkpoint.startswith(b'OC2DSK01')
                 saved=root/'task-pending.oc2save'; saved.write_bytes(checkpoint)
                 gold=pending['play']['Gold']; prompt_id=pending['command']['Interaction']['Id']
+                if args.scenario_values:
+                    pending_values=scenario_values(checkpoint)
+                    assert pending_values['revision']==1 and pending_values['values']=={'campaign.open':True,'campaign.phase':0}
+                    Path(str(args.output)+'.pending.oc2save').write_bytes(checkpoint)
+                    checks.append({'name':'declared-values-pending-checkpoint','values':pending_values})
                 checks.append({'name':'desktop-step-save-pending-choice','state':read()})
 
                 corrupt=root/'task-corrupt.oc2save'; damaged=bytearray(checkpoint); damaged[-1]^=1; corrupt.write_bytes(damaged)
@@ -472,6 +578,10 @@ end
                 driver.click(window,resumed['choices']['0'])
                 wait(lambda s:not (s.get('command') or {}).get('Interaction') and (s.get('automation') or {}).get('Paused'))
                 accepted=save('Loaded.oc2save'); accepted_path=root/'task-accepted.oc2save'; accepted_path.write_bytes(accepted)
+                if args.scenario_values:
+                    assert scenario_values(accepted)==pending_values
+                    Path(str(args.output)+'.accepted.oc2save').write_bytes(accepted)
+                    checks.append({'name':'declared-values-accepted-checkpoint','values':scenario_values(accepted)})
                 click('new-game'); load(accepted_path); question('resume-scenario-scripts'); click('accept')
                 accepted_state=wait(lambda s:s.get('ready') and (s.get('automation') or {}).get('Paused') and s['controls']['save']['enabled'])
                 assert accepted_state['play']['Gold']==gold and not (accepted_state.get('command') or {}).get('Interaction')
@@ -479,6 +589,11 @@ end
                 assert finished['play']['Gold']==gold+13 and finished['controls']['save']['enabled']
                 checks.append({'name':'desktop-step-accepted-branch-runs-once','state':finished})
                 done=save('Loaded.oc2save'); done_path=root/'task-complete.oc2save'; done_path.write_bytes(done)
+                if args.scenario_values:
+                    values=scenario_values(done)
+                    assert values['revision']==2 and values['values']=={'campaign.open':True,'campaign.phase':2}
+                    Path(str(args.output)+'.complete.oc2save').write_bytes(done)
+                    checks.append({'name':'declared-values-completed-checkpoint','values':values})
                 click('new-game'); load(done_path); question('resume-scenario-scripts'); click('accept')
                 complete=wait(lambda s:s.get('ready') and (s.get('automation') or {}).get('Status')=='Completed')
                 assert complete['play']['Gold']==gold+13 and complete['controls']['save']['enabled']
@@ -496,6 +611,9 @@ end
                 assert event['controls']['save']['enabled']
                 event_id=interaction['Id']; event_gold=event['play']['Gold']
                 event_image=save('Loaded.oc2save'); event_path=root/'turn-event.oc2save'; event_path.write_bytes(event_image)
+                if args.scenario_values:
+                    assert scenario_values(event_image)==values
+                    checks.append({'name':'declared-values-turn-event-checkpoint','values':scenario_values(event_image)})
                 checks.append({'name':'desktop-turn-event-save-pending','state':event})
                 event_ready=wait(lambda s:((s.get('command') or {}).get('Interaction') or {}).get('Id')==event_id
                                  and (s.get('choices',{}).get('0') or {}).get('enabled'))

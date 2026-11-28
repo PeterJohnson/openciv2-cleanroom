@@ -2417,3 +2417,13 @@ The shared Lua `scenario-variables`, `scenario-variable-steps` and
 committed writes and OC2DSK step restoration before/after an accepted choice.
 These are authored regressions for the declared-value boundary, not original-game
 interchange, editor or hotseat qualification.
+
+
+`run_native_scenario_desktop.py --scenario-scripts --scenario-values --record-replay`
+adds real desktop activation and state changes around a private choice. Its
+independent native-component reader compares declared values and revisions in
+pending, accepted, completed and turn-event saves and in both source-hidden
+replay outputs. Lua assertions verify restored pages, while the frontend
+observation must not expose variable names/values. Retained checkpoint files
+support subsequent independent inspection. The original empty-schema fixture
+remains available by omitting `--scenario-values`.
