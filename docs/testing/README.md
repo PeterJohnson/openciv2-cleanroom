@@ -2587,7 +2587,7 @@ interface. Browser product execution remains deferred.
 
 ### Turn timer execution
 
-The seven `N03.turn-timer-*` and `N04.owner-timer-*` shared groups cover countdown
+The `N03.turn-timer-*` and `N04.owner-timer-*` shared groups cover countdown
 arithmetic, ordered window closure, start/stop/resume, scheduling failure, queued
 callbacks, actual hotseat advancement and an accepted reply surviving expiry.
 Use the native probe after the Desktop.Automation build for the real scheduler:
@@ -2724,3 +2724,29 @@ the restored historical prompt cannot accept another reply, and forged recipient
 metadata rejects even with a recomputed envelope checksum.
 These are engine-file tests; desktop save transactions, resources/timers, tasks
 and suspended-operation profiles remain separate qualification gates.
+
+`TurnTimerStateCases` compares native paused/restored countdowns with uninterrupted
+timers across fractional rounding, clock wrap, blink phases and subsequent
+callbacks. It covers expired logical registrations, stopped/failed scheduling,
+invalid callback/delay combinations and restoration into an active registration.
+
+The optional `--hotseat-owner-checks` MapProbe route uses the real generated
+two-seat engine from `DesktopHotseatOwnerFixture`, restored through OC2HOT01,
+and actual Avalonia controls and native timers:
+
+```sh
+python3 tools/dotnet/run_xwayland_virtual.py \
+  --compositor-log build/test-results/hotseat-owner-compositor.log \
+  dotnet tests/OpenCiv2.MapProbe/bin/Release/net11.0/OpenCiv2.MapProbe.dll \
+  build/desktop/content/assets build/desktop/content/fonts \
+  build/test-results/hotseat-owner --hotseat-owner-checks
+```
+
+It checks concealment, wrong/stale authentication, exclusion of authentication
+wait time, restored private inputs/client identity, real countdown expiry and
+the next actual N04 handoff. Native world/process/RNG/input state agrees with the
+source advanced through expiry; cancellation leaves that source live. Screenshots
+cover the private gate, restored player and next seat. The receipt includes the
+foundation fixture assembly's compiled identity. No product file-picker/save
+transaction, resource archive, task continuation or original-game interchange is
+claimed by this owner integration.

@@ -19,14 +19,19 @@ public sealed class HotseatDesktopGame : IDesktopGame
     private readonly TurnTimer timer;
     private SinglePlayerView? view;
     private MapPoint concealedCursor;
+    private SinglePlayerDesktopState? restoredView;
+    private TurnTimerState? restoredTimer;
+    private ulong timerDeadline;
+    private bool restoring;
     private bool concealed = true, stopped, disposed, suspendedTimer, installed;
     internal HotseatGame Game { get; }
     internal string Failure { get; private set; } = "";
     public IPlayerClient? Player => stopped ? null : Game.Player;
-    public bool Ready => installed || !stopped && Game.Ready;
+    public bool Ready => installed || !stopped && !restoring && Game.Ready;
     public bool Busy => !stopped && Game.Busy;
     public bool Stopped => stopped;
     public bool CanSave => !stopped && !concealed && Game.CanSave;
+    public bool CanCaptureNative => !stopped && !concealed && !suspendedTimer && Game.CanCaptureNativeOwner;
     public GameRuleIdentity RuleIdentity => Game.RuleIdentity;
     public string ModeName => "Hotseat";
     public string SavePath { get; }
@@ -52,12 +57,16 @@ public sealed class HotseatDesktopGame : IDesktopGame
         this.intelligence = intelligence;
         concealedCursor = presentation.Cursor;
         timer = new(runtime.World, new(DesktopTurnTimer.ReadClock,
-            (delay, callback) => DesktopTurnTimer.Schedule(delay, () =>
+            (delay, callback) =>
             {
-                try
-                { callback(); if (!stopped) { runtime.Publish(); } }
-                catch (Exception error) { Stop(error.Message); }
-            }), CloseCity, CloseIntelligence,
+                timerDeadline = SeamApp.Clock.Milliseconds + (uint)delay;
+                return DesktopTurnTimer.Schedule(delay, () =>
+                {
+                    try
+                    { callback(); if (!stopped) { runtime.Publish(); } }
+                    catch (Exception error) { Stop(error.Message); }
+                });
+            }, CloseCity, CloseIntelligence,
             () => { }, () => { }, // This host has no standalone throne/Civilopedia modal yet.
             () => { }, () => { }, () => { }, _ => { },
             _ => throw new InvalidOperationException("A local hotseat owner cannot send network timer messages")));
@@ -118,7 +127,7 @@ public sealed class HotseatDesktopGame : IDesktopGame
             };
         }
         HotseatGameEffects effects = new(() => owner!.Conceal(), result => owner!.Apply(result),
-            () => owner!.timer.Start(), () => owner!.timer.Stop(), () => { }, () => owner!.timer.Resume());
+            () => owner!.timer.Start(), () => owner!.timer.Stop(), () => { }, () => owner!.ResumeHumanTimer());
         try
         {
             var game = create(effects, Present);
@@ -129,6 +138,40 @@ public sealed class HotseatDesktopGame : IDesktopGame
             catch { game.Dispose(); throw; }
         }
         finally { if (owner is null) { release(); } }
+    }
+    public HotseatDesktopState CaptureNative()
+    {
+        ObjectDisposedException.ThrowIf(disposed, this);
+        if (!CanCaptureNative)
+        { throw new InvalidOperationException("Native hotseat capture requires authenticated settled input"); }
+        var engine = Game.CaptureNativeOwner();
+        var captured = presentation.Capture();
+        ulong now = SeamApp.Clock.Milliseconds;
+        int remaining = timerDeadline > now ? (int)Math.Min(500UL, timerDeadline - now) : 0;
+        return new(engine, captured, timer.Capture(remaining));
+    }
+
+    public static HotseatDesktopGame RestoreNative(HotseatDesktopState saved, LoadedSinglePlayerServices services,
+        SinglePlayerDesktopPresentation presentation, string path, Func<HotseatGame, CoreSaveStatus> save, Action release)
+    {
+        ArgumentNullException.ThrowIfNull(saved);
+        TurnTimer.Validate(saved.Timer);
+        if (saved.View.Cursor != saved.Engine.View.Cursor || saved.View.SelectedCity?.Slot != saved.Engine.View.SelectedCity)
+        { throw new ArgumentException("Desktop view does not match the captured engine input"); }
+        var owner = Start((effects, present) => HotseatGame.RestoreNativeOwner(saved.Engine,
+            new(services with { Present = present }, effects), SeamApp.Clock), services.Present, presentation, path, save, release)!;
+        owner.restoredView = saved.View;
+        owner.restoredTimer = saved.Timer;
+        owner.concealedCursor = saved.View.Cursor;
+        owner.restoring = true;
+        return owner;
+    }
+    private void ResumeHumanTimer()
+    {
+        if (restoredTimer is { } saved)
+        { timer.Restore(saved); restoredTimer = null; }
+        else
+        { timer.Resume(); }
     }
     internal void Attach(SinglePlayerView value)
     {
@@ -161,7 +204,10 @@ public sealed class HotseatDesktopGame : IDesktopGame
     {
         if (Player is not null && concealed)
         {
-            presentation.Restore(presentation.Capture() with { Cursor = concealedCursor });
+            if (restoredView is { } saved)
+            { presentation.Restore(saved); restoredView = null; }
+            else
+            { presentation.Restore(presentation.Capture() with { Cursor = concealedCursor }); }
             concealed = false;
             view!.BindPlayer();
         }
@@ -183,7 +229,27 @@ public sealed class HotseatDesktopGame : IDesktopGame
     internal void Answer(HotseatRoundHandoff expected, bool accepted, string? password)
     { Game.AnswerHandoff(expected, new(accepted, password)); Synchronize(); }
     internal void Answer(HotseatPrivateAccess expected, bool accepted, string? password)
-    { Game.AnswerAccess(expected, accepted, password); Synchronize(); }
+    {
+        try
+        { Game.AnswerAccess(expected, accepted, password); }
+        catch
+        {
+            if (Game.Stopped)
+            { Stop(Game.Failure); }
+            throw;
+        }
+        try
+        {
+            if (restoring && Player is not null)
+            {
+                if (restoredTimer is not null)
+                { ResumeHumanTimer(); }
+                restoring = false;
+            }
+            Synchronize();
+        }
+        catch (Exception error) { Stop(error.Message); throw; }
+    }
     internal void BeginPasswordChange() => Game.BeginPasswordChange();
     internal void Answer(HotseatPasswordChange expected, bool accepted, string? password) => Game.AnswerPasswordChange(expected, accepted, password);
     private void CloseCity()
@@ -210,7 +276,12 @@ public sealed class HotseatDesktopGame : IDesktopGame
     public bool RetireCommand(CommandId command) => !stopped && Game.RetireCommand(command);
     public CoreSaveStatus Save() => CanSave ? save(Game) : throw new InvalidOperationException("Finish the current hotseat decision before saving");
     public void NotifyExecutionBoundary() { }
-    public void MarkInstalled() => installed = true;
+    public void MarkInstalled()
+    {
+        if (!Ready)
+        { throw new InvalidOperationException("Complete hotseat loading and authentication before installation"); }
+        installed = true;
+    }
     public void Suspend()
     {
         suspendedTimer = !stopped && timer.Registered;

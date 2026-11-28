@@ -6,6 +6,11 @@ namespace OpenCiv2.Session;
 
 public enum TurnTimerSignal { Start, Stop, Restart }
 
+/// <summary>Native paused countdown. Elapsed ticks retain N03 rounding; the pending
+/// callback delay belongs to the host scheduler. Offline/authentication time is excluded.</summary>
+public sealed record TurnTimerState(int Seconds, uint Blink, uint ElapsedTicks, bool Shown,
+    bool Registered, bool CallbackPending, int RemainingMilliseconds);
+
 /// <summary>N03 §10 environmental ports. Schedule returns null on scheduling failure.
 /// Callbacks and all operations run on the owner's serialized lane; cancellation
 /// releases a registration but does not retract an already delivered callback.</summary>
@@ -21,7 +26,7 @@ public sealed record TurnTimerServices(Func<uint> Clock, Func<int, Action, IDisp
 public sealed class TurnTimer(GameState world, TurnTimerServices services) : IDisposable
 {
     private IDisposable? registration;
-    private bool disposed;
+    private bool disposed, callbackPending;
     public int Seconds { get; set; }
     public uint Blink { get; set; }
     public uint LastTick { get; set; }
@@ -35,11 +40,56 @@ public sealed class TurnTimer(GameState world, TurnTimerServices services) : IDi
         services.CloseThrone();
         services.CloseCivilopedia();
     }
-    private void Publish()
+    private void Publish(int delay = 500)
     {
         registration?.Dispose();
-        registration = services.Schedule(500, () => { if (!disposed) { Tick(); } });
+        callbackPending = true;
+        registration = services.Schedule(delay, () => { if (!disposed) { callbackPending = false; Tick(); } });
+        if (registration is null)
+        { callbackPending = false; }
     }
+
+    public TurnTimerState Capture(int remainingMilliseconds)
+    {
+        ObjectDisposedException.ThrowIf(disposed, this);
+        var saved = new TurnTimerState(Seconds, Blink, unchecked(services.Clock() - LastTick), Shown,
+            Registered, callbackPending, callbackPending ? remainingMilliseconds : 0);
+        Validate(saved);
+        return saved;
+    }
+
+    public static void Validate(TurnTimerState saved)
+    {
+        ArgumentNullException.ThrowIfNull(saved);
+        if (saved.CallbackPending && !saved.Registered || saved.RemainingMilliseconds is < 0 or > 500
+            || !saved.CallbackPending && saved.RemainingMilliseconds != 0)
+        { throw new ArgumentException("Invalid native turn timer state"); }
+    }
+
+    /// <summary>Install into an unregistered timer after authentication. No start/reset,
+    /// window closure, broadcast or game step runs. The host supplies a fresh clock epoch.</summary>
+    public void Restore(TurnTimerState saved)
+    {
+        ObjectDisposedException.ThrowIf(disposed, this);
+        Validate(saved);
+        if (Registered)
+        { throw new InvalidOperationException("Stop the timer before restoring state"); }
+        callbackPending = false;
+        Seconds = saved.Seconds;
+        Blink = saved.Blink;
+        Shown = saved.Shown;
+        LastTick = unchecked(services.Clock() - saved.ElapsedTicks);
+        if (saved.CallbackPending)
+        {
+            Publish(saved.RemainingMilliseconds);
+            if (!Registered)
+            { throw new InvalidOperationException("Could not restore the pending turn timer"); }
+        }
+        else if (saved.Registered)
+        { registration = new RetainedRegistration(); }
+    }
+    private sealed class RetainedRegistration : IDisposable
+    { public void Dispose() { } }
     private void Broadcast(TurnTimerSignal signal, bool notify)
     {
         if (notify && world.Globals.Multiplayer >= GameMode.Tcp)
@@ -67,6 +117,7 @@ public sealed class TurnTimer(GameState world, TurnTimerServices services) : IDi
         {
             registration.Dispose();
             registration = null;
+            callbackPending = false;
             services.ClearProgress();
             if (world.PlayerPhaseActive)
             { Broadcast(TurnTimerSignal.Stop, notify); }
@@ -121,5 +172,6 @@ public sealed class TurnTimer(GameState world, TurnTimerServices services) : IDi
         disposed = true;
         registration?.Dispose();
         registration = null;
+        callbackPending = false;
     }
 }

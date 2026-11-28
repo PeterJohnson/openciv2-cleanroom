@@ -19,6 +19,7 @@ public static partial class FoundationSuite
         public readonly List<Action> Delivered = [];
         public uint Clock;
         public bool FailSchedule;
+        public int ExpectedDelay = 500;
         public Action<string>? During;
         public Func<uint>? ReadClock;
         public TurnTimerFixture(GameState? world = null)
@@ -34,7 +35,7 @@ public static partial class FoundationSuite
             Timer = new(World, new(() => { Effect("clock"); return ReadClock?.Invoke() ?? Clock; },
                 (delay, callback) =>
                 {
-                    Equal(500, delay); Effect("schedule"); Delivered.Add(callback);
+                    Equal(ExpectedDelay, delay); Effect("schedule"); Delivered.Add(callback);
                     return FailSchedule ? null : new TimerRegistration(() => Effect("cancel"));
                 }, () => Effect("city"), () => Effect("intelligence"), () => Effect("throne"), () => Effect("pedia"),
                 () => Effect("caption"), () => Effect("information"), () => Effect("clear"),

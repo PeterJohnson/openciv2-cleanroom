@@ -1,0 +1,118 @@
+using System.Text.Json;
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Interactivity;
+using Avalonia.LogicalTree;
+using Avalonia.Media;
+using Avalonia.Media.Imaging;
+using Avalonia.Themes.Fluent;
+using Avalonia.Threading;
+using OpenCiv2.App;
+using OpenCiv2.App.Map;
+using OpenCiv2.Contracts;
+using OpenCiv2.Formats.Graphics;
+using OpenCiv2.FoundationCases;
+using OpenCiv2.MapRendering;
+
+/// <summary>Actual hotseat engine restoration behind Avalonia's private view barrier,
+/// followed by native timer expiry and the next real N04 handoff.</summary>
+internal static class DesktopHotseatOwnerChecks
+{
+    internal static void Run(AssetAtlas atlas, PinnedFonts fonts, string output)
+    {
+        AppBuilder.Configure<Application>().UsePlatformDetect().SetupWithoutStarting();
+        Application.Current!.Styles.Add(new FluentTheme());
+        Directory.CreateDirectory(output);
+        using var fixture = new FoundationSuite.DesktopHotseatOwnerFixture();
+        using var painter = new MapPainter(atlas, fonts);
+        var presentation = new SinglePlayerDesktopPresentation();
+        var selected = fixture.SourcePlayer.OwnUnits().Records[0];
+        var state = new HotseatDesktopState(fixture.Saved,
+            new(fixture.Saved.View.Cursor, null, null, selected.Slot, 2, true,
+                new(selected.Slot, selected.Token), false, true),
+            new(2, 0, 30, true, true, true, 100));
+        int released = 0;
+        using var owner = HotseatDesktopGame.RestoreNative(state, fixture.Services with { Present = presentation.Create },
+            presentation, "test.oc2save", _ => throw new InvalidOperationException("No file transaction in the owner probe"), () => ++released);
+        var view = new SinglePlayerView(owner, presentation, painter, pinnedFonts: false, cancelLoad: () => { }) { Background = Brushes.White };
+        var window = new Window { Width = 1200, Height = 850, Content = view };
+        window.Show(); Dispatcher.UIThread.RunJobs(); Layout();
+        var gate = view.GetLogicalDescendants().OfType<HotseatGate>().Single();
+        var map = view.GetLogicalDescendants().OfType<MapControl>().Single();
+        Require(!owner.Ready && owner.Player is null && !owner.CanCaptureNative, "candidate waits for authentication before installation");
+        try { owner.MarkInstalled(); throw new Exception("Unauthenticated candidate was installed"); }
+        catch (InvalidOperationException) { }
+        Require(map.Scene is null && presentation.SelectedUnit is null && presentation.PendingShip is null
+            && presentation.Cursor == default, "private saved view remains concealed");
+        Snapshot("private-access.png");
+        var stale = owner.Access!;
+        ((TextBox)gate.Controls["password"]).Text = "secret";
+        Click((Button)gate.Controls["continue"]);
+        Require(owner.Access!.IncorrectPassword && !owner.Ready && owner.Player is null, "wrong password preserves the gate");
+        try { owner.Answer(stale, true, "Secret"); throw new Exception("Stale access was accepted"); }
+        catch (InvalidOperationException) { }
+        Require(!owner.Stopped && owner.Player is null, "stale access cannot terminate or authenticate the candidate");
+        RunFor(700); fixture.CheckWorld();
+        Require(!owner.Stopped && owner.Player is null && owner.TimerText == "", "authentication wait does not run the timer");
+        ((TextBox)gate.Controls["password"]).Text = "Secret";
+        Click((Button)gate.Controls["continue"]);
+        Require(owner.Ready && owner.Player is not null && !gate.IsVisible && map.Scene is not null, "authenticated saved player receives the view");
+        Require(presentation.Capture() == state.View, "all retained presentation inputs survive concealment");
+        Require(owner.Player!.Identity == fixture.SourcePlayer.Identity, "frontend identity survives native restoration");
+        fixture.CheckWorld();
+        var captured = owner.CaptureNative();
+        Require(captured.Timer.Seconds == 2 && captured.Timer.Blink == 0 && captured.Timer.Registered
+            && captured.Timer.CallbackPending && captured.Timer.RemainingMilliseconds <= 100, "remaining timer deadline survives authentication");
+        Snapshot("restored-player.png");
+        Require(map.LastDraw is not null, "authenticated map is actually rendered");
+        owner.MarkInstalled();
+        // No game pump during this wait: only the actual native timer may end input.
+        RunFor(1800);
+        Require(!fixture.TargetRuntime.World.PlayerPhaseActive && fixture.SourceRuntime.World.PlayerPhaseActive,
+            "restored native timer expires independently of the source game");
+        var expired = owner.CaptureNative();
+        Require(expired.Timer.Seconds == 0 && expired.Timer.Registered && !expired.Timer.CallbackPending,
+            "expired registration is retained without scheduling another callback");
+        for (int i = 0; i < 100000 && !(owner.CanSave && owner.Player!.Identity.Observer.Value == 2); ++i)
+        {
+            if (owner.Handoff is { ReadyForReply: true } handoff) { owner.Answer(handoff, true, ""); }
+            else if (owner.Access is { } access) { owner.Answer(access, true, ""); }
+            else { Require(owner.AdvanceOne(), "restored round advances"); }
+        }
+        Require(owner.CanSave && owner.Player!.Identity.Observer.Value == 2, "actual next human handoff completes");
+        fixture.ExpireAndAdvanceSource(); fixture.CheckWorld();
+        Require(owner.Player!.Identity == fixture.SourcePlayer.Identity, "future frontend allocation remains exact");
+        Require(presentation.ParadropUnit is null && presentation.PendingShip is null && !presentation.CityDirty,
+            "subsequent handoff clears the restored player's pending private actions");
+        Snapshot("next-player.png");
+        owner.Dispose(); Require(released == 1 && !fixture.TargetRuntime.Active, "desktop owner releases the candidate once");
+        Require(fixture.SourceRuntime.Active, "source owner remains live");
+        window.Close();
+        var beforeCancel = fixture.SourcePlayer.ObserveSinglePlayer();
+        var cancelledPresentation = new SinglePlayerDesktopPresentation();
+        using var cancelled = HotseatDesktopGame.RestoreNative(state, fixture.Services with { Present = cancelledPresentation.Create },
+            cancelledPresentation, "cancelled.oc2save", _ => throw new InvalidOperationException(), () => ++released);
+        Require(!cancelled.Ready && cancelled.Player is null, "cancelled candidate never became installable");
+        cancelled.Dispose();
+        Require(released == 2 && fixture.SourcePlayer.ObserveSinglePlayer() == beforeCancel && !fixture.TargetRuntime.Active,
+            "cancelling authentication preserves the running source and releases candidate resources");
+        File.WriteAllText(Path.Combine(output, "desktop-hotseat-owner.json"),
+            JsonSerializer.Serialize(new { passed = true, authentication = true, timerExpiry = true, nextSeat = 2, cancelledCandidate = true }));
+        File.WriteAllText(Path.Combine(output, "desktop-hotseat-owner.identity.json"),
+            ApplicationIdentity.Read(typeof(DesktopHotseatOwnerChecks).Assembly, typeof(FoundationSuite).Assembly));
+
+        void Layout() { view.Measure(new(1200, 850)); view.Arrange(new(0, 0, 1200, 850)); }
+        void Snapshot(string name)
+        {
+            view.InvalidateMeasure(); view.InvalidateArrange(); Layout();
+            Dispatcher.UIThread.RunJobs(); view.Activate(); Layout();
+            using var bitmap = new RenderTargetBitmap(new(1200, 850), new(96, 96));
+            bitmap.Render(view); bitmap.Save(Path.Combine(output, name), PngBitmapEncoderOptions.Default);
+        }
+    }
+    private static void RunFor(int milliseconds)
+    { using var stop = new CancellationTokenSource(milliseconds); Dispatcher.UIThread.MainLoop(stop.Token); }
+    private static void Click(Button button) => button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+    private static void Require(bool value, string message)
+    { if (!value) { throw new InvalidOperationException(message); } }
+}

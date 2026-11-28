@@ -8853,6 +8853,39 @@
         "N04.native-codec-reports",
         "N04.native-codec-resume"
       ]
+    },
+    {
+      "id": "native-turn-timer-state",
+      "status": "partial",
+      "contract": "N03 section 10 arithmetic and callback lifecycle; X01 native owner continuation",
+      "publicSurface": "TurnTimerState; TurnTimer.Capture/Validate/Restore",
+      "review": "Native paused countdown retains seconds, blink, elapsed tick bits, visibility, registration and pending scheduler delay. Restoration rebases elapsed time to the new clock without closing windows, broadcasting or restarting the limit. Tests compare wrapped/fractional tick arithmetic across future callbacks and cover expired retained registrations, stopped/failed scheduling and malformed state. Ordinary N03 timer behavior remains independently covered. Durable desktop envelope and network peer timer recovery remain separate work.",
+      "sources": [
+        "src/OpenCiv2.Session/TurnTimer.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.FoundationCases/TurnTimerStateCases.cs"
+      ],
+      "sharedGroups": [
+        "N03.turn-timer-native-admission",
+        "N03.turn-timer-native-resume"
+      ]
+    },
+    {
+      "id": "desktop-hotseat-native-owner",
+      "status": "partial",
+      "contract": "N04 private frontend and handoff; N03 paused native countdown; X01 native graph/presentation continuation",
+      "publicSurface": "HotseatDesktopState; HotseatDesktopGame.CanCaptureNative/CaptureNative/RestoreNative",
+      "review": "Owned engine/view/timer state restores a desktop candidate which is not installable until saved-player authentication. The view remains private across attachment concealment and restores only after access. Countdown rebases elapsed ticks and pending callback delay without closing restored windows. The real Avalonia probe uses the shared generated two-seat engine, rejects a wrong password, waits without advancing game/timer state, restores private presentation and exact client identity, expires the native timer and crosses the next actual handoff with exact world/RNG/input state. Candidate cancellation retains the source. Resource capture, durable enclosing desktop save/load routing, custom-rule autosaves, tasks and suspended operations remain open; browser delivery is deferred.",
+      "sources": [
+        "src/OpenCiv2.App/HotseatDesktopGame.cs",
+        "src/OpenCiv2.App/HotseatDesktopState.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.FoundationCases/DesktopHotseatOwnerFixture.cs",
+        "tests/OpenCiv2.MapProbe/DesktopHotseatOwnerChecks.cs"
+      ],
+      "sharedGroups": []
     }
   ]
 }

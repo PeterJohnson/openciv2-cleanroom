@@ -14,6 +14,7 @@ bool presentation = args.Length == 4 && args[3] is "--presentation-checks" or "-
 bool rendererOptions = args.Length == 4 && args[3] == "--renderer-options";
 bool desktopBindings = args.Length == 4 && args[3] == "--desktop-binding-checks";
 bool desktopTimer = args.Length == 4 && args[3] == "--turn-timer-checks";
+bool desktopHotseatOwner = args.Length == 4 && args[3] == "--hotseat-owner-checks";
 bool optimizationChecks = args.Length == 5 && args[3] == "--gpu-optimization-checks";
 bool samplingChecks = args.Length == 5 && args[3] == "--gpu-sampling-checks";
 bool matrix = args.Length == 5 && args[3] == "--matrix";
@@ -24,8 +25,8 @@ bool performance = args.Length is 4 or 5 && args[3] is "--performance" or "--dia
 bool replay = args.Length == 5 && args[3] is "--replay-native-map" or "--replay-native-navigation" or "--replay-gpu-map" or "--replay-gpu-experiment";
 bool panOverlap = args.Length == 5 && args[3] == "--diagnostic-pan-overlap";
 bool pixels = args.Length == 4 && args[3] == "--atlas-pixels";
-if (args.Length != 3 && !presentation && !optimizationChecks && !samplingChecks && !rendererOptions && !desktopBindings && !desktopTimer && !matrix && !experiments && !uploadChecks && !gpuMatrix && !performance && !replay && !panOverlap && !pixels)
-    throw new ArgumentException("Usage: OpenCiv2.MapProbe ASSET_ROOT FONT_ROOT OUTPUT [--turn-timer-checks | --desktop-binding-checks | --presentation-checks | --gpu-presentation-checks | --matrix ART_FIXTURES | --gpu-matrix ART_FIXTURES | --gpu-experiment-matrix ART_FIXTURES | --gpu-experiments RECEIPT | --gpu-upload-check | --performance [WORKLOAD] | --diagnostic-performance [WORKLOAD] | --diagnostic-direct-performance [WORKLOAD] | --replay-native-map RECEIPT | --replay-gpu-map RECEIPT | --replay-gpu-experiment RECEIPT | --diagnostic-pan-overlap RECEIPT | --atlas-pixels]");
+if (args.Length != 3 && !presentation && !optimizationChecks && !samplingChecks && !rendererOptions && !desktopBindings && !desktopTimer && !desktopHotseatOwner && !matrix && !experiments && !uploadChecks && !gpuMatrix && !performance && !replay && !panOverlap && !pixels)
+    throw new ArgumentException("Usage: OpenCiv2.MapProbe ASSET_ROOT FONT_ROOT OUTPUT [--hotseat-owner-checks | --turn-timer-checks | --desktop-binding-checks | --presentation-checks | --gpu-presentation-checks | --matrix ART_FIXTURES | --gpu-matrix ART_FIXTURES | --gpu-experiment-matrix ART_FIXTURES | --gpu-experiments RECEIPT | --gpu-upload-check | --performance [WORKLOAD] | --diagnostic-performance [WORKLOAD] | --diagnostic-direct-performance [WORKLOAD] | --replay-native-map RECEIPT | --replay-gpu-map RECEIPT | --replay-gpu-experiment RECEIPT | --diagnostic-pan-overlap RECEIPT | --atlas-pixels]");
 
 Func<string, Stream> Root(string directory) => name => File.OpenRead(Path.Combine(directory, name));
 var start = Stopwatch.GetTimestamp();
@@ -37,6 +38,11 @@ double fontsMilliseconds = Stopwatch.GetElapsedTime(start).TotalMilliseconds;
 if (desktopTimer)
 {
     DesktopTimerChecks.Run(args[2]);
+    return;
+}
+if (desktopHotseatOwner)
+{
+    DesktopHotseatOwnerChecks.Run(atlas, fonts, args[2]);
     return;
 }
 if (desktopBindings)

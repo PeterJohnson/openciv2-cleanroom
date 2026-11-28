@@ -2694,5 +2694,23 @@ The internal hotseat bridge reuses frozen OC2OWN01 value encodings for commands,
 reports and classic scratch, with separate roster-aware validation. Existing
 single-player envelopes retain their field order. Decode is inert and has no
 filesystem or execution authority; restoration still stages live-rule bindings
-and requires private frontend authentication. The enclosing desktop resource,
-view/timer transaction and task profiles remain separate work.
+and requires private frontend authentication. The enclosing durable desktop
+resource/save transaction and task profiles remain separate work.
+
+`HotseatDesktopState` now joins the engine image with `SinglePlayerDesktopState`
+and `TurnTimerState` at authenticated settled input. `HotseatDesktopGame.RestoreNative`
+stages a candidate which reports `Ready = false` until the saved player accepts
+private access. Attaching the view still clears all controls and presentation
+inputs; the retained private state is installed only after authentication.
+`Synchronize` then binds the restored frontend. This preserves the existing
+setup cancellation/replacement boundary rather than installing an unauthenticated
+candidate. The enclosing durable desktop envelope and resource capture remain open.
+
+The native timer checkpoint retains seconds, blink, elapsed 60 Hz ticks, visibility,
+logical registration and whether a callback is still pending. The desktop captures
+its remaining scheduler delay (0–500 ms). Restoration rebases elapsed ticks to the
+new clock epoch, excluding offline/authentication time, and schedules only that
+pending delay. It does not invoke Start/Resume window closures, broadcast or reset
+the turn limit. Expiry retains an inert logical registration until the normal
+outer Stop, matching N03 without replaying expiry. Ordinary start/stop/resume
+semantics remain unchanged. All calls stay on the serialized desktop owner lane.

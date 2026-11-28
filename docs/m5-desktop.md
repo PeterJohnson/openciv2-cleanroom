@@ -2044,3 +2044,36 @@ two existing skips. Report identity verifies 1,204 compiled inputs; project and
 coverage checks account for 44 projects and 295 API families. No Lua interpreter,
 task runtime or graphical entry route changed. Desktop native-save qualification
 remains with the enclosing integration rather than this engine codec.
+
+## Desktop native hotseat owner and countdown
+
+The desktop owner now captures/restores the engine, private presentation inputs
+and paused native countdown. A restored candidate stays unready for installation
+until its saved player authenticates. Attaching concealed controls cannot discard
+the retained private view. Wrong or stale access leaves the candidate private;
+cancelled candidates release resources while the source game remains live.
+
+Native timer restoration retains N03 elapsed tick rounding, blink and the pending
+callback's remaining delay while excluding offline/authentication time. It does
+not restart the limit or close restored windows. Expired logical registrations
+remain inert until the normal outer stop. Two shared timer groups and an actual
+Avalonia owner probe cover these boundaries, including native expiry and the next
+two-player handoff with exact world/process/RNG/input state. The probe uses
+specification-derived fixture content, not an original-game behavioral oracle.
+
+The public desktop owner integration still requires the enclosing resource
+archive, durable desktop envelope and product save/load route. Native packages,
+custom-rule autosaves, player/scenario tasks, suspended operations and fallback
+remain open. Browser delivery remains deferred. Receipts use
+`m5-hotseat-desktop-owner-` under `build/test-results/`.
+
+Root and Desktop.Automation Release builds pass with zero warnings/errors;
+root, App and Desktop.Automation formatting verification passes. All 2,347 shared
+groups and 2,389 native tests pass, with two existing skips. Shared report identity
+verifies 1,206 compiled inputs; the actual Avalonia owner probe verifies 1,305.
+The complete graphical hotseat regression passes all 25 checks, including
+scenario briefing, protected loading, HOT continuation and single-player
+replacement, with 941 verified compiled inputs. Project/coverage checks account
+for 44 projects and 297 API families.
+No Lua interpreter or task-runtime code changed. These results qualify this
+owner/view/countdown boundary; they do not close the enclosing native file route.
