@@ -2077,3 +2077,27 @@ replacement, with 941 verified compiled inputs. Project/coverage checks account
 for 44 projects and 297 API families.
 No Lua interpreter or task-runtime code changed. These results qualify this
 owner/view/countdown boundary; they do not close the enclosing native file route.
+
+## Future gameplay resources for native hotseat saves
+
+OC2GRC01 now supplies the complete external lookup set for the existing classic
+gameplay content adapter: city/preference text, future spy/revolt/ransom reads,
+and each declared S02 sound's scenario/home alternatives. Capture includes missing
+files and home sections which have never been read. The native resolver chooses
+the bytes; restored paths have no filesystem authority. The bounded codec is
+inert and event-coverage validation rejects newly undeclared sound requests.
+
+Six native tests exercise real gameplay content and S02 consumers after source
+deletion, selected languages and explicit filenames, section and missing-file
+fallbacks, capture limits and malformed envelopes. These are authored fixtures,
+not original-game observations or audio-device qualification. The resource set
+must be bound before live composition and reused on restoration. The enclosing
+native hotseat file route still needs that integration; existing classic desktop
+resource policies are unchanged. Browser product work remains deferred.
+
+Root and Desktop.Automation Release builds and formatting verification pass with
+zero build warnings/errors. The full native suite passes 2,395 tests with two
+existing skips, including all six new resource tests and 2,347 shared groups.
+Project and coverage checks account for 44 projects and 298 API families. Receipts
+use `m5-hotseat-resources-` under `build/test-results/`. No Lua interpreter, task
+runtime or graphical entry path changed in this boundary.

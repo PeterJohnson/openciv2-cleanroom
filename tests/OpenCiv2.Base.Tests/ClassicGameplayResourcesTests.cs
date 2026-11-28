@@ -1,0 +1,177 @@
+using System.Buffers.Binary;
+using System.Security.Cryptography;
+using System.Text;
+using OpenCiv2.Base;
+using OpenCiv2.Core;
+using OpenCiv2.Core.State;
+using OpenCiv2.Formats.Classic;
+using OpenCiv2.Formats.Content;
+using OpenCiv2.IO.Native;
+using OpenCiv2.Platform.Native;
+using OpenCiv2.Session;
+using Xunit;
+using ClassicReader = OpenCiv2.Formats.Classic.TextReader;
+
+namespace OpenCiv2.Base.Tests;
+
+/// <summary>F03/C01/V06/W06/S02 future resource consumers through inert native captures.
+/// All content is authored here; no original-game observation or playback claim.</summary>
+public sealed class ClassicGameplayResourcesTests : IDisposable
+{
+    private readonly string root = Path.Combine(Path.GetTempPath(), "oc2-gameplay-resources-" + Guid.NewGuid().ToString("N"));
+    private string Home => Path.Combine(root, "home");
+    private string Scenario => Path.Combine(root, "scenario");
+    private TextDirectories Directories => new(root, Scenario, Home, "FRE");
+    private const string Spy = "@SPYOPTIONS\r\nEmbassy\r\nInvestigate\r\nSteal\r\nSabotage\r\nPoison\r\nDevice\r\nIncite\r\n";
+    private const string Revolt = "@DISSIDENTOPTIONS\nStay\nNormal\nRisk\nDouble\n";
+    public ClassicGameplayResourcesTests()
+    {
+        Directory.CreateDirectory(Home); Directory.CreateDirectory(Scenario);
+        Put("home/CITY.FRE", "@Romans\nHome city\n@STOP\n@BARBARIANS\n1\nPay the ransom\n");
+        Put("scenario/CITY.FRE", "@Romans\nScenario city\n@STOP\n");
+        Put("home/CITYPREF.TXT", "@NODEFEND\n@AUTOBUILD\nUnknown improvement\n");
+        Put("scenario/OPTIONS.FRE", Spy);
+        Put("home/OPTIONS.FRE", Revolt);
+    }
+    private void Put(string path, string text) => File.WriteAllBytes(Path.Combine(root, path), Encoding.Latin1.GetBytes(text));
+    public void Dispose() { if (Directory.Exists(root)) { Directory.Delete(root, true); } }
+    private ClassicGameplayResources Capture(EventCollection? events = null, string mission = "OPTIONS") =>
+        ClassicGameplayResources.Capture(new(root), Directories, mission, events ?? new(), Scenario, Home);
+    private static ClassicReader Reader(ClassicGameplayResources resources) => new(new(), resources.Context.Directories(), new(resources.Open), TextCase.Ascii);
+
+    [Fact]
+    public void Unvisited_gameplay_text_survives_source_removal_with_section_and_language_fallbacks()
+    {
+        var directories = Directories;
+        var captured = ClassicGameplayResources.Capture(new(root), directories, "OPTIONS", new(), Scenario, Home);
+        Assert.Equal((root, Scenario, Home, "FRE"), (directories.Working, directories.Search, directories.Home, directories.Extension));
+        Assert.Equal(6, captured.Text.Resources.Count);
+        Assert.Contains(captured.Text.Resources, r => r.Directory == Scenario && r.Name == "CITYPREF.TXT" && r.Bytes is null);
+        byte[] bytes = ClassicGameplayResourcesCodec.Encode(captured);
+        var saved = ClassicGameplayResourcesCodec.Decode(bytes);
+        Assert.Equal(bytes, ClassicGameplayResourcesCodec.Encode(saved)); Array.Fill(bytes, (byte)0);
+        Directory.Delete(Home, true); Directory.Delete(Scenario, true);
+        var process = new ProcessContext(); var world = new GameState(process); world.Map.Allocate(new(8, 8));
+        var content = new ClassicGameplayContent(new(), saved.Context.Directories(), new(saved.Open), TextCase.Ascii)
+            .Load(process.Rules, new(), new(), GameplayContent.Builtin.Values, new(world.Map), new Media(saved),
+                lines => lines, "Food", " (Spy)", saved.Context.MissionFilename);
+        Assert.Equal("Scenario city", content.Names.Select("Romans", 1).Text);
+        Assert.Equal(1, content.CityPreferences.NoDefend);
+        Assert.Equal("Embassy", content.MissionOptions()!.Embassy);
+        Assert.Equal("Stay", content.RevoltOptions()!.Cancel);
+        Assert.Equal(new BarbarianRansomText(true, "Pay the ransom"), new ClassicRansomText(Reader(saved)).Read(new(0, 0)));
+        Assert.Throws<InvalidDataException>(() => saved.Open(Scenario, "NOT-CAPTURED.FRE"));
+    }
+    [Fact]
+    public void Missing_resources_remain_missing_and_explicit_mission_extensions_are_preserved()
+    {
+        var missing = Capture(mission: "CUSTOM.TXT");
+        Put("home/CUSTOM.TXT", Spy + Revolt);
+        Assert.Null(ClassicCityMissionOptions.Read(Reader(missing), "CUSTOM.TXT", "spy"));
+        var present = Capture(mission: "CUSTOM.TXT");
+        Put("home/CUSTOM.TXT", "@SPYOPTIONS\nchanged\n");
+        Assert.Equal("Embassy", ClassicCityMissionOptions.Read(Reader(present), "CUSTOM.TXT", "spy")!.Embassy);
+        Assert.Contains(present.Text.Resources, r => r.Name == "CUSTOM.TXT");
+        Assert.DoesNotContain(present.Text.Resources, r => r.Name == "CUSTOM.TXT.FRE");
+    }
+    private static EventCollection Events(params string[] names)
+    {
+        var events = new EventCollection();
+        foreach (string name in names)
+        {
+            var entry = events.Append(); entry.Values.Actions.PlayWaveFile = true;
+            entry.SetString(ScenarioPresentationActions.WaveNameField, new(name));
+        }
+        return events;
+    }
+    private sealed class Media(ClassicGameplayResources resources) : IScenarioMedia
+    {
+        public List<byte[]> Played { get; } = [];
+        public string ScenarioDirectory => resources.ScenarioDirectory;
+        public string HomeDirectory => resources.MediaHome;
+        public bool WaveExists(string path) => resources.WaveExists(path);
+        public void PlayWave(string path) => Played.Add(resources.ReadWave(path)!.ToArray());
+        public int CdTrackCount() => 0;
+        public void CloseCd() { }
+        public void PlayCdTrack(int track, bool forced) => throw new InvalidOperationException();
+    }
+    [Fact]
+    public void Future_scenario_sound_uses_captured_fallback_and_absence_without_disk_access()
+    {
+        Directory.CreateDirectory(Path.Combine(Home, "Sound"));
+        Directory.CreateDirectory(Path.Combine(Scenario, "SOUND"));
+        File.WriteAllBytes(Path.Combine(Home, "Sound", "Future.WaV"), [1, 2, 3]);
+        File.WriteAllBytes(Path.Combine(Home, "Sound", "priority.wav"), [9]);
+        File.WriteAllBytes(Path.Combine(Scenario, "SOUND", "priority.wav"), [4, 5]);
+        File.WriteAllBytes(Path.Combine(Scenario, "SOUND", "empty.wav"), []);
+        var events = Events("FUTURE.WAV", "missing.wav", "priority.wav", "empty.wav", "FUTURE.WAV");
+        var saved = ClassicGameplayResourcesCodec.Decode(ClassicGameplayResourcesCodec.Encode(Capture(events)));
+        Assert.Equal(8, saved.Waves.Count); saved.ValidateEvents(events);
+        Directory.Delete(Home, true); Directory.Delete(Scenario, true);
+        var world = new GameState(new()); world.Globals.GameOptions.Sound = true;
+        var media = new Media(saved); var actions = new ScenarioPresentationActions(world, media, lines => lines, () => { });
+        Assert.Equal(1, actions.Wave(events.At(0)));
+        Assert.Equal(1, actions.Wave(events.At(1)));
+        Assert.Equal(new byte[] { 1, 2, 3 }, Assert.Single(media.Played));
+        Assert.Equal(1, actions.Wave(events.At(2))); Assert.Equal(new byte[] { 4, 5 }, media.Played[1]);
+        Assert.Equal(1, actions.Wave(events.At(3))); Assert.Empty(media.Played[2]);
+        Assert.Equal(3, media.Played.Count);
+        Assert.Throws<InvalidDataException>(() => saved.ValidateEvents(Events("undeclared.wav")));
+        Assert.Throws<InvalidDataException>(() => saved.WaveExists("undeclared.wav"));
+    }
+    [Fact]
+    public void Resource_limits_fail_before_a_continuation_can_be_exported()
+    {
+        Assert.Throws<InvalidDataException>(() => Capture(Events(Enumerable.Range(0, 65).Select(i => "wave" + i).ToArray())));
+        Directory.CreateDirectory(Path.Combine(Home, "SOUND"));
+        using (var file = File.Create(Path.Combine(Home, "SOUND", "huge.wav")))
+        { file.SetLength(ClassicGameplayResourcesCodec.MaximumWaveBytes + 1L); }
+        Assert.Throws<InvalidDataException>(() => Capture(Events("huge.wav")));
+        using (var file = File.Create(Path.Combine(Home, "OPTIONS.FRE")))
+        { file.SetLength(ClassicTextSnapshotCodec.MaximumFileBytes + 1L); }
+        Assert.Throws<InvalidOperationException>(() => Capture());
+    }
+    [Fact]
+    public void Admission_rejects_incomplete_context_and_duplicate_waves()
+    {
+        var saved = Capture(Events("wave.wav"));
+        Assert.Throws<InvalidDataException>(() => new ClassicGameplayResources(saved.Working, saved.Context, Scenario, Home,
+            new(new(saved.Text.Resources.Where(r => r.Name != "OPTIONS.FRE"))), saved.Waves));
+        Assert.Throws<InvalidDataException>(() => new ClassicGameplayResources(saved.Working + "other", saved.Context, Scenario, Home,
+            saved.Text, saved.Waves));
+        Assert.Throws<InvalidDataException>(() => new ClassicGameplayResources(saved.Working, saved.Context, Scenario, Home,
+            saved.Text, new([saved.Waves[0], saved.Waves[0]])));
+        Assert.Throws<InvalidDataException>(() => new ClassicGameplayResources(saved.Working, saved.Context with { Extension = "bad\0" }, Scenario, Home,
+            saved.Text, saved.Waves));
+    }
+    [Fact]
+    public void Envelope_rejects_corruption_truncation_unbounded_strings_and_noncanonical_wave_order()
+    {
+        var saved = Capture(Events("b.wav", "a.wav"));
+        byte[] bytes = ClassicGameplayResourcesCodec.Encode(saved);
+        foreach (int length in new[] { 0, 7, 40, bytes.Length - 1 })
+        { Assert.Throws<InvalidDataException>(() => ClassicGameplayResourcesCodec.Decode(bytes.AsSpan(0, length))); }
+        byte[] corrupt = (byte[])bytes.Clone(); corrupt[^1] ^= 1;
+        Assert.Throws<InvalidDataException>(() => ClassicGameplayResourcesCodec.Decode(corrupt));
+        Reject(b => BinaryPrimitives.WriteInt32LittleEndian(b.AsSpan(8), int.MaxValue));
+        int offset = 8;
+        for (int i = 0; i < 8; ++i) { offset += 4 + 2 * BinaryPrimitives.ReadInt32LittleEndian(bytes.AsSpan(offset)); }
+        int textLength = offset;
+        Reject(b => BinaryPrimitives.WriteInt32LittleEndian(b.AsSpan(textLength), -1));
+        offset += 4 + BinaryPrimitives.ReadInt32LittleEndian(bytes.AsSpan(offset));
+        int waveCount = offset;
+        Reject(b => BinaryPrimitives.WriteInt32LittleEndian(b.AsSpan(waveCount), 129));
+        offset += 4;
+        int firstPath = offset;
+        Reject(b => BinaryPrimitives.WriteUInt16LittleEndian(b.AsSpan(firstPath + 4), '\uffff'));
+        int firstLength = offset + 4 + 2 * BinaryPrimitives.ReadInt32LittleEndian(bytes.AsSpan(offset));
+        Reject(b => BinaryPrimitives.WriteInt32LittleEndian(b.AsSpan(firstLength), -2));
+        Reject(b => BinaryPrimitives.WriteInt32LittleEndian(b.AsSpan(firstLength), int.MaxValue));
+        void Reject(Action<byte[]> change)
+        {
+            byte[] bad = (byte[])bytes.Clone(); change(bad);
+            SHA256.HashData(bad.AsSpan(0, bad.Length - 32)).CopyTo(bad, bad.Length - 32);
+            Assert.Throws<InvalidDataException>(() => ClassicGameplayResourcesCodec.Decode(bad));
+        }
+    }
+}

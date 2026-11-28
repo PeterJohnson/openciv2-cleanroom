@@ -8886,6 +8886,22 @@
         "tests/OpenCiv2.MapProbe/DesktopHotseatOwnerChecks.cs"
       ],
       "sharedGroups": []
+    },
+    {
+      "id": "native-classic-gameplay-resources",
+      "status": "partial",
+      "contract": "F03/C01/V06/W06 text consumers; S02 wave alternatives; OC2GRC01 native continuation resource component",
+      "publicSurface": "ClassicGameplayResources; ClassicGameplayTextContext; ClassicGameplayWave; ClassicGameplayResourcesCodec",
+      "review": "Owned future text and wave lookups, including missing scenario/home alternatives and unvisited sections. Native resolver capture and existing F03 reader conversion; inert bounded codec and event-coverage admission. Actual gameplay content, ransom and S02 consumers survive removed sources. Tests cover selected language, explicit mission filename, altered files, absence, limits and malformed recomputed-checksum envelopes. Bind before live composition and reuse on restoration; enclosing desktop native hotseat file, storage/task state and physical playback remain separate gates.",
+      "sources": [
+        "docs/content/classic-gameplay-resource-format.md",
+        "src/OpenCiv2.Platform.Native/ClassicGameplayResources.cs",
+        "src/OpenCiv2.Platform.Native/ClassicGameplayResourcesCodec.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.Base.Tests/ClassicGameplayResourcesTests.cs"
+      ],
+      "sharedGroups": []
     }
   ]
 }

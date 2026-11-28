@@ -2714,3 +2714,15 @@ pending delay. It does not invoke Start/Resume window closures, broadcast or res
 the turn limit. Expiry retains an inert logical registration until the normal
 outer Stop, matching N03 without replaying expiry. Ordinary start/stop/resume
 semantics remain unchanged. All calls stay on the serialized desktop owner lane.
+
+`ClassicGameplayResources` in Platform.Native owns the future external reads
+needed by the classic local gameplay adapter: both F03 city/preference/mission
+text layers and S02 scenario/home wave alternatives. It records absence as well
+as bytes, delegates filename conversion to the actual reader, and validates
+event lookup coverage without playing media. `ClassicGameplayResourcesCodec`
+stores this bounded inert component as [OC2GRC01](content/classic-gameplay-resource-format.md).
+It must be selected before composing live gameplay and reused by the restored
+graph; capturing only historical replay lookups is insufficient. Tests bind the
+actual gameplay text and S02 consumers after source deletion. The desktop native
+save route still needs to compose this component with its engine/view/timer
+envelope; ordinary classic hosts have not changed their resource policy.

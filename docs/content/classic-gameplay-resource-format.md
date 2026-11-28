@@ -1,0 +1,57 @@
+# Classic gameplay continuation resources: OC2GRC01
+
+This native desktop component owns the external inputs consumed by
+`ClassicGameplayContent`, `ClassicRansomText` and classic S02 wave actions.
+It supplies future reads, including sections and sounds not yet used when the
+snapshot was captured. It is not a complete hotseat save or a standalone native
+content pack. The enclosing save must join it to engine, view, timer and task
+state and validate the saved event collection before granting player access.
+
+Capture uses the native resolver and the actual F03 filename/language conversion.
+Both search and home layers are captured for `CITY`, explicit `CITYPREF.TXT` and
+the selected mission filename. This retains city naming, preferences, ransom,
+spy choices and revolt choices, including file/section fallback. Missing files
+are explicit entries. The capture does not parse or execute gameplay text.
+For every present event wave name, it captures the exact S02 scenario and home
+`directory + "\\SOUND\\" + name` lookups, deduplicating identical paths. Missing
+waves are explicit; empty files differ from absence. No wave is decoded or played
+by capture or decode. Native event resource bindings remain in their own package.
+
+Capture should occur before composing the gameplay services which consume these
+resources. Live and restored services must use that same owned set. A replay's
+first-lookup log alone cannot supply this continuation contract. The resource
+component does not silently freeze an already running graph with different eager
+city-name/preference inputs. Product integration must preserve that boundary.
+
+Paths and directory strings are opaque lookup identities on restoration. They
+never authorize reopening files. Undeclared lookups fail explicitly. Returned
+text streams use the same byte windows, CRLF conversion and physical offsets as
+native F03 streams. Resource values own their bytes; callers receive no mutable
+filesystem or storage capability. `ValidateEvents` rejects a saved event list
+which asks for a wave outside the captured set.
+
+## Encoding
+
+All integer fields are little endian. A string is an i32 UTF-16 code-unit count
+followed by that many u16 values, without a terminator. Strings cannot contain NUL
+and are limited to 32,768 code units. The complete image is limited to 144 MiB.
+
+1. Eight ASCII bytes `OC2GRC01`.
+2. Eight strings, in order: native resolver working context; text working
+   directory; text search directory; text home directory; text extension; mission
+   filename; scenario media directory; home media directory.
+3. An i32 byte length followed by the existing `OC2TXT01` text snapshot. Its
+   limits and canonical lookup ordering apply unchanged. Every lookup's native
+   working context must match field 2's first string. All required text layers
+   must be present, including missing-file records.
+4. An i32 wave count (0–128), followed by wave records in strictly increasing
+   ordinal path order. Each record contains a path string and an i32 byte count;
+   -1 means absent, otherwise exactly that many bytes follow. A present wave may
+   be empty. Combined wave bytes cannot exceed 64 MiB.
+5. SHA-256 of all preceding bytes, as 32 raw bytes.
+
+Duplicate paths, noncanonical order, invalid lengths, incomplete text coverage,
+unknown versions, checksum failures and trailing data are rejected. Decode is
+inert: it performs no filesystem access, playback, rule execution or player
+authentication. Capture failures reject the new resource set rather than
+publishing a partial archive.

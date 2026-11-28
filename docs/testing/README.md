@@ -2750,3 +2750,13 @@ cover the private gate, restored player and next seat. The receipt includes the
 foundation fixture assembly's compiled identity. No product file-picker/save
 transaction, resource archive, task continuation or original-game interchange is
 claimed by this owner integration.
+
+`ClassicGameplayResourcesTests` qualifies OC2GRC01's future resource set through
+actual `ClassicGameplayContent`, ransom and S02 wave consumers. It deletes source
+directories before the first mission/revolt/ransom/sound access, retaining
+language/explicit-extension selection, section fallback and missing alternatives.
+The native tests also cover immutable bytes, changed disk contents, unknown future
+wave admission, count/byte budgets, incomplete contexts and malformed envelopes
+with recomputed checksums. Media bytes are authored test data; the S02 adapter
+records selection without claiming audio-device playback. The component is not
+yet a product native hotseat file or task continuation.
