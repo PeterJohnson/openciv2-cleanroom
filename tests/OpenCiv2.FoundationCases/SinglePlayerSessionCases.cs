@@ -36,7 +36,8 @@ public static partial class FoundationSuite
         public PlaySessionFixture((int Round, int Owner)[]? upkeeps = null, Action<CityPassFixture>? prepare = null,
             GameplayValues? values = null, IPreferenceWriter? preferences = null,
             Action<SessionRuntime>? register = null, Func<SinglePlayerRoundEffects, HotseatRoundEffects>? hotseat = null,
-            bool secondHuman = false, HallOfFame? hall = null)
+            bool secondHuman = false, HallOfFame? hall = null, Action<SessionRuntime>? beforeSession = null,
+            HotseatInputState? restoredHotseatInput = null)
         {
             List<Choice> choices = [];
             foreach (var (round, owner) in upkeeps ?? [(0, 2)])
@@ -95,11 +96,13 @@ public static partial class FoundationSuite
             }
             var content = F.Game.Content with { Values = values ?? F.Game.Content.Values };
             var ransom = new ClassicRansomText(text.Reader());
+            beforeSession?.Invoke(Runtime);
             Session = hotseat is null
                 ? new SinglePlayerSession(Runtime, F.Game.F.Life.Random, new(3, "play"), content, F.Game.F.F.Inputs,
                     ransom, Present, c => new((ulong)c), preferences ?? Preferences, RateChoices, hall ?? new(new BufferedHallStorage()), 0, "play")
                 : new HotseatSession(Runtime, F.Game.F.Life.Random, new(3, "play"), content, F.Game.F.F.Inputs,
-                    ransom, Present, hotseat, c => new((ulong)c), preferences ?? Preferences, RateChoices, hall ?? new(new BufferedHallStorage()), "play");
+                    ransom, Present, hotseat, c => new((ulong)c), preferences ?? Preferences, RateChoices, hall ?? new(new BufferedHallStorage()), "play",
+                    restoredInput: restoredHotseatInput);
             if (hotseat is null)
             {
                 Player = SessionClient(Runtime); Other = SessionClient(Runtime, 2);

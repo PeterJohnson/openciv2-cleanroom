@@ -2661,3 +2661,14 @@ N03 timer and N04 count choosers are shared with generated games. Empty availabl
 civilization lists disable acceptance while preserving cancellation and file retry.
 Retries release old media and private presentation caches; normal handoff effects
 belong to the final graph. Successful scenarios save to `Scenario.HOT`.
+
+`SessionRuntime.CaptureHotseatInput` captures the N04 scheduler's settled F04
+human-input continuation, including completed-input and explicit-advance latches.
+`HotseatSession` can receive that state while constructing a fresh graph over
+separately restored world/process/RNG state. This path skips N01 startup, turn
+entry, upkeep, handoff and timer callbacks. The round retains its scan position,
+saved actor byte and timed-human flag so the next segment runs the correct tail.
+Player/host commands must settle first; queued/accepted replies, password changes
+and handoffs are not this capture boundary. Scenario commands are separate state.
+The primitive supplies no participant authentication, owner queues, timer deadline,
+file format or task restoration; those remain the enclosing native owner's work.

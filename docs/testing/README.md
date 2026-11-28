@@ -2686,3 +2686,15 @@ repeating the consumed event. It retains screenshots and the authored fixture
 inputs. Run `run_scenario_desktop.py` as the single-player setup regression for
 these shared controls. These authored checks do not establish original-game file
 interchange or native task/checkpoint support.
+
+`HotseatInputStateCases` compares uninterrupted and restored N04 input scheduling
+for active and idle input, fortification, completed End Turn and timer expiry.
+The fixture restores world components through native codecs and both RNGs,
+constructs a fresh gameplay graph, then crosses the other human's handoff and
+the round boundary. Exact world/process bytes and RNG checkpoints agree.
+Live movement-rule/contact values demonstrate that N01 startup is not repeated;
+timer callbacks and upkeep counts verify the retained round tail. Admission cases
+reject pending host/player work, unanswered and accepted replies, password changes
+and malformed/mismatched input state. These are shared scheduler integrations,
+not durable owner/file/task or desktop native-save qualification. Mid-handoff,
+private-operation and mode-adapted single-player fallback checkpoints remain open.

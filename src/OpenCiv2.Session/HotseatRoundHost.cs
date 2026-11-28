@@ -20,6 +20,11 @@ public sealed record HotseatRoundHandoff(int Civilization, bool Human, bool Read
 public sealed record HotseatRoundEffects(SinglePlayerRoundEffects Common, Action ConcealAndRevoke,
     Action<HotseatHandoffResult> ApplyHandoff, Action StartHumanTimer, Action StopHumanTimer, Action ResetTurnPrompt);
 
+/// <summary>N04 scheduler locals at a settled F04 human-input yield. The world, RNGs,
+/// participant authority, private presentation and native timer deadline are separate state.</summary>
+public sealed record HotseatRoundInputState(long CompletedRounds, int NextCivilization, int Civilization,
+    byte? SavedActor, bool HumanMoved, bool Fallback, bool TimedHuman, string Failure, HumanMovementInputState Human);
+
 /// <summary>N04 §4 over the actual global, upkeep, start-notice and movement services.
 /// A segment ends before each hotseat handoff so the trusted host can revoke the
 /// outgoing command owner without cancelling its continuation. Handoff prompts
@@ -110,6 +115,48 @@ public sealed class HotseatRoundHost : IDisposable
         { throw new InvalidOperationException("Finish the current hotseat boundary before beginning a segment"); }
         segmentActive = true;
         return new Segment(this, inputHandled);
+    }
+
+    public HotseatRoundInputState CaptureInput()
+    {
+        ObjectDisposedException.ThrowIf(disposed, this);
+        if (!entered || segmentActive || handoffActive || PendingHandoff is not null || handoff is not null
+            || child is not null || humanSegment || Stopped || timerStopped || stage != Stage.Human || human is null)
+        { throw new InvalidOperationException("Hotseat round capture requires a settled human input segment"); }
+        return new(CompletedRounds, nextCivilization, civilization, savedActor, humanMoved, fallback, timedHuman, failure, human.CaptureInput());
+    }
+
+    internal static void ValidateInput(HotseatRoundInputState saved)
+    {
+        ArgumentNullException.ThrowIfNull(saved);
+        if (saved.CompletedRounds < 0 || saved.NextCivilization is < 0 or > EntityLimits.Civilizations
+            || saved.Civilization is < 0 or >= EntityLimits.Civilizations || saved.Failure is null)
+        { throw new ArgumentException("Invalid hotseat round input state"); }
+        HumanMovementPhase.ValidateInput(saved.Human);
+    }
+
+    /// <summary>Restores an unused scheduler without entry, upkeep, handoff or timer callbacks.
+    /// The enclosing native owner must authenticate the saved seat before exposing its view.</summary>
+    public void RestoreInput(HotseatRoundInputState saved)
+    {
+        ObjectDisposedException.ThrowIf(disposed, this);
+        if (segmentActive || child is not null || human is not null || entered || stage != Stage.Entry)
+        { throw new InvalidOperationException("Only an unused hotseat round host can restore input state"); }
+        ValidateInput(saved);
+        string restoredCall = call + "/" + saved.CompletedRounds + (saved.Fallback
+            ? "/fallback" : "/civilization/" + saved.Civilization + "/human");
+        human = new(runtime, units.Human.RestoreInput(starts, inputs, restoredCall, saved.Human),
+            view, recipient, visit, intelligence, capture, hut);
+        CompletedRounds = saved.CompletedRounds;
+        nextCivilization = saved.NextCivilization;
+        civilization = saved.Civilization;
+        savedActor = saved.SavedActor;
+        humanMoved = saved.HumanMoved;
+        fallback = saved.Fallback;
+        timedHuman = saved.TimedHuman;
+        failure = saved.Failure;
+        entered = true;
+        stage = Stage.Human;
     }
 
     internal IContinuation BeginOwnedSegment(bool inputHandled)

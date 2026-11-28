@@ -1813,6 +1813,8 @@ public static partial class FoundationSuite
         ("N04.session-ai-scope", HotseatSessionAiScope),
         ("N04.session-outcome-boundary", HotseatSessionOutcomeBoundary),
         ("N04.session-password-cancel", HotseatSessionCancelledPassword),
+        ("N04.input-resume", HotseatInputResume),
+        ("N04.input-admission", HotseatInputAdmission),
         ("N04.departure-next-seat", HotseatDepartureNextSeat),
         ("N04.departure-cancel-last", HotseatDepartureCancelAndLast),
         ("N04.departure-reports", HotseatDepartureReports),

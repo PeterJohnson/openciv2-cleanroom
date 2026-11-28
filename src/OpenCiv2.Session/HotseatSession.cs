@@ -12,7 +12,7 @@ namespace OpenCiv2.Session;
 /// The outer owner supplies a configured inactive hotseat world, participant bindings,
 /// concealed presentation and persistence. Player turn commands request an owner step;
 /// only SubmitRound runs the scheduler, without borrowing player authority.</summary>
-public sealed class HotseatSession : LocalGameplaySession
+public sealed partial class HotseatSession : LocalGameplaySession
 {
     private readonly HotseatRoundHost rounds;
     private int? admittedCivilization;
@@ -35,8 +35,9 @@ public sealed class HotseatSession : LocalGameplaySession
         Func<SinglePlayerRoundEffects, HotseatRoundEffects> hotseatEffects,
         Func<int, ParticipantId> recipient, IPreferenceWriter preferences, RateDecisionPreferences rateChoices,
         HallOfFame hall, string call, byte? incomingSavedActor = null,
-        Func<SinglePlayerGameplay, IContinuation>? initialize = null, Action? initialized = null, bool initializeOnly = false)
-        : base(RequireMode(runtime, GameMode.Hotseat), random, content, inputs, ransomText, present,
+        Func<SinglePlayerGameplay, IContinuation>? initialize = null, Action? initialized = null, bool initializeOnly = false,
+        HotseatInputState? restoredInput = null)
+        : base(RequireInputWorld(runtime, restoredInput, initialize is not null || initializeOnly), random, content, inputs, ransomText, present,
             recipient, preferences, rateChoices, hall, call)
     {
         this.initialize = initialize;
@@ -51,9 +52,12 @@ public sealed class HotseatSession : LocalGameplaySession
         RegisterDepartureCommand(Quit, false, hall, recipient, call);
         RegisterDepartureCommand(Retire, true, hall, recipient, call);
         runtime.BeginClientSession(random, presentationRandom);
-        runtime.World.TurnLoopActive = true;
-        if (initialize is null)
-        { BeginSession(); }
+        if (restoredInput is null)
+        {
+            runtime.World.TurnLoopActive = true;
+            if (initialize is null)
+            { BeginSession(); }
+        }
         rounds = new(runtime, Global, Gameplay, Civilization, Units, random, content.Starts, inputs, hall,
             call + "/round", effects with
             {
@@ -67,6 +71,13 @@ public sealed class HotseatSession : LocalGameplaySession
             presentation.Hut, Reports, incomingSavedActor, child => new Scoped(this,
                 _ => null, _ => throw new InvalidOperationException("The round segment is already owned"), false,
                 new RoundStep(this, child)));
+        if (restoredInput is not null)
+        {
+            rounds.RestoreInput(restoredInput.Round);
+            inputHandled = restoredInput.InputHandled;
+            advanceRequested = restoredInput.AdvanceRequested;
+            admittedCivilization = restoredInput.AdmittedCivilization;
+        }
         runtime.AttachLocalGameplay(this);
     }
 

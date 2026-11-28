@@ -8790,6 +8790,25 @@
         "tools/dotnet/run_scenario_desktop.py"
       ],
       "sharedGroups": []
+    },
+    {
+      "id": "hotseat-input-state",
+      "status": "partial",
+      "contract": "N04 human scheduler continuation; F04/U04 retained input; N01 startup-once; X01 native restoration",
+      "publicSurface": "SessionRuntime.CaptureHotseatInput; HotseatInputState; HotseatRoundInputState; HotseatSession restoredInput construction",
+      "review": "Captures settled hotseat human-input scheduler state and completed-input/advance latches without pumping. A fresh graph over separately restored world/process/RNG state bypasses N01 startup, upkeep, handoff and timer callbacks. Cases compare active/idle input, fortification, End Turn and timer expiry through the next human handoff and round completion; world/process bytes and both RNG checkpoints agree. Queued/awaiting/accepted player work, host work, password changes, malformed and mismatched state reject. This is a scheduler prerequisite; native owner identity/commands/authentication, durable files/tasks, mid-handoff/private-operation restoration and mode-adapted single-player fallback remain separate work. Browser product delivery is deferred.",
+      "sources": [
+        "src/OpenCiv2.Session/HotseatInputState.cs",
+        "src/OpenCiv2.Session/HotseatRoundHost.cs",
+        "src/OpenCiv2.Session/HotseatSession.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.FoundationCases/HotseatInputStateCases.cs"
+      ],
+      "sharedGroups": [
+        "N04.input-admission",
+        "N04.input-resume"
+      ]
     }
   ]
 }

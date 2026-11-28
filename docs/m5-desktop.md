@@ -1953,3 +1953,35 @@ inspected. Project/coverage checks account for 44 projects, 292 API families and
 the unchanged 2,335 shared groups. This desktop integration does not extend the
 preceding session-level gameplay qualification. No Lua interpreter or task-runtime
 code changed.
+
+## Hotseat native input restoration boundary
+
+The hotseat scheduler now exposes owned state at a settled human-input yield.
+It retains the civilization scan, saved actor byte, timed-human flag and F04/U04
+input position, together with the session's completed-input and explicit-advance
+latches. A fresh session over separately restored world/process/RNG data bypasses
+N01 startup and resumes this position without replaying upkeep, handoff, orders
+or timer callbacks. Restoration validates the saved actor against the live human
+phase before creating a client session.
+
+Two shared groups compare active/idle input, fortification, End Turn and timer
+expiry through the next human handoff and round completion. They compare exact
+native world/process bytes and both RNG checkpoints, preserve live movement and
+contact values, and check timer/upkeep counts. Pending host/player commands,
+private replies before and after acceptance, password changes and malformed or
+mismatched input state reject capture/restoration.
+
+This is a prerequisite for the complete native hotseat owner. Participant and
+controller identities, command queues, authentication, durable files/tasks and
+external presentation/timer state still need integration. Mid-handoff,
+private-operation and mode-adapted single-player fallback checkpoints remain
+open. Browser product delivery remains deferred. Validation receipts use
+`m5-hotseat-input-` under `build/test-results/`.
+
+Root and Desktop.Automation formatting verification and Release builds pass with
+no warnings or errors. All 2,337 foundation groups and 2,379 native tests pass,
+with two existing skips. The report identity verifies 1,196 compiled inputs;
+project/coverage checks account for 44 projects and 293 API families. The new
+cases use the actual shared gameplay/round graph, while graphical native-save
+qualification remains with the unfinished enclosing owner. No Lua interpreter or
+task-runtime code changed.
