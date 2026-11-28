@@ -25,6 +25,12 @@ path/source hash and bound inputs are covered; no executable object is serialize
 Decode requires matching freshly supplied bindings, including presence/absence,
 before exposing state. Provider correctness and archived source identity remain
 the enclosing owner's responsibility. No binding Invoke method is called.
+Alternatively, the trusted owner supplies a binding factory. Decode validates
+the component and reads every rule definition before calling that factory with
+an owned immutable snapshot, then checks the returned executable fingerprints.
+It cannot return a process with missing or changed bindings. Native scenario
+restoration uses this path to bind archived source declarations against the
+saved live definitions without loading or transforming classic rules again.
 
 Next: NextUnit and NextCity u32; OrdinaryPreferences; MultiplayerPreferences;
 six text-number i32 values, eleven text strings, text line; fallback Tile;

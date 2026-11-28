@@ -28,6 +28,7 @@ internal static class Program
             {
                 return DesktopHost.Run(args[1..], ruleHooks: new LuaRuleHookCompiler(),
                     scenarioAutomation: (game, panel) => new DesktopScenarioScripts(game, panel),
+                    scenarioPersistence: new DesktopScenarioPersistence(),
                     optionalAssemblies: [typeof(Program).Assembly, typeof(ScriptTask).Assembly]);
             }
             if (args is not ["--script", var path, ..])
@@ -70,7 +71,7 @@ internal static class Program
         using var fullRecorder = record && desktopOptions[mode + 1] is "new" or "generated" or "loaded" ? new DesktopReplayRecording(ContentIdentity.Sha256(bytes), ruleHooks) : null;
         int result = DesktopHost.Run(desktopOptions,
             (game, panel) => new DesktopScript(game, panel, source, Path.GetFileName(path)), recorder,
-            (game, panel) => new DesktopScript(game, panel, source, Path.GetFileName(path)), fullRecorder, ruleHooks, null,
+            (game, panel) => new DesktopScript(game, panel, source, Path.GetFileName(path)), fullRecorder, ruleHooks, null, null,
             typeof(Program).Assembly, typeof(ScriptTask).Assembly);
         if (result == 0 && recordPath is not null)
         {

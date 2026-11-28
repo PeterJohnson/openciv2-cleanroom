@@ -13,20 +13,27 @@ internal sealed record SinglePlayerOwnerState(ClientIdentity Frontend, Checkpoin
 
 public sealed partial class SessionRuntime
 {
-    internal SinglePlayerOwnerState CaptureSinglePlayerOwner(IPlayerClient frontend)
+    internal bool CanCaptureSinglePlayerOwner(IPlayerClient frontend)
     {
-        ScenarioStateBoundary();
         var identity = frontend.Identity;
         // At the admitted human-input boundary the round and human phase each own
         // one pin. Any additional owner workflow must finish before capture.
-        if (state.Participants.Count != 1 || state.Leases.Count != 1 || state.SinglePlayer is null || state.Activities != 2
+        return !(state.Advancing || state.Requests.Count != 0 || state.Replies.Count != 0
+            || state.Participants.Count != 1 || state.Leases.Count != 1 || state.SinglePlayer is null || state.Activities != 2
             || !state.Leases.TryGetValue(identity.Controller.Value, out var lease) || !lease.Active || lease.Identity != identity
             || identity.Kind != ControllerKind.Frontend || identity.Access != AccessClass.Player
             || state.Participants.Values.Single().Id != identity.Participant
             || state.Commands.Values.Any(c => c.Scenario is null && (!c.Update.Status.Terminal() || c.Continuation is not null
                 || c.Actor.Source is not null || c.Executor is not null || c.ReplyTo is not null || c.ResultApplication))
-            || state.Ready.Any(w => state.Commands[w.Command.Value].Scenario is null))
+            || state.Ready.Any(w => state.Commands[w.Command.Value].Scenario is null));
+    }
+    internal SinglePlayerOwnerState CaptureSinglePlayerOwner(IPlayerClient frontend)
+    {
+        ScenarioStateBoundary();
+        if (!CanCaptureSinglePlayerOwner(frontend))
         { throw new InvalidOperationException("Native owner capture requires one frontend, settled player work and separately checkpointed scenario tasks"); }
+        var identity = frontend.Identity;
+        var lease = state.Leases[identity.Controller.Value];
         return new(identity, new(state.NextSession, state.NextParticipant, state.NextController, state.NextCommand, state.NextInteraction, state.Revision),
             new(state.Commands.Values.Where(c => c.Scenario is null).Select(c => new TerminalPlayerCommand(c.Actor, c.Request, c.Definition.Descriptor, Snapshot(c)))),
             new(lease.Updates), new(lease.DeliveredEffects), new(state.Notices.Select(p => new KeyValuePair<CivilizationSlot, PlayerNoticeState>(p.Key, p.Value.Capture()))),

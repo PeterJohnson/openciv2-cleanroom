@@ -333,6 +333,91 @@ scenario.log('HIDDEN SCENARIO OUTPUT MUST NOT REACH THE PLAYER')
                 assert cancelled['play']['Gold']==pending['play']['Gold'] and not cancelled['controls']['save']['enabled']
                 assert not cancelled['controls']['script.start']['enabled'] and not cancelled['controls']['script.cancel']['enabled']
                 checks.append({'name':'cancel-declared-task-prompt-preserves-prefix','state':cancelled})
+
+                step_script = br"""
+return function(s)
+  local r=scenario.identity().recipients[1]
+  if s.phase=='start' then
+    return {next='choice',data={},command='scenario.change-money civilization='..r.civilization..' amount=7'}
+  elseif s.phase=='choice' then
+    assert(s.previous.status=='Completed')
+    local spec=[[{\"version\":1,\"kind\":\"choose\",\"prompt\":\"Saved package branch\",\"options\":[{\"id\":\"go\",\"label\":\"Go\"},{\"id\":\"stay\",\"label\":\"Stay\"}]}]]
+    return {next='branch',data={},command='scenario.dialog recipient='..r.participant..' spec="'..spec..'"'}
+  elseif s.phase=='branch' then
+    assert(s.previous.result.outcome=='Accepted' and s.previous.result.choice=='go')
+    return {next='done',data={},command='scenario.change-money civilization='..r.civilization..' amount=13'}
+  else
+    assert(s.previous.status=='Completed')
+    return {done=true,data={}}
+  end
+end
+"""
+                catalog['tasks'][0]['source']=put_source(parent,'task.lua',step_script)
+                catalog['tasks'][1]['source']=put_source(parent,'background.lua',b'return function(s) return {done=true,data={}} end')
+                for task in catalog['tasks']: task.update(execution='steps',stateVersion=1)
+                base['scenarios'][0]['scripts']=put_source(parent,'scripts.json',catalog)
+                put_source(parent,'content.json',base); overlay['base']['sha256']=identity.sha(parent_manifest)
+                put_source(leaf,'content.json',overlay)
+                scripted_fixture.update({'steps/'+str(p.relative_to(root)):identity.sha(p) for directory in (parent,leaf) for p in directory.iterdir()})
+                click('new-game'); load(package,scenario_setup=True); script_selection(); finish_script_setup(True)
+                pending=wait(lambda s: ((s.get('command') or {}).get('Interaction') or {}).get('Spec',{}).get('Prompt')=='Saved package branch'
+                             and bool(s.get('choices')) and s['controls']['save']['enabled'])
+                click('script.pause'); wait(lambda s: (s.get('automation') or {}).get('Paused'))
+                checkpoint=save('Scenario.oc2save'); assert checkpoint.startswith(b'OC2DSK01')
+                saved=root/'task-pending.oc2save'; saved.write_bytes(checkpoint)
+                gold=pending['play']['Gold']; prompt_id=pending['command']['Interaction']['Id']
+                checks.append({'name':'desktop-step-save-pending-choice','state':read()})
+
+                corrupt=root/'task-corrupt.oc2save'; damaged=bytearray(checkpoint); damaged[-1]^=1; corrupt.write_bytes(damaged)
+                click('new-game'); load(corrupt)
+                wait(lambda s:s.get('kind')=='new-game-setup' and 'Could not start' in s.get('message',''))
+                click('return'); same=wait(lambda s:s.get('ready') and s.get('command',{}).get('Interaction') is not None)
+                assert same['command']['Interaction']['Id']==prompt_id and same['play']['Gold']==gold
+                click('new-game'); load(saved); question('resume-scenario-scripts'); click('cancel-setup')
+                wait(lambda s:s.get('kind')=='new-game-setup' and not s.get('busy')); click('return')
+                same=wait(lambda s:s.get('ready') and s.get('command',{}).get('Interaction') is not None)
+                assert same['command']['Interaction']['Id']==prompt_id and same['play']['Gold']==gold
+                checks.append({'name':'desktop-step-rejected-load-preserves-owner','state':same})
+
+                parent.rename(root/'step-parent-removed'); leaf.rename(root/'step-leaf-removed')
+                click('new-game'); load(saved); question('resume-scenario-scripts'); click('accept')
+                resumed=wait(lambda s:((s.get('command') or {}).get('Interaction') or {}).get('Spec',{}).get('Prompt')=='Saved package branch'
+                             and (s.get('choices',{}).get('0') or {}).get('enabled') and (s.get('automation') or {}).get('Paused'))
+                assert resumed['play']['Gold']==gold and resumed['command']['Interaction']['Id']==prompt_id
+                assert resumed['cursor']==pending['cursor']
+                checks.append({'name':'desktop-step-restore-pending-without-mounts','state':resumed})
+                subprocess.run(['import','-window',str(window),str(args.output)+'.restored-choice.png'],check=True,timeout=10)
+                driver.click(window,resumed['choices']['0'])
+                wait(lambda s:not (s.get('command') or {}).get('Interaction') and (s.get('automation') or {}).get('Paused'))
+                accepted=save('Loaded.oc2save'); accepted_path=root/'task-accepted.oc2save'; accepted_path.write_bytes(accepted)
+                click('new-game'); load(accepted_path); question('resume-scenario-scripts'); click('accept')
+                accepted_state=wait(lambda s:s.get('ready') and (s.get('automation') or {}).get('Paused') and s['controls']['save']['enabled'])
+                assert accepted_state['play']['Gold']==gold and not (accepted_state.get('command') or {}).get('Interaction')
+                click('script.pause'); finished=wait(lambda s:(s.get('automation') or {}).get('Status')=='Completed')
+                assert finished['play']['Gold']==gold+13 and finished['controls']['save']['enabled']
+                checks.append({'name':'desktop-step-accepted-branch-runs-once','state':finished})
+                done=save('Loaded.oc2save'); done_path=root/'task-complete.oc2save'; done_path.write_bytes(done)
+                click('new-game'); load(done_path); question('resume-scenario-scripts'); click('accept')
+                complete=wait(lambda s:s.get('ready') and (s.get('automation') or {}).get('Status')=='Completed')
+                assert complete['play']['Gold']==gold+13 and complete['controls']['save']['enabled']
+                checks.append({'name':'desktop-step-complete-restoration','state':complete})
+                driver.close_window(window); assert process.wait(timeout=10)==0
+                observation.unlink()
+                startup=[*command,'--game','loaded','--classic-content',str(args.content.resolve()),'--load-save',str(saved),'--seed','999']
+                process=subprocess.Popen(startup,stdout=log,stderr=subprocess.STDOUT)
+                question('resume-scenario-scripts')
+                window=driver.window_for(process.pid)
+                if window is None: raise RuntimeError('No resumed desktop window')
+                driver.wait_placement(window); click('accept')
+                cold=wait(lambda s:((s.get('command') or {}).get('Interaction') or {}).get('Spec',{}).get('Prompt')=='Saved package branch'
+                          and (s.get('choices',{}).get('0') or {}).get('enabled') and (s.get('automation') or {}).get('Paused'))
+                assert cold['play']['Gold']==gold and cold['command']['Interaction']['Id']==prompt_id
+                driver.click(window,cold['choices']['0'])
+                wait(lambda s:not (s.get('command') or {}).get('Interaction') and (s.get('automation') or {}).get('Paused'))
+                click('script.pause'); cold_done=wait(lambda s:(s.get('automation') or {}).get('Status')=='Completed')
+                assert cold_done['play']['Gold']==gold+13
+                checks.append({'name':'desktop-step-fresh-process-launch-resume','state':cold_done,'command':startup})
+
             build = json.loads(Path(str(observation) + '.identity.json').read_text()); compiled = validate(build, desktop_automation=args.scenario_scripts)
             driver.close_window(window); assert process.wait(timeout=10) == 0
             checks.append({'name': 'native-close', 'exitCode': 0})

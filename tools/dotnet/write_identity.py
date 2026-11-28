@@ -71,7 +71,7 @@ COMMON = (
     "docs/algorithms/U01-unit-lifecycle-and-stacks.md",
     "docs/algorithms/X01-classic-compatibility-contract.md", "docs/architecture.md", "docs/m1-session-foundations.md", "docs/m1-command-contract.md",
     "docs/algorithms/X02-whole-game-conformance.md", "docs/m1-checkpoint.md", "docs/m1-closeout.md", "docs/application.md",
-    "docs/m1-content-conversion.md", "docs/content/data-format.md", "docs/content/scenario-scripts.md", "docs/content/declared-scenario-checkpoint-format.md", "docs/content/gameplay-format.md", "docs/content/rule-behaviors-format.md",
+    "docs/m1-content-conversion.md", "docs/content/data-format.md", "docs/content/scenario-scripts.md", "docs/content/declared-scenario-checkpoint-format.md", "docs/content/desktop-scenario-checkpoint-format.md", "docs/content/gameplay-format.md", "docs/content/rule-behaviors-format.md",
     "docs/content/rule-continuation-format.md", "docs/content/native-workspaces-format.md", "docs/content/native-entities-format.md", "docs/content/native-map-format.md", "docs/content/native-world-records-format.md", "docs/content/native-process-format.md", "docs/content/native-event-state-format.md", "docs/content/native-world-format.md", "docs/content/scenario-command-state-format.md", "docs/content/native-owner-state-format.md", "docs/content/native-owner-state-schema.json", "docs/replay-format.md",
     *["data/gameplay/classic-mge-5.4.0f/" + name + ".json" for name in
       ("gameplay", "calendar", "spaceship", "governments", "difficulty", "combat", "scoring", "behaviors")],
@@ -103,7 +103,8 @@ def expected_inputs(root, name):
     if name == "OpenCiv2.Platform.Native":
         paths += [root / "native/audio/oc2_audio.c", root / "tools/dotnet/build_audio.py"]
     if name == "OpenCiv2.AutomationCases":
-        paths += [root / "src/OpenCiv2.Desktop.Automation" / p for p in ("DeclaredScenarioTasks.cs", "DeclaredScenarioCheckpointCodec.cs")]
+        paths += [root / "src/OpenCiv2.Desktop.Automation" / p for p in ("DeclaredScenarioTasks.cs", "DeclaredScenarioCheckpointCodec.cs", "DesktopScenarioCheckpointCodec.cs")]
+        paths += [root / "src/OpenCiv2.App/SinglePlayerDesktopState.cs"]
     if name == "OpenCiv2.RuleHookWorkloads":
         paths += [root / "src/OpenCiv2.Desktop" / p for p in ("GeneratedGame.cs", "DesktopGameStorage.cs", "ClassicGameMedia.cs")]
     if name == "OpenCiv2.MapBrowser":

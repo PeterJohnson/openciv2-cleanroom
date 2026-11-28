@@ -2,8 +2,8 @@
 
 Status: initial M5 desktop package activation. This is a native extension; it does
 not change classic S01/S02 files or authorize script discovery beside a game file.
-Explicit step task/engine continuation is implemented below; desktop save/install,
-script event subscriptions and replay remain open.
+Desktop step task/engine continuation is implemented below; script event
+subscriptions and replay remain open.
 
 ## Catalog and exact sources
 
@@ -90,18 +90,21 @@ data and are not copied into that player's console or status detail.
 
 ## Current persistence boundary
 
-Enabling scripts immediately disables full continuation saves and suppresses
-autosaves before directory/backup/write operations, even before the first task
-is bound. Finishing or cancelling tasks does not clear that guard. Current native
-capsules used by the desktop save button do not yet install a complete enabled
-scenario continuation. The trusted desktop adapter now captures/restores an
-[OC2TASK1 engine/task image](declared-scenario-checkpoint-format.md) for all-step
-catalogs, including pending and accepted private choices. Coroutine task sets
-still reject checkpoint capture, even when they have finished. Desktop loading,
-presentation restoration and atomic installation of this new image remain open. A capsule written without enabling scripts
-therefore reloads without execution. Explicit classic export remains a recovery
-operation, not a complete task continuation.
+Enabling scripts disables ordinary/classic continuation saves and suppresses
+autosaves before directory/backup/write operations. Finishing or cancelling tasks
+does not clear that guard. The optional desktop automation host instead saves
+all-step catalogs with the [OC2DSK01 desktop image](desktop-scenario-checkpoint-format.md)
+at a settled human-input/step boundary. It includes the OC2TASK1 engine/task image,
+pending or accepted private choices, and retained desktop inputs. Save and New /
+load remain accessible during an admitted private choice. Loading explicitly
+approves the saved tasks and stages engine, task and view state before replacing
+the installed game; no accepted prefix is rerun.
 
-The desktop activation choice states this save limitation. Completing M5 still
-requires versioned task data, pending-command reconciliation, private-choice
-save/load, scenario replay, hotseat and editor integration.
+Coroutine task sets still reject checkpoint capture, even when finished. Automatic
+scripted saves, pending event stacks and scenario replay remain open. A capsule
+written without enabling scripts reloads without execution. Explicit classic
+export remains a recovery operation, not a complete task continuation.
+
+The activation choice describes the selected catalog's persistence support. Full
+M5 still requires scenario event/replay, complete native content, hotseat and
+editor integration.

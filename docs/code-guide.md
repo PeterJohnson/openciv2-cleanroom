@@ -2307,3 +2307,16 @@ then reconciles commands against the returned engine leases without creating Lua
 The same host source is linked into shared automation cases so native and WASM
 maintenance checks exercise the production composition. Desktop save/load and
 presentation installation are still guarded and remain the next integration.
+
+`Desktop.Automation/DesktopScenarioPersistence` now supplies the optional desktop
+continuation port. Its OC2DSK01 envelope adds owned desktop inputs to OC2TASK1;
+`LoadedGame.StartSelected` handles approval and stages the exact engine before
+restoring tasks and presentation. `SinglePlayerDesktopGame` owns persistence and
+disposes it before the engine. `SinglePlayerView` uses that owner's save admission
+and retains cursor/unit/city inputs in `SinglePlayerDesktopPresentation`, keeping
+file actions accessible during a checkpointable private choice. The base desktop
+does not reference Lua. `NativeProcessCodec` optionally binds pure executables
+against fully decoded rule definitions, then verifies the stored fingerprints;
+`RestoreNativeScenarioOwner` supplies the archived source declarations and compiler.
+The [desktop image contract](content/desktop-scenario-checkpoint-format.md) records
+the admitted boundary and the remaining classic-content dependency.

@@ -14,10 +14,11 @@ public sealed partial class SeamApp
         singlePlayerAutomation = factory;
     private static NewGameFactory? newGameFactory;
     private static bool showNewGame, allowReplacement = true;
+    private static NewGameRequest? initialRequest;
     private NewGameView? setupView;
     private SinglePlayerDesktopGame? pendingSinglePlayer;
-    public static void ConfigureNewGames(NewGameFactory? factory, bool initially, bool replacements = true)
-    { newGameFactory = factory; showNewGame = initially; allowReplacement = replacements; }
+    public static void ConfigureNewGames(NewGameFactory? factory, bool initially, bool replacements = true, NewGameRequest? initial = null)
+    { newGameFactory = factory; showNewGame = initially; allowReplacement = replacements; initialRequest = initial; }
 
     private void StartSinglePlayerDesktop(IClassicDesktopStyleApplicationLifetime desktop, MapPainter renderer,
         bool pinnedFonts, Func<SinglePlayerDesktopPresentation, SinglePlayerDesktopGame>? start)
@@ -75,6 +76,12 @@ public sealed partial class SeamApp
             { setupView?.Close(); setupView = null; window.Content = gameView; window.Title = "OpenCiv2 · Single player"; });
             window.Content = setupView;
             window.Title = "OpenCiv2 · New / load game";
+            if (initialRequest is { } request)
+            {
+                initialRequest = null;
+                var setup = setupView;
+                Dispatcher.UIThread.Post(async () => await setup.StartRequest(request));
+            }
         }
         if (start is not null)
         {

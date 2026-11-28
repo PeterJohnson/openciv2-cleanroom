@@ -24,10 +24,10 @@ internal static class DesktopRuleSelection
     }
 
     internal static bool IsContinuation(string path) => Path.GetExtension(path).Equals(".oc2save", StringComparison.OrdinalIgnoreCase);
-    internal static byte[] ReadContinuation(string path)
+    internal static byte[] ReadContinuation(string path, int maximumBytes = ScenarioContinuationCodec.MaximumBytes)
     {
         string full = Path.GetFullPath(path);
-        return new ContentDirectory(Path.GetDirectoryName(full)!).Read(Path.GetFileName(full), ScenarioContinuationCodec.MaximumBytes).Bytes.ToArray();
+        return new ContentDirectory(Path.GetDirectoryName(full)!).Read(Path.GetFileName(full), maximumBytes).Bytes.ToArray();
     }
 
     internal static GameplayBundle SelectContinuation(byte[] capsule, GameplayBundle? requested)

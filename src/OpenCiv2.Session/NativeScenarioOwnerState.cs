@@ -23,6 +23,9 @@ public sealed class NativeScenarioOwnerState
     internal readonly bool ScriptsEnabled;
     internal readonly OwnedList<string> ActivatedScripts;
     public OwnedList<ScenarioAuthorization> Authorizations { get; }
+    public string ScenarioId => Scenario;
+    /// <summary>Inert archived declarations for host admission and binding. Reading never runs scripts.</summary>
+    public ContentArchive ReadContent() => ContentArchiveCodec.Decode(Content.ToArray());
 
     internal NativeScenarioOwnerState(OwnedList<byte> world, OwnedList<byte> gameplayRandom, OwnedList<byte> presentationRandom,
         OwnedList<byte> content, OwnedList<byte> commands, SinglePlayerOwnerState owner, ClassicFileSnapshot files,
@@ -54,6 +57,7 @@ public sealed record NativeScenarioOwnerRestoration(SinglePlayerGame Game, Owned
 
 public sealed partial class SinglePlayerGame
 {
+    public bool CanCaptureNativeScenarioOwner => nativeScenario is not null && Ready && NeedsInput && runtime.CanCaptureSinglePlayerOwner(Player);
     /// <summary>Capture the complete local engine owner at its settled human-input yield without
     /// advancing a pending scenario command. The caller separately checkpoints every scenario task
     /// and supplies external presentation state. Other player bindings must first be detached.</summary>
@@ -96,7 +100,10 @@ public sealed partial class SinglePlayerGame
         var pack = archive.Load();
         if (!pack.Scenarios.Any(s => s.Id == saved.Scenario))
         { throw new InvalidDataException("Saved scenario is not declared"); }
-        var world = NativeWorldCodec.Decode(saved.World.ToArray(), hooks, calculations);
+        var world = NativeWorldCodec.Decode(saved.World.ToArray(), hooks, calculations,
+            hooks is null && calculations is null ? rules => new(
+                RuleHookContent.Bind(pack.Gameplay.Bundle.Hooks, rules, services.RuleHooks),
+                RuleCalculationContent.Bind(pack.Gameplay.Bundle.Calculations, rules, services.RuleHooks as IRuleCalculationCompiler)) : null);
         if (GameRuleIdentityContent.Create(pack.Gameplay.Bundle, world.Process.Rules.Definitions) != saved.LiveRules)
         { throw new InvalidDataException("Restored native rules do not match their saved identity"); }
         var commands = saved.Commands.Count == 0 ? null : ScenarioCommandStateCodec.Decode(saved.Commands.ToArray());

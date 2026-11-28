@@ -39,7 +39,7 @@ public static class NativeWorldCodec
     }
 
     public static NativeWorldState Decode(ReadOnlySpan<byte> bytes, RuleHookBindings? hooks = null,
-        RuleCalculationBindings? calculations = null)
+        RuleCalculationBindings? calculations = null, Func<RuleDefinitions, NativeRuleBindings>? bind = null)
     {
         if (bytes.Length is < 64 or > MaximumBytes || !bytes.StartsWith(Magic))
         { throw new InvalidDataException("Unsupported native world container"); }
@@ -49,7 +49,7 @@ public static class NativeWorldCodec
         {
             var input = new ByteReader(bytes[..^32]);
             input.Take(8);
-            var process = NativeProcessCodec.Decode(Block(ref input, NativeProcessCodec.MaximumBytes), hooks, calculations);
+            var process = NativeProcessCodec.Decode(Block(ref input, NativeProcessCodec.MaximumBytes), hooks, calculations, bind);
             var world = new GameState(process);
             NativeWorldRecordCodec.Decode(Block(ref input, NativeWorldRecordCodec.MaximumBytes)).Apply(world);
             NativeEntityCodec.Decode(Block(ref input, NativeEntityCodec.MaximumBytes)).Apply(world.Entities);

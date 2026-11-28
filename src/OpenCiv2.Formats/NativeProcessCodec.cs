@@ -10,6 +10,8 @@ using OpenCiv2.IO;
 
 namespace OpenCiv2.Formats;
 
+public sealed record NativeRuleBindings(RuleHookBindings? Hooks, RuleCalculationBindings? Calculations);
+
 /// <summary>Native process state, including mutable installed rules and naming cursors.
 /// Decode creates a fresh process; the owner must construct its world against that fallback
 /// and bind all remaining components before installation. Executable rules are never invoked.</summary>
@@ -80,8 +82,10 @@ public static partial class NativeProcessCodec
     }
 
     public static ProcessContext Decode(ReadOnlySpan<byte> bytes, RuleHookBindings? hooks = null,
-        RuleCalculationBindings? calculations = null)
+        RuleCalculationBindings? calculations = null, Func<RuleDefinitions, NativeRuleBindings>? bind = null)
     {
+        if (bind is not null && (hooks is not null || calculations is not null))
+        { throw new ArgumentException("Supply either existing bindings or a binding factory"); }
         if (bytes.Length is < 42 or > MaximumBytes || !bytes.StartsWith(Magic))
         { throw new InvalidDataException("Unsupported native process component"); }
         if (!SHA256.HashData(bytes[..^32]).AsSpan().SequenceEqual(bytes[^32..]))
@@ -90,8 +94,8 @@ public static partial class NativeProcessCodec
         {
             var input = new ByteReader(bytes[..^32]);
             input.Take(8);
-            MatchBinding(ref input, HookFingerprint(hooks));
-            MatchBinding(ref input, CalculationFingerprint(calculations));
+            byte[]? savedHooks = Flag(ref input) ? input.Take(32).ToArray() : null;
+            byte[]? savedCalculations = Flag(ref input) ? input.Take(32).ToArray() : null;
             var process = new ProcessContext();
             process.Tokens.NextUnit = input.U32();
             process.Tokens.NextCity = input.U32();
@@ -145,6 +149,14 @@ public static partial class NativeProcessCodec
             tables.Behaviors = ReadBehaviors(ref input);
             if (!input.Remaining.IsEmpty)
             { throw new InvalidDataException("Trailing native process bytes"); }
+            if (bind is not null)
+            {
+                var bound = bind(tables.Snapshot());
+                hooks = bound.Hooks;
+                calculations = bound.Calculations;
+            }
+            MatchBinding(savedHooks, HookFingerprint(hooks));
+            MatchBinding(savedCalculations, CalculationFingerprint(calculations));
             tables.Hooks = hooks;
             tables.Calculations = calculations;
             return process;
@@ -174,10 +186,9 @@ public static partial class NativeProcessCodec
     }
     private static void Binding(ByteWriter output, byte[]? fingerprint)
     { Flag(output, fingerprint is not null); if (fingerprint is not null) { output.Append(fingerprint); } }
-    private static void MatchBinding(ref ByteReader input, byte[]? fingerprint)
+    private static void MatchBinding(byte[]? saved, byte[]? fingerprint)
     {
-        bool present = Flag(ref input);
-        if (present != (fingerprint is not null) || present && !input.Take(32).SequenceEqual(fingerprint))
+        if ((saved is null) != (fingerprint is null) || saved is not null && !saved.AsSpan().SequenceEqual(fingerprint))
         { throw new InvalidDataException("Native process executable binding mismatch"); }
     }
     private static void WriteLeader(ByteWriter output, Leader leader)

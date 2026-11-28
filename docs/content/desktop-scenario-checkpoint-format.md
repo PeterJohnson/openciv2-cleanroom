@@ -1,0 +1,63 @@
+# Desktop scenario continuation: OC2DSK01
+
+The optional desktop automation host saves explicitly enabled, all-step native
+scenario task sets at a settled human-input boundary. The image contains the
+complete [engine/task checkpoint](declared-scenario-checkpoint-format.md) and the
+desktop inputs that gameplay callbacks can read. Browser product integration,
+coroutine stacks, pending classic event stacks and scenario replay remain open.
+
+## Envelope
+
+All integers are little endian. The ordered fields are:
+
+1. Eight ASCII bytes `OC2DSK01`.
+2. An i32 length and a complete OC2TASK1 image, bounded by that codec's maximum.
+3. Cursor X and Y, each i32.
+4. Selected city, then pending city: each has a presence byte and, when present,
+   a u16 slot and u32 lifetime token.
+5. Pending paradrop unit: a presence byte and optional u16 slot.
+6. Pending spaceship civilization: a presence byte and optional i32 value.
+7. Wonder-presentation suppression byte.
+8. Selected unit: a presence byte and optional u16 slot and u32 lifetime token.
+9. City-open byte and city-dirty byte.
+10. SHA-256 of all preceding bytes.
+
+Boolean and presence bytes are strictly zero or one. The envelope adds at most
+84 bytes to the OC2TASK1 maximum. Invalid lengths, flags, checksums and trailing
+bytes reject. Slot/token values retain their meaning; ordinary frontend target
+validation still governs subsequent commands. View data grants no authority.
+
+The view holds no controls, devices, interpreter state or mutable engine objects.
+Restoration preserves the saved cursor instead of the fresh-game recentering
+behavior. Open/dirty city state and pending presentation actions retain their
+normal explicit operation scheduling; drawing remains read-only.
+
+## Desktop lifecycle
+
+The Save action is available only when every task has disposed its step
+interpreter and the engine has one settled frontend at human input. A pending or
+already accepted scenario choice can coexist with that boundary. Outstanding
+player commands, extra bindings and other owner workflows reject capture. The
+ordinary/classic continuation and autosave guards stay in place for scripted
+games; this format uses a separate trusted persistence owner.
+
+Capture validates and encodes the whole image before opening a file. The desktop
+writes a new temporary file beside the destination, flushes it, and replaces the
+destination with one rename. Failure cleans up the temporary file. It never runs
+a game command or advances a task as part of saving.
+
+New / load game in the optional automation host recognizes the envelope. Before
+binding saved authority it asks the player to resume the named declared tasks.
+Cancellation retains the installed game. It then stages a fresh engine, binds
+pure rule hooks/calculations against the saved rule definitions and checks their
+fingerprints, reconstructs tasks against the returned private leases, and restores
+the desktop inputs. No task interpreter runs during reconstruction. The candidate
+and its controls are prepared before the previous game is disposed. Malformed
+images and failed admission cannot replace the active game.
+
+The native package and task sources come from the image; removing their original
+mounts does not restart or lose a task. This currently remains a hybrid content
+host: the selected classic content installation supplies other gameplay text and
+services. Original-file-free native content and relocation of those external
+resources retain their separate M5 gates. The optional host's initial command-line
+`--human --game loaded` request enters the same load and approval UI.

@@ -1,5 +1,6 @@
 using OpenCiv2.Base;
 using OpenCiv2.Session;
+using OpenCiv2.ViewModels;
 
 namespace OpenCiv2.App;
 
@@ -8,6 +9,17 @@ public sealed class SinglePlayerDesktopGame(SinglePlayerGame game, Func<CoreSave
     SinglePlayerDesktopPresentation presentation, Action? release = null) : IDisposable
 {
     private bool disposed;
+    private IDesktopGameContinuation? continuation;
+    public bool CanSave => continuation?.CanSave ?? Game.CanSaveContinuation;
+    public void SetContinuation(IDesktopGameContinuation value)
+    {
+        ObjectDisposedException.ThrowIf(disposed, this);
+        if (continuation is not null)
+        { throw new InvalidOperationException("Desktop continuation already attached"); }
+        continuation = value ?? throw new ArgumentNullException(nameof(value));
+    }
+    internal IDesktopAutomation? AttachAutomation(SessionPanel panel,
+        Func<SinglePlayerGame, SessionPanel, IDesktopAutomation?>? fallback) => continuation?.Attach(panel) ?? fallback?.Invoke(Game, panel);
     /// <summary>Owner-only final capture, after controllers stop but before game disposal.</summary>
     public event Action? Disposing;
     /// <summary>The candidate became the desktop's active game; canceled candidates never publish this.</summary>
@@ -29,7 +41,7 @@ public sealed class SinglePlayerDesktopGame(SinglePlayerGame game, Func<CoreSave
     public CoreSaveStatus Save()
     {
         ObjectDisposedException.ThrowIf(disposed, this);
-        return save();
+        return continuation?.Save() ?? save();
     }
     public void Dispose()
     {
@@ -40,7 +52,12 @@ public sealed class SinglePlayerDesktopGame(SinglePlayerGame game, Func<CoreSave
         {
             try
             { Disposing?.Invoke(); }
-            finally { Game.Dispose(); }
+            finally
+            {
+                try
+                { continuation?.Dispose(); }
+                finally { Game.Dispose(); }
+            }
         }
         finally
         {

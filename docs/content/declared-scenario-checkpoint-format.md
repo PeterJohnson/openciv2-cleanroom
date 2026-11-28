@@ -1,8 +1,9 @@
 # Declared scenario engine/task image: OC2TASK1
 
 Status: trusted desktop automation composition and native/WASM shared maintenance
-coverage. Desktop save buttons and loading do not yet install this format; their
-scripted-save guards remain active. Browser product integration is deferred.
+coverage. The optional desktop host wraps this image with view inputs in
+[OC2DSK01](desktop-scenario-checkpoint-format.md) for saving and loading. Browser
+product integration is deferred.
 
 The desktop task owner issues one lease per explicitly enabled catalog entry,
 in declaration order. Existing coroutine execution remains supported. A catalog
@@ -15,7 +16,8 @@ composes engine persistence and task state.
 At most one explicit step is evaluated at a time. The scheduler retains its
 current index while that step's interpreter is active, then advances to the next
 entry after the transition disposes the interpreter. It skips non-running tasks
-and stops task execution while the engine owns a pending command. This admits a
+and stops task execution while the engine owns a pending command or is outside
+its settled human-input yield. This admits a
 full task checkpoint while a step's command or private choice is pending.
 Coroutine tasks retain per-tick scheduling and do not admit checkpoint capture.
 
@@ -67,9 +69,8 @@ No interpreter is created until the restored task's next actual tick.
 
 A failure during task reconstruction releases the staged tasks. The enclosing
 host must dispose the candidate game and retain the previous installed owner;
-this API does not install desktop games. The desktop must also restore its
-presentation inputs and implement atomic file replacement before exposing these
-images through save/load. There is no fallback that silently runs a missing task
+this component API does not install desktop games. The OC2DSK01 host adds restored
+presentation inputs, candidate installation and atomic file replacement. There is no fallback that silently runs a missing task
 from its beginning or treats an ordinary classic save as a complete resume.
 
 Tests use actual Lua transitions, treasury effects, pending and accepted private

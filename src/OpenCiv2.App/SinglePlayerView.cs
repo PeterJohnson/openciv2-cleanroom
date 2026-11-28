@@ -41,12 +41,13 @@ internal sealed class SinglePlayerView : UserControl
     private readonly ComboBox cities = new() { HorizontalAlignment = HorizontalAlignment.Stretch };
     private readonly CityReportView cityReport = new();
     private readonly CityManagementView cityManagement;
-    private bool cityOpen, cityDirty;
+    private bool cityOpen { get => presentation.CityOpen; set => presentation.CityOpen = value; }
+    private bool cityDirty { get => presentation.CityDirty; set => presentation.CityDirty = value; }
     private CommandId? displayedHookFailure;
     private readonly StackPanel actions = new() { Spacing = 8 };
     private readonly Button save;
     private readonly Control main;
-    private UnitTarget? unit;
+    private UnitTarget? unit { get => presentation.SelectedUnit; set => presentation.SelectedUnit = value; }
     private ulong? revision;
     private bool updating;
     private bool positioned;
@@ -127,12 +128,13 @@ internal sealed class SinglePlayerView : UserControl
             Spacing = 10,
             Margin = new(12),
             Children =
-        { status, new TextBlock { Text = "Units" }, units, new TextBlock { Text = "Cities" }, cities, Button("city.manage", "Manage selected city…", OpenCity), selection, save, console, actions,
+        { status, new TextBlock { Text = "Units" }, units, new TextBlock { Text = "Cities" }, cities, Button("city.manage", "Manage selected city…", OpenCity), selection, console, actions,
             message, cityReport,
             new Expander { Header = "Messages", IsExpanded = true, Content = notices } }
         };
+        var fileActions = new WrapPanel { Children = { save } };
         if (newGame is not null)
-        { sidebar.Children.Insert(0, Button("new-game", "New / load game…", newGame)); }
+        { fileActions.Children.Add(Button("new-game", "New / load game…", newGame)); }
         main = new Grid { ColumnDefinitions = new("*,370"), Children = { map } };
         var scroll = new ScrollViewer { Content = sidebar };
         Grid.SetColumn(scroll, 1);
@@ -143,7 +145,8 @@ internal sealed class SinglePlayerView : UserControl
         automationBar.Children.Add(automationStatus);
         var body = new Grid { Children = { main, cityManagement, dialog } };
         Grid.SetRow(body, 1);
-        Content = new Grid { RowDefinitions = new("Auto,*"), Children = { automationBar, body } };
+        var toolbar = new StackPanel { Children = { fileActions, automationBar } };
+        Content = new Grid { RowDefinitions = new("Auto,*"), Children = { toolbar, body } };
         if (cancelLoad is not null)
         {
             var cancel = Button("cancel-load", "Cancel loading", cancelLoad);
@@ -186,7 +189,7 @@ internal sealed class SinglePlayerView : UserControl
     {
         if (automation is not null || !owner.Game.Ready)
         { throw new InvalidOperationException("Attach automation once, after loading finishes"); }
-        automation = factory?.Invoke(owner.Game, panel);
+        automation = owner.AttachAutomation(panel, factory);
         automationBar.IsVisible = automation is not null || owner.Game.DeclaredScenarioScripts.Count > 0;
         Refresh();
         return automation;
@@ -335,7 +338,8 @@ internal sealed class SinglePlayerView : UserControl
         map.Show(view.Map);
         if (!positioned && owner.Game.Ready && map.Bounds.Width > 0 && map.Bounds.Height > 0)
         {
-            MapPoint? center = play?.Units.FirstOrDefault()?.Unit.Position ?? view.Cities?.Records.FirstOrDefault()?.Position;
+            MapPoint? center = presentation.Restored ? presentation.Cursor
+                : play?.Units.FirstOrDefault()?.Unit.Position ?? view.Cities?.Records.FirstOrDefault()?.Position;
             if (center is { } point)
             { presentation.Cursor = point; map.Recenter(point); positioned = true; }
         }
@@ -379,9 +383,9 @@ internal sealed class SinglePlayerView : UserControl
             ToolTip.SetTip(control, option?.Message ?? job.Name);
             ToolTip.SetShowOnDisabled(control, true);
         }
-        save.IsEnabled = owner.Game.CanSaveContinuation;
+        save.IsEnabled = owner.CanSave;
         if (controls.TryGetValue("new-game", out var newGame))
-        { newGame.IsEnabled = owner.Game.Ready && !owner.Game.Busy; }
+        { newGame.IsEnabled = owner.Game.Ready && (!owner.Game.Busy || owner.CanSave); }
         if (controls.TryGetValue("cancel-load", out var cancelLoad))
         { cancelLoad.IsVisible = !owner.Game.Ready; }
         message.Text = feedback.Length != 0 ? feedback : view.Command is { Status: CommandStatus.Failed or CommandStatus.Rejected } error

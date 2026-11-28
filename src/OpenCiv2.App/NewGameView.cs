@@ -187,7 +187,18 @@ internal sealed class NewGameView : UserControl
         var request = new NewGameRequest(directory.Text, number, customize.IsChecked == true,
             load ? loadPath.Text : null, premade ? loadPath.Text : null,
             string.IsNullOrWhiteSpace(gameplayPath.Text) ? null : gameplayPath.Text, scenario ? loadPath.Text : null, nativeScenario ? loadPath.Text : null);
-        loading = load || scenario || nativeScenario;
+        await StartRequest(request);
+    }
+    internal async Task StartRequest(NewGameRequest request)
+    {
+        if (closed || cancellation is not null)
+        { return; }
+        directory.Text = request.Directory;
+        seed.Text = request.Seed.ToString(CultureInfo.InvariantCulture);
+        loadPath.Text = request.LoadPath ?? request.ScenarioPath ?? request.NativeScenarioPath ?? request.MapPath;
+        gameplayPath.Text = request.GameplayPath;
+        customize.IsChecked = request.Customize;
+        loading = request.LoadPath is not null || request.ScenarioPath is not null || request.NativeScenarioPath is not null;
         using var attempt = new CancellationTokenSource();
         cancellation = attempt;
         var presentation = new SinglePlayerDesktopPresentation();

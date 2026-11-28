@@ -120,7 +120,10 @@ The optional desktop Lua launcher offers activation or a labeled recovery game.
 Each declared task uses a separate isolated worker; the owner advances tasks in
 round-robin order when its command lane is idle. Pausing keeps host replies and
 timeouts live. Hidden task output/errors are excluded from the frontend console.
-Saves are disabled immediately on activation, before the first task is issued.
+Ordinary/classic saves and autosaves are disabled immediately on activation.
+The optional desktop host separately persists all-step task sets at settled human
+input through [OC2DSK01](content/desktop-scenario-checkpoint-format.md), restoring
+their engine, private authority/decisions, task state and desktop inputs together.
 Private prompt withdrawal clears the frontend's retained dialog even though it
 never receives the issuer's terminal result.
 

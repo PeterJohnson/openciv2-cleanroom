@@ -25,7 +25,8 @@ public static class DesktopHost
         LocalReplayRecorder? replay = null,
         Func<SinglePlayerGame, SessionPanel, IDesktopAutomation>? singlePlayerAutomation = null,
         DesktopReplayRecording? singlePlayerReplay = null, IRuleHookCompiler? ruleHooks = null,
-        Func<SinglePlayerGame, SessionPanel, IDesktopAutomation>? scenarioAutomation = null, params Assembly[] optionalAssemblies)
+        Func<SinglePlayerGame, SessionPanel, IDesktopAutomation>? scenarioAutomation = null,
+        IDesktopScenarioPersistence? scenarioPersistence = null, params Assembly[] optionalAssemblies)
     {
         try
         {
@@ -237,7 +238,7 @@ public static class DesktopHost
                     : singlePlayerReplay.Start(generated, dataDirectory, saveDirectory, presentation));
             }
 
-            if (loadedGame)
+            if (loadedGame && (scenarioPersistence is null || singlePlayerReplay is not null))
             {
                 var selectedRules = DesktopRuleSelection.Load(gameplayPath);
                 string dataDirectory = Path.GetFullPath(classicContent!);
@@ -265,7 +266,7 @@ public static class DesktopHost
                     {
                         var selected = DesktopNativeScenario.Select(package, ask, cancellation, scenarioAutomation is not null);
                         return selected is null ? null : LoadedGame.StartNativeScenario(Path.GetFullPath(request.Directory), saveDirectory,
-                            request.Seed, presentation, ask, cancellation, selected, DesktopRuleSelection.Load(request.GameplayPath), ruleHooks);
+                            request.Seed, presentation, ask, cancellation, selected, DesktopRuleSelection.Load(request.GameplayPath), ruleHooks, scenarioPersistence);
                     }
                     if (request.ScenarioPath is { } scenario)
                     {
@@ -274,15 +275,17 @@ public static class DesktopHost
                     }
                     if (request.LoadPath is { } path)
                     {
-                        return LoadedGame.Start(Path.GetFullPath(request.Directory), Path.GetFullPath(path), saveDirectory,
-                        request.Seed, presentation, cancellation, selectedRules: DesktopRuleSelection.Load(request.GameplayPath), ruleHooks: ruleHooks);
+                        return LoadedGame.StartSelected(Path.GetFullPath(request.Directory), Path.GetFullPath(path), saveDirectory,
+                            request.Seed, presentation, ask, cancellation, DesktopRuleSelection.Load(request.GameplayPath), ruleHooks, scenarioPersistence);
                     }
                     var choices = new GeneratedGameSetup(ask, cancellation);
                     return new GeneratedGameOptions(request.Seed) { SelectedRules = DesktopRuleSelection.Load(request.GameplayPath), RuleHooks = ruleHooks }.Start(Path.GetFullPath(request.Directory), saveDirectory,
                         presentation, choices, choices, choices.Parameter,
                         request.MapPath is not null ? NewWorldChoice.Premade : request.Customize ? NewWorldChoice.Customize : NewWorldChoice.Random,
                         choices.Introduce, cancellation, request.MapPath is { } map ? Path.GetFullPath(map) : null, choices.MapChoices);
-                }, cancellation), initially: !generatedGame && !loadedGame);
+                }, cancellation), initially: !generatedGame && (!loadedGame || scenarioPersistence is not null),
+                    initial: loadedGame && scenarioPersistence is not null && singlePlayerReplay is null
+                        ? new(Path.GetFullPath(classicContent!), generated.Seed, false, Path.GetFullPath(selectedSave!), GameplayPath: gameplayPath) : null);
             }
 
             if (showcase is not null)

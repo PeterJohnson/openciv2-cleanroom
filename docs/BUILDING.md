@@ -898,6 +898,9 @@ clock. `--acceleration 1` or `2` exercises real accelerated initialization.
 Declared native scenario Lua tasks require the optional Desktop.Automation launcher
 in `--human` mode. **Start package** offers explicit enabling or **Start without
 scripts (recovery)**; recovery is the default. The ordinary desktop host offers
-recovery only. Enabled tasks have pause/resume/cancel controls and disable
-continuation saves/autosaves until durable task persistence is implemented. See
+recovery only. Enabled tasks have pause/resume/cancel controls. All-step catalogs
+can save and resume through the desktop's OC2DSK01 image at settled human-input
+boundaries, including pending private choices. Coroutine saves and scripted
+autosaves remain unavailable. New / load game and `--human --game loaded` ask to
+resume saved tasks before replacing the active game. See
 [the declared script format](content/scenario-scripts.md).

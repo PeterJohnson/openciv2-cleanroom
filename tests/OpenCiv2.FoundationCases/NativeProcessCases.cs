@@ -264,6 +264,20 @@ public static partial class FoundationSuite
         var nextHp = new NativeSavedHook(hs); var nextCp = new NativeSavedCalculation(cs);
         var hooks = new RuleHookBindings("provider-one", [(hd, nextHp)]); var calculations = new RuleCalculationBindings("provider-two", [(cd, nextCp)]);
         var restored = NativeProcessCodec.Decode(bytes, hooks, calculations); AssertNativeProcess(source, restored);
+        int bindings = 0;
+        var rebound = NativeProcessCodec.Decode(bytes, bind: rules =>
+        {
+            ++bindings;
+            Equal(source.Rules.Definitions.Cosmic, rules.Cosmic);
+            Sequence(source.Rules.Definitions.Units, rules.Units);
+            return new(hooks, calculations);
+        });
+        Equal(1, bindings); AssertNativeProcess(source, rebound);
+        Throws<InvalidDataException>(() => NativeProcessCodec.Decode(bytes, bind: _ => new(null, null)));
+        Throws<ArgumentException>(() => NativeProcessCodec.Decode(bytes, hooks, bind: _ => new(hooks, calculations)));
+        byte[] damaged = bytes.ToArray(); damaged[^1] ^= 1;
+        Throws<InvalidDataException>(() => NativeProcessCodec.Decode(damaged, bind: _ => { ++bindings; return new(hooks, calculations); }));
+        Equal(1, bindings);
         Throws<InvalidDataException>(() => NativeProcessCodec.Decode(bytes, new("changed-provider", [(hd, nextHp)]), calculations));
         Throws<InvalidDataException>(() => NativeProcessCodec.Decode(bytes, new("provider-one", [(hd with { Sha256 = new('c', 64) }, nextHp)]), calculations));
         Throws<InvalidDataException>(() => NativeProcessCodec.Decode(bytes, hooks, new("provider-two", [(cd with { Path = "changed.lua" }, nextCp)])));

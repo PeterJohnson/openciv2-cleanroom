@@ -799,3 +799,40 @@ receipts (1,172 native / 1,174 browser inputs). The isolated desktop worker pass
 profile, instruction/heap and framing checks. Coverage accounts for 269 families.
 Logs and receipts use `build/test-results/m5-declared-steps-`. WASM is shared-code
 maintenance evidence; browser product work and full desktop save/load remain open.
+
+## Desktop step scenario saving and installation
+
+The optional desktop host now saves all-step scenarios through OC2DSK01, including
+the complete engine/task image, cursor and selected entities, pending presentation
+actions and open/dirty city state. Save/New/Load are outside the gameplay modal
+overlay so a settled private scenario choice can be saved or replaced. Admission
+checks settled human input, all task interpreters disposed, one frontend and no
+outstanding player work. Coroutine sets and scripted autosaves retain their guards.
+
+Saving encodes first, flushes a new sibling temporary file, then atomically
+replaces the destination. Loading asks to resume the saved declared tasks, binds
+pure rules against decoded saved definitions with fingerprint checks, and stages
+engine/tasks/view before installation. Failure or cancellation leaves the previous
+game installed. Restored view inputs avoid the fresh-game cursor reset. The
+optional host's `--human --game loaded` launch enters the same approval workflow.
+
+The shared suite covers every desktop envelope field and malformed flags; native
+checks cover rule binding factories and save admission. The GUI driver covers
+pending and accepted choices, corrupt/cancelled loads, removed package mounts,
+completed tasks and a fresh process resume. This still uses selected classic
+gameplay text/services. Complete native content, pending event stacks, scripted
+autosaves, scenario replay, editors and hotseat remain M5 work.
+
+Validation: root, Automation and Desktop.Automation formatting verification and
+Release builds pass with zero warnings/errors; the WASM maintenance publication
+also succeeds. Native regression passes 2,239 tests with two existing skips, and
+all 2,202 foundation groups pass with 1,138 verified compiled inputs. All 46 Lua
+groups match on native/WASM with 1,175/1,177 verified inputs. Isolated worker
+resource/framing checks pass. The native GUI report passes 22 checks with 918
+verified inputs, including a second desktop process launched from the pending
+checkpoint. Its treasury stays at 7 through pending/accepted restoration and
+reaches 20 once after the chosen branch; completed reload stays at 20. The
+restored-choice screenshot confirms readable choices and accessible file/task
+controls. Coverage remains 269 families. Logs, receipts and screenshots use
+`build/test-results/m5-desktop-resume-`. An initial GUI driver wait was tightened
+to wait for actual restored choice geometry before clicking it.

@@ -57,7 +57,7 @@ internal sealed class DeclaredScenarioTasks : IDisposable
     public void Tick()
     {
         ObjectDisposedException.ThrowIf(disposed, this);
-        if (game.Busy)
+        if (game.Busy || !game.NeedsInput)
         { return; }
         for (int i = 0; i < entries.Count; ++i)
         {

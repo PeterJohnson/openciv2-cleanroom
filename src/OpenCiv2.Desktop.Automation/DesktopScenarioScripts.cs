@@ -15,15 +15,27 @@ internal sealed class DesktopScenarioScripts : IDesktopAutomation
     private DeclaredScenarioTasks? tasks;
     private bool started, disposed;
     private string status = "Ready";
+    private readonly Func<bool>? canSave;
+    private readonly bool externalOwner;
     public DesktopScenarioScripts(SinglePlayerGame game, SessionPanel panel)
     { this.game = game; this.panel = panel; Start(); }
+    internal DesktopScenarioScripts(SinglePlayerGame game, SessionPanel panel, DeclaredScenarioTasks tasks, Func<bool> canSave)
+    {
+        this.game = game;
+        this.panel = panel;
+        this.tasks = tasks;
+        this.canSave = canSave;
+        externalOwner = true;
+        started = true;
+        status = tasks.Paused ? "Paused" : tasks.Active ? "Running" : tasks.Failed ? "Scenario task failed" : tasks.Cancelled ? "Cancelled" : "Completed";
+    }
     public DesktopAutomationState State
     {
         get
         {
             bool active = tasks?.Active == true;
             bool paused = tasks?.Paused == true;
-            return new(status, "Declared scenario tasks · continuation saving unavailable",
+            return new(status, canSave?.Invoke() == true ? "Scenario can be saved" : "Scenario save unavailable at this step",
                 !started && game.Ready && !game.Busy, active, active, paused);
         }
     }
@@ -63,7 +75,7 @@ internal sealed class DesktopScenarioScripts : IDesktopAutomation
     }
     public bool Retains(CommandId command) => tasks?.Commands.Contains(command) == true;
     private void Release()
-    { tasks?.Dispose(); tasks = null; }
+    { if (!externalOwner) { tasks?.Dispose(); } tasks = null; }
 
     public void Dispose()
     {

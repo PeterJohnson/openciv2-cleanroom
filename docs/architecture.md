@@ -911,9 +911,12 @@ dialog outcomes without a player actor. Shared Lua task dispatch now validates
 the scenario source hash and uses these grants, with no player reply API. Declared
 package tasks require explicit desktop activation. The explicit-step runtime
 retains bounded phase/data and reconciles accepted command IDs under the same
-private lease; its task metadata is not a whole-owner checkpoint. Event/task
-composition and durable world/authority/decision restoration remain unimplemented;
-activating this profile rejects continuation saves and suppresses autosaves before rotation.
+private lease. The optional desktop host composes exact engine, authority, task,
+decision and view state into OC2DSK01 at a settled human-input/step boundary.
+It restores a separately admitted candidate without rerunning an accepted prefix.
+Coroutine stacks and pending event/task composition remain open. Scripted
+autosaves and ordinary/classic continuation saves remain guarded; the desktop
+uses its separate complete step-image save path.
 See [the current scenario client profile](scenario-client.md).
 `InteractionSpec` and the dialog models support private recipients and labelled choices. S02 has
 retained trigger/action execution and Session interaction adapters; these are

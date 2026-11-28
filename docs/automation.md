@@ -441,8 +441,8 @@ granted reads during evaluation. Pending IDs reconcile against the same private
 lease rather than resubmitting an accepted effect. Shared tests transfer a task
 before and after reply acceptance, preserve earlier effects and resume its branch
 once. The task component is composed with native world/Session restoration and
-declared package selection below. Desktop save/install, pending event stacks and
-full scenario replay remain open.
+declared package selection below. Pending event stacks and full scenario replay
+remain open.
 
 
 Declared native scenario catalogs may select `execution: "steps"` and a positive
@@ -451,6 +451,7 @@ Contracts, retaining its scheduler and completed task histories. Its OC2TASK1
 image binds every step checkpoint to a complete OC2OWN01 engine image. Restoration
 checks the archived declaration, authority and accepted commands before any new
 interpreter is created. Existing coroutine catalogs retain their behavior and
-cannot checkpoint. The desktop save/load controls remain guarded until view
-restoration and candidate installation are connected; see the
-[engine/task image contract](content/declared-scenario-checkpoint-format.md).
+cannot checkpoint. The optional desktop host saves all-step sets with retained
+view inputs, independent resume approval and atomic candidate/file replacement;
+see the [desktop image contract](content/desktop-scenario-checkpoint-format.md).
+Scripted autosaves remain suppressed.

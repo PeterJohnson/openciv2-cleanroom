@@ -160,11 +160,14 @@ public static partial class FoundationSuite
     private static void NativeScenarioOwnerAdmission()
     {
         using var f = new LoadedOwnerFixture(); using var game = StartNativeOwner(f, NativeOwnerSelection(f, [])); var runtime = f.Candidate!;
+        Equal(false, game.CanCaptureNativeScenarioOwner);
         Throws<InvalidOperationException>(() => game.CaptureNativeScenarioOwner());
         Equal(CommandStatus.Completed, OwnedCommand(game, SinglePlayerSession.Advance).Status);
+        Equal(true, game.CanCaptureNativeScenarioOwner);
         var extra = game.Bind(ControllerKind.Automation);
+        Equal(false, game.CanCaptureNativeScenarioOwner);
         Throws<InvalidOperationException>(() => game.CaptureNativeScenarioOwner()); game.Revoke(extra.Identity);
-        using (runtime.PinWorld()) { Throws<InvalidOperationException>(() => game.CaptureNativeScenarioOwner()); }
+        using (runtime.PinWorld()) { Equal(false, game.CanCaptureNativeScenarioOwner); Throws<InvalidOperationException>(() => game.CaptureNativeScenarioOwner()); }
         var client = game.BindScenario(ReplayScript, 1, ScenarioAccess(ScenarioReadScope.None,
             [SessionRuntime.ScenarioDialog], new ScenarioRecipient(game.Player.Identity.Participant, game.Player.Identity.Observer)));
         var request = ScenarioChoiceRequest(game.Player.Identity.Participant, timeout: true);
@@ -174,6 +177,7 @@ public static partial class FoundationSuite
             ? v with { Value = new CommandValue.Text(((CommandValue.Text)v.Value).Value.Replace("100", "60000", StringComparison.Ordinal)) } : v))
         };
         var choice = client.Submit(request); Equal(true, game.AdvanceOne()); var saved = RoundTripNativeOwner(game.CaptureNativeScenarioOwner());
+        Equal(true, game.CanCaptureNativeScenarioOwner);
         byte[] before = NativeWorldCodec.Encode(runtime.World, runtime.Process); var random = runtime.GameplayRandom.Capture();
         using var next = new LoadedOwnerFixture(); var services = NativeOwnerRestoreServices(next); int factories = 0;
         var original = services.LoadGameplay;

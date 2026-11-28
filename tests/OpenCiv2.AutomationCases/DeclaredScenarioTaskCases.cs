@@ -1,5 +1,6 @@
 using System.Buffers.Binary;
 using System.Security.Cryptography;
+using OpenCiv2.App;
 using OpenCiv2.Automation;
 using OpenCiv2.Base;
 using OpenCiv2.Contracts;
@@ -56,6 +57,13 @@ public static partial class AutomationSuite
                 if (accepted) { Check(game.Player.Reply(prompt.Id, 0).Accepted); }
                 byte[] bytes = tasks.Capture(); var saved = DeclaredScenarioCheckpointCodec.Decode(bytes);
                 Check(bytes.SequenceEqual(DeclaredScenarioCheckpointCodec.Encode(saved))); Array.Fill(bytes, (byte)0);
+                var view = new SinglePlayerDesktopState(new(-4, 31), new(new(2), new(78)), new(new(3), new(79)),
+                    new(9), 4, true, new(new(11), new(80)), true, true);
+                byte[] desktopBytes = DesktopScenarioCheckpointCodec.Encode(tasks.Capture(), view);
+                var desktop = DesktopScenarioCheckpointCodec.Decode(desktopBytes);
+                Check(desktop.View == view);
+                Check(desktopBytes.SequenceEqual(DesktopScenarioCheckpointCodec.Encode(DeclaredScenarioCheckpointCodec.Encode(desktop.Engine), desktop.View)));
+                saved = desktop.Engine; Array.Fill(desktopBytes, (byte)0);
                 FoundationSuite.WithRestoredNativeOwnerState(saved.Owner, (restored, target) =>
                 {
                     int factories = 0;
@@ -115,6 +123,12 @@ public static partial class AutomationSuite
             tasks.Tick(); Check(!tasks.AtCheckpoint); StepReject(() => tasks.Capture());
             for (int i = 0; i < 20 && !tasks.AtCheckpoint; ++i) { tasks.Tick(); }
             var bytes = tasks.Capture(); var saved = DeclaredScenarioCheckpointCodec.Decode(bytes);
+            var emptyView = new SinglePlayerDesktopState(default, null, null, null, null, false, null, false, false);
+            byte[] desktopBytes = DesktopScenarioCheckpointCodec.Encode(bytes, emptyView);
+            Check(DesktopScenarioCheckpointCodec.Decode(desktopBytes).View == emptyView);
+            desktopBytes[20 + bytes.Length] = 2; // First optional city presence byte.
+            SHA256.HashData(desktopBytes.AsSpan(0, desktopBytes.Length - 32)).CopyTo(desktopBytes, desktopBytes.Length - 32);
+            ImageReject(() => DesktopScenarioCheckpointCodec.Decode(desktopBytes));
             int cursor = 12 + BinaryPrimitives.ReadInt32LittleEndian(bytes.AsSpan(8));
             foreach (var edit in new[] { (Offset: cursor, Value: 1), (Offset: cursor + 4, Value: 33) })
             {

@@ -67,7 +67,10 @@ internal sealed record DesktopNativeScenario(ContentArchive Content, ResolvedPac
         if (scripts.Count > 0)
         {
             string description = "Declared tasks: " + string.Join(", ", scripts.Select(s => s.Id)) + ". "
-                + (scriptsAvailable ? "These scripts can read granted hidden state and change the game. Scripted continuation saves are not yet supported."
+                + (scriptsAvailable ? "These scripts can read granted hidden state and change the game. "
+                    + (scripts.All(s => s.Execution == ScenarioScriptExecution.Steps)
+                        ? "This task set supports saving at settled steps; automatic saves remain unavailable."
+                        : "This task set cannot be saved while scripts are enabled.")
                     : "Declared scenario scripting is unavailable in this launch mode.")
                 + " Starting without scripts is a recovery game, not the complete authored scenario.";
             var reply = Ask(new("native-scripts", "Scenario scripts", description,

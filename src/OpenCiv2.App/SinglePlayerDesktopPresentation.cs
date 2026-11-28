@@ -16,6 +16,27 @@ public sealed class SinglePlayerDesktopPresentation
     public UnitSlot? ParadropUnit { get; set; }
     public int? PendingShip { get; set; }
     public bool SuppressWonders { get; private set; }
+    public UnitTarget? SelectedUnit { get; set; }
+    public bool CityOpen { get; set; }
+    public bool CityDirty { get; set; }
+    public bool Restored { get; private set; }
+
+    public SinglePlayerDesktopState Capture() => new(Cursor, SelectedCity, PendingCity, ParadropUnit,
+        PendingShip, SuppressWonders, SelectedUnit, CityOpen, CityDirty);
+    public void Restore(SinglePlayerDesktopState state)
+    {
+        ArgumentNullException.ThrowIfNull(state);
+        Cursor = state.Cursor;
+        SelectedCity = state.SelectedCity;
+        PendingCity = state.PendingCity;
+        ParadropUnit = state.ParadropUnit;
+        PendingShip = state.PendingShip;
+        SuppressWonders = state.SuppressWonders;
+        SelectedUnit = state.SelectedUnit;
+        CityOpen = state.CityOpen;
+        CityDirty = state.CityDirty;
+        Restored = true;
+    }
 
     public SinglePlayerReplayView CaptureReplayView() => new(Cursor, SelectedCity);
     public void RestoreReplayView(SinglePlayerReplayView view)

@@ -2329,3 +2329,12 @@ capture rejection, schema mismatch and checksum-valid malformed metadata. These
 are native/WASM maintenance checks; they do not claim browser product activation
 or desktop save-button installation. The existing isolated desktop worker tests
 also cover the ScenarioSteps profile and its instruction/heap limits.
+
+The declared-task flow also round-trips the OC2DSK01 desktop envelope with every
+optional view field populated before restoring its engine/tasks. Native process
+binding checks exercise matching factories over saved definitions, mismatched
+fingerprints and rejection before a factory is called on corrupt input. The
+isolated `run_native_scenario_desktop.py --scenario-scripts` driver includes actual
+Save/New/Load actions during a paused step choice, corrupt/cancelled candidate
+admission, removed package mounts, accepted-choice saves and completed-task reload.
+These supplement component tests with the optional desktop's real UI and worker.
