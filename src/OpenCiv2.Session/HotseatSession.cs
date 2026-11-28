@@ -17,11 +17,11 @@ public sealed class HotseatSession : LocalGameplaySession
     private readonly HotseatRoundHost rounds;
     private int? admittedCivilization;
     private bool advanceRequested = true;
-    protected override bool HasInputBoundary => !advanceRequested && rounds.NeedsInput;
+    protected override bool HasInputBoundary => !advanceRequested && rounds.NeedsInput && runtime.World.PlayerPhaseActive;
     public override bool Stopped => disposed || failed || rounds.Stopped;
     public override long CompletedRounds => rounds.CompletedRounds;
     public HotseatRoundHandoff? PendingHandoff => rounds.PendingHandoff;
-    internal bool RoundRequested => advanceRequested || inputHandled;
+    internal bool RoundRequested => advanceRequested || inputHandled || rounds.NeedsInput && !runtime.World.PlayerPhaseActive;
 
     public HotseatSession(SessionRuntime runtime, GameplayRandom random, PresentationRandom presentationRandom,
         SinglePlayerGameplayContent content, MovementDispatchInputs inputs, IBarbarianRansomText ransomText,
@@ -102,7 +102,9 @@ public sealed class HotseatSession : LocalGameplaySession
         ObjectDisposedException.ThrowIf(disposed, this);
         if (failed)
         { throw new InvalidOperationException("A failed hotseat session cannot continue"); }
-        var result = rounds.SubmitSegment(noticeRecipient, inputHandled);
+        // N03 expiry clears movement without applying the End Turn unit-order effects.
+        // Consume the retained input boundary after any admitted command finishes.
+        var result = rounds.SubmitSegment(noticeRecipient, inputHandled || !runtime.World.PlayerPhaseActive);
         inputHandled = false;
         advanceRequested = true;
         return result;

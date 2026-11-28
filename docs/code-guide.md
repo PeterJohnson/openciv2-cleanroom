@@ -2575,3 +2575,16 @@ capability can populate the view. The host must capture N04's required outgoing
 cursor before clearing presentation inputs. `DetachAutomation` transfers the
 adapter to its owner without ticking or disposing it; seat task suspension,
 authentication, timer scheduling and restoration remain separate integration work.
+
+`Session/TurnTimer` owns N03 §10's countdown and logical registration on the
+serialized host lane. `TurnTimerServices` supplies clock, scheduling, ordered
+window closure, display and notification ports. Start resets seconds/blink;
+Stop preserves them; Resume preserves them and requires a shown nonzero timer.
+Expiry clears `PlayerPhaseActive` without issuing End Turn or changing unit
+orders. `HotseatSession` consumes the retained input boundary after admitted
+commands/replies finish, allowing the owner to advance to the next seat.
+`App/DesktopTurnTimer` supplies the F01 clock conversion and one-shot Avalonia
+dispatcher registration. Window closure must use the owning operation's replies;
+the adapter does not invent modal cancellation or implement authentication.
+Native persistence of timer state and full graphical hotseat installation remain
+separate work.

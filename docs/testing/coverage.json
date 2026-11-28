@@ -8609,6 +8609,31 @@
         "tools/dotnet/run_setup_desktop.py"
       ],
       "sharedGroups": []
+    },
+    {
+      "id": "turn-timer-execution",
+      "status": "partial",
+      "contract": "N03 \u00a710 start/stop/resume/tick; F01 clock and signed arithmetic; N04 human movement expiry",
+      "publicSurface": "TurnTimer; TurnTimerServices; DesktopTurnTimer; HotseatSession owner advancement",
+      "review": "Implements countdown arithmetic, start/stop/resume effects, registration publication and queued-callback distinction, expiry without End Turn unit-order effects, and accepted private reply completion before the next hotseat seat. Seven authored shared groups plus the real Avalonia dispatcher probe qualify this boundary. Full graphical hotseat startup/authentication/modal closure, in-game timer selection, network command transport and native timer restoration remain open. Browser execution deferred.",
+      "sources": [
+        "src/OpenCiv2.App/DesktopTurnTimer.cs",
+        "src/OpenCiv2.Session/HotseatSession.cs",
+        "src/OpenCiv2.Session/TurnTimer.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.FoundationCases/TurnTimerCases.cs",
+        "tests/OpenCiv2.MapProbe/DesktopTimerChecks.cs"
+      ],
+      "sharedGroups": [
+        "N03.turn-timer-arithmetic",
+        "N03.turn-timer-expiry",
+        "N03.turn-timer-lifecycle",
+        "N03.turn-timer-live-reads",
+        "N03.turn-timer-scheduling",
+        "N04.owner-timer-accepted-reply",
+        "N04.owner-timer-expiry"
+      ]
     }
   ]
 }

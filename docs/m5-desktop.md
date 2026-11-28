@@ -1671,3 +1671,37 @@ assemblies and 923 source inputs. The actual desktop setup driver passes all eig
 checks, including cancellation, replacement and saving. All 2,352 native tests
 pass with two existing skips; coverage accounts for all 2,310 shared groups across
 284 families. Browser execution remains deferred.
+
+## Turn countdown and hotseat expiry
+
+`TurnTimer` implements N03 §10's start, stop, resume and callback operations.
+It keeps countdown, blink and registration state distinct, preserves signed
+wrapping and F01 clock arithmetic, and retains an expired registration until
+the outer stop. Scheduling failure does not suppress required notifications;
+cancelling a registration does not erase an already delivered callback. Expiry
+closes the selected windows in order and clears human movement without the
+unit-order effects of an End Turn command.
+
+The hotseat owner now detects that ended movement at its retained input boundary.
+It finishes admitted commands and accepted replies before consuming that boundary
+and running the next round segment. Seven specification-derived shared groups
+exercise countdown boundaries, live reads, registration/notification ordering,
+actual generated hotseat expiry and a private accepted reply with retained
+treasury effects. They are authored integration checks, not original-game traces.
+
+`DesktopTurnTimer` supplies the actual dispatcher scheduler and F01 clock adapter.
+The native `MapProbe --turn-timer-checks` runs Avalonia's event loop to verify
+expiry, non-repetition of the retained expired registration and cancellation of
+a future callback. Its world and window-closure ports are authored. Full graphical
+hotseat startup/authentication, real retained-window closure, in-game timer changes,
+native timer/task persistence and network transport are still separate joins.
+Browser delivery remains deferred.
+
+Validation receipts use `m5-turn-timer-` and `m5-turn-timer/` under
+`build/test-results/`.
+Both root and Desktop.Automation Release builds pass without warnings or errors,
+with formatting verification for both solutions. All 2,317 shared groups and
+2,359 native tests pass; the two existing native skips remain. The foundation
+receipt verifies 1,185 compiled inputs. The native timer probe passes and verifies
+13 assemblies with 926 source inputs. Coverage accounts for all shared groups
+across 285 families. No Lua interpreter or task-runtime code changed.

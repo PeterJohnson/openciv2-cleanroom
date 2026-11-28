@@ -2581,3 +2581,24 @@ embedded compiled-source identity. Its host is authored: it does not qualify
 N04 setup, passwords, timers, restored Lua tasks or native hotseat save/replay.
 Run the ordinary native setup driver as a regression for the shared desktop owner
 interface. Browser product execution remains deferred.
+
+### Turn timer execution
+
+The seven `N03.turn-timer-*` and `N04.owner-timer-*` shared groups cover countdown
+arithmetic, ordered window closure, start/stop/resume, scheduling failure, queued
+callbacks, actual hotseat advancement and an accepted reply surviving expiry.
+Use the native probe after the Desktop.Automation build for the real scheduler:
+
+```sh
+python3 tools/dotnet/run_xwayland_virtual.py \
+  --compositor-log build/test-results/turn-timer-compositor.log \
+  dotnet tests/OpenCiv2.MapProbe/bin/Release/net11.0/OpenCiv2.MapProbe.dll \
+  build/desktop/content/assets build/desktop/content/fonts \
+  build/test-results/turn-timer --turn-timer-checks
+```
+
+This runs Avalonia's platform event loop, checks countdown expiry and cancellation,
+and writes `desktop-timer.json` and the embedded compiled-source identity. It uses
+authored window-closure ports, so it does not qualify modal report replies,
+authentication, network peers or full hotseat save/resume. Browser execution is
+deferred.
