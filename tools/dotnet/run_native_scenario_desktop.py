@@ -21,6 +21,44 @@ from run_application import validate
 import write_identity as identity
 
 
+def owner_version(image):
+    """Validate the desktop/task/owner envelopes and report the actual owner boundary."""
+    for magic in (b'OC2DSK01', b'OC2TASK1'):
+        assert image.startswith(magic) and hashlib.sha256(image[:-32]).digest() == image[-32:]
+        length, = struct.unpack_from('<i', image, 8)
+        assert 0 < length <= len(image) - 44
+        image = image[12:12 + length]
+    assert image[:8] in (b'OC2OWN01', b'OC2OWN02', b'OC2OWN03')
+    assert hashlib.sha256(image[:-32]).digest() == image[-32:]
+    return image[:8].decode('ascii')
+
+
+def grant_checkpoint_state(image):
+    """Compare a grant checkpoint with completed tasks, allowing its captured clock to rebase."""
+    def checked(value, magic):
+        assert value.startswith(magic) and hashlib.sha256(value[:-32]).digest()==value[-32:]
+
+    def block(value, offset):
+        length,=struct.unpack_from('<i',value,offset)
+        assert 0 <= length <= len(value)-offset-36
+        return value[offset+4:offset+4+length],offset+4+length
+
+    retained=[]
+    for magic in (b'OC2DSK01',b'OC2TASK1'):
+        checked(image,magic); child,end=block(image,8)
+        retained.append(image[end:-32]); image=child
+    checked(image,b'OC2OWN03'); offset=8
+    for index in range(6):
+        component,offset=block(image,offset)
+        if index==4:
+            checked(component,b'OC2CMD01'); assert len(component)>=112
+            # OC2CMD01's ninth u64 is the sampled monotonic clock. These tasks are
+            # completed and the grant has no deadline; all other bytes must match.
+            component=component[:72]+bytes(8)+component[80:-32]
+        retained.append(component)
+    assert offset==len(image)-32
+    return retained
+
 
 def scenario_values(image):
     """Inspect the documented owned variable component, never an in-memory engine view."""
@@ -83,11 +121,13 @@ def main():
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--scenario-scripts', action='store_true', help='Use the Lua desktop host and exercise explicit declared-script activation')
     parser.add_argument('--scenario-values', action='store_true', help='Exercise declared values across private choices, desktop checkpoints and replay')
+    parser.add_argument('--scenario-grants', action='store_true', help='Exercise a nested Great Library government checkpoint; requires a multi-civilization city save')
     parser.add_argument('--record-replay', action='store_true', help='Record accepted owners and replay from captured resources after hiding their source directories')
     parser.add_argument('--adapter', nargs=argparse.REMAINDER, required=True)
     args = parser.parse_args()
     if args.record_replay and not args.scenario_scripts: parser.error('--record-replay requires --scenario-scripts')
     if args.scenario_values and not args.record_replay: parser.error('--scenario-values requires --record-replay and --scenario-scripts')
+    if args.scenario_grants and not args.record_replay: parser.error('--scenario-grants requires --record-replay and --scenario-scripts')
     args.output.parent.mkdir(parents=True, exist_ok=True)
     leaves = {'rules.txt', 'labels.txt', 'city.txt', 'citypref.txt', 'game.txt'}
     content = {str(p.resolve()): identity.sha(p) for p in args.content.iterdir() if p.is_file() and p.name.lower() in leaves}
@@ -105,7 +145,9 @@ def main():
         replay_path = Path(str(args.output) + '.replay').resolve()
         source = root / 'source.SAV'; source.write_bytes(args.save.read_bytes())
         scenario_dir = root / 'scenario'; scenario_dir.mkdir(); scenario = scenario_dir / 'scenario.SCN'
-        fixture_command = ['dotnet', str(args.probe), '--desktop-new-scenario', str(source), str(scenario)]
+        fixture_command = ['dotnet', str(args.probe), '--desktop-grant-scenario' if args.scenario_grants else '--desktop-new-scenario', str(source), str(scenario)]
+        if args.scenario_grants:
+            fixture_command.append(str(next(p for p in args.content.iterdir() if p.name.lower()=='rules.txt')))
         subprocess.run(fixture_command, check=True, stdout=log, stderr=subprocess.STDOUT)
         parent = root / 'parent'; parent.mkdir(); leaf = root / 'leaf'; leaf.mkdir()
         def put_source(directory, name, value):
@@ -537,6 +579,9 @@ end
                 event_catalog['events'].append({'id':'event.turn.checkpoint','trigger':{'type':'turn','turn':recovery['play']['Turn']+1},
                     'once':True,'actions':{'changeTreasury':{'receiver':{'civilizationSlot':old_observer},'amount':31},
                     'showText':{'lines':['Saved turn event 世界']}}})
+                if args.scenario_grants:
+                    event_catalog['events'][-1]['actions']['grantTechnology'] = {
+                        'receiver':{'civilizationSlot':2 if old_observer==1 else 1}, 'technology':'advance.monarchy'}
                 base['files']['events']=put_source(parent,'events.json',event_catalog)
                 base['scenarios'][0]['scripts']=put_source(parent,'scripts.json',catalog)
                 put_source(parent,'content.json',base); overlay['base']['sha256']=identity.sha(parent_manifest)
@@ -604,6 +649,27 @@ end
                                and any(box and box.get('enabled') and box.get('height',0)>0 for box in s.get('choices',{}).values()))
                     interaction=event['command']['Interaction']
                     if interaction['Spec']['Prompt']=='Saved turn event 世界': break
+                    if args.scenario_grants and interaction['Spec']['Prompt'].startswith('Begin a revolution'):
+                        grant_id=interaction['Id']; grant_spec=interaction['Spec']; grant_gold=event['play']['Gold']
+                        assert grant_spec['Choices']==[0,1] and event['controls']['save']['enabled']
+                        grant_image=save('Loaded.oc2save'); assert owner_version(grant_image)=='OC2OWN03'
+                        grant_path=root/'grant-pending.oc2save'; grant_path.write_bytes(grant_image)
+                        Path(str(args.output)+'.grant-pending.oc2save').write_bytes(grant_image)
+                        if args.scenario_values: assert scenario_values(grant_image)==values
+                        checks.append({'name':'desktop-nested-grant-save-pending','state':event,'ownerVersion':owner_version(grant_image)})
+                        click('new-game'); load(grant_path); question('resume-scenario-scripts'); click('accept')
+                        grant_restored=wait(lambda s:((s.get('command') or {}).get('Interaction') or {}).get('Id')==grant_id
+                            and (s.get('choices',{}).get('1') or {}).get('enabled'))
+                        assert grant_restored['command']['Interaction']['Spec']==grant_spec
+                        assert grant_restored['play']['Gold']==grant_gold and grant_restored['cursor']==event['cursor']
+                        assert grant_checkpoint_state(save('Loaded.oc2save'))==grant_checkpoint_state(grant_image)
+                        wait(lambda s:s.get('mapDrawn') and ((s.get('command') or {}).get('Interaction') or {}).get('Id')==grant_id)
+                        time.sleep(.3)
+                        subprocess.run(['import','-window',str(window),str(args.output)+'.restored-grant.png'],check=True,timeout=10)
+                        checks.append({'name':'desktop-nested-grant-restore-without-mounts','state':grant_restored})
+                        driver.click(window,grant_restored['choices']['1'])
+                        wait(lambda s:((s.get('command') or {}).get('Interaction') or {}).get('Id')!=grant_id)
+                        continue
                     spec=interaction['Spec']; choice=spec['DefaultChoice'] if spec['DefaultChoice'] is not None else spec['Choices'][0]
                     driver.click(window,event['choices'][str(choice)])
                     wait(lambda s:((s.get('command') or {}).get('Interaction') or {}).get('Id')!=interaction['Id'])
@@ -611,6 +677,12 @@ end
                 assert event['controls']['save']['enabled']
                 event_id=interaction['Id']; event_gold=event['play']['Gold']
                 event_image=save('Loaded.oc2save'); event_path=root/'turn-event.oc2save'; event_path.write_bytes(event_image)
+                if args.scenario_grants:
+                    Path(str(args.output)+'.turn-event.oc2save').write_bytes(event_image)
+                    assert 'grant_path' in locals(), 'Turn event skipped the required Great Library government choice'
+                    assert owner_version(event_image)=='OC2OWN02'
+                    assert event['play']['Government']['Id']==0
+                    checks.append({'name':'desktop-nested-grant-continues-to-text','state':event,'ownerVersion':owner_version(event_image)})
                 if args.scenario_values:
                     assert scenario_values(event_image)==values
                     checks.append({'name':'declared-values-turn-event-checkpoint','values':scenario_values(event_image)})
@@ -637,20 +709,33 @@ end
                 if args.record_replay:
                     replay_path=Path(str(args.output)+'.cold.replay').resolve()
                     command=command.copy(); command[command.index('--record')+1]=str(replay_path)
-                startup=[*command,'--game','loaded','--classic-content',str(args.content.resolve()),'--load-save',str(saved),'--seed','999']
+                startup=[*command,'--game','loaded','--classic-content',str(args.content.resolve()),'--load-save',str(grant_path if args.scenario_grants else saved),'--seed','999']
                 process=subprocess.Popen(startup,stdout=log,stderr=subprocess.STDOUT)
                 question('resume-scenario-scripts')
                 window=driver.window_for(process.pid)
                 if window is None: raise RuntimeError('No resumed desktop window')
                 driver.wait_placement(window); click('accept')
-                cold=wait(lambda s:((s.get('command') or {}).get('Interaction') or {}).get('Spec',{}).get('Prompt')=='Saved package branch'
-                          and (s.get('choices',{}).get('0') or {}).get('enabled') and (s.get('automation') or {}).get('Paused'))
-                assert cold['play']['Gold']==gold and cold['command']['Interaction']['Id']==prompt_id
-                driver.click(window,cold['choices']['0'])
-                wait(lambda s:not (s.get('command') or {}).get('Interaction') and (s.get('automation') or {}).get('Paused'))
-                click('script.pause'); cold_done=wait(lambda s:(s.get('automation') or {}).get('Status')=='Completed')
-                assert cold_done['play']['Gold']==gold+13
-                checks.append({'name':'desktop-step-fresh-process-launch-resume','state':cold_done,'command':startup})
+                if args.scenario_grants:
+                    cold=wait(lambda s:((s.get('command') or {}).get('Interaction') or {}).get('Id')==grant_id
+                              and (s.get('choices',{}).get('1') or {}).get('enabled'))
+                    assert cold['command']['Interaction']['Spec']==grant_spec and cold['play']['Gold']==grant_gold
+                    driver.click(window,cold['choices']['1'])
+                    cold_event=wait(lambda s:((s.get('command') or {}).get('Interaction') or {}).get('Spec',{}).get('Prompt')=='Saved turn event 世界'
+                                   and (s.get('choices',{}).get('0') or {}).get('enabled'))
+                    assert cold_event['play']['Gold']==event_gold and cold_event['play']['Government']['Id']==0
+                    driver.click(window,cold_event['choices']['0']); cold_done=playable()
+                    assert semantic(cold_done)==semantic(restored_done)
+                    assert owner_version(save('Loaded.oc2save'))=='OC2OWN01'
+                    checks.append({'name':'desktop-nested-grant-fresh-process-resume-once','state':cold_done,'command':startup})
+                else:
+                    cold=wait(lambda s:((s.get('command') or {}).get('Interaction') or {}).get('Spec',{}).get('Prompt')=='Saved package branch'
+                              and (s.get('choices',{}).get('0') or {}).get('enabled') and (s.get('automation') or {}).get('Paused'))
+                    assert cold['play']['Gold']==gold and cold['command']['Interaction']['Id']==prompt_id
+                    driver.click(window,cold['choices']['0'])
+                    wait(lambda s:not (s.get('command') or {}).get('Interaction') and (s.get('automation') or {}).get('Paused'))
+                    click('script.pause'); cold_done=wait(lambda s:(s.get('automation') or {}).get('Status')=='Completed')
+                    assert cold_done['play']['Gold']==gold+13
+                    checks.append({'name':'desktop-step-fresh-process-launch-resume','state':cold_done,'command':startup})
 
             build = json.loads(Path(str(observation) + '.identity.json').read_text()); compiled = validate(build, desktop_automation=args.scenario_scripts)
             driver.close_window(window); assert process.wait(timeout=10) == 0

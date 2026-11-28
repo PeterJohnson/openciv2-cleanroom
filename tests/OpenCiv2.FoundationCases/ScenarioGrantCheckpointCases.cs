@@ -7,12 +7,61 @@ using OpenCiv2.Core;
 using OpenCiv2.Core.Rules;
 using OpenCiv2.Core.State;
 using OpenCiv2.Formats;
+using OpenCiv2.Formats.Classic;
 using OpenCiv2.Session;
 
 namespace OpenCiv2.FoundationCases;
 
 public static partial class FoundationSuite
 {
+    /// <summary>Authored V03/S02 desktop input: the next AI Monarchy grant gives the
+    /// human Great Library owner its retained government choice. Requires an owned city.</summary>
+    public static byte[] DesktopScenarioGrantEntry(byte[] input, string rulesText)
+    {
+        var text = new ClassicTextInput(); text.Files["scenario/RULES.TXT"] = rulesText;
+        using var reader = text.Reader();
+        var rules = Installed(new RuleLoader(reader, TextCase.Ascii).Load("RULES"));
+        var saved = ClassicFiles.DecodeStoredSave(DesktopScenarioEntry(input));
+        int human = saved.Globals.SavedCurrentCiv, other = human == 1 ? 2 : 1;
+        // A holder with no cities/units can be recreated during the intervening AI
+        // round, losing the prerequisite knowledge before this turn event runs.
+        int third = Enumerable.Range(1, 7).First(c => c != human && c != other
+            && saved.Cities.Any(city => city.Token.Occupied && city.Owner.Value == c));
+        int city = Enumerable.Range(0, saved.Cities.Count).First(i => saved.Cities[i].Owner.Value == human);
+        return ClassicFiles.EncodeStoredSave(saved with
+        {
+            // F06 restores default titles only when the stored plural matches the
+            // installed tribe. Retain that generated name across S01 gender setup.
+            Names = new(saved.Names.Select((names, c) =>
+            {
+                if (c != human) { return names; }
+                var plural = new byte[24];
+                ClassicText.EncodeField(rules.Leaders[saved.Civilizations[c].Tribe].Plural.Text).CopyTo(plural, 0);
+                return names with { Tribe = new(plural) };
+            })),
+            // The generated source can have settled every unit. Put the load
+            // fixture's extra warrior on the city so granted unit reads are nonempty.
+            Units = new(saved.Units.Select((unit, index) => index == saved.Units.Count - 1
+                ? unit with { X = saved.Cities[city].X, Y = saved.Cities[city].Y, Visibility = (byte)(1 << human) } : unit)),
+            Globals = saved.Globals with
+            {
+                Turn = 1,
+                RevealMap = 0,
+                CivsAlive = (byte)(saved.Globals.CivsAlive | 1 << other | 1 << third),
+                WonderCity = new(Enumerable.Range(0, RuleLimits.Wonders).Select(w => (short)(w == WonderIds.GreatLibrary ? city : -1))),
+                AdvanceKnownBy = new(Enumerable.Range(0, RuleLimits.Advances).Select(a => (byte)(a == AdvanceIds.Monarchy ? 1 << third : 0)))
+            },
+            Civilizations = new(saved.Civilizations.Select((stored, c) =>
+            {
+                var live = StateConversion.ToLive(stored);
+                live.Advances = c == third ? default(AdvanceSet).With(AdvanceIds.Monarchy) : default;
+                live.NumAdvances = (byte)(c == third ? 1 : 0);
+                live.Government = c == human ? Government.Despotism : Government.Monarchy;
+                return StateConversion.ToStored(live);
+            }))
+        });
+    }
+
     private static void ScenarioGrantCheckpointResolvedInputs()
     {
         var f = new RetainedGrantFixture(); ScenarioLibrary(f); var entry = TechnologyEvent(f);

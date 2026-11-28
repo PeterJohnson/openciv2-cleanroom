@@ -98,7 +98,18 @@ These local regressions are now joined by `ScenarioGrantCheckpointCases` through
 S02 dispatch/trigger and the OC2OWN03 native owner codec. Pending and accepted
 choices, cancellation/stop, recursive Library grants, later event text, exact
 world/RNG state, prepared intelligence, malformed metadata and producer-free
-replay are covered. Other nested mechanics and graphical acceptance remain open.
+replay are covered. The native scenario driver's `--scenario-grants` mode joins
+the nested Library government choice to desktop save/load and fresh-process
+replay. It requires a generated source save containing an owned city, a separate
+city-owning civilization that retains the second copy of the advance, and
+`--scenario-scripts --record-replay`. The probe authors the V03/S02 input with
+`--desktop-grant-scenario`; it is not an original-game observation. The driver
+checks the version 3 pending image, identical restored prompt and checkpoint
+(except the completed scenario tasks' rebased captured monotonic clock),
+version 2 later text, version 1 settled owner and equal final gameplay observations.
+Queued grant replies remain owner-level coverage: ordinary desktop event replies
+advance immediately. Graphical emissary/intelligence and other nested mechanics
+remain open.
 
 The unified local gameplay factory is exercised through actual movement contact,
 recursive scenario creation/contact/Library grants, capture and automatic AI

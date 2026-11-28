@@ -15,9 +15,9 @@ an isolated passing test do not close an integrated gate.
 | Gate | Required desktop result | Current evidence / remaining work |
 | --- | --- | --- |
 | Scenario authority | Separately enabled host-issued scenario client, owned near-global observations, explicit mechanic operations, identity and grants; player scripts cannot acquire these capabilities | Host-issued client and shared Lua tasks now join the native owner with bounded hidden reads, S02 treasury effects and private prompts; explicit package activation, durable native authority and producer-free replay are implemented; additional mechanics, event hooks and hotseat remain |
-| Event composition | Classic and native event definitions feed the same S02 model; reactive and random-turn callers retain action order, wildcard state, reentry and late one-shot publication | Native setup, quiescent saves, turn-entry text and nested technology owner checkpoints bind definitions, runtime state and exact media sources; other nested mechanic checkpoints, graphical grant qualification, platform playback and reactive caller qualification remain |
+| Event composition | Classic and native event definitions feed the same S02 model; reactive and random-turn callers retain action order, wildcard state, reentry and late one-shot publication | Native setup, quiescent saves, turn-entry text and nested technology owner checkpoints bind definitions, runtime state and exact media sources; Library government choices now have desktop save/load/replay evidence; other nested mechanic checkpoints, graphical emissary/intelligence qualification, platform playback and reactive caller qualification remain |
 | Private choices and effects | A real authored scenario observes hidden state, performs effects and suspends for a private branch; remaining effects resume once | Actual Lua branches now exercise granted effects, private choices, accepted replies, timeouts and failure prefixes; native step branches and declared values now survive desktop save/resume/replay; event stages, nesting/cursors and hotseat remain |
-| Scenario setup/content | Complete S01 setup, authored resources and final-alternative briefing association, safe candidate failure and ordinary saved event-state restoration | Classic and hybrid native desktop launch, briefing and quiescent continuation are integrated. Declared step-task and turn-entry text continuation is integrated; nested technology engine continuation now has save/replay coverage. Its graphical acceptance, standalone catalogs and full media remain |
+| Scenario setup/content | Complete S01 setup, authored resources and final-alternative briefing association, safe candidate failure and ordinary saved event-state restoration | Classic and hybrid native desktop launch, briefing and quiescent continuation are integrated. Declared step-task and turn-entry text continuation is integrated; nested technology engine continuation now has save/replay coverage, including desktop Library government choices. Graphical emissary/intelligence, standalone catalogs and full media remain |
 | Standalone native content | Redistributable rules/names and every required runtime text family, provenance, semantic message/input/default registry, five-component locale selection, dynamic advice, credits and briefings | Format contracts and per-file inventory exist; full catalogs, executable consumers and original-file-free startup remain |
 | Editors/interchange | World/scenario/rules/asset operations, apply/cancel and classic exports; exported maps/scenarios/assets load in the original game | Audit S03/S04 operation foundations and join editors; obtain independent original-game interchange evidence, not cleanroom self-round-trips |
 | Reports and presentation | Complete advisors/history, diplomacy/chat, Civilopedia/technology links, council/throne and meaningful media; explicit preparation, read-only drawing and layout-independent outcomes | M4 ordinary-game presentations are a starting point; audit all P01–P10 contracts and integrate missing consumers |
@@ -1158,3 +1158,61 @@ exercise government/Library and emissary reception across pending and accepted
 choice/cancel boundaries, later text and normal city research; the local adapter
 test exercises prepared intelligence restoration without report recomputation.
 GUI acceptance for the new owner boundary remains the next validation step.
+
+
+## Canonical advances in hybrid event packages
+
+Desktop grant qualification exposed a missing event-binding join: classic-loaded
+rule definitions have no native ID strings. `NativeEventContent` now resolves
+the five registered government-advance IDs through the existing profile mapping,
+including received-technology triggers and grant actions. Localized display names
+and custom IDs do not change their fixed meanings. Conflicting or duplicate
+installed claims and incomplete target catalogs are rejected; other references
+still require one installed definition. This follows the existing canonical
+identity contract and adds no slot inference from names or array order.
+
+The fix is committed as `fd46d2e`. Root formatting/verification and root plus
+Desktop.Automation Release builds pass with zero warnings/errors. Native
+regression passes 2,284 tests with two existing platform skips; all 2,242
+foundation groups pass with 1,153 verified compiled inputs. The new canonical
+advance group is accounted for in the existing 273-family inventory. Headless
+reports use `build/test-results/m5-grant-desktop-`. Graphical qualification is
+recorded separately below.
+
+
+## Desktop Library grant save/load and replay
+
+The native scenario driver now accepts `--scenario-grants` with its script and
+replay modes. The authored fixture uses an existing owned city for the Great
+Library, a live guard for the scenario observation check, and a surviving foreign
+city owner holding Monarchy. A turn event grants the second foreign copy and
+suspends at the actual human government choice. Installed tribe names preserve
+the documented F06 title normalization across the earlier classic-backed save.
+These are specification-driven inputs on a generated world, not original-game
+observations.
+
+The desktop saves that choice as OC2OWN03 and restores its identity, prepared
+prompt, cursor and complete checkpoint with source mounts removed. The comparison
+allows only OC2CMD01's captured monotonic-clock field to rebase: the scenario
+tasks are completed and the grant has no deadline. Every other component and
+field must match. Accepting the revolution enters Anarchy and reaches later
+event text with OC2OWN02; settled human input returns to OC2OWN01. A fresh
+process restores the grant and reaches the same final gameplay state. Existing
+owner tests retain the separate accepted-but-unexecuted reply boundary; ordinary
+desktop event replies advance immediately.
+
+All 36 graphical checks pass. The mixed recording contains 12 owners (one ordinary
+and 11 native); it and the fresh-process recording replay with classic files,
+package mounts, scenario sources and storage hidden. Both produce the same final
+OC2WLD02 hash, including the declared scenario values. Each replay rejects eight
+malformed resource/environment envelopes. All 25 replacement-sequence checks
+also pass (`build/test-results/m5-grant-desktop-sequence.log`). The restored government-choice and
+later-text screenshots were visually inspected. Artifacts use
+`build/test-results/m5-grant-desktop-resume.json`, including pending/accepted task
+images, the pending grant image, later event image, screenshots and both replay
+traces/world outputs. Headless formatting/build/regression results are listed
+above; no Lua interpreter or browser product change is included.
+
+This closes the graphical Library-government checkpoint slice. Emissary and
+intelligence GUI cases, other nested mechanic/parent checkpoints, further scenario
+effects, editors, standalone content and hotseat remain within the active M5 goal.

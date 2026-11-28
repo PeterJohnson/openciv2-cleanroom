@@ -59,6 +59,12 @@ if (args is ["--desktop-premade-map", string savedTerrain, string mapOutput])
     return 0;
 }
 
+if (args is ["--desktop-grant-scenario", string grantSave, string grantScenario, string grantRules])
+{
+    using var output = new FileStream(grantScenario, FileMode.CreateNew);
+    output.Write(FoundationSuite.DesktopScenarioGrantEntry(File.ReadAllBytes(grantSave), File.ReadAllText(grantRules, System.Text.Encoding.Latin1)));
+    return 0;
+}
 if (args is ["--desktop-new-scenario", string entrySave, string entryScenario])
 {
     using var output = new FileStream(entryScenario, FileMode.CreateNew);

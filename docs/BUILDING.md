@@ -919,6 +919,15 @@ Use `run_native_scenario_desktop.py --scenario-scripts --record-replay` with the
 optional host to exercise recording, source removal and fresh-process resume.
 
 
+Add `--scenario-grants` with a generated source save containing an owned city and
+a foreign city-owning civilization other than the grant recipient (slot 2 when
+the human is slot 1, otherwise slot 1), such as the generated city-driver save, to
+exercise an OC2OWN03 Great Library government choice. This requires
+`--scenario-scripts --record-replay` and can be combined with `--scenario-values`.
+The probe authors the scenario with `--desktop-grant-scenario INPUT OUTPUT RULES.TXT`;
+the driver saves/restores the pending grant, continues to event text, and resumes
+the grant in a fresh process before replaying from captured resources.
+
 Add `--scenario-values` to the native scenario driver's `--scenario-scripts
 --record-replay` invocation to test declared state in a custom behavior package.
 It retains pending/accepted/completed `.oc2save` artifacts beside the report and
