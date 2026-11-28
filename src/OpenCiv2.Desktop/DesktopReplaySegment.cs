@@ -28,6 +28,7 @@ internal sealed class DesktopReplaySegment(string scriptSha256, IRuleHookCompile
     private string? temporary;
     private bool started, disposed, ownerDisposed;
     private long inputBytes;
+    private DesktopNativeReplay? native;
 
     internal SinglePlayerDesktopGame Start(GeneratedGameOptions options, string contentDirectory,
         string saveDirectory, SinglePlayerDesktopPresentation presentation)
@@ -85,10 +86,24 @@ internal sealed class DesktopReplaySegment(string scriptSha256, IRuleHookCompile
     }
 
     internal SinglePlayerDesktopGame? StartSetup(NewGameRequest request, string saveDirectory,
-        SinglePlayerDesktopPresentation presentation, Func<SetupPrompt, Task<SetupReply>> ask, CancellationToken cancellation)
+        SinglePlayerDesktopPresentation presentation, Func<SetupPrompt, Task<SetupReply>> ask, CancellationToken cancellation,
+        bool scriptsAvailable = false, IDesktopScenarioPersistence? persistence = null)
     {
         ObjectDisposedException.ThrowIf(disposed, this);
-        if (request.ScenarioPath is not null || request.NativeScenarioPath is not null)
+        if (request.NativeScenarioPath is not null || request.LoadPath is { } selectedLoad && IsNative(selectedLoad))
+        {
+            native = new(EngineIdentity(DesktopNativeReplay.Profile), scriptSha256);
+            var rules = DesktopRuleSelection.Load(request.GameplayPath);
+            if (request.NativeScenarioPath is { } package)
+            {
+                var scenario = DesktopNativeScenario.Select(package, ask, cancellation, scriptsAvailable);
+                return scenario is null ? null : LoadedGame.StartNativeScenario(Path.GetFullPath(request.Directory), saveDirectory,
+                    request.Seed, presentation, ask, cancellation, scenario, rules, ruleHooks, persistence, native);
+            }
+            return LoadedGame.StartSelected(Path.GetFullPath(request.Directory), Path.GetFullPath(request.LoadPath!), saveDirectory,
+                request.Seed, presentation, ask, cancellation, rules, ruleHooks, persistence, native);
+        }
+        if (request.ScenarioPath is not null)
         { throw new NotSupportedException("Recording scenario setup is not available yet."); }
         if (started)
         {
@@ -269,6 +284,8 @@ internal sealed class DesktopReplaySegment(string scriptSha256, IRuleHookCompile
     public byte[] Capture()
     {
         ObjectDisposedException.ThrowIf(disposed, this);
+        if (native is not null)
+        { return native.Capture(); }
         if (completed is null)
         {
             throw new InvalidOperationException("Replay recording was not completed: " + (failure ?? "no settled owner capture"));
@@ -279,6 +296,8 @@ internal sealed class DesktopReplaySegment(string scriptSha256, IRuleHookCompile
 
     public static byte[] Replay(ReadOnlySpan<byte> bytes, IRuleHookCompiler? ruleHooks = null)
     {
+        if (DesktopNativeReplayCodec.Recognizes(bytes))
+        { return DesktopNativeReplay.Replay(bytes, EngineIdentity(DesktopNativeReplay.Profile), ruleHooks); }
         var (document, inputs) = Decode(bytes);
         string declaredProfile = document.Initialization.Profile;
         if (declaredProfile is not (GeneratedProfile or LoadedProfile or SetupProfile or GeneratedRulesProfile or LoadedRulesProfile or SetupRulesProfile)
@@ -637,11 +656,21 @@ internal sealed class DesktopReplaySegment(string scriptSha256, IRuleHookCompile
         }
 
         disposed = true;
+        native?.Dispose();
         inputs.Clear();
         completed = null;
         if (temporary is not null)
         {
             Directory.Delete(temporary, recursive: true);
         }
+    }
+
+    private static bool IsNative(string path)
+    {
+        if (!DesktopRuleSelection.IsContinuation(path))
+        { return false; }
+        using var file = File.OpenRead(path);
+        Span<byte> magic = stackalloc byte[8];
+        return file.Read(magic) == 8 && (magic.SequenceEqual("OC2SCN01"u8) || magic.SequenceEqual("OC2DSK01"u8));
     }
 }

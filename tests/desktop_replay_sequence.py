@@ -40,7 +40,7 @@ def main():
         segments.append(encoded[position:position + length])
         position += length
     assert position == len(encoded) - 32
-    assert all(segment[:8] == b'OC2CAPS1' for segment in segments)
+    assert all(segment[:8] in (b'OC2CAPS1', b'OC2DNR01') for segment in segments)
     checks = []
     with tempfile.TemporaryDirectory(prefix='oc2-sequence-check-') as directory:
         root = Path(directory)
@@ -60,7 +60,7 @@ def main():
             checks.append(name)
             return output
 
-        # Every owner must replay, and only the last owner's save is exported.
+        # Every owner must replay, and only the last owner's save/world image is exported.
         final = b''
         for index, segment in enumerate(segments):
             final = run('owner-' + str(index), segment).read_bytes()
@@ -75,9 +75,9 @@ def main():
         run('trailing-bytes', envelope(encoded[:-32] + b'\0'), 'trailing')
         run('nested-sequence', sequence([encoded, segments[-1]]), 'single-game capsules')
         damaged = segments[0][:-1] + bytes([segments[0][-1] ^ 1])
-        run('invalid-first-owner', sequence([damaged, segments[-1]]), 'integrity')
+        run('invalid-first-owner', sequence([damaged, segments[-1]]), 'envelope' if segments[0][:8] == b'OC2DNR01' else 'integrity')
         damaged = segments[-1][:-1] + bytes([segments[-1][-1] ^ 1])
-        run('invalid-last-owner', sequence([segments[0], damaged]), 'integrity')
+        run('invalid-last-owner', sequence([segments[0], damaged]), 'envelope' if segments[-1][:8] == b'OC2DNR01' else 'integrity')
     print(f'{len(checks)} native replacement replay checks passed.')
 
 

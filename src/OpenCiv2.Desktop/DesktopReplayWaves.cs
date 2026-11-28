@@ -1,0 +1,74 @@
+using OpenCiv2.Base;
+using OpenCiv2.Core;
+using OpenCiv2.Formats;
+using OpenCiv2.Formats.Content;
+using OpenCiv2.IO.Native;
+
+internal sealed record DesktopReplayWave(string Working, string Path, byte[]? Bytes);
+
+/// <summary>First-lookup classic wave inputs. A capture failure preserves native behavior and invalidates export.</summary>
+internal sealed class DesktopReplayWaves(ClassicStorage storage)
+{
+    internal const int MaximumBytes = 64 * 1024 * 1024;
+    private readonly Dictionary<(string, string), DesktopReplayWave> waves = [];
+    private long bytes;
+    public bool Valid { get; private set; } = true;
+    public bool Exists(string path)
+    {
+        var key = (storage.Working, path);
+        if (waves.TryGetValue(key, out var existing))
+        { return existing.Bytes is not null; }
+        bool exists = storage.Exists(storage.Working, path);
+        if (!Valid)
+        { return exists; }
+        try
+        {
+            if (waves.Count == 128 || path.Length > 32768 || storage.Working.Length > 32768)
+            { throw new InvalidDataException("Wave capture lookup budget exceeded"); }
+            byte[]? data = null;
+            if (exists)
+            {
+                using var stream = storage.OpenReadStream(storage.Working, path, out _) ?? throw new IOException("Selected wave could not be captured");
+                if (stream.Length > MaximumBytes || bytes + stream.Length > MaximumBytes)
+                { throw new InvalidDataException("Wave capture byte budget exceeded"); }
+                data = new byte[(int)stream.Length];
+                stream.ReadExactly(data);
+                if (stream.ReadByte() != -1)
+                { throw new IOException("Wave changed during capture"); }
+            }
+            waves.Add(key, new(key.Working, path, data));
+            bytes += data?.Length ?? 0;
+        }
+        catch (Exception error) when (error is IOException or InvalidDataException or UnauthorizedAccessException or ArgumentException)
+        { Valid = false; }
+        return exists;
+    }
+    public byte[]? TryRead(string path) => waves.TryGetValue((storage.Working, path), out var wave) ? wave.Bytes : null;
+    public DesktopReplayWave[] Capture()
+    {
+        if (!Valid)
+        { throw new InvalidOperationException("Wave recording is incomplete"); }
+        return waves.Values.OrderBy(w => w.Working, StringComparer.Ordinal).ThenBy(w => w.Path, StringComparer.Ordinal)
+            .Select(w => w with { Bytes = w.Bytes is null ? null : (byte[])w.Bytes.Clone() }).ToArray();
+    }
+}
+
+internal sealed class DesktopCapturedMedia(string working, string scenario, string home, DesktopReplayWave[] waves) : IScenarioMedia
+{
+    public string ScenarioDirectory => scenario;
+    public string HomeDirectory => home;
+    private readonly Dictionary<(string, string), byte[]?> files = waves.ToDictionary(w => (w.Working, w.Path), w => w.Bytes);
+    private byte[]? Find(string path) => files.TryGetValue((working, path), out var bytes) ? bytes
+        : throw new InvalidDataException("Replay requested an uncaptured wave lookup");
+    public bool WaveExists(string path) => Find(path) is not null;
+    public void PlayWave(string path) => _ = WaveAudio.Decode(Find(path) ?? throw new IOException("Selected wave is unavailable"));
+    public static void PlayNativeWave(ResolvedResource resource)
+    {
+        if (resource.Kind != ResourceKind.Audio || resource.File.Bytes.Count > DesktopReplayWaves.MaximumBytes)
+        { throw new InvalidDataException("Invalid or oversized native wave resource"); }
+        _ = WaveAudio.Decode(resource.File.Bytes.ToArray());
+    }
+    public int CdTrackCount() => 0;
+    public void CloseCd() { }
+    public void PlayCdTrack(int track, bool forced) => throw new NotSupportedException("No CD drive provider");
+}

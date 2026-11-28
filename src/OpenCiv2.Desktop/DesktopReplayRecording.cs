@@ -27,8 +27,9 @@ public sealed class DesktopReplayRecording(string scriptSha256, IRuleHookCompile
         StartCandidate(segment => segment.StartLoaded(contentDirectory, selectedPath, saveDirectory, seed, presentation, selectedRules))!;
 
     internal SinglePlayerDesktopGame? StartSetup(NewGameRequest request, string saveDirectory,
-        SinglePlayerDesktopPresentation presentation, Func<SetupPrompt, Task<SetupReply>> ask, CancellationToken cancellation) =>
-        StartCandidate(segment => segment.StartSetup(request, saveDirectory, presentation, ask, cancellation));
+        SinglePlayerDesktopPresentation presentation, Func<SetupPrompt, Task<SetupReply>> ask, CancellationToken cancellation,
+        bool scriptsAvailable = false, IDesktopScenarioPersistence? persistence = null) =>
+        StartCandidate(segment => segment.StartSetup(request, saveDirectory, presentation, ask, cancellation, scriptsAvailable, persistence));
 
     private SinglePlayerDesktopGame? StartCandidate(Func<DesktopReplaySegment, SinglePlayerDesktopGame?> start)
     {
@@ -137,7 +138,7 @@ public sealed class DesktopReplayRecording(string scriptSha256, IRuleHookCompile
                 if (length is < 44 or > MaximumBytes)
                 { throw new InvalidDataException("Replay segment length is invalid."); }
                 var segment = reader.Take(length);
-                if (!segment.StartsWith("OC2CAPS1"u8))
+                if (!segment.StartsWith("OC2CAPS1"u8) && !DesktopNativeReplayCodec.Recognizes(segment))
                 { throw new InvalidDataException("Replay sequence requires single-game capsules."); }
                 segments.Add(segment.ToArray());
             }

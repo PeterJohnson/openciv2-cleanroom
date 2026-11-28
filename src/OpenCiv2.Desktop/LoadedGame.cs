@@ -24,9 +24,10 @@ internal static class LoadedGame
 
     public static SinglePlayerDesktopGame? StartSelected(string contentDirectory, string selectedPath, string saveDirectory,
         ulong seed, SinglePlayerDesktopPresentation presentation, Func<SetupPrompt, Task<SetupReply>> ask,
-        CancellationToken cancellation, GameplayBundle? selectedRules, IRuleHookCompiler? ruleHooks, IDesktopScenarioPersistence? persistence)
+        CancellationToken cancellation, GameplayBundle? selectedRules, IRuleHookCompiler? ruleHooks, IDesktopScenarioPersistence? persistence,
+        DesktopNativeReplay? recording = null)
         => StartCore(contentDirectory, selectedPath, saveDirectory, seed, presentation, cancellation, null,
-            false, selectedRules, ruleHooks, null, persistence: persistence, approve: ask);
+            false, selectedRules, ruleHooks, null, persistence: persistence, approve: ask, recording: recording);
 
     public static SinglePlayerDesktopGame? StartScenario(string contentDirectory, string selectedPath, string saveDirectory,
         ulong seed, SinglePlayerDesktopPresentation presentation, Func<SetupPrompt, Task<SetupReply>> ask,
@@ -37,24 +38,24 @@ internal static class LoadedGame
     public static SinglePlayerDesktopGame? StartNativeScenario(string contentDirectory, string saveDirectory,
         ulong seed, SinglePlayerDesktopPresentation presentation, Func<SetupPrompt, Task<SetupReply>> ask,
         CancellationToken cancellation, DesktopNativeScenario native, GameplayBundle? selectedRules = null, IRuleHookCompiler? ruleHooks = null,
-        IDesktopScenarioPersistence? persistence = null)
+        IDesktopScenarioPersistence? persistence = null, DesktopNativeReplay? recording = null)
         => StartCore(contentDirectory, Path.Combine(contentDirectory, "native.scn"), saveDirectory, seed, presentation, cancellation,
-            null, false, selectedRules, ruleHooks, new("", ask, cancellation, native.Briefing), native, persistence);
+            null, false, selectedRules, ruleHooks, new("", ask, cancellation, native.Briefing), native, persistence, recording: recording);
 
     private static SinglePlayerDesktopGame? StartCore(string contentDirectory, string selectedPath, string saveDirectory,
         ulong seed, SinglePlayerDesktopPresentation presentation, CancellationToken cancellation,
         DesktopGameStorage? suppliedStorage, bool ordinaryReplay, GameplayBundle? selectedRules, IRuleHookCompiler? ruleHooks,
         DesktopScenarioSetup? scenario, DesktopNativeScenario? native = null, IDesktopScenarioPersistence? persistence = null,
-        Func<SetupPrompt, Task<SetupReply>>? approve = null)
+        Func<SetupPrompt, Task<SetupReply>>? approve = null, DesktopNativeReplay? recording = null)
     {
         cancellation.ThrowIfCancellationRequested();
         var data = new ClassicStorage(contentDirectory);
-        var storage = suppliedStorage ?? DesktopGameStorage.Native(saveDirectory);
+        var storage = recording?.Initialize(data, saveDirectory) ?? suppliedStorage ?? DesktopGameStorage.Native(saveDirectory);
         var preferences = new ProcessContext();
         if (PreferenceFiles.Load(preferences, new(1024, true), storage.Files) == PreferenceLoadStatus.Input)
         { throw new IOException("Could not read gameplay preferences"); }
         var workspace = new TextWorkspace();
-        var text = new TextFiles(new ClassicTextFiles(data).Open);
+        var text = new TextFiles(recording is null ? new ClassicTextFiles(data).Open : recording.Open);
         ClassicFileState? files = null;
         ClassicReader Reader() => new(workspace, files!.Text, text, TextCase.Ascii);
         byte[]? capsule = DesktopRuleSelection.IsContinuation(selectedPath)
@@ -101,12 +102,14 @@ internal static class LoadedGame
             {
                 cancellation.ThrowIfCancellationRequested();
                 files = selected;
+                recording?.Bind(runtime, data.Working);
                 if (ordinaryReplay && (runtime.World.Globals.Status.Scenario || runtime.World.Events.Loaded || runtime.World.Events.Collection.Count != 0))
                 { throw new InvalidDataException("Loaded replay currently requires an ordinary save without scenario events."); }
                 if (resume is null)
                 { selected.Text.Search = selected.ScenarioDirectory; }
                 media?.Dispose();
-                media = new(data, selected.ScenarioDirectory, selected.Text.Home);
+                media = new(data, selected.ScenarioDirectory, selected.Text.Home,
+                    recording is null ? null : recording.Waves!.Exists, recording is null ? null : recording.Waves!.TryRead);
                 if (resume is null)
                 { presentation.Cursor = selected.Cursor; }
                 var directories = (selected.Text.Working, selected.Text.Search, selected.Text.Home, selected.Text.Extension);
@@ -173,6 +176,7 @@ internal static class LoadedGame
                 { resume.Attach(owner, restored!.Scenarios, presentation); }
                 else if (candidate.ScenarioScriptsEnabled)
                 { persistence?.Prepare(owner, presentation); }
+                recording?.Attach(owner, presentation);
                 return owner;
             }
             catch

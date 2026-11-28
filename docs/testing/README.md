@@ -2394,3 +2394,16 @@ working contexts and native alias/symlink resolution remain distinct. Capture
 limits leave live reads running while refusing incomplete export; checksum-valid
 malformed snapshots exercise count, ordering, length, missing/empty and total-byte
 admission. These qualify the external text component, not desktop scenario replay.
+
+
+`run_native_scenario_desktop.py --scenario-scripts --record-replay` records mixed
+ordinary/native owner replacements plus a fresh-process native step restore. It
+hides source content/package/storage directories before replay and requires the
+exact recorded final OC2WLD01 digest without recreating those paths. The real GUI
+flow includes private coroutine choices/cancellation, pending and accepted step
+checkpoints, completed-task reload and pending turn-entry event restoration.
+Checksum-valid malformed envelope/environment inputs must reject without output.
+`S02.native-replay-saves` additionally verifies successful and failed native
+continuation writes, exact replayed save bytes and unchanged final world/RNGs.
+These are authored desktop integration and regression checks, not original-game
+interchange evidence, task-stack reconstruction or complete M5 qualification.

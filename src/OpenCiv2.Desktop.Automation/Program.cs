@@ -20,22 +20,34 @@ internal static class Program
             if (args is ["--replay", var trace, "--output", var output])
             {
                 byte[] recording = ReadBounded(trace, DesktopReplayRecording.MaximumBytes);
-                WriteNew(output, recording.AsSpan().StartsWith("OC2CAPS1"u8) || recording.AsSpan().StartsWith("OC2MULT1"u8)
+                WriteNew(output, recording.AsSpan().StartsWith("OC2CAPS1"u8) || recording.AsSpan().StartsWith("OC2MULT1"u8) || recording.AsSpan().StartsWith("OC2DNR01"u8)
                     ? DesktopReplayRecording.Replay(recording, new LuaRuleHookCompiler()) : LocalReplay.Run(LocalReplayCodec.Decode(recording)));
                 return 0;
             }
             if (args is ["--human", ..])
             {
-                return DesktopHost.Run(args[1..], ruleHooks: new LuaRuleHookCompiler(),
+                string[] options = args[1..];
+                string? humanRecordingPath = options is ["--record", var destination, ..] ? destination : null;
+                if (humanRecordingPath is not null && File.Exists(humanRecordingPath))
+                { throw new IOException("The replay output already exists."); }
+                var hooks = new LuaRuleHookCompiler();
+                using var recording = humanRecordingPath is null ? null : new DesktopReplayRecording(ContentIdentity.Sha256("desktop-human/1"u8), hooks);
+                string[] desktopOptions = humanRecordingPath is null ? options : options[2..];
+                if (recording is not null && !desktopOptions.Contains("--game"))
+                { desktopOptions = ["--game", "new", .. desktopOptions]; }
+                int result = DesktopHost.Run(desktopOptions, singlePlayerReplay: recording, ruleHooks: hooks,
                     scenarioAutomation: (game, panel) => new DesktopScenarioScripts(game, panel),
                     scenarioPersistence: new DesktopScenarioPersistence(),
                     optionalAssemblies: [typeof(Program).Assembly, typeof(ScriptTask).Assembly]);
+                if (result == 0 && humanRecordingPath is not null)
+                { WriteNew(humanRecordingPath, recording!.Capture()); }
+                return result;
             }
             if (args is not ["--script", var path, ..])
             {
                 System.Console.Error.WriteLine("Usage: OpenCiv2.Desktop.Automation --script PATH [--record TRACE] [desktop options]");
                 System.Console.Error.WriteLine("       OpenCiv2.Desktop.Automation --replay TRACE --output SAVE");
-                System.Console.Error.WriteLine("       OpenCiv2.Desktop.Automation --human [desktop options]");
+                System.Console.Error.WriteLine("       OpenCiv2.Desktop.Automation --human [--record TRACE] [desktop options]");
                 return 2;
             }
             return RunScript(path, args[2..]);
@@ -65,13 +77,14 @@ internal static class Program
         { desktopOptions = ["--game", "alder-valley", .. desktopOptions]; }
         int mode = Array.IndexOf(desktopOptions, "--game");
         if (mode + 1 >= desktopOptions.Length || desktopOptions[mode + 1] is not ("alder-valley" or "new" or "generated" or "loaded"))
-        { throw new ArgumentException("Scripts support --game alder-valley, new, generated or loaded; recording supports setup, generated presets and ordinary loaded saves."); }
+        { throw new ArgumentException("Scripts support --game alder-valley, new, generated or loaded; recording supports ordinary setup and native scenario owners."); }
         var recorder = record && desktopOptions[mode + 1] == "alder-valley" ? new LocalReplayRecorder(ContentIdentity.Sha256(bytes)) : null;
         var ruleHooks = new LuaRuleHookCompiler();
         using var fullRecorder = record && desktopOptions[mode + 1] is "new" or "generated" or "loaded" ? new DesktopReplayRecording(ContentIdentity.Sha256(bytes), ruleHooks) : null;
         int result = DesktopHost.Run(desktopOptions,
             (game, panel) => new DesktopScript(game, panel, source, Path.GetFileName(path)), recorder,
-            (game, panel) => new DesktopScript(game, panel, source, Path.GetFileName(path)), fullRecorder, ruleHooks, null, null,
+            (game, panel) => new DesktopScript(game, panel, source, Path.GetFileName(path)), fullRecorder, ruleHooks,
+            (game, panel) => new DesktopScenarioScripts(game, panel), new DesktopScenarioPersistence(),
             typeof(Program).Assembly, typeof(ScriptTask).Assembly);
         if (result == 0 && recordPath is not null)
         {

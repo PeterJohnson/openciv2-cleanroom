@@ -920,6 +920,7 @@ public static partial class FoundationSuite
         ("G04.owner-replay-save-failures", SinglePlayerReplaySaveFailures),
         ("S02.native-replay-codec-admission", NativeReplayCodecAdmission),
         ("S02.native-replay-commands", NativeReplayCommands),
+        ("S02.native-replay-saves", NativeReplaySaves),
         ("S02.native-replay-pending-timeout", NativeReplayPendingAndTimeout),
         ("S02.native-replay-declared-admission", NativeReplayDeclaredAndAdmission),
         ("G04.owner-replay-codec-values", SinglePlayerReplayCodecValues),

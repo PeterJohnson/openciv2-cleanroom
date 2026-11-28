@@ -3,7 +3,7 @@
 Status: initial M5 desktop package activation. This is a native extension; it does
 not change classic S01/S02 files or authorize script discovery beside a game file.
 Desktop step task/engine continuation is implemented below; script event
-subscriptions and replay remain open.
+subscriptions remain open. Native owner replay is composed with desktop resource capture.
 
 ## Catalog and exact sources
 
@@ -103,11 +103,11 @@ the installed game; no accepted prefix is rerun.
 Coroutine task sets still reject checkpoint capture, even when finished. Automatic
 scripted saves and unsupported nested event stacks remain open. Engine replay now
 records operations and private decisions from an owned checkpoint without running
-producer Lua; see [the replay profile](../replay-format.md). Desktop replay controls
-and external-resource capture remain open. A capsule
+producer Lua; see [the replay profile](../replay-format.md). The optional desktop recorder joins captured text/media/storage and native owner
+inputs through OC2DNR01; its replay output is a world comparison image, not a task checkpoint. A capsule
 written without enabling scripts reloads without execution. Explicit classic
 export remains a recovery operation, not a complete task continuation.
 
 The activation choice describes the selected catalog's persistence support. Full
-M5 still requires the remaining scenario event and desktop replay joins, complete
+M5 still requires the remaining scenario event and task-persistence joins, complete
 native content, hotseat and editor integration.

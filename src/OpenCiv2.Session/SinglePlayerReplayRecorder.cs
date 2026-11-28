@@ -54,9 +54,11 @@ public sealed class SinglePlayerReplayRecorder
             throw new InvalidOperationException("Full-session replay recording is invalid or exceeded its limits: " + failure);
         }
 
-        if ((!NativeScenario && game.Busy) || Boundary() != (frames.Count == 0 ? Initial : Last.After))
+        var current = Boundary();
+        var expected = frames.Count == 0 ? Initial : Last.After;
+        if ((!NativeScenario && game.Busy) || current != expected)
         {
-            throw new InvalidOperationException("Replay capture requires an unchanged execution boundary supported by its profile.");
+            throw new InvalidOperationException($"Replay capture requires an unchanged execution boundary supported by its profile after {frames.Count} inputs. Expected {expected}; observed {current}.");
         }
 
         return new(initialization, script, Initial, new(frames))

@@ -2353,8 +2353,8 @@ the normal package admission path, but never starts its producer interpreter.
 `ReplayAudit.Scenario` hashes authority, activation and accepted-input queues beside
 the existing RNG/command audit. Recording disposal detaches only its journal;
 failed replay disposes the candidate. Pending final decisions are supported, but
-the result has no inferred Lua checkpoint. Desktop resource capture and controls
-remain separate work; the ordinary desktop replay guard remains enabled.
+the result has no inferred Lua checkpoint. Desktop resource capture and controls use the native envelope below; the ordinary
+desktop replay guard remains enabled.
 
 `Platform.Native/ClassicTextCapture` freezes actual native text lookups, including
 absence and current storage working-directory context. `ClassicTextSnapshot`
@@ -2362,5 +2362,15 @@ reopens only declared owned resources and never touches disk. Its OC2TXT01 codec
 checks canonical ordering, bounded UTF-16 identities, byte limits and integrity.
 Captured streams share `ClassicTextFiles`' text implementation with a seekable
 owned byte source; offsets beyond EOF retain native End behavior. This is the
-external text component for desktop scenario replay; it is not yet connected to
-the desktop scenario recorder, storage/media capture or service identity.
+external text component consumed by the desktop native scenario recorder.
+
+
+`DesktopNativeReplay` joins first supported owner capture to frozen classic text,
+classic wave lookups, initial memory storage and desktop view. Its OC2DNR01 and
+OC2ENV01 codecs bind the finished resource collection and final world hash.
+`DesktopReplaySegment` selects this profile for native packages/checkpoints;
+`DesktopReplayRecording` retains mixed accepted-owner sequences. The optional
+launcher exposes `--human --record` and replays to an OC2WLD01 world image without
+producer tasks. `ExecutionBoundary` runs before task attachment and around engine
+pumping; capture during a native journal remains non-mutating. Native continuation
+saves still record status and attempted output digests through the shared save path.

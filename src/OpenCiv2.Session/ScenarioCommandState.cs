@@ -71,16 +71,16 @@ public sealed class ScenarioCommandState
 
 public sealed partial class SessionRuntime
 {
-    private void ScenarioStateBoundary()
+    private void ScenarioStateBoundary(bool capture = false)
     {
         state.RequireActive();
         // The round host keeps a storage pin for its lifetime. This component neither replaces
         // that storage nor resumes the round; only active execution excludes a command boundary.
-        if (state.Advancing || state.Replay is not null || state.SingleReplay is not null
+        if (state.Advancing || state.Replay is not null || state.SingleReplay is not null && !(capture && state.SingleReplay.NativeScenario)
             || state.Requests.Count != 0 || state.Replies.Count != 0 || state.Received.Count != 0
             || state.Participants.Values.Any(p => p.Connection is not null)
             || !state.World.Globals.Status.HasScenario || state.World.Globals.Multiplayer != GameMode.SinglePlayer)
-        { throw new InvalidOperationException("Scenario command state requires a local scenario owner between steps without peer work or replay"); }
+        { throw new InvalidOperationException("Scenario command state requires a local scenario owner between steps without peer work or an incompatible replay"); }
     }
 
     /// <summary>Capture without pumping the command queue or expiring a deadline. Accepted choice,
@@ -89,7 +89,7 @@ public sealed partial class SessionRuntime
     public ScenarioCommandState CaptureScenarioCommands() => CaptureScenarioCommands(false);
     private ScenarioCommandState CaptureScenarioCommands(bool ownerRound)
     {
-        ScenarioStateBoundary();
+        ScenarioStateBoundary(capture: true);
         if (!state.ScenarioAuthorityUsed || state.Commands.Values.Any(c => c.Scenario is null && !c.Update.Status.Terminal()
                 && (!ownerRound || !ReferenceEquals(c, PendingRoundRecord())))
             || state.Ready.Any(w => state.Commands[w.Command.Value].Scenario is null

@@ -25,7 +25,7 @@ an isolated passing test do not close an integrated gate.
 | Hotseat | N04 roster/password/setup, one world, correct humans/participants/actor/resume transitions, per-seat views, save/resume and two concealed handoffs | No complete desktop hotseat owner; reject outgoing queued input/replies before revealing incoming information |
 | Automation handoff | Conceal console/output/completion/observation caches; detach outgoing subscriptions and suspend/resume tasks under restored authority | Player runtime exists; integrate seat revocation and current-target checks |
 | Durable task continuation | Versioned sidecars/checkpoints, script hashes, cursors, accepted-command reconciliation, typed scenario data and pending private choices; no persisted VM stacks | Ordinary rule capsules/replay exist; durable player/scenario task state and explicit incomplete-scenario recovery remain |
-| Replay and editor authority | Replay task operations and choices without executing producer Lua; retain scenario authority across handoff and explicitly separate editor capabilities | Owned native engine replay now records scenario authority, operations and private decisions without producer Lua; desktop resource/UI integration, handoff and editor grants remain |
+| Replay and editor authority | Replay task operations and choices without executing producer Lua; retain scenario authority across handoff and explicitly separate editor capabilities | Owned native engine replay now records scenario authority, operations and private decisions without producer Lua; desktop captured-resource replay is integrated; handoff and editor grants remain |
 | M5-R01 | Scenario package/editor rule selection, exact resources/fingerprints/grants, explicit enabling and safe missing/changed-resource rejection | Carry M4a bindings plus the whole-calculation extension into actual scenario packages/owners |
 | M5-R02 | Scenario facts/restrictions at existing terrain/building sites, actual editor/player/direct/queued/AI callers and safe explanations | Preserve classic scenario gates; integrate declared persistent inputs and changed-owner/deleted-target tests |
 | M5-R03 | Scenario changes to technology/persistent inputs reach city/unit operands and calculations with correct arithmetic/failure prefixes and save/replay | Ordinary calculation baseline is committed; scenario input binding and owning operations remain |
@@ -997,3 +997,37 @@ tests with the two existing platform skips. All 2,224 foundation groups pass wit
 1,146 verified compiled inputs; coverage accounts for 271 families. No interpreter
 or desktop presentation flow changed in this boundary; no new GUI or browser
 product qualification is claimed.
+
+
+## Desktop native scenario replay integration
+
+The optional launcher now accepts `--human --record TRACE` and captures native
+packages and supported native checkpoints from their first engine owner boundary.
+OC2DNR01 joins the exact owner and journal to frozen text/media lookups, initial
+storage and view, and a final full-world digest. Replay uses captured gameplay
+services and isolated memory storage without producer tasks or original mounts.
+Mixed ordinary/native accepted owners retain separate initialization boundaries;
+failed/cancelled candidates are excluded. The native output is an OC2WLD01
+comparison artifact, not a task-resumable save. Classic `.SCN` setup recording and
+broader task/event/hotseat profiles remain open.
+
+Manual native continuation saves now use the shared journal's status and output
+digest path, including failed writes. Pure native owner/task checkpoint capture
+remains available while recording and does not advance effects or RNGs. The GUI
+driver adds source-hidden replay and checksum-valid malformed admission to its
+existing private choices, cancellation, step checkpoint and turn-event flow.
+Reports for this boundary use `build/test-results/m5-native-replay-`.
+
+
+Validation: root and Desktop.Automation formatting and verification pass; root,
+Automation and Desktop.Automation Release builds have zero warnings/errors. Native
+regression passes 2,267 tests with the two existing platform skips. All 2,225
+foundation groups pass with 1,146 verified compiled inputs; the coverage inventory
+accounts for 272 families. All 47 shared Lua cases and production outcomes match
+on native/browser; isolated worker limits and framing pass. The real Linux desktop
+run passes 27 checks, including source-hidden replay of 11 accepted owners (one
+ordinary and ten native), cold-process step restore/replay, and eight malformed
+capsule/environment rejections per replay. The mixed sequence also passes 24
+standalone segment/sequence checks. Retained restored-choice/event and
+briefing images were visually checked. This qualifies the described desktop replay
+profile, not original-game interoperability or the broader M5 exit gates.

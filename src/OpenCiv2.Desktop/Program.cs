@@ -238,7 +238,7 @@ public static class DesktopHost
                     : singlePlayerReplay.Start(generated, dataDirectory, saveDirectory, presentation));
             }
 
-            if (loadedGame && (scenarioPersistence is null || singlePlayerReplay is not null))
+            if (loadedGame && scenarioPersistence is null)
             {
                 var selectedRules = DesktopRuleSelection.Load(gameplayPath);
                 string dataDirectory = Path.GetFullPath(classicContent!);
@@ -261,7 +261,7 @@ public static class DesktopHost
                 SeamApp.ConfigureNewGames((request, presentation, ask, cancellation) => Task.Run(() =>
                 {
                     if (singlePlayerReplay is not null)
-                    { return singlePlayerReplay.StartSetup(request, saveDirectory, presentation, ask, cancellation); }
+                    { return singlePlayerReplay.StartSetup(request, saveDirectory, presentation, ask, cancellation, scenarioAutomation is not null, scenarioPersistence); }
                     if (request.NativeScenarioPath is { } package)
                     {
                         var selected = DesktopNativeScenario.Select(package, ask, cancellation, scenarioAutomation is not null);
@@ -284,7 +284,7 @@ public static class DesktopHost
                         request.MapPath is not null ? NewWorldChoice.Premade : request.Customize ? NewWorldChoice.Customize : NewWorldChoice.Random,
                         choices.Introduce, cancellation, request.MapPath is { } map ? Path.GetFullPath(map) : null, choices.MapChoices);
                 }, cancellation), initially: !generatedGame && (!loadedGame || scenarioPersistence is not null),
-                    initial: loadedGame && scenarioPersistence is not null && singlePlayerReplay is null
+                    initial: loadedGame && scenarioPersistence is not null
                         ? new(Path.GetFullPath(classicContent!), generated.Seed, false, Path.GetFullPath(selectedSave!), GameplayPath: gameplayPath) : null);
             }
 

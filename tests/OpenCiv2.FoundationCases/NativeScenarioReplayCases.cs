@@ -41,6 +41,23 @@ public static partial class FoundationSuite
     }
     private static CommandUpdate? WithoutReplayDeadline(CommandUpdate? update) => update?.Interaction is { } interaction
         ? update with { Interaction = interaction with { Spec = interaction.Spec with { Deadline = null } } } : update;
+    private static void NativeReplaySaves()
+    {
+        using var source = new LoadedOwnerFixture(); using var game = StartNativeOwner(source, NativeOwnerSelection(source, []));
+        Equal(CommandStatus.Completed, OwnedCommand(game, SinglePlayerSession.Advance).Status);
+        using var recording = game.BeginNativeReplayRecording(ReplayInitialization, ReplayScript, ReplayScript);
+        Equal(CoreSaveStatus.Success, game.SaveContinuation("native.oc2save", source.Source.Storage));
+        Equal(CoreSaveStatus.Output, game.SaveContinuation("failed.oc2save", new CallbackStorage()));
+        var document = NativeReplayRoundTrip(recording.Capture());
+        Equal(2, document.Replay.Tape.Frames.Count(f => f.Input is SinglePlayerReplayInput.Save { RuleContinuation: true }));
+        using var next = new LoadedOwnerFixture();
+        using var replayed = NativeScenarioReplay.Run(document, ReplayInitialization, ReplayScript,
+            NativeOwnerRestoreServices(next), _ => { }, _ => { },
+            NativeScenarioOwnerStateCodec.Decode(document.Owner.ToArray()).Authorizations, ReplayBindings(document),
+            saveStorage: path => path == "failed.oc2save" ? new CallbackStorage() : next.Source.Storage);
+        BytesEqual(source.Source.Files["native.oc2save"], next.Source.Files["native.oc2save"]);
+        SameNativeReplayWorld(source.Candidate!, next.Candidate!);
+    }
     private static void NativeReplayCommands()
     {
         foreach (bool compact in new[] { false, true })
@@ -51,7 +68,14 @@ public static partial class FoundationSuite
             var old = game.BindScenario(ReplayScript, 1, ScenarioAccess(ScenarioReadScope.All, [SessionRuntime.ScenarioMoney]));
             var view = new SinglePlayerReplayView(new(2, 4), null);
             using var recording = game.BeginNativeReplayRecording(ReplayInitialization, ReplayScript, ReplayScript, () => view, compact);
-            Equal(false, game.CanCaptureNativeScenarioOwner);
+            Equal(true, game.CanCaptureNativeScenarioOwner);
+            byte[] beforeCheckpoint = NativeWorldCodec.Encode(runtime.World, runtime.Process);
+            var beforeGameplay = runtime.GameplayRandom.Capture(); var beforePresentation = runtime.PresentationRandom.Capture();
+            var checkpointDuringRecording = NativeScenarioOwnerStateCodec.Encode(game.CaptureNativeScenarioOwner());
+            Equal(NativeScenarioOwnerStateCodec.Decode(checkpointDuringRecording).Authorizations,
+                NativeScenarioOwnerStateCodec.Decode(recording.Capture().Owner.ToArray()).Authorizations);
+            Equal(true, beforeCheckpoint.AsSpan().SequenceEqual(NativeWorldCodec.Encode(runtime.World, runtime.Process)));
+            Equal(beforeGameplay, runtime.GameplayRandom.Capture()); Equal(beforePresentation, runtime.PresentationRandom.Capture());
             var money = old.Submit(ScenarioMoneyRequest(5)); Equal(true, game.AdvanceOne());
             var granted = ScenarioAccess(ScenarioReadScope.All, [SessionRuntime.ScenarioMoney, SessionRuntime.ScenarioDialog],
                 new ScenarioRecipient(game.Player.Identity.Participant, game.Player.Identity.Observer));

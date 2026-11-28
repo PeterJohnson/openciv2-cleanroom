@@ -275,10 +275,10 @@ forged host operations, source mismatch, denied scopes, timeout/pause/revocation
 retained accepted effects and failure after effects. Both profiles use bounded
 requests/replies, output, instructions and calls; isolated desktop tests exercise
 both profiles' heap caps. The optional desktop launcher also supports explicitly enabled
-[declared package tasks](content/scenario-scripts.md). Task persistence, scenario
-replay and hotseat remain open. Native
-continuation saves remain guarded after scenario authority activation until those
-durable records are implemented. See [scenario authority](scenario-client.md).
+[declared package tasks](content/scenario-scripts.md), explicit-step checkpoints
+and native owner replay with captured resources. Coroutine persistence and hotseat
+remain open. Legacy native continuation saves remain guarded after scenario
+authority activation; step tasks use the separate desktop checkpoint format. See [scenario authority](scenario-client.md).
 
 ## Limits and lifetime
 
@@ -441,8 +441,8 @@ granted reads during evaluation. Pending IDs reconcile against the same private
 lease rather than resubmitting an accepted effect. Shared tests transfer a task
 before and after reply acceptance, preserve earlier effects and resume its branch
 once. The task component is composed with native world/Session restoration and
-declared package selection below. Pending event stacks and full scenario replay
-remain open.
+declared package selection below. Supported turn-entry event checkpoints and native desktop replay are composed
+with that owner. Other nested event stacks and task checkpoint profiles remain open.
 
 
 Declared native scenario catalogs may select `execution: "steps"` and a positive

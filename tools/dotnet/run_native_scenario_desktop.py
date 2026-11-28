@@ -12,6 +12,8 @@ import json
 from pathlib import Path
 import subprocess
 import tempfile
+import shutil
+import struct
 import time
 
 from run_application_native import X11
@@ -26,8 +28,10 @@ def main():
     parser.add_argument('--probe', type=Path, required=True)
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--scenario-scripts', action='store_true', help='Use the Lua desktop host and exercise explicit declared-script activation')
+    parser.add_argument('--record-replay', action='store_true', help='Record accepted owners and replay from captured resources after hiding their source directories')
     parser.add_argument('--adapter', nargs=argparse.REMAINDER, required=True)
     args = parser.parse_args()
+    if args.record_replay and not args.scenario_scripts: parser.error('--record-replay requires --scenario-scripts')
     args.output.parent.mkdir(parents=True, exist_ok=True)
     leaves = {'rules.txt', 'labels.txt', 'city.txt', 'citypref.txt', 'game.txt'}
     content = {str(p.resolve()): identity.sha(p) for p in args.content.iterdir() if p.is_file() and p.name.lower() in leaves}
@@ -38,6 +42,11 @@ def main():
     checks = []; scripted_fixture = {}
     with tempfile.TemporaryDirectory(prefix='oc2-scenario-input-') as directory, open(str(args.output) + '.log', 'w') as log:
         root = Path(directory); observation = root / 'state.json'
+        if args.record_replay:
+            copied = root / 'classic'; copied.mkdir()
+            for source_path in content: shutil.copy2(source_path, copied / Path(source_path).name)
+            args.content = copied
+        replay_path = Path(str(args.output) + '.replay').resolve()
         source = root / 'source.SAV'; source.write_bytes(args.save.read_bytes())
         scenario_dir = root / 'scenario'; scenario_dir.mkdir(); scenario = scenario_dir / 'scenario.SCN'
         fixture_command = ['dotnet', str(args.probe), '--desktop-new-scenario', str(source), str(scenario)]
@@ -91,11 +100,78 @@ def main():
             (directory / 'nearby.lua').write_text('error("Do not discover or run this")')
         authored = {str(p.relative_to(root)):identity.sha(p) for directory in (leaf,parent) for p in directory.iterdir()}
         bad = root / 'bad.SAV'; bad.write_bytes(b'not a save')
-        command = [*args.adapter, *(['--human'] if args.scenario_scripts else []), '--observe', str(observation), '--storage-directory', str(root / 'storage'),
+        command = [*args.adapter, *(['--human'] if args.scenario_scripts else []), *(['--record', str(replay_path)] if args.record_replay else []), '--observe', str(observation), '--storage-directory', str(root / 'storage'),
                    '--renderer-settings', str(root / 'renderer.json')]
+        initial_command = command.copy()
         process = subprocess.Popen(command, stdout=log, stderr=subprocess.STDOUT)
         driver = X11()
         try:
+            def replay_recording(path):
+                hidden=[]
+                try:
+                    for original in (args.content, parent, leaf, scenario_dir, root/'storage'):
+                        if original.exists():
+                            moved=original.with_name(original.name+'-replay-hidden'); original.rename(moved); hidden.append((original,moved))
+                    result=Path(str(path)+'.world')
+                    replay_command=[*args.adapter,'--replay',str(path),'--output',str(result)]
+                    subprocess.run(replay_command,check=True,stdout=log,stderr=subprocess.STDOUT,timeout=90)
+                    world=result.read_bytes(); assert world.startswith(b'OC2WLD01')
+                    assert not any(original.exists() for original,_ in hidden), 'Replay recreated a source directory'
+                    trace=path.read_bytes(); segments=[]
+                    if trace.startswith(b'OC2MULT1'):
+                        count=struct.unpack_from('<i',trace,8)[0]; offset=12
+                        for _ in range(count):
+                            length=struct.unpack_from('<i',trace,offset)[0]; offset+=4
+                            segments.append(trace[offset:offset+length]); offset+=length
+                    else: segments=[trace]
+                    native=[value for value in segments if value.startswith(b'OC2DNR01')]
+                    assert native
+                    assert hashlib.sha256(world).digest()==native[-1][-64:-32]
+                    # Damage with a valid outer digest must still fail bounded admission.
+                    original=native[-1]; document_length=struct.unpack_from('<i',original,8)[0]
+                    environment_start=16+document_length
+                    environment_length=struct.unpack_from('<i',original,12+document_length)[0]
+                    environment=original[environment_start:environment_start+environment_length]
+                    def skip_text(offset): return offset+4+2*struct.unpack_from('<i',environment,offset)[0]
+                    position=8
+                    for _ in range(3): position=skip_text(position)
+                    position+=4+struct.unpack_from('<i',environment,position)[0]
+                    storage_count=position; count=struct.unpack_from('<i',environment,position)[0]; position+=4
+                    first_name=position if count else None
+                    for _ in range(count):
+                        position=skip_text(position); position+=4+struct.unpack_from('<i',environment,position)[0]
+                    wave_count=position; count=struct.unpack_from('<i',environment,position)[0]; position+=4
+                    for _ in range(count):
+                        position=skip_text(skip_text(position)); length=struct.unpack_from('<i',environment,position)[0]
+                        position+=4+max(0,length)
+                    view_flag=position+8
+                    malformed={}
+                    def changed_environment(label,offset,value):
+                        changed=bytearray(environment); struct.pack_into('<i',changed,offset,value); malformed[label]=changed
+                    changed_environment('environment-name',8,2147483647)
+                    changed_environment('storage-count',storage_count,129)
+                    changed_environment('wave-count',wave_count,129)
+                    changed=bytearray(environment); changed[view_flag]=2; malformed['view-flag']=changed
+                    malformed['trailing-environment']=environment+b'\0'
+                    if first_name is not None:
+                        changed=bytearray(environment); struct.pack_into('<H',changed,first_name+4,ord('/')); malformed['storage-path']=changed
+                    changed=bytearray(environment); changed[12]^=1; malformed['service-identity']=changed
+                    damaged=bytearray(original); struct.pack_into('<i',damaged,8,2147483647)
+                    cases={'envelope-length':damaged}
+                    for label,changed in malformed.items():
+                        cases[label]=bytearray(original[:12+document_length]+struct.pack('<i',len(changed))+changed+original[-64:])
+                    for label,bad in cases.items():
+                        bad[-32:]=hashlib.sha256(bad[:-32]).digest()
+                        broken=Path(str(path)+'.'+label); broken.write_bytes(bad)
+                        output=Path(str(broken)+'.world')
+                        run=subprocess.run([*args.adapter,'--replay',str(broken),'--output',str(output)],stdout=log,stderr=subprocess.STDOUT,timeout=90)
+                        assert run.returncode==2 and not output.exists(), label
+                    checks.append({'name':'native-captured-resource-replay','command':replay_command,'segments':len(segments),'nativeSegments':len(native),
+                        'rejectedMalformed':list(cases),'traceSha256':identity.sha(path),'worldSha256':identity.sha(result),'worldBytes':len(world),
+                        'hiddenSources':[str(original) for original,_ in hidden]})
+                finally:
+                    for original,moved in reversed(hidden): moved.rename(original)
+
             def read():
                 try: return json.loads(observation.read_text())
                 except (FileNotFoundError, json.JSONDecodeError): return {}
@@ -430,13 +506,19 @@ end
                 assert restored_event['command']['Interaction']['Id']==event_id and restored_event['play']['Gold']==event_gold
                 assert restored_event['controls']['save']['enabled']
                 checks.append({'name':'desktop-turn-event-restore-without-mounts','state':restored_event})
+                wait(lambda s:s.get('mapDrawn') and ((s.get('command') or {}).get('Interaction') or {}).get('Id')==event_id)
+                time.sleep(.3)  # Let the native window present the observed restored scene.
                 subprocess.run(['import','-window',str(window),str(args.output)+'.restored-event.png'],check=True,timeout=10)
                 driver.click(window,restored_event['choices']['0']); restored_done=playable()
                 assert restored_done['play']['Gold']==event_done['play']['Gold'] and restored_done['play']['Turn']==event_done['play']['Turn']
                 assert restored_done['controls']['save']['enabled']
                 checks.append({'name':'desktop-turn-event-resume-once','state':restored_done})
                 driver.close_window(window); assert process.wait(timeout=10)==0
+                if args.record_replay: replay_recording(replay_path)
                 observation.unlink()
+                if args.record_replay:
+                    replay_path=Path(str(args.output)+'.cold.replay').resolve()
+                    command=command.copy(); command[command.index('--record')+1]=str(replay_path)
                 startup=[*command,'--game','loaded','--classic-content',str(args.content.resolve()),'--load-save',str(saved),'--seed','999']
                 process=subprocess.Popen(startup,stdout=log,stderr=subprocess.STDOUT)
                 question('resume-scenario-scripts')
@@ -455,12 +537,13 @@ end
             build = json.loads(Path(str(observation) + '.identity.json').read_text()); compiled = validate(build, desktop_automation=args.scenario_scripts)
             driver.close_window(window); assert process.wait(timeout=10) == 0
             checks.append({'name': 'native-close', 'exitCode': 0})
+            if args.record_replay: replay_recording(replay_path)
             if any(identity.sha(Path(path)) != digest for path, digest in {**artifacts, **content, **inputs}.items()) or any(
                     identity.sha(identity.ROOT / path) != digest for path, digest in reporting.items()):
                 raise RuntimeError('Inputs changed during native run')
             args.output.write_text(json.dumps({'format': 'openciv2-native-scenario-desktop/1', 'checks': checks, 'identity': build,
                 'compiledSources': compiled, 'contentInputs': content, 'saveInputs': inputs, 'authoredFixture': authored, 'scriptedFixture':scripted_fixture,
-                'fixtureCommand': fixture_command, 'command': command, 'reportingSources': reporting, 'invokedArtifacts': artifacts}, indent=2) + '\n')
+                'fixtureCommand': fixture_command, 'command': initial_command, 'reportingSources': reporting, 'invokedArtifacts': artifacts}, indent=2) + '\n')
             print(f'{len(checks)} native scenario desktop checks passed.')
         except BaseException:
             from PIL import ImageGrab

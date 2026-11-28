@@ -8152,7 +8152,7 @@
       "status": "partial",
       "contract": "M5 recorded scenario operations without producer Lua; S02 scenario authority and private decisions; replay-format.md OC2NRP01 and version 6",
       "publicSurface": "SinglePlayerGame.BeginNativeReplayRecording; NativeScenarioReplayRecording; NativeScenarioReplay.Run; NativeScenarioReplayCodec; scenario replay inputs and boundary audit",
-      "review": "Initial owned engine checkpoint, explicit initial and later authority approval, declared activation, submitted commands/rejections, cancellation/revocation, accepted reply queues and deadlines. Full and compact journals replay world/RNG, private decisions and actual Lua success/failure prefixes without rerunning the producer. Bounded codecs reject malformed grants and mixed profiles; failed candidates dispose and journal overflow leaves gameplay running. Desktop resource capture, recording controls, task presentation and hotseat remain open.",
+      "review": "Initial owned engine checkpoint, explicit initial and later authority approval, declared activation, submitted commands/rejections, cancellation/revocation, accepted reply queues and deadlines. Full and compact journals replay world/RNG, private decisions and actual Lua success/failure prefixes without rerunning the producer. Bounded codecs reject malformed grants and mixed profiles; failed candidates dispose and journal overflow leaves gameplay running. Desktop resource capture and controls have their own family; task presentation and hotseat remain open.",
       "sources": [
         "docs/replay-format.md",
         "src/OpenCiv2.Contracts/SinglePlayerReplay.cs",
@@ -8173,7 +8173,8 @@
         "S02.native-replay-codec-admission",
         "S02.native-replay-commands",
         "S02.native-replay-declared-admission",
-        "S02.native-replay-pending-timeout"
+        "S02.native-replay-pending-timeout",
+        "S02.native-replay-saves"
       ]
     },
     {
@@ -8181,7 +8182,7 @@
       "status": "partial",
       "contract": "F03 native text modes and lookup context; replay-format.md OC2TXT01 external inputs",
       "publicSurface": "ClassicTextCapture; ClassicTextSnapshot; ClassicTextSnapshotCodec; shared native/captured ClassicTextFiles streams",
-      "review": "Actual native resolver, owned first-lookup bytes and absence, context-sensitive relative paths, classic case/symlink selection, and strict filesystem-free replay. Native/captured window, CRLF, seek, control and closure equivalence; real section fallback after source deletion. Bounded integrity/canonical-order admission and nonblocking capture failure. Desktop scenario recorder, storage/media/service identity and controls remain unjoined.",
+      "review": "Actual native resolver, owned first-lookup bytes and absence, context-sensitive relative paths, classic case/symlink selection, and strict filesystem-free replay. Native/captured window, CRLF, seek, control and closure equivalence; real section fallback after source deletion. Bounded integrity/canonical-order admission and nonblocking capture failure. The desktop recorder joins this component with storage, media and service identity in its separate family.",
       "sources": [
         "docs/replay-format.md",
         "src/OpenCiv2.Platform.Native/ClassicTextCapture.cs",
@@ -8190,6 +8191,28 @@
       ],
       "tests": [
         "tests/OpenCiv2.Base.Tests/ClassicTextCaptureTests.cs"
+      ],
+      "sharedGroups": []
+    },
+    {
+      "id": "desktop-native-scenario-replay",
+      "status": "partial",
+      "contract": "M5 desktop native owner replay; replay-format.md OC2DNR01/OC2ENV01; S02 retained effects and private decisions",
+      "publicSurface": "DesktopNativeReplay; DesktopNativeReplayCodec; DesktopReplayWaves; mixed DesktopReplayRecording; --human --record and --replay",
+      "review": "First supported owner checkpoint before task execution, captured classic text/wave lookup closure, initial storage/view and bound environment identity. Isolated replay uses actual gameplay services, no producer tasks or source filesystem, and exact final world digest. GUI flow covers native replacement, private decisions, coroutine cancellation, step checkpoints, pending turn events and cold resume. Bounded malformed admission, non-mutating checkpoint capture and native save journaling supplement the integration. Classic scenario setup recording, inferred task state, hotseat and full M5 acceptance remain open.",
+      "sources": [
+        "docs/replay-format.md",
+        "src/OpenCiv2.Desktop.Automation/Program.cs",
+        "src/OpenCiv2.Desktop/DesktopNativeReplay.cs",
+        "src/OpenCiv2.Desktop/DesktopNativeReplayCodec.cs",
+        "src/OpenCiv2.Desktop/DesktopReplayRecording.cs",
+        "src/OpenCiv2.Desktop/DesktopReplaySegment.cs",
+        "src/OpenCiv2.Desktop/DesktopReplayWaves.cs",
+        "src/OpenCiv2.Desktop/LoadedGame.cs"
+      ],
+      "tests": [
+        "tests/desktop_replay_sequence.py",
+        "tools/dotnet/run_native_scenario_desktop.py"
       ],
       "sharedGroups": []
     }

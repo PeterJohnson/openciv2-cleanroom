@@ -19,11 +19,15 @@ public sealed class SinglePlayerDesktopGame(SinglePlayerGame game, Func<CoreSave
         continuation = value ?? throw new ArgumentNullException(nameof(value));
     }
     internal IDesktopAutomation? AttachAutomation(SessionPanel panel,
-        Func<SinglePlayerGame, SessionPanel, IDesktopAutomation?>? fallback) => continuation?.Attach(panel) ?? fallback?.Invoke(Game, panel);
+        Func<SinglePlayerGame, SessionPanel, IDesktopAutomation?>? fallback)
+    { NotifyExecutionBoundary(); return continuation?.Attach(panel) ?? fallback?.Invoke(Game, panel); }
     /// <summary>Owner-only final capture, after controllers stop but before game disposal.</summary>
     public event Action? Disposing;
     /// <summary>The candidate became the desktop's active game; canceled candidates never publish this.</summary>
     public event Action? Installed;
+    /// <summary>Serialized checkpoint opportunity before/after engine pumping and before task execution or retirement.</summary>
+    public event Action? ExecutionBoundary;
+    internal void NotifyExecutionBoundary() => ExecutionBoundary?.Invoke();
     /// <summary>Game and media have released their resources.</summary>
     public event Action? Disposed;
     internal void MarkInstalled() => Installed?.Invoke();

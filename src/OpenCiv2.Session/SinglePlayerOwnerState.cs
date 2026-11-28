@@ -57,7 +57,7 @@ public sealed partial class SessionRuntime
     }
     internal SinglePlayerOwnerState CaptureSinglePlayerOwner(IPlayerClient frontend)
     {
-        ScenarioStateBoundary();
+        ScenarioStateBoundary(capture: true);
         if (!CanCaptureSinglePlayerOwner(frontend))
         { throw new InvalidOperationException("Native owner capture requires one frontend and a supported input or event boundary"); }
         var identity = frontend.Identity;

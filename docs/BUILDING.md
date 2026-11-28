@@ -84,8 +84,9 @@ scenario events before showing the associated authored briefing (or the installe
 generic briefing), civilization, difficulty, gender and leader-name choices.
 Back follows S01's retry boundaries; cancellation preserves the previous game.
 The selected civilization becomes the human player. Manual saves use `Scenario.SAV`
-and resume through **Load game**. Custom scenario rule bundles, scenario recording,
-native package continuation and portrait/style previews remain separate work.
+and resume through **Load game**. Custom classic scenario rule bundles, classic `.SCN` setup recording and
+portrait/style previews remain separate work. Native package continuation and
+recording use the explicit native workflows described below.
 
 Launch the Alder Valley playable profile with the desktop host. The pinned
 graphics and font arguments are optional and use the same renderer as Riverbend.
@@ -761,10 +762,10 @@ capsules retain selected text, initial storage files and setup inputs, reconstru
 storage in memory, and require the same build/runtime. Close with gameplay settled;
 pending commands or storage failures invalidate export. `--record TRACE --game new`
 also records graphical random/custom/premade setup or an ordinary load selected in
-the wizard. Failed/cancelled candidates can retry. Loaded recording rejects scenario
-status/events and scenario alternatives. Successful replacements are recorded as
+the wizard. Failed/cancelled candidates can retry. The ordinary loaded profile rejects scenario
+status/events; native scenario owners use the separate profile below. Successful replacements are recorded as
 a bounded sequence of accepted games; replay checks every game and exports the
-last save. Full scenario-resource recording remains open. See [replay scope](automation.md) and the
+last owner output. See [replay scope](automation.md) and the
 [capsule layout](replay-format.md#desktop-generated-capsule).
 
 Native integration checks use `run_generated_desktop.py --record-replay` or
@@ -904,3 +905,15 @@ boundaries, including pending private choices. Coroutine saves and scripted
 autosaves remain unavailable. New / load game and `--human --game loaded` ask to
 resume saved tasks before replacing the active game. See
 [the declared script format](content/scenario-scripts.md).
+
+
+Native scenario recording uses the optional launcher with `--human --record TRACE`
+and normal desktop arguments (setup is the default). Explicit package selection
+and native continuation loads are supported; classic `.SCN` setup is not yet a
+recording profile. Replay with `--replay TRACE --output WORLD` returns an OC2WLD01
+comparison artifact for a final native owner, without executing producer Lua or
+reading original content/storage paths. This artifact is not a task checkpoint.
+The same accepted sequence may include ordinary and native owners. See the
+[format contract](replay-format.md#desktop-native-scenario-replay-oc2dnr01).
+Use `run_native_scenario_desktop.py --scenario-scripts --record-replay` with the
+optional host to exercise recording, source removal and fresh-process resume.

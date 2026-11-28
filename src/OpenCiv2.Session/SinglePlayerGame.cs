@@ -195,27 +195,23 @@ public sealed partial class SinglePlayerGame : IDisposable
         { throw new InvalidOperationException("Complete loading before saving the game"); }
         if (continuation && (runtime.ScenarioAuthorityUsed || ScenarioScriptsEnabled))
         { throw new NotSupportedException("Scenario task/grant continuation is not yet encoded; use explicit classic recovery export or restart"); }
-        if (continuation && nativeScenario is not null)
-        {
-            ownerWorkStarted = true;
-            return ClassicGameFiles.SaveWithoutEvents(runtime, files, path,
-                nativeScenario.Storage(storage, RuleIdentity, runtime.World));
-        }
-        if (continuation && (runtime.World.Globals.Status.HasScenario || runtime.World.Events.Loaded || runtime.World.Events.Collection.Count != 0))
+        if (continuation && nativeScenario is null && (runtime.World.Globals.Status.HasScenario || runtime.World.Events.Loaded || runtime.World.Events.Collection.Count != 0))
         { throw new NotSupportedException("Rule continuations currently require an ordinary game without scenario events"); }
+        CoreSaveStatus Write(IFileStorage target) => continuation && nativeScenario is not null
+            ? ClassicGameFiles.SaveWithoutEvents(runtime, files, path, nativeScenario.Storage(target, RuleIdentity, runtime.World))
+            : ClassicGameFiles.Save(runtime, files, path, false,
+                continuation ? new RuleContinuationStorage(target, RuleIdentity, bundle) : target);
         ownerWorkStarted = true;
         if (runtime.SinglePlayerRecorder is not { } recorder)
         {
-            return ClassicGameFiles.Save(runtime, files, path, false,
-                continuation ? new RuleContinuationStorage(storage, RuleIdentity, bundle) : storage);
+            return Write(storage);
         }
 
         var replayView = recorder.CaptureView();
         using var observed = new ReplaySaveStorage(storage);
         try
         {
-            var result = ClassicGameFiles.Save(runtime, files, path, false,
-                continuation ? new RuleContinuationStorage(observed, RuleIdentity, bundle) : observed);
+            var result = Write(observed);
             recorder.Record(new SinglePlayerReplayInput.Save(path, result switch
             {
                 CoreSaveStatus.Success => ReplaySaveStatus.Success,

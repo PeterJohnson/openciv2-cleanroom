@@ -175,6 +175,7 @@ internal sealed class ReplayGameStorage : IFileStorage
         bytes = next;
     }
     public byte[] Get(string name) => (byte[])files[Key(name)].Bytes.Clone();
+    public Dictionary<string, byte[]> CaptureFiles() => files.Values.ToDictionary(f => f.Name, f => (byte[])f.Bytes.Clone(), StringComparer.Ordinal);
 
     private sealed class Input(byte[] data) : CoreInput
     {

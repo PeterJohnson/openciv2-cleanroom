@@ -281,9 +281,11 @@ internal sealed class SinglePlayerView : UserControl
     }
     public void Tick(bool resume = true)
     {
+        owner.NotifyExecutionBoundary();
         long start = Stopwatch.GetTimestamp();
         for (int i = 0; i < 64 && Stopwatch.GetElapsedTime(start).TotalMilliseconds < 8 && owner.Game.AdvanceOne(); ++i)
         { }
+        owner.NotifyExecutionBoundary();
         panel.Refresh();
         if (panel.View.Command is { } completed && completed.Status.Terminal() && automation?.Retains(completed.Correlation.Command) != true)
         { owner.Game.RetireCommand(completed.Correlation.Command); }

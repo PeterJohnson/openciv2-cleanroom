@@ -10,8 +10,8 @@ The desktop-generated/1 capsule below supplies initialization capture, isolated
 reconstruction and launcher integration for generated presets. The desktop-loaded/1
 profile below covers ordinary single-player saves. The replacement sequence below
 contains accepted owners from these profiles. The native scenario owner profile
-below adds engine-checkpoint initialization and scenario authority/inputs; desktop
-scenario recording controls and task-status presentation remain open. The generic codec does not establish that a manifest
+below adds engine-checkpoint initialization and scenario authority/inputs; its desktop
+envelope joins recording controls and captured resources. Task-status presentation remains open. The generic codec does not establish that a manifest
 is complete. A replay owner must support the exact profile, verify its engine and selected input identities,
 reconstruct initialization with the declared parameters, and compare the initial
 execution audit before applying any recorded input. Unknown profiles cannot be
@@ -372,21 +372,22 @@ capture remains open.
 
 ## Desktop replacement sequence (`OC2MULT1`)
 
-A recording with one accepted owner retains the `OC2CAPS1` format. Two or more
+A recording with one accepted owner retains its `OC2CAPS1` or `OC2DNR01` format. Two or more
 accepted owners use this little-endian envelope:
 
 | Field | Encoding |
 | --- | --- |
 | Magic | eight ASCII bytes `OC2MULT1` |
 | Game count | i32, 2–16 |
-| Games | for each accepted owner in installation order: i32 byte length, then a complete `OC2CAPS1` capsule |
+| Games | for each accepted owner in installation order: i32 byte length, then a complete `OC2CAPS1` or `OC2DNR01` capsule |
 | Integrity | SHA-256 of every preceding envelope byte |
 
 The entire envelope is limited to 144 MiB. Nested sequences, invalid lengths/counts,
 truncation and trailing bytes are rejected. Each embedded capsule retains its
 normal engine/profile/input identity checks and limits. Replay executes every
 owner's journal from that owner's captured initialization and in-memory storage,
-without running Lua, and exports only the last owner's final classic save. A
+without running producer Lua, and exports only the last owner's final save or
+native world comparison image. A
 failure in any owner prevents publishing the output file.
 
 The desktop marks acceptance only when a candidate is installed. A failed or
@@ -491,7 +492,7 @@ Every recorded receipt, audit and intermediate advance-run result must match.
 Failure disposes the isolated candidate. Success detaches the audit recorder and
 returns the replayed owner, including any pending engine interaction.
 
-This is the engine replay profile. Desktop recording/import/export UI, task-status
+This is the engine replay profile. The desktop envelope below supplies recording and replay resources. Task-status
 presentation, hotseat and browser product activation remain M5 integration work.
 
 ## Captured native classic text (`OC2TXT01`)
@@ -532,6 +533,61 @@ Capture overflow or an unsuccessful snapshot invalidates export. Uncaptured read
 then use ordinary native I/O, while already frozen lookups stay frozen; a recording
 failure does not block otherwise valid gameplay reads. `Capture` rejects the
 incomplete recording. This component supplies text dependencies to the enclosing
-native scenario replay host; storage, media, initial desktop state, environment
-identity and desktop recording controls must still be joined. An OC2TXT01 image
+native scenario replay host; the desktop envelope below joins storage, media, initial desktop state, environment
+identity and recording controls. An OC2TXT01 image
 alone does not establish a complete scenario recording.
+
+
+## Desktop native scenario replay (`OC2DNR01`)
+
+The optional desktop launcher accepts `--human --record TRACE`, followed by normal
+desktop arguments. Without an explicit game mode it opens setup. Native package
+selection and OC2SCN01/OC2DSK01 loads record from the first supported engine owner
+checkpoint, before task execution at that boundary. Initial setup before that
+checkpoint is represented by the owned image. Classic `.SCN` setup remains outside
+this profile. Pending final engine decisions are supported. Recording does not
+create or infer a producer Lua task checkpoint.
+
+The desktop uses engine identity `desktop-native-owner/1`, with the existing
+compiled-source, assembly, runtime, platform and culture identity calculation.
+The inner engine profile remains `native-scenario-owner/1`. Its `services` hash
+covers the exact environment bytes below. Text and classic wave lookups freeze
+on first access; finalization binds the completed lookup collection without
+changing recorded operations or boundaries. Native waves already belong to the
+owned content archive. The host has no CD provider or logical music library;
+replay preserves those policies and validates wave decoding without audio output.
+
+The envelope contains eight ASCII bytes `OC2DNR01`, i32 OC2NRP01 byte length and
+image, i32 OC2ENV01 byte length and image, the 32-byte SHA-256 of the final OC2WLD01
+world/process image, then SHA-256 of all preceding bytes. The complete limit is
+144 MiB. Component codecs retain their own limits. No trailing bytes are allowed.
+
+OC2ENV01 contains these fields in order, with a maximum complete size of 64 MiB:
+
+1. Eight ASCII bytes `OC2ENV01`.
+2. Home, working and storage-root identities. Each text is an i32 UTF-16 code-unit
+   count followed by little-endian u16 units, at most 32,768 units and no NUL.
+3. i32 length and exact OC2TXT01 snapshot.
+4. i32 initial storage count, at most 128, followed by ordinal-name-sorted entries:
+   name text, i32 byte length and bytes. Each file is at most 32 MiB and must be an
+   admitted preference, hall-of-fame, save or continuation leaf. Case aliases reject.
+5. i32 classic wave lookup count, at most 128. Each stores working and requested
+   path texts, then i32 byte length and bytes; `-1` means absent. Entries are distinct
+   and ordinally sorted by working/path. Each wave is at most 64 MiB.
+6. Initial cursor x/y i32 values, selected-city presence u8 (0 or 1), and, if
+   present, city slot u16 and nonzero entity token u32.
+
+The storage root must be absolute but grants no filesystem access. Replay supplies
+only memory storage and exact captured text/media lookups; it neither reopens nor
+recreates source paths. It restores actual gameplay text services and initial
+view, replays each accepted engine input, and checks the final world digest.
+Manual native continuation saves use the normal recorded status/output-digest
+path. Pure owner/task checkpoint capture remains available during recording and
+does not itself advance gameplay. Producer task interpreters never execute;
+archived pure rule calculations retain their normal verified compiler requirement.
+
+`--replay TRACE --output WORLD` returns OC2WLD01 for this profile. This is a world
+comparison artifact, not a task-resumable save. OC2MULT1 accepts both OC2CAPS1 and
+OC2DNR01 segments, checks every accepted owner, and emits the last owner's output.
+Capture bounds or storage/resource failure invalidate export while gameplay
+continues. A failed or cancelled candidate never enters the accepted sequence.
