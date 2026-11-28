@@ -2077,6 +2077,16 @@ later failure; both title columns reset from installed government defaults.
 Its explicit input domain is nominal difficulty/gender and names of at most 23
 Unicode characters without NUL. This phase is not hotseat setup.
 
+`Session/ScenarioBriefingSetup.Show` now shares that post-load preference and
+briefing phase with `ScenarioLocalSetup.Prepare`. The latter implements S01's
+local difficulty, multiplayer options and actual N03 timer retries. It leaves
+mode assignment and player count to N04. `ScenarioLocalSetup.SelectHumans` then
+selects existing alive civilizations, retaining name/resource/gender retry effects
+and the distinction between the first resume seat and last stored player.
+Both stages require an inactive candidate; full hotseat scenario loading and
+desktop installation remain caller work. The callable e-mail timer skip does
+not enable an e-mail transport.
+
 `SinglePlayerGame.StartScenario` composes that phase with actual F06 loading and
 the full gameplay graph for classic single-player scenarios. The candidate lane
 asks for a file, selects its alternative, completes private load decisions/title/

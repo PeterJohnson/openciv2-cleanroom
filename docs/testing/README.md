@@ -2640,6 +2640,16 @@ actual generated HOT; the driver supplies `EVENTS.TXT` and records both inputs
 and probe artifact hashes. Use `run_load_desktop.py` as the ordinary-load
 regression for the shared candidate/cancel controls.
 
+`ScenarioLocalSetupCases` covers S01's local scenario preparation and human
+selection stages. It checks briefing reuse, difficulty/options/timer retry
+destinations, retained preferences, resume flags, live simultaneous availability,
+signed civilization counts, missing-name-resource membership, cancelled names
+and genders, accepted prefixes, zero-count completion and the first-resume versus
+last-stored-player distinction. A case follows actual F06 load events and invalid
+unit cleanup with both setup stages. These are specification-derived setup
+contracts; full hotseat scenario load/reload ownership, private load access and
+desktop launch still need integration. Browser delivery remains deferred.
+
 `LocalPasswordChangeCases` covers N01 §9's normal/cancel/mismatch exits,
 case-sensitive comparison, explicit empty versus missing input, password flag
 publication, retained edits after notice dismissal, stale prompts and gameplay

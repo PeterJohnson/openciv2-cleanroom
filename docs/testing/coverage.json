@@ -7713,8 +7713,9 @@
       "status": "partial",
       "contract": "S01 sections 3\u20134; F06 complete load boundary; F04 calendar; F03/P04 live name and title resolution",
       "publicSurface": "ScenarioPlayerSetup.Select; ScenarioPlayerSetupServices; semantic briefing and civilization choices",
-      "review": "After a completed F06 load, an inactive candidate applies remembered options with CheatMode cleared, presents associated or generic briefing, offers all alive nonbarbarian civilizations, selects the human/resume fields, and performs difficulty/gender/leader retries. Nominal difficulty/gender input and 23-character names are enforced explicitly. Both title columns reset from installed defaults. Tests cover briefing calendar and sprite eligibility, exact retry boundaries and accepted effects on cancellation/failure, and actual retained F06 events/cleanup followed by setup. Outer file-reload orchestration, native briefing identity binding, complete owner/desktop installation and hotseat/network setup remain open.",
+      "review": "After a completed F06 load, an inactive candidate applies remembered options with CheatMode cleared, presents associated or generic briefing, offers all alive nonbarbarian civilizations, selects the human/resume fields, and performs difficulty/gender/leader retries. Nominal difficulty/gender input and 23-character names are enforced explicitly. Both title columns reset from installed defaults. Tests cover briefing calendar and sprite eligibility, exact retry boundaries and accepted effects on cancellation/failure, and actual retained F06 events/cleanup followed by setup. Outer file-reload orchestration, native briefing identity binding, complete owner/desktop installation and network setup remain separate; local preparation/selection has its own family.",
       "sources": [
+        "src/OpenCiv2.Session/ScenarioBriefingSetup.cs",
         "src/OpenCiv2.Session/ScenarioPlayerSetup.cs"
       ],
       "tests": [
@@ -8725,6 +8726,29 @@
         "tools/dotnet/run_load_desktop.py"
       ],
       "sharedGroups": []
+    },
+    {
+      "id": "scenario-local-setup",
+      "status": "partial",
+      "contract": "S01 sections 3,5,7; N03 setup timer; F06 completion boundary; F04 calendar",
+      "publicSurface": "ScenarioBriefingSetup.Show; ScenarioLocalSetup.Prepare/SelectHumans; local preparation and human-choice services",
+      "review": "An inactive candidate shares single-player briefing options/calendar/sprite behavior, then performs local difficulty/options/timer retries without assigning mode or humans. Human selection retains accepted prefixes, missing-name-resource membership, name/gender cancellation effects, first-resume versus last-stored-player identity, signed counts and zero-count completion. Tests join actual retained F06 events and invalid-unit cleanup. Nominal difficulty/gender and 23-character names are enforced. This is setup-stage coverage; full hotseat scenario load/reload ownership, private load authentication, desktop entry, native scenario continuation and original interoperability remain separate integrations. The callable email timer skip is checked without claiming a playable email transport.",
+      "sources": [
+        "src/OpenCiv2.Session/ScenarioBriefingSetup.cs",
+        "src/OpenCiv2.Session/ScenarioLocalSetup.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.FoundationCases/ScenarioLocalSetupCases.cs"
+      ],
+      "sharedGroups": [
+        "S01.local-after-retained-load",
+        "S01.local-human-cancellation",
+        "S01.local-human-retries",
+        "S01.local-humans",
+        "S01.local-preparation",
+        "S01.local-preparation-cancellation",
+        "S01.local-preparation-retries"
+      ]
     }
   ]
 }

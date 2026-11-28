@@ -3,7 +3,6 @@ using OpenCiv2.Contracts;
 using OpenCiv2.Core;
 using OpenCiv2.Core.Rules;
 using OpenCiv2.Core.State;
-using GameCalendar = OpenCiv2.Core.Calendar;
 
 namespace OpenCiv2.Session;
 
@@ -54,35 +53,11 @@ public static class ScenarioPlayerSetup
         { throw new InvalidOperationException("Scenario human selection requires an inactive candidate"); }
         if (runtime.World.Globals.Multiplayer != GameMode.SinglePlayer)
         { throw new NotSupportedException("This scenario setup selects one local human"); }
-        ArgumentException.ThrowIfNullOrEmpty(selectedPath);
-        ArgumentException.ThrowIfNullOrEmpty(languageExtension);
-        if (selectedPath.Contains('\0') || languageExtension.Any(c => c is '\0' or '\\' or '/' or '.'))
-        { throw new ArgumentException("Scenario briefing requires a selected path and a bare language extension"); }
-        int separator = Math.Max(selectedPath.LastIndexOf('\\'), selectedPath.LastIndexOf('/'));
-        int dot = selectedPath.LastIndexOf('.');
-        string resource = (dot > separator ? selectedPath[..dot] : selectedPath) + "." + languageExtension;
         using var pin = runtime.PinWorld();
         var world = runtime.World;
         var rules = runtime.Process.Rules;
-        world.Globals.GameOptions = runtime.Process.OrdinaryPreferences.GameOptions;
-        world.Globals.GameOptions.CheatMode = false;
-        world.Globals.MessageOptions = runtime.Process.OrdinaryPreferences.DisabledMessages;
-        string name = world.Scenario.Name;
-        int paradigm = world.Scenario.TechnologyParadigm;
-        string start = services.FormatCalendar(GameCalendar.Year(world.Globals.Turn, world.Globals, world.Scenario, calendar));
-        int endYear = world.Scenario.MaximumTurns == 0 ? 2000
-            : GameCalendar.Year(world.Scenario.MaximumTurns, world.Globals, world.Scenario, calendar);
-        string end = services.FormatCalendar(endYear);
-        var arguments = new ScenarioBriefingArguments(name, paradigm, start, end);
-        bool authored = services.LoadBriefing(resource, arguments);
-        int? sprite = null;
-        if (authored && world.Globals.ActiveUnit is { } active && active.Value < world.Entities.Units.End)
-        {
-            ref var unit = ref world.Entities.Units.At(active);
-            if (unit.Token.Occupied && unit.Owner.Value == world.Scenario.ObjectiveCiv)
-            { sprite = unit.Type.Value; }
-        }
-        if (services.ShowBriefing(new(resource, arguments, authored, sprite)) < 0)
+        if (!ScenarioBriefingSetup.Show(runtime, selectedPath, languageExtension, calendar,
+            new(services.FormatCalendar, services.LoadBriefing, services.ShowBriefing)))
         { return false; }
         var options = new OwnedList<ScenarioCivilizationOption>(Enumerable.Range(1, EntityLimits.PlayerCivilizations)
             .Where(c => world.Globals.CivsAlive.Contains(c))

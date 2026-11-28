@@ -1849,3 +1849,39 @@ the successful retry uses its previously qualified stock-title fixture. Failure
 capture now preserves diagnostics when virtual Xwayland cannot capture its root
 window. These initial failed receipts remain separate from the passing retries.
 No Lua interpreter or task-runtime code changed.
+
+## Local scenario setup stages
+
+S01's post-load briefing now has one implementation shared by single-player and
+local preparation, retaining the confirmed classic argument mapping and F04
+calendar rules. `ScenarioLocalSetup.Prepare` applies difficulty and local options,
+uses the actual N03 timer chooser, preserves accepted preferences across retries,
+and leaves both resume-new-game flags zero. It does not assign the game mode or
+human roster; N04 owns those surrounding steps.
+
+`SelectHumans` offers alive scenario civilizations with their names and signed
+city/military counts. Accepted name and gender effects survive the specified
+retry paths. A missing name resource retains the selected human bit. Completion
+restores the first resume civilization while leaving stored player identity on
+the last selected civilization. Zero/negative counts preserve that distinction
+without inventing a player. Nominal difficulty/gender and bounded Unicode names
+follow the existing safe input domain.
+
+Seven shared groups test these transitions, including actual F06 retained events
+and invalid-unit cleanup before setup. Full hotseat scenario load/reload ownership,
+private load authentication, final session construction, desktop entry and native
+scenario continuation remain unfinished. The callable e-mail timer skip is a
+helper contract only. Browser delivery remains deferred.
+
+Validation receipts use `m5-local-scenario-` under `build/test-results/`.
+Root and Desktop.Automation formatting verification and Release builds pass
+without warnings or errors. All 2,331 foundation groups and 2,373 native tests
+pass, with two existing skips. The foundation identity verifies 1,192 compiled
+inputs; project/coverage checks account for 44 projects, 290 API families and
+every shared group. The nine-check single-player desktop scenario regression
+also passes, verifying 932 compiled inputs and preserving authored/fallback
+briefings, selection retries, cancellation and saved-seat resumption. Its briefing
+screenshot was inspected. The first foundation run caught an overlength test
+name intended for a later gender-rejection check; the corrected input reaches
+that check and preserves the accepted name. No Lua interpreter or task-runtime
+code changed.
