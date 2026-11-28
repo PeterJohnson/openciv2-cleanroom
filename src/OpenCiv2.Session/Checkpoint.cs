@@ -96,7 +96,7 @@ public sealed partial class SessionRuntime
                     && record.ReplyTo is null
                     && !record.ResultApplication
                     && record.Resolved.Count == 0
-                    && record.Actor.Source is null
+                    && record.PlayerActor is not null && record.Actor.Source is null
                     && record.Actor.Participant == participant.Id
                     && record.Actor.Civilization == participant.Civilization
                     && interaction.Recipient == participant.Id,

@@ -26,7 +26,7 @@ public sealed partial class SessionRuntime
     private static bool DecisionAccess(Lease lease, CommandRecord record) =>
         record.Update.Interaction is { } interaction
         && Recipient(lease, interaction)
-        && (record.Scenario is not null || interaction.Recipient != record.Actor.Participant
+        && (record.PlayerActor is null || interaction.Recipient != record.Actor.Participant
             || Permitted(lease.Identity.Access, record.Definition.Descriptor.Access));
 
     private static CommandUpdate Snapshot(CommandRecord record) =>
@@ -39,14 +39,14 @@ public sealed partial class SessionRuntime
             return;
         }
         ref readonly var current = ref state.World.Entities.Cities.At(city.Slot);
-        if (current.Token != city.Token || current.Owner != record.Actor.Civilization)
+        if (current.Token != city.Token || record.PlayerActor is { } actor && current.Owner != actor.Civilization)
         {
             return;
         }
         var notification = new CityProductionEvent(record.Update.Correlation, state.Revision, city, item);
         foreach (var lease in state.Leases.Values)
         {
-            if (Owner(lease, record))
+            if (Owner(lease, record) || record.HotseatRound is not null && lease.Identity.Observer == current.Owner)
             {
                 lease.EnqueueProduction(notification);
             }
@@ -231,7 +231,8 @@ public sealed partial class SessionRuntime
             return EmptyUpdate(id, code: error);
         }
 
-        if ((state.LocalPlay || state.ScenarioAuthorityUsed) && state.Pending)
+        if (state.Pending && (state.LocalPlay || state.ScenarioAuthorityUsed
+            || state.Commands.Values.Any(c => c.HotseatRound is not null && !c.Update.Status.Terminal())))
         {
             return EmptyUpdate(id, code: "decision_or_command_pending");
         }
@@ -359,8 +360,11 @@ public sealed partial class SessionRuntime
                 throw new InvalidOperationException("Invalid continuation interaction");
             }
 
-            var participant = spec.Recipient ?? record.PlayerActor?.Participant
-                ?? throw new InvalidOperationException("Scenario prompts require an explicit recipient");
+            if (spec.Recipient is null && record.HotseatNoticeRecipient is { } expected
+                && (!state.Participants.TryGetValue(expected.Id.Value, out var current) || current != expected))
+            { throw new InvalidOperationException("The round notice recipient has changed"); }
+            var participant = spec.Recipient ?? record.PlayerActor?.Participant ?? record.HotseatNoticeRecipient?.Id
+                ?? throw new InvalidOperationException("Operations without a player actor require an explicit recipient");
             if (record.Scenario is { } scenario && !ScenarioRecipientAllowed(state, scenario, participant))
             { throw new InvalidOperationException("Scenario prompt recipient is outside its grant"); }
             var observer = record.PlayerActor is { } actor && participant == actor.Participant
@@ -689,7 +693,7 @@ public sealed partial class SessionRuntime
         else if (state.Received.TryGetValue(key, out var old))
         {
             var record = state.Commands[old.Value];
-            if (record.Scenario is not null || record.Actor.Participant != participant || record.Actor.Civilization != seat.Civilization
+            if (record.PlayerActor is not { } actor || actor.Participant != participant || actor.Civilization != seat.Civilization
                 || record.Request != request)
             {
                 update = EmptyUpdate(Correlation(state), code: "peer_correlation_reused");

@@ -1372,3 +1372,35 @@ suite passes 2,303 tests with two existing skips. The government/rate compositio
 also runs in both local modes. Coverage
 accounts for every group across 276 families. No Lua interpreter or task-runtime
 implementation changed; browser product delivery remains deferred.
+
+## Host-owned hotseat execution
+
+`HotseatRoundHost.SubmitSegment` now uses the runtime's cooperative execution lane
+without a player actor or frontend binding. Entry and AI work can run while player
+views remain concealed. The private command descriptor is unavailable to player
+clients, and the trusted owner alone can read the round's results and committed
+effects. Existing private interaction delivery handles replies and withdrawal.
+The host explicitly supplies the participant for unaddressed local notices;
+mechanic-specific recipients take priority. A waiting choice survives controller
+revocation and returns to the recipient's later binding. Removing or reassigning
+that seat cancels the shown choice; changing a default recipient before a prompt
+is published fails the operation without exposing it to the replacement seat.
+Accepted replies must settle before a handoff, and pending host work excludes
+new player commands.
+
+Four new N04 groups exercise real human/AI rounds with no frontend, a private
+retirement notice, recipient changes, and an S02 turn event whose treasury effect
+and one-shot completion occur once. These checks establish the host execution
+boundary. The complete shared player-command graph, desktop setup/presentation,
+timers, automation handoff, native checkpoint/replay and HOT interchange still
+need their integrated owners. The single-player owner and its replay profiles
+explicitly exclude this lane.
+
+Validation receipts use `m5-hotseat-owner-` in `build/test-results/`. Root and
+Desktop.Automation Release builds pass with zero warnings/errors, and both
+solutions pass formatting verification. All 2,265 foundation groups and 2,307
+native tests pass, with two existing native skips; the foundation receipt verifies
+1,165 compiled inputs. Coverage accounts for every group across 276 families.
+No Lua interpreter or task-runtime implementation changed. Browser product
+delivery remains deferred; these headless cases do not establish desktop hotseat
+presentation or original-game interchange.

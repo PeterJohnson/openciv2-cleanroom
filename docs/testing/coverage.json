@@ -8359,14 +8359,15 @@
       "id": "hotseat-round-scheduler",
       "status": "partial",
       "contract": "N04 \u00a7\u00a74\u20135 local civilization scan, handoff, AI actor and timer tails; F04 upkeep/movement; M5 outgoing binding and queued-input barrier",
-      "publicSurface": "HotseatRoundHost BeginSegment/PendingHandoff/ResumeHandoff; SessionRuntime.PrepareHotseatHandoff; local upkeep and explicit government/rate children",
-      "review": "Actual resume-aware human/AI rounds compose the retained handoff and existing upkeep/movement. Distinct humans/participants, unsigned resume filtering, zero-extended saved actor, selected timer tails and cancellation prefixes are covered. Handoff releases the outgoing command before required concealment/revocation; stale prompt objects fail, queued unstarted commands cancel without factories, running work and accepted replies must settle, and scenario private choices survive recipient revocation/rebinding. The unsafe sentinel casualty notification is omitted without alias writes. Desktop composition, concealed caches/tasks, full scenario/mode transitions, native checkpoints and HOT interchange remain required.",
+      "publicSurface": "HotseatRoundHost BeginSegment/SubmitSegment/SegmentResult/PendingHandoff/ResumeHandoff; SessionRuntime.PrepareHotseatHandoff; local upkeep and explicit government/rate children",
+      "review": "Actual resume-aware human/AI rounds compose the retained handoff and existing upkeep/movement. Distinct humans/participants, unsigned resume filtering, zero-extended saved actor, selected timer tails and cancellation prefixes are covered. Handoff releases the outgoing command before required concealment/revocation; stale prompt objects fail, queued unstarted commands cancel without factories, running work and accepted replies must settle, and scenario private choices survive recipient revocation/rebinding. Host-owned segments run without a player actor, including AI work and private S02 choices. Default notice recipients are explicit, retained effects/results stay private, rebinding preserves a waiting choice and recipient reassignment cannot disclose it to a replacement civilization. The unsafe sentinel casualty notification is omitted without alias writes. Desktop composition, concealed caches/tasks, full scenario/mode transitions, native checkpoints and HOT interchange remain required.",
       "sources": [
         "src/OpenCiv2.Session/CivilizationFinanceOperation.cs",
         "src/OpenCiv2.Session/CivilizationPoliticsOperation.cs",
         "src/OpenCiv2.Session/CivilizationPostCityOperation.cs",
         "src/OpenCiv2.Session/CivilizationRateDecision.cs",
         "src/OpenCiv2.Session/GovernmentSelectionOperation.cs",
+        "src/OpenCiv2.Session/HotseatRoundCommands.cs",
         "src/OpenCiv2.Session/HotseatRoundHost.cs",
         "src/OpenCiv2.Session/SessionRuntime.Hotseat.cs",
         "src/OpenCiv2.Session/SinglePlayerCivilizationTurns.cs"
@@ -8376,6 +8377,10 @@
       ],
       "sharedGroups": [
         "N04.handoff-pending-choices",
+        "N04.host-execution",
+        "N04.host-private-notice",
+        "N04.host-recipient-lifetime",
+        "N04.host-scenario-choice",
         "N04.round-authority-boundary",
         "N04.round-cancelled-handoff",
         "N04.round-resume",

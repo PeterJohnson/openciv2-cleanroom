@@ -56,7 +56,7 @@ public sealed record OperationContext(
     Action<CityTarget, int>? CityProductionCompleted = null,
     Action<CivilizationSlot, string>? Notify = null)
 {
-    public CommandActor Actor { get => PlayerActor ?? throw new InvalidOperationException("Scenario operations have no player actor"); init => PlayerActor = value; }
+    public CommandActor Actor { get => PlayerActor ?? throw new InvalidOperationException("This operation has no player actor"); init => PlayerActor = value; }
     public ScenarioIdentity? Scenario { get; init; }
 }
 /// <summary>

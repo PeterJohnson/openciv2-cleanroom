@@ -2,6 +2,7 @@ using OpenCiv2.Base;
 using OpenCiv2.Contracts;
 using OpenCiv2.Core;
 using OpenCiv2.Core.State;
+using OpenCiv2.Formats.Content;
 using OpenCiv2.Session;
 
 namespace OpenCiv2.FoundationCases;
@@ -75,6 +76,130 @@ public static partial class FoundationSuite
         Equal(19, w.Casualties[7].Count); Equal(11, w.Casualties[7].Reported); Equal(0, f.Shared.Casualties.Count);
         f.Shared.Consumed(); f.Host.Dispose(); Equal(1, f.Shared.TimerStops);
         f.Shared.Runtime.PrepareNewGame();
+    }
+
+    private static CommandUpdate PumpHotseat(HotseatRoundFixture fixture, CommandId command)
+    {
+        for (int i = 0; i < 300; ++i)
+        {
+            var result = fixture.Host.SegmentResult(command)!;
+            if (result.Status != CommandStatus.Pending) { return result; }
+            Equal(true, fixture.Shared.Runtime.AdvanceOne());
+        }
+        throw new Exception("Hotseat segment did not yield");
+    }
+
+    // N04 owner execution has no player actor, even across the AI's local-human sentinel.
+    private static void HotseatHostExecution()
+    {
+        using var f = new HotseatRoundFixture(); var runtime = f.Shared.Runtime;
+        var seat = runtime.AddParticipant(new(1));
+        var first = f.Host.SubmitSegment(seat).Correlation.Command;
+        Equal(0, f.Shared.Entered); Equal(0, f.Conceals);
+        Throws<InvalidOperationException>(() => f.Host.SubmitSegment(seat));
+        Throws<InvalidOperationException>(() => f.Host.BeginSegment(false));
+        Equal(CommandStatus.Completed, PumpHotseat(f, first).Status);
+        f.Handoff();
+        var human = f.Host.SubmitSegment(seat).Correlation.Command;
+        Equal(CommandStatus.Completed, PumpHotseat(f, human).Status); Equal(true, f.Host.NeedsInput);
+        // No controller existed during entry or upkeep. A later frontend acquires only
+        // its observations and addressed choices, never the round's result/effect stream.
+        var player = runtime.Bind(seat, ControllerKind.Frontend);
+        Equal(null, player.Result(first)); Equal(null, player.Result(human)); Equal(0, player.Updates().Count);
+        Equal(false, player.Cancel(human).Accepted);
+        Equal("command_not_available", player.Submit(new("host.hotseat-round", new([]))).Code);
+        f.Shared.EndPhase();
+        var ending = f.Host.SubmitSegment(seat, true).Correlation.Command;
+        Equal(CommandStatus.Completed, PumpHotseat(f, ending).Status);
+        f.Revoke = () => runtime.PrepareHotseatHandoff(seat);
+        f.Handoff(); CheckRevoked(player, AccessFailure.Revoked);
+        var ai = f.Host.SubmitSegment(seat).Correlation.Command;
+        Equal(CommandStatus.Completed, PumpHotseat(f, ai).Status);
+        Equal(1L, f.Host.CompletedRounds); Equal(1, f.World.Multiplayer.LocalHuman);
+        Equal((byte)42, f.World.Civilizations[2].DiploRandom); Equal(1, f.Resets);
+        Equal(true, runtime.RetireCommand(first)); Equal(null, f.Host.SegmentResult(first));
+        f.Shared.Consumed();
+    }
+
+    private static void HotseatHostPrivateNotice()
+    {
+        using var f = new HotseatRoundFixture([], commands: true); var runtime = f.Shared.Runtime;
+        f.World.Globals.Year = checked((short)GameplayContent.Builtin.Values.Calendar.WarningYear);
+        var seat = runtime.AddParticipant(new(1)); var otherSeat = runtime.AddParticipant(new(2));
+        var other = runtime.Bind(otherSeat, ControllerKind.Frontend);
+        var command = f.Host.SubmitSegment(seat).Correlation.Command;
+        var pending = PumpHotseat(f, command);
+        Equal(CommandStatus.AwaitingInteraction, pending.Status); Equal(seat, pending.Interaction!.Recipient);
+        Equal(1, pending.Committed.Count); Equal("game.retirement.warning", pending.Committed[0].Name);
+        Equal(null, other.Result(command)); Equal(0, other.Updates().Count);
+        Equal(false, other.Reply(pending.Interaction.Id, 0).Accepted);
+        Equal("decision_or_command_pending", other.Submit(new("test.hotseat-round", new([]))).Code);
+        var player = runtime.Bind(seat, ControllerKind.Frontend);
+        var visible = RequiredResult(player, command);
+        Equal(pending.Interaction, visible.Interaction); Equal(0, visible.Committed.Count); Equal(0, visible.Result.Count);
+        Equal(false, player.Cancel(command).Accepted);
+        runtime.PrepareHotseatHandoff(seat); CheckRevoked(player, AccessFailure.Revoked);
+        Equal(CommandStatus.AwaitingInteraction, f.Host.SegmentResult(command)!.Status);
+        var returning = runtime.Bind(seat, ControllerKind.Frontend);
+        Equal(pending.Interaction.Id, RequiredInteraction(returning, command));
+        Equal(true, returning.Reply(pending.Interaction.Id, 0).Accepted);
+        Throws<InvalidOperationException>(() => runtime.PrepareHotseatHandoff(seat));
+        Equal(CommandStatus.Completed, PumpHotseat(f, command).Status);
+        Equal(null, returning.Result(command)); Equal(1, f.Host.SegmentResult(command)!.Committed.Count);
+        Equal(true, returning.Updates().All(update => update.Committed.Count == 0 && update.Result.Count == 0));
+        Equal(0, other.Updates().Count); Equal(1, f.Host.PendingHandoff!.Civilization);
+        f.Shared.Consumed();
+    }
+
+    private static void HotseatHostRecipientLifetime()
+    {
+        foreach (bool beforePrompt in new[] { true, false })
+        {
+            using var f = new HotseatRoundFixture([]); var runtime = f.Shared.Runtime;
+            f.World.Globals.Year = checked((short)GameplayContent.Builtin.Values.Calendar.WarningYear);
+            var seat = runtime.AddParticipant(new(1));
+            Throws<ArgumentException>(() => f.Host.SubmitSegment(new(999)));
+            var command = f.Host.SubmitSegment(seat).Correlation.Command;
+            if (!beforePrompt) { Equal(CommandStatus.AwaitingInteraction, PumpHotseat(f, command).Status); }
+            runtime.ReassignParticipant(seat, new(2));
+            var replacement = runtime.Bind(seat, ControllerKind.Frontend);
+            Equal(null, replacement.Result(command)); Equal(0, replacement.Updates().Count);
+            var result = PumpHotseat(f, command);
+            Equal(beforePrompt ? CommandStatus.Failed : CommandStatus.Completed, result.Status);
+            Equal(beforePrompt ? "invalid_operation_step" : "", result.Code);
+            Equal(null, replacement.Result(command)); Equal(0, replacement.Updates().Count);
+            Equal(1, result.Committed.Count); Equal(1, f.Shared.TimerStops);
+            if (beforePrompt) { Throws<ObjectDisposedException>(() => f.Host.BeginSegment(false)); }
+            else { Equal(true, f.Host.Stopped); }
+            f.Shared.Consumed();
+        }
+    }
+
+    private static void HotseatHostScenarioChoice()
+    {
+        using var f = new HotseatRoundFixture([]); var runtime = f.Shared.Runtime; var world = f.World;
+        var first = runtime.AddParticipant(new(1)); var second = runtime.AddParticipant(new(2));
+        world.Multiplayer.ResumeEvent = 1; world.Events.Loaded = true;
+        var entry = f.Shared.Cities.Game.F.Life.Diplomacy.Events.Text("Private turn event");
+        entry.Values.Trigger = EventTrigger.Turn; entry.Values.Turn = -1;
+        entry.Values.Actions.JustOnce = entry.Values.Actions.ChangeMoney = true;
+        entry.Values.MoneyReceiverCiv = 1; entry.Values.MoneyAmount = 7;
+        int gold = world.Civilizations[1].Gold;
+        // S02's explicit local recipient overrides the default round notice seat.
+        var command = f.Host.SubmitSegment(second).Correlation.Command;
+        var pending = PumpHotseat(f, command);
+        Equal(CommandStatus.AwaitingInteraction, pending.Status); Equal(first, pending.Interaction!.Recipient);
+        Equal(gold + 7, world.Civilizations[1].Gold); Equal(false, entry.Values.Actions.Consumed);
+        var other = runtime.Bind(second, ControllerKind.Frontend);
+        Equal(null, other.Result(command)); Equal(false, other.Reply(pending.Interaction.Id, 0).Accepted);
+        var player = runtime.Bind(first, ControllerKind.Frontend);
+        Equal(0, RequiredResult(player, command).Committed.Count);
+        Equal(true, player.Reply(pending.Interaction.Id, 0).Accepted);
+        Equal(CommandStatus.Completed, PumpHotseat(f, command).Status);
+        Equal(true, entry.Values.Actions.Consumed); Equal(gold + 7, world.Civilizations[1].Gold);
+        Equal(4, f.Host.SegmentResult(command)!.Committed.Count(effect => effect.Name == "scenario.trigger.completed"));
+        Equal(null, player.Result(command)); Equal(null, other.Result(command));
+        Equal(1, f.Host.PendingHandoff!.Civilization); f.Shared.Consumed();
     }
 
     private static void HotseatRoundTwoHumans()

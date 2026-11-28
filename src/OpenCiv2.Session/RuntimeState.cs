@@ -63,8 +63,10 @@ internal sealed class CommandRecord(
     CommandUpdate update)
 {
     public CommandActor? PlayerActor { get; } = actor;
-    public CommandActor Actor => PlayerActor ?? throw new InvalidOperationException("Scenario command has no player actor");
+    public CommandActor Actor => PlayerActor ?? throw new InvalidOperationException("This command has no player actor");
     public ScenarioLease? Scenario { get; init; }
+    public HotseatRoundHost? HotseatRound { get; init; }
+    public Participant? HotseatNoticeRecipient { get; init; }
     public CommandRequest Request { get; } = request;
     public CommandDefinition Definition { get; } = definition;
     public CommandUpdate Update = update;

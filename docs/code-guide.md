@@ -2443,11 +2443,22 @@ unsigned resume eligibility, selected timer cleanup and normal finish. It omits
 N04's excluded sentinel casualty notification/write, with no ninth casualty log or
 private deferred-drawing state in production.
 
+`HotseatRoundHost.SubmitSegment` queues that retained segment on the runtime lane
+without a player actor or controller. `SegmentResult` is a trusted-owner API;
+the private `host.hotseat-round` descriptor is never registered as a player command.
+The owner supplies a local participant for otherwise unaddressed notices; explicit
+mechanic recipients take priority. Only that recipient's current bindings see a
+pending interaction, with no round effects or result. Rebinding restores the
+waiting choice. Participant removal/reassignment cancels an already shown choice;
+changing the default recipient before publication rejects the step. Pending engine
+work excludes new player commands. Single-player owners and their existing replay
+profiles cannot run this lane. Full hotseat checkpoint/replay remains separate.
+
 `SessionRuntime.PrepareHotseatHandoff` revokes every outgoing participant binding
 and cancels only accepted local commands whose continuation has not started.
 Started commands, peer work and queued outgoing replies must settle first; no
-accepted effect is rolled back. Scenario commands/authority and a waiting private
-scenario prompt survive the barrier. The incoming frontend must be bound by the
+accepted effect is rolled back. Scenario commands/authority and waiting private
+scenario or host-round prompts survive the barrier. The incoming frontend must be bound by the
 outer owner only after the handoff permits disclosure. This explicit barrier does
 not alter ordinary `Revoke`'s accepted-work/rebinding behavior. Desktop caches,
 automation suspension/rebinding, replay/checkpoint persistence and HOT I/O still

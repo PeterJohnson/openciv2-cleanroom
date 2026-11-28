@@ -33,6 +33,14 @@ restore waiting private scenario choices under a later binding. These are headle
 owner/authority integrations, not graphical cache concealment, Lua task resumption
 or native hotseat save/replay evidence.
 
+The same fixture now queues human/AI round segments through the host-owned runtime
+lane with no frontend at all. It checks private retirement notices, hidden round
+effects/results, recipient revocation/rebinding, queued reply barriers, and seat
+reassignment before or after a prompt. A player cannot submit the private host
+descriptor or interrupt a round through an unrelated command. A real S02 turn
+event keeps its explicit recipient and commits its treasury effect once. These cases do not
+yet qualify the complete hotseat player-command graph or desktop presentation.
+
 `SinglePlayerSpaceshipCases` loads authored ordinary saves through the full owner:
 launch decline/retry, standard and scaled custom flight timing, human/rival arrival,
 ordered ending reports, Continue/End, Hall output failure and exact saved-byte

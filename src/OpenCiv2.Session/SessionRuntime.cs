@@ -357,7 +357,7 @@ public sealed partial class SessionRuntime : IDisposable
     /// </summary>
     private void RevokeParticipant(ParticipantId participant)
     {
-        foreach (var record in state.Commands.Values.Where(r => r.Scenario is not null
+        foreach (var record in state.Commands.Values.Where(r => (r.Scenario is not null || r.HotseatRound is not null)
             && r.Update.Interaction?.Recipient == participant).ToArray())
         { QueueInput(state, record, new(OperationInputKind.Cancel)); }
         foreach (var id in state.Leases.Where(p => p.Value.Identity.Participant == participant).Select(p => p.Key)

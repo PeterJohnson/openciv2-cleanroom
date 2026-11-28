@@ -109,6 +109,17 @@ public sealed class HotseatRoundHost : IDisposable
         return new Segment(this, inputHandled);
     }
 
+    /// <summary>Queues a round segment on the session lane without binding or impersonating
+    /// a player. The host names the seat for unaddressed local notices; mechanic-specific
+    /// recipients retain priority. No player can observe the round's effects or result.
+    /// The trusted owner pumps SessionRuntime.AdvanceOne and handles handoffs between segments.</summary>
+    public CommandUpdate SubmitSegment(ParticipantId noticeRecipient, bool inputHandled = false) =>
+        runtime.SubmitHotseatRound(this, noticeRecipient, inputHandled);
+
+    /// <summary>Trusted owner view of this host's segment, including its private effects.
+    /// This API is not exposed through a player or scenario client.</summary>
+    public CommandUpdate? SegmentResult(CommandId command) => runtime.HotseatRoundResult(this, command);
+
     public HotseatRoundHandoff? ResumeHandoff(HotseatRoundHandoff expected, HotseatHandoffReply? reply = null)
     {
         ObjectDisposedException.ThrowIf(disposed, this);
