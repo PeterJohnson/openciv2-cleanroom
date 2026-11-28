@@ -11,7 +11,8 @@ public static partial class FoundationSuite
 {
     private sealed class RosterFixture : IHotseatRosterInteraction, IDisposable
     {
-        public PlayerFixture Game { get; } = new();
+        public PlayerFixture Game { get; }
+        private readonly bool ownsGame;
         public SessionRuntime Runtime => Game.Runtime;
         public Func<OwnedList<SetupPlayerCountOption>, short, int> Count = (_, _) => 0;
         public Func<int, OwnedList<SetupAvailableTribe>, int, int?> Tribe = (player, _, _) => player == 0 ? 3 : 0;
@@ -20,7 +21,11 @@ public static partial class FoundationSuite
         public bool CustomNamesRequested { get; set; }
         public bool SessionLost { get; set; }
         public List<int> Players = [];
-        public RosterFixture() { Runtime.World.Globals.Multiplayer = GameMode.Hotseat; Runtime.World.Globals.NumEnemies = 2; }
+        public RosterFixture(PlayerFixture? game = null)
+        {
+            Game = game ?? new(); ownsGame = game is null;
+            Runtime.World.Globals.Multiplayer = GameMode.Hotseat; Runtime.World.Globals.NumEnemies = 2;
+        }
         public int ChoosePlayerCount(OwnedList<SetupPlayerCountOption> options, short remembered)
         { Game.Visits.Add("count"); return Count(options, remembered); }
         public int ChooseGender(Gender remembered) => Game.ChooseGender(remembered);
@@ -37,7 +42,7 @@ public static partial class FoundationSuite
             bool result = HotseatRosterSetup.Select(Runtime, random, "roster", 7, pick, this);
             random.RequireChoicesConsumed(); return result;
         }
-        public void Dispose() => Game.Dispose();
+        public void Dispose() { if (ownsGame) { Game.Dispose(); } }
     }
     private static GameplayRandom RosterRandom(params int[] samples) => PlayerChoices(samples.Select((value, i) =>
         Choice.Create(new("N04.setup.opponent-slot", "roster/" + i.ToString(System.Globalization.CultureInfo.InvariantCulture)),

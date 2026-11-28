@@ -8508,6 +8508,33 @@
         "N04.setup-roster-ordinary",
         "N04.setup-roster-passwords"
       ]
+    },
+    {
+      "id": "hotseat-world-entry",
+      "status": "partial",
+      "contract": "N04 \u00a72 random, premade and custom world startup; N01 local setup; W02/F05/V01 generation and starting population",
+      "publicSurface": "HotseatWorldEntry; ClassicHotseatWorldEntry; GeneratedGameInitialization; GeneratedGameAcceleration",
+      "review": "Actual generation, balancing and acceleration join option and roster setup. One fresh-game boundary encloses chooser retries; accepted preferences, map scratch and RNG progress survive retries. Cases cover real generated/imported worlds, multiple human starts, acceleration, reused-runtime isolation, cancellation and failure prefixes. Success leaves an inactive configured world; scenario/save entry, desktop admission and hotseat persistence remain separate.",
+      "sources": [
+        "src/OpenCiv2.Core/AcceleratedStarts.cs",
+        "src/OpenCiv2.Core/Research.cs",
+        "src/OpenCiv2.Core/StartingSites.cs",
+        "src/OpenCiv2.Session/ClassicHotseatWorldEntry.cs",
+        "src/OpenCiv2.Session/GeneratedGameAcceleration.cs",
+        "src/OpenCiv2.Session/GeneratedGameInitialization.cs",
+        "src/OpenCiv2.Session/HotseatWorldEntry.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.FoundationCases/HotseatWorldEntryCases.cs"
+      ],
+      "sharedGroups": [
+        "N04.world-acceleration-isolation",
+        "N04.world-cancel-prefixes",
+        "N04.world-failures",
+        "N04.world-generated",
+        "N04.world-premade",
+        "N04.world-retry-retention"
+      ]
     }
   ]
 }

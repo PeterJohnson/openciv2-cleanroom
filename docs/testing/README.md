@@ -75,6 +75,16 @@ from civilization ownership. Existing handoff cases exercise the shared password
 comparison. World generation, desktop launch and saved-game roster entry remain
 separate integrations.
 
+`HotseatWorldEntryCases` joins actual options, roster, W02 generation, F05/V01
+creation, balancing/research and acceleration. It covers generated/custom and
+classic premade worlds with multiple human starts, unique controlled-choice
+identities across retries, retained setup effects, chooser cancellation, sound
+failure and cancellation before generation. Reusing a contaminated runtime with
+the same inputs reproduces accelerated gameplay and RNG consumption. Successful
+creation releases its world pin and leaves controllers unbound. These are
+specification-derived checks, not original-game observations or desktop launch,
+scenario/save-entry, timer scheduling or hotseat persistence evidence.
+
 `SinglePlayerSpaceshipCases` loads authored ordinary saves through the full owner:
 launch decline/retry, standard and scaled custom flight timing, human/rival arrival,
 ordered ending reports, Continue/End, Hall output failure and exact saved-byte

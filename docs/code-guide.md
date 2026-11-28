@@ -2511,3 +2511,16 @@ uses N04's specified tribe-row indices, independently of each civilization's
 chosen tribe. `LocalPasswordCheck` shares the case-sensitive check with
 `HotseatHandoff`. These helpers do not create a world, bind player controllers,
 write preferences or implement network claims.
+
+`HotseatWorldEntry` composes the random, premade and custom N04 startup actions
+with those actual option/roster children, W02 generation, F05 initialization,
+start balancing and optional acceleration. One owner establishes X01 fresh-game
+isolation and pins the candidate across outer-menu retries. A declined chooser
+retains prior accepted effects; cancellation/failure closes the owner without
+rollback. Success releases the candidate for separate session admission and
+retains capacity notices. `ClassicHotseatWorldEntry` resets file scratch once,
+restores home rule lookup on each new-world attempt, and attaches imported map
+compatibility and start hints. Neither owner binds controllers or implements the
+scenario/load branches. Local starting research, compensation and acceleration
+admit single-player and hotseat turn zero; email/network startup remains outside
+these entry services.

@@ -9,13 +9,16 @@ public static partial class FoundationSuite
 {
     private sealed class HotseatOptionsFixture : IHotseatOptionsInteraction, IDisposable
     {
-        public PlayerFixture Game { get; } = new();
+        public PlayerFixture Game { get; }
+        private readonly bool ownsGame;
         public SessionRuntime Runtime => Game.Runtime;
         public Func<SetupMultiplayerChoices, bool, SetupMultiplayerResponse> Options = (_, _) => new(0, new());
         public Func<short, int> Timer = _ => 0;
         public Func<string, SetupTimerTextResponse> Custom = _ => throw new Exception("Unexpected custom timer");
-        public HotseatOptionsFixture()
+        public HotseatOptionsFixture(PlayerFixture? game = null)
         {
+            Game = game ?? new();
+            ownsGame = game is null;
             Runtime.World.Globals.Multiplayer = GameMode.Hotseat;
             Runtime.Process.MultiplayerPreferences.SetDefaults();
         }
@@ -36,7 +39,7 @@ public static partial class FoundationSuite
             var result = HotseatOptionsSetup.Select(Runtime, random, "hotseat", source, ClassicCalendar, this, simultaneous);
             random.RequireChoicesConsumed(); return result;
         }
-        public void Dispose() => Game.Dispose();
+        public void Dispose() { if (ownsGame) { Game.Dispose(); } }
     }
 
     // N03 §11 setup branch, without network voting or in-game scheduling.

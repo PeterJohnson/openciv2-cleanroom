@@ -1536,3 +1536,38 @@ with two existing native skips. The foundation receipt verifies 1,177 compiled
 inputs, and coverage accounts for every group across 280 families. No Lua
 interpreter or task-runtime implementation changed. Browser delivery remains
 deferred.
+
+## Hotseat new-world creation
+
+`HotseatWorldEntry` now joins N04's random, premade and custom world actions to
+the actual N01 options/tribes, N04 roster, W02 generation and F05/V01 starting
+population. Accepted preferences are saved before the specified definition
+reloads and menu sound. Start balancing, technology grants and acceleration now
+admit hotseat alongside single-player turn zero. The acceleration selection is
+converted to its zero-based era, and retained capacity notices remain available
+to the caller. Success leaves a configured world for separate session admission.
+
+One owner crosses the fresh-game boundary and retains the candidate across
+outer-menu retries. Accepted choices, preferences, file scratch and RNG progress
+survive declined choosers; attempt-specific choice identities prevent duplicate
+controlled-RNG keys. Cancellation/failure releases the world pin without
+rollback and prevents another attempt on a partially generated candidate.
+`ClassicHotseatWorldEntry` resets old file scratch once, restores home rule
+lookup on each new-world attempt and attaches imported map compatibility/start
+hints.
+
+Six shared groups exercise actual random/custom and classic premade worlds,
+multiple human starts, accelerated city/unit creation, successful retry,
+controlled cancellation prefixes, failures, pin release and fresh-game isolation
+on a reused runtime. These are specification-derived checks. Scenario/saved-game
+startup, N01 session-begin effects, desktop launch/concealment, timer scheduling
+and native hotseat owner persistence remain open; this integration does not
+close the complete hotseat product gate.
+
+Validation receipts use `m5-hotseat-world-` in `build/test-results/`. Root and
+Desktop.Automation Release builds pass with zero warnings/errors; both solutions
+pass formatting verification. All 2,298 shared groups and 2,340 native tests
+pass, with two existing native skips. The foundation receipt verifies 1,180
+compiled inputs; coverage accounts for all groups across 281 families. No Lua
+interpreter or task-runtime implementation changed. Browser delivery remains
+deferred.

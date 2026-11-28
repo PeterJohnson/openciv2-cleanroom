@@ -34,7 +34,7 @@ public sealed class AcceleratedStarts
     {
         ArgumentNullException.ThrowIfNull(random);
         ArgumentException.ThrowIfNullOrEmpty(call);
-        if (world.Globals.Turn != 0 || world.Globals.Multiplayer != GameMode.SinglePlayer)
+        if (world.Globals.Turn != 0 || world.Globals.Multiplayer is not (GameMode.SinglePlayer or GameMode.Hotseat))
         {
             throw new InvalidOperationException("Accelerated starts require local turn zero");
         }

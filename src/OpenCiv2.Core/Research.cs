@@ -17,7 +17,7 @@ public static class Research
     public static int CompleteStarting(
         GameState world, RuleState rules, int civilization, GameplayRandom random, string call)
     {
-        if (world.Globals.Turn != 0 || world.Globals.Multiplayer != GameMode.SinglePlayer)
+        if (world.Globals.Turn != 0 || world.Globals.Multiplayer is not (GameMode.SinglePlayer or GameMode.Hotseat))
         {
             throw new InvalidOperationException("Starting research requires local turn zero before city creation.");
         }
@@ -53,7 +53,7 @@ public static class Research
     /// advance count, first-discoverer, production, wonder, tutorial or free-advance effects run here.</summary>
     public static void GrantStarting(GameState world, int civilization, int advance, int source = 0)
     {
-        if (world.Globals.Turn != 0 || world.Globals.Multiplayer != GameMode.SinglePlayer)
+        if (world.Globals.Turn != 0 || world.Globals.Multiplayer is not (GameMode.SinglePlayer or GameMode.Hotseat))
         {
             throw new InvalidOperationException("Starting grants require local turn zero");
         }

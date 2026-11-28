@@ -30,7 +30,7 @@ public sealed class GeneratedGameInitialization : IDisposable
         ArgumentNullException.ThrowIfNull(runtime);
         ArgumentNullException.ThrowIfNull(random);
         ArgumentException.ThrowIfNullOrEmpty(call);
-        if (runtime.World.Globals.Multiplayer != GameMode.SinglePlayer || !runtime.World.Map.Allocated)
+        if (runtime.World.Globals.Multiplayer is not (GameMode.SinglePlayer or GameMode.Hotseat) || !runtime.World.Map.Allocated)
         {
             throw new InvalidOperationException("Generated starting setup requires a local generated or imported map");
         }
