@@ -314,6 +314,11 @@ fallback state, failure code and nested human input locals between segments.
 `RestoreInput` seeds an unused host without replaying entry/upkeep; these locals
 require the matching world/process/RNG, command state, session input-handled
 latch, call scope and gameplay inputs. They do not enable saved-game continuation on their own.
+`CaptureEvent`/`RestoreEvent` also retain the active segment at a turn-entry text
+acknowledgment, including its input-handled latch and suspended event pass. Restore
+returns the segment for the owning command instead of repeating round entry.
+Its command correlation, private interaction and queued reply still require owner
+persistence; desktop saves continue to admit only the settled-input profile.
 `SinglePlayerRoundEffects` supplies presentation only.
 The general desktop profile still needs to bind its commands and presentation
 and qualify generated games.
@@ -1799,6 +1804,11 @@ The event gate reads the current runtime resume values after outcomes, then
 admits all four passes; each turn argument is read when its pass starts. Nested
 choices keep their actual recipient. Quit skips events, required failures stop
 the entry, and presentation diagnostics are returned after semantic completion.
+Turn-entry checkpoints retain the admitted pass, call/acceleration inputs, prior
+failure and terminal quit state. Global/outcome choices and nested mechanic
+checkpoints remain unsupported. Scenario Session adapters separately retain
+whether their completion effect was already published, so restoring a terminal
+adapter does not publish it again. These APIs do not capture prompt authority.
 Runtime `Multiplayer.ResumeEvent` remains separate from the F06 saved word.
 The authored desktop end-turn command uses this entry and clears both resume
 pairs after movement; its existing profile still excludes loaded scenario events.
@@ -1944,7 +1954,8 @@ trigger scans use explicit progress fields. `Capture`/`Restore` retain entry, pr
 text acknowledgments and completion against a matching event/world image, including
 call identity, wildcard receiver progress, live city slots and diagnostic messages.
 Nested mechanic decisions and arbitrary city-name callbacks reject capture. These
-local checkpoints are not yet joined to owner save files or parent command stacks.
+local checkpoints are joined to the turn-entry and round-segment adapters, but
+not yet to owner save files or command queues.
 `ScenarioEventOperation`
 uses the shared private decision routing, including local scenario text acknowledgements.
 `ScenarioPermissionActions` performs first-match negotiation and all-match NoSchism

@@ -17,6 +17,11 @@ public sealed record LocalCasualtyNotice(int Civilization, int NewCasualties, Ow
 public sealed record SinglePlayerRoundInputState(long CompletedRounds, int NextCivilization, int Civilization,
     bool HumanMoved, bool Fallback, string Failure, HumanMovementInputState Human);
 
+/// <summary>One suspended round segment during an ordinary turn-entry event. The engine owner
+/// separately retains the matching command, private interaction and accepted-input queue.</summary>
+public sealed record SinglePlayerRoundEventState(long CompletedRounds, int Civilization, string Failure,
+    bool InputHandled, SinglePlayerTurnEntryState Entry);
+
 /// <summary>F04 local view ports. PrepareHumanView draws status/color and, when requested,
 /// restores the timer and refreshes local views. StopTimer uses non-finalizing semantics;
 /// session teardown and map disposal remain separate host operations.</summary>
@@ -61,6 +66,7 @@ public sealed class SinglePlayerRoundHost : IDisposable
     private int nextCivilization, civilization;
     private long round;
     private bool humanMoved, fallback, humanSegment, entered, timerStopped, segmentActive, disposed;
+    private bool advancing, segmentInputHandled;
     private string failure = "";
     private string RoundCall => call + "/" + round;
     private string CivilizationCall => RoundCall + "/civilization/" + civilization;
@@ -137,6 +143,45 @@ public sealed class SinglePlayerRoundHost : IDisposable
         stage = Stage.Human;
     }
 
+    public bool CanCaptureEvent => !disposed && !advancing && !Stopped && segmentActive && stage == Stage.Scan
+        && human is null && !humanSegment && child is SinglePlayerTurnEntryOperation { CanCapture: true };
+    public SinglePlayerRoundEventState CaptureEvent()
+    {
+        ObjectDisposedException.ThrowIf(disposed, this);
+        if (!CanCaptureEvent)
+        { throw new InvalidOperationException("Round capture requires a suspended turn-entry event"); }
+        return new(CompletedRounds, civilization, failure, segmentInputHandled,
+            ((SinglePlayerTurnEntryOperation)child!).Capture());
+    }
+    public static void ValidateEventState(SinglePlayerRoundEventState saved)
+    {
+        ArgumentNullException.ThrowIfNull(saved);
+        SinglePlayerTurnEntryOperation.ValidateState(saved.Entry);
+        if (saved.CompletedRounds < 0 || saved.Civilization is < 0 or >= EntityLimits.Civilizations
+            || saved.Failure is null || saved.Entry.Trigger is null)
+        { throw new ArgumentException("Invalid round event checkpoint"); }
+    }
+    /// <summary>Restores an unused host and returns its original pending segment. Construction
+    /// performs no turn entry, upkeep, presentation or command publication.</summary>
+    public IContinuation RestoreEvent(SinglePlayerRoundEventState saved)
+    {
+        ObjectDisposedException.ThrowIf(disposed, this);
+        if (segmentActive || child is not null || human is not null || entered || stage != Stage.Entry)
+        { throw new InvalidOperationException("Only an unused round host can restore an event"); }
+        ValidateEventState(saved);
+        if (saved.Entry.Call != call + "/" + saved.CompletedRounds || saved.Entry.AccelerationSelection != accelerationSelection)
+        { throw new ArgumentException("Round event belongs to a different invocation"); }
+        var restored = SinglePlayerTurnEntryOperation.Restore(global, () => gameplay.Lifecycle.Triggers,
+            hall, recipient, saved.Entry, intelligence, reports);
+        child = restored;
+        CompletedRounds = round = saved.CompletedRounds;
+        civilization = saved.Civilization;
+        failure = saved.Failure;
+        entered = true;
+        stage = Stage.Scan;
+        return BeginSegment(saved.InputHandled);
+    }
+
     public IContinuation BeginSegment(bool inputHandled)
     {
         ObjectDisposedException.ThrowIf(disposed, this);
@@ -145,6 +190,7 @@ public sealed class SinglePlayerRoundHost : IDisposable
         if (segmentActive)
         { throw new InvalidOperationException("A segment already owns the single-player loop"); }
         segmentActive = true;
+        segmentInputHandled = inputHandled;
         return new Segment(this, inputHandled);
     }
     public void RequestStop()
@@ -363,12 +409,14 @@ public sealed class SinglePlayerRoundHost : IDisposable
             { return completed; }
             try
             {
+                owner.advancing = true;
                 var result = owner.Advance(context, input, inputHandled);
                 if (result.Status.Terminal())
                 { completed = result; }
                 return result;
             }
             catch { owner.Dispose(); context.Publish(); throw; }
+            finally { owner.advancing = false; }
         }
         public void Dispose()
         {

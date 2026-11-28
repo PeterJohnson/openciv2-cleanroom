@@ -865,3 +865,37 @@ warnings/errors. Native regression passes 2,248 tests with two existing platform
 skips. All 2,211 foundation groups pass with 1,138 verified compiled inputs;
 coverage accounts for 269 families. Reports use `build/test-results/m5-event-state-`.
 No Lua automation or desktop presentation code changed in this boundary.
+
+## Session and round joins for pending event text
+
+Scenario event/trigger adapters now capture supported core boundaries together
+with whether their Session completion effect has already been published. Restore
+reconstructs the terminal result without publishing again, and pending text still
+uses the supplied private recipient mapping. Command correlation, interaction
+identity and accepted queued replies remain runtime-owned state.
+
+Turn-entry checkpoints retain the admitted pass, call/acceleration inputs, prior
+failure and terminal quit state. Restoration at any of the four ordinary event
+passes skips global advancement, the human-wonder snapshot, outcomes and the
+already accepted event admission gate. Subsequent passes still read live inputs.
+The outer round can capture that active event segment and restore it on an unused
+host, returning the segment for its owning command. The round counter, prior
+failure, civilization local and segment input-handled flag are retained.
+
+Six new shared groups cover adapter entry/pending/terminal state, one completion
+effect, private text routing, choice/cancel/timeout, diagnostics and unsupported
+children. They restore all four turn-entry passes, terminal quit and a prior global
+presentation failure, then restore a real round segment through its event to human
+input. Malformed phase/call/round bindings and reuse of active hosts reject before
+installation. Existing Session, round and nested mechanic regressions still apply.
+
+These APIs are not yet a desktop save profile for pending classic events. The
+SinglePlayerSession command wrapper, runtime command/prompt/reply queues and owner
+file codecs must be joined before widening save admission. Global/outcome choices
+and other nested gameplay continuations remain separate work. No Lua automation
+or desktop presentation code changed; browser product work remains deferred.
+
+Validation: root formatting and verification pass, and the Release build has zero
+warnings/errors. Native regression passes 2,254 tests with two existing platform
+skips. All 2,217 foundation groups pass with 1,138 verified compiled inputs;
+coverage accounts for 269 families. Reports use `build/test-results/m5-event-session-`.

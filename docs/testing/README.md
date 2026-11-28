@@ -77,7 +77,14 @@ prepared text after source edits, avoid repeating money/media/random draws, cont
 wildcard technology scans and live city-name lookup, and preserve failures across
 completed dispatches. Unsupported nested children and callback-backed city names
 reject capture. These checks do not establish desktop save/load of pending classic
-events or persistence of their parent turn/command stacks.
+events. The Session adapter checks distinguish completed core execution from an
+already published completion effect, retain private text routing and exercise
+choice/cancel/timeout continuation. `TurnEntryCases` restores all four admitted
+passes without repeating global advancement, human-wonder snapshots or the event
+admission gate; prior diagnostics and terminal quit state survive. The round case
+restores the active event segment and reaches human input without repeating round
+entry, money or completion effects. These local joins still require owner codecs,
+command/interaction identities and accepted-input queues for file persistence.
 
 The unified local gameplay factory is exercised through actual movement contact,
 recursive scenario creation/contact/Library grants, capture and automatic AI

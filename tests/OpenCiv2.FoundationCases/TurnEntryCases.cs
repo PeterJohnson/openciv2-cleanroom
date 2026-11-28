@@ -2,6 +2,7 @@ using OpenCiv2.Base;
 using OpenCiv2.Contracts;
 using OpenCiv2.Core;
 using OpenCiv2.Core.State;
+using OpenCiv2.Formats;
 using OpenCiv2.Session;
 
 namespace OpenCiv2.FoundationCases;
@@ -28,6 +29,9 @@ public static partial class FoundationSuite
         public SinglePlayerTurnEntryOperation Begin(Func<int, ParticipantId>? recipient = null) =>
             new(Global.Turn, () => { ++EventFactories; return Events.Triggers; }, new(new BufferedHallStorage()),
                 recipient ?? (c => new((ulong)c)), 0, "entry");
+        public SinglePlayerTurnEntryOperation Restore(SinglePlayerTurnEntryState saved) =>
+            SinglePlayerTurnEntryOperation.Restore(Global.Turn, () => { ++EventFactories; return Events.Triggers; },
+                new(new BufferedHallStorage()), c => new((ulong)c), saved);
         public OperationContext Context() => OutcomeContext(Events.Data);
         public void Consumed() { Global.Random.RequireChoicesConsumed(); Events.Consumed(); }
     }
@@ -176,6 +180,97 @@ public static partial class FoundationSuite
         Equal(null, RequiredResult(actor, command).Interaction); Equal(false, e.Values.Actions.Consumed);
         Equal(true, human.Reply(grant, 0).Accepted); runtime.AdvanceOne(); Equal(false, human.Reply(grant, 0).Accepted);
         Equal(CommandStatus.Completed, RequiredResult(actor, command).Status); Equal(true, e.Values.Actions.Consumed); f.Consumed();
+    }
+    private static void TurnEntryCheckpointPasses()
+    {
+        for (int target = 0; target < EntryTriggers.Length; ++target)
+        {
+            var f = new TurnEntryFixture(); int effects = 0, publications = 0, globals = 0;
+            var context = f.Context() with
+            {
+                Effect = (name, _) => { if (name == "scenario.trigger.completed") { ++effects; } if (name == "turn.global.advanced") { ++globals; } },
+                Publish = () => ++publications
+            };
+            foreach (var kind in EntryTriggers)
+            {
+                var e = EntryEvent(f, kind, true); e.Values.Actions.ChangeMoney = e.Values.Actions.JustOnce = true;
+                e.Values.MoneyReceiverCiv = 1; e.Values.MoneyAmount = 1;
+            }
+            f.World.Civilizations[1].WondersByGroup[0] = 7;
+            var op = f.Begin(); var result = op.Resume(context, new());
+            for (int pass = 0; pass < EntryTriggers.Length; ++pass)
+            {
+                Equal(CommandStatus.AwaitingInteraction, result.Status);
+                Equal(EntryTriggers[pass].ToString(), result.Interaction!.Prompt); Equal(11 + pass, f.World.Civilizations[1].Gold);
+                if (pass == target)
+                {
+                    var saved = op.Capture(); Equal(pass + 3, saved.Stage); op.Dispose();
+                    f.World.Events.Collection.Restore(f.World.Events.Collection.Capture());
+                    f.World.Civilizations[1].WondersByGroup[0] = 99;
+                    f.World.Events.Loaded = false; f.World.Multiplayer.ResumeEvent = 0;
+                    var before = NativeWorldCodec.Encode(f.World, f.Events.Data.Process);
+                    int oldEffects = effects, oldPublications = publications, texts = f.Events.Texts.Count;
+                    op = f.Restore(saved);
+                    Sequence(before, NativeWorldCodec.Encode(f.World, f.Events.Data.Process));
+                    Equal(oldEffects, effects); Equal(oldPublications, publications); Equal(texts, f.Events.Texts.Count);
+                    Equal(result.Interaction, op.Resume(context, new()).Interaction);
+                    Equal((short)1, f.World.Globals.Turn); Equal(7, f.World.HumanWonders.Minimum[0]);
+                }
+                result = op.Resume(context, AcknowledgeOutcome);
+            }
+            using (op)
+            {
+                Equal(CommandStatus.Completed, result.Status); Equal(14, f.World.Civilizations[1].Gold);
+                Equal(4, effects); Equal(2, f.EventFactories); Equal(1, globals);
+                var saved = op.Capture(); int oldPublications = publications;
+                using var done = f.Restore(saved);
+                Equal(result, done.Resume(context, AcknowledgeOutcome)); Equal(oldPublications, publications);
+                Equal(4, effects); Equal(2, f.EventFactories); Equal(1, globals);
+            }
+            f.Consumed();
+        }
+    }
+    private static void TurnEntryCheckpointFailure()
+    {
+        var f = new TurnEntryFixture(); var context = f.Context();
+        f.World.Globals.Turn = 3; f.World.Globals.BarbarianActivity = 2;
+        f.World.Globals.WarmingCounter = 11; f.World.Globals.PollutedTiles = 10;
+        f.Global.FailPresentation = true; EntryEvent(f, EventTrigger.Turn, true);
+        using var initial = f.Begin(); Equal(CommandStatus.AwaitingInteraction, initial.Resume(context, new()).Status);
+        var saved = initial.Capture(); Equal(true, saved.Failure.Length != 0); initial.Dispose();
+        using var restored = f.Restore(saved); Equal((short)4, f.World.Globals.Turn);
+        var result = restored.Resume(context, AcknowledgeOutcome);
+        Equal(CommandStatus.Failed, result.Status); Equal(saved.Failure, result.Code); Equal((short)4, f.World.Globals.Turn);
+        using var terminal = f.Restore(restored.Capture()); Equal(result, terminal.Resume(context, new())); f.Consumed();
+    }
+    private static void TurnEntryCheckpointValidation()
+    {
+        var f = new TurnEntryFixture(); EntryEvent(f, EventTrigger.Turn, true);
+        using var initial = f.Begin(); var start = initial.Capture(); using var restored = f.Restore(start);
+        Equal(0, f.EventFactories); Equal((short)0, f.World.Globals.Turn);
+        restored.Resume(f.Context(), new()); var saved = restored.Capture();
+        foreach (var bad in new[]
+        {
+            saved with { Stage = 0 }, saved with { Stage = 2 }, saved with { Stage = 4 },
+            saved with { Call = "other" }, saved with { Failure = null! }, saved with { Trigger = null },
+            saved with { Quit = true }, saved with { Completed = true }, start with { Failure = "unexpected" },
+            start with { Completed = true }, start with { Quit = true }, start with { Call = "" }
+        }) { Throws<ArgumentException>(() => f.Restore(bad)); }
+        Equal(1, f.EventFactories); f.Consumed();
+        restored.Dispose(); Throws<ObjectDisposedException>(() => restored.Capture());
+        var throne = new TurnEntryFixture(); throne.Global.Palace(3); throne.World.Civilizations[1].FutureTechs = 40;
+        using var global = throne.Begin(); Equal(CommandStatus.AwaitingInteraction, global.Resume(throne.Context(), new()).Status);
+        Equal(false, global.CanCapture); Throws<InvalidOperationException>(() => global.Capture());
+        var quitting = new TurnEntryFixture(); quitting.World.Multiplayer.ResumeCiv = 1;
+        quitting.World.Globals.Turn = 100; quitting.World.Globals.Year = 2020; quitting.World.Globals.Status.Won = true;
+        quitting.World.PendingEndReason = EndReason.Retirement;
+        using var outcome = quitting.Begin(); var step = outcome.Resume(quitting.Context(), new());
+        Equal(false, outcome.CanCapture); Throws<InvalidOperationException>(() => outcome.Capture());
+        for (int i = 0; i < 4; ++i) { step = outcome.Resume(quitting.Context(), AcknowledgeOutcome); }
+        Equal("Keep playing?", step.Interaction!.Prompt);
+        var end = outcome.Resume(quitting.Context(), new(OperationInputKind.Choice, 0)); Equal(true, outcome.Quit);
+        using var done = quitting.Restore(outcome.Capture()); Equal(true, done.Quit); Equal(end, done.Resume(quitting.Context(), new()));
+        Equal(0, quitting.EventFactories); quitting.Consumed();
     }
     private static void TurnEntryResumeStorage()
     {

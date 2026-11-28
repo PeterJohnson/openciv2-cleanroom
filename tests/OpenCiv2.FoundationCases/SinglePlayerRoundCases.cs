@@ -140,6 +140,12 @@ public static partial class FoundationSuite
             Host = CreateHost();
             Host.RestoreInput(saved);
         }
+        public IContinuation RestoreEvent(SinglePlayerRoundEventState saved)
+        {
+            Host.Dispose();
+            Host = CreateHost();
+            return Host.RestoreEvent(saved);
+        }
         public void Consumed() => Cities.Game.F.Consumed();
         public void Notice(BarbarianUprisingNotice notice) => throw new InvalidOperationException("Unexpected uprising");
         public void Redraw(MapPoint point) { }
@@ -210,6 +216,46 @@ public static partial class FoundationSuite
         Equal(2, w.Multiplayer.LocalHuman); Sequence(new[] { 2 }, deadResume.Indicators); Equal(0, deadResume.Saves.Count);
         deadResume.EndPhase(); Equal(CommandStatus.Completed, deadResume.Segment(true).Status);
         Equal(0, w.Multiplayer.ResumeCiv); Equal(1L, deadResume.Host.CompletedRounds); deadResume.Consumed();
+    }
+
+    private static void SinglePlayerRoundEventCheckpoint()
+    {
+        foreach (bool handled in new[] { false, true })
+        {
+            using var f = new RoundFixture([]); var w = f.World;
+            w.Multiplayer.ResumeEvent = 1; w.Events.Loaded = true;
+            var entry = f.Cities.Game.F.Life.Diplomacy.Events.Text("Resumed round event");
+            entry.Values.Trigger = EventTrigger.Turn; entry.Values.Turn = -1;
+            entry.Values.Actions.JustOnce = entry.Values.Actions.ChangeMoney = true;
+            entry.Values.MoneyReceiverCiv = 1; entry.Values.MoneyAmount = 7;
+            int gold = w.Civilizations[1].Gold;
+            Equal(false, f.Host.CanCaptureEvent); Throws<InvalidOperationException>(() => f.Host.CaptureEvent());
+            using var initial = f.Host.BeginSegment(handled);
+            var pending = f.Advance(initial); Equal(CommandStatus.AwaitingInteraction, pending.Status);
+            var saved = f.Host.CaptureEvent(); Equal(handled, saved.InputHandled); Equal(0L, saved.CompletedRounds);
+            Equal(gold + 7, w.Civilizations[1].Gold); Equal(1, f.Entered); Equal(0, f.Indicators.Count);
+            Throws<InvalidOperationException>(() => f.Host.RestoreEvent(saved));
+            // These gates belong to the already finished admission, not restoration.
+            w.Multiplayer.ResumeEvent = 0; w.Events.Loaded = false;
+            w.Events.Collection.Restore(w.Events.Collection.Capture());
+            initial.Dispose();
+            using var unused = f.CreateHost();
+            foreach (var bad in new[]
+            {
+                saved with { CompletedRounds = -1 }, saved with { CompletedRounds = 1 },
+                saved with { Civilization = 8 }, saved with { Failure = null! },
+                saved with { Entry = saved.Entry with { AccelerationSelection = 1 } }
+            }) { Throws<ArgumentException>(() => unused.RestoreEvent(bad)); }
+            using var restored = f.RestoreEvent(saved);
+            Equal(1, f.Entered); Equal(0, f.Indicators.Count); Equal(gold + 7, w.Civilizations[1].Gold);
+            Equal(pending.Interaction, f.Advance(restored).Interaction);
+            Equal(CommandStatus.Completed, f.Advance(restored, AcknowledgeOutcome).Status);
+            Equal(true, f.Host.NeedsInput); Equal(false, f.Host.CanCaptureEvent);
+            Throws<InvalidOperationException>(() => f.Host.CaptureEvent());
+            Equal(gold + 7, w.Civilizations[1].Gold); Equal(1, f.Entered); Equal((short)10, w.Globals.Turn);
+            Equal(4, f.Events.Count(e => e == "scenario.trigger.completed"));
+            Equal(true, w.Events.Collection.At(0).Values.Actions.Consumed); f.Consumed();
+        }
     }
 
     // Scenario-style resume selects the real turn-event group and first upkeep without global advancement.

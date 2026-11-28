@@ -255,6 +255,41 @@ public static partial class FoundationSuite
         using var terminal = f.Triggers.Restore(miss.Capture()); Equal(0, terminal.Result); Equal(null, terminal.Resume());
         f.Consumed();
     }
+    private static void ScenarioTriggerAdapterCheckpoint()
+    {
+        var f = new EventFixture(); var grants = new RestartGrantFixture(f.Data);
+        f.Recreate = _ => grants.Create(); f.FailMap = true;
+        var e = f.Text(); e.Values.Trigger = EventTrigger.ScenarioLoaded;
+        e.Values.Actions.DestroyCivilization = true; e.Values.DestroyCiv = 2;
+        int effects = 0, publications = 0;
+        var context = f.Context() with { Effect = (_, _) => ++effects, Publish = () => ++publications };
+        using var initial = new ScenarioTriggerOperation(f.Triggers.BeginLoaded("adapter"), c => new((ulong)c));
+        Equal(CommandStatus.AwaitingInteraction, initial.Resume(context, new()).Status); Equal(false, initial.CanCapture);
+        Throws<InvalidOperationException>(() => initial.Capture());
+        var text = initial.Resume(context, new(OperationInputKind.Choice, 0));
+        Equal(CommandStatus.AwaitingInteraction, text.Status); var saved = initial.Capture(); initial.Dispose();
+        int before = publications;
+        using var restored = ScenarioTriggerOperation.Restore(f.Triggers, saved, c => new((ulong)c));
+        Equal(before, publications); Equal(0, effects); Equal(1, f.MapRedraws);
+        Equal(text.Interaction, restored.Resume(context, new()).Interaction);
+        Throws<ArgumentException>(() => ScenarioTriggerOperation.Restore(f.Triggers, saved with { CompletionPublished = true }, c => new((ulong)c)));
+        var result = restored.Resume(context, new(OperationInputKind.Timeout));
+        Equal(CommandStatus.Failed, result.Status); Equal("scenario_trigger_presentation_failed", result.Code); Equal(1, effects);
+        saved = restored.Capture(); before = publications;
+        using var done = ScenarioTriggerOperation.Restore(f.Triggers, saved, c => new((ulong)c));
+        Equal(result, done.Resume(context, new())); Equal(1, effects); Equal(before, publications);
+        grants.Random.RequireChoicesConsumed(); f.Consumed();
+
+        var empty = new EventFixture(); using var unpublished = new ScenarioTriggerOperation(empty.Triggers.BeginLoaded("initial"), c => new((ulong)c));
+        using var fresh = ScenarioTriggerOperation.Restore(empty.Triggers, unpublished.Capture(), c => new((ulong)c));
+        Equal(CommandStatus.Completed, fresh.Resume(empty.Context(), new()).Status);
+        var failure = new EventFixture(); var wave = failure.Text(); wave.Values.Trigger = EventTrigger.ScenarioLoaded;
+        wave.Values.Actions.PlayWaveFile = true; wave.SetString(34, new("bad.wav")); failure.Media.FailProbe = true;
+        failure.World.Globals.GameOptions.Sound = true;
+        using var faulted = new ScenarioTriggerOperation(failure.Triggers.BeginLoaded("failed"), c => new((ulong)c));
+        Throws<IOException>(() => faulted.Resume(failure.Context(), new())); Equal(false, faulted.CanCapture);
+        Throws<InvalidOperationException>(() => faulted.Capture());
+    }
     private static void ScenarioCasualtyRetainedTrigger()
     {
         var f = new EventFixture(CargoFixture(4, 4, 4)); var casualty = new CasualtyFixture(f.Triggers, f.Data);

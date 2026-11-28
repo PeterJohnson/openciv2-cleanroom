@@ -335,6 +335,50 @@ public static partial class FoundationSuite
         f.World.Events.Collection.Reset(); Equal(false, initial.CanCapture);
         Throws<InvalidOperationException>(() => initial.Capture()); Throws<ArgumentException>(() => f.Dispatcher.Restore(saved));
     }
+    private static void ScenarioEventAdapterCheckpoint()
+    {
+        foreach (var kind in new[] { OperationInputKind.Choice, OperationInputKind.Cancel, OperationInputKind.Timeout })
+        {
+            var f = new EventFixture(); var e = f.Text("Retained acknowledgment");
+            e.Values.Actions.ChangeMoney = e.Values.Actions.JustOnce = true; e.Values.MoneyReceiverCiv = 1; e.Values.MoneyAmount = 7;
+            int gold = f.World.Civilizations[1].Gold, effects = 0, publishes = 0, routes = 0;
+            ScenarioEventOperation? active = null;
+            var context = f.Context() with
+            {
+                Effect = (name, _) => { Equal("scenario.event.completed", name); Equal(false, active!.CanCapture); ++effects; },
+                Publish = () => { Equal(false, active!.CanCapture); ++publishes; }
+            };
+            ParticipantId Recipient(int c) { ++routes; Equal(1, c); return new(42); }
+            active = new(f.Dispatcher.Begin(e, "adapter"), Recipient);
+            var pending = active.Resume(context, new()); Equal(new ParticipantId(42), pending.Interaction!.Recipient);
+            var saved = active.Capture(); Equal(false, saved.CompletionPublished); active.Dispose();
+            f.World.Events.Collection.Restore(f.World.Events.Collection.Capture());
+            active = ScenarioEventOperation.Restore(f.Dispatcher, saved, Recipient);
+            using (active)
+            {
+                Equal(1, routes); Equal(1, publishes); Equal(0, effects);
+                Equal(pending.Interaction, active.Resume(context, new()).Interaction);
+                Equal(gold + 7, f.World.Civilizations[1].Gold);
+                Throws<ArgumentException>(() => ScenarioEventOperation.Restore(f.Dispatcher, saved with { CompletionPublished = true }, Recipient));
+                var result = active.Resume(context, new(kind, 0)); Equal(CommandStatus.Completed, result.Status); Equal(1, effects);
+                saved = active.Capture(); Equal(true, saved.CompletionPublished);
+                int before = publishes;
+                using var terminal = ScenarioEventOperation.Restore(f.Dispatcher, saved, Recipient);
+                Equal(result, terminal.Resume(context, new())); Equal(1, effects); Equal(before, publishes);
+            }
+            Throws<ObjectDisposedException>(() => active.Capture());
+            Throws<ObjectDisposedException>(() => active.Resume(context, new())); f.Consumed();
+        }
+        // Completing a core child is distinct from publishing the Session completion effect.
+        var bare = new EventFixture(); var entry = bare.Text(); entry.Values.Actions.Text = false;
+        var core = bare.Dispatcher.Begin(entry, "unpublished"); core.Resume();
+        using var adapter = new ScenarioEventOperation(core, c => new((ulong)c));
+        var unpublished = adapter.Capture(); Equal(false, unpublished.CompletionPublished);
+        using var resumed = ScenarioEventOperation.Restore(bare.Dispatcher, unpublished, c => new((ulong)c));
+        int emitted = 0; var terminalContext = bare.Context() with { Effect = (_, _) => ++emitted };
+        Equal(CommandStatus.Completed, resumed.Resume(terminalContext, new()).Status);
+        resumed.Resume(terminalContext, new()); Equal(1, emitted);
+    }
     private static void ScenarioPermissionRetainedSelection()
     {
         var f = new EventFixture(); var e = f.Text("First permission");
