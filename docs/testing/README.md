@@ -2843,3 +2843,13 @@ after cancellation/error. The isolated worker framing/resource suite also runs
 `PlayerSteps`. Run the full shared native/WASM suite and compare its result.
 These cases do not establish complete desktop owner save/resume or step-task
 hotseat handoff; metadata does not contain the engine or a Lua VM stack.
+
+`NativePlayerOwnerCases` checks OC2OWN04's explicit ordinary automation bindings
+in a full native scenario owner: submission cursors, private update/effect queues,
+production notifications and overflow, and authored dialogs before display,
+waiting or after accepted choice/text/cancel/timeout. It preserves prior scenario
+history and rejects missing/altered authority, malformed metadata and unsupported
+pending gameplay commands. `PlayerStepOwnerCases` joins this engine image to an
+actual paused Lua step task after city founding, then consumes the restored dialog
+receipt without resubmission or world/RNG changes. This is engine/task continuation
+evidence; full desktop player-task persistence and hotseat composition remain open.

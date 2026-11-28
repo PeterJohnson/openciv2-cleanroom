@@ -11,7 +11,12 @@ internal sealed record SinglePlayerOwnerState(ClientIdentity Frontend, Checkpoin
     OwnedList<TerminalPlayerCommand> PlayerCommands, OwnedList<CommandUpdate> Updates,
     OwnedList<KeyValuePair<CommandId, int>> DeliveredEffects, OwnedList<KeyValuePair<CivilizationSlot, PlayerNoticeState>> Notices,
     OwnedList<KeyValuePair<CityTarget, PreparedCityReport>> CityReports,
-    OwnedList<KeyValuePair<(CivilizationSlot, AdvisorKind), PreparedAdvisorReport>> AdvisorReports);
+    OwnedList<KeyValuePair<(CivilizationSlot, AdvisorKind), PreparedAdvisorReport>> AdvisorReports)
+{
+    internal ulong FrontendSubmissionCursor { get; init; }
+    internal OwnedList<PlayerAutomationState> Automations { get; init; } = OwnedList<PlayerAutomationState>.Empty;
+    internal PendingPlayerDialog? Dialog { get; init; }
+}
 
 public sealed partial class SessionRuntime
 {
@@ -21,22 +26,31 @@ public sealed partial class SessionRuntime
         return pending.Length == 1 && pending[0].Request.Name is SinglePlayerSession.Advance or SinglePlayerSession.EndTurn
             && state.SinglePlayer?.CanCaptureRound(pending[0].Continuation) == true ? pending[0] : null;
     }
-    internal bool CanCaptureSinglePlayerOwner(IPlayerClient frontend)
+    internal bool CanCaptureSinglePlayerOwner(IPlayerClient frontend, OwnedList<ClientIdentity>? automations = null)
     {
         var identity = frontend.Identity;
+        automations ??= OwnedList<ClientIdentity>.Empty;
         var round = PendingRoundRecord();
+        var dialog = PendingPlayerDialogRecord();
+        if (!CanCaptureAutomations(identity, automations) || automations.Count > 0 && state.SingleReplay is not null)
+        { return false; }
         // The settled human boundary owns two pins; a pending entry event owns only the round pin.
         if (state.Advancing || state.Requests.Count != 0 || state.Replies.Count != 0
-            || state.Participants.Count != 1 || state.Leases.Count != 1 || state.SinglePlayer is null
+            || state.Participants.Count != 1 || state.Leases.Count != automations.Count + 1 || state.SinglePlayer is null
             || state.Activities != (round is null ? 2 : 1) || round is null && !state.SinglePlayer.NeedsInput
             || !state.Leases.TryGetValue(identity.Controller.Value, out var lease) || !lease.Active || lease.Identity != identity
             || identity.Kind != ControllerKind.Frontend || identity.Access != AccessClass.Player
             || state.Participants.Values.Single().Id != identity.Participant
             || state.Commands.Values.Any(c => c.Scenario is null && ((!c.Update.Status.Terminal() || c.Continuation is not null)
-                && !ReferenceEquals(c, round) || c.Actor.Source is not null || c.Executor is not null
+                && !ReferenceEquals(c, round) && !ReferenceEquals(c, dialog) || c.Actor.Source is not null || c.Executor is not null
                 || c.ReplyTo is not null || c.ResultApplication || c.Resolved.Count != 0))
-            || state.Ready.Any(w => state.Commands[w.Command.Value].Scenario is null && w.Command != round?.Update.Correlation.Command))
+            || state.Ready.Any(w => state.Commands[w.Command.Value].Scenario is null && w.Command != round?.Update.Correlation.Command && w.Command != dialog?.Update.Correlation.Command))
         { return false; }
+        if (dialog is not null)
+        {
+            return round is null && automations.Any(a => a.Controller == dialog.Actor.Controller)
+            && CanCapturePlayerDialog(dialog) && state.Commands.Values.All(c => c.Scenario is null || c.Update.Status.Terminal());
+        }
         if (round is null)
         { return true; }
         var ready = state.Ready.Where(w => w.Command == round.Update.Correlation.Command).ToArray();
@@ -55,17 +69,27 @@ public sealed partial class SessionRuntime
             state.Ready.SingleOrDefault(w => w.Command == record.Update.Correlation.Command)?.Input,
             state.SinglePlayer!.CaptureRound(record.Continuation!));
     }
-    internal SinglePlayerOwnerState CaptureSinglePlayerOwner(IPlayerClient frontend)
+    internal SinglePlayerOwnerState CaptureSinglePlayerOwner(IPlayerClient frontend, OwnedList<ClientIdentity>? automations = null)
     {
         ScenarioStateBoundary(capture: true);
-        if (!CanCaptureSinglePlayerOwner(frontend))
+        if (!CanCaptureSinglePlayerOwner(frontend, automations))
         { throw new InvalidOperationException("Native owner capture requires one frontend and a supported input or event boundary"); }
         var identity = frontend.Identity;
         var lease = state.Leases[identity.Controller.Value];
         return new(identity, new(state.NextSession, state.NextParticipant, state.NextController, state.NextCommand, state.NextInteraction, state.Revision),
             new(state.Commands.Values.Where(c => c.Scenario is null && c.Update.Status.Terminal()).Select(c => new TerminalPlayerCommand(c.Actor, c.Request, c.Definition.Descriptor, Snapshot(c)))),
             new(lease.Updates), new(lease.DeliveredEffects), new(state.Notices.Select(p => new KeyValuePair<CivilizationSlot, PlayerNoticeState>(p.Key, p.Value.Capture()))),
-            new(state.CityReports), new(state.AdvisorReports));
+            new(state.CityReports), new(state.AdvisorReports))
+        {
+            FrontendSubmissionCursor = automations is { Count: > 0 } ? lease.SubmissionCursor : 0,
+            Automations = new((automations ?? OwnedList<ClientIdentity>.Empty).OrderBy(a => a.Controller.Value).Select(a =>
+            {
+                var automation = state.Leases[a.Controller.Value];
+                return new PlayerAutomationState(a, automation.SubmissionCursor, new(automation.Updates),
+                    new(automation.DeliveredEffects), automation.CaptureProductionEvents());
+            })),
+            Dialog = CapturePlayerDialog()
+        };
     }
 
     internal static SessionRuntime StageSinglePlayerOwner(NativeWorldState world, SinglePlayerOwnerState saved)
@@ -79,7 +103,7 @@ public sealed partial class SessionRuntime
         return runtime;
     }
 
-    internal void RestoreSinglePlayerOwner(SinglePlayerOwnerState saved, IPlayerClient frontend, IPlatformClock clock, PendingRoundCommand? pending = null)
+    internal OwnedList<IPlayerClient> RestoreSinglePlayerOwner(SinglePlayerOwnerState saved, IPlayerClient frontend, IPlatformClock clock, PendingRoundCommand? pending = null)
     {
         state.RequireActive();
         if (frontend.Identity != saved.Frontend || state.Participants.Count != 1 || state.Leases.Count != 1
@@ -107,11 +131,20 @@ public sealed partial class SessionRuntime
             record.Effects.AddRange(pending.Update.Committed);
             commands.Add(record);
         }
+        var automationLeases = saved.Automations.Select(a => new Lease(a.Identity) { SubmissionCursor = a.SubmissionCursor }).ToArray();
+        if (automationLeases.Any(l => state.Leases.ContainsKey(l.Identity.Controller.Value) || state.ScenarioLeases.ContainsKey(l.Identity.Controller.Value)))
+        { throw new InvalidDataException("Saved player controller collides with existing authority"); }
+        if (saved.Dialog is { } dialog)
+        { commands.Add(RestorePlayerDialog(dialog, clock)); }
         var notices = saved.Notices.Select(p => new KeyValuePair<CivilizationSlot, PlayerNoticeHistory>(p.Key, PlayerNoticeHistory.Restore(p.Value))).ToArray();
         foreach (var command in commands)
         { state.Commands.Add(command.Update.Correlation.Command.Value, command); }
         if (pending?.Input is { } input)
         { state.Ready.Enqueue(new(pending.Update.Correlation.Command, input)); }
+        if (saved.Dialog?.Input is { } dialogInput)
+        { state.Ready.Enqueue(new(saved.Dialog.Update.Correlation.Command, dialogInput)); }
+        foreach (var automation in automationLeases)
+        { state.Leases.Add(automation.Identity.Controller.Value, automation); }
         state.NextSession = saved.Counters.Session;
         state.NextParticipant = saved.Counters.Participant;
         state.NextController = saved.Counters.Controller;
@@ -119,18 +152,14 @@ public sealed partial class SessionRuntime
         state.NextInteraction = saved.Counters.Interaction;
         state.Revision = saved.Counters.Revision;
         var lease = state.Leases[saved.Frontend.Controller.Value];
-        lease.Updates.Clear();
-        foreach (var update in saved.Updates)
+        lease.SubmissionCursor = saved.FrontendSubmissionCursor;
+        RestorePlayerDelivery(lease, saved.Updates, saved.DeliveredEffects);
+        foreach (var automation in saved.Automations)
         {
-            // Only a still-live prompt receives the restored clock-domain deadline. Withdrawn
-            // historical prompts retain queue order and are followed by their accepted withdrawal.
-            var current = state.Commands.GetValueOrDefault(update.Correlation.Command.Value)?.Update.Interaction;
-            lease.Updates.Enqueue(update.Interaction is { } original && current?.Id == original.Id
-                ? update with { Interaction = current } : update);
+            var restoredLease = state.Leases[automation.Identity.Controller.Value];
+            RestorePlayerDelivery(restoredLease, automation.Updates, automation.DeliveredEffects);
+            restoredLease.RestoreProductionEvents(automation.Production);
         }
-        lease.DeliveredEffects.Clear();
-        foreach (var cursor in saved.DeliveredEffects)
-        { lease.DeliveredEffects.Add(cursor.Key, cursor.Value); }
         state.Notices.Clear();
         foreach (var notice in notices)
         { state.Notices.Add(notice.Key, notice.Value); }
@@ -141,5 +170,21 @@ public sealed partial class SessionRuntime
         foreach (var report in saved.AdvisorReports)
         { state.AdvisorReports.Add(report.Key, report.Value); }
         dialogClock = clock;
+        return new(automationLeases.Select(l => (IPlayerClient)new PlayerClient(state, l)));
+    }
+    private void RestorePlayerDelivery(Lease lease, OwnedList<CommandUpdate> updates, OwnedList<KeyValuePair<CommandId, int>> effects)
+    {
+        lease.Updates.Clear();
+        foreach (var update in updates)
+        {
+            // Only a still-live prompt receives the restored clock-domain deadline. Withdrawn
+            // historical prompts retain queue order and are followed by their accepted withdrawal.
+            var current = state.Commands.GetValueOrDefault(update.Correlation.Command.Value)?.Update.Interaction;
+            lease.Updates.Enqueue(update.Interaction is { } original && current?.Id == original.Id
+                ? update with { Interaction = current } : update);
+        }
+        lease.DeliveredEffects.Clear();
+        foreach (var cursor in effects)
+        { lease.DeliveredEffects.Add(cursor.Key, cursor.Value); }
     }
 }

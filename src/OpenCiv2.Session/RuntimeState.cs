@@ -38,6 +38,17 @@ internal sealed class Lease(ClientIdentity identity)
         productionEvents.Enqueue(notification);
     }
 
+    internal CityProductionEvents CaptureProductionEvents() => new(new(productionEvents ?? []), droppedProductionEvents);
+    internal void RestoreProductionEvents(CityProductionEvents saved)
+    {
+        if (productionEvents is null || saved.Events.Count > CityProductionEventLimit || saved.Dropped < 0)
+        { throw new InvalidDataException("Invalid automation production delivery state"); }
+        productionEvents.Clear();
+        foreach (var notification in saved.Events)
+        { productionEvents.Enqueue(notification); }
+        droppedProductionEvents = saved.Dropped;
+    }
+
     public CityProductionEvents TakeProductionEvents()
     {
         if (productionEvents is not { Count: > 0 })

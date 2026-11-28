@@ -1,4 +1,4 @@
-# Native scenario engine owner: OC2OWN01 / OC2OWN02 / OC2OWN03
+# Native scenario engine owner: OC2OWN01 / OC2OWN02 / OC2OWN03 / OC2OWN04
 
 Version 1 persists `NativeScenarioOwnerState` at settled F04 human input,
 including pending S02 scenario commands. It joins the independently specified
@@ -18,7 +18,7 @@ turn stages and arbitrary name callbacks remain outside this checkpoint profile.
 
 ## Envelope
 
-All integers are little endian. The eight ASCII magic bytes `OC2OWN01`, `OC2OWN02` or `OC2OWN03` are
+All integers are little endian. The eight ASCII magic bytes `OC2OWN01`, `OC2OWN02`, `OC2OWN03` or `OC2OWN04` are
 followed by six blocks in this order. Each block is an i32 byte length followed
 by exactly that many bytes. A final SHA-256 covers everything preceding it.
 Trailing bytes are invalid.
@@ -168,6 +168,50 @@ profile currently has no deadline/default, targeted object, text input or embedd
 city/history report at these boundaries, so timeout and those payloads reject.
 Cancellation retains the round owner's existing stop request while the event
 finishes; it does not undo already applied actions.
+
+## Version 4 player automation extension
+
+Version 4 explicitly retains one or more ordinary automation leases alongside the
+single frontend. It uses the same eleven base fields, then the nullable
+`PendingRoundCommand` from versions 2/3 (including its presence byte), followed by:
+
+| Field | Encoding |
+| --- | --- |
+| Frontend submission cursor | u64; zero if never submitted |
+| Automation count | i32, 1–128 |
+| Each automation, ordered by controller ID | Required `ClientIdentity`; u64 submission cursor; required `CommandUpdate` list; required `(CommandId, i32)` effect-delivery cursor list; i32 dropped-production count; i32 production count (0–32); production entries |
+| Each production entry | `CommandCorrelation`, u64 revision, `CityTarget`, i32 item; inline with no presence byte |
+| Pending player dialog | u8 presence; if present: required `CommandActor`, `CommandRequest`, `CommandDescriptor`, `CommandUpdate`; nullable `OperationInput`; u8 started flag; u64 capture-clock milliseconds |
+
+Existing named types retain their version 1 or pending-round encoding. The
+submission cursor is the last ID submitted through that lease, including rejected
+admission. Each lease keeps its own unread updates, delivered-effect cursors and
+bounded production notifications, including the dropped count. A production
+notification can outlive its retired cause command or city lifetime; restoration
+does not resolve it into a new live target.
+
+Exactly one input boundary is required: settled human input or a supported pending
+round. At settled input, one ordinary `ui.dialog` may be unstarted, awaiting its
+private interaction, or holding an accepted choice/text/cancel/timeout. A pending
+player dialog cannot compete with a pending round or scenario command. Its actor
+must be one of the explicitly saved automation leases. Its descriptor, authored
+specification, private interaction and accepted input must agree. Remaining
+deadline time is restored relative to the supplied clock; an expired deadline
+stays expired. Accepted input is queued once without displaying the prompt again.
+Other in-flight ordinary gameplay commands and player-task replay recording
+remain outside this version's capture boundary.
+
+The host enumerates **all** active automation identities for capture and explicitly
+approves the same ordered identities for restoration. Missing, foreign, duplicate,
+non-player, non-automation or overlapping scenario authority rejects. Returned
+player capabilities retain their exact identities and submission cursors; the
+host separately reconciles each explicit task checkpoint against its restored
+lease and retained results before installation. Decoding or restoring the engine
+does not start an interpreter. Default capture still refuses extra bindings, and
+default restoration refuses images containing player authorizations. Version 4
+requires at least one automation; versions 1–3 retain their exact encodings.
+Full desktop player-task composition, hotseat task persistence and VM stacks are
+not supplied by this engine format.
 
 ## Admission and installation
 

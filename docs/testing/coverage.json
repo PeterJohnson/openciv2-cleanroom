@@ -9026,6 +9026,31 @@
         "tools/dotnet/run_automation.py"
       ],
       "sharedGroups": []
+    },
+    {
+      "id": "native-player-owner-state",
+      "status": "partial",
+      "contract": "M5 explicit player-step engine continuation; F04 human input; authored private player dialogs",
+      "publicSurface": "SinglePlayerGame.CanCaptureNativeScenarioOwnerWithPlayers and explicit capture/restore authorization; NativeScenarioOwnerRestoration.Players; OC2OWN04",
+      "review": "Explicit ordinary automation leases preserve exact scope and submission cursors, independent queued updates/effect cursors and bounded production notifications. Pending authored dialogs survive before display, awaiting input, or accepted choice/text/cancel/timeout without replaying effects. Malformed authority, limits and metadata reject. Shared Lua joins a real PlayerStepTask to an encoded full world owner and reconciles paused tasks and prior commands. Full desktop task composition, hotseat persistence, arbitrary pending mechanics and player-task replay remain open.",
+      "sources": [
+        "docs/content/native-owner-state-format.md",
+        "src/OpenCiv2.Session/NativeScenarioOwnerState.cs",
+        "src/OpenCiv2.Session/NativeScenarioOwnerStateCodec.Players.cs",
+        "src/OpenCiv2.Session/PlayerOwnerState.cs",
+        "src/OpenCiv2.Session/RuntimeState.cs",
+        "src/OpenCiv2.Session/SinglePlayerOwnerState.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.AutomationCases/PlayerStepOwnerCases.cs",
+        "tests/OpenCiv2.FoundationCases/NativePlayerOwnerCases.cs"
+      ],
+      "sharedGroups": [
+        "M5.native-player-owner-admission",
+        "M5.native-player-owner-codec-admission",
+        "M5.native-player-owner-delivery",
+        "M5.native-player-owner-dialogs"
+      ]
     }
   ]
 }

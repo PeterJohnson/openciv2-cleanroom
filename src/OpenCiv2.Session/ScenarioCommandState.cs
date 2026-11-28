@@ -91,9 +91,9 @@ public sealed partial class SessionRuntime
     {
         ScenarioStateBoundary(capture: true);
         if (!state.ScenarioAuthorityUsed || state.Commands.Values.Any(c => c.Scenario is null && !c.Update.Status.Terminal()
-                && (!ownerRound || !ReferenceEquals(c, PendingRoundRecord())))
+                && (!ownerRound || !ReferenceEquals(c, PendingRoundRecord()) && !ReferenceEquals(c, PendingPlayerDialogRecord())))
             || state.Ready.Any(w => state.Commands[w.Command.Value].Scenario is null
-                && (!ownerRound || w.Command != PendingRoundRecord()?.Update.Correlation.Command))
+                && (!ownerRound || w.Command != PendingRoundRecord()?.Update.Correlation.Command && w.Command != PendingPlayerDialogRecord()?.Update.Correlation.Command))
             || state.Commands.Values.Any(c => c.Scenario is not null && (c.PlayerActor is not null || c.Executor is not null
                 || c.ReplyTo is not null || c.ResultApplication || c.Resolved.Count != 0
                 || c.Continuation is not null && c.Continuation is not ScenarioOperation { DialogStarted: true })))

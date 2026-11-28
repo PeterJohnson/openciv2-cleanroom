@@ -26,7 +26,8 @@ public sealed class NativeScenarioOwnerState
     public OwnedList<ScenarioAuthorization> Authorizations { get; }
     public string ScenarioId => Scenario;
     /// <summary>Suspended local command to follow when installing the restored frontend.</summary>
-    public CommandId? PendingPlayerCommand => RoundCommand?.Update.Correlation.Command;
+    public CommandId? PendingPlayerCommand => RoundCommand?.Update.Correlation.Command ?? Owner.Dialog?.Update.Correlation.Command;
+    public OwnedList<ClientIdentity> PlayerAuthorizations => new(Owner.Automations.Select(a => a.Identity));
     /// <summary>Inert archived declarations for host admission and binding. Reading never runs scripts.</summary>
     public ContentArchive ReadContent() => ContentArchiveCodec.Decode(Content.ToArray());
 
@@ -57,22 +58,41 @@ public sealed class NativeScenarioOwnerState
     }
 }
 
-public sealed record NativeScenarioOwnerRestoration(SinglePlayerGame Game, OwnedList<IScenarioClient> Scenarios);
+public sealed record NativeScenarioOwnerRestoration(SinglePlayerGame Game, OwnedList<IScenarioClient> Scenarios)
+{
+    public OwnedList<IPlayerClient> Players { get; init; } = OwnedList<IPlayerClient>.Empty;
+}
 
 public sealed partial class SinglePlayerGame
 {
     public bool CanCaptureNativeScenarioOwner => nativeScenario is not null && Ready && runtime.SinglePlayerRecorder is not { NativeScenario: false } && runtime.CanCaptureSinglePlayerOwner(Player);
+    public bool CanCaptureNativeScenarioOwnerWithPlayers(OwnedList<ClientIdentity> players)
+    {
+        ArgumentNullException.ThrowIfNull(players);
+        return nativeScenario is not null && Ready && runtime.SinglePlayerRecorder is not { NativeScenario: false }
+            && runtime.CanCaptureSinglePlayerOwner(Player, players);
+    }
     /// <summary>Capture the complete local owner at human input or a suspended turn-entry event
     /// without advancing commands or consuming an accepted reply. The caller separately checkpoints every scenario task
     /// and supplies external presentation state. Other player bindings must first be detached.</summary>
     public NativeScenarioOwnerState CaptureNativeScenarioOwner(ulong replayLimit = RandomCheckpointCodec.DefaultReplayLimit)
+        => CaptureNativeScenarioOwner(OwnedList<ClientIdentity>.Empty, replayLimit);
+
+    /// <summary>Explicit host checkpoint of every active ordinary automation binding. The host
+    /// must separately retain task state; this overload never serializes an interpreter.</summary>
+    public NativeScenarioOwnerState CaptureNativeScenarioOwner(OwnedList<ClientIdentity> players,
+        ulong replayLimit = RandomCheckpointCodec.DefaultReplayLimit)
     {
+        ArgumentNullException.ThrowIfNull(players);
         CheckAlive();
         if (nativeScenario is null || continuationCall is null || !Ready)
         { throw new InvalidOperationException("Native owner capture requires an initialized native scenario"); }
-        var owner = runtime.CaptureSinglePlayerOwner(Player);
+        var owner = runtime.CaptureSinglePlayerOwner(Player, players);
         var round = runtime.CapturePendingRound();
-        var input = round is null ? runtime.CaptureSinglePlayerInput() : null;
+        // CaptureSinglePlayerOwner has already checked the complete owner boundary,
+        // including its separately persisted player dialog. The public input-only API
+        // intentionally continues to reject pending ordinary commands.
+        var input = round is null ? session.CaptureInput() : null;
         var commands = runtime.ScenarioAuthorityUsed ? runtime.CaptureOwnerScenarioCommands() : null;
         return new(new(NativeWorldCodec.Encode(runtime.World, runtime.Process)),
             new(RandomCheckpointCodec.Encode(runtime.GameplayRandom.Capture(), replayLimit)),
@@ -91,7 +111,8 @@ public sealed partial class SinglePlayerGame
     public static NativeScenarioOwnerRestoration RestoreNativeScenarioOwner(NativeScenarioOwnerState saved,
         LoadedSinglePlayerServices services, Action<ResolvedResource> playWave, Action<int> playMusic,
         OwnedList<ScenarioAuthorization> authorized, IPlatformClock clock, RuleHookBindings? hooks = null,
-        RuleCalculationBindings? calculations = null, ulong replayLimit = RandomCheckpointCodec.DefaultReplayLimit)
+        RuleCalculationBindings? calculations = null, ulong replayLimit = RandomCheckpointCodec.DefaultReplayLimit,
+        OwnedList<ClientIdentity>? authorizedPlayers = null)
     {
         ArgumentNullException.ThrowIfNull(saved);
         ArgumentNullException.ThrowIfNull(services);
@@ -99,6 +120,9 @@ public sealed partial class SinglePlayerGame
         ArgumentNullException.ThrowIfNull(playMusic);
         ArgumentNullException.ThrowIfNull(authorized);
         ArgumentNullException.ThrowIfNull(clock);
+        NativeScenarioOwnerStateCodec.Validate(saved);
+        if (!saved.PlayerAuthorizations.Equals(authorizedPlayers ?? OwnedList<ClientIdentity>.Empty))
+        { throw new InvalidDataException("Saved player task authority was not approved"); }
         if (!saved.Authorizations.Equals(authorized))
         { throw new InvalidDataException("Native scenario authority was not approved"); }
         var archive = ContentArchiveCodec.Decode(saved.Content.ToArray());
@@ -137,11 +161,11 @@ public sealed partial class SinglePlayerGame
             if (saved.Input is { } input)
             { candidate.session.RestoreInput(input); }
             var clients = commands is null ? OwnedList<IScenarioClient>.Empty : runtime.RestoreScenarioCommands(commands, authorized, clock);
-            runtime.RestoreSinglePlayerOwner(saved.Owner, candidate.Player, clock, saved.RoundCommand);
+            var players = runtime.RestoreSinglePlayerOwner(saved.Owner, candidate.Player, clock, saved.RoundCommand);
             foreach (var script in saved.ActivatedScripts)
             { candidate.activatedScenarioScripts.Add(script); }
             candidate.ownerWorkStarted = true;
-            return new(candidate, clients);
+            return new(candidate, clients) { Players = players };
         }
         catch
         {

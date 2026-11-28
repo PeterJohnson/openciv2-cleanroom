@@ -2280,3 +2280,41 @@ does not qualify browser product delivery. Graph/coverage checks account for
 `m5-player-steps-` under `build/test-results/`. These checks establish task metadata
 and runtime behavior, not complete desktop owner persistence or original-game
 compatibility evidence.
+
+## Player automation in full native engine images
+
+`OC2OWN04` extends the single-player native scenario owner with explicitly
+approved ordinary automation leases. Each binding retains its submission cursor,
+private unread updates, effect-delivery cursors and bounded production queue,
+including dropped notifications. A pending authored player dialog survives before
+its first display, while waiting, or after an accepted choice, text, cancellation
+or timeout. Remaining deadlines move into the restored clock domain. Scenario
+history and prior gameplay effects remain intact without being executed again.
+
+Capture requires an explicit complete list of active automation identities;
+restoration requires independent matching authorization and returns those scoped
+clients for task reconciliation. Default capture/restore still refuses player
+automation. Versions 1–3 retain their existing encoding. Arbitrary pending player
+mechanics, player-task replay and hotseat task persistence remain guarded. This
+engine boundary does not yet install a composed player task through desktop
+save/load controls; that remains M5 work.
+
+The shared Lua integration transfers a paused `PlayerStepTask` across both the
+encoded full engine image and its explicit task checkpoint. It checks a completed
+city founding followed by a private dialog, including an accepted reply not yet
+executed. Restoring and finishing the task preserves world/RNG and submitted IDs.
+Engine regressions separately cover every dialog phase, simultaneous scenario
+history, independent production queues and overflow counts, missing/wrong authority,
+unsupported pending mechanics and checksum-valid malformed metadata.
+
+Root, Automation and Desktop.Automation Release builds pass with zero warnings
+or errors. Root and Automation formatting verification passes. The native engine
+suite passes 2,402 tests with two existing platform skips. Source-bound native
+and WebAssembly Lua reports pass all 58 groups and agree on their complete
+semantic outcome, verifying 1,259 and 1,261 compiled inputs respectively. Isolated
+desktop worker framing and instruction/heap resource checks pass. The maintenance
+browser is Chromium 157.0.8103.50 with pinned Playwright 1.58.2; this is not browser
+product qualification. Graph/coverage checks account for 44 projects, 304 API
+families and all 2,354 foundation groups. Receipts use `m5-player-owner-` under
+`build/test-results/`. These are specification-derived regressions, not independent
+original-game evidence or completed desktop player-task persistence.

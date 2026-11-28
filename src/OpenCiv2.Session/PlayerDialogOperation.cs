@@ -6,6 +6,9 @@ namespace OpenCiv2.Session;
 public sealed partial class SessionRuntime
 {
     private IPlatformClock? dialogClock;
+    internal static readonly CommandDescriptor PlayerDialogDescriptor = new(1, PlayerDialog.CommandName, "Present a private authored dialog to this player.", AccessClass.Player,
+            new([new("spec", ValueKind.Text)]), new([new("outcome", ValueKind.Text), new("default_used", ValueKind.Boolean),
+                new("choice", ValueKind.Text, false), new("text", ValueKind.Text, false)]));
 
     /// <summary>Opt-in local player dialogs. The host owns the clock and seat admission;
     /// no scenario/network authority is implied. Register before beginning the session.</summary>
@@ -15,9 +18,7 @@ public sealed partial class SessionRuntime
         string? Allowed(CommandActor actor) => actor.Source is not null || actor.Controller is not { } controller
             || !state.Leases.TryGetValue(controller.Value, out var lease) || lease.Identity.Kind != ControllerKind.Automation
             ? "dialog_controller_not_permitted" : admit?.Invoke(actor);
-        RegisterCommand(new(new(1, PlayerDialog.CommandName, "Present a private authored dialog to this player.", AccessClass.Player,
-            new([new("spec", ValueKind.Text)]), new([new("outcome", ValueKind.Text), new("default_used", ValueKind.Boolean),
-                new("choice", ValueKind.Text, false), new("text", ValueKind.Text, false)])),
+        RegisterCommand(new(PlayerDialogDescriptor,
             (actor, request, world) =>
             {
                 if (Allowed(actor) is { } error)

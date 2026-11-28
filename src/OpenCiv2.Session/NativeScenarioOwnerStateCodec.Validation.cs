@@ -8,7 +8,7 @@ namespace OpenCiv2.Session;
 
 public static partial class NativeScenarioOwnerStateCodec
 {
-    private static void Validate(NativeScenarioOwnerState saved)
+    internal static void Validate(NativeScenarioOwnerState saved)
     {
         _ = GameRuleIdentityContent.Encode(saved.InitialRules);
         _ = GameRuleIdentityContent.Encode(saved.LiveRules);
@@ -53,6 +53,12 @@ public static partial class NativeScenarioOwnerStateCodec
             Update(pending.Update);
             Require(commands.TryAdd(pending.Update.Correlation.Command, pending.Update), "duplicate pending round command");
         }
+        if (owner.Dialog is { } dialog)
+        {
+            ValidatePlayerDialog(saved, dialog);
+            Update(dialog.Update);
+            Require(commands.TryAdd(dialog.Update.Correlation.Command, dialog.Update), "duplicate pending dialog command");
+        }
         if (saved.Commands.Count != 0)
         {
             var scenario = ScenarioCommandStateCodec.Decode(saved.Commands.ToArray());
@@ -65,13 +71,14 @@ public static partial class NativeScenarioOwnerStateCodec
                 "scenario/player authority mismatch");
             foreach (var command in scenario.Commands)
             {
-                Require(saved.RoundCommand is null || command.Update.Status.Terminal(), "competing pending commands");
+                Require(saved.RoundCommand is null && owner.Dialog is null || command.Update.Status.Terminal(), "competing pending commands");
                 Require(commands.TryAdd(command.Update.Correlation.Command, command.Update), "overlapping command identity");
             }
-            Require(saved.RoundCommand is null || scenario.Ready.Count == 0, "competing scenario work");
+            Require(saved.RoundCommand is null && owner.Dialog is null || scenario.Ready.Count == 0, "competing scenario work");
         }
         else
         { Require(saved.Authorizations.Count == 0, "authority without commands"); }
+        ValidatePlayers(saved, commands, Update);
         foreach (var update in owner.Updates)
         {
             Update(update);

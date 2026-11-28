@@ -2327,7 +2327,7 @@ their original controller provenance even if that controller has since detached.
 
 
 `Session/NativeScenarioOwnerStateCodec` persists that complete engine checkpoint
-as [OC2OWN01/OC2OWN02/OC2OWN03](content/native-owner-state-format.md). Version 1 retains
+as [OC2OWN01/OC2OWN02/OC2OWN03/OC2OWN04](content/native-owner-state-format.md). Version 1 retains
 its exact encoding for settled human input; version 2 replaces the input state
 with an explicit pending round command. Version 3 adds GiveTechnology state and
 the prepared private interaction, including nested Library choices. Restoring it
@@ -2340,6 +2340,12 @@ uses no reflection or arbitrary type activation. Original event-binding rules us
 rule encoding in a canonical definitions-only carrier. Decode remains inert;
 complete world/binding validation and independent authority approval occur when
 staging the fresh owner. Task checkpoints and desktop installation remain separate.
+Version 4's `PlayerOwnerState` and codec extension preserve explicitly authorized
+ordinary automation leases, their submission/delivery cursors and production
+queues, plus one private authored player dialog before display, while waiting or
+after input acceptance. Restore returns scoped player clients for explicit task
+reconciliation, without starting Lua. Default capture/restore still excludes
+these bindings; pending gameplay mechanics and player-task replay remain guarded.
 
 
 `Desktop.Automation/DeclaredScenarioTasks` is the trusted engine/task composition
