@@ -1,0 +1,98 @@
+using OpenCiv2.Base;
+using OpenCiv2.Contracts;
+using OpenCiv2.Formats;
+
+namespace OpenCiv2.Session;
+
+internal sealed record TerminalPlayerCommand(CommandActor Actor, CommandRequest Request, CommandDescriptor Descriptor, CommandUpdate Update);
+internal sealed record SinglePlayerOwnerState(ClientIdentity Frontend, CheckpointCounters Counters,
+    OwnedList<TerminalPlayerCommand> PlayerCommands, OwnedList<CommandUpdate> Updates,
+    OwnedList<KeyValuePair<CommandId, int>> DeliveredEffects, OwnedList<KeyValuePair<CivilizationSlot, PlayerNoticeState>> Notices,
+    OwnedList<KeyValuePair<CityTarget, PreparedCityReport>> CityReports,
+    OwnedList<KeyValuePair<(CivilizationSlot, AdvisorKind), PreparedAdvisorReport>> AdvisorReports);
+
+public sealed partial class SessionRuntime
+{
+    internal SinglePlayerOwnerState CaptureSinglePlayerOwner(IPlayerClient frontend)
+    {
+        ScenarioStateBoundary();
+        var identity = frontend.Identity;
+        // At the admitted human-input boundary the round and human phase each own
+        // one pin. Any additional owner workflow must finish before capture.
+        if (state.Participants.Count != 1 || state.Leases.Count != 1 || state.SinglePlayer is null || state.Activities != 2
+            || !state.Leases.TryGetValue(identity.Controller.Value, out var lease) || !lease.Active || lease.Identity != identity
+            || identity.Kind != ControllerKind.Frontend || identity.Access != AccessClass.Player
+            || state.Participants.Values.Single().Id != identity.Participant
+            || state.Commands.Values.Any(c => c.Scenario is null && (!c.Update.Status.Terminal() || c.Continuation is not null
+                || c.Actor.Source is not null || c.Executor is not null || c.ReplyTo is not null || c.ResultApplication))
+            || state.Ready.Any(w => state.Commands[w.Command.Value].Scenario is null))
+        { throw new InvalidOperationException("Native owner capture requires one frontend, settled player work and separately checkpointed scenario tasks"); }
+        return new(identity, new(state.NextSession, state.NextParticipant, state.NextController, state.NextCommand, state.NextInteraction, state.Revision),
+            new(state.Commands.Values.Where(c => c.Scenario is null).Select(c => new TerminalPlayerCommand(c.Actor, c.Request, c.Definition.Descriptor, Snapshot(c)))),
+            new(lease.Updates), new(lease.DeliveredEffects), new(state.Notices.Select(p => new KeyValuePair<CivilizationSlot, PlayerNoticeState>(p.Key, p.Value.Capture()))),
+            new(state.CityReports), new(state.AdvisorReports));
+    }
+
+    internal static SessionRuntime StageSinglePlayerOwner(NativeWorldState world, SinglePlayerOwnerState saved)
+    {
+        // ComposeLoaded creates this exact session, participant and frontend in that order.
+        var runtime = new SessionRuntime(world.Process, saved.Frontend.Runtime);
+        runtime.state.World = world.World;
+        runtime.state.NextSession = saved.Frontend.Session.Value;
+        runtime.state.NextParticipant = saved.Frontend.Participant.Value;
+        runtime.state.NextController = saved.Frontend.Controller.Value;
+        return runtime;
+    }
+
+    internal void RestoreSinglePlayerOwner(SinglePlayerOwnerState saved, IPlayerClient frontend, IPlatformClock clock)
+    {
+        state.RequireActive();
+        if (frontend.Identity != saved.Frontend || state.Participants.Count != 1 || state.Leases.Count != 1
+            || state.NextSession > saved.Counters.Session || state.NextParticipant > saved.Counters.Participant
+            || state.NextController > saved.Counters.Controller || state.NextCommand > saved.Counters.Command
+            || state.NextInteraction > saved.Counters.Interaction)
+        { throw new InvalidDataException("Native owner identity/counters do not match the staged session"); }
+        var commands = new List<CommandRecord>();
+        foreach (var command in saved.PlayerCommands)
+        {
+            if (!state.Definitions.TryGetValue(command.Request.Name, out var definition) || definition.Descriptor != command.Descriptor
+                || !command.Update.Status.Terminal() || state.Commands.ContainsKey(command.Update.Correlation.Command.Value))
+            { throw new InvalidDataException("Native owner command descriptors changed"); }
+            var record = new CommandRecord(command.Actor, command.Request, definition, command.Update);
+            record.Effects.AddRange(command.Update.Committed);
+            commands.Add(record);
+        }
+        var notices = saved.Notices.Select(p => new KeyValuePair<CivilizationSlot, PlayerNoticeHistory>(p.Key, PlayerNoticeHistory.Restore(p.Value))).ToArray();
+        foreach (var command in commands)
+        { state.Commands.Add(command.Update.Correlation.Command.Value, command); }
+        state.NextSession = saved.Counters.Session;
+        state.NextParticipant = saved.Counters.Participant;
+        state.NextController = saved.Counters.Controller;
+        state.NextCommand = saved.Counters.Command;
+        state.NextInteraction = saved.Counters.Interaction;
+        state.Revision = saved.Counters.Revision;
+        var lease = state.Leases[saved.Frontend.Controller.Value];
+        lease.Updates.Clear();
+        foreach (var update in saved.Updates)
+        {
+            // Only a still-live prompt receives the restored clock-domain deadline. Withdrawn
+            // historical prompts retain queue order and are followed by their accepted withdrawal.
+            var current = state.Commands.GetValueOrDefault(update.Correlation.Command.Value)?.Update.Interaction;
+            lease.Updates.Enqueue(update.Interaction is { } original && current?.Id == original.Id
+                ? update with { Interaction = current } : update);
+        }
+        lease.DeliveredEffects.Clear();
+        foreach (var cursor in saved.DeliveredEffects)
+        { lease.DeliveredEffects.Add(cursor.Key, cursor.Value); }
+        state.Notices.Clear();
+        foreach (var notice in notices)
+        { state.Notices.Add(notice.Key, notice.Value); }
+        state.CityReports.Clear();
+        foreach (var report in saved.CityReports)
+        { state.CityReports.Add(report.Key, report.Value); }
+        state.AdvisorReports.Clear();
+        foreach (var report in saved.AdvisorReports)
+        { state.AdvisorReports.Add(report.Key, report.Value); }
+        dialogClock = clock;
+    }
+}

@@ -2297,3 +2297,15 @@ lifecycle, choices, input actors and queue references. These are authored codec
 and Session integration cases, not original-game compatibility captures.
 Cancellation before execution skips the retained Begin entry; clearing all
 retired command/lease records still preserves the authority-used save guard.
+
+
+`NativeScenarioOwnerStateCases` restores a complete native engine candidate from
+owned checkpoint data without calling F06 loading or S01 setup. The authored
+integration cases compare exact world/process bytes, both RNGs, retained human
+input, frontend observations/queues, notices and command results before and after
+resuming pending or accepted scenario choices, treasury changes and another turn.
+They also compare classic export bytes after rebinding opaque map/event records,
+check source/candidate independence and retained input consumption, and cover
+wrong authority, extra controller/workflow rejection, failed presentation cleanup
+and rebased prompt expiry. This is engine-owner regression evidence, not an
+independent original-game comparison or desktop durable save/resume acceptance.

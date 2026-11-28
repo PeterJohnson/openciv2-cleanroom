@@ -36,6 +36,7 @@ public sealed partial class SinglePlayerGame : IDisposable
     private readonly ParticipantId participant;
     private readonly GameplayBundle bundle;
     private readonly NativeScenarioBinding? nativeScenario;
+    private readonly string? continuationCall;
     private bool disposed, ownerWorkStarted;
     public IPlayerClient Player { get; }
     public GameRuleIdentity RuleIdentity { get; }
@@ -48,10 +49,12 @@ public sealed partial class SinglePlayerGame : IDisposable
     public PreferenceSnapshot Preferences { get { CheckAlive(); return PreferenceFiles.Capture(runtime.Process); } }
 
     private SinglePlayerGame(SessionRuntime runtime, SinglePlayerSession session, ClassicFileState files,
-        ParticipantId participant, IPlayerClient player, GameplayBundle bundle, GameRuleIdentity ruleIdentity, NativeScenarioBinding? nativeScenario = null)
+        ParticipantId participant, IPlayerClient player, GameplayBundle bundle, GameRuleIdentity ruleIdentity,
+        NativeScenarioBinding? nativeScenario = null, string? continuationCall = null)
     {
         this.bundle = bundle;
         this.nativeScenario = nativeScenario;
+        this.continuationCall = continuationCall;
         RuleIdentity = ruleIdentity;
         this.runtime = runtime;
         this.session = session;

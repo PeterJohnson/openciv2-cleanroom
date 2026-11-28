@@ -1,8 +1,13 @@
 using System.Runtime.CompilerServices;
+using OpenCiv2.Base;
 using OpenCiv2.Contracts;
 using OpenCiv2.Core;
 
 namespace OpenCiv2.Formats;
+
+/// <summary>Owned opaque adapter fields and their validity relative to the captured map.</summary>
+public sealed record MapCompatibilityState(bool TilesBound, OwnedList<StoredTile> Tiles, StoredTile Fallback,
+    bool RegionsBound, OwnedList<StoredRegionSummary>? Regions, OwnedList<StoredRegionSummary>? RetainedRegions);
 
 /// <summary>Opaque tile fields follow a particular spatial allocation, including storage swaps.</summary>
 public sealed class MapCompatibility
@@ -13,6 +18,30 @@ public sealed class MapCompatibility
     private readonly StoredTile[] tiles;
     private StoredTile fallback;
     private readonly StoredRegionSummary[]? regions;
+
+    public MapCompatibilityState Capture(MapStorage map) => new(BelongsTo(map), new(tiles), fallback, HasRegionsFor(map),
+        regions is null ? null : new(regions), CaptureRetainedRegions(map));
+    public static OwnedList<StoredRegionSummary>? CaptureRetainedRegions(MapStorage map)
+        => retainedRegions.TryGetValue(map.RegionStorageIdentity, out var value) ? new(value) : null;
+    public static void RestoreRetainedRegions(MapStorage map, OwnedList<StoredRegionSummary>? saved)
+    {
+        if (saved is not null && saved.Count != MapLimits.Regions)
+        { throw new ArgumentException("Invalid retained map regions", nameof(saved)); }
+        retainedRegions.Remove(map.RegionStorageIdentity);
+        if (saved is not null)
+        { retainedRegions.Add(map.RegionStorageIdentity, saved.ToArray()); }
+    }
+    public MapCompatibility(MapStorage map, MapCompatibilityState saved)
+    {
+        if (saved.TilesBound && saved.Tiles.Count != map.Tiles.Length || saved.Regions is not null && saved.Regions.Count != MapLimits.Regions)
+        { throw new ArgumentException("Invalid opaque map snapshot", nameof(saved)); }
+        storage = new(saved.TilesBound ? map.StorageIdentity : new object());
+        regionStorage = new(saved.RegionsBound ? map.RegionStorageIdentity : new object());
+        tiles = saved.Tiles.ToArray();
+        fallback = saved.Fallback;
+        regions = saved.Regions?.ToArray();
+        RestoreRetainedRegions(map, saved.RetainedRegions);
+    }
 
     public MapCompatibility(MapStorage map, IEnumerable<StoredTile>? imported = null, IEnumerable<StoredRegionSummary>? importedRegions = null)
     {

@@ -6,6 +6,9 @@ using OpenCiv2.Formats.Content;
 
 namespace OpenCiv2.Session;
 
+public sealed record NativeEventBindingState(PackIdentity Owner, FileReceipt Source, OwnedList<string> Events,
+    RuleDefinitions Rules, OwnedList<string> CivilizationNames);
+
 /// <summary>Explicit native event selection for one candidate world. Stages definitions
 /// before publication and binds media to the actual installed records, not their filenames.
 /// Fresh definition installation is separate from restoration of saved event state.</summary>
@@ -15,7 +18,37 @@ public sealed class NativeScenarioEvents(ResolvedPack pack, Action<ResolvedResou
     private readonly Action<int> music = playMusic ?? throw new ArgumentNullException(nameof(playMusic));
     private EventCollection? collection;
     private Dictionary<Event, NativeEventDefinition> entries = [];
+    private RuleDefinitions? bindingRules;
+    private OwnedList<string>? bindingNames;
     public NativeEventCatalog? Catalog { get; private set; }
+
+    public NativeEventBindingState CaptureBindings(GameState world)
+    {
+        var saved = Capture(world);
+        return new(saved.Owner, saved.Source, new(saved.Events.Select(e => e.Id)), bindingRules!, bindingNames!);
+    }
+
+    /// <summary>Rebind source/media identities to an exact restored event collection without
+    /// installing definitions, renewing IDs, normalizing values or breaking string aliases.</summary>
+    public void Rebind(GameState world, NativeEventBindingState saved)
+    {
+        RequireUnbound();
+        var catalog = NativeEventContent.Load(pack, saved.Rules, saved.CivilizationNames);
+        if (!world.Events.Loaded || saved.Owner != catalog.Source.Owner || saved.Source != catalog.Source.Receipt
+            || !saved.Events.SequenceEqual(catalog.Events.Select(e => e.Id)) || world.Events.Collection.Count != catalog.Events.Count)
+        { throw new InvalidDataException("Restored native event bindings do not match the selected source"); }
+        for (int i = 0; i < catalog.Events.Count; ++i)
+        {
+            var definition = catalog.Events[i];
+            var entry = world.Events.Collection.At(i);
+            if (entry.Values.Actions.PlayWaveFile && (definition.Sound is null
+                || !entry.Strings[ScenarioPresentationActions.WaveNameField].Present
+                || entry.Strings[ScenarioPresentationActions.WaveNameField].Value != definition.Sound.File.Receipt.Path)
+                || entry.Values.Actions.PlayCdTrack && entry.Values.CdTrack <= 0)
+            { throw new InvalidDataException("Restored native event media is outside its declared resources"); }
+        }
+        Bind(world, catalog, saved.Rules, saved.CivilizationNames);
+    }
 
     private void RequireUnbound()
     {
@@ -32,7 +65,7 @@ public sealed class NativeScenarioEvents(ResolvedPack pack, Action<ResolvedResou
         }
         var catalog = NativeEventContent.Load(pack, rules, civilizationNames);
         world.Events.Collection.Install(catalog.Inputs);
-        Bind(world, catalog);
+        Bind(world, catalog, rules, civilizationNames);
     }
 
     /// <summary>Capture owned runtime records. The session owner must first establish a
@@ -79,10 +112,10 @@ public sealed class NativeScenarioEvents(ResolvedPack pack, Action<ResolvedResou
             { throw new InvalidDataException("Saved native event music requires a positive logical track"); }
         }
         world.Events.Collection.Install(new(saved.Events.Select(e => e.State)));
-        Bind(world, catalog);
+        Bind(world, catalog, rules, civilizationNames);
     }
 
-    private void Bind(GameState world, NativeEventCatalog catalog)
+    private void Bind(GameState world, NativeEventCatalog catalog, RuleDefinitions rules, OwnedList<string> civilizationNames)
     {
         var bindings = new Dictionary<Event, NativeEventDefinition>();
         for (int i = 0; i < catalog.Events.Count; ++i)
@@ -92,6 +125,8 @@ public sealed class NativeScenarioEvents(ResolvedPack pack, Action<ResolvedResou
         collection = world.Events.Collection;
         entries = bindings;
         Catalog = catalog;
+        bindingRules = rules;
+        bindingNames = civilizationNames;
         world.Events.Loaded = true;
     }
 

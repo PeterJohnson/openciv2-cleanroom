@@ -2266,3 +2266,19 @@ joins process, world records, entities, map, workspaces and events under
 its decoded process fallback. It returns only a complete staged pair. Session
 identity/authority, RNG, content/media and pending continuations still belong to
 the enclosing owner and are not inferred by this decoder.
+
+
+`Session/NativeScenarioOwnerState` joins these components into an owned in-memory
+engine checkpoint at settled human input. `SinglePlayerGame` stages a fresh
+runtime, restores exact world/process/RNG and round state, rebinds packaged event
+media to existing event identities, then restores scenario authority and player
+history, private delivery queues, notices and report caches. Live prompt deadlines
+are rebased in both command state and queued frontend updates. Restoration skips
+F06 loading and S01 setup; failure disposes the candidate. `ClassicFileSnapshot`
+and `Formats/RecordCompatibilityState` rebind opaque imported records and map/event
+bytes to the new world lifetimes without converting semantic state through F06.
+The original event-binding rules/names are retained separately from mutable live
+tables. Capture permits only the single frontend at a settled human-input yield;
+other owner workflows and player bindings must finish or detach first. The full
+checkpoint still needs durable encoding and explicit scenario task/presentation
+composition before desktop scripted save/resume can be enabled.

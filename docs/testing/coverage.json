@@ -8084,6 +8084,30 @@
         "S02.scenario-command-state-decisions",
         "S02.scenario-command-state-revocation"
       ]
+    },
+    {
+      "id": "native-scenario-owner-state",
+      "status": "partial",
+      "contract": "M5 explicit native owner continuation; F04 human input; F06 opaque adapters; S02 scenario identity and media",
+      "publicSurface": "SinglePlayerGame.CaptureNativeScenarioOwner/RestoreNativeScenarioOwner; NativeScenarioOwnerState; NativeScenarioEvents.CaptureBindings/Rebind; RecordCompatibilityState",
+      "review": "Owned in-memory engine checkpoint joins exact world/process/RNG, round input, command authority, terminal player history, frontend queues and file adapter bytes. Fresh candidate restoration skips F06/S01, preserves event aliases and media identity, rebases live prompt deadlines and disposes failed candidates. Full durable owner encoding, task composition and desktop save/resume remain open; scripted save guards remain enabled.",
+      "sources": [
+        "src/OpenCiv2.Formats/MapCompatibility.cs",
+        "src/OpenCiv2.Formats/RecordCompatibilityState.cs",
+        "src/OpenCiv2.Session/ClassicFileSnapshot.cs",
+        "src/OpenCiv2.Session/NativeScenarioEvents.cs",
+        "src/OpenCiv2.Session/NativeScenarioOwnerState.cs",
+        "src/OpenCiv2.Session/PlayerNotices.cs",
+        "src/OpenCiv2.Session/SinglePlayerOwnerState.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.FoundationCases/NativeScenarioOwnerStateCases.cs"
+      ],
+      "sharedGroups": [
+        "F06.native-owner-state-files-input",
+        "S02.native-owner-state-admission",
+        "S02.native-owner-state-decisions"
+      ]
     }
   ]
 }

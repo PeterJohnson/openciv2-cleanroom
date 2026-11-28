@@ -168,7 +168,7 @@ public sealed partial class SinglePlayerGame
                 });
             participant = runtime.AddParticipant(new((byte)human));
             var player = runtime.Bind(participant.Value, ControllerKind.Frontend);
-            return new(runtime, session, files, participant.Value, player, services.Bundle, ruleIdentity, native);
+            return new(runtime, session, files, participant.Value, player, services.Bundle, ruleIdentity, native, call);
         }
         catch
         {

@@ -1,0 +1,140 @@
+using OpenCiv2.Base;
+using OpenCiv2.Base.Randomness;
+using OpenCiv2.Contracts;
+using OpenCiv2.Core.Rules;
+using OpenCiv2.Formats;
+using OpenCiv2.Formats.Content;
+
+namespace OpenCiv2.Session;
+
+/// <summary>Owned native scenario engine checkpoint at human input, including a pending scenario
+/// command. Script task state and external presentation/device state belong to the enclosing host.
+/// No runtime, mutable world, controller capability, service callback or VM is retained here.</summary>
+public sealed class NativeScenarioOwnerState
+{
+    internal readonly OwnedList<byte> World, GameplayRandom, PresentationRandom, Content, Commands;
+    internal readonly SinglePlayerOwnerState Owner;
+    internal readonly ClassicFileSnapshot Files;
+    internal readonly SinglePlayerInputState Input;
+    internal readonly NativeEventBindingState Events;
+    internal readonly GameRuleIdentity InitialRules, LiveRules;
+    internal readonly PreferenceSnapshot Preferences;
+    internal readonly string Scenario, Call;
+    internal readonly bool ScriptsEnabled;
+    internal readonly OwnedList<string> ActivatedScripts;
+    public OwnedList<ScenarioAuthorization> Authorizations { get; }
+
+    internal NativeScenarioOwnerState(OwnedList<byte> world, OwnedList<byte> gameplayRandom, OwnedList<byte> presentationRandom,
+        OwnedList<byte> content, OwnedList<byte> commands, SinglePlayerOwnerState owner, ClassicFileSnapshot files,
+        SinglePlayerInputState input, NativeEventBindingState events, GameRuleIdentity initialRules, GameRuleIdentity liveRules,
+        PreferenceSnapshot preferences, string scenario, string call, bool scriptsEnabled, OwnedList<string> activatedScripts,
+        OwnedList<ScenarioAuthorization> authorizations)
+    {
+        World = world;
+        GameplayRandom = gameplayRandom;
+        PresentationRandom = presentationRandom;
+        Content = content;
+        Commands = commands;
+        Owner = owner;
+        Files = files;
+        Input = input;
+        Events = events;
+        InitialRules = initialRules;
+        LiveRules = liveRules;
+        Preferences = preferences;
+        Scenario = scenario;
+        Call = call;
+        ScriptsEnabled = scriptsEnabled;
+        ActivatedScripts = activatedScripts;
+        Authorizations = authorizations;
+    }
+}
+
+public sealed record NativeScenarioOwnerRestoration(SinglePlayerGame Game, OwnedList<IScenarioClient> Scenarios);
+
+public sealed partial class SinglePlayerGame
+{
+    /// <summary>Capture the complete local engine owner at its settled human-input yield without
+    /// advancing a pending scenario command. The caller separately checkpoints every scenario task
+    /// and supplies external presentation state. Other player bindings must first be detached.</summary>
+    public NativeScenarioOwnerState CaptureNativeScenarioOwner(ulong replayLimit = RandomCheckpointCodec.DefaultReplayLimit)
+    {
+        CheckAlive();
+        if (nativeScenario is null || continuationCall is null || !Ready)
+        { throw new InvalidOperationException("Native owner capture requires an initialized native scenario"); }
+        var owner = runtime.CaptureSinglePlayerOwner(Player);
+        var input = runtime.CaptureSinglePlayerInput();
+        var commands = runtime.ScenarioAuthorityUsed ? runtime.CaptureScenarioCommands() : null;
+        return new(new(NativeWorldCodec.Encode(runtime.World, runtime.Process)),
+            new(RandomCheckpointCodec.Encode(runtime.GameplayRandom.Capture(), replayLimit)),
+            new(RandomCheckpointCodec.Encode(runtime.PresentationRandom.Capture(), replayLimit)),
+            new(ContentArchiveCodec.Encode(nativeScenario.Profile.Content)),
+            commands is null ? OwnedList<byte>.Empty : new(ScenarioCommandStateCodec.Encode(commands)), owner,
+            ClassicFileSnapshot.Capture(files, runtime.World), input, nativeScenario.Events.CaptureBindings(runtime.World),
+            RuleIdentity, GameRuleIdentityContent.Create(bundle, runtime.Process.Rules.Definitions), Preferences,
+            nativeScenario.Profile.Id, continuationCall, ScenarioScriptsEnabled, new(activatedScenarioScripts.Order(StringComparer.Ordinal)),
+            commands?.Authorizations ?? OwnedList<ScenarioAuthorization>.Empty);
+    }
+
+    /// <summary>Construct a new owner from captured state without F06 loading, S01 setup or a fresh
+    /// turn. Pure rule bindings must match saved fingerprints. No scenario task is started here;
+    /// the host restores tasks against the returned leases before installing the candidate.</summary>
+    public static NativeScenarioOwnerRestoration RestoreNativeScenarioOwner(NativeScenarioOwnerState saved,
+        LoadedSinglePlayerServices services, Action<ResolvedResource> playWave, Action<int> playMusic,
+        OwnedList<ScenarioAuthorization> authorized, IPlatformClock clock, RuleHookBindings? hooks = null,
+        RuleCalculationBindings? calculations = null, ulong replayLimit = RandomCheckpointCodec.DefaultReplayLimit)
+    {
+        ArgumentNullException.ThrowIfNull(saved);
+        ArgumentNullException.ThrowIfNull(services);
+        ArgumentNullException.ThrowIfNull(playWave);
+        ArgumentNullException.ThrowIfNull(playMusic);
+        ArgumentNullException.ThrowIfNull(authorized);
+        ArgumentNullException.ThrowIfNull(clock);
+        if (!saved.Authorizations.Equals(authorized))
+        { throw new InvalidDataException("Native scenario authority was not approved"); }
+        var archive = ContentArchiveCodec.Decode(saved.Content.ToArray());
+        var pack = archive.Load();
+        if (!pack.Scenarios.Any(s => s.Id == saved.Scenario))
+        { throw new InvalidDataException("Saved scenario is not declared"); }
+        var world = NativeWorldCodec.Decode(saved.World.ToArray(), hooks, calculations);
+        if (GameRuleIdentityContent.Create(pack.Gameplay.Bundle, world.Process.Rules.Definitions) != saved.LiveRules)
+        { throw new InvalidDataException("Restored native rules do not match their saved identity"); }
+        var commands = saved.Commands.Count == 0 ? null : ScenarioCommandStateCodec.Decode(saved.Commands.ToArray());
+        if (commands is not null && !commands.Authorizations.Equals(authorized))
+        { throw new InvalidDataException("Saved native commands do not match their approved authority"); }
+        var gameplayState = RandomCheckpointCodec.Decode(saved.GameplayRandom.ToArray(), replayLimit);
+        var presentationState = RandomCheckpointCodec.Decode(saved.PresentationRandom.ToArray(), replayLimit);
+        var gameplay = new GameplayRandom(0, gameplayState.Context);
+        gameplay.Restore(gameplayState, replayLimit);
+        var presentation = new PresentationRandom(0, presentationState.Context);
+        presentation.Restore(presentationState, replayLimit);
+        var runtime = SessionRuntime.StageSinglePlayerOwner(world, saved.Owner);
+        SinglePlayerGame? candidate = null;
+        try
+        {
+            PreferenceFiles.ReplaceImported(runtime.Process, saved.Preferences.ImportedOrdinary);
+            var files = saved.Files.Restore(runtime.World);
+            var profile = new NativeScenarioProfile(archive, pack, saved.Scenario, playWave, playMusic, saved.ScriptsEnabled);
+            var binding = new NativeScenarioBinding(profile, new(pack, playWave, playMusic));
+            binding.Events.Rebind(runtime.World, saved.Events);
+            var configured = services with { Bundle = pack.Gameplay.Bundle, Values = pack.Gameplay.Bundle.Values };
+            var content = configured.LoadGameplay(runtime, files) with { Values = configured.Values, Starts = files.Starts };
+            candidate = ComposeLoaded(runtime, files, gameplay, presentation, content, configured, saved.InitialRules, saved.Call, native: binding);
+            candidate.session.RestoreInput(saved.Input);
+            var clients = commands is null ? OwnedList<IScenarioClient>.Empty : runtime.RestoreScenarioCommands(commands, authorized, clock);
+            runtime.RestoreSinglePlayerOwner(saved.Owner, candidate.Player, clock);
+            foreach (var script in saved.ActivatedScripts)
+            { candidate.activatedScenarioScripts.Add(script); }
+            candidate.ownerWorkStarted = true;
+            return new(candidate, clients);
+        }
+        catch
+        {
+            if (candidate is not null)
+            { candidate.Dispose(); }
+            else
+            { runtime.Dispose(); }
+            throw;
+        }
+    }
+}

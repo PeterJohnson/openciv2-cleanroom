@@ -712,3 +712,32 @@ compiled inputs. Coverage accounts for 268 families. Source-integrity inputs now
 include the OC2CMD01 contract. Receipts and logs use
 `build/test-results/m5-command-codec-`. Shared player-dialog regression is covered
 by the native foundation suite; no Lua interpreter or browser execution changed.
+
+
+## Integrated native engine owner restoration
+
+A native scenario can now capture an owned engine checkpoint at settled human
+input and construct a fresh owner from it. The join retains exact world/process
+state, both RNGs and call scopes, round/input locals, source archives, event/media
+bindings, scenario authority and commands, completed player history, frontend
+queues, notices and report caches. Opaque classic adapter records are copied and
+rebound to new world/event lifetimes, preserving later classic exports. Pending
+scenario prompts and accepted queued choices resume without replaying setup,
+load events, committed effects or human-phase entry. Destination prompt deadlines
+retain remaining time in both command state and frontend delivery. Candidate
+construction failures leave the original owner intact.
+
+This is an in-memory engine-owner checkpoint with encoded world/RNG/content/command
+components. Its enclosing metadata still needs durable encoding, explicit task
+checkpoint composition and desktop install/save/resume integration. External
+presentation/device state belongs to that enclosing host. Scripted save guards
+remain enabled; this does not close full native continuation or M5.
+
+Validation: root and Desktop.Automation formatting/verification and Release builds
+pass with zero warnings/errors. Native regression passes 2,237 tests with two
+existing platform skips; all 2,200 foundation groups pass with 1,129 verified
+compiled inputs. Coverage accounts for 269 families. Integration checks compare
+resumed world/process/RNG/round state and classic exports, retained private choices
+and player input, candidate failure isolation and prompt timeout delivery. Logs
+and receipts use `build/test-results/m5-native-owner-`. No Lua interpreter or
+desktop UI behavior changed; browser execution remains deferred.
