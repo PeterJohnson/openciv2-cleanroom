@@ -2622,5 +2622,14 @@ and invalid-unit cleanup finish before N01 session-start effects, preference
 publication, final rule identity and `Ready`. A private decision authenticates its
 recipient before binding; it cannot admit gameplay or saving. N04 then resumes
 the saved civilization through the normal handoff. Failed host work closes the
-candidate promptly without closing the previous owner. This session API does not
-yet provide the desktop saved-hotseat entry adapter or native continuation.
+candidate promptly without closing the previous owner. Desktop integration below
+owns candidate presentation; native continuation remains open.
+
+`Desktop/LoadedHotseatGame` supplies selected classic storage, rule/text/event
+lookup, media lifetime and `Loaded.HOT` output to that owner.
+`HotseatDesktopGame.Load` shares the new-world host bindings, reports actual
+readiness and prevents normal round pumping until `MarkInstalled`. The existing
+candidate shell can therefore authenticate load messages and cancel them while
+preserving the paused game. Load cancellation visibility is updated even when
+no private player is bound. Starting a new hotseat scenario and native hotseat
+continuation remain separate integrations.

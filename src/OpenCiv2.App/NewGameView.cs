@@ -156,7 +156,7 @@ internal sealed class NewGameView : UserControl
             {
                 Title = "Choose a saved game, scenario, classic map, or content package",
                 AllowMultiple = false,
-                FileTypeFilter = [new("Game files and packages") { Patterns = ["*.oc2save", "*.OC2SAVE", "*.sav", "*.SAV", "*.scn", "*.SCN", "*.mp", "*.MP", "*.json"] }]
+                FileTypeFilter = [new("Game files and packages") { Patterns = ["*.oc2save", "*.OC2SAVE", "*.sav", "*.SAV", "*.hot", "*.HOT", "*.scn", "*.SCN", "*.mp", "*.MP", "*.json"] }]
             });
             if (!closed && files.Count > 0)
             { loadPath.Text = files[0].TryGetLocalPath(); }

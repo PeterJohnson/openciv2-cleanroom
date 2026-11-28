@@ -58,8 +58,6 @@ def main():
                     state = read()
                     if test(state): return state
                     time.sleep(.03)
-                from PIL import ImageGrab
-                ImageGrab.grab(xdisplay=__import__('os').environ['DISPLAY']).save(str(args.output) + '.failure.png')
                 Path(str(args.output) + '.failure.json').write_text(json.dumps(read(), indent=2))
                 raise RuntimeError('Load desktop timeout: ' + json.dumps(read()))
 
@@ -158,10 +156,15 @@ def main():
                 'fixtureCommand': fixture_command, 'command': command, 'reportingSources': reporting, 'invokedArtifacts': artifacts}, indent=2) + '\n')
             print(f'{len(checks)} general-load desktop checks passed.')
         except BaseException:
-            from PIL import ImageGrab
-            ImageGrab.grab(xdisplay=__import__('os').environ['DISPLAY']).save(str(args.output) + '.failure.png')
             Path(str(args.output) + '.failure.json').write_text(json.dumps(read(), indent=2))
             Path(str(args.output) + '.partial.json').write_text(json.dumps(checks, indent=2))
+            # Root-window XGetImage is unavailable on some virtual Xwayland
+            # displays. Keep the original failure even if capture also fails.
+            if 'window' in locals() and window is not None:
+                try:
+                    subprocess.run(['import', '-window', str(window), str(args.output) + '.failure.png'], check=True, timeout=10)
+                except (OSError, subprocess.SubprocessError):
+                    pass
             raise
         finally:
             if process.poll() is None: process.terminate(); process.wait(timeout=10)

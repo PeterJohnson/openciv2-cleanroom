@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Drive actual desktop N04 setup, concealed handoffs, play and HOT saving.
+"""Drive desktop N04 setup, handoffs, passwords and classic HOT save/load.
 
 Run on an isolated virtual display. Classic installation inputs are text data;
 this is an implementation regression, not original-game interchange evidence.
@@ -20,12 +20,14 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--content', type=Path, required=True)
     parser.add_argument('--output', type=Path, required=True)
+    parser.add_argument('--probe', type=Path, default=identity.ROOT / 'tests/OpenCiv2.FoundationProbe/bin/Release/net11.0/OpenCiv2.FoundationProbe.dll')
     parser.add_argument('--adapter', nargs=argparse.REMAINDER, required=True)
     args = parser.parse_args()
     args.output.parent.mkdir(parents=True, exist_ok=True)
     leaves = {'rules.txt', 'labels.txt', 'city.txt', 'citypref.txt', 'game.txt'}
     content = {str(p.resolve()): identity.sha(p) for p in args.content.iterdir() if p.is_file() and p.name.lower() in leaves}
-    artifacts = {str(p.resolve()): identity.sha(p) for p in Path(args.adapter[-1]).resolve().parent.rglob('*') if p.is_file() and p.suffix != '.pdb'}
+    artifacts = {str(p.resolve()): identity.sha(p) for parent in [Path(args.adapter[-1]).resolve().parent, args.probe.resolve().parent]
+                 for p in parent.rglob('*') if p.is_file() and p.suffix != '.pdb'}
     checks = []
     with tempfile.TemporaryDirectory(prefix='oc2-hotseat-') as directory, open(str(args.output) + '.log', 'w') as log:
         root = Path(directory); observation = root / 'state.json'; storage = root / 'storage'
@@ -65,7 +67,8 @@ def main():
 
             def type_text(value):
                 for char in value:
-                    if char.isupper(): driver.chord('Shift_L', char.lower())
+                    if char == '_': driver.chord('Shift_L', 'minus')
+                    elif char.isupper(): driver.chord('Shift_L', char.lower())
                     else: driver.key({' ': 'space', '.': 'period', '-': 'minus', '/': 'slash'}.get(char, char))
 
             def enter(name, value):
@@ -127,7 +130,7 @@ def main():
                 wait(lambda s: not s.get('handoff') and (s.get('play') or {}).get('CanAct'))
                 checks.append({'name': 'password-set-' + name.replace(' ', '-').lower()})
 
-            def playable(name):
+            def playable(name, forbidden_prompt=None):
                 nonlocal password_handoff_checked
                 for _ in range(50):
                     state = wait(lambda s: s.get('kind') == 'hotseat' and
@@ -156,6 +159,8 @@ def main():
                         return state
                     interaction = state['command']['Interaction']
                     spec = interaction['Spec']
+                    if forbidden_prompt:
+                        assert forbidden_prompt not in spec['Prompt']
                     choice = spec['DefaultChoice'] if spec['DefaultChoice'] is not None else spec['Choices'][0]
                     Path(str(args.output) + '.decision.json').write_text(json.dumps(state, indent=2))
                     click(str(choice), 'choices')
@@ -207,6 +212,63 @@ def main():
             click('new-game'); wait(lambda s: s.get('kind') == 'new-game-setup')
             click('return'); playable('Seat One')
             checks.append({'name': 'return-from-new-game'})
+            # Author load-time events over the real saved HOT through the same
+            # F06 fixture helper used by the ordinary desktop load driver.
+            bad = root / 'bad.HOT'; bad.write_bytes(b'not a save')
+            scenario_dir = root / 'scenario'; scenario_dir.mkdir(); scenario = scenario_dir / 'scenario.HOT'
+            fixture_command = ['dotnet', str(args.probe), '--desktop-load-scenario', str(saved), str(scenario)]
+            subprocess.run(fixture_command, check=True, stdout=log, stderr=subprocess.STDOUT)
+            load_message = 'Private loaded hotseat message'
+            events = scenario_dir / 'EVENTS.TXT'
+            events.write_text('@BEGINEVENTS\n@IF\nScenarioLoaded\n@THEN\nText\n' + load_message + '\nENDTEXT\nJustOnce\n@ENDIF\n@ENDEVENTS\n')
+            authored = {'scenario': identity.sha(scenario), 'events': events.read_text(), 'command': fixture_command}
+
+            def load(path):
+                click('new-game'); wait(lambda s: s.get('kind') == 'new-game-setup')
+                enter('directory', str(args.content.resolve())); enter('seed', '99')
+                enter('load-path', str(path)); click('hotseat'); click('load')
+
+            load(bad)
+            wait(lambda s: s.get('kind') == 'new-game-setup' and not s['busy'] and 'could not be read' in s.get('message', ''))
+            click('return'); preserved = playable('Seat One')
+            assert any(c['Name'] == 'Hidden One' for c in preserved['cities']['Records'])
+            checks.append({'name': 'failed-hot-load-preserves-game'})
+
+            def private_load(wrong=False):
+                load(scenario)
+                gate = wait(lambda s: s.get('kind') == 'hotseat' and not s.get('ready') and 'password' in (s.get('handoffControls') or {}))
+                assert gate['play'] is None and gate['cities'] is None and not gate['mapDrawn']
+                if wrong:
+                    secret_reply(secrets['Seat Two'].lower())
+                    rejected = wait(lambda s: 'Incorrect password' in (s.get('handoffText') or ''))
+                    assert not rejected['ready'] and rejected['play'] is None and not rejected['mapDrawn']
+                    checks.append({'name': 'private-load-password-rejection', 'state': rejected})
+                secret_reply(secrets['Seat Two'])
+                decision = wait(lambda s: load_message in (((s.get('command') or {}).get('Interaction') or {}).get('Spec') or {}).get('Prompt', ''))
+                assert not decision['ready'] and not decision['controls']['save']['enabled']
+                assert 'Hidden One' not in json.dumps(decision)
+                return decision
+
+            decision = private_load(wrong=True)
+            subprocess.run(['import', '-window', str(window), str(args.output) + '.load-decision.png'], check=True, timeout=10)
+            click('cancel-load')
+            wait(lambda s: s.get('kind') == 'new-game-setup' and not s['busy'])
+            click('return'); preserved = playable('Seat One')
+            assert any(c['Name'] == 'Hidden One' for c in preserved['cities']['Records'])
+            checks.append({'name': 'cancelled-private-load-preserves-game'})
+            decision = private_load()
+            click('0', 'choices')
+            wait(lambda s: ((s.get('command') or {}).get('Interaction') or {}).get('Id') != decision['command']['Interaction']['Id'])
+            loaded = playable('Seat Two')
+            assert loaded['ready'] and loaded['play']['Turn'] == second['play']['Turn']
+            assert 'Hidden One' not in json.dumps(loaded)
+            click('save'); wait(lambda s: s.get('message', '').startswith('Saved to '))
+            resumed_file = storage / 'Loaded.HOT'; assert resumed_file.is_file()
+            Path(str(args.output) + '.loaded.HOT').write_bytes(resumed_file.read_bytes())
+            checks.append({'name': 'loaded-hot-resumes-saved-seat', 'state': loaded, 'sha256': identity.sha(resumed_file)})
+            load(resumed_file); resumed = playable('Seat Two', forbidden_prompt=load_message)
+            assert resumed['ready'] and resumed['play']['Turn'] == loaded['play']['Turn']
+            checks.append({'name': 'consumed-hot-load-event-not-repeated', 'state': resumed})
             # A complete new candidate replaces the hotseat owner. Its map must
             # be rebound after disposing the outgoing view's shared renderer.
             click('new-game'); wait(lambda s: s.get('kind') == 'new-game-setup')
@@ -226,6 +288,7 @@ def main():
             for path, digest in {**content, **artifacts}.items(): assert identity.sha(Path(path)) == digest, path
             args.output.write_text(json.dumps({'format': 'openciv2-hotseat-desktop/1', 'passed': True, 'checks': checks,
                 'identity': build, 'compiledSources': compiled, 'contentInputs': content,
+                'authoredLoadInputs': authored,
                 'command': command, 'invokedArtifacts': artifacts}, indent=2) + '\n')
             print(f'{len(checks)} graphical hotseat checks passed.')
         finally:

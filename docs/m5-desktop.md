@@ -1809,3 +1809,43 @@ inputs. Coverage accounts for every shared group across 288 families. The existi
 fourteen-check desktop new-world/password/timer regression also passes after
 sharing gameplay composition; it does not exercise graphical HOT loading.
 No Lua interpreter or task-runtime code changed.
+
+## Desktop HOT loading
+
+The desktop **Hotseat** selection now routes **Load game** to the F06/N04 owner
+with selected classic rule/text/event resources and owned media. Actual load
+readiness controls installation; normal round pumping waits until the new owner
+is installed. Private load messages use masked authentication and the shared
+decision controls. Load cancellation remains available while all player views
+are concealed. Failure or cancellation retains the paused game and its timer;
+successful replacement releases it and activates the incoming view.
+
+Loaded hotseat games save to `Loaded.HOT`. The native driver extends its generated
+two-player fixture with malformed input and an authored scenario-loaded message.
+It checks concealed password rejection, cancellation during the authenticated
+message, restoration of the original player, saved-seat resume and a consumed
+event surviving re-save/reload. Its ordinary setup/password/timer and single-player
+replacement checks remain included. These are implementation integration results,
+not independent original-game interchange evidence.
+
+New hotseat scenario selection, native custom rules/tasks/checkpoints, zero-human
+or barbarian-observer inputs and original-game interoperability remain open.
+Browser delivery remains deferred. Validation receipts use `m5-hotseat-load-ui-`
+under `build/test-results/`.
+
+Root and Desktop.Automation formatting verification pass; the desktop Release
+build has no warnings or errors. The `m5-hotseat-load-ui-retry.json` receipt records
+all nineteen graphical hotseat checks, and
+`m5-hotseat-load-ui-ordinary-retry.json` records nine ordinary-load checks.
+Both verify 930 compiled inputs. The private load decision and replacement
+screenshots were inspected. Project/coverage checks pass for 44 projects,
+289 API families and the unchanged 2,324 shared groups; this desktop-only change
+does not rerun or extend the preceding session-level gameplay qualification.
+
+The first hotseat attempt exposed missing underscore keyboard handling in the
+driver, now corrected. The first ordinary regression used a custom-title save
+outside that driver's unchanged-title expectation across scenario conversion;
+the successful retry uses its previously qualified stock-title fixture. Failure
+capture now preserves diagnostics when virtual Xwayland cannot capture its root
+window. These initial failed receipts remain separate from the passing retries.
+No Lua interpreter or task-runtime code changed.

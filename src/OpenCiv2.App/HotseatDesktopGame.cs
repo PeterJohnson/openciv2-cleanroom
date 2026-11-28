@@ -19,11 +19,11 @@ public sealed class HotseatDesktopGame : IDesktopGame
     private readonly TurnTimer timer;
     private SinglePlayerView? view;
     private MapPoint concealedCursor;
-    private bool concealed = true, stopped, disposed, suspendedTimer;
+    private bool concealed = true, stopped, disposed, suspendedTimer, installed;
     internal HotseatGame Game { get; }
     internal string Failure { get; private set; } = "";
     public IPlayerClient? Player => stopped ? null : Game.Player;
-    public bool Ready => true;
+    public bool Ready => installed || !stopped && Game.Ready;
     public bool Busy => !stopped && Game.Busy;
     public bool Stopped => stopped;
     public bool CanSave => !stopped && !concealed && Game.CanSave;
@@ -65,34 +65,50 @@ public sealed class HotseatDesktopGame : IDesktopGame
 
     public static HotseatDesktopGame? StartNew(RuntimeId identity, Seeds seeds, PreferenceSnapshot preferences,
         Func<short, NewWorldChoice?> choose, GeneratedHotseatServices services, SinglePlayerDesktopPresentation presentation,
-        string path, Func<HotseatGame, CoreSaveStatus> save, Action release)
+        string path, Func<HotseatGame, CoreSaveStatus> save, Action release) =>
+        Start((effects, present) => HotseatGame.StartNew(identity, seeds, preferences, choose,
+            services with { Handoff = effects, Present = present }, "desktop-hotseat"), services.Present, presentation, path, save, release);
+
+    public static HotseatDesktopGame Load(RuntimeId identity, Seeds seeds, PreferenceSnapshot preferences,
+        string selectedPath, LoadedSinglePlayerServices services, SinglePlayerDesktopPresentation presentation,
+        string path, Func<HotseatGame, CoreSaveStatus> save, Action release) =>
+        Start((effects, present) =>
+        {
+            var result = HotseatGame.LoadClassic(identity, seeds, preferences, selectedPath,
+                new(services with { Present = present }, effects));
+            return result.Game ?? throw new InvalidDataException("Classic save could not be read: " + result.Status);
+        }, services.Present, presentation, path, save, release)!;
+
+    private delegate HotseatGame? CreateGame(HotseatGameEffects effects,
+        Func<SessionRuntime, Func<OperationContext>, Func<int, ParticipantId>, Func<SinglePlayerGameplay>, SinglePlayerSessionPresentation> present);
+
+    private static HotseatDesktopGame? Start(CreateGame create,
+        Func<SessionRuntime, Func<OperationContext>, Func<int, ParticipantId>, Func<SinglePlayerGameplay>, SinglePlayerSessionPresentation> present,
+        SinglePlayerDesktopPresentation presentation, string path, Func<HotseatGame, CoreSaveStatus> save, Action release)
     {
         HotseatDesktopGame? owner = null;
         SessionRuntime? runtime = null;
         InteractionSpec? intelligence = null;
         InteractionSpec Track(InteractionSpec spec)
         { intelligence = spec; return spec; }
-        var configured = services with
+        SinglePlayerSessionPresentation Present(SessionRuntime session, Func<OperationContext> current, Func<int, ParticipantId> recipient, Func<SinglePlayerGameplay> gameplay)
         {
-            Present = (session, current, recipient, gameplay) =>
+            runtime = session;
+            var original = present(session, current, recipient, gameplay);
+            return original with
             {
-                runtime = session;
-                var original = services.Present(session, current, recipient, gameplay);
-                return original with
-                {
-                    View = () => owner?.ReadView() ?? original.View(),
-                    Rounds = original.Rounds with { StopTimer = () => owner?.timer.Stop() },
-                    Intelligence = visit => Track(original.Intelligence(visit)),
-                    Visit = visit => visit.Kind == CityEspionageVisitKind.Intelligence
-                        ? Track(original.Visit(visit)) : original.Visit(visit)
-                };
-            },
-            Handoff = new(() => owner!.Conceal(), result => owner!.Apply(result),
-                () => owner!.timer.Start(), () => owner!.timer.Stop(), () => { }, () => owner!.timer.Resume())
-        };
+                View = () => owner?.ReadView() ?? original.View(),
+                Rounds = original.Rounds with { StopTimer = () => owner?.timer.Stop() },
+                Intelligence = visit => Track(original.Intelligence(visit)),
+                Visit = visit => visit.Kind == CityEspionageVisitKind.Intelligence
+                    ? Track(original.Visit(visit)) : original.Visit(visit)
+            };
+        }
+        HotseatGameEffects effects = new(() => owner!.Conceal(), result => owner!.Apply(result),
+            () => owner!.timer.Start(), () => owner!.timer.Stop(), () => { }, () => owner!.timer.Resume());
         try
         {
-            var game = HotseatGame.StartNew(identity, seeds, preferences, choose, configured, "desktop-hotseat");
+            var game = create(effects, Present);
             if (game is null)
             { return null; }
             try
@@ -139,7 +155,7 @@ public sealed class HotseatDesktopGame : IDesktopGame
     }
     public bool AdvanceOne()
     {
-        if (stopped)
+        if (stopped || !installed && Game.Ready)
         { return false; }
         try
         {
@@ -181,7 +197,7 @@ public sealed class HotseatDesktopGame : IDesktopGame
     public bool RetireCommand(CommandId command) => !stopped && Game.RetireCommand(command);
     public CoreSaveStatus Save() => CanSave ? save(Game) : throw new InvalidOperationException("Finish the current hotseat decision before saving");
     public void NotifyExecutionBoundary() { }
-    public void MarkInstalled() { }
+    public void MarkInstalled() => installed = true;
     public void Suspend()
     {
         suspendedTimer = !stopped && timer.Registered;

@@ -53,7 +53,7 @@ internal sealed class HotseatGate(HotseatDesktopGame owner) : Border
             VerticalAlignment = VerticalAlignment.Center
         };
         Child = body;
-        title = owner.Stopped ? "Hotseat game ended" : "Preparing the next turn…";
+        title = owner.Stopped ? "Hotseat game ended" : !owner.Ready ? "Loading hotseat game…" : "Preparing the next turn…";
         string detail = owner.Stopped ? owner.Failure : "Private views are concealed.";
         Action<bool, string?>? respond = null;
         bool secret = false, cancel = false;

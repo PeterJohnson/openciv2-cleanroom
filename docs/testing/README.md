@@ -525,8 +525,11 @@ input without repeating upkeep or changing the saved turn/gold. The native load
 driver uses selected classic text, an implementation-generated save and an authored
 scenario fixture with an actual parsed EVENTS message. It exercises candidate
 failure/cancellation, replacement, cleanup, consumed-event persistence and resumed
-human/AI play. These are integration checks, not original-game interoperability
-evidence. Run on an isolated native display:
+human/AI play. Supply a generated save with ordinary stock ruler titles: the
+driver compares the title before and after its authored scenario conversion,
+where F06 restores titles differently from ordinary custom-name saves. These are
+integration checks, not original-game interoperability evidence. Run on an
+isolated native display:
 
 ```sh
 python3 tools/dotnet/run_load_desktop.py --content /path/to/classic-text \
@@ -2622,10 +2625,20 @@ It records screenshots, the saved file, compiled-source identities
 and selected input/artifact hashes. It sets passwords for both fresh seats,
 tests old-password mismatch and cancellation, checks that a failed handoff stays
 concealed, authenticates the returning player, and clears a password. Observation
-receipts exclude entered secrets. It does not qualify password-protected HOT
-loading, original-game interchange, native checkpoints or player automation.
+receipts exclude entered secrets. It does not qualify original-game interchange,
+native checkpoints or player automation.
 Run the ordinary setup driver and native seat-binding probe as shared-control
 regressions.
+
+The same driver now exercises graphical HOT loading: malformed input preserves
+the current game; a private load message remains concealed after an incorrect
+password; cancelling that message restores the old player; successful loading
+resumes the saved seat; and re-saving/reloading does not repeat a consumed event.
+`--probe` selects the FoundationProbe fixture helper (default: the root Release
+build). The helper authors scenario parameters and an invalid unit over the
+actual generated HOT; the driver supplies `EVENTS.TXT` and records both inputs
+and probe artifact hashes. Use `run_load_desktop.py` as the ordinary-load
+regression for the shared candidate/cancel controls.
 
 `LocalPasswordChangeCases` covers N01 §9's normal/cancel/mismatch exits,
 case-sensitive comparison, explicit empty versus missing input, password flag

@@ -421,6 +421,8 @@ internal sealed class SinglePlayerView : UserControl
     private void Refresh()
     {
         hotseatGate?.Refresh();
+        if (controls.TryGetValue("cancel-load", out var cancelLoad))
+        { cancelLoad.IsVisible = !owner.Ready; }
         if (controls.TryGetValue("password", out var passwordControl))
         { passwordControl.IsEnabled = owner.CanSave; }
         if (boundPlayer is null)
@@ -488,8 +490,6 @@ internal sealed class SinglePlayerView : UserControl
         save.IsEnabled = owner.CanSave;
         if (controls.TryGetValue("new-game", out var newGame))
         { newGame.IsEnabled = owner.Ready && (!owner.Busy || owner.CanSave); }
-        if (controls.TryGetValue("cancel-load", out var cancelLoad))
-        { cancelLoad.IsVisible = !owner.Ready; }
         message.Text = feedback.Length != 0 ? feedback : view.Command is { Status: CommandStatus.Failed or CommandStatus.Rejected } error
             ? error.Result.FirstOrDefault(value => value.Name == "message")?.Value is CommandValue.Text explanation ? explanation.Value : error.Code
             : play?.Stopped == true ? "The game has stopped." : owner.Busy ? "Resolving command…" : "";
@@ -523,7 +523,7 @@ internal sealed class SinglePlayerView : UserControl
         dialog.Refresh(map);
     }
     public void RestoreModalFocus() => dialog.RestoreFocus();
-    public string Failure => panel.View.Command?.Code ?? "load_failed";
+    public string Failure => owner is HotseatDesktopGame hotseat ? hotseat.Failure : panel.View.Command?.Code ?? "load_failed";
     public string Snapshot() => JsonSerializer.Serialize(new
     {
         kind = owner is HotseatDesktopGame ? "hotseat" : "generated-single-player",
