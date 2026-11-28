@@ -5,7 +5,7 @@ namespace OpenCiv2.Automation;
 
 public sealed partial class ScriptTask
 {
-    private JsonNode? CityReport(ReplyBuilder w, string[] fields)
+    private static JsonNode? CityReport(IPlayerClient client, ReplyBuilder w, string[] fields)
     {
         var page = ReadPage(fields, 3);
         var target = ReadCity(fields);
@@ -69,7 +69,7 @@ public sealed partial class ScriptTask
         ("size", w.Integer(city.Size)), ("attitude", w.Text(city.Attitude.ToString())), ("happy", w.Integer(city.Happy)),
         ("ordinary", w.Integer(city.Ordinary)), ("unhappy", w.Integer(city.Unhappy)),
         ("specialists", w.Array(city.Specialists.Select(w.Integer))));
-    private JsonNode? Advisor(ReplyBuilder w, string[] fields)
+    private static JsonNode? Advisor(IPlayerClient client, ReplyBuilder w, string[] fields)
     {
         var page = ReadPage(fields, 2);
         ulong kindValue = Unsigned(fields[0]);

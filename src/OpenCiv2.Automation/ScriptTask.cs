@@ -165,7 +165,7 @@ public sealed partial class ScriptTask : IDisposable
             case "map_page":
             case "city_report":
             case "advisor_report":
-                return Observe(operation, argument, w);
+                return Observe(client, operation, argument, w);
             case "units":
                 Empty(argument);
                 return w.Array(client.OwnUnits().Records.Select(unit => w.Object(

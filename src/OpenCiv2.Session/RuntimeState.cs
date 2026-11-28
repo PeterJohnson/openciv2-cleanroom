@@ -17,6 +17,7 @@ internal sealed class Lease(ClientIdentity identity)
 
     public ClientIdentity Identity { get; } = identity;
     public bool Active = true;
+    public ulong SubmissionCursor;
     public Queue<CommandUpdate> Updates { get; } = new();
     public Dictionary<CommandId, int> DeliveredEffects { get; } = new();
 

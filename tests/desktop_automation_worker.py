@@ -62,7 +62,14 @@ game.log('é')
     assert messages[0]['operation'] == 'scenario_step_context' and messages[1]['operation'] == 'scenario_step_transition', messages
     assert json.loads(messages[1]['argument']) == {'done': True, 'data': {'count': 7}}, messages
 
-    for profile in ('Player', 'Scenario', 'ScenarioSteps'):
+    step_source = "return function(s) assert(s.phase=='start'); return {done=true,data={count=7}} end"
+    code, messages = run(assembly, frame(start(step_source) | {'profile': 'PlayerSteps'})
+                         + frame({'reply': {'phase': 'start'}}) + frame({'reply': None}))
+    assert code == 0 and [m['state'] for m in messages] == ['Request', 'Request', 'Completed'], messages
+    assert messages[0]['operation'] == 'player_step_context' and messages[1]['operation'] == 'player_step_transition', messages
+    assert json.loads(messages[1]['argument']) == {'done': True, 'data': {'count': 7}}, messages
+
+    for profile in ('Player', 'Scenario', 'ScenarioSteps', 'PlayerSteps'):
         for script, reason in [("while true do end", 'instruction_budget'),
                                ("local x='allocation'; while true do x=x..x end", 'memory_budget')]:
             code, messages = run(assembly, frame(start(script) | {'profile': profile}))

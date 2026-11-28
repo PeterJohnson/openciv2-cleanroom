@@ -2833,3 +2833,13 @@ The final case departs while a task is paused and requires that worker to exit
 and native saving to become available to the remaining player. The foundation
 `N04.owner-participant-lifetime` case checks actual departures with both retirement
 policies and the retained-roster versus active-human distinction.
+
+The shared `player-step-flow`, `player-step-admission` and `player-step-lifetime`
+Lua cases exercise explicit player metadata transfer over the actual session:
+a completed unit-stack effect, a private dialog, pause, an accepted reply not yet
+executed, source/version/cursor mismatch, retired records, malformed/corrupt
+images, scoped observations, revoked leases, stale targets and preserved effects
+after cancellation/error. The isolated worker framing/resource suite also runs
+`PlayerSteps`. Run the full shared native/WASM suite and compare its result.
+These cases do not establish complete desktop owner save/resume or step-task
+hotseat handoff; metadata does not contain the engine or a Lua VM stack.

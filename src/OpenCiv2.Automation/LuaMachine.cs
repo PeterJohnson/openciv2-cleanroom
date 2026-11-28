@@ -36,7 +36,7 @@ public sealed class LuaMachine : IScriptMachine
         this.limits = limits;
         using var stream = typeof(LuaMachine).Assembly.GetManifestResourceStream("OpenCiv2.Automation.Prelude")!;
         using var reader = new StreamReader(stream);
-        source = reader.ReadToEnd() + "\n" + (profile == ScriptProfile.ScenarioSteps
+        source = reader.ReadToEnd() + "\n" + (profile is ScriptProfile.ScenarioSteps or ScriptProfile.PlayerSteps
             ? "local entry = (function()\n" + script + "\nend)(); _oc2_step(entry)" : script);
         state = LuaState.Create(LuaPlatform.DefaultByteStrings);
         state.OpenBasicLibrary();

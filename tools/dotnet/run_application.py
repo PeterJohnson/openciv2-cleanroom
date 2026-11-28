@@ -43,7 +43,7 @@ def validate(build, native_aot=False, source_root=None, desktop_automation=False
         name = entry['Assembly']; expected = identity.expected_inputs(source_root, name)
         if name == 'OpenCiv2.Automation':
             expected.update({p: identity.sha(source_root / p) for p in
-                             ('docs/automation.md', 'docs/content/scenario-step-checkpoint-format.md', 'src/OpenCiv2.Automation/Prelude.lua')})
+                             ('docs/automation.md', 'docs/content/scenario-step-checkpoint-format.md', 'docs/content/player-step-checkpoint-format.md', 'src/OpenCiv2.Automation/Prelude.lua')})
         if native_aot and name == 'OpenCiv2.Desktop':
             path = source_root / 'packaging/locks/desktop-aot' / (build['runtimeIdentifier'] + '.json')
             expected[path.relative_to(source_root).as_posix()] = identity.sha(path)

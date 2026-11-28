@@ -816,7 +816,9 @@ public sealed partial class SessionRuntime
         {
             var (current, grant) = Checked();
             var replayView = current.SingleReplay?.CaptureView();
-            var result = SessionRuntime.Submit(current, Actor(grant), request, Correlation(current), grant);
+            var correlation = Correlation(current);
+            grant.SubmissionCursor = correlation.Command.Value;
+            var result = SessionRuntime.Submit(current, Actor(grant), request, correlation, grant);
             current.RecordReplay(new LocalReplayStep.Submit(grant.Identity.Kind, request, result.Correlation.Command,
                 result.Status, result.Code), grant.Identity.Controller, replayView);
             return result;

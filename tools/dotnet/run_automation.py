@@ -12,7 +12,7 @@ import write_identity as identity
 ROOT = identity.ROOT
 LIBRARIES = identity.LIBRARIES | {'OpenCiv2.Automation', 'OpenCiv2.AutomationCases'}
 HOSTS = {'OpenCiv2.AutomationProbe', 'OpenCiv2.AutomationBrowser'}
-CASES = ['scenario-step-flow', 'scenario-step-admission', 'scenario-step-lifetime', 'declared-task-image-flow', 'declared-task-image-scheduling', 'declared-task-image-admission', 'scenario-variables', 'scenario-variable-steps', 'scenario-variable-hooks', 'scenario-unit-order', 'scenario-package', 'scenario-replay', 'scenario-flow', 'scenario-lifetime', 'scenario-authority', 'scenario-budgets', 'command-equivalence', 'observer-and-descriptor', 'instruction-budget', 'lua-csharp-runtime',
+CASES = ['player-step-flow', 'player-step-admission', 'player-step-lifetime', 'scenario-step-flow', 'scenario-step-admission', 'scenario-step-lifetime', 'declared-task-image-flow', 'declared-task-image-scheduling', 'declared-task-image-admission', 'scenario-variables', 'scenario-variable-steps', 'scenario-variable-hooks', 'scenario-unit-order', 'scenario-package', 'scenario-replay', 'scenario-flow', 'scenario-lifetime', 'scenario-authority', 'scenario-budgets', 'command-equivalence', 'observer-and-descriptor', 'instruction-budget', 'lua-csharp-runtime',
          'host-output-command-budgets', 'script-errors', 'cancel-before-and-after-effects', 'disposal-and-gc',
          'revoked-authority', 'task-command-ownership', 'hotseat-task-receipts', 'hotseat-task-scope',
          'hotseat-task-targets', 'stale-target', 'sandbox-and-limits', 'error-preserves-effects',
@@ -28,7 +28,7 @@ def expected_inputs(name):
     expected = identity.expected_inputs(ROOT, name)
     extra = []
     if name == 'OpenCiv2.Automation':
-        extra = ['docs/automation.md', 'docs/content/scenario-step-checkpoint-format.md', 'src/OpenCiv2.Automation/Prelude.lua']
+        extra = ['docs/automation.md', 'docs/content/scenario-step-checkpoint-format.md', 'docs/content/player-step-checkpoint-format.md', 'src/OpenCiv2.Automation/Prelude.lua']
     if name == 'OpenCiv2.AutomationCases':
         extra = ['examples/automation/next-production.lua', 'examples/automation/choose-plan.lua']
     expected.update({p: identity.sha(ROOT / p) for p in extra})

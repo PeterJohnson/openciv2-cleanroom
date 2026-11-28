@@ -65,7 +65,7 @@ public sealed partial class ScriptTask
     private static JsonNode Rates(ReplyBuilder w, PlayRates rates) => w.Object(("tax", w.Integer(rates.Tax)),
         ("science", w.Integer(rates.Science)), ("luxury", w.Integer(rates.Luxury)), ("maximum", w.Integer(rates.Maximum)));
 
-    private JsonNode? Observe(string operation, string argument, ReplyBuilder w)
+    internal static JsonNode? Observe(IPlayerClient client, string operation, string argument, ReplyBuilder w)
     {
         string[] fields = argument.Split(':');
         switch (operation)
@@ -120,11 +120,11 @@ public sealed partial class ScriptTask
                     ("items", w.Array(items.Select(notice => w.Object(("sequence", w.Text(Decimal(notice.Sequence))),
                         ("turn", w.Integer(notice.Turn)), ("text", w.Text(notice.Text)))))));
             case "map_page":
-                return MapPage(w, fields);
+                return MapPage(client, w, fields);
             case "city_report":
-                return CityReport(w, fields);
+                return CityReport(client, w, fields);
             case "advisor_report":
-                return Advisor(w, fields);
+                return Advisor(client, w, fields);
             default:
                 throw new ArgumentException("unknown_host_operation");
         }
@@ -133,7 +133,7 @@ public sealed partial class ScriptTask
         w.Object(("state", w.Text(fact.State.ToString())), ("value", fact.Value is { } value ? write(value) : w.Nil()));
     private static JsonNode Presence(ReplyBuilder w, MapFact<MapPresence> fact) => Fact(w, fact, value => w.Boolean(value == MapPresence.Present));
     private static JsonNode Ownership(ReplyBuilder w, MapFact<MapTileOwnership> fact) => Fact(w, fact, value => Optional(w, value.Owner?.Value));
-    private JsonNode? MapPage(ReplyBuilder w, string[] fields)
+    private static JsonNode? MapPage(IPlayerClient client, ReplyBuilder w, string[] fields)
     {
         var page = ReadPage(fields, 1);
         string layer = fields[0];

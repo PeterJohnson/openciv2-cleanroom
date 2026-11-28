@@ -431,7 +431,13 @@ No truncated successful recording is produced. Capsules include selected local d
 and existing `.SAV` files needed for backup rotation; they are not classic saves
 or portable task checkpoints.
 
-Live task checkpoint restoration remains M5 work. Browser resource isolation and
+`PlayerStepTask` provides the [explicit player-step state and metadata contract](content/player-step-checkpoint-format.md).
+Fresh bounded steps propose one command and preserve its retained result across
+metadata restore; script hashes, state/API versions and exclusive submission
+cursors prevent accidental restart of earlier work. Player observations use the
+existing scoped read adapters. This does not persist a Lua stack. Desktop owner
+save integration, step-task hotseat handoff and event subscription restoration
+remain M5 work. Browser resource isolation and
 Windows/macOS qualification of the desktop worker are deferred.
 
 ## Build and evidence

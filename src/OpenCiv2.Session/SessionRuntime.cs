@@ -417,6 +417,7 @@ public sealed partial class SessionRuntime : IDisposable
         }
 
         public ClientIdentity Identity => Checked().Lease.Identity;
+        public ulong SubmissionCursor => Checked().Lease.SubmissionCursor;
 
         public LiveRecords<OwnUnit> OwnUnits()
         {

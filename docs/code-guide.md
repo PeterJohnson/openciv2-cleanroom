@@ -2240,6 +2240,16 @@ restoration and package activation of this profile remain separate joins; the
 metadata codec does not weaken current save guards.
 
 
+`Automation/PlayerStepTask` provides the corresponding explicit-state player
+profile over an exclusive ordinary automation lease. It reuses the scoped
+`ScriptTask.Observe` adapter and shared `StepValues` validation, while keeping
+scenario authority unavailable. `IPlayerClient.SubmissionCursor` fences newer
+submissions on the same live lease, including rejected admission; other bindings
+do not change it. `PlayerStepCheckpointCodec` binds source/API/state identity,
+phase/data, limits and retained command IDs. Capture/restore requires all those
+records, and never reconstructs a submitted command from text. Desktop owner
+persistence, step-task handoff and subscription restoration remain separate joins.
+
 ### Native retained workspaces
 
 `Formats/NativeWorkspaceCodec` owns the [versioned workspace component](content/native-workspaces-format.md).

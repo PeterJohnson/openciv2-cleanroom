@@ -11,6 +11,8 @@ namespace OpenCiv2.AutomationCases;
 public static partial class AutomationSuite
 {
     private static readonly (string Name, Action Run)[] cases = [
+        ("player-step-flow", PlayerStepFlow), ("player-step-admission", PlayerStepAdmission),
+        ("player-step-lifetime", PlayerStepLifetime),
         ("scenario-step-flow", ScenarioStepFlow), ("scenario-step-admission", ScenarioStepAdmission),
         ("scenario-step-lifetime", ScenarioStepLifetime),
         ("declared-task-image-flow", DeclaredTaskImageFlow), ("declared-task-image-scheduling", DeclaredTaskImageScheduling),

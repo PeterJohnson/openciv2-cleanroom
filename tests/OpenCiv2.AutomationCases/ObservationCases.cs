@@ -95,6 +95,7 @@ public static partial class AutomationSuite
         public SinglePlayerObservation? Play;
         private void CheckLease() { _ = inner.Identity; }
         public ClientIdentity Identity => inner.Identity;
+        public ulong SubmissionCursor => inner.SubmissionCursor;
         public LiveRecords<OwnUnit> OwnUnits() => inner.OwnUnits();
         public LiveRecords<OwnCity> OwnCities() => inner.OwnCities();
         public MapObservation? ObserveMap() => inner.ObserveMap();

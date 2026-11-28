@@ -110,6 +110,19 @@ end
 
 -- A fresh interpreter evaluates one explicit continuation step. Only its returned
 -- transition can submit an effect; the host separately rejects forged calls.
+if profile == 'PlayerSteps' then
+    game.units = nil
+    game.production_events = nil
+    game.production_choices = nil
+    game.commands = nil
+    game.command = nil
+    game.result = nil
+    game.reply = nil
+    game.cancel = nil
+    game.wait = nil
+    game.log = nil
+    ui = nil
+end
 if profile == 'ScenarioSteps' then
     scenario.commands = nil
     scenario.command = nil
@@ -118,10 +131,13 @@ if profile == 'ScenarioSteps' then
     scenario.wait = nil
     scenario.log = nil
     ui = nil
+end
+if profile == 'ScenarioSteps' or profile == 'PlayerSteps' then
+    local prefix = profile == 'ScenarioSteps' and 'scenario_step_' or 'player_step_'
     function _oc2_step(entry)
         _oc2_step = nil
         assert(type(entry)=='function', 'step source must return a function')
-        local transition = entry(call('scenario_step_context', ''))
+        local transition = entry(call(prefix .. 'context', ''))
         keys(transition, {next=true, data=true, command=true, done=true})
         assert(type(transition.data)=='table', 'step data required')
         local fields = {}
@@ -144,6 +160,6 @@ if profile == 'ScenarioSteps' then
             assert(type(transition.done)=='boolean', 'invalid completion')
             json=json..',"done":'..tostring(transition.done)
         end
-        call('scenario_step_transition',json..'}')
+        call(prefix .. 'transition',json..'}')
     end
 end

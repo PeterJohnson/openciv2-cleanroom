@@ -22,6 +22,10 @@ public interface IPlayerClient
 {
     ClientIdentity Identity { get; }
 
+    /// <summary>Last command ID submitted through this lease, including rejected admission;
+    /// zero before its first submission. Used to reconcile exclusive task checkpoints.</summary>
+    ulong SubmissionCursor { get; }
+
     /// <summary>
     /// Returns owned unit values visible to this observer at the current revision.
     /// </summary>

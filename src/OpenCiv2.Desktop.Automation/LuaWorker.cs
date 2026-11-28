@@ -109,6 +109,7 @@ internal static class LuaWorker
                 null or "Player" => ScriptProfile.Player,
                 "Scenario" => ScriptProfile.Scenario,
                 "ScenarioSteps" => ScriptProfile.ScenarioSteps,
+                "PlayerSteps" => ScriptProfile.PlayerSteps,
                 _ => throw new InvalidDataException("Unknown script worker profile.")
             };
             using var machine = new LuaMachine(Required<string>("script"), limits, profile);
