@@ -33,6 +33,8 @@ public sealed class HotseatSession : LocalGameplaySession
         var effects = hotseatEffects(presentation.Rounds);
         RegisterTurnCommand(Advance, false);
         RegisterTurnCommand(EndTurn, true);
+        RegisterDepartureCommand(Quit, false, hall, recipient, call);
+        RegisterDepartureCommand(Retire, true, hall, recipient, call);
         runtime.BeginClientSession(random, presentationRandom);
         rounds = new(runtime, Global, Gameplay, Civilization, Units, random, content.Starts, inputs, hall,
             call + "/round", effects with
@@ -70,6 +72,27 @@ public sealed class HotseatSession : LocalGameplaySession
     public CommandUpdate? RoundResult(CommandId command) => rounds.SegmentResult(command);
     public HotseatRoundHandoff? ResumeHandoff(HotseatRoundHandoff expected, HotseatHandoffReply? reply = null) =>
         rounds.ResumeHandoff(expected, reply);
+
+    private void RegisterDepartureCommand(string name, bool retire, HallOfFame hall,
+        Func<int, ParticipantId> recipient, string call) => runtime.RegisterCommand(new(
+        new(1, name, retire ? "Retire this player after reviewing the game reports." : "Leave this hotseat game after confirmation.",
+            AccessClass.Player, new([]), new([])),
+        (actor, _, _) => new(PlayerAdmission(actor)), _ => new Scoped(this,
+            context => PlayerAdmission(context.Actor), context => new DepartureStep(this,
+                new HotseatDepartureOperation(retire, hall, Gameplay.Lifecycle.Civilizations, recipient,
+                    FormattableString.Invariant($"{call}/departure/{context.Correlation.Command.Value}"), Reports, presentation.Intelligence)), true)));
+
+    private sealed class DepartureStep(HotseatSession owner, IContinuation child) : IContinuation
+    {
+        public OperationStep Resume(OperationContext context, OperationInput input)
+        {
+            var result = child.Resume(context, input);
+            if (result.Status.Terminal() && !context.World.PlayerPhaseActive)
+            { owner.advanceRequested = true; }
+            return result;
+        }
+        public void Dispose() => child.Dispose();
+    }
 
     private void RegisterTurnCommand(string name, bool endTurn) => runtime.RegisterCommand(new(
         new(1, name, endTurn ? "End this human phase and request the next host round step." : "Request the next host round step.",

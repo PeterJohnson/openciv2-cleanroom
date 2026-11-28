@@ -22,7 +22,7 @@ an isolated passing test do not close an integrated gate.
 | Editors/interchange | World/scenario/rules/asset operations, apply/cancel and classic exports; exported maps/scenarios/assets load in the original game | Audit S03/S04 operation foundations and join editors; obtain independent original-game interchange evidence, not cleanroom self-round-trips |
 | Reports and presentation | Complete advisors/history, diplomacy/chat, Civilopedia/technology links, council/throne and meaningful media; explicit preparation, read-only drawing and layout-independent outcomes | M4 ordinary-game presentations are a starting point; audit all P01–P10 contracts and integrate missing consumers |
 | Council/media | Accepted-state/same-line/seen-category/opinion/three-chapter semantics; supported authored media decoding, fallback, completion, skip/cancel and incoming events during playback | Presentation foundations exist; content/media adapters and integrated tests remain; stock audio availability is separate |
-| Hotseat | N04 roster/password/setup, one world, correct humans/participants/actor/resume transitions, per-seat views, save/resume and two concealed handoffs | Signed introduction state, retained password/view handoff and actual Session round scheduling are implemented with an outgoing-seat authority barrier; complete desktop roster/setup, concealed presentation and save/resume remain |
+| Hotseat | N04 roster/password/setup, one world, correct humans/participants/actor/resume transitions, per-seat views, save/resume and two concealed handoffs | Signed introduction state, retained password/view handoff, shared gameplay commands, Quit/Retire and actual Session round scheduling are implemented with an outgoing-seat authority barrier; complete desktop roster/setup, concealed presentation and save/resume remain |
 | Automation handoff | Conceal console/output/completion/observation caches; detach outgoing subscriptions and suspend/resume tasks under restored authority | Player runtime exists; integrate seat revocation and current-target checks |
 | Durable task continuation | Versioned sidecars/checkpoints, script hashes, cursors, accepted-command reconciliation, typed scenario data and pending private choices; no persisted VM stacks | Declared scenario steps, typed values, grants and private decisions have complete native desktop checkpoints and explicit recovery; durable player tasks, event cursors and hotseat remain |
 | Replay and editor authority | Replay task operations and choices without executing producer Lua; retain scenario authority across handoff and explicitly separate editor capabilities | Owned native engine replay now records scenario authority, operations and private decisions without producer Lua; desktop captured-resource replay is integrated; handoff and editor grants remain |
@@ -1421,9 +1421,8 @@ civilization recipients.
 Hotseat movement and city action wrappers leave pending outcomes for N04 after
 the civilization's movement phase. This preserves the surrounding roster/count
 transition and another human's game. The single-player immediate outcome and
-save/replay paths remain separate. Explicit multiplayer Quit/Retire still needs
-V08's distinct departure/elimination tail; hotseat does not register the
-single-player close-game commands.
+save/replay paths remain separate. Explicit Quit/Retire uses the distinct
+departure/elimination tail described below.
 
 Five new N04 groups exercise actual movement, fortification, city rename/report,
 rates, private revolution decisions and accepted-reply exclusion across two
@@ -1441,3 +1440,36 @@ pass, with two existing native skips. The foundation receipt verifies 1,168
 compiled inputs, and coverage accounts for every group across 277 families.
 No Lua interpreter or task-runtime implementation changed. Browser delivery
 remains deferred.
+
+## Hotseat Quit and Retire
+
+`HotseatSession` now admits authenticated Quit/Retire through V08 §7 and N04 §7.
+Retire retains the actual power-history, score, rating and Hall sequence; Quit
+skips reports. After reports, the operation exposes the participant roster to
+V01's actual forced-removal service with kill/recreate arguments zero. The live
+kill-on-retirement option determines asset destruction. It publishes the resulting
+participants and restores the captured active-human mask only while still in
+hotseat mode. The departure latch and inactive human phase are independent of
+the round-loop flag, so another participant can continue. The last participant
+instead takes the display-close/audio-stop branch without V01 removal.
+
+The host requests round cleanup after accepted departure, including a completed
+tail with a report/redraw failure. Cursor-reset, display-close and audio-stop
+are semantic presentation effects; graphical hotseat/media integration is still
+an outer-owner gate. Network departure is outside this local operation's scope.
+Native world-record v3 preserves the departure latch and signed introduction
+words; ordinary v1/v2 output and classic F06 layouts remain unchanged.
+
+Seven shared groups cover both kill policies, cancellation, the last participant,
+retirement report order and Hall failure, live actor/roster/mode changes, redraw
+failure, next-seat continuation, native version admission and an actual nested
+restart/Library grant caused by a foreign spy lost inside removal. These
+are specification-derived integration checks, not original-game observations.
+
+Validation receipts use `m5-hotseat-departure-` in `build/test-results/`. Root and
+Desktop.Automation Release builds pass with zero warnings/errors, and both
+solutions pass formatting verification. All 2,277 shared groups and 2,319 native
+tests pass, with two existing native skips. The foundation receipt verifies
+1,170 compiled inputs; coverage accounts for every group across 278 families.
+No Lua interpreter or task-runtime implementation changed. Browser product
+delivery remains deferred.

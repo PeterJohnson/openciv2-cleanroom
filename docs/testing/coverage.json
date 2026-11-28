@@ -8406,7 +8406,7 @@
       "status": "partial",
       "contract": "N04 human input, authority and civilization-boundary outcomes; F04 upkeep/movement; existing U02/U04/C02/V02/P07 player mechanics",
       "publicSurface": "LocalGameplaySession shared command graph; HotseatSession SubmitRound/RoundResult/ResumeHandoff; observer-filtered gameplay projection",
-      "review": "Two authenticated human seats execute real movement, unit orders, city changes and reports, rates and private revolution decisions. Turn commands request host execution without borrowing player authority. Old frontend/automation controllers are revoked at handoff. Real AI upkeep runs with no frontend and a scoped presentation context. Pending hotseat outcomes remain with the N04 boundary and do not prematurely close the game. Password cancellation binds no incoming client. Existing single-player owner checkpoint/replay remains separate and is regression tested. N01 setup, V08 explicit multiplayer departure, desktop concealed presentation/timers/tasks, native hotseat continuation/replay and HOT interchange remain open.",
+      "review": "Two authenticated human seats execute real movement, unit orders, city changes and reports, rates and private revolution decisions. Turn commands request host execution without borrowing player authority. Old frontend/automation controllers are revoked at handoff. Real AI upkeep runs with no frontend and a scoped presentation context. Pending hotseat outcomes remain with the N04 boundary and do not prematurely close the game. Password cancellation binds no incoming client. Existing single-player owner checkpoint/replay remains separate and is regression tested. V08 local departure is covered by the hotseat-departure family. N01 setup, desktop concealed presentation/timers/tasks, native hotseat continuation/replay and HOT interchange remain open.",
       "sources": [
         "src/OpenCiv2.Session/HotseatRoundCommands.cs",
         "src/OpenCiv2.Session/HotseatRoundHost.cs",
@@ -8430,6 +8430,31 @@
         "N04.session-password-cancel",
         "N04.session-private-orders",
         "N04.session-two-seats"
+      ]
+    },
+    {
+      "id": "hotseat-departure",
+      "status": "partial",
+      "contract": "N04 \u00a77; V08 \u00a77; V01 \u00a78 local forced removal; native F02 logical state",
+      "publicSurface": "HotseatDepartureOperation; HotseatSession game.quit/game.retire; NativeWorldRecordCodec v3",
+      "review": "Authenticated hotseat departure retains actual reports and V01 removal, including nested foreign-spy loss and Library technology grants. Tests cover cancellation, kill policy, final-human closure, live actor/roster/mode reads, Hall/redraw failures and next-seat continuation. The runtime departure latch round-trips through v3; v1/v2 defaults and representations remain compatible. Graphical hotseat presentation, full native hotseat owner persistence, HOT interoperability and network departure remain outside this family.",
+      "sources": [
+        "src/OpenCiv2.Core/State/Multiplayer.cs",
+        "src/OpenCiv2.Formats/NativeWorldRecordCodec.cs",
+        "src/OpenCiv2.Session/HotseatDepartureOperation.cs",
+        "src/OpenCiv2.Session/HotseatSession.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.FoundationCases/HotseatDepartureCases.cs"
+      ],
+      "sharedGroups": [
+        "N04.departure-cancel-last",
+        "N04.departure-foreign-spy",
+        "N04.departure-live-reports",
+        "N04.departure-native-records",
+        "N04.departure-next-seat",
+        "N04.departure-removal-failure",
+        "N04.departure-reports"
       ]
     }
   ]

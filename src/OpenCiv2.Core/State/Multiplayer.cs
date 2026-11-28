@@ -46,6 +46,8 @@ public record struct MultiplayerState
     public bool NetworkHost;
     public int PlayerCount;
     public bool Handoff;
+    /// <summary>N04/V08 accepted departure latch; independent of round-loop activity.</summary>
+    public bool PlayerHasQuit;
     public OptionVoteState Vote;
 }
 public static class MultiplayerOperations

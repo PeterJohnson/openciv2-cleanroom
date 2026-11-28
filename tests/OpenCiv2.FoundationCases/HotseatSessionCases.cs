@@ -13,7 +13,7 @@ public static partial class FoundationSuite
         public PlaySessionFixture Shared { get; }
         public HotseatSession Session => (HotseatSession)Shared.Session;
         public int Conceals, Starts, Stops;
-        public HotseatPlayFixture((int Round, int Owner)[]? upkeeps = null, bool twoHumans = true)
+        public HotseatPlayFixture((int Round, int Owner)[]? upkeeps = null, bool twoHumans = true, HallOfFame? hall = null)
         {
             Shared = new(upkeeps, prepare: f =>
             {
@@ -36,7 +36,7 @@ public static partial class FoundationSuite
             {
                 if (result.PasswordAccepted && Shared!.World.TurnLoopActive)
                 { Shared.Player = Shared.Runtime.Bind(new((ulong)result.Civilization), ControllerKind.Frontend); }
-            }, () => ++Starts, () => ++Stops, () => { }), secondHuman: twoHumans);
+            }, () => ++Starts, () => ++Stops, () => { }), secondHuman: twoHumans, hall: hall);
         }
         public CommandUpdate Round(bool acknowledge = false)
         {

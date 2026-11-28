@@ -28,18 +28,22 @@ public static class NativeWorldRecordCodec
     {
         ArgumentNullException.ThrowIfNull(world);
         var output = new ByteWriter();
-        bool extended = false;
+        bool departure = world.Multiplayer.PlayerHasQuit;
+        bool extended = departure;
         for (int c = 0; c < EntityLimits.Civilizations; ++c)
         { extended |= world.Multiplayer.Saved.Introduced[c] is not (0 or 1); }
-        output.Append(extended ? "OC2REC02"u8 : Magic);
+        output.Append(departure ? "OC2REC03"u8 : extended ? "OC2REC02"u8 : Magic);
         WriteWorld(output, world, extended);
+        if (departure)
+        { Flag(output, world.Multiplayer.PlayerHasQuit); }
         Budget(output, 32);
         output.Append(SHA256.HashData(output.ToArray()));
         return output.ToArray();
     }
     public static NativeWorldRecords Decode(ReadOnlySpan<byte> bytes)
     {
-        bool extended = bytes.StartsWith("OC2REC02"u8);
+        bool departure = bytes.StartsWith("OC2REC03"u8);
+        bool extended = departure || bytes.StartsWith("OC2REC02"u8);
         if (bytes.Length is < 40 or > MaximumBytes || !(bytes.StartsWith(Magic) || extended))
         { throw new InvalidDataException("Unsupported native world records"); }
         if (!SHA256.HashData(bytes[..^32]).AsSpan().SequenceEqual(bytes[^32..]))
@@ -50,6 +54,8 @@ public static class NativeWorldRecordCodec
             input.Take(8);
             var world = new GameState(new());
             ReadWorld(ref input, world, extended);
+            if (departure)
+            { world.Multiplayer.PlayerHasQuit = Flag(ref input); }
             if (!input.Remaining.IsEmpty)
             { throw new InvalidDataException("Trailing native world record bytes"); }
             return new(world);

@@ -48,8 +48,15 @@ seat is bound. Private revolution choices and accepted replies exclude round
 advancement. N04 handles pending outcomes after movement and preserves another
 human's game. AI upkeep runs without a frontend under the real presentation scope;
 password cancellation never binds an incoming controller. Single-player owner
-checkpoint/replay regressions remain in the shared suite. V08 explicit multiplayer
-departure, graphical concealment, setup and native hotseat persistence remain open.
+checkpoint/replay regressions remain in the shared suite. `HotseatDepartureCases`
+joins actual V08 reports and V01 removal to Quit/Retire, covering cancellation,
+both kill policies, the final-human close branch, live report-time actor/mode
+changes, Hall/redraw failures and continued input by the next seat. A foreign-spy
+loss inside removal executes its nested restart and Library technology grant;
+the nonlocal recipient does not receive a government prompt. Native world-record
+v3 preserves the departure latch while v1/v2 remain compatible. Graphical
+concealment, setup, native hotseat owner persistence
+and HOT interchange remain open.
 
 `SinglePlayerSpaceshipCases` loads authored ordinary saves through the full owner:
 launch decline/retry, standard and scaled custom flight timing, human/rival arrival,

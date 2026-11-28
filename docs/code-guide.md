@@ -2480,6 +2480,11 @@ The existing `ObserveSinglePlayer`/`SinglePlayerObservation` names are retained 
 API compatibility and now serve the current local gameplay owner. Facts stay
 observer-filtered and command availability uses the hotseat admission boundary.
 Only `SinglePlayerSession` attaches the single-player checkpoint/replay owner.
-Hotseat V08 explicit Quit/Retire departure is still unimplemented and does not
-register the single-player close-game commands. Configured-world construction is
-not N01 setup, native hotseat persistence or a desktop hotseat launch path.
+`HotseatDepartureOperation` owns V08/N04 Quit/Retire: confirmation, actual ending
+reports, participant-mask exposure, V01 forced removal, the departure latch and
+live-mode restoration. A remaining participant keeps the loop; only the final
+human's display-close child stops it. Retained removal decisions keep their own
+recipient. `HotseatSession` requests round cleanup after accepted departure, even
+when a report or redraw failed. Native world-record v3 preserves the latch.
+Configured-world construction is not N01 setup, native hotseat persistence or a
+desktop hotseat launch path.

@@ -1,6 +1,6 @@
-# Native world records v1/v2
+# Native world records v1/v2/v3
 
-`OC2REC01` / `OC2REC02` preserve F02 logical globals, civilizations, names, setup, multiplayer,
+`OC2REC01` / `OC2REC02` / `OC2REC03` preserve F02 logical globals, civilizations, names, setup, multiplayer,
 scenario parameters, views and histories without F06 load transformations. It is
 one native continuation component, not a saved owner. Entity/map/workspace and
 event components, process/rules/RNG, command/task authority and atomic candidate
@@ -8,12 +8,19 @@ installation must be bound by the enclosing owner before play.
 
 Version 2 retains the signed introduction/center-initialized words from F06.
 N04 restores a saved center only for exactly 1; 2 and other values take the
-introduction path. The encoder emits version 1 when all eight words are 0 or 1,
-preserving its existing byte representation, and version 2 otherwise. Version 2
+introduction path. With the departure latch clear, the encoder emits version 1
+when all eight words are 0 or 1, preserving its existing byte representation,
+and version 2 otherwise. Version 2
 replaces only the eight one-byte introduction flags with eight signed i16 words;
 all other field order and encodings are identical. Decoding version 1 yields
 its stored 0/1 values and does not infer previously discarded classic values.
-The enclosing world container accepts either component version independently.
+
+Version 3 uses the version 2 body and appends one canonical boolean for
+`Multiplayer.PlayerHasQuit`, after all civilization casualty logs and before the
+SHA-256 trailer. The encoder emits it when this N04/V08 departure latch is set.
+Versions 1 and 2 decode the latch as false; their byte representations remain
+unchanged. The enclosing world container accepts these component versions
+independently. This runtime latch adds no field to classic F06 files.
 
 The stream begins with eight ASCII magic bytes and ends with SHA-256 of all
 preceding bytes. Integers are little-endian; no CLR storage layout is used.
@@ -344,12 +351,15 @@ encodings above. MapPoint/Rectangle coordinates are i32, without classic narrowi
 | `Handoff` | `bool` |
 | `Vote` | `OptionVoteState` |
 
+`PlayerHasQuit` is the version 3 top-level trailing boolean described above;
+it is not inserted into this embedded record.
+
 ## MultiplayerValues
 
 | Field | Encoding |
 | --- | --- |
 | `Centers` | `MapPoint × 8` |
-| `Introduced` | v1: `bool × 8`; v2: signed `i16 × 8` |
+| `Introduced` | v1: `bool × 8`; v2/v3: signed `i16 × 8` |
 | `TurnTimeLimit` | `int` |
 | `Passwords` | `OwnedList<string>` |
 | `OpenGame` | `bool` |
