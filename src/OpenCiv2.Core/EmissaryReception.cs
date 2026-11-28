@@ -1,3 +1,4 @@
+using OpenCiv2.Base;
 using OpenCiv2.Base.Randomness;
 using OpenCiv2.Contracts;
 using OpenCiv2.Core.Ai;
@@ -19,6 +20,11 @@ public abstract record EmissaryDecision
     public sealed record Receive(EmissaryOffer Offer) : EmissaryDecision;
     public sealed record Intelligence(EmissaryIntelligence Visit) : EmissaryDecision;
 }
+public enum EmissaryPhase { Initial, Receive, Intelligence, Completed }
+/// <summary>Owned reception choice, retry cursor and diagnostic messages. The matching
+/// world image separately retains the shared diplomacy workspace and live rule inputs.</summary>
+public sealed record EmissaryReceptionState(int Actor, int Counterpart, MapPoint? Focus, string Call,
+    EmissaryPhase Phase, int Attempt, bool Forced, bool? Accepted, EmissaryDecision? Pending, OwnedList<string> PresentationFailures);
 /// <summary>Semantic presentation; an intelligence report has a separate resumable decision.</summary>
 public interface IEmissaryEffects
 {
@@ -34,6 +40,9 @@ public sealed class EmissaryReception(GameState world, RuleState rules, Gameplay
     DiplomaticStance stance, IEmissaryEffects effects)
 {
     private GameState World => world;
+    private DiplomaticStance Stance => stance;
+    private RuleState Rules => rules;
+    private IEmissaryEffects Effects => effects;
     private DiplomacyWorkspace Meeting => world.Diplomacy;
     private bool Nuclear(int owner) => world.Civilizations[owner].UnitsActive[UnitTypeIds.NuclearMissile] != 0;
     private EmissarySpeaker Speaker(int owner) => new(owner, CivilizationText.Leader(world, rules, owner),
@@ -74,81 +83,143 @@ public sealed class EmissaryReception(GameState world, RuleState rules, Gameplay
         catch (Exception error) { return error; }
     }
 
+    public Operation Restore(EmissaryReceptionState saved)
+    {
+        ValidateState(saved);
+        return new(this, saved.Actor, saved.Counterpart, saved.Focus, saved.Call, saved);
+    }
+    public static void ValidateState(EmissaryReceptionState saved)
+    {
+        ArgumentNullException.ThrowIfNull(saved);
+        if (saved.Actor is < 0 or >= EntityLimits.Civilizations || saved.Counterpart is < 0 or >= EntityLimits.Civilizations
+            || string.IsNullOrEmpty(saved.Call) || !Enum.IsDefined(saved.Phase) || saved.Attempt < 0
+            || saved.Phase is EmissaryPhase.Initial or EmissaryPhase.Completed && saved.Pending is not null
+            || (saved.Phase == EmissaryPhase.Completed) != saved.Accepted.HasValue
+            || (saved.Phase == EmissaryPhase.Receive) != (saved.Pending is EmissaryDecision.Receive)
+            || (saved.Phase == EmissaryPhase.Intelligence) != (saved.Pending is EmissaryDecision.Intelligence)
+            || saved.Phase == EmissaryPhase.Initial && (saved.Attempt != 0 || saved.Forced || saved.PresentationFailures?.Count != 0)
+            || saved.Phase is EmissaryPhase.Receive or EmissaryPhase.Intelligence && (saved.Attempt == 0 || saved.Forced)
+            || saved.PresentationFailures is null || saved.PresentationFailures.Any(value => value is null))
+        { throw new ArgumentException("Invalid emissary continuation"); }
+        if (saved.Pending is EmissaryDecision.Receive receive && (receive.Offer is null || receive.Offer.Actor is null || receive.Offer.Counterpart is null
+            || receive.Offer.Actor.Civilization != saved.Actor || receive.Offer.Counterpart.Civilization != saved.Counterpart)
+            || saved.Pending is EmissaryDecision.Intelligence report && (report.Visit is null || report.Visit.Observer != saved.Actor || report.Visit.Counterpart != saved.Counterpart))
+        { throw new ArgumentException("Emissary decision identities changed"); }
+        if (saved.Pending is EmissaryDecision.Receive offer)
+        {
+            foreach (var speaker in new[] { offer.Offer.Actor, offer.Offer.Counterpart })
+            {
+                if (speaker.Leader is null || speaker.Title is null || speaker.Plural is null || speaker.Adjective is null)
+                { throw new ArgumentException("Invalid retained emissary speaker"); }
+            }
+        }
+    }
     public sealed class Operation : IDisposable
     {
         private readonly EmissaryReception parent;
-        private readonly IEnumerator<EmissaryDecision> steps;
-        private int? reply;
-        private bool faulted, disposed;
+        private readonly int actor, counterpart;
+        private readonly MapPoint? focus;
+        private readonly string call;
+        private EmissaryPhase phase;
+        private int attempt;
+        private bool forced, faulted, disposed, advancing;
         private readonly List<Exception> presentationFailures = [];
-        public bool? Accepted { get; internal set; }
+        public bool? Accepted { get; private set; }
         public EmissaryDecision? Pending { get; private set; }
         public IReadOnlyList<Exception> PresentationFailures => presentationFailures.AsReadOnly();
-        internal Operation(EmissaryReception parent, int actor, int counterpart, MapPoint? focus, string call)
+        public bool CanCapture => !faulted && !disposed && !advancing;
+        internal Operation(EmissaryReception parent, int actor, int counterpart, MapPoint? focus, string call, EmissaryReceptionState? saved = null)
         {
             ArgumentException.ThrowIfNullOrEmpty(call);
             this.parent = parent;
-            steps = parent.Ask(this, actor, counterpart, focus, call).GetEnumerator();
+            this.actor = actor;
+            this.counterpart = counterpart;
+            this.focus = focus;
+            this.call = call;
+            if (saved is null)
+            { return; }
+            phase = saved.Phase;
+            attempt = saved.Attempt;
+            forced = saved.Forced;
+            Accepted = saved.Accepted;
+            Pending = saved.Pending;
+            presentationFailures.AddRange(saved.PresentationFailures.Select(value => new InvalidOperationException(value)));
         }
-        internal int TakeReply() { int value = reply!.Value; reply = null; return value; }
-        internal void Report(Exception? error) { if (error is not null) { presentationFailures.Add(error); } }
-        internal void Present(Action action) { try { action(); } catch (Exception error) { Report(error); } }
+        public EmissaryReceptionState Capture()
+        {
+            if (!CanCapture)
+            { throw new InvalidOperationException("Emissary continuation is not at a checkpoint boundary"); }
+            var saved = new EmissaryReceptionState(actor, counterpart, focus, call, phase, attempt, forced, Accepted, Pending, new(presentationFailures.Select(error => error.Message)));
+            ValidateState(saved);
+            return saved;
+        }
+        private void Report(Exception? error) { if (error is not null) { presentationFailures.Add(error); } }
+        private void Present(Action action) { try { action(); } catch (Exception error) { Report(error); } }
         public EmissaryDecision? Resume(int? answer = null)
         {
             ObjectDisposedException.ThrowIf(disposed, this);
-            if (faulted)
-            { throw new InvalidOperationException("A failed emissary reception cannot resume"); }
+            if (faulted || advancing)
+            { throw new InvalidOperationException("A failed or executing emissary reception cannot resume"); }
             if (Accepted is not null)
             { return null; }
             try
             {
+                advancing = true;
                 MapKnowledge.RequireLocal(parent.World);
                 if (Pending is not null && answer is null)
                 { return Pending; }
-                reply = Pending is null ? null : answer;
                 Pending = null;
-                if (steps.MoveNext())
-                { return Pending = steps.Current; }
-                steps.Dispose();
-                return null;
+                var meeting = parent.Meeting;
+                if (phase == EmissaryPhase.Initial)
+                {
+                    if (parent.World.Multiplayer.Saved.AutoplayActive)
+                    { meeting.EmissaryResponse = -1; return Finish(false); }
+                    if (meeting.AskedEmissary)
+                    { return Finish(meeting.EmissaryResponse != -1); }
+                    meeting.AskedEmissary = true;
+                }
+                else if (phase == EmissaryPhase.Receive)
+                {
+                    meeting.EmissaryResponse = unchecked(-answer!.Value);
+                    if (meeting.EmissaryResponse == -2)
+                    {
+                        phase = EmissaryPhase.Intelligence;
+                        return Pending = new EmissaryDecision.Intelligence(new(actor, counterpart));
+                    }
+                    return GreetAndFinish();
+                }
+                else if (phase == EmissaryPhase.Intelligence)
+                { meeting.EmissaryResponse = 0; }
+                if (meeting.EmissaryResponse == 0)
+                {
+                    if (parent.Nuclear(counterpart) && !parent.World.Civilizations[counterpart].Treaties[actor].NuclearThreat)
+                    { forced = true; }
+                    parent.Stance.Evaluate(actor, counterpart, call + "/stance/" + attempt++);
+                    if (focus is { } point && parent.World.Map.Geometry.InBounds(point))
+                    { Present(() => parent.Effects.EnsureVisible(point, actor)); }
+                    if (forced)
+                    { parent.Notice(EmissaryNoticeKind.ForcedReception, actor, counterpart); return GreetAndFinish(); }
+                    int local = parent.World.Multiplayer.LocalHuman;
+                    bool intelligence = parent.World.Civilizations[local].Treaties[counterpart].Embassy
+                        || BuildingQueries.HasWonder(parent.World, parent.Rules.Definitions, local, WonderIds.UnitedNations)
+                        || BuildingQueries.HasWonder(parent.World, parent.Rules.Definitions, local, WonderIds.MarcoPolo);
+                    phase = EmissaryPhase.Receive;
+                    return Pending = new EmissaryDecision.Receive(new(parent.Speaker(actor), parent.Speaker(counterpart),
+                        DiplomaticAttitudes.Category(meeting.Attitude), intelligence));
+                }
+                return GreetAndFinish();
             }
-            catch { faulted = true; steps.Dispose(); throw; }
+            catch { faulted = true; throw; }
+            finally { advancing = false; }
         }
-        public void Dispose() { disposed = true; steps.Dispose(); }
-    }
-
-    private IEnumerable<EmissaryDecision> Ask(Operation operation, int actor, int counterpart, MapPoint? focus, string call)
-    {
-        if (world.Multiplayer.Saved.AutoplayActive)
-        { Meeting.EmissaryResponse = -1; operation.Accepted = false; yield break; }
-        if (Meeting.AskedEmissary)
-        { operation.Accepted = Meeting.EmissaryResponse != -1; yield break; }
-        Meeting.AskedEmissary = true;
-        bool forced = false;
-        int attempt = 0;
-        while (Meeting.EmissaryResponse == 0)
+        private EmissaryDecision? GreetAndFinish()
         {
-            if (Nuclear(counterpart) && !world.Civilizations[counterpart].Treaties[actor].NuclearThreat)
-            { forced = true; }
-            stance.Evaluate(actor, counterpart, call + "/stance/" + attempt++);
-            if (focus is { } point && world.Map.Geometry.InBounds(point))
-            { operation.Present(() => effects.EnsureVisible(point, actor)); }
-            if (forced)
-            { Notice(EmissaryNoticeKind.ForcedReception, actor, counterpart); break; }
-            int local = world.Multiplayer.LocalHuman;
-            bool intelligence = world.Civilizations[local].Treaties[counterpart].Embassy
-                || BuildingQueries.HasWonder(world, rules.Definitions, local, WonderIds.UnitedNations)
-                || BuildingQueries.HasWonder(world, rules.Definitions, local, WonderIds.MarcoPolo);
-            yield return new EmissaryDecision.Receive(new(Speaker(actor), Speaker(counterpart), DiplomaticAttitudes.Category(Meeting.Attitude), intelligence));
-            Meeting.EmissaryResponse = unchecked(-operation.TakeReply());
-            if (Meeting.EmissaryResponse != -2)
-            { break; }
-            yield return new EmissaryDecision.Intelligence(new(actor, counterpart));
-            operation.TakeReply();
-            Meeting.EmissaryResponse = 0;
+            if (parent.Meeting.EmissaryResponse != -1)
+            { Report(parent.Greet(actor, counterpart, call + "/greet")); }
+            return Finish(parent.Meeting.EmissaryResponse != -1);
         }
-        if (Meeting.EmissaryResponse != -1)
-        { operation.Report(Greet(actor, counterpart, call + "/greet")); }
-        operation.Accepted = Meeting.EmissaryResponse != -1;
+        private EmissaryDecision? Finish(bool accepted)
+        { Accepted = accepted; phase = EmissaryPhase.Completed; return Pending = null; }
+        public void Dispose() => disposed = true;
     }
 }

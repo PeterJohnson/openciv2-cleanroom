@@ -7,6 +7,8 @@ namespace OpenCiv2.Core;
 
 public enum ResearchTutorial { Republic, Railroad, Refrigeration, Trade, Seafaring, Writing }
 public sealed record ResearchGovernmentChoice(int Civilization, int Advance, Government Current, Government Proposed, bool Monarchy);
+/// <summary>Owned choice or terminal state, restored against the matching retained world.</summary>
+public sealed record ResearchGovernmentState(int Civilization, int Advance, bool Completed, ResearchGovernmentChoice? Pending);
 public interface IResearchGovernmentEffects
 {
     int ConfirmGovernment(ResearchGovernmentChoice choice);
@@ -18,6 +20,8 @@ public interface IResearchGovernmentEffects
 /// accepting reply1 invokes the actual V02 direct Anarchy setter, not its announced-change wrapper.</summary>
 public sealed class ResearchGovernmentPrompts(GameState world, GovernmentChanges governments, IResearchGovernmentEffects effects)
 {
+    private IResearchGovernmentEffects Effects => effects;
+    private GovernmentChanges Governments => governments;
     private Government Current(int c) => (Government)unchecked((byte)world.Civilizations[c].Government);
 
     public void Run(int c, int advance)
@@ -32,78 +36,113 @@ public sealed class ResearchGovernmentPrompts(GameState world, GovernmentChanges
     }
 
     public Operation Begin(int civilization, int advance) => new(this, civilization, advance);
+    public Operation Restore(ResearchGovernmentState saved)
+    {
+        ValidateState(saved);
+        return new(this, saved.Civilization, saved.Advance, saved);
+    }
+    public static void ValidateState(ResearchGovernmentState saved)
+    {
+        ArgumentNullException.ThrowIfNull(saved);
+        if (saved.Civilization is < 0 or >= EntityLimits.Civilizations || saved.Completed && saved.Pending is not null)
+        { throw new ArgumentException("Invalid research government continuation"); }
+        if (saved.Pending is { } choice && (choice.Civilization != saved.Civilization || choice.Advance != saved.Advance
+            || choice.Monarchy != (saved.Advance == AdvanceIds.Monarchy)
+            || choice.Proposed != Proposed(saved.Advance)
+            || choice.Monarchy && choice.Current != Government.Despotism
+            || !choice.Monarchy && choice.Current is Government.Democracy or Government.Anarchy
+            || !choice.Monarchy && choice.Current == choice.Proposed))
+        { throw new ArgumentException("Invalid retained government choice"); }
+    }
+    private static Government Proposed(int advance) => advance switch
+    {
+        AdvanceIds.Monarchy => Government.Monarchy,
+        AdvanceIds.Republic => Government.Republic,
+        AdvanceIds.Democracy => Government.Democracy,
+        AdvanceIds.Communism => Government.Communism,
+        AdvanceIds.Fundamentalism => Government.Fundamentalism,
+        _ => throw new ArgumentException("Advance has no government choice")
+    };
     public sealed class Operation : IDisposable
     {
         private readonly ResearchGovernmentPrompts parent;
-        private readonly IEnumerator<ResearchGovernmentChoice> steps;
-        private int? reply;
-        private bool faulted, disposed;
+        private readonly int civilization, advance;
+        private bool faulted, disposed, advancing;
         public bool Completed { get; private set; }
         public ResearchGovernmentChoice? Pending { get; private set; }
-        internal Operation(ResearchGovernmentPrompts parent, int civilization, int advance)
-        { this.parent = parent; steps = parent.Execute(this, civilization, advance).GetEnumerator(); }
-        internal int TakeReply() { int answer = reply!.Value; reply = null; return answer; }
+        public bool CanCapture => !faulted && !disposed && !advancing;
+        internal Operation(ResearchGovernmentPrompts parent, int civilization, int advance, ResearchGovernmentState? saved = null)
+        { this.parent = parent; this.civilization = civilization; this.advance = advance; Completed = saved?.Completed ?? false; Pending = saved?.Pending; }
+        public ResearchGovernmentState Capture()
+        {
+            if (!CanCapture)
+            { throw new InvalidOperationException("Government continuation is not at a checkpoint boundary"); }
+            var saved = new ResearchGovernmentState(civilization, advance, Completed, Pending);
+            ValidateState(saved);
+            return saved;
+        }
         public ResearchGovernmentChoice? Resume(int? answer = null)
         {
             ObjectDisposedException.ThrowIf(disposed, this);
-            if (faulted)
-            { throw new InvalidOperationException("A failed research government prompt cannot resume"); }
+            if (faulted || advancing)
+            { throw new InvalidOperationException("A failed or executing research government prompt cannot resume"); }
             if (Completed)
             { return null; }
             try
             {
+                advancing = true;
                 MapKnowledge.RequireLocal(parent.World);
-                if (Pending is not null && answer is null)
-                { return Pending; }
-                reply = Pending is null ? null : answer;
-                Pending = null;
-                if (steps.MoveNext())
-                { return Pending = steps.Current; }
+                if (Pending is not null)
+                {
+                    if (answer is null)
+                    { return Pending; }
+                    Pending = null;
+                    if (answer == 1)
+                    {
+                        parent.Effects.RevolutionStarting(civilization);
+                        parent.Governments.Set(civilization, (int)Government.Anarchy);
+                    }
+                }
+                else
+                {
+                    var selected = parent.Select(civilization, advance);
+                    if (selected.Early)
+                    { Completed = true; return null; }
+                    if (selected.Choice is not null)
+                    { return Pending = selected.Choice; }
+                }
+                parent.TutorialTail(civilization, advance);
                 Completed = true;
-                steps.Dispose();
                 return null;
             }
-            catch { faulted = true; steps.Dispose(); throw; }
+            catch { faulted = true; throw; }
+            finally { advancing = false; }
         }
-        public void Dispose() { disposed = true; steps.Dispose(); }
+        public void Dispose() => disposed = true;
     }
     private GameState World => world;
-    private IEnumerable<ResearchGovernmentChoice> Execute(Operation operation, int c, int advance)
+    private (ResearchGovernmentChoice? Choice, bool Early) Select(int c, int advance)
     {
         if (advance == AdvanceIds.Monarchy)
         {
             if (Current(c) == Government.Despotism)
-            {
-                yield return new(c, advance, Current(c), Government.Monarchy, true);
-                Accept(operation, c);
-            }
+            { return (new(c, advance, Current(c), Government.Monarchy, true), false); }
         }
         else if (advance is AdvanceIds.Republic or AdvanceIds.Democracy or AdvanceIds.Communism or AdvanceIds.Fundamentalism)
         {
             if (world.Globals.GameOptions.Tutorial && advance == AdvanceIds.Republic
                 && unchecked((byte)world.Civilizations[c].Government) < (byte)Government.Communism)
-            {
-                effects.Tutorial(c, ResearchTutorial.Republic);
-                yield break;
-            }
-            var proposed = advance switch
-            {
-                AdvanceIds.Republic => Government.Republic,
-                AdvanceIds.Democracy => Government.Democracy,
-                AdvanceIds.Communism => Government.Communism,
-                _ => Government.Fundamentalism
-            };
+            { effects.Tutorial(c, ResearchTutorial.Republic); return (null, true); }
+            var proposed = Proposed(advance);
             if (advance != AdvanceIds.Democracy && Current(c) == proposed)
-            {
-                yield break;
-            }
-
+            { return (null, true); }
             if (Current(c) is not (Government.Democracy or Government.Anarchy))
-            {
-                yield return new(c, advance, Current(c), proposed, false);
-                Accept(operation, c);
-            }
+            { return (new(c, advance, Current(c), proposed, false), false); }
         }
+        return (null, false);
+    }
+    private void TutorialTail(int c, int advance)
+    {
         if (world.Globals.GameOptions.Tutorial)
         {
             ResearchTutorial? tutorial = advance switch
@@ -116,18 +155,7 @@ public sealed class ResearchGovernmentPrompts(GameState world, GovernmentChanges
                 _ => null
             };
             if (tutorial is { } value)
-            {
-                effects.Tutorial(c, value);
-            }
-        }
-    }
-
-    private void Accept(Operation operation, int c)
-    {
-        if (operation.TakeReply() == 1)
-        {
-            effects.RevolutionStarting(c);
-            governments.Set(c, (int)Government.Anarchy);
+            { effects.Tutorial(c, value); }
         }
     }
 }

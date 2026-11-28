@@ -87,6 +87,16 @@ entry, money or completion effects. The native-owner groups below join these
 local APIs with OC2OWN02 command/interaction identities and accepted-input queues;
 other parent continuations remain outside that profile.
 
+`V03.government-checkpoint`, `V03.grant-*-checkpoint`, the grant checkpoint
+guard/validation groups and `V05.emissary-checkpoint-diagnostics` restore actual
+V03/V05 choices over separately decoded world/process and RNG images. They
+preserve advance/count prefixes, first-discovery state, Library recursion,
+prepared government/speaker data, intelligence retries and failure messages.
+Acceptance continues against live post-choice state. Capture is refused inside
+callbacks and after failure/disposal; malformed state is rejected before mutation.
+These are local continuation regressions. S02 dispatcher, owner-file and desktop
+checkpoint support for the nested decisions remains separate work.
+
 The unified local gameplay factory is exercised through actual movement contact,
 recursive scenario creation/contact/Library grants, capture and automatic AI
 production. Its content and presentation fixtures do not replace gameplay

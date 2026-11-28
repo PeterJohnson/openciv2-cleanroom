@@ -1092,3 +1092,36 @@ in this acceptance boundary.
 The refreshed shared Lua receipts also pass all 50 native/browser cases with
 identical production outcomes; the isolated worker resource and framing checks
 pass. Browser runs remain interpreter maintenance evidence only.
+
+
+## Research-grant checkpoint prerequisite
+
+V03 grants, government prompts and V05 emissary reception now retain explicit
+operation state instead of compiler iterator state. Captures include the original
+arguments, committed phase, first-discovery flag, prepared choice, retry cursor,
+recursive Great Library child and cosmetic failure messages. Restore performs no
+gameplay or presentation; callers must supply the matching world, installed rules,
+RNG and services. Government-entry/effect execution are not checkpoint boundaries.
+Capture rejects executing callbacks, failed/disposed operations and grant chains
+beyond the 64-level checkpoint budget; that budget does not change gameplay
+recursion. Required callbacks still fail with their committed prefix intact.
+
+Seven new foundation groups restore into separately decoded world/process and
+RNG images, compare complete final images, and check government acceptance/refusal,
+Library loss after child entry, first-discovery retention, emissary refusal/acceptance,
+intelligence retries, prepared text, diagnostic messages and malformed snapshots.
+The existing acquisition, research, diplomacy and scenario callers continue using
+the same retained operation API. This is a prerequisite for the next S02 work:
+scenario-dispatch capture and native owner/desktop serialization still reject
+these nested decisions. No new save-file format or desktop checkpoint capability
+is claimed here.
+
+Validation: root formatting and verification pass, and root plus
+Desktop.Automation Release builds have zero warnings/errors. Native regression
+passes 2,278 tests with the two existing platform skips. All 2,236 foundation
+groups pass with 1,150 verified compiled inputs; the inventory accounts for all
+groups across 273 families. Reports use `build/test-results/m5-grant-checkpoint-`.
+This boundary changes no Lua automation API and adds no new GUI acceptance or
+original-game comparison evidence. The next owner integration must also retain
+prepared intelligence windows and already accepted replies without repeating
+report preparation or granting effects twice.

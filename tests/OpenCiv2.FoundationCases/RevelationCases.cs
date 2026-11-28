@@ -25,10 +25,12 @@ public static partial class FoundationSuite
         public Action<int>? OnReveal;
         public Action<UnitCreationNotice>? OnNotice;
 
-        public RevelationFixture(ProcessContext? process = null, GameState? world = null)
+        public RevelationFixture(ProcessContext? process = null, GameState? world = null, bool initialize = true)
         {
             Process = process ?? new();
             World = world ?? new(Process);
+            Stacks = new(World, new(5_000_000, 64));
+            if (!initialize) { return; }
             World.Map.Allocate(new(40, 24));
             World.Globals.Rules = new() { FlatWorld = true, NormalCombat = true };
             World.Globals.HumanPlayers = CivilizationSet.Only(1);
@@ -55,7 +57,6 @@ public static partial class FoundationSuite
             Rules.Units[2] = Rules.Units[0] with { Domain = RuleDomain.Air };
             Rules.Units[3] = Rules.Units[0] with { Role = RuleRole.Trade };
             Rules.Units[9] = Rules.Units[0];
-            Stacks = new(World, new(5_000_000, 64));
         }
 
         public ref Unit Unit(int slot) => ref World.Entities.Units.Storage[slot];

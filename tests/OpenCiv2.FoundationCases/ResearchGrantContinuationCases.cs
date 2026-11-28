@@ -23,17 +23,22 @@ public static partial class FoundationSuite
         public List<EmissaryNotice> EmissaryNotices { get; } = [];
         public int Closed;
         public bool FailClose, FailRevolution;
+        public Action<EmissaryNotice>? OnEmissaryNotice;
+        public Action? OnEnsureVisible;
         public RetainedGrantFixture(List<Choice>? choices = null, RevelationFixture? data = null)
             : this(new GrantFixture(data, (choices ?? []).ToArray())) { }
-        public RetainedGrantFixture(GrantFixture grant)
+        public RetainedGrantFixture(GrantFixture grant, bool initialize = true)
         {
             G = grant;
-            World.Civilizations[1].Government = Government.Despotism;
-            World.Civilizations[1].MilitaryStrength = World.Civilizations[2].MilitaryStrength = 20;
-            World.Globals.CivsAlive = CivilizationSet.Only(1).With(2);
-            World.Civilizations[2].Treaties[1].Contact = true;
-            for (int i = 0; i < RuleLimits.Governments; ++i)
-            { G.Rules.Governments[i] = G.Rules.Governments[i] with { Identity = new("government-" + i, "Government " + i) }; }
+            if (initialize)
+            {
+                World.Civilizations[1].Government = Government.Despotism;
+                World.Civilizations[1].MilitaryStrength = World.Civilizations[2].MilitaryStrength = 20;
+                World.Globals.CivsAlive = CivilizationSet.Only(1).With(2);
+                World.Civilizations[2].Treaties[1].Contact = true;
+                for (int i = 0; i < RuleLimits.Governments; ++i)
+                { G.Rules.Governments[i] = G.Rules.Governments[i] with { Identity = new("government-" + i, "Government " + i) }; }
+            }
             Setter = new GovernmentChanges(World, G.Data.Process.Rules, G.Data.Stacks,
                 _ => throw new InvalidOperationException("No government selector in direct Anarchy"),
                 _ => throw new InvalidOperationException("No rates dialog in direct Anarchy"), _ => { });
@@ -52,10 +57,10 @@ public static partial class FoundationSuite
         public int ConfirmGovernment(ResearchGovernmentChoice choice) => throw new InvalidOperationException("Retained prompts must not use synchronous replies");
         public void RevolutionStarting(int civilization) { G.RevolutionStarting(civilization); if (FailRevolution) throw new InvalidOperationException("Required revolution notice unavailable"); }
         public void Tutorial(int civilization, ResearchTutorial tutorial) => G.Tutorial(civilization, tutorial);
-        public void Notice(EmissaryNotice notice) => EmissaryNotices.Add(notice);
+        public void Notice(EmissaryNotice notice) { EmissaryNotices.Add(notice); OnEmissaryNotice?.Invoke(notice); }
         public void OpenLeader(int counterpart) { }
         public void CloseLeader() { ++Closed; if (FailClose) throw new InvalidOperationException("Leader close unavailable"); }
-        public void EnsureVisible(MapPoint point, int observer) { }
+        public void EnsureVisible(MapPoint point, int observer) => OnEnsureVisible?.Invoke();
     }
     private static Choice RetainedGrantEmissary() => Choice.Create(new("V03.emissary", "grant"), new SamplingLaw.SecondaryRange(0, 2), ChoiceCode.Secondary(0));
     private static void ResearchGrantRetainedGovernment()
