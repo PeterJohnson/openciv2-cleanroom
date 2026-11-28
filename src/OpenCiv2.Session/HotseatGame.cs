@@ -181,7 +181,8 @@ public sealed partial class HotseatGame : IDisposable
 
     private static HotseatGame Compose(SessionRuntime runtime, ClassicFileState files, GameplayRandom random,
         PresentationRandom presentationRandom, SinglePlayerGameplayContent content, PlayServices services,
-        OwnedList<StartingNotice> notices, string call, Func<SinglePlayerGameplay, IContinuation>? initialize = null)
+        OwnedList<StartingNotice> notices, string call, Func<SinglePlayerGameplay, IContinuation>? initialize = null,
+        bool initializeOnly = false)
     {
         HotseatSession? session = null;
         try
@@ -218,9 +219,9 @@ public sealed partial class HotseatGame : IDisposable
                     var installed = GameRuleIdentityContent.Create(services.Bundle, runtime.Process.Rules.Definitions);
                     owner!.RuleIdentity = installed;
                     autosave = SinglePlayerRules.Autosave(services.Bundle, installed, services.Autosave);
-                });
-            for (int civ = 1; civ < EntityLimits.Civilizations; ++civ)
-            { if (humans.Contains(civ)) { seats.Add(civ, runtime.AddParticipant(new((byte)civ))); } }
+                }, initializeOnly: initializeOnly);
+            for (int civ = 0; civ < EntityLimits.Civilizations; ++civ)
+            { if (initializeOnly || humans.Contains(civ)) { seats.Add(civ, runtime.AddParticipant(new((byte)civ))); } }
             var ruleIdentity = GameRuleIdentityContent.Create(services.Bundle, runtime.Process.Rules.Definitions);
             autosave = SinglePlayerRules.Autosave(services.Bundle, ruleIdentity, services.Autosave);
             owner = new(runtime, session, files, seats, services.Handoff, view!, ruleIdentity, notices);

@@ -20,6 +20,7 @@ public sealed class HotseatSession : LocalGameplaySession
     private Func<SinglePlayerGameplay, IContinuation>? initialize;
     private readonly IPreferenceWriter preferences;
     private readonly Action? initialized;
+    private readonly bool initializeOnly;
     public override bool Initialized => initialize is null;
     internal bool PasswordChangeActive { get; set; }
     protected override bool HasInputBoundary => !advanceRequested && rounds.NeedsInput && runtime.World.PlayerPhaseActive;
@@ -34,13 +35,16 @@ public sealed class HotseatSession : LocalGameplaySession
         Func<SinglePlayerRoundEffects, HotseatRoundEffects> hotseatEffects,
         Func<int, ParticipantId> recipient, IPreferenceWriter preferences, RateDecisionPreferences rateChoices,
         HallOfFame hall, string call, byte? incomingSavedActor = null,
-        Func<SinglePlayerGameplay, IContinuation>? initialize = null, Action? initialized = null)
+        Func<SinglePlayerGameplay, IContinuation>? initialize = null, Action? initialized = null, bool initializeOnly = false)
         : base(RequireMode(runtime, GameMode.Hotseat), random, content, inputs, ransomText, present,
             recipient, preferences, rateChoices, hall, call)
     {
         this.initialize = initialize;
         this.preferences = preferences;
         this.initialized = initialized;
+        this.initializeOnly = initializeOnly;
+        if (initializeOnly && initialize is null)
+        { throw new ArgumentException("Load-only composition requires an initialization operation", nameof(initialize)); }
         var effects = hotseatEffects(presentation.Rounds);
         RegisterTurnCommand(Advance, false);
         RegisterTurnCommand(EndTurn, true);
@@ -118,6 +122,8 @@ public sealed class HotseatSession : LocalGameplaySession
             return runtime.SubmitHotseatLoad(rounds, noticeRecipient, () => new Scoped(this,
                 _ => null, _ => new Initialization(this, load(Gameplay)), false));
         }
+        if (initializeOnly)
+        { throw new InvalidOperationException("Rebuild the selected scenario roster before starting rounds"); }
         // N03 expiry clears movement without applying the End Turn unit-order effects.
         // Consume the retained input boundary after any admitted command finishes.
         var result = rounds.SubmitSegment(noticeRecipient, inputHandled || !runtime.World.PlayerPhaseActive);
@@ -183,13 +189,16 @@ public sealed class HotseatSession : LocalGameplaySession
                 ? new OperationStep(CommandStatus.Cancelled, Code: "load_cancelled") : child.Resume(context, input);
             if (!result.Status.Terminal())
             { return result; }
-            if (result.Status == CommandStatus.Completed && context.World.Globals.Multiplayer != GameMode.Hotseat)
+            if (result.Status == CommandStatus.Completed && !owner.initializeOnly && context.World.Globals.Multiplayer != GameMode.Hotseat)
             { result = new(CommandStatus.Failed, Code: "hotseat_load_mode"); }
             if (result.Status == CommandStatus.Completed)
             {
-                _ = owner.preferences.Write(PreferenceFiles.Capture(context.Process));
-                owner.BeginSession();
-                owner.initialized?.Invoke();
+                if (!owner.initializeOnly)
+                {
+                    _ = owner.preferences.Write(PreferenceFiles.Capture(context.Process));
+                    owner.BeginSession();
+                    owner.initialized?.Invoke();
+                }
                 owner.initialize = null;
             }
             else

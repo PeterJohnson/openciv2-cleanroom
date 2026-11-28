@@ -1885,3 +1885,37 @@ screenshot was inspected. The first foundation run caught an overlength test
 name intended for a later gender-rejection check; the corrected input reaches
 that check and preserves the accepted name. No Lua interpreter or task-runtime
 code changed.
+
+## Classic hotseat scenario owner
+
+`HotseatGame.StartScenario` now composes F06 loading, private authentication and
+S01 preparation/count/human selection on the serialized candidate lane. Its
+load-only graph accepts actual scenario decisions for the initial observer,
+including civilization zero, without inventing a human membership. It admits no
+normal gameplay and does not run N01 startup or save preferences. Temporary
+clients are revoked before briefing and player selection. The selected roster
+then receives a fresh session, final rule identity, startup effects and normal
+concealed handoffs.
+
+The owner retains RNG streams and preferences across file/briefing retries and
+handles the distinct outer count/selection retry. The caller's wonder-suppression
+request is reset at the outer boundary and applied after the briefing's option
+restore. Cancelled access, rejected replies, input/media failures and cancellation
+release the candidate while preserving the previous game. Four shared groups
+exercise those paths, actual event effects/cleanup, delayed doubled movement,
+selected-seat play and HOT output. These are implementation integration checks.
+Desktop hotseat scenario entry, native package/custom-rule continuation and
+original-game interoperability remain open. Browser delivery remains deferred.
+
+Validation receipts use `m5-hotseat-scenario-` under `build/test-results/`.
+Root and Desktop.Automation formatting verification and Release builds pass
+without warnings or errors. All 2,335 foundation groups and 2,377 native tests
+pass, with two existing skips. The foundation report verifies 1,194 compiled
+inputs; project/coverage checks account for 44 projects and 291 API families.
+All nineteen existing desktop hotseat checks and nine single-player scenario
+checks pass, each verifying 933 compiled inputs. The private load screenshot was
+inspected. These graphical receipts regress existing entry paths, not the new
+scenario owner's still-unwired desktop entry. Initial test fixtures were corrected
+for current HOT password-import RNG and its human-dependent Leader-record count;
+the passing retry remains separate from the failed report. No Lua interpreter or
+task-runtime code changed.

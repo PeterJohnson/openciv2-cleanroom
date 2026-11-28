@@ -2647,8 +2647,9 @@ signed civilization counts, missing-name-resource membership, cancelled names
 and genders, accepted prefixes, zero-count completion and the first-resume versus
 last-stored-player distinction. A case follows actual F06 load events and invalid
 unit cleanup with both setup stages. These are specification-derived setup
-contracts; full hotseat scenario load/reload ownership, private load access and
-desktop launch still need integration. Browser delivery remains deferred.
+contracts; `HotseatScenarioCases` separately covers the load/reload owner and
+private load access. Desktop scenario launch still needs integration. Browser
+delivery remains deferred.
 
 `LocalPasswordChangeCases` covers N01 §9's normal/cancel/mismatch exits,
 case-sensitive comparison, explicit empty versus missing input, password flag
@@ -2665,3 +2666,13 @@ mode conversion, post-load mode rejection, malformed input, throwing presentatio
 and cancellation before/after an accepted reply. A separate installed owner stays
 usable. These authored integration cases do not qualify desktop HOT loading or
 original-game file interchange.
+
+`HotseatScenarioCases` exercises the complete classic scenario owner through
+actual F06 events, title presentation and invalid-unit cleanup, then S01 local
+setup and N01 startup. It checks password rejection before private text, revoked
+load observers, delayed doubled movement and preference writes, movie suppression,
+first-seat play and HOT output. Separate cases cover alternative-file RNG across
+briefing/count/selection retries, failed/cancelled candidates preserving the old
+game, and an initial civilization-zero observer with no human records. These are
+headless owner integrations; graphical scenario entry and original-game
+interoperability require their own evidence.

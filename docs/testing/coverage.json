@@ -8732,7 +8732,7 @@
       "status": "partial",
       "contract": "S01 sections 3,5,7; N03 setup timer; F06 completion boundary; F04 calendar",
       "publicSurface": "ScenarioBriefingSetup.Show; ScenarioLocalSetup.Prepare/SelectHumans; local preparation and human-choice services",
-      "review": "An inactive candidate shares single-player briefing options/calendar/sprite behavior, then performs local difficulty/options/timer retries without assigning mode or humans. Human selection retains accepted prefixes, missing-name-resource membership, name/gender cancellation effects, first-resume versus last-stored-player identity, signed counts and zero-count completion. Tests join actual retained F06 events and invalid-unit cleanup. Nominal difficulty/gender and 23-character names are enforced. This is setup-stage coverage; full hotseat scenario load/reload ownership, private load authentication, desktop entry, native scenario continuation and original interoperability remain separate integrations. The callable email timer skip is checked without claiming a playable email transport.",
+      "review": "An inactive candidate shares single-player briefing options/calendar/sprite behavior, then performs local difficulty/options/timer retries without assigning mode or humans. Human selection retains accepted prefixes, missing-name-resource membership, name/gender cancellation effects, first-resume versus last-stored-player identity, signed counts and zero-count completion. Tests join actual retained F06 events and invalid-unit cleanup. Nominal difficulty/gender and 23-character names are enforced. This is setup-stage coverage; the hotseat scenario owner has separate coverage; desktop entry, native scenario continuation and original interoperability remain separate integrations. The callable email timer skip is checked without claiming a playable email transport.",
       "sources": [
         "src/OpenCiv2.Session/ScenarioBriefingSetup.cs",
         "src/OpenCiv2.Session/ScenarioLocalSetup.cs"
@@ -8748,6 +8748,28 @@
         "S01.local-preparation",
         "S01.local-preparation-cancellation",
         "S01.local-preparation-retries"
+      ]
+    },
+    {
+      "id": "hotseat-scenario-owner",
+      "status": "partial",
+      "contract": "N04 scenario caller; S01 sections 3,5,7; F06 retained load/events/cleanup; N01 session startup; authenticated private decisions",
+      "publicSurface": "HotseatGame.StartScenario; ScenarioHotseatServices; load-only HotseatSession composition",
+      "review": "Classic scenario attempts use actual F06 loading and private password checks before local briefing/options/count/human selection. Temporary participant capabilities cover the initial observer, including civilization zero, without changing imported human membership or admitting gameplay. They are revoked before setup. Only the final roster receives N01 startup effects, preference publication and normal rounds. Tests cover password retry, accepted event effects, unit cleanup, movie suppression, delayed double movement, selected-seat play and HOT output, file/briefing/count/selection retries with retained RNG, cancellation/failure isolation, and an initial zero-human observer. Desktop scenario entry, native scenario/custom-rule continuation and original-game interoperability remain separate integrations; browser delivery is deferred.",
+      "sources": [
+        "src/OpenCiv2.Session/HotseatGame.Load.cs",
+        "src/OpenCiv2.Session/HotseatGame.Scenario.cs",
+        "src/OpenCiv2.Session/HotseatGame.cs",
+        "src/OpenCiv2.Session/HotseatSession.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.FoundationCases/HotseatScenarioCases.cs"
+      ],
+      "sharedGroups": [
+        "S01.hotseat-scenario-failures",
+        "S01.hotseat-scenario-initial-observer",
+        "S01.hotseat-scenario-retries",
+        "S01.hotseat-scenario-selection"
       ]
     }
   ]

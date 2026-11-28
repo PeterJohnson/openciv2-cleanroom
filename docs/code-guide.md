@@ -2083,8 +2083,8 @@ local difficulty, multiplayer options and actual N03 timer retries. It leaves
 mode assignment and player count to N04. `ScenarioLocalSetup.SelectHumans` then
 selects existing alive civilizations, retaining name/resource/gender retry effects
 and the distinction between the first resume seat and last stored player.
-Both stages require an inactive candidate; full hotseat scenario loading and
-desktop installation remain caller work. The callable e-mail timer skip does
+Both stages require an inactive candidate. `HotseatGame.StartScenario` owns the
+classic load/reload loop; desktop scenario installation remains open. The callable e-mail timer skip does
 not enable an e-mail transport.
 
 `SinglePlayerGame.StartScenario` composes that phase with actual F06 loading and
@@ -2643,3 +2643,13 @@ candidate shell can therefore authenticate load messages and cancel them while
 preserving the paused game. Load cancellation visibility is updated even when
 no private player is bound. Starting a new hotseat scenario and native hotseat
 continuation remain separate integrations.
+
+`HotseatGame.StartScenario` owns the classic N04/S01 candidate loop. A load-only
+`HotseatSession` shares the real F06 gameplay children and authenticated private
+access without publishing preferences or running N01 startup. Temporary seats
+cover possible load recipients, including civilization zero; no player can admit
+normal commands. The graph and leases end before S01 setup, then a fresh graph
+owns the chosen roster. File/briefing retries keep both random streams and menu
+preferences; outer count/selection retries also reset the movie-suppression
+request and scenario directory. Only successful selection saves preferences and
+applies N01 startup. Desktop scenario entry and native continuation remain open.

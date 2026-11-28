@@ -59,27 +59,37 @@ public sealed partial class HotseatGame
             { throw new NotSupportedException("Loaded hotseat play requires ordinary human participants"); }
             runtime.EndClientSession();
             var content = common.LoadGameplay(runtime, files) with { Values = common.Values, Starts = files.Starts };
-            // The shared composition supplies the actual gameplay graph. Its presentation
-            // captures intelligence below, without binding any player before authentication.
-            Func<EmissaryIntelligence, InteractionSpec>? intelligence = null;
-            Func<int, ParticipantId>? recipient = null;
-            var game = Compose(runtime, files, random, presentationRandom, content,
-                new(common.Movement, common.Ransom, (session, current, recipients, gameplay) =>
-                {
-                    recipient = recipients;
-                    var presentation = common.Present(session, current, recipients, gameplay);
-                    intelligence = presentation.Intelligence;
-                    return presentation;
-                }, services.Handoff, common.Preferences, common.Hall, common.Autosave, common.Bundle),
-                OwnedList<StartingNotice>.Empty, call, gameplay =>
-                {
-                    var life = gameplay.Lifecycle;
-                    return new ClassicLoadCompletionOperation(ClassicLoadDialog.BeginInstalled(runtime, files, new(),
-                        path, false, input, new(1_000_000, 64), call + "/finish", () => new(life.Triggers,
-                            new(runtime.World, gameplay.Stacks, life.Elimination, life.Incidents))), recipient!, intelligence!);
-                });
+            var game = ComposeClassicLoad(runtime, files, random, presentationRandom, content, services, input, path, call);
             return (status, game);
         }
         catch { runtime.Dispose(); throw; }
     }
+
+    private static HotseatGame ComposeClassicLoad(SessionRuntime runtime, ClassicFileState files,
+        GameplayRandom random, PresentationRandom presentationRandom, SinglePlayerGameplayContent content,
+        LoadedHotseatServices services, LoadDialogServices input, string path, string call,
+        bool showTitle = false, bool initializeOnly = false)
+    {
+        var common = services.Common;
+        // The shared composition supplies the actual gameplay graph. Its presentation
+        // captures intelligence below, without binding any player before authentication.
+        Func<EmissaryIntelligence, InteractionSpec>? intelligence = null;
+        Func<int, ParticipantId>? recipient = null;
+        return Compose(runtime, files, random, presentationRandom, content,
+            new(common.Movement, common.Ransom, (session, current, recipients, gameplay) =>
+            {
+                recipient = recipients;
+                var presentation = common.Present(session, current, recipients, gameplay);
+                intelligence = presentation.Intelligence;
+                return presentation;
+            }, services.Handoff, common.Preferences, common.Hall, common.Autosave, common.Bundle),
+            OwnedList<StartingNotice>.Empty, call, gameplay =>
+            {
+                var life = gameplay.Lifecycle;
+                return new ClassicLoadCompletionOperation(ClassicLoadDialog.BeginInstalled(runtime, files, new(),
+                    path, showTitle, input, new(1_000_000, 64), call + "/finish", () => new(life.Triggers,
+                        new(runtime.World, gameplay.Stacks, life.Elimination, life.Incidents))), recipient!, intelligence!);
+            }, initializeOnly);
+    }
+
 }
