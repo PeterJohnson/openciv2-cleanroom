@@ -26,7 +26,7 @@ internal sealed class InteractionDialogView : UserControl
     private readonly PowerHistoryView history = new();
     private readonly CityReportView city = new();
     private readonly TextBox? replyInput;
-    private readonly TextBox textInput = new() { IsVisible = false };
+    private readonly TextBox textInput = new() { IsVisible = false, IsUndoEnabled = false };
     private readonly TextBlock textLabel = new() { IsVisible = false };
     private Control? returnFocus;
     private DialogIdentity? displayed;
@@ -62,7 +62,7 @@ internal sealed class InteractionDialogView : UserControl
         body = new StackPanel { Spacing = 14, Children = { title, prompt, history, city, target, textLabel, textInput, choices, Cancel } };
         if (consoleReplies)
         {
-            var entry = replyInput = new() { PlaceholderText = "reply <choice> or cancel" };
+            var entry = replyInput = new() { PlaceholderText = "reply <choice> or cancel", IsUndoEnabled = false };
             AutomationProperties.SetAutomationId(entry, "dialog.console");
             entry.KeyUp += (_, args) =>
             {
@@ -117,6 +117,12 @@ internal sealed class InteractionDialogView : UserControl
         }
     }
 
+    internal void Conceal(Control fallback)
+    {
+        returnFocus = null;
+        Refresh(fallback);
+    }
+
     public void Refresh(Control fallback)
     {
         model.Refresh(session.View);
@@ -130,6 +136,9 @@ internal sealed class InteractionDialogView : UserControl
             history.Show(null);
             city.Show(null);
             textInput.Text = "";
+            textLabel.Text = "";
+            AutomationProperties.SetName(textInput, "Text reply");
+            replyInput?.Clear();
             textInput.IsVisible = textLabel.IsVisible = false;
             foreach (var button in buttons.Values)
             {
@@ -151,6 +160,7 @@ internal sealed class InteractionDialogView : UserControl
         bool opening = displayed != view.Identity;
         if (opening)
         {
+            var identity = view.Identity;
             displayed = view.Identity;
             replyInput?.Clear();
             textInput.IsVisible = textLabel.IsVisible = view.Spec.TextInput is not null;
@@ -188,7 +198,7 @@ internal sealed class InteractionDialogView : UserControl
 
                 var button = new DialogChoiceButton(label, detail);
                 AutomationProperties.SetAutomationId(button, $"dialog.choice.{value}");
-                button.Click += (_, _) => Respond(view.Identity, value);
+                button.Click += (_, _) => Respond(identity, value);
                 buttons.Add(value, button);
                 choices.Children.Add(button);
             }
@@ -196,7 +206,7 @@ internal sealed class InteractionDialogView : UserControl
             body.Children.Remove(Cancel);
             Cancel = new Button { Content = "Cancel command", HorizontalAlignment = HorizontalAlignment.Left };
             AutomationProperties.SetAutomationId(Cancel, "dialog.cancel");
-            Cancel.Click += (_, _) => Respond(view.Identity, null);
+            Cancel.Click += (_, _) => Respond(identity, null);
             body.Children.Add(Cancel);
         }
 

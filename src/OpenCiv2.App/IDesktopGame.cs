@@ -1,0 +1,28 @@
+using OpenCiv2.Base;
+using OpenCiv2.Contracts;
+using OpenCiv2.Session;
+using OpenCiv2.ViewModels;
+
+namespace OpenCiv2.App;
+
+/// <summary>Trusted desktop lifetime and execution ports shared by local game modes.
+/// Views and command controls obtain gameplay observations only through Player.</summary>
+public interface IDesktopGame : IDisposable
+{
+    IPlayerClient? Player { get; }
+    bool Ready { get; }
+    bool Busy { get; }
+    bool Stopped { get; }
+    bool CanSave { get; }
+    GameRuleIdentity RuleIdentity { get; }
+    string ModeName { get; }
+    string SavePath { get; }
+    int ScenarioScriptCount { get; }
+    bool ScenarioScriptsEnabled { get; }
+    bool AdvanceOne();
+    bool RetireCommand(CommandId command);
+    CoreSaveStatus Save();
+    void NotifyExecutionBoundary();
+    void MarkInstalled();
+    IDesktopAutomation? AttachAutomation(SessionPanel panel, Func<SinglePlayerGame, SessionPanel, IDesktopAutomation?>? fallback);
+}

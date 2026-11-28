@@ -8585,6 +8585,30 @@
         "N04.owner-private-decision",
         "N04.owner-stop-withdrawal"
       ]
+    },
+    {
+      "id": "desktop-seat-binding",
+      "status": "partial",
+      "contract": "N04 concealed views; W03 observer privacy; P04/P05 stale interaction inputs; architecture controller/cache ownership",
+      "publicSurface": "IDesktopGame; SinglePlayerView.Conceal/BindPlayer/DetachAutomation; CityManagementView.Conceal; InteractionDialogView.Conceal; MapControl.Conceal",
+      "review": "Shared trusted desktop owner ports preserve the single-player wrapper and its save/replay hooks. Native Avalonia controls reject rebinding before revocation/concealment, clear private map/report/dialog/console data and undo drafts, detach task presentation, and reject old city/dialog callbacks. The authored native probe renders each outgoing map and crosses two actual runtime lease handoffs. It does not run N04 setup, authentication, timers or restored tasks; full graphical hotseat launch and checkpoint/replay remain open.",
+      "sources": [
+        "src/OpenCiv2.App/CityManagementView.cs",
+        "src/OpenCiv2.App/IDesktopGame.cs",
+        "src/OpenCiv2.App/InteractionDialogView.cs",
+        "src/OpenCiv2.App/Map/MapControl.cs",
+        "src/OpenCiv2.App/NewGameView.cs",
+        "src/OpenCiv2.App/SeamApp.SinglePlayer.cs",
+        "src/OpenCiv2.App/SeamApp.cs",
+        "src/OpenCiv2.App/SinglePlayerDesktopGame.cs",
+        "src/OpenCiv2.App/SinglePlayerDesktopPresentation.cs",
+        "src/OpenCiv2.App/SinglePlayerView.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.MapProbe/DesktopBindingChecks.cs",
+        "tools/dotnet/run_setup_desktop.py"
+      ],
+      "sharedGroups": []
     }
   ]
 }

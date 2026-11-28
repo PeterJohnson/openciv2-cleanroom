@@ -36,7 +36,7 @@ public sealed partial class SeamApp : Application
 
     private SeamSession? owner;
     private LocalGame? play;
-    private SinglePlayerDesktopGame? singlePlayer;
+    private IDesktopGame? singlePlayer;
     private static Func<SinglePlayerDesktopPresentation, SinglePlayerDesktopGame>? startSinglePlayer;
     public static void ConfigureSinglePlayer(Func<SinglePlayerDesktopPresentation, SinglePlayerDesktopGame> start) =>
         startSinglePlayer = start;

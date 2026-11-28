@@ -23,7 +23,8 @@ internal sealed class SinglePlayerView : UserControl
     private IDesktopAutomation? automation;
     private readonly StackPanel automationBar = new() { Orientation = Orientation.Horizontal, Spacing = 6, IsVisible = false };
     private readonly TextBlock automationStatus = new() { MaxWidth = 650, MaxLines = 2, TextWrapping = TextWrapping.Wrap };
-    private readonly SinglePlayerDesktopGame owner;
+    private readonly IDesktopGame owner;
+    private IPlayerClient? boundPlayer;
     private readonly SinglePlayerDesktopPresentation presentation;
     private readonly SessionPanel panel = new(observeMap: true);
     private readonly MapControl map;
@@ -35,7 +36,7 @@ internal sealed class SinglePlayerView : UserControl
     private readonly TextBlock message = new() { TextWrapping = TextWrapping.Wrap };
     private readonly TextBlock notices = new() { TextWrapping = TextWrapping.Wrap };
     private readonly TextBlock help = new() { TextWrapping = TextWrapping.Wrap };
-    private readonly TextBox input = new() { PlaceholderText = "Enter a game command" };
+    private readonly TextBox input = new() { PlaceholderText = "Enter a game command", IsUndoEnabled = false };
     private readonly ComboBox commands = new() { HorizontalAlignment = HorizontalAlignment.Stretch };
     private readonly ComboBox units = new() { HorizontalAlignment = HorizontalAlignment.Stretch };
     private readonly ComboBox cities = new() { HorizontalAlignment = HorizontalAlignment.Stretch };
@@ -54,12 +55,12 @@ internal sealed class SinglePlayerView : UserControl
     private string feedback = "";
     private readonly Dictionary<string, Control> controls = [];
 
-    public SinglePlayerView(SinglePlayerDesktopGame owner, SinglePlayerDesktopPresentation presentation,
+    public SinglePlayerView(IDesktopGame owner, SinglePlayerDesktopPresentation presentation,
         MapPainter painter, bool pinnedFonts, Action? newGame = null, Action? cancelLoad = null)
     {
         this.owner = owner;
         this.presentation = presentation;
-        panel.Bind(owner.Game.Player);
+        panel.Bind(boundPlayer = owner.Player);
         map = new(painter, clock: () => checked((long)SeamApp.Clock.Milliseconds));
         map.Display = new(FollowActive: true);
         dialog = new(panel, pinnedFonts, consoleReplies: true);
@@ -187,12 +188,82 @@ internal sealed class SinglePlayerView : UserControl
 
     public IDesktopAutomation? AttachAutomation(Func<SinglePlayerGame, SessionPanel, IDesktopAutomation?>? factory)
     {
-        if (automation is not null || !owner.Game.Ready)
+        if (automation is not null || !owner.Ready)
         { throw new InvalidOperationException("Attach automation once, after loading finishes"); }
         automation = owner.AttachAutomation(panel, factory);
-        automationBar.IsVisible = automation is not null || owner.Game.DeclaredScenarioScripts.Count > 0;
+        automationBar.IsVisible = automation is not null || owner.ScenarioScriptCount > 0;
         Refresh();
         return automation;
+    }
+
+    /// <summary>Transfer the adapter back to its host for seat suspension. The view
+    /// stops ticking it and releases displayed task data; task lifetime stays with the host.</summary>
+    internal IDesktopAutomation? DetachAutomation()
+    {
+        var previous = automation;
+        automation = null;
+        automationStatus.Text = "";
+        automationBar.IsVisible = false;
+        return previous;
+    }
+
+    /// <summary>Required private-view barrier, after the owner revokes every outgoing
+    /// controller and before it authenticates/binds the next seat. Task handoff must
+    /// detach its adapter separately; this method cannot silently discard a live task.</summary>
+    internal void Conceal()
+    {
+        if (owner.Player is not null || automation is not null)
+        { throw new InvalidOperationException("Revoke outgoing access and detach tasks before concealing the view"); }
+        if (boundPlayer is not null)
+        {
+            try
+            {
+                _ = boundPlayer.Identity;
+                throw new InvalidOperationException("The outgoing player binding is still active");
+            }
+            catch (AccessException) { }
+        }
+        boundPlayer = null;
+        panel.Bind(null);
+        presentation.ClearPrivateView();
+        updating = true;
+        try
+        {
+            units.ItemsSource = cities.ItemsSource = commands.ItemsSource = null;
+            input.Clear();
+            status.Text = selection.Text = message.Text = notices.Text = help.Text = automationStatus.Text = "";
+            terrainWork = null;
+            productionChoices = null;
+            foreach (var job in LocalPlayCommands.WorkJobs)
+            {
+                var control = controls["work." + job.Id];
+                ToolTip.SetIsOpen(control, false);
+                ToolTip.SetTip(control, null);
+            }
+            feedback = "";
+            displayedHookFailure = null;
+            revision = null;
+            positioned = false;
+            cityReport.Show(null);
+            cityManagement.Conceal();
+            main.IsVisible = false;
+            map.Conceal();
+            dialog.Conceal(map);
+            automationBar.IsVisible = false;
+            save.IsEnabled = false;
+        }
+        finally { updating = false; }
+    }
+
+    internal void BindPlayer()
+    {
+        if (boundPlayer is not null)
+        { throw new InvalidOperationException("Conceal the previous binding before attaching another seat"); }
+        boundPlayer = owner.Player ?? throw new InvalidOperationException("The incoming player is not authenticated");
+        panel.Bind(boundPlayer);
+        commands.ItemsSource = panel.View.Commands.Select(command => command.Name).ToArray();
+        main.IsVisible = true;
+        Refresh();
     }
 
     private Button Button(string id, string label, Action action)
@@ -283,12 +354,12 @@ internal sealed class SinglePlayerView : UserControl
     {
         owner.NotifyExecutionBoundary();
         long start = Stopwatch.GetTimestamp();
-        for (int i = 0; i < 64 && Stopwatch.GetElapsedTime(start).TotalMilliseconds < 8 && owner.Game.AdvanceOne(); ++i)
+        for (int i = 0; i < 64 && Stopwatch.GetElapsedTime(start).TotalMilliseconds < 8 && owner.AdvanceOne(); ++i)
         { }
         owner.NotifyExecutionBoundary();
         panel.Refresh();
         if (panel.View.Command is { } completed && completed.Status.Terminal() && automation?.Retains(completed.Correlation.Command) != true)
-        { owner.Game.RetireCommand(completed.Correlation.Command); }
+        { owner.RetireCommand(completed.Correlation.Command); }
         automation?.Tick();
         panel.Refresh();
         var play = panel.View.SinglePlayer;
@@ -309,7 +380,7 @@ internal sealed class SinglePlayerView : UserControl
         if (resume && play is { CanAct: true } && presentation.PendingCity is { } city)
         { presentation.SelectedCity = city; presentation.PendingCity = null; PrepareCity(); }
         else if (resume && play is { CanAct: true } && cityOpen && presentation.SelectedCity is { } selectedCity
-            && (cityDirty || owner.Game.Player.ObserveCity(selectedCity) is null)
+            && (cityDirty || owner.Player?.ObserveCity(selectedCity) is null)
             && panel.View.Cities?.Records.Any(value => value.Slot == selectedCity.Slot && value.Token == selectedCity.Token) == true)
         {
             if (panel.View.Command is { Status: CommandStatus.Failed or CommandStatus.Rejected } error)
@@ -320,13 +391,15 @@ internal sealed class SinglePlayerView : UserControl
         }
         else if (resume && play is { CanAct: true } && presentation.PendingShip is not null)
         { presentation.PendingShip = null; Submit(SinglePlayerSession.Spaceship); }
-        else if ((resume || !owner.Game.Ready) && play is { CanAdvance: true, InputRequired: false, Stopped: false })
+        else if ((resume || !owner.Ready) && play is { CanAdvance: true, InputRequired: false, Stopped: false })
         { Submit(SinglePlayerSession.Advance); }
         Refresh();
         map.AdvancePresentation(checked((long)SeamApp.Clock.Milliseconds));
     }
     private void Refresh()
     {
+        if (boundPlayer is null)
+        { return; }
         panel.Refresh();
         var view = panel.View;
         string? observationError = view.ObservationError;
@@ -338,7 +411,7 @@ internal sealed class SinglePlayerView : UserControl
         }
         var play = view.SinglePlayer;
         map.Show(view.Map);
-        if (!positioned && owner.Game.Ready && map.Bounds.Width > 0 && map.Bounds.Height > 0)
+        if (!positioned && owner.Ready && map.Bounds.Width > 0 && map.Bounds.Height > 0)
         {
             MapPoint? center = presentation.Restored ? presentation.Cursor
                 : play?.Units.FirstOrDefault()?.Unit.Position ?? view.Cities?.Records.FirstOrDefault()?.Position;
@@ -367,16 +440,16 @@ internal sealed class SinglePlayerView : UserControl
         status.Text = play is null ? "Preparing game…" : $"{play.RulerTitle} {play.Ruler} · {play.Civilization}\n" +
             $"Turn {play.Turn} · {Math.Abs(play.Year)} {(play.Year < 0 ? "BC" : "AD")} · {play.Gold} gold · {play.Government.Name}\n" +
             $"Research: {play.Research.Name ?? "None"} ({play.Research.Progress}/{play.Research.Cost})";
-        if (owner.Game.RuleIdentity.CustomMode)
+        if (owner.RuleIdentity.CustomMode)
         {
-            status.Text += "\nCustom rules: " + owner.Game.RuleIdentity.BundleId;
+            status.Text += "\nCustom rules: " + owner.RuleIdentity.BundleId;
         }
 
         selection.Text = $"Selected tile: {presentation.Cursor.X}, {presentation.Cursor.Y}" +
             (unit is { } selected && play?.Units.FirstOrDefault(value => value.Unit.Slot == selected.Slot && value.Unit.Token == selected.Token) is { } info
                 ? $"\n{info.Name}: {info.HitPoints}/{info.MaximumHitPoints} hit points, {info.MovesLeft} movement remaining" : "");
         actions.IsEnabled = play?.CanAct == true;
-        terrainWork = unit is { } workTarget ? Observe(() => owner.Game.Player.ObserveTerrainWorkChoices(workTarget)) : null;
+        terrainWork = unit is { } workTarget ? Observe(() => owner.Player?.ObserveTerrainWorkChoices(workTarget)) : null;
         foreach (var job in LocalPlayCommands.WorkJobs)
         {
             var option = terrainWork?.Options.FirstOrDefault(value => value.Id == job.Id);
@@ -387,17 +460,17 @@ internal sealed class SinglePlayerView : UserControl
         }
         save.IsEnabled = owner.CanSave;
         if (controls.TryGetValue("new-game", out var newGame))
-        { newGame.IsEnabled = owner.Game.Ready && (!owner.Game.Busy || owner.CanSave); }
+        { newGame.IsEnabled = owner.Ready && (!owner.Busy || owner.CanSave); }
         if (controls.TryGetValue("cancel-load", out var cancelLoad))
-        { cancelLoad.IsVisible = !owner.Game.Ready; }
+        { cancelLoad.IsVisible = !owner.Ready; }
         message.Text = feedback.Length != 0 ? feedback : view.Command is { Status: CommandStatus.Failed or CommandStatus.Rejected } error
             ? error.Result.FirstOrDefault(value => value.Name == "message")?.Value is CommandValue.Text explanation ? explanation.Value : error.Code
-            : play?.Stopped == true ? "The game has stopped." : owner.Game.Busy ? "Resolving command…" : "";
+            : play?.Stopped == true ? "The game has stopped." : owner.Busy ? "Resolving command…" : "";
         notices.Text = string.Join('\n', view.Notices?.Items.Select(notice => notice.Text) ?? []);
-        var report = presentation.SelectedCity is { } own ? Observe(() => owner.Game.Player.ObserveCity(own))?.City : null;
+        var report = presentation.SelectedCity is { } own ? Observe(() => owner.Player?.ObserveCity(own))?.City : null;
         cityReport.Show(cityDirty ? null : report);
         productionChoices = presentation.SelectedCity is { } productionTarget
-            ? Observe(() => owner.Game.Player.ObserveProductionChoices(productionTarget)) : null;
+            ? Observe(() => owner.Player?.ObserveProductionChoices(productionTarget)) : null;
         if (observationError is not null)
         { message.Text = observationError; }
         cityManagement.Show(report, cityOpen, play?.CanAct == true && !cityDirty, message.Text ?? "", productionChoices);
@@ -413,7 +486,7 @@ internal sealed class SinglePlayerView : UserControl
             ((Button)controls["script.pause"]).Content = task.Paused ? "Resume script" : "Pause script";
             controls["script.cancel"].IsEnabled = task.CanCancel;
         }
-        if (automation is null && owner.Game.DeclaredScenarioScripts.Count > 0)
+        if (automation is null && owner.ScenarioScriptCount > 0)
         {
             automationStatus.Text = "Scenario scripts disabled · recovery game";
             controls["script.start"].IsEnabled = false;
@@ -427,28 +500,28 @@ internal sealed class SinglePlayerView : UserControl
     public string Snapshot() => JsonSerializer.Serialize(new
     {
         kind = "generated-single-player",
-        ready = owner.Game.Ready,
+        ready = owner.Ready,
         terrainWork,
         productionChoices,
         rules = new
         {
-            custom = owner.Game.RuleIdentity.CustomMode,
-            id = owner.Game.RuleIdentity.BundleId,
-            revision = owner.Game.RuleIdentity.Revision,
-            gameplay = owner.Game.RuleIdentity.GameplaySha256,
-            behavior = owner.Game.RuleIdentity.BehaviorSha256
+            custom = owner.RuleIdentity.CustomMode,
+            id = owner.RuleIdentity.BundleId,
+            revision = owner.RuleIdentity.Revision,
+            gameplay = owner.RuleIdentity.GameplaySha256,
+            behavior = owner.RuleIdentity.BehaviorSha256
         },
         automation = automation?.State,
-        scenarioScripts = new { declared = owner.Game.DeclaredScenarioScripts.Count, enabled = owner.Game.ScenarioScriptsEnabled },
+        scenarioScripts = new { declared = owner.ScenarioScriptCount, enabled = owner.ScenarioScriptsEnabled },
         play = panel.View.SinglePlayer,
         cities = panel.View.Cities,
         selectedUnit = unit,
         selectedCity = presentation.SelectedCity,
-        cursor = presentation.Cursor,
+        cursor = boundPlayer is null ? (MapPoint?)null : presentation.Cursor,
         command = panel.View.Command,
         prompt = dialog.Model?.Spec.Prompt,
         message = message.Text,
-        city = presentation.SelectedCity is { } city ? owner.Game.Player.ObserveCity(city) : null,
+        city = presentation.SelectedCity is { } city ? owner.Player?.ObserveCity(city) : null,
         mapDrawn = map.LastDraw is not null,
         cityOpen = cityManagement.IsVisible,
         cityControls = cityManagement.Controls.ToDictionary(item => item.Key, item => Box(item.Value)),

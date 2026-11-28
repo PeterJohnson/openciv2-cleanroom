@@ -21,7 +21,7 @@ public sealed record SetupPrompt(string Id, string Title, string Description, Se
     string CancelLabel = "Back", SetupOption[]? Actions = null, string AcceptLabel = "Continue",
     PowerHistoryReport? PowerHistory = null, CityManagementReport? CityReport = null);
 public sealed record SetupReply(int Choice, Dictionary<string, string> Fields, Dictionary<string, bool> Checks);
-public delegate Task<SinglePlayerDesktopGame?> NewGameFactory(NewGameRequest request,
+public delegate Task<IDesktopGame?> NewGameFactory(NewGameRequest request,
     SinglePlayerDesktopPresentation presentation, Func<SetupPrompt, Task<SetupReply>> ask, CancellationToken cancellation);
 
 /// <summary>Desktop setup presentation. The host owns the serialized candidate game;
@@ -37,7 +37,7 @@ internal sealed class NewGameView : UserControl
     private readonly StackPanel body = new() { Spacing = 12 };
     private readonly Dictionary<string, Control> controls = [];
     private readonly NewGameFactory factory;
-    private readonly Action<SinglePlayerDesktopGame, SinglePlayerDesktopPresentation> install;
+    private readonly Action<IDesktopGame, SinglePlayerDesktopPresentation> install;
     private readonly Action? back;
     private CancellationTokenSource? cancellation;
     private TaskCompletionSource<SetupReply>? answer;
@@ -46,7 +46,7 @@ internal sealed class NewGameView : UserControl
     private bool closed, loading;
 
     public NewGameView(NewGameFactory factory,
-        Action<SinglePlayerDesktopGame, SinglePlayerDesktopPresentation> install, Action? back = null)
+        Action<IDesktopGame, SinglePlayerDesktopPresentation> install, Action? back = null)
     {
         this.factory = factory;
         this.install = install;
@@ -202,7 +202,7 @@ internal sealed class NewGameView : UserControl
         using var attempt = new CancellationTokenSource();
         cancellation = attempt;
         var presentation = new SinglePlayerDesktopPresentation();
-        SinglePlayerDesktopGame? candidate = null;
+        IDesktopGame? candidate = null;
         bool installed = false;
         try
         {

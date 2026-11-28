@@ -13,7 +13,7 @@ namespace OpenCiv2.App;
 internal sealed class CityManagementView : Border
 {
     private readonly TextBlock title = new() { FontSize = 24, FontWeight = FontWeight.Bold };
-    private readonly TextBox name = new() { MinWidth = 240 };
+    private readonly TextBox name = new() { MinWidth = 240, IsUndoEnabled = false };
     private readonly WrapPanel rename = new();
     private readonly Grid body = new() { RowDefinitions = new("Auto,*"), RowSpacing = 10 };
     private readonly TabControl tabs = new();
@@ -21,6 +21,7 @@ internal sealed class CityManagementView : Border
     private readonly Action<string, CityTarget, NamedValue[]> submit;
     private CityManagementReport? shown;
     private CityProductionChoices? shownChoices;
+    private ulong generation;
     public Dictionary<string, Control> Controls { get; } = [];
 
     public CityManagementView(Action<string, CityTarget, NamedValue[]> submit, Action close)
@@ -57,6 +58,7 @@ internal sealed class CityManagementView : Border
         if (!IsVisible || ReferenceEquals(report, shown) && Equals(productionChoices, shownChoices))
         { return; }
         bool changedCity = shown?.City != report!.City;
+        ++generation;
         if (changedCity || name.Text == shown?.Name)
         { name.Text = report.Name; }
         shown = report;
@@ -161,12 +163,25 @@ internal sealed class CityManagementView : Border
     }
 
     public void Close() { IsVisible = false; shown = null; }
+    public void Conceal()
+    {
+        ++generation;
+        Close();
+        shownChoices = null;
+        title.Text = message.Text = name.Text = "";
+        tabs.Items.Clear();
+        rename.Children.Clear();
+        body.Children.Clear();
+        foreach (var key in Controls.Keys.Where(key => key != "close").ToArray())
+        { Controls.Remove(key); }
+    }
     private Button Make(string id, string label, Action action)
     {
         var button = new Button { Content = label, Margin = new(2) };
         AutomationProperties.SetAutomationId(button, "city-management." + id);
         Controls.Add(id, button);
-        button.Click += (_, _) => action();
+        ulong rendered = generation;
+        button.Click += (_, _) => { if (id == "close" || rendered == generation) { action(); } };
         return button;
     }
     private static TextBlock Text(string value) => new() { Text = value, TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center };

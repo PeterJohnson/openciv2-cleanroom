@@ -16,7 +16,7 @@ public sealed partial class SeamApp
     private static bool showNewGame, allowReplacement = true;
     private static NewGameRequest? initialRequest;
     private NewGameView? setupView;
-    private SinglePlayerDesktopGame? pendingSinglePlayer;
+    private IDesktopGame? pendingSinglePlayer;
     public static void ConfigureNewGames(NewGameFactory? factory, bool initially, bool replacements = true, NewGameRequest? initial = null)
     { newGameFactory = factory; showNewGame = initially; allowReplacement = replacements; initialRequest = initial; }
 
@@ -27,7 +27,7 @@ public sealed partial class SeamApp
         SinglePlayerView? pendingView = null;
         var window = new Window { Title = "OpenCiv2", Width = 1200, Height = 850, MinWidth = 800, MinHeight = 600 };
         desktop.MainWindow = window;
-        void Finish(SinglePlayerDesktopGame candidate, SinglePlayerView next)
+        void Finish(IDesktopGame candidate, SinglePlayerView next)
         {
             var nextAutomation = next.AttachAutomation(singlePlayerAutomation);
             automation?.Dispose();
@@ -41,7 +41,7 @@ public sealed partial class SeamApp
             setupView?.Close();
             setupView = null;
             window.Content = next;
-            window.Title = "OpenCiv2 · Single player";
+            window.Title = "OpenCiv2 · " + candidate.ModeName;
         }
         void Discard(string reason)
         {
@@ -54,11 +54,11 @@ public sealed partial class SeamApp
             window.Content = setupView;
             window.Title = "OpenCiv2 · New / load game";
         }
-        void Install(SinglePlayerDesktopGame candidate, SinglePlayerDesktopPresentation presentation)
+        void Install(IDesktopGame candidate, SinglePlayerDesktopPresentation presentation)
         {
             var next = new SinglePlayerView(candidate, presentation, renderer, pinnedFonts,
                 newGameFactory is null || !allowReplacement ? null : ShowSetup, () => Discard("Loading cancelled."));
-            if (candidate.Game.Ready)
+            if (candidate.Ready)
             { Finish(candidate, next); }
             else
             {
@@ -73,7 +73,7 @@ public sealed partial class SeamApp
             if (newGameFactory is null)
             { return; }
             setupView = new(newGameFactory, Install, gameView is null ? null : () =>
-            { setupView?.Close(); setupView = null; window.Content = gameView; window.Title = "OpenCiv2 · Single player"; });
+            { setupView?.Close(); setupView = null; window.Content = gameView; window.Title = "OpenCiv2 · " + singlePlayer!.ModeName; });
             window.Content = setupView;
             window.Title = "OpenCiv2 · New / load game";
             if (initialRequest is { } request)
@@ -112,9 +112,9 @@ public sealed partial class SeamApp
                 try
                 {
                     loading.Tick(resume: false);
-                    if (candidate.Game.Ready)
+                    if (candidate.Ready)
                     { Finish(candidate, loading); }
-                    else if (candidate.Game.Stopped)
+                    else if (candidate.Stopped)
                     { Discard("Could not complete loading: " + loading.Failure); }
                     if (pendingView is not null || gameView == loading)
                     { Observe?.Invoke(loading.Snapshot()); }

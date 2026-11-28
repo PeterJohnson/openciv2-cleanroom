@@ -2557,3 +2557,21 @@ seat requires another access gate. These owner APIs are trusted host services,
 not script commands. The desktop must render private access/decision presentation
 and clear its map, dialog, console and automation caches; the headless owner alone
 does not implement those graphical surfaces, task resumption or native checkpoints.
+
+
+`App/IDesktopGame` supplies common trusted execution, lifetime and save ports to
+the existing desktop shell and controls. `SinglePlayerDesktopGame` retains its
+typed owner, replay/continuation attachment and execution-boundary events behind
+that interface. This permits a later hotseat wrapper without duplicating gameplay
+controls or exposing the mutable runtime to presentation models.
+
+`SinglePlayerView.Conceal` requires the outgoing capability to be revoked and
+any task adapter to be detached. It clears panel observations, report/production
+models, pending view actions, selections, console drafts/completions, task status,
+dialog fields and map scenes/draw receipts. Private text editors disable undo;
+old city controls carry their rendered generation, and dialog callbacks retain
+interaction identity. `BindPlayer` requires concealment before a new owner-issued
+capability can populate the view. The host must capture N04's required outgoing
+cursor before clearing presentation inputs. `DetachAutomation` transfers the
+adapter to its owner without ticking or disposing it; seat task suspension,
+authentication, timer scheduling and restoration remain separate integration work.

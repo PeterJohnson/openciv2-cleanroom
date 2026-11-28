@@ -21,6 +21,18 @@ public sealed class SinglePlayerDesktopPresentation
     public bool CityDirty { get; set; }
     public bool Restored { get; private set; }
 
+    /// <summary>Discard private view inputs at a seat boundary. The host must retain
+    /// any cursor required by N04 before calling this; session-wide movie policy remains.</summary>
+    public void ClearPrivateView()
+    {
+        Cursor = default;
+        SelectedCity = PendingCity = null;
+        ParadropUnit = null;
+        PendingShip = null;
+        SelectedUnit = null;
+        CityOpen = CityDirty = Restored = false;
+    }
+
     public SinglePlayerDesktopState Capture() => new(Cursor, SelectedCity, PendingCity, ParadropUnit,
         PendingShip, SuppressWonders, SelectedUnit, CityOpen, CityDirty);
     public void Restore(SinglePlayerDesktopState state)

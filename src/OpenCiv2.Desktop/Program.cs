@@ -258,7 +258,7 @@ public static class DesktopHost
                     : (game, panel) => game.ScenarioScriptsEnabled
                         ? scenarioAutomation?.Invoke(game, panel) ?? throw new InvalidOperationException("Scenario interpreter unavailable")
                         : singlePlayerAutomation?.Invoke(game, panel));
-                SeamApp.ConfigureNewGames((request, presentation, ask, cancellation) => Task.Run(() =>
+                SeamApp.ConfigureNewGames((request, presentation, ask, cancellation) => Task.Run<IDesktopGame?>(() =>
                 {
                     if (singlePlayerReplay is not null)
                     { return singlePlayerReplay.StartSetup(request, saveDirectory, presentation, ask, cancellation, scenarioAutomation is not null, scenarioPersistence); }

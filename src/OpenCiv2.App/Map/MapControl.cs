@@ -221,6 +221,17 @@ internal sealed class MapControl : Control
         ObservationChanged?.Invoke(this, EventArgs.Empty);
     }
 
+    internal void Conceal()
+    {
+        Show(null);
+        ReleasePointer();
+        Select(null);
+        ChangeCamera(MapCamera.Initial);
+        Volatile.Write(ref receipt, null);
+        Volatile.Write(ref changedReceipt, null);
+        Volatile.Write(ref firstReceipt, null);
+    }
+
     public void Select(MapPick? value, bool notify = false)
     {
         if (selected == value)

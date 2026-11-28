@@ -2560,3 +2560,24 @@ movement/RNG. The shared Lua `scenario-unit-order` case verifies hidden unit
 observations and retained effects after producer failure on native and WASM.
 These cases exercise order assignment; ordinary turn movement remains covered by
 its existing U04/AI callers and is not redefined by the command.
+
+
+### Native desktop seat-binding controls
+
+After the Desktop.Automation build, run the actual Avalonia control probe on an
+isolated display with the pinned graphics and fonts:
+
+```sh
+python3 tools/dotnet/run_xwayland_virtual.py \
+  --compositor-log build/test-results/desktop-bindings-compositor.log \
+  dotnet tests/OpenCiv2.MapProbe/bin/Release/net11.0/OpenCiv2.MapProbe.dll \
+  build/desktop/content/assets build/desktop/content/fonts \
+  build/test-results/desktop-bindings --desktop-binding-checks
+```
+
+The probe renders outgoing maps, changes runtime seats twice, checks cached
+private fields and obsolete callbacks, and writes a result, rendered PNGs and
+embedded compiled-source identity. Its host is authored: it does not qualify
+N04 setup, passwords, timers, restored Lua tasks or native hotseat save/replay.
+Run the ordinary native setup driver as a regression for the shared desktop owner
+interface. Browser product execution remains deferred.

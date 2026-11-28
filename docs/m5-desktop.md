@@ -1634,3 +1634,40 @@ native tests pass, with two existing native skips. The foundation receipt verifi
 1,183 compiled inputs; coverage accounts for all groups across 283 families.
 No Lua interpreter or task-runtime implementation changed. Browser delivery
 remains deferred.
+
+
+## Desktop owner and concealment boundary
+
+The desktop shell, setup installer and gameplay view now use `IDesktopGame`.
+The single-player wrapper retains its typed owner and existing save/replay hooks;
+this is the shared host boundary needed for the hotseat owner. Player controls
+still read scoped clients. A view rejects incoming rebinding until the previous
+capability is revoked, its task adapter is detached, and its private state is
+cleared.
+
+Concealment now releases map scenes and retained draw receipts, dialog text and
+reply inputs and accessibility labels, city tabs and rename drafts, work tooltips, production/report models, console
+inputs and command suggestions, selections, task status and pending view actions.
+Undo cannot restore cleared private drafts. Detached city buttons cannot submit
+a command through a later view generation; dialog buttons retain their original
+interaction identity. Task detachment returns the adapter to the host and stops
+view-driven execution, without silently discarding task state.
+
+`MapProbe --desktop-binding-checks` uses real Avalonia controls on an isolated
+native display. An authored host renders two outgoing maps and crosses two actual
+runtime lease handoffs. It checks private city/text/draft removal, cleared render
+receipts, new observer observations and stale city/dialog callbacks. These checks
+are a desktop concealment prerequisite, not the complete N04 product. Graphical
+hotseat setup/authentication, N03 timer execution, per-seat task suspension/resume
+and native persistence/replay remain open. The probe reuses the repository's
+already pinned Avalonia desktop backend; production dependencies are unchanged.
+
+Validation receipts use `m5-desktop-binding-` and `m5-desktop-bindings/` under
+`build/test-results/`.
+Root and Desktop.Automation Release builds pass without warnings or errors, and
+both solutions pass formatting verification. The native control probe passes both
+seat changes, including blank concealed renders; its identity verifies 13 compiled
+assemblies and 923 source inputs. The actual desktop setup driver passes all eight
+checks, including cancellation, replacement and saving. All 2,352 native tests
+pass with two existing skips; coverage accounts for all 2,310 shared groups across
+284 families. Browser execution remains deferred.
