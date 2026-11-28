@@ -93,6 +93,7 @@ public static partial class FoundationSuite
         Throws<InvalidOperationException>(() => restored.AnswerAccess(access, true, "Secret"));
         Equal(true, restored.AnswerAccess(restored.PendingAccess!, true, "Secret"));
         Equal(1, target.Resumes); Equal(game.Player.Identity, restored.Player!.Identity);
+        Equal(game.Player.SubmissionCursor, restored.Player.SubmissionCursor);
         Equal(before, restored.Player.ObserveSinglePlayer()); Equal(report, restored.Player.ObserveAdvisor(AdvisorKind.Military));
         Equal(notices, restored.Player.ObserveNotices()); Equal(updates, restored.Player.Updates());
         Equal(null, restored.Player.Result(found.Correlation.Command));

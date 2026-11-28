@@ -1,6 +1,6 @@
-# Native hotseat engine owner: OC2HOT01
+# Native hotseat engine owner: OC2HOT01/02
 
-Version 1 persists the settled human-input `NativeHotseatOwnerState`. It retains
+This format persists the settled human-input `NativeHotseatOwnerState`. It retains
 the complete local roster independently of N04's temporary single-actor human
 mask. This is the engine component of a desktop save, not the enclosing file
 transaction, resource archive, timer deadline or task checkpoint. Suspended
@@ -9,7 +9,7 @@ require additional profiles. No Lua VM stack or executable delegate is stored.
 
 ## Envelope
 
-All integers are little endian. Eight ASCII bytes `OC2HOT01` precede five blocks,
+All integers are little endian. Eight ASCII bytes `OC2HOT01` or `OC2HOT02` precede five blocks,
 each an i32 byte count followed by exactly that many bytes. A final SHA-256 covers
 all preceding bytes. Unknown versions, trailing bytes, negative or excessive
 lengths and checksum failures are invalid.
@@ -87,3 +87,27 @@ an inactive saved frontend grant. The saved player must accept the private acces
 prompt and supply any stored password before receiving a capability or view.
 External view/timer restoration precedes that acceptance; a still-active timed
 human phase resumes afterward. Failed candidates leave the running game intact.
+
+## Exact submission cursor: OC2HOT02
+
+New captures use version 2. Its metadata appends one required little-endian u64
+`FrontendSubmissionCursor` after the view. All earlier fields and block limits
+are unchanged. The cursor is less than the next command counter and is at least
+every retained command ID owned by that frontend controller. If it identifies a
+retained command, that command must belong to the frontend. Controller identity,
+participant, civilization and player access must agree. Host commands and other
+players' commands cannot supply the cursor. Zero is valid for an unused binding.
+
+Capture preserves the actual lease cursor, including rejected submissions and
+accepted commands whose results have been retired. Restore installs it in the
+inactive saved lease; authentication activates that same lease without resetting
+the cursor or allocating a replacement controller. New submissions still use the
+saved global command counter.
+
+Version 1 remains readable and byte-stable on decode/re-encode. It contains no
+cursor, so restoration uses the greatest retained command ID for the saved
+frontend controller, or zero when none survives. Rejected and retired submissions
+cannot be recovered from old files. Capturing a restored version 1 game upgrades
+to version 2 and preserves its then-current cursor. This compatibility rule does
+not make legacy files suitable as exact task checkpoints. Full hotseat task
+persistence remains a separate owner profile.

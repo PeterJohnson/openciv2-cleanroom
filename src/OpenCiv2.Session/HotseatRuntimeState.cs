@@ -13,7 +13,12 @@ internal sealed record HotseatRuntimeState(ClientIdentity Frontend, CheckpointCo
     OwnedList<KeyValuePair<CommandId, int>> DeliveredEffects,
     OwnedList<KeyValuePair<CivilizationSlot, PlayerNoticeState>> Notices,
     OwnedList<KeyValuePair<CityTarget, PreparedCityReport>> CityReports,
-    OwnedList<KeyValuePair<(CivilizationSlot, AdvisorKind), PreparedAdvisorReport>> AdvisorReports);
+    OwnedList<KeyValuePair<(CivilizationSlot, AdvisorKind), PreparedAdvisorReport>> AdvisorReports)
+{
+    // Version 1 omitted this value. Null preserves that legacy wire profile;
+    // newly captured owners retain the exact cursor, including zero.
+    internal ulong? FrontendSubmissionCursor { get; init; }
+}
 
 public sealed partial class SessionRuntime
 {
@@ -56,7 +61,8 @@ public sealed partial class SessionRuntime
                 .Select(c => new TerminalHotseatCommand(c.HotseatNoticeRecipient!.Id, c.Request, c.Definition.Descriptor, Snapshot(c)))),
             new(lease.Updates), new(lease.DeliveredEffects),
             new(state.Notices.Select(p => new KeyValuePair<CivilizationSlot, PlayerNoticeState>(p.Key, p.Value.Capture()))),
-            new(state.CityReports), new(state.AdvisorReports));
+            new(state.CityReports), new(state.AdvisorReports))
+        { FrontendSubmissionCursor = lease.SubmissionCursor };
     }
 
     internal static SessionRuntime StageHotseatOwner(NativeWorldState world, HotseatRuntimeState saved)
@@ -118,7 +124,13 @@ public sealed partial class SessionRuntime
         state.NextInteraction = saved.Counters.Interaction;
         state.Revision = saved.Counters.Revision;
         // Withhold both the capability and its active grant until host authentication.
-        var lease = new Lease(frontend) { Active = false };
+        var lease = new Lease(frontend)
+        {
+            Active = false,
+            SubmissionCursor = saved.FrontendSubmissionCursor ?? saved.PlayerCommands
+                .Where(c => c.Actor.Controller == frontend.Controller)
+                .Select(c => c.Update.Correlation.Command.Value).DefaultIfEmpty().Max()
+        };
         foreach (var update in saved.Updates)
         { lease.Updates.Enqueue(update); }
         foreach (var cursor in saved.DeliveredEffects)

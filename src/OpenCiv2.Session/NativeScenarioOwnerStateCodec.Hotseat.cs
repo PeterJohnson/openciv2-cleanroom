@@ -91,12 +91,14 @@ public static partial class NativeScenarioOwnerStateCodec
         { Write(output, command); }
         Write(output, saved.Call);
         Write(output, saved.View);
+        if (owner.FrontendSubmissionCursor is { } cursor)
+        { output.U64(cursor); }
         Budget(output);
         return output.ToArray();
     }
 
     internal static NativeHotseatOwnerState DecodeHotseatMetadata(ReadOnlySpan<byte> bytes,
-        OwnedList<byte> world, OwnedList<byte> gameplay, OwnedList<byte> presentation, GameplayArchive archive)
+        OwnedList<byte> world, OwnedList<byte> gameplay, OwnedList<byte> presentation, GameplayArchive archive, bool exactCursor)
     {
         var input = new ByteReader(bytes);
         var common = Required(ReadSinglePlayerOwnerState(ref input));
@@ -136,6 +138,8 @@ public static partial class NativeScenarioOwnerStateCodec
         { retired[i] = ReadCommandId(ref input); }
         string call = Required(ReadString(ref input));
         var view = ReadHumanMovementView(ref input);
+        if (exactCursor)
+        { owner = owner with { FrontendSubmissionCursor = input.U64() }; }
         Require(input.Remaining.IsEmpty, "trailing hotseat metadata bytes");
         return new(world, gameplay, presentation, archive, owner, new(handled, advance, admitted, round), files,
             initial, live, preferences, new(notices), new(retired), call, view);

@@ -46,6 +46,9 @@ public static partial class NativeScenarioOwnerStateCodec
                 && seats.TryGetValue(command.Actor.Participant, out var seat) && seat.Civilization == command.Actor.Civilization
                 && command.Actor.Controller is { Value: > 0 } controller && controller.Value < counters.Controller
                 && command.Actor.Source is null && Enum.IsDefined(command.Actor.Access), "invalid hotseat player command");
+            Require(command.Actor.Controller != front.Controller
+                || command.Actor.Participant == front.Participant && command.Actor.Civilization == front.Observer
+                    && command.Actor.Access == front.Access, "hotseat frontend command scope mismatch");
             Terminal(command.Update);
             playerCommands.Add(command.Update.Correlation.Command, command);
         }
@@ -56,6 +59,14 @@ public static partial class NativeScenarioOwnerStateCodec
                 && command.Request.Arguments.Count == 0 && seats.ContainsKey(command.NoticeRecipient), "invalid hotseat host command");
             Terminal(command.Update);
             hosts.Add(command.Update.Correlation.Command);
+        }
+        if (owner.FrontendSubmissionCursor is { } submission)
+        {
+            Require(submission < counters.Command
+                && owner.PlayerCommands.All(c => c.Actor.Controller != front.Controller
+                    || c.Update.Correlation.Command.Value <= submission)
+                && (!commands.ContainsKey(new(submission)) || playerCommands.TryGetValue(new(submission), out var command)
+                    && command.Actor.Controller == front.Controller), "invalid hotseat frontend submission cursor");
         }
         Unique(saved.RetiredRounds);
         Require(saved.RetiredRounds.All(hosts.Contains) && saved.Notices.All(Enum.IsDefined), "invalid hotseat owner bookkeeping");

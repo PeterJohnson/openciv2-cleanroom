@@ -87,7 +87,80 @@ public static partial class FoundationSuite
         Throws<InvalidDataException>(() => NativeHotseatOwnerStateCodec.Decode(bytes));
     }
 
-    // OC2HOT01 malformed inputs are rejected before acquiring player authority.
+    // Native cursor identity is independent of retained command records. Rejected
+    // admissions and retired results must not reset it after authentication.
+    private static void NativeHotseatCodecCursor()
+    {
+        for (int mode = 0; mode < 4; ++mode)
+        {
+            using var source = new HotseatOwnerFixture(); var game = source.Start()!;
+            PumpHotseatOwner(game, () => game.CanSave);
+            CommandId? retained = null;
+            if (mode != 0)
+            {
+                var result = game.Player!.Submit(new(LocalGameplaySession.PrepareAdvisor,
+                    new([new("kind", new CommandValue.Integer((int)AdvisorKind.Military))])));
+                PumpHotseatOwner(game, () => game.Player!.Result(result.Correlation.Command)!.Status.Terminal());
+                Equal(CommandStatus.Completed, game.Player!.Result(result.Correlation.Command)!.Status);
+                retained = result.Correlation.Command;
+                game.Player.Updates();
+                if (mode == 2)
+                { Equal(true, game.RetireCommand(retained.Value)); retained = null; }
+                if (mode == 3)
+                { Equal(CommandStatus.Rejected, game.Player.Submit(new("not-a-command", new([]))).Status); }
+            }
+            var original = game.Player!; ulong cursor = original.SubmissionCursor;
+            byte[] bytes = NativeHotseatOwnerStateCodec.Encode(game.CaptureNativeOwner());
+            Equal(true, bytes.AsSpan().StartsWith("OC2HOT02"u8));
+            Equal(cursor, BinaryPrimitives.ReadUInt64LittleEndian(bytes.AsSpan(bytes.Length - 40)));
+            using (var target = new HotseatNativeRestoreFixture())
+            {
+                var restored = target.Restore(RoundTripHotseatOwner(game.CaptureNativeOwner()));
+                Equal(null, restored.Player); Equal(false, restored.AnswerAccess(restored.PendingAccess!, false));
+                Equal(true, restored.AnswerAccess(restored.PendingAccess!, true));
+                Equal(original.Identity, restored.Player!.Identity); Equal(cursor, restored.Player.SubmissionCursor);
+                Sequence(bytes, NativeHotseatOwnerStateCodec.Encode(restored.CaptureNativeOwner()));
+                foreach (var owner in new[] { game, restored })
+                {
+                    var next = owner.Player!.Submit(new("not-a-command", new([])));
+                    Equal(CommandStatus.Rejected, next.Status);
+                    Equal(true, owner.Player.SubmissionCursor > cursor);
+                }
+                Equal(original.SubmissionCursor, restored.Player.SubmissionCursor);
+                SameHotseatOwners(source.Runtime, target.Runtime);
+            }
+            RejectCursor(ulong.MaxValue);
+            if (retained is { } command)
+            { RejectCursor(command.Value - 1); }
+
+            // A version 1 image has no cursor suffix. It remains byte-stable when
+            // decoded/re-encoded; restoration recovers only retained own commands.
+            byte[] legacy = bytes[..^40].Concat(new byte[32]).ToArray(); legacy[7] = (byte)'1';
+            int metadata = 8;
+            for (int i = 0; i < 4; ++i)
+            { metadata += 4 + BinaryPrimitives.ReadInt32LittleEndian(legacy.AsSpan(metadata)); }
+            BinaryPrimitives.WriteInt32LittleEndian(legacy.AsSpan(metadata),
+                BinaryPrimitives.ReadInt32LittleEndian(legacy.AsSpan(metadata)) - 8);
+            RehashHotseat(legacy);
+            var old = NativeHotseatOwnerStateCodec.Decode(legacy);
+            Sequence(legacy, NativeHotseatOwnerStateCodec.Encode(old));
+            using var legacyTarget = new HotseatNativeRestoreFixture(); var legacyGame = legacyTarget.Restore(old);
+            Equal(true, legacyGame.AnswerAccess(legacyGame.PendingAccess!, true));
+            Equal(retained?.Value ?? 0, legacyGame.Player!.SubmissionCursor);
+            Equal(true, NativeHotseatOwnerStateCodec.Encode(legacyGame.CaptureNativeOwner()).AsSpan().StartsWith("OC2HOT02"u8));
+            void RejectCursor(ulong invalid)
+            {
+                byte[] changed = (byte[])bytes.Clone();
+                BinaryPrimitives.WriteUInt64LittleEndian(changed.AsSpan(changed.Length - 40), invalid);
+                RehashHotseat(changed);
+                Throws<InvalidDataException>(() => NativeHotseatOwnerStateCodec.Decode(changed));
+            }
+        }
+        static void RehashHotseat(byte[] value)
+            => SHA256.HashData(value.AsSpan(0, value.Length - 32)).CopyTo(value, value.Length - 32);
+    }
+
+    // OC2HOT malformed inputs are rejected before acquiring player authority.
     private static void NativeHotseatCodecAdmission()
     {
         using var source = new HotseatOwnerFixture(); var game = source.Start()!;
@@ -99,7 +172,7 @@ public static partial class FoundationSuite
         Equal(bytes.Length - 32, offset);
         int metadata = blocks[4] + 4;
         Equal((byte)1, bytes[metadata]); Equal((byte)1, bytes[metadata + 1]);
-        Reject(b => b[7] = (byte)'2'); // Unknown version.
+        Reject(b => b[7] = (byte)'9'); // Unknown version.
         Reject(b => BinaryPrimitives.WriteInt32LittleEndian(b.AsSpan(blocks[0]), int.MaxValue));
         Reject(b => b[blocks[0] + 20] ^= 1); // Nested world checksum.
         Reject(b => b[blocks[1] + 5] = 0); // RNG component.

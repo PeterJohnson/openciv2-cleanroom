@@ -1,7 +1,7 @@
 # Desktop hotseat save: OC2DHT01
 
 This profile persists a settled, authenticated hotseat input phase. It combines
-the [OC2HOT01 engine](native-hotseat-owner-format.md),
+the [OC2HOT01/02 engine](native-hotseat-owner-format.md),
 [OC2GRC01 gameplay resources](classic-gameplay-resource-format.md), private
 desktop inputs and paused N03 countdown. It contains no Lua VM, suspended
 mechanic, pending handoff or scenario/player task. Ordinary custom rules are
@@ -20,7 +20,7 @@ All integers are little endian. A flag is a single byte, exactly 0 or 1. An
 optional value has a presence flag followed by its payload when present.
 
 1. Eight ASCII bytes `OC2DHT01`.
-2. i32 engine byte count, followed by OC2HOT01 bytes.
+2. i32 engine byte count, followed by OC2HOT01/02 bytes.
 3. i32 resource byte count, followed by OC2GRC01 bytes.
 4. Flag: prepare scenario text using the saved process's classic substitution
    state. Generated ordinary games retain their identity text preparation.

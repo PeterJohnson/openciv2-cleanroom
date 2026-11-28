@@ -2909,3 +2909,11 @@ current-cursor staleness and changed-owner/deleted targets. Run
 the same graphical per-seat controls and save guard as the coroutine profile.
 The step profile must leave no outgoing interpreter process alive after handoff;
 loading a game-only hotseat save still starts each selected script in Ready.
+
+
+`N04.native-codec-cursor` checks exact hotseat frontend cursors for unused bindings,
+retained commands, retired results and rejected admissions. It authenticates the
+restored lease, resaves identically, checks subsequent command allocation and
+rejects forged cursor bounds. Authored version 1 byte images still round trip and
+upgrade to version 2 on live recapture; missing legacy submission history cannot
+be reconstructed. Existing native-owner resume tests also compare live cursors.

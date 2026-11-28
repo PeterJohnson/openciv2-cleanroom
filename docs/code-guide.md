@@ -2829,3 +2829,10 @@ adds inherited submission cursors while retaining canonical version 1 images for
 non-rebound tasks. `DesktopHotseatScripts` selects either the coroutine or step
 runtime behind its existing per-seat concealment, pause, departure and replacement
 logic. Suspended step metadata still needs the complete hotseat native owner join.
+
+
+`HotseatRuntimeState` retains a nullable frontend submission cursor to distinguish
+legacy `OC2HOT01` metadata from exact new `OC2HOT02` captures. The codec appends and
+validates the version 2 u64; restoration installs it before private authentication.
+Legacy decoding preserves its original bytes and recovers only retained command
+IDs when creating a lease. Rejected/retired submission history needs version 2.

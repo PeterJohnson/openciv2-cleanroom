@@ -1826,6 +1826,7 @@ public static partial class FoundationSuite
         ("N04.native-codec-reports", NativeHotseatCodecReports),
         ("N04.native-codec-admission", NativeHotseatCodecAdmission),
         ("N04.native-codec-private-queue", NativeHotseatCodecPrivateQueue),
+        ("N04.native-codec-cursor", NativeHotseatCodecCursor),
         ("N03.turn-timer-native-resume", TurnTimerNativeResume),
         ("N03.turn-timer-native-admission", TurnTimerNativeAdmission),
         ("N04.departure-next-seat", HotseatDepartureNextSeat),

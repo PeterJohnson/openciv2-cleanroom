@@ -2556,3 +2556,29 @@ clicking, and its rerun passes. Screenshot captures wait for the compositor's
 final paint after observation publication. Logs and receipts use the
 `m5-step-handoff-` prefix under `build/test-results/`. This boundary implements
 in-process step handoff; full hotseat task files and the other M5 gates remain open.
+
+## Exact hotseat frontend cursor
+
+Native hotseat captures now retain the frontend's actual submission cursor in
+`OC2HOT02`, including rejected admissions and retired command results. The saved
+lease remains inactive until password authentication, then resumes with that
+cursor and the saved command allocation counter. This closes a state omission
+found while preparing durable hotseat tasks; it does not enable task files.
+
+The version 2 metadata adds a required u64 suffix without changing version 1
+fields. The codec checks command ownership, counter bounds and that the cursor
+covers every retained command of the frontend. Version 1 files remain readable
+and byte-stable on codec round trip; their restoration uses only surviving owned
+command IDs, since rejected/retired cursors were never stored. Recapturing a legacy
+game writes version 2. Regression cases cover zero, retained, retired and rejected
+submissions, private activation, identical new command allocation, malformed
+cursors and legacy migration.
+
+Root and App formatting/verification and Release builds pass with zero warnings/errors; the
+native suite passes 2,408 tests with two existing skips. Ordinary and custom-rule
+desktop hotseat file probes both pass source removal, password authentication,
+malformed-input rejection, replacement failures and native resaving, each binding
+1,365 current compiled inputs. Graph/coverage checks account for 44 projects,
+307 families and all 2,360 foundation groups; identity/coverage checker tests pass.
+Logs and desktop receipts use `m5-hotseat-cursor-` under `build/test-results/`.
+No interpreter or Lua adapter behavior changes in this boundary.
