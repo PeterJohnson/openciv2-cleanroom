@@ -2710,3 +2710,17 @@ End Turn, extra controllers/pins, password-change exclusion, cancelled/failed
 candidates, guarded view/timer callbacks and classic scenario event/opaque-record
 retention. This is in-memory engine-owner evidence, not a durable hotseat file,
 desktop save/load UI, task continuation or original-game interchange result.
+
+`NativeHotseatOwnerCodecCases` adds durable OC2HOT01 round trips through the real
+two-player and loaded-classic-scenario owner cases, retaining exact re-encoding,
+private authentication, queued results, subsequent handoff identities, world/RNG
+state and HOT exports. It covers all advisor alternatives and prepared city
+reports at their actual preparation boundary. Recomputed-checksum mutations test
+invalid nested components, lengths, frontend counters, duplicate/missing seats,
+wrong input actor/scan, unsupported fallback, truncation and trailing data. Decode
+owns its bytes and neither admits a player nor changes the running source game.
+An actual completed rate-edit decision retains its queued private prompt/results;
+the restored historical prompt cannot accept another reply, and forged recipient
+metadata rejects even with a recomputed envelope checksum.
+These are engine-file tests; desktop save transactions, resources/timers, tasks
+and suspended-operation profiles remain separate qualification gates.

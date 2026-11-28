@@ -12,6 +12,9 @@ public sealed partial class SessionRuntime
     private static readonly CommandDescriptor HotseatLoadDescriptor = new(1, "host.hotseat-load",
         "Complete loading before hotseat play.", AccessClass.Player, new([]), HotseatRoundHost.ResultSchema);
 
+    internal static bool IsHotseatDescriptor(CommandDescriptor descriptor)
+        => descriptor == HotseatRoundDescriptor || descriptor == HotseatLoadDescriptor;
+
     internal CommandUpdate SubmitHotseatRound(HotseatRoundHost round, ParticipantId noticeRecipient, bool inputHandled)
         => SubmitHotseatWork(round, noticeRecipient, HotseatRoundDescriptor, () => round.BeginOwnedSegment(inputHandled));
 

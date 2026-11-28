@@ -8815,7 +8815,7 @@
       "status": "partial",
       "contract": "N04 actor/participant/privacy and saved views; F04 retained input; N01 authentication; F06 opaque record retention; X01 exact native restoration",
       "publicSurface": "HotseatGame.CanCaptureNativeOwner/CaptureNativeOwner/RestoreNativeOwner; NativeHotseatOwnerState; inactive restored frontend activation",
-      "review": "Owned world/process/RNG, gameplay archive, full participant identities, terminal player/host commands, queued frontend updates/effect cursors, private notices/reports, classic file scratch and hotseat input state restore without F06/S01/N01 or a new turn. The saved frontend remains inactive until case-sensitive authentication, even if its saved pending-password flag is clear. Authentication preserves observation revision/reports and resumes only a still-active timed phase. Tests compare private observations, queued results, report caches, exact world/RNG/input state, next-seat identities and HOT export, including consumed classic scenario events. Extra controllers/pins, pending work, password changes and failed/cancelled candidates reject; callback reentry is guarded. Durable codec/desktop files, native package/custom-rule autosaves, scenario/player tasks, suspended operations and mode-adapted fallback remain open; browser delivery is deferred.",
+      "review": "Owned world/process/RNG, gameplay archive, full participant identities, terminal player/host commands, queued frontend updates/effect cursors, private notices/reports, classic file scratch and hotseat input state restore without F06/S01/N01 or a new turn. The saved frontend remains inactive until case-sensitive authentication, even if its saved pending-password flag is clear. Authentication preserves observation revision/reports and resumes only a still-active timed phase. Tests compare private observations, queued results, report caches, exact world/RNG/input state, next-seat identities and HOT export, including consumed classic scenario events. Extra controllers/pins, pending work, password changes and failed/cancelled candidates reject; callback reentry is guarded. The separate OC2HOT01 codec now covers engine bytes; desktop files, native package/custom-rule autosaves, scenario/player tasks, suspended operations and mode-adapted fallback remain open; browser delivery is deferred.",
       "sources": [
         "src/OpenCiv2.Session/HotseatGame.cs",
         "src/OpenCiv2.Session/HotseatRuntimeState.cs",
@@ -8829,6 +8829,29 @@
         "N04.native-owner-admission",
         "N04.native-owner-classic-scenario",
         "N04.native-owner-resume"
+      ]
+    },
+    {
+      "id": "native-hotseat-owner-codec",
+      "status": "partial",
+      "contract": "OC2HOT01 durable native owner; N04 roster and private delivery; F04 input retention; F06 opaque data; X01 exact native restoration",
+      "publicSurface": "NativeHotseatOwnerStateCodec.Encode/Decode and explicit version/byte budgets",
+      "review": "Five bounded components retain exact world/process/RNG, selected gameplay source bytes, owner identities and histories, private caches, classic scratch and hotseat input. Decode is inert and copies input; restoration still authenticates the saved frontend. Reuses frozen OC2OWN01 value encodings without changing existing versions. Generated and loaded-scenario integrations compare subsequent handoffs, exact state and HOT bytes; all advisor alternatives and city reports round trip. An actual completed rate-edit decision retains queued private delivery without accepting stale replies; forged recipients reject. Malformed version/length/checksum/component/identity/roster/input metadata rejects before installation. Desktop resource/timer transaction, custom-rule autosaves, tasks, suspended operations and fallback remain open; browser delivery is deferred.",
+      "sources": [
+        "src/OpenCiv2.Session/NativeHotseatOwnerStateCodec.cs",
+        "src/OpenCiv2.Session/NativeScenarioOwnerStateCodec.Hotseat.cs",
+        "src/OpenCiv2.Session/NativeScenarioOwnerStateCodec.HotseatValidation.cs",
+        "src/OpenCiv2.Session/NativeScenarioOwnerStateCodec.Validation.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.FoundationCases/NativeHotseatOwnerCodecCases.cs"
+      ],
+      "sharedGroups": [
+        "N04.native-codec-admission",
+        "N04.native-codec-classic-scenario",
+        "N04.native-codec-private-queue",
+        "N04.native-codec-reports",
+        "N04.native-codec-resume"
       ]
     }
   ]

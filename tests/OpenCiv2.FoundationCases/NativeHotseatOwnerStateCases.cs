@@ -49,6 +49,8 @@ public static partial class FoundationSuite
     // N04/X01: full owner restoration preserves actor, retained roster, history, private
     // delivery and accepted input without repeating N01/F06 or exposing a saved capability.
     private static void NativeHotseatOwnerResume()
+        => NativeHotseatOwnerResume(false);
+    private static void NativeHotseatOwnerResume(bool durable)
     {
         using var source = new HotseatOwnerFixture(); source.Options.Timer = _ => 2;
         var game = source.Start()!; PumpHotseatOwner(game, () => game.CanSave);
@@ -73,6 +75,7 @@ public static partial class FoundationSuite
             return new(source.Cursor, null);
         };
         var saved = game.CaptureNativeOwner(); var before = game.Player.ObserveSinglePlayer()!;
+        if (durable) { saved = RoundTripHotseatOwner(saved); }
         source.Shared.ReadView = () => new(source.Cursor, null);
         var report = game.Player.ObserveAdvisor(AdvisorKind.Military); Equal(true, report is not null);
         var updates = game.Player.Updates(); var notices = game.Player.ObserveNotices();
@@ -152,12 +155,15 @@ public static partial class FoundationSuite
     }
 
     private static void NativeHotseatOwnerClassicScenario()
+        => NativeHotseatOwnerClassicScenario(false);
+    private static void NativeHotseatOwnerClassicScenario(bool durable)
     {
         using var source = new HotseatLoadFixture(); source.Scenario(); _ = source.Load();
         source.Runtime.World.Multiplayer.Saved.TurnTimeLimit = 60000;
         var game = source.Game!; PumpHotseatOwner(game, () => game.CanSave);
         Equal(true, source.Runtime.World.Events.Collection.At(0).Values.Actions.Consumed);
         var saved = game.CaptureNativeOwner();
+        if (durable) { saved = RoundTripHotseatOwner(saved); }
         using var target = new HotseatNativeRestoreFixture(); var restored = target.Restore(saved);
         Equal(true, restored.AnswerAccess(restored.PendingAccess!, true));
         SameHotseatOwners(source.Runtime, target.Runtime);

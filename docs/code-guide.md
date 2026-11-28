@@ -2684,5 +2684,15 @@ one actor. The saved frontend grant starts inactive. A private access prompt che
 any saved password before activation; it preserves the saved observation revision
 and prepared reports. The host restores external view/timer state first, and the
 accepted access resumes only a still-active timed phase. Source and candidate stay
-independent. This in-memory owner boundary still needs a durable codec, desktop
-installation and scenario/player task integration.
+independent. Desktop installation and scenario/player task integration remain
+separate work.
+
+`NativeHotseatOwnerStateCodec` supplies the engine owner's durable OC2HOT01
+component. Its bounded world/RNG/gameplay/metadata envelope and explicit field
+order are defined in [the hotseat owner format](content/native-hotseat-owner-format.md).
+The internal hotseat bridge reuses frozen OC2OWN01 value encodings for commands,
+reports and classic scratch, with separate roster-aware validation. Existing
+single-player envelopes retain their field order. Decode is inert and has no
+filesystem or execution authority; restoration still stages live-rule bindings
+and requires private frontend authentication. The enclosing desktop resource,
+view/timer transaction and task profiles remain separate work.

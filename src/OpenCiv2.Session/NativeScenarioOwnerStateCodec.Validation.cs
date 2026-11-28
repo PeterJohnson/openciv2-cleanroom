@@ -91,18 +91,7 @@ public static partial class NativeScenarioOwnerStateCodec
         { Require(report.Key.Item1 == front.Observer && report.Key.Item2 == report.Value.Report.Kind && report.Value.Report.Heading.Actor == front.Observer, "invalid advisor report owner"); Observation(report.Value.Observation); }
         Require(saved.Events.CivilizationNames.Count == EntityLimits.Civilizations
             && saved.Events.Events.Distinct(StringComparer.Ordinal).Count() == saved.Events.Events.Count, "invalid event binding identities");
-        Unique(saved.Files.Events.Select(e => e.Identity));
-        Require(saved.Files.Events.All(e => e.Identity > 0 && e.Retained.Count == 40), "invalid imported event state");
-        if (saved.Files.Records is { } records)
-        {
-            Require(records.Civilizations.Count == EntityLimits.Civilizations, "invalid opaque civilizations");
-            Unique(records.Units.Select(p => p.Key));
-            Unique(records.Cities.Select(p => p.Key));
-            Require(records.Units.All(p => p.Key.Occupied) && records.Cities.All(p => p.Key.Occupied), "invalid opaque entity token");
-            if (records.Map is { } map)
-            { Regions(map.Regions); Regions(map.RetainedRegions); }
-        }
-        Regions(saved.Files.RetainedRegions);
+        ValidateFiles(saved.Files);
         void Observation(LiveObservation observation) => Require(observation.Runtime == front.Runtime && observation.Session == front.Session
             && observation.Observer == front.Observer && observation.Revision <= counters.Revision, "invalid report observation");
         void Update(CommandUpdate update)
@@ -119,6 +108,21 @@ public static partial class NativeScenarioOwnerStateCodec
                     && interaction.Observer == front.Observer && interaction.Spec.Recipient == front.Participant, "invalid private delivery");
             }
         }
+    }
+    private static void ValidateFiles(ClassicFileSnapshot files)
+    {
+        Unique(files.Events.Select(e => e.Identity));
+        Require(files.Events.All(e => e.Identity > 0 && e.Retained.Count == 40), "invalid imported event state");
+        if (files.Records is { } records)
+        {
+            Require(records.Civilizations.Count == EntityLimits.Civilizations, "invalid opaque civilizations");
+            Unique(records.Units.Select(p => p.Key));
+            Unique(records.Cities.Select(p => p.Key));
+            Require(records.Units.All(p => p.Key.Occupied) && records.Cities.All(p => p.Key.Occupied), "invalid opaque entity token");
+            if (records.Map is { } map)
+            { Regions(map.Regions); Regions(map.RetainedRegions); }
+        }
+        Regions(files.RetainedRegions);
     }
     private static void ValidatePendingRound(NativeScenarioOwnerState saved, PendingRoundCommand pending)
     {

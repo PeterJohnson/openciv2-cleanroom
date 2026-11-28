@@ -1,0 +1,131 @@
+using OpenCiv2.Base;
+using OpenCiv2.Contracts;
+using OpenCiv2.Core;
+using OpenCiv2.Formats.Content;
+
+namespace OpenCiv2.Session;
+
+public static partial class NativeScenarioOwnerStateCodec
+{
+    internal static void ValidateHotseat(NativeHotseatOwnerState saved)
+    {
+        var bundle = saved.Gameplay.Load();
+        Rules(saved.InitialRules);
+        Rules(saved.LiveRules);
+        var owner = saved.Owner;
+        var front = owner.Frontend;
+        var counters = owner.Counters;
+        Require(front.Runtime.Value != 0 && front.Session.Value > 0 && front.Session.Value < counters.Session
+            && front.Participant.Value > 0 && front.Participant.Value < counters.Participant
+            && front.Controller.Value > 0 && front.Controller.Value < counters.Controller
+            && front.Observer.Value < EntityLimits.Civilizations && front.Kind == ControllerKind.Frontend
+            && front.Access == AccessClass.Player && counters.Command > 0 && counters.Interaction > 0,
+            "invalid hotseat frontend identity or counters");
+        Require(owner.Participants.Count is >= 1 and <= EntityLimits.Civilizations, "invalid hotseat roster size");
+        Unique(owner.Participants.Select(p => p.Id));
+        Unique(owner.Participants.Select(p => p.Civilization));
+        var seats = owner.Participants.ToDictionary(p => p.Id);
+        var civilizations = owner.Participants.Select(p => p.Civilization).ToHashSet();
+        Require(owner.Participants.All(p => p.Id.Value > 0 && p.Id.Value < counters.Participant
+            && p.Civilization.Value < EntityLimits.Civilizations && p.Connection is null)
+            && seats.TryGetValue(front.Participant, out var current) && current.Civilization == front.Observer,
+            "invalid hotseat participant identity");
+        HotseatRoundHost.ValidateInput(saved.Input.Round);
+        var round = saved.Input.Round;
+        Require(!round.Fallback && round.Failure.Length == 0 && round.Civilization == front.Observer.Value
+            && round.Human.Observer == round.Civilization && saved.Input.AdmittedCivilization == round.Civilization
+            && round.NextCivilization == round.Civilization + 1 && !string.IsNullOrWhiteSpace(saved.Call),
+            "invalid hotseat input boundary");
+        var commands = new Dictionary<CommandId, CommandUpdate>();
+        var playerCommands = new Dictionary<CommandId, TerminalPlayerCommand>();
+        foreach (var command in owner.PlayerCommands)
+        {
+            command.Descriptor.Validate();
+            Require(command.Request.Name == command.Descriptor.Name
+                && CommandDescriptor.ValidateValues(command.Descriptor.Arguments, command.Request.Arguments) is null
+                && seats.TryGetValue(command.Actor.Participant, out var seat) && seat.Civilization == command.Actor.Civilization
+                && command.Actor.Controller is { Value: > 0 } controller && controller.Value < counters.Controller
+                && command.Actor.Source is null && Enum.IsDefined(command.Actor.Access), "invalid hotseat player command");
+            Terminal(command.Update);
+            playerCommands.Add(command.Update.Correlation.Command, command);
+        }
+        var hosts = new HashSet<CommandId>();
+        foreach (var command in owner.HostCommands)
+        {
+            Require(SessionRuntime.IsHotseatDescriptor(command.Descriptor) && command.Request.Name == command.Descriptor.Name
+                && command.Request.Arguments.Count == 0 && seats.ContainsKey(command.NoticeRecipient), "invalid hotseat host command");
+            Terminal(command.Update);
+            hosts.Add(command.Update.Correlation.Command);
+        }
+        Unique(saved.RetiredRounds);
+        Require(saved.RetiredRounds.All(hosts.Contains) && saved.Notices.All(Enum.IsDefined), "invalid hotseat owner bookkeeping");
+        foreach (var update in owner.Updates)
+        {
+            Update(update);
+            Require(commands.TryGetValue(update.Correlation.Command, out var terminal), "delivery references missing command");
+            bool own = playerCommands.TryGetValue(update.Correlation.Command, out var command)
+                && command.Actor.Participant == front.Participant && command.Descriptor.Access == AccessClass.Player;
+            if (!own)
+            { Require(update.Committed.Count == 0 && update.Result.Count == 0 && update.Code.Length == 0, "foreign command delivery"); }
+            else
+            { Require(update.Committed.All(e => terminal!.Committed.Contains(e)), "uncommitted delivered effect"); }
+        }
+        Unique(owner.DeliveredEffects.Select(p => p.Key));
+        foreach (var cursor in owner.DeliveredEffects)
+        {
+            Require(playerCommands.TryGetValue(cursor.Key, out var command) && command.Actor.Participant == front.Participant
+                && command.Descriptor.Access == AccessClass.Player && cursor.Value >= 0 && cursor.Value <= command.Update.Committed.Count,
+                "invalid hotseat effect cursor");
+        }
+        Unique(owner.Notices.Select(p => p.Key));
+        foreach (var notice in owner.Notices)
+        { Require(civilizations.Contains(notice.Key), "notice outside hotseat roster"); _ = PlayerNoticeHistory.Restore(notice.Value); }
+        Unique(owner.CityReports.Select(p => p.Key));
+        Unique(owner.AdvisorReports.Select(p => p.Key));
+        foreach (var report in owner.CityReports)
+        {
+            Require(report.Key == report.Value.City.City && report.Value.City.Owner == report.Value.Observation.Observer,
+                "invalid hotseat city report owner");
+            Observation(report.Value.Observation);
+        }
+        foreach (var report in owner.AdvisorReports)
+        {
+            Require(report.Key.Item1 == report.Value.Observation.Observer && report.Key.Item2 == report.Value.Report.Kind
+                && report.Value.Report.Heading.Actor == report.Key.Item1, "invalid hotseat advisor report owner");
+            Observation(report.Value.Observation);
+        }
+        ValidateFiles(saved.Files);
+
+        void Rules(GameRuleIdentity identity)
+        {
+            _ = GameRuleIdentityContent.Encode(identity);
+            Require(identity.BundleId == bundle.Id && identity.Revision == bundle.Revision && identity.CustomMode == bundle.CustomMode
+                && identity.GameplaySha256 == bundle.SemanticSha256 && identity.BehaviorSha256 == bundle.BehaviorSha256
+                && (bundle.Hooks.Count != 0) == (identity.HookBindingsSha256 is not null)
+                && (bundle.Calculations.Count != 0) == (identity.CalculationBindingsSha256 is not null), "hotseat gameplay identity mismatch");
+        }
+        void Observation(LiveObservation observation) => Require(observation.Runtime == front.Runtime && observation.Session == front.Session
+            && civilizations.Contains(observation.Observer) && observation.Revision <= counters.Revision, "invalid hotseat report observation");
+        void Terminal(CommandUpdate update)
+        {
+            Update(update);
+            Require(update.Status.Terminal() && update.Interaction is null, "unfinished hotseat command");
+            Require(commands.TryAdd(update.Correlation.Command, update), "duplicate hotseat command");
+        }
+        void Update(CommandUpdate update)
+        {
+            Require(update.Correlation.Runtime == front.Runtime && update.Correlation.Session == front.Session
+                && update.Correlation.Command.Value > 0 && update.Correlation.Command.Value < counters.Command
+                && Enum.IsDefined(update.Status), "invalid hotseat command update");
+            ulong previous = 0;
+            foreach (var effect in update.Committed)
+            { Require(effect.Index > previous, "invalid hotseat effect order"); previous = effect.Index; }
+            if (update.Interaction is { } interaction)
+            {
+                Require(interaction.Id.Value > 0 && interaction.Id.Value < counters.Interaction
+                    && interaction.Recipient == front.Participant && interaction.Observer == front.Observer
+                    && (interaction.Spec.Recipient is null || interaction.Spec.Recipient == front.Participant), "invalid hotseat private delivery");
+            }
+        }
+    }
+}

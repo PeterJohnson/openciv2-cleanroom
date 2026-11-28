@@ -2018,3 +2018,29 @@ The report identity verifies 1,199 compiled inputs; project/coverage checks
 account for 44 projects and 294 API families. No Lua interpreter or task-runtime
 code changed. The shared engine cases provide this boundary's evidence; graphical
 native hotseat save/load qualification awaits the desktop integration.
+
+## Durable hotseat engine component
+
+OC2HOT01 now encodes the native hotseat owner in five bounded components: exact
+world/process state, both RNGs, selected gameplay sources and explicit owner
+metadata. Shared command/report/file fields reuse the frozen OC2OWN01 encoding;
+the new envelope validates the entire local roster, private deliveries and input
+position. Decode is inert, owns its bytes, and does not execute rules or expose a
+frontend. Actual restoration still checks live bindings and authenticates the
+returning player.
+
+Five shared groups cover durable two-seat continuation, consumed classic scenario
+events and opaque HOT export, every advisor alternative, a prepared city report,
+private rate-edit delivery and malformed envelopes/metadata with recomputed
+checksums. Existing single-player codec cases continue to exercise the shared
+encodings. The enclosing desktop
+resource/view/timer transaction, custom-rule autosaves, scenario/player tasks,
+suspended operations and fallback are still open. Browser delivery remains
+deferred. Validation receipts use `m5-hotseat-codec-` under `build/test-results/`.
+
+Root and Desktop.Automation formatting verification and Release builds pass with
+no warnings or errors. All 2,345 shared groups and 2,387 native tests pass, with
+two existing skips. Report identity verifies 1,204 compiled inputs; project and
+coverage checks account for 44 projects and 295 API families. No Lua interpreter,
+task runtime or graphical entry route changed. Desktop native-save qualification
+remains with the enclosing integration rather than this engine codec.

@@ -1,0 +1,78 @@
+using System.Security.Cryptography;
+using OpenCiv2.Base;
+using OpenCiv2.Formats;
+using OpenCiv2.Formats.Content;
+using OpenCiv2.IO;
+
+namespace OpenCiv2.Session;
+
+/// <summary>OC2HOT01: inert, bounded native hotseat engine owner. External resources,
+/// timer deadlines and tasks belong to the enclosing desktop save transaction.</summary>
+public static class NativeHotseatOwnerStateCodec
+{
+    public const int MaximumMetadataBytes = NativeScenarioOwnerStateCodec.MaximumMetadataBytes;
+    public const int MaximumArchiveBytes = GameplayArchive.MaximumBytes + GameplayArchive.MaximumResources * (4096 * 4 + 12) + 8;
+    public const int MaximumBytes = NativeWorldCodec.MaximumBytes + 2 * ContentJson.MaximumBytes
+        + MaximumArchiveBytes + MaximumMetadataBytes + 60;
+    private static ReadOnlySpan<byte> Magic => "OC2HOT01"u8;
+
+    public static byte[] Encode(NativeHotseatOwnerState saved)
+    {
+        ArgumentNullException.ThrowIfNull(saved);
+        NativeScenarioOwnerStateCodec.ValidateHotseat(saved);
+        var output = new ByteWriter();
+        output.Append(Magic);
+        Block(output, saved.World.ToArray(), NativeWorldCodec.MaximumBytes);
+        Block(output, saved.GameplayRandom.ToArray(), ContentJson.MaximumBytes);
+        Block(output, saved.PresentationRandom.ToArray(), ContentJson.MaximumBytes);
+        Block(output, NativeScenarioOwnerStateCodec.EncodeHotseatArchive(saved.Gameplay), MaximumArchiveBytes);
+        Block(output, NativeScenarioOwnerStateCodec.EncodeHotseatMetadata(saved), MaximumMetadataBytes);
+        output.Append(SHA256.HashData(output.ToArray()));
+        return output.ToArray();
+    }
+
+    public static NativeHotseatOwnerState Decode(ReadOnlySpan<byte> bytes,
+        ulong replayLimit = RandomCheckpointCodec.DefaultReplayLimit)
+    {
+        Require(bytes.Length is >= 60 and <= MaximumBytes && bytes.StartsWith(Magic), "unsupported envelope");
+        Require(SHA256.HashData(bytes[..^32]).AsSpan().SequenceEqual(bytes[^32..]), "integrity failure");
+        try
+        {
+            var input = new ByteReader(bytes[..^32]);
+            input.Take(8);
+            var world = new OwnedList<byte>(Block(ref input, NativeWorldCodec.MaximumBytes).ToArray());
+            var gameplay = new OwnedList<byte>(Block(ref input, ContentJson.MaximumBytes).ToArray());
+            var presentation = new OwnedList<byte>(Block(ref input, ContentJson.MaximumBytes).ToArray());
+            var archive = NativeScenarioOwnerStateCodec.DecodeHotseatArchive(Block(ref input, MaximumArchiveBytes));
+            var saved = NativeScenarioOwnerStateCodec.DecodeHotseatMetadata(
+                Block(ref input, MaximumMetadataBytes), world, gameplay, presentation, archive);
+            Require(input.Remaining.IsEmpty, "trailing envelope bytes");
+            byte[] worldBytes = world.ToArray();
+            Require(worldBytes.Length >= 64 && (worldBytes.AsSpan().StartsWith("OC2WLD01"u8) || worldBytes.AsSpan().StartsWith("OC2WLD02"u8))
+                && SHA256.HashData(worldBytes.AsSpan(0, worldBytes.Length - 32)).AsSpan().SequenceEqual(worldBytes.AsSpan(worldBytes.Length - 32)),
+                "world component integrity failure");
+            _ = RandomCheckpointCodec.Decode(gameplay.ToArray(), replayLimit);
+            _ = RandomCheckpointCodec.Decode(presentation.ToArray(), replayLimit);
+            NativeScenarioOwnerStateCodec.ValidateHotseat(saved);
+            return saved;
+        }
+        catch (ContentException error) { throw new InvalidDataException("Invalid native hotseat content", error); }
+        catch (DecodeException error) { throw new InvalidDataException("Truncated native hotseat state", error); }
+        catch (ArgumentException error) { throw new InvalidDataException("Invalid native hotseat metadata", error); }
+    }
+
+    private static void Require(bool valid, string message)
+    { if (!valid) { throw new InvalidDataException("Native hotseat: " + message); } }
+    private static void Block(ByteWriter output, ReadOnlySpan<byte> bytes, int maximum)
+    {
+        Require(bytes.Length <= maximum && (long)output.Count + bytes.Length + 36 <= MaximumBytes, "component byte budget exceeded");
+        output.I32(bytes.Length);
+        output.Append(bytes);
+    }
+    private static ReadOnlySpan<byte> Block(ref ByteReader input, int maximum)
+    {
+        int length = input.I32();
+        Require(length >= 0 && length <= maximum, "invalid component length");
+        return input.Take(length);
+    }
+}
