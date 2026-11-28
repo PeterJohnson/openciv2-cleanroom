@@ -76,6 +76,38 @@ public static partial class FoundationSuite
         Equal(0, NativeEvents(new()).Events.Count);
     }
 
+    private static void NativeEventCanonicalAdvances()
+    {
+        // Native content §§8/Appendix A and gameplay/governments: registered
+        // identities retain fixed slots without native IDs in classic-loaded rules.
+        foreach (var (id, slot) in new[] { ("monarchy", 54), ("communism", 15), ("fundamentalism", 31), ("republic", 71), ("democracy", 21) })
+        {
+            string key = "advance." + id;
+            var row = NativeEventRow("""{"type":"receivedTechnology","receiver":{"civilizationSlot":1},"technology":"ID"}""".Replace("ID", key),
+                """{"grantTechnology":{"receiver":{"civilizationSlot":2},"technology":"ID"}}""".Replace("ID", key));
+            var definitions = NativeEventRules();
+            foreach (bool classic in new[] { false, true })
+            {
+                var rules = definitions with
+                {
+                    Advances = new(definitions.Advances.Select(a => a with
+                    { Identity = new(classic ? "" : a.Identity.Id, "同じ名前") }))
+                };
+                var entry = NativeEvents(new(row.DeepClone()), rules).Inputs[0];
+                Equal(slot, entry.Values.Technology); Equal(slot, entry.Values.GiveTech);
+            }
+            var names = definitions.Advances.ToArray();
+            names[slot] = names[slot] with { Identity = new(key, "Custom title") };
+            Equal(slot, NativeEvents(new(row.DeepClone()), definitions with { Advances = new(names) }).Inputs[0].Values.GiveTech);
+            // Reject both a duplicate and a sole claim at the wrong fixed index.
+            names[0] = names[0] with { Identity = new(key, "Misplaced") };
+            ContentError("invalid-content", () => NativeEvents(new(row.DeepClone()), definitions with { Advances = new(names) }));
+            names[slot] = definitions.Advances[slot];
+            ContentError("invalid-content", () => NativeEvents(new(row.DeepClone()), definitions with { Advances = new(names) }));
+            ContentError("invalid-content", () => NativeEvents(new(row.DeepClone()), definitions with { Advances = new(names.Take(slot)) }));
+        }
+    }
+
     private static void NativeEventActionPayloads()
     {
         var row = NativeEventRow("""{"type":"scenarioLoaded"}""", """

@@ -1748,6 +1748,7 @@ public static partial class FoundationSuite
         ("S02.text-holes-autoplay", ScenarioTextHolesAndAutoplay),
         ("S02.native-event-triggers", NativeEventTriggers),
         ("S02.native-event-actions", NativeEventActionPayloads),
+        ("S02.native-event-canonical-advances", NativeEventCanonicalAdvances),
         ("S02.native-event-admission", NativeEventAdmission),
         ("S02.native-event-mechanics", NativeEventMechanics),
         ("S02.native-event-gameplay-actions", NativeEventGameplayActions),

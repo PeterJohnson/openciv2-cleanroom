@@ -94,17 +94,29 @@ public static class NativeEventContent
             return value;
         }
 
-        private static int Reference(ContentReader field, IEnumerable<RuleName> definitions)
+        private static int Reference(ContentReader field, IEnumerable<RuleName> definitions, int? canonical = null)
         {
             string id = field.Id();
-            var matches = definitions.Select((definition, index) => (definition, index))
+            var catalog = definitions.ToArray();
+            var matches = catalog.Select((definition, index) => (definition, index))
                 .Where(pair => pair.definition.Id == id).ToArray();
+            if (canonical is { } slot)
+            {
+                if (slot >= catalog.Length || matches.Any(pair => pair.index != slot))
+                { field.Error("canonical advance identity conflicts with installed definitions"); }
+                return slot;
+            }
             if (matches.Length != 1)
             {
                 field.Error("rule identity must resolve to one installed definition");
             }
             return matches[0].index;
         }
+
+        // The registered profile's government advances keep their fixed meanings
+        // with classic (unnamed), localized or custom-ID rule catalogs.
+        private int Advance(ContentReader field) => Reference(field,
+            rules.Advances.Select(a => a.Identity), NativeRules.CanonicalAdvance(field.Id()));
 
         private int Unit(ContentReader field, int text, bool wildcard)
         {
@@ -194,7 +206,7 @@ public static class NativeEventContent
                     trigger.Fields(["type", "receiver", "technology"]);
                     Values.Trigger = EventTrigger.ReceivedTechnology;
                     Values.WhomCiv = Civilization(trigger.At("receiver"), 3);
-                    Values.Technology = Reference(trigger.At("technology"), rules.Advances.Select(a => a.Identity));
+                    Values.Technology = Advance(trigger.At("technology"));
                     break;
                 default:
                     trigger.Error("unknown event trigger");
@@ -304,7 +316,7 @@ public static class NativeEventContent
                     case "grantTechnology":
                         action.Fields(["receiver", "technology"]);
                         Values.GiveTechCiv = Civilization(action.At("receiver"));
-                        Values.GiveTech = Reference(action.At("technology"), rules.Advances.Select(a => a.Identity));
+                        Values.GiveTech = Advance(action.At("technology"));
                         Values.Actions.GiveTechnology = true;
                         break;
                     case "showText":

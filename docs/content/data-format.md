@@ -637,6 +637,10 @@ remain absent/zero as in a fresh record. An ordinary base pack uses an empty arr
 
 Each trigger has a `type` and the following fields. Unit/advance references here
 are rule IDs resolved to their fixed indices; no filename/name search is added.
+The five registered canonical government-advance IDs described in
+[gameplay/governments](gameplay-format.md) resolve to their fixed classic slots
+even when installed rules have custom IDs or no native IDs. An installed claim
+at another slot is an error. Other references require one installed definition.
 
 | Type | Other fields |
 | --- | --- |
