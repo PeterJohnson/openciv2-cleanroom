@@ -59,6 +59,14 @@ internal sealed class DesktopScenarioSetup(string initialPath, Func<SetupPrompt,
             CancelLabel: "", PowerHistory: spec.PowerHistory, CityReport: spec.CityReport));
         return new(reply.Choice, spec.TextInput is null ? null : reply.Fields["reply"]);
     }
+    public SetupPasswordResponse LoadAccess(HotseatPrivateAccess access)
+    {
+        var reply = Ask(new("scenario-access", "Private scenario message for " + access.Leader,
+            access.IncorrectPassword ? "Incorrect password. Try again." : "Continue when this player is ready.", [],
+            Fields: access.PasswordRequired ? [new("password", "Password", "", 31, Secret: true)] : null,
+            CancelLabel: "Cancel scenario"));
+        return new(reply.Choice >= 0, access.PasswordRequired ? reply.Fields["password"] : null);
+    }
     public ScenarioPlayerSetupServices Services => new(FormatCalendar, LoadBriefing, ShowBriefing,
         options => Ask(new("scenario-civilization", "Choose your civilization", "Select a civilization from the loaded scenario.",
             options.Select(o => new SetupOption(o.Civilization, o.Plural + " — " + o.Leader)).ToArray(),
@@ -72,6 +80,34 @@ internal sealed class DesktopScenarioSetup(string initialPath, Func<SetupPrompt,
             var reply = Ask(new("scenario-leader", "Leader name", "", [], Fields: [new("leader", "Name", name, 23)], CancelLabel: "Difficulty"));
             return new(reply.Choice >= 0, reply.Fields["leader"]);
         });
+
+    public ScenarioLocalPreparationServices LocalPreparation(ISetupTimerInteraction timer) => new(
+        new(FormatCalendar, LoadBriefing, ShowBriefing), Services.ChooseDifficulty, (defaults, _) =>
+        {
+            var reply = Ask(new("scenario-options", "Scenario options", "", [], Checks: [
+                new("open", "Allow joining", defaults.OpenGame), new("kill", "Remove a civilization when its player retires", defaults.KillOnRetirement),
+                new("starts", "Share human starting knowledge", defaults.ShowHumanStarts), new("chat", "Chat from start", defaults.ChatFromStart),
+                new("production", "Double production", defaults.DoubleProduction), new("movement", "Double movement", defaults.DoubleMovement)],
+                CancelLabel: "Difficulty"));
+            return new(reply.Choice, new(reply.Checks["open"], reply.Checks["kill"], reply.Checks["starts"], reply.Checks["chat"],
+                reply.Checks["production"], reply.Checks["movement"]));
+        }, timer, () => false);
+
+    public ScenarioLocalHumanServices LocalHumans => new((player, choices, first) =>
+    {
+        var available = choices.Where(c => c.Enabled).ToArray();
+        return Ask(new("scenario-human", "Civilization for player " + (player + 1),
+            available.Length == 0 ? "All available civilizations have been selected. Choose another scenario or cancel setup."
+                : "Previously selected civilizations are unavailable.",
+            available.Select(c => new SetupOption(c.Civilization, $"{c.Plural} — {c.Leader} · {c.Cities} cities, {c.Military} military units")).ToArray(),
+            first ?? -1, CancelLabel: "Choose another scenario", AcceptEnabled: available.Length != 0)).Choice;
+    }, (player, name) =>
+    {
+        var reply = Ask(new("scenario-human-name", "Name for player " + (player + 1), "", [],
+            Fields: [new("leader", "Leader name", name, 23)], CancelLabel: "Civilization"));
+        return new(reply.Choice >= 0, reply.Fields["leader"]);
+    }, (player, gender) => Ask(new("scenario-human-gender", "Leader for player " + (player + 1),
+        "Choose the leader's gender.", Choices("Male", "Female"), (int)gender, CancelLabel: "Civilization")).Choice);
 
     private static SetupOption[] Choices(params string[] labels) => labels.Select((label, i) => new SetupOption(i, label)).ToArray();
     private string FormatCalendar(int year)

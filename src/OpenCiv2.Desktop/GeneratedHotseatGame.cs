@@ -19,7 +19,7 @@ internal static class GeneratedHotseatGame
         CancellationToken cancellation, GameplayBundle bundle, IRuleHookCompiler? hooks)
     {
         if (request.LoadPath is not null || request.ScenarioPath is not null || request.NativeScenarioPath is not null)
-        { throw new NotSupportedException("Choose Load game to resume a saved game. Starting a new hotseat scenario is not available yet."); }
+        { throw new NotSupportedException("Use Load game or Start scenario for classic files. Native hotseat scenario packages are not available yet."); }
         if (bundle.CustomMode)
         { throw new NotSupportedException("Hotseat custom rules require native saves, which are not supported yet."); }
         var data = new ClassicStorage(Path.GetFullPath(request.Directory));

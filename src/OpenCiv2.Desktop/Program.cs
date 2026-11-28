@@ -264,10 +264,10 @@ public static class DesktopHost
                     {
                         if (singlePlayerReplay is not null || singlePlayerAutomation is not null)
                         { throw new NotSupportedException("Start hotseat without a single-player script or replay recording."); }
-                        if (request.LoadPath is not null)
+                        if (request.LoadPath is not null || request.ScenarioPath is not null)
                         {
                             return LoadedHotseatGame.Start(request, saveDirectory, presentation, cancellation,
-                            DesktopRuleSelection.Load(request.GameplayPath) ?? GameplayContent.Builtin, ruleHooks);
+                            DesktopRuleSelection.Load(request.GameplayPath) ?? GameplayContent.Builtin, ruleHooks, ask);
                         }
                         return GeneratedHotseatGame.Start(request, saveDirectory, presentation, ask, cancellation,
                             DesktopRuleSelection.Load(request.GameplayPath) ?? GameplayContent.Builtin, ruleHooks);

@@ -79,6 +79,18 @@ public sealed class HotseatDesktopGame : IDesktopGame
             return result.Game ?? throw new InvalidDataException("Classic save could not be read: " + result.Status);
         }, services.Present, presentation, path, save, release)!;
 
+    public static HotseatDesktopGame? StartScenario(RuntimeId identity, Seeds seeds, PreferenceSnapshot preferences,
+        ScenarioHotseatServices services, SinglePlayerDesktopPresentation presentation,
+        string path, Func<HotseatGame, CoreSaveStatus> save, Action release, CancellationToken cancellation) =>
+        Start((effects, present) =>
+        {
+            var result = HotseatGame.StartScenario(identity, seeds, preferences, services with
+            { Loading = new(services.Loading.Common with { Present = present }, effects) }, cancellation, "desktop-hotseat-scenario");
+            if (result.Status is { } status && status != CoreLoadStatus.Success)
+            { throw new InvalidDataException("Classic scenario could not be read: " + status); }
+            return result.Game;
+        }, services.Loading.Common.Present, presentation, path, save, release);
+
     private delegate HotseatGame? CreateGame(HotseatGameEffects effects,
         Func<SessionRuntime, Func<OperationContext>, Func<int, ParticipantId>, Func<SinglePlayerGameplay>, SinglePlayerSessionPresentation> present);
 
@@ -94,6 +106,7 @@ public sealed class HotseatDesktopGame : IDesktopGame
         SinglePlayerSessionPresentation Present(SessionRuntime session, Func<OperationContext> current, Func<int, ParticipantId> recipient, Func<SinglePlayerGameplay> gameplay)
         {
             runtime = session;
+            intelligence = null; // Scenario retries/selection compose a fresh private graph.
             var original = present(session, current, recipient, gameplay);
             return original with
             {

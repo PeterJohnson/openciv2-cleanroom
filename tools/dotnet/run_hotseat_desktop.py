@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Drive desktop N04 setup, handoffs, passwords and classic HOT save/load.
+"""Drive desktop N04 setup, handoffs, passwords, classic HOT load and S01 entry.
 
 Run on an isolated virtual display. Classic installation inputs are text data;
 this is an implementation regression, not original-game interchange evidence.
@@ -269,6 +269,98 @@ def main():
             load(resumed_file); resumed = playable('Seat Two', forbidden_prompt=load_message)
             assert resumed['ready'] and resumed['play']['Turn'] == loaded['play']['Turn']
             checks.append({'name': 'consumed-hot-load-event-not-repeated', 'state': resumed})
+            # Start scenario has a separate F06/S01/count/selection candidate.
+            # Author it over our protected HOT, retaining both saved passwords.
+            entry_dir = root / 'entry'; entry_dir.mkdir(); entry = entry_dir / 'start.SCN'
+            entry_command = ['dotnet', str(args.probe), '--desktop-new-scenario', str(saved), str(entry)]
+            subprocess.run(entry_command, check=True, stdout=log, stderr=subprocess.STDOUT)
+            entry_message = 'Private new hotseat scenario message'
+            entry_events = entry_dir / 'EVENTS.TXT'
+            entry_events.write_text('@BEGINEVENTS\n@IF\nScenarioLoaded\n@THEN\nText\n' + entry_message + '\nENDTEXT\nJustOnce\n@ENDIF\n@ENDEVENTS\n')
+            briefing = entry_dir / 'start.TXT'
+            briefing.write_text('@SCENARIO\n@TITLE=%STRING0 briefing\n^^Technology %NUMBER0/10\n^^Dates %STRING1 to %STRING2\nAuthored hotseat instructions.\n\n@END\n')
+            authored_entry = {'scenario': identity.sha(entry), 'events': entry_events.read_text(),
+                              'briefing': briefing.read_text(), 'command': entry_command}
+
+            def start_scenario(path):
+                click('new-game'); wait(lambda s: s.get('kind') == 'new-game-setup')
+                enter('directory', str(args.content.resolve())); enter('seed', '99')
+                enter('load-path', str(path)); click('hotseat'); click('scenario')
+
+            start_scenario(bad)
+            wait(lambda s: s.get('kind') == 'new-game-setup' and not s['busy'] and 'could not be read' in s.get('message', ''))
+            click('return'); preserved = playable('Seat Two')
+            assert preserved['play']['Turn'] == resumed['play']['Turn']
+            checks.append({'name': 'failed-hot-scenario-preserves-game'})
+
+            def private_scenario(wrong=False):
+                start_scenario(entry)
+                gate = question('scenario-access')
+                assert gate['kind'] == 'new-game-setup' and 'Hidden One' not in json.dumps(gate)
+                assert entry_message not in json.dumps(gate)
+                assert gate['prompt']['Fields'][0]['Secret']
+                if wrong:
+                    enter('password', secrets['Seat Two'].lower()); click('accept')
+                    rejected = wait(lambda s: (s.get('prompt') or {}).get('Id') == 'scenario-access'
+                                    and 'Incorrect password' in s['prompt']['Description'])
+                    assert entry_message not in json.dumps(rejected)
+                    checks.append({'name': 'private-scenario-password-rejection', 'state': rejected})
+                enter('password', secrets['Seat Two'])
+                assert secrets['Seat Two'] not in json.dumps(read())
+                driver.chord('Control_L', 'z')
+                if wrong:
+                    subprocess.run(['import', '-window', str(window), str(args.output) + '.scenario-password.png'], check=True, timeout=10)
+                click('accept')
+                decision = question('scenario-load-decision')
+                assert entry_message in decision['prompt']['Description']
+                assert 'Hidden One' not in json.dumps(decision)
+                return decision
+
+            private_scenario(wrong=True)
+            subprocess.run(['import', '-window', str(window), str(args.output) + '.scenario-decision.png'], check=True, timeout=10)
+            click('cancel-setup')
+            wait(lambda s: s.get('kind') == 'new-game-setup' and not s['busy'])
+            click('return'); preserved = playable('Seat Two')
+            assert preserved['play']['Turn'] == resumed['play']['Turn']
+            checks.append({'name': 'cancelled-hot-scenario-preserves-game'})
+
+            def scenario_preparation():
+                private_scenario(); click('accept')
+                state = question('scenario-briefing')
+                assert state['prompt']['Title'] == 'Authored campaign briefing'
+                assert '17/10' in state['prompt']['Description']
+                assert '%STRING' not in state['prompt']['Description'] and '%NUMBER' not in state['prompt']['Description']
+                subprocess.run(['import', '-window', str(window), str(args.output) + '.scenario-briefing.png'], check=True, timeout=10)
+                click('accept'); choose('scenario-difficulty', 2)
+                state = question('scenario-options')
+                assert all(state['controls'][name]['enabled'] for name in ('open', 'kill', 'starts', 'chat', 'production', 'movement'))
+                click('accept'); choose('hotseat-timer', 0)
+                return question('hotseat-count')
+
+            scenario_preparation(); click('back'); question('scenario-file'); click('cancel-setup')
+            wait(lambda s: s.get('kind') == 'new-game-setup' and not s['busy'])
+            click('return'); playable('Seat Two')
+            checks.append({'name': 'hot-scenario-count-retries-file'})
+            count = scenario_preparation()
+            two = next(row['Id'] for row in count['prompt']['Options'] if row['Label'] == '2')
+            choose('hotseat-count', two)
+            for civilization, name, previous in ((2, 'Scenario Two', 'Seat Two'), (1, 'Scenario One', 'Seat One')):
+                state = question('scenario-human')
+                if civilization == 1: assert all(row['Id'] != 2 for row in state['prompt']['Options'])
+                choose('scenario-human', civilization); question('scenario-human-name')
+                enter('leader', name); click('accept'); choose('scenario-human-gender', 0)
+                secrets[name] = secrets[previous]
+            started = playable('Scenario Two', forbidden_prompt=entry_message)
+            assert started['ready'] and started['play']['Turn'] == second['play']['Turn']
+            assert 'Hidden One' not in json.dumps(started)
+            subprocess.run(['import', '-window', str(window), str(args.output) + '.scenario-play.png'], check=True, timeout=10)
+            click('save'); wait(lambda s: s.get('message', '').startswith('Saved to '))
+            scenario_save = storage / 'Scenario.HOT'; assert scenario_save.is_file()
+            Path(str(args.output) + '.scenario.HOT').write_bytes(scenario_save.read_bytes())
+            checks.append({'name': 'hot-scenario-selected-seat-and-save', 'state': started, 'sha256': identity.sha(scenario_save)})
+            load(scenario_save); restored = playable('Scenario Two', forbidden_prompt=entry_message)
+            assert restored['ready'] and restored['play']['Turn'] == started['play']['Turn']
+            checks.append({'name': 'hot-scenario-save-resumes-without-load-event', 'state': restored})
             # A complete new candidate replaces the hotseat owner. Its map must
             # be rebound after disposing the outgoing view's shared renderer.
             click('new-game'); wait(lambda s: s.get('kind') == 'new-game-setup')
@@ -288,7 +380,7 @@ def main():
             for path, digest in {**content, **artifacts}.items(): assert identity.sha(Path(path)) == digest, path
             args.output.write_text(json.dumps({'format': 'openciv2-hotseat-desktop/1', 'passed': True, 'checks': checks,
                 'identity': build, 'compiledSources': compiled, 'contentInputs': content,
-                'authoredLoadInputs': authored,
+                'authoredLoadInputs': authored, 'authoredScenarioInputs': authored_entry,
                 'command': command, 'invokedArtifacts': artifacts}, indent=2) + '\n')
             print(f'{len(checks)} graphical hotseat checks passed.')
         finally:

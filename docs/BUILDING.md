@@ -73,8 +73,12 @@ saves to `Generated.HOT`. **Change password** sets, replaces or clears the curre
 player's password while pausing the turn timer. Select **Hotseat**, choose a saved
 game and click **Load game** to resume classic HOT play. Load-time private messages
 require the recipient's password; cancellation or failure preserves the current
-game. Loaded games save to `Loaded.HOT`. Starting a new hotseat scenario,
-custom-rule native saves, per-player scripts and native checkpoint/replay remain
+game. Loaded games save to `Loaded.HOT`. For a new classic scenario, select
+**Hotseat** and **Start scenario**. Private load messages precede the briefing,
+difficulty, scenario options, timer, player count and existing-civilization choices.
+Each player selects a leader name and gender; claimed civilizations are unavailable
+to later players. Successful starts save to `Scenario.HOT` and resume through
+**Load game**. Custom-rule native saves, per-player scripts and native checkpoint/replay remain
 unfinished. The original-game interoperability of emitted HOT files is a separate
 qualification gate.
 

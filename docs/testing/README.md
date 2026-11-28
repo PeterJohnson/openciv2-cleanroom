@@ -2648,8 +2648,8 @@ and genders, accepted prefixes, zero-count completion and the first-resume versu
 last-stored-player distinction. A case follows actual F06 load events and invalid
 unit cleanup with both setup stages. These are specification-derived setup
 contracts; `HotseatScenarioCases` separately covers the load/reload owner and
-private load access. Desktop scenario launch still needs integration. Browser
-delivery remains deferred.
+private load access. The native graphical driver below covers desktop entry.
+Browser delivery remains deferred.
 
 `LocalPasswordChangeCases` covers N01 §9's normal/cancel/mismatch exits,
 case-sensitive comparison, explicit empty versus missing input, password flag
@@ -2674,5 +2674,15 @@ load observers, delayed doubled movement and preference writes, movie suppressio
 first-seat play and HOT output. Separate cases cover alternative-file RNG across
 briefing/count/selection retries, failed/cancelled candidates preserving the old
 game, and an initial civilization-zero observer with no human records. These are
-headless owner integrations; graphical scenario entry and original-game
-interoperability require their own evidence.
+headless owner integrations; graphical scenario entry has separate coverage below,
+while original-game interoperability remains open.
+
+The hotseat desktop driver also authors a protected `.SCN` from its generated HOT
+and launches it with **Start scenario**. It checks malformed/cancelled candidate
+isolation, private password rejection, masked entry with disabled undo, authored
+briefing substitutions, count-to-file retry, two existing-civilization selections
+without duplicates, first-selected-seat play and `Scenario.HOT` save/resume without
+repeating the consumed event. It retains screenshots and the authored fixture
+inputs. Run `run_scenario_desktop.py` as the single-player setup regression for
+these shared controls. These authored checks do not establish original-game file
+interchange or native task/checkpoint support.

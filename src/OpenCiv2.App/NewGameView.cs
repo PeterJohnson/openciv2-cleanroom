@@ -19,7 +19,7 @@ public sealed record SetupCheck(string Id, string Label, bool Value, bool Enable
 public sealed record SetupPrompt(string Id, string Title, string Description, SetupOption[] Options,
     int Selected = 0, SetupField[]? Fields = null, SetupCheck[]? Checks = null,
     string CancelLabel = "Back", SetupOption[]? Actions = null, string AcceptLabel = "Continue",
-    PowerHistoryReport? PowerHistory = null, CityManagementReport? CityReport = null);
+    PowerHistoryReport? PowerHistory = null, CityManagementReport? CityReport = null, bool AcceptEnabled = true);
 public sealed record SetupReply(int Choice, Dictionary<string, string> Fields, Dictionary<string, bool> Checks);
 public delegate Task<IDesktopGame?> NewGameFactory(NewGameRequest request,
     SinglePlayerDesktopPresentation presentation, Func<SetupPrompt, Task<SetupReply>> ask, CancellationToken cancellation);
@@ -314,12 +314,13 @@ internal sealed class NewGameView : UserControl
             source.SetResult(reply);
         }
         Button("accept", question.AcceptLabel, () => Reply(options is null ? 0 : question.Options[options.SelectedIndex].Id));
+        controls["accept"].IsEnabled = question.AcceptEnabled;
         foreach (var action in question.Actions ?? [])
         { Button("action." + action.Id, action.Label, () => Reply(action.Id)); }
         if (question.CancelLabel.Length > 0)
         { Button("back", question.CancelLabel, () => Reply(-1)); }
         Button("cancel-setup", "Cancel setup", () => cancellation?.Cancel());
-        var focus = fields.Values.FirstOrDefault() as Control ?? options ?? controls["accept"];
+        var focus = fields.Values.FirstOrDefault() as Control ?? options ?? controls[question.AcceptEnabled ? "accept" : "cancel-setup"];
         Dispatcher.UIThread.Post(() => { if (!closed && ReferenceEquals(prompt, question)) { focus.Focus(); } });
     }
     private void ClearSecrets()

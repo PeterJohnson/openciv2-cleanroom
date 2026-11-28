@@ -22,7 +22,7 @@ an isolated passing test do not close an integrated gate.
 | Editors/interchange | World/scenario/rules/asset operations, apply/cancel and classic exports; exported maps/scenarios/assets load in the original game | Audit S03/S04 operation foundations and join editors; obtain independent original-game interchange evidence, not cleanroom self-round-trips |
 | Reports and presentation | Complete advisors/history, diplomacy/chat, Civilopedia/technology links, council/throne and meaningful media; explicit preparation, read-only drawing and layout-independent outcomes | M4 ordinary-game presentations are a starting point; audit all P01–P10 contracts and integrate missing consumers |
 | Council/media | Accepted-state/same-line/seen-category/opinion/three-chapter semantics; supported authored media decoding, fallback, completion, skip/cancel and incoming events during playback | Presentation foundations exist; content/media adapters and integrated tests remain; stock audio availability is separate |
-| Hotseat | N04 roster/password/setup, one world, correct humans/participants/actor/resume transitions, per-seat views, save/resume and two concealed handoffs | Signed introduction state, retained password/view handoff, shared gameplay commands, Quit/Retire, local options/roster selection and actual Session round scheduling are implemented with an outgoing-seat authority barrier; complete desktop roster/setup, concealed presentation and save/resume remain |
+| Hotseat | N04 roster/password/setup, one world, correct humans/participants/actor/resume transitions, per-seat views, save/resume and two concealed handoffs | Signed introduction state, retained password/view handoff, shared gameplay commands, Quit/Retire, local options/roster selection and actual Session round scheduling are implemented with an outgoing-seat authority barrier; desktop generated/classic scenario setup, protected handoffs, timers and HOT save/resume are integrated; native custom-rule/task continuation and original-game interchange remain |
 | Automation handoff | Conceal console/output/completion/observation caches; detach outgoing subscriptions and suspend/resume tasks under restored authority | Player runtime exists; integrate seat revocation and current-target checks |
 | Durable task continuation | Versioned sidecars/checkpoints, script hashes, cursors, accepted-command reconciliation, typed scenario data and pending private choices; no persisted VM stacks | Declared scenario steps, typed values, grants and private decisions have complete native desktop checkpoints and explicit recovery; durable player tasks, event cursors and hotseat remain |
 | Replay and editor authority | Replay task operations and choices without executing producer Lua; retain scenario authority across handoff and explicitly separate editor capabilities | Owned native engine replay now records scenario authority, operations and private decisions without producer Lua; desktop captured-resource replay is integrated; handoff and editor grants remain |
@@ -1919,3 +1919,37 @@ scenario owner's still-unwired desktop entry. Initial test fixtures were correct
 for current HOT password-import RNG and its human-dependent Leader-record count;
 the passing retry remains separate from the failed report. No Lua interpreter or
 task-runtime code changed.
+
+
+## Desktop hotseat scenario entry
+
+The desktop **Hotseat** option now routes **Start scenario** through the classic
+scenario owner. Private load messages use masked setup authentication before the
+briefing. Difficulty, S01's six local options, the actual turn timer and player
+count precede selection of existing civilizations. Each selection offers the
+scenario's leader and signed city/military counts, then name and gender choices.
+Previously chosen civilizations are unavailable; an exhausted list disables
+acceptance while retaining cancellation and file retry.
+
+Candidate retries release old media and private presentation caches. Failed or
+cancelled setup retains the paused game; successful selection installs a fresh
+private graph and starts with the first chosen player. These games save to
+`Scenario.HOT` and resume through the classic loader. The native driver authors
+a protected scenario from its generated two-player HOT and checks private load
+rejection/cancellation, briefing slots, count-to-file retry, distinct selections,
+first-seat play and consumed-event save/resume. The ordinary scenario driver
+regresses the shared setup controls. These are authored integration checks, not
+independent original-game interchange evidence.
+
+Native hotseat packages, custom rules/tasks/checkpoints and original-game
+interoperability remain open. Browser delivery remains deferred. Validation
+receipts use `m5-hotseat-scenario-ui-` under `build/test-results/`.
+
+Root and Desktop.Automation formatting verification pass, and the optional Release
+build has no warnings or errors. All twenty-five graphical hotseat checks and
+nine single-player scenario checks pass, each verifying 933 compiled inputs.
+The private password/message, briefing and selected-player screenshots were
+inspected. Project/coverage checks account for 44 projects, 292 API families and
+the unchanged 2,335 shared groups. This desktop integration does not extend the
+preceding session-level gameplay qualification. No Lua interpreter or task-runtime
+code changed.

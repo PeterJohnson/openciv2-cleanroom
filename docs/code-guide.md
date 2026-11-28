@@ -2641,8 +2641,7 @@ lookup, media lifetime and `Loaded.HOT` output to that owner.
 readiness and prevents normal round pumping until `MarkInstalled`. The existing
 candidate shell can therefore authenticate load messages and cancel them while
 preserving the paused game. Load cancellation visibility is updated even when
-no private player is bound. Starting a new hotseat scenario and native hotseat
-continuation remain separate integrations.
+no private player is bound. Native hotseat continuation remains a separate integration.
 
 `HotseatGame.StartScenario` owns the classic N04/S01 candidate loop. A load-only
 `HotseatSession` shares the real F06 gameplay children and authenticated private
@@ -2652,4 +2651,13 @@ normal commands. The graph and leases end before S01 setup, then a fresh graph
 owns the chosen roster. File/briefing retries keep both random streams and menu
 preferences; outer count/selection retries also reset the movie-suppression
 request and scenario directory. Only successful selection saves preferences and
-applies N01 startup. Desktop scenario entry and native continuation remain open.
+applies N01 startup. Native continuation remains open.
+
+`LoadedHotseatGame` also supplies the classic resources for
+`HotseatDesktopGame.StartScenario`. `DesktopScenarioSetup` maps authenticated load
+access to masked setup fields, retains authored/fallback briefing arguments and
+offers S01's six local options and existing human-civilization choices. The actual
+N03 timer and N04 count choosers are shared with generated games. Empty available
+civilization lists disable acceptance while preserving cancellation and file retry.
+Retries release old media and private presentation caches; normal handoff effects
+belong to the final graph. Successful scenarios save to `Scenario.HOT`.

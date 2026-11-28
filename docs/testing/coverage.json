@@ -8641,7 +8641,7 @@
       "status": "partial",
       "contract": "N01 local options and password checks; N03 countdown; N04 setup/handoff; F05 world generation; F06 HOT save; W03 privacy",
       "publicSurface": "GeneratedHotseatGame; GeneratedGameSetup hotseat interfaces; HotseatDesktopGame; HotseatGate; NewGameRequest.Hotseat; desktop view activation",
-      "review": "Actual graphical random/custom/premade setup joins the existing N04 owner, concealed handoff/access gates, native timer, HOT saving and shared player controls. Retained city and intelligence reports use their close replies; new-game setup suspends the countdown and returning rebinds the shared renderer. Native UI regression exercises two seats, city founding, HOT output, real timer expiry and return to the first private view. Password changing is covered by local-password-change. New-scenario hotseat entry, per-seat automation, native checkpoints/replay and standalone throne/Civilopedia modals remain open. Protected loading is covered by desktop-hotseat-classic-load; original-game interchange and browser delivery remain open.",
+      "review": "Actual graphical random/custom/premade setup joins the existing N04 owner, concealed handoff/access gates, native timer, HOT saving and shared player controls. Retained city and intelligence reports use their close replies; new-game setup suspends the countdown and returning rebinds the shared renderer. Native UI regression exercises two seats, city founding, HOT output, real timer expiry and return to the first private view. Password changing is covered by local-password-change. Per-seat automation, native checkpoints/replay and standalone throne/Civilopedia modals remain open. Protected loading is covered by desktop-hotseat-classic-load and scenario entry by desktop-hotseat-scenario; original-game interchange and browser delivery remain open.",
       "sources": [
         "src/OpenCiv2.App/HotseatDesktopGame.cs",
         "src/OpenCiv2.App/HotseatGate.cs",
@@ -8712,7 +8712,7 @@
       "status": "partial",
       "contract": "F06 accepted-file loading; S02 private load messages; N04 authentication, readiness and saved-seat resume; X01 candidate isolation",
       "publicSurface": "LoadedHotseatGame; HotseatDesktopGame.Load; desktop hotseat load selection and candidate installation",
-      "review": "Desktop HOT loading uses selected classic rules/text/events and the session load owner. The current game and countdown remain suspended until the candidate is ready; failure/cancellation retain that owner. Shared host wiring authenticates private load decisions, defers round pumping until installation, releases failed media, preserves view activation and saves Loaded.HOT. The native driver exercises malformed input, a rejected password while concealed, cancellation during an authenticated load message, saved-seat resume and consumed-event re-save/reload. It also regresses new worlds/passwords/timers and single-player replacement. New hotseat scenario selection, zero-human/barbarian-observer inputs, native custom-rule/task continuation, original-game interoperability and browser delivery remain open.",
+      "review": "Desktop HOT loading uses selected classic rules/text/events and the session load owner. The current game and countdown remain suspended until the candidate is ready; failure/cancellation retain that owner. Shared host wiring authenticates private load decisions, defers round pumping until installation, releases failed media, preserves view activation and saves Loaded.HOT. The native driver exercises malformed input, a rejected password while concealed, cancellation during an authenticated load message, saved-seat resume and consumed-event re-save/reload. It also regresses new worlds/passwords/timers and single-player replacement. Zero-human/barbarian-observer load inputs, native custom-rule/task continuation, original-game interoperability and browser delivery remain open.",
       "sources": [
         "src/OpenCiv2.App/HotseatDesktopGame.cs",
         "src/OpenCiv2.App/HotseatGate.cs",
@@ -8732,7 +8732,7 @@
       "status": "partial",
       "contract": "S01 sections 3,5,7; N03 setup timer; F06 completion boundary; F04 calendar",
       "publicSurface": "ScenarioBriefingSetup.Show; ScenarioLocalSetup.Prepare/SelectHumans; local preparation and human-choice services",
-      "review": "An inactive candidate shares single-player briefing options/calendar/sprite behavior, then performs local difficulty/options/timer retries without assigning mode or humans. Human selection retains accepted prefixes, missing-name-resource membership, name/gender cancellation effects, first-resume versus last-stored-player identity, signed counts and zero-count completion. Tests join actual retained F06 events and invalid-unit cleanup. Nominal difficulty/gender and 23-character names are enforced. This is setup-stage coverage; the hotseat scenario owner has separate coverage; desktop entry, native scenario continuation and original interoperability remain separate integrations. The callable email timer skip is checked without claiming a playable email transport.",
+      "review": "An inactive candidate shares single-player briefing options/calendar/sprite behavior, then performs local difficulty/options/timer retries without assigning mode or humans. Human selection retains accepted prefixes, missing-name-resource membership, name/gender cancellation effects, first-resume versus last-stored-player identity, signed counts and zero-count completion. Tests join actual retained F06 events and invalid-unit cleanup. Nominal difficulty/gender and 23-character names are enforced. This is setup-stage coverage; the hotseat scenario owner has separate coverage; desktop entry has separate coverage, while native scenario continuation and original interoperability remain open. The callable email timer skip is checked without claiming a playable email transport.",
       "sources": [
         "src/OpenCiv2.Session/ScenarioBriefingSetup.cs",
         "src/OpenCiv2.Session/ScenarioLocalSetup.cs"
@@ -8755,7 +8755,7 @@
       "status": "partial",
       "contract": "N04 scenario caller; S01 sections 3,5,7; F06 retained load/events/cleanup; N01 session startup; authenticated private decisions",
       "publicSurface": "HotseatGame.StartScenario; ScenarioHotseatServices; load-only HotseatSession composition",
-      "review": "Classic scenario attempts use actual F06 loading and private password checks before local briefing/options/count/human selection. Temporary participant capabilities cover the initial observer, including civilization zero, without changing imported human membership or admitting gameplay. They are revoked before setup. Only the final roster receives N01 startup effects, preference publication and normal rounds. Tests cover password retry, accepted event effects, unit cleanup, movie suppression, delayed double movement, selected-seat play and HOT output, file/briefing/count/selection retries with retained RNG, cancellation/failure isolation, and an initial zero-human observer. Desktop scenario entry, native scenario/custom-rule continuation and original-game interoperability remain separate integrations; browser delivery is deferred.",
+      "review": "Classic scenario attempts use actual F06 loading and private password checks before local briefing/options/count/human selection. Temporary participant capabilities cover the initial observer, including civilization zero, without changing imported human membership or admitting gameplay. They are revoked before setup. Only the final roster receives N01 startup effects, preference publication and normal rounds. Tests cover password retry, accepted event effects, unit cleanup, movie suppression, delayed double movement, selected-seat play and HOT output, file/briefing/count/selection retries with retained RNG, cancellation/failure isolation, and an initial zero-human observer. Desktop scenario entry is covered by desktop-hotseat-scenario. Native scenario/custom-rule continuation and original-game interoperability remain separate integrations; browser delivery is deferred.",
       "sources": [
         "src/OpenCiv2.Session/HotseatGame.Load.cs",
         "src/OpenCiv2.Session/HotseatGame.Scenario.cs",
@@ -8771,6 +8771,25 @@
         "S01.hotseat-scenario-retries",
         "S01.hotseat-scenario-selection"
       ]
+    },
+    {
+      "id": "desktop-hotseat-scenario",
+      "status": "partial",
+      "contract": "S01 sections 3,5,7; N04 scenario entry and count selection; F06 private load completion; X01 candidate isolation",
+      "publicSurface": "HotseatDesktopGame.StartScenario; LoadedHotseatGame scenario selection; DesktopScenarioSetup local preparation/humans/load access; SetupPrompt.AcceptEnabled",
+      "review": "Desktop Start scenario stages classic resources with private load authentication, authored/fallback briefing, six local options, actual timer/count selection and existing civilization/name/gender choices. Repeated media and private caches are released; empty selection disables acceptance; successful candidates install the final roster and save Scenario.HOT. The native driver covers malformed/cancelled candidate isolation, password rejection, authored briefing slots, count-to-file retry, unique two-seat selection and HOT save/resume without repeating consumed events. The single-player scenario driver regresses shared controls. Native package/custom-rule/task continuation, original-game interoperability and browser delivery remain open.",
+      "sources": [
+        "src/OpenCiv2.App/HotseatDesktopGame.cs",
+        "src/OpenCiv2.App/NewGameView.cs",
+        "src/OpenCiv2.Desktop/DesktopScenarioSetup.cs",
+        "src/OpenCiv2.Desktop/LoadedHotseatGame.cs",
+        "src/OpenCiv2.Desktop/Program.cs"
+      ],
+      "tests": [
+        "tools/dotnet/run_hotseat_desktop.py",
+        "tools/dotnet/run_scenario_desktop.py"
+      ],
+      "sharedGroups": []
     }
   ]
 }
