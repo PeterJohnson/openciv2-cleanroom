@@ -51,6 +51,8 @@ internal sealed class DesktopReplaySegment(string scriptSha256, IRuleHookCompile
     internal SinglePlayerDesktopGame StartLoaded(string contentDirectory, string selectedPath, string saveDirectory,
         ulong seed, SinglePlayerDesktopPresentation presentation, GameplayBundle? selectedRules = null)
     {
+        if (IsNative(selectedPath))
+        { throw new NotSupportedException("Use the native scenario recording workflow; ordinary native checkpoints cannot be recorded yet."); }
         // F06's alternative selection tests the whole path for .SCN, even with a .SAV leaf.
         // Scenario alternatives and event/media inputs need a separate complete profile.
         string name = Path.GetFileName(selectedPath);
@@ -671,6 +673,6 @@ internal sealed class DesktopReplaySegment(string scriptSha256, IRuleHookCompile
         { return false; }
         using var file = File.OpenRead(path);
         Span<byte> magic = stackalloc byte[8];
-        return file.Read(magic) == 8 && (magic.SequenceEqual("OC2SCN01"u8) || magic.SequenceEqual("OC2DSK01"u8) || magic.SequenceEqual("OC2DSK02"u8));
+        return file.Read(magic) == 8 && (magic.SequenceEqual("OC2SCN01"u8) || magic.SequenceEqual("OC2DSK01"u8) || magic.SequenceEqual("OC2DSK02"u8) || magic.SequenceEqual("OC2DSP01"u8));
     }
 }

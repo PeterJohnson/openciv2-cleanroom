@@ -12,6 +12,20 @@ namespace OpenCiv2.FoundationCases;
 
 public static partial class FoundationSuite
 {
+    public static void WithOrdinaryOwner(Action<SinglePlayerGame, SessionRuntime> run)
+    {
+        using var f = new LoadedOwnerFixture();
+        run(f.Active, f.Source.Loaded!);
+    }
+    public static void WithRestoredOrdinaryOwner(NativeSinglePlayerOwnerState saved,
+        Action<NativeSinglePlayerOwnerRestoration, SessionRuntime> run)
+    {
+        using var f = new LoadedOwnerFixture();
+        var restored = SinglePlayerGame.RestoreNativeOwner(saved, NativeOwnerRestoreServices(f),
+            new ManualPlatformClock(DateTimeOffset.UnixEpoch), saved.PlayerAuthorizations);
+        using var game = restored.Game;
+        run(restored, f.Candidate!);
+    }
     // M5 explicit task-owner foundations, F04 input, F06 retained data and S02 events.
     // Authored cleanroom fixtures; these are not original-game observations.
     private static NativeSinglePlayerOwnerState RoundTripSingleOwner(NativeSinglePlayerOwnerState saved)

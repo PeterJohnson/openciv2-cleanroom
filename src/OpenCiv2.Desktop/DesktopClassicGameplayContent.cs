@@ -7,13 +7,14 @@ using OpenCiv2.Platform.Native;
 using OpenCiv2.Session;
 using ClassicReader = OpenCiv2.Formats.Classic.TextReader;
 
-/// <summary>One owned resource set for both the live and restored hotseat graph.</summary>
-internal sealed class DesktopHotseatContent(ClassicGameplayResources resources) : IBarbarianRansomText, IScenarioMedia, IDisposable
+/// <summary>One owned resource set for live and restored local gameplay graphs.</summary>
+internal sealed class DesktopClassicGameplayContent(ClassicGameplayResources resources) : IBarbarianRansomText, IScenarioMedia, IDisposable
 {
     private readonly TextWorkspace workspace = new();
     private readonly TextDirectories directories = resources.Context.Directories();
     private readonly NativeAudio audio = new();
     private readonly CancellationTokenSource cancellation = new();
+    private bool disposed;
     public ClassicGameplayResources Resources => resources;
     public string ScenarioDirectory => resources.ScenarioDirectory;
     public string HomeDirectory => resources.MediaHome;
@@ -37,10 +38,10 @@ internal sealed class DesktopHotseatContent(ClassicGameplayResources resources) 
     public int CdTrackCount() => 0;
     public void CloseCd() { }
     public void PlayCdTrack(int track, bool forced) => throw new NotSupportedException("No CD drive provider");
-    public void Dispose() { cancellation.Cancel(); cancellation.Dispose(); }
+    public void Dispose() { if (disposed) { return; } disposed = true; cancellation.Cancel(); cancellation.Dispose(); }
 }
 
-internal sealed class DesktopHotseatRansom(Func<DesktopHotseatContent> content) : IBarbarianRansomText
+internal sealed class DesktopClassicRansom(Func<DesktopClassicGameplayContent> content) : IBarbarianRansomText
 {
     public BarbarianRansomText Read(OpenCiv2.Contracts.MapPoint city) => content().Read(city);
 }

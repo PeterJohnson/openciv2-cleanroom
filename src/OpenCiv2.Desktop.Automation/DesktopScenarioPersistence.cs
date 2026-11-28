@@ -18,6 +18,71 @@ internal sealed class DesktopScenarioPersistence(PlayerStepSource? player = null
         else if (owner.Game.ScenarioScriptsEnabled)
         { owner.SetContinuation(new Continuation(owner, presentation)); }
     }
+    public void PreparePlayer(SinglePlayerDesktopGame owner, DesktopPlayerSave save)
+    {
+        if (player is not null)
+        { owner.SetContinuation(new OrdinaryContinuation(owner, save, player)); }
+    }
+    public IDesktopPlayerRestore ReadPlayer(byte[] bytes, NativeSinglePlayerOwnerState engine)
+        => new OrdinaryRestoration(engine, PlayerScenarioCheckpointCodec.DecodeOrdinary(bytes, engine));
+
+    private sealed class OrdinaryRestoration(NativeSinglePlayerOwnerState engine, OrdinaryPlayerCheckpoint saved) : IDesktopPlayerRestore
+    {
+        private bool approved;
+        public OwnedList<ClientIdentity> PlayerAuthorizations => approved ? engine.PlayerAuthorizations
+            : throw new InvalidOperationException("Approve saved player tasks before restoring authority");
+        public bool Approve(Func<SetupPrompt, Task<SetupReply>> ask, CancellationToken cancellation)
+        {
+            approved = false;
+            var reply = ask(new("resume-player-scripts", "Resume saved player script",
+                "Load archived script " + saved.Definition.Name + " (state version " + saved.Definition.StateVersion + ", "
+                    + (saved.Player?.Status.ToString() ?? "Ready") + "). It can issue commands with your ordinary player access. "
+                    + "Ready scripts wait for Start; paused scripts wait for Resume.",
+                [new(0, "Resume saved game and script")], CancelLabel: "Cancel loading"))
+                .WaitAsync(cancellation).GetAwaiter().GetResult();
+            if (reply.Choice < 0)
+            { return false; }
+            if (reply.Choice != 0)
+            { throw new InvalidDataException("Unknown player task resume choice"); }
+            approved = true;
+            return true;
+        }
+        public void Attach(SinglePlayerDesktopGame owner, NativeSinglePlayerOwnerRestoration restoration, DesktopPlayerSave save)
+        {
+            if (!approved)
+            { throw new InvalidOperationException("Saved player script was not approved"); }
+            var tasks = PlayerScenarioTasks.RestoreOrdinary(restoration, engine, saved, Machine);
+            try
+            { owner.SetContinuation(new OrdinaryContinuation(owner, save, saved.Definition, tasks, engine.PendingPlayerCommand)); }
+            catch { tasks.Dispose(); throw; }
+        }
+    }
+    private sealed class OrdinaryContinuation(SinglePlayerDesktopGame owner, DesktopPlayerSave save,
+        PlayerStepSource definition, PlayerScenarioTasks? restored = null, CommandId? restoredCommand = null) : IDesktopGameContinuation
+    {
+        private PlayerScenarioTasks? tasks = restored;
+        private bool attached, disposed;
+        public bool CanSave => !disposed && tasks?.CanCapture == true;
+        public IDesktopAutomation Attach(SessionPanel panel)
+        {
+            ObjectDisposedException.ThrowIf(disposed, this);
+            if (attached)
+            { throw new InvalidOperationException("Player task controls already attached"); }
+            tasks ??= new(owner.Game, definition, Machine);
+            attached = true;
+            if (restoredCommand is { } command)
+            { panel.Follow(command); }
+            return new DesktopPlayerScenarioScripts(owner.Game, panel, tasks, externalOwner: true);
+        }
+        public CoreSaveStatus Save()
+        {
+            if (!CanSave)
+            { throw new InvalidOperationException("Wait for a settled player step before saving"); }
+            var captured = tasks!.CaptureOrdinary();
+            return save(captured.Engine, captured.Task);
+        }
+        public void Dispose() { if (disposed) { return; } disposed = true; tasks?.Dispose(); tasks = null; }
+    }
     private static IScriptMachine Machine(string source, ScriptLimits limits, ScriptProfile profile) => new IsolatedLuaMachine(source, limits, profile);
 
     private sealed class Restoration(DesktopScenarioCheckpoint saved) : IDesktopScenarioRestore

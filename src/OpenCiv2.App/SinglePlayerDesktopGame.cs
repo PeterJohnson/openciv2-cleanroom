@@ -11,7 +11,12 @@ public sealed class SinglePlayerDesktopGame(SinglePlayerGame game, Func<CoreSave
 {
     private bool disposed;
     private IDesktopGameContinuation? continuation;
-    public bool CanSave => continuation?.CanSave ?? Game.CanSaveContinuation;
+    private Func<NativeSinglePlayerOwnerState, CoreSaveStatus>? nativeSave;
+    private bool primaryNativeSave;
+    public CommandId? FollowOnAttach { get; set; }
+    public string? NativeSavePath { get; private set; }
+    public bool CanSaveNative => nativeSave is not null && (continuation?.CanSave ?? Game.CanCaptureNativeOwner);
+    public bool CanSave => continuation?.CanSave ?? (primaryNativeSave ? CanSaveNative : Game.CanSaveContinuation);
     public IPlayerClient Player => Game.Player;
     public bool Ready => Game.Ready;
     public bool Busy => Game.Busy;
@@ -31,7 +36,12 @@ public sealed class SinglePlayerDesktopGame(SinglePlayerGame game, Func<CoreSave
     }
     internal IDesktopAutomation? AttachAutomation(SessionPanel panel,
         Func<SinglePlayerGame, SessionPanel, IDesktopAutomation?>? fallback)
-    { NotifyExecutionBoundary(); return continuation?.Attach(panel) ?? fallback?.Invoke(Game, panel); }
+    {
+        NotifyExecutionBoundary();
+        if (FollowOnAttach is { } command)
+        { panel.Follow(command); }
+        return continuation?.Attach(panel) ?? fallback?.Invoke(Game, panel);
+    }
     IDesktopAutomation? IDesktopGame.AttachAutomation(SessionPanel panel,
         Func<SinglePlayerGame, SessionPanel, IDesktopAutomation?>? fallback) => AttachAutomation(panel, fallback);
     /// <summary>Owner-only final capture, after controllers stop but before game disposal.</summary>
@@ -47,7 +57,23 @@ public sealed class SinglePlayerDesktopGame(SinglePlayerGame game, Func<CoreSave
     internal void MarkInstalled() => Installed?.Invoke();
     void IDesktopGame.MarkInstalled() => MarkInstalled();
     public SinglePlayerGame Game { get; } = game;
-    public string SavePath { get; } = savePath;
+    public string SavePath => primaryNativeSave || continuation is not null && nativeSave is not null ? NativeSavePath! : savePath;
+    public void ConfigureNativeSave(string path, Func<NativeSinglePlayerOwnerState, CoreSaveStatus> write, bool primary = false)
+    {
+        ObjectDisposedException.ThrowIf(disposed, this);
+        if (nativeSave is not null)
+        { throw new InvalidOperationException("Native save already configured"); }
+        NativeSavePath = path;
+        nativeSave = write ?? throw new ArgumentNullException(nameof(write));
+        primaryNativeSave = primary;
+    }
+    public CoreSaveStatus SaveNative()
+    {
+        ObjectDisposedException.ThrowIf(disposed, this);
+        if (!CanSaveNative)
+        { throw new InvalidOperationException("Wait for a supported native checkpoint before saving"); }
+        return continuation?.Save() ?? nativeSave!(Game.CaptureNativeOwner());
+    }
     /// <summary>Attach before the first input, retaining view changes that callbacks can read.</summary>
     public SinglePlayerReplayRecorder BeginReplayRecording(string initializationSha256, string scriptSha256,
         IPlatformClock? clock = null)
@@ -60,7 +86,7 @@ public sealed class SinglePlayerDesktopGame(SinglePlayerGame game, Func<CoreSave
     public CoreSaveStatus Save()
     {
         ObjectDisposedException.ThrowIf(disposed, this);
-        return continuation?.Save() ?? save();
+        return continuation?.Save() ?? (primaryNativeSave ? SaveNative() : save());
     }
     public void Dispose()
     {

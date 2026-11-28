@@ -2851,11 +2851,14 @@ rejects corrupt and cancelled loads without replacing the current dialog, resume
 the player prompt in a fresh `--human` process, restores an accepted reply, then
 independently finishes both task sets. It also checks terminal restoration,
 explicit restart and cancellation, unchanged treasury prefixes and cursor, and
-temporary-file cleanup. Ordinary game saves explicitly omit script progress and
-reload with the selected script Ready instead of silently resuming it. Run with the optional Desktop.Automation adapter on an
-isolated display. Shared Lua cases separately exercise OC2DSK02 view round trips,
-version separation, malformed lengths/flags and truncation. These are cleanroom
-regressions; ordinary-game full task persistence and hotseat steps remain open.
+temporary-file cleanup. Add `--ordinary-player` to run the ordinary-game profile
+separately: Ready, paused dialog, accepted reply, completion and cancellation
+survive OC2DSP01 loading, including a fresh process after both content and script
+source removal. Both profiles reject failed/cancelled candidates without replacing
+the live owner. Run with the optional Desktop.Automation adapter on an isolated
+display. Shared Lua cases separately exercise OC2DSK02 view round trips, version
+separation, malformed lengths/flags and truncation. These are cleanroom regressions;
+hotseat steps and player-step replay remain open.
 
 `NativePlayerOwnerCases` checks OC2OWN04's explicit ordinary automation bindings
 in a full native scenario owner: submission cursors, private update/effect queues,
@@ -2865,11 +2868,12 @@ history and rejects missing/altered authority, malformed metadata and unsupporte
 pending gameplay commands. `PlayerStepOwnerCases` joins this engine image to an
 actual paused Lua step task after city founding, then consumes the restored dialog
 receipt without resubmission or world/RNG changes. This is engine/task continuation
-evidence; full desktop player-task persistence and hotseat composition remain open.
+evidence; desktop integration is covered by the graphical profiles above, while
+hotseat composition remains open.
 
 
 `PlayerScenarioTaskCases` runs the production joint task owner against real Lua
-and native scenario engines. It compares world/RNG and command IDs after pending
+and ordinary/native scenario engines. It compares world/RNG and command IDs after pending
 and accepted player replies, scenario effects/branches, pause and terminal
 restoration. It checks one active step interpreter, Ready-without-start,
 cancellation/restart, coroutine/mid-step save guards, source/schema/authority
@@ -2884,4 +2888,14 @@ authorization and pending authored dialogs survive encode/restore. A loaded
 classic scenario preserves consumed load events and resumes pending/accepted
 turn-entry text without repeating treasury effects. Component/metadata corruption
 rejects before granting authority. These are headless specification-derived
-checks; desktop ordinary task/presentation packaging remains separate work.
+checks; desktop packaging is exercised separately by `MapProbe
+ASSET_ROOT FONT_ROOT OUTPUT --single-player-file-checks` and the ordinary graphical
+profile above. The file probe covers atomic replacement failures, malformed
+images, captured-resource removal and native resave without an F06 intermediary.
+`MapProbe --single-player-save-identity FILE` decodes native save metadata without
+starting a graphical owner; custom-rule graphical checks use it to compare the
+archived rule identity. Fresh-setup comparisons require exact world, RNG, gameplay, resource and view
+components. Owner metadata also retains new runtime identities and imported
+preference/classic adapter records after setup first writes preferences; those
+are excluded from fresh-game comparison. Same-owner cancellation/failure checks
+still compare complete native images byte for byte.

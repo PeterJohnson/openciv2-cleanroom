@@ -9,6 +9,17 @@ public interface IDesktopScenarioPersistence
     int MaximumBytes { get; }
     IDesktopScenarioRestore? Read(byte[] bytes);
     void Prepare(SinglePlayerDesktopGame owner, SinglePlayerDesktopPresentation presentation);
+    void PreparePlayer(SinglePlayerDesktopGame owner, DesktopPlayerSave save);
+    IDesktopPlayerRestore ReadPlayer(byte[] bytes, NativeSinglePlayerOwnerState engine);
+}
+
+public delegate CoreSaveStatus DesktopPlayerSave(NativeSinglePlayerOwnerState engine, byte[] task);
+
+public interface IDesktopPlayerRestore
+{
+    OwnedList<ClientIdentity> PlayerAuthorizations { get; }
+    bool Approve(Func<SetupPrompt, Task<SetupReply>> ask, CancellationToken cancellation);
+    void Attach(SinglePlayerDesktopGame owner, NativeSinglePlayerOwnerRestoration restoration, DesktopPlayerSave save);
 }
 
 public interface IDesktopScenarioRestore

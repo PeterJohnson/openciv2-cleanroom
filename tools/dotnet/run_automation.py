@@ -12,7 +12,7 @@ import write_identity as identity
 ROOT = identity.ROOT
 LIBRARIES = identity.LIBRARIES | {'OpenCiv2.Automation', 'OpenCiv2.AutomationCases'}
 HOSTS = {'OpenCiv2.AutomationProbe', 'OpenCiv2.AutomationBrowser'}
-CASES = ['player-scenario-image-flow', 'player-scenario-image-lifecycle', 'player-scenario-image-admission', 'player-step-owner', 'player-step-flow', 'player-step-admission', 'player-step-lifetime', 'scenario-step-flow', 'scenario-step-admission', 'scenario-step-lifetime', 'declared-task-image-flow', 'declared-task-image-scheduling', 'declared-task-image-admission', 'scenario-variables', 'scenario-variable-steps', 'scenario-variable-hooks', 'scenario-unit-order', 'scenario-package', 'scenario-replay', 'scenario-flow', 'scenario-lifetime', 'scenario-authority', 'scenario-budgets', 'command-equivalence', 'observer-and-descriptor', 'instruction-budget', 'lua-csharp-runtime',
+CASES = ['ordinary-player-image-flow', 'ordinary-player-image-lifecycle', 'ordinary-player-image-admission', 'player-scenario-image-flow', 'player-scenario-image-lifecycle', 'player-scenario-image-admission', 'player-step-owner', 'player-step-flow', 'player-step-admission', 'player-step-lifetime', 'scenario-step-flow', 'scenario-step-admission', 'scenario-step-lifetime', 'declared-task-image-flow', 'declared-task-image-scheduling', 'declared-task-image-admission', 'scenario-variables', 'scenario-variable-steps', 'scenario-variable-hooks', 'scenario-unit-order', 'scenario-package', 'scenario-replay', 'scenario-flow', 'scenario-lifetime', 'scenario-authority', 'scenario-budgets', 'command-equivalence', 'observer-and-descriptor', 'instruction-budget', 'lua-csharp-runtime',
          'host-output-command-budgets', 'script-errors', 'cancel-before-and-after-effects', 'disposal-and-gc',
          'revoked-authority', 'task-command-ownership', 'hotseat-task-receipts', 'hotseat-task-scope',
          'hotseat-task-targets', 'stale-target', 'sandbox-and-limits', 'error-preserves-effects',
@@ -88,7 +88,7 @@ def main():
     output.parent.mkdir(parents=True, exist_ok=True)
     if browser:
         command = [str(executable), str(ROOT / 'tools/dotnet/run_automation_browser.cjs'), str(bundle), str(output)]
-        subprocess.run(command, check=True, timeout=120)
+        subprocess.run(command, check=True, timeout=240)
         report = json.loads(output.read_text(), object_pairs_hook=identity.unique_object)
     else:
         command = args.adapter

@@ -3,6 +3,8 @@ import hashlib
 import json
 from pathlib import Path
 import struct
+import subprocess
+import tempfile
 
 
 def create_pilot(target, terrain=False, buildings=False, modifiers=False, hooks=False):
@@ -64,13 +66,49 @@ def snapshot_bundle(source, target):
 
 
 def continuation_identity(data):
-    """Read the declared identity from an already-produced capsule, checking its envelope."""
+    """Read a saved rule identity through its format's integrity-checked decoder."""
+    if data[:8] == b'OC2DSP01':
+        probe = Path(__file__).resolve().parents[2] / 'tests/OpenCiv2.MapProbe/bin/Release/net11.0/OpenCiv2.MapProbe.dll'
+        with tempfile.TemporaryDirectory(prefix='oc2-rule-identity-') as directory:
+            saved = Path(directory) / 'game.oc2save'
+            saved.write_bytes(data)
+            result = subprocess.run(['dotnet', str(probe), '--single-player-save-identity', str(saved)],
+                                    check=True, capture_output=True, text=True, timeout=30)
+            return json.loads(result.stdout)
     if data[:8] != b'OC2RULE1' or hashlib.sha256(data[:-32]).digest() != data[-32:]:
         raise ValueError('Invalid generated rule capsule')
     length, = struct.unpack_from('<i', data, 8)
     if not 0 < length <= 65536 or 12 + length > len(data) - 32:
         raise ValueError('Invalid generated rule identity length')
     return json.loads(data[12:12 + length])
+
+
+def fresh_game_state(data):
+    """Compare fresh world/RNG/gameplay/resources/view components exactly.
+
+    Owner metadata also retains a fresh runtime identity and imported preference/
+    classic adapter records. Those may differ after the first setup writes its
+    preferences. Same-owner cancellation checks still compare the complete file.
+    """
+    if data[:8] != b'OC2DSP01':
+        return data
+
+    def checked(value, magic):
+        assert value.startswith(magic) and hashlib.sha256(value[:-32]).digest() == value[-32:]
+
+    def block(value, offset):
+        length, = struct.unpack_from('<i', value, offset)
+        assert 0 <= length <= len(value) - offset - 36
+        return value[offset + 4:offset + 4 + length], offset + 4 + length
+
+    checked(data, b'OC2DSP01')
+    engine, outer_end = block(data, 8)
+    checked(engine, b'OC2ONE01')
+    parts = []; offset = 8
+    for _ in range(5):
+        part, offset = block(engine, offset); parts.append(part)
+    assert offset == len(engine) - 32
+    return (*parts[:4], data[outer_end:-32])
 
 
 if __name__ == '__main__':

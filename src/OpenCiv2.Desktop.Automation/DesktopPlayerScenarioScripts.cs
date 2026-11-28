@@ -15,7 +15,7 @@ internal sealed class DesktopPlayerScenarioScripts(SinglePlayerGame game, Sessio
         {
             var status = tasks.PlayerStatus;
             bool active = status is ScriptStatus.Running or ScriptStatus.Paused;
-            string detail = tasks.Definition.Name + " · " + (game.NativeScenarioId is null ? "Game saves omit script progress"
+            string detail = tasks.Definition.Name + " · " + (!externalOwner && game.NativeScenarioId is null ? "Game saves omit script progress"
                 : tasks.CanCapture ? "Game and scripts can be saved" : "Save unavailable at this step");
             if (tasks.PlayerError.Length > 0)
             { detail += " · " + tasks.PlayerError; }

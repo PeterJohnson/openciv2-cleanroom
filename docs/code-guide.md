@@ -2763,7 +2763,7 @@ It must be selected before composing live gameplay and reused by the restored
 graph; capturing only historical replay lookups is insufficient. Tests bind the
 actual gameplay text and S02 consumers after source deletion.
 
-`DesktopHotseatContent` now binds that set to the actual generated/classic-loaded/
+`DesktopClassicGameplayContent` now binds that set to the actual generated/classic-loaded/
 scenario desktop hotseat graphs. `DesktopHotseatSaveCodec` combines resources,
 engine, private presentation and timer as [OC2DHT01](content/desktop-hotseat-save-format.md).
 `DesktopHotseatPersistence` encodes before atomic replacement and stages native
@@ -2798,8 +2798,8 @@ composition sources are linked into native/WASM Lua maintenance tests.
 wraps the complete image and view inputs as OC2DSK02, approves saved authority,
 reconciles both returned client sets and installs the continuation atomically.
 The launcher selects player steps with `--script PATH --steps VERSION`; `--human`
-can resume an archived source. Durable player tasks currently require a native
-scenario owner; hotseat steps and player-step recording remain guarded.
+can resume an archived source. Ordinary games use OC2PLY01 with OC2DSP01 as
+described below; hotseat steps and player-step recording remain guarded.
 
 `NativeSinglePlayerOwnerState` and `NativeSinglePlayerOwnerStateCodec` add the
 ordinary single-player engine component (`OC2ONE01`). Generated/loaded owners
@@ -2808,6 +2808,13 @@ codec shares frozen value encodings and ordinary owner validation with OC2OWN,
 including supported event choices and authored player dialogs, and always saves
 the exact frontend cursor even with zero automation leases. Restore approves
 explicit player identities before staging exact world/RNG and live rules, without
-classic load/setup or turn-entry repetition. External presentation and player task
-composition still belong to the desktop host; ordinary desktop saves do not yet
-use this component.
+classic load/setup or turn-entry repetition. `DesktopSinglePlayerPersistence`
+composes this engine with frozen
+`DesktopClassicGameplayContent` resources, the desktop view and optional OC2PLY01
+player task/source metadata. The same resource set serves live and restored play.
+`SinglePlayerDesktopGame` exposes native saving alongside classic export or as the
+primary save for custom/native-loaded/step-task games. `LoadedGame` dispatches
+OC2DSP01 before constructing classic file services or reading preferences. The
+optional host approves archived sources and restores `PlayerScenarioTasks` against
+the returned ordinary leases; Ready, pause, accepted replies and terminal state
+retain their exact meaning. Recording native ordinary checkpoints stays guarded.

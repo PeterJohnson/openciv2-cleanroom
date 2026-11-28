@@ -3,8 +3,10 @@ using System.Text;
 using OpenCiv2.Automation;
 using OpenCiv2.Base;
 using OpenCiv2.IO;
+using OpenCiv2.Session;
 
 internal sealed record PlayerStepSource(string Name, string Source, uint StateVersion);
+internal sealed record OrdinaryPlayerCheckpoint(PlayerStepSource Definition, PlayerStepCheckpoint? Player);
 internal sealed record PlayerScenarioCheckpoint(DeclaredScenarioCheckpoint Scenario, PlayerStepSource Definition,
     PlayerStepCheckpoint? Player, bool PlayerTurn);
 
@@ -55,6 +57,46 @@ internal static class PlayerScenarioCheckpointCodec
         catch (DecodeException error) { throw new InvalidDataException("Truncated player/scenario image", error); }
         catch (ArgumentException error) { throw new InvalidDataException("Invalid player/scenario metadata", error); }
     }
+    internal const int OrdinaryMaximumBytes = PlayerStepCheckpointCodec.MaximumBytes + 65536 + 1024 + 64;
+    internal static byte[] EncodeOrdinary(OrdinaryPlayerCheckpoint saved, NativeSinglePlayerOwnerState owner)
+    {
+        ValidateOrdinary(saved, owner);
+        var output = new ByteWriter();
+        output.Append("OC2PLY01"u8);
+        Block(output, Utf8.GetBytes(saved.Definition.Name), 1024);
+        Block(output, Utf8.GetBytes(saved.Definition.Source), 65536);
+        output.U32(saved.Definition.StateVersion);
+        output.U8(saved.Player is null ? (byte)0 : (byte)1);
+        if (saved.Player is { } player)
+        { Block(output, PlayerStepCheckpointCodec.Encode(player), PlayerStepCheckpointCodec.MaximumBytes); }
+        output.Append(SHA256.HashData(output.ToArray()));
+        return output.ToArray();
+    }
+    internal static OrdinaryPlayerCheckpoint DecodeOrdinary(ReadOnlySpan<byte> bytes, NativeSinglePlayerOwnerState owner)
+    {
+        if (bytes.Length is < 53 or > OrdinaryMaximumBytes || !bytes.StartsWith("OC2PLY01"u8)
+            || !SHA256.HashData(bytes[..^32]).AsSpan().SequenceEqual(bytes[^32..]))
+        { throw new InvalidDataException("Invalid ordinary player task image"); }
+        try
+        {
+            var input = new ByteReader(bytes[8..^32]);
+            string name = Utf8.GetString(Block(ref input, 1024)), source = Utf8.GetString(Block(ref input, 65536));
+            uint version = input.U32();
+            var player = Flag(ref input) ? PlayerStepCheckpointCodec.Decode(Block(ref input, PlayerStepCheckpointCodec.MaximumBytes)) : null;
+            if (!input.Remaining.IsEmpty)
+            { throw new InvalidDataException("Trailing ordinary player task bytes"); }
+            var saved = new OrdinaryPlayerCheckpoint(new(name, source, version), player);
+            ValidateOrdinary(saved, owner);
+            return saved;
+        }
+        catch (DecodeException error) { throw new InvalidDataException("Truncated ordinary player task", error); }
+        catch (ArgumentException error) { throw new InvalidDataException("Invalid ordinary player metadata", error); }
+    }
+    internal static void ValidateOrdinary(OrdinaryPlayerCheckpoint saved, NativeSinglePlayerOwnerState owner)
+    {
+        ValidateSource(saved.Definition);
+        ValidatePlayer(saved.Definition, saved.Player, owner.PlayerAuthorizations);
+    }
     internal static void ValidateSource(PlayerStepSource source)
     {
         if (string.IsNullOrWhiteSpace(source.Name) || source.Name.Contains('\0') || Utf8.GetByteCount(source.Name) > 1024
@@ -65,11 +107,14 @@ internal static class PlayerScenarioCheckpointCodec
     {
         DeclaredScenarioCheckpointCodec.Validate(saved.Scenario);
         ValidateSource(saved.Definition);
-        var players = saved.Scenario.Owner.PlayerAuthorizations;
-        if (saved.Player is { } player)
+        ValidatePlayer(saved.Definition, saved.Player, saved.Scenario.Owner.PlayerAuthorizations);
+    }
+    private static void ValidatePlayer(PlayerStepSource definition, PlayerStepCheckpoint? player, OpenCiv2.Base.OwnedList<OpenCiv2.Contracts.ClientIdentity> players)
+    {
+        if (player is not null)
         {
-            if (players.Count != 1 || players[0] != player.Identity || player.StateVersion != saved.Definition.StateVersion
-                || player.ScriptSha256 != ContentIdentity.Sha256(Utf8.GetBytes(saved.Definition.Source)))
+            if (players.Count != 1 || players[0] != player.Identity || player.StateVersion != definition.StateVersion
+                || player.ScriptSha256 != ContentIdentity.Sha256(Utf8.GetBytes(definition.Source)))
             { throw new InvalidDataException("Player step source, schema or authority changed"); }
             _ = PlayerStepCheckpointCodec.Encode(player);
         }

@@ -29,7 +29,7 @@ internal static class DesktopHotseatPersistence
         var saved = DesktopHotseatSaveCodec.Decode(image ?? DesktopRuleSelection.ReadContinuation(path, DesktopHotseatSaveCodec.MaximumBytes));
         var bundle = DesktopRuleSelection.Match(saved.State.Engine.ReadGameplay(), requested);
         var storage = DesktopGameStorage.Native(saveDirectory);
-        var content = new DesktopHotseatContent(saved.Resources);
+        var content = new DesktopClassicGameplayContent(saved.Resources);
         var services = new LoadedSinglePlayerServices(saved.Resources.Context.Home,
             (_, _) => throw new InvalidOperationException("Native hotseat restoration must not run F06 loading"), bundle.Values,
             (runtime, files) => content.Load(runtime, files.Starts, bundle, files.RecordBytes?.Map ?? new(runtime.World.Map), saved.PrepareScenarioText),

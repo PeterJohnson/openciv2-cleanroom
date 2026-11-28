@@ -1,0 +1,105 @@
+using System.Buffers.Binary;
+using System.Security.Cryptography;
+using System.Text.Json;
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Themes.Fluent;
+using OpenCiv2.App;
+using OpenCiv2.Base;
+using OpenCiv2.FoundationCases;
+using OpenCiv2.IO;
+using OpenCiv2.IO.Native;
+using OpenCiv2.Platform.Native;
+using OpenCiv2.Session;
+
+internal static class DesktopSinglePlayerFileChecks
+{
+    internal static void Run(string output)
+    {
+        AppBuilder.Configure<Application>().UsePlatformDetect().SetupWithoutStarting();
+        Application.Current!.Styles.Add(new FluentTheme());
+        Directory.CreateDirectory(output);
+        string root = Path.Combine(Path.GetTempPath(), "oc2-single-file-" + Guid.NewGuid().ToString("N"));
+        string source = Path.Combine(root, "content"), storage = Path.Combine(root, "storage");
+        Directory.CreateDirectory(source); Directory.CreateDirectory(storage);
+        try
+        {
+            FoundationSuite.WithOrdinaryOwner((game, _) =>
+            {
+                var resources = ClassicGameplayResources.Capture(new(source), new(source, source, source), "GAME", new(), source, source);
+                var selected = game.Player.OwnUnits().Records[0];
+                var view = new SinglePlayerDesktopState(new(10, 11), null, null, null, 3, true,
+                    new(selected.Slot, selected.Token), false, true);
+                var saved = new DesktopSinglePlayerSave(game.CaptureNativeOwner(), view, resources, false, OwnedList<byte>.Empty);
+                byte[] image = DesktopSinglePlayerSaveCodec.Encode(saved);
+                var decoded = DesktopSinglePlayerSaveCodec.Decode(image);
+                Require(image.AsSpan().SequenceEqual(DesktopSinglePlayerSaveCodec.Encode(decoded)), "canonical owned round trip");
+                var faults = new FaultStorage();
+                foreach (int failure in new[] { 1, 2, 3 })
+                {
+                    faults.Failure = failure;
+                    Require(DesktopSinglePlayerPersistence.Write(saved, "test", faults) == CoreSaveStatus.Output, "replacement failure reported");
+                }
+                Require(faults.Opens == 3 && faults.Closes == 2, "replacement closes its opened handles");
+                Reject(() => DesktopSinglePlayerPersistence.Write(saved with { PlayerTask = new(new byte[DesktopSinglePlayerSaveCodec.MaximumTaskBytes + 1]) }, "test", faults));
+                Require(faults.Opens == 3, "invalid image rejected before replacement");
+                Malformed(image);
+                Directory.Delete(source, true);
+                var presentation = new SinglePlayerDesktopPresentation();
+                using var owner = DesktopSinglePlayerPersistence.Load(image, storage, presentation, null, null, CancellationToken.None, null, null)!;
+                Require(owner.Ready && owner.CanSaveNative && owner.CanSave, "native candidate restores human input");
+                Require(owner.Player.Identity == game.Player.Identity && owner.Player.ObserveSinglePlayer() == game.Player.ObserveSinglePlayer(), "restored player observation");
+                Require(presentation.Capture() == view, "desktop inputs restored");
+                Require(owner.Save() == CoreSaveStatus.Success, "native resave");
+                var again = DesktopSinglePlayerSaveCodec.Decode(File.ReadAllBytes(owner.SavePath));
+                Require(NativeSinglePlayerOwnerStateCodec.Encode(again.Engine).SequenceEqual(NativeSinglePlayerOwnerStateCodec.Encode(saved.Engine)), "native saving has no engine effects");
+                Require(again.View == view && again.PlayerTask.Count == 0, "native resave inputs");
+                Require(Directory.GetFiles(storage).All(p => Path.GetExtension(p) == ".oc2save"), "no F06 intermediary");
+                using var cancelled = new CancellationTokenSource(); cancelled.Cancel();
+                try { DesktopSinglePlayerPersistence.Load(image, storage, new(), null, null, cancelled.Token, null, null); throw new Exception("Cancelled load ran"); }
+                catch (OperationCanceledException) { }
+                Require(game.Ready, "failed candidate leaves source live");
+            });
+            File.WriteAllText(Path.Combine(output, "desktop-single-player-file.json"), JsonSerializer.Serialize(new
+            { passed = true, sourceRemoved = true, nativeResave = true, malformedAdmission = true, replacementFailures = true }));
+            File.WriteAllText(Path.Combine(output, "desktop-single-player-file.identity.json"), ApplicationIdentity.Read(typeof(DesktopSinglePlayerFileChecks).Assembly,
+                typeof(FoundationSuite).Assembly, typeof(DesktopHost).Assembly, typeof(ClassicStorage).Assembly, typeof(ClassicGameplayResources).Assembly));
+        }
+        finally { Directory.Delete(root, true); }
+    }
+    private static void Malformed(byte[] bytes)
+    {
+        var corrupt = (byte[])bytes.Clone(); corrupt[^1] ^= 1; Reject(() => DesktopSinglePlayerSaveCodec.Decode(corrupt));
+        foreach (int length in new[] { 0, 7, 40, bytes.Length - 1 }) { Reject(() => DesktopSinglePlayerSaveCodec.Decode(bytes.AsSpan(0, length))); }
+        Bad(b => b[7] = (byte)'2');
+        Bad(b => BinaryPrimitives.WriteInt32LittleEndian(b.AsSpan(8), int.MaxValue));
+        int resources = 12 + BinaryPrimitives.ReadInt32LittleEndian(bytes.AsSpan(8));
+        int tasks = resources + 4 + BinaryPrimitives.ReadInt32LittleEndian(bytes.AsSpan(resources));
+        Bad(b => BinaryPrimitives.WriteInt32LittleEndian(b.AsSpan(tasks), -1));
+        Bad(b => b[tasks + 4] = 2);
+        void Bad(Action<byte[]> change)
+        {
+            var bad = (byte[])bytes.Clone(); change(bad); SHA256.HashData(bad.AsSpan(0, bad.Length - 32)).CopyTo(bad, bad.Length - 32);
+            Reject(() => DesktopSinglePlayerSaveCodec.Decode(bad));
+        }
+    }
+    private sealed class FaultStorage : IFileStorage
+    {
+        public int Failure, Opens, Closes;
+        public CoreInput? Read(string path) => throw new InvalidOperationException();
+        public bool Remove(string path) => throw new InvalidOperationException();
+        public CoreOutput? Replace(string path) { ++Opens; return Failure == 1 ? null : new Output(this); }
+        private sealed class Output(FaultStorage storage) : CoreOutput
+        {
+            protected override bool WriteItem(ReadOnlySpan<byte> bytes) => storage.Failure != 2;
+            protected override bool Finish() { ++storage.Closes; return storage.Failure != 3; }
+        }
+    }
+    private static void Reject(Action action)
+    {
+        try { action(); throw new Exception("Malformed native save was accepted"); }
+        catch (InvalidDataException) { }
+        catch (ArgumentException) { }
+    }
+    private static void Require(bool value, string message) { if (!value) { throw new InvalidOperationException(message); } }
+}

@@ -24,7 +24,7 @@ an isolated passing test do not close an integrated gate.
 | Council/media | Accepted-state/same-line/seen-category/opinion/three-chapter semantics; supported authored media decoding, fallback, completion, skip/cancel and incoming events during playback | Presentation foundations exist; content/media adapters and integrated tests remain; stock audio availability is separate |
 | Hotseat | N04 roster/password/setup, one world, correct humans/participants/actor/resume transitions, per-seat views, save/resume and two concealed handoffs | Signed introduction state, retained password/view handoff, shared gameplay commands, Quit/Retire, local options/roster selection and actual Session round scheduling are implemented with an outgoing-seat authority barrier; desktop generated/classic scenario setup, protected handoffs, timers, HOT save/resume and settled native save/resume with captured resources are integrated; ordinary custom rules and their autosaves/native manual continuation are integrated; custom scenarios/tasks and original-game interchange remain |
 | Automation handoff | Conceal console/output/completion/observation caches; detach outgoing subscriptions and suspend/resume tasks under restored authority | Player task suspension/rebinding joins session revocation and current-target checks; desktop per-seat workers, output/control concealment, pause retention and replacement disposal are integrated; durable task continuation remains |
-| Durable task continuation | Versioned sidecars/checkpoints, script hashes, cursors, accepted-command reconciliation, typed scenario data and pending private choices; no persisted VM stacks | Declared scenario steps, typed values, grants and private decisions have complete native desktop checkpoints and explicit recovery; joint player/scenario engine images now have native desktop controls, archived-source save/load and private dialog restoration; ordinary-game full task owners, event cursors, player-step replay and hotseat remain |
+| Durable task continuation | Versioned sidecars/checkpoints, script hashes, cursors, accepted-command reconciliation, typed scenario data and pending private choices; no persisted VM stacks | Declared scenario steps, typed values, grants and private decisions have complete native desktop checkpoints and explicit recovery; joint player/scenario engine images now have native desktop controls, archived-source save/load and private dialog restoration; ordinary-game full task owners now retain archived resources and scripts; event cursors beyond supported boundaries, player-step replay and hotseat remain |
 | Replay and editor authority | Replay task operations and choices without executing producer Lua; retain scenario authority across handoff and explicitly separate editor capabilities | Owned native engine replay now records scenario authority, operations and private decisions without producer Lua; desktop captured-resource replay is integrated; handoff and editor grants remain |
 | M5-R01 | Scenario package/editor rule selection, exact resources/fingerprints/grants, explicit enabling and safe missing/changed-resource rejection | Native package/owner binding, source/grant capture and failure isolation are integrated; editor selection and round trips remain |
 | M5-R02 | Scenario facts/restrictions at existing terrain/building sites, actual editor/player/direct/queued/AI callers and safe explanations | Declared values bind through existing terrain/building checks and survive desktop saves/replay; expanded editor/queued/AI and changed-owner/deleted-target qualification remains |
@@ -2446,3 +2446,67 @@ Graph/coverage checks account for 44 projects, 306 API families and all 2,359
 foundation groups; identity and coverage checker tests pass. Receipts use
 `m5-single-owner-` under `build/test-results/`. No graphical host flow changed in
 this engine-only boundary, and this does not close an integrated M5 gate.
+
+
+## Ordinary desktop saves and player tasks
+
+`OC2DSP01` composes the ordinary `OC2ONE01` engine owner with captured classic
+text/media, desktop inputs and optional `OC2PLY01` player-step metadata. Generated,
+loaded and admitted classic-scenario games use the same captured resources during
+live play and restoration. Classic games retain classic saving and gain a native
+save action; custom ordinary games, native-loaded owners and explicitly selected
+player steps use native manual saves. Rotating autosaves retain their existing
+classic/rule-bound profiles.
+
+The automation launcher archives the selected script, schema, logical task state
+and command cursor together with its ordinary player authority. Ready selections
+remain Ready; paused, completed and cancelled tasks preserve their controls.
+Loading archived scripts asks for explicit approval before restoring any lease.
+The native load path needs neither an original content directory nor a fresh
+seed, restores desktop selection and follows retained dialogs without rerunning
+F06 loading, setup or a turn. Candidate rejection and cancellation preserve the
+current game. Native ordinary replay recording and hotseat task persistence remain
+separate work.
+
+Three shared Lua groups exercise pending and accepted dialogs, paused/terminal
+recovery, explicit restart, malformed images, source/schema/authority mismatch and
+stale submission cursors. Desktop file checks cover resource removal, exact native
+resave, malformed envelopes and replacement failures. The graphical driver now
+checks ordinary task checkpoints alongside the existing native scenario task flow,
+including cold resume after removing both content and script sources. These are
+cleanroom regression checks, not independent original-game observations.
+
+Root, Automation and Desktop.Automation formatting/verification and Release builds
+pass. The native engine suite passes 2,407 tests with two existing platform skips.
+The worker protocol, replies and instruction/heap bounds pass. Graph/coverage
+checks cover 44 projects, 307 families and all 2,359 foundation groups; identity
+and coverage checker unit tests pass. Review also corrected double disposal of
+generated-game media when optional task attachment fails.
+
+Linux graphical receipts pass five ordinary-task checks (`m5-ordinary-desktop.json`),
+ten joint player/scenario regression checks (`m5-ordinary-joint.json`) and thirteen
+custom-rule setup checks (`m5-ordinary-custom.json`), each binding 994 current
+compiled inputs. The custom case reloads archived hooks without its rules folder,
+without a content directory and with an invalid fresh seed, then resaves exactly.
+Ordinary and custom-hotseat file checks also pass against the shared captured
+resources. The paused ordinary-dialog screenshot was inspected. Receipts and logs
+use `m5-ordinary-` under `build/test-results/`.
+
+Fresh native games retain a new runtime identity and, after the first setup,
+imported preference/classic adapter metadata. The fresh-setup regression compares
+world, both RNGs, gameplay sources, resources and desktop inputs byte for byte;
+same-owner cancellation and native restoration still require complete save equality.
+An initial combined graphical run was terminated before reporting, so ordinary
+and joint suites now run separately. Interim tests also rejected stale build
+identities and the former classic-only save comparison; the final receipts above
+use the corrected desktop build and format-aware assertions. This slice closes
+ordinary admitted task packaging, not the broader M5 acceptance gates or independent
+original-game compatibility evidence.
+
+Shared native and WebAssembly Lua maintenance executions pass all 64 groups,
+binding 1,269/1,271 compiled inputs; all case and production stack/effect outcomes
+match. The browser run on Chromium 157.0.8103.50 took
+59,641 ms. An earlier run exceeded the former 60-second aggregate deadline; the
+expanded owner suite now has a 180-second browser deadline and records elapsed
+time. Individual Lua instruction, heap and command limits remain unchanged.
+Browser product delivery remains deferred.

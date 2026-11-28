@@ -43,7 +43,7 @@ internal static class LoadedHotseatGame
         var text = new TextFiles(new ClassicTextFiles(data).Open);
         ClassicFileState? files = null;
         ClassicReader Reader() => new(workspace, files!.Text, text, TextCase.Ascii);
-        DesktopHotseatContent? gameplay = null;
+        DesktopClassicGameplayContent? gameplay = null;
         var services = new LoadedSinglePlayerServices(ClassicStorage.ClassicPath(data.Working), (runtime, selected) =>
         {
             files = selected;
@@ -77,7 +77,7 @@ internal static class LoadedHotseatGame
             var loaded = gameplay.Load(runtime, selected.Starts, bundle, selected.RecordBytes!.Map!, true);
             selected.Text.Working = selected.Text.Home; // Retain C01's post-name-load scratch effect.
             return loaded;
-        }, new(new(false), 0, 0, "", "Diplomat", ""), new DesktopHotseatRansom(() => gameplay!), presentation.Create,
+        }, new(new(false), 0, 0, "", "Diplomat", ""), new DesktopClassicRansom(() => gameplay!), presentation.Create,
             new ClassicPreferenceWriter(storage.Files), new(storage.Files),
             new(storage.Working, new(storage.Files, storage.Rename, storage.ChangeDirectory, () => "Auto")))
         { Bundle = bundle, RuleHooks = hooks };

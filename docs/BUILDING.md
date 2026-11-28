@@ -133,9 +133,12 @@ ID when custom mode is selected.
 Custom games save as `.oc2save`, retaining their exact rule sources and installed
 identity. Load that file through the same screen or `--load-save PATH`; no external
 bundle is needed. An explicitly selected conflicting bundle rejects the candidate.
-Classic `.SAV` imports remain supported. Ordinary continuations use explicit fresh
-load seeds and do not claim a complete engine/VM checkpoint. Custom scenarios and
-events remain outside this profile.
+Classic `.SAV` imports remain supported. Manual custom-game saves now retain exact
+world/RNG, desktop inputs and captured gameplay text/media; they need neither the
+content folder nor fresh seeds. Classic games additionally offer **Save native
+game**. Native-loaded games save natively. Existing rule-bound rotating autosaves
+still need content and a fresh seed. Custom classic scenarios/events remain
+outside this ordinary profile.
 
 Pure Lua rule bundles require the optional `OpenCiv2.Desktop.Automation` launcher.
 Use `--human [desktop options]` for manual play without a player script, or the
@@ -776,8 +779,15 @@ VERSION is its positive state schema. This opens new-game setup by default;
 save the player task together with enabled scenario tasks and desktop input state.
 Separate controls pause or cancel each profile. Load the resulting `.oc2save`
 with `--human` and approve its archived scripts; their original files are not
-needed. Ordinary-game task persistence, hotseat steps and player-step recording
-remain unavailable. See the [desktop format](content/desktop-scenario-checkpoint-format.md).
+needed. Ordinary generated/loaded and admitted classic-scenario games also save
+player steps, pending dialogs and captured resources as [OC2DSP01](content/desktop-single-player-save-format.md).
+Resume those with `--human --game loaded --load-save PATH`; no content folder or
+script path is needed. Ready and paused tasks retain their explicit controls.
+Live legacy coroutine tasks prevent native capture; use the explicit step profile
+to save task progress. Native saving becomes available after a legacy task releases
+its lease on completion or cancellation.
+Hotseat steps and player-step recording remain unavailable. Native scenario task
+images retain their [existing desktop format](content/desktop-scenario-checkpoint-format.md).
 
 Run the private worker protocol/resource checks without a display:
 

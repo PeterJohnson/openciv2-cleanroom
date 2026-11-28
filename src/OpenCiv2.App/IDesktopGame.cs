@@ -22,6 +22,9 @@ public interface IDesktopGame : IDisposable
     bool AdvanceOne();
     bool RetireCommand(CommandId command);
     CoreSaveStatus Save();
+    string? NativeSavePath => null;
+    bool CanSaveNative => false;
+    CoreSaveStatus SaveNative() => throw new NotSupportedException("Native saving is unavailable");
     void NotifyExecutionBoundary();
     void MarkInstalled();
     void Suspend() { }

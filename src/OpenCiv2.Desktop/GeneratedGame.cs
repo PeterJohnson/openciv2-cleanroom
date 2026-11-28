@@ -20,6 +20,7 @@ internal sealed record GeneratedGameOptions(ulong Seed, int Size = 1, int Diffic
 {
     public GameplayBundle? SelectedRules { get; init; }
     public IRuleHookCompiler? RuleHooks { get; init; }
+    public IDesktopScenarioPersistence? Persistence { get; init; }
     private static long nextRuntime;
     internal static RuntimeId NextRuntime() => new(checked((ulong)Interlocked.Increment(ref nextRuntime)));
     public void Validate()
@@ -85,23 +86,50 @@ internal sealed record GeneratedGameOptions(ulong Seed, int Size = 1, int Diffic
             new(parameter, preferences), players, () => { }, null, null, null,
             introduce, new(unchecked((uint)Seed)), new(names), cancellation);
         var media = new ClassicGameMedia(data, data.Working, data.Working);
+        DesktopClassicGameplayContent? captured = null;
+        SinglePlayerDesktopGame? owner = null;
         try
         {
             var services = new GeneratedSinglePlayerServices(setup, values, (runtime, starts) =>
-                new ClassicGameplayContent(workspace, directories, text, TextCase.Ascii).Load(runtime.Process.Rules,
-                    new(), starts, values, mapSource?.MapBytes ?? new(runtime.World.Map), media, lines => lines, "Food", " (Spy)"),
-                new(new(false), 0, 0, "", "Diplomat", ""), new ClassicRansomText(Reader()), presentation.Create,
+            {
+                if (suppliedStorage is null)
+                {
+                    captured = new(ClassicGameplayResources.Capture(data, directories, "GAME", runtime.World.Events.Collection, data.Working, data.Working));
+                    return captured.Load(runtime, starts, bundle, mapSource?.MapBytes ?? new(runtime.World.Map), false);
+                }
+                return new ClassicGameplayContent(workspace, directories, text, TextCase.Ascii).Load(runtime.Process.Rules,
+                    new(), starts, values, mapSource?.MapBytes ?? new(runtime.World.Map), media, lines => lines, "Food", " (Spy)");
+            },
+                new(new(false), 0, 0, "", "Diplomat", ""), new GeneratedRansom(() => captured is null ? new ClassicRansomText(Reader()) : captured), presentation.Create,
                 new(storage.Files), new(storage.Working, new(storage.Files, storage.Rename, storage.ChangeDirectory, () => "Auto")))
             { Bundle = bundle, RuleHooks = RuleHooks };
             var game = SinglePlayerGame.StartNew(NextRuntime(), new(Seed, Seed ^ 0x9e3779b97f4a7c15UL),
                 PreferenceFiles.Capture(preferenceState), choice, services);
             if (game is null)
-            { media.Dispose(); return null; }
+            { media.Dispose(); captured?.Dispose(); return null; }
             string path = Path.Combine(storage.Working, bundle.CustomMode ? "Generated.oc2save" : "Generated.SAV");
-            return new(game, () => bundle.CustomMode ? game.SaveContinuation(path, storage.Files) : game.SaveClassic(path, storage.Files),
-                path, presentation, media.Dispose);
+            owner = new SinglePlayerDesktopGame(game, () => bundle.CustomMode ? game.SaveContinuation(path, storage.Files) : game.SaveClassic(path, storage.Files),
+                path, presentation, () => { media.Dispose(); captured?.Dispose(); });
+            if (captured is not null)
+            {
+                var save = DesktopSinglePlayerPersistence.Attach(owner, presentation, captured.Resources, false,
+                    Path.Combine(storage.Working, "Generated.oc2save"), storage.Files, primary: bundle.CustomMode);
+                Persistence?.PreparePlayer(owner, save);
+            }
+            return owner;
         }
-        catch { media.Dispose(); throw; }
+        catch
+        {
+            if (owner is not null)
+            { owner.Dispose(); }
+            else
+            { media.Dispose(); captured?.Dispose(); }
+            throw;
+        }
     }
 
+    private sealed class GeneratedRansom(Func<IBarbarianRansomText> source) : IBarbarianRansomText
+    {
+        public BarbarianRansomText Read(MapPoint city) => source().Read(city);
+    }
 }

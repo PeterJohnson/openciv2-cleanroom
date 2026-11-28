@@ -33,9 +33,13 @@ async function main() {
         const page = await browser.newPage();
         const errors = [];
         page.on('pageerror', error => errors.push(String(error)));
+        const started = Date.now();
         await page.goto(`http://127.0.0.1:${server.address().port}/`, { timeout: 60000 });
-        await page.waitForFunction(() => globalThis.automationResults !== undefined, undefined, { timeout: 60000 });
+        // Full owner encode/restore cases grow the aggregate suite; individual
+        // script instruction, heap and command budgets remain independently tested.
+        await page.waitForFunction(() => globalThis.automationResults !== undefined, undefined, { timeout: 180000 });
         const report = await page.evaluate(() => globalThis.automationResults);
+        report.ElapsedMilliseconds = Date.now() - started;
         report.Browser = browser.version();
         report.Playwright = version;
         report.PageErrors = errors;

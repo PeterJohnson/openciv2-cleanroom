@@ -44,13 +44,13 @@ internal static class GeneratedHotseatGame
             () => request.MapPath is null ? null : Path.GetFullPath(request.MapPath), premade,
             new(choices.Parameter, new ClassicPreferenceWriter(storage.Files)), choices, choices, () => { },
             new(unchecked((uint)request.Seed)), new(names), Cancellation: cancellation);
-        DesktopHotseatContent? gameplay = null;
+        DesktopClassicGameplayContent? gameplay = null;
         var services = new GeneratedHotseatServices(setup, bundle.Values, (runtime, starts) =>
         {
             gameplay = new(ClassicGameplayResources.Capture(data, directories, "GAME", runtime.World.Events.Collection, data.Working, data.Working));
             return gameplay.Load(runtime, starts, bundle, map?.MapBytes ?? new(runtime.World.Map), false);
         },
-            new(new(false), 0, 0, "", "Diplomat", ""), new DesktopHotseatRansom(() => gameplay!), presentation.Create,
+            new(new(false), 0, 0, "", "Diplomat", ""), new DesktopClassicRansom(() => gameplay!), presentation.Create,
             new(() => { }, _ => { }, () => { }, () => { }, () => { }, () => { }), // Replaced by HotseatDesktopGame's required host bindings.
             new(storage.Files), new(storage.Working, new(storage.Files, storage.Rename, storage.ChangeDirectory, () => "Auto")))
         { Bundle = bundle, RuleHooks = hooks };

@@ -8908,14 +8908,14 @@
       "id": "desktop-hotseat-native-file",
       "status": "partial",
       "contract": "N04 private owner continuation; N03 countdown; F03/S02 captured resources; OC2DHT01 desktop format",
-      "publicSurface": "DesktopHotseatContent; DesktopHotseatPersistence; DesktopHotseatSaveCodec; HotseatDesktopGame.ConfigureNativeSave/SaveNative; graphical Save native game and Hotseat Load game",
+      "publicSurface": "DesktopClassicGameplayContent; DesktopHotseatPersistence; DesktopHotseatSaveCodec; HotseatDesktopGame.ConfigureNativeSave/SaveNative; graphical Save native game and Hotseat Load game",
       "review": "Actual generated/classic-loaded/scenario hosts bind owned text/wave resources and save settled native engine/view/timer state before atomic replacement. Native restoration bypasses F06/S01/N01 and waits for saved-player authentication. Probe covers source deletion, exact world/process/player observations, retained input, native resave, malformed admission and output failures. Graphical driver adds corrupt/cancelled/wrong-password loads, source-independent continuation and the next seat. Custom-rule autosaves, tasks, suspended mechanics, fallback, native packages and replay remain open.",
       "sources": [
         "docs/content/desktop-hotseat-save-format.md",
         "src/OpenCiv2.App/HotseatDesktopGame.cs",
         "src/OpenCiv2.App/NewGameView.cs",
         "src/OpenCiv2.App/SinglePlayerView.cs",
-        "src/OpenCiv2.Desktop/DesktopHotseatContent.cs",
+        "src/OpenCiv2.Desktop/DesktopClassicGameplayContent.cs",
         "src/OpenCiv2.Desktop/DesktopHotseatPersistence.cs",
         "src/OpenCiv2.Desktop/DesktopHotseatSaveCodec.cs",
         "src/OpenCiv2.Desktop/GeneratedHotseatGame.cs",
@@ -9057,7 +9057,7 @@
       "status": "partial",
       "contract": "M5 joint ordinary/scenario explicit task persistence; OC2PLAY1; private decisions and retained accepted commands",
       "publicSurface": "PlayerScenarioTasks; PlayerScenarioCheckpointCodec; shared DeclaredScenarioTasks capture and step scheduling; OC2DSK02; desktop player/scenario controls and approved restoration",
-      "review": "One serialized owner captures archived ordinary source/state, all enabled scenario tasks, scheduler and exact native engine together. Ready never starts implicitly; pause, completion, queued cancellation, restart and command reconciliation retain exact scope. At most one step interpreter is active; coroutine scenarios still prevent durable capture. Shared real-Lua tests cover treasury prefixes, pending/accepted private replies, source/schema/authority mismatch, malformed data and stale submission cursors. Native owner validation admits same-player automation cancellation, including before first display, while still forbidding automatic authored answers. Desktop controls explicitly start the player task and independently pause/cancel player and scenario profiles on a shared scheduler. OC2DSK02 archives source and view inputs, approves restored authority before installation, follows retained player prompts and uses atomic file replacement. Hotseat task persistence, ordinary-game full owners and player-step replay remain open.",
+      "review": "One serialized owner captures archived ordinary source/state, all enabled scenario tasks, scheduler and exact native engine together. Ready never starts implicitly; pause, completion, queued cancellation, restart and command reconciliation retain exact scope. At most one step interpreter is active; coroutine scenarios still prevent durable capture. Shared real-Lua tests cover treasury prefixes, pending/accepted private replies, source/schema/authority mismatch, malformed data and stale submission cursors. Native owner validation admits same-player automation cancellation, including before first display, while still forbidding automatic authored answers. Desktop controls explicitly start the player task and independently pause/cancel player and scenario profiles on a shared scheduler. OC2DSK02 archives source and view inputs, approves restored authority before installation, follows retained player prompts and uses atomic file replacement. Ordinary tasks also use OC2PLY01 against OC2ONE01 with exact lease reconciliation. Hotseat task persistence and player-step replay remain open.",
       "sources": [
         "docs/content/desktop-scenario-checkpoint-format.md",
         "docs/content/player-scenario-checkpoint-format.md",
@@ -9085,7 +9085,7 @@
       "status": "partial",
       "contract": "M5 ordinary player task owner; F04 human input and S02 pending turn-entry events; OC2ONE01",
       "publicSurface": "SinglePlayerGame.CanCaptureNativeOwner/CaptureNativeOwner/RestoreNativeOwner; NativeSinglePlayerOwnerState; NativeSinglePlayerOwnerStateCodec",
-      "review": "Exact ordinary generated/loaded owners retain archived classic/custom gameplay, world/RNG, file scratch, commands, reports, private deliveries and explicit automation authority. Frontend cursors survive retired commands with zero automations. Pending authored dialogs preserve queued/displayed/accepted/cancelled/timed-out state; classic turn-entry event replies resume without repeating effects. Invalid authority, metadata and unsupported owner profiles reject. Desktop ordinary task composition, presentation packaging, arbitrary pending mechanics and replay remain open.",
+      "review": "Exact ordinary generated/loaded owners retain archived classic/custom gameplay, world/RNG, file scratch, commands, reports, private deliveries and explicit automation authority. Frontend cursors survive retired commands with zero automations. Pending authored dialogs preserve queued/displayed/accepted/cancelled/timed-out state; classic turn-entry event replies resume without repeating effects. Invalid authority, metadata and unsupported owner profiles reject. The desktop now composes these checkpoints with captured resources and player-step state; arbitrary pending mechanics and replay remain open.",
       "sources": [
         "docs/content/native-single-player-owner-format.md",
         "src/OpenCiv2.Session/NativeScenarioOwnerStateCodec.Players.cs",
@@ -9105,6 +9105,38 @@
         "M5.native-single-owner-dialogs",
         "M5.native-single-owner-resume"
       ]
+    },
+    {
+      "id": "desktop-ordinary-native-save",
+      "status": "partial",
+      "contract": "M5 desktop ordinary complete engine/resource/player-step checkpoint; OC2DSP01 and OC2PLY01",
+      "publicSurface": "DesktopSinglePlayerPersistence; SinglePlayerDesktopGame native saving; ordinary PlayerScenarioTasks capture/restore; source-free loaded desktop entry",
+      "review": "Ordinary generated/loaded/classic-scenario gameplay freezes its text/media resources before live composition. Native saves retain engine/RNG, desktop inputs and optional explicitly approved player-step source/state; Ready, pause, pending/accepted replies and terminal states resume without running setup or producer steps twice. Atomic replacement and malformed/cancelled load isolation are exercised; shared real Lua verifies state/schema/cursor admission. Native ordinary replay, hotseat tasks, broader event boundaries and cross-platform delivery remain open.",
+      "sources": [
+        "docs/content/desktop-single-player-save-format.md",
+        "src/OpenCiv2.App/IDesktopGame.cs",
+        "src/OpenCiv2.App/NewGameView.cs",
+        "src/OpenCiv2.App/SinglePlayerDesktopGame.cs",
+        "src/OpenCiv2.App/SinglePlayerView.cs",
+        "src/OpenCiv2.Desktop.Automation/DesktopPlayerScenarioScripts.cs",
+        "src/OpenCiv2.Desktop.Automation/DesktopScenarioPersistence.cs",
+        "src/OpenCiv2.Desktop.Automation/PlayerScenarioCheckpointCodec.cs",
+        "src/OpenCiv2.Desktop.Automation/PlayerScenarioTasks.cs",
+        "src/OpenCiv2.Desktop/DesktopClassicGameplayContent.cs",
+        "src/OpenCiv2.Desktop/DesktopSinglePlayerPersistence.cs",
+        "src/OpenCiv2.Desktop/DesktopSinglePlayerSaveCodec.cs",
+        "src/OpenCiv2.Desktop/GeneratedGame.cs",
+        "src/OpenCiv2.Desktop/IDesktopScenarioPersistence.cs",
+        "src/OpenCiv2.Desktop/LoadedGame.cs",
+        "src/OpenCiv2.Desktop/Program.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.AutomationCases/PlayerScenarioTaskCases.cs",
+        "tests/OpenCiv2.MapProbe/DesktopSinglePlayerFileChecks.cs",
+        "tools/dotnet/run_native_scenario_desktop.py",
+        "tools/dotnet/run_setup_desktop.py"
+      ],
+      "sharedGroups": []
     }
   ]
 }

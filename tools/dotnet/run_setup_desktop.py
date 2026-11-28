@@ -14,7 +14,7 @@ import time
 from run_application_native import X11
 from run_application import validate
 import write_identity as identity
-from rule_inputs import snapshot_bundle, continuation_identity
+from rule_inputs import snapshot_bundle, continuation_identity, fresh_game_state
 
 
 def main():
@@ -251,8 +251,28 @@ def main():
                 click('new-game'); start(); second = wizard()
                 assert second['play']['Observation']['Runtime'] != old_identity
                 click('save'); wait(lambda s: s.get('message', '').startswith('Saved to '))
-                assert save.read_bytes() == initial, 'Fresh setup after another game changed the classic save'
-                checks.append({'name': 'fresh-replacement-exact-save', 'sha256': identity.sha(save), 'state': second})
+                if fresh_game_state(save.read_bytes()) != fresh_game_state(initial):
+                    Path(str(args.output) + '.fresh-initial.oc2save').write_bytes(initial)
+                    Path(str(args.output) + '.fresh-next.oc2save').write_bytes(save.read_bytes())
+                assert fresh_game_state(save.read_bytes()) == fresh_game_state(initial), 'Fresh setup after another game changed world/RNG/content/view state'
+                checks.append({'name': 'fresh-replacement-exact-state' if initial.startswith(b'OC2DSP01') else 'fresh-replacement-exact-save',
+                               'sha256': identity.sha(save), 'state': second})
+                if initial.startswith(b'OC2DSP01'):
+                    native_image = save.read_bytes()
+                    hidden_rules = root / 'removed-rules'
+                    selected_rules.parent.rename(hidden_rules)
+                    try:
+                        click('new-game'); enter('directory', str(root / 'missing-content')); enter('seed', 'invalid')
+                        enter('gameplay-path', ' '); enter('load-path', str(save)); click('load')
+                        restored = wait(lambda s: (s.get('play') or {}).get('CanAct') and s.get('mapDrawn'))
+                        assert restored['rules'] == second['rules']
+                        for field in ('Turn', 'Year', 'Gold', 'Civilization', 'Ruler', 'Research', 'Rates', 'Government'):
+                            assert restored['play'][field] == second['play'][field]
+                        click('save'); wait(lambda s: s.get('message', '').startswith('Saved to '))
+                        assert (root / 'storage' / 'Loaded.oc2save').read_bytes() == native_image
+                        checks.append({'name': 'custom-native-archive-only-load-and-exact-resave', 'state': restored})
+                    finally:
+                        hidden_rules.rename(selected_rules.parent)
                 if selected_rules:
                     click('new-game'); start(use_rules=False); classic = wizard()
                     assert not classic['rules']['custom'] and classic['rules']['id'] == 'classic-mge-5.4.0f'

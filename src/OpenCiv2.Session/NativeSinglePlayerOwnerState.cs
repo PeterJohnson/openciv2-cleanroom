@@ -23,6 +23,7 @@ public sealed class NativeSinglePlayerOwnerState
     internal readonly PreferenceSnapshot Preferences;
     internal readonly string Call;
     public GameplayBundle ReadGameplay() => Gameplay.Load();
+    public GameRuleIdentity RuleIdentity => InitialRules;
     public CommandId? PendingPlayerCommand => RoundCommand?.Update.Correlation.Command ?? Owner.Dialog?.Update.Correlation.Command;
     public OwnedList<ClientIdentity> PlayerAuthorizations => new(Owner.Automations.Select(a => a.Identity));
 

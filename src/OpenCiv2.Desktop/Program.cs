@@ -175,7 +175,9 @@ public static class DesktopHost
                 throw Usage();
             }
 
-            if (gameMode is not null && showcase is not null || (generatedGame || loadedGame) != (classicContent is not null)
+            bool ownedLoad = loadedGame && selectedSave is not null && DesktopRuleSelection.IsContinuation(selectedSave);
+            if (gameMode is not null && showcase is not null || generatedGame && classicContent is null
+                || loadedGame && classicContent is null && !ownedLoad || !generatedGame && !loadedGame && classicContent is not null
                 || loadedGame != (selectedSave is not null) || seedOption && !generatedGame && !loadedGame
                 || gameplayPath is not null && !generatedGame && !loadedGame
                 || generatedOptions && !generatedGame || !localGame && replay is not null
@@ -229,7 +231,7 @@ public static class DesktopHost
 
             if (generatedGame)
             {
-                generated = generated with { SelectedRules = DesktopRuleSelection.Load(gameplayPath), RuleHooks = ruleHooks };
+                generated = generated with { SelectedRules = DesktopRuleSelection.Load(gameplayPath), RuleHooks = ruleHooks, Persistence = scenarioPersistence };
                 generated.Validate();
                 string dataDirectory = Path.GetFullPath(classicContent!);
                 string saveDirectory = Path.GetFullPath(storageDirectory ?? Path.Combine(
@@ -242,7 +244,7 @@ public static class DesktopHost
             if (loadedGame && scenarioPersistence is null)
             {
                 var selectedRules = DesktopRuleSelection.Load(gameplayPath);
-                string dataDirectory = Path.GetFullPath(classicContent!);
+                string dataDirectory = classicContent is null ? "" : Path.GetFullPath(classicContent);
                 string path = Path.GetFullPath(selectedSave!);
                 string saveDirectory = Path.GetFullPath(storageDirectory ?? Path.Combine(
                     Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "OpenCiv2", "storage"));
@@ -285,21 +287,21 @@ public static class DesktopHost
                     if (request.ScenarioPath is { } scenario)
                     {
                         return LoadedGame.StartScenario(Path.GetFullPath(request.Directory), Path.GetFullPath(scenario), saveDirectory,
-                            request.Seed, presentation, ask, cancellation, DesktopRuleSelection.Load(request.GameplayPath), ruleHooks);
+                            request.Seed, presentation, ask, cancellation, DesktopRuleSelection.Load(request.GameplayPath), ruleHooks, scenarioPersistence);
                     }
                     if (request.LoadPath is { } path)
                     {
-                        return LoadedGame.StartSelected(Path.GetFullPath(request.Directory), Path.GetFullPath(path), saveDirectory,
-                            request.Seed, presentation, ask, cancellation, DesktopRuleSelection.Load(request.GameplayPath), ruleHooks, scenarioPersistence);
+                        return LoadedGame.StartSelected(request.Directory, Path.GetFullPath(path), saveDirectory,
+                            request.Seed, presentation, ask, cancellation, DesktopRuleSelection.Load(request.GameplayPath), ruleHooks, scenarioPersistence, seedValid: request.SeedValid);
                     }
                     var choices = new GeneratedGameSetup(ask, cancellation);
-                    return new GeneratedGameOptions(request.Seed) { SelectedRules = DesktopRuleSelection.Load(request.GameplayPath), RuleHooks = ruleHooks }.Start(Path.GetFullPath(request.Directory), saveDirectory,
+                    return new GeneratedGameOptions(request.Seed) { SelectedRules = DesktopRuleSelection.Load(request.GameplayPath), RuleHooks = ruleHooks, Persistence = scenarioPersistence }.Start(Path.GetFullPath(request.Directory), saveDirectory,
                         presentation, choices, choices, choices.Parameter,
                         request.MapPath is not null ? NewWorldChoice.Premade : request.Customize ? NewWorldChoice.Customize : NewWorldChoice.Random,
                         choices.Introduce, cancellation, request.MapPath is { } map ? Path.GetFullPath(map) : null, choices.MapChoices);
                 }, cancellation), initially: !generatedGame && (!loadedGame || scenarioPersistence is not null),
                     initial: loadedGame && scenarioPersistence is not null
-                        ? new(Path.GetFullPath(classicContent!), generated.Seed, false, Path.GetFullPath(selectedSave!), GameplayPath: gameplayPath) : null);
+                        ? new(classicContent is null ? "" : Path.GetFullPath(classicContent), generated.Seed, false, Path.GetFullPath(selectedSave!), GameplayPath: gameplayPath) : null);
             }
 
             if (showcase is not null)

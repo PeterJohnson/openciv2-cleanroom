@@ -137,10 +137,10 @@ internal sealed class SinglePlayerView : UserControl
             new Expander { Header = "Messages", IsExpanded = true, Content = notices } }
         };
         var fileActions = new WrapPanel { Children = { save } };
+        if (owner.NativeSavePath is not null && owner.NativeSavePath != owner.SavePath)
+        { fileActions.Children.Add(Button("save-native", "Save native game", () => SaveNative(owner))); }
         if (owner is HotseatDesktopGame passwords)
         {
-            if (passwords.NativeSavePath is not null && passwords.NativeSavePath != passwords.SavePath)
-            { fileActions.Children.Add(Button("save-native", "Save native game", () => SaveNative(passwords))); }
             fileActions.Children.Add(Button("password", "Change password…", () => { passwords.BeginPasswordChange(); Refresh(); }));
         }
         if (newGame is not null)
@@ -393,7 +393,7 @@ internal sealed class SinglePlayerView : UserControl
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or InvalidOperationException or NotSupportedException) { feedback = error.Message; }
         Refresh();
     }
-    private void SaveNative(HotseatDesktopGame game)
+    private void SaveNative(IDesktopGame game)
     {
         try
         { feedback = game.SaveNative() == CoreSaveStatus.Success ? "Saved to " + game.NativeSavePath : "Could not save the game."; }
@@ -519,8 +519,8 @@ internal sealed class SinglePlayerView : UserControl
             ToolTip.SetShowOnDisabled(control, true);
         }
         save.IsEnabled = owner.CanSave;
-        if (controls.TryGetValue("save-native", out var nativeSave) && owner is HotseatDesktopGame nativeOwner)
-        { nativeSave.IsEnabled = nativeOwner.CanSaveNative; }
+        if (controls.TryGetValue("save-native", out var nativeSave))
+        { nativeSave.IsEnabled = owner.CanSaveNative; }
         if (controls.TryGetValue("new-game", out var newGame))
         { newGame.IsEnabled = owner.Ready && (!owner.Busy || owner.CanSave); }
         message.Text = feedback.Length != 0 ? feedback : view.Command is { Status: CommandStatus.Failed or CommandStatus.Rejected } error

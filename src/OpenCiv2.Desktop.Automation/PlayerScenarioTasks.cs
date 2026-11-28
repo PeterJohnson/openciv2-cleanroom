@@ -25,7 +25,8 @@ internal sealed class PlayerScenarioTasks : IDisposable
     internal bool CanStartPlayer => !disposed && game.Ready && !game.Stopped && !game.Busy && game.NeedsInput
         && player?.Status is not (ScriptStatus.Running or ScriptStatus.Paused);
     internal bool AtCheckpoint => !disposed && player?.AtCheckpoint != false && scenarios?.AtCheckpoint != false;
-    internal bool CanCapture => AtCheckpoint && game.CanCaptureNativeScenarioOwnerWithPlayers(Players);
+    internal bool CanCapture => AtCheckpoint && (game.NativeScenarioId is null
+        ? game.CanCaptureNativeOwnerWithPlayers(Players) : game.CanCaptureNativeScenarioOwnerWithPlayers(Players));
     internal OwnedList<CommandId> PlayerCommands => player?.SubmittedCommands ?? OwnedList<CommandId>.Empty;
     internal OwnedList<CommandId> ScenarioCommands => scenarios?.Commands ?? OwnedList<CommandId>.Empty;
     internal bool Retains(CommandId command) => PlayerCommands.Contains(command) || ScenarioCommands.Contains(command);
@@ -101,6 +102,37 @@ internal sealed class PlayerScenarioTasks : IDisposable
         var scenario = scenarios?.Capture(owner) ?? new DeclaredScenarioCheckpoint(owner, 0, new([]));
         return PlayerScenarioCheckpointCodec.Encode(new(scenario, definition, step, playerTurn));
     }
+    internal (NativeSinglePlayerOwnerState Engine, byte[] Task) CaptureOrdinary()
+    {
+        ObjectDisposedException.ThrowIf(disposed, this);
+        if (!AtCheckpoint || scenarios is not null || !game.CanCaptureNativeOwnerWithPlayers(Players))
+        { throw new InvalidOperationException("Ordinary player tasks require a supported engine and settled step"); }
+        var step = player?.Capture();
+        var owner = game.CaptureNativeOwner(Players);
+        return (owner, PlayerScenarioCheckpointCodec.EncodeOrdinary(new(definition, step), owner));
+    }
+    internal static PlayerScenarioTasks RestoreOrdinary(NativeSinglePlayerOwnerRestoration restoration,
+        NativeSinglePlayerOwnerState engine, OrdinaryPlayerCheckpoint saved, Func<string, ScriptLimits, ScriptProfile, IScriptMachine> factory)
+    {
+        PlayerScenarioCheckpointCodec.ValidateOrdinary(saved, engine);
+        var staged = new PlayerScenarioTasks(restoration.Game, saved.Definition, factory, true);
+        try
+        { staged.RestorePlayer(restoration.Players, saved.Player); return staged; }
+        catch { staged.Dispose(); throw; }
+    }
+    private void RestorePlayer(OwnedList<IPlayerClient> players, PlayerStepCheckpoint? saved)
+    {
+        if (saved is not null)
+        {
+            if (players.Count != 1 || players[0].Identity != saved.Identity)
+            { throw new InvalidDataException("Saved ordinary task lease is missing"); }
+            identity = saved.Identity;
+            player = PlayerStepTask.Restore(players[0], definition.Source, definition.StateVersion,
+                saved, (source, limits) => factory(source, limits, ScriptProfile.PlayerSteps));
+        }
+        else if (players.Count != 0)
+        { throw new InvalidDataException("Unexpected ordinary task authority"); }
+    }
     internal static PlayerScenarioTasks Restore(NativeScenarioOwnerRestoration restoration, PlayerScenarioCheckpoint saved,
         Func<string, ScriptLimits, ScriptProfile, IScriptMachine> factory)
     {
@@ -113,16 +145,7 @@ internal sealed class PlayerScenarioTasks : IDisposable
             { staged.scenarios = DeclaredScenarioTasks.Restore(game, restoration.Scenarios, saved.Scenario, factory); }
             else if (restoration.Scenarios.Count != 0 || saved.Scenario.Tasks.Count != 0 || saved.Scenario.Owner.Authorizations.Count != 0)
             { throw new InvalidDataException("Disabled scenario has saved script authority"); }
-            if (saved.Player is { } player)
-            {
-                if (restoration.Players.Count != 1 || restoration.Players[0].Identity != player.Identity)
-                { throw new InvalidDataException("Saved ordinary task lease is missing"); }
-                staged.identity = player.Identity;
-                staged.player = PlayerStepTask.Restore(restoration.Players[0], saved.Definition.Source, saved.Definition.StateVersion,
-                    player, (source, limits) => factory(source, limits, ScriptProfile.PlayerSteps));
-            }
-            else if (restoration.Players.Count != 0)
-            { throw new InvalidDataException("Unexpected ordinary task authority"); }
+            staged.RestorePlayer(restoration.Players, saved.Player);
             return staged;
         }
         catch { staged.Dispose(); throw; }

@@ -186,10 +186,10 @@ internal sealed class NewGameView : UserControl
     {
         if (cancellation is not null)
         { return; }
-        bool nativeHotseat = load && hotseat.IsChecked == true
+        bool nativeSave = load
             && string.Equals(Path.GetExtension(loadPath.Text), ".oc2save", StringComparison.OrdinalIgnoreCase);
         bool validSeed = ulong.TryParse(seed.Text, NumberStyles.None, CultureInfo.InvariantCulture, out ulong number);
-        if (!nativeHotseat && (string.IsNullOrWhiteSpace(directory.Text)
+        if (!nativeSave && (string.IsNullOrWhiteSpace(directory.Text)
             || !validSeed))
         { message.Text = "Choose a content folder and enter a whole-number seed from 0 to 18446744073709551615."; return; }
         if ((load || premade || scenario || nativeScenario) && string.IsNullOrWhiteSpace(loadPath.Text))

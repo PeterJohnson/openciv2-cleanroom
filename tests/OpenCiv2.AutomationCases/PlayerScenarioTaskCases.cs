@@ -14,6 +14,103 @@ namespace OpenCiv2.AutomationCases;
 
 public static partial class AutomationSuite
 {
+    private static void OrdinaryPlayerImageFlow()
+    {
+        foreach (bool accepted in new[] { false, true })
+            FoundationSuite.WithOrdinaryOwner((game, runtime) =>
+            {
+                using var tasks = new PlayerScenarioTasks(game, JointPlayerSource(), DeclaredMachine);
+                Check(tasks.CanCapture && tasks.PlayerStatus is null);
+                tasks.StartPlayer();
+                for (int i = 0; i < 120 && !tasks.PlayerCommands.Any(id => game.Player.Result(id)?.Interaction is not null); ++i)
+                { PumpJoint(game, tasks); }
+                var command = tasks.PlayerCommands.Single(); var prompt = game.Player.Result(command)!.Interaction!;
+                tasks.TogglePlayerPause();
+                if (accepted) { Check(game.Player.Reply(prompt.Id, 0).Accepted); }
+                var capture = tasks.CaptureOrdinary();
+                var engineBytes = NativeSinglePlayerOwnerStateCodec.Encode(capture.Engine);
+                var engine = NativeSinglePlayerOwnerStateCodec.Decode(engineBytes);
+                var saved = PlayerScenarioCheckpointCodec.DecodeOrdinary(capture.Task, engine);
+                Check(capture.Task.SequenceEqual(PlayerScenarioCheckpointCodec.EncodeOrdinary(saved, engine)));
+                Array.Fill(capture.Task, (byte)0);
+                FoundationSuite.WithRestoredOrdinaryOwner(engine, (restored, target) =>
+                {
+                    using var resumed = PlayerScenarioTasks.RestoreOrdinary(restored, engine, saved, DeclaredMachine);
+                    Check(resumed.PlayerStatus == ScriptStatus.Paused && resumed.CanCapture && !resumed.HasScenarios);
+                    resumed.Tick(); Check(resumed.PlayerStatus == ScriptStatus.Paused);
+                    var original = game.Player.Result(command)!; var returned = restored.Game.Player.Result(command)!;
+                    Check(original with { Interaction = returned.Interaction } == returned);
+                    Check(original.Interaction?.Id == returned.Interaction?.Id);
+                    if (!accepted)
+                    { Check(game.Player.Reply(prompt.Id, 0).Accepted && restored.Game.Player.Reply(prompt.Id, 0).Accepted); }
+                    tasks.TogglePlayerPause(); resumed.TogglePlayerPause();
+                    for (int i = 0; i < 100 && tasks.PlayerStatus == ScriptStatus.Running; ++i) { PumpJoint(game, tasks); }
+                    for (int i = 0; i < 100 && resumed.PlayerStatus == ScriptStatus.Running; ++i) { PumpJoint(restored.Game, resumed); }
+                    Check(tasks.PlayerStatus == ScriptStatus.Completed && resumed.PlayerStatus == ScriptStatus.Completed, resumed.PlayerError);
+                    Check(tasks.PlayerCommands.Equals(resumed.PlayerCommands));
+                    Check(NativeWorldCodec.Encode(runtime.World, runtime.Process).SequenceEqual(NativeWorldCodec.Encode(target.World, target.Process)));
+                    Check(runtime.GameplayRandom.Capture() == target.GameplayRandom.Capture());
+                    var done = resumed.CaptureOrdinary();
+                    FoundationSuite.WithRestoredOrdinaryOwner(done.Engine, (last, _) =>
+                    {
+                        using var final = PlayerScenarioTasks.RestoreOrdinary(last, done.Engine,
+                            PlayerScenarioCheckpointCodec.DecodeOrdinary(done.Task, done.Engine), (_, _, _) => throw new Exception("Completed task restarted"));
+                        final.Tick(); Check(final.PlayerStatus == ScriptStatus.Completed && final.CanStartPlayer);
+                    });
+                });
+            });
+    }
+    private static void OrdinaryPlayerImageLifecycle()
+    {
+        FoundationSuite.WithOrdinaryOwner((game, _) =>
+        {
+            using var tasks = new PlayerScenarioTasks(game, JointPlayerSource(), DeclaredMachine);
+            var ready = tasks.CaptureOrdinary();
+            FoundationSuite.WithRestoredOrdinaryOwner(ready.Engine, (restored, _) =>
+            {
+                using var resumed = PlayerScenarioTasks.RestoreOrdinary(restored, ready.Engine,
+                    PlayerScenarioCheckpointCodec.DecodeOrdinary(ready.Task, ready.Engine), DeclaredMachine);
+                resumed.Tick(); Check(resumed.PlayerStatus is null && resumed.CanStartPlayer);
+                resumed.StartPlayer(); resumed.Tick(); Check(!resumed.CanCapture);
+                StepReject(() => resumed.CaptureOrdinary());
+                for (int i = 0; i < 120 && !resumed.PlayerCommands.Any(id => restored.Game.Player.Result(id)?.Interaction is not null); ++i)
+                { PumpJoint(restored.Game, resumed); }
+                resumed.CancelPlayer(); Check(resumed.PlayerStatus == ScriptStatus.Cancelled);
+                var cancelled = resumed.CaptureOrdinary();
+                FoundationSuite.WithRestoredOrdinaryOwner(cancelled.Engine, (target, _) =>
+                {
+                    using var final = PlayerScenarioTasks.RestoreOrdinary(target, cancelled.Engine,
+                        PlayerScenarioCheckpointCodec.DecodeOrdinary(cancelled.Task, cancelled.Engine), DeclaredMachine);
+                    Check(!final.CanStartPlayer); Check(target.Game.AdvanceOne()); Check(final.CanStartPlayer);
+                    final.StartPlayer(); Check(final.PlayerStatus == ScriptStatus.Running && final.PlayerCommands.Count == 0);
+                });
+            });
+        });
+    }
+    private static void OrdinaryPlayerImageAdmission()
+    {
+        FoundationSuite.WithOrdinaryOwner((game, _) =>
+        {
+            using var tasks = new PlayerScenarioTasks(game, JointPlayerSource(), DeclaredMachine);
+            tasks.StartPlayer();
+            for (int i = 0; i < 120 && !tasks.PlayerCommands.Any(id => game.Player.Result(id)?.Interaction is not null); ++i)
+            { PumpJoint(game, tasks); }
+            var capture = tasks.CaptureOrdinary(); var saved = PlayerScenarioCheckpointCodec.DecodeOrdinary(capture.Task, capture.Engine);
+            JointImageReject(() => PlayerScenarioCheckpointCodec.EncodeOrdinary(saved with { Definition = saved.Definition with { Source = "return function(s) return {done=true} end" } }, capture.Engine));
+            JointImageReject(() => PlayerScenarioCheckpointCodec.EncodeOrdinary(saved with { Definition = saved.Definition with { StateVersion = 2 } }, capture.Engine));
+            JointImageReject(() => PlayerScenarioCheckpointCodec.EncodeOrdinary(saved with { Player = null }, capture.Engine));
+            var corrupt = (byte[])capture.Task.Clone(); corrupt[^1] ^= 1;
+            JointImageReject(() => PlayerScenarioCheckpointCodec.DecodeOrdinary(corrupt, capture.Engine));
+            foreach (int length in new[] { 0, 7, 52, capture.Task.Length - 1 })
+            { JointImageReject(() => PlayerScenarioCheckpointCodec.DecodeOrdinary(capture.Task.AsSpan(0, length), capture.Engine)); }
+            var extra = game.Bind(ControllerKind.Automation); Check(!tasks.CanCapture); game.Revoke(extra.Identity);
+            FoundationSuite.WithRestoredOrdinaryOwner(capture.Engine, (restored, _) =>
+            {
+                restored.Players[0].Submit(new("missing", new([])));
+                StepReject(() => PlayerScenarioTasks.RestoreOrdinary(restored, capture.Engine, saved, DeclaredMachine));
+            });
+        });
+    }
     private static PlayerStepSource JointPlayerSource() => new("Player 世界", """
         return function(s)
           assert(scenario==nil and game.command==nil)
