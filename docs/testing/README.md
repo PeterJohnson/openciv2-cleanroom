@@ -83,8 +83,9 @@ choice/cancel/timeout continuation. `TurnEntryCases` restores all four admitted
 passes without repeating global advancement, human-wonder snapshots or the event
 admission gate; prior diagnostics and terminal quit state survive. The round case
 restores the active event segment and reaches human input without repeating round
-entry, money or completion effects. These local joins still require owner codecs,
-command/interaction identities and accepted-input queues for file persistence.
+entry, money or completion effects. The native-owner groups below join these
+local APIs with OC2OWN02 command/interaction identities and accepted-input queues;
+other parent continuations remain outside that profile.
 
 The unified local gameplay factory is exercised through actual movement contact,
 recursive scenario creation/contact/Library grants, capture and automatic AI
@@ -2354,3 +2355,20 @@ isolated `run_native_scenario_desktop.py --scenario-scripts` driver includes act
 Save/New/Load actions during a paused step choice, corrupt/cancelled candidate
 admission, removed package mounts, accepted-choice saves and completed-task reload.
 These supplement component tests with the optional desktop's real UI and worker.
+
+
+`S02.native-owner-pending-round-events`, `S02.native-owner-round-cancellation`
+and `S02.native-owner-pending-codec-admission` cross the OC2OWN02 owner boundary
+at all four ordinary turn-entry event passes. Pending and accepted choices retain
+command/prompt identity, frontend delivery, explicit panel following after drained
+update queues, exact world/RNG state and prior scenario
+command history. Tests compare uninterrupted/restored completion, stop and cancel,
+including an accepted reply from a subsequently revoked controller. Extra leases,
+world pins, missing events and checksum-valid malformed extension data reject.
+Settled human input still emits OC2OWN01 with its unchanged schema.
+
+The native scenario desktop driver also saves a real turn-entry event prompt,
+restores it after removing the original package mounts, checks its identity and
+prior treasury effect, then compares resumed completion with the uninterrupted
+owner. This covers the OC2DSK01/OC2TASK1/OC2OWN02 join with completed declared
+steps; other nested mechanics and coroutine checkpoints remain unsupported.

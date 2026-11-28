@@ -9,7 +9,7 @@ using OpenCiv2.IO;
 
 namespace OpenCiv2.Session;
 
-/// <summary>Durable native engine owner at settled human input. Decode is inert and grants
+/// <summary>Durable native owner at human input or pending turn-entry text. Decode is inert and grants
 /// no authority. Task and external presentation state belong to the enclosing desktop save.</summary>
 public static partial class NativeScenarioOwnerStateCodec
 {
@@ -17,6 +17,7 @@ public static partial class NativeScenarioOwnerStateCodec
     public const int MaximumBytes = NativeWorldCodec.MaximumBytes + ContentArchiveCodec.MaximumBytes
         + ScenarioCommandStateCodec.MaximumBytes + MaximumMetadataBytes + 2 * ContentJson.MaximumBytes + 64;
     private static ReadOnlySpan<byte> Magic => "OC2OWN01"u8;
+    private static ReadOnlySpan<byte> EventMagic => "OC2OWN02"u8;
     private static T Required<T>(T? value) where T : class => value ?? throw new InvalidDataException("Missing native owner field");
     private static void Require(bool valid, string message)
     { if (!valid) { throw new InvalidDataException("Native owner: " + message); } }
@@ -81,9 +82,11 @@ public static partial class NativeScenarioOwnerStateCodec
         Write(metadata, saved.Call);
         Flag(metadata, saved.ScriptsEnabled);
         Write(metadata, saved.ActivatedScripts);
+        if (saved.RoundCommand is { } pending)
+        { Write(metadata, pending); }
         Budget(metadata);
         var output = new ByteWriter();
-        output.Append(Magic);
+        output.Append(saved.RoundCommand is null ? Magic : EventMagic);
         Block(output, saved.World.ToArray(), NativeWorldCodec.MaximumBytes);
         Block(output, saved.GameplayRandom.ToArray(), ContentJson.MaximumBytes);
         Block(output, saved.PresentationRandom.ToArray(), ContentJson.MaximumBytes);
@@ -95,8 +98,9 @@ public static partial class NativeScenarioOwnerStateCodec
     }
     public static NativeScenarioOwnerState Decode(ReadOnlySpan<byte> bytes, ulong replayLimit = RandomCheckpointCodec.DefaultReplayLimit)
     {
-        Require(bytes.Length is >= 64 and <= MaximumBytes && bytes.StartsWith(Magic), "unsupported envelope");
+        Require(bytes.Length is >= 64 and <= MaximumBytes && (bytes.StartsWith(Magic) || bytes.StartsWith(EventMagic)), "unsupported envelope");
         Require(SHA256.HashData(bytes[..^32]).AsSpan().SequenceEqual(bytes[^32..]), "integrity failure");
+        bool eventCheckpoint = bytes.StartsWith(EventMagic);
         try
         {
             var input = new ByteReader(bytes[..^32]);
@@ -110,7 +114,8 @@ public static partial class NativeScenarioOwnerStateCodec
             Require(input.Remaining.IsEmpty, "trailing envelope bytes");
             var owner = Required(ReadSinglePlayerOwnerState(ref metadata));
             var files = Required(ReadClassicFileSnapshot(ref metadata));
-            var round = Required(ReadSinglePlayerInputState(ref metadata));
+            var round = ReadSinglePlayerInputState(ref metadata);
+            Require(eventCheckpoint ? round is null : round is not null, "invalid owner input boundary");
             var events = Required(ReadNativeEventBindingState(ref metadata));
             var initial = Required(ReadGameRuleIdentity(ref metadata));
             var live = Required(ReadGameRuleIdentity(ref metadata));
@@ -118,6 +123,7 @@ public static partial class NativeScenarioOwnerStateCodec
             string scenario = Required(ReadString(ref metadata)), call = Required(ReadString(ref metadata));
             bool scriptsEnabled = Flag(ref metadata);
             var activated = Required(ReadOwnedListString(ref metadata));
+            var pending = eventCheckpoint ? Required(ReadPendingRoundCommand(ref metadata)) : null;
             Require(metadata.Remaining.IsEmpty, "trailing metadata bytes");
             // Full world schema and executable binding checks run when staging the candidate.
             // The inert envelope still validates component integrity and independently readable inputs.
@@ -130,7 +136,7 @@ public static partial class NativeScenarioOwnerStateCodec
             var authorizations = commands.Count == 0 ? OwnedList<ScenarioAuthorization>.Empty
                 : ScenarioCommandStateCodec.Decode(commands.ToArray()).Authorizations;
             var saved = new NativeScenarioOwnerState(world, gameplay, presentation, content, commands, owner, files, round,
-                events, initial, live, preferences, scenario, call, scriptsEnabled, activated, authorizations);
+                events, initial, live, preferences, scenario, call, scriptsEnabled, activated, authorizations, pending);
             Validate(saved);
             return saved;
         }

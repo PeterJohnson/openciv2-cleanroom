@@ -899,3 +899,44 @@ Validation: root formatting and verification pass, and the Release build has zer
 warnings/errors. Native regression passes 2,254 tests with two existing platform
 skips. All 2,217 foundation groups pass with 1,138 verified compiled inputs;
 coverage accounts for 269 families. Reports use `build/test-results/m5-event-session-`.
+
+## Native owner saves during turn-entry event text
+
+OC2OWN02 joins the supported ordinary turn-entry event continuation to its
+SinglePlayerSession wrapper, player command, private prompt and accepted-input
+queue. Desktop installation explicitly follows the saved player command after
+attaching the frontend, including when its update queue was already drained.
+The saved owner retains command/interaction identity, committed effects,
+frontend update order, delivery cursors and terminal scenario command history.
+Restoration reconstructs the existing round segment without repeating command
+admission, End Turn mutations, global advancement, event matching, preceding
+actions or text/media preparation. Accepted replies remain queued once; a revoked
+reply controller is retained only as provenance. A stop request survives graph
+construction. Settled human input continues encoding as unchanged OC2OWN01.
+
+Three shared groups exercise all four turn-entry event passes, unanswered and
+accepted choices, cancellation/stop, continued world/RNG equality and repeated
+reply rejection. Admission checks reject extra player leases/world pins, missing
+event identities and checksum-valid malformed phase, call, recipient and reply
+fields. The explicit extension schema participates in build source receipts.
+
+The optional desktop's existing step-task persistence now admits this engine
+boundary when every declared step is checkpointable. The native GUI driver adds
+an actual End Turn event with a treasury prefix, saves at its text prompt, removes
+the package mounts, reloads the prompt and compares resumed completion against
+the uninterrupted owner. This is a bounded native scenario checkpoint profile;
+other pending classic nested mechanics, coroutine stacks and scripted autosaves
+remain guarded. Broader M5 work remains open; browser product work remains
+deferred.
+
+Validation: root and Desktop.Automation formatting/verification pass. Root,
+Automation and Desktop.Automation Release builds succeed with zero warnings/errors.
+Native regression passes 2,257 tests with the two existing platform skips; all
+2,220 foundation groups pass with 1,140 verified compiled inputs. All 46 native
+and browser Lua maintenance cases and their production outcomes match; isolated
+worker replies, resource bounds and framing pass. The isolated Linux desktop
+run passes 25 checks, including visible restored event acknowledgment, unchanged
+prompt identity/treasury prefix, once-only completion and fresh-process step-task
+resume. The restored-event screenshot was reviewed. Reports and receipts use
+`build/test-results/m5-native-event-`. These are authored implementation regression
+checks, not independent original-game captures or whole-M5 qualification.

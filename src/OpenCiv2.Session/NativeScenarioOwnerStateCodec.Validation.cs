@@ -25,11 +25,15 @@ public static partial class NativeScenarioOwnerStateCodec
             && saved.ActivatedScripts.All(s => !string.IsNullOrWhiteSpace(s))
             && saved.ActivatedScripts.Distinct(StringComparer.Ordinal).Count() == saved.ActivatedScripts.Count
             && (saved.ScriptsEnabled || saved.ActivatedScripts.Count == 0), "invalid scenario/task identity");
-        var round = saved.Input.Round;
-        Require(round.CompletedRounds >= 0 && round.NextCivilization is >= 0 and <= EntityLimits.Civilizations
-            && round.Civilization is >= 0 and < EntityLimits.Civilizations
-            && (round.Fallback || round.Civilization == front.Observer.Value), "invalid human round state");
-        HumanMovementPhase.ValidateInput(round.Human);
+        Require((saved.Input is null) != (saved.RoundCommand is null), "missing or competing owner input boundaries");
+        if (saved.Input is { } input)
+        {
+            var round = input.Round;
+            Require(round.CompletedRounds >= 0 && round.NextCivilization is >= 0 and <= EntityLimits.Civilizations
+                && round.Civilization is >= 0 and < EntityLimits.Civilizations
+                && (round.Fallback || round.Civilization == front.Observer.Value), "invalid human round state");
+            HumanMovementPhase.ValidateInput(round.Human);
+        }
         var commands = new Dictionary<CommandId, CommandUpdate>();
         foreach (var command in owner.PlayerCommands)
         {
@@ -43,6 +47,12 @@ public static partial class NativeScenarioOwnerStateCodec
             Update(command.Update);
             Require(commands.TryAdd(command.Update.Correlation.Command, command.Update), "duplicate player command");
         }
+        if (saved.RoundCommand is { } pending)
+        {
+            ValidatePendingRound(saved, pending);
+            Update(pending.Update);
+            Require(commands.TryAdd(pending.Update.Correlation.Command, pending.Update), "duplicate pending round command");
+        }
         if (saved.Commands.Count != 0)
         {
             var scenario = ScenarioCommandStateCodec.Decode(saved.Commands.ToArray());
@@ -54,7 +64,11 @@ public static partial class NativeScenarioOwnerStateCodec
                 && scenario.Participants[0].Civilization == front.Observer && scenario.Authorizations.Equals(saved.Authorizations),
                 "scenario/player authority mismatch");
             foreach (var command in scenario.Commands)
-            { Require(commands.TryAdd(command.Update.Correlation.Command, command.Update), "overlapping command identity"); }
+            {
+                Require(saved.RoundCommand is null || command.Update.Status.Terminal(), "competing pending commands");
+                Require(commands.TryAdd(command.Update.Correlation.Command, command.Update), "overlapping command identity");
+            }
+            Require(saved.RoundCommand is null || scenario.Ready.Count == 0, "competing scenario work");
         }
         else
         { Require(saved.Authorizations.Count == 0, "authority without commands"); }
@@ -104,6 +118,48 @@ public static partial class NativeScenarioOwnerStateCodec
                 Require(interaction.Id.Value > 0 && interaction.Id.Value < counters.Interaction && interaction.Recipient == front.Participant
                     && interaction.Observer == front.Observer && interaction.Spec.Recipient == front.Participant, "invalid private delivery");
             }
+        }
+    }
+    private static void ValidatePendingRound(NativeScenarioOwnerState saved, PendingRoundCommand pending)
+    {
+        var front = saved.Owner.Frontend;
+        SinglePlayerRoundHost.ValidateEventState(pending.Round);
+        pending.Descriptor.Validate();
+        Require(pending.Request.Name is SinglePlayerSession.Advance or SinglePlayerSession.EndTurn
+            && pending.Descriptor.Name == pending.Request.Name && pending.Descriptor.Access == AccessClass.Player
+            && pending.Request.Arguments.Count == 0 && pending.Descriptor.Arguments.Count == 0
+            && pending.Descriptor.Result.Equals(SinglePlayerRoundHost.ResultSchema)
+            && pending.Actor.Participant == front.Participant && pending.Actor.Civilization == front.Observer
+            && pending.Actor.Controller == front.Controller && pending.Actor.Access == AccessClass.Player && pending.Actor.Source is null
+            && pending.Update.Code.Length == 0 && pending.Update.Result.Count == 0, "invalid pending round command");
+        // ComposeLoaded uses the retained owner call for the round graph.
+        Require(pending.Round.Entry.Call == saved.Call + "/play/round/" + pending.Round.CompletedRounds,
+            "pending round call does not match its owner");
+        var text = pending.Round.Entry.Trigger!.Trigger.Dispatch!.Text!;
+        Require(text.Recipient == front.Observer.Value, "foreign pending scenario text");
+        if (pending.Input is null)
+        {
+            var interaction = pending.Update.Interaction;
+            var spec = new InteractionSpec(string.Join("\n", text.Lines), front.Participant, null, new([0]))
+            { Options = new([new(0, "Continue")]) };
+            Require(pending.Update.Status == CommandStatus.AwaitingInteraction && interaction is not null
+                && interaction.Spec == spec, "pending round prompt does not match retained text");
+        }
+        else
+        {
+            var reply = pending.Input;
+            Require(pending.Update.Status == CommandStatus.Pending && pending.Update.Interaction is null
+                && reply.Text is null, "invalid accepted round reply");
+            if (reply.Source is { } actor)
+            {
+                Require(actor.Participant == front.Participant && actor.Civilization == front.Observer
+                    && actor.Controller is { Value: > 0 } controller && controller.Value < saved.Owner.Counters.Controller
+                    && saved.Authorizations.All(a => a.Identity.Controller != controller)
+                    && Enum.IsDefined(actor.Access) && actor.Source is null,
+                    "invalid round reply authority");
+            }
+            Require(reply.Kind == OperationInputKind.Choice && reply.Choice == 0 && reply.Source is not null
+                || reply.Kind == OperationInputKind.Cancel && reply.Choice is null, "unsupported round reply");
         }
     }
     private static void Unique<T>(IEnumerable<T> keys)

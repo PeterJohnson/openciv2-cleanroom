@@ -216,9 +216,11 @@ public sealed partial class SinglePlayerSession : IDisposable
     }
 
     private sealed class Scoped(SinglePlayerSession host, Func<OperationContext, string?> validate,
-        Func<OperationContext, IContinuation> create, bool handlesInput) : IContinuation
+        Func<OperationContext, IContinuation> create, bool handlesInput, IContinuation? restoredChild = null) : IContinuation
     {
-        private IContinuation? child;
+        internal bool CanCaptureRound(SinglePlayerSession candidate) => ReferenceEquals(host, candidate) && !handlesInput
+            && !disposed && !faulted && completed is null && host.rounds.OwnsEventSegment(child);
+        private IContinuation? child = restoredChild;
         private OperationStep? completed;
         private bool disposed, faulted;
         public OperationStep Resume(OperationContext context, OperationInput input)

@@ -145,6 +145,7 @@ public sealed class SinglePlayerRoundHost : IDisposable
 
     public bool CanCaptureEvent => !disposed && !advancing && !Stopped && segmentActive && stage == Stage.Scan
         && human is null && !humanSegment && child is SinglePlayerTurnEntryOperation { CanCapture: true };
+    internal bool OwnsEventSegment(IContinuation? value) => CanCaptureEvent && value is Segment segment && segment.BelongsTo(this);
     public SinglePlayerRoundEventState CaptureEvent()
     {
         ObjectDisposedException.ThrowIf(disposed, this);
@@ -400,6 +401,7 @@ public sealed class SinglePlayerRoundHost : IDisposable
 
     private sealed class Segment(SinglePlayerRoundHost owner, bool inputHandled) : IContinuation
     {
+        internal bool BelongsTo(SinglePlayerRoundHost candidate) => ReferenceEquals(owner, candidate) && !disposed && completed is null;
         private OperationStep? completed;
         private bool disposed;
         public OperationStep Resume(OperationContext context, OperationInput input)

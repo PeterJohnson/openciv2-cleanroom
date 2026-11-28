@@ -36,14 +36,14 @@ internal sealed class DesktopScenarioPersistence : IDesktopScenarioPersistence
             try
             {
                 presentation.Restore(saved.View);
-                owner.SetContinuation(new Continuation(owner, presentation, tasks));
+                owner.SetContinuation(new Continuation(owner, presentation, tasks, saved.Engine.Owner.PendingPlayerCommand));
             }
             catch { tasks.Dispose(); throw; }
         }
     }
 
     private sealed class Continuation(SinglePlayerDesktopGame owner, SinglePlayerDesktopPresentation presentation,
-        DeclaredScenarioTasks? restored = null) : IDesktopGameContinuation
+        DeclaredScenarioTasks? restored = null, CommandId? restoredCommand = null) : IDesktopGameContinuation
     {
         private DeclaredScenarioTasks? tasks = restored;
         private bool attached, disposed;
@@ -55,6 +55,8 @@ internal sealed class DesktopScenarioPersistence : IDesktopScenarioPersistence
             { throw new InvalidOperationException("Scenario controls already attached"); }
             tasks ??= new(owner.Game, Machine);
             attached = true;
+            if (restoredCommand is { } command)
+            { panel.Follow(command); }
             return new DesktopScenarioScripts(owner.Game, panel, tasks, () => CanSave);
         }
         public CoreSaveStatus Save()

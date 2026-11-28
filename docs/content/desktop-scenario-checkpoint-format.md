@@ -1,10 +1,11 @@
 # Desktop scenario continuation: OC2DSK01
 
 The optional desktop automation host saves explicitly enabled, all-step native
-scenario task sets at a settled human-input boundary. The image contains the
+scenario task sets at settled human input or a supported ordinary turn-entry
+event text acknowledgment. The image contains the
 complete [engine/task checkpoint](declared-scenario-checkpoint-format.md) and the
 desktop inputs that gameplay callbacks can read. Browser product integration,
-coroutine stacks, pending classic event stacks and scenario replay remain open.
+coroutine stacks, other pending classic event stacks and scenario replay remain open.
 
 ## Envelope
 
@@ -35,9 +36,11 @@ normal explicit operation scheduling; drawing remains read-only.
 ## Desktop lifecycle
 
 The Save action is available only when every task has disposed its step
-interpreter and the engine has one settled frontend at human input. A pending or
-already accepted scenario choice can coexist with that boundary. Outstanding
-player commands, extra bindings and other owner workflows reject capture. The
+interpreter and the engine has one frontend at a supported OC2OWN01/OC2OWN02
+boundary. Pending or accepted scenario choices can coexist with settled human
+input. The supported pending player command is a turn-entry event text
+acknowledgment, including one accepted queued reply. Other outstanding player
+commands, extra bindings and owner workflows reject capture. The
 ordinary/classic continuation and autosave guards stay in place for scripted
 games; this format uses a separate trusted persistence owner.
 
@@ -51,7 +54,10 @@ binding saved authority it asks the player to resume the named declared tasks.
 Cancellation retains the installed game. It then stages a fresh engine, binds
 pure rule hooks/calculations against the saved rule definitions and checks their
 fingerprints, reconstructs tasks against the returned private leases, and restores
-the desktop inputs. No task interpreter runs during reconstruction. The candidate
+the desktop inputs. For a pending player event, installation explicitly follows
+the saved command ID through the frontend before displaying its prompt; this
+also works when the old frontend already drained every update. No task
+interpreter runs during reconstruction. The candidate
 and its controls are prepared before the previous game is disposed. Malformed
 images and failed admission cannot replace the active game.
 

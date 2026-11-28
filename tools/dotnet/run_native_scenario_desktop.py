@@ -355,6 +355,12 @@ end
                 catalog['tasks'][0]['source']=put_source(parent,'task.lua',step_script)
                 catalog['tasks'][1]['source']=put_source(parent,'background.lua',b'return function(s) return {done=true,data={}} end')
                 for task in catalog['tasks']: task.update(execution='steps',stateVersion=1)
+                # A real turn-entry event runs after the declared steps have completed.
+                event_catalog=json.loads((parent/'events.json').read_bytes())
+                event_catalog['events'].append({'id':'event.turn.checkpoint','trigger':{'type':'turn','turn':recovery['play']['Turn']+1},
+                    'once':True,'actions':{'changeTreasury':{'receiver':{'civilizationSlot':old_observer},'amount':31},
+                    'showText':{'lines':['Saved turn event 世界']}}})
+                base['files']['events']=put_source(parent,'events.json',event_catalog)
                 base['scenarios'][0]['scripts']=put_source(parent,'scripts.json',catalog)
                 put_source(parent,'content.json',base); overlay['base']['sha256']=identity.sha(parent_manifest)
                 put_source(leaf,'content.json',overlay)
@@ -401,6 +407,34 @@ end
                 complete=wait(lambda s:s.get('ready') and (s.get('automation') or {}).get('Status')=='Completed')
                 assert complete['play']['Gold']==gold+13 and complete['controls']['save']['enabled']
                 checks.append({'name':'desktop-step-complete-restoration','state':complete})
+                click('end')
+                for _ in range(80):
+                    event=wait(lambda s:((s.get('command') or {}).get('Interaction') or {}).get('Spec')
+                               and any(box and box.get('enabled') and box.get('height',0)>0 for box in s.get('choices',{}).values()))
+                    interaction=event['command']['Interaction']
+                    if interaction['Spec']['Prompt']=='Saved turn event 世界': break
+                    spec=interaction['Spec']; choice=spec['DefaultChoice'] if spec['DefaultChoice'] is not None else spec['Choices'][0]
+                    driver.click(window,event['choices'][str(choice)])
+                    wait(lambda s:((s.get('command') or {}).get('Interaction') or {}).get('Id')!=interaction['Id'])
+                else: raise RuntimeError('Turn event did not reach its checkpoint')
+                assert event['controls']['save']['enabled']
+                event_id=interaction['Id']; event_gold=event['play']['Gold']
+                event_image=save('Loaded.oc2save'); event_path=root/'turn-event.oc2save'; event_path.write_bytes(event_image)
+                checks.append({'name':'desktop-turn-event-save-pending','state':event})
+                event_ready=wait(lambda s:((s.get('command') or {}).get('Interaction') or {}).get('Id')==event_id
+                                 and (s.get('choices',{}).get('0') or {}).get('enabled'))
+                driver.click(window,event_ready['choices']['0']); event_done=playable()
+                click('new-game'); load(event_path); question('resume-scenario-scripts'); click('accept')
+                restored_event=wait(lambda s:((s.get('command') or {}).get('Interaction') or {}).get('Spec',{}).get('Prompt')=='Saved turn event 世界'
+                                    and (s.get('choices',{}).get('0') or {}).get('enabled'))
+                assert restored_event['command']['Interaction']['Id']==event_id and restored_event['play']['Gold']==event_gold
+                assert restored_event['controls']['save']['enabled']
+                checks.append({'name':'desktop-turn-event-restore-without-mounts','state':restored_event})
+                subprocess.run(['import','-window',str(window),str(args.output)+'.restored-event.png'],check=True,timeout=10)
+                driver.click(window,restored_event['choices']['0']); restored_done=playable()
+                assert restored_done['play']['Gold']==event_done['play']['Gold'] and restored_done['play']['Turn']==event_done['play']['Turn']
+                assert restored_done['controls']['save']['enabled']
+                checks.append({'name':'desktop-turn-event-resume-once','state':restored_done})
                 driver.close_window(window); assert process.wait(timeout=10)==0
                 observation.unlink()
                 startup=[*command,'--game','loaded','--classic-content',str(args.content.resolve()),'--load-save',str(saved),'--seed','999']

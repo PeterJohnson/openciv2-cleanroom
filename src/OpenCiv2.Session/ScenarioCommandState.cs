@@ -65,7 +65,7 @@ public sealed class ScenarioCommandState
         Commands = new(state.Commands.Values.Where(c => c.Scenario is not null).Select(c => new Command(
             c.Scenario!.Identity.Controller, c.Request, c.Update with { Committed = new(c.Effects) },
             c.Continuation is not null)));
-        Ready = new(state.Ready);
+        Ready = new(state.Ready.Where(w => state.Commands[w.Command.Value].Scenario is not null));
     }
 }
 
@@ -86,11 +86,14 @@ public sealed partial class SessionRuntime
     /// <summary>Capture without pumping the command queue or expiring a deadline. Accepted choice,
     /// timeout and cancellation inputs remain queued exactly once. Terminal player bookkeeping is
     /// outside this component; active player operations must finish before capture.</summary>
-    public ScenarioCommandState CaptureScenarioCommands()
+    public ScenarioCommandState CaptureScenarioCommands() => CaptureScenarioCommands(false);
+    private ScenarioCommandState CaptureScenarioCommands(bool ownerRound)
     {
         ScenarioStateBoundary();
-        if (!state.ScenarioAuthorityUsed || state.Commands.Values.Any(c => c.Scenario is null && !c.Update.Status.Terminal())
-            || state.Ready.Any(w => state.Commands[w.Command.Value].Scenario is null)
+        if (!state.ScenarioAuthorityUsed || state.Commands.Values.Any(c => c.Scenario is null && !c.Update.Status.Terminal()
+                && (!ownerRound || !ReferenceEquals(c, PendingRoundRecord())))
+            || state.Ready.Any(w => state.Commands[w.Command.Value].Scenario is null
+                && (!ownerRound || w.Command != PendingRoundRecord()?.Update.Correlation.Command))
             || state.Commands.Values.Any(c => c.Scenario is not null && (c.PlayerActor is not null || c.Executor is not null
                 || c.ReplyTo is not null || c.ResultApplication || c.Resolved.Count != 0
                 || c.Continuation is not null && c.Continuation is not ScenarioOperation { DialogStarted: true })))
@@ -100,6 +103,8 @@ public sealed partial class SessionRuntime
         { return new(state, dialogClock!.Milliseconds); }
         finally { state.Checkpointing = false; }
     }
+
+    internal ScenarioCommandState CaptureOwnerScenarioCommands() => CaptureScenarioCommands(true);
 
     /// <summary>Install into a separately staged, matching session with no command history or scenario
     /// leases. The host must independently approve every saved identity and grant, including revoked

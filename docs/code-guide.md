@@ -2286,7 +2286,8 @@ the enclosing owner and are not inferred by this decoder.
 
 
 `Session/NativeScenarioOwnerState` joins these components into an owned in-memory
-engine checkpoint at settled human input. `SinglePlayerGame` stages a fresh
+engine checkpoint at settled human input or a supported turn-entry event text
+acknowledgment. `SinglePlayerGame` stages a fresh
 runtime, restores exact world/process/RNG and round state, rebinds packaged event
 media to existing event identities, then restores scenario authority and player
 history, private delivery queues, notices and report caches. Live prompt deadlines
@@ -2295,14 +2296,19 @@ F06 loading and S01 setup; failure disposes the candidate. `ClassicFileSnapshot`
 and `Formats/RecordCompatibilityState` rebind opaque imported records and map/event
 bytes to the new world lifetimes without converting semantic state through F06.
 The original event-binding rules/names are retained separately from mutable live
-tables. Capture permits only the single frontend at a settled human-input yield;
-other owner workflows and player bindings must finish or detach first. The checkpoint needs explicit scenario task/presentation composition and desktop
-installation before scripted save/resume can be enabled; durable encoding is
-described below.
+tables. Capture permits only the single frontend at a supported input boundary;
+other owner workflows and player bindings must finish or detach first. At a
+turn-entry event, the owner retains its scoped command/round segment, exact
+interaction identity and optional queued choice/cancel. The separate scenario
+command component contains only scenario-owned work. Accepted replies retain
+their original controller provenance even if that controller has since detached.
 
 
 `Session/NativeScenarioOwnerStateCodec` persists that complete engine checkpoint
-as [OC2OWN01](content/native-owner-state-format.md). Explicit metadata fields retain
+as [OC2OWN01/OC2OWN02](content/native-owner-state-format.md). Version 1 retains
+its exact encoding for settled human input; version 2 replaces the input state
+with an explicit pending round command. The extension schema names every field
+and its order. Explicit metadata fields retain
 player delivery, reports, round locals and classic adapter data, including raw
 UTF-16 text. The closed schema lists field order and polymorphic tags; production
 uses no reflection or arbitrary type activation. Original event-binding rules use

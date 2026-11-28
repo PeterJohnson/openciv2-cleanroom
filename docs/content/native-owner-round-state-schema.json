@@ -1,0 +1,328 @@
+{
+  "format": "OC2OWN02",
+  "extends": "native-owner-state-schema.json",
+  "metadataChanges": {
+    "SinglePlayerInputState": "Must be absent; encoded as u8 zero in its existing root position.",
+    "PendingRoundCommand": "Required record appended after ActivatedScripts."
+  },
+  "types": {
+    "OpenCiv2.Session.PendingRoundCommand": {
+      "kind": "record",
+      "valueType": false,
+      "members": [
+        {
+          "name": "Actor",
+          "type": "OpenCiv2.Session.CommandActor",
+          "optional": false
+        },
+        {
+          "name": "Request",
+          "type": "OpenCiv2.Contracts.CommandRequest",
+          "optional": false
+        },
+        {
+          "name": "Descriptor",
+          "type": "OpenCiv2.Contracts.CommandDescriptor",
+          "optional": false
+        },
+        {
+          "name": "Update",
+          "type": "OpenCiv2.Contracts.CommandUpdate",
+          "optional": false
+        },
+        {
+          "name": "Input",
+          "type": "OpenCiv2.Session.OperationInput",
+          "optional": true
+        },
+        {
+          "name": "Round",
+          "type": "OpenCiv2.Session.SinglePlayerRoundEventState",
+          "optional": false
+        }
+      ],
+      "variants": [],
+      "length": 0
+    },
+    "OpenCiv2.Session.OperationInput": {
+      "kind": "record",
+      "valueType": false,
+      "members": [
+        {
+          "name": "Kind",
+          "type": "OpenCiv2.Session.OperationInputKind",
+          "optional": false
+        },
+        {
+          "name": "Choice",
+          "type": "System.Nullable<System.Int32>",
+          "optional": true
+        },
+        {
+          "name": "Source",
+          "type": "OpenCiv2.Session.CommandActor",
+          "optional": true
+        },
+        {
+          "name": "Text",
+          "type": "System.String",
+          "optional": true
+        }
+      ],
+      "variants": [],
+      "length": 0
+    },
+    "OpenCiv2.Session.SinglePlayerRoundEventState": {
+      "kind": "record",
+      "valueType": false,
+      "members": [
+        {
+          "name": "CompletedRounds",
+          "type": "System.Int64",
+          "optional": false
+        },
+        {
+          "name": "Civilization",
+          "type": "System.Int32",
+          "optional": false
+        },
+        {
+          "name": "Failure",
+          "type": "System.String",
+          "optional": false
+        },
+        {
+          "name": "InputHandled",
+          "type": "System.Boolean",
+          "optional": false
+        },
+        {
+          "name": "Entry",
+          "type": "OpenCiv2.Session.SinglePlayerTurnEntryState",
+          "optional": false
+        }
+      ],
+      "variants": [],
+      "length": 0
+    },
+    "OpenCiv2.Session.SinglePlayerTurnEntryState": {
+      "kind": "record",
+      "valueType": false,
+      "members": [
+        {
+          "name": "AccelerationSelection",
+          "type": "System.Int16",
+          "optional": false
+        },
+        {
+          "name": "Call",
+          "type": "System.String",
+          "optional": false
+        },
+        {
+          "name": "Stage",
+          "type": "System.Int32",
+          "optional": false
+        },
+        {
+          "name": "Failure",
+          "type": "System.String",
+          "optional": false
+        },
+        {
+          "name": "Quit",
+          "type": "System.Boolean",
+          "optional": false
+        },
+        {
+          "name": "Completed",
+          "type": "System.Boolean",
+          "optional": false
+        },
+        {
+          "name": "Trigger",
+          "type": "OpenCiv2.Session.ScenarioTriggerOperationState",
+          "optional": true
+        }
+      ],
+      "variants": [],
+      "length": 0
+    },
+    "OpenCiv2.Session.ScenarioTriggerOperationState": {
+      "kind": "record",
+      "valueType": false,
+      "members": [
+        {
+          "name": "Trigger",
+          "type": "OpenCiv2.Core.ScenarioTriggerState",
+          "optional": false
+        },
+        {
+          "name": "CompletionPublished",
+          "type": "System.Boolean",
+          "optional": false
+        }
+      ],
+      "variants": [],
+      "length": 0
+    },
+    "OpenCiv2.Core.ScenarioTriggerState": {
+      "kind": "record",
+      "valueType": false,
+      "members": [
+        {
+          "name": "Trigger",
+          "type": "OpenCiv2.Core.State.EventTrigger",
+          "optional": false
+        },
+        {
+          "name": "Value",
+          "type": "System.Int32",
+          "optional": false
+        },
+        {
+          "name": "Who",
+          "type": "System.Int32",
+          "optional": false
+        },
+        {
+          "name": "Whom",
+          "type": "System.Int32",
+          "optional": false
+        },
+        {
+          "name": "City",
+          "type": "System.Nullable<OpenCiv2.Contracts.CitySlot>",
+          "optional": true
+        },
+        {
+          "name": "Call",
+          "type": "System.String",
+          "optional": false
+        },
+        {
+          "name": "Matched",
+          "type": "System.Boolean",
+          "optional": false
+        },
+        {
+          "name": "Result",
+          "type": "System.Nullable<System.Int32>",
+          "optional": true
+        },
+        {
+          "name": "Wildcard",
+          "type": "System.Boolean",
+          "optional": false
+        },
+        {
+          "name": "Civilization",
+          "type": "System.Int32",
+          "optional": false
+        },
+        {
+          "name": "Dispatch",
+          "type": "OpenCiv2.Core.ScenarioDispatchState",
+          "optional": true
+        },
+        {
+          "name": "PresentationFailures",
+          "type": "OpenCiv2.Base.OwnedList<System.String>",
+          "optional": false
+        }
+      ],
+      "variants": [],
+      "length": 0
+    },
+    "OpenCiv2.Core.ScenarioDispatchState": {
+      "kind": "record",
+      "valueType": false,
+      "members": [
+        {
+          "name": "EventIdentity",
+          "type": "System.UInt64",
+          "optional": false
+        },
+        {
+          "name": "Call",
+          "type": "System.String",
+          "optional": false
+        },
+        {
+          "name": "Phase",
+          "type": "OpenCiv2.Core.ScenarioDispatchPhase",
+          "optional": false
+        },
+        {
+          "name": "Text",
+          "type": "OpenCiv2.Core.ScenarioText",
+          "optional": true
+        },
+        {
+          "name": "PresentationFailures",
+          "type": "OpenCiv2.Base.OwnedList<System.String>",
+          "optional": false
+        }
+      ],
+      "variants": [],
+      "length": 0
+    },
+    "OpenCiv2.Core.ScenarioText": {
+      "kind": "record",
+      "valueType": false,
+      "members": [
+        {
+          "name": "Recipient",
+          "type": "System.Int32",
+          "optional": false
+        },
+        {
+          "name": "Lines",
+          "type": "OpenCiv2.Base.OwnedList<System.String>",
+          "optional": false
+        }
+      ],
+      "variants": [],
+      "length": 0
+    },
+    "OpenCiv2.Session.OperationInputKind": {
+      "kind": "enum",
+      "valueType": true,
+      "members": [
+        {
+          "name": "value",
+          "type": "System.Byte",
+          "optional": false
+        }
+      ],
+      "variants": [],
+      "length": 0
+    },
+    "OpenCiv2.Core.State.EventTrigger": {
+      "kind": "enum",
+      "valueType": true,
+      "members": [
+        {
+          "name": "value",
+          "type": "System.Int32",
+          "optional": false
+        }
+      ],
+      "variants": [],
+      "length": 0
+    },
+    "OpenCiv2.Core.ScenarioDispatchPhase": {
+      "kind": "enum",
+      "valueType": true,
+      "members": [
+        {
+          "name": "value",
+          "type": "System.Byte",
+          "optional": false
+        }
+      ],
+      "variants": [],
+      "length": 0
+    }
+  }
+}

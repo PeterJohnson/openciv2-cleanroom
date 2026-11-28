@@ -47,6 +47,24 @@ public sealed partial class SinglePlayerSession
         { throw new InvalidOperationException("Single-player input state requires an initialized, settled host"); }
     }
 
+    internal bool CanCaptureRound(IContinuation? continuation) => !disposed && !failed && Initialized && current is null
+        && !inputHandled && continuation is Scoped scoped && scoped.CanCaptureRound(this);
+    internal SinglePlayerRoundEventState CaptureRound(IContinuation continuation)
+    {
+        if (!CanCaptureRound(continuation))
+        { throw new InvalidOperationException("Only the pending round event command can capture its segment"); }
+        return rounds.CaptureEvent();
+    }
+    internal IContinuation RestoreRound(SinglePlayerRoundEventState saved)
+    {
+        RequireInputState();
+        var segment = rounds.RestoreEvent(saved);
+        inputHandled = false;
+        // Neither the command's admission nor its execution factory may run a second time.
+        return new Scoped(this, _ => throw new InvalidOperationException("Restored round admission cannot restart"),
+            _ => throw new InvalidOperationException("Restored round execution cannot restart"), false, segment);
+    }
+
     internal SinglePlayerInputState CaptureInput()
     {
         RequireInputState();

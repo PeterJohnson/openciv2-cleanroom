@@ -4,6 +4,8 @@ using OpenCiv2.Formats;
 
 namespace OpenCiv2.Session;
 
+internal sealed record PendingRoundCommand(CommandActor Actor, CommandRequest Request, CommandDescriptor Descriptor,
+    CommandUpdate Update, OperationInput? Input, SinglePlayerRoundEventState Round);
 internal sealed record TerminalPlayerCommand(CommandActor Actor, CommandRequest Request, CommandDescriptor Descriptor, CommandUpdate Update);
 internal sealed record SinglePlayerOwnerState(ClientIdentity Frontend, CheckpointCounters Counters,
     OwnedList<TerminalPlayerCommand> PlayerCommands, OwnedList<CommandUpdate> Updates,
@@ -13,29 +15,55 @@ internal sealed record SinglePlayerOwnerState(ClientIdentity Frontend, Checkpoin
 
 public sealed partial class SessionRuntime
 {
+    private CommandRecord? PendingRoundRecord()
+    {
+        var pending = state.Commands.Values.Where(c => c.Scenario is null && !c.Update.Status.Terminal()).ToArray();
+        return pending.Length == 1 && pending[0].Request.Name is SinglePlayerSession.Advance or SinglePlayerSession.EndTurn
+            && state.SinglePlayer?.CanCaptureRound(pending[0].Continuation) == true ? pending[0] : null;
+    }
     internal bool CanCaptureSinglePlayerOwner(IPlayerClient frontend)
     {
         var identity = frontend.Identity;
-        // At the admitted human-input boundary the round and human phase each own
-        // one pin. Any additional owner workflow must finish before capture.
-        return !(state.Advancing || state.Requests.Count != 0 || state.Replies.Count != 0
-            || state.Participants.Count != 1 || state.Leases.Count != 1 || state.SinglePlayer is null || state.Activities != 2
+        var round = PendingRoundRecord();
+        // The settled human boundary owns two pins; a pending entry event owns only the round pin.
+        if (state.Advancing || state.Requests.Count != 0 || state.Replies.Count != 0
+            || state.Participants.Count != 1 || state.Leases.Count != 1 || state.SinglePlayer is null
+            || state.Activities != (round is null ? 2 : 1) || round is null && !state.SinglePlayer.NeedsInput
             || !state.Leases.TryGetValue(identity.Controller.Value, out var lease) || !lease.Active || lease.Identity != identity
             || identity.Kind != ControllerKind.Frontend || identity.Access != AccessClass.Player
             || state.Participants.Values.Single().Id != identity.Participant
-            || state.Commands.Values.Any(c => c.Scenario is null && (!c.Update.Status.Terminal() || c.Continuation is not null
-                || c.Actor.Source is not null || c.Executor is not null || c.ReplyTo is not null || c.ResultApplication))
-            || state.Ready.Any(w => state.Commands[w.Command.Value].Scenario is null));
+            || state.Commands.Values.Any(c => c.Scenario is null && ((!c.Update.Status.Terminal() || c.Continuation is not null)
+                && !ReferenceEquals(c, round) || c.Actor.Source is not null || c.Executor is not null
+                || c.ReplyTo is not null || c.ResultApplication || c.Resolved.Count != 0))
+            || state.Ready.Any(w => state.Commands[w.Command.Value].Scenario is null && w.Command != round?.Update.Correlation.Command))
+        { return false; }
+        if (round is null)
+        { return true; }
+        var ready = state.Ready.Where(w => w.Command == round.Update.Correlation.Command).ToArray();
+        return round.Actor.Controller == identity.Controller && round.Actor.Participant == identity.Participant
+            && round.Actor.Civilization == identity.Observer && state.Ready.All(w => w.Command == round.Update.Correlation.Command)
+            && state.Commands.Values.All(c => c.Scenario is null || c.Update.Status.Terminal())
+            && (round.Update.Status == CommandStatus.AwaitingInteraction && round.Update.Interaction is not null && ready.Length == 0
+                || round.Update.Status == CommandStatus.Pending && round.Update.Interaction is null && ready.Length == 1
+                    && ready[0].Input.Kind is OperationInputKind.Choice or OperationInputKind.Cancel);
+    }
+    internal PendingRoundCommand? CapturePendingRound()
+    {
+        if (PendingRoundRecord() is not { } record)
+        { return null; }
+        return new(record.Actor, record.Request, record.Definition.Descriptor, Snapshot(record),
+            state.Ready.SingleOrDefault(w => w.Command == record.Update.Correlation.Command)?.Input,
+            state.SinglePlayer!.CaptureRound(record.Continuation!));
     }
     internal SinglePlayerOwnerState CaptureSinglePlayerOwner(IPlayerClient frontend)
     {
         ScenarioStateBoundary();
         if (!CanCaptureSinglePlayerOwner(frontend))
-        { throw new InvalidOperationException("Native owner capture requires one frontend, settled player work and separately checkpointed scenario tasks"); }
+        { throw new InvalidOperationException("Native owner capture requires one frontend and a supported input or event boundary"); }
         var identity = frontend.Identity;
         var lease = state.Leases[identity.Controller.Value];
         return new(identity, new(state.NextSession, state.NextParticipant, state.NextController, state.NextCommand, state.NextInteraction, state.Revision),
-            new(state.Commands.Values.Where(c => c.Scenario is null).Select(c => new TerminalPlayerCommand(c.Actor, c.Request, c.Definition.Descriptor, Snapshot(c)))),
+            new(state.Commands.Values.Where(c => c.Scenario is null && c.Update.Status.Terminal()).Select(c => new TerminalPlayerCommand(c.Actor, c.Request, c.Definition.Descriptor, Snapshot(c)))),
             new(lease.Updates), new(lease.DeliveredEffects), new(state.Notices.Select(p => new KeyValuePair<CivilizationSlot, PlayerNoticeState>(p.Key, p.Value.Capture()))),
             new(state.CityReports), new(state.AdvisorReports));
     }
@@ -51,7 +79,7 @@ public sealed partial class SessionRuntime
         return runtime;
     }
 
-    internal void RestoreSinglePlayerOwner(SinglePlayerOwnerState saved, IPlayerClient frontend, IPlatformClock clock)
+    internal void RestoreSinglePlayerOwner(SinglePlayerOwnerState saved, IPlayerClient frontend, IPlatformClock clock, PendingRoundCommand? pending = null)
     {
         state.RequireActive();
         if (frontend.Identity != saved.Frontend || state.Participants.Count != 1 || state.Leases.Count != 1
@@ -69,9 +97,21 @@ public sealed partial class SessionRuntime
             record.Effects.AddRange(command.Update.Committed);
             commands.Add(record);
         }
+        if (pending is not null)
+        {
+            if (!state.Definitions.TryGetValue(pending.Request.Name, out var definition) || definition.Descriptor != pending.Descriptor
+                || state.Commands.ContainsKey(pending.Update.Correlation.Command.Value))
+            { throw new InvalidDataException("Pending round command descriptor changed"); }
+            var continuation = state.SinglePlayer!.RestoreRound(pending.Round);
+            var record = new CommandRecord(pending.Actor, pending.Request, definition, pending.Update) { Continuation = continuation };
+            record.Effects.AddRange(pending.Update.Committed);
+            commands.Add(record);
+        }
         var notices = saved.Notices.Select(p => new KeyValuePair<CivilizationSlot, PlayerNoticeHistory>(p.Key, PlayerNoticeHistory.Restore(p.Value))).ToArray();
         foreach (var command in commands)
         { state.Commands.Add(command.Update.Correlation.Command.Value, command); }
+        if (pending?.Input is { } input)
+        { state.Ready.Enqueue(new(pending.Update.Correlation.Command, input)); }
         state.NextSession = saved.Counters.Session;
         state.NextParticipant = saved.Counters.Participant;
         state.NextController = saved.Counters.Controller;

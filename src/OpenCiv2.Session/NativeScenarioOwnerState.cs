@@ -7,15 +7,16 @@ using OpenCiv2.Formats.Content;
 
 namespace OpenCiv2.Session;
 
-/// <summary>Owned native scenario engine checkpoint at human input, including a pending scenario
-/// command. Script task state and external presentation/device state belong to the enclosing host.
+/// <summary>Owned native scenario engine checkpoint at human input or a turn-entry event text
+/// acknowledgment, including retained commands. Script task state and external presentation/device state belong to the enclosing host.
 /// No runtime, mutable world, controller capability, service callback or VM is retained here.</summary>
 public sealed class NativeScenarioOwnerState
 {
     internal readonly OwnedList<byte> World, GameplayRandom, PresentationRandom, Content, Commands;
     internal readonly SinglePlayerOwnerState Owner;
     internal readonly ClassicFileSnapshot Files;
-    internal readonly SinglePlayerInputState Input;
+    internal readonly SinglePlayerInputState? Input;
+    internal readonly PendingRoundCommand? RoundCommand;
     internal readonly NativeEventBindingState Events;
     internal readonly GameRuleIdentity InitialRules, LiveRules;
     internal readonly PreferenceSnapshot Preferences;
@@ -24,14 +25,16 @@ public sealed class NativeScenarioOwnerState
     internal readonly OwnedList<string> ActivatedScripts;
     public OwnedList<ScenarioAuthorization> Authorizations { get; }
     public string ScenarioId => Scenario;
+    /// <summary>Suspended local command to follow when installing the restored frontend.</summary>
+    public CommandId? PendingPlayerCommand => RoundCommand?.Update.Correlation.Command;
     /// <summary>Inert archived declarations for host admission and binding. Reading never runs scripts.</summary>
     public ContentArchive ReadContent() => ContentArchiveCodec.Decode(Content.ToArray());
 
     internal NativeScenarioOwnerState(OwnedList<byte> world, OwnedList<byte> gameplayRandom, OwnedList<byte> presentationRandom,
         OwnedList<byte> content, OwnedList<byte> commands, SinglePlayerOwnerState owner, ClassicFileSnapshot files,
-        SinglePlayerInputState input, NativeEventBindingState events, GameRuleIdentity initialRules, GameRuleIdentity liveRules,
+        SinglePlayerInputState? input, NativeEventBindingState events, GameRuleIdentity initialRules, GameRuleIdentity liveRules,
         PreferenceSnapshot preferences, string scenario, string call, bool scriptsEnabled, OwnedList<string> activatedScripts,
-        OwnedList<ScenarioAuthorization> authorizations)
+        OwnedList<ScenarioAuthorization> authorizations, PendingRoundCommand? roundCommand = null)
     {
         World = world;
         GameplayRandom = gameplayRandom;
@@ -41,6 +44,7 @@ public sealed class NativeScenarioOwnerState
         Owner = owner;
         Files = files;
         Input = input;
+        RoundCommand = roundCommand;
         Events = events;
         InitialRules = initialRules;
         LiveRules = liveRules;
@@ -57,9 +61,9 @@ public sealed record NativeScenarioOwnerRestoration(SinglePlayerGame Game, Owned
 
 public sealed partial class SinglePlayerGame
 {
-    public bool CanCaptureNativeScenarioOwner => nativeScenario is not null && Ready && NeedsInput && runtime.CanCaptureSinglePlayerOwner(Player);
-    /// <summary>Capture the complete local engine owner at its settled human-input yield without
-    /// advancing a pending scenario command. The caller separately checkpoints every scenario task
+    public bool CanCaptureNativeScenarioOwner => nativeScenario is not null && Ready && runtime.CanCaptureSinglePlayerOwner(Player);
+    /// <summary>Capture the complete local owner at human input or a suspended turn-entry event
+    /// without advancing commands or consuming an accepted reply. The caller separately checkpoints every scenario task
     /// and supplies external presentation state. Other player bindings must first be detached.</summary>
     public NativeScenarioOwnerState CaptureNativeScenarioOwner(ulong replayLimit = RandomCheckpointCodec.DefaultReplayLimit)
     {
@@ -67,8 +71,9 @@ public sealed partial class SinglePlayerGame
         if (nativeScenario is null || continuationCall is null || !Ready)
         { throw new InvalidOperationException("Native owner capture requires an initialized native scenario"); }
         var owner = runtime.CaptureSinglePlayerOwner(Player);
-        var input = runtime.CaptureSinglePlayerInput();
-        var commands = runtime.ScenarioAuthorityUsed ? runtime.CaptureScenarioCommands() : null;
+        var round = runtime.CapturePendingRound();
+        var input = round is null ? runtime.CaptureSinglePlayerInput() : null;
+        var commands = runtime.ScenarioAuthorityUsed ? runtime.CaptureOwnerScenarioCommands() : null;
         return new(new(NativeWorldCodec.Encode(runtime.World, runtime.Process)),
             new(RandomCheckpointCodec.Encode(runtime.GameplayRandom.Capture(), replayLimit)),
             new(RandomCheckpointCodec.Encode(runtime.PresentationRandom.Capture(), replayLimit)),
@@ -77,7 +82,7 @@ public sealed partial class SinglePlayerGame
             ClassicFileSnapshot.Capture(files, runtime.World), input, nativeScenario.Events.CaptureBindings(runtime.World),
             RuleIdentity, GameRuleIdentityContent.Create(bundle, runtime.Process.Rules.Definitions), Preferences,
             nativeScenario.Profile.Id, continuationCall, ScenarioScriptsEnabled, new(activatedScenarioScripts.Order(StringComparer.Ordinal)),
-            commands?.Authorizations ?? OwnedList<ScenarioAuthorization>.Empty);
+            commands?.Authorizations ?? OwnedList<ScenarioAuthorization>.Empty, round);
     }
 
     /// <summary>Construct a new owner from captured state without F06 loading, S01 setup or a fresh
@@ -126,10 +131,13 @@ public sealed partial class SinglePlayerGame
             binding.Events.Rebind(runtime.World, saved.Events);
             var configured = services with { Bundle = pack.Gameplay.Bundle, Values = pack.Gameplay.Bundle.Values };
             var content = configured.LoadGameplay(runtime, files) with { Values = configured.Values, Starts = files.Starts };
+            bool turnLoopActive = runtime.World.TurnLoopActive;
             candidate = ComposeLoaded(runtime, files, gameplay, presentation, content, configured, saved.InitialRules, saved.Call, native: binding);
-            candidate.session.RestoreInput(saved.Input);
+            runtime.World.TurnLoopActive = turnLoopActive;
+            if (saved.Input is { } input)
+            { candidate.session.RestoreInput(input); }
             var clients = commands is null ? OwnedList<IScenarioClient>.Empty : runtime.RestoreScenarioCommands(commands, authorized, clock);
-            runtime.RestoreSinglePlayerOwner(saved.Owner, candidate.Player, clock);
+            runtime.RestoreSinglePlayerOwner(saved.Owner, candidate.Player, clock, saved.RoundCommand);
             foreach (var script in saved.ActivatedScripts)
             { candidate.activatedScenarioScripts.Add(script); }
             candidate.ownerWorkStarted = true;

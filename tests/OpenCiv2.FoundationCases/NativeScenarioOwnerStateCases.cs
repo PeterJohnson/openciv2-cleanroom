@@ -1,9 +1,11 @@
 using OpenCiv2.Base;
 using OpenCiv2.Contracts;
+using OpenCiv2.Core;
 using OpenCiv2.Core.State;
 using OpenCiv2.Formats;
 using OpenCiv2.Formats.Content;
 using OpenCiv2.Session;
+using OpenCiv2.ViewModels;
 
 namespace OpenCiv2.FoundationCases;
 
@@ -105,6 +107,105 @@ public static partial class FoundationSuite
         }
     }
 
+    private static CommandId SuspendNativeRoundEvent(LoadedOwnerFixture fixture, SinglePlayerGame game, EventTrigger trigger)
+    {
+        var world = fixture.Candidate!.World; int human = game.Player.Identity.Observer.Value;
+        var entry = world.Events.Collection.At(0);
+        entry.Values.Trigger = trigger; entry.Values.Turn = trigger == EventTrigger.Turn ? -1 : 0;
+        entry.Values.Denominator = 1; entry.Values.Technology = -1; entry.Values.WhomCiv = human;
+        entry.Values.Actions.Consumed = false; entry.Values.Actions.JustOnce = true;
+        entry.Values.MoneyReceiverCiv = human; entry.Values.MoneyAmount = 7;
+        entry.Strings[Event.TextBegin].Value = "Checkpoint event 世界";
+        world.Multiplayer.ResumeEvent = 1;
+        var receipt = game.Player.Submit(new(SinglePlayerSession.Advance, new([]))); Equal(CommandStatus.Pending, receipt.Status);
+        for (int i = 0; i < 1000 && game.Player.Result(receipt.Correlation.Command)!.Status == CommandStatus.Pending; ++i)
+        { Equal(true, game.AdvanceOne()); }
+        Equal(CommandStatus.AwaitingInteraction, game.Player.Result(receipt.Correlation.Command)!.Status);
+        return receipt.Correlation.Command;
+    }
+    private static void NativeOwnerPendingRoundEvents()
+    {
+        foreach (var trigger in EntryTriggers)
+            foreach (bool accepted in new[] { false, true })
+            {
+                using var f = new LoadedOwnerFixture(); List<ResolvedResource> sounds = [];
+                using var game = StartNativeOwner(f, NativeOwnerSelection(f, sounds)); var runtime = f.Candidate!;
+                var scenario = game.BindScenario(ReplayScript, 1, ScenarioAccess(ScenarioReadScope.All,
+                    [SessionRuntime.ScenarioMoney], new ScenarioRecipient(game.Player.Identity.Participant, game.Player.Identity.Observer)));
+                var earlier = scenario.Submit(ScenarioMoneyRequest(3)); Equal(true, game.AdvanceOne());
+                int gold = runtime.World.Civilizations[game.Player.Identity.Observer.Value].Gold;
+                var command = SuspendNativeRoundEvent(f, game, trigger);
+                var original = game.Player.Result(command)!; var prompt = original.Interaction!;
+                Equal(gold + 7, runtime.World.Civilizations[game.Player.Identity.Observer.Value].Gold);
+                // The supported native-owner join is distinct from standalone scenario-command capture.
+                Throws<InvalidOperationException>(() => runtime.CaptureScenarioCommands());
+                if (accepted) { Equal(true, game.Player.Reply(prompt.Id, 0).Accepted); }
+                Equal(true, game.CanCaptureNativeScenarioOwner);
+                byte[] bytes = NativeScenarioOwnerStateCodec.Encode(game.CaptureNativeScenarioOwner());
+                Equal("OC2OWN02", System.Text.Encoding.ASCII.GetString(bytes.AsSpan(0, 8)));
+                var saved = NativeScenarioOwnerStateCodec.Decode(bytes); Sequence(bytes, NativeScenarioOwnerStateCodec.Encode(saved));
+                var updates = game.Player.Updates(); var before = game.Player.ObserveSinglePlayer(); int played = sounds.Count;
+                using var next = new LoadedOwnerFixture(); List<ResolvedResource> restoredSounds = [];
+                var result = SinglePlayerGame.RestoreNativeScenarioOwner(saved, NativeOwnerRestoreServices(next), restoredSounds.Add, _ => { },
+                    saved.Authorizations, new ManualPlatformClock(DateTimeOffset.UnixEpoch));
+                using var restored = result.Game; var target = next.Candidate!;
+                Equal(0, restoredSounds.Count); Equal(played, sounds.Count); Equal(true, restored.Busy); Equal(false, restored.NeedsInput);
+                Equal(before, restored.Player.ObserveSinglePlayer()); Equal(game.Player.Identity, restored.Player.Identity);
+                Equal(game.Player.Result(command), restored.Player.Result(command)); Equal(updates, restored.Player.Updates());
+                Equal(scenario.Result(earlier.Correlation.Command), result.Scenarios.Single().Result(earlier.Correlation.Command));
+                Sequence(NativeWorldCodec.Encode(runtime.World, runtime.Process), NativeWorldCodec.Encode(target.World, target.Process));
+                Equal(runtime.GameplayRandom.Capture(), target.GameplayRandom.Capture());
+                // Re-saving the suspended or accepted state must remain an exact continuation.
+                var sourceAgain = NativeScenarioOwnerStateCodec.Encode(game.CaptureNativeScenarioOwner());
+                var targetAgain = NativeScenarioOwnerStateCodec.Encode(RoundTripNativeOwner(restored.CaptureNativeScenarioOwner()));
+                // Scenario clock origin is intentionally rebased. All owner metadata must match.
+                Equal(true, NativeOwnerBlock(sourceAgain, 5).AsSpan().SequenceEqual(NativeOwnerBlock(targetAgain, 5)));
+                // The desktop follows the retained command even after update delivery was drained.
+                Equal(command, saved.PendingPlayerCommand!.Value);
+                var panel = new SessionPanel(); panel.Bind(restored.Player); panel.Follow(saved.PendingPlayerCommand.Value);
+                Equal(restored.Player.Result(command), panel.View.Command);
+                if (!accepted)
+                {
+                    Equal(prompt, restored.Player.Result(command)!.Interaction); Equal(false, restored.AdvanceOne());
+                    Equal(true, game.Player.Reply(prompt.Id, 0).Accepted); Equal(true, panel.Reply(0));
+                }
+                Equal(false, restored.Player.Reply(prompt.Id, 0).Accepted);
+                for (int i = 0; i < 1000 && !game.Player.Result(command)!.Status.Terminal(); ++i)
+                { Equal(true, game.AdvanceOne()); Equal(true, restored.AdvanceOne()); }
+                Equal(CommandStatus.Completed, restored.Player.Result(command)!.Status);
+                Equal(game.Player.Result(command), restored.Player.Result(command)); SameNativeOwners(runtime, target);
+                Equal(gold + 7, target.World.Civilizations[restored.Player.Identity.Observer.Value].Gold);
+                Equal(0, restoredSounds.Count); Equal(played, sounds.Count);
+                Equal(4, restored.Player.Result(command)!.Committed.Count(e => e.Name == "scenario.trigger.completed"));
+                byte[] settled = NativeScenarioOwnerStateCodec.Encode(restored.CaptureNativeScenarioOwner());
+                Equal("OC2OWN01", System.Text.Encoding.ASCII.GetString(settled.AsSpan(0, 8)));
+                Equal(null, NativeScenarioOwnerStateCodec.Decode(settled).PendingPlayerCommand);
+            }
+    }
+    private static void NativeOwnerRoundCancellation()
+    {
+        foreach (bool acceptedCancel in new[] { false, true })
+        {
+            using var f = new LoadedOwnerFixture(); using var game = StartNativeOwner(f, NativeOwnerSelection(f, []));
+            var runtime = f.Candidate!; var command = SuspendNativeRoundEvent(f, game, EventTrigger.Turn);
+            var interaction = game.Player.Result(command)!.Interaction!.Id;
+            if (acceptedCancel) { Equal(true, game.Player.Cancel(command).Accepted); }
+            else { game.RequestStop(); }
+            var saved = RoundTripNativeOwner(game.CaptureNativeScenarioOwner());
+            using var next = new LoadedOwnerFixture();
+            var result = SinglePlayerGame.RestoreNativeScenarioOwner(saved, NativeOwnerRestoreServices(next), _ => { }, _ => { },
+                saved.Authorizations, new ManualPlatformClock(DateTimeOffset.UnixEpoch));
+            using var restored = result.Game;
+            Equal(runtime.World.TurnLoopActive, next.Candidate!.World.TurnLoopActive);
+            if (!acceptedCancel)
+            { game.Player.Reply(interaction, 0); restored.Player.Reply(interaction, 0); }
+            for (int i = 0; i < 1000 && !game.Player.Result(command)!.Status.Terminal(); ++i)
+            { Equal(true, game.AdvanceOne()); Equal(true, restored.AdvanceOne()); }
+            Equal(game.Player.Result(command), restored.Player.Result(command)); Equal(true, game.Stopped); Equal(true, restored.Stopped);
+            Sequence(NativeWorldCodec.Encode(runtime.World, runtime.Process), NativeWorldCodec.Encode(next.Candidate!.World, next.Candidate.Process));
+            Equal(false, restored.Player.Reply(interaction, 0).Accepted);
+        }
+    }
     private static void NativeScenarioOwnerFilesAndInput()
     {
         using var f = new LoadedOwnerFixture(); ClassicFileState? sourceFiles = null;
