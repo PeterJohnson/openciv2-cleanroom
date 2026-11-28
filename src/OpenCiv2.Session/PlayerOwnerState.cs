@@ -31,7 +31,7 @@ public sealed partial class SessionRuntime
             && (dialog.Update.Status == CommandStatus.AwaitingInteraction && dialog.Update.Interaction is not null
                     && dialog.Continuation is AuthoredDialogOperation && ready.Length == 0
                 || dialog.Update.Status == CommandStatus.Pending && dialog.Update.Interaction is null && ready.Length == 1
-                    && (dialog.Continuation is null && ready[0].Input.Kind == OperationInputKind.Begin
+                    && (dialog.Continuation is null && ready[0].Input.Kind is OperationInputKind.Begin or OperationInputKind.Cancel
                         || dialog.Continuation is AuthoredDialogOperation && ready[0].Input.Kind is OperationInputKind.Choice or OperationInputKind.Cancel or OperationInputKind.Timeout));
     }
     private PendingPlayerDialog? CapturePlayerDialog() => PendingPlayerDialogRecord() is { } record

@@ -152,7 +152,12 @@ public sealed partial class SessionRuntime
         state.NextInteraction = saved.Counters.Interaction;
         state.Revision = saved.Counters.Revision;
         var lease = state.Leases[saved.Frontend.Controller.Value];
-        lease.SubmissionCursor = saved.FrontendSubmissionCursor;
+        // Versions 1–3 predate lease cursors. Recover the retained frontend lower bound
+        // so starting a new player task after an older save can emit a valid v4 image.
+        // Version 4 keeps its exact persisted cursor, including retired submissions.
+        lease.SubmissionCursor = saved.Automations.Count > 0 ? saved.FrontendSubmissionCursor
+            : saved.PlayerCommands.Where(c => c.Actor.Controller == saved.Frontend.Controller)
+                .Select(c => c.Update.Correlation.Command.Value).Append(pending?.Update.Correlation.Command.Value ?? 0).Max();
         RestorePlayerDelivery(lease, saved.Updates, saved.DeliveredEffects);
         foreach (var automation in saved.Automations)
         {

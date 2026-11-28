@@ -13,7 +13,7 @@ public static partial class FoundationSuite
 
     private static void NativePlayerOwnerDialogs()
     {
-        foreach (string stage in new[] { "new", "waiting", "accepted", "text", "cancel", "timeout" })
+        foreach (string stage in new[] { "new", "new-cancel", "waiting", "accepted", "text", "cancel", "own-cancel", "timeout" })
         {
             using var f = new LoadedOwnerFixture(); using var game = StartNativeOwner(f, NativeOwnerSelection(f, []));
             OwnedCommand(game, SinglePlayerSession.Advance);
@@ -24,13 +24,14 @@ public static partial class FoundationSuite
             var players = new OwnedList<ClientIdentity>([player.Identity, other.Identity]);
             var pending = player.Submit(PlayerDialog.Request(stage == "text" ? NativePlayerText : NativePlayerMessage));
             Equal(CommandStatus.Pending, pending.Status);
-            if (stage != "new") { Equal(true, game.AdvanceOne()); }
+            if (stage is not ("new" or "new-cancel")) { Equal(true, game.AdvanceOne()); }
             var interaction = player.Result(pending.Correlation.Command)!.Interaction;
             if (stage is "accepted" or "text")
             {
                 Equal(false, other.Reply(interaction!.Id, 0).Accepted);
                 Equal(true, (stage == "text" ? game.Player.Reply(interaction.Id, 0, "Saved 世界") : game.Player.Reply(interaction.Id, 0)).Accepted);
             }
+            if (stage is "new-cancel" or "own-cancel") { Equal(true, player.Cancel(pending.Correlation.Command).Accepted); }
             if (stage == "cancel") { Equal(true, game.Player.Cancel(pending.Correlation.Command).Accepted); }
             if (stage == "timeout") { Equal(1, f.Candidate!.ExpireInteractions(interaction!.Spec.Deadline!.Value)); }
             Equal(false, game.CanCaptureNativeScenarioOwner);
@@ -68,7 +69,7 @@ public static partial class FoundationSuite
             Equal(true, restored.AdvanceOne());
             var result = resumed.Result(pending.Correlation.Command)!;
             Equal(CommandStatus.Completed, result.Status);
-            Equal(stage is "new" or "waiting" or "timeout" ? "TimedOut" : stage == "cancel" ? "Cancelled" : "Accepted",
+            Equal(stage is "new" or "waiting" or "timeout" ? "TimedOut" : stage is "cancel" or "new-cancel" or "own-cancel" ? "Cancelled" : "Accepted",
                 ((CommandValue.Text)CommandDescriptor.Value(result.Result, "outcome")).Value);
             if (stage == "text") { Equal("Saved 世界", ((CommandValue.Text)CommandDescriptor.Value(result.Result, "text")).Value); }
             Equal(false, restored.AdvanceOne());
@@ -156,6 +157,14 @@ public static partial class FoundationSuite
         game.Player.Cancel(pending.Correlation.Command); game.AdvanceOne();
         Equal(true, game.CanCaptureNativeScenarioOwnerWithPlayers(players));
         game.Revoke(player.Identity); Equal(false, game.CanCaptureNativeScenarioOwnerWithPlayers(players));
+        var legacy = RoundTripNativeOwner(game.CaptureNativeScenarioOwner());
+        WithRestoredNativeOwnerState(legacy, (restored, _) =>
+        {
+            Equal(game.Player.SubmissionCursor, restored.Game.Player.SubmissionCursor);
+            var fresh = restored.Game.Bind(ControllerKind.Automation);
+            var upgraded = RoundTripNativeOwner(restored.Game.CaptureNativeScenarioOwner(new OwnedList<ClientIdentity>([fresh.Identity])));
+            Equal(fresh.Identity, upgraded.PlayerAuthorizations.Single());
+        });
     }
 
     private static void NativePlayerOwnerCodecAdmission()

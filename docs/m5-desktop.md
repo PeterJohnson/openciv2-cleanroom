@@ -24,7 +24,7 @@ an isolated passing test do not close an integrated gate.
 | Council/media | Accepted-state/same-line/seen-category/opinion/three-chapter semantics; supported authored media decoding, fallback, completion, skip/cancel and incoming events during playback | Presentation foundations exist; content/media adapters and integrated tests remain; stock audio availability is separate |
 | Hotseat | N04 roster/password/setup, one world, correct humans/participants/actor/resume transitions, per-seat views, save/resume and two concealed handoffs | Signed introduction state, retained password/view handoff, shared gameplay commands, Quit/Retire, local options/roster selection and actual Session round scheduling are implemented with an outgoing-seat authority barrier; desktop generated/classic scenario setup, protected handoffs, timers, HOT save/resume and settled native save/resume with captured resources are integrated; ordinary custom rules and their autosaves/native manual continuation are integrated; custom scenarios/tasks and original-game interchange remain |
 | Automation handoff | Conceal console/output/completion/observation caches; detach outgoing subscriptions and suspend/resume tasks under restored authority | Player task suspension/rebinding joins session revocation and current-target checks; desktop per-seat workers, output/control concealment, pause retention and replacement disposal are integrated; durable task continuation remains |
-| Durable task continuation | Versioned sidecars/checkpoints, script hashes, cursors, accepted-command reconciliation, typed scenario data and pending private choices; no persisted VM stacks | Declared scenario steps, typed values, grants and private decisions have complete native desktop checkpoints and explicit recovery; explicit player-step metadata/runtime is implemented; desktop player save integration, event cursors and hotseat remain |
+| Durable task continuation | Versioned sidecars/checkpoints, script hashes, cursors, accepted-command reconciliation, typed scenario data and pending private choices; no persisted VM stacks | Declared scenario steps, typed values, grants and private decisions have complete native desktop checkpoints and explicit recovery; player-step metadata/runtime and joint player/scenario engine images are implemented; desktop player save integration, event cursors and hotseat remain |
 | Replay and editor authority | Replay task operations and choices without executing producer Lua; retain scenario authority across handoff and explicitly separate editor capabilities | Owned native engine replay now records scenario authority, operations and private decisions without producer Lua; desktop captured-resource replay is integrated; handoff and editor grants remain |
 | M5-R01 | Scenario package/editor rule selection, exact resources/fingerprints/grants, explicit enabling and safe missing/changed-resource rejection | Native package/owner binding, source/grant capture and failure isolation are integrated; editor selection and round trips remain |
 | M5-R02 | Scenario facts/restrictions at existing terrain/building sites, actual editor/player/direct/queued/AI callers and safe explanations | Declared values bind through existing terrain/building checks and survive desktop saves/replay; expanded editor/queued/AI and changed-owner/deleted-target qualification remains |
@@ -2318,3 +2318,40 @@ product qualification. Graph/coverage checks account for 44 projects, 304 API
 families and all 2,354 foundation groups. Receipts use `m5-player-owner-` under
 `build/test-results/`. These are specification-derived regressions, not independent
 original-game evidence or completed desktop player-task persistence.
+
+
+## Joint ordinary and scenario task checkpoints
+
+`PlayerScenarioTasks` now owns an explicitly started player step task alongside
+all enabled declared scenario tasks. `OC2PLAY1` captures their common native engine,
+archived player source/name/schema, task states and joint scheduler in one bounded
+image. Ready remains unstarted, pause state persists independently for each
+profile, terminal tasks remain inert, and restarting requires settled input and
+a fresh ordinary lease. One step interpreter completes before another profile
+can begin, preserving a checkpoint opportunity around private choices.
+
+Shared real-Lua tests join scenario treasury prefixes and branches to a player
+dialog, save pending and accepted replies, restore without interpreter creation,
+and finish both original and restored owners with identical world/RNG and command
+IDs. They cover disabled scenario scripts, Ready and cancelled states, mid-step
+save guards, coroutine exclusion, restart, source/schema/authority mismatches,
+malformed binary metadata and stale submission cursors. The tests exposed and
+corrected native-owner cancellation admission for ordinary automation and legacy
+frontend cursor reconstruction when upgrading an older image to OC2OWN04.
+
+This is the joint engine/task persistence owner. Desktop controls, presentation
+wrapping, atomic save/load installation and hotseat task persistence remain open;
+no M5 integrated gate is closed by this component alone.
+
+Root, Automation and Desktop.Automation Release builds pass with zero warnings
+or errors. Formatting verification passes for all three solutions. The native
+engine suite passes 2,402 tests with two existing platform skips. Source-bound
+native and WebAssembly Lua reports pass all 61 groups and agree on the complete
+semantic outcome, verifying 1,263 and 1,265 compiled inputs respectively. Desktop
+worker framing and instruction/heap limits pass. The maintenance browser is
+Chromium 157.0.8103.50 with Playwright 1.58.2; browser product delivery remains
+deferred. Graph/coverage checks account for 44 projects, 305 API families and all
+2,354 foundation groups; the identity and coverage checker tests also pass.
+Receipts use `m5-joint-tasks-` under `build/test-results/`. This is cleanroom task
+composition evidence, not graphical save/load qualification or original-game
+compatibility evidence.

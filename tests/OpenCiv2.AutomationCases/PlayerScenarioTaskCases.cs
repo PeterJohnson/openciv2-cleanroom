@@ -1,0 +1,176 @@
+using System.Buffers.Binary;
+using System.Security.Cryptography;
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using OpenCiv2.Automation;
+using OpenCiv2.Base;
+using OpenCiv2.Contracts;
+using OpenCiv2.Formats;
+using OpenCiv2.FoundationCases;
+using OpenCiv2.Session;
+
+namespace OpenCiv2.AutomationCases;
+
+public static partial class AutomationSuite
+{
+    private static PlayerStepSource JointPlayerSource() => new("Player 世界", """
+        return function(s)
+          assert(scenario==nil and game.command==nil)
+          if s.phase=='start' then return {next='dialog',data={count=1}}
+          elseif s.phase=='dialog' then return {next='finish',data=s.data,command=
+        """ + JsonValue.Create(PlayerStepDialog)!.ToJsonString(new JsonSerializerOptions { Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping }) + """
+        }
+          else assert(s.previous.status=='Completed' and s.previous.result.choice=='go'); return {done=true,data=s.data} end
+        end
+        """, 3);
+    private sealed class CountedStepMachine(IScriptMachine machine, Action release) : IScriptMachine
+    {
+        private bool disposed;
+        public ScriptMachineResult Resume(JsonNode? reply) => machine.Resume(reply);
+        public void Dispose() { if (disposed) { return; } disposed = true; try { machine.Dispose(); } finally { release(); } }
+    }
+    private static void PumpJoint(SinglePlayerGame game, PlayerScenarioTasks tasks)
+    {
+        foreach (var command in tasks.PlayerCommands.Concat(tasks.ScenarioCommands))
+        {
+            if (game.Player.Result(command)?.Interaction is { } prompt)
+            { Check(game.Player.Reply(prompt.Id, 0).Accepted); }
+        }
+        game.AdvanceOne(); tasks.Tick();
+    }
+    private static void PlayerScenarioImageFlow()
+    {
+        foreach (bool accepted in new[] { false, true })
+        {
+            FoundationSuite.WithDeclaredScenarioOwner(DeclaredStepSource, (game, runtime) =>
+            {
+                EnterDeclaredHumanInput(game); int before = runtime.World.Civilizations[4].Gold, live = 0, factories = 0;
+                IScriptMachine Machine(string text, ScriptLimits budget, ScriptProfile profile)
+                {
+                    Check(++live == 1, "Competing step interpreters"); ++factories;
+                    return new CountedStepMachine(DeclaredMachine(text, budget, profile), () => --live);
+                }
+                using var tasks = new PlayerScenarioTasks(game, JointPlayerSource(), Machine);
+                Check(tasks.PlayerStatus is null && tasks.CanStartPlayer && tasks.CanCapture && factories == 0);
+                tasks.StartPlayer();
+                for (int i = 0; i < 150 && !tasks.PlayerCommands.Any(id => game.Player.Result(id)?.Interaction is not null); ++i)
+                { game.AdvanceOne(); tasks.Tick(); Check(tasks.PlayerStatus == ScriptStatus.Running, tasks.PlayerError); }
+                var prompt = game.Player.Result(tasks.PlayerCommands.Single())!.Interaction!;
+                Check(runtime.World.Civilizations[4].Gold == before + 5 && tasks.CanCapture && live == 0);
+                tasks.TogglePlayerPause(); tasks.ToggleScenarioPause();
+                if (accepted) { Check(game.Player.Reply(prompt.Id, 0).Accepted); }
+                byte[] bytes = tasks.Capture(); var saved = PlayerScenarioCheckpointCodec.Decode(bytes);
+                Check(bytes.SequenceEqual(PlayerScenarioCheckpointCodec.Encode(saved))); Array.Fill(bytes, (byte)0);
+                Check(saved.Player?.Status == ScriptStatus.Paused && saved.Scenario.Tasks[0].State.Status == ScriptStatus.Paused);
+                FoundationSuite.WithRestoredNativeOwnerState(saved.Scenario.Owner, (restored, target) =>
+                {
+                    int oldFactories = factories;
+                    using var resumed = PlayerScenarioTasks.Restore(restored, saved, Machine);
+                    Check(factories == oldFactories && resumed.PlayerStatus == ScriptStatus.Paused && resumed.ScenarioPaused);
+                    for (int i = 0; i < 5; ++i) { resumed.Tick(); }
+                    Check(factories == oldFactories && resumed.CanCapture && live == 0);
+                    if (!accepted) { Check(game.Player.Reply(prompt.Id, 0).Accepted && restored.Game.Player.Reply(prompt.Id, 0).Accepted); }
+                    tasks.TogglePlayerPause(); tasks.ToggleScenarioPause(); resumed.TogglePlayerPause(); resumed.ToggleScenarioPause();
+                    // Run each owner independently; both must follow the retained joint schedule.
+                    for (int i = 0; i < 200 && (tasks.PlayerStatus == ScriptStatus.Running || tasks.ScenarioActive || game.Busy); ++i)
+                    { PumpJoint(game, tasks); }
+                    for (int i = 0; i < 200 && (resumed.PlayerStatus == ScriptStatus.Running || resumed.ScenarioActive || restored.Game.Busy); ++i)
+                    { PumpJoint(restored.Game, resumed); }
+                    Check(tasks.PlayerStatus == ScriptStatus.Completed && resumed.PlayerStatus == ScriptStatus.Completed, resumed.PlayerError);
+                    Check(!tasks.ScenarioActive && !resumed.ScenarioActive && !resumed.ScenarioFailed && live == 0);
+                    Check(runtime.World.Civilizations[4].Gold == before + 18 && target.World.Civilizations[4].Gold == before + 18);
+                    Check(tasks.PlayerCommands.Equals(resumed.PlayerCommands) && tasks.ScenarioCommands.Equals(resumed.ScenarioCommands));
+                    Check(NativeWorldCodec.Encode(runtime.World, runtime.Process).SequenceEqual(NativeWorldCodec.Encode(target.World, target.Process)));
+                    Check(runtime.GameplayRandom.Capture() == target.GameplayRandom.Capture());
+                    Check(runtime.PresentationRandom.Capture() == target.PresentationRandom.Capture());
+                    var complete = PlayerScenarioCheckpointCodec.Decode(resumed.Capture());
+                    FoundationSuite.WithRestoredNativeOwnerState(complete.Scenario.Owner, (last, _) =>
+                    {
+                        using var finished = PlayerScenarioTasks.Restore(last, complete, (_, _, _) => throw new InvalidOperationException("Completed task restarted"));
+                        finished.Tick(); Check(finished.PlayerStatus == ScriptStatus.Completed && !finished.ScenarioActive && finished.CanCapture);
+                    }, complete.Scenario.Owner.PlayerAuthorizations);
+                }, saved.Scenario.Owner.PlayerAuthorizations);
+            }, stateVersion: 7);
+        }
+    }
+    private static void PlayerScenarioImageLifecycle()
+    {
+        FoundationSuite.WithDeclaredScenarioOwner("return function(s) return {done=true,data={}} end", (game, _) =>
+        {
+            EnterDeclaredHumanInput(game); int factories = 0;
+            using var tasks = new PlayerScenarioTasks(game, JointPlayerSource(), (text, budget, profile) =>
+            { ++factories; return DeclaredMachine(text, budget, profile); });
+            var ready = PlayerScenarioCheckpointCodec.Decode(tasks.Capture());
+            Check(ready.Player is null && ready.Scenario.Tasks.Count == 0 && ready.Scenario.Owner.PlayerAuthorizations.Count == 0);
+            FoundationSuite.WithRestoredNativeOwnerState(ready.Scenario.Owner, (restored, _) =>
+            {
+                using var resumed = PlayerScenarioTasks.Restore(restored, ready, DeclaredMachine);
+                resumed.Tick(); Check(resumed.PlayerStatus is null && resumed.CanStartPlayer && factories == 0);
+                resumed.StartPlayer(); resumed.Tick(); Check(!resumed.CanCapture);
+                StepReject(() => resumed.Capture()); resumed.TogglePlayerPause(); resumed.Tick(); Check(!resumed.CanCapture);
+                resumed.TogglePlayerPause();
+                for (int i = 0; i < 80 && !resumed.PlayerCommands.Any(id => restored.Game.Player.Result(id)?.Interaction is not null); ++i)
+                { restored.Game.AdvanceOne(); resumed.Tick(); }
+                Check(resumed.CanCapture);
+                var command = resumed.PlayerCommands.Single(); resumed.CancelPlayer(); Check(resumed.PlayerStatus == ScriptStatus.Cancelled);
+                var cancelled = PlayerScenarioCheckpointCodec.Decode(resumed.Capture());
+                FoundationSuite.WithRestoredNativeOwnerState(cancelled.Scenario.Owner, (target, _) =>
+                {
+                    using var final = PlayerScenarioTasks.Restore(target, cancelled, DeclaredMachine);
+                    Check(final.PlayerStatus == ScriptStatus.Cancelled && !final.CanStartPlayer);
+                    Check(target.Game.AdvanceOne()); Check(final.CanStartPlayer);
+                    final.StartPlayer(); Check(final.PlayerStatus == ScriptStatus.Running && final.PlayerCommands.Count == 0);
+                    Check(target.Game.Player.Result(command)!.Status == CommandStatus.Completed);
+                }, cancelled.Scenario.Owner.PlayerAuthorizations);
+            });
+        }, enabled: false, stateVersion: 1);
+        FoundationSuite.WithDeclaredScenarioOwner("scenario.wait()", (game, _) =>
+        {
+            EnterDeclaredHumanInput(game); using var tasks = new PlayerScenarioTasks(game, JointPlayerSource(), DeclaredMachine);
+            Check(!tasks.CanCapture); StepReject(() => tasks.Capture());
+        });
+    }
+    private static void PlayerScenarioImageAdmission()
+    {
+        FoundationSuite.WithDeclaredScenarioOwner("return function(s) return {done=true,data={}} end", (game, _) =>
+        {
+            EnterDeclaredHumanInput(game); using var tasks = new PlayerScenarioTasks(game, JointPlayerSource(), DeclaredMachine);
+            tasks.StartPlayer();
+            for (int i = 0; i < 80 && !tasks.PlayerCommands.Any(id => game.Player.Result(id)?.Interaction is not null); ++i)
+            { game.AdvanceOne(); tasks.Tick(); }
+            var saved = PlayerScenarioCheckpointCodec.Decode(tasks.Capture());
+            ImageReject(() => PlayerScenarioCheckpointCodec.Encode(saved with { Definition = saved.Definition with { Source = saved.Definition.Source + " " } }));
+            ImageReject(() => PlayerScenarioCheckpointCodec.Encode(saved with { Definition = saved.Definition with { StateVersion = 99 } }));
+            ImageReject(() => PlayerScenarioCheckpointCodec.Encode(saved with { Player = null }));
+            ImageReject(() => PlayerScenarioCheckpointCodec.Encode(saved with { Player = saved.Player! with { Identity = saved.Player.Identity with { Access = AccessClass.Developer } } }));
+            var extra = game.Bind(ControllerKind.Automation); Check(!tasks.CanCapture); StepReject(() => tasks.Capture()); game.Revoke(extra.Identity);
+            byte[] bytes = tasks.Capture(); int nameLength = 12 + BinaryPrimitives.ReadInt32LittleEndian(bytes.AsSpan(8));
+            Reject(b => BinaryPrimitives.WriteInt32LittleEndian(b.AsSpan(nameLength), 1025));
+            Reject(b => b[nameLength + 4] = 0xff); // Invalid UTF-8.
+            int sourceLength = nameLength + 4 + BinaryPrimitives.ReadInt32LittleEndian(bytes.AsSpan(nameLength));
+            int version = sourceLength + 4 + BinaryPrimitives.ReadInt32LittleEndian(bytes.AsSpan(sourceLength));
+            Reject(b => BinaryPrimitives.WriteUInt32LittleEndian(b.AsSpan(version), 0));
+            Reject(b => b[version + 4] = 2); Reject(b => b[version + 5] = 2);
+            foreach (int count in new[] { 0, 8, bytes.Length - 1 }) { ImageReject(() => PlayerScenarioCheckpointCodec.Decode(bytes.AsSpan(0, count))); }
+            FoundationSuite.WithRestoredNativeOwnerState(saved.Scenario.Owner, (restored, _) =>
+            {
+                ImageReject(() => PlayerScenarioTasks.Restore(restored with { Players = new([]) }, saved,
+                    (_, _, _) => throw new InvalidOperationException("Invalid task image executed")));
+            }, saved.Scenario.Owner.PlayerAuthorizations);
+            // A task checkpoint predating a later submission on the same saved lease must reject.
+            FoundationSuite.WithRestoredNativeOwnerState(saved.Scenario.Owner, (restored, _) =>
+            {
+                restored.Players[0].Submit(PlayerDialog.Request("{}"));
+                StepReject(() => PlayerScenarioTasks.Restore(restored, saved, DeclaredMachine));
+            }, saved.Scenario.Owner.PlayerAuthorizations);
+            void Reject(Action<byte[]> edit)
+            {
+                var invalid = (byte[])bytes.Clone(); edit(invalid);
+                SHA256.HashData(invalid.AsSpan(0, invalid.Length - 32)).CopyTo(invalid, invalid.Length - 32);
+                ImageReject(() => PlayerScenarioCheckpointCodec.Decode(invalid));
+            }
+        }, stateVersion: 1);
+        static void ImageReject(Action action)
+        { try { action(); } catch (InvalidDataException) { return; } throw new InvalidOperationException("Invalid joint image accepted"); }
+    }
+}

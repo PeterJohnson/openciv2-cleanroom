@@ -2783,3 +2783,14 @@ by magic: rule capsules require content and a valid seed, while OC2DHT01 restore
 exact native state. `NewGameRequest.SeedValid` retains UI validation until that
 format-specific admission. Generated/loaded custom games use native manual saving;
 custom scenarios and scenario packages remain separate integrations.
+
+
+`Desktop.Automation/PlayerScenarioTasks` composes one explicitly started ordinary
+`PlayerStepTask` with the enabled declared scenario set. Its scheduler completes
+an active step before switching profiles. `PlayerScenarioCheckpointCodec` archives
+source, schema, player state, scenario state and one complete native owner under
+[OC2PLAY1](content/player-scenario-checkpoint-format.md). Restore reconciles exact
+lease cursors and retained commands without running Lua. Ready/paused/terminal
+states persist; ordinary and scenario controls remain distinct. The production
+composition sources are linked into native/WASM Lua maintenance tests. Desktop
+controls, presentation wrapping and installation still require integration.

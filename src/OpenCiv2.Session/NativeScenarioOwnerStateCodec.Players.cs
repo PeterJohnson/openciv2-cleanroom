@@ -169,8 +169,9 @@ public static partial class NativeScenarioOwnerStateCodec
         var input = pending.Input;
         if (!pending.Started)
         {
-            Require(input == new OperationInput(OperationInputKind.Begin), "invalid unstarted player dialog");
-            return;
+            if (input == new OperationInput(OperationInputKind.Begin))
+            { return; }
+            Require(input.Kind == OperationInputKind.Cancel, "invalid unstarted player dialog");
         }
         Require(input.Kind is OperationInputKind.Choice or OperationInputKind.Cancel or OperationInputKind.Timeout,
             "invalid player dialog input kind");
@@ -179,7 +180,10 @@ public static partial class NativeScenarioOwnerStateCodec
             Require(source.Participant == front.Participant && source.Civilization == front.Observer && source.Source is null
                 && source.Controller is { Value: > 0 } controller && controller.Value < saved.Owner.Counters.Controller
                 && saved.Authorizations.All(a => a.Identity.Controller != controller)
-                && saved.Owner.Automations.All(a => a.Identity.Controller != controller) && Enum.IsDefined(source.Access),
+                && (input.Kind == OperationInputKind.Cancel || saved.Owner.Automations.All(a => a.Identity.Controller != controller))
+                && (controller != front.Controller || source.Access == front.Access)
+                && saved.Owner.Automations.All(a => a.Identity.Controller != controller || a.Identity.Access == source.Access)
+                && Enum.IsDefined(source.Access),
                 "invalid player dialog reply authority");
         }
         if (input.Kind == OperationInputKind.Cancel)

@@ -2853,3 +2853,13 @@ pending gameplay commands. `PlayerStepOwnerCases` joins this engine image to an
 actual paused Lua step task after city founding, then consumes the restored dialog
 receipt without resubmission or world/RNG changes. This is engine/task continuation
 evidence; full desktop player-task persistence and hotseat composition remain open.
+
+
+`PlayerScenarioTaskCases` runs the production joint task owner against real Lua
+and native scenario engines. It compares world/RNG and command IDs after pending
+and accepted player replies, scenario effects/branches, pause and terminal
+restoration. It checks one active step interpreter, Ready-without-start,
+cancellation/restart, coroutine/mid-step save guards, source/schema/authority
+admission and malformed envelopes. The same tests run in native and WebAssembly
+maintenance hosts. Desktop controls, save/load installation and hotseat remain
+separate acceptance obligations.

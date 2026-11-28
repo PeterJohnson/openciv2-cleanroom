@@ -26,6 +26,7 @@ internal sealed class DeclaredScenarioTasks : IDisposable
     public bool Paused => Active && entries.All(e => e.Status != ScriptStatus.Running);
     public bool Failed => entries.Any(e => e.Status == ScriptStatus.Failed);
     public bool Cancelled => entries.Any(e => e.Status == ScriptStatus.Cancelled);
+    internal bool EvaluatingStep => entries.Any(e => e.Step?.AtCheckpoint == false);
     public bool AtCheckpoint => !disposed && entries.All(e => e.Step?.AtCheckpoint == true);
     public OwnedList<CommandId> Commands => new(entries.SelectMany(e => e.Commands));
 
@@ -86,10 +87,16 @@ internal sealed class DeclaredScenarioTasks : IDisposable
         ObjectDisposedException.ThrowIf(disposed, this);
         if (!AtCheckpoint)
         { throw new InvalidOperationException("Scenario tasks require explicit step checkpoints"); }
+        return DeclaredScenarioCheckpointCodec.Encode(Capture(game.CaptureNativeScenarioOwner()));
+    }
+    internal DeclaredScenarioCheckpoint Capture(NativeScenarioOwnerState owner)
+    {
+        ObjectDisposedException.ThrowIf(disposed, this);
+        if (!AtCheckpoint)
+        { throw new InvalidOperationException("Scenario tasks require explicit step checkpoints"); }
         var tasks = new OwnedList<DeclaredTaskState>(entries.Select(e => new DeclaredTaskState(e.Definition.Id, e.Step!.Capture())));
-        var owner = game.CaptureNativeScenarioOwner();
         Validate(game, owner.Authorizations, tasks);
-        return DeclaredScenarioCheckpointCodec.Encode(new(owner, next, tasks));
+        return new(owner, next, tasks);
     }
     public static DeclaredScenarioTasks Restore(SinglePlayerGame game, OwnedList<IScenarioClient> clients,
         DeclaredScenarioCheckpoint saved, Func<string, ScriptLimits, ScriptProfile, IScriptMachine> factory)

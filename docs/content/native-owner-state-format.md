@@ -198,6 +198,9 @@ must be one of the explicitly saved automation leases. Its descriptor, authored
 specification, private interaction and accepted input must agree. Remaining
 deadline time is restored relative to the supplied clock; an expired deadline
 stays expired. Accepted input is queued once without displaying the prompt again.
+An ordinary automation controller may cancel a same-player dialog, including
+before its first display; it still cannot answer the authored choice. Unstarted
+cancellation retains the queued Cancel input with `Started = false`.
 Other in-flight ordinary gameplay commands and player-task replay recording
 remain outside this version's capture boundary.
 
@@ -210,6 +213,10 @@ lease and retained results before installation. Decoding or restoring the engine
 does not start an interpreter. Default capture still refuses extra bindings, and
 default restoration refuses images containing player authorizations. Version 4
 requires at least one automation; versions 1–3 retain their exact encodings.
+Older images did not store a frontend submission cursor. Their restore derives a
+lower bound from retained frontend commands (including a pending round), or zero
+when none remain. A subsequent newly started player task can then capture version
+4. Only version 4 promises preservation of the exact cursor across retired records.
 Full desktop player-task composition, hotseat task persistence and VM stacks are
 not supplied by this engine format.
 

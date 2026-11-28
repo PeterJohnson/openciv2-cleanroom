@@ -30,8 +30,8 @@ must not start an interpreter or replay its prefix. Raw task errors and hidden
 observations do not enter frontend status text.
 
 Capture requires every task at an interpreter-free step boundary and the engine
-at its supported settled human-input yield. It captures every task, then the
-engine, without ticking either. Exactly the declared tasks must be activated;
+at its supported settled human-input yield. It captures every task and the
+engine without ticking either. Exactly the declared tasks must be activated;
 identities, versions, source hashes, requested grants and actual human recipient
 intersection must match. Extra authority or missing tasks reject capture.
 
@@ -55,6 +55,12 @@ UTF-8, duplicate IDs/controllers, unmatched engine authority and invalid schedul
 indices reject. The index is zero for an empty set and otherwise less than count.
 The engine and individual step codecs validate their own schemas and integrity.
 A checksum does not authorize execution.
+
+The [OC2PLAY1 joint image](player-scenario-checkpoint-format.md) may embed this
+unchanged field sequence with an OC2OWN04 engine and a separate ordinary task
+checkpoint. The joint owner supplies the already captured engine to the scenario
+set so both use the same world and command boundary. The standalone scenario
+host never approves ordinary player authority without that outer metadata.
 
 ## Restoration and ownership
 

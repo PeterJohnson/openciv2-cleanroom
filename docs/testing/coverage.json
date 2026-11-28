@@ -9051,6 +9051,23 @@
         "M5.native-player-owner-delivery",
         "M5.native-player-owner-dialogs"
       ]
+    },
+    {
+      "id": "player-scenario-task-composition",
+      "status": "partial",
+      "contract": "M5 joint ordinary/scenario explicit task persistence; OC2PLAY1; private decisions and retained accepted commands",
+      "publicSurface": "PlayerScenarioTasks; PlayerScenarioCheckpointCodec; shared DeclaredScenarioTasks capture and step scheduling",
+      "review": "One serialized owner captures archived ordinary source/state, all enabled scenario tasks, scheduler and exact native engine together. Ready never starts implicitly; pause, completion, queued cancellation, restart and command reconciliation retain exact scope. At most one step interpreter is active; coroutine scenarios still prevent durable capture. Shared real-Lua tests cover treasury prefixes, pending/accepted private replies, source/schema/authority mismatch, malformed data and stale submission cursors. Native owner validation admits same-player automation cancellation, including before first display, while still forbidding automatic authored answers. Desktop controls/view/atomic file installation and hotseat remain open.",
+      "sources": [
+        "docs/content/player-scenario-checkpoint-format.md",
+        "src/OpenCiv2.Desktop.Automation/DeclaredScenarioTasks.cs",
+        "src/OpenCiv2.Desktop.Automation/PlayerScenarioCheckpointCodec.cs",
+        "src/OpenCiv2.Desktop.Automation/PlayerScenarioTasks.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.AutomationCases/PlayerScenarioTaskCases.cs"
+      ],
+      "sharedGroups": []
     }
   ]
 }
