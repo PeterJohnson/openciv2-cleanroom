@@ -84,3 +84,19 @@ owner/domain admission still applies before execution.
 | `DestroyCivilization` | bool |
 | `GiveTechnology` | bool |
 | `Consumed` | bool |
+
+## Text construction regression
+
+The decoder constructs each pool value through the raw UTF-16 span constructor.
+During shared native/WASM scenario replay validation, the WASM `char[]` string
+constructor returned an empty string for a nine-character `event.wav` array
+following two distinct empty pool entries. Diagnostic checks observed declared
+length 9, array length 9 and resulting string length 0 before any event record
+was decoded. The retained indices were correct; weakening media binding or
+merging empty backings would lose state and is not a permitted repair.
+
+`S02.native-event-text-restoration` exercises consecutive distinct empty values,
+nonempty media names, Unicode, NUL and isolated surrogates, independent backing
+mutation, repeated decoding and exact re-encoding. The shared Lua scenario replay
+case also runs this regression before exercising the complete owner. The format,
+checksums and media-resource admission rules are unchanged.

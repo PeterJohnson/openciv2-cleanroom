@@ -1764,6 +1764,7 @@ public static partial class FoundationSuite
         ("F02.native-world-records-owned", NativeWorldRecordsOwned),
         ("F02.native-process-owned", NativeProcessOwned),
         ("S02.native-event-state-owned", NativeEventStateOwned),
+        ("S02.native-event-text-restoration", NativeEventTextRestoration),
         ("S02.native-event-state-admission", NativeEventStateAdmission),
         ("F02.native-world-container-owned", NativeWorldContainerOwned),
         ("S02.native-world-container-consumers", NativeWorldContainerConsumers),

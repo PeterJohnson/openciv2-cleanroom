@@ -10,6 +10,7 @@ public static partial class AutomationSuite
 {
     private static void ScenarioLuaReplay()
     {
+        FoundationSuite.NativeEventTextRestoration();
         foreach (bool fail in new[] { false, true })
         {
             string source = ScenarioPrefix + ScenarioChoice + (fail ? "error('after accepted branch')" : "money(13)");

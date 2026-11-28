@@ -81,7 +81,9 @@ public static class NativeEventStateCodec
                 var chars = new char[length];
                 for (int c = 0; c < length; ++c)
                 { chars[c] = (char)reader.U16(); }
-                text[i] = new(chars);
+                // The span constructor avoids observed WASM char[] constructor loss
+                // after empty pool entries; preserve every raw UTF-16 code unit.
+                text[i] = new(chars.AsSpan());
             }
             count = input.I32();
             if (count is < 0 or > MaximumEvents)

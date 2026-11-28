@@ -8114,12 +8114,14 @@
         "src/OpenCiv2.Formats/NativeWorldCodec.cs"
       ],
       "tests": [
+        "tests/OpenCiv2.FoundationCases/NativeEventTextCases.cs",
         "tests/OpenCiv2.FoundationCases/NativeWorldContainerCases.cs"
       ],
       "sharedGroups": [
         "F02.native-world-container-owned",
         "S02.native-event-state-admission",
         "S02.native-event-state-owned",
+        "S02.native-event-text-restoration",
         "S02.native-world-container-consumers"
       ]
     },
