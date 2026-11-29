@@ -14,8 +14,9 @@ internal sealed record NativeHotseatScenarioState(OwnedList<byte> Content, strin
 }
 internal sealed record NativeHotseatAuthorityState(OwnedList<KeyValuePair<string, ScenarioIdentity>> Activated,
     OwnedList<byte> Commands, ParticipantId NormalSeat, bool TemporaryAccess);
+internal sealed record NativeHotseatRoundState(PendingHotseatRoundCommand Command, ParticipantId? NormalSeat, bool TemporaryAccess);
 
-/// <summary>Owned native hotseat engine state at human input or a supported player/scenario dialog.
+/// <summary>Owned native hotseat engine state at human input or a supported player/scenario/round decision.
 /// No mutable runtime, service callback or active player capability is retained.
 /// External media, desktop presentation, timer deadlines and task state belong to the host.</summary>
 public sealed class NativeHotseatOwnerState
@@ -23,7 +24,8 @@ public sealed class NativeHotseatOwnerState
     internal readonly OwnedList<byte> World, GameplayRandom, PresentationRandom;
     internal readonly GameplayArchive Gameplay;
     internal readonly HotseatRuntimeState Owner;
-    internal readonly HotseatInputState Input;
+    internal readonly HotseatInputState? Input;
+    internal readonly NativeHotseatRoundState? Round;
     internal readonly ClassicFileSnapshot Files;
     internal readonly GameRuleIdentity InitialRules, LiveRules;
     internal readonly PreferenceSnapshot Preferences;
@@ -104,9 +106,10 @@ public sealed class NativeHotseatOwnerState
     }
 
     internal NativeHotseatOwnerState(OwnedList<byte> world, OwnedList<byte> gameplayRandom, OwnedList<byte> presentationRandom,
-        GameplayArchive gameplay, HotseatRuntimeState owner, HotseatInputState input, ClassicFileSnapshot files,
+        GameplayArchive gameplay, HotseatRuntimeState owner, HotseatInputState? input, ClassicFileSnapshot files,
         GameRuleIdentity initialRules, GameRuleIdentity liveRules, PreferenceSnapshot preferences,
-        OwnedList<StartingNotice> notices, OwnedList<CommandId> retiredRounds, string call, HumanMovementView view, NativeHotseatScenarioState? nativeScenario = null)
+        OwnedList<StartingNotice> notices, OwnedList<CommandId> retiredRounds, string call, HumanMovementView view, NativeHotseatScenarioState? nativeScenario = null,
+        NativeHotseatRoundState? round = null)
     {
         World = world;
         GameplayRandom = gameplayRandom;
@@ -114,6 +117,7 @@ public sealed class NativeHotseatOwnerState
         Gameplay = gameplay;
         Owner = owner;
         Input = input;
+        Round = round;
         Files = files;
         InitialRules = initialRules;
         LiveRules = liveRules;
@@ -139,9 +143,10 @@ public sealed partial class HotseatGame
         ArgumentNullException.ThrowIfNull(players);
         CheckAlive();
         return !closed && !advancing && Ready && (scenario ? ScenarioScriptsEnabled : !ScenarioScriptsEnabled)
-            && passwordChange is null && Player is { } player && normalSeat is not null
-            && (scenario || normalSeat == player.Identity.Participant && !temporaryAccess) && PendingAccess is null
-            && PendingHandoff is null && round is null && runtime.World.Globals.Multiplayer == GameMode.Hotseat
+            && passwordChange is null && Player is { } player
+            && (round is not null || normalSeat is not null && (scenario || normalSeat == player.Identity.Participant && !temporaryAccess))
+            && PendingAccess is null && PendingHandoff is null && runtime.World.Globals.Multiplayer == GameMode.Hotseat
+            && (round is null || runtime.OwnsPendingHotseatRound(round.Value))
             && runtime.World.TurnLoopActive
             && runtime.CanCaptureHotseatOwner(player, seats, players, scenario);
     }
@@ -155,8 +160,8 @@ public sealed partial class HotseatGame
         ulong replayLimit = RandomCheckpointCodec.DefaultReplayLimit)
         => CaptureNativeHotseat(players, replayLimit, scenario: false);
 
-    /// <summary>Capture enabled scenario authority at authenticated input or a private scenario
-    /// choice, including accepted input. The host must separately retain every task checkpoint.</summary>
+    /// <summary>Capture enabled scenario authority at authenticated input or a supported private
+    /// scenario/round choice, including accepted input. The host separately retains every task checkpoint.</summary>
     public NativeHotseatOwnerState CaptureNativeScenarioOwner(ulong replayLimit = RandomCheckpointCodec.DefaultReplayLimit)
         => CaptureNativeScenarioOwner(OwnedList<ClientIdentity>.Empty, replayLimit);
     public NativeHotseatOwnerState CaptureNativeScenarioOwner(OwnedList<ClientIdentity> players,
@@ -173,10 +178,11 @@ public sealed partial class HotseatGame
         {
             var capturedView = runtime.CaptureHotseatView(view);
             var commands = scenario && runtime.ScenarioAuthorityUsed ? runtime.CaptureOwnerScenarioCommands() : null;
+            var pending = runtime.CapturePendingHotseatRound();
             return new(new(NativeWorldCodec.Encode(runtime.World, runtime.Process)),
                 new(RandomCheckpointCodec.Encode(runtime.GameplayRandom.Capture(), replayLimit)),
                 new(RandomCheckpointCodec.Encode(runtime.PresentationRandom.Capture(), replayLimit)),
-                bundle.Archive!, runtime.CaptureHotseatOwner(Player!, seats, players, scenario), session.CaptureInput(),
+                bundle.Archive!, runtime.CaptureHotseatOwner(Player!, seats, players, scenario), pending is null ? session.CaptureInput() : null,
                 ClassicFileSnapshot.Capture(files, runtime.World), RuleIdentity,
                 GameRuleIdentityContent.Create(bundle, runtime.Process.Rules.Definitions), Preferences,
                 StartingNotices, new(retiredRounds), call, capturedView, nativeScenario is null ? null : new(
@@ -184,8 +190,8 @@ public sealed partial class HotseatGame
                     nativeScenario.Events.CaptureBindings(runtime.World))
                 {
                     Authority = scenario ? new(new(activatedScenarioScripts.OrderBy(p => p.Key, StringComparer.Ordinal)),
-                        commands is null ? OwnedList<byte>.Empty : new(ScenarioCommandStateCodec.Encode(commands)), normalSeat!.Value, temporaryAccess) : null
-                });
+                        commands is null ? OwnedList<byte>.Empty : new(ScenarioCommandStateCodec.Encode(commands)), normalSeat ?? Player!.Identity.Participant, temporaryAccess) : null
+                }, pending is null ? null : new(pending, normalSeat, temporaryAccess));
         }
         finally { advancing = false; }
     }
@@ -250,24 +256,26 @@ public sealed partial class HotseatGame
             var content = common.LoadGameplay(runtime, files) with { Values = common.Values, Starts = files.Starts };
             candidate = Compose(runtime, files, random, presentation, content,
                 new(common.Movement, common.Ransom, common.Present, services.Handoff, common.Preferences, common.Hall, common.Autosave, bundle),
-                saved.Notices, saved.Call, restoredInput: saved.Input, restoredOwner: saved.Owner, native: native);
+                saved.Notices, saved.Call, restoredInput: saved.Input, restoredOwner: saved.Owner, native: native,
+                restoredEvent: saved.Round?.Command.Session);
             if (commands is not null)
             {
                 foreach (var client in runtime.RestoreScenarioCommands(commands, authorizedScenarios!, clock))
                 { candidate.restoredScenarios.Add(client.Identity, client); }
                 candidate.restoredScenarioCommands = commands;
             }
-            runtime.RestoreHotseatOwner(saved.Owner, candidate.session.RoundHost, clock);
+            runtime.RestoreHotseatOwner(saved.Owner, candidate.session.RoundHost, clock, saved.Round?.Command);
+            candidate.round = saved.Round?.Command.Update.Correlation.Command;
             candidate.RuleIdentity = saved.InitialRules;
             candidate.retiredRounds.AddRange(saved.RetiredRounds);
             var authority = saved.NativeScenario?.Authority;
             if (authority is not null)
             { foreach (var task in authority.Activated) { candidate.activatedScenarioScripts.Add(task.Key, task.Value); } }
-            candidate.normalSeat = authority?.NormalSeat ?? saved.Owner.Frontend.Participant;
-            candidate.restoredTemporaryAccess = authority?.TemporaryAccess == true;
+            candidate.normalSeat = saved.Round is { } round ? round.NormalSeat : authority?.NormalSeat ?? saved.Owner.Frontend.Participant;
+            candidate.restoredTemporaryAccess = saved.Round?.TemporaryAccess ?? authority?.TemporaryAccess == true;
             candidate.restoredFrontend = saved.Owner.Frontend;
             candidate.restoredDialog = saved.Owner.Dialog;
-            candidate.restoreTimedHuman = saved.Input.Round.TimedHuman;
+            candidate.restoreTimedHuman = saved.Input?.Round.TimedHuman == true;
             candidate.returning = true;
             int civilization = saved.Owner.Frontend.Observer.Value;
             candidate.PendingAccess = new(saved.Owner.Frontend.Observer,

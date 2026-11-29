@@ -72,20 +72,25 @@ public static partial class NativeScenarioOwnerStateCodec
             Write(output, command.Update);
         }
         Write(output, saved.Files);
-        var input = saved.Input;
-        Flag(output, input.InputHandled);
-        Flag(output, input.AdvanceRequested);
-        Write(output, input.AdmittedCivilization);
-        var round = input.Round;
-        Write(output, round.CompletedRounds);
-        Write(output, round.NextCivilization);
-        Write(output, round.Civilization);
-        Write(output, round.SavedActor);
-        Flag(output, round.HumanMoved);
-        Flag(output, round.Fallback);
-        Flag(output, round.TimedHuman);
-        Write(output, round.Failure);
-        Write(output, round.Human);
+        if (saved.Round is { } pending)
+        { WriteHotseatRound(output, pending); }
+        else
+        {
+            var input = Required(saved.Input);
+            Flag(output, input.InputHandled);
+            Flag(output, input.AdvanceRequested);
+            Write(output, input.AdmittedCivilization);
+            var round = input.Round;
+            Write(output, round.CompletedRounds);
+            Write(output, round.NextCivilization);
+            Write(output, round.Civilization);
+            Write(output, round.SavedActor);
+            Flag(output, round.HumanMoved);
+            Flag(output, round.Fallback);
+            Flag(output, round.TimedHuman);
+            Write(output, round.Failure);
+            Write(output, round.Human);
+        }
         Write(output, saved.InitialRules);
         Write(output, saved.LiveRules);
         Write(output, saved.Preferences);
@@ -97,7 +102,7 @@ public static partial class NativeScenarioOwnerStateCodec
         { Write(output, command); }
         Write(output, saved.Call);
         Write(output, saved.View);
-        if (owner.Automations.Count > 0 || saved.NativeScenario is not null)
+        if (owner.Automations.Count > 0 || saved.NativeScenario is not null || saved.Round is not null)
         { WritePlayers(output, HotseatPlayerState(owner)); }
         else if (owner.FrontendSubmissionCursor is { } cursor)
         { output.U64(cursor); }
@@ -111,7 +116,7 @@ public static partial class NativeScenarioOwnerStateCodec
 
     internal static NativeHotseatOwnerState DecodeHotseatMetadata(ReadOnlySpan<byte> bytes,
         OwnedList<byte> world, OwnedList<byte> gameplay, OwnedList<byte> presentation, GameplayArchive archive, bool exactCursor, bool players,
-        OwnedList<byte>? nativeContent = null, OwnedList<byte>? scenarioCommands = null)
+        OwnedList<byte>? nativeContent = null, OwnedList<byte>? scenarioCommands = null, bool eventRound = false)
     {
         var input = new ByteReader(bytes);
         var common = Required(ReadSinglePlayerOwnerState(ref input));
@@ -131,11 +136,19 @@ public static partial class NativeScenarioOwnerStateCodec
         var owner = new HotseatRuntimeState(common.Frontend, common.Counters, new(seats), common.PlayerCommands,
             new(commands), common.Updates, common.DeliveredEffects, common.Notices, common.CityReports, common.AdvisorReports);
         var files = Required(ReadClassicFileSnapshot(ref input));
-        bool handled = Flag(ref input), advance = Flag(ref input);
-        int admitted = ReadInt32(ref input);
-        var round = new HotseatRoundInputState(ReadInt64(ref input), ReadInt32(ref input), ReadInt32(ref input),
-            ReadNullableByte(ref input), Flag(ref input), Flag(ref input), Flag(ref input),
-            Required(ReadString(ref input)), Required(ReadHumanMovementInputState(ref input)));
+        NativeHotseatRoundState? pending = null;
+        HotseatInputState? human = null;
+        if (eventRound)
+        { pending = ReadHotseatRound(ref input); }
+        else
+        {
+            bool handled = Flag(ref input), advance = Flag(ref input);
+            int admitted = ReadInt32(ref input);
+            var round = new HotseatRoundInputState(ReadInt64(ref input), ReadInt32(ref input), ReadInt32(ref input),
+                ReadNullableByte(ref input), Flag(ref input), Flag(ref input), Flag(ref input),
+                Required(ReadString(ref input)), Required(ReadHumanMovementInputState(ref input)));
+            human = new(handled, advance, admitted, round);
+        }
         var initial = Required(ReadGameRuleIdentity(ref input));
         var live = Required(ReadGameRuleIdentity(ref input));
         var preferences = ReadPreferenceSnapshot(ref input);
@@ -153,7 +166,7 @@ public static partial class NativeScenarioOwnerStateCodec
         var view = ReadHumanMovementView(ref input);
         if (players)
         {
-            var extended = ReadPlayers(ref input, common, allowEmpty: nativeContent is not null);
+            var extended = ReadPlayers(ref input, common, allowEmpty: nativeContent is not null || eventRound);
             owner = owner with
             {
                 FrontendSubmissionCursor = extended.FrontendSubmissionCursor,
@@ -171,7 +184,7 @@ public static partial class NativeScenarioOwnerStateCodec
             native = native! with { Authority = ReadHotseatAuthority(ref input, scenarioCommands) };
         }
         Require(input.Remaining.IsEmpty, "trailing hotseat metadata bytes");
-        return new(world, gameplay, presentation, archive, owner, new(handled, advance, admitted, round), files,
-            initial, live, preferences, new(notices), new(retired), call, view, native);
+        return new(world, gameplay, presentation, archive, owner, human, files,
+            initial, live, preferences, new(notices), new(retired), call, view, native, pending);
     }
 }

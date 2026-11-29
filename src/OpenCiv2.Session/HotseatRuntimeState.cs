@@ -7,6 +7,8 @@ namespace OpenCiv2.Session;
 
 internal sealed record TerminalHotseatCommand(ParticipantId NoticeRecipient, CommandRequest Request,
     CommandDescriptor Descriptor, CommandUpdate Update);
+internal sealed record PendingHotseatRoundCommand(ParticipantId NoticeRecipient, CommandRequest Request,
+    CommandDescriptor Descriptor, CommandUpdate Update, OperationInput? Input, HotseatSessionEventState Session);
 internal sealed record HotseatRuntimeState(ClientIdentity Frontend, CheckpointCounters Counters,
     OwnedList<Participant> Participants, OwnedList<TerminalPlayerCommand> PlayerCommands,
     OwnedList<TerminalHotseatCommand> HostCommands, OwnedList<CommandUpdate> Updates,
@@ -24,6 +26,42 @@ internal sealed record HotseatRuntimeState(ClientIdentity Frontend, CheckpointCo
 
 public sealed partial class SessionRuntime
 {
+    private CommandRecord? PendingHotseatRoundRecord()
+    {
+        var pending = state.Commands.Values.Where(c => c.Scenario is null && !c.Update.Status.Terminal()).ToArray();
+        return pending.Length == 1 && pending[0].Definition.Descriptor == HotseatRoundDescriptor
+            && pending[0].PlayerActor is null && state.LocalGameplay is HotseatSession host
+            && host.CanCaptureRound(pending[0].Continuation) ? pending[0] : null;
+    }
+
+    internal PendingHotseatRoundCommand? CapturePendingHotseatRound()
+    {
+        if (PendingHotseatRoundRecord() is not { } record)
+        { return null; }
+        return new(record.HotseatNoticeRecipient!.Id, record.Request, record.Definition.Descriptor, Snapshot(record),
+            state.Ready.SingleOrDefault(w => w.Command == record.Update.Correlation.Command)?.Input,
+            ((HotseatSession)state.LocalGameplay!).CaptureRound(record.Continuation!));
+    }
+
+    internal bool OwnsPendingHotseatRound(CommandId command) => PendingHotseatRoundRecord()?.Update.Correlation.Command == command;
+
+    private bool CanCapturePendingHotseatRound(CommandRecord record, ClientIdentity frontend)
+    {
+        var ready = state.Ready.Where(w => w.Command == record.Update.Correlation.Command).ToArray();
+        if (state.Ready.Any(w => w.Command != record.Update.Correlation.Command)
+            || state.Commands.Values.Any(c => c.Scenario is not null && !c.Update.Status.Terminal()))
+        { return false; }
+        var saved = ((HotseatSession)state.LocalGameplay!).CaptureRound(record.Continuation!);
+        var dispatch = saved.Round.Entry.Trigger!.Trigger.Dispatch!;
+        int observer = dispatch.Phase == ScenarioDispatchPhase.Text ? dispatch.Text!.Recipient : ScenarioCheckpointInteraction.Observer(dispatch);
+        if (observer != frontend.Observer.Value)
+        { return false; }
+        return record.Update.Status == CommandStatus.AwaitingInteraction
+                && record.Update.Interaction?.Recipient == frontend.Participant && ready.Length == 0
+            || record.Update.Status == CommandStatus.Pending && record.Update.Interaction is null && ready.Length == 1
+                && ready[0].Input.Kind is OperationInputKind.Choice or OperationInputKind.Cancel;
+    }
+
     internal HumanMovementView CaptureHotseatView(Func<HumanMovementView> read)
     {
         state.RequireActive();
@@ -38,11 +76,13 @@ public sealed partial class SessionRuntime
     {
         var identity = frontend.Identity;
         var dialog = PendingPlayerDialogRecord();
-        return Active && !state.Advancing && !state.Checkpointing && state.Activities == 2
+        var round = PendingHotseatRoundRecord();
+        return Active && !state.Advancing && !state.Checkpointing && state.Activities == (round is null ? 2 : 1)
             && state.LocalGameplay is HotseatSession && (scenario || !state.ScenarioAuthorityUsed)
             && state.Replay is null && state.SingleReplay is null
             && CanCaptureAutomations(identity, automations)
-            && (dialog is null ? state.Ready.All(w => scenario && state.Commands[w.Command.Value].Scenario is not null)
+            && (round is not null ? dialog is null && CanCapturePendingHotseatRound(round, identity)
+                : dialog is null ? state.Ready.All(w => scenario && state.Commands[w.Command.Value].Scenario is not null)
                 : automations.Any(a => a.Controller == dialog.Actor.Controller) && CanCapturePlayerDialog(dialog)
                     && state.Commands.Values.All(c => c.Scenario is null || c.Update.Status.Terminal()))
             && state.Requests.Count == 0 && state.Replies.Count == 0 && state.Received.Count == 0
@@ -51,7 +91,7 @@ public sealed partial class SessionRuntime
             && state.Participants.Count == seats.Count && state.Participants.Values.All(p => p.Connection is null
                 && seats.TryGetValue(p.Civilization.Value, out var seat) && seat == p.Id)
             && state.Commands.Values.All(c => c.Scenario is not null ? scenario && SupportedScenarioContinuation(c)
-                : (c.Update.Status.Terminal() && c.Continuation is null || ReferenceEquals(c, dialog))
+                : (c.Update.Status.Terminal() && c.Continuation is null || ReferenceEquals(c, dialog) || ReferenceEquals(c, round))
                     && c.PlayerActor?.Source is null && (c.PlayerActor is not null || c.HotseatRound is not null)
                     && c.Executor is null && c.ReplyTo is null && !c.ResultApplication && c.Resolved.Count == 0);
     }
@@ -67,7 +107,7 @@ public sealed partial class SessionRuntime
             state.NextCommand, state.NextInteraction, state.Revision), new(state.Participants.Values),
             new(state.Commands.Values.Where(c => c.PlayerActor is not null && c.Update.Status.Terminal())
                 .Select(c => new TerminalPlayerCommand(c.Actor, c.Request, c.Definition.Descriptor, Snapshot(c)))),
-            new(state.Commands.Values.Where(c => c.HotseatRound is not null)
+            new(state.Commands.Values.Where(c => c.HotseatRound is not null && c.Update.Status.Terminal())
                 .Select(c => new TerminalHotseatCommand(c.HotseatNoticeRecipient!.Id, c.Request, c.Definition.Descriptor, Snapshot(c)))),
             new(lease.Updates), new(lease.DeliveredEffects),
             new(state.Notices.Select(p => new KeyValuePair<CivilizationSlot, PlayerNoticeState>(p.Key, p.Value.Capture()))),
@@ -104,7 +144,8 @@ public sealed partial class SessionRuntime
         { state.Participants.Add(participant.Id.Value, participant); }
     }
 
-    internal void RestoreHotseatOwner(HotseatRuntimeState saved, HotseatRoundHost round, IPlatformClock clock)
+    internal void RestoreHotseatOwner(HotseatRuntimeState saved, HotseatRoundHost round, IPlatformClock clock,
+        PendingHotseatRoundCommand? pending = null)
     {
         state.RequireActive();
         var frontend = saved.Frontend;
@@ -135,6 +176,20 @@ public sealed partial class SessionRuntime
             { HotseatRound = round, HotseatNoticeRecipient = recipient };
             record.Effects.AddRange(command.Update.Committed);
             state.Commands.Add(command.Update.Correlation.Command.Value, record);
+        }
+        if (pending is not null)
+        {
+            if (pending.Descriptor != HotseatRoundDescriptor || state.LocalGameplay is not HotseatSession host
+                || !state.Participants.TryGetValue(pending.NoticeRecipient.Value, out var recipient))
+            { throw new InvalidDataException("Saved pending hotseat host command changed"); }
+            var definition = new CommandDefinition(HotseatRoundDescriptor, (_, _, _) => new("host_only"),
+                _ => throw new InvalidOperationException("A restored round already owns its segment"));
+            var record = new CommandRecord(null, pending.Request, definition, pending.Update)
+            { HotseatRound = round, HotseatNoticeRecipient = recipient, Continuation = host.RestoreRound(pending.Session) };
+            record.Effects.AddRange(pending.Update.Committed);
+            state.Commands.Add(pending.Update.Correlation.Command.Value, record);
+            if (pending.Input is { } accepted)
+            { state.Ready.Enqueue(new(pending.Update.Correlation.Command, accepted)); }
         }
         if (saved.Dialog is { } dialog)
         {

@@ -3199,3 +3199,15 @@ checkpoint case retains its saved actor and input-handled flag, resumes through
 the normal handoff and reaches human input without repeating entry, treasury,
 concealment or timer setup. These are continuation checks; pending host command,
 authentication/owner codecs and graphical hotseat event files remain separate.
+
+`NativeHotseatRoundCases` joins those continuations to the actorless host command,
+private recipient and exact queued reply. OC2HOT06 round trips all four event
+passes before the first handoff and after a completed round, actual creation
+contact and technology emissaries, later text and late Consumed publication.
+World/RNG, prompt, controller identity and delivery remain exact behind password
+authentication. Native content and enabled/activated scenario authority compose
+with explicitly approved current-seat automation. Downgrades, malformed flags and
+corrupted contact components reject. `DesktopHotseatFileChecks` also writes,
+loads, authenticates and resaves waiting/accepted event files through the actual
+desktop persistence path. Broader graphical event interaction qualification and
+other pending hotseat mechanics remain open.

@@ -120,13 +120,54 @@ internal static class DesktopHotseatFileChecks
             Require(World(state.Engine).AsSpan().SequenceEqual(World(resaved.State.Engine)), "saving has no world effects");
             Require(Directory.GetFiles(storage).All(p => Path.GetExtension(p) == ".oc2save"), "native save does not emit an F06 intermediary");
             window.Close(); owner.Dispose();
+            foreach (bool accepted in new[] { false, true })
+            {
+                FoundationSuite.WithHotseatRoundEvent(accepted, engine =>
+                {
+                    var eventView = view with { Cursor = engine.View.Cursor, SelectedCity = null, SelectedUnit = null };
+                    var pending = new DesktopHotseatSave(new(engine, eventView, new(0, 0, 0, false, false, false, 0)), resources, false);
+                    string eventPath = Path.Combine(storage, accepted ? "accepted-event.oc2save" : "waiting-event.oc2save");
+                    Require(DesktopHotseatPersistence.Write(pending, eventPath, new ClassicStorage(storage)) == CoreSaveStatus.Success,
+                        "pending event writes atomically");
+                    var eventPresentation = new SinglePlayerDesktopPresentation();
+                    using var eventOwner = DesktopHotseatPersistence.Load(eventPath, storage, eventPresentation, null, null, CancellationToken.None)
+                        ?? throw new Exception("Expected pending hotseat event candidate");
+                    using var eventPainter = new MapPainter(atlas, fonts);
+                    var eventScreen = new SinglePlayerView(eventOwner, eventPresentation, eventPainter, pinnedFonts: false, cancelLoad: () => { });
+                    var eventWindow = new Window { Width = 1200, Height = 850, Content = eventScreen };
+                    eventWindow.Show(); Dispatcher.UIThread.RunJobs();
+                    Require(eventOwner.Player is null && !eventOwner.Ready && !eventOwner.CanSaveNative && eventOwner.Decision is null,
+                        "pending host event remains concealed");
+                    eventOwner.Answer(eventOwner.Access!, true, "");
+                    Require(eventOwner.Ready && eventOwner.CanSaveNative, "authenticated host event admits native saving");
+                    Require(accepted ? eventOwner.Decision is null : eventOwner.Decision?.Interaction?.Spec.Prompt == "Hotseat retained event",
+                        "waiting prompt or accepted input survives the desktop file");
+                    Require(World(engine).AsSpan().SequenceEqual(World(eventOwner.CaptureNative().Engine)), "event file has no world effects");
+                    eventOwner.MarkInstalled();
+                    Require(eventOwner.Save() == CoreSaveStatus.Success, "pending host event resaves through the native primary path");
+                    var eventCopy = DesktopHotseatSaveCodec.Decode(File.ReadAllBytes(eventOwner.SavePath));
+                    Require(NativeHotseatOwnerStateCodec.Encode(eventCopy.State.Engine).AsSpan().StartsWith("OC2HOT06"u8),
+                        "pending event keeps its versioned continuation");
+                    eventWindow.Close();
+                });
+            }
             using var cancelled = DesktopHotseatPersistence.Load(path, storage, new(), null, null, CancellationToken.None) ?? throw new Exception("Expected native hotseat candidate");
             cancelled.Dispose(); Require(fixture.SourceRuntime.Active, "cancelled candidate leaves source live");
             using var cancellation = new CancellationTokenSource(); cancellation.Cancel();
             try { DesktopHotseatPersistence.Load(path, storage, new(), null, null, cancellation.Token); throw new Exception("Cancelled load ran"); }
             catch (OperationCanceledException) { }
             File.WriteAllText(Path.Combine(output, "desktop-hotseat-file.json"), JsonSerializer.Serialize(new
-            { passed = true, customRules, sourceRemoved = true, privateAuthentication = true, nativeResave = true, malformedAdmission = true, replacementFailures = true }));
+            {
+                passed = true,
+                customRules,
+                sourceRemoved = true,
+                privateAuthentication = true,
+                nativeResave = true,
+                malformedAdmission = true,
+                replacementFailures = true,
+                pendingEventFiles = true,
+                acceptedEventInput = true
+            }));
             File.WriteAllText(Path.Combine(output, "desktop-hotseat-file.identity.json"), ApplicationIdentity.Read(typeof(DesktopHotseatFileChecks).Assembly,
                 typeof(FoundationSuite).Assembly, typeof(DesktopHost).Assembly, typeof(ClassicStorage).Assembly, typeof(ClassicGameplayResources).Assembly));
         }
@@ -135,7 +176,8 @@ internal static class DesktopHotseatFileChecks
     private static byte[] World(NativeHotseatOwnerState state)
     {
         byte[] bytes = NativeHotseatOwnerStateCodec.Encode(state);
-        return bytes.AsSpan(12, BinaryPrimitives.ReadInt32LittleEndian(bytes.AsSpan(8))).ToArray();
+        int offset = bytes.AsSpan().StartsWith("OC2HOT06"u8) ? 10 : 8;
+        return bytes.AsSpan(offset + 4, BinaryPrimitives.ReadInt32LittleEndian(bytes.AsSpan(offset))).ToArray();
     }
     private static void Malformed(byte[] bytes)
     {

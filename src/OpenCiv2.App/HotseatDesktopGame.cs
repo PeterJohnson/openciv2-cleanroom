@@ -162,7 +162,7 @@ public sealed class HotseatDesktopGame : IDesktopGame
     {
         ObjectDisposedException.ThrowIf(disposed, this);
         if (!CanCaptureNative)
-        { throw new InvalidOperationException("Native hotseat capture requires authenticated settled input"); }
+        { throw new InvalidOperationException("Native hotseat capture requires authenticated input or a supported decision"); }
         return CaptureNative(OwnedList<ClientIdentity>.Empty);
     }
     public HotseatDesktopState CaptureNative(OwnedList<ClientIdentity> players)
@@ -205,7 +205,7 @@ public sealed class HotseatDesktopGame : IDesktopGame
         SavePath = NativeSavePath!;
     }
     public CoreSaveStatus SaveNative() => CanSaveNative ? continuation?.Save() ?? nativeSave!(CaptureNative())
-        : throw new InvalidOperationException("Native hotseat saving requires authenticated settled input");
+        : throw new InvalidOperationException("Native hotseat saving requires authenticated input or a supported decision");
 
     public static HotseatDesktopGame RestoreNative(HotseatDesktopState saved, LoadedSinglePlayerServices services,
         SinglePlayerDesktopPresentation presentation, string path, Func<HotseatGame, CoreSaveStatus> save, Action release,

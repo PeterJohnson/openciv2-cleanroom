@@ -156,7 +156,12 @@ public static partial class NativeScenarioOwnerStateCodec
         // ComposeLoaded uses the retained owner call for the round graph.
         Require(pending.Round.Entry.Call == saved.Call + "/play/round/" + pending.Round.CompletedRounds,
             "pending round call does not match its owner");
-        var trigger = pending.Round.Entry.Trigger!;
+        ValidateRoundDecision(pending.Round.Entry.Trigger!, pending.Update, pending.Input, saved.Owner, saved.Authorizations);
+    }
+    private static void ValidateRoundDecision(ScenarioTriggerOperationState trigger, CommandUpdate update, OperationInput? accepted,
+        SinglePlayerOwnerState owner, OwnedList<ScenarioAuthorization> authorizations)
+    {
+        var front = owner.Frontend;
         var dispatch = trigger.Trigger.Dispatch!;
         InteractionSpec spec;
         if (dispatch.Phase is ScenarioDispatchPhase.Technology or ScenarioDispatchPhase.Creation)
@@ -174,22 +179,22 @@ public static partial class NativeScenarioOwnerStateCodec
             spec = new InteractionSpec(string.Join("\n", text.Lines), front.Participant, null, new([0]))
             { Options = new([new(0, "Continue")]) };
         }
-        if (pending.Input is null)
+        if (accepted is null)
         {
-            var interaction = pending.Update.Interaction;
-            Require(pending.Update.Status == CommandStatus.AwaitingInteraction && interaction is not null
+            var interaction = update.Interaction;
+            Require(update.Status == CommandStatus.AwaitingInteraction && interaction is not null
                 && interaction.Spec == spec, "pending round prompt does not match retained text");
         }
         else
         {
-            var reply = pending.Input;
-            Require(pending.Update.Status == CommandStatus.Pending && pending.Update.Interaction is null
+            var reply = accepted;
+            Require(update.Status == CommandStatus.Pending && update.Interaction is null
                 && reply.Text is null, "invalid accepted round reply");
             if (reply.Source is { } actor)
             {
                 Require(actor.Participant == front.Participant && actor.Civilization == front.Observer
-                    && actor.Controller is { Value: > 0 } controller && controller.Value < saved.Owner.Counters.Controller
-                    && saved.Authorizations.All(a => a.Identity.Controller != controller)
+                    && actor.Controller is { Value: > 0 } controller && controller.Value < owner.Counters.Controller
+                    && authorizations.All(a => a.Identity.Controller != controller)
                     && Enum.IsDefined(actor.Access) && actor.Source is null,
                     "invalid round reply authority");
             }

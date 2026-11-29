@@ -41,20 +41,24 @@ public static partial class NativeScenarioOwnerStateCodec
             && p.Civilization.Value < EntityLimits.Civilizations && p.Connection is null)
             && seats.TryGetValue(front.Participant, out var current) && current.Civilization == front.Observer,
             "invalid hotseat participant identity");
-        HotseatRoundHost.ValidateInput(saved.Input.Round);
+        Require((saved.Input is null) != (saved.Round is null) && !string.IsNullOrWhiteSpace(saved.Call),
+            "missing or competing hotseat owner boundaries");
         var scenario = ValidateHotseatAuthority(saved);
-        var normal = saved.NativeScenario?.Authority?.NormalSeat ?? front.Participant;
-        var round = saved.Input.Round;
-        Require(!round.Fallback && round.Failure.Length == 0 && round.Civilization == seats[normal].Civilization.Value
-            && round.Human.Observer == round.Civilization && saved.Input.AdmittedCivilization == round.Civilization
-            && round.NextCivilization == round.Civilization + 1 && !string.IsNullOrWhiteSpace(saved.Call),
-            "invalid hotseat input boundary");
+        if (saved.Input is { } input)
+        {
+            HotseatRoundHost.ValidateInput(input.Round);
+            var normal = saved.NativeScenario?.Authority?.NormalSeat ?? front.Participant;
+            var round = input.Round;
+            Require(!round.Fallback && round.Failure.Length == 0 && round.Civilization == seats[normal].Civilization.Value
+                && round.Human.Observer == round.Civilization && input.AdmittedCivilization == round.Civilization
+                && round.NextCivilization == round.Civilization + 1, "invalid hotseat input boundary");
+        }
         var commands = new Dictionary<CommandId, CommandUpdate>();
         if (scenario is not null)
         {
             foreach (var command in scenario.Commands)
             { Require(commands.TryAdd(command.Update.Correlation.Command, command.Update), "duplicate hotseat scenario command"); }
-            Require(owner.Dialog is null || scenario.Ready.Count == 0 && scenario.Commands.All(c => c.Update.Status.Terminal()),
+            Require(owner.Dialog is null && saved.Round is null || scenario.Ready.Count == 0 && scenario.Commands.All(c => c.Update.Status.Terminal()),
                 "competing hotseat player/scenario continuations");
         }
         var authorizations = scenario?.Authorizations ?? OwnedList<ScenarioAuthorization>.Empty;
@@ -84,6 +88,32 @@ public static partial class NativeScenarioOwnerStateCodec
                 && command.Request.Arguments.Count == 0 && seats.ContainsKey(command.NoticeRecipient), "invalid hotseat host command");
             Terminal(command.Update);
             hosts.Add(command.Update.Correlation.Command);
+        }
+        if (saved.Round is { } pending)
+        {
+            var command = pending.Command;
+            HotseatSession.ValidateEvent(command.Session);
+            Require(owner.Dialog is null && owner.FrontendSubmissionCursor.HasValue
+                && SessionRuntime.IsHotseatRoundDescriptor(command.Descriptor)
+                && command.Request.Name == command.Descriptor.Name && command.Request.Arguments.Count == 0
+                && seats.ContainsKey(command.NoticeRecipient) && command.Update.Code.Length == 0 && command.Update.Result.Count == 0
+                && command.Session.Round.Entry.Call == saved.Call + "/play/round/" + command.Session.Round.CompletedRounds,
+                "invalid pending hotseat round command");
+            Require((pending.NormalSeat is { } normal ? seats.ContainsKey(normal) : pending.TemporaryAccess)
+                && (pending.TemporaryAccess || pending.NormalSeat == front.Participant)
+                && (!pending.TemporaryAccess || owner.Automations.Count == 0)
+                && (command.Session.AdmittedCivilization is not { } admitted
+                    || pending.NormalSeat is { } admittedSeat && seats[admittedSeat].Civilization.Value == admitted),
+                "invalid hotseat event access");
+            ValidateRoundDecision(command.Session.Round.Entry.Trigger!, command.Update, command.Input, HotseatPlayerState(owner), authorizations);
+            if (command.Input?.Source is { } source)
+            {
+                Require(source.Access == AccessClass.Player
+                    && (source.Controller == front.Controller || owner.Automations.Any(a => a.Identity.Controller == source.Controller)),
+                    "accepted hotseat round reply has no retained player binding");
+            }
+            Update(command.Update);
+            Require(commands.TryAdd(command.Update.Correlation.Command, command.Update), "duplicate pending hotseat round");
         }
         if (owner.Dialog is { } dialog)
         {

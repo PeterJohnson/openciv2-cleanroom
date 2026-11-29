@@ -65,13 +65,21 @@ public static partial class NativeScenarioOwnerStateCodec
                 && identity.ScenarioId == saved.NativeScenario.Id && identity.ScriptSha256 == definition!.File.Receipt.Sha256
                 && identity.ApiVersion == definition.ApiVersion, "invalid activated hotseat task identity");
         }
-        Require(owner.Participants.Any(p => p.Id == authority.NormalSeat && p.Civilization.Value == saved.Input.AdmittedCivilization)
-            && authority.TemporaryAccess == (authority.NormalSeat != front.Participant)
-            && (!authority.TemporaryAccess || owner.Automations.Count == 0 && owner.Dialog is null), "invalid interrupted hotseat player");
+        if (saved.Round is { } round)
+        {
+            Require(authority.NormalSeat == (round.NormalSeat ?? front.Participant)
+                && authority.TemporaryAccess == round.TemporaryAccess, "hotseat event authority disagrees with private access");
+        }
+        else
+        {
+            Require(owner.Participants.Any(p => p.Id == authority.NormalSeat && p.Civilization.Value == saved.Input!.AdmittedCivilization)
+                && authority.TemporaryAccess == (authority.NormalSeat != front.Participant)
+                && (!authority.TemporaryAccess || owner.Automations.Count == 0 && owner.Dialog is null), "invalid interrupted hotseat player");
+        }
         var scenario = saved.ReadScenarioCommands();
         if (scenario is null)
         {
-            Require(authority.Activated.Count == 0 && !authority.TemporaryAccess, "hotseat authority history is missing");
+            Require(authority.Activated.Count == 0 && (!authority.TemporaryAccess || saved.Round is not null), "hotseat authority history is missing");
             return null;
         }
         Require(authority.Activated.Count > 0 && scenario.Runtime == front.Runtime && scenario.Session == front.Session

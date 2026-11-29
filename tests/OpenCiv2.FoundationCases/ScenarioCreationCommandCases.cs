@@ -36,10 +36,11 @@ public static partial class FoundationSuite
             run(game, runtime, point);
         });
 
-    private static void PrepareScenarioCreationContact(GameState world, int human, MapPoint point)
+    private static void PrepareScenarioCreationContact(GameState world, int human, MapPoint point, bool aiNeighbor = false)
     {
         int slot = Enumerable.Range(0, world.Entities.Units.End).First(i => world.Entities.Units.Storage[i].Token.Occupied
-            && world.Entities.Units.Storage[i].Owner.Value != human);
+            && world.Entities.Units.Storage[i].Owner.Value != human
+            && (!aiNeighbor || !world.Globals.HumanPlayers.Contains(world.Entities.Units.Storage[i].Owner.Value)));
         int other = world.Entities.Units.Storage[slot].Owner.Value;
         var adjacent = MapNeighborhoods.Directions.Select(d => MapNeighborhoods.Offset(world.Map.Geometry, point, d, world.Globals.Rules.FlatWorld))
             .First(p => world.Map.Geometry.InBounds(p) && world.Map.CityOwner(p) is null && world.Map.UnitOwner(p) is null);

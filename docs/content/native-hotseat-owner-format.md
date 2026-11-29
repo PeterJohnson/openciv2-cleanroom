@@ -1,15 +1,16 @@
-# Native hotseat engine owner: OC2HOT01/02/03/04/05
+# Native hotseat engine owner: OC2HOT01–06
 
-This format persists the settled human-input `NativeHotseatOwnerState`. It retains
+This format persists `NativeHotseatOwnerState` at supported input and event boundaries. It retains
 the complete local roster independently of N04's temporary single-actor human
 mask. This is the engine component of a desktop save, not the enclosing file
-transaction, resource archive, timer deadline or task checkpoint. Suspended
+transaction, resource archive, timer deadline or task checkpoint. Other suspended
 mechanics, concealed handoffs and mode-adapted single-player fallback
 require additional profiles. Classic scenario events may coexist with explicitly
 selected custom rules: the world block retains event definitions/runtime state,
 and the gameplay archive retains rule sources. Version 4 adds native packages and
 declared scenario variables. Version 5 adds enabled scenario authority at authenticated
-input or private scenario choices. No Lua VM stack
+input or private scenario choices. Version 6 adds host-owned turn-entry event choices.
+No Lua VM stack
 or executable delegate is stored.
 
 ## Envelope
@@ -251,3 +252,63 @@ Authentication rebases remaining scenario deadlines again to exclude file-load
 and password wait time, including queued private deliveries. Accepted input stays
 accepted and runs once; temporary access subsequently returns to the interrupted
 player without starting a new turn or changing simulation actors.
+
+## Pending host round events: OC2HOT06
+
+Version 6 is selected only while an admitted N04 turn-entry event is suspended at
+an S02 text, technology or unit-creation decision. It supports all four turn-entry
+passes. Pending retirement/outcome reports, other movement/upkeep mechanics,
+concealed authentication, handoffs and mode-adapted single-player rounds remain
+outside this profile. Ordinary input captures continue to select versions 1–5.
+
+Immediately after the eight-byte magic are two one-byte flags (0 or 1): native
+scenario content present, then scenario authority enabled. Enabled authority
+requires content. The five common blocks follow, then the content block if its
+flag is set and the scenario-command block if authority is enabled. The checksum
+covers both flags as well as all blocks. The maximum envelope adds two bytes to
+the version 5 maximum; individual block budgets are unchanged.
+
+Metadata fields 5–6 above are replaced by this ordered event record:
+
+1. Nullable normal-turn participant: presence bool, then u64 if present; temporary
+   private-access bool. The normal participant may be absent before the first
+   handoff or after an AI handoff. Temporary access can also address that normal
+   participant when a nested choice returns to them before the round finishes.
+2. Pending host command: notice recipient u64, `CommandRequest`, exact private
+   hotseat-round `CommandDescriptor`, `CommandUpdate`, nullable `OperationInput`.
+   There is no player actor. The accepted input retains its responding actor.
+3. Session's nullable admitted civilization (presence bool, then i32).
+4. Round: completed-round i64, civilization i32, nullable saved-actor byte,
+   failure string and input-handled bool.
+5. Turn entry: call string, stage i32, failure string, quit bool, completed bool,
+   nullable `ScenarioTriggerOperationState`, nullable `InteractionSpec` for the
+   no-humans notice. This profile requires a pending trigger, not that notice or
+   a terminal entry. The retained pass must match its call and stage (6–9).
+
+Records and nullable values use the existing OC2OWN primitives. The trigger,
+dispatch and accepted-input encodings are the
+[round continuation schema](native-owner-round-state-schema.json); creation uses
+the bounded OC2CON01 component, and technology/creation retain prepared prompts.
+The metadata always includes the OC2HOT03 player extension, allowing zero
+automation bindings. Native selection and enabled-authority suffixes follow their
+respective flags. For enabled authority the interrupted participant field equals
+the event's normal participant, or the displayed frontend if no normal seat
+exists; its temporary flag must agree with the event record.
+
+The pending host command is separate from terminal host history and retired IDs.
+All other commands must be terminal; a player dialog cannot coexist. A waiting
+interaction exactly matches the retained decision and authenticated frontend.
+An accepted choice/cancellation has one retained input and no live interaction;
+a responding actor must match the displayed participant and a retained frontend
+or automation binding. No task cursor may claim this host command. Temporary
+private access has no active player automation bindings.
+
+Restoration bypasses session-start, turn-entry and command-admission work. It
+restores the owning segment and command before activating any frontend. The
+saved displayed player must authenticate even if a reply was already accepted;
+the owner cannot pump that reply during the authentication wait. No human timer
+starts for the event. Prior effects, allocation, RNG draws and prepared private
+information remain retained. Later actions and late one-shot publication resume
+once, followed by the ordinary return access and concealed civilization handoff.
+Scenario authority still requires explicit approval and a complete enclosing task
+archive, exactly as version 5 does.

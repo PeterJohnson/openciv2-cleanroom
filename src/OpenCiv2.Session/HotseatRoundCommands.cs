@@ -14,6 +14,7 @@ public sealed partial class SessionRuntime
 
     internal static bool IsHotseatDescriptor(CommandDescriptor descriptor)
         => descriptor == HotseatRoundDescriptor || descriptor == HotseatLoadDescriptor;
+    internal static bool IsHotseatRoundDescriptor(CommandDescriptor descriptor) => descriptor == HotseatRoundDescriptor;
 
     internal CommandUpdate SubmitHotseatRound(HotseatRoundHost round, ParticipantId noticeRecipient, bool inputHandled)
         => SubmitHotseatWork(round, noticeRecipient, HotseatRoundDescriptor, () => round.BeginOwnedSegment(inputHandled));

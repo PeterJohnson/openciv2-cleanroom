@@ -37,8 +37,8 @@ public sealed partial class HotseatSession : LocalGameplaySession
         Func<int, ParticipantId> recipient, IPreferenceWriter preferences, RateDecisionPreferences rateChoices,
         HallOfFame hall, string call, byte? incomingSavedActor = null,
         Func<SinglePlayerGameplay, IContinuation>? initialize = null, Action? initialized = null, bool initializeOnly = false,
-        HotseatInputState? restoredInput = null)
-        : base(RequireInputWorld(runtime, restoredInput, initialize is not null || initializeOnly), random, content, inputs, ransomText, present,
+        HotseatInputState? restoredInput = null, HotseatSessionEventState? restoredEvent = null)
+        : base(RequireInputWorld(runtime, restoredInput, initialize is not null || initializeOnly, restoredEvent), random, content, inputs, ransomText, present,
             recipient, preferences, rateChoices, hall, call)
     {
         this.initialize = initialize;
@@ -53,7 +53,7 @@ public sealed partial class HotseatSession : LocalGameplaySession
         RegisterDepartureCommand(Quit, false, hall, recipient, call);
         RegisterDepartureCommand(Retire, true, hall, recipient, call);
         runtime.BeginClientSession(random, presentationRandom);
-        if (restoredInput is null)
+        if (restoredInput is null && restoredEvent is null)
         {
             runtime.World.TurnLoopActive = true;
             if (initialize is null)
@@ -233,6 +233,7 @@ public sealed partial class HotseatSession : LocalGameplaySession
     private sealed class RoundStep(HotseatSession owner, IContinuation child) : IContinuation
     {
         private bool completed;
+        internal IContinuation? RetainedChild(HotseatSession candidate) => ReferenceEquals(owner, candidate) && !completed ? child : null;
         public OperationStep Resume(OperationContext context, OperationInput input)
         {
             var step = child.Resume(context, input);

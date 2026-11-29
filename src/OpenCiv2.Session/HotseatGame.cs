@@ -203,7 +203,7 @@ public sealed partial class HotseatGame : IDisposable
         PresentationRandom presentationRandom, SinglePlayerGameplayContent content, PlayServices services,
         OwnedList<StartingNotice> notices, string call, Func<SinglePlayerGameplay, IContinuation>? initialize = null,
         bool initializeOnly = false, HotseatInputState? restoredInput = null, HotseatRuntimeState? restoredOwner = null,
-        NativeScenarioBinding? native = null)
+        NativeScenarioBinding? native = null, HotseatSessionEventState? restoredEvent = null)
     {
         HotseatSession? session = null;
         try
@@ -255,7 +255,7 @@ public sealed partial class HotseatGame : IDisposable
                     var installed = GameRuleIdentityContent.Create(services.Bundle, runtime.Process.Rules.Definitions);
                     owner!.RuleIdentity = installed;
                     autosave = Autosave(installed);
-                }, initializeOnly: initializeOnly, restoredInput: restoredInput);
+                }, initializeOnly: initializeOnly, restoredInput: restoredInput, restoredEvent: restoredEvent);
             if (restoredOwner is not null)
             {
                 runtime.RestoreHotseatParticipants(restoredOwner.Participants);

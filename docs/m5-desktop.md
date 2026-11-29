@@ -3657,3 +3657,37 @@ native/browser outcomes matched. The graph check covers 44 projects, and coverag
 checks cover 311 families and 2473 shared groups. Identity/coverage tool tests,
 contact codec schema verification and isolated desktop hotseat file checks passed.
 These checks do not qualify graphical saving of the newly retained event segment.
+
+## Pending hotseat host events in native owner files
+
+The continuation layer now joins the actual host command, session admission,
+normal/temporary private access and owner codecs. `OC2HOT06` retains the event
+command without a player actor, including any accepted response and its source.
+Restoration rebuilds the scoped segment without session-start or admission work,
+then withholds the frontend and event advancement until the displayed recipient
+authenticates. A pending event does not restart a human timer. Later actions and
+one-shot publication continue once before the ordinary handoff.
+
+The profile supports classic scenarios, archived native packages, and explicitly
+approved player/scenario authority. Earlier owner versions keep their bytes and
+meaning. Four shared regression groups cover all event passes, first-entry and
+later-round boundaries, actual creation contact and technology emissaries,
+waiting/accepted responses, private queues, exact world/RNG and malformed files.
+The isolated desktop file checks exercise actual event file write/load/authentication
+and native resave after source removal. These are file-path integrations; broader
+graphical hotseat event choices, other pending mechanics and the remaining M5
+inventory gates are still open. Browser product delivery remains deferred.
+
+Validation is recorded under `build/test-results/m5-hotseat-round-owner-*`:
+root, Desktop.Automation and Automation formatting/verification and Release
+builds passed; 2525 core tests passed with two existing skips; all 78 Lua tests
+passed and the 78 native/browser outcomes matched. Graph/coverage checks report
+44 projects, 311 families and 2477 shared groups. Identity/coverage tool tests
+and contact codec schema verification passed. The initial runner exited 143
+during the desktop build; after confirming no validation process remained, only
+unfinished steps were resumed. The first desktop event-file check exposed a
+fixture that authenticated before attaching its required private view. The
+corrected fixture was reformatted, verified, rebuilt and passed under
+`m5-hotseat-round-owner-file-confirm-*` (exit 0), including waiting and accepted
+event files, source removal, authentication and native resave. Shared engine and
+Lua checks did not need repeating for that desktop-only test setup correction.

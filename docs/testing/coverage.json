@@ -9104,7 +9104,7 @@
       "status": "partial",
       "contract": "N04 actor/participant/privacy and saved views; F04 retained input; N01 authentication; F06 opaque record retention; X01 exact native restoration",
       "publicSurface": "HotseatGame.CanCaptureNativeOwner/CaptureNativeOwner/RestoreNativeOwner; NativeHotseatOwnerState; inactive restored frontend activation",
-      "review": "Owned world/process/RNG, gameplay archive, full participant identities, terminal player/host commands, queued frontend updates/effect cursors, private notices/reports, classic file scratch and hotseat input state restore without F06/S01/N01 or a new turn. The saved frontend remains inactive until case-sensitive authentication, even if its saved pending-password flag is clear. Authentication preserves observation revision/reports and resumes only a still-active timed phase. Tests compare private observations, queued results, report caches, exact world/RNG/input state, next-seat identities and HOT export, including consumed classic scenario events. Extra controllers/pins, pending work, password changes and failed/cancelled candidates reject; callback reentry is guarded. The separate OC2HOT01 codec now covers engine bytes; desktop files, native package/custom-rule autosaves, scenario/player tasks, suspended operations and mode-adapted fallback remain open; browser delivery is deferred.",
+      "review": "Owned world/process/RNG, gameplay sources, participant identities, histories, deliveries, private reports and classic scratch restore without session startup or a new turn. Authentication precedes access, including already accepted event replies. Pending host round commands retain their own notice recipient, N04/S02 continuation, session admission and normal/temporary access independently of the displayed frontend. All four passes, first-entry and later-round boundaries, nested creation contact and technology emissaries, late text/Consumed publication and joint player/scenario authority are tested. Input, dialog and prior native-package/task profiles remain covered by their owning families. Other pending mechanics, mode-adapted fallback and graphical event qualification remain open; browser delivery is deferred.",
       "sources": [
         "src/OpenCiv2.Session/HotseatGame.cs",
         "src/OpenCiv2.Session/HotseatRuntimeState.cs",
@@ -9112,23 +9112,29 @@
         "src/OpenCiv2.Session/NativeHotseatOwnerState.cs"
       ],
       "tests": [
-        "tests/OpenCiv2.FoundationCases/NativeHotseatOwnerStateCases.cs"
+        "tests/OpenCiv2.FoundationCases/NativeHotseatOwnerStateCases.cs",
+        "tests/OpenCiv2.FoundationCases/NativeHotseatRoundCases.cs"
       ],
       "sharedGroups": [
         "N04.native-owner-admission",
         "N04.native-owner-classic-scenario",
-        "N04.native-owner-resume"
+        "N04.native-owner-resume",
+        "N04.native-round-authority",
+        "N04.native-round-creation",
+        "N04.native-round-events",
+        "N04.native-round-technology"
       ]
     },
     {
       "id": "native-hotseat-owner-codec",
       "status": "partial",
-      "contract": "OC2HOT01/02 durable native owner; N04 roster and private delivery; F04 input retention; F06 opaque data; X01 exact native restoration",
+      "contract": "OC2HOT01\u201306 durable native owner; N04 roster and private delivery; F04 input/event retention; F06 opaque data; X01 exact native restoration",
       "publicSurface": "NativeHotseatOwnerStateCodec.Encode/Decode and explicit version/byte budgets",
-      "review": "Five bounded components retain exact world/process/RNG, selected gameplay source bytes, owner identities and histories, private caches, classic scratch and hotseat input. Decode is inert and copies input; restoration still authenticates the saved frontend. Reuses frozen OC2OWN01 value encodings without changing existing versions. Generated and loaded-scenario integrations compare subsequent handoffs, exact state and HOT bytes; all advisor alternatives and city reports round trip. OC2HOT02 additionally preserves the exact frontend submission cursor through rejection, result retirement and authentication; legacy decoding remains byte-stable with a documented retained-command fallback. An actual completed rate-edit decision retains queued private delivery without accepting stale replies; forged recipients reject. Malformed version/length/checksum/component/identity/roster/input metadata rejects before installation. Desktop resource/timer transaction, custom-rule autosaves, tasks, suspended operations and fallback remain open; browser delivery is deferred.",
+      "review": "Five bounded components retain exact world/process/RNG, selected gameplay source bytes, owner identities and histories, private caches, classic scratch and hotseat input. Decode is inert and copies input; restoration still authenticates the saved frontend. Reuses frozen OC2OWN01 value encodings without changing existing versions. Generated and loaded-scenario integrations compare subsequent handoffs, exact state and HOT bytes; all advisor alternatives and city reports round trip. OC2HOT02 additionally preserves the exact frontend submission cursor through rejection, result retirement and authentication; legacy decoding remains byte-stable with a documented retained-command fallback. An actual completed rate-edit decision retains queued private delivery without accepting stale replies; forged recipients reject. Malformed version/length/checksum/component/identity/roster/input metadata rejects before installation. Desktop resource/timer transaction, custom-rule autosaves, tasks, suspended operations and fallback remain open; browser delivery is deferred. OC2HOT06 carries pending host event commands with optional native content and scenario authority; accepted replies and nested contact components survive exact round trips. Earlier envelope downgrades and malformed content flags reject. NativeHotseatRoundCases supplies integrated event coverage in the owner-state family.",
       "sources": [
         "src/OpenCiv2.Session/NativeHotseatOwnerStateCodec.cs",
         "src/OpenCiv2.Session/NativeScenarioOwnerStateCodec.Hotseat.cs",
+        "src/OpenCiv2.Session/NativeScenarioOwnerStateCodec.HotseatRound.cs",
         "src/OpenCiv2.Session/NativeScenarioOwnerStateCodec.HotseatValidation.cs",
         "src/OpenCiv2.Session/NativeScenarioOwnerStateCodec.Validation.cs"
       ],

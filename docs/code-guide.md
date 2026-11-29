@@ -2743,6 +2743,18 @@ filesystem or execution authority; restoration still stages live-rule bindings
 and requires private frontend authentication. The enclosing durable desktop
 resource/save transaction and task profiles remain separate work.
 
+OC2HOT06 adds pending host-owned turn-entry events. `HotseatSessionEventState`
+retains session admission around `HotseatRoundEventState`; `PendingHotseatRoundCommand`
+retains the notice recipient, descriptor, update and accepted input without a
+player actor. `NativeHotseatRoundState` separately keeps normal/temporary private
+access. The owner restores the scoped segment and command behind authentication,
+without session startup, command admission, timer restart or replaying event work.
+`NativeScenarioOwnerStateCodec.HotseatRound.cs` owns its explicit encoding, and
+the hotseat validator joins it to participants, delivery and optional task authority.
+`NativeHotseatRoundCases` covers all passes, nested contact and joint authority;
+the desktop file probe covers waiting and accepted event files. Broader graphical
+qualification and other pending hotseat mechanics remain separate work.
+
 `HotseatDesktopState` now joins the engine image with `SinglePlayerDesktopState`
 and `TurnTimerState` at authenticated settled input. `HotseatDesktopGame.RestoreNative`
 stages a candidate which reports `Ready = false` until the saved player accepts
