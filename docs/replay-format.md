@@ -691,5 +691,6 @@ execution record; it does not register an editor command with player or scenario
 clients. Advances, private replies and cancellations then use the existing
 journal inputs and boundary audits. The journal audits the assigned ID and
 receipt as well as every subsequent operation boundary. Terminal native owners
-retain the command and its effects; native capture during an unfinished
-technology edit is not yet supported and is refused.
+retain the command and its effects. OC2OWN06/OC2ONE03 additionally preserve
+unfinished technology edits, and native-scenario replay may begin from a queued
+edit, cooperative grant boundary, waiting prompt or accepted reply.

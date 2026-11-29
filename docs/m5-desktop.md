@@ -4094,3 +4094,46 @@ replay decoder's exception type; the corrected tests verify the specified
 recount and existing decoder contract. No graphical or Lua-CSharp machinery
 changed, so these results do not qualify a desktop technology panel or browser
 product delivery.
+
+
+## Retained technology editor saves
+
+Queued edits, accepted pre-execution cancellation, cooperative bulk grants and
+private technology decisions now survive native owner saves. OC2OWN06 extends
+native scenario owners; OC2ONE03 extends ordinary generated/loaded owners. Both
+retain the exact frontend submission cursor, request, command/effect history,
+queued input, core cursor/phase, actual V03 child, prepared prompt and presentation
+failures. Existing automation delivery queues and scenario authority retain their
+separate identities. Older owner versions keep their layouts.
+
+Native validation checks the editor descriptor and operands, frontend authority,
+command-derived call path, grant source/cursor, private recipient, offered reply
+and supported queue boundary. The active editor excludes competing round,
+dialog and scenario work. Restore reconnects to the actual gameplay graph without
+executing a grant, preparing a prompt or consuming a reply. It preserves the bulk
+branch after Future Technology has changed the counter. The public pending-command
+identity lets the desktop follow the restored operation; editor authority remains
+absent from player/scenario registries.
+
+Six specification-derived groups exercise ordinary and native-scenario saves at
+queued/cancelled, waiting/accepted and cooperative boundaries; automation queues;
+existing scenario authority; before/after-Future-Technology cursors; real foreign
+Barracks effects; malformed native fields/version gating; and replay beginning at
+each pending boundary. Exact world/process/RNG, frontend notices and command
+results are compared during continued execution. A retained-adapter test proves
+that a prepared intelligence window is reused without calling its presenter.
+These authored/regression fixtures do not qualify original-game interchange.
+Initial fixture admission failures exposed that classic F06 completion and F04
+human input require separate advance commands; the corrected fixture enters both.
+
+Desktop technology controls, separate research editor workflows and other M5
+gates remain unfinished. Browser product work remains deferred. No Lua task or
+resource machinery changed in this slice.
+
+Root formatting/verification and the Release build pass with zero warnings and
+errors. The full core suite passes 2,562 tests with two existing skips. Graph and
+coverage checks pass for 44 projects, 319 families and 2514 shared groups; eight
+identity-tool and three coverage-tool tests pass, as do syntax checks for the two
+updated native-envelope inspection helpers. Final receipts use
+`build/test-results/m5-technology-checkpoint-*`, with validation exit zero. No
+Avalonia controls changed, so graphical technology editing remains unqualified.

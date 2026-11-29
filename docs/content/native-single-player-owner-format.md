@@ -1,4 +1,4 @@
-# Native ordinary single-player owner: OC2ONE01 / OC2ONE02
+# Native ordinary single-player owner: OC2ONE01 / OC2ONE02 / OC2ONE03
 
 Version 1 persists an ordinary generated, loaded or admitted classic-scenario
 single-player owner at human input, a supported turn-entry event text/technology
@@ -81,3 +81,16 @@ there is no new extension-presence Boolean in OC2ONE02. Authority still belongs
 to ordinary player controllers, with no scenario script grants. Version 1 rejects
 creation and version 2 rejects other boundaries. Later text or settled input
 returns to version 1. Older version-1 images retain their original layout.
+
+
+## Version 3: retained trusted technology editor
+
+OC2ONE03 retains the five-block envelope and all existing metadata fields.
+After Call, append exactly one pending technology command using the
+[OC2OWN06 extension](native-owner-state-format.md#version-6-retained-trusted-technology-editor).
+It requires settled human input plus that command; a pending round or player
+dialog cannot coexist. The existing player extension retains the exact frontend
+cursor and any separately authorized automation bindings. PendingPlayerCommand
+identifies the editor command so a restored desktop can follow its private
+interaction or cooperative work. Older versions reject the extension and keep
+their original layouts. Terminal editor commands continue to use OC2ONE01.

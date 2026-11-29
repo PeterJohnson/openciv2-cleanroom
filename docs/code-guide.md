@@ -660,8 +660,12 @@ through `SinglePlayerGame.Editor`, then runs them under the actual gameplay
 presentation scope. The command definition is absent from player/scenario
 registries, including developer player bindings. Execution and private replies
 share the existing cooperative lane. Replay v10 retains admission inputs;
-terminal native owners retain the command and effects. Pending native owner
-serialization and desktop technology controls remain separate work.
+terminal native owners retain the command and effects.
+`SinglePlayerTechnologyState` and the OC2OWN06/OC2ONE03 extensions retain queued
+edits, cooperative bulk cursors, actual V03 children, prepared prompts and accepted
+replies. Validation binds those values to the frontend, request and command call;
+restore neither repeats completed grants nor issues editor command authority.
+Desktop technology controls remain separate work.
 
 `Core/CivilizationEditor` owns S03 §§3,6's direct treasury, treaty, contact,
 attitude, reputation, research-store, knowledge-copy, gender and turn/date edits.

@@ -6,7 +6,7 @@ using OpenCiv2.IO;
 
 namespace OpenCiv2.Session;
 
-/// <summary>OC2ONE01/02: inert, bounded native single-player engine owner. External resources,
+/// <summary>OC2ONE01/02/03: inert, bounded native single-player engine owner. External resources,
 /// presentation and tasks belong to the enclosing desktop save transaction.</summary>
 public static class NativeSinglePlayerOwnerStateCodec
 {
@@ -16,6 +16,7 @@ public static class NativeSinglePlayerOwnerStateCodec
         + MaximumArchiveBytes + MaximumMetadataBytes + 60;
     private static ReadOnlySpan<byte> Magic => "OC2ONE01"u8;
     private static ReadOnlySpan<byte> CreationMagic => "OC2ONE02"u8;
+    private static ReadOnlySpan<byte> TechnologyMagic => "OC2ONE03"u8;
     private static bool HasCreation(NativeSinglePlayerOwnerState saved) =>
         saved.RoundCommand?.Round.Entry.Trigger?.Trigger.Dispatch?.Phase == OpenCiv2.Core.ScenarioDispatchPhase.Creation;
 
@@ -24,7 +25,7 @@ public static class NativeSinglePlayerOwnerStateCodec
         ArgumentNullException.ThrowIfNull(saved);
         NativeScenarioOwnerStateCodec.ValidateSinglePlayer(saved);
         var output = new ByteWriter();
-        output.Append(HasCreation(saved) ? CreationMagic : Magic);
+        output.Append(saved.Owner.Technology is not null ? TechnologyMagic : HasCreation(saved) ? CreationMagic : Magic);
         Block(output, saved.World.ToArray(), NativeWorldCodec.MaximumBytes);
         Block(output, saved.GameplayRandom.ToArray(), ContentJson.MaximumBytes);
         Block(output, saved.PresentationRandom.ToArray(), ContentJson.MaximumBytes);
@@ -37,7 +38,7 @@ public static class NativeSinglePlayerOwnerStateCodec
     public static NativeSinglePlayerOwnerState Decode(ReadOnlySpan<byte> bytes,
         ulong replayLimit = RandomCheckpointCodec.DefaultReplayLimit)
     {
-        Require(bytes.Length is >= 60 and <= MaximumBytes && (bytes.StartsWith(Magic) || bytes.StartsWith(CreationMagic)), "unsupported envelope");
+        Require(bytes.Length is >= 60 and <= MaximumBytes && (bytes.StartsWith(Magic) || bytes.StartsWith(CreationMagic) || bytes.StartsWith(TechnologyMagic)), "unsupported envelope");
         Require(SHA256.HashData(bytes[..^32]).AsSpan().SequenceEqual(bytes[^32..]), "integrity failure");
         try
         {
@@ -48,7 +49,7 @@ public static class NativeSinglePlayerOwnerStateCodec
             var presentation = new OwnedList<byte>(Block(ref input, ContentJson.MaximumBytes).ToArray());
             var archive = NativeScenarioOwnerStateCodec.DecodeGameplayArchive(Block(ref input, MaximumArchiveBytes));
             var saved = NativeScenarioOwnerStateCodec.DecodeSinglePlayerMetadata(
-                Block(ref input, MaximumMetadataBytes), world, gameplay, presentation, archive);
+                Block(ref input, MaximumMetadataBytes), world, gameplay, presentation, archive, bytes.StartsWith(TechnologyMagic));
             Require(bytes.StartsWith(CreationMagic) == HasCreation(saved), "owner version does not match creation state");
             Require(input.Remaining.IsEmpty, "trailing envelope bytes");
             byte[] worldBytes = world.ToArray();

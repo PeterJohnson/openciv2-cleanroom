@@ -61,7 +61,7 @@ public static partial class FoundationSuite
                         .Count(a => CivilizationKnowledge.KnowsAdvance(runtime.World.Civilizations, other, a));
                     var draft = new TechnologyWorldEdit(game.Editor.InspectTechnologies(slot)!.Revision, slot, AdvanceIds.Monarchy);
                     var command = game.Editor.SubmitTechnology(draft).Correlation.Command;
-                    Equal(false, game.CanCaptureNativeScenarioOwner);
+                    Equal(true, game.CanCaptureNativeScenarioOwner);
                     Equal(true, game.AdvanceOne());
                     var pending = game.Player.Result(command)!;
                     Equal(CommandStatus.AwaitingInteraction, pending.Status);
@@ -69,7 +69,7 @@ public static partial class FoundationSuite
                     Equal(true, pending.Interaction.Spec.Prompt.StartsWith(library ? "Begin a revolution" : "Receive an emissary", StringComparison.Ordinal));
                     Equal(true, runtime.World.Civilizations[other].Advances.Contains(AdvanceIds.Monarchy));
                     Equal("editor_busy", game.Editor.SubmitTechnology(draft).Code);
-                    Equal(false, game.CanCaptureNativeScenarioOwner);
+                    Equal(true, game.CanCaptureNativeScenarioOwner);
                     Equal(true, answer < 0 ? game.Player.Cancel(command).Accepted : game.Player.Reply(pending.Interaction.Id, answer).Accepted);
                     for (int i = 0; i < 20 && !game.Player.Result(command)!.Status.Terminal(); ++i)
                     { Equal(true, game.AdvanceOne()); }

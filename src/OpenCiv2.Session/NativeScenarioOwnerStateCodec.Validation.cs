@@ -18,7 +18,8 @@ public static partial class NativeScenarioOwnerStateCodec
             && (saved.ScriptsEnabled || saved.ActivatedScripts.Count == 0), "invalid scenario/task identity");
         Require(saved.Events.CivilizationNames.Count == EntityLimits.Civilizations
             && saved.Events.Events.Distinct(StringComparer.Ordinal).Count() == saved.Events.Events.Count, "invalid event binding identities");
-        ValidateOwner(new(saved.Owner, saved.Files, saved.Input, saved.RoundCommand, saved.Commands, saved.Authorizations, saved.Call));
+        ValidateOwner(new(saved.Owner, saved.Files, saved.Input, saved.RoundCommand, saved.Commands, saved.Authorizations, saved.Call,
+            ExactFrontendCursor: saved.Owner.Technology is not null));
     }
 
     private sealed record OwnerValidation(SinglePlayerOwnerState Owner, ClassicFileSnapshot Files,
@@ -71,6 +72,12 @@ public static partial class NativeScenarioOwnerStateCodec
             Update(dialog.Update);
             Require(commands.TryAdd(dialog.Update.Correlation.Command, dialog.Update), "duplicate pending dialog command");
         }
+        if (owner.Technology is { } technology)
+        {
+            ValidateTechnologyOwner(saved, technology);
+            Update(technology.Update);
+            Require(commands.TryAdd(technology.Update.Correlation.Command, technology.Update), "duplicate pending technology command");
+        }
         if (saved.Commands.Count != 0)
         {
             var scenario = ScenarioCommandStateCodec.Decode(saved.Commands.ToArray());
@@ -83,10 +90,10 @@ public static partial class NativeScenarioOwnerStateCodec
                 "scenario/player authority mismatch");
             foreach (var command in scenario.Commands)
             {
-                Require(saved.RoundCommand is null && owner.Dialog is null || command.Update.Status.Terminal(), "competing pending commands");
+                Require(saved.RoundCommand is null && owner.Dialog is null && owner.Technology is null || command.Update.Status.Terminal(), "competing pending commands");
                 Require(commands.TryAdd(command.Update.Correlation.Command, command.Update), "overlapping command identity");
             }
-            Require(saved.RoundCommand is null && owner.Dialog is null || scenario.Ready.Count == 0, "competing scenario work");
+            Require(saved.RoundCommand is null && owner.Dialog is null && owner.Technology is null || scenario.Ready.Count == 0, "competing scenario work");
         }
         else
         { Require(saved.Authorizations.Count == 0, "authority without commands"); }

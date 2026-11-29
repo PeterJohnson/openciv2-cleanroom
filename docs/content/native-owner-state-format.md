@@ -1,4 +1,4 @@
-# Native scenario engine owner: OC2OWN01 / OC2OWN02 / OC2OWN03 / OC2OWN04 / OC2OWN05
+# Native scenario engine owner: OC2OWN01–OC2OWN06
 
 Version 1 persists `NativeScenarioOwnerState` at settled F04 human input,
 including pending S02 scenario commands. It joins the independently specified
@@ -18,7 +18,7 @@ turn stages and arbitrary name callbacks remain outside this checkpoint profile.
 
 ## Envelope
 
-All integers are little endian. The eight ASCII magic bytes `OC2OWN01`, `OC2OWN02`, `OC2OWN03`, `OC2OWN04` or `OC2OWN05` are
+All integers are little endian. The eight ASCII magic bytes `OC2OWN01`, `OC2OWN02`, `OC2OWN03`, `OC2OWN04`, `OC2OWN05` or `OC2OWN06` are
 followed by six blocks in this order. Each block is an i32 byte length followed
 by exactly that many bytes. A final SHA-256 covers everything preceding it.
 Trailing bytes are invalid.
@@ -268,3 +268,48 @@ or polling does not allocate another unit, repeat revelation, regenerate an
 intelligence report or consume an event. Veteran/home and later action fields
 retain their specified live reads; final JustOnce consumption remains late.
 Decision-free creation scheduler slices remain outside owner capture.
+
+
+## Version 6: retained trusted technology editor
+
+OC2OWN06 uses the same six-block envelope and base metadata as version 1.
+It requires the ordinary human-input state and one pending trusted technology
+command. No pending round or player dialog may coexist. Immediately after
+ActivatedScripts, store the version-4 player extension (allowing zero automation
+bindings), then the technology command below. The frontend cursor is exact even
+without automation. Existing versions retain their encodings.
+
+The technology command stores the existing Actor, CommandRequest,
+CommandDescriptor, CommandUpdate and nullable OperationInput encodings in that
+order, followed by a canonical Boolean for the retained operation. A false value
+means an admitted edit awaiting Begin or an accepted pre-execution Cancel. A true
+value is followed by:
+
+| Field | Encoding |
+| --- | --- |
+| Selected civilization | i32, 1–7 |
+| Selected advance | i32, 0–99 |
+| All-knowledge action | canonical Boolean |
+| Invocation call | existing required UTF-16 string |
+| Phase | u8: 1 = GrantOne, 2 = GrantAll |
+| Next advance | i32, 0–99 |
+| Grant child | nullable recursive ResearchGrantState, same layout/depth limit as version 3 |
+| Presentation failures | existing required owned string list |
+| Prepared interaction | existing nullable InteractionSpec |
+
+The child and prepared interaction must either both exist or both be absent.
+Without a child, only GrantAll with a nonzero next advance and exactly one queued
+Proceed is valid. With a child, retain either the addressed waiting interaction
+or one accepted Choice/Cancel; the prepared prompt is preserved in both cases.
+The core child must match the selected civilization, current advance, source zero,
+non-skipping grant and invocation path. The outer invocation is
+`editor-technology/{session}/{command}` and each child appends `/grant/{advance}`.
+The request operands, descriptor, owner authority, private recipient, cursor,
+queue and prompt choices are cross-validated. Terminal results are not stored in
+this extension; they use the existing terminal command history.
+
+Restoration reconstructs the actual V03 operation on the matching saved
+world/process/RNG. It does not replay completed grants, regenerate prepared
+intelligence, choose the bulk branch again, consume accepted replies or issue
+player/scenario editor authority. The resumed command remains owned by the saved
+frontend and uses the existing recipient-scoped reply lane.

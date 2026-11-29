@@ -103,7 +103,7 @@ def fresh_game_state(data):
 
     checked(data, b'OC2DSP01')
     engine, outer_end = block(data, 8)
-    checked(engine, (b'OC2ONE01', b'OC2ONE02'))
+    checked(engine, (b'OC2ONE01', b'OC2ONE02', b'OC2ONE03'))
     parts = []; offset = 8
     for _ in range(5):
         part, offset = block(engine, offset); parts.append(part)

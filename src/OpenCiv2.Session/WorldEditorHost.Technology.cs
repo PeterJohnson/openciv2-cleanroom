@@ -7,6 +7,10 @@ namespace OpenCiv2.Session;
 public sealed partial class SessionRuntime
 {
     internal const string EditorTechnology = "editor.technology";
+    internal static CommandDescriptor EditorTechnologyDescriptor { get; } = new(1, EditorTechnology,
+        "Edit technology through the trusted world editor.", AccessClass.Player,
+        new([new("civilization", ValueKind.Civilization), new("advance", ValueKind.Integer), new("all", ValueKind.Boolean)]),
+        new([new("edited", ValueKind.Boolean)]));
 
     internal WorldEditorTechnologies? InspectEditorTechnologies(CivilizationSlot civilization)
     {
@@ -57,11 +61,16 @@ public abstract partial class LocalGameplaySession
 
     // Intentionally absent from the player/scenario command registries. Only trusted host
     // admission can enqueue this definition; terminal native records resolve it explicitly.
-    internal CommandDefinition EditorTechnologyDefinition() => new(new(1, SessionRuntime.EditorTechnology,
-        "Edit technology through the trusted world editor.", AccessClass.Player,
-        new([new("civilization", ValueKind.Civilization), new("advance", ValueKind.Integer), new("all", ValueKind.Boolean)]),
-        new([new("edited", ValueKind.Boolean)])), (_, _, _) => new("command_not_available"),
+    internal CommandDefinition EditorTechnologyDefinition() => new(SessionRuntime.EditorTechnologyDescriptor, (_, _, _) => new("command_not_available"),
         request => new EditorTechnologyContinuation(this, request));
+    internal bool CanCaptureTechnology(IContinuation value) => value is EditorTechnologyContinuation command && command.CanCapture(this);
+    internal TechnologyEditorOperationState CaptureTechnology(IContinuation value) =>
+        value is EditorTechnologyContinuation command && command.CanCapture(this) ? command.Capture()
+        : throw new InvalidOperationException("Technology continuation belongs to another owner or boundary");
+    internal IContinuation RestoreTechnology(CommandRequest request, TechnologyEditorOperationState saved) =>
+        new EditorTechnologyContinuation(this, request, saved);
+    internal static string TechnologyCall(CommandCorrelation correlation) =>
+        FormattableString.Invariant($"editor-technology/{correlation.Session.Value}/{correlation.Command.Value}");
 
     private sealed class TechnologyEffects(LocalGameplaySession host) : ITechnologyEditorEffects
     {
@@ -75,10 +84,15 @@ public abstract partial class LocalGameplaySession
         public void RefreshCities() => host.Current().Publish();
     }
 
-    private sealed class EditorTechnologyContinuation(LocalGameplaySession host, CommandRequest request) : IContinuation
+    private sealed class EditorTechnologyContinuation(LocalGameplaySession host, CommandRequest request,
+        TechnologyEditorOperationState? saved = null) : IContinuation
     {
-        private TechnologyEditorOperation? child;
+        private TechnologyEditorOperation? child = saved is null ? null : TechnologyEditorOperation.Restore(host.TechnologyEditor(), saved,
+            host.scenarioRecipient, host.presentation.Intelligence);
         private bool disposed, faulted;
+        internal bool CanCapture(LocalGameplaySession candidate) => ReferenceEquals(host, candidate) && !disposed && !faulted
+            && !host.disposed && host.current is null && child is { CanCapture: true };
+        internal TechnologyEditorOperationState Capture() => child!.Capture();
         public OperationStep Resume(OperationContext context, OperationInput input)
         {
             ObjectDisposedException.ThrowIf(disposed || host.disposed, this);
@@ -98,8 +112,7 @@ public abstract partial class LocalGameplaySession
                     var civilization = ((CommandValue.Civilization)CommandDescriptor.Value(request.Arguments, "civilization")).Value;
                     int advance = ((CommandValue.Integer)CommandDescriptor.Value(request.Arguments, "advance")).Value;
                     bool all = ((CommandValue.Boolean)CommandDescriptor.Value(request.Arguments, "all")).Value;
-                    var operation = host.TechnologyEditor().Begin(civilization, advance, all,
-                        FormattableString.Invariant($"editor-technology/{context.Correlation.Session.Value}/{context.Correlation.Command.Value}"));
+                    var operation = host.TechnologyEditor().Begin(civilization, advance, all, TechnologyCall(context.Correlation));
                     if (operation is null)
                     { return new(CommandStatus.Rejected, Code: "edit_unavailable"); }
                     child = new(operation, host.scenarioRecipient, host.presentation.Intelligence);

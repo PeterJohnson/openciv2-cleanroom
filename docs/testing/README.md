@@ -17,8 +17,15 @@ original-game capture evidence.
 `TechnologyEditorHostCases` adds trusted admission and owned inspection, exclusion
 from player/developer command registries, queued cancellation, actual Library and
 emissary replies, cooperative bulk add/remove, terminal native owner restoration,
-replay v10 and version gating. Graphical technology controls and pending native
-owner checkpoint serialization remain open; capture refuses unfinished edits.
+replay v10 and version gating.
+
+`TechnologyEditorNativeCases` covers queued/cancelled edits, waiting and accepted
+Library/emissary replies, automation delivery queues, existing scenario authority,
+bulk saves before/after Future Technology and real foreign Barracks effects.
+Ordinary and native-scenario owners round-trip through OC2ONE03/OC2OWN06 and
+continue with exact world/process/RNG, notices and command results. It also checks
+malformed native state, prepared intelligence reuse and replay starting from each
+pending boundary. Graphical technology controls remain open.
 
 `CivilizationEditorCases` covers S03 §§3,6's direct civilization and turn stores:
 all 128 treaty checkbox combinations with both initial-history variants,

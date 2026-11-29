@@ -9633,7 +9633,7 @@
       "status": "partial",
       "contract": "S03 section 3 technology editor; V03 grant children; X01 trusted editor admission; replay-format version 10",
       "publicSurface": "IWorldEditor.InspectTechnologies/SubmitTechnology; TechnologyWorldEdit; WorldEditorTechnologies; SinglePlayerReplayInput.TechnologyEditor",
-      "review": "Trusted host drafts require enabled editor mode, settled single-player input, matching revision and an offered alive civilization/advance. Commands are not registered for player or scenario submission, including developer player bindings. Actual V03 grants run under the owning gameplay scope with private government/emissary replies and cooperative bulk yields. Replay v10 audits accepted/rejected admission, command IDs and subsequent execution. Terminal native owners restore commands without registering editor authority. Pending native capture is refused; pending owner serialization and desktop controls remain open. Tests are specification-derived and do not qualify independent original-game interchange.",
+      "review": "Trusted host drafts require enabled editor mode, settled single-player input, matching revision and an offered alive civilization/advance. Commands are not registered for player or scenario submission, including developer player bindings. Actual V03 grants run under the owning gameplay scope with private government/emissary replies and cooperative bulk yields. Replay v10 audits accepted/rejected admission, command IDs and subsequent execution. Terminal native owners restore commands without registering editor authority. Retained native owner serialization is covered by technology-editor-native; desktop controls remain open. Tests are specification-derived and do not qualify independent original-game interchange.",
       "sources": [
         "src/OpenCiv2.Contracts/SinglePlayerReplay.cs",
         "src/OpenCiv2.Contracts/WorldEditor.cs",
@@ -9655,11 +9655,44 @@
       ]
     },
     {
+      "id": "technology-editor-native",
+      "status": "partial",
+      "contract": "S03 section 3; V03 retained grants; native-owner-state-format OC2OWN06; native-single-player-owner-format OC2ONE03",
+      "publicSurface": "TechnologyEditorOperationState; TechnologyEditorOperation.Capture/Restore; NativeScenarioOwnerState/NativeSinglePlayerOwnerState.PendingPlayerCommand; trusted editor native capture",
+      "review": "Versioned extensions retain unexecuted/cancelled edits, cooperative bulk cursors, real grant children, prepared prompts and accepted replies with exact frontend cursor and delivery state. Validation binds request operands, owner authority, call path, child phase and private interaction. Restore neither repeats grants nor switches bulk branch after Future Technology. Ordinary and scenario owner fixtures include automation bindings, existing scenario authority, real foreign Barracks effects, corruption rejection and native replay starting at each pending boundary. Prepared intelligence is tested at the retained adapter boundary. Desktop controls and independent original-game interchange remain open.",
+      "sources": [
+        "src/OpenCiv2.Session/NativeScenarioOwnerState.cs",
+        "src/OpenCiv2.Session/NativeScenarioOwnerStateCodec.Players.cs",
+        "src/OpenCiv2.Session/NativeScenarioOwnerStateCodec.SinglePlayer.cs",
+        "src/OpenCiv2.Session/NativeScenarioOwnerStateCodec.Technology.cs",
+        "src/OpenCiv2.Session/NativeScenarioOwnerStateCodec.Validation.cs",
+        "src/OpenCiv2.Session/NativeScenarioOwnerStateCodec.cs",
+        "src/OpenCiv2.Session/NativeSinglePlayerOwnerState.cs",
+        "src/OpenCiv2.Session/NativeSinglePlayerOwnerStateCodec.cs",
+        "src/OpenCiv2.Session/ScenarioCommandState.cs",
+        "src/OpenCiv2.Session/SinglePlayerOwnerState.cs",
+        "src/OpenCiv2.Session/SinglePlayerTechnologyState.cs",
+        "src/OpenCiv2.Session/TechnologyEditorOperation.cs",
+        "src/OpenCiv2.Session/WorldEditorHost.Technology.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.FoundationCases/TechnologyEditorNativeCases.cs"
+      ],
+      "sharedGroups": [
+        "S03.technology-editor-native-bulk",
+        "S03.technology-editor-native-corruption",
+        "S03.technology-editor-native-decisions",
+        "S03.technology-editor-native-queued",
+        "S03.technology-editor-native-replay",
+        "S03.technology-editor-prepared-checkpoint"
+      ]
+    },
+    {
       "id": "technology-editor-operation",
       "status": "partial",
       "contract": "S03 section 3 technology editor; V03 sections 10\u201311 grant children; X01 admitted input and retained effects; F01 byte counts",
       "publicSurface": "TechnologyEditor.Options/Begin/Restore; TechnologyEditState; TechnologyEditor.Operation; TechnologyEditorOperation; ITechnologyEditorEffects",
-      "review": "Enabled advance choices retain known/prerequisite indicators. Individual additions run V03 source-zero grants before recounting; individual removals clear local/global membership and recount without undoing effects. Give-all invokes all 100 grants in ascending order, including disabled and already-known advances, yields between grants, and forces FutureTechs to one only after completion without recount. Take-all clears local/global knowledge, FutureTechs and sets NumAdvances to one while retaining research, provenance and first-discovery effects. Checkpoints retain branch, cursor, child decisions and presentation failures; restoration uses matching world/process/RNG and does not replay prior grants. The session adapter routes real Great Library government/emissary decisions to their recipients. Tests use actual Barracks and Great Library effects, decoded world/process/RNG continuations and authored session commands. Production host admission and replay are covered by technology-editor-host; desktop controls and pending native owner checkpoint serialization remain open; browser product work and independent original-game interchange are not qualified.",
+      "review": "Enabled advance choices retain known/prerequisite indicators. Individual additions run V03 source-zero grants before recounting; individual removals clear local/global membership and recount without undoing effects. Give-all invokes all 100 grants in ascending order, including disabled and already-known advances, yields between grants, and forces FutureTechs to one only after completion without recount. Take-all clears local/global knowledge, FutureTechs and sets NumAdvances to one while retaining research, provenance and first-discovery effects. Checkpoints retain branch, cursor, child decisions and presentation failures; restoration uses matching world/process/RNG and does not replay prior grants. The session adapter routes real Great Library government/emissary decisions to their recipients. Tests use actual Barracks and Great Library effects, decoded world/process/RNG continuations and authored session commands. Production host admission and replay are covered by technology-editor-host; retained native owner serialization is covered by technology-editor-native; desktop controls remain open; browser product work and independent original-game interchange are not qualified.",
       "sources": [
         "src/OpenCiv2.Core/TechnologyEditor.cs",
         "src/OpenCiv2.Session/TechnologyEditorOperation.cs"

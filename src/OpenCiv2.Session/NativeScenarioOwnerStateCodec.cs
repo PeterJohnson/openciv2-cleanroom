@@ -21,6 +21,7 @@ public static partial class NativeScenarioOwnerStateCodec
     private static ReadOnlySpan<byte> GrantMagic => "OC2OWN03"u8;
     private static ReadOnlySpan<byte> PlayerMagic => "OC2OWN04"u8;
     private static ReadOnlySpan<byte> CreationMagic => "OC2OWN05"u8;
+    private static ReadOnlySpan<byte> TechnologyMagic => "OC2OWN06"u8;
     private static bool HasGrant(PendingRoundCommand? pending) => pending?.Round.Entry.Trigger?.Trigger.Dispatch?.Phase == ScenarioDispatchPhase.Technology;
     private static bool HasCreation(PendingRoundCommand? pending) => pending?.Round.Entry.Trigger?.Trigger.Dispatch?.Phase == ScenarioDispatchPhase.Creation;
     private static T Required<T>(T? value) where T : class => value ?? throw new InvalidDataException("Missing native owner field");
@@ -89,7 +90,13 @@ public static partial class NativeScenarioOwnerStateCodec
         Write(metadata, saved.ActivatedScripts);
         bool players = saved.Owner.Automations.Count > 0;
         bool creation = HasCreation(saved.RoundCommand);
-        if (creation)
+        bool technology = saved.Owner.Technology is not null;
+        if (technology)
+        {
+            WritePlayers(metadata, saved.Owner);
+            WriteTechnologyCommand(metadata, saved.Owner.Technology!);
+        }
+        else if (creation)
         {
             Write(metadata, saved.RoundCommand);
             Flag(metadata, players);
@@ -105,7 +112,7 @@ public static partial class NativeScenarioOwnerStateCodec
         { Write(metadata, pending); }
         Budget(metadata);
         var output = new ByteWriter();
-        output.Append(creation ? CreationMagic : players ? PlayerMagic : saved.RoundCommand is null ? Magic : HasGrant(saved.RoundCommand) ? GrantMagic : EventMagic);
+        output.Append(technology ? TechnologyMagic : creation ? CreationMagic : players ? PlayerMagic : saved.RoundCommand is null ? Magic : HasGrant(saved.RoundCommand) ? GrantMagic : EventMagic);
         Block(output, saved.World.ToArray(), NativeWorldCodec.MaximumBytes);
         Block(output, saved.GameplayRandom.ToArray(), ContentJson.MaximumBytes);
         Block(output, saved.PresentationRandom.ToArray(), ContentJson.MaximumBytes);
@@ -118,11 +125,12 @@ public static partial class NativeScenarioOwnerStateCodec
     public static NativeScenarioOwnerState Decode(ReadOnlySpan<byte> bytes, ulong replayLimit = RandomCheckpointCodec.DefaultReplayLimit)
     {
         Require(bytes.Length is >= 64 and <= MaximumBytes && (bytes.StartsWith(Magic) || bytes.StartsWith(EventMagic)
-            || bytes.StartsWith(GrantMagic) || bytes.StartsWith(PlayerMagic) || bytes.StartsWith(CreationMagic)), "unsupported envelope");
+            || bytes.StartsWith(GrantMagic) || bytes.StartsWith(PlayerMagic) || bytes.StartsWith(CreationMagic) || bytes.StartsWith(TechnologyMagic)), "unsupported envelope");
         Require(SHA256.HashData(bytes[..^32]).AsSpan().SequenceEqual(bytes[^32..]), "integrity failure");
         bool playerCheckpoint = bytes.StartsWith(PlayerMagic);
         bool grantCheckpoint = bytes.StartsWith(GrantMagic);
         bool creationCheckpoint = bytes.StartsWith(CreationMagic);
+        bool technologyCheckpoint = bytes.StartsWith(TechnologyMagic);
         bool eventCheckpoint = bytes.StartsWith(EventMagic) || grantCheckpoint || creationCheckpoint;
         try
         {
@@ -149,6 +157,11 @@ public static partial class NativeScenarioOwnerStateCodec
             var pending = playerCheckpoint ? ReadPendingRoundCommand(ref metadata) : eventCheckpoint ? Required(ReadPendingRoundCommand(ref metadata)) : null;
             if (playerCheckpoint || creationCheckpoint && Flag(ref metadata))
             { owner = ReadPlayers(ref metadata, owner); }
+            if (technologyCheckpoint)
+            {
+                owner = ReadPlayers(ref metadata, owner, allowEmpty: true);
+                owner = owner with { Technology = ReadTechnologyCommand(ref metadata) };
+            }
             Require(creationCheckpoint == HasCreation(pending) && (playerCheckpoint || grantCheckpoint == HasGrant(pending)),
                 "owner version does not match nested mechanic state");
             Require(metadata.Remaining.IsEmpty, "trailing metadata bytes");
