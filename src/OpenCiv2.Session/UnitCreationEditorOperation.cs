@@ -93,7 +93,7 @@ public sealed class UnitCreationEditorOperation(UnitCreationEditor.Operation ope
             var values = new OwnedList<NamedValue>(result);
             if (operation.Result == ObjectEditResult.InvalidChoice)
             {
-                return completed = new(CommandStatus.Rejected, values, "invalid_choice");
+                return completed = new(CommandStatus.Failed, values, "invalid_choice");
             }
 
             context.Effect("editor.unit_creation.completed", values);

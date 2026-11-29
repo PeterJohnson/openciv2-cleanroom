@@ -149,6 +149,9 @@ public sealed class SinglePlayerReplayRecorder
                 case SinglePlayerReplayInput.ResearchChoiceEditor research:
                     Text(research.Code);
                     break;
+                case SinglePlayerReplayInput.UnitCreationEditor creation:
+                    Text(creation.Code);
+                    break;
                 case SinglePlayerReplayInput.TechnologyEditor technology:
                     Text(technology.Code);
                     break;

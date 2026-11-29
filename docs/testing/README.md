@@ -17,6 +17,16 @@ native contact codec; these checks restore the operation against its retained
 world and compare separate test executions. They do not establish a durable
 unit-editor owner file, production trusted command, desktop workflow or replay.
 
+`UnitCreationEditorHostCases` adds production ordinary/scenario admission, queued
+cancellation, stale drafts, unavailable client authority and execution revalidation.
+It exercises actual U01 creation with retained inactive owners and unrestricted
+placement, truthful capacity failure, contact decisions and post-contact Veteran.
+Terminal native owners restore exact world/process/RNG and command results;
+replay v18 covers accepted/rejected inputs, private replies and tampered receipts
+and requests, with earlier-version rejection. Pending native owner saves are
+explicitly unavailable until their retained-command integration lands. No desktop
+unit-creation control is claimed by these host tests.
+
 `TerrainEditorCases` covers S03 §4 with all 128 feature combinations, pollution
 counter wrapping, visible-only memory updates, irrigation chains and retained
 preparation, all 121 original/target terrain pairs, edge-neighbor landmass minima

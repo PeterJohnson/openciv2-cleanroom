@@ -839,3 +839,20 @@ compares receipt and world/file metadata, including cleared opaque terrain flags
 Native owners already retain the resulting map, pollution and compatibility data.
 Frontend repeat choices are UI preferences, carried explicitly in each command;
 unsubmitted drafts are not persisted as engine operations.
+
+## Version 18: trusted unit creation
+
+Version 18 retains version 17's layouts and adds owner-input tag 19. The payload
+is the draft revision (`u64`), owner (`u8`), unit type (`i32`), cursor X and Y
+(`i32` each), Veteran, ShowObsolete and IgnorePrerequisites (three booleans), then
+command ID, command status and result-code text using the existing editor receipt
+encodings. Preserve even rejected operands; decoding does not grant authority.
+Version 18 keeps the earlier civilization-name and scenario-export presence bytes
+in mixed tapes and requires an effective rule identity.
+
+Replay submits through the trusted unit editor port and compares the recorded
+admission, command boundary, actual U01/contact advances and replies. Earlier
+versions reject tag 19. The input is not a player/scenario command capability.
+Pending unit-editor native owner checkpoints remain a separate integration;
+replay can currently start at settled input and follow creation through contact
+to its terminal result.

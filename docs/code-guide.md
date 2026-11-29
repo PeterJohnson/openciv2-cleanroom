@@ -683,8 +683,13 @@ created token cannot receive that post-child write. `UnitCreationEditorOperation
 uses the shared private contact interactions and validates/restores the prepared
 prompt without running report preparation again. Cancellation before creation
 has no effects; later cancellation follows the accepted child's semantics. The
-operation/state boundary does not yet issue a production editor command or join
-native owner envelopes, replay inputs or desktop controls.
+trusted `WorldEditorHost.UnitCreation` binds this operation to the actual U01
+lifecycle graph. Its owned inspection supplies local-human identity, alive owner
+choices and filtered type names. Admission requires enabled, settled single-player
+editing and a current revision. It deliberately adds no placement/domain gate.
+The command stays absent from player/scenario catalogs. Terminal results restore
+in native owners; replay v18 records submissions and follows real contact replies.
+Pending native owner checkpoints and desktop controls remain open.
 
 `Core/TerrainEditor` owns S03 §4 accepted irrigation-chain preparation, feature
 editing and full terrain replacement. It validates the complete request before

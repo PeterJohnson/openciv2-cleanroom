@@ -4979,3 +4979,43 @@ inputs across 17 assemblies. Repository checks cover 44 projects, 338 families
 and 2603 shared groups; eight identity-tool and three coverage-tool tests pass.
 All 13 steps in `build/test-results/m5-unit-editor-validation.json` exit zero,
 with related receipts under `m5-unit-editor-*`.
+
+
+## Trusted unit-creation command and replay
+
+The retained S03 §4 operation is now reachable through the host-issued
+`IWorldEditor` port in ordinary and scenario owners. Owned inspection returns
+current local-human identity, alive owner choices including barbarian zero, and
+all eligible type names. Submission checks enabled/idle status and the draft
+revision, then queues the actual gameplay graph's U01 creation. It is absent from
+player, developer-controller and scenario command catalogs. Accepted creation
+retains its normal nearest-home, revelation/contact and notice behavior, and
+Veteran remains delayed until the real contact children finish.
+
+Queued cancellation is pure; later contact cancellation retains the created unit.
+Execution rechecks cheat mode and eligibility. Capacity failure reports no created
+unit. Terminal native ordinary/scenario owners retain the resulting world and
+command receipts. Replay v18 records accepted and rejected submissions, command
+identities and codes, and follows actual contact replies with private recipients.
+It rejects altered receipts/request audits and earlier-version reinterpretation;
+mixed earlier editor inputs retain their versioned encodings.
+
+Pending owner capture currently returns unavailable while a unit-creation command
+is queued or waiting for a decision. Adding its durable owner extension, exact
+pending command and reply restoration, and desktop creation controls are the next
+integration work. This boundary does not complete the unit-creation editor or M5.
+Browser work remains deferred.
+
+Production integration caught and corrected a result-status mismatch: an accepted
+operation whose choice becomes invalid finishes as Failed with `invalid_choice`;
+Rejected belongs to admission, not a continuation step. The capacity case also
+exercises F02 hole reuse before checking the military extension threshold.
+
+Root and App formatting and verification pass. Both Release builds report zero
+warnings or errors. The core suite passes 2,656 tests with two existing platform
+skips, and all 315 existing desktop editor regression checks pass. The source
+identity receipt verifies 1522 compiled inputs across 17 assemblies. Repository
+checks cover 44 projects, 339 families and 2608 shared groups; eight identity-tool
+and three coverage-tool tests pass. All 13 steps in
+`build/test-results/m5-unit-host-validation.json` exit zero, with related receipts
+under `m5-unit-host-*`. Desktop regression counts do not claim a creation UI.

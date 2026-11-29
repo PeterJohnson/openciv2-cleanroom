@@ -50,6 +50,12 @@ public sealed record WorldEditorCivilizations(ulong Revision, int Turn, int Year
 public sealed record GovernmentSelectionWorldEdit(ulong Revision, CivilizationSlot Civilization);
 public sealed record ResearchCompletionWorldEdit(ulong Revision, CivilizationSlot Civilization);
 public sealed record ResearchChoiceWorldEdit(ulong Revision, CivilizationSlot Civilization);
+public sealed record UnitCreationWorldEdit(ulong Revision, CivilizationSlot Owner, int Type, MapPoint Position,
+    bool Veteran, bool ShowObsolete = false, bool IgnorePrerequisites = false);
+public sealed record EditorUnitOwner(CivilizationSlot Slot, string Name);
+public sealed record EditorUnitCreationType(int Type, string Name);
+public sealed record WorldEditorUnitCreation(ulong Revision, int LocalHuman, CivilizationSlot Owner,
+    OwnedList<EditorUnitOwner> Owners, OwnedList<EditorUnitCreationType> Types);
 public sealed record TechnologyWorldEdit(ulong Revision, CivilizationSlot Civilization, int Advance, bool All = false);
 public sealed record EditorTechnology(int Advance, string Name, bool Known, bool MissingPrerequisites);
 public sealed record WorldEditorTechnologies(ulong Revision, CivilizationSlot Civilization, int FutureTechs, OwnedList<EditorTechnology> Advances);
@@ -69,6 +75,8 @@ public interface IWorldEditor
     InputReceipt ApplyCivilization(CivilizationWorldEdit edit);
     WorldEditorTechnologies? InspectTechnologies(CivilizationSlot civilization);
     CommandUpdate SubmitTechnology(TechnologyWorldEdit edit);
+    WorldEditorUnitCreation? InspectUnitCreation(CivilizationSlot owner, bool showObsolete = false, bool ignorePrerequisites = false);
+    CommandUpdate SubmitUnitCreation(UnitCreationWorldEdit edit);
     CommandUpdate SubmitGovernmentSelection(GovernmentSelectionWorldEdit edit);
     CommandUpdate SubmitResearchCompletion(ResearchCompletionWorldEdit edit);
     CommandUpdate SubmitResearchChoice(ResearchChoiceWorldEdit edit);

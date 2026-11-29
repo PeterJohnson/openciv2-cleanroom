@@ -186,6 +186,7 @@ public sealed partial class SessionRuntime
             var definition = command.Request.Name == EditorGovernmentSelection ? state.SinglePlayer!.EditorGovernmentSelectionDefinition()
                 : command.Request.Name == EditorResearchCompletion ? state.SinglePlayer!.EditorResearchCompletionDefinition()
                 : command.Request.Name == EditorResearchChoice ? state.SinglePlayer!.EditorResearchChoiceDefinition()
+                : command.Request.Name == EditorUnitCreation ? state.SinglePlayer!.EditorUnitCreationDefinition()
                 : command.Request.Name == EditorTechnology ? state.SinglePlayer!.EditorTechnologyDefinition()
                 : state.Definitions.GetValueOrDefault(command.Request.Name);
             if (definition is null || definition.Descriptor != command.Descriptor
