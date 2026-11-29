@@ -2755,8 +2755,10 @@ the hotseat validator joins it to participants, delivery and optional task autho
 the desktop file probe covers waiting and accepted event files.
 `run_hotseat_desktop.py --turn-event initial|next-round` exercises graphical text
 event saves through source removal, cold authentication, exact owner restoration
-and subsequent normal handoffs. Graphical nested-event/task choices and other
-pending hotseat mechanics remain separate work.
+and subsequent normal handoffs. Adding `--scenario-scripts` exercises an archived
+Ready or paused scenario task, cancelled approval, private cold restoration and
+separate task effects through the same event. Graphical nested-event choices,
+simultaneous player tasks and other pending hotseat mechanics remain separate work.
 
 `HotseatDesktopState` now joins the engine image with `SinglePlayerDesktopState`
 and `TurnTimerState` at authenticated settled input. `HotseatDesktopGame.RestoreNative`

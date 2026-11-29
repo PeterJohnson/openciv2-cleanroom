@@ -3005,6 +3005,19 @@ authored treasury effect precedes the prompt; Consumed publication follows its
 acknowledgment. These graphical routes exclude task authority and nested mechanic
 choices; shared engine cases provide that broader coverage.
 
+Add `--scenario-scripts` and use the desktop automation launcher to include the
+declared task archive in the same turn-event checkpoint. First-entry captures
+retain an unactivated Ready task; later-round captures retain a paused task with
+a committed treasury prefix. The routes cancel archived-script approval, then
+cold-restore with explicit approval and private authentication after deleting
+all source directories. Task bytes must remain exact through pending-event
+restoration; the engine comparison excludes only OC2CMD01's sampled monotonic
+clock and derived checksums, since this fixture has no deadlines. Event
+acknowledgment and explicit task resumption retain their separate effects,
+followed by terminal reload and normal handoffs. These routes
+use OC2DHT03/OC2HST01 with OC2HOT06 at the prompt and OC2HOT05 at settled input;
+they do not include a concurrent per-seat player task or nested mechanic choice.
+
 
 The desktop scenario technology route is exercised by
 `run_native_scenario_desktop.py --technology-task --scenario-scripts --record-replay`

@@ -2,6 +2,24 @@
 import json
 
 
+def turn_event_task_source(expected_gold):
+    """Two committed effects around an independent S02 event and explicit pause."""
+    return '''return function(s)
+  if s.phase=='start' then
+    return {next='waiting',data={prefix=true},command='scenario.change-money civilization=2 amount=5'}
+  elseif s.phase=='waiting' then
+    assert(s.data.prefix)
+    if scenario.civilizations_page().items[3].gold < ''' + str(expected_gold) + ''' then
+      return {next='waiting',data=s.data}
+    end
+    return {next='finish',data={prefix=true,tail=true},command='scenario.change-money civilization=2 amount=13'}
+  else
+    assert(s.phase=='finish' and s.previous.status=='Completed' and s.data.prefix and s.data.tail)
+    return {done=true,data=s.data}
+  end
+end'''
+
+
 def task_source(joint=False):
     spec = {'version': 1, 'kind': 'choose', 'prompt': 'Private saved scenario branch',
             'options': [{'id': 'go', 'label': 'Accept branch'}, {'id': 'stay', 'label': 'Decline branch'}]}

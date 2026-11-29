@@ -3733,3 +3733,49 @@ tests pass. Each graphical receipt validates its compiled source identities and
 unchanged driver/input/artifact hashes. Existing C# and Lua validation from the
 preceding owner-file boundary remains applicable; this change does not broaden
 its platform or mechanic scope.
+
+## Hotseat host events with archived scenario tasks
+
+The turn-event graphical routes now accept `--scenario-scripts` with the desktop
+automation launcher. The first-entry route retains an enabled but unactivated
+Ready task at the host prompt. The later-round route commits a task treasury
+prefix, pauses the task, and then enters the host event on the next global round.
+Both save the actual event and task set together as OC2DHT03/OC2HOT06/OC2HST01.
+
+Cancelled archived-script approval and cancelled authentication preserve the
+live event and exact task archive. Cold restoration removes all selected source
+directories, asks to approve the archived declaration, conceals task and player
+state until authentication, and compares engine/world/resources/task bytes with
+the original pending checkpoint, except for OC2CMD01's sampled monotonic clock
+and its derived checksums. This fixture has no deadlines; every other command
+byte remains exact. The Ready task cannot activate at the pending
+event. The paused task cannot resume when the event is acknowledged or the next
+normal player is admitted; its treasury tail waits for explicit Resume.
+
+The event contributes 31 gold and the task contributes separate 5- and 13-gold
+effects. Completed task saves use OC2HOT05, and later reload and two normal
+handoffs must retain both the completed task archive and the event's consumed
+flag without another effect. This extends the graphical text-event profile;
+simultaneous per-seat player tasks at a host event and nested mechanic decisions
+remain separate work. Production C# and Lua-CSharp runtime sources are unchanged.
+
+Both final task-bearing routes pass 28 checks each, and the game-only later-round
+regression passes 26 (82 route checks). Receipts are
+`build/test-results/m5-hotseat-event-tasks-{initial-confirmed,next-round-confirmed,game-only}.json`.
+The task-bearing routes end at 49 gold with Consumed `[true, true]` and Completed
+task status; the game-only route retains 31 gold. Ready/paused prompt and
+wrong-password concealment screenshots were inspected. The first later-round
+run compared the sampled command clock as gameplay state and failed that overly
+strict comparison; its files show all other components unchanged. The final
+comparison checks the original checksums, excludes only the documented clock
+field and derived checksums, and retains every other byte. The failed receipt
+prefix `m5-hotseat-event-tasks-next-round` remains diagnostic evidence only.
+
+All 78 native/browser Lua groups and the complete production outcome match with
+the final reporting sources, recorded under
+`build/test-results/m5-hotseat-event-tasks-confirmed-lua-*` (exit 0). Python
+compilation, graph/coverage checks (44 projects, 311 families, 2477 shared groups),
+eight identity-tool tests and three coverage-tool tests pass. No production build
+was needed; the graphical and shared Lua runners validate their current compiled
+source identities and unchanged artifacts. The remaining M5 gates stay open,
+and browser product delivery stays deferred.
