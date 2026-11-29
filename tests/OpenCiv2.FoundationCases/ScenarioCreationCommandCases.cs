@@ -145,7 +145,8 @@ public static partial class FoundationSuite
         Equal(created.Token, unit.Token); Equal(point, unit.Position); Equal(true, unit.Flags.Veteran); Equal(null, unit.Home);
         Equal(true, client.Units(revision: page.Revision).Stale);
         Equal(false, page.Items.Any(u => u.Target == created));
-        byte[] damaged = ScenarioCommandStateCodec.Encode(runtime.CaptureScenarioCommands())[..^32];
+        byte[] current = ScenarioCommandStateCodec.Encode(runtime.CaptureScenarioCommands());
+        byte[] damaged = current[..^32];
         // A terminal one-command image ends with four false flags and an empty ready list.
         // Remove the newly added absent slots to exercise both older encodings.
         Sequence(new byte[8], damaged[^8..]);
@@ -153,7 +154,8 @@ public static partial class FoundationSuite
         {
             byte[] legacy = [.. damaged[..^(versionTwo ? 6 : 7)], .. damaged[^5..]];
             legacy[7] = (byte)(versionTwo ? '2' : '1');
-            Sequence(ScenarioCommandStateCodec.Encode(runtime.CaptureScenarioCommands()),
+            // Compare the same capture: a later capture may sample a newer clock.
+            Sequence(current,
                 ScenarioCommandStateCodec.Encode(ScenarioCommandStateCodec.Decode(NativeRecordSeal(legacy))));
         }
         string locations = ((CommandValue.Text)CommandDescriptor.Value(request.Arguments, "locations")).Value;
