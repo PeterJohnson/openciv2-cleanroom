@@ -6,6 +6,16 @@ and the browser host. Native I/O/API boundary tests are in `OpenCiv2.Base.Tests`
 Optional Lua/SQLite and the X02 adapter have separate test hosts. See
 [implementation coverage](coverage.md) for admitted APIs and exclusions.
 
+`ResearchSelectionCheckpointCases` covers V03 §§5–6 and S03 §6 forced selection:
+initial/pending/terminal restore, every nested goal/Help/path boundary, unchanged
+recommendation/RNG, accepted stale offered choices, malformed snapshots, callback
+reentrancy and retained failure effects. Session cases route AI-civilization
+choices to the editor participant, reject foreign/stale replies and retain
+prepared reference text across changed rules. Independent world/process decoding
+supports continuation comparisons; these are authored regression fixtures.
+Production editor admission, native owner envelopes, replay and graphical
+research-choice controls remain open.
+
 `TechnologyEditorCases` covers S03 §3 with actual V03 children: enabled options,
 individual add/remove, all 100 grants, FutureTech switching and retained count
 semantics, Barracks effects, bulk checkpoints before/after Future Technology,

@@ -961,6 +961,16 @@ Completion retains its grant and final government prompt; accumulation waits for
 completion before its free-advance check. Darwin retains both sequential completions
 before its production tail. `ResearchFlowOperation` and the desktop turn route the
 shared decisions and dispose their nested operations on exit.
+`ResearchSelection.State` captures the initial, choice, direct encyclopedia and
+actual nested goal boundaries, retaining the original recommendation and offered
+values. Restore uses matching world/process/RNG and performs no recommendation or
+presentation work. `ResearchSelectionOperation` adapts forced S03 research choice
+to the supplied editor participant, including for an AI civilization; explicit
+None stores absent research, while leaving goal/Help returns to the choice. Its
+checkpoint keeps prepared reference text and validates prompt/child consistency.
+Trusted editor admission, desktop controls and native owner serialization for
+this research-choice operation remain separate integration work.
+
 `ResearchSelection` suspends for an accepted choice and retains its recommendation;
 `ResearchGoals` owns informational goal/advice data. `Begin` retains goal lists,
 Help operands, rule-reference requests and path acknowledgments;

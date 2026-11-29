@@ -283,11 +283,11 @@ public sealed partial class ResearchGoals(GameState world, RuleTables rules, IRe
 
 /// <summary>V03 §5 retained recommendation and resumable player choice. Call Resume without a reply
 /// to inspect a pending request; accepting a reply stores it without rerunning availability.</summary>
-public sealed class ResearchSelection(GameState world, RuleState rules, GameplayRandom random, IResearchChoiceEffects effects,
+public sealed partial class ResearchSelection(GameState world, RuleState rules, GameplayRandom random, IResearchChoiceEffects effects,
     int civilization, int forced, string call) : IDisposable
 {
     private readonly ResearchGoals goals = new(world, rules.Definitions, effects);
-    private bool started, faulted, disposed;
+    private bool started, faulted, disposed, advancing;
     private ResearchGoals.Operation? goal;
     private ResearchEncyclopediaNotice? encyclopedia;
     private int recommendation;
@@ -312,14 +312,15 @@ public sealed class ResearchSelection(GameState world, RuleState rules, Gameplay
     public ResearchDecision? ResumeDecision(ResearchReply? reply = null)
     {
         ObjectDisposedException.ThrowIf(disposed, this);
-        if (faulted)
+        if (faulted || advancing)
         {
-            throw new InvalidOperationException("A failed research selection cannot resume.");
+            throw new InvalidOperationException("A failed or advancing research selection cannot resume.");
         }
 
         try
-        { return ResumeCore(reply); }
+        { advancing = true; return ResumeCore(reply); }
         catch { faulted = true; goal?.Dispose(); throw; }
+        finally { advancing = false; }
     }
 
     private ResearchDecision? ResumeCore(ResearchReply? reply)

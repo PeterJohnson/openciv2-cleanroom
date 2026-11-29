@@ -29,7 +29,7 @@ public static partial class FoundationSuite
         public List<ResearchPathNotice> Paths { get; } = [];
         public Queue<ResearchReply> GoalReplies { get; } = new();
         public int HelpReply;
-        public Action? OnCompleted, OnFirst;
+        public Action? OnCompleted, OnFirst, OnAdvice, OnSelected;
         public Func<CitySlot, int> ChooseProduction = _ => 2;
 
         public ResearchFlowFixture(GrantFixture? grant = null, bool retainGrants = false)
@@ -57,9 +57,9 @@ public static partial class FoundationSuite
             foreach (int a in advances) Rules.Definitions.Advances[a] = Rules.Definitions.Advances[a] with { Enabled = true };
         }
         public ResearchSelection Select(int forced = 0, string call = "choice") => new(World, Rules, Random, this, 1, forced, call);
-        public void Advice(ResearchAdvice advice) { AdviceNotices.Add(advice); Order.Add("advice"); }
+        public void Advice(ResearchAdvice advice) { AdviceNotices.Add(advice); Order.Add("advice"); OnAdvice?.Invoke(); }
         public void CloseAdvice() => Order.Add("close");
-        public void Selected(int c, int a) => Order.Add("selected:" + a);
+        public void Selected(int c, int a) { Order.Add("selected:" + a); OnSelected?.Invoke(); }
         public void Encyclopedia(ResearchTopic topic, int a) => Order.Add("pedia:" + topic + ":" + a);
         public ResearchReply GoalChoice(ResearchGoalNotice n) { GoalNotices.Add(n); return GoalReplies.Dequeue(); }
         public int GoalHelp(ResearchTopic topic, int i, int a) { Order.Add("help:" + topic + ":" + i + ":" + a); return HelpReply; }

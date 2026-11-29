@@ -4177,3 +4177,43 @@ three coverage-tool tests pass. Final receipts use
 missing command-ID namespace imports; the corrected desktop build and subsequent
 checks pass. The restoration probe explicitly uses the normal desktop attachment
 step before observing its saved prompt.
+
+
+## Retained research selection
+
+S03's research-choice edit calls V03's forced selector, including its real Help
+and research-goal operations. `ResearchSelectionState` now retains the initial,
+offered-choice, encyclopedia, nested goal and terminal boundaries. It stores the
+single recommendation and invocation identity; restoration against matching
+world/process/RNG does not reroll, rebuild an offered list or replay earlier
+presentation. Accepted old choices retain V03's store-without-revalidation rule.
+Faulted, disposed and advancing operations cannot capture or resume recursively.
+
+`ResearchSelectionOperation` privately routes forced choices to the editor's
+participant, including when editing an AI civilization. The chooser identifies
+that civilization and offers explicit None; cancelling a nested goal browser
+returns to the chooser without clearing research. Its checkpoint retains prepared
+reference text, validates child/prompt shape and recipient, and preserves terminal
+idempotence. This adapter grants no editor authority by itself.
+
+Five specification-derived groups exercise initial/pending/terminal restoration,
+each nested Help/goal/path stage, unchanged RNG, changed live rules and accepted
+old choices, malformed state, callback reentrancy and failure prefixes. Session
+cases reject foreign and stale replies, preserve beakers/knowledge when selecting
+None and retain prepared pages across changed rule names. The continuation worlds
+and process state are independently decoded before comparison. These fixtures
+are regression evidence, not independent original-game observations.
+
+Trusted editor admission, native owner envelope serialization, replay and desktop
+research-choice controls remain to be integrated. Research completion and force
+government also remain separate operations; broader M5 gates are still open.
+Browser product work remains deferred. No Lua task/resource or graphical host
+machinery changed in this slice.
+
+Root formatting and verification pass. The Release build reports zero warnings
+and errors; the full core suite passes 2,567 tests with two existing skips.
+Graph/coverage checks pass for 44 projects, 320 families and 2519 shared groups;
+eight identity-tool and three coverage-tool tests pass. Final receipts are
+`build/test-results/m5-research-selection-*`, with validation exit zero. No
+Avalonia controls changed, so this boundary does not qualify a desktop research
+chooser or native owner save workflow for research selection.

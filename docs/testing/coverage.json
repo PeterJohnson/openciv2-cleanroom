@@ -9789,7 +9789,7 @@
       "status": "partial",
       "contract": "S03 section 5 accepted unit/city edits; X01 draft/commit and stale-target safety; F01 conversions; C08 ordinary building storage",
       "publicSurface": "WorldObjectEditor.Select/Homes/Apply; lifetime/token/owner selections; UnitEdit/CityEdit; ObjectEditResult",
-      "review": "Direct unit veteran/movement/damage/home/fortification/cargo and city size/wonder removal/unrest/building copy/shields/objective edits. Values retain low-byte/signed-short semantics without normal healing, movement, growth, workers, production or destruction effects. Home choices revalidate live captured-owner cities in slots 0–254, preserving high unsigned identities and excluding sentinel slot 255; building copies preserve the destination Palace and do not transfer wonders. Selections reject changed owners, deleted/reused slots and replacement worlds. Rule-dependent availability uses current unit types/rules. This is the mutation owner only; desktop-world-editor covers the separately issued single-player host port, drafts/controls and continuation. Remaining S03/S04 editors and original-game exports stay open.",
+      "review": "Direct unit veteran/movement/damage/home/fortification/cargo and city size/wonder removal/unrest/building copy/shields/objective edits. Values retain low-byte/signed-short semantics without normal healing, movement, growth, workers, production or destruction effects. Home choices revalidate live captured-owner cities in slots 0\u2013254, preserving high unsigned identities and excluding sentinel slot 255; building copies preserve the destination Palace and do not transfer wonders. Selections reject changed owners, deleted/reused slots and replacement worlds. Rule-dependent availability uses current unit types/rules. This is the mutation owner only; desktop-world-editor covers the separately issued single-player host port, drafts/controls and continuation. Remaining S03/S04 editors and original-game exports stay open.",
       "sources": [
         "src/OpenCiv2.Core/WorldObjectEditor.cs"
       ],
@@ -9827,6 +9827,28 @@
         "S03.editor-host-native-resume",
         "S03.editor-host-objects",
         "S03.editor-host-replay"
+      ]
+    },
+    {
+      "id": "research-selection-checkpoint",
+      "status": "partial",
+      "contract": "V03 sections 5-6; S03 section 6 forced research choice; X01 retained decisions and failure prefixes",
+      "publicSurface": "ResearchSelectionState; ResearchSelection.Capture/Restore/ValidateState/Decision; ResearchSelectionOperation and ResearchSelectionOperationState",
+      "review": "Retains one recommendation, owned offered choices, direct encyclopedia pages and actual nested goal list/help/path state. Restoration uses matching independently decoded world/process/RNG and does not rerun recommendation or earlier presentation. Accepted old choices store without availability revalidation. A private forced-selection adapter offers explicit None, routes AI civilization edits to the supplied participant, preserves prepared reference text, and validates retained prompt/state shape. Faulted, disposed and advancing operations cannot capture or reenter. Trusted production editor admission, desktop controls, native owner envelope serialization and replay integration remain open; this is specification-derived foundation and session evidence, not original-game comparison.",
+      "sources": [
+        "src/OpenCiv2.Core/ResearchSelection.State.cs",
+        "src/OpenCiv2.Core/ResearchSelection.cs",
+        "src/OpenCiv2.Session/ResearchSelectionOperation.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.FoundationCases/ResearchSelectionCheckpointCases.cs"
+      ],
+      "sharedGroups": [
+        "S03.research-selection-prepared-checkpoint",
+        "S03.research-selection-session",
+        "V03.selection-checkpoint-choices",
+        "V03.selection-checkpoint-goal-pages",
+        "V03.selection-checkpoint-rejection"
       ]
     }
   ]
