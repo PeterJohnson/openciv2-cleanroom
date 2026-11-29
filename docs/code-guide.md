@@ -2921,3 +2921,12 @@ prompts. `DesktopHotseatScenarioPersistence` owns approval, authenticated task c
 and joint capture. `HotseatDesktopGame.CaptureNativeScenario` includes the private
 view and timer; OC2DHT03 adds complete task metadata to the existing atomic desktop
 file transaction. Earlier envelope meanings and the recovery path remain intact.
+
+
+`LocalGameplaySession.Scenario` connects explicitly granted scenario aggression
+to the existing `SinglePlayerLifecycle.ScenarioCivilizations`/V04 war graph. It
+provides the owning presentation context without borrowing player authority or
+marking player input handled. `ScenarioAggressionCases` covers native full-owner
+queue/terminal restoration, live admission, hotseat and replay; the shared Lua
+case exercises coroutine and explicit-step failure after an applied zero-result
+force-war action. The command codec validates invocation separately from result.

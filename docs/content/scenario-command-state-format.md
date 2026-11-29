@@ -7,7 +7,7 @@ data. `RestoreScenarioCommands` still requires a separately staged matching
 session and independent host approval of every saved scenario identity and grant.
 A checksum establishes integrity, not authority or source authenticity.
 
-The current profile admits `scenario.change-money`, `scenario.order-unit`, the
+The current profile admits `scenario.change-money`, `scenario.make-aggression`, `scenario.order-unit`, the
 three declared-value setters, and `scenario.dialog`, with
 one nonterminal scenario command globally. It preserves active leases and revoked
 leases still referenced by retained commands, including queued accepted replies.
@@ -118,3 +118,12 @@ number of committed effects. Its one possible effect has the command name and
 exact request arguments. It cannot retain an interaction or a started dialog.
 World-dependent target checks occur at execution, including after restoration;
 the inert codec does not assume that a queued target still exists.
+
+For `scenario.make-aggression`, queued requests retain explicit `who` and `whom`
+civilizations. S02 live/alive validation occurs when executing, including after
+restoration. A completed result contains `result` (0/1) and `invoked` (Boolean).
+`invoked` agrees with the presence of its single effect, whose name and values
+match the request exactly; an uninvoked action must return zero. V04 may change
+treaties while returning zero, so `result` does not equal the effect count.
+Queued and terminal records use the existing lifecycle and encoding; there is no
+retained nested decision or different-civilization requirement for this action.

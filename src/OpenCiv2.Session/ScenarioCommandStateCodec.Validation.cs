@@ -113,8 +113,9 @@ public static partial class ScenarioCommandStateCodec
             { Require(CommandDescriptor.ValidateValues(descriptor.Result, update.Result) is null, "invalid completed result"); }
             bool money = command.Request.Name == SessionRuntime.ScenarioMoney;
             bool order = command.Request.Name == SessionRuntime.ScenarioOrderUnit;
+            bool aggression = command.Request.Name == SessionRuntime.ScenarioAggression;
             bool variable = command.Request.Name is SessionRuntime.ScenarioSetInteger or SessionRuntime.ScenarioSetBoolean or SessionRuntime.ScenarioSetText;
-            bool mutation = money || variable || order;
+            bool mutation = money || variable || order || aggression;
             PlayerDialog? dialog = mutation ? null : Dialog(command.Request);
             var recipient = mutation ? default : Recipient(command.Request);
             var granted = mutation ? null : grant.Recipients.SingleOrDefault(r => r.Participant == recipient);
@@ -130,7 +131,7 @@ public static partial class ScenarioCommandStateCodec
             {
                 ValuesValid(effect.Values);
                 Require(effect.Index == 1 && effect.Name == command.Request.Name
-                    && effect.Values.Equals(order ? command.Request.Arguments : variable ? new OwnedList<NamedValue>([
+                    && effect.Values.Equals(order || aggression ? command.Request.Arguments : variable ? new OwnedList<NamedValue>([
                         new("name", CommandDescriptor.Value(command.Request.Arguments, "name")), new("value", CommandDescriptor.Value(command.Request.Arguments, "value"))])
                         : new OwnedList<NamedValue>([new("result", new CommandValue.Integer(1))])), "invalid scenario mutation effect");
             }
@@ -138,6 +139,12 @@ public static partial class ScenarioCommandStateCodec
             { Require(CommandDescriptor.Value(update.Result, "changed") == new CommandValue.Boolean(update.Committed.Count != 0), "inconsistent scenario variable result"); }
             if ((money || order) && update.Status == CommandStatus.Completed)
             { Require(CommandDescriptor.Value(update.Result, "result") == new CommandValue.Integer(update.Committed.Count), "inconsistent scenario action result"); }
+            if (aggression && update.Status == CommandStatus.Completed)
+            {
+                Require(CommandDescriptor.Value(update.Result, "invoked") == new CommandValue.Boolean(update.Committed.Count != 0), "inconsistent scenario aggression invocation");
+                int result = ((CommandValue.Integer)CommandDescriptor.Value(update.Result, "result")).Value;
+                Require(result is 0 or 1 && (update.Committed.Count != 0 || result == 0), "invalid scenario aggression result");
+            }
             if (dialog is not null && update.Status == CommandStatus.Completed)
             { DialogResult(dialog, update.Result); }
             ready.TryGetValue(update.Correlation.Command, out var input);

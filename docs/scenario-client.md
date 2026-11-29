@@ -5,7 +5,7 @@ profile. Shared [Lua task dispatch](automation.md#scenario-profile-api-1) now
 uses this client; declared desktop package activation is implemented. Durable
 choices/grants and native replay are implemented for the checkpoint profiles
 below. Declared hotseat authority now survives private access and normal handoffs;
-desktop hotseat task hosting and full authority continuation remain open.
+desktop hotseat step hosting and OC2DHT03 continuation are integrated.
 Gameplay uses S02's existing actions. The capability, page and operation
 names are engine API design, not classic file or wire requirements.
 
@@ -56,6 +56,7 @@ civilization is inferred from the displayed seat.
 | Operation | Arguments | Behavior |
 | --- | --- | --- |
 | `scenario.change-money` | `civilization` (civilization), `amount` (signed integer) | Calls S02's existing treasury action, retaining its recipient rules, wrapping addition and clamp. Returns integer `result`; records an effect for an applied action. |
+| `scenario.make-aggression` | `who`, `whom` (civilizations) | Rechecks S02's live recipient gates and invokes the owning V04 force-war service. Returns integer `result` (0/1) and Boolean `invoked`. A zero result can still clear treaties; every completed invocation records the exact request as an effect. No separate different-civilizations rule is added. |
 | `scenario.dialog` | `recipient` (canonical decimal participant ID string), `spec` (PlayerDialog JSON) | Rechecks the exact recipient grant before publishing a private prompt. Uses existing authored-dialog limits, choices, optional text input and timeout/default semantics. |
 
 The issuer polls its own `Result`; other scenario leases cannot read it. Player
@@ -106,8 +107,8 @@ complete owner for desktop save/resume. The complete owner/task codecs perform t
 the component alone does not relax the older save guards.
 
 An explicit classic export is a recovery operation subject to classic data
-representability; it is not a resumed scenario task. Semantic event subscriptions, more owning
-mechanics and complete hotseat task continuation are subsequent M5 work.
+representability; it is not a resumed scenario task. Semantic event subscriptions,
+more owning mechanics and wider pending-mechanic continuation remain M5 work.
 
 ## Declared hotseat authority
 

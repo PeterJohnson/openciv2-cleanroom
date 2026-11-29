@@ -65,7 +65,7 @@ public static class ScenarioScripts
                 };
             }
             var operations = Names(task.At("operations"));
-            if (operations.Any(n => n is not ("scenario.change-money" or "scenario.dialog" or "scenario.order-unit" or "scenario.set-integer" or "scenario.set-boolean" or "scenario.set-text")))
+            if (operations.Any(n => n is not ("scenario.change-money" or "scenario.make-aggression" or "scenario.dialog" or "scenario.order-unit" or "scenario.set-integer" or "scenario.set-boolean" or "scenario.set-text")))
             { task.At("operations").Error("unknown scenario operation for API 1"); }
             var recipients = task.At("recipients");
             var civilizations = new OwnedList<CivilizationSlot>(Enumerable.Range(0, recipients.ArraySize())

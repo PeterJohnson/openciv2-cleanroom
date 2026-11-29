@@ -169,10 +169,10 @@ public sealed partial class SessionRuntime
                 ulong remaining = deadline > saved.Clock ? deadline - saved.Clock : 0;
                 update = update with { Interaction = interaction with { Spec = interaction.Spec with { Deadline = checked(now + remaining) } } };
             }
-            var record = new CommandRecord(null, command.Request, ScenarioDefinition(lease, command.Request, dialog, recipient, clock), update)
+            var record = new CommandRecord(null, command.Request, ScenarioDefinition(state, lease, command.Request, dialog, recipient, clock), update)
             {
                 Scenario = lease,
-                Continuation = command.DialogStarted ? new ScenarioOperation(lease, command.Request, dialog, recipient, clock, restoreDialog: true) : null
+                Continuation = command.DialogStarted ? new ScenarioOperation(state, lease, command.Request, dialog, recipient, clock, restoreDialog: true) : null
             };
             record.Effects.AddRange(update.Committed);
             commands.Add(record);

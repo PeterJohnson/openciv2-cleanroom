@@ -14,7 +14,7 @@ an isolated passing test do not close an integrated gate.
 
 | Gate | Required desktop result | Current evidence / remaining work |
 | --- | --- | --- |
-| Scenario authority | Separately enabled host-issued scenario client, owned near-global observations, explicit mechanic operations, identity and grants; player scripts cannot acquire these capabilities | Host-issued client and shared Lua tasks now join the native owner with bounded hidden reads, S02 treasury effects, tokenized AI unit orders and private prompts; explicit package activation, durable native authority and producer-free replay are implemented; declared hotseat engine authority and private handoffs are integrated; desktop task hosting and OC2DHT03 step files are integrated; joint player/scenario cold restore is graphically qualified; additional mechanics and event hooks remain |
+| Scenario authority | Separately enabled host-issued scenario client, owned near-global observations, explicit mechanic operations, identity and grants; player scripts cannot acquire these capabilities | Host-issued client and shared Lua tasks now join the native owner with bounded hidden reads, S02 treasury and aggression effects, tokenized AI unit orders and private prompts; explicit package activation, durable native authority and producer-free replay are implemented; declared hotseat engine authority and private handoffs are integrated; desktop task hosting and OC2DHT03 step files are integrated; joint player/scenario cold restore is graphically qualified; additional mechanics and event hooks remain |
 | Event composition | Classic and native event definitions feed the same S02 model; reactive and random-turn callers retain action order, wildcard state, reentry and late one-shot publication | Native setup, quiescent saves, turn-entry text and nested technology owner checkpoints bind definitions, runtime state and exact media sources; Library government choices now have desktop save/load/replay evidence; other nested mechanic checkpoints, graphical emissary/intelligence qualification, platform playback and reactive caller qualification remain |
 | Private choices and effects | A real authored scenario observes hidden state, performs effects and suspends for a private branch; remaining effects resume once | Actual Lua branches now exercise granted effects, private choices, accepted replies, timeouts and failure prefixes; native step branches and declared values now survive desktop save/resume/replay; hotseat private step choices now join desktop save/resume; event stages and nesting/cursors remain |
 | Scenario setup/content | Complete S01 setup, authored resources and final-alternative briefing association, safe candidate failure and ordinary saved event-state restoration | Classic and hybrid native desktop launch, briefing and quiescent continuation are integrated. Declared step-task and turn-entry text continuation is integrated; nested technology engine continuation now has save/replay coverage, including desktop Library government choices. Graphical emissary/intelligence, standalone catalogs and full media remain |
@@ -2937,3 +2937,36 @@ three coverage-validator tests pass. Logs use `build/test-results/m5-hotseat-joi
 This boundary changes only the authored fixture, graphical driver and evidence
 records; shared browser execution remains interpreter maintenance, with browser
 product delivery deferred.
+
+
+## Scenario-authored aggression
+
+`scenario.make-aggression` accepts explicit `who`/`whom` civilization operands
+under its own declared grant. Both local owners execute S02's live recipient
+checks and the existing V04 force-war service through their actual gameplay graph.
+There is no player impersonation, synthetic treaty implementation or extra
+same-civilization prohibition. The scope supplies existing semantic presentation
+callbacks without marking player input handled. Dead recipients are checked again
+when a queued command executes, including after native restoration.
+
+The API separates V04's integer `result` from Boolean `invoked`: a zero result
+can still accompany treaty changes. A completed invocation retains one effect
+with exact operands. OC2CMD01 validates that distinction and preserves both queued
+and terminal records through the enclosing owner profiles. Native replay uses the
+recorded command; it does not rerun producer Lua. The new groups exercise no-contact
+zero-result mutation, repeated aggression, denied grants/player access, cancelled
+and revoked queued work, dead participants, equal operands and hotseat restoration.
+Lua checks cover both task forms and failure after an applied action. Remaining
+scenario mechanics and event subscriptions are still separate M5 requirements.
+
+
+Root, Desktop.Automation and Automation formatting/verification and Release
+builds pass with zero warnings/errors. The core suite passes 2,425 tests with
+two existing skips; all 76 native Lua tests pass. Shared native/WebAssembly
+receipts match all 76 groups and the complete production outcome, binding
+1,286/1,288 compiled inputs. Graph and coverage checks account for 44 projects,
+310 families and 2,377 shared foundation groups; all eight identity and three
+coverage-validator tests pass. The isolated desktop hotseat file checks pass.
+Logs and receipts use `build/test-results/m5-scenario-aggression-`. These are
+specification-derived integration checks. Browser product delivery remains
+deferred, and the wider M5 acceptance inventory remains open.

@@ -38,6 +38,7 @@ public static partial class AutomationSuite
         ("scenario-variables", ScenarioVariableLuaFlow), ("scenario-variable-steps", ScenarioVariableStepFlow),
         ("scenario-variable-hooks", () => OpenCiv2.FoundationCases.FoundationSuite.ScenarioVariableHooks(new LuaRuleHookCompiler())),
         ("scenario-unit-order", ScenarioUnitOrderLua),
+        ("scenario-aggression", ScenarioAggressionLua),
         ("scenario-package", ScenarioPackageLuaFlow), ("scenario-replay", ScenarioLuaReplay),
         ("scenario-flow", ScenarioLuaFlow), ("scenario-lifetime", ScenarioLuaLifetime),
         ("scenario-authority", ScenarioLuaAuthority), ("scenario-budgets", ScenarioLuaBudgets),

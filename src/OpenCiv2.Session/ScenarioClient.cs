@@ -17,6 +17,7 @@ internal sealed class ScenarioLease(ScenarioIdentity identity, ScenarioGrant gra
 public sealed partial class SessionRuntime
 {
     public const string ScenarioMoney = "scenario.change-money", ScenarioDialog = "scenario.dialog", ScenarioOrderUnit = "scenario.order-unit",
+        ScenarioAggression = "scenario.make-aggression",
         ScenarioSetInteger = "scenario.set-integer", ScenarioSetBoolean = "scenario.set-boolean", ScenarioSetText = "scenario.set-text";
     private static bool ScenarioVariableCommand(string name) => name is ScenarioSetInteger or ScenarioSetBoolean or ScenarioSetText;
     private static ScenarioValue VariableValue(CommandValue value) => value switch
@@ -24,6 +25,9 @@ public sealed partial class SessionRuntime
     private static CommandValue VariableValue(ScenarioValue value) => value.Integer is { } n ? new CommandValue.Integer(n)
         : value.Boolean is { } b ? new CommandValue.Boolean(b) : new CommandValue.Text(value.Text!);
     internal static readonly OwnedList<CommandDescriptor> ScenarioDescriptors = new([
+        new(1, ScenarioAggression, "Invoke S02 force-war with explicit civilizations; a zero result can still change treaties.", AccessClass.Player,
+            new([new("who", ValueKind.Civilization), new("whom", ValueKind.Civilization)]),
+            new([new("result"), new("invoked", ValueKind.Boolean)])),
         new(1, ScenarioOrderUnit, "Assign an S02 go-to order to an identified AI unit.", AccessClass.Player,
             new([new("unit", ValueKind.Unit), new("civilization", ValueKind.Civilization), new("x", ValueKind.Integer), new("y", ValueKind.Integer)]),
             new([new("result")])),
@@ -186,6 +190,8 @@ public sealed partial class SessionRuntime
             { return EmptyUpdate(id, code: "decision_or_command_pending"); }
             if (state.Commands.Values.Count(r => ReferenceEquals(r.Scenario, lease)) >= 64)
             { return EmptyUpdate(id, code: "scenario_command_budget"); }
+            if (request.Name == ScenarioAggression && state.LocalGameplay is null)
+            { return EmptyUpdate(id, code: "scenario_owner_required"); }
             if (request.Name == ScenarioOrderUnit && ScenarioOrderError(state.World, request) is { } orderError)
             { return EmptyUpdate(id, code: orderError); }
             if (ScenarioVariableCommand(request.Name))
@@ -214,7 +220,7 @@ public sealed partial class SessionRuntime
                 }
                 catch (ArgumentException error) { return EmptyUpdate(id, code: error.Message); }
             }
-            var definition = ScenarioDefinition(lease, request, dialog, recipient, clock);
+            var definition = ScenarioDefinition(state, lease, request, dialog, recipient, clock);
             var update = EmptyUpdate(id, CommandStatus.Pending);
             state.Commands.Add(id.Command.Value, new(null, request, definition, update) { Scenario = lease });
             state.Ready.Enqueue(new(id.Command, new()));
@@ -252,12 +258,12 @@ public sealed partial class SessionRuntime
         }
     }
 
-    private static CommandDefinition ScenarioDefinition(ScenarioLease lease, CommandRequest request, PlayerDialog? dialog,
+    private static CommandDefinition ScenarioDefinition(RuntimeState state, ScenarioLease lease, CommandRequest request, PlayerDialog? dialog,
         ParticipantId? recipient, IPlatformClock clock) => new(ScenarioDescriptors.Single(d => d.Name == request.Name),
             (_, _, _) => throw new InvalidOperationException("Scenario dispatch has no player admission"),
-            _ => new ScenarioOperation(lease, request, dialog, recipient, clock));
+            _ => new ScenarioOperation(state, lease, request, dialog, recipient, clock));
 
-    private sealed class ScenarioOperation(ScenarioLease lease, CommandRequest request, PlayerDialog? dialog,
+    private sealed class ScenarioOperation(RuntimeState state, ScenarioLease lease, CommandRequest request, PlayerDialog? dialog,
         ParticipantId? recipient, IPlatformClock clock, bool restoreDialog = false) : IContinuation
     {
         private IContinuation? child = restoreDialog ? new AuthoredDialogOperation(dialog!, clock, null, recipient) : null;
@@ -268,6 +274,8 @@ public sealed partial class SessionRuntime
             {
                 if (!lease.Active)
                 { return new(CommandStatus.Cancelled, Code: "scenario_binding_revoked"); }
+                if (request.Name == ScenarioAggression)
+                { return state.LocalGameplay?.ScenarioAggression(context, request) ?? new(CommandStatus.Failed, Code: "scenario_owner_required"); }
                 if (request.Name == ScenarioOrderUnit)
                 { return OrderScenarioUnit(context, request); }
                 if (ScenarioVariableCommand(request.Name))

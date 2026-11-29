@@ -23,7 +23,7 @@ objects with these required fields:
 | `api` | Integer 1 for the implemented scenario Lua profile. |
 | `source` | `{path,sha256}` for the exact source bytes. |
 | `read` | Unique names from `units`, `cities`, `civilizations`, `map`, `variables`; an empty array grants no world reads. |
-| `operations` | Unique names from `scenario.change-money`, `scenario.dialog`, `scenario.order-unit`, `scenario.set-integer`, `scenario.set-boolean`, `scenario.set-text`; an empty array grants no commands. |
+| `operations` | Unique names from `scenario.change-money`, `scenario.make-aggression`, `scenario.dialog`, `scenario.order-unit`, `scenario.set-integer`, `scenario.set-boolean`, `scenario.set-text`; an empty array grants no commands. |
 | `recipients` | Unique civilization-slot integers 1–7 that may receive this task's private dialogs. |
 
 Two optional fields select checkpointable execution. `execution` is `coroutine`

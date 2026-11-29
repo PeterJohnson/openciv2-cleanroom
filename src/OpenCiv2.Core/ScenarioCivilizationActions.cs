@@ -14,8 +14,18 @@ public sealed class ScenarioCivilizationActions(GameState world, DiplomaticWar w
         MapKnowledge.RequireLocal(world);
         int who = ScenarioActions.ResolveCivilization(entry, entry.Values.AggressionWhoCiv);
         int whom = ScenarioActions.ResolveCivilization(entry, entry.Values.AggressionWhomCiv);
-        if (whom is < 1 or > 7 || !world.Globals.CivsAlive.Contains(whom)
-            || who is < 1 or > 7 || !world.Globals.CivsAlive.Contains(who))
+        return MakeAggression(who, whom);
+    }
+
+    public static bool AggressionRecipients(GameState world, int who, int whom)
+        => whom is >= 1 and <= 7 && world.Globals.CivsAlive.Contains(whom)
+            && who is >= 1 and <= 7 && world.Globals.CivsAlive.Contains(who);
+
+    /// <summary>S02 resolved operands; a zero V04 result can still include treaty changes.</summary>
+    public int MakeAggression(int who, int whom)
+    {
+        MapKnowledge.RequireLocal(world);
+        if (!AggressionRecipients(world, who, whom))
         { return 0; }
         return war.Force(who, whom) ? 1 : 0;
     }
