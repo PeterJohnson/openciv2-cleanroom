@@ -6,7 +6,7 @@ import shutil
 import wave
 
 
-def create_package(root, scenario, rules, message, script=None):
+def create_package(root, scenario, rules, message, script=None, script_reads=None):
     root.mkdir()
     def source(name, value):
         data = value if isinstance(value, bytes) else json.dumps(value, ensure_ascii=False).encode()
@@ -40,7 +40,7 @@ def create_package(root, scenario, rules, message, script=None):
     pack['scenarios'] = [{'id': 'scenario.hotseat', 'world': source('world.scn', scenario.read_bytes())}]
     if script is not None:
         pack['scenarios'][0]['scripts'] = source('tasks.json', {'format': 'openciv2-scenario-scripts/1', 'tasks': [{'id': 'task.main', 'source': source('main.lua', script.encode()),
-            'api': 1, 'read': ['civilizations'], 'operations': ['scenario.change-money', 'scenario.dialog'],
+            'api': 1, 'read': script_reads or ['civilizations'], 'operations': ['scenario.change-money', 'scenario.dialog'],
             'recipients': [1, 2], 'execution': 'steps', 'stateVersion': 7}]})
     buffer = io.BytesIO()
     with wave.open(buffer, 'wb') as output:

@@ -2985,3 +2985,11 @@ cancellation, wrong passwords, effect-once continuation and later normal handoff
 The graphical fixture authors its package over the driver's own generated HOT;
 original installation files supply text data, not executable behavior. No hotseat
 replay or wider pending-mechanic save qualification is implied.
+
+Add `--joint-tasks` to that scenario route to qualify optional per-seat player
+steps in the same OC2DHT03 file. The player’s unit order triggers the scenario’s
+foreign private choice; cold restoration removes both script sources and uses
+`--human`. Checks cover exact archived approval, suspended-player restoration,
+independent pause/resume, separate treasury/rate effects, terminal reload and private
+task status through two normal handoffs. The route retains state/screenshots for
+assertion failures as well as UI timeouts.
