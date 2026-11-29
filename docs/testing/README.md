@@ -3022,7 +3022,18 @@ choices, unchanged allocation counters and request/checkpoint operand mismatch. 
 runs coroutine/step forms and queued task restoration, including an error after
 the unit was created. Existing classic creation tests retain live event-field
 mutation during contact. These cases do not qualify the
-new command through the desktop graphical scenario workflow.
+full set of nested contact choices through the desktop graphical scenario workflow.
+
+`run_native_scenario_desktop.py --creation-task --scenario-scripts --record-replay`
+uses an authored first-contact encounter on a generated map. The Lua step creates
+one unit, retains its lifetime identity and count, and suspends at the real private
+emissary choice. The driver checks corrupted/cancelled load preservation, legacy
+envelope upgrade, cold restoration without source files, completed-command loading
+while the task is paused, the later treasury effect and terminal reload. Engine,
+task, view and captured-resource bytes must match across native restoration; replay
+uses recorded commands without producer Lua. The route refuses the emissary;
+audience/intelligence choices and turn-event creation need separate graphical
+qualification. Failed tasks retain a native checkpoint for diagnosis.
 
 `U01.creation-sequential-contact` exercises two actual audiences during one
 creation, with both city-first and unit-first contact. Repeated polling and

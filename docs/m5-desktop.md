@@ -3498,3 +3498,39 @@ the complete production outcome. Graph and coverage checks account for 44 projec
 311 families and 2,467 shared groups; all eight identity and three coverage-validator
 tests pass. The contact schema check, desktop hotseat file checks and Python driver
 compilation pass. Validation logs use `build/test-results/m5-creation-event-owner-`.
+
+
+## Desktop creation-task continuation
+
+The native scenario driver now qualifies `scenario.create-unit` through the real
+desktop host. An authored two-civilization encounter pauses the Lua step at a
+private first-contact choice. Corrupt and cancelled loads preserve that choice;
+legacy envelope upgrade and cold restoration preserve the engine, task and view.
+After package, classic content and fixture directories are removed, the host
+restores the exact prompt and captured resources. Refusing the emissary completes
+the existing creation; loading that completed command while Lua remains paused
+does not allocate again. The resumed task verifies the unit's lifetime identity
+and count, applies its later treasury effect once, and survives terminal reload.
+Recorded owners replay without producer Lua or source directories.
+
+The shared graphical route retains the technology-task regression and saves a
+native checkpoint when a task fails. Qualification exposed a timing-sensitive
+legacy command-codec assertion: its two captures could differ only in the sampled
+clock. The test now compares both legacy decodes with the same captured image,
+retaining an exact byte comparison.
+
+This closes the first-contact refusal path for desktop creation tasks. Graphical
+audience/intelligence branches, turn-event creation and hotseat turn-event owner
+persistence remain separate work. M5 stays active; browser product delivery is
+deferred.
+
+Creation and technology desktop routes each pass all ten checks, including both
+source-hidden replay runs; restored-choice screenshots were inspected. Final
+receipts use `build/test-results/m5-creation-desktop-final-creation.json` and
+`m5-creation-desktop-final-technology.json`. Root, Desktop.Automation and Automation
+formatting/verification and Release builds pass with zero warnings/errors. The
+core suite passes 2,515 tests with two existing skips; all 78 native Lua tests pass,
+and native/WASM receipts match all 78 groups and the full production outcome.
+Graph/coverage checks retain 44 projects, 311 families and 2,467 shared groups;
+identity/coverage validator tests, contact-codec schema, desktop hotseat file checks
+and Python compilation pass. Validation logs use `m5-creation-desktop-final-`.

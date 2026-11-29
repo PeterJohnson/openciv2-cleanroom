@@ -1003,6 +1003,14 @@ content path or new seed. Older OC2DSK01/OC2DSK02 saves still require their clas
 installation. Original-file-free startup and redistributable catalogs remain
 separate work.
 
+Use `--creation-task --scenario-scripts --record-replay` instead for the focused
+`scenario.create-unit` route. The probe's `--desktop-creation-scenario INPUT
+OUTPUT RULES.TXT` builds an authored two-civilization encounter from an ordinary
+generated save. The task pauses at first contact, restores the private emissary
+choice without source files, refuses the audience and then verifies the created
+unit's identity/count and the subsequent treasury effect. This mode also retains
+pending, upgraded, completed-command and terminal native save artifacts.
+
 Add `--scenario-values` to the native scenario driver's `--scenario-scripts
 --record-replay` invocation to test declared state in a custom behavior package.
 It retains pending/accepted/completed `.oc2save` artifacts beside the report and
