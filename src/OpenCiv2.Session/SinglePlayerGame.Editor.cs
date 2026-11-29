@@ -56,6 +56,29 @@ public sealed partial class SinglePlayerGame
                 throw;
             }
         }
+        public WorldEditorTerrain? InspectTerrain(MapPoint position)
+        { game.CheckAlive(); return game.runtime.InspectEditorTerrain(position); }
+        public InputReceipt ApplyTerrain(TerrainWorldEdit edit)
+        {
+            game.CheckAlive();
+            ArgumentNullException.ThrowIfNull(edit);
+            game.ownerWorkStarted = true;
+            var recorder = game.runtime.SinglePlayerRecorder;
+            var view = recorder?.CaptureView();
+            try
+            {
+                var receipt = game.runtime.ApplyEditor(edit, (game.files.RecordBytes?.For(game.runtime.World.Lifetime) ?? RecordCompatibility.Find(game.runtime.World.Lifetime))?.Map);
+                if (recorder is not null)
+                {
+                    recorder.Record(new SinglePlayerReplayInput.TerrainEditor(edit, receipt,
+                        Convert.ToHexStringLower(SHA256.HashData(NativeWorldRecordCodec.Encode(game.runtime.World))),
+                        NativeScenarioOwnerStateCodec.EditorFilesSha256(game.files, game.runtime.World)), view);
+                }
+
+                return receipt;
+            }
+            catch { recorder?.Invalidate(); throw; }
+        }
         public WorldEditorScenario? InspectScenario()
         {
             game.CheckAlive();

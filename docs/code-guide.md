@@ -674,6 +674,18 @@ FutureTechs for the bulk label. Closing clears the draft without cancelling an
 admitted operation. Native attach follows the saved pending command through the
 same dialog path.
 
+`Core/TerrainEditor` owns S03 §4 accepted irrigation-chain preparation, feature
+editing and full terrain replacement. It validates the complete request before
+publication, safely rejects cyclic/out-of-range custom chains and accepts units
+on the tile while rejecting city owners. Feature edits alone update pollution
+and visible civilizations' remembered layers. Full replacement uses neighboring
+medium-specific region minima without recalculating regions or moving occupants.
+`WorldEditorHost.Terrain` gates trusted settled single-player authority and clears
+opaque terrain metadata through the existing format adapter. `TerrainEditorPanel`
+keeps draft/last-feature preferences locally and sends explicit revision-bound
+requests. Replay v17 audits world and classic file state; ordinary/scenario native
+owner records already preserve the accepted map and metadata.
+
 `Core/ScenarioParameterEditor` owns S03 §7's signed numeric parameters, name,
 victory/special-rule flags and direct owner/reveal/cover map publications.
 `Contracts/ScenarioWorldEditor` defines owned inspections and revision-bound

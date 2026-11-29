@@ -1,4 +1,4 @@
-# Full-session replay files, versions 1–16
+# Full-session replay files, versions 1–17
 
 `SinglePlayerReplayCodec` stores one generated/loaded owner's input journal and
 an initialization manifest. This is a native project format, separate from the
@@ -32,7 +32,7 @@ i32 count followed by its ordered elements. Negative lengths/counts are invalid.
 The envelope consists of:
 
 1. Eight ASCII bytes `OC2REPLY`.
-2. u32 version, 1 through 16. Versions 7–16 then store a bool
+2. u32 version, 1 through 17. Versions 7–17 then store a bool
    indicating whether boundaries include the scenario authority audit.
 3. i32 manifest byte length, followed by the manifest bytes.
 4. Tape bytes.
@@ -817,3 +817,25 @@ outcomes with bounded in-memory output and never accesses recorded paths. It
 compares the complete newly recorded request/result/outcomes and world/file
 hashes, including absent outcomes on rejected or non-I/O operations. Existing
 native checkpoints retain the accepted state; unsubmitted UI drafts are discarded.
+
+
+## Version 17: terrain editor actions
+
+Version 17 retains version 16's layouts and adds owner-input tag 18. Its payload
+is kind i32 (Prepare=0, Features=1, Terrain=2), revision u64, position x/y i32,
+optional irrigation-chain terrain i32, value i32, input receipt, world-record hash
+and classic file-state hash. Null chain terrain chooses the chain's final member
+for repeat; explicit choices must belong to the current chain. Feature values use
+bits 0–6 for Irrigation, Mine, Road, Railroad, Fortress, Airbase and Pollution.
+Terrain values are classic kinds 0–10. Prepare requires value zero. Raw invalid
+kinds/values remain representable for rejected requests. Older versions reject
+tag 18; mixed Save and civilization-name layouts retain their v16 encodings.
+
+Each accepted action captures its original terrain, applies the selected land
+irrigation choice, then stops (Prepare), applies features or accepts a full terrain
+choice. Full choice equal to that original leaves the irrigation result intact.
+The trusted owner revalidates revision and eligibility before any effects. Replay
+compares receipt and world/file metadata, including cleared opaque terrain flags.
+Native owners already retain the resulting map, pollution and compatibility data.
+Frontend repeat choices are UI preferences, carried explicitly in each command;
+unsubmitted drafts are not persisted as engine operations.

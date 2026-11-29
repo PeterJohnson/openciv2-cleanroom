@@ -92,6 +92,9 @@ public sealed class MapCompatibility
         public void CopyFirstTileToFallback() => owner.Imported(map, null) = owner.Export(map, 0);
     }
 
+    /// <summary>Clear imported opaque terrain flags when an operation replaces the whole terrain encoding.</summary>
+    public void ClearTerrainMarkers(MapStorage map, MapPoint position) => Imported(map, map.Geometry.TileIndex(position)).TerrainFlags = 0;
+
     public StoredTile Export(MapStorage map, int index) => StateConversion.PreserveOpaque(
         StateConversion.ToStored(map.Tiles[index]), Imported(map, index));
 

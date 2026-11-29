@@ -25,10 +25,11 @@ internal sealed class WorldEditorView : Border
     private readonly ComboBox source = new() { MinWidth = 320 };
     private readonly ComboBox cargo = new() { MinWidth = 320 };
     private readonly StackPanel fields = new() { Spacing = 12 };
-    private readonly ComboBox scope = new() { ItemsSource = new[] { "Tile objects", "Civilizations and turn", "Technologies and research", "Scenario parameters" }, SelectedIndex = 0 };
+    private readonly ComboBox scope = new() { ItemsSource = new[] { "Tile objects", "Civilizations and turn", "Technologies and research", "Scenario parameters", "Terrain and features" }, SelectedIndex = 0 };
     private readonly CivilizationEditorPanel civilizations;
     private readonly TechnologyEditorPanel technologies;
     private readonly ScenarioEditorPanel scenario;
+    private readonly TerrainEditorPanel terrain;
     private readonly ScenarioModePanel? scenarioMode;
     private readonly StackPanel confirmation = new() { Spacing = 8, IsVisible = false };
     private readonly TextBlock confirmationText = new() { TextWrapping = TextWrapping.Wrap };
@@ -50,6 +51,12 @@ internal sealed class WorldEditorView : Border
         civilizations = new(editor, () => { Load(); changed(); }, follow);
         technologies = new(editor, follow, changed);
         scenario = new(editor, changed);
+        terrain = new(editor, changed);
+        foreach (var control in terrain.Controls)
+        {
+            Controls.Add("terrain." + control.Key, control.Value);
+        }
+
         if (scenarioModeEditor is not null)
         {
             scenarioMode = new(scenarioModeEditor, finished => { if (finished) { Load(); } else { Refresh(); } changed(); });
@@ -114,7 +121,7 @@ internal sealed class WorldEditorView : Border
             {
                 Spacing = 16,
                 Children =
-            { header, state, toggle, confirmation, scope, fields, civilizations, technologies, scenario, feedback }
+            { header, state, toggle, confirmation, scope, fields, civilizations, technologies, scenario, terrain, feedback }
             }
         };
         if (scenarioMode is not null)
@@ -179,6 +186,7 @@ internal sealed class WorldEditorView : Border
         technologies.Clear();
         scenario.Clear();
         scenarioMode?.Clear();
+        terrain.Clear();
         objects.ItemsSource = null;
         source.ItemsSource = null;
         value.Text = "";
@@ -217,6 +225,8 @@ internal sealed class WorldEditorView : Border
         civilizations.IsEnabled = status.Available && !confirmation.IsVisible && !modeDraft;
         technologies.IsVisible = status.Enabled && scope.SelectedIndex == 2;
         technologies.IsEnabled = status.Available && !confirmation.IsVisible && !modeDraft;
+        terrain.IsVisible = status.Enabled && scope.SelectedIndex == 4;
+        terrain.IsEnabled = status.Available && !confirmation.IsVisible && !modeDraft;
         scenario.IsVisible = status.Enabled && scope.SelectedIndex == 3;
         scenario.IsEnabled = status.Available && !confirmation.IsVisible && !modeDraft;
         fields.IsEnabled = status.Available && !confirmation.IsVisible && !modeDraft;
@@ -256,6 +266,15 @@ internal sealed class WorldEditorView : Border
         { scenario.Load(); }
         else
         { scenario.Clear(); }
+        if (scope.SelectedIndex == 4)
+        {
+            terrain.Load(position);
+        }
+        else
+        {
+            terrain.Clear();
+        }
+
         int previous = objects.SelectedIndex;
         tile = editor.Inspect(position);
         updating = true;

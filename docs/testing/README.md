@@ -6,6 +6,17 @@ and the browser host. Native I/O/API boundary tests are in `OpenCiv2.Base.Tests`
 Optional Lua/SQLite and the X02 adapter have separate test hosts. See
 [implementation coverage](coverage.md) for admitted APIs and exclusions.
 
+`TerrainEditorCases` covers S03 §4 with all 128 feature combinations, pollution
+counter wrapping, visible-only memory updates, irrigation chains and retained
+preparation, all 121 original/target terrain pairs, edge-neighbor landmass minima
+and the 63 fallback. It also checks malformed chains, city/airbase admission,
+stale/disabled/busy owner access, unchanged RNG, native ordinary/scenario restore
+and replay v17 tampering. Imported opaque terrain markers clear on replacement
+and remain part of the native/replay file-state audit. `DesktopTerrainEditorChecks`
+exercises ordinary and scenario views, read-only drafts, Cancel, stale rejection,
+repeat across close/reopen and full ocean/land conversion. These authored checks
+are separate from independent original-game interchange evidence.
+
 `ScenarioModeCases` adds four S03 §7 groups for confirmation and retained cheat
 preparation, case-sensitive home comparison, folder admission and output failure,
 native restoration, isolated replay and v16 mixed-input codecs. It checks mkdir,

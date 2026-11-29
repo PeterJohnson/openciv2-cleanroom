@@ -10293,6 +10293,37 @@
         "S03.scenario-mode-preparation",
         "S03.scenario-mode-replay"
       ]
+    },
+    {
+      "id": "terrain-editor",
+      "contract": "S03 \u00a74; W01 feature/landmass semantics; W03 remembered features",
+      "publicSurface": "TerrainEditor; IWorldEditor terrain inspection and Apply; desktop terrain/features scope and repeat; replay v17",
+      "review": "All feature combinations, signed pollution wrap, visible-only memory, irrigation chain choice and repeat, accepted preparation, original-terrain no-op after chain, all terrain transitions, neighbor minima and 63 fallback, malformed/cyclic chain rejection, city admission, stale/busy/disabled authority. Native ordinary/scenario retention, opaque imported terrain flags and replay world/file audits. Desktop draft/cancel/repeat/full conversion. Original-game interchange remains open.",
+      "status": "partial",
+      "sources": [
+        "src/OpenCiv2.App/TerrainEditorPanel.cs",
+        "src/OpenCiv2.App/WorldEditorView.cs",
+        "src/OpenCiv2.Contracts/SinglePlayerReplay.cs",
+        "src/OpenCiv2.Contracts/TerrainWorldEditor.cs",
+        "src/OpenCiv2.Contracts/WorldEditor.cs",
+        "src/OpenCiv2.Core/TerrainEditor.cs",
+        "src/OpenCiv2.Formats/MapCompatibility.cs",
+        "src/OpenCiv2.Formats/SinglePlayerReplayCodec.cs",
+        "src/OpenCiv2.Session/SinglePlayerGame.Editor.cs",
+        "src/OpenCiv2.Session/SinglePlayerReplay.cs",
+        "src/OpenCiv2.Session/SinglePlayerReplayRecorder.cs",
+        "src/OpenCiv2.Session/WorldEditorHost.Terrain.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.FoundationCases/TerrainEditorCases.cs",
+        "tests/OpenCiv2.MapProbe/DesktopTerrainEditorChecks.cs"
+      ],
+      "sharedGroups": [
+        "S03.terrain-editor-features",
+        "S03.terrain-editor-owner",
+        "S03.terrain-editor-replacement",
+        "S03.terrain-editor-replay"
+      ]
     }
   ]
 }

@@ -159,6 +159,9 @@ public static class SinglePlayerReplay
                 case SinglePlayerReplayInput.ScenarioMode mode:
                     game.ScenarioModeEditor(ScenarioModeReplay.Services(mode)).Apply(mode.Edit);
                     break;
+                case SinglePlayerReplayInput.TerrainEditor terrainEdit:
+                    game.Editor.ApplyTerrain(terrainEdit.Edit);
+                    break;
                 case SinglePlayerReplayInput.ScenarioEditor scenarioEdit:
                     game.Editor.ApplyScenario(scenarioEdit.Edit);
                     break;

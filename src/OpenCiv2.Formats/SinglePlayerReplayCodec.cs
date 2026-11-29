@@ -6,7 +6,7 @@ using OpenCiv2.IO;
 
 namespace OpenCiv2.Formats;
 
-/// <summary>Native full-session replay formats 1–16. Hashes detect damage and bind inputs;
+/// <summary>Native full-session replay formats 1–17. Hashes detect damage and bind inputs;
 /// they do not authenticate a recording or grant access to files, controllers or commands.</summary>
 public static partial class SinglePlayerReplayCodec
 {
@@ -31,7 +31,8 @@ public static partial class SinglePlayerReplayCodec
         }
 
         bool scenarios = document.Tape.Initial.ScenarioSha256 is not null;
-        bool scenarioMode = document.Tape.Frames.Any(frame => frame.Input is SinglePlayerReplayInput.ScenarioMode);
+        bool terrainEditor = document.Tape.Frames.Any(frame => frame.Input is SinglePlayerReplayInput.TerrainEditor);
+        bool scenarioMode = terrainEditor || document.Tape.Frames.Any(frame => frame.Input is SinglePlayerReplayInput.ScenarioMode);
         bool scenarioExport = scenarioMode || document.Tape.Frames.Any(frame => frame.Input is SinglePlayerReplayInput.Save { ScenarioExport: true });
         bool scenarioEditor = document.Tape.Frames.Any(frame => frame.Input is SinglePlayerReplayInput.ScenarioEditor);
         bool governmentSelection = document.Tape.Frames.Any(frame => frame.Input is SinglePlayerReplayInput.GovernmentSelectionEditor);
@@ -55,7 +56,7 @@ public static partial class SinglePlayerReplayCodec
         WriteTape(tape, document.Tape, views, continuations || scenarios || editors, scenarios, names, scenarioExport);
         var output = new Writer(MaximumBytes);
         output.Raw(Magic);
-        output.U32(scenarioMode ? 16u : scenarioExport ? 15u : scenarioEditor ? 14u : governmentSelection ? 13u : researchCompletion ? 12u : researchChoice ? 11u : technology ? 10u : names ? 9u : civilizations ? 8u : editors ? 7u : scenarios ? 6u : continuations ? 5u : rules ? 4u : runs ? 3u : views ? 2u : 1u);
+        output.U32(terrainEditor ? 17u : scenarioMode ? 16u : scenarioExport ? 15u : scenarioEditor ? 14u : governmentSelection ? 13u : researchCompletion ? 12u : researchChoice ? 11u : technology ? 10u : names ? 9u : civilizations ? 8u : editors ? 7u : scenarios ? 6u : continuations ? 5u : rules ? 4u : runs ? 3u : views ? 2u : 1u);
         if (editors)
         {
             output.Bool(scenarios);
@@ -90,7 +91,7 @@ public static partial class SinglePlayerReplayCodec
         var reader = new Reader(payload);
         bool magic = reader.Raw(8).SequenceEqual(Magic);
         uint version = reader.U32();
-        if (!magic || version is not (1 or 2 or 3 or 4 or 5 or 6 or 7 or 8 or 9 or 10 or 11 or 12 or 13 or 14 or 15 or 16))
+        if (!magic || version is not (1 or 2 or 3 or 4 or 5 or 6 or 7 or 8 or 9 or 10 or 11 or 12 or 13 or 14 or 15 or 16 or 17))
         {
             throw new ArgumentException("Unsupported full-session replay format.");
         }
@@ -112,7 +113,7 @@ public static partial class SinglePlayerReplayCodec
             throw new ArgumentException("Replay tape exceeds limit.");
         }
 
-        var tape = ReadTape(ref reader, version >= 2, version >= 3, version >= 4, version >= 5, scenarios, version >= 7, version >= 8, version >= 9, version >= 10, version >= 11, version >= 12, version >= 13, version >= 14, version >= 15, version >= 16);
+        var tape = ReadTape(ref reader, version >= 2, version >= 3, version >= 4, version >= 5, scenarios, version >= 7, version >= 8, version >= 9, version >= 10, version >= 11, version >= 12, version >= 13, version >= 14, version >= 15, version >= 16, version >= 17);
         reader.End();
         if (tape.InitializationSha256 != Convert.ToHexStringLower(SHA256.HashData(manifest)))
         {
@@ -269,6 +270,23 @@ public static partial class SinglePlayerReplayCodec
                 case SinglePlayerReplayInput.Stop:
                     writer.U8(4);
                     break;
+                case SinglePlayerReplayInput.TerrainEditor terrain:
+                    writer.U8(18);
+                    writer.I32((int)terrain.Edit.Kind);
+                    writer.U64(terrain.Edit.Revision);
+                    writer.I32(terrain.Edit.Position.X);
+                    writer.I32(terrain.Edit.Position.Y);
+                    writer.Bool(terrain.Edit.ChainTerrain is not null);
+                    if (terrain.Edit.ChainTerrain is { } chain)
+                    {
+                        writer.I32(chain);
+                    }
+
+                    writer.I32(terrain.Edit.Value);
+                    WriteReceipt(writer, terrain.Receipt);
+                    writer.Hash(terrain.WorldSha256);
+                    writer.Hash(terrain.FilesSha256);
+                    break;
                 case SinglePlayerReplayInput.ScenarioMode mode:
                     writer.U8(17);
                     writer.I32((int)mode.Edit.Kind);
@@ -361,7 +379,7 @@ public static partial class SinglePlayerReplayCodec
         }
     }
 
-    private static SinglePlayerReplayTape ReadTape(ref Reader reader, bool views, bool runs, bool rules, bool continuations, bool scenarios, bool editors, bool civilizations, bool names, bool technology, bool researchChoice, bool researchCompletion, bool governmentSelection, bool scenarioEditor, bool scenarioExport, bool scenarioMode)
+    private static SinglePlayerReplayTape ReadTape(ref Reader reader, bool views, bool runs, bool rules, bool continuations, bool scenarios, bool editors, bool civilizations, bool names, bool technology, bool researchChoice, bool researchCompletion, bool governmentSelection, bool scenarioEditor, bool scenarioExport, bool scenarioMode, bool terrainEditor)
     {
         string initialization = reader.Hash(), script = reader.Hash();
         string? ruleIdentity = rules ? reader.Hash() : null;
@@ -414,6 +432,10 @@ public static partial class SinglePlayerReplayCodec
                     break;
                 case 4:
                     input = new SinglePlayerReplayInput.Stop();
+                    break;
+                case 18 when terrainEditor:
+                    var terrainEdit = new TerrainWorldEdit((TerrainWorldEditKind)reader.I32(), reader.U64(), new(reader.I32(), reader.I32()), reader.Bool() ? reader.I32() : null, reader.I32());
+                    input = new SinglePlayerReplayInput.TerrainEditor(terrainEdit, ReadReceipt(ref reader), reader.Hash(), reader.Hash());
                     break;
                 case 17 when scenarioMode:
                     var modeEdit = new ScenarioModeEdit((ScenarioModeEditKind)reader.I32(), reader.U64(), reader.Bool(), reader.Bool() ? reader.Text() : null);
@@ -737,6 +759,9 @@ public static partial class SinglePlayerReplayCodec
                     break;
                 case SinglePlayerReplayInput.TechnologyEditor technology:
                     Text(technology.Code);
+                    break;
+                case SinglePlayerReplayInput.TerrainEditor terrain:
+                    Text(terrain.Receipt.Code);
                     break;
                 case SinglePlayerReplayInput.ScenarioMode mode:
                     Text(mode.Result.Receipt.Code);

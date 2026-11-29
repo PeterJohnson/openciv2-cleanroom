@@ -45,6 +45,15 @@ when using an SDK outside the normal installation location. You can always invok
 
 ## Avalonia desktop
 
+**Edit world… → Terrain and features** edits non-city tiles at the editor cursor.
+Choose an irrigation-chain terrain and apply features, commit that terrain choice
+alone, or select a full terrain replacement. Cancel discards the draft and keeps
+previously applied changes. **Repeat last features** applies the last accepted
+checkbox set with the next tile's final irrigation-chain terrain; this preference
+survives closing the editor within the same game view. Ocean tiles offer full
+terrain replacement. Replaced terrain preserves features and does not recalculate
+regions beyond S03's neighboring landmass choice.
+
 **Edit world… → Enable scenario mode…** prepares S03 scenario editing. The first
 confirmation marks the game as cheated; cancelling the subsequent folder draft
 retains that accepted change. Folder names use the displayed eight-character
