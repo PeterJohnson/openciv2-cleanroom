@@ -1733,6 +1733,7 @@ public static partial class FoundationSuite
         ("S02.event-compact-identity", EventCompactIdentity),
         ("S02.event-installation", EventInstallation),
         ("U01.creation-retained-contact", UnitCreationRetainedContact),
+        ("U01.creation-sequential-contact", UnitCreationSequentialContact),
         ("U01.creation-retained-boundaries", UnitCreationRetainedBoundaries),
         ("S02.turn-trigger-scans", ScenarioTurnTriggerScans),
         ("S02.random-trigger-scans", ScenarioRandomTriggerScans),

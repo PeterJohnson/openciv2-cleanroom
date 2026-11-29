@@ -2961,3 +2961,11 @@ before revelation callbacks. The native command codec retains queued/terminal
 creation records; active creation/contact children remain outside its capture
 boundary. `CanCaptureSinglePlayerOwner` checks that boundary before advertising
 native save availability, matching the existing hotseat check.
+
+`UnitCreation.Operation` now retains initialization, the allocated slot/identity
+and its revelation child directly. `UnitRevelation.Operation` owns explicit
+terrain/adjacent/contact/outer scan stages, entry-cached values and the current
+neighbor cursor. It finishes that neighbor after its contact child and then
+reads the next neighbor live. Neither outer operation retains an enumerator.
+The nested `DiplomaticContact` and audience continuations still require durable
+state before the complete creation graph can be captured.

@@ -3022,3 +3022,11 @@ runs coroutine/step forms and queued task restoration, including an error after
 the unit was created. Existing classic creation tests retain live event-field
 mutation during contact. These cases do not qualify saving mid-contact or the
 new command through the desktop graphical scenario workflow.
+
+`U01.creation-sequential-contact` exercises two actual audiences during one
+creation, with both city-first and unit-first contact. Repeated polling and
+replies preserve one allocation and one origin publication, do not repeat the
+first neighbor's sentry/city effects, and defer outer observers and creation
+notices until both contacts finish. Disposing during the second choice retains
+the accepted prefix; two cosmetic close failures are reported after completion.
+This qualifies explicit creation/revelation cursors, not contact serialization.

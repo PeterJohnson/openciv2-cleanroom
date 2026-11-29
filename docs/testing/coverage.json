@@ -5715,7 +5715,7 @@
       "id": "scenario-unit-actions",
       "contract": "U01 section5 retained creation; S02 section9 CreateUnit and MoveUnit",
       "publicSurface": "UnitCreation.Begin/Operation; ScenarioUnitActions.BeginCreate/Move; ScenarioUnitCreationOperation",
-      "review": "Scenario creation uses actual U01 initialization and retained W03/V04 contact before live veteran/home assignments. Preserves ordered location tests, sea occupancy exception, single selector resolution, first home-name match including foreign cities and byte-domain absence. MoveUnit keeps the classic slot-selector quirk, descending captured bounds, signed attack/orders and destination narrowing, rectangle comparisons and zero/negative/All quantities. Actual contact tests cover private replies, disposal, required failure and cancel/timeout diagnostics. Full retained S02 dispatch, other action domains, production desktop callers and complete-game acceptance remain open; browser/cross-platform/network execution deferred. The scenario-retained-dispatch family covers actual action composition and retained negotiation/schism callers; remaining trigger families and desktop adapter composition are separate gates.",
+      "review": "Scenario creation uses actual U01 initialization and retained W03/V04 contact before live veteran/home assignments. Explicit creation and revelation cursors retain the entry/current-neighbor values across successive city/unit audiences without repeating allocation or prior-neighbor effects; disposal and multiple close failures retain their prefixes. Preserves ordered location tests, sea occupancy exception, single selector resolution, first home-name match including foreign cities and byte-domain absence. MoveUnit keeps the classic slot-selector quirk, descending captured bounds, signed attack/orders and destination narrowing, rectangle comparisons and zero/negative/All quantities. Actual contact tests cover private replies, disposal, required failure and cancel/timeout diagnostics. Full retained S02 dispatch, other action domains, production desktop callers and complete-game acceptance remain open; browser/cross-platform/network execution deferred. The scenario-retained-dispatch family covers actual action composition and retained negotiation/schism callers; remaining trigger families and desktop adapter composition are separate gates.",
       "status": "partial",
       "sources": [
         "src/OpenCiv2.Core/ScenarioUnitActions.cs",
@@ -5733,7 +5733,8 @@
         "S02.unit-creation-locations",
         "S02.unit-creation-private-session",
         "U01.creation-retained-boundaries",
-        "U01.creation-retained-contact"
+        "U01.creation-retained-contact",
+        "U01.creation-sequential-contact"
       ]
     },
     {

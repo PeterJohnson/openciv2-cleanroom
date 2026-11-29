@@ -21,6 +21,8 @@ public interface IUnitCreationEffects
 public sealed class UnitCreation(GameState world, ProcessContext process, StackOperations stacks, IUnitCreationEffects effects)
 {
     private readonly UnitRevelation? revelation;
+    private GameState World => world;
+    private IUnitCreationEffects Effects => effects;
     public UnitCreation(GameState world, ProcessContext process, StackOperations stacks,
         UnitRevelation revelation, IUnitCreationEffects effects) : this(world, process, stacks, effects)
     { this.revelation = revelation; }
@@ -28,24 +30,31 @@ public sealed class UnitCreation(GameState world, ProcessContext process, StackO
     public Operation Begin(UnitType type, CivilizationSlot owner, MapPoint position, string call) => new(this, type, owner, position, call);
     public sealed class Operation : IDisposable
     {
-        private readonly IEnumerator<DiplomaticContactDecision?> steps;
+        private readonly UnitCreation parent;
+        private readonly UnitType type;
+        private readonly CivilizationSlot owner;
+        private readonly MapPoint position;
+        private readonly string call;
         private readonly List<Exception> failures = [];
-        private ResearchReply? reply;
-        private bool disposed, faulted;
+        private UnitRevelation.Operation? child;
+        private UnitSlot? allocated;
+        private bool initialized, disposed, faulted;
         public bool Completed { get; private set; }
-        public UnitSlot? Result { get; internal set; }
+        public UnitSlot? Result { get; private set; }
         /// <summary>Identity allocated before revelation/contact callbacks. It can already be stale
         /// when creation returns; later slot reuse must not change the reported identity.</summary>
-        public UnitTarget? Created { get; internal set; }
+        public UnitTarget? Created { get; private set; }
         public DiplomaticContactDecision? Pending { get; private set; }
         public IReadOnlyList<Exception> PresentationFailures => failures.AsReadOnly();
         internal Operation(UnitCreation parent, UnitType type, CivilizationSlot owner, MapPoint position, string call)
         {
             ArgumentException.ThrowIfNullOrEmpty(call);
-            steps = parent.Execute(this, type, owner, position, call).GetEnumerator();
+            this.parent = parent;
+            this.type = type;
+            this.owner = owner;
+            this.position = position;
+            this.call = call;
         }
-        internal ResearchReply? TakeReply() { var answer = reply; reply = null; return answer; }
-        internal void Report(IEnumerable<Exception> errors) => failures.AddRange(errors);
         public DiplomaticContactDecision? Resume(ResearchReply? answer = null)
         {
             ObjectDisposedException.ThrowIf(disposed, this);
@@ -57,17 +66,40 @@ public sealed class UnitCreation(GameState world, ProcessContext process, StackO
             {
                 if (Pending is not null && answer is null)
                 { return Pending; }
-                reply = Pending is null ? null : answer;
+                if (Pending is null)
+                { answer = null; }
                 Pending = null;
-                if (steps.MoveNext())
-                { return Pending = steps.Current; }
+                if (!initialized)
+                {
+                    initialized = true;
+                    if (parent.revelation is not null)
+                    { MapKnowledge.RequireLocal(parent.World); }
+                    allocated = parent.Initialize(type, owner, position);
+                    if (allocated is not { } slot)
+                    { Completed = true; return null; }
+                    Created = new(slot, parent.World.Entities.Units.At(slot).Token);
+                    if (parent.revelation is null)
+                    { parent.Effects.RevealSurroundings(slot.Value, true); }
+                    else
+                    { child = parent.revelation.Begin(slot.Value, true, call + "/revelation"); }
+                }
+                if (child is not null)
+                {
+                    Pending = child.Resume(answer);
+                    if (!child.Completed)
+                    { return Pending; }
+                    failures.AddRange(child.PresentationFailures);
+                    child.Dispose();
+                    child = null;
+                }
+                parent.Finish(type, owner);
+                Result = allocated;
                 Completed = true;
-                steps.Dispose();
                 return null;
             }
-            catch { faulted = true; steps.Dispose(); throw; }
+            catch { faulted = true; child?.Dispose(); throw; }
         }
-        public void Dispose() { disposed = true; steps.Dispose(); }
+        public void Dispose() { disposed = true; child?.Dispose(); }
     }
     public UnitSlot? Create(UnitType type, CivilizationSlot owner, MapPoint position)
     {
@@ -77,29 +109,6 @@ public sealed class UnitCreation(GameState world, ProcessContext process, StackO
         while (!operation.Completed)
         { operation.Resume(); }
         return operation.Result;
-    }
-    private IEnumerable<DiplomaticContactDecision?> Execute(Operation operation, UnitType type, CivilizationSlot owner, MapPoint position, string call)
-    {
-        if (revelation is not null)
-        { MapKnowledge.RequireLocal(world); }
-        if (Initialize(type, owner, position) is not { } slot)
-        { yield break; }
-        operation.Created = new(slot, world.Entities.Units.At(slot).Token);
-        if (revelation is null)
-        { effects.RevealSurroundings(slot.Value, true); }
-        else
-        {
-            using var child = revelation.Begin(slot.Value, true, call + "/revelation");
-            while (!child.Completed)
-            {
-                var decision = child.Resume(operation.TakeReply());
-                if (!child.Completed)
-                { yield return decision; }
-            }
-            operation.Report(child.PresentationFailures);
-        }
-        Finish(type, owner);
-        operation.Result = slot;
     }
     private UnitSlot? Initialize(UnitType type, CivilizationSlot owner, MapPoint position)
     {

@@ -3097,3 +3097,30 @@ groups; all eight identity and three coverage-validator tests pass. Desktop
 hotseat file checks pass. Validation logs use
 `build/test-results/m5-scenario-creation-`. Browser product delivery remains
 deferred; the wider M5 acceptance inventory remains open.
+
+## Creation and revelation continuation cursors
+
+U01 creation and W03 surroundings now use explicit operation state instead of
+compiler iterator stacks. Creation retains its initialized slot and original
+lifetime target while the revelation child is suspended, then runs the live
+creation-notice tail once. Revelation retains its cached entry inputs, adjacent
+index, current neighbor operands, origin-publication flag and contact child.
+After a contact finishes it performs that neighbor's live goal reads before
+advancing to the next neighbor; outer observers remain last.
+
+The successive-contact regression drives two real audiences through city-first
+and unit-first paths, repeated polling, second-choice disposal and multiple
+cosmetic failures. Existing live-read, Library-grant, stale identity, scenario,
+movement and creation callers continue to exercise the same services. This is a
+prerequisite for durable mid-contact creation: the nested V04/V05 operations
+still retain iterator state, so the save boundary remains unavailable. No
+accepted prefix is replayed to reconstruct a continuation.
+
+Root, Desktop.Automation and Automation formatting/verification and Release builds
+pass with zero warnings/errors. The core suite passes 2,436 tests with two existing
+skips; all 78 native Lua tests pass. Native/WASM receipts match all 78 groups and
+the complete production outcome, binding 1,293/1,295 compiled inputs. Graph and
+coverage checks account for 44 projects, 310 families and 2,388 shared groups;
+all eight identity and three coverage-validator tests pass. Desktop hotseat file
+checks pass. Validation logs use `build/test-results/m5-creation-cursors-`.
+Browser product delivery remains deferred and M5 remains in progress.

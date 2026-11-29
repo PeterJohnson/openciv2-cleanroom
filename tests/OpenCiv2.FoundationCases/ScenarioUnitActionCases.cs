@@ -21,6 +21,71 @@ public static partial class FoundationSuite
         f.World.Civilizations[1].Treaties[2].Contact = false;
         return f;
     }
+    // U01 §5 / W03 §§3–5: two independent audiences must advance the same creation
+    // and scan, preserving prior effects and delaying outer sight and tutorials.
+    private static void UnitCreationSequentialContact()
+    {
+        foreach (bool city in new[] { false, true })
+            foreach (string mode in new[] { "finish", "dispose", "close-failure" })
+            {
+                var f = CreationContact(); var d = f.Data;
+                d.Rules.Units[10] = d.Rules.Units[10] with { Abilities = new() { SeeTwo = true } };
+                if (city)
+                {
+                    d.Stacks.Relocate(10, new(30, 12), false);
+                    d.AddCity(5, 2, new(22, 12));
+                }
+                d.AddUnit(11, 3, 10, new(20, 14));
+                d.AddUnit(12, 3, 10, new(24, 12));
+                f.World.Civilizations[1].Treaties[3].Contact = false;
+                f.World.Globals.GameOptions.Tutorial = true;
+                uint next = d.Process.Tokens.NextUnit;
+                using var op = RetainedCreation(f).Begin(new(10), new(1), new(20, 12), "successive");
+                var first = op.Resume(); Equal(2, Counterpart(first));
+                var created = op.Created!.Value;
+                Equal(next, created.Token.Value); Equal(next + 1, d.Process.Tokens.NextUnit);
+                Equal(first, op.Resume()); Equal(1, d.PublishedOrigins.Count);
+                Equal(false, d.Unit(11).Visibility.Contains(1)); Equal(false, d.Unit(12).Visibility.Contains(1));
+                // A restart of the prior neighbor would wake this sentry or refresh the city.
+                d.Unit(10).Orders = UnitOrder.Sleeping;
+                int rememberedSize = f.World.Entities.Cities.Storage[5].RememberedSize[1];
+                if (city) f.World.Entities.Cities.Storage[5].Size++;
+                f.F.C.FailClose = mode == "close-failure";
+                var second = op.Resume(new(1)); Equal(3, Counterpart(second));
+                Equal(second, op.Resume()); Equal(1, f.F.C.Closed);
+                Equal(next + 1, d.Process.Tokens.NextUnit); Equal(created, op.Created);
+                Equal(true, f.World.Civilizations[1].Treaties[2].Contact);
+                Equal(false, f.World.Civilizations[1].Treaties[3].Contact);
+                Equal(UnitOrder.Sleeping, d.Unit(10).Orders);
+                if (city) Equal(rememberedSize, (int)f.World.Entities.Cities.Storage[5].RememberedSize[1]);
+                Equal(true, d.Unit(11).Visibility.Contains(1)); Equal(false, d.Unit(12).Visibility.Contains(1));
+                Equal(0, d.Notices.Count); Equal(1, d.PublishedOrigins.Count); Equal(null, op.Result);
+                if (mode == "dispose")
+                {
+                    op.Dispose(); Throws<ObjectDisposedException>(() => op.Resume(new(1)));
+                    Equal(false, d.Unit(12).Visibility.Contains(1)); Equal(0, d.Notices.Count);
+                    Equal(1, f.F.C.Closed);
+                }
+                else
+                {
+                    d.Rules.Units[10] = d.Rules.Units[10] with { Domain = RuleDomain.Sea };
+                    Equal(null, op.Resume(new(1))); Equal(true, op.Completed);
+                    Equal(created.Slot, op.Result); Equal(2, f.F.C.Closed);
+                    Equal(true, d.Unit(12).Visibility.Contains(1));
+                    Equal(true, f.World.Civilizations[1].Treaties[3].Contact);
+                    Sequence(new[] { UnitCreationNotice.Ships }, d.Notices);
+                    Equal(mode == "close-failure" ? 2 : 0, op.PresentationFailures.Count);
+                    Equal(null, op.Resume(new(1))); Equal(1, d.Notices.Count);
+                }
+                Equal(next + 1, d.Process.Tokens.NextUnit);
+                f.F.T.T.Random.RequireChoicesConsumed();
+            }
+
+        static int Counterpart(DiplomaticContactDecision? decision) =>
+            ((EmissaryDecision.Receive)((DiplomaticAudienceDecision.Emissary)
+                ((DiplomaticContactDecision.Audience)decision!).Value).Value).Offer.Counterpart.Civilization;
+    }
+
     private static void UnitCreationRetainedContact()
     {
         var f = CreationContact(); var d = f.Data; f.World.Globals.GameOptions.Tutorial = true;

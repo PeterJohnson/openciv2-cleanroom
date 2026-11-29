@@ -40,24 +40,34 @@ public sealed class UnitRevelation
 
     public Operation Begin(int slot, bool allowContact, string call) => new(this, slot, allowContact, call);
 
+    /// <summary>Explicit W03 scan cursor. Entry values and the current neighbor survive contact;
+    /// later neighbors and post-contact rule/treaty reads remain live.</summary>
     public sealed class Operation : IDisposable
     {
+        private enum Stage { Start, Adjacent, CityContact, UnitContact, Extended, Complete }
         private readonly UnitRevelation parent;
-        private readonly IEnumerator<DiplomaticContactDecision?> steps;
+        private readonly int slot;
+        private readonly bool allowContact;
+        private readonly string call;
         private readonly List<Exception> failures = [];
-        private ResearchReply? reply;
+        private DiplomaticContact.Operation? child;
+        private Stage stage;
+        private MapPoint origin, point;
+        private int owner, next, other, otherOwner, otherType;
+        private RuleDomain domain;
+        private bool extended, hidden, originOcean, fullMap, originPublished;
         private bool faulted, disposed;
-        public bool Completed { get; private set; }
+        public bool Completed => stage == Stage.Complete;
         public DiplomaticContactDecision? Pending { get; private set; }
         public IReadOnlyList<Exception> PresentationFailures => failures.AsReadOnly();
         internal Operation(UnitRevelation parent, int slot, bool allowContact, string call)
         {
             ArgumentException.ThrowIfNullOrEmpty(call);
             this.parent = parent;
-            steps = parent.Execute(this, slot, allowContact, call).GetEnumerator();
+            this.slot = slot;
+            this.allowContact = allowContact;
+            this.call = call;
         }
-        internal ResearchReply? TakeReply() { var result = reply; reply = null; return result; }
-        internal void Report(IEnumerable<Exception> errors) => failures.AddRange(errors);
         public DiplomaticContactDecision? Resume(ResearchReply? answer = null)
         {
             ObjectDisposedException.ThrowIf(disposed, this);
@@ -70,17 +80,241 @@ public sealed class UnitRevelation
                 MapKnowledge.RequireLocal(parent.world);
                 if (Pending is not null && answer is null)
                 { return Pending; }
-                reply = Pending is null ? null : answer;
+                if (Pending is null)
+                { answer = null; }
                 Pending = null;
-                if (steps.MoveNext())
-                { return Pending = steps.Current; }
-                Completed = true;
-                steps.Dispose();
+                while (!Completed)
+                {
+                    switch (stage)
+                    {
+                        case Stage.Start:
+                            RevealTerrain();
+                            stage = Stage.Adjacent;
+                            break;
+                        case Stage.Adjacent:
+                            if (next == MapLimits.Directions)
+                            { stage = Stage.Extended; break; }
+                            VisitAdjacent();
+                            if (stage == Stage.Adjacent)
+                            { ++next; }
+                            break;
+                        case Stage.CityContact:
+                        case Stage.UnitContact:
+                            if (child is not null)
+                            {
+                                Pending = child.Resume(answer);
+                                answer = null;
+                                if (!child.Completed)
+                                { return Pending; }
+                                failures.AddRange(child.PresentationFailures);
+                                child.Dispose();
+                                child = null;
+                            }
+                            if (stage == Stage.UnitContact)
+                            { FinishAdjacent(); }
+                            ++next;
+                            stage = Stage.Adjacent;
+                            break;
+                        case Stage.Extended:
+                            RevealExtended();
+                            stage = Stage.Complete;
+                            break;
+                    }
+                }
                 return null;
             }
-            catch { faulted = true; steps.Dispose(); throw; }
+            catch { faulted = true; child?.Dispose(); throw; }
         }
-        public void Dispose() { disposed = true; steps.Dispose(); }
+        public void Dispose() { disposed = true; child?.Dispose(); }
+
+        private void RevealTerrain()
+        {
+            origin = parent.Unit(slot).Position;
+            owner = unchecked((sbyte)parent.Unit(slot).Owner.Value);
+            var entryRule = parent.Rule(slot);
+            extended = entryRule.Abilities.SeeTwo;
+            hidden = entryRule.Abilities.Submarine;
+            domain = entryRule.Domain;
+            originOcean = parent.world.Map.TileAt(origin).Ocean;
+            fullMap = parent.world.Globals.RevealMap != 0;
+            if (owner == 0)
+            {
+                parent.Unit(slot).Visibility = parent.Unit(slot).Visibility.Union(parent.world.Map.TileAt(origin).RevealedTo);
+            }
+
+            for (int i = 0; i < 25; ++i)
+            {
+                var point = parent.Offset(origin, i);
+                if (!parent.world.Map.Geometry.InBounds(point)
+                    || !(i < MapLimits.Directions || i == 20 || extended && SeesMedium(domain, parent.world.Map.TileAt(point).Ocean)))
+                {
+                    continue;
+                }
+                MapKnowledge.Remember(parent.world, owner, point);
+                MapKnowledge.Explore(parent.world, owner, point);
+            }
+        }
+
+        private void VisitAdjacent()
+        {
+            point = parent.Offset(origin, next);
+            if (!parent.world.Map.Geometry.InBounds(point))
+            { return; }
+            var city = CityQueries.At(parent.world, point);
+            if (city is { } citySlot)
+            {
+                int cityOwner = unchecked((sbyte)parent.world.Entities.Cities.At(citySlot).Owner.Value);
+                if (cityOwner != owner)
+                {
+                    MapKnowledge.RevealCity(parent.world, owner, citySlot);
+                    if (!hidden)
+                    { parent.stacks.MarkSeen(slot, cityOwner); }
+                    if (domain == RuleDomain.Land && !parent.Relation(cityOwner, owner).Peace)
+                    {
+                        parent.Goal(cityOwner, point, RuleRole.Attack, 4);
+                        parent.Goal(cityOwner, point, RuleRole.Defend, 2);
+                    }
+                }
+            }
+            bool neighborOcean = parent.world.Map.TileAt(point).Ocean;
+            if (hidden && !neighborOcean)
+            { return; }
+            other = parent.stacks.FirstAt(point);
+            if (other < 0)
+            {
+                if (!parent.world.Map.TileAt(origin).Ocean && parent.world.Map.CityOwner(point) is { } cityOwner
+                    && cityOwner != owner && !parent.Relation(owner, cityOwner).Contact)
+                {
+                    PublishOrigin();
+                    if (allowContact)
+                    { stage = Stage.CityContact; BeginContact(cityOwner); }
+                }
+                return;
+            }
+            otherOwner = unchecked((sbyte)parent.Unit(other).Owner.Value);
+            otherType = parent.Unit(other).Type.Value;
+            if (otherOwner == owner)
+            { return; }
+            if (!hidden || parent.rules.Units[otherType].Abilities.DetectSubmarines)
+            {
+                if (parent.world.Map.CityOwner(origin) is null)
+                { parent.stacks.MarkSeen(slot, otherOwner); }
+                if (!parent.Relation(owner, otherOwner).Alliance)
+                { UnitOrders.WakeSentries(parent.world, parent.rules, parent.stacks, other); }
+                if (parent.world.Globals.HumanPlayers.Contains(otherOwner)
+                    ? neighborOcean == originOcean : neighborOcean || !originOcean)
+                { UnitOrders.InterruptGoto(ref parent.Unit(other), parent.rules); }
+            }
+            if (!parent.rules.Units[otherType].Abilities.Submarine || parent.stacks.Count(other) > 1 || parent.Rule(slot).Abilities.DetectSubmarines)
+            {
+                if (city is null)
+                { parent.stacks.MarkSeen(other, owner); }
+                if (domain == RuleDomain.Air || (parent.world.Globals.HumanPlayers.Contains(owner)
+                    ? neighborOcean == originOcean : originOcean || !neighborOcean))
+                { UnitOrders.InterruptGoto(ref parent.Unit(slot), parent.rules); }
+                if (neighborOcean && otherOwner != 0 && !parent.Relation(owner, otherOwner).Peace)
+                { parent.Goal(owner, point, RuleRole.NavalSuperiority, parent.rules.Units[otherType].Abilities.Submarine ? 3 : 2); }
+            }
+            if (parent.Rule(slot).Domain == RuleDomain.Land && !originOcean && !neighborOcean
+                && (parent.rules.Units[otherType].Domain != RuleDomain.Air || city is not null))
+            {
+                if (!fullMap)
+                { PublishOrigin(); }
+                if (allowContact && parent.Unit(slot).Type.Value != UnitTypeIds.Partisans)
+                { stage = Stage.UnitContact; BeginContact(otherOwner); return; }
+                FinishAdjacent();
+            }
+        }
+
+        private void FinishAdjacent()
+        {
+            if (unchecked((sbyte)parent.Rule(slot).Role) < 6)
+            { parent.Goal(otherOwner, point, RuleRole.Defend, owner == 0 ? 1 : 2); }
+            if (!parent.Relation(owner, otherOwner).Peace)
+            {
+                int priority = otherOwner != 0 && parent.rules.Units[otherType].Role != RuleRole.Diplomacy
+                    && !(parent.Unit(other).Orders == UnitOrder.Fortified && parent.rules.Units[otherType].Role == RuleRole.Defend) ? 3 : 1;
+                parent.Goal(owner, point, RuleRole.Attack, priority);
+            }
+        }
+
+        private void RevealExtended()
+        {
+            for (int i = MapLimits.Directions; i < 25; ++i)
+            {
+                if (i == 20)
+                {
+                    continue;
+                }
+                var point = parent.Offset(origin, i);
+                if (!parent.world.Map.Geometry.InBounds(point))
+                {
+                    continue;
+                }
+                int other = parent.stacks.FirstAt(point);
+                int otherOwner = parent.world.Map.CityOrUnitOwner(point) is { } tileOwner ? tileOwner : -1;
+                var city = CityQueries.At(parent.world, point);
+                if (otherOwner == owner)
+                {
+                    continue;
+                }
+                if (extended && SeesMedium(domain, parent.world.Map.TileAt(point).Ocean))
+                {
+                    if (city is { } citySlot)
+                    {
+                        MapKnowledge.RevealCity(parent.world, owner, citySlot);
+                    }
+                    if (other >= 0 && !parent.Rule(other).Abilities.Submarine)
+                    {
+                        if (city is null)
+                        {
+                            parent.stacks.MarkSeen(other, owner);
+                        }
+                        if (parent.world.Map.TileAt(point).Ocean && otherOwner != 0 && !parent.Relation(owner, otherOwner).Peace)
+                        {
+                            parent.Goal(owner, point, RuleRole.NavalSuperiority, 2);
+                        }
+                    }
+                }
+                if (other >= 0 && !hidden && parent.Rule(other).Abilities.SeeTwo
+                    && SeesMedium(parent.Rule(other).Domain, parent.world.Map.TileAt(origin).Ocean))
+                {
+                    UnitOrders.InterruptGoto(ref parent.Unit(other), parent.rules);
+                    UnitOrders.WakeSentries(parent.world, parent.rules, parent.stacks, other);
+                    if (parent.world.Map.CityOwner(origin) is null)
+                    {
+                        parent.stacks.MarkSeen(slot, otherOwner);
+                    }
+                    if (!parent.world.Map.TileAt(point).Ocean && otherOwner != 0 && !parent.Relation(otherOwner, owner).Peace)
+                    {
+                        parent.Goal(otherOwner, origin, RuleRole.NavalSuperiority, 2);
+                    }
+                }
+                if (city is not null && parent.world.Map.TileAt(origin).RevealedTo.Contains(otherOwner)
+                    && parent.Rule(slot).Attack != 0 && !hidden)
+                {
+                    parent.stacks.MarkSeen(slot, otherOwner);
+                }
+            }
+        }
+
+        private void PublishOrigin()
+        {
+            if (!originPublished)
+            {
+                parent.effects.RevealOrigin(origin);
+                originPublished = true;
+            }
+        }
+
+        private void BeginContact(int civilization)
+        {
+            string childCall = call + "/adjacent-" + next;
+            if (parent.contact is null)
+            { parent.effects.Meet(owner, civilization, point); }
+            else
+            { child = parent.contact.Begin(owner, civilization, point, childCall); }
+        }
     }
 
     private ref Unit Unit(int slot) => ref world.Entities.Units.Storage[slot];
@@ -105,224 +339,6 @@ public sealed class UnitRevelation
         using var operation = Begin(slot, allowContact, "revelation");
         while (!operation.Completed)
         { operation.Resume(); }
-    }
-
-    private IEnumerable<DiplomaticContactDecision?> Execute(Operation operation, int slot, bool allowContact, string call)
-    {
-        var origin = Unit(slot).Position;
-        int owner = unchecked((sbyte)Unit(slot).Owner.Value);
-        var entryRule = Rule(slot);
-        bool extended = entryRule.Abilities.SeeTwo, hidden = entryRule.Abilities.Submarine;
-        var domain = entryRule.Domain;
-        bool originOcean = world.Map.TileAt(origin).Ocean;
-        bool fullMap = world.Globals.RevealMap != 0, originPublished = false;
-        if (owner == 0)
-        {
-            Unit(slot).Visibility = Unit(slot).Visibility.Union(world.Map.TileAt(origin).RevealedTo);
-        }
-
-        for (int i = 0; i < 25; ++i)
-        {
-            var point = Offset(origin, i);
-            if (!world.Map.Geometry.InBounds(point)
-                || !(i < MapLimits.Directions || i == 20 || extended && SeesMedium(domain, world.Map.TileAt(point).Ocean)))
-            {
-                continue;
-            }
-            MapKnowledge.Remember(world, owner, point);
-            MapKnowledge.Explore(world, owner, point);
-        }
-
-        for (int i = 0; i < MapLimits.Directions; ++i)
-        {
-            var point = Offset(origin, i);
-            if (!world.Map.Geometry.InBounds(point))
-            {
-                continue;
-            }
-            var city = CityQueries.At(world, point);
-            if (city is { } citySlot)
-            {
-                int cityOwner = unchecked((sbyte)world.Entities.Cities.At(citySlot).Owner.Value);
-                if (cityOwner != owner)
-                {
-                    MapKnowledge.RevealCity(world, owner, citySlot);
-                    if (!hidden)
-                    {
-                        stacks.MarkSeen(slot, cityOwner);
-                    }
-                    if (domain == RuleDomain.Land && !Relation(cityOwner, owner).Peace)
-                    {
-                        Goal(cityOwner, point, RuleRole.Attack, 4);
-                        Goal(cityOwner, point, RuleRole.Defend, 2);
-                    }
-                }
-            }
-
-            bool neighborOcean = world.Map.TileAt(point).Ocean;
-            if (hidden && !neighborOcean)
-            {
-                continue;
-            }
-            int other = stacks.FirstAt(point);
-            if (other < 0)
-            {
-                if (!world.Map.TileAt(origin).Ocean && world.Map.CityOwner(point) is { } cityOwner
-                    && cityOwner != owner && !Relation(owner, cityOwner).Contact)
-                {
-                    PublishOrigin();
-                    if (allowContact)
-                    {
-                        foreach (var decision in Meet(operation, owner, cityOwner, point, call + "/adjacent-" + i))
-                        { yield return decision; }
-                    }
-                }
-                continue;
-            }
-
-            int otherOwner = unchecked((sbyte)Unit(other).Owner.Value), otherType = Unit(other).Type.Value;
-            if (otherOwner == owner)
-            {
-                continue;
-            }
-
-            if (!hidden || rules.Units[otherType].Abilities.DetectSubmarines)
-            {
-                if (world.Map.CityOwner(origin) is null)
-                {
-                    stacks.MarkSeen(slot, otherOwner);
-                }
-                if (!Relation(owner, otherOwner).Alliance)
-                {
-                    UnitOrders.WakeSentries(world, rules, stacks, other);
-                }
-                if (world.Globals.HumanPlayers.Contains(otherOwner)
-                    ? neighborOcean == originOcean : neighborOcean || !originOcean)
-                {
-                    UnitOrders.InterruptGoto(ref Unit(other), rules);
-                }
-            }
-
-            if (!rules.Units[otherType].Abilities.Submarine || stacks.Count(other) > 1 || Rule(slot).Abilities.DetectSubmarines)
-            {
-                if (city is null)
-                {
-                    stacks.MarkSeen(other, owner);
-                }
-                if (domain == RuleDomain.Air || (world.Globals.HumanPlayers.Contains(owner)
-                    ? neighborOcean == originOcean : originOcean || !neighborOcean))
-                {
-                    UnitOrders.InterruptGoto(ref Unit(slot), rules);
-                }
-                if (neighborOcean && otherOwner != 0 && !Relation(owner, otherOwner).Peace)
-                {
-                    Goal(owner, point, RuleRole.NavalSuperiority, rules.Units[otherType].Abilities.Submarine ? 3 : 2);
-                }
-            }
-
-            if (Rule(slot).Domain == RuleDomain.Land && !originOcean && !neighborOcean
-                && (rules.Units[otherType].Domain != RuleDomain.Air || city is not null))
-            {
-                if (!fullMap)
-                {
-                    PublishOrigin();
-                }
-                if (allowContact && Unit(slot).Type.Value != UnitTypeIds.Partisans)
-                {
-                    foreach (var decision in Meet(operation, owner, otherOwner, point, call + "/adjacent-" + i))
-                    { yield return decision; }
-                }
-                if (unchecked((sbyte)Rule(slot).Role) < 6)
-                {
-                    Goal(otherOwner, point, RuleRole.Defend, owner == 0 ? 1 : 2);
-                }
-                if (!Relation(owner, otherOwner).Peace)
-                {
-                    int priority = otherOwner != 0 && rules.Units[otherType].Role != RuleRole.Diplomacy
-                        && !(Unit(other).Orders == UnitOrder.Fortified && rules.Units[otherType].Role == RuleRole.Defend) ? 3 : 1;
-                    Goal(owner, point, RuleRole.Attack, priority);
-                }
-            }
-        }
-
-        for (int i = MapLimits.Directions; i < 25; ++i)
-        {
-            if (i == 20)
-            {
-                continue;
-            }
-            var point = Offset(origin, i);
-            if (!world.Map.Geometry.InBounds(point))
-            {
-                continue;
-            }
-            int other = stacks.FirstAt(point);
-            int otherOwner = world.Map.CityOrUnitOwner(point) is { } tileOwner ? tileOwner : -1;
-            var city = CityQueries.At(world, point);
-            if (otherOwner == owner)
-            {
-                continue;
-            }
-            if (extended && SeesMedium(domain, world.Map.TileAt(point).Ocean))
-            {
-                if (city is { } citySlot)
-                {
-                    MapKnowledge.RevealCity(world, owner, citySlot);
-                }
-                if (other >= 0 && !Rule(other).Abilities.Submarine)
-                {
-                    if (city is null)
-                    {
-                        stacks.MarkSeen(other, owner);
-                    }
-                    if (world.Map.TileAt(point).Ocean && otherOwner != 0 && !Relation(owner, otherOwner).Peace)
-                    {
-                        Goal(owner, point, RuleRole.NavalSuperiority, 2);
-                    }
-                }
-            }
-            if (other >= 0 && !hidden && Rule(other).Abilities.SeeTwo
-                && SeesMedium(Rule(other).Domain, world.Map.TileAt(origin).Ocean))
-            {
-                UnitOrders.InterruptGoto(ref Unit(other), rules);
-                UnitOrders.WakeSentries(world, rules, stacks, other);
-                if (world.Map.CityOwner(origin) is null)
-                {
-                    stacks.MarkSeen(slot, otherOwner);
-                }
-                if (!world.Map.TileAt(point).Ocean && otherOwner != 0 && !Relation(otherOwner, owner).Peace)
-                {
-                    Goal(otherOwner, origin, RuleRole.NavalSuperiority, 2);
-                }
-            }
-            if (city is not null && world.Map.TileAt(origin).RevealedTo.Contains(otherOwner)
-                && Rule(slot).Attack != 0 && !hidden)
-            {
-                stacks.MarkSeen(slot, otherOwner);
-            }
-        }
-
-        void PublishOrigin()
-        {
-            if (!originPublished)
-            {
-                effects.RevealOrigin(origin);
-                originPublished = true;
-            }
-        }
-    }
-    private IEnumerable<DiplomaticContactDecision?> Meet(Operation operation, int owner, int other, MapPoint point, string call)
-    {
-        if (contact is null)
-        { effects.Meet(owner, other, point); yield break; }
-        using var child = contact.Begin(owner, other, point, call);
-        while (!child.Completed)
-        {
-            var decision = child.Resume(operation.TakeReply());
-            if (!child.Completed)
-            { yield return decision; }
-        }
-        operation.Report(child.PresentationFailures);
     }
 
 }
