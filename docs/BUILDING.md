@@ -45,6 +45,15 @@ when using an SDK outside the normal installation location. You can always invok
 
 ## Avalonia desktop
 
+**Edit world… → Destroy units or civilization** removes the entire stack at the
+editor cursor or a selected alive civilization. Review the named target, then
+choose **Confirm destruction**. Cancel, Reload, closing the editor or switching
+sections discards an unsubmitted confirmation. A stale target requires Reload.
+Accepted destruction follows the normal private questions and restart rules;
+closing the editor preserves that work. Pending destruction survives native
+save/load. Civilization destruction removes its cities and human control before
+the normal elimination check, so recreation can still occur.
+
 **Edit world… → Create units** creates at the editor cursor using the selected
 owner and unit type. **Veteran**, **Show obsolete units** and **Ignore technology
 prerequisites** control the creation choices. Owner, type and checkbox preferences

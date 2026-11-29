@@ -14,7 +14,7 @@ are left to the final destruction check, with no independent unit purge. Private
 reply routing, cancel/timeout behavior, pure pre-execution cancellation, required
 failure prefixes and once-only completion use actual lifecycle children. These
 are authored composition tests; trusted host and replay coverage is described
-below. Desktop controls and native pending owner persistence remain open.
+below, alongside native pending ownership and desktop controls.
 
 `WorldDestructionEditorHostCases` covers trusted ordinary/scenario admission,
 malformed/stale drafts, blocked player/developer/scenario authority, queued
@@ -22,8 +22,8 @@ cancellation and execution revalidation. Actual U01 stacks and C01/V01 city and
 civilization destruction restore terminal native owners; a real last-settler
 check pauses for an espionage pretext and retains prior deletion on cancellation.
 Replay v19 checks accepted/rejected inputs, private replies, altered receipts
-and targets, and old-version rejection. Pending native destruction capture is
-explicitly unavailable until its lifecycle checkpoint integration is complete.
+and targets, and old-version rejection. Native pending capture is covered by the
+owner integration cases below.
 
 `LossCheckpointCases` restores U01 basic deletion, whole-stack/cargo/redraw loss
 and C01/C09 supported-unit removal against independently decoded native worlds.
@@ -32,7 +32,7 @@ the removed prefix and remaining tails, cover land/ocean/lifted/off-map position
 compare full world/process/RNG outcomes and remaining effects, and reject malformed
 parent/child state. Faulted or disposed operations cannot produce checkpoints.
 Existing callers use these explicit operations through their iterator adapters;
-full lifecycle and native owner-file checkpoint integration remains open.
+destruction lifecycle and native owner-file joins are covered separately below.
 
 `SpyCheckpointCases` restores V06 escape/loss and incident decisions against
 independently decoded world/process and RNG images. It checks pending last-settler
@@ -40,7 +40,7 @@ loss, delayed captured-type notices, successful relocation/promotion, sentinel
 and positive victim counters, private allied/nonallied pretexts, declined/accepted
 responses, automatic war/leniency/senate paths, terminal idempotence and malformed
 state rejection. Faulted operations preserve their accepted effects and cannot be
-captured. These typed checkpoints do not yet enable pending lifecycle owner files.
+captured. Native destruction ownership is qualified separately below.
 
 `RecreationCheckpointCases` restores F05 candidate searches and V01 recreation.
 Separately decoded native world/process and RNG images cover candidate slicing,
@@ -49,7 +49,7 @@ and their nested Library/government decisions. Retained-world contact cases comp
 independent executions through private audiences and technology-help pages, without
 repeating allocation or the reset prefix. Initial/completed boundaries, malformed
 child bindings and fault/disposal guards are covered. These are typed Core
-checkpoints; pending destruction owner files remain open.
+checkpoints; native destruction ownership is covered separately below.
 
 `EliminationCheckpointCases` covers all V01 lifecycle entry kinds, terminal
 idempotence, captured descending bounds, nested foreign-spy incidents and the
@@ -69,8 +69,7 @@ prepared intelligence prompts, reject changed recipients/choices, preserve
 queued cancellation and complete accepted effects once. OC2CON01 roots 4–5 have
 independent byte-layout expectations, checksum/truncation/shape corruption and
 collection/text/depth limit checks. Elimination checkpoint cases also pass their
-saved frames through the codec before restoring. Desktop destruction controls
-remain open.
+saved frames through the codec before restoring.
 
 `DestructionEditorNativeCases` round-trips queued, private waiting/accepted and
 bounded-search destruction commands through both native owner formats. Tests
@@ -80,6 +79,13 @@ Corrupted children, mismatched request bindings and older-version reinterpretati
 reject. Replay starts at queued, waiting and accepted boundaries. Desktop file
 checks additionally load and resave four pending destruction boundaries and use
 the restored private interaction controls.
+
+`DesktopDestructionChecks` exercises both editor actions on ordinary and native
+scenario owners: explicit selection/confirmation, discarded drafts, stale revision
+rejection, small-window reachability, pure queued cancellation, complete stack
+removal and civilization cleanup with a refreshed picker. Actual private incidents
+restore into the same desktop dialog; closing the editor preserves accepted work,
+and replies/cancellation compare exact world and RNG against the restored owner.
 
 `UnitCreationEditorCases` adds five S03 §4 groups for the 62-type selection domain,
 obsolete/prerequisite overrides, the owner-picker/retained-owner distinction,

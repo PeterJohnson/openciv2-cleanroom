@@ -341,6 +341,8 @@ internal static partial class DesktopEditorChecks
         TerrainEditing(atlas, fonts, output, checks);
         UnitCreationChoices(atlas, fonts, output, checks);
         UnitCreationContact(atlas, fonts, output, checks);
+        DestructionChoices(atlas, fonts, output, checks);
+        DestructionPrivate(atlas, fonts, output, checks);
         File.WriteAllText(Path.Combine(output, "desktop-editor.json"), JsonSerializer.Serialize(new { passed = true, checks }));
         File.WriteAllText(Path.Combine(output, "desktop-editor.identity.json"),
             ApplicationIdentity.Read(typeof(DesktopEditorChecks).Assembly, typeof(FoundationSuite).Assembly,

@@ -704,7 +704,11 @@ v19 retains accepted and rejected submissions and actual private replies.
 private waiting/accepted replies and source-free Proceed inputs for bounded
 recreation searches. Restoration installs the actual graph without replaying
 accepted effects; the recreation restorer bypasses its original entry callback.
-Desktop destruction controls remain separate integration work.
+`App/DestructionEditorPanel` supplies explicit cursor-stack and alive-civilization
+confirmation drafts. Changing sections, closing or reloading discards unsubmitted
+confirmation; accepted commands remain with Session. Stale revisions reject.
+The panel follows private decisions, disables repeat admission and refreshes the
+owner picker after completion.
 
 `Core/UnitCreationEditor` owns S03 §4's obsolete/prerequisite filtering and accepted
 U01 creation continuation. The picker offers barbarian zero and alive civilizations;
@@ -1455,8 +1459,8 @@ captures the root-to-leaf checks, descending scan cursors, basic/stack/cargo/cit
 losses, escape/incident pairs and actual recreation. Restore validates adjacent
 frame bindings and requires a separate recreation restorer, so the original
 restart-entry callback is not repeated. The synchronous path still delegates its
-nested checks/incidents to configured effects. Native owner files retain pending destruction; desktop destruction controls
-remain open.
+nested checks/incidents to configured effects. Native owner files retain pending destruction, and the desktop editor follows
+its private choices.
 
 `Core/UnitEspionage` owns V06 unit bribery and sabotage. It captures the price and
 old owner, applies the actual counter/owner/home/visibility transfer, and consumes
@@ -3382,7 +3386,7 @@ private prompt, including intelligence reports, with recipient validation throug
 `ContactCheckpointInteraction`. Restoring uses an inert recreation binder and
 does not re-clear human membership or repeat accepted removal. The native owner
 extension joins these components to request/command authority, queued input and
-private deliveries. Desktop destruction controls remain open.
+private deliveries. Desktop controls submit through the same trusted command.
 
 `GovernmentSelectionOperation.State` retains V02's prepared government choices and
 its actual `CivilizationRateDecision` child for S03's unrestricted selector.

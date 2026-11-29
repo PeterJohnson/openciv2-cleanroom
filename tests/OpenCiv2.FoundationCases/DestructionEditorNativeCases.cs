@@ -12,6 +12,14 @@ namespace OpenCiv2.FoundationCases;
 public static partial class FoundationSuite
 {
     // S03 §3; native owner identity, private replies and one-time removal/recreation.
+    public static void WithDesktopDestruction(bool ordinary, bool pretext, bool civilization,
+        Action<SinglePlayerGame, SessionRuntime, MapPoint, CivilizationSlot?> run)
+        => WithUnitEditorOwner(ordinary, (game, runtime, point) =>
+        {
+            CivilizationSlot? target = civilization ? PrepareDestructionCivilization(game, runtime) : null;
+            if (pretext) PrepareDestructionPretext(game, runtime, point);
+            run(game, runtime, point, target);
+        });
     public static void WithDestructionFileCheckpoint(int boundary, Action<NativeSinglePlayerOwnerState> run)
         => WithUnitEditorOwner(true, (game, runtime, point) =>
         {

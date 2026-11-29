@@ -25,12 +25,13 @@ internal sealed class WorldEditorView : Border
     private readonly ComboBox source = new() { MinWidth = 320 };
     private readonly ComboBox cargo = new() { MinWidth = 320 };
     private readonly StackPanel fields = new() { Spacing = 12 };
-    private readonly ComboBox scope = new() { ItemsSource = new[] { "Tile objects", "Civilizations and turn", "Technologies and research", "Scenario parameters", "Terrain and features", "Create units" }, SelectedIndex = 0 };
+    private readonly ComboBox scope = new() { ItemsSource = new[] { "Tile objects", "Civilizations and turn", "Technologies and research", "Scenario parameters", "Terrain and features", "Create units", "Destroy units or civilization" }, SelectedIndex = 0 };
     private readonly CivilizationEditorPanel civilizations;
     private readonly TechnologyEditorPanel technologies;
     private readonly ScenarioEditorPanel scenario;
     private readonly TerrainEditorPanel terrain;
     private readonly UnitCreationEditorPanel creation;
+    private readonly DestructionEditorPanel destruction;
     private readonly ScenarioModePanel? scenarioMode;
     private readonly StackPanel confirmation = new() { Spacing = 8, IsVisible = false };
     private readonly TextBlock confirmationText = new() { TextWrapping = TextWrapping.Wrap };
@@ -54,6 +55,9 @@ internal sealed class WorldEditorView : Border
         scenario = new(editor, changed);
         terrain = new(editor, changed);
         creation = new(editor, follow, changed);
+        destruction = new(editor, follow, changed);
+        foreach (var control in destruction.Controls)
+        { Controls.Add("destruction." + control.Key, control.Value); }
         foreach (var control in creation.Controls)
         { Controls.Add("creation." + control.Key, control.Value); }
         foreach (var control in terrain.Controls)
@@ -125,7 +129,7 @@ internal sealed class WorldEditorView : Border
             {
                 Spacing = 16,
                 Children =
-            { header, state, toggle, confirmation, scope, fields, civilizations, technologies, scenario, terrain, creation, feedback }
+            { header, state, toggle, confirmation, scope, fields, civilizations, technologies, scenario, terrain, creation, destruction, feedback }
             }
         };
         if (scenarioMode is not null)
@@ -192,6 +196,7 @@ internal sealed class WorldEditorView : Border
         scenarioMode?.Clear();
         terrain.Clear();
         creation.Clear();
+        destruction.Clear();
         objects.ItemsSource = null;
         source.ItemsSource = null;
         value.Text = "";
@@ -206,6 +211,7 @@ internal sealed class WorldEditorView : Border
         civilizations.Refresh(command);
         technologies.Refresh(command);
         creation.Refresh(command);
+        destruction.Refresh(command);
         var status = editor.Status;
         scenarioMode?.Refresh();
         if (scenarioMode is not null)
@@ -231,6 +237,8 @@ internal sealed class WorldEditorView : Border
         civilizations.IsEnabled = status.Available && !confirmation.IsVisible && !modeDraft;
         technologies.IsVisible = status.Enabled && scope.SelectedIndex == 2;
         technologies.IsEnabled = status.Available && !confirmation.IsVisible && !modeDraft;
+        destruction.IsVisible = status.Enabled && scope.SelectedIndex == 6;
+        destruction.IsEnabled = status.Available && !confirmation.IsVisible && !modeDraft;
         creation.IsVisible = status.Enabled && scope.SelectedIndex == 5;
         creation.IsEnabled = status.Available && !confirmation.IsVisible && !modeDraft;
         terrain.IsVisible = status.Enabled && scope.SelectedIndex == 4;
@@ -287,6 +295,11 @@ internal sealed class WorldEditorView : Border
         { creation.Load(position); }
         else
         { creation.Clear(); }
+
+        if (scope.SelectedIndex == 6)
+        { destruction.Load(position); }
+        else
+        { destruction.Clear(); }
 
         int previous = objects.SelectedIndex;
         tile = editor.Inspect(position);
