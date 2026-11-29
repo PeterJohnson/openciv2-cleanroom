@@ -16,12 +16,14 @@ internal sealed class TechnologyEditorPanel : StackPanel
     private readonly ComboBox advance = new() { MinWidth = 320 };
     private readonly TextBlock details = new() { TextWrapping = TextWrapping.Wrap };
     private readonly TextBlock feedback = new() { TextWrapping = TextWrapping.Wrap };
-    private readonly Button single, all, research;
+    private readonly Button single, all, research, completeResearch;
     private EditorCivilization[] civilizations = [];
     private WorldEditorTechnologies? inspection;
     private CommandId? pending;
     private int acceptedAdvance;
-    private bool updating, choosingResearch;
+    private bool updating;
+    private EditAction action;
+    private enum EditAction { Technology, ResearchChoice, ResearchCompletion }
     internal WorldEditorTechnologies? Inspection => inspection;
     public Dictionary<string, Control> Controls { get; } = [];
 
@@ -38,10 +40,11 @@ internal sealed class TechnologyEditorPanel : StackPanel
         single = Button("apply", "Give selected technology", () => Apply(false));
         all = Button("all", "Give all technologies", () => Apply(true));
         research = Button("research", "Choose research…", ChooseResearch);
+        completeResearch = Button("complete-research", "Complete current research…", CompleteResearch);
         Children.Add(new TextBlock { Text = "Civilization" });
         Children.Add(civilization);
         Children.Add(details);
-        Children.Add(research);
+        Children.Add(new WrapPanel { Children = { research, completeResearch } });
         Children.Add(new TextBlock { Text = "* Known · − Missing prerequisites", TextWrapping = TextWrapping.Wrap });
         Children.Add(advance);
         Children.Add(new WrapPanel { Children = { single, all } });
@@ -67,7 +70,7 @@ internal sealed class TechnologyEditorPanel : StackPanel
     {
         inspection = null;
         pending = null;
-        choosingResearch = false;
+        action = EditAction.Technology;
         civilizations = [];
         updating = true;
         civilization.ItemsSource = advance.ItemsSource = null;
@@ -110,32 +113,44 @@ internal sealed class TechnologyEditorPanel : StackPanel
         single.Content = Selected?.Known == true ? "Remove selected technology" : "Give selected technology";
         all.Content = inspection is { FutureTechs: not 0 } ? "Remove all technologies" : "Give all technologies";
         single.IsEnabled = all.IsEnabled = Selected is not null && pending is null;
-        research.IsEnabled = inspection is not null && pending is null;
+        research.IsEnabled = completeResearch.IsEnabled = inspection is not null && pending is null;
     }
     private void Apply(bool applyAll)
     {
         if (inspection is null || Selected is not { } selected || pending is not null)
         { return; }
-        Submit(editor.SubmitTechnology(new(inspection.Revision, inspection.Civilization, selected.Advance, applyAll)), false);
+        Submit(editor.SubmitTechnology(new(inspection.Revision, inspection.Civilization, selected.Advance, applyAll)), EditAction.Technology);
     }
     private void ChooseResearch()
     {
         if (inspection is null || pending is not null)
         { return; }
-        Submit(editor.SubmitResearchChoice(new(inspection.Revision, inspection.Civilization)), true);
+        Submit(editor.SubmitResearchChoice(new(inspection.Revision, inspection.Civilization)), EditAction.ResearchChoice);
     }
-    private void Submit(CommandUpdate update, bool researchChoice)
+    private void CompleteResearch()
+    {
+        if (inspection is null || pending is not null)
+        { return; }
+        Submit(editor.SubmitResearchCompletion(new(inspection.Revision, inspection.Civilization)), EditAction.ResearchCompletion);
+    }
+    private string PendingText => action switch
+    {
+        EditAction.ResearchChoice => "Opening research choices…",
+        EditAction.ResearchCompletion => "Completing research…",
+        _ => "Applying technology edit…"
+    };
+    private void Submit(CommandUpdate update, EditAction submittedAction)
     {
         if (update.Status == CommandStatus.Rejected)
         {
             feedback.Text = update.Code == "stale_target" ? "The world changed. Reload before applying this draft." : "Edit rejected: " + update.Code;
             return;
         }
-        if (!researchChoice && Selected is { } selected)
+        if (submittedAction == EditAction.Technology && Selected is { } selected)
         { acceptedAdvance = selected.Advance; }
-        choosingResearch = researchChoice;
+        action = submittedAction;
         pending = update.Correlation.Command;
-        feedback.Text = choosingResearch ? "Opening research choices…" : "Applying technology edit…";
+        feedback.Text = PendingText;
         UpdateActions();
         follow(pending.Value);
     }
@@ -145,16 +160,21 @@ internal sealed class TechnologyEditorPanel : StackPanel
         { return; }
         if (!update.Status.Terminal())
         {
-            feedback.Text = update.Interaction is null ? choosingResearch ? "Opening research choices…" : "Applying technology edit…"
+            feedback.Text = update.Interaction is null ? PendingText
                 : "Answer the game’s question to continue the edit.";
             return;
         }
         pending = null;
         Load();
-        string action = choosingResearch ? "Research choice" : "Technology edit";
-        feedback.Text = update.Status == CommandStatus.Completed ? action + " applied."
-            : update.Status == CommandStatus.Cancelled ? action + " cancelled."
-            : action + " stopped: " + update.Code + ". Any changes already applied are retained.";
+        string label = action switch
+        {
+            EditAction.ResearchChoice => "Research choice",
+            EditAction.ResearchCompletion => "Research completion",
+            _ => "Technology edit"
+        };
+        feedback.Text = update.Status == CommandStatus.Completed ? label + " applied."
+            : update.Status == CommandStatus.Cancelled ? label + " cancelled."
+            : label + " stopped: " + update.Code + ". Any changes already applied are retained.";
         changed();
     }
 }

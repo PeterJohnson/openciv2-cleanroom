@@ -26,7 +26,7 @@ cancellation has no effects, committed grants survive presentation failures,
 terminal results are idempotent and malformed prompt state rejects. Intelligence
 restoration uses a direct-core branch fixture, not ordinary session admission of
 an unoffered option. Trusted host and terminal replay coverage follow below;
-pending native owner coverage follows below; desktop controls remain open.
+pending native owner and desktop coverage follow below.
 
 `ResearchCompletionHostCases` exercises the trusted editor port against real
 ordinary/scenario gameplay owners: disabled/busy/stale admission, absent client
@@ -36,7 +36,7 @@ accepted/declined final government,
 actual Great Library/emissary grants and Future Technology rollover. Terminal
 owners restore exact results and world/process/RNG. Replay v12 round trips,
 older-version rejection and tampered admission receipts/inputs are checked.
-Pending native completion coverage follows below; desktop controls remain open.
+Pending native completion and desktop coverage follow below.
 
 `ResearchCompletionNativeCases` covers OC2ONE05/OC2OWN08 queued/cancelled commands,
 initial/next research and every nested goal/Help/reference/path boundary, final
@@ -48,8 +48,8 @@ source, phase/child state and older-version reinterpretation reject. A higher-
 difficulty ordinary fixture preserves its filtered choices and an accepted offered
 identity despite later rule changes. Full native
 scenario replay can begin from pending completion, including grants and accepted
-cancellation. These are authored regression fixtures; desktop completion controls
-and independent original-game qualification remain open.
+cancellation. Desktop completion controls have separate coverage below; these are
+authored regression fixtures, not independent original-game qualification.
 
 `ResearchSelectionCheckpointCases` covers V03 §§5–6 and S03 §6 forced selection:
 initial/pending/terminal restore, every nested goal/Help/path boundary, unchanged
@@ -108,6 +108,14 @@ owners at the chooser or nested Help through normal desktop attachment, then
 compares actual replies, world/process/RNG, knowledge and beakers. Closing clears
 the editor draft without cancelling its live choice; terminal receipts refresh
 the displayed research after command retirement.
+`DesktopEditorCompletionChecks` adds normal completion for current or absent
+research, small-window access, pure selection and stale rejection, ordinary initial
+and next choices without None, nested Help and final government. Actual desktop
+attachment restores ordinary/scenario saves at each of those boundaries; replies
+produce identical world/process and both RNG streams. Terminal receipts refresh
+knowledge, research and cleared beakers. `DesktopEditorTechnologyChecks` also runs
+actual Library/government and emissary completion children through save/restore
+and the desktop reply controls.
 
 `CivilizationEditorCases` covers S03 §§3,6's direct civilization and turn stores:
 all 128 treaty checkbox combinations with both initial-history variants,

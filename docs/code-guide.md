@@ -982,7 +982,8 @@ retain pending completion in OC2ONE05/OC2OWN08, including exact frontend cursors
 player/scenario authority, delivery queues and accepted private replies. Selection
 uses the frozen research-choice value encoding; grants and government use their
 existing recursive encodings. Restoration binds the actual completion graph and
-prepared prompt without executing it. Desktop completion controls remain open.
+prepared prompt without executing it. The desktop technology panel invokes the
+trusted completion action and follows these same restored private decisions.
 Completion retains its grant and final government prompt; accumulation waits for
 completion before its free-advance check. Darwin retains both sequential completions
 before its production tail. `ResearchFlowOperation` and the desktop turn route the
@@ -1004,11 +1005,13 @@ registering client authority. `SinglePlayerResearchChoiceState` and
 OC2OWN07, including queued cancellation, actual goal children, prepared text and
 accepted replies. Restoration validates the frontend authority and exact cursor
 and resumes against saved world/process/RNG without rerolling.
-`App/TechnologyEditorPanel` exposes an explicit Choose research action for its
-selected civilization. It uses the trusted port and follows the actual chooser,
-Help/goal pages and explicit None through `SessionPanel`. Terminal receipts refresh
-research/progress details; closing the editor clears the draft while the admitted
-choice remains live. Native attachment follows the same retained private dialog.
+`App/TechnologyEditorPanel` exposes Choose research and Complete current research
+for its selected civilization. Both use the trusted port and follow private
+choices and Help/goal pages through `SessionPanel`. Forced choice offers explicit
+None; normal completion uses the initial/next selector, grant and government
+children. Terminal receipts refresh knowledge, research and beakers. Closing the
+editor clears the draft while the admitted command remains live. Native attachment
+follows the same retained private dialog.
 
 `ResearchSelection` suspends for an accepted choice and retains its recommendation;
 `ResearchGoals` owns informational goal/advice data. `Begin` retains goal lists,

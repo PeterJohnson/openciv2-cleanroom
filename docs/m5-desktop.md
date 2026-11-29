@@ -19,7 +19,7 @@ an isolated passing test do not close an integrated gate.
 | Private choices and effects | A real authored scenario observes hidden state, performs effects and suspends for a private branch; remaining effects resume once | Actual Lua branches now exercise granted effects, private choices, accepted replies, timeouts and failure prefixes; native step branches and declared values now survive desktop save/resume/replay; hotseat private step choices now join desktop save/resume; event stages and nesting/cursors remain |
 | Scenario setup/content | Complete S01 setup, authored resources and final-alternative briefing association, safe candidate failure and ordinary saved event-state restoration | Classic and hybrid native desktop launch, briefing and quiescent continuation are integrated. Declared step-task and turn-entry text continuation is integrated; nested technology and creation engine continuation has save/replay coverage, including desktop Library government and creation contact/intelligence/audience choices. Other nested callers, standalone catalogs and full media remain |
 | Standalone native content | Redistributable rules/names and every required runtime text family, provenance, semantic message/input/default registry, five-component locale selection, dynamic advice, credits and briefings | Format contracts and per-file inventory exist; full catalogs, executable consumers and original-file-free startup remain |
-| Editors/interchange | World/scenario/rules/asset operations, apply/cancel and classic exports; exported maps/scenarios/assets load in the original game | S03 unit/city mutations now join explicit single-player host authority, desktop Apply/Cancel, native continuation and audited replay; direct civilization/turn and name edits also join owned host inspections, desktop drafts and world/process replay audits; technology edits now have desktop single/bulk controls, actual private grant dialogs and native restoration; forced research choices also have desktop controls and retained private Help/goal dialogs; other S03/S04 editors and multiplayer mode toggling remain; obtain independent original-game interchange evidence, not cleanroom self-round-trips |
+| Editors/interchange | World/scenario/rules/asset operations, apply/cancel and classic exports; exported maps/scenarios/assets load in the original game | S03 unit/city mutations now join explicit single-player host authority, desktop Apply/Cancel, native continuation and audited replay; direct civilization/turn and name edits also join owned host inspections, desktop drafts and world/process replay audits; technology edits now have desktop single/bulk controls, actual private grant dialogs and native restoration; forced research choices and normal completion also have desktop controls, retained private Help/goal/grant/government dialogs and native restoration; other S03/S04 editors and multiplayer mode toggling remain; obtain independent original-game interchange evidence, not cleanroom self-round-trips |
 | Reports and presentation | Complete advisors/history, diplomacy/chat, Civilopedia/technology links, council/throne and meaningful media; explicit preparation, read-only drawing and layout-independent outcomes | M4 ordinary-game presentations are a starting point; audit all P01–P10 contracts and integrate missing consumers |
 | Council/media | Accepted-state/same-line/seen-category/opinion/three-chapter semantics; supported authored media decoding, fallback, completion, skip/cancel and incoming events during playback | Presentation foundations exist; content/media adapters and integrated tests remain; stock audio availability is separate |
 | Hotseat | N04 roster/password/setup, one world, correct humans/participants/actor/resume transitions, per-seat views, save/resume and two concealed handoffs | Signed introduction state, retained password/view handoff, shared gameplay commands, Quit/Retire, local options/roster selection and actual Session round scheduling are implemented with an outgoing-seat authority barrier; desktop generated/classic scenario setup, protected handoffs, timers, HOT save/resume and settled native save/resume with captured resources are integrated; ordinary custom rules and their autosaves/native manual continuation are integrated; explicit player-task native continuation is integrated; Classic scenario custom rules now share native manual continuation and rule-bound autosaves; native package setup and exact continuation are integrated; desktop scenario step hosting/files are integrated; joint player/scenario cold restore and private task status across two normal handoffs are graphically qualified; original-game interchange remains |
@@ -4484,3 +4484,36 @@ option hidden by V03's higher-difficulty filter. The route now explicitly uses
 Chieftain, while a separate Prince fixture verifies the retained filter and an
 already offered identity after its live rule is disabled. The full rerun passes;
 no gameplay filtering change was needed.
+
+## Desktop normal research completion
+
+The technology panel now offers **Complete current research** alongside explicit
+research selection. It submits the existing trusted source-zero completion command
+and follows its real initial/next selector, grant and government children. Stale
+drafts retain their revision and reject without effects; pending commands disable
+conflicting edits. Closing clears only the draft. Distinct progress and terminal
+feedback identifies completion, and terminal receipts refresh known advances,
+research and cleared beakers even after command retirement.
+
+The graphical probe uses actual ordinary and scenario owners with current or absent
+research. It checks pure selection, small-window button access, stale drafts,
+noncancellable ordinary choices without None, goal/Help/reference/path navigation,
+final government, and actual AI Great Library/emissary completion children. Native
+saves restore through normal desktop attachment at initial/next choice, nested
+Help, final government and grant decisions. Replies run through actual controls;
+world/process and both RNG streams match uninterrupted execution. These are
+repository-contract integration fixtures, not original-game observations. Force
+government, wider S03/S04 and the full M5 acceptance inventory remain open;
+browser delivery remains deferred.
+
+Root and Desktop.Automation formatting/verification and Release builds pass with
+zero warnings/errors. The core suite passes 2,597 tests with two existing skips;
+all 187 desktop editor checks pass. Graph/coverage checks account for 44 projects,
+328 families and 2549 shared groups; eight identity-tool and three coverage-tool
+tests pass. The graphical receipt verifies 1428 compiled inputs across 14
+assemblies. Screenshot review covers the small editor, initial/next choices,
+nested Help, government/emissary prompts and refreshed completion result. An
+initial capture omitted pending layout work; the probe now drains Avalonia's
+layout/render jobs before capture, and the final build/probe rerun passes.
+Receipts use `build/test-results/m5-completion-desktop-*`, with validation exit
+zero. No Lua task/resource machinery changed in this boundary.
