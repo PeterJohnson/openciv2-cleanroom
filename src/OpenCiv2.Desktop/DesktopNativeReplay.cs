@@ -164,7 +164,7 @@ internal sealed class DesktopNativeReplay(string engine, string script) : IDispo
         using var game = NativeScenarioReplay.Run(document, engine, ContentIdentity.Sha256(external), services,
             DesktopCapturedMedia.PlayNativeWave, _ => { }, owner.Authorizations,
             new(document.Replay.Tape.Frames.Select(f => f.Input).OfType<SinglePlayerReplayInput.ScenarioBind>()),
-            presentation.ReplayViewHost, saveStorage: _ => storage);
+            presentation.ReplayViewHost, saveStorage: new DesktopReplaySaves(document.Replay.Tape, storage).Next);
         byte[] world = NativeWorldCodec.Encode(runtime!.World, runtime.Process);
         if (!storage.Valid || !SHA256.HashData(world).AsSpan().SequenceEqual(expectedWorld))
         { throw new InvalidDataException("Native replay final world or storage diverged"); }

@@ -32,6 +32,7 @@ internal sealed class WorldEditorView : Border
     private readonly StackPanel confirmation = new() { Spacing = 8, IsVisible = false };
     private readonly TextBlock confirmationText = new() { TextWrapping = TextWrapping.Wrap };
     private readonly Button toggle, apply, reload;
+    private readonly Button? exportScenario;
     private WorldEditorTile? tile;
     private MapPoint position;
     private WorldEditKind[] operations = [];
@@ -40,7 +41,7 @@ internal sealed class WorldEditorView : Border
     public Dictionary<string, Control> Controls { get; } = [];
     internal WorldEditorTile? Inspection => tile;
 
-    public WorldEditorView(IWorldEditor editor, Action changed, Action closed, Action<CommandId> follow)
+    public WorldEditorView(IWorldEditor editor, Action changed, Action closed, Action<CommandId> follow, Action? export = null)
     {
         this.editor = editor;
         this.changed = changed;
@@ -107,6 +108,12 @@ internal sealed class WorldEditorView : Border
             { header, state, toggle, confirmation, scope, fields, civilizations, technologies, scenario, feedback }
             }
         };
+        if (export is not null)
+        {
+            exportScenario = Make("export-scenario", "Save as scenario…", export);
+            scenario.Children.Add(new TextBlock { Text = "Classic scenario export writes the world. Distribute rules, events and assets separately.", TextWrapping = TextWrapping.Wrap });
+            scenario.Children.Add(exportScenario);
+        }
         objects.SelectionChanged += (_, _) =>
         {
             if (!updating)
@@ -193,7 +200,12 @@ internal sealed class WorldEditorView : Border
         fields.IsEnabled = status.Available && !confirmation.IsVisible;
         apply.IsEnabled = operations.Length != 0 && objects.SelectedIndex >= 0;
         reload.IsEnabled = status.Available;
+        if (exportScenario is not null)
+        {
+            exportScenario.IsEnabled = status.Available && status.Enabled;
+        }
     }
+    internal void ShowExportResult(string text) => feedback.Text = text;
     private void Toggle()
     {
         var status = editor.Status;

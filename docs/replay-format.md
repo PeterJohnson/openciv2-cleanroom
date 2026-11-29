@@ -1,4 +1,4 @@
-# Full-session replay files, versions 1–14
+# Full-session replay files, versions 1–15
 
 `SinglePlayerReplayCodec` stores one generated/loaded owner's input journal and
 an initialization manifest. This is a native project format, separate from the
@@ -32,7 +32,7 @@ i32 count followed by its ordered elements. Negative lengths/counts are invalid.
 The envelope consists of:
 
 1. Eight ASCII bytes `OC2REPLY`.
-2. u32 version, 1 through 14. Versions 7–14 then store a bool
+2. u32 version, 1 through 15. Versions 7–15 then store a bool
    indicating whether boundaries include the scenario authority audit.
 3. i32 manifest byte length, followed by the manifest bytes.
 4. Tape bytes.
@@ -776,3 +776,21 @@ Replay compares receipts and resulting world hashes, including rejected and stal
 drafts. Native owner saves already retain the affected scenario/map/city state;
 no new checkpoint layout is required. This input grants no player or scenario
 command authority and does not implement scenario-mode/folder creation or export.
+
+
+## Version 15: classic scenario export
+
+Version 15 adds a scenario-export bool immediately after the rule-continuation
+bool in every Save input (tag 3). Both flags set is invalid. The remaining path,
+status and optional attempted-byte digest retain their earlier encodings. Other
+inputs, the optional scenario audit and mixed civilization name fields retain
+version 14 layouts. Effective rule identity is required; versions 1–14 remain
+unchanged and cannot reinterpret a version 15 tape.
+
+Replay routes scenario exports through the separately owned, enabled editor
+admission and the actual F06 writer with scenario=true. It reproduces retained
+knowledge/flag/name preparation, omission of saved events and output failures.
+The path remains an opaque label interpreted only by the supplied isolated save
+storage. Native replay continues to require that storage when any Save occurs;
+recorded paths never authorize writes on the replay machine. Picker cancellation
+or a rejected stale desktop selection causes no save input or writer effects.

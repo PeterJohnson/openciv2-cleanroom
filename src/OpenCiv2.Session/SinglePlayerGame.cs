@@ -176,6 +176,17 @@ public sealed partial class SinglePlayerGame : IDisposable
     }
     public CoreSaveStatus SaveClassic(string path, IFileStorage storage) => Save(path, storage, continuation: false);
 
+    /// <summary>S03 §7 / F06 §5 trusted classic scenario export. Writer preparation is retained
+    /// even on output failure; adjacent event/rule/asset files are separate resources.</summary>
+    public CoreSaveStatus ExportScenario(string path, IFileStorage storage)
+    {
+        CheckAlive();
+        var status = Editor.Status;
+        if (!status.Available || !status.Enabled)
+        { throw new InvalidOperationException("Enable editing and finish the current game operation before exporting a scenario"); }
+        return Save(path, storage, continuation: false, scenarioExport: true);
+    }
+
     /// <summary>Persist selected rule sources outside classic reserved bytes. F06 world
     /// import and host-selected RNG seeds still define resume; this is not a VM checkpoint.</summary>
     public CoreSaveStatus SaveContinuation(string path, IFileStorage storage)
@@ -188,18 +199,19 @@ public sealed partial class SinglePlayerGame : IDisposable
         return Save(path, storage, continuation: true);
     }
 
-    private CoreSaveStatus Save(string path, IFileStorage storage, bool continuation)
+    private CoreSaveStatus Save(string path, IFileStorage storage, bool continuation, bool scenarioExport = false)
     {
         CheckAlive();
         if (!Ready)
         { throw new InvalidOperationException("Complete loading before saving the game"); }
         if (continuation && (runtime.ScenarioAuthorityUsed || ScenarioScriptsEnabled))
         { throw new NotSupportedException("Scenario task/grant continuation is not yet encoded; use explicit classic recovery export or restart"); }
-        if (continuation && nativeScenario is null && (runtime.World.Globals.Status.HasScenario || runtime.World.Events.Loaded || runtime.World.Events.Collection.Count != 0))
+        // An ordinary save clears the retained export marker; it does not activate scenario rules.
+        if (continuation && nativeScenario is null && (runtime.World.Globals.Status.Scenario || runtime.World.Events.Loaded || runtime.World.Events.Collection.Count != 0))
         { throw new NotSupportedException("Rule continuations currently require an ordinary game without scenario events"); }
         CoreSaveStatus Write(IFileStorage target) => continuation && nativeScenario is not null
             ? ClassicGameFiles.SaveWithoutEvents(runtime, files, path, nativeScenario.Storage(target, RuleIdentity, runtime.World))
-            : ClassicGameFiles.Save(runtime, files, path, false,
+            : ClassicGameFiles.Save(runtime, files, path, scenarioExport,
                 continuation ? new RuleContinuationStorage(target, RuleIdentity, bundle) : target);
         ownerWorkStarted = true;
         if (runtime.SinglePlayerRecorder is not { } recorder)
@@ -218,7 +230,7 @@ public sealed partial class SinglePlayerGame : IDisposable
                 CoreSaveStatus.Output => ReplaySaveStatus.Output,
                 _ => throw new InvalidOperationException("Unknown replay save status.")
             }, observed.AttemptedSha256())
-            { RuleContinuation = continuation }, replayView);
+            { RuleContinuation = continuation, ScenarioExport = scenarioExport }, replayView);
             return result;
         }
         catch { recorder.Invalidate(); throw; }

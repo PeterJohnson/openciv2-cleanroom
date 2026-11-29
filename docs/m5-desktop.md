@@ -19,7 +19,7 @@ an isolated passing test do not close an integrated gate.
 | Private choices and effects | A real authored scenario observes hidden state, performs effects and suspends for a private branch; remaining effects resume once | Actual Lua branches now exercise granted effects, private choices, accepted replies, timeouts and failure prefixes; native step branches and declared values now survive desktop save/resume/replay; hotseat private step choices now join desktop save/resume; event stages and nesting/cursors remain |
 | Scenario setup/content | Complete S01 setup, authored resources and final-alternative briefing association, safe candidate failure and ordinary saved event-state restoration | Classic and hybrid native desktop launch, briefing and quiescent continuation are integrated. Declared step-task and turn-entry text continuation is integrated; nested technology and creation engine continuation has save/replay coverage, including desktop Library government and creation contact/intelligence/audience choices. Other nested callers, standalone catalogs and full media remain |
 | Standalone native content | Redistributable rules/names and every required runtime text family, provenance, semantic message/input/default registry, five-component locale selection, dynamic advice, credits and briefings | Format contracts and per-file inventory exist; full catalogs, executable consumers and original-file-free startup remain |
-| Editors/interchange | World/scenario/rules/asset operations, apply/cancel and classic exports; exported maps/scenarios/assets load in the original game | S03 unit/city mutations now join explicit single-player host authority, desktop Apply/Cancel, native continuation and audited replay; direct civilization/turn and name edits also join owned host inspections, desktop drafts and world/process replay audits; technology edits now have desktop single/bulk controls, actual private grant dialogs and native restoration; forced research choices and normal completion also have desktop controls, retained private Help/goal/grant/government dialogs and native restoration; force-government selection now has desktop controls, actual government/rate dialogs, trusted host/replay integration and native continuation with shared holds; scenario parameters now join trusted revision checks, desktop Apply/Cancel, direct map actions, native retention and replay v14; other S03/S04 editors and multiplayer mode toggling remain; obtain independent original-game interchange evidence, not cleanroom self-round-trips |
+| Editors/interchange | World/scenario/rules/asset operations, apply/cancel and classic exports; exported maps/scenarios/assets load in the original game | S03 unit/city mutations now join explicit single-player host authority, desktop Apply/Cancel, native continuation and audited replay; direct civilization/turn and name edits also join owned host inspections, desktop drafts and world/process replay audits; technology edits now have desktop single/bulk controls, actual private grant dialogs and native restoration; forced research choices and normal completion also have desktop controls, retained private Help/goal/grant/government dialogs and native restoration; force-government selection now has desktop controls, actual government/rate dialogs, trusted host/replay integration and native continuation with shared holds; scenario parameters now join trusted revision checks, desktop Apply/Cancel, direct map actions, native retention and replay v14; classic scenario export now has a desktop picker, F06 writer effects, truthful failure outcomes and replay v15; other S03/S04 editors and multiplayer mode toggling remain; obtain independent original-game interchange evidence, not cleanroom self-round-trips |
 | Reports and presentation | Complete advisors/history, diplomacy/chat, Civilopedia/technology links, council/throne and meaningful media; explicit preparation, read-only drawing and layout-independent outcomes | M4 ordinary-game presentations are a starting point; audit all P01–P10 contracts and integrate missing consumers |
 | Council/media | Accepted-state/same-line/seen-category/opinion/three-chapter semantics; supported authored media decoding, fallback, completion, skip/cancel and incoming events during playback | Presentation foundations exist; content/media adapters and integrated tests remain; stock audio availability is separate |
 | Hotseat | N04 roster/password/setup, one world, correct humans/participants/actor/resume transitions, per-seat views, save/resume and two concealed handoffs | Signed introduction state, retained password/view handoff, shared gameplay commands, Quit/Retire, local options/roster selection and actual Session round scheduling are implemented with an outgoing-seat authority barrier; desktop generated/classic scenario setup, protected handoffs, timers, HOT save/resume and settled native save/resume with captured resources are integrated; ordinary custom rules and their autosaves/native manual continuation are integrated; explicit player-task native continuation is integrated; Classic scenario custom rules now share native manual continuation and rule-bound autosaves; native package setup and exact continuation are integrated; desktop scenario step hosting/files are integrated; joint player/scenario cold restore and private task status across two normal handoffs are graphically qualified; shared rate holds and queued/waiting/accepted rate-dialog continuation now persist with private authentication; other suspended mechanics, hotseat replay and original-game interchange remain |
@@ -4833,3 +4833,45 @@ classic export. The initial desktop stale-draft assertion now drains the queued
 text-change event before clicking Apply, matching the user interaction order.
 Final formatting, builds, core tests, desktop checks and compiled identity all
 exit zero. Browser delivery and the broader M5 acceptance gates remain open.
+
+
+## Desktop Save as Scenario
+
+The scenario parameter scope now exposes **Save as scenario…**. The native
+launcher supplies the existing F06 storage/writer; the picker only chooses a
+path. Selection suspends game/script pumping and disables game controls. Cancel
+has no writer effects, changed revisions reject before writing, and owner disposal
+prevents a pending picker from exporting into a retired game.
+
+The trusted single-player export entry requires enabled editing and settled
+input. It retains F06's saved-as-scenario marker, known-by/first-discoverer rebuild,
+civilization-flag clearing and scenario-name preparation, including output
+failure. Saved event progress is omitted without removing live event state.
+Scenario rules, event definitions and assets remain separately distributed files.
+Replay v15 distinguishes export from ordinary saves and rule continuations,
+reproduces output failure through bounded, isolated outputs and retains existing
+mixed editor/save layouts. Desktop replay never follows recorded external export
+paths, while ordinary saves retain their existing storage-root restrictions. Native saves retain the resulting world state.
+Ordinary custom-rule games can still save and restore their rule continuation
+after exporting: that save clears the export marker without activating scenario
+rules. Active scenarios retain their separate continuation requirements.
+
+Authored tests cover successful and failed output, independent native restoration,
+replay and actual desktop `.SCN` writes. Cleanroom self-round-trips do not prove
+original-game interchange. Scenario-mode/folder creation, event/rule/asset editing
+and the rest of the M5 acceptance inventory remain open.
+
+Root and App formatting and full verification pass. Both Release builds have
+zero warnings or errors. The core suite passes 2,638 tests with two existing
+platform skips; all 311 desktop editor checks pass. The export screenshot was
+visually reviewed. The expanded desktop identity receipt matches 1501 compiled
+inputs across 17 assemblies, including the native storage and desktop replay
+owners. Repository checks cover 44 projects, 335 families and 2590 shared groups;
+eight identity-tool and three coverage-tool tests pass.
+
+Receipts use `build/test-results/m5-scenario-export-*`; all 13 final validation
+steps exit zero. Review added isolated handling of recorded external export paths
+and preserved ordinary rule-continuation saving after the export marker is set.
+The final regression run includes both fixes and picker-provider cancellation.
+This completes the desktop export action, not independent original-game
+interchange or the wider M5 acceptance inventory. Browser delivery remains deferred.

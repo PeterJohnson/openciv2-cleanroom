@@ -162,6 +162,11 @@ rules. The same scope assigns unowned tiles, clears empty-tile owners, reveals
 the map or covers it. **Apply** publishes one edit; **Cancel draft** discards
 unsubmitted values. Opening or reloading this scope explicitly refreshes the
 calendar year. Native saves retain applied changes; replay audits their outcomes.
+**Save as scenario…** opens a desktop file picker and writes a classic `.SCN`
+after acceptance. Cancelling leaves the world unchanged; game and script pumping
+pause while selecting the path. Export applies F06's knowledge/flag/name
+preparation, including when the output later fails. Saved event progress is
+omitted; distribute scenario rules, event definitions and assets separately.
 Scenario-mode/folder creation and other world/scenario/rule/asset editor operations
 remain unfinished.
 

@@ -6,7 +6,7 @@ using OpenCiv2.IO;
 
 namespace OpenCiv2.Formats;
 
-/// <summary>Native full-session replay formats 1–14. Hashes detect damage and bind inputs;
+/// <summary>Native full-session replay formats 1–15. Hashes detect damage and bind inputs;
 /// they do not authenticate a recording or grant access to files, controllers or commands.</summary>
 public static partial class SinglePlayerReplayCodec
 {
@@ -31,15 +31,16 @@ public static partial class SinglePlayerReplayCodec
         }
 
         bool scenarios = document.Tape.Initial.ScenarioSha256 is not null;
+        bool scenarioExport = document.Tape.Frames.Any(frame => frame.Input is SinglePlayerReplayInput.Save { ScenarioExport: true });
         bool scenarioEditor = document.Tape.Frames.Any(frame => frame.Input is SinglePlayerReplayInput.ScenarioEditor);
         bool governmentSelection = document.Tape.Frames.Any(frame => frame.Input is SinglePlayerReplayInput.GovernmentSelectionEditor);
         bool researchCompletion = document.Tape.Frames.Any(frame => frame.Input is SinglePlayerReplayInput.ResearchCompletionEditor);
         bool researchChoice = document.Tape.Frames.Any(frame => frame.Input is SinglePlayerReplayInput.ResearchChoiceEditor);
         bool technology = document.Tape.Frames.Any(frame => frame.Input is SinglePlayerReplayInput.TechnologyEditor);
-        bool names = scenarioEditor || governmentSelection || researchCompletion || researchChoice || technology || document.Tape.Frames.Any(frame => frame.Input is SinglePlayerReplayInput.CivilizationEditor e
+        bool names = scenarioExport || scenarioEditor || governmentSelection || researchCompletion || researchChoice || technology || document.Tape.Frames.Any(frame => frame.Input is SinglePlayerReplayInput.CivilizationEditor e
             && (e.Edit.Names is not null || e.Edit.Kind is CivilizationWorldEditKind.PrepareNames or CivilizationWorldEditKind.Names));
         bool civilizations = document.Tape.Frames.Any(frame => frame.Input is SinglePlayerReplayInput.CivilizationEditor);
-        bool editors = scenarioEditor || governmentSelection || researchCompletion || researchChoice || technology || civilizations || document.Tape.Frames.Any(frame => frame.Input is SinglePlayerReplayInput.Editor);
+        bool editors = scenarioExport || scenarioEditor || governmentSelection || researchCompletion || researchChoice || technology || civilizations || document.Tape.Frames.Any(frame => frame.Input is SinglePlayerReplayInput.Editor);
         bool runs = document.Tape.Frames.Any(frame => frame.Input is SinglePlayerReplayInput.AdvanceRun);
         bool rules = document.Tape.RulesSha256 is not null;
         bool continuations = document.Tape.Frames.Any(frame => frame.Input is SinglePlayerReplayInput.Save { RuleContinuation: true });
@@ -50,10 +51,10 @@ public static partial class SinglePlayerReplayCodec
 
         bool views = rules || runs || document.Tape.Frames.Any(frame => frame.View is not null);
         var tape = new Writer(MaximumTapeBytes);
-        WriteTape(tape, document.Tape, views, continuations || scenarios || editors, scenarios, names);
+        WriteTape(tape, document.Tape, views, continuations || scenarios || editors, scenarios, names, scenarioExport);
         var output = new Writer(MaximumBytes);
         output.Raw(Magic);
-        output.U32(scenarioEditor ? 14u : governmentSelection ? 13u : researchCompletion ? 12u : researchChoice ? 11u : technology ? 10u : names ? 9u : civilizations ? 8u : editors ? 7u : scenarios ? 6u : continuations ? 5u : rules ? 4u : runs ? 3u : views ? 2u : 1u);
+        output.U32(scenarioExport ? 15u : scenarioEditor ? 14u : governmentSelection ? 13u : researchCompletion ? 12u : researchChoice ? 11u : technology ? 10u : names ? 9u : civilizations ? 8u : editors ? 7u : scenarios ? 6u : continuations ? 5u : rules ? 4u : runs ? 3u : views ? 2u : 1u);
         if (editors)
         {
             output.Bool(scenarios);
@@ -88,7 +89,7 @@ public static partial class SinglePlayerReplayCodec
         var reader = new Reader(payload);
         bool magic = reader.Raw(8).SequenceEqual(Magic);
         uint version = reader.U32();
-        if (!magic || version is not (1 or 2 or 3 or 4 or 5 or 6 or 7 or 8 or 9 or 10 or 11 or 12 or 13 or 14))
+        if (!magic || version is not (1 or 2 or 3 or 4 or 5 or 6 or 7 or 8 or 9 or 10 or 11 or 12 or 13 or 14 or 15))
         {
             throw new ArgumentException("Unsupported full-session replay format.");
         }
@@ -110,7 +111,7 @@ public static partial class SinglePlayerReplayCodec
             throw new ArgumentException("Replay tape exceeds limit.");
         }
 
-        var tape = ReadTape(ref reader, version >= 2, version >= 3, version >= 4, version >= 5, scenarios, version >= 7, version >= 8, version >= 9, version >= 10, version >= 11, version >= 12, version >= 13, version >= 14);
+        var tape = ReadTape(ref reader, version >= 2, version >= 3, version >= 4, version >= 5, scenarios, version >= 7, version >= 8, version >= 9, version >= 10, version >= 11, version >= 12, version >= 13, version >= 14, version >= 15);
         reader.End();
         if (tape.InitializationSha256 != Convert.ToHexStringLower(SHA256.HashData(manifest)))
         {
@@ -197,7 +198,7 @@ public static partial class SinglePlayerReplayCodec
         return new(profile, engine, new(files), new(parameters));
     }
 
-    private static void WriteTape(Writer writer, SinglePlayerReplayTape tape, bool views, bool continuations, bool scenarios, bool names)
+    private static void WriteTape(Writer writer, SinglePlayerReplayTape tape, bool views, bool continuations, bool scenarios, bool names, bool scenarioExport)
     {
         writer.Hash(tape.InitializationSha256);
         writer.Hash(tape.ScriptSha256);
@@ -246,6 +247,13 @@ public static partial class SinglePlayerReplayCodec
                     if (continuations)
                     {
                         writer.Bool(save.RuleContinuation);
+                    }
+
+                    if (save.ScenarioExport && save.RuleContinuation)
+                    { throw new ArgumentException("A scenario export cannot be a rule continuation"); }
+                    if (scenarioExport)
+                    {
+                        writer.Bool(save.ScenarioExport);
                     }
 
                     writer.Text(save.Path);
@@ -335,7 +343,7 @@ public static partial class SinglePlayerReplayCodec
         }
     }
 
-    private static SinglePlayerReplayTape ReadTape(ref Reader reader, bool views, bool runs, bool rules, bool continuations, bool scenarios, bool editors, bool civilizations, bool names, bool technology, bool researchChoice, bool researchCompletion, bool governmentSelection, bool scenarioEditor)
+    private static SinglePlayerReplayTape ReadTape(ref Reader reader, bool views, bool runs, bool rules, bool continuations, bool scenarios, bool editors, bool civilizations, bool names, bool technology, bool researchChoice, bool researchCompletion, bool governmentSelection, bool scenarioEditor, bool scenarioExport)
     {
         string initialization = reader.Hash(), script = reader.Hash();
         string? ruleIdentity = rules ? reader.Hash() : null;
@@ -375,10 +383,16 @@ public static partial class SinglePlayerReplayCodec
                     break;
                 case 3:
                     bool continuation = continuations && reader.Bool();
+                    bool export = scenarioExport && reader.Bool();
+                    if (continuation && export)
+                    {
+                        throw new ArgumentException("A scenario export cannot be a rule continuation");
+                    }
+
                     string path = reader.Text();
                     var status = reader.Enum<ReplaySaveStatus>();
                     input = new SinglePlayerReplayInput.Save(path, status, reader.Bool() ? reader.Hash() : null)
-                    { RuleContinuation = continuation };
+                    { RuleContinuation = continuation, ScenarioExport = export };
                     break;
                 case 4:
                     input = new SinglePlayerReplayInput.Stop();

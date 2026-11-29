@@ -229,6 +229,9 @@ public static class DesktopHost
                         preferenceStorage.ChangeDirectory, () => "Auto")));
             }
 
+            SeamApp.ConfigureScenarioExport((game, path) => game.ExportScenario(path,
+                new ClassicStorage(Path.GetDirectoryName(Path.GetFullPath(path))!)));
+
             if (generatedGame)
             {
                 generated = generated with { SelectedRules = DesktopRuleSelection.Load(gameplayPath), RuleHooks = ruleHooks, Persistence = scenarioPersistence };

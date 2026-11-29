@@ -336,9 +336,11 @@ internal static partial class DesktopEditorChecks
         CompletionDecisions(atlas, fonts, output, checks);
         GovernmentDecisions(atlas, fonts, output, checks);
         ScenarioParameters(atlas, fonts, output, checks);
+        ScenarioExport(atlas, fonts, output, checks);
         File.WriteAllText(Path.Combine(output, "desktop-editor.json"), JsonSerializer.Serialize(new { passed = true, checks }));
         File.WriteAllText(Path.Combine(output, "desktop-editor.identity.json"),
-            ApplicationIdentity.Read(typeof(DesktopEditorChecks).Assembly, typeof(FoundationSuite).Assembly));
+            ApplicationIdentity.Read(typeof(DesktopEditorChecks).Assembly, typeof(FoundationSuite).Assembly,
+                typeof(DesktopHost).Assembly, typeof(OpenCiv2.IO.Native.ClassicStorage).Assembly, typeof(OpenCiv2.Platform.Native.ClassicGameplayResources).Assembly));
     }
     private sealed class CreationEffects : IUnitCreationEffects
     {

@@ -435,7 +435,7 @@ internal sealed class DesktopReplaySegment(string scriptSha256, IRuleHookCompile
                     storage.Ports, ordinaryReplay: true, selectedRules: selectedRules, ruleHooks: ruleHooks);
             setup?.Complete();
             SinglePlayerReplay.Run(document.Tape, owner.Game, SinglePlayerReplayCodec.InitializationSha256(document.Initialization),
-                _ => storage, owner.ReplayViewHost);
+                new DesktopReplaySaves(document.Tape, storage).Next, owner.ReplayViewHost);
             var export = new ReplayGameStorage(root, new Dictionary<string, byte[]>());
             bool continuation = DesktopRuleSelection.IsContinuation(owner.SavePath);
             string output = continuation ? "Replay.oc2save" : "Replay.SAV";

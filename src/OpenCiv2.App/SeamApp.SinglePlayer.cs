@@ -15,6 +15,8 @@ public sealed partial class SeamApp
     private static Func<HotseatGame, SessionPanel, IHotseatDesktopAutomation>? hotseatAutomation;
     public static void ConfigureHotseatAutomation(Func<HotseatGame, SessionPanel, IHotseatDesktopAutomation>? factory) =>
         hotseatAutomation = factory;
+    private static Func<SinglePlayerGame, string, CoreSaveStatus>? scenarioExport;
+    public static void ConfigureScenarioExport(Func<SinglePlayerGame, string, CoreSaveStatus>? write) => scenarioExport = write;
     private static NewGameFactory? newGameFactory;
     private static bool showNewGame, allowReplacement = true;
     private static NewGameRequest? initialRequest;
@@ -63,7 +65,9 @@ public sealed partial class SeamApp
         void Install(IDesktopGame candidate, SinglePlayerDesktopPresentation presentation)
         {
             var next = new SinglePlayerView(candidate, presentation, renderer, pinnedFonts,
-                newGameFactory is null || !allowReplacement ? null : ShowSetup, () => Discard("Loading cancelled."));
+                newGameFactory is null || !allowReplacement ? null : ShowSetup, () => Discard("Loading cancelled."),
+                candidate is SinglePlayerDesktopGame && scenarioExport is not null ? () => AvaloniaScenarioExport.ChoosePath(window) : null,
+                candidate is SinglePlayerDesktopGame single && scenarioExport is { } write ? path => write(single.Game, path) : null);
             if (candidate.Ready)
             { Finish(candidate, next); }
             else

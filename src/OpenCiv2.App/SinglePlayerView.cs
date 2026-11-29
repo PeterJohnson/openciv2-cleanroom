@@ -55,14 +55,20 @@ internal sealed class SinglePlayerView : UserControl
     private UnitTarget? unit { get => presentation.SelectedUnit; set => presentation.SelectedUnit = value; }
     private ulong? revision;
     private bool updating;
+    private bool exportingScenario;
+    private readonly Func<Task<string?>>? chooseScenarioPath;
+    private readonly Func<string, CoreSaveStatus>? exportScenario;
     private bool positioned;
     private string feedback = "";
     private readonly Dictionary<string, Control> controls = [];
 
     public SinglePlayerView(IDesktopGame owner, SinglePlayerDesktopPresentation presentation,
-        MapPainter painter, bool pinnedFonts, Action? newGame = null, Action? cancelLoad = null)
+        MapPainter painter, bool pinnedFonts, Action? newGame = null, Action? cancelLoad = null,
+        Func<Task<string?>>? chooseScenarioPath = null, Func<string, CoreSaveStatus>? exportScenario = null)
     {
         this.owner = owner;
+        this.chooseScenarioPath = chooseScenarioPath;
+        this.exportScenario = exportScenario;
         this.presentation = presentation;
         panel.Bind(boundPlayer = owner.Player);
         map = new(painter, clock: () => checked((long)SeamApp.Clock.Milliseconds));
@@ -164,7 +170,8 @@ internal sealed class SinglePlayerView : UserControl
             {
                 cityDirty = true;
                 Refresh();
-            }, Refresh, id => { panel.Follow(id); Refresh(); });
+            }, Refresh, id => { panel.Follow(id); Refresh(); },
+                owner is SinglePlayerDesktopGame && chooseScenarioPath is not null && exportScenario is not null ? ExportScenario : null);
             body.Children.Insert(2, editor);
             fileActions.Children.Add(Button("editor", "Edit world…", () =>
             {
@@ -418,8 +425,55 @@ internal sealed class SinglePlayerView : UserControl
         { feedback = error.Message; }
         Refresh();
     }
+    private async void ExportScenario()
+    {
+        if (exportingScenario || owner is not SinglePlayerDesktopGame single || single.IsDisposed
+            || owner.Editor?.InspectScenario() is not { } initial)
+        {
+            return;
+        }
+
+        exportingScenario = true;
+        IsEnabled = false;
+        string result = "Scenario export cancelled.";
+        try
+        {
+            string? path = await chooseScenarioPath!();
+            if (single.IsDisposed)
+            {
+                return;
+            }
+
+            if (path is not null)
+            {
+                if (owner.Editor.InspectScenario()?.Revision != initial.Revision)
+                { result = "The game changed. Reopen scenario export before saving."; }
+                else
+                { result = exportScenario!(path) == CoreSaveStatus.Success ? "Saved scenario to " + path : "Could not save the scenario."; }
+            }
+        }
+        catch (OperationCanceledException) { }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException or InvalidOperationException or NotSupportedException or ArgumentException)
+        { result = error.Message; }
+        finally
+        {
+            exportingScenario = false;
+            IsEnabled = true;
+            if (!single.IsDisposed)
+            {
+                cityDirty = true;
+                Refresh();
+                editor?.ShowExportResult(result);
+            }
+        }
+    }
     public void Tick(bool resume = true)
     {
+        if (exportingScenario)
+        {
+            return;
+        }
+
         owner.NotifyExecutionBoundary();
         long start = Stopwatch.GetTimestamp();
         for (int i = 0; i < 64 && Stopwatch.GetElapsedTime(start).TotalMilliseconds < 8 && owner.AdvanceOne(); ++i)

@@ -134,7 +134,16 @@ public static class SinglePlayerReplay
                     clients.Remove(revoke.Controller);
                     break;
                 case SinglePlayerReplayInput.Save save:
-                    if (save.RuleContinuation)
+                    if (save.ScenarioExport)
+                    {
+                        if (save.RuleContinuation)
+                        {
+                            throw new InvalidDataException("A scenario export cannot be a rule continuation");
+                        }
+
+                        game.ExportScenario(save.Path, saveStorage(save.Path));
+                    }
+                    else if (save.RuleContinuation)
                     {
                         game.SaveContinuation(save.Path, saveStorage(save.Path));
                     }

@@ -4,6 +4,7 @@ using OpenCiv2.Base;
 using OpenCiv2.Contracts;
 using OpenCiv2.Core.State;
 using OpenCiv2.Formats;
+using OpenCiv2.IO;
 using OpenCiv2.Session;
 
 namespace OpenCiv2.FoundationCases;
@@ -15,9 +16,10 @@ public static partial class FoundationSuite
         Equal(CommandStatus.Completed, OwnedCommand(game, SinglePlayerSession.Advance).Status);
         return game.BeginNativeReplayRecording(ReplayInitialization, ReplayScript, ReplayScript, compactAdvances: true);
     }
-    public static void WithReplayedNativeScenario(NativeScenarioReplayDocument document, Action<SinglePlayerGame, SessionRuntime> run)
+    public static void WithReplayedNativeScenario(NativeScenarioReplayDocument document, Action<SinglePlayerGame, SessionRuntime> run,
+        Func<string, IFileStorage>? saveStorage = null)
     {
-        using var next = new LoadedOwnerFixture(); using var game = RunNativeReplay(NativeReplayRoundTrip(document), next);
+        using var next = new LoadedOwnerFixture(); using var game = RunNativeReplay(NativeReplayRoundTrip(document), next, saveStorage: saveStorage);
         run(game, next.Candidate!);
     }
     private static NativeScenarioReplayDocument NativeReplayRoundTrip(NativeScenarioReplayDocument document)
@@ -30,9 +32,9 @@ public static partial class FoundationSuite
     private static OwnedList<SinglePlayerReplayInput.ScenarioBind> ReplayBindings(NativeScenarioReplayDocument document)
         => new(document.Replay.Tape.Frames.Select(f => f.Input).OfType<SinglePlayerReplayInput.ScenarioBind>());
     private static SinglePlayerGame RunNativeReplay(NativeScenarioReplayDocument document, LoadedOwnerFixture next,
-        SinglePlayerReplayViewHost? view = null)
+        SinglePlayerReplayViewHost? view = null, Func<string, IFileStorage>? saveStorage = null)
         => NativeScenarioReplay.Run(document, ReplayInitialization, ReplayScript, NativeOwnerRestoreServices(next), _ => { }, _ => { },
-            NativeScenarioOwnerStateCodec.Decode(document.Owner.ToArray()).Authorizations, ReplayBindings(document), view);
+            NativeScenarioOwnerStateCodec.Decode(document.Owner.ToArray()).Authorizations, ReplayBindings(document), view, saveStorage: saveStorage);
     private static void SameNativeReplayWorld(SessionRuntime first, SessionRuntime second)
     {
         Equal(true, NativeWorldCodec.Encode(first.World, first.Process).AsSpan().SequenceEqual(NativeWorldCodec.Encode(second.World, second.Process)));

@@ -6,6 +6,22 @@ and the browser host. Native I/O/API boundary tests are in `OpenCiv2.Base.Tests`
 Optional Lua/SQLite and the X02 adapter have separate test hosts. See
 [implementation coverage](coverage.md) for admitted APIs and exclusions.
 
+`ScenarioExportCases` covers trusted enabled/idle admission, F06 knowledge and
+flag preparation, retained effects on open/write/close failure, omission of saved
+events, unchanged RNG, native owner restoration and classic codec round trips.
+A custom-rule ordinary game can export and then save/load its rule continuation;
+the temporary export marker clears, while active scenario rules remain excluded.
+Replay v15 verifies actual output and independently restored world/process/RNG,
+requires isolated storage, preserves mixed save/editor inputs and rejects
+conflicting export/continuation flags and older-version reinterpretation.
+`DesktopScenarioExportChecks` drives the real export button with controlled
+picker replies and native `.SCN` writes. It checks duplicate selection, paused
+pumping, cancellation, stale revision rejection and disposal during selection.
+Desktop replay exercises successful and failed exports with no filesystem provider
+and verifies that the recorded external path is never recreated.
+These are authored integration checks; native OS picker qualification and
+independent original-game interchange retain their separate acceptance gates.
+
 `ScenarioEditorCases` adds six S03 §7 groups for signed numeric conversion,
 calendar refresh, names/flags, exact owner/reveal/cover mutations, actual wonder
 availability consumers, trusted admission, owned inspections and native owner

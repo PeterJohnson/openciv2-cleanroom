@@ -10,6 +10,7 @@ public sealed class SinglePlayerDesktopGame(SinglePlayerGame game, Func<CoreSave
     SinglePlayerDesktopPresentation presentation, Action? release = null) : IDesktopGame
 {
     private bool disposed;
+    internal bool IsDisposed => disposed;
     private IDesktopGameContinuation? continuation;
     private Func<NativeSinglePlayerOwnerState, CoreSaveStatus>? nativeSave;
     private bool primaryNativeSave;

@@ -15,6 +15,7 @@ public abstract record SinglePlayerReplayInput
     public sealed record Save(string Path, ReplaySaveStatus Status, string? AttemptedSha256) : SinglePlayerReplayInput
     {
         public bool RuleContinuation { get; init; }
+        public bool ScenarioExport { get; init; }
     }
     public sealed record Stop : SinglePlayerReplayInput;
     public sealed record Editor(WorldEdit Edit, InputReceipt Receipt, string WorldSha256) : SinglePlayerReplayInput;

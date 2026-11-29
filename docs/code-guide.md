@@ -684,7 +684,16 @@ refresh the calendar, while inspection and painting remain read-only. Replay v14
 records accepted/rejected requests, receipts and resulting world hashes. Existing
 native owner and classic adapters retain the edited fields. These operations do
 not synthesize contact, region rebuilds or immediate dependent simulation.
-Scenario-mode/folder creation, export dialogs and event editing remain separate.
+`SinglePlayerGame.ExportScenario` admits settled, enabled single-player editing
+and reuses the actual F06 writer with scenario-export semantics. Replay v15
+retains that save kind, output status and attempted-byte digest. The desktop
+launcher supplies native storage; `AvaloniaScenarioExport` only selects a path.
+`SinglePlayerView` suspends pumping and controls during selection, checks the
+captured revision again and ignores completion after owner disposal. The world
+editor shows cancellation, success and failure outcomes. `DesktopReplaySaves`
+routes recorded external exports into bounded, isolated outputs; ordinary replay
+storage retains its existing root restrictions. Scenario-mode/folder
+creation and event editing remain separate.
 
 `Core/CivilizationEditor` owns S03 §§3,6's direct treasury, treaty, contact,
 attitude, reputation, research-store, knowledge-copy, gender and turn/date edits.

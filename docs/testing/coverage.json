@@ -10226,6 +10226,38 @@
         "tests/OpenCiv2.FoundationCases/ScenarioEditorCases.cs",
         "tests/OpenCiv2.MapProbe/DesktopEditorScenarioChecks.cs"
       ]
+    },
+    {
+      "id": "scenario-export",
+      "contract": "S03 \u00a77; F06 \u00a7\u00a75,11 scenario export",
+      "publicSurface": "SinglePlayerGame.ExportScenario; desktop Save as scenario picker and native writer; replay v15",
+      "review": "Trusted enabled/idle admission; actual knowledge/flag/name preparation and event omission; open/write/close failure retention; native restoration, output replay and classic self-round-trip. Desktop cancellation, stale revision, duplicate selection, paused pumping and disposed owner. Original-game interchange and OS picker qualification remain separate.",
+      "status": "partial",
+      "sources": [
+        "src/OpenCiv2.App/AvaloniaScenarioExport.cs",
+        "src/OpenCiv2.App/SeamApp.SinglePlayer.cs",
+        "src/OpenCiv2.App/SinglePlayerDesktopGame.cs",
+        "src/OpenCiv2.App/SinglePlayerView.cs",
+        "src/OpenCiv2.App/WorldEditorView.cs",
+        "src/OpenCiv2.Contracts/SinglePlayerReplay.cs",
+        "src/OpenCiv2.Desktop/DesktopNativeReplay.cs",
+        "src/OpenCiv2.Desktop/DesktopReplaySaves.cs",
+        "src/OpenCiv2.Desktop/DesktopReplaySegment.cs",
+        "src/OpenCiv2.Desktop/Program.cs",
+        "src/OpenCiv2.Formats/SinglePlayerReplayCodec.cs",
+        "src/OpenCiv2.Session/SinglePlayerGame.cs",
+        "src/OpenCiv2.Session/SinglePlayerReplay.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.FoundationCases/ScenarioExportCases.cs",
+        "tests/OpenCiv2.MapProbe/DesktopScenarioExportChecks.cs"
+      ],
+      "sharedGroups": [
+        "S03.scenario-export-codec",
+        "S03.scenario-export-owner",
+        "S03.scenario-export-replay",
+        "S03.scenario-export-rule-continuation"
+      ]
     }
   ]
 }
