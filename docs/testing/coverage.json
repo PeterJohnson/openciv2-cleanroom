@@ -9942,6 +9942,29 @@
         "V03.completion-checkpoint-selections",
         "V03.completion-checkpoint-validation"
       ]
+    },
+    {
+      "id": "research-completion-session",
+      "status": "partial",
+      "contract": "S03 section 3; V03 sections 5\u20136 and 9\u201311",
+      "publicSurface": "ResearchCompletionOperation; ResearchCompletionOperationState; retained private completion prompts",
+      "review": "Authored session fixtures restore prepared initial/next selection, goal/Help/reference/path, Great Library government, emissary and intelligence pages against independently decoded world/process and both RNG streams. The completed identity and committed grant prefix survive; the initiating participant receives private choices, foreign/stale replies reject and ordinary choice has no explicit None. Tests cover pre-execution cancellation, government decline, child presentation failure, terminal idempotence, malformed prompts and advancing/fault/disposal guards. The intelligence page uses an explicit direct-core branch fixture, not a claim that ordinary grant admission offers intelligence. Trusted host admission, native owner serialization, replay and desktop completion controls remain open. No browser or independent original-game qualification.",
+      "sources": [
+        "src/OpenCiv2.Session/ResearchCompletionOperation.cs",
+        "src/OpenCiv2.Session/ResearchFlowOperation.cs",
+        "src/OpenCiv2.Session/ResearchGoalInteraction.cs",
+        "src/OpenCiv2.Session/ResearchSelectionOperation.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.FoundationCases/ResearchCompletionSessionCases.cs"
+      ],
+      "sharedGroups": [
+        "S03.completion-session-grants",
+        "S03.completion-session-lifecycle",
+        "S03.completion-session-pages",
+        "S03.completion-session-routing",
+        "S03.completion-session-validation"
+      ]
     }
   ]
 }

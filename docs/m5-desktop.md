@@ -4363,3 +4363,36 @@ combined validation process was terminated after building, so remaining checks
 ran separately. The first test run exposed a fixture embassy that selected the
 announcement branch instead of the intended emissary; the corrected fixture and
 full rerun pass. No graphical host changed in this core checkpoint boundary.
+
+## Retained private research-completion dialogs
+
+`ResearchCompletionOperation` now adapts S03's source-zero completion to the
+initiating editor participant. Its checkpoint retains the actual prepared prompt
+alongside the core completion and recipient. Ordinary initial/next research choice,
+goal/Help/reference/path pages, nested Great Library/government and emissary
+choices, and the final government prompt resume without rebuilding an existing
+page or repeating committed effects. Ordinary selection has no explicit None;
+nested cancellation retains its owning operation's semantics. Terminal output
+returns the completed advance and records its effect once, including when a
+retained child presentation failure makes the command fail.
+
+Five authored groups independently restore world/process and both RNG streams,
+exercise changed live definitions, reject foreign/stale or unoffered replies,
+and cover queued cancellation, declined government changes, malformed prompt
+state, reentrancy, disposal and failure after a committed grant. Intelligence-page
+restoration uses an explicit direct-core branch fixture; it does not establish
+that ordinary grant admission offers that option. Shared prompt validation also
+continues to cover the existing forced research-choice adapter.
+
+Trusted host admission, native owner save/replay and desktop completion controls
+remain separate joins. Force government and the broader M5 inventory remain
+open; browser product delivery stays deferred. No Lua task/resource or Avalonia
+code changed in this session adapter slice.
+
+Root formatting and verification pass; the Release build has zero warnings or
+errors. The full core suite passes 2,585 tests with two existing skips. Graph and
+coverage checks pass for 44 projects, 325 families and 2537 shared groups; eight
+identity-tool and three coverage-tool tests pass. Receipts use
+`build/test-results/m5-completion-session-*`, with final validation exit zero.
+The preliminary build caught a missing test namespace import, corrected before
+the successful formatting/build/test sequence.

@@ -964,6 +964,14 @@ saved world/process/RNG, retaining the completed identity and presentation failu
 messages without replaying accepted effects. Advancing callbacks cannot capture
 or recursively resume the parent. This core record does not contain session
 prompts, authority or a native owner envelope.
+`ResearchCompletionOperation` wraps source-zero completion for the trusted editor
+recipient. Its checkpoint pairs the core state with that recipient and the actual
+prepared private prompt; restoration does not rebuild Help text or intelligence
+reports. Ordinary choice excludes None and cancellation; nested goal and grant
+decisions retain their own reply semantics. Completion returns the captured
+advance, records its terminal effect once and reports retained child presentation
+failures. This adapter does not itself admit a trusted editor command or persist a
+native owner envelope.
 Completion retains its grant and final government prompt; accumulation waits for
 completion before its free-advance check. Darwin retains both sequential completions
 before its production tail. `ResearchFlowOperation` and the desktop turn route the

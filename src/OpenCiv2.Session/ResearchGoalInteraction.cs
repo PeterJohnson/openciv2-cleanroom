@@ -9,6 +9,15 @@ namespace OpenCiv2.Session;
 internal static class ResearchGoalInteraction
 {
     internal const int HelpBase = 1000, CategoryBase = 200;
+    internal static IEnumerable<int> Choices(ResearchGoalDecision decision) => decision switch
+    {
+        ResearchGoalNotice list => list.Options.Select(o => o.Identity)
+            .Concat(list.Icons ? list.Options.Select(o => HelpBase + o.Identity) : [])
+            .Concat(list.OtherCategories.Select((_, i) => CategoryBase + i)),
+        ResearchGoalHelp => [0, 1],
+        ResearchPathNotice or ResearchEncyclopediaNotice => [0],
+        _ => throw new ArgumentException("Invalid research goal decision")
+    };
     internal static string Label(ResearchOption option) => option.FutureNumber is { } future ? $"{option.Name} {future}"
         : option.PrerequisiteName is { } prerequisite ? $"{option.Name} ({prerequisite})" : option.Name;
     internal static ResearchReply? Reply(ResearchGoalDecision decision, OperationInput input)

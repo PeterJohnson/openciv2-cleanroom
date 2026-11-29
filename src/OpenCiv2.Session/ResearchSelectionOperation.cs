@@ -52,25 +52,10 @@ public sealed class ResearchSelectionOperation : IContinuation
         if (saved.Prepared is not { } prompt)
         { return; }
         var selection = saved.Selection;
-        var choices = selection.Choice is { } choice ? choice.Options.Select(o => o.Identity).Append(100)
-            .Concat(choice.Options.Select(o => ResearchGoalInteraction.HelpBase + o.Identity)).Append(-1)
-            : GoalChoices(selection.Goal?.Pending ?? selection.Encyclopedia!);
-        if (prompt.Recipient != saved.Recipient || prompt.Choices is null || !prompt.Choices.SequenceEqual(choices)
-            || prompt.Options is null || prompt.Options.Any(o => o is null || o.Label is null)
-            || !prompt.Options.Select(o => o.Value).SequenceEqual(prompt.Choices) || string.IsNullOrWhiteSpace(prompt.Prompt)
-            || prompt.Cancellable != (selection.Choice is null) || prompt.DefaultChoice is not null || prompt.Deadline is not null
-            || prompt.Target is not null || prompt.TextInput is not null || prompt.CityReport is not null || prompt.PowerHistory is not null)
-        { throw new ArgumentException("Invalid retained editor research prompt"); }
+        var choices = selection.Choice is { } choice ? ResearchFlowInteraction.ChoiceValues(choice).Append(-1)
+            : ResearchGoalInteraction.Choices(selection.Goal?.Pending ?? selection.Encyclopedia!);
+        ResearchFlowInteraction.ValidatePrepared(prompt, saved.Recipient, choices, selection.Choice is null);
     }
-    private static IEnumerable<int> GoalChoices(ResearchGoalDecision decision) => decision switch
-    {
-        ResearchGoalNotice list => list.Options.Select(o => o.Identity)
-            .Concat(list.Icons ? list.Options.Select(o => ResearchGoalInteraction.HelpBase + o.Identity) : [])
-            .Concat(list.OtherCategories.Select((_, i) => ResearchGoalInteraction.CategoryBase + i)),
-        ResearchGoalHelp => [0, 1],
-        ResearchPathNotice or ResearchEncyclopediaNotice => [0],
-        _ => throw new ArgumentException("Invalid editor research decision")
-    };
     public OperationStep Resume(OperationContext context, OperationInput input)
     {
         ObjectDisposedException.ThrowIf(disposed, this);

@@ -41,6 +41,20 @@ public sealed class ResearchFlowOperation(ResearchOperation operation, Func<int,
 
 internal static class ResearchFlowInteraction
 {
+    internal static IEnumerable<int> ChoiceValues(ResearchChoiceNotice choice) => choice.Options.Select(o => o.Identity).Append(100)
+        .Concat(choice.Options.Select(o => ResearchGoalInteraction.HelpBase + o.Identity));
+    internal static void ValidatePrepared(InteractionSpec prompt, ParticipantId recipient, IEnumerable<int> choices,
+        bool cancellable, bool allowEmptyOptions = false)
+    {
+        if (recipient.Value == 0 || prompt.Recipient != recipient || prompt.Choices is null || !prompt.Choices.SequenceEqual(choices)
+            || prompt.Options is null || prompt.Options.Any(o => o is null || o.Label is null)
+            || (!allowEmptyOptions || prompt.Options.Count != 0) && !prompt.Options.Select(o => o.Value).SequenceEqual(prompt.Choices)
+            || string.IsNullOrWhiteSpace(prompt.Prompt) || prompt.Cancellable != cancellable
+            || prompt.DefaultChoice is not null || prompt.Deadline is not null || prompt.Target is not null
+            || prompt.TextInput is not null || prompt.CityReport is not null || prompt.PowerHistory is not null)
+        { throw new ArgumentException("Invalid retained research prompt"); }
+    }
+
     internal static ResearchReply? Reply(ResearchDecision? pending, OperationInput input) => pending switch
     {
         ResearchDecision.Goal goal => ResearchGoalInteraction.Reply(goal.Decision, input),

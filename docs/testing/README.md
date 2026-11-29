@@ -16,6 +16,18 @@ Malformed child/call/phase state, recursive callbacks, faults and disposal rejec
 These core continuation checks do not qualify a desktop completion command or
 pending native owner envelope.
 
+`ResearchCompletionSessionCases` adds private prepared completion prompts: initial
+and next research choices, nested goal/Help/reference/path pages, Great Library
+and emissary children and final government decisions. Independently restored
+world/process/RNG retain offered choices and text despite changed definitions.
+The session rejects foreign/stale replies and explicit None; nested cancellation
+returns to its owning dialog and government cancellation declines. Queued
+cancellation has no effects, committed grants survive presentation failures,
+terminal results are idempotent and malformed prompt state rejects. Intelligence
+restoration uses a direct-core branch fixture, not ordinary session admission of
+an unoffered option. Trusted host, native owner, replay and desktop completion
+joins remain open.
+
 `ResearchSelectionCheckpointCases` covers V03 §§5–6 and S03 §6 forced selection:
 initial/pending/terminal restore, every nested goal/Help/path boundary, unchanged
 recommendation/RNG, accepted stale offered choices, malformed snapshots, callback
