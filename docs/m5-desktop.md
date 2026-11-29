@@ -19,7 +19,7 @@ an isolated passing test do not close an integrated gate.
 | Private choices and effects | A real authored scenario observes hidden state, performs effects and suspends for a private branch; remaining effects resume once | Actual Lua branches now exercise granted effects, private choices, accepted replies, timeouts and failure prefixes; native step branches and declared values now survive desktop save/resume/replay; hotseat private step choices now join desktop save/resume; event stages and nesting/cursors remain |
 | Scenario setup/content | Complete S01 setup, authored resources and final-alternative briefing association, safe candidate failure and ordinary saved event-state restoration | Classic and hybrid native desktop launch, briefing and quiescent continuation are integrated. Declared step-task and turn-entry text continuation is integrated; nested technology and creation engine continuation has save/replay coverage, including desktop Library government and creation contact/intelligence/audience choices. Other nested callers, standalone catalogs and full media remain |
 | Standalone native content | Redistributable rules/names and every required runtime text family, provenance, semantic message/input/default registry, five-component locale selection, dynamic advice, credits and briefings | Format contracts and per-file inventory exist; full catalogs, executable consumers and original-file-free startup remain |
-| Editors/interchange | World/scenario/rules/asset operations, apply/cancel and classic exports; exported maps/scenarios/assets load in the original game | S03 unit/city mutations now join explicit single-player host authority, desktop Apply/Cancel, native continuation and audited replay; other S03/S04 editors and multiplayer mode toggling remain; obtain independent original-game interchange evidence, not cleanroom self-round-trips |
+| Editors/interchange | World/scenario/rules/asset operations, apply/cancel and classic exports; exported maps/scenarios/assets load in the original game | S03 unit/city mutations now join explicit single-player host authority, desktop Apply/Cancel, native continuation and audited replay; direct civilization/turn mutation owners are implemented but still need host/UI/replay joins; other S03/S04 editors and multiplayer mode toggling remain; obtain independent original-game interchange evidence, not cleanroom self-round-trips |
 | Reports and presentation | Complete advisors/history, diplomacy/chat, Civilopedia/technology links, council/throne and meaningful media; explicit preparation, read-only drawing and layout-independent outcomes | M4 ordinary-game presentations are a starting point; audit all P01–P10 contracts and integrate missing consumers |
 | Council/media | Accepted-state/same-line/seen-category/opinion/three-chapter semantics; supported authored media decoding, fallback, completion, skip/cancel and incoming events during playback | Presentation foundations exist; content/media adapters and integrated tests remain; stock audio availability is separate |
 | Hotseat | N04 roster/password/setup, one world, correct humans/participants/actor/resume transitions, per-seat views, save/resume and two concealed handoffs | Signed introduction state, retained password/view handoff, shared gameplay commands, Quit/Retire, local options/roster selection and actual Session round scheduling are implemented with an outgoing-seat authority barrier; desktop generated/classic scenario setup, protected handoffs, timers, HOT save/resume and settled native save/resume with captured resources are integrated; ordinary custom rules and their autosaves/native manual continuation are integrated; explicit player-task native continuation is integrated; Classic scenario custom rules now share native manual continuation and rule-bound autosaves; native package setup and exact continuation are integrated; desktop scenario step hosting/files are integrated; joint player/scenario cold restore and private task status across two normal handoffs are graphically qualified; original-game interchange remains |
@@ -3865,3 +3865,40 @@ after founding consumed its only settler. Those earlier receipts are diagnostic.
 Graph/coverage checks pass for 44 projects, 313 families and 2486 shared groups;
 eight identity-tool and three coverage-tool tests pass. No Lua-CSharp runtime or
 task/resource behavior changed in this slice.
+
+## S03 direct civilization and turn edits
+
+`CivilizationEditor` implements accepted treasury, treaty, contact, attitude,
+reputation, audience-count, research-store, knowledge-copy, gender and turn/date
+mutations from §§3,6. Treasury clamps the full input; other numeric edits keep
+their required byte/short conversions. Treaty edits compose V04's bilateral
+cascades before storing Vendetta/Embassy only in the selected direction. Reset
+contact clocks includes all 64 pairs, including dead civilizations and barbarians.
+Knowledge copying retains the full local vector and recounts ordinary advances;
+it leaves global history, future-tech count, research selection and grant effects
+alone. Gender also updates the live tribe rule, without rewriting other
+civilizations that share the tribe. Set turn narrows its input before F04 calendar
+conversion, then narrows the result into the saved year.
+
+Five specification-derived groups cover numeric boundaries, invalid/dead/barbarian
+selections, 256 treaty checkbox/history combinations, unilateral and self relations,
+knowledge-copy boundaries, shared-tribe gender behavior and scenario/launch/calendar
+conversion. These are mutation-owner checks. Host authority, retained civilization
+draft validation, desktop controls and replay joins remain open; gender's process
+rule change must be included in continuation/replay audits. Research choice,
+technology grants, naming and the other editor workflows remain separate work.
+
+The user's scenario-briefing clarification was checked against S01 §3 and the
+existing session/desktop adapters: SCENARIO and SCENARIOLOADED already share
+STRING0=name, NUMBER0=raw paradigm, STRING1=current-turn date and STRING2=end date,
+with direct formatting of 2000 for zero maximum turns. No behavior change was
+needed for that clarification.
+
+Root formatting/verification and the Release build pass with zero warnings/errors.
+The core suite passes 2,539 tests with two existing skips. Graph/coverage checks
+pass for 44 projects, 314 families and 2491 shared groups; eight identity-tool
+and three coverage-tool tests pass. Logs use
+`build/test-results/m5-civilization-editor-*`, with validation exit zero. The
+initial sandboxed build could not use the MSBuild server and was stopped; it is
+not a successful validation receipt. No Lua-CSharp machinery or graphical controls
+changed in this slice; browser product work remains deferred.

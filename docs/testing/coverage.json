@@ -9629,6 +9629,26 @@
       ]
     },
     {
+      "id": "civilization-editor",
+      "status": "partial",
+      "contract": "S03 sections 2, 3 and 6; V04 section 3 treaty primitives; V03 knowledge queries; F04 calendar conversion",
+      "publicSurface": "CivilizationEditor.Apply/SetTurn; CivilizationEdit; EditorTreaties",
+      "review": "Direct accepted civilization edits preserve scalar conversions, treasury clamps, ordered bilateral treaty cascades and unilateral Vendetta/Embassy writes. Contact reset covers all 64 pairs. Knowledge copies retain the local vector and recount ordinary known advances without grants, global history, future-tech or research changes. Gender changes the selected civilization and its live tribe rule. Turn input narrows before F04 conversion. Caller authority, retained draft identity checks, host/replay integration, desktop controls, naming and normal gameplay workflow commands remain open.",
+      "sources": [
+        "src/OpenCiv2.Core/CivilizationEditor.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.FoundationCases/CivilizationEditorCases.cs"
+      ],
+      "sharedGroups": [
+        "S03.editor-civilization-gender",
+        "S03.editor-civilization-knowledge",
+        "S03.editor-civilization-treaties",
+        "S03.editor-civilization-values",
+        "S03.editor-turn-calendar"
+      ]
+    },
+    {
       "id": "world-object-editor",
       "status": "partial",
       "contract": "S03 section 5 accepted unit/city edits; X01 draft/commit and stale-target safety; F01 conversions; C08 ordinary building storage",

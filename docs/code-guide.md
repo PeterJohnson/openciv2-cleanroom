@@ -648,6 +648,15 @@ desktop `unit.disband` caller uses these services and handles last-settler defea
 through the existing outcome reports before closing gameplay. General editor
 and network admission remain separate.
 
+`Core/CivilizationEditor` owns S03 §§3,6's direct treasury, treaty, contact,
+attitude, reputation, research-store, knowledge-copy, gender and turn/date edits.
+Treaties retain V04 cascades and final unilateral Vendetta/Embassy stores;
+knowledge copies recount ordinary advances without grant effects or global history
+updates. Gender also changes the live tribe's rule value. Callers must provide
+editor authority and retained-draft validation; these operations are not yet
+exposed by the host port, desktop controls or replay inputs. Research choice,
+grants, naming and other gameplay workflows remain separate work.
+
 `Core/WorldObjectEditor` owns S03 §5's accepted direct unit/city edits. Selections
 retain world lifetime, entity token and captured owner; Apply rejects replacements
 or ownership changes before mutation. Unit home choices use live owned cities,

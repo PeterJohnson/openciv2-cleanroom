@@ -6,6 +6,14 @@ and the browser host. Native I/O/API boundary tests are in `OpenCiv2.Base.Tests`
 Optional Lua/SQLite and the X02 adapter have separate test hosts. See
 [implementation coverage](coverage.md) for admitted APIs and exclusions.
 
+`CivilizationEditorCases` covers S03 §§3,6's direct civilization and turn stores:
+all 128 treaty checkbox combinations with both initial-history variants,
+bilateral cascades versus unilateral Vendetta/Embassy, numeric narrowing and
+treasury clamping, all 64 contact clocks, local knowledge copying without grants,
+tribe-rule gender propagation and turn/date conversion. These mutation-owner
+tests do not qualify desktop civilization drafts, host/replay admission or
+original-game interchange.
+
 `WorldObjectEditorCases` covers S03 §5's direct unit/city edits: byte/short
 conversions without implicit gameplay recalculation, live home-city and rule
 eligibility (including home slot 200 and rejection of sentinel slot 255),
