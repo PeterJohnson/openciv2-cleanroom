@@ -25,9 +25,10 @@ internal sealed class WorldEditorView : Border
     private readonly ComboBox source = new() { MinWidth = 320 };
     private readonly ComboBox cargo = new() { MinWidth = 320 };
     private readonly StackPanel fields = new() { Spacing = 12 };
-    private readonly ComboBox scope = new() { ItemsSource = new[] { "Tile objects", "Civilizations and turn", "Technologies and research" }, SelectedIndex = 0 };
+    private readonly ComboBox scope = new() { ItemsSource = new[] { "Tile objects", "Civilizations and turn", "Technologies and research", "Scenario parameters" }, SelectedIndex = 0 };
     private readonly CivilizationEditorPanel civilizations;
     private readonly TechnologyEditorPanel technologies;
+    private readonly ScenarioEditorPanel scenario;
     private readonly StackPanel confirmation = new() { Spacing = 8, IsVisible = false };
     private readonly TextBlock confirmationText = new() { TextWrapping = TextWrapping.Wrap };
     private readonly Button toggle, apply, reload;
@@ -46,6 +47,9 @@ internal sealed class WorldEditorView : Border
         this.closed = closed;
         civilizations = new(editor, () => { Load(); changed(); }, follow);
         technologies = new(editor, follow, changed);
+        scenario = new(editor, changed);
+        foreach (var control in scenario.Controls)
+        { Controls.Add("scenario." + control.Key, control.Value); }
         foreach (var control in technologies.Controls)
         { Controls.Add("technology." + control.Key, control.Value); }
         foreach (var control in civilizations.Controls)
@@ -100,7 +104,7 @@ internal sealed class WorldEditorView : Border
             {
                 Spacing = 16,
                 Children =
-            { header, state, toggle, confirmation, scope, fields, civilizations, technologies, feedback }
+            { header, state, toggle, confirmation, scope, fields, civilizations, technologies, scenario, feedback }
             }
         };
         objects.SelectionChanged += (_, _) =>
@@ -152,6 +156,7 @@ internal sealed class WorldEditorView : Border
         tile = null;
         civilizations.Clear();
         technologies.Clear();
+        scenario.Clear();
         objects.ItemsSource = null;
         source.ItemsSource = null;
         value.Text = "";
@@ -183,6 +188,8 @@ internal sealed class WorldEditorView : Border
         civilizations.IsEnabled = status.Available && !confirmation.IsVisible;
         technologies.IsVisible = status.Enabled && scope.SelectedIndex == 2;
         technologies.IsEnabled = status.Available && !confirmation.IsVisible;
+        scenario.IsVisible = status.Enabled && scope.SelectedIndex == 3;
+        scenario.IsEnabled = status.Available && !confirmation.IsVisible;
         fields.IsEnabled = status.Available && !confirmation.IsVisible;
         apply.IsEnabled = operations.Length != 0 && objects.SelectedIndex >= 0;
         reload.IsEnabled = status.Available;
@@ -211,6 +218,10 @@ internal sealed class WorldEditorView : Border
         { technologies.Load(); }
         else
         { technologies.Clear(); }
+        if (scope.SelectedIndex == 3)
+        { scenario.Load(); }
+        else
+        { scenario.Clear(); }
         int previous = objects.SelectedIndex;
         tile = editor.Inspect(position);
         updating = true;

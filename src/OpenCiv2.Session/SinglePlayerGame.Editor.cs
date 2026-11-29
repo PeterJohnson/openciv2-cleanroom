@@ -56,6 +56,30 @@ public sealed partial class SinglePlayerGame
                 throw;
             }
         }
+        public WorldEditorScenario? InspectScenario()
+        {
+            game.CheckAlive();
+            return game.runtime.InspectEditorScenario();
+        }
+        public InputReceipt ApplyScenario(ScenarioWorldEdit edit)
+        {
+            game.CheckAlive();
+            ArgumentNullException.ThrowIfNull(edit);
+            game.ownerWorkStarted = true;
+            var recorder = game.runtime.SinglePlayerRecorder;
+            var view = recorder?.CaptureView();
+            try
+            {
+                var receipt = game.runtime.ApplyEditor(edit);
+                if (recorder is not null)
+                {
+                    string world = Convert.ToHexStringLower(SHA256.HashData(NativeWorldRecordCodec.Encode(game.runtime.World)));
+                    recorder.Record(new SinglePlayerReplayInput.ScenarioEditor(edit, receipt, world), view);
+                }
+                return receipt;
+            }
+            catch { recorder?.Invalidate(); throw; }
+        }
         public WorldEditorCivilizations? InspectCivilizations()
         {
             game.CheckAlive();

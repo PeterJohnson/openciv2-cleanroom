@@ -18,6 +18,7 @@ public abstract record SinglePlayerReplayInput
     }
     public sealed record Stop : SinglePlayerReplayInput;
     public sealed record Editor(WorldEdit Edit, InputReceipt Receipt, string WorldSha256) : SinglePlayerReplayInput;
+    public sealed record ScenarioEditor(ScenarioWorldEdit Edit, InputReceipt Receipt, string WorldSha256) : SinglePlayerReplayInput;
     public sealed record CivilizationEditor(CivilizationWorldEdit Edit, InputReceipt Receipt,
         string WorldSha256, string ProcessSha256) : SinglePlayerReplayInput;
     public sealed record GovernmentSelectionEditor(GovernmentSelectionWorldEdit Edit, CommandId Id, CommandStatus Status, string Code) : SinglePlayerReplayInput;

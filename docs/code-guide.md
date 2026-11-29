@@ -674,6 +674,18 @@ FutureTechs for the bulk label. Closing clears the draft without cancelling an
 admitted operation. Native attach follows the saved pending command through the
 same dialog path.
 
+`Core/ScenarioParameterEditor` owns S03 §7's signed numeric parameters, name,
+victory/special-rule flags and direct owner/reveal/cover map publications.
+`Contracts/ScenarioWorldEditor` defines owned inspections and revision-bound
+requests. `Session/WorldEditorHost.Scenario` checks trusted editor admission,
+queries the configured objective scorer and publishes accepted edits once.
+`App/ScenarioEditorPanel` holds Apply/Cancel drafts; entry and Reload explicitly
+refresh the calendar, while inspection and painting remain read-only. Replay v14
+records accepted/rejected requests, receipts and resulting world hashes. Existing
+native owner and classic adapters retain the edited fields. These operations do
+not synthesize contact, region rebuilds or immediate dependent simulation.
+Scenario-mode/folder creation, export dialogs and event editing remain separate.
+
 `Core/CivilizationEditor` owns S03 §§3,6's direct treasury, treaty, contact,
 attitude, reputation, research-store, knowledge-copy, gender and turn/date edits.
 Treaties retain V04 cascades and final unilateral Vendetta/Embassy stores;

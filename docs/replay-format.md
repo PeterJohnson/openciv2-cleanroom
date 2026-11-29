@@ -1,4 +1,4 @@
-# Full-session replay files, versions 1–13
+# Full-session replay files, versions 1–14
 
 `SinglePlayerReplayCodec` stores one generated/loaded owner's input journal and
 an initialization manifest. This is a native project format, separate from the
@@ -32,7 +32,7 @@ i32 count followed by its ordered elements. Negative lengths/counts are invalid.
 The envelope consists of:
 
 1. Eight ASCII bytes `OC2REPLY`.
-2. u32 version, 1 through 12. Versions 7–12 then store a bool
+2. u32 version, 1 through 14. Versions 7–14 then store a bool
    indicating whether boundaries include the scenario authority audit.
 3. i32 manifest byte length, followed by the manifest bytes.
 4. Tape bytes.
@@ -757,3 +757,22 @@ cursors. Native-scenario replay can begin from these boundaries. Shared holds al
 survive settled native saves after government or ordinary rate editing, so later
 rate adjustments use the same preferences. This engine continuation support does
 not itself add a desktop government control or hotseat checkpoint coverage.
+
+
+## Version 14: scenario parameter edits
+
+Version 14 retains version 13's layout and adds owner-input tag 16. Its payload
+is edit kind i32, revision u64, numeric value i32, optional text, input receipt
+and resulting native world-record hash. Kind values 0–21 are fixed by
+`ScenarioWorldEditKind`; raw kinds, values and optional text are retained even
+when admission rejects them. Versions 1–13 reject tag 16. Effective rule identity,
+the optional scenario audit and earlier civilization-name fields remain present
+in mixed tapes under their existing conventions.
+
+The separately issued editor port applies S03 §7 numeric parameters, names,
+objective/victory/special-rule options, owner changes and direct reveal/cover.
+Explicit Refresh prepares the calendar year; inspection and painting are read-only.
+Replay compares receipts and resulting world hashes, including rejected and stale
+drafts. Native owner saves already retain the affected scenario/map/city state;
+no new checkpoint layout is required. This input grants no player or scenario
+command authority and does not implement scenario-mode/folder creation or export.

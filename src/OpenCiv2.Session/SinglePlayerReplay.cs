@@ -147,6 +147,9 @@ public static class SinglePlayerReplay
                 case SinglePlayerReplayInput.Stop:
                     game.RequestStop();
                     break;
+                case SinglePlayerReplayInput.ScenarioEditor scenarioEdit:
+                    game.Editor.ApplyScenario(scenarioEdit.Edit);
+                    break;
                 case SinglePlayerReplayInput.CivilizationEditor civilization:
                     game.Editor.ApplyCivilization(civilization.Edit);
                     break;

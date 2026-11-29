@@ -152,6 +152,14 @@ public sealed class SinglePlayerReplayRecorder
                 case SinglePlayerReplayInput.TechnologyEditor technology:
                     Text(technology.Code);
                     break;
+                case SinglePlayerReplayInput.ScenarioEditor scenario:
+                    Text(scenario.Receipt.Code);
+                    if (scenario.Edit.Text is { } name)
+                    {
+                        Text(name);
+                    }
+
+                    break;
                 case SinglePlayerReplayInput.CivilizationEditor civilization:
                     Text(civilization.Receipt.Code);
                     if (civilization.Edit.Names is { } names)

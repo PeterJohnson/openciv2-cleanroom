@@ -155,8 +155,15 @@ or remove an enabled advance, or give/remove all technologies. The chooser marks
 known advances and missing prerequisites; the bulk action uses the displayed
 Future Tech count. Grants run normal technology effects and may open private game
 decisions. Admitted edits continue after closing the editor, and native saves can
-resume them. Research-choice/completion workflows and other world/scenario/rule/asset
-editor operations remain unfinished.
+resume them. Research choice and completion use the same scope and private game
+dialogs. Select **Scenario parameters** to edit the name, research multiplier,
+calendar, maximum turns, objective civilization, victory thresholds and special
+rules. The same scope assigns unowned tiles, clears empty-tile owners, reveals
+the map or covers it. **Apply** publishes one edit; **Cancel draft** discards
+unsubmitted values. Opening or reloading this scope explicitly refreshes the
+calendar year. Native saves retain applied changes; replay audits their outcomes.
+Scenario-mode/folder creation and other world/scenario/rule/asset editor operations
+remain unfinished.
 
 Launch the Alder Valley playable profile with the desktop host. The pinned
 graphics and font arguments are optional and use the same renderer as Riverbend.

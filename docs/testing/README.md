@@ -6,6 +6,20 @@ and the browser host. Native I/O/API boundary tests are in `OpenCiv2.Base.Tests`
 Optional Lua/SQLite and the X02 adapter have separate test hosts. See
 [implementation coverage](coverage.md) for admitted APIs and exclusions.
 
+`ScenarioEditorCases` adds six S03 §7 groups for signed numeric conversion,
+calendar refresh, names/flags, exact owner/reveal/cover mutations, actual wonder
+availability consumers, trusted admission, owned inspections and native owner
+restoration. Classic export checks compare the live scenario parameters and
+byte-stable decoding; they are self-round-trip evidence, not original-game
+interchange. Replay v14 preserves mixed older inputs and rejected/stale requests,
+and detects tampered receipts/world results and earlier-version reinterpretation.
+`DesktopEditorScenarioChecks` uses the real parameter scope in ordinary and
+native-scenario owners: draft/repaint immutability, Apply/Cancel, stale reload,
+signed storage, special rules, all objective slots, reveal/cover and unchanged
+RNG. It runs under MapProbe's existing `--editor-checks` mode and writes screenshots
+and the shared desktop editor identity receipt. Scenario-mode/folders, event and
+rule/asset editors remain separate work.
+
 `GovernmentSelectionCheckpointCases` covers V02's retained selector and actual
 rate child for S03 force-government editing. Restricted/all choices, normalization,
 prepared names/reports, hold submenus, city previews, preference-write failures,

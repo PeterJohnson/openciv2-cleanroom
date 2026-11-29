@@ -10194,6 +10194,38 @@
         "V02.single-player-rate-native-replay",
         "V02.single-player-rate-native-validation"
       ]
+    },
+    {
+      "id": "scenario-parameter-editor",
+      "contract": "S03 \u00a77; S01 scenario parameters; F04 calendar; F06 classic export",
+      "publicSurface": "ScenarioParameterEditor; trusted IWorldEditor scenario inspection/edits; desktop parameter drafts; replay v14 and native retention",
+      "review": "Signed conversion, calendar refresh, names and independent flags; direct owner/reveal/cover with remembered-data preservation; actual wonder consumers; trusted revisions, read-only inspections, independent native restore and classic self-round-trip. Desktop Apply/Cancel and stale drafts. Scenario-mode/folders, events and original-game interchange remain open.",
+      "sharedGroups": [
+        "S03.scenario-editor-classic-export",
+        "S03.scenario-editor-consumers",
+        "S03.scenario-editor-host",
+        "S03.scenario-editor-map",
+        "S03.scenario-editor-parameters",
+        "S03.scenario-editor-replay"
+      ],
+      "status": "partial",
+      "sources": [
+        "src/OpenCiv2.App/ScenarioEditorPanel.cs",
+        "src/OpenCiv2.App/WorldEditorView.cs",
+        "src/OpenCiv2.Contracts/ScenarioWorldEditor.cs",
+        "src/OpenCiv2.Contracts/SinglePlayerReplay.cs",
+        "src/OpenCiv2.Contracts/WorldEditor.cs",
+        "src/OpenCiv2.Core/ScenarioParameterEditor.cs",
+        "src/OpenCiv2.Formats/SinglePlayerReplayCodec.cs",
+        "src/OpenCiv2.Session/SinglePlayerGame.Editor.cs",
+        "src/OpenCiv2.Session/SinglePlayerReplay.cs",
+        "src/OpenCiv2.Session/SinglePlayerReplayRecorder.cs",
+        "src/OpenCiv2.Session/WorldEditorHost.Scenario.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.FoundationCases/ScenarioEditorCases.cs",
+        "tests/OpenCiv2.MapProbe/DesktopEditorScenarioChecks.cs"
+      ]
     }
   ]
 }

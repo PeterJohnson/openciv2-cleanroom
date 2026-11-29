@@ -59,6 +59,8 @@ public sealed record WorldEditorTechnologies(ulong Revision, CivilizationSlot Ci
 public interface IWorldEditor
 {
     WorldEditorStatus Status { get; }
+    WorldEditorScenario? InspectScenario();
+    InputReceipt ApplyScenario(ScenarioWorldEdit edit);
     WorldEditorTile? Inspect(MapPoint position);
     InputReceipt Apply(WorldEdit edit);
     WorldEditorCivilizations? InspectCivilizations();
