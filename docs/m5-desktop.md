@@ -3190,3 +3190,40 @@ coverage checks account for 44 projects, 310 families and 2,402 shared groups;
 all eight identity and three coverage-validator tests pass. Desktop hotseat file
 checks pass. Validation logs use `build/test-results/m5-audience-state-`.
 Browser product delivery remains deferred and M5 remains in progress.
+
+
+## Technology exchange and captured-choice checkpoints
+
+V05 sales and exchanges now retain explicit stages, entry alliance, per-round
+survey scores, cached benefit and prepared offers. The checkpoint embeds actual
+emissary, sale, grant and captured-technology children. Sales preserve the shown
+price while accepting the live wanted advance and subtracting from live gold;
+embedded status failures remain visible through a pending government choice.
+Repeated exchange finishes the chooser/grant and applies its flags and attitude
+tail once before the next live survey. Negative modes retain their specified
+repetition behavior.
+
+V03 captured technology and informational research goals now expose validated
+checkpoint states. Prepared lists, Help names/prerequisites, encyclopedia and
+path decisions survive restore. Captured interactive admission and best identity/
+valuation persist across Help rebuilds; live options and human/AI handling keep
+their specified reads. Accepted backed custom advances are not revalidated against
+the old table. Actual grants complete before result publication and AI production
+reset.
+
+Eight new shared groups cover the full chain, including both grant recipients,
+government decisions, alternative benefits, sales and allied gifts, diagnostics,
+invalid state and terminal restoration. The enclosing audience/contact restores
+actual exchange and captured choices before the common relation-publication tail.
+Opening treaties, conversation, remaining contact children, native owner codecs
+and graphical mid-contact saving remain open. Active-creation save guards remain
+in place; M5 desktop work continues.
+
+Root, Desktop.Automation and Automation formatting/verification and Release builds
+pass with zero warnings/errors. The core suite passes 2,458 tests with two existing
+skips; all 78 native Lua tests pass. Native/WASM receipts match all 78 groups and
+the complete production outcome, binding 1,302/1,304 compiled inputs. Graph and
+coverage checks account for 44 projects, 310 families and 2,410 shared groups;
+all eight identity and three coverage-validator tests pass. Desktop hotseat file
+checks pass. Validation logs use `build/test-results/m5-technology-state-`.
+Browser product delivery remains deferred and M5 remains in progress.

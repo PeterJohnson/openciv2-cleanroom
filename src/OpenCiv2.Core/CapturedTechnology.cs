@@ -18,7 +18,7 @@ public sealed record TakenTechnologyNotice(int Civilization, int Victim, int Adv
 
 /// <summary>V03 §12 captured technology with actual A08 valuation, V03 grant/goal and C06 reset.
 /// Owning capture/mission callers supply admission; accepted human choices are not revalidated.</summary>
-public sealed class CapturedTechnology(GameState world, RuleState rules, ResearchGrants grants,
+public sealed partial class CapturedTechnology(GameState world, RuleState rules, ResearchGrants grants,
     ProductionOrders production, ResearchGoals goals, Action<TakenTechnologyNotice> notice)
 {
     private GameState World => world;
@@ -30,9 +30,9 @@ public sealed class CapturedTechnology(GameState world, RuleState rules, Researc
     private void Taken(int c, int victim, int advance) => notice(new(c, victim, advance, CivilizationText.Plural(world, rules, c), rules.Definitions.Advances[advance].Identity.Name));
     public Operation Begin(int civilization, int victim, string call) => new(this, civilization, victim, call);
 
-    public sealed class Operation(CapturedTechnology parent, int civilization, int victim, string call) : IDisposable
+    public sealed partial class Operation(CapturedTechnology parent, int civilization, int victim, string call) : IDisposable
     {
-        private bool started, interactive, faulted, disposed;
+        private bool started, interactive, faulted, disposed, advancing;
         private int best = -1, bestValue = -999;
         private int selected;
         private ResearchGrants.Operation? grant;
@@ -45,13 +45,14 @@ public sealed class CapturedTechnology(GameState world, RuleState rules, Researc
         public CapturedTechnologyDecision? Resume(ResearchReply? reply = null)
         {
             ObjectDisposedException.ThrowIf(disposed, this);
-            if (faulted)
-            { throw new InvalidOperationException("A failed captured-technology operation cannot resume"); }
+            if (faulted || advancing)
+            { throw new InvalidOperationException("A failed or advancing captured-technology operation cannot resume"); }
             if (Finished)
             { return null; }
             try
-            { return Advance(reply); }
+            { advancing = true; return Advance(reply); }
             catch { faulted = true; grant?.Dispose(); goal?.Dispose(); throw; }
+            finally { advancing = false; }
         }
         private CapturedTechnologyDecision? Advance(ResearchReply? reply)
         {

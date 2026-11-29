@@ -3047,8 +3047,20 @@ the live local civilization after the first closes, retaining both private choic
 restored runs using the same scripted choices. It checks prepared emissaries and
 offers against later live tribute, war and technology operands, actual nested
 government decisions, retained scenario vetoes, one-shot prefixes, diagnostics
-and unchanged world/RNG on restore. Invalid checkpoint shapes and unsupported
-exchange/treaty/conversation children are rejected. The contact regressions
+and unchanged world/RNG on restore. Invalid checkpoint shapes and unsupported treaty/conversation children are
+rejected; exchange checkpoint coverage is described below. The contact regressions
 restore both ordered audiences and retain the second audience's live admission.
 These are core continuation regressions; native owner/file and graphical
 mid-contact saving remain separate gates.
+
+
+`TechnologyCheckpointCases` compares uninterrupted and restored V03/V05 runs.
+It covers research-goal lists, retained Help operands, encyclopedia/path replies,
+captured best-value and interactive admission across rebuilds, accepted custom
+backed advances, actual government grants, and malformed state. Exchange cases
+retain the entry alliance across later refusal conditions, alternate versus
+ordinary cached benefits, negative/repeated modes, direct and embedded sale
+prices against live wanted technology, private grants in both directions, allied
+gifts and status-failure prefixes. The actual contact parent restores both
+exchanges and captured choices before publishing common contact once. These are
+core continuation checks, not native owner/file or graphical save qualification.

@@ -15,7 +15,7 @@ public enum AudiencePhase
 public readonly record struct AudienceProgress(bool DeclaredWar, bool Paid, bool Propose, bool Hostile,
     bool TechGap, bool NoContact, bool EmissarySent, bool Ended, bool Stop, bool Accepted);
 /// <summary>Owned audience locals and supported private choice. The matching world/RNG image
-/// retains the live diplomacy workspace. Exchange, treaty and conversation children remain separate.</summary>
+/// retains the live diplomacy workspace. Treaty and conversation children remain separate.</summary>
 public sealed record DiplomaticAudienceState(int Actor, int Other, bool PlayerInitiated, MapPoint Focus,
     string Call, AudiencePhase Phase, AudienceProgress Progress, bool ScenarioDenied, OwnedList<string> PresentationFailures)
 {
@@ -24,13 +24,14 @@ public sealed record DiplomaticAudienceState(int Actor, int Other, bool PlayerIn
     public EmissaryReceptionState? Emissary { get; init; }
     public ResearchGrantState? Grant { get; init; }
     public AudienceOffer? Offer { get; init; }
+    public DiplomaticTechnologyState? Exchange { get; init; }
 }
 
 public sealed partial class DiplomaticAudience
 {
     private static bool CheckpointPhase(AudiencePhase phase) => phase is AudiencePhase.Initial or AudiencePhase.Permission
         or AudiencePhase.Emissary or AudiencePhase.WarReply or AudiencePhase.TributeReply or AudiencePhase.TechnologyReply
-        or AudiencePhase.SecondTechnologyReply or AudiencePhase.Grant or AudiencePhase.Completed;
+        or AudiencePhase.SecondTechnologyReply or AudiencePhase.Grant or AudiencePhase.Exchange or AudiencePhase.Completed;
     private static string EmissarySuffix(AudiencePhase next) => next switch
     {
         AudiencePhase.AfterOpeningEmissary => "/emissary",
@@ -75,6 +76,7 @@ public sealed partial class DiplomaticAudience
             || (saved.Phase == AudiencePhase.Permission) != (saved.Permission is not null)
             || (saved.Phase == AudiencePhase.Emissary) != (saved.Emissary is not null)
             || (saved.Phase == AudiencePhase.Grant) != (saved.Grant is not null)
+            || (saved.Phase == AudiencePhase.Exchange) != (saved.Exchange is not null)
             || OfferKind(saved.Phase).HasValue != (saved.Offer is not null)
             || saved.Phase is not (AudiencePhase.Emissary or AudiencePhase.Grant) && saved.ResumePhase != AudiencePhase.Initial
             || saved.ScenarioDenied && (saved.Phase != AudiencePhase.Completed || saved.Progress != default)
@@ -112,6 +114,16 @@ public sealed partial class DiplomaticAudience
                 throw new ArgumentException("Invalid audience grant child");
             }
         }
+        if (saved.Exchange is { } exchange)
+        {
+            DiplomaticTechnology.ValidateState(exchange);
+            if (exchange.Actor != saved.Actor || exchange.Other != saved.Other || exchange.Mode != 1
+                || exchange.Focus != saved.Focus || exchange.Call != saved.Call + "/exchange" || exchange.DirectSale || exchange.SelectionOnly
+                || exchange.Phase is TechnologyPhase.Initial or TechnologyPhase.Completed)
+            {
+                throw new ArgumentException("Invalid audience exchange child");
+            }
+        }
         if (saved.Offer is { } offer)
         {
             if (offer.Kind != OfferKind(saved.Phase) || offer.Recipient != saved.Actor || !ValidParty(offer.Partner)
@@ -132,7 +144,7 @@ public sealed partial class DiplomaticAudience
     {
         public bool CanCapture => !disposed && !faulted && !advancing && CheckpointPhase(phase)
             && a is >= 0 and < EntityLimits.Civilizations && b is >= 0 and < EntityLimits.Civilizations
-            && (permission?.CanCapture ?? true) && (emissary?.CanCapture ?? true) && (grant?.CanCapture ?? true);
+            && (permission?.CanCapture ?? true) && (emissary?.CanCapture ?? true) && (grant?.CanCapture ?? true) && (exchange?.CanCapture ?? true);
         private AudienceProgress Progress => new(DeclaredWar, Paid, Propose, Hostile, TechGap, NoContact, EmissarySent, Ended, Stop, Accepted);
         public DiplomaticAudienceState Capture()
         {
@@ -148,7 +160,8 @@ public sealed partial class DiplomaticAudience
                 Permission = permission?.Capture(),
                 Emissary = emissary?.Capture(),
                 Grant = grant?.Capture(),
-                Offer = (Pending as DiplomaticAudienceDecision.Offer)?.Value
+                Offer = (Pending as DiplomaticAudienceDecision.Offer)?.Value,
+                Exchange = exchange?.Capture()
             };
         }
         private void RestoreSaved(DiplomaticAudienceState saved)
@@ -182,6 +195,11 @@ public sealed partial class DiplomaticAudience
             {
                 grant = parent.Grants.Restore(retainedGrant);
                 Pending = grant.Pending is { } pending ? new DiplomaticAudienceDecision.Grant(pending) : null;
+            }
+            if (saved.Exchange is { } retainedExchange)
+            {
+                exchange = parent.Technology.Restore(retainedExchange);
+                Pending = exchange.Pending is { } pending ? new DiplomaticAudienceDecision.Technology(pending) : null;
             }
             if (saved.Offer is { } offer)
             {

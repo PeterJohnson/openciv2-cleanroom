@@ -34,7 +34,7 @@ public interface IResearchChoiceEffects
 }
 
 /// <summary>V03 §§5–6 advice and informational goal operations. Goals never select research or grant knowledge.</summary>
-public sealed class ResearchGoals(GameState world, RuleTables rules, IResearchChoiceEffects effects)
+public sealed partial class ResearchGoals(GameState world, RuleTables rules, IResearchChoiceEffects effects)
 {
     private readonly GameState world = world;
     private readonly RuleTables rules = rules;
@@ -185,18 +185,18 @@ public sealed class ResearchGoals(GameState world, RuleTables rules, IResearchCh
 
     /// <summary>V03 §6 informational list, captured Help operands and path acknowledgment.
     /// No knowledge or research target is changed. Rebuilds read live state after actual replies.</summary>
-    public sealed class Operation(ResearchGoals parent, int civilization, int excludeCurrent, int otherCiv) : IDisposable
+    public sealed partial class Operation(ResearchGoals parent, int civilization, int excludeCurrent, int otherCiv) : IDisposable
     {
         private ResearchTopic category;
-        private bool disposed, faulted;
+        private bool disposed, faulted, advancing;
         public ResearchGoalDecision? Pending { get; private set; }
         public bool Completed { get; private set; }
         public ResearchGoalDecision? Resume(ResearchReply? reply = null)
         {
             ObjectDisposedException.ThrowIf(disposed, this);
-            if (faulted)
+            if (faulted || advancing)
             {
-                throw new InvalidOperationException("A failed research goal cannot resume");
+                throw new InvalidOperationException("A failed or advancing research goal cannot resume");
             }
 
             if (Completed)
@@ -205,8 +205,9 @@ public sealed class ResearchGoals(GameState world, RuleTables rules, IResearchCh
             }
 
             try
-            { return Advance(reply); }
+            { advancing = true; return Advance(reply); }
             catch { faulted = true; throw; }
+            finally { advancing = false; }
         }
         private ResearchGoalDecision? Advance(ResearchReply? reply)
         {

@@ -3477,21 +3477,31 @@
       "id": "captured-technology",
       "status": "partial",
       "contract": "V03 section12 local captured technology with A08 valuation, research-goal help, actual grants and C06 production reset",
-      "publicSurface": "CapturedTechnology.Begin/Operation.Resume; CapturedTechnologyDecision/Choice; TakenTechnologyNotice",
-      "review": "Preserves independent unknown/known/prerequisite/scenario eligibility, last valuation ties and best-value retention across help, captured interactive presentation and live human/AI decisions. Actual ResearchGoals, AdvanceValuation, ResearchGrants and ProductionOrders children run here; human selections retain supplied backed identities without a second eligibility check. Local victim notices, zero-seat returns, explicit invalid-choice stops, actual AI production reset and terminal failures are covered. City theft consumes this service. General C09/V05 callers, complete desktop choice presentation and generated-game integration remain open; browser and cross-platform work are deferred. Captured selection now owns a disposable retained grant; government/emissary decisions finish before result publication and the live AI production reset. Help replies cannot leak into grant decisions, and disposal/failures preserve earlier knowledge.",
+      "publicSurface": "CapturedTechnology.Begin/Operation.Resume; CapturedTechnologyDecision/Choice; TakenTechnologyNotice; CapturedTechnology.Restore/ValidateState/Operation.Capture; CapturedTechnologyState",
+      "review": "Preserves independent unknown/known/prerequisite/scenario eligibility, last valuation ties and best-value retention across help, captured interactive presentation and live human/AI decisions. Actual ResearchGoals, AdvanceValuation, ResearchGrants and ProductionOrders children run here; human selections retain supplied backed identities without a second eligibility check. Local victim notices, zero-seat returns, explicit invalid-choice stops, actual AI production reset and terminal failures are covered. City theft consumes this service. General C09/V05 callers, complete desktop choice presentation and generated-game integration remain open; browser and cross-platform work are deferred. Captured selection now owns a disposable retained grant; government/emissary decisions finish before result publication and the live AI production reset. Help replies cannot leak into grant decisions, and disposal/failures preserve earlier knowledge. CapturedTechnologyState retains interactive admission, best identity/value across Help, selected grant and actual goal/grant children. Restore preserves prepared options and committed knowledge; backed custom replies remain accepted and live AI production reset stays after the grant.",
       "sources": [
+        "src/OpenCiv2.Core/CapturedTechnology.State.cs",
         "src/OpenCiv2.Core/CapturedTechnology.cs"
       ],
       "tests": [
         "tests/OpenCiv2.FoundationCases/AcquisitionGrantCases.cs",
+        "tests/OpenCiv2.FoundationCases/TechnologyCheckpointCases.cs",
         "tests/OpenCiv2.FoundationCases/TechnologyTheftCases.cs"
       ],
       "sharedGroups": [
         "U02.movement-retained-hut-grant",
         "V03.acquisition-grant-private-sessions",
         "V03.captured-gates-production",
+        "V03.captured-grant-checkpoint",
+        "V03.captured-help-checkpoint",
         "V03.captured-selection-help",
         "V03.captured-technology-retained-grant",
+        "V03.goal-checkpoint",
+        "V04.contact-exchange-checkpoint",
+        "V05.technology-checkpoint-grants",
+        "V05.technology-checkpoint-repeated",
+        "V05.technology-checkpoint-sale",
+        "V05.technology-checkpoint-validation",
         "V06.theft-cyclic-race",
         "V06.theft-defender-detection",
         "V06.theft-empty-cancel",
@@ -5400,18 +5410,29 @@
       "id": "diplomatic-technology",
       "status": "partial",
       "contract": "V05 section3 local technology survey, sales and exchange; actual A08/V03/V05 composition",
-      "publicSurface": "DiplomaticTechnology.Survey/Begin/BeginSale; TechnologySurvey; TechnologyNegotiationDecision; DiplomaticTechnologyOperation; shared diplomacy technology choices",
-      "review": "Surveys actual knowledge/valuation with later ties and blocking-wonder scans, preserves captured alliance and per-iteration scores, prices and presents sales without paying the seller, implements refusal and gift gates, and grants the donor technology before the actual V03 captured-technology chooser. Retains choices across government/emissary continuations, repeats nonzero modes, and reports cosmetic failures after gameplay while preserving required-failure prefixes. Shared tests cover survey, exchange/alternate choices, repetition, sale thresholds and wrapped prices, gifts/refusals, required failures/disposal, private Session routing and actual government decisions. Fixed prerequisite unit slots were checked against supplied original RULES.TXT data; no original executable behavior is claimed. Full audience/menu integration and generated human/AI desktop acceptance remain open; browser/cross-platform and network work are deferred.",
+      "publicSurface": "DiplomaticTechnology.Survey/Begin/BeginSale; TechnologySurvey; TechnologyNegotiationDecision; DiplomaticTechnologyOperation; shared diplomacy technology choices; DiplomaticTechnology.Restore/ValidateState/Operation.Capture; DiplomaticTechnologyState",
+      "review": "Surveys actual knowledge/valuation with later ties and blocking-wonder scans, preserves captured alliance and per-iteration scores, prices and presents sales without paying the seller, implements refusal and gift gates, and grants the donor technology before the actual V03 captured-technology chooser. Retains choices across government/emissary continuations, repeats nonzero modes, and reports cosmetic failures after gameplay while preserving required-failure prefixes. Shared tests cover survey, exchange/alternate choices, repetition, sale thresholds and wrapped prices, gifts/refusals, required failures/disposal, private Session routing and actual government decisions. Fixed prerequisite unit slots were checked against supplied original RULES.TXT data; no original executable behavior is claimed. Full audience/menu integration and generated human/AI desktop acceptance remain open; browser/cross-platform and network work are deferred. Explicit stages and validated checkpoints preserve captured alliance, per-round survey and cached benefit, prepared sale/exchange offers and actual reception, sale, grant and captured-technology children. Restored tests cover repeated/negative modes, alternatives, retained Help, direct/nested sales with live wanted versus cached price, allied gifts, both grant recipients, diagnostics and malformed states. Actual audience/contact callers embed this state; native owner codecs and graphical mid-contact saving remain open.",
       "sources": [
         "src/OpenCiv2.Core/DiplomaticAttitudes.cs",
+        "src/OpenCiv2.Core/DiplomaticTechnology.Operation.cs",
+        "src/OpenCiv2.Core/DiplomaticTechnology.State.cs",
         "src/OpenCiv2.Core/DiplomaticTechnology.cs",
         "src/OpenCiv2.Session/DiplomaticTechnologyOperation.cs",
         "src/OpenCiv2.Session/TechnologyNegotiationInteraction.cs"
       ],
       "tests": [
-        "tests/OpenCiv2.FoundationCases/DiplomaticTechnologyCases.cs"
+        "tests/OpenCiv2.FoundationCases/DiplomaticTechnologyCases.cs",
+        "tests/OpenCiv2.FoundationCases/TechnologyCheckpointCases.cs"
       ],
       "sharedGroups": [
+        "V03.captured-grant-checkpoint",
+        "V03.captured-help-checkpoint",
+        "V03.goal-checkpoint",
+        "V04.contact-exchange-checkpoint",
+        "V05.technology-checkpoint-grants",
+        "V05.technology-checkpoint-repeated",
+        "V05.technology-checkpoint-sale",
+        "V05.technology-checkpoint-validation",
         "V05.technology-exchange-captured-choice",
         "V05.technology-leader-sale-modes",
         "V05.technology-petty-government-failure",
@@ -5621,7 +5642,7 @@
       "id": "diplomatic-audience",
       "contract": "V05 section6 local audience entry, requests, threats, opening treaties and conversation cleanup; S02 negotiation admission",
       "publicSurface": "DiplomaticAudience.Begin/Restore/ValidateState/Operation/TechnologyGap; DiplomaticAudienceState; DiplomaticAudienceOperation",
-      "review": "Actual A08 evaluation, V05 emissaries and repeated mode-one technology exchanges, V03 grants, V04 war/alliance changes, opening treaties and conversation. Covers scenario denial without ordinary cleanup, initiation/refusal ordering, live tribute payment and second technology demand, fixed advance identities, target filtering, historical mode, aggression reconsideration/protection, threat failure prefixes and private nested government decisions. Shared Session adapters preserve zero-accepts treaty cancellation versus one-accepts demands. Controlled live changes occur only at retained player decisions. Retained S02 permission/action joins are covered by scenario-retained-dispatch; media/text preparation still requires platform/P04 adapters. Local V04 contact dispatch now composes the audience; movement/turn callers and graphical audience integration remain open; browser, cross-platform and network execution deferred. The scenario-retained-dispatch family covers actual action composition and retained negotiation/schism callers; remaining trigger families and desktop adapter composition are separate gates. Explicit audience stages and validated checkpoints retain initial/terminal state, actual scenario permission/emissary/research children and prepared war/tribute/technology offers. Tests compare uninterrupted and restored world images, live reply operands, nested government choices, veto prefixes, diagnostics, RNG consumption and invalid-state rejection. Exchange, opening-treaty and conversation checkpoints and native owner codecs remain open; supported audience state joins the actual V04 contact parent.",
+      "review": "Actual A08 evaluation, V05 emissaries and repeated mode-one technology exchanges, V03 grants, V04 war/alliance changes, opening treaties and conversation. Covers scenario denial without ordinary cleanup, initiation/refusal ordering, live tribute payment and second technology demand, fixed advance identities, target filtering, historical mode, aggression reconsideration/protection, threat failure prefixes and private nested government decisions. Shared Session adapters preserve zero-accepts treaty cancellation versus one-accepts demands. Controlled live changes occur only at retained player decisions. Retained S02 permission/action joins are covered by scenario-retained-dispatch; media/text preparation still requires platform/P04 adapters. Local V04 contact dispatch now composes the audience; movement/turn callers and graphical audience integration remain open; browser, cross-platform and network execution deferred. The scenario-retained-dispatch family covers actual action composition and retained negotiation/schism callers; remaining trigger families and desktop adapter composition are separate gates. Explicit audience stages and validated checkpoints retain initial/terminal state, actual scenario permission/emissary/research children and prepared war/tribute/technology offers. Tests compare uninterrupted and restored world images, live reply operands, nested government choices, veto prefixes, diagnostics, RNG consumption and invalid-state rejection. Opening-treaty and conversation checkpoints and native owner codecs remain open; the audience retains supported children, including the full exchange continuation, through the actual V04 contact parent.",
       "status": "partial",
       "sources": [
         "src/OpenCiv2.Core/DiplomaticAudience.Operation.cs",
@@ -5660,7 +5681,7 @@
       "id": "diplomatic-contact",
       "contract": "V04 section10 local contact dispatch and AI peace/alliance/war transitions; V05 audiences and ally help; A08 security and advance exchange; V04 section11 retained turn contact",
       "publicSurface": "DiplomaticContact.Begin/Restore/ValidateState/Operation/NeedsAudience; DiplomaticContactState; DiplomaticContactOperation; DiplomacyTurn.Operation.ResumeDecision",
-      "review": "Actual scenario permission/actions and full local audience preserve double permission checks and post-audience first-contact capture. AI paths use actual security, ordered advance exchange and retained V03 Library grants, raw peace/alliance/war primitives, observer-qualified ordered ally joins and retained ally help. Tests cover no extra alive/distinct gates, contact cadence, historical exclusions, force/ally/observer notices, player-civilization reputation, NATO nearest-city ties, repeated directed incident gate, no expulsion/reputation normalization, failure/disposal prefixes and private Session replies/cancel/timeout. Missing city text is represented semantically as absent, without a native formatter buffer. S02 full authored-action domains still require owning adapters. Actual movement/revelation now composes contact; desktop callers and complete-game acceptance remain open; network forwarding/parley, browser and cross-platform execution deferred. The actual turn contact child suspends before stale-contact cleanup and later relation work, retaining private Library grants and ally-help choices; failures preserve completed effects and relation review uses the specified per-call zero-start repair. The scenario-retained-dispatch family covers actual action composition and retained negotiation/schism callers; remaining trigger families and desktop adapter composition are separate gates. The contact checkpoint also retains supported first/second audience children, restoring the actual private choice and diagnostic prefix without repeating an earlier audience or publishing common contact early. Remaining nested child states and native owner codecs stay guarded.",
+      "review": "Actual scenario permission/actions and full local audience preserve double permission checks and post-audience first-contact capture. AI paths use actual security, ordered advance exchange and retained V03 Library grants, raw peace/alliance/war primitives, observer-qualified ordered ally joins and retained ally help. Tests cover no extra alive/distinct gates, contact cadence, historical exclusions, force/ally/observer notices, player-civilization reputation, NATO nearest-city ties, repeated directed incident gate, no expulsion/reputation normalization, failure/disposal prefixes and private Session replies/cancel/timeout. Missing city text is represented semantically as absent, without a native formatter buffer. S02 full authored-action domains still require owning adapters. Actual movement/revelation now composes contact; desktop callers and complete-game acceptance remain open; network forwarding/parley, browser and cross-platform execution deferred. The actual turn contact child suspends before stale-contact cleanup and later relation work, retaining private Library grants and ally-help choices; failures preserve completed effects and relation review uses the specified per-call zero-start repair. The scenario-retained-dispatch family covers actual action composition and retained negotiation/schism callers; remaining trigger families and desktop adapter composition are separate gates. The contact checkpoint also retains supported first/second audience children, restoring the actual private choice and diagnostic prefix without repeating an earlier audience or publishing common contact early. Remaining nested child states and native owner codecs stay guarded. The audience exchange child now restores through the enclosing contact, including donor grants and repeated captured choices before one common relation-publication tail.",
       "status": "partial",
       "sources": [
         "src/OpenCiv2.Core/DiplomacyTurn.cs",
@@ -5671,9 +5692,13 @@
       ],
       "tests": [
         "tests/OpenCiv2.FoundationCases/DiplomacyContactTurnCases.cs",
-        "tests/OpenCiv2.FoundationCases/DiplomaticContactCases.cs"
+        "tests/OpenCiv2.FoundationCases/DiplomaticContactCases.cs",
+        "tests/OpenCiv2.FoundationCases/TechnologyCheckpointCases.cs"
       ],
       "sharedGroups": [
+        "V03.captured-grant-checkpoint",
+        "V03.captured-help-checkpoint",
+        "V03.goal-checkpoint",
         "V04.contact-actual-ally-help",
         "V04.contact-admission-needs-audience",
         "V04.contact-alliance-cancellation-history",
@@ -5681,6 +5706,7 @@
         "V04.contact-alliance-leader-reputation",
         "V04.contact-alliance-observer-joins",
         "V04.contact-audience-retention-scenario",
+        "V04.contact-exchange-checkpoint",
         "V04.contact-exchange-failure-prefix",
         "V04.contact-ordered-audience-admission",
         "V04.contact-peace-notices-forcing",
@@ -5693,7 +5719,11 @@
         "V04.turn-contact-library-retention",
         "V04.turn-contact-private-grant",
         "V04.turn-contact-retained-ally-help",
-        "V04.turn-contact-session-cancellation"
+        "V04.turn-contact-session-cancellation",
+        "V05.technology-checkpoint-grants",
+        "V05.technology-checkpoint-repeated",
+        "V05.technology-checkpoint-sale",
+        "V05.technology-checkpoint-validation"
       ]
     },
     {
@@ -6591,14 +6621,15 @@
       "id": "research-goal-continuation",
       "status": "partial",
       "contract": "V03 sections 5, 6 and 12 retained informational goals and Help through science, capture, diplomacy and espionage",
-      "publicSurface": "ResearchGoals.Begin/Operation; ResearchSelection.ResumeDecision; ResearchGoalDecision; ResearchDecision.Goal; CapturedTechnologyDecision.Goal; CityCaptureDecision.Goal; CityEspionageDecision.Goal; private ResearchGoalInteraction and installed-rule ResearchReference pages",
-      "review": "Retains category lists, captured Help subjects/prerequisites, encyclopedia references and path acknowledgments. Actual replies rebuild live options; negative goal selection precedes category dispatch; diplomacy suppresses Help; no goal grants knowledge or selects research. Science keeps one recommendation, captured technology keeps its best valuation, and parent creation/contact continuations wait for all goal pages. Cancellation and timeout leave informational children before returning to required research/capture selection. Native Session cases cover wrong/stale recipients, Help-page routing, custom names, disposal and terminal synchronous compatibility failures. Desktop selection offers goal and Help entries using installed rule facts. Full authored Civilopedia prose and general gameplay desktop binding remain open; browser and cross-platform execution remain deferred.",
+      "publicSurface": "ResearchGoals.Begin/Operation; ResearchSelection.ResumeDecision; ResearchGoalDecision; ResearchDecision.Goal; CapturedTechnologyDecision.Goal; CityCaptureDecision.Goal; CityEspionageDecision.Goal; private ResearchGoalInteraction and installed-rule ResearchReference pages; ResearchGoals.Restore/ValidateState/Operation.Capture; ResearchGoalState",
+      "review": "Retains category lists, captured Help subjects/prerequisites, encyclopedia references and path acknowledgments. Actual replies rebuild live options; negative goal selection precedes category dispatch; diplomacy suppresses Help; no goal grants knowledge or selects research. Science keeps one recommendation, captured technology keeps its best valuation, and parent creation/contact continuations wait for all goal pages. Cancellation and timeout leave informational children before returning to required research/capture selection. Native Session cases cover wrong/stale recipients, Help-page routing, custom names, disposal and terminal synchronous compatibility failures. Desktop selection offers goal and Help entries using installed rule facts. Full authored Civilopedia prose and general gameplay desktop binding remain open; browser and cross-platform execution remain deferred. ResearchGoalState retains initial/completed state and prepared lists, Help operands, encyclopedia and path decisions; restoration preserves current category and performs no presentation, research change or list rebuild.",
       "sources": [
         "src/OpenCiv2.Core/CapturedTechnology.cs",
         "src/OpenCiv2.Core/City/CityCapture.cs",
         "src/OpenCiv2.Core/CityEspionageDamage.cs",
         "src/OpenCiv2.Core/CityTechnologyTheft.cs",
         "src/OpenCiv2.Core/ResearchFlow.cs",
+        "src/OpenCiv2.Core/ResearchGoals.State.cs",
         "src/OpenCiv2.Core/ResearchSelection.cs",
         "src/OpenCiv2.Session/CityCaptureOperation.cs",
         "src/OpenCiv2.Session/CityMissionOperation.cs",
@@ -6610,14 +6641,23 @@
       ],
       "tests": [
         "tests/OpenCiv2.FoundationCases/ResearchGoalContinuationCases.cs",
+        "tests/OpenCiv2.FoundationCases/TechnologyCheckpointCases.cs",
         "tools/dotnet/run_local_play_native.py"
       ],
       "sharedGroups": [
+        "V03.captured-grant-checkpoint",
+        "V03.captured-help-checkpoint",
         "V03.goal-cancel-failure-disposal",
+        "V03.goal-checkpoint",
         "V03.goal-reference-timeout",
         "V03.goal-retained-help-live-list",
         "V03.goal-retained-selection",
-        "V03.goal-session-privacy-help"
+        "V03.goal-session-privacy-help",
+        "V04.contact-exchange-checkpoint",
+        "V05.technology-checkpoint-grants",
+        "V05.technology-checkpoint-repeated",
+        "V05.technology-checkpoint-sale",
+        "V05.technology-checkpoint-validation"
       ]
     },
     {

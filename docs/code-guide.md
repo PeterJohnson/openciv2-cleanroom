@@ -2988,6 +2988,21 @@ children at supported boundaries. Restore does not rerun evaluation, permission,
 random selection or grant prefixes. Offer presentation stays captured while
 accepted replies read the specified live demand, war target and technology.
 `DiplomaticContactState` embeds that state for either ordered audience, preserving
-the later live admission of the second audience. Technology exchange, opening
-treaties and conversation still need their own checkpoint forms; full native
-creation/owner capture remains guarded.
+the later live admission of the second audience. Opening treaties and conversation still need their own checkpoint forms; full
+native creation/owner capture remains guarded.
+
+
+`ResearchGoalState` retains the informational category and prepared list, Help,
+encyclopedia or path decision. `CapturedTechnologyState` embeds the actual goal
+or grant child and keeps interactive admission, best identity/value and selected
+advance. Restore does not rebuild a prepared choice or repeat a grant. Help
+completion still rebuilds live options with the earlier best-value threshold.
+
+`DiplomaticTechnology.Operation` owns explicit V05 sale/exchange stages. Its
+checkpoint retains the entry alliance, per-round survey, cached attitude benefit,
+prepared offers and actual emissary, sale, grant and captured-technology children.
+A sale retains its price while acceptance reads live gold and wanted technology.
+Embedded sale diagnostics remain visible while its grant is pending. Repeated
+exchange resumes after the captured chooser before applying its one-time tail.
+`DiplomaticAudienceState.Exchange` carries the complete child through contact;
+native owner codecs and the remaining treaty/conversation children are separate.
