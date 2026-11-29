@@ -5672,6 +5672,7 @@
         "V04.contact-alliance-observer-joins",
         "V04.contact-audience-retention-scenario",
         "V04.contact-exchange-failure-prefix",
+        "V04.contact-ordered-audience-admission",
         "V04.contact-peace-notices-forcing",
         "V04.contact-private-library-grant",
         "V04.contact-publication-cadence-history",
@@ -5820,7 +5821,7 @@
       "id": "scenario-retained-dispatch",
       "contract": "S02 \u00a7\u00a77\u201310 retained action dispatch and negotiation/schism matching; actual U01/W03/V04/V05/V03/V01 children",
       "publicSurface": "ScenarioDispatcher.Begin/Operation; ScenarioPermissionActions.BeginNegotiation/BeginSchism; ScenarioPresentationActions; ScenarioEventOperation; retained DiplomaticContact/DiplomaticAudience/CivilWar constructors",
-      "review": "All eleven actions execute in live flag order, ordinary child results do not short-circuit, and JustOnce consumption occurs only after completion. Actual research-notice re-entry can run the same event before consumption. Wave search, Sound gating, CD retry/close/forced-track policy, sparse text lines, autoplay preparation and local acknowledgement are implemented through required media/P04/suppression ports. Actual terrain/reset, destruction, creation/contact and Library children retain decisions and presentation diagnostics. Negotiation captures the first-match permission before actions; NoSchism processes all matches without a Loaded gate and rejects invalidated current events. Real event\u2192creation\u2192contact\u2192permission\u2192Library tests and private Session replies cover delayed money/text/consumption, actor isolation, stale replies, cancellation/timeout, disposal and failure prefixes. Direct audience permission waits after meeting-active publication and before pair/offer initialization; civil war waits before rebel selection. Platform playback, authored substitution implementations, S01 suppression consumption, other trigger families/caller hooks, pending-operation persistence and general desktop/graphical acceptance remain open. Browser, cross-platform and network execution are deferred. Civil-war callers preserve operation-specific replay identifiers across retained scenario permission actions. The scenario-trigger-callers family covers ordinary retained S02 matching and actual C09 capture/U06 casualty hooks; F04, F06 post-load and V05 cession hooks and general desktop composition remain open. Explicit dispatch/scan state now captures entry, prepared text acknowledgments and completion against a matching world/event image. Restoration retains action prefixes, random-match results, wildcard progress, live city slots, call identity and presentation diagnostics; nested creation/terrain/destruction checkpoints and arbitrary name callbacks reject. The native-scenario-owner-state family now joins supported ordinary turn-entry text with command/round state and OC2OWN02; other enclosing continuations remain open. Session adapter checkpoints now distinguish core completion from an already published completion effect and restore supported private text boundaries; runtime interaction identity and queued replies are separate owner work. S02 technology checkpoints now retain the admitted research child, recursive Library state and prepared private interactions. OC2OWN03 joins pending and accepted choices to the actual turn-entry owner and replay; no earlier money, grant, text/media or report preparation is repeated. Cancellation preserves the existing stopped-round behavior. Creation/terrain/destruction checkpoints and graphical acceptance of this new boundary remain open.",
+      "review": "All eleven actions execute in live flag order, ordinary child results do not short-circuit, and JustOnce consumption occurs only after completion. Actual research-notice re-entry can run the same event before consumption. Wave search, Sound gating, CD retry/close/forced-track policy, sparse text lines, autoplay preparation and local acknowledgement are implemented through required media/P04/suppression ports. Actual terrain/reset, destruction, creation/contact and Library children retain decisions and presentation diagnostics. Negotiation captures the first-match permission before actions; NoSchism processes all matches without a Loaded gate and rejects invalidated current events. Real event\u2192creation\u2192contact\u2192permission\u2192Library tests and private Session replies cover delayed money/text/consumption, actor isolation, stale replies, cancellation/timeout, disposal and failure prefixes. Direct audience permission waits after meeting-active publication and before pair/offer initialization; civil war waits before rebel selection. Platform playback, authored substitution implementations, S01 suppression consumption, other trigger families/caller hooks, pending-operation persistence and general desktop/graphical acceptance remain open. Browser, cross-platform and network execution are deferred. Civil-war callers preserve operation-specific replay identifiers across retained scenario permission actions. The scenario-trigger-callers family covers ordinary retained S02 matching and actual C09 capture/U06 casualty hooks; F04, F06 post-load and V05 cession hooks and general desktop composition remain open. Explicit dispatch/scan state now captures entry, prepared text acknowledgments and completion against a matching world/event image. Restoration retains action prefixes, random-match results, wildcard progress, live city slots, call identity and presentation diagnostics; nested creation/terrain/destruction checkpoints and arbitrary name callbacks reject. The native-scenario-owner-state family now joins supported ordinary turn-entry text with command/round state and OC2OWN02; other enclosing continuations remain open. Session adapter checkpoints now distinguish core completion from an already published completion effect and restore supported private text boundaries; runtime interaction identity and queued replies are separate owner work. S02 technology checkpoints now retain the admitted research child, recursive Library state and prepared private interactions. OC2OWN03 joins pending and accepted choices to the actual turn-entry owner and replay; no earlier money, grant, text/media or report preparation is repeated. Cancellation preserves the existing stopped-round behavior. Creation/terrain/destruction checkpoints and graphical acceptance of this new boundary remain open. Negotiation and NoSchism checkpoints now retain selected permission, current event identity, prepared text/research children and completed diagnostic prefixes; restoration does not repeat matching or accepted effects. The contact parent uses explicit ordered stages and supports its pending permission checkpoint. Audience, AI exchange, ally-help and full native owner integration remain open.",
       "sharedGroups": [
         "M5.native-owner-grant-checkpoints",
         "M5.native-owner-grant-codec-validation",
@@ -5840,11 +5841,17 @@
         "S02.grant-prepared-interaction-checkpoint",
         "S02.media-cd-retries",
         "S02.media-wave-search",
+        "S02.negotiation-checkpoint",
+        "S02.permission-checkpoint-diagnostics",
+        "S02.permission-checkpoint-validation",
         "S02.permission-retained-selection",
         "S02.scenario-event-adapter-checkpoint",
         "S02.schism-call-identity",
+        "S02.schism-checkpoint",
         "S02.schism-retained-events",
-        "S02.text-holes-autoplay"
+        "S02.text-holes-autoplay",
+        "V04.contact-checkpoint-validation",
+        "V04.contact-permission-checkpoint"
       ],
       "status": "partial",
       "sources": [
@@ -5865,7 +5872,8 @@
       ],
       "tests": [
         "tests/OpenCiv2.FoundationCases/ScenarioDispatchCases.cs",
-        "tests/OpenCiv2.FoundationCases/ScenarioGrantCheckpointCases.cs"
+        "tests/OpenCiv2.FoundationCases/ScenarioGrantCheckpointCases.cs",
+        "tests/OpenCiv2.FoundationCases/ScenarioPermissionCheckpointCases.cs"
       ]
     },
     {

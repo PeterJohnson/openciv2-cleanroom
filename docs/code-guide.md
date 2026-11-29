@@ -2969,3 +2969,13 @@ neighbor cursor. It finishes that neighbor after its contact child and then
 reads the next neighbor live. Neither outer operation retains an enumerator.
 The nested `DiplomaticContact` and audience continuations still require durable
 state before the complete creation graph can be captured.
+
+`ScenarioPermissionActions` retains the selected permission, ordered event cursor
+and actual dispatcher child. `ScenarioPermissionState` captures entry, supported
+text/technology dispatch or completion; restore resolves the current event's
+identity in the matching world without rechecking the predicate. `DiplomaticContact`
+now owns explicit permission, first/second audience, relation publication,
+exchange and war/help stages. `DiplomaticContactState` currently supports entry,
+pending scenario permission and completion only. The remaining child checkpoint
+forms and full native owner codecs are separate work; neither API replays effects
+or captures compiler iterator state.

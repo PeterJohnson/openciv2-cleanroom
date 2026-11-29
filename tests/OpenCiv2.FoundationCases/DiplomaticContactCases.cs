@@ -282,6 +282,34 @@ public static partial class FoundationSuite
         Throws<ObjectDisposedException>(() => pending.Resume(new(1))); Equal(false, disposed.World.Civilizations[1].Treaties[2].RecentContact);
     }
 
+    // V04 §10: the second audience is admitted from live state after the first closes.
+    private static void ContactOrderedAudienceAdmission()
+    {
+        foreach (bool changeLocal in new[] { false, true })
+        {
+            var f = new ContactFixture(); var w = f.World; w.Globals.Multiplayer = GameMode.Hotseat;
+            w.Globals.HumanPlayers = CivilizationSet.Only(1).With(2);
+            w.Civilizations[1].Treaties[2].Contact = w.Civilizations[2].Treaties[1].Contact = false;
+            using var op = f.Begin(1, 2);
+            Equal(true, op.Resume() is DiplomaticContactDecision.Audience
+            { Value: DiplomaticAudienceDecision.Emissary { Value: EmissaryDecision.Receive { Offer.Counterpart.Civilization: 2 } } });
+            if (changeLocal) w.Multiplayer.LocalHuman = 2;
+            var pending = op.Resume(new(1)); Equal(1, f.F.C.Closed);
+            if (changeLocal)
+            {
+                Equal(true, pending is DiplomaticContactDecision.Audience
+                { Value: DiplomaticAudienceDecision.Emissary { Value: EmissaryDecision.Receive { Offer.Counterpart.Civilization: 1 } } });
+                Equal(false, w.Civilizations[1].Treaties[2].RecentContact);
+                Equal(false, op.CanCapture); Equal(pending, op.Resume());
+                Equal(null, op.Resume(new(1)));
+            }
+            else Equal(null, pending);
+            Equal(changeLocal ? 2 : 1, f.F.C.Closed); Equal(true, op.Completed);
+            Equal(true, w.Civilizations[1].Treaties[2].RecentContact);
+            f.F.T.T.Random.RequireChoicesConsumed();
+        }
+    }
+
     private static void ContactSessionPrivateCancellation()
     {
         foreach (var mode in new[] { GameMode.SinglePlayer, GameMode.Hotseat, GameMode.Email })

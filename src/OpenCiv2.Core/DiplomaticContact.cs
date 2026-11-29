@@ -1,3 +1,4 @@
+using OpenCiv2.Base;
 using OpenCiv2.Contracts;
 using OpenCiv2.Core.Ai;
 using OpenCiv2.Core.City;
@@ -18,6 +19,12 @@ public abstract record DiplomaticContactDecision
     public sealed record Ally(AllyHelpDecision Value) : DiplomaticContactDecision;
 }
 
+public enum DiplomaticContactPhase { Initial, Permission, Completed }
+/// <summary>Supported contact checkpoints. Audience/exchange/help children require their
+/// own durable state before those phases can be captured.</summary>
+public sealed record DiplomaticContactState(int First, int Second, MapPoint Focus, string Call,
+    DiplomaticContactPhase Phase, ScenarioPermissionState? Permission, OwnedList<string> PresentationFailures);
+
 /// <summary>V04 §10 local contact dispatch and AI peace/alliance/war transitions, composed
 /// with actual V05 audiences/ally help, A08 security/exchange and V04 obligations.
 /// Network forwarding and two-human network parley belong to the network session.</summary>
@@ -33,6 +40,11 @@ public sealed class DiplomaticContact(GameState world, RuleState rules, Diplomat
             _ => throw new InvalidOperationException("Retained scenario events require their continuation"), notice)
     { retainedEvents = events; }
     private GameState World => world;
+    private DiplomaticAudience Audiences => audiences;
+    private AiAdvanceExchange Exchange => exchange;
+    private AllyHelp Help => help;
+    private DiplomaticStance Stance => stance;
+    private bool AllowNegotiation(int a, int b) => ScenarioPermissions.AllowNegotiation(world, a, b, executeEvent);
     private bool Human(int c) => world.Globals.HumanPlayers.Contains(c);
     private Relationship Relation(int a, int b) => world.Civilizations[a].Treaties[b];
     private int Rank(int c) => world.Globals.PowerRank[c];
@@ -55,25 +67,94 @@ public sealed class DiplomaticContact(GameState world, RuleState rules, Diplomat
         || Wonder(b, WonderIds.UnitedNations) || world.Civilizations[a].Government > Government.Fundamentalism && !Relation(a, b).Aggressor;
     public Operation Begin(int first, int second, MapPoint focus, string call) => new(this, first, second, focus, call);
 
+    public Operation Restore(DiplomaticContactState saved)
+    {
+        ValidateState(saved);
+        if (saved.Permission is not null && retainedEvents is null)
+        { throw new ArgumentException("Contact restoration requires retained scenario actions"); }
+        return new(this, saved.First, saved.Second, saved.Focus, saved.Call, saved);
+    }
+    public static void ValidateState(DiplomaticContactState saved)
+    {
+        ArgumentNullException.ThrowIfNull(saved);
+        if (saved.First is < 0 or >= EntityLimits.Civilizations || saved.Second is < 0 or >= EntityLimits.Civilizations
+            || string.IsNullOrEmpty(saved.Call) || !Enum.IsDefined(saved.Phase)
+            || (saved.Phase == DiplomaticContactPhase.Permission) != (saved.Permission is not null)
+            || saved.PresentationFailures is null || saved.PresentationFailures.Any(message => message is null)
+            || saved.Phase != DiplomaticContactPhase.Completed && saved.PresentationFailures.Count != 0)
+        { throw new ArgumentException("Invalid diplomatic contact state"); }
+        if (saved.Permission is { } permission)
+        {
+            ScenarioPermissionActions.ValidateState(permission);
+            if (saved.First == 0 || saved.Second == 0 || permission.Schism || permission.First != saved.First || permission.Second != saved.Second
+                || permission.Call != saved.Call + "/permission" || permission.Allowed is not null || permission.Dispatch is null)
+            { throw new ArgumentException("Invalid contact permission child"); }
+        }
+    }
+
+    /// <summary>Ordered contact stages retain their real child, without replaying permission,
+    /// audience, exchange or war prefixes when a private reply arrives.</summary>
     public sealed class Operation : IDisposable
     {
+        private enum Stage { Initial, Permission, FirstAudience, SecondAudience, Relations, Exchange, War, AllyHelp, WarFinish, Completed }
         private readonly DiplomaticContact parent;
-        private readonly IEnumerator<DiplomaticContactDecision?> steps;
+        private readonly int first, second;
+        private readonly MapPoint focus;
+        private readonly string call;
         private readonly List<Exception> failures = [];
-        private ResearchReply? reply;
-        private bool disposed, faulted;
-        public bool Completed { get; private set; }
+        private ScenarioPermissionActions.Operation? permission;
+        private DiplomaticAudience.Operation? audience;
+        private AiAdvanceExchange.Operation? exchange;
+        private AllyHelp.Operation? demand;
+        private Stage stage;
+        private int warAlly, warEnemy;
+        private bool disposed, faulted, advancing;
+        public bool Completed => stage == Stage.Completed;
         public DiplomaticContactDecision? Pending { get; private set; }
         public IReadOnlyList<Exception> PresentationFailures => failures.AsReadOnly();
-        internal Operation(DiplomaticContact parent, int a, int b, MapPoint focus, string call)
-        { ArgumentException.ThrowIfNullOrEmpty(call); this.parent = parent; steps = parent.Meet(this, a, b, focus, call).GetEnumerator(); }
-        internal ResearchReply? TakeReply() { var result = reply; reply = null; return result; }
-        internal void Report(IEnumerable<Exception> errors) => failures.AddRange(errors);
+        public bool CanCapture => !disposed && !faulted && !advancing
+            && first is >= 0 and < EntityLimits.Civilizations && second is >= 0 and < EntityLimits.Civilizations
+            && (stage is Stage.Initial or Stage.Completed || stage == Stage.Permission && permission is { CanCapture: true });
+        internal Operation(DiplomaticContact parent, int a, int b, MapPoint focus, string call, DiplomaticContactState? saved = null)
+        {
+            ArgumentException.ThrowIfNullOrEmpty(call);
+            this.parent = parent;
+            first = a;
+            second = b;
+            this.focus = focus;
+            this.call = call;
+            if (saved is null)
+            { return; }
+            stage = saved.Phase switch
+            {
+                DiplomaticContactPhase.Initial => Stage.Initial,
+                DiplomaticContactPhase.Permission => Stage.Permission,
+                _ => Stage.Completed
+            };
+            failures.AddRange(saved.PresentationFailures.Select(message => new InvalidOperationException(message)));
+            if (saved.Permission is { } retained)
+            {
+                permission = parent.retainedEvents!.Restore(retained);
+                Pending = permission.Pending is { } pending ? new DiplomaticContactDecision.Scenario(pending) : null;
+            }
+        }
+        public DiplomaticContactState Capture()
+        {
+            ObjectDisposedException.ThrowIf(disposed, this);
+            if (!CanCapture)
+            { throw new InvalidOperationException("Contact has no supported checkpoint boundary"); }
+            return new(first, second, focus, call, stage switch
+            {
+                Stage.Initial => DiplomaticContactPhase.Initial,
+                Stage.Permission => DiplomaticContactPhase.Permission,
+                _ => DiplomaticContactPhase.Completed
+            }, permission?.Capture(), new(failures.Select(error => error.Message)));
+        }
         public DiplomaticContactDecision? Resume(ResearchReply? answer = null)
         {
             ObjectDisposedException.ThrowIf(disposed, this);
-            if (faulted)
-            { throw new InvalidOperationException("A failed contact cannot resume"); }
+            if (faulted || advancing)
+            { throw new InvalidOperationException("A failed or advancing contact cannot resume"); }
             if (Completed)
             { return null; }
             try
@@ -81,74 +162,152 @@ public sealed class DiplomaticContact(GameState world, RuleState rules, Diplomat
                 MapKnowledge.RequireLocal(parent.World);
                 if (Pending is not null && answer is null)
                 { return Pending; }
-                reply = Pending is null ? null : answer;
+                if (Pending is null)
+                { answer = null; }
                 Pending = null;
-                if (steps.MoveNext())
-                { return Pending = steps.Current; }
-                Completed = true;
-                steps.Dispose();
-                return null;
+                advancing = true;
+                return Pending = Advance(answer);
             }
-            catch { faulted = true; steps.Dispose(); throw; }
+            catch { faulted = true; DisposeChildren(); throw; }
+            finally { advancing = false; }
         }
-        public void Dispose() { disposed = true; steps.Dispose(); }
-    }
-    private IEnumerable<DiplomaticContactDecision?> Meet(Operation op, int a, int b, MapPoint focus, string call)
-    {
-        if (a == 0 || b == 0 || world.Globals.Turn == 0)
-        { yield break; }
-        if (world.Events.Loaded)
+        private DiplomaticContactDecision? Advance(ResearchReply? answer)
         {
-            if (retainedEvents is null)
+            var world = parent.World;
+            while (!Completed)
             {
-                if (!ScenarioPermissions.AllowNegotiation(world, a, b, executeEvent))
-                { yield break; }
-            }
-            else
-            {
-                using var permission = retainedEvents.BeginNegotiation(a, b, call + "/permission");
-                while (permission.Allowed is null)
+                switch (stage)
                 {
-                    var pending = permission.Resume(op.TakeReply());
-                    if (permission.Allowed is null)
-                    { yield return pending is null ? null : new DiplomaticContactDecision.Scenario(pending); }
+                    case Stage.Initial:
+                        if (first == 0 || second == 0 || world.Globals.Turn == 0)
+                        { stage = Stage.Completed; break; }
+                        stage = Stage.FirstAudience;
+                        if (world.Events.Loaded)
+                        {
+                            if (parent.retainedEvents is not null)
+                            {
+                                permission = parent.retainedEvents.BeginNegotiation(first, second, call + "/permission");
+                                stage = Stage.Permission;
+                            }
+                            else if (!parent.AllowNegotiation(first, second))
+                            { stage = Stage.Completed; }
+                        }
+                        break;
+                    case Stage.Permission:
+                        var permitted = permission!.Resume(answer);
+                        answer = null;
+                        if (permission.Allowed is null)
+                        { return permitted is null ? null : new DiplomaticContactDecision.Scenario(permitted); }
+                        failures.AddRange(permission.PresentationFailures);
+                        stage = permission.Allowed.Value ? Stage.FirstAudience : Stage.Completed;
+                        permission.Dispose();
+                        permission = null;
+                        break;
+                    case Stage.FirstAudience:
+                    case Stage.SecondAudience:
+                        bool forward = stage == Stage.FirstAudience;
+                        int actor = forward ? first : second, other = forward ? second : first;
+                        if (audience is null)
+                        {
+                            // The second admission reads state after the first audience finishes.
+                            if (!parent.Human(actor) || actor != world.Multiplayer.LocalHuman || !parent.NeedsAudience(actor, other))
+                            { stage = forward ? Stage.SecondAudience : Stage.Relations; break; }
+                            audience = parent.Audiences.Begin(actor, other, false, focus, call + (forward ? "/first-audience" : "/second-audience"));
+                        }
+                        var received = audience.Resume(answer);
+                        answer = null;
+                        if (!audience.Completed)
+                        { return received is null ? null : new DiplomaticContactDecision.Audience(received); }
+                        failures.AddRange(audience.PresentationFailures);
+                        audience.Dispose();
+                        audience = null;
+                        stage = forward ? Stage.SecondAudience : Stage.Relations;
+                        break;
+                    case Stage.Relations:
+                        if (!parent.Relation(first, second).Contact)
+                        { DiplomaticRelations.Set(world, first, second, new() { ChangedThisTurn = true }); }
+                        bool firstContact = !parent.Relation(first, second).Contact;
+                        DiplomaticRelations.Set(world, first, second, new() { Contact = true, RecentContact = true });
+                        stage = Stage.Completed;
+                        if (parent.Human(first) || parent.Human(second)
+                            || (unchecked(world.Globals.Turn + first + second) & 3) != 0 && !firstContact)
+                        { break; }
+                        if (parent.Historical && (first == 1 && second == 3 || first == 3 && second == 1) && world.Globals.Turn <= 4)
+                        { break; }
+                        if (parent.Peaceful(first, second) && parent.Peaceful(second, first))
+                        {
+                            exchange = parent.Exchange.Begin(first, second, call + "/exchange");
+                            stage = Stage.Exchange;
+                        }
+                        else if (!parent.Relation(first, second).War || firstContact)
+                        { stage = Stage.War; }
+                        break;
+                    case Stage.Exchange:
+                        var traded = exchange!.Resume(answer?.Selected);
+                        answer = null;
+                        if (!exchange.Completed)
+                        { return traded is null ? null : new DiplomaticContactDecision.Grant(traded); }
+                        failures.AddRange(exchange.PresentationFailures);
+                        exchange.Dispose();
+                        exchange = null;
+                        if (!parent.Relation(first, second).Peace)
+                        { parent.Peace(first, second); }
+                        else
+                        { parent.Alliance(first, second, focus, call); }
+                        stage = Stage.Completed;
+                        break;
+                    case Stage.War:
+                        stage = Stage.WarFinish;
+                        if (world.Multiplayer.Saved.AutoplayActive)
+                        { break; }
+                        int local = world.Multiplayer.LocalHuman;
+                        int? ally = parent.Relation(local, first).Alliance ? first : parent.Relation(local, second).Alliance ? second : null;
+                        if (ally is { } side)
+                        {
+                            warAlly = side;
+                            warEnemy = side == first ? second : first;
+                            if (!parent.Stance.FeelsSecure(warAlly, warEnemy))
+                            {
+                                demand = parent.Help.Begin(warAlly, warEnemy, call + "/ally-help");
+                                stage = Stage.AllyHelp;
+                            }
+                            else
+                            { parent.Show(ContactNoticeKind.AllyMakesWar, warAlly, warEnemy); }
+                        }
+                        else if (parent.Observed(first, second))
+                        {
+                            parent.Show(parent.Relation(first, second).Peace && !parent.Relation(first, second).Alliance
+                            ? ContactNoticeKind.CancelPeace : ContactNoticeKind.DeclareWar, first, second);
+                        }
+                        break;
+                    case Stage.AllyHelp:
+                        var requested = demand!.Resume(answer?.Selected);
+                        answer = null;
+                        if (!demand.Completed)
+                        { return requested is null ? null : new DiplomaticContactDecision.Ally(requested); }
+                        failures.AddRange(demand.PresentationFailures);
+                        demand.Dispose();
+                        demand = null;
+                        parent.Show(ContactNoticeKind.AllyMakesWar, warAlly, warEnemy);
+                        stage = Stage.WarFinish;
+                        break;
+                    case Stage.WarFinish:
+                        DiplomaticRelations.Clear(world, first, second, new() { Peace = true });
+                        DiplomaticRelations.Set(world, first, second, new() { War = true });
+                        if (parent.Relation(first, second).Vendetta)
+                        {
+                            DiplomaticRelations.Clear(world, first, second, new() { Vendetta = true });
+                            world.Civilizations[first].Treaties[second].Aggressor = true;
+                        }
+                        stage = Stage.Completed;
+                        break;
                 }
-                op.Report(permission.PresentationFailures);
-                if (!permission.Allowed.Value)
-                { yield break; }
             }
+            return null;
         }
-        // Both local dispatch branches (single-player/either AI and hotseat/email two-human)
-        // perform these ordered tests. The second observes the first audience's live state.
-        if (Human(a) && a == world.Multiplayer.LocalHuman && NeedsAudience(a, b))
-        { foreach (var d in Audience(op, a, b, focus, call + "/first-audience")) { yield return d; } }
-        if (Human(b) && b == world.Multiplayer.LocalHuman && NeedsAudience(b, a))
-        { foreach (var d in Audience(op, b, a, focus, call + "/second-audience")) { yield return d; } }
-        if (!Relation(a, b).Contact)
-        { DiplomaticRelations.Set(world, a, b, new() { ChangedThisTurn = true }); }
-        bool firstContact = !Relation(a, b).Contact;
-        DiplomaticRelations.Set(world, a, b, new() { Contact = true, RecentContact = true });
-        if (Human(a) || Human(b) || (unchecked(world.Globals.Turn + a + b) & 3) != 0 && !firstContact)
-        { yield break; }
-        if (Historical && (a == 1 && b == 3 || a == 3 && b == 1) && world.Globals.Turn <= 4)
-        { yield break; }
-        if (Peaceful(a, b) && Peaceful(b, a))
-        {
-            using var trade = exchange.Begin(a, b, call + "/exchange");
-            while (!trade.Completed)
-            {
-                var d = trade.Resume(op.TakeReply()?.Selected);
-                if (!trade.Completed)
-                { yield return d is null ? null : new DiplomaticContactDecision.Grant(d); }
-            }
-            op.Report(trade.PresentationFailures);
-            if (!Relation(a, b).Peace)
-            { Peace(a, b); }
-            else
-            { Alliance(a, b, focus, call); }
-        }
-        else if (!Relation(a, b).War || firstContact)
-        { foreach (var d in War(op, a, b, call)) { yield return d; } }
+        private void DisposeChildren()
+        { permission?.Dispose(); audience?.Dispose(); exchange?.Dispose(); demand?.Dispose(); }
+        public void Dispose() { disposed = true; DisposeChildren(); }
     }
     private void Peace(int a, int b)
     {
@@ -242,46 +401,5 @@ public sealed class DiplomaticContact(GameState world, RuleState rules, Diplomat
             }
         }
         DiplomaticRelations.Set(world, a, b, new() { Alliance = true });
-    }
-    private IEnumerable<DiplomaticContactDecision?> War(Operation op, int a, int b, string call)
-    {
-        if (!world.Multiplayer.Saved.AutoplayActive)
-        {
-            int local = world.Multiplayer.LocalHuman;
-            int? ally = Relation(local, a).Alliance ? a : Relation(local, b).Alliance ? b : null;
-            if (ally is { } side)
-            {
-                int enemy = side == a ? b : a;
-                if (!stance.FeelsSecure(side, enemy))
-                {
-                    using var demand = help.Begin(side, enemy, call + "/ally-help");
-                    while (!demand.Completed)
-                    {
-                        var d = demand.Resume(op.TakeReply()?.Selected);
-                        if (!demand.Completed)
-                        { yield return d is null ? null : new DiplomaticContactDecision.Ally(d); }
-                    }
-                    op.Report(demand.PresentationFailures);
-                }
-                Show(ContactNoticeKind.AllyMakesWar, side, enemy);
-            }
-            else if (Observed(a, b))
-            { Show(Relation(a, b).Peace && !Relation(a, b).Alliance ? ContactNoticeKind.CancelPeace : ContactNoticeKind.DeclareWar, a, b); }
-        }
-        DiplomaticRelations.Clear(world, a, b, new() { Peace = true });
-        DiplomaticRelations.Set(world, a, b, new() { War = true });
-        if (Relation(a, b).Vendetta)
-        { DiplomaticRelations.Clear(world, a, b, new() { Vendetta = true }); world.Civilizations[a].Treaties[b].Aggressor = true; }
-    }
-    private IEnumerable<DiplomaticContactDecision?> Audience(Operation op, int a, int b, MapPoint focus, string call)
-    {
-        using var audience = audiences.Begin(a, b, false, focus, call);
-        while (!audience.Completed)
-        {
-            var d = audience.Resume(op.TakeReply());
-            if (!audience.Completed)
-            { yield return d is null ? null : new DiplomaticContactDecision.Audience(d); }
-        }
-        op.Report(audience.PresentationFailures);
     }
 }

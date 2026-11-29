@@ -3030,3 +3030,14 @@ first neighbor's sentry/city effects, and defer outer observers and creation
 notices until both contacts finish. Disposing during the second choice retains
 the accepted prefix; two cosmetic close failures are reported after completion.
 This qualifies explicit creation/revelation cursors, not contact serialization.
+
+`ScenarioPermissionCheckpointCases` compares uninterrupted and restored S02
+permission scans after rebinding event identities, retaining the selected veto,
+prepared text, actual Library government choice, one-shot tail, money effects,
+live later matches and presentation diagnostics. It rejects malformed progress,
+wrong child calls/participants, missing event identities and unsupported children.
+The V04 checkpoint cases restore the enclosing contact permission without starting
+an audience or publishing contact before its selected veto returns. These are
+core continuation regressions, not native owner/file or desktop save evidence.
+`V04.contact-ordered-audience-admission` verifies that the second audience tests
+the live local civilization after the first closes, retaining both private choices.

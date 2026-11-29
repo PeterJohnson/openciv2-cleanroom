@@ -3124,3 +3124,36 @@ coverage checks account for 44 projects, 310 families and 2,388 shared groups;
 all eight identity and three coverage-validator tests pass. Desktop hotseat file
 checks pass. Validation logs use `build/test-results/m5-creation-cursors-`.
 Browser product delivery remains deferred and M5 remains in progress.
+
+## Contact permissions and ordered dispatcher state
+
+S02 negotiation and NoSchism now hold explicit permission/scan state with the
+actual event-dispatch child. Their checkpoint retains the permission selected
+before actions, current event identity, prepared text or retained V03 grant,
+late one-shot consumption and accumulated diagnostics. Restore resolves the
+matching event image without rematching the current record or repeating money,
+media, text preparation or research. NoSchism continues to inspect later records
+live and keeps its invalidated-current-event failure.
+
+V04 contact now owns explicit stages for scenario permission, both ordered
+local audiences, common relation publication, AI exchange and ally-help/war.
+Its core checkpoint supports entry, the pending scenario-permission child and
+completion. Ordinary audiences, exchange and help children remain guarded until
+their own continuation contracts are durable. The second audience's admission
+still reads the live local civilization after the first finishes.
+
+Seven new shared groups compare restored and uninterrupted permission outcomes,
+including text/money prefixes, changed selection fields, multiple schism matches,
+retained Library decisions, diagnostic prefixes, strict state validation and
+ordered audience admission. This completes another prerequisite for saving
+creation mid-contact; full native owner codecs, remaining child states and
+graphical qualification remain open. No desktop save guard is relaxed here.
+
+Root, Desktop.Automation and Automation formatting/verification and Release builds
+pass with zero warnings/errors. The core suite passes 2,443 tests with two existing
+skips; all 78 native Lua tests pass. Native/WASM receipts match all 78 groups and
+the complete production outcome, binding 1,294/1,296 compiled inputs. Graph and
+coverage checks account for 44 projects, 310 families and 2,395 shared groups;
+all eight identity and three coverage-validator tests pass. Desktop hotseat file
+checks pass. Validation logs use `build/test-results/m5-contact-permissions-`.
+Browser product delivery remains deferred and M5 remains in progress.
