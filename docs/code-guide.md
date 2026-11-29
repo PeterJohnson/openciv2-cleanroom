@@ -657,8 +657,10 @@ updates. Gender also changes the live tribe's rule value.
 the captured revision at settled human input through `IWorldEditor.ApplyCivilization`.
 `App/CivilizationEditorPanel` stages values and treaty checkboxes under the shared
 world editor's mode controls. Replay v8 audits exact world and native process
-bytes; native owner saves preserve both. Research choice, grants, naming and
-other gameplay workflows remain separate work.
+bytes; native owner saves preserve both. Name editing explicitly prepares local
+custom names and generic tribe titles before staging three accepted text values.
+Cancel retains this preparation; replay v9 adds the optional name payload.
+Research choice, grants and other gameplay workflows remain separate work.
 
 `Core/WorldObjectEditor` owns S03 §5's accepted direct unit/city edits. Selections
 retain world lifetime, entity token and captured owner; Apply rejects replacements

@@ -134,6 +134,48 @@ internal static class DesktopEditorChecks
             Require(runtime.World.Civilizations[selectedSlot].Flags.FemaleLeader == !female
                 && runtime.Process.Rules.Leaders[runtime.World.Civilizations[selectedSlot].Tribe].Female == !female,
                 "gender control changes both civilization and tribe rules");
+            var tribeLeader = runtime.Process.Rules.Leaders[runtime.World.Civilizations[selectedSlot].Tribe];
+            tribeLeader.Plural = new("Inherited people"); tribeLeader.Adjective = new("Inherited");
+            tribeLeader.Titles[0][0] = new("Before editor", true);
+            runtime.World.Names[selectedSlot].Tribe = "Old local";
+            byte[] beforeNameChoice = NativeWorldRecordCodec.Encode(runtime.World);
+            byte[] beforeNameProcess = NativeProcessCodec.Encode(runtime.Process);
+            ChooseCivilization("Edit names");
+            Require(beforeNameChoice.AsSpan().SequenceEqual(NativeWorldRecordCodec.Encode(runtime.World))
+                && beforeNameProcess.AsSpan().SequenceEqual(NativeProcessCodec.Encode(runtime.Process)), "selecting name editing does not commit its preparation");
+            ClickEditor("civilization.apply");
+            Require(runtime.World.Names[selectedSlot].Tribe == "Inherited people" && tribeLeader.Plural.Custom
+                && !tribeLeader.Titles[0][0].Custom && tribeLeader.Titles[0][0].Text != "Before editor",
+                "explicit name preparation materializes names and resets titles");
+            ((TextBox)editor.Controls["civilization.plural-name"]).Text = "Cancelled people";
+            ClickEditor("civilization.cancel-draft");
+            Require(runtime.World.Names[selectedSlot].Tribe == "Inherited people" && tribeLeader.Plural.Custom
+                && !tribeLeader.Titles[0][0].Custom, "name cancellation retains preparation but discards draft text");
+            ChooseCivilization("Edit names"); ClickEditor("civilization.apply");
+            ((TextBox)editor.Controls["civilization.leader-name"]).Text = new string('a', 24);
+            string oldLeader = runtime.World.Names[selectedSlot].Leader;
+            ClickEditor("civilization.apply");
+            Require(runtime.World.Names[selectedSlot].Leader == oldLeader, "overlong name draft does not commit");
+            string acceptedName = string.Concat(Enumerable.Repeat("𐐀", 23));
+            ((TextBox)editor.Controls["civilization.leader-name"]).Text = acceptedName;
+            ((TextBox)editor.Controls["civilization.plural-name"]).Text = "People 世界";
+            ((TextBox)editor.Controls["civilization.adjective-name"]).Text = "Named";
+            Require(string.IsNullOrEmpty(((TextBlock)editor.Controls["civilization.feedback"]).Text), "correcting a name draft clears its previous validation message");
+            Snapshot("civilization-names-draft.png");
+            byte[] beforeNameLayout = NativeWorldRecordCodec.Encode(runtime.World);
+            byte[] beforeNameRules = NativeProcessCodec.Encode(runtime.Process);
+            Resize(840, 640); ((ScrollViewer)editor.Child!).ScrollToEnd(); Dispatcher.UIThread.RunJobs(); Layout();
+            Snapshot("civilization-names-small.png");
+            var applyNames = editor.Controls["civilization.apply"];
+            var applyPosition = applyNames.TranslatePoint(new(0, 0), view)!.Value;
+            Require(applyPosition.Y >= 0 && applyPosition.Y + applyNames.Bounds.Height <= height,
+                "name Apply control is reachable by scrolling the smaller window");
+            Require(beforeNameLayout.AsSpan().SequenceEqual(NativeWorldRecordCodec.Encode(runtime.World))
+                && beforeNameRules.AsSpan().SequenceEqual(NativeProcessCodec.Encode(runtime.Process)), "name draft resize preserves world and mutable rules");
+            Resize(1200, 850); ClickEditor("civilization.apply");
+            Require(runtime.World.Names[selectedSlot].Leader == acceptedName && runtime.World.Names[selectedSlot].Tribe == "People 世界"
+                && runtime.World.Names[selectedSlot].Adjective == "Named", "name Apply accepts all three fields and 23 Unicode characters");
+            ((ScrollViewer)editor.Child!).Offset = new(0, 0);
             ChooseCivilization("Set treasury"); ((TextBox)editor.Controls["civilization.value"]).Text = "999";
             var fresh = game.Editor.InspectCivilizations()!;
             game.Editor.ApplyCivilization(new(CivilizationWorldEditKind.Treasury, fresh.Revision, selectedCiv.Slot, 111));

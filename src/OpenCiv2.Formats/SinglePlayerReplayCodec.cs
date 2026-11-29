@@ -31,6 +31,8 @@ public static partial class SinglePlayerReplayCodec
         }
 
         bool scenarios = document.Tape.Initial.ScenarioSha256 is not null;
+        bool names = document.Tape.Frames.Any(frame => frame.Input is SinglePlayerReplayInput.CivilizationEditor e
+            && (e.Edit.Names is not null || e.Edit.Kind is CivilizationWorldEditKind.PrepareNames or CivilizationWorldEditKind.Names));
         bool civilizations = document.Tape.Frames.Any(frame => frame.Input is SinglePlayerReplayInput.CivilizationEditor);
         bool editors = civilizations || document.Tape.Frames.Any(frame => frame.Input is SinglePlayerReplayInput.Editor);
         bool runs = document.Tape.Frames.Any(frame => frame.Input is SinglePlayerReplayInput.AdvanceRun);
@@ -43,10 +45,10 @@ public static partial class SinglePlayerReplayCodec
 
         bool views = rules || runs || document.Tape.Frames.Any(frame => frame.View is not null);
         var tape = new Writer(MaximumTapeBytes);
-        WriteTape(tape, document.Tape, views, continuations || scenarios || editors, scenarios);
+        WriteTape(tape, document.Tape, views, continuations || scenarios || editors, scenarios, names);
         var output = new Writer(MaximumBytes);
         output.Raw(Magic);
-        output.U32(civilizations ? 8u : editors ? 7u : scenarios ? 6u : continuations ? 5u : rules ? 4u : runs ? 3u : views ? 2u : 1u);
+        output.U32(names ? 9u : civilizations ? 8u : editors ? 7u : scenarios ? 6u : continuations ? 5u : rules ? 4u : runs ? 3u : views ? 2u : 1u);
         if (editors)
         {
             output.Bool(scenarios);
@@ -81,7 +83,7 @@ public static partial class SinglePlayerReplayCodec
         var reader = new Reader(payload);
         bool magic = reader.Raw(8).SequenceEqual(Magic);
         uint version = reader.U32();
-        if (!magic || version is not (1 or 2 or 3 or 4 or 5 or 6 or 7 or 8))
+        if (!magic || version is not (1 or 2 or 3 or 4 or 5 or 6 or 7 or 8 or 9))
         {
             throw new ArgumentException("Unsupported full-session replay format.");
         }
@@ -103,7 +105,7 @@ public static partial class SinglePlayerReplayCodec
             throw new ArgumentException("Replay tape exceeds limit.");
         }
 
-        var tape = ReadTape(ref reader, version >= 2, version >= 3, version >= 4, version >= 5, scenarios, version >= 7, version >= 8);
+        var tape = ReadTape(ref reader, version >= 2, version >= 3, version >= 4, version >= 5, scenarios, version >= 7, version >= 8, version >= 9);
         reader.End();
         if (tape.InitializationSha256 != Convert.ToHexStringLower(SHA256.HashData(manifest)))
         {
@@ -190,7 +192,7 @@ public static partial class SinglePlayerReplayCodec
         return new(profile, engine, new(files), new(parameters));
     }
 
-    private static void WriteTape(Writer writer, SinglePlayerReplayTape tape, bool views, bool continuations, bool scenarios)
+    private static void WriteTape(Writer writer, SinglePlayerReplayTape tape, bool views, bool continuations, bool scenarios, bool names)
     {
         writer.Hash(tape.InitializationSha256);
         writer.Hash(tape.ScriptSha256);
@@ -255,7 +257,7 @@ public static partial class SinglePlayerReplayCodec
                     break;
                 case SinglePlayerReplayInput.CivilizationEditor edit:
                     writer.U8(11);
-                    WriteCivilizationEdit(writer, edit.Edit);
+                    WriteCivilizationEdit(writer, edit.Edit, names);
                     WriteReceipt(writer, edit.Receipt);
                     writer.Hash(edit.WorldSha256);
                     writer.Hash(edit.ProcessSha256);
@@ -280,7 +282,7 @@ public static partial class SinglePlayerReplayCodec
         }
     }
 
-    private static SinglePlayerReplayTape ReadTape(ref Reader reader, bool views, bool runs, bool rules, bool continuations, bool scenarios, bool editors, bool civilizations)
+    private static SinglePlayerReplayTape ReadTape(ref Reader reader, bool views, bool runs, bool rules, bool continuations, bool scenarios, bool editors, bool civilizations, bool names)
     {
         string initialization = reader.Hash(), script = reader.Hash();
         string? ruleIdentity = rules ? reader.Hash() : null;
@@ -329,7 +331,7 @@ public static partial class SinglePlayerReplayCodec
                     input = new SinglePlayerReplayInput.Stop();
                     break;
                 case 11 when civilizations:
-                    input = new SinglePlayerReplayInput.CivilizationEditor(ReadCivilizationEdit(ref reader), ReadReceipt(ref reader), reader.Hash(), reader.Hash());
+                    input = new SinglePlayerReplayInput.CivilizationEditor(ReadCivilizationEdit(ref reader, names), ReadReceipt(ref reader), reader.Hash(), reader.Hash());
                     break;
                 case 10 when editors:
                     input = new SinglePlayerReplayInput.Editor(ReadEdit(ref reader), ReadReceipt(ref reader), reader.Hash());
@@ -613,6 +615,8 @@ public static partial class SinglePlayerReplayCodec
             {
                 case SinglePlayerReplayInput.CivilizationEditor civilization:
                     Text(civilization.Receipt.Code);
+                    if (civilization.Edit.Names is { } names)
+                    { Text(names.Leader); Text(names.Plural); Text(names.Adjective); }
                     break;
                 case SinglePlayerReplayInput.Editor edit:
                     Text(edit.Receipt.Code);

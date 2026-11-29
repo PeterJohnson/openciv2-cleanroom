@@ -28,7 +28,7 @@ public enum CivilizationWorldEditKind
     // Stable replay-v8 identities.
     Treasury = 0, Treaties = 1, LastContact = 2, Attitude = 3, Reputation = 4,
     ClearAudienceRequests = 5, ResetContactClocks = 6, ResearchProgress = 7,
-    ClearResearch = 8, CopyKnowledge = 9, Gender = 10, Turn = 11
+    ClearResearch = 8, CopyKnowledge = 9, Gender = 10, Turn = 11, PrepareNames = 12, Names = 13
 }
 public sealed record EditorTreatyChoices(bool Contact, bool Ceasefire, bool Peace, bool Alliance,
     bool War, bool Vendetta, bool Embassy);
@@ -36,11 +36,12 @@ public sealed record EditorTreatyChoices(bool Contact, bool Ceasefire, bool Peac
 /// published change invalidates its revision; civilization slots alone have no incarnation token.</summary>
 public sealed record CivilizationWorldEdit(CivilizationWorldEditKind Kind, ulong Revision,
     CivilizationSlot? Civilization = null, int Value = 0, CivilizationSlot? Other = null,
-    EditorTreatyChoices? Treaties = null);
+    EditorTreatyChoices? Treaties = null, CivilizationNameValues? Names = null);
+public sealed record CivilizationNameValues(string Leader, string Plural, string Adjective);
 public sealed record EditorRelation(CivilizationSlot Other, EditorTreatyChoices Treaties, int LastContact, int Attitude);
 public sealed record EditorCivilization(CivilizationSlot Slot, string Adjective, string Leader, int Treasury,
     int Reputation, int AudienceRequests, int ResearchProgress, int ResearchCost, string Research,
-    int KnownAdvances, bool Female, OwnedList<EditorRelation> Relations);
+    int KnownAdvances, bool Female, OwnedList<EditorRelation> Relations, CivilizationNameValues Names);
 public sealed record WorldEditorCivilizations(ulong Revision, int Turn, int Year, OwnedList<EditorCivilization> Civilizations);
 
 /// <summary>Explicit trusted-host editor port. Never issued through a player or scenario binding.

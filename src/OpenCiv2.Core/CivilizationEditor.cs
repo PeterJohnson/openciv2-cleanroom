@@ -8,8 +8,8 @@ namespace OpenCiv2.Core;
 public sealed record EditorTreaties(bool Contact, bool Ceasefire, bool Peace, bool Alliance,
     bool War, bool Vendetta, bool Embassy);
 
-/// <summary>S03 §§3,6 accepted direct civilization edits. Research choice/grants and
-/// name materialization have separate owning workflows.</summary>
+/// <summary>S03 §§3,6 accepted direct civilization edits. Research choice/grants have
+/// separate owning workflows; name preparation is an explicitly accepted prefix.</summary>
 public abstract record CivilizationEdit
 {
     public sealed record Treasury(int Value) : CivilizationEdit;
@@ -23,6 +23,8 @@ public abstract record CivilizationEdit
     public sealed record ClearResearch : CivilizationEdit;
     public sealed record CopyKnowledge(CivilizationSlot Other) : CivilizationEdit;
     public sealed record Gender : CivilizationEdit;
+    public sealed record PrepareNames : CivilizationEdit;
+    public sealed record Names(string Leader, string Plural, string Adjective) : CivilizationEdit;
 }
 
 /// <summary>S03 direct civilization/turn mutation owner. The caller owns editor authority,
@@ -114,8 +116,58 @@ public sealed class CivilizationEditor(GameState world, RuleState rules)
                 rules.Leaders[tribe].Female = civilization.Flags.FemaleLeader;
                 civilization.LeaderPortrait = unchecked((byte)(tribe + (civilization.Flags.FemaleLeader ? 21 : 0)));
                 break;
+            case CivilizationEdit.PrepareNames:
+                return PrepareNames(owner);
+            case CivilizationEdit.Names names:
+                if (!ValidName(names.Leader) || !ValidName(names.Plural) || !ValidName(names.Adjective))
+                { return ObjectEditResult.InvalidChoice; }
+                var prepared = PrepareNames(owner);
+                if (prepared != ObjectEditResult.Applied)
+                { return prepared; }
+                world.Names[owner].Leader = names.Leader;
+                world.Names[owner].Tribe = names.Plural;
+                world.Names[owner].Adjective = names.Adjective;
+                break;
             default:
                 return ObjectEditResult.InvalidChoice;
+        }
+        return ObjectEditResult.Applied;
+    }
+
+    private static bool ValidName(string? value) => value is not null && !value.Contains('\0') && value.EnumerateRunes().Count() <= 23;
+
+    // S03 §6: explicit preparation survives cancelling the subsequent name draft.
+    // Architecture's logical custom flags replace native pool signs (including zero).
+    private ObjectEditResult PrepareNames(int owner)
+    {
+        int tribe = world.Civilizations[owner].Tribe;
+        if (tribe < 0 || tribe >= rules.Leaders.Length)
+        { return ObjectEditResult.Unavailable; }
+        var leader = rules.Leaders[tribe];
+        if (!leader.LeaderName.Custom && !ValidName(leader.LeaderName.Text)
+            || !leader.Plural.Custom && !ValidName(leader.Plural.Text)
+            || !leader.Adjective.Custom && !ValidName(leader.Adjective.Text))
+        { return ObjectEditResult.Unavailable; }
+        if (!leader.LeaderName.Custom)
+        {
+            world.Names[owner].Leader = leader.LeaderName.Text;
+            leader.LeaderName = leader.LeaderName with { Custom = true };
+        }
+        if (!leader.Plural.Custom)
+        {
+            world.Names[owner].Tribe = leader.Plural.Text;
+            leader.Plural = leader.Plural with { Custom = true };
+        }
+        if (!leader.Adjective.Custom)
+        {
+            world.Names[owner].Adjective = leader.Adjective.Text;
+            leader.Adjective = leader.Adjective with { Custom = true };
+        }
+        for (int government = 0; government < RuleLimits.Governments; ++government)
+        {
+            var titles = rules.Definitions.Governments[government].Titles;
+            leader.Titles[government][0] = new(RuleText.Display(titles.Male));
+            leader.Titles[government][1] = new(RuleText.Display(titles.Female));
         }
         return ObjectEditResult.Applied;
     }

@@ -31,7 +31,7 @@ public sealed partial class SessionRuntime
             civilizations.Add(new(new((byte)slot), CivilizationText.Adjective(world, rules, slot),
                 CivilizationText.Leader(world, rules, slot), civ.Gold, civ.Reputation, civ.DiploRequestCount,
                 civ.ResearchProgress, Research.Cost(world, rules.Definitions, slot), research, civ.NumAdvances,
-                civ.Flags.FemaleLeader, new(relations)));
+                civ.Flags.FemaleLeader, new(relations), new(world.Names[slot].Leader, world.Names[slot].Tribe, world.Names[slot].Adjective)));
         }
         return new(state.Revision, world.Globals.Turn, world.Globals.Year, new(civilizations));
     }
@@ -57,6 +57,7 @@ public sealed partial class SessionRuntime
             or CivilizationWorldEditKind.Turn;
         if ((turn ? edit.Civilization is not null : edit.Civilization is null)
             || pair != (edit.Other is not null) || (edit.Kind == CivilizationWorldEditKind.Treaties) != (edit.Treaties is not null)
+            || (edit.Kind == CivilizationWorldEditKind.Names) != (edit.Names is not null)
             || !numeric && edit.Value != 0)
         { return new(false, "invalid_edit"); }
         var mutations = new CivilizationEditor(state.World, state.Process.Rules);
@@ -81,6 +82,8 @@ public sealed partial class SessionRuntime
                 CivilizationWorldEditKind.ClearResearch => new CivilizationEdit.ClearResearch(),
                 CivilizationWorldEditKind.CopyKnowledge => new CivilizationEdit.CopyKnowledge(edit.Other!.Value),
                 CivilizationWorldEditKind.Gender => new CivilizationEdit.Gender(),
+                CivilizationWorldEditKind.PrepareNames => new CivilizationEdit.PrepareNames(),
+                CivilizationWorldEditKind.Names => new CivilizationEdit.Names(edit.Names!.Leader, edit.Names.Plural, edit.Names.Adjective),
                 _ => throw new InvalidOperationException("Invalid civilization edit")
             };
             var result = mutations.Apply(edit.Civilization!.Value, accepted);

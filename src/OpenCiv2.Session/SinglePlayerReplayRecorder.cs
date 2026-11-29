@@ -142,6 +142,8 @@ public sealed class SinglePlayerReplayRecorder
             {
                 case SinglePlayerReplayInput.CivilizationEditor civilization:
                     Text(civilization.Receipt.Code);
+                    if (civilization.Edit.Names is { } names)
+                    { Text(names.Leader); Text(names.Plural); Text(names.Adjective); }
                     break;
                 case SinglePlayerReplayInput.Editor edit:
                     Text(edit.Receipt.Code);

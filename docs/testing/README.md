@@ -14,6 +14,13 @@ tribe-rule gender propagation and turn/date conversion. These mutation-owner
 tests do not qualify desktop civilization drafts, host/replay admission or
 original-game interchange.
 
+`CivilizationNameEditorCases` covers S03 §6's explicit materialization/title-reset
+prefix, all inherited/custom combinations, shared-tribe flags, repeated preparation,
+23-character Unicode and rejection domains, native preparation/accepted-name
+continuation and replay v9. The graphical probe verifies that selecting the
+operation is pure, beginning it commits preparation, Cancel retains that prefix,
+and accepted text and small-window scroll access work through actual controls.
+
 `CivilizationEditorHostCases` adds disabled/busy/invalid/stale admission, owned
 inspection purity, actual accepted operations, native world/process restoration
 and replay v8 receipt/world/process divergence. The editor probe also drives

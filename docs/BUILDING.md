@@ -131,10 +131,13 @@ then **Apply**. **Cancel draft** and **Close editor** discard unaccepted values.
 The panel supports S03 unit/city edits, including home/cargo choices and copied
 improvements. Select **Civilizations and turn** for treasury, treaties, contact,
 attitude, reputation, audience counts, research progress/clearing, knowledge copying,
-gender or world turn. The date edit accepts a turn number and recalculates its
+gender, names or world turn. The date edit accepts a turn number and recalculates its
 calendar value. Intervening published changes invalidate civilization drafts;
-reload before applying them. Native saves retain accepted edits, and full-session
-replay audits both world and mutable process rules. Research-choice/grant/naming
+reload before applying them. **Edit names…** explicitly materializes inherited
+names and resets tribe titles; cancelling the subsequent text draft retains that
+preparation. **Apply names** accepts leader, plural and adjective text, up to
+23 Unicode characters each. Native saves retain accepted edits, and full-session
+replay audits both world and mutable process rules. Research-choice/grant
 workflows and other world/scenario/rule/asset editor operations remain unfinished.
 
 Launch the Alder Valley playable profile with the desktop host. The pinned

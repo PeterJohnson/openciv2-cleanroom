@@ -159,7 +159,7 @@ internal sealed class WorldEditorView : Border
         }
         var status = editor.Status;
         state.Text = status.PasswordCount != 0 ? $"Editing mode cannot change while {status.PasswordCount} civilization passwords are set."
-            : status.Enabled ? "Editing is enabled. Changes take effect only when you select Apply."
+            : status.Enabled ? "Editing is enabled. Use the action buttons to apply changes."
             : "Editing is disabled. Enable it to inspect and edit the world.";
         if (!status.Available)
         {

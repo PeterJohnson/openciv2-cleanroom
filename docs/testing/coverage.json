@@ -9629,11 +9629,37 @@
       ]
     },
     {
+      "id": "civilization-name-editor",
+      "status": "partial",
+      "contract": "S03 section 6 name preparation and accepted text; architecture logical custom-name flags; X01 draft/commit and safe string domains; replay-format version 9",
+      "publicSurface": "CivilizationEdit.PrepareNames/Names; CivilizationWorldEditKind.PrepareNames/Names; CivilizationNameValues; EditorCivilization.Names; CivilizationEditorPanel",
+      "review": "Explicit name preparation copies noncustom leader/plural/adjective values locally, marks them custom and resets all 14 tribe titles from generic government titles. Cancellation discards only later draft text. Accepted names are validated together before mutation, with 23 Unicode scalar values and no NUL; inherited values longer than the local name domain reject preparation before effects. Logical custom flags follow architecture rather than native pool ordinal signs. Repeated preparation preserves local custom names but refreshes titles; shared tribes keep their shared flags without rewriting other civilizations or events. Trusted host admission uses the same enabled-mode/current-revision gates, and native owners retain preparation and accepted world/process changes. Replay v9 preserves three name strings with receipt/world/process auditing. Desktop tests cover explicit preparation, cancel, invalid length, Unicode acceptance and scroll access at small size. Other editor workflows and independent original-game interchange remain open.",
+      "sources": [
+        "src/OpenCiv2.App/CivilizationEditorPanel.cs",
+        "src/OpenCiv2.Contracts/WorldEditor.cs",
+        "src/OpenCiv2.Core/CivilizationEditor.cs",
+        "src/OpenCiv2.Formats/SinglePlayerReplayCodec.Editor.cs",
+        "src/OpenCiv2.Formats/SinglePlayerReplayCodec.cs",
+        "src/OpenCiv2.Session/SinglePlayerReplayRecorder.cs",
+        "src/OpenCiv2.Session/WorldEditorHost.Civilizations.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.FoundationCases/CivilizationNameEditorCases.cs",
+        "tests/OpenCiv2.MapProbe/DesktopEditorChecks.cs"
+      ],
+      "sharedGroups": [
+        "S03.editor-name-admission",
+        "S03.editor-name-preparation",
+        "S03.editor-names-host-continuation",
+        "S03.editor-names-replay"
+      ]
+    },
+    {
       "id": "civilization-editor-host",
       "status": "partial",
       "contract": "S03 sections 2, 3 and 6; X01 accepted drafts and stale selection safety; replay-format version 8; native owner continuation",
       "publicSurface": "IWorldEditor.InspectCivilizations/ApplyCivilization; CivilizationWorldEdit; owned civilization/relation observations; SinglePlayerReplayInput.CivilizationEditor; CivilizationEditorPanel",
-      "review": "Explicit trusted single-player host edits require enabled editing, settled input and the captured current revision. Invalid combinations and stale drafts reject before mutation. Owned inspections retain live names, research costs and directional relationships. Accepted changes publish and invalidate prepared reports. Desktop controls expose numeric edits, treaty checkboxes, knowledge copying, gender and world turn with Apply/Cancel/Close and stale-draft reload. Replay v8 audits receipt plus exact world/process hashes, including mutable tribe rules. Native owners preserve both state domains. Research choice, grants, naming, other editor workflows and original-game interchange remain open; browser product work is deferred.",
+      "review": "Explicit trusted single-player host edits require enabled editing, settled input and the captured current revision. Invalid combinations and stale drafts reject before mutation. Owned inspections retain live names, research costs and directional relationships. Accepted changes publish and invalidate prepared reports. Desktop controls expose numeric edits, treaty checkboxes, knowledge copying, gender and world turn with Apply/Cancel/Close and stale-draft reload. Replay v8 audits receipt plus exact world/process hashes, including mutable tribe rules. Native owners preserve both state domains. Research choice, grants, other editor workflows and original-game interchange remain open; browser product work is deferred.",
       "sources": [
         "src/OpenCiv2.App/CivilizationEditorPanel.cs",
         "src/OpenCiv2.App/WorldEditorView.cs",
@@ -9662,7 +9688,7 @@
       "status": "partial",
       "contract": "S03 sections 2, 3 and 6; V04 section 3 treaty primitives; V03 knowledge queries; F04 calendar conversion",
       "publicSurface": "CivilizationEditor.Apply/SetTurn; CivilizationEdit; EditorTreaties",
-      "review": "Direct accepted civilization edits preserve scalar conversions, treasury clamps, ordered bilateral treaty cascades and unilateral Vendetta/Embassy writes. Contact reset covers all 64 pairs. Knowledge copies retain the local vector and recount ordinary known advances without grants, global history, future-tech or research changes. Gender changes the selected civilization and its live tribe rule. Turn input narrows before F04 conversion. The civilization-editor-host family covers trusted authority, retained draft revisions, desktop controls, native continuation and world/process replay audits. Naming and normal gameplay workflow commands remain open.",
+      "review": "Direct accepted civilization edits preserve scalar conversions, treasury clamps, ordered bilateral treaty cascades and unilateral Vendetta/Embassy writes. Contact reset covers all 64 pairs. Knowledge copies retain the local vector and recount ordinary known advances without grants, global history, future-tech or research changes. Gender changes the selected civilization and its live tribe rule. Turn input narrows before F04 conversion. The civilization-editor-host family covers trusted authority, retained draft revisions, desktop controls, native continuation and world/process replay audits. The civilization-name-editor family covers names; normal gameplay workflow commands remain open.",
       "sources": [
         "src/OpenCiv2.Core/CivilizationEditor.cs"
       ],

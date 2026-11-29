@@ -19,7 +19,7 @@ an isolated passing test do not close an integrated gate.
 | Private choices and effects | A real authored scenario observes hidden state, performs effects and suspends for a private branch; remaining effects resume once | Actual Lua branches now exercise granted effects, private choices, accepted replies, timeouts and failure prefixes; native step branches and declared values now survive desktop save/resume/replay; hotseat private step choices now join desktop save/resume; event stages and nesting/cursors remain |
 | Scenario setup/content | Complete S01 setup, authored resources and final-alternative briefing association, safe candidate failure and ordinary saved event-state restoration | Classic and hybrid native desktop launch, briefing and quiescent continuation are integrated. Declared step-task and turn-entry text continuation is integrated; nested technology and creation engine continuation has save/replay coverage, including desktop Library government and creation contact/intelligence/audience choices. Other nested callers, standalone catalogs and full media remain |
 | Standalone native content | Redistributable rules/names and every required runtime text family, provenance, semantic message/input/default registry, five-component locale selection, dynamic advice, credits and briefings | Format contracts and per-file inventory exist; full catalogs, executable consumers and original-file-free startup remain |
-| Editors/interchange | World/scenario/rules/asset operations, apply/cancel and classic exports; exported maps/scenarios/assets load in the original game | S03 unit/city mutations now join explicit single-player host authority, desktop Apply/Cancel, native continuation and audited replay; direct civilization/turn edits also join owned host inspections, desktop drafts and world/process replay audits; other S03/S04 editors and multiplayer mode toggling remain; obtain independent original-game interchange evidence, not cleanroom self-round-trips |
+| Editors/interchange | World/scenario/rules/asset operations, apply/cancel and classic exports; exported maps/scenarios/assets load in the original game | S03 unit/city mutations now join explicit single-player host authority, desktop Apply/Cancel, native continuation and audited replay; direct civilization/turn and name edits also join owned host inspections, desktop drafts and world/process replay audits; other S03/S04 editors and multiplayer mode toggling remain; obtain independent original-game interchange evidence, not cleanroom self-round-trips |
 | Reports and presentation | Complete advisors/history, diplomacy/chat, Civilopedia/technology links, council/throne and meaningful media; explicit preparation, read-only drawing and layout-independent outcomes | M4 ordinary-game presentations are a starting point; audit all P01–P10 contracts and integrate missing consumers |
 | Council/media | Accepted-state/same-line/seen-category/opinion/three-chapter semantics; supported authored media decoding, fallback, completion, skip/cancel and incoming events during playback | Presentation foundations exist; content/media adapters and integrated tests remain; stock audio availability is separate |
 | Hotseat | N04 roster/password/setup, one world, correct humans/participants/actor/resume transitions, per-seat views, save/resume and two concealed handoffs | Signed introduction state, retained password/view handoff, shared gameplay commands, Quit/Retire, local options/roster selection and actual Session round scheduling are implemented with an outgoing-seat authority barrier; desktop generated/classic scenario setup, protected handoffs, timers, HOT save/resume and settled native save/resume with captured resources are integrated; ordinary custom rules and their autosaves/native manual continuation are integrated; explicit player-task native continuation is integrated; Classic scenario custom rules now share native manual continuation and rule-bound autosaves; native package setup and exact continuation are integrated; desktop scenario step hosting/files are integrated; joint player/scenario cold restore and private task status across two normal handoffs are graphically qualified; original-game interchange remains |
@@ -3946,3 +3946,55 @@ The first combined runner terminated with status 143 during core tests; no child
 remained active, so only the unfinished tests/checks/probe were rerun. Completed
 format/build receipts still cover the final code. No Lua-CSharp task/resource
 machinery changed.
+
+## S03 name editing with retained preparation
+
+Name editing now uses an explicit preparation action followed by three text
+drafts. Choosing the operation is pure. Accepting **Edit names…** materializes
+noncustom leader/plural/adjective names in that civilization, marks their shared
+tribe entries custom and overwrites all fourteen tribe titles from the generic
+government titles. Cancel/Close discards later text but preserves that accepted
+prefix. Repeated preparation retains custom local names and refreshes titles.
+Other civilizations' local fields and event strings are not rewritten.
+
+This implements architecture's semantic custom-name flags, not native text-pool
+ordinals or their zero-negation artifact. Accepted text is limited to 23 Unicode
+characters per field without NUL. All three fields are validated before writes;
+materializing an inherited label outside that safe local-name domain is rejected
+before effects. Unsupported Unicode remains logical text, with classic export
+encoding handled by the format adapter's existing admission rules.
+
+The existing host editor revision/mode gates cover preparation and accepted names.
+Native owner saves retain both the world names and mutable rules, including after
+preparation without text acceptance. Replay v9 adds an optional three-string
+payload to civilization inputs and retains receipt/world/process auditing. Earlier
+replay layouts remain unchanged. The desktop shows the preparation/cancellation
+consequence before acceptance and supports scrolling all name fields and Apply
+into view on smaller windows.
+
+Four new specification-derived groups cover inherited/custom combinations,
+shared tribes, generic title replacement, repeated preparation, safe input domains,
+Unicode, native prefix/accepted-state continuation and replay divergence. The
+actual Avalonia probe exercises the explicit prefix, cancelled and invalid text,
+Unicode acceptance and small-window scrolling. Research choice/completion/grants,
+other S03/S04 workflows and independent original-game interchange remain open;
+browser product work stays deferred.
+
+Full root and Desktop.Automation formatting/verification passed. A test-fixture
+compile error (attempting to assign an immutable title-list element) was corrected;
+the corrected fixture was formatted and verified in both solutions. Both final
+Release builds pass with zero warnings/errors, and the full core suite passes
+2,546 tests with two existing skips. Graph/coverage checks pass for 44 projects,
+316 families and 2498 shared groups; eight identity-tool and three coverage-tool
+tests pass. Receipts use `build/test-results/m5-editor-names-*` and the final
+fixture/build prefix `m5-editor-names-final-*`.
+
+Visual review found a validation message that remained after correcting draft
+text. The UI now clears it on name edits and describes accepted editor actions
+accurately. That UI/probe-only correction was formatted, verified and rebuilt in
+the affected optional solution; all 36 graphical checks pass under
+`build/test-results/m5-editor-names-ui-final-*`, with validation exit zero. The
+final 840×640 name panel was visually inspected with all three fields and Apply,
+Cancel and Reload in reach after scrolling. The final Core/Session sources are
+unchanged from the passing full core run. No Lua-CSharp task/resource machinery
+changed.

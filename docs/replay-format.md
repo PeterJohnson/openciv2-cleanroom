@@ -1,4 +1,4 @@
-# Full-session replay files, versions 1–8
+# Full-session replay files, versions 1–9
 
 `SinglePlayerReplayCodec` stores one generated/loaded owner's input journal and
 an initialization manifest. This is a native project format, separate from the
@@ -32,7 +32,7 @@ i32 count followed by its ordered elements. Negative lengths/counts are invalid.
 The envelope consists of:
 
 1. Eight ASCII bytes `OC2REPLY`.
-2. u32 version, 1, 2, 3, 4, 5, 6, 7 or 8. Versions 7–8 then store a bool
+2. u32 version, 1, 2, 3, 4, 5, 6, 7, 8 or 9. Versions 7–9 then store a bool
    indicating whether boundaries include the scenario authority audit.
 3. i32 manifest byte length, followed by the manifest bytes.
 4. Tape bytes.
@@ -470,7 +470,7 @@ it does not reconstruct Lua stacks, task-local output/status or a task checkpoin
 
 The outer envelope is eight ASCII bytes `OC2NRP01`, i32 owner length plus exact
 owner bytes, i32 replay-document length plus exact `OC2REPLY` version 6 (or editor-bearing
-versions 7–8 with scenario audits) bytes,
+versions 7–9 with scenario audits) bytes,
 then SHA-256 of all preceding bytes. Component lengths use their existing codec
 maxima; the complete limit is their sum plus 48 bytes. Decode checks both component
 formats, their binding and outer integrity without executing a game or script.
@@ -634,7 +634,7 @@ world while the trusted desktop host reacquires its explicit port.
 
 ## Version 8 civilization and turn editor inputs
 
-Version 8 is selected when any civilization/turn editor input is present. It
+Version 8 is selected for civilization/turn editor inputs without name edits. It
 retains the version-7 envelope, optional scenario audits and object/mode edits.
 Versions 1–7 retain their layouts and cannot carry the new input tag 11.
 
@@ -657,3 +657,22 @@ when another editor operation changed the world. Replay executes the trusted hos
 operation and compares both digests, receipt and ordinary execution boundary.
 Native owner continuation already captures the world and process; no privileged
 player/scenario binding or editor draft is restored.
+
+## Version 9 civilization names
+
+Version 9 is selected for civilization editor kinds 12 (PrepareNames) or 13
+(Names), or any retained attempted edit with a nonnull name payload. Its envelope
+and auditing match version 8. Each tag-11 input adds optional name values **after
+the optional treaty choices and before the receipt**: a presence bool followed
+by leader, plural and adjective text in that order. Text uses the existing UTF-8
+length/budget rules; overlong but encodable rejected attempts remain recordable.
+Other tag layouts and versions 1–8 are unchanged. Every tag-11 input in a v9 tape
+contains the name-presence bool, even when its edit kind is unrelated to names.
+
+PrepareNames admits no name payload and explicitly commits S03's materialization
+and title-reset prefix. Names requires the three values and performs preparation
+plus accepted text assignment. The host validates all names before mutation;
+Cancel is a discarded UI draft and produces no journal input. Both accepted
+preparation and text changes retain world/process hashes, so replay audits the
+mutable custom-name flags and titles as well as local names. Neither saved owner
+state nor replay restores an unaccepted text draft.

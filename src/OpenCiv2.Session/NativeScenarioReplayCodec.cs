@@ -6,7 +6,7 @@ using OpenCiv2.IO;
 
 namespace OpenCiv2.Session;
 
-/// <summary>OC2NRP01: initial native engine owner plus a scenario-audited input journal (v6–v8). Decoding is inert;
+/// <summary>OC2NRP01: initial native engine owner plus a scenario-audited input journal (v6–v9). Decoding is inert;
 /// neither checksums nor recorded grants authorize replay execution.</summary>
 public static class NativeScenarioReplayCodec
 {

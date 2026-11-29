@@ -20,6 +20,11 @@ internal sealed class CivilizationEditorPanel : StackPanel
     private readonly WrapPanel treaties = new();
     private readonly CheckBox[] flags;
     private readonly Button apply;
+    private readonly StackPanel nameFields = new() { Spacing = 8, IsVisible = false };
+    private readonly TextBox leaderName = new() { IsUndoEnabled = false };
+    private readonly TextBox pluralName = new() { IsUndoEnabled = false };
+    private readonly TextBox adjectiveName = new() { IsUndoEnabled = false };
+    private bool editingNames;
     private WorldEditorCivilizations? inspection;
     private CivilizationWorldEditKind[] operations = [];
     private bool updating;
@@ -35,6 +40,19 @@ internal sealed class CivilizationEditorPanel : StackPanel
         Add("operation", operation);
         Add("other", other);
         Add("value", value);
+        Add("feedback", feedback);
+        Add("leader-name", leaderName);
+        Add("plural-name", pluralName);
+        Add("adjective-name", adjectiveName);
+        leaderName.TextChanged += (_, _) => feedback.Text = "";
+        pluralName.TextChanged += (_, _) => feedback.Text = "";
+        adjectiveName.TextChanged += (_, _) => feedback.Text = "";
+        nameFields.Children.Add(new TextBlock { Text = "Leader name (up to 23 characters)" });
+        nameFields.Children.Add(leaderName);
+        nameFields.Children.Add(new TextBlock { Text = "Civilization plural (up to 23 characters)" });
+        nameFields.Children.Add(pluralName);
+        nameFields.Children.Add(new TextBlock { Text = "Civilization adjective (up to 23 characters)" });
+        nameFields.Children.Add(adjectiveName);
         flags = new[] { "Contact", "Ceasefire", "Peace", "Alliance", "War", "Vendetta", "Embassy" }.Select((label, index) =>
         {
             var checkbox = new CheckBox { Content = label, Margin = new(0, 0, 12, 0) };
@@ -50,6 +68,7 @@ internal sealed class CivilizationEditorPanel : StackPanel
         Children.Add(other);
         Children.Add(value);
         Children.Add(treaties);
+        Children.Add(nameFields);
         Children.Add(new WrapPanel { Children = { apply, Button("cancel-draft", "Cancel draft", Load), Button("reload", "Reload", Load) } });
         Children.Add(feedback);
         civilization.SelectionChanged += (_, _) => { if (!updating) { ChooseCivilization(); } };
@@ -71,6 +90,7 @@ internal sealed class CivilizationEditorPanel : StackPanel
     internal void Clear()
     {
         inspection = null;
+        ClearNames();
         updating = true;
         civilization.ItemsSource = null;
         other.ItemsSource = null;
@@ -103,7 +123,7 @@ internal sealed class CivilizationEditorPanel : StackPanel
     private void ChooseCivilization()
     {
         operations = inspection is null ? [] : Selected is null ? [CivilizationWorldEditKind.Turn]
-            : Enum.GetValues<CivilizationWorldEditKind>().Where(k => k != CivilizationWorldEditKind.Turn).ToArray();
+            : Enum.GetValues<CivilizationWorldEditKind>().Where(k => k is not (CivilizationWorldEditKind.Turn or CivilizationWorldEditKind.Names)).ToArray();
         updating = true;
         operation.ItemsSource = operations.Select(Label).ToArray();
         operation.SelectedIndex = operations.Length == 0 ? -1 : 0;
@@ -124,10 +144,12 @@ internal sealed class CivilizationEditorPanel : StackPanel
         CivilizationWorldEditKind.CopyKnowledge => "Copy knowledge",
         CivilizationWorldEditKind.Gender => "Toggle leader gender",
         CivilizationWorldEditKind.Turn => "Set world turn",
+        CivilizationWorldEditKind.PrepareNames => "Edit names",
         _ => "Unknown edit"
     };
     private void ChooseOperation()
     {
+        ClearNames();
         var kind = Kind;
         other.IsVisible = kind is CivilizationWorldEditKind.Treaties or CivilizationWorldEditKind.LastContact
             or CivilizationWorldEditKind.Attitude or CivilizationWorldEditKind.CopyKnowledge;
@@ -166,6 +188,15 @@ internal sealed class CivilizationEditorPanel : StackPanel
         { flags[i].IsChecked = values[i]; }
         apply.IsEnabled = inspection is not null && Kind is not null && (!other.IsVisible || Other is not null);
         feedback.Text = "";
+        apply.Content = Kind == CivilizationWorldEditKind.PrepareNames ? "Edit names…" : "Apply";
+        if (Kind == CivilizationWorldEditKind.PrepareNames)
+        { details.Text += "\nStarting a name edit keeps inherited names locally and resets tribe titles to government defaults. Cancel keeps these changes."; }
+    }
+    private void ClearNames()
+    {
+        editingNames = false;
+        nameFields.IsVisible = false;
+        leaderName.Text = pluralName.Text = adjectiveName.Text = "";
     }
     private void Apply()
     {
@@ -178,14 +209,34 @@ internal sealed class CivilizationEditorPanel : StackPanel
         { feedback.Text = "Select a civilization."; return; }
         EditorTreatyChoices? choices = treaties.IsVisible ? new(flags[0].IsChecked == true, flags[1].IsChecked == true,
             flags[2].IsChecked == true, flags[3].IsChecked == true, flags[4].IsChecked == true, flags[5].IsChecked == true, flags[6].IsChecked == true) : null;
-        var result = editor.ApplyCivilization(new(kind, inspection.Revision, Selected?.Slot, number, other.IsVisible ? Other?.Slot : null, choices));
+        CivilizationNameValues? names = editingNames ? new(leaderName.Text ?? "", pluralName.Text ?? "", adjectiveName.Text ?? "") : null;
+        if (names is not null && new[] { names.Leader, names.Plural, names.Adjective }.Any(s => s.Contains('\0') || s.EnumerateRunes().Count() > 23))
+        { feedback.Text = "Each name must contain at most 23 characters and no NUL character."; return; }
+        bool beginNames = kind == CivilizationWorldEditKind.PrepareNames && !editingNames;
+        var result = editor.ApplyCivilization(new(editingNames ? CivilizationWorldEditKind.Names : kind,
+            inspection.Revision, Selected?.Slot, number, other.IsVisible ? Other?.Slot : null, choices, names));
         if (result.Accepted)
-        { changed(); }
+        {
+            changed();
+            if (beginNames)
+            {
+                operation.SelectedIndex = Array.IndexOf(operations, CivilizationWorldEditKind.PrepareNames);
+                var currentNames = Selected!.Names;
+                leaderName.Text = currentNames.Leader;
+                pluralName.Text = currentNames.Plural;
+                adjectiveName.Text = currentNames.Adjective;
+                editingNames = true;
+                nameFields.IsVisible = true;
+                apply.Content = "Apply names";
+            }
+        }
         feedback.Text = result.Accepted ? "Change applied." : result.Code switch
         {
             "stale_target" => "The game changed. Reload before applying this draft.",
             "editor_busy" => "Wait for the current game operation to finish, then reload.",
             _ => "This edit is unavailable. Reload and check your selection."
         };
+        if (beginNames && result.Accepted)
+        { feedback.Text = "Name editing prepared. Apply accepts the text; Cancel keeps the inherited names and title reset."; }
     }
 }
