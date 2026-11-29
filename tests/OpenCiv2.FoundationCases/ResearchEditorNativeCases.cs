@@ -11,7 +11,7 @@ namespace OpenCiv2.FoundationCases;
 public static partial class FoundationSuite
 {
     // S03 §6 / V03 §§5–6: retain the actual forced selector in ordinary/scenario owners.
-    private static void WithResearchOwner(bool ordinary, bool foreign, Action<SinglePlayerGame, SessionRuntime, CivilizationSlot> run)
+    public static void WithResearchOwner(bool ordinary, bool foreign, Action<SinglePlayerGame, SessionRuntime, CivilizationSlot> run)
     {
         WithTechnologyOwner(ordinary, false, (game, runtime, other) =>
         {

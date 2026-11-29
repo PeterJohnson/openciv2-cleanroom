@@ -6,7 +6,7 @@ using OpenCiv2.Contracts;
 
 namespace OpenCiv2.App;
 
-/// <summary>S03 technology drafts; accepted actions follow the real retained grant command.</summary>
+/// <summary>S03 technology and research drafts; accepted actions follow the actual retained command.</summary>
 internal sealed class TechnologyEditorPanel : StackPanel
 {
     private readonly IWorldEditor editor;
@@ -16,12 +16,12 @@ internal sealed class TechnologyEditorPanel : StackPanel
     private readonly ComboBox advance = new() { MinWidth = 320 };
     private readonly TextBlock details = new() { TextWrapping = TextWrapping.Wrap };
     private readonly TextBlock feedback = new() { TextWrapping = TextWrapping.Wrap };
-    private readonly Button single, all;
+    private readonly Button single, all, research;
     private EditorCivilization[] civilizations = [];
     private WorldEditorTechnologies? inspection;
     private CommandId? pending;
     private int acceptedAdvance;
-    private bool updating;
+    private bool updating, choosingResearch;
     internal WorldEditorTechnologies? Inspection => inspection;
     public Dictionary<string, Control> Controls { get; } = [];
 
@@ -37,9 +37,11 @@ internal sealed class TechnologyEditorPanel : StackPanel
         Add("feedback", feedback);
         single = Button("apply", "Give selected technology", () => Apply(false));
         all = Button("all", "Give all technologies", () => Apply(true));
+        research = Button("research", "Choose research…", ChooseResearch);
         Children.Add(new TextBlock { Text = "Civilization" });
         Children.Add(civilization);
         Children.Add(details);
+        Children.Add(research);
         Children.Add(new TextBlock { Text = "* Known · − Missing prerequisites", TextWrapping = TextWrapping.Wrap });
         Children.Add(advance);
         Children.Add(new WrapPanel { Children = { single, all } });
@@ -65,6 +67,7 @@ internal sealed class TechnologyEditorPanel : StackPanel
     {
         inspection = null;
         pending = null;
+        choosingResearch = false;
         civilizations = [];
         updating = true;
         civilization.ItemsSource = advance.ItemsSource = null;
@@ -93,7 +96,10 @@ internal sealed class TechnologyEditorPanel : StackPanel
         int index = inspection?.Advances.ToList().FindIndex(a => a.Advance == acceptedAdvance) ?? -1;
         advance.SelectedIndex = inspection?.Advances.Count > 0 ? Math.Max(0, index) : -1;
         updating = false;
-        details.Text = inspection is null ? "No technologies are available." : $"Future technologies: {inspection.FutureTechs}";
+        var selectedCivilization = inspection is null ? null : civilizations.Single(c => c.Slot == inspection.Civilization);
+        details.Text = selectedCivilization is null ? "No civilization is available."
+            : $"Research: {selectedCivilization.Research} · {selectedCivilization.ResearchProgress}/{selectedCivilization.ResearchCost}"
+                + $"\nFuture technologies: {inspection!.FutureTechs}";
         feedback.Text = "";
         UpdateActions();
     }
@@ -104,20 +110,32 @@ internal sealed class TechnologyEditorPanel : StackPanel
         single.Content = Selected?.Known == true ? "Remove selected technology" : "Give selected technology";
         all.Content = inspection is { FutureTechs: not 0 } ? "Remove all technologies" : "Give all technologies";
         single.IsEnabled = all.IsEnabled = Selected is not null && pending is null;
+        research.IsEnabled = inspection is not null && pending is null;
     }
     private void Apply(bool applyAll)
     {
         if (inspection is null || Selected is not { } selected || pending is not null)
         { return; }
-        var update = editor.SubmitTechnology(new(inspection.Revision, inspection.Civilization, selected.Advance, applyAll));
+        Submit(editor.SubmitTechnology(new(inspection.Revision, inspection.Civilization, selected.Advance, applyAll)), false);
+    }
+    private void ChooseResearch()
+    {
+        if (inspection is null || pending is not null)
+        { return; }
+        Submit(editor.SubmitResearchChoice(new(inspection.Revision, inspection.Civilization)), true);
+    }
+    private void Submit(CommandUpdate update, bool researchChoice)
+    {
         if (update.Status == CommandStatus.Rejected)
         {
             feedback.Text = update.Code == "stale_target" ? "The world changed. Reload before applying this draft." : "Edit rejected: " + update.Code;
             return;
         }
-        acceptedAdvance = selected.Advance;
+        if (!researchChoice && Selected is { } selected)
+        { acceptedAdvance = selected.Advance; }
+        choosingResearch = researchChoice;
         pending = update.Correlation.Command;
-        feedback.Text = "Applying technology edit…";
+        feedback.Text = choosingResearch ? "Opening research choices…" : "Applying technology edit…";
         UpdateActions();
         follow(pending.Value);
     }
@@ -127,14 +145,16 @@ internal sealed class TechnologyEditorPanel : StackPanel
         { return; }
         if (!update.Status.Terminal())
         {
-            feedback.Text = update.Interaction is null ? "Applying technology edit…" : "Answer the game’s question to continue the edit.";
+            feedback.Text = update.Interaction is null ? choosingResearch ? "Opening research choices…" : "Applying technology edit…"
+                : "Answer the game’s question to continue the edit.";
             return;
         }
         pending = null;
         Load();
-        feedback.Text = update.Status == CommandStatus.Completed ? "Technology edit applied."
-            : update.Status == CommandStatus.Cancelled ? "Technology edit cancelled."
-            : "Technology edit stopped: " + update.Code + ". Any changes already applied are retained.";
+        string action = choosingResearch ? "Research choice" : "Technology edit";
+        feedback.Text = update.Status == CommandStatus.Completed ? action + " applied."
+            : update.Status == CommandStatus.Cancelled ? action + " cancelled."
+            : action + " stopped: " + update.Code + ". Any changes already applied are retained.";
         changed();
     }
 }

@@ -25,7 +25,7 @@ internal sealed class WorldEditorView : Border
     private readonly ComboBox source = new() { MinWidth = 320 };
     private readonly ComboBox cargo = new() { MinWidth = 320 };
     private readonly StackPanel fields = new() { Spacing = 12 };
-    private readonly ComboBox scope = new() { ItemsSource = new[] { "Tile objects", "Civilizations and turn", "Technologies" }, SelectedIndex = 0 };
+    private readonly ComboBox scope = new() { ItemsSource = new[] { "Tile objects", "Civilizations and turn", "Technologies and research" }, SelectedIndex = 0 };
     private readonly CivilizationEditorPanel civilizations;
     private readonly TechnologyEditorPanel technologies;
     private readonly StackPanel confirmation = new() { Spacing = 8, IsVisible = false };

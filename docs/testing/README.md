@@ -25,7 +25,7 @@ retained prompts across changed rules, automation deliveries, exact frontend
 cursors and existing scenario authority. OC2ONE04/OC2OWN07 round trips continue
 with identical world/process/RNG and command results. Malformed records and
 older-version reinterpretation reject; native-scenario replay can start while the
-edit is pending. Graphical research-choice controls remain open.
+edit is pending.
 
 `TechnologyEditorCases` covers S03 §3 with actual V03 children: enabled options,
 individual add/remove, all 100 grants, FutureTech switching and retained count
@@ -56,6 +56,13 @@ and emissary prompts run through the desktop dialog; native scenario saves resto
 the same decision without reapplying effects, and desktop replies produce the
 same world as uninterrupted execution. These authored fixtures are graphical
 integration evidence, not original-game comparison evidence.
+`DesktopEditorResearchChecks` adds the explicit research action, pure civilization
+selection, stale drafts, forced human/AI private choices, goal/Help/reference/path
+navigation, cancellation and explicit None. It restores ordinary and scenario
+owners at the chooser or nested Help through normal desktop attachment, then
+compares actual replies, world/process/RNG, knowledge and beakers. Closing clears
+the editor draft without cancelling its live choice; terminal receipts refresh
+the displayed research after command retirement.
 
 `CivilizationEditorCases` covers S03 §§3,6's direct civilization and turn stores:
 all 128 treaty checkbox combinations with both initial-history variants,

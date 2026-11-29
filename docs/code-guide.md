@@ -977,8 +977,12 @@ registering client authority. `SinglePlayerResearchChoiceState` and
 `NativeScenarioOwnerStateCodec.Research` retain pending choices in OC2ONE04 and
 OC2OWN07, including queued cancellation, actual goal children, prepared text and
 accepted replies. Restoration validates the frontend authority and exact cursor
-and resumes against saved world/process/RNG without rerolling. Graphical research
-controls remain separate integration work.
+and resumes against saved world/process/RNG without rerolling.
+`App/TechnologyEditorPanel` exposes an explicit Choose research action for its
+selected civilization. It uses the trusted port and follows the actual chooser,
+Help/goal pages and explicit None through `SessionPanel`. Terminal receipts refresh
+research/progress details; closing the editor clears the draft while the admitted
+choice remains live. Native attachment follows the same retained private dialog.
 
 `ResearchSelection` suspends for an accepted choice and retains its recommendation;
 `ResearchGoals` owns informational goal/advice data. `Begin` retains goal lists,

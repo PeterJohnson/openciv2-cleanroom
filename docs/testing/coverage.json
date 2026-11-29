@@ -9905,6 +9905,22 @@
         "S03.research-editor-native-queued",
         "S03.research-editor-native-replay"
       ]
+    },
+    {
+      "id": "research-editor-desktop",
+      "status": "partial",
+      "contract": "S03 section 6; V03 sections 5\u20136; X01 explicit accepted actions and private dialogs",
+      "publicSurface": "TechnologyEditorPanel Choose research action; SinglePlayerView private decisions; ordinary/scenario native attachment",
+      "review": "Graphical checks use actual ordinary and native-scenario owners and trusted editor admission. Selecting the civilization is pure; stale drafts reject. Human and AI research choices traverse actual goal, Help, reference and path pages, cancellation returns to the chooser and explicit None clears only the target. Native attachment restores chooser and Help decisions without rerolling; identical replies produce identical world/process/RNG. Closing discards only the draft; terminal receipts refresh research details after command retirement. Browser product delivery, research completion, government workflows and wider S03/S04 work remain open.",
+      "sources": [
+        "src/OpenCiv2.App/SinglePlayerView.cs",
+        "src/OpenCiv2.App/TechnologyEditorPanel.cs",
+        "src/OpenCiv2.App/WorldEditorView.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.MapProbe/DesktopEditorResearchChecks.cs"
+      ],
+      "sharedGroups": []
     }
   ]
 }
