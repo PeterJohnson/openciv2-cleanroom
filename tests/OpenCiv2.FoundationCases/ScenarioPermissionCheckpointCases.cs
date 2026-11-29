@@ -182,9 +182,17 @@ public static partial class FoundationSuite
         }
         var ordinary = new ContactFixture(); using var initial = ordinary.Begin(1, 2);
         using var resumed = ordinary.Service.Restore(initial.Capture()); Equal(true, resumed.Resume() is DiplomaticContactDecision.Audience);
-        Equal(false, resumed.CanCapture); Throws<InvalidOperationException>(() => resumed.Capture());
-        Equal(null, resumed.Resume(new(1))); Equal(true, resumed.CanCapture);
-        using var completed = ordinary.Service.Restore(resumed.Capture()); Equal(null, completed.Resume());
+        Equal(true, resumed.CanCapture); var audience = resumed.Capture(); resumed.Dispose();
+        foreach (var bad in new[]
+        {
+            audience with { SecondAudience = true }, audience with { Audience = null },
+            audience with { Audience = audience.Audience! with { PlayerInitiated = true } },
+            audience with { Phase = DiplomaticContactPhase.Completed }
+        }) Throws<ArgumentException>(() => ordinary.Service.Restore(bad));
+        using var pendingAudience = ordinary.Service.Restore(audience);
+        Equal(audience, pendingAudience.Capture());
+        Equal(null, pendingAudience.Resume(new(1))); Equal(true, pendingAudience.CanCapture);
+        using var completed = ordinary.Service.Restore(pendingAudience.Capture()); Equal(null, completed.Resume());
         ordinary.F.T.T.Random.RequireChoicesConsumed();
     }
 

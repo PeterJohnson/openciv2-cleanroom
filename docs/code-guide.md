@@ -2967,8 +2967,8 @@ and its revelation child directly. `UnitRevelation.Operation` owns explicit
 terrain/adjacent/contact/outer scan stages, entry-cached values and the current
 neighbor cursor. It finishes that neighbor after its contact child and then
 reads the next neighbor live. Neither outer operation retains an enumerator.
-The nested `DiplomaticContact` and audience continuations still require durable
-state before the complete creation graph can be captured.
+The remaining nested contact/audience children still need checkpoint forms
+before the complete creation graph can be captured.
 
 `ScenarioPermissionActions` retains the selected permission, ordered event cursor
 and actual dispatcher child. `ScenarioPermissionState` captures entry, supported
@@ -2976,6 +2976,18 @@ text/technology dispatch or completion; restore resolves the current event's
 identity in the matching world without rechecking the predicate. `DiplomaticContact`
 now owns explicit permission, first/second audience, relation publication,
 exchange and war/help stages. `DiplomaticContactState` currently supports entry,
-pending scenario permission and completion only. The remaining child checkpoint
-forms and full native owner codecs are separate work; neither API replays effects
-or captures compiler iterator state.
+pending scenario permission, supported first/second audience children and completion.
+The remaining child checkpoint forms and full native owner codecs are separate
+work; neither API replays effects or captures compiler iterator state.
+
+
+`DiplomaticAudience.Operation` owns the explicit V05 entry, request, threat,
+treaty and conversation stages. `DiplomaticAudienceState` retains local flags,
+prepared offers, diagnostics and actual scenario permission, emissary or research
+children at supported boundaries. Restore does not rerun evaluation, permission,
+random selection or grant prefixes. Offer presentation stays captured while
+accepted replies read the specified live demand, war target and technology.
+`DiplomaticContactState` embeds that state for either ordered audience, preserving
+the later live admission of the second audience. Technology exchange, opening
+treaties and conversation still need their own checkpoint forms; full native
+creation/owner capture remains guarded.

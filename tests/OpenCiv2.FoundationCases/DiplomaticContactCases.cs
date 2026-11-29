@@ -288,9 +288,10 @@ public static partial class FoundationSuite
         foreach (bool changeLocal in new[] { false, true })
         {
             var f = new ContactFixture(); var w = f.World; w.Globals.Multiplayer = GameMode.Hotseat;
+            f.F.C.FailClose = changeLocal;
             w.Globals.HumanPlayers = CivilizationSet.Only(1).With(2);
             w.Civilizations[1].Treaties[2].Contact = w.Civilizations[2].Treaties[1].Contact = false;
-            using var op = f.Begin(1, 2);
+            var op = f.Begin(1, 2);
             Equal(true, op.Resume() is DiplomaticContactDecision.Audience
             { Value: DiplomaticAudienceDecision.Emissary { Value: EmissaryDecision.Receive { Offer.Counterpart.Civilization: 2 } } });
             if (changeLocal) w.Multiplayer.LocalHuman = 2;
@@ -300,12 +301,17 @@ public static partial class FoundationSuite
                 Equal(true, pending is DiplomaticContactDecision.Audience
                 { Value: DiplomaticAudienceDecision.Emissary { Value: EmissaryDecision.Receive { Offer.Counterpart.Civilization: 1 } } });
                 Equal(false, w.Civilizations[1].Treaties[2].RecentContact);
-                Equal(false, op.CanCapture); Equal(pending, op.Resume());
+                Equal(true, op.CanCapture); Equal(pending, op.Resume());
+                var saved = op.Capture(); Equal(true, saved.SecondAudience); op.Dispose();
+                Equal(1, saved.PresentationFailures.Count);
+                op = f.Service.Restore(saved); Equal(saved, op.Capture()); Equal(pending, op.Resume());
                 Equal(null, op.Resume(new(1)));
             }
             else Equal(null, pending);
             Equal(changeLocal ? 2 : 1, f.F.C.Closed); Equal(true, op.Completed);
+            Equal(changeLocal ? 2 : 0, op.PresentationFailures.Count);
             Equal(true, w.Civilizations[1].Treaties[2].RecentContact);
+            op.Dispose();
             f.F.T.T.Random.RequireChoicesConsumed();
         }
     }

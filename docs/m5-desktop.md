@@ -3157,3 +3157,36 @@ coverage checks account for 44 projects, 310 families and 2,395 shared groups;
 all eight identity and three coverage-validator tests pass. Desktop hotseat file
 checks pass. Validation logs use `build/test-results/m5-contact-permissions-`.
 Browser product delivery remains deferred and M5 remains in progress.
+
+
+## Audience state and supported contact checkpoints
+
+V05 audience entry, opening requests, threats, treaties and conversation now
+advance through explicit stages. The core checkpoint retains audience locals,
+prepared war/tribute/technology offers, presentation diagnostics and the actual
+scenario-permission, emissary or research-grant child. Restoring those boundaries
+does not rerun stance evaluation, admission, offer random draws or committed
+research. Reply effects still read the specified live tribute, war target and
+technology operands. V04 contact embeds the supported audience state for either
+ordered audience and keeps the second audience's later live admission.
+
+Seven new shared groups compare uninterrupted and restored world images, initial
+and terminal states, prepared versus live operands, both nested grant return
+points, government acceptance/refusal, scenario admission/veto and diagnostic
+retention. Validation rejects mismatched calls, participants, stages and child
+shapes. Existing contact cases now restore the first and second audience, with
+the same single relation-publication tail. These are specification-derived core
+continuation checks, not original-game evidence.
+
+Technology exchange, opening treaties and conversation still require their own
+checkpoint forms. Native owner codecs and graphical mid-contact saving remain
+open; the active-creation save guards remain in place. M5 desktop work continues.
+
+Root, Desktop.Automation and Automation formatting/verification and Release builds
+pass with zero warnings/errors. The core suite passes 2,450 tests with two existing
+skips; all 78 native Lua tests pass. Native/WASM receipts match all 78 groups and
+the complete production outcome, binding 1,297/1,299 compiled inputs. Graph and
+coverage checks account for 44 projects, 310 families and 2,402 shared groups;
+all eight identity and three coverage-validator tests pass. Desktop hotseat file
+checks pass. Validation logs use `build/test-results/m5-audience-state-`.
+Browser product delivery remains deferred and M5 remains in progress.

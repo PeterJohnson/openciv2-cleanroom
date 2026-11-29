@@ -19,11 +19,15 @@ public abstract record DiplomaticContactDecision
     public sealed record Ally(AllyHelpDecision Value) : DiplomaticContactDecision;
 }
 
-public enum DiplomaticContactPhase { Initial, Permission, Completed }
-/// <summary>Supported contact checkpoints. Audience/exchange/help children require their
+public enum DiplomaticContactPhase { Initial, Permission, Completed, Audience }
+/// <summary>Supported contact checkpoints. Remaining nested audience/exchange/help children require their
 /// own durable state before those phases can be captured.</summary>
 public sealed record DiplomaticContactState(int First, int Second, MapPoint Focus, string Call,
-    DiplomaticContactPhase Phase, ScenarioPermissionState? Permission, OwnedList<string> PresentationFailures);
+    DiplomaticContactPhase Phase, ScenarioPermissionState? Permission, OwnedList<string> PresentationFailures)
+{
+    public DiplomaticAudienceState? Audience { get; init; }
+    public bool SecondAudience { get; init; }
+}
 
 /// <summary>V04 §10 local contact dispatch and AI peace/alliance/war transitions, composed
 /// with actual V05 audiences/ally help, A08 security/exchange and V04 obligations.
@@ -80,8 +84,10 @@ public sealed class DiplomaticContact(GameState world, RuleState rules, Diplomat
         if (saved.First is < 0 or >= EntityLimits.Civilizations || saved.Second is < 0 or >= EntityLimits.Civilizations
             || string.IsNullOrEmpty(saved.Call) || !Enum.IsDefined(saved.Phase)
             || (saved.Phase == DiplomaticContactPhase.Permission) != (saved.Permission is not null)
+            || (saved.Phase == DiplomaticContactPhase.Audience) != (saved.Audience is not null)
+            || saved.Phase != DiplomaticContactPhase.Audience && saved.SecondAudience
             || saved.PresentationFailures is null || saved.PresentationFailures.Any(message => message is null)
-            || saved.Phase != DiplomaticContactPhase.Completed && saved.PresentationFailures.Count != 0)
+            || saved.Phase is DiplomaticContactPhase.Initial or DiplomaticContactPhase.Permission && saved.PresentationFailures.Count != 0)
         { throw new ArgumentException("Invalid diplomatic contact state"); }
         if (saved.Permission is { } permission)
         {
@@ -89,6 +95,17 @@ public sealed class DiplomaticContact(GameState world, RuleState rules, Diplomat
             if (saved.First == 0 || saved.Second == 0 || permission.Schism || permission.First != saved.First || permission.Second != saved.Second
                 || permission.Call != saved.Call + "/permission" || permission.Allowed is not null || permission.Dispatch is null)
             { throw new ArgumentException("Invalid contact permission child"); }
+        }
+        if (saved.Audience is { } audience)
+        {
+            DiplomaticAudience.ValidateState(audience);
+            if (saved.First == 0 || saved.Second == 0 || audience.Actor != (saved.SecondAudience ? saved.Second : saved.First)
+                || audience.Other != (saved.SecondAudience ? saved.First : saved.Second) || audience.PlayerInitiated
+                || audience.Focus != saved.Focus || audience.Call != saved.Call + (saved.SecondAudience ? "/second-audience" : "/first-audience")
+                || audience.Phase is AudiencePhase.Initial or AudiencePhase.Completed)
+            {
+                throw new ArgumentException("Invalid contact audience child");
+            }
         }
     }
 
@@ -114,7 +131,8 @@ public sealed class DiplomaticContact(GameState world, RuleState rules, Diplomat
         public IReadOnlyList<Exception> PresentationFailures => failures.AsReadOnly();
         public bool CanCapture => !disposed && !faulted && !advancing
             && first is >= 0 and < EntityLimits.Civilizations && second is >= 0 and < EntityLimits.Civilizations
-            && (stage is Stage.Initial or Stage.Completed || stage == Stage.Permission && permission is { CanCapture: true });
+            && (stage is Stage.Initial or Stage.Completed || stage == Stage.Permission && permission is { CanCapture: true }
+                || stage is Stage.FirstAudience or Stage.SecondAudience && audience is { CanCapture: true });
         internal Operation(DiplomaticContact parent, int a, int b, MapPoint focus, string call, DiplomaticContactState? saved = null)
         {
             ArgumentException.ThrowIfNullOrEmpty(call);
@@ -129,6 +147,7 @@ public sealed class DiplomaticContact(GameState world, RuleState rules, Diplomat
             {
                 DiplomaticContactPhase.Initial => Stage.Initial,
                 DiplomaticContactPhase.Permission => Stage.Permission,
+                DiplomaticContactPhase.Audience => saved.SecondAudience ? Stage.SecondAudience : Stage.FirstAudience,
                 _ => Stage.Completed
             };
             failures.AddRange(saved.PresentationFailures.Select(message => new InvalidOperationException(message)));
@@ -136,6 +155,11 @@ public sealed class DiplomaticContact(GameState world, RuleState rules, Diplomat
             {
                 permission = parent.retainedEvents!.Restore(retained);
                 Pending = permission.Pending is { } pending ? new DiplomaticContactDecision.Scenario(pending) : null;
+            }
+            if (saved.Audience is { } retainedAudience)
+            {
+                audience = parent.Audiences.Restore(retainedAudience);
+                Pending = audience.Pending is { } pending ? new DiplomaticContactDecision.Audience(pending) : null;
             }
         }
         public DiplomaticContactState Capture()
@@ -147,8 +171,10 @@ public sealed class DiplomaticContact(GameState world, RuleState rules, Diplomat
             {
                 Stage.Initial => DiplomaticContactPhase.Initial,
                 Stage.Permission => DiplomaticContactPhase.Permission,
+                Stage.FirstAudience or Stage.SecondAudience => DiplomaticContactPhase.Audience,
                 _ => DiplomaticContactPhase.Completed
-            }, permission?.Capture(), new(failures.Select(error => error.Message)));
+            }, permission?.Capture(), new(failures.Select(error => error.Message)))
+            { Audience = audience?.Capture(), SecondAudience = stage == Stage.SecondAudience };
         }
         public DiplomaticContactDecision? Resume(ResearchReply? answer = null)
         {

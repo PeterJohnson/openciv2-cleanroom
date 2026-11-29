@@ -5620,18 +5620,28 @@
     {
       "id": "diplomatic-audience",
       "contract": "V05 section6 local audience entry, requests, threats, opening treaties and conversation cleanup; S02 negotiation admission",
-      "publicSurface": "DiplomaticAudience.Begin/Operation/TechnologyGap; DiplomaticAudienceOperation",
-      "review": "Actual A08 evaluation, V05 emissaries and repeated mode-one technology exchanges, V03 grants, V04 war/alliance changes, opening treaties and conversation. Covers scenario denial without ordinary cleanup, initiation/refusal ordering, live tribute payment and second technology demand, fixed advance identities, target filtering, historical mode, aggression reconsideration/protection, threat failure prefixes and private nested government decisions. Shared Session adapters preserve zero-accepts treaty cancellation versus one-accepts demands. Controlled live changes occur only at retained player decisions. Retained S02 permission/action joins are covered by scenario-retained-dispatch; media/text preparation still requires platform/P04 adapters. Local V04 contact dispatch now composes the audience; movement/turn callers and graphical audience integration remain open; browser, cross-platform and network execution deferred. The scenario-retained-dispatch family covers actual action composition and retained negotiation/schism callers; remaining trigger families and desktop adapter composition are separate gates.",
+      "publicSurface": "DiplomaticAudience.Begin/Restore/ValidateState/Operation/TechnologyGap; DiplomaticAudienceState; DiplomaticAudienceOperation",
+      "review": "Actual A08 evaluation, V05 emissaries and repeated mode-one technology exchanges, V03 grants, V04 war/alliance changes, opening treaties and conversation. Covers scenario denial without ordinary cleanup, initiation/refusal ordering, live tribute payment and second technology demand, fixed advance identities, target filtering, historical mode, aggression reconsideration/protection, threat failure prefixes and private nested government decisions. Shared Session adapters preserve zero-accepts treaty cancellation versus one-accepts demands. Controlled live changes occur only at retained player decisions. Retained S02 permission/action joins are covered by scenario-retained-dispatch; media/text preparation still requires platform/P04 adapters. Local V04 contact dispatch now composes the audience; movement/turn callers and graphical audience integration remain open; browser, cross-platform and network execution deferred. The scenario-retained-dispatch family covers actual action composition and retained negotiation/schism callers; remaining trigger families and desktop adapter composition are separate gates. Explicit audience stages and validated checkpoints retain initial/terminal state, actual scenario permission/emissary/research children and prepared war/tribute/technology offers. Tests compare uninterrupted and restored world images, live reply operands, nested government choices, veto prefixes, diagnostics, RNG consumption and invalid-state rejection. Exchange, opening-treaty and conversation checkpoints and native owner codecs remain open; supported audience state joins the actual V04 contact parent.",
       "status": "partial",
       "sources": [
+        "src/OpenCiv2.Core/DiplomaticAudience.Operation.cs",
+        "src/OpenCiv2.Core/DiplomaticAudience.State.cs",
         "src/OpenCiv2.Core/DiplomaticAudience.cs",
         "src/OpenCiv2.Session/DiplomaticAudienceOperation.cs",
         "src/OpenCiv2.Session/DiplomaticConversationOperation.cs"
       ],
       "tests": [
-        "tests/OpenCiv2.FoundationCases/DiplomaticAudienceCases.cs"
+        "tests/OpenCiv2.FoundationCases/DiplomaticAudienceCases.cs",
+        "tests/OpenCiv2.FoundationCases/DiplomaticAudienceCheckpointCases.cs"
       ],
       "sharedGroups": [
+        "V05.audience-checkpoint-emissary",
+        "V05.audience-checkpoint-grant",
+        "V05.audience-checkpoint-permission",
+        "V05.audience-checkpoint-technology",
+        "V05.audience-checkpoint-tribute",
+        "V05.audience-checkpoint-validation",
+        "V05.audience-checkpoint-war",
         "V05.audience-exchange-loop-targets",
         "V05.audience-initiation-refused-reception",
         "V05.audience-player-entry-rejections",
@@ -5649,8 +5659,8 @@
     {
       "id": "diplomatic-contact",
       "contract": "V04 section10 local contact dispatch and AI peace/alliance/war transitions; V05 audiences and ally help; A08 security and advance exchange; V04 section11 retained turn contact",
-      "publicSurface": "DiplomaticContact.Begin/Operation/NeedsAudience; DiplomaticContactOperation; DiplomacyTurn.Operation.ResumeDecision",
-      "review": "Actual scenario permission/actions and full local audience preserve double permission checks and post-audience first-contact capture. AI paths use actual security, ordered advance exchange and retained V03 Library grants, raw peace/alliance/war primitives, observer-qualified ordered ally joins and retained ally help. Tests cover no extra alive/distinct gates, contact cadence, historical exclusions, force/ally/observer notices, player-civilization reputation, NATO nearest-city ties, repeated directed incident gate, no expulsion/reputation normalization, failure/disposal prefixes and private Session replies/cancel/timeout. Missing city text is represented semantically as absent, without a native formatter buffer. S02 full authored-action domains still require owning adapters. Actual movement/revelation now composes contact; desktop callers and complete-game acceptance remain open; network forwarding/parley, browser and cross-platform execution deferred. The actual turn contact child suspends before stale-contact cleanup and later relation work, retaining private Library grants and ally-help choices; failures preserve completed effects and relation review uses the specified per-call zero-start repair. The scenario-retained-dispatch family covers actual action composition and retained negotiation/schism callers; remaining trigger families and desktop adapter composition are separate gates.",
+      "publicSurface": "DiplomaticContact.Begin/Restore/ValidateState/Operation/NeedsAudience; DiplomaticContactState; DiplomaticContactOperation; DiplomacyTurn.Operation.ResumeDecision",
+      "review": "Actual scenario permission/actions and full local audience preserve double permission checks and post-audience first-contact capture. AI paths use actual security, ordered advance exchange and retained V03 Library grants, raw peace/alliance/war primitives, observer-qualified ordered ally joins and retained ally help. Tests cover no extra alive/distinct gates, contact cadence, historical exclusions, force/ally/observer notices, player-civilization reputation, NATO nearest-city ties, repeated directed incident gate, no expulsion/reputation normalization, failure/disposal prefixes and private Session replies/cancel/timeout. Missing city text is represented semantically as absent, without a native formatter buffer. S02 full authored-action domains still require owning adapters. Actual movement/revelation now composes contact; desktop callers and complete-game acceptance remain open; network forwarding/parley, browser and cross-platform execution deferred. The actual turn contact child suspends before stale-contact cleanup and later relation work, retaining private Library grants and ally-help choices; failures preserve completed effects and relation review uses the specified per-call zero-start repair. The scenario-retained-dispatch family covers actual action composition and retained negotiation/schism callers; remaining trigger families and desktop adapter composition are separate gates. The contact checkpoint also retains supported first/second audience children, restoring the actual private choice and diagnostic prefix without repeating an earlier audience or publishing common contact early. Remaining nested child states and native owner codecs stay guarded.",
       "status": "partial",
       "sources": [
         "src/OpenCiv2.Core/DiplomacyTurn.cs",
