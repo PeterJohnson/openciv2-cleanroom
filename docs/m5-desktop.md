@@ -3227,3 +3227,29 @@ coverage checks account for 44 projects, 310 families and 2,410 shared groups;
 all eight identity and three coverage-validator tests pass. Desktop hotseat file
 checks pass. Validation logs use `build/test-results/m5-technology-state-`.
 Browser product delivery remains deferred and M5 remains in progress.
+
+
+## Opening treaty checkpoints
+
+V05 opening negotiations now retain explicit alliance, ceasefire, concession and
+peace stages. Validated snapshots preserve prepared offers, treaty/concession/
+senate outcomes, actual emissary and research-grant children, diagnostics and the
+ascending grovel cursor. Restore does not repeat admission, draws, payments or
+grants. Cached cash stays distinct from live solidarity targets, wanted advances
+and grovel treasuries; subsequent grovel advances are read live after each child.
+
+Seven new shared groups compare uninterrupted/restored runs across the actual
+children, live reply inputs, grant failures, status diagnostics, senate draw order,
+invalid states and terminal restoration. Audience and contact checkpoints retain
+the opening child and finish the common relation tail once. Conversation and
+remaining contact children, native owner codecs and graphical mid-contact saving
+remain open. Active-creation save guards remain in place; M5 work continues.
+
+Root, Desktop.Automation and Automation formatting/verification and Release builds
+pass with zero warnings/errors. The core suite passes 2,465 tests with two existing
+skips; all 78 native Lua tests pass. Native/WASM receipts match all 78 groups and
+the complete production outcome, binding 1,305/1,307 compiled inputs. Graph and
+coverage checks account for 44 projects, 310 families and 2,417 shared groups;
+all eight identity and three coverage-validator tests pass. Desktop hotseat file
+checks pass. Validation logs use `build/test-results/m5-opening-state-`.
+Browser product delivery remains deferred and M5 remains in progress.

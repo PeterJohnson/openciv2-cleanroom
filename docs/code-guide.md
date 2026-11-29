@@ -2988,8 +2988,8 @@ children at supported boundaries. Restore does not rerun evaluation, permission,
 random selection or grant prefixes. Offer presentation stays captured while
 accepted replies read the specified live demand, war target and technology.
 `DiplomaticContactState` embeds that state for either ordered audience, preserving
-the later live admission of the second audience. Opening treaties and conversation still need their own checkpoint forms; full
-native creation/owner capture remains guarded.
+the later live admission of the second audience. Conversation still needs its own
+checkpoint forms; full native creation/owner capture remains guarded.
 
 
 `ResearchGoalState` retains the informational category and prepared list, Help,
@@ -3005,4 +3005,12 @@ A sale retains its price while acceptance reads live gold and wanted technology.
 Embedded sale diagnostics remain visible while its grant is pending. Repeated
 exchange resumes after the captured chooser before applying its one-time tail.
 `DiplomaticAudienceState.Exchange` carries the complete child through contact;
-native owner codecs and the remaining treaty/conversation children are separate.
+native owner codecs and the remaining conversation children are separate.
+
+`OpeningTreaties.Operation` owns explicit alliance, ceasefire, concession and peace
+stages. `OpeningTreatyState` retains prepared offers, accumulated outcomes, actual
+emissary/research children and the next advance in a grovel scan. Restore performs
+no evaluation, RNG draw or payment. Cash uses the retained offer, while accepted
+solidarity, technology and grovel replies read their specified live operands.
+The enclosing audience/contact embeds the same child; full native owner codecs
+and graphical mid-contact saving remain guarded until the remaining graph closes.

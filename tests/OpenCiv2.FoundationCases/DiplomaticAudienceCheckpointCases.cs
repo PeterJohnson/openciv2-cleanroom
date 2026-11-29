@@ -240,8 +240,11 @@ public static partial class FoundationSuite
             saved with { Offer = saved.Offer! with { Recipient = 2 } },
             saved with { Offer = saved.Offer! with { Advance = new(1, "wrong kind") } }
         }) Throws<ArgumentException>(() => tribute.Service.Restore(bad));
-        demand.Resume(new(0)); Equal(false, demand.CanCapture); Throws<InvalidOperationException>(() => demand.Capture());
-        if (demand.Pending is DiplomaticAudienceDecision.Treaty) demand.Resume(new(1));
+        demand.Resume(new(0));
+        if (demand.Pending is DiplomaticAudienceDecision.Treaty)
+        {
+            Equal(true, demand.CanCapture); DiplomaticAudience.ValidateState(demand.Capture()); demand.Resume(new(1));
+        }
         Equal(false, demand.CanCapture); tribute.End(demand);
         var exchange = new AudienceFixture([AudienceGreeting()]); exchange.T.Pair(); using var trade = exchange.Begin();
         exchange.Receive(trade); trade.Resume(new(0)); Equal(true, trade.Pending is DiplomaticAudienceDecision.Technology);

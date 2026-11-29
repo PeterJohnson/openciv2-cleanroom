@@ -5615,21 +5615,31 @@
     {
       "id": "opening-treaties",
       "contract": "V05 section6 opening alliance, ceasefire, peace and concessions with actual V03/V04 children",
-      "publicSurface": "OpeningTreaties.Begin/Operation/PeaceThreshold/ConcessionGold; OpeningTreatyInputs/Result; OpeningTreatyOperation",
-      "review": "Alliance admission and later target ties without alive filtering, target zero and actual mediated war, failed solidarity retaining treaty-made. Ceasefire and peace retain distinct acceptance conventions, senate/wonder short-circuit sampling, concession roll gates, signed cash and unsigned strength arithmetic. Actual government grants preserve live wanted technology and grovel treasury/knowledge scanning; payment offers retain cached cash. Required notice failures preserve signed treaties and no later effects; cosmetic refresh failures are diagnostics. Native private grant/cancel/timeout cases cover zero-accepts treaty choices. The local audience now composes entry, earlier requests/demands/threats and these treaty children. Production movement/turn contact integration and complete desktop acceptance remain open. Browser/cross-platform/network execution deferred.",
+      "publicSurface": "OpeningTreaties.Begin/Restore/ValidateState/Operation/PeaceThreshold/ConcessionGold; OpeningTreatyState/Inputs/Result; OpeningTreatyOperation",
+      "review": "Alliance admission and later target ties without alive filtering, target zero and actual mediated war, failed solidarity retaining treaty-made. Ceasefire and peace retain distinct acceptance conventions, senate/wonder short-circuit sampling, concession roll gates, signed cash and unsigned strength arithmetic. Actual government grants preserve live wanted technology and grovel treasury/knowledge scanning; payment offers retain cached cash. Required notice failures preserve signed treaties and no later effects; cosmetic refresh failures are diagnostics. Native private grant/cancel/timeout cases cover zero-accepts treaty choices. The local audience now composes entry, earlier requests/demands/threats and these treaty children. Production movement/turn contact integration and complete desktop acceptance remain open. Browser/cross-platform/network execution deferred. Validated explicit checkpoints retain prepared offers, progress, emissary and grant children and the ascending grovel cursor. Uninterrupted/restored runs cover cached cash against live gold, live solidarity/wanted operands, live future advances without rescanning earlier entries, child failures, diagnostics, senate RNG and terminal/invalid states. Actual audience/contact snapshots embed the opening child; native owner serialization and graphical mid-contact saving remain open.",
       "status": "partial",
       "sources": [
+        "src/OpenCiv2.Core/OpeningTreaties.Operation.cs",
+        "src/OpenCiv2.Core/OpeningTreaties.State.cs",
         "src/OpenCiv2.Core/OpeningTreaties.cs",
         "src/OpenCiv2.Session/OpeningTreatyOperation.cs"
       ],
       "tests": [
-        "tests/OpenCiv2.FoundationCases/OpeningTreatyCases.cs"
+        "tests/OpenCiv2.FoundationCases/OpeningTreatyCases.cs",
+        "tests/OpenCiv2.FoundationCases/OpeningTreatyCheckpointCases.cs"
       ],
       "sharedGroups": [
         "V05.opening-alliance-solidarity",
         "V05.opening-alliance-targets-admission",
         "V05.opening-cancellation-failures",
         "V05.opening-ceasefire-refusal-draws",
+        "V05.opening-checkpoint-alliance",
+        "V05.opening-checkpoint-cash",
+        "V05.opening-checkpoint-contact",
+        "V05.opening-checkpoint-emissary",
+        "V05.opening-checkpoint-grant",
+        "V05.opening-checkpoint-senate",
+        "V05.opening-checkpoint-validation",
         "V05.opening-concession-arithmetic-gold",
         "V05.opening-grovel-live-inputs",
         "V05.opening-peace-admission-concessions",
@@ -5642,7 +5652,7 @@
       "id": "diplomatic-audience",
       "contract": "V05 section6 local audience entry, requests, threats, opening treaties and conversation cleanup; S02 negotiation admission",
       "publicSurface": "DiplomaticAudience.Begin/Restore/ValidateState/Operation/TechnologyGap; DiplomaticAudienceState; DiplomaticAudienceOperation",
-      "review": "Actual A08 evaluation, V05 emissaries and repeated mode-one technology exchanges, V03 grants, V04 war/alliance changes, opening treaties and conversation. Covers scenario denial without ordinary cleanup, initiation/refusal ordering, live tribute payment and second technology demand, fixed advance identities, target filtering, historical mode, aggression reconsideration/protection, threat failure prefixes and private nested government decisions. Shared Session adapters preserve zero-accepts treaty cancellation versus one-accepts demands. Controlled live changes occur only at retained player decisions. Retained S02 permission/action joins are covered by scenario-retained-dispatch; media/text preparation still requires platform/P04 adapters. Local V04 contact dispatch now composes the audience; movement/turn callers and graphical audience integration remain open; browser, cross-platform and network execution deferred. The scenario-retained-dispatch family covers actual action composition and retained negotiation/schism callers; remaining trigger families and desktop adapter composition are separate gates. Explicit audience stages and validated checkpoints retain initial/terminal state, actual scenario permission/emissary/research children and prepared war/tribute/technology offers. Tests compare uninterrupted and restored world images, live reply operands, nested government choices, veto prefixes, diagnostics, RNG consumption and invalid-state rejection. Opening-treaty and conversation checkpoints and native owner codecs remain open; the audience retains supported children, including the full exchange continuation, through the actual V04 contact parent.",
+      "review": "Actual A08 evaluation, V05 emissaries and repeated mode-one technology exchanges, V03 grants, V04 war/alliance changes, opening treaties and conversation. Covers scenario denial without ordinary cleanup, initiation/refusal ordering, live tribute payment and second technology demand, fixed advance identities, target filtering, historical mode, aggression reconsideration/protection, threat failure prefixes and private nested government decisions. Shared Session adapters preserve zero-accepts treaty cancellation versus one-accepts demands. Controlled live changes occur only at retained player decisions. Retained S02 permission/action joins are covered by scenario-retained-dispatch; media/text preparation still requires platform/P04 adapters. Local V04 contact dispatch now composes the audience; movement/turn callers and graphical audience integration remain open; browser, cross-platform and network execution deferred. The scenario-retained-dispatch family covers actual action composition and retained negotiation/schism callers; remaining trigger families and desktop adapter composition are separate gates. Explicit audience stages and validated checkpoints retain initial/terminal state, actual scenario permission/emissary/research children and prepared war/tribute/technology offers. Tests compare uninterrupted and restored world images, live reply operands, nested government choices, veto prefixes, diagnostics, RNG consumption and invalid-state rejection. Conversation checkpoints and native owner codecs remain open; the audience retains supported children, including full exchange and opening-treaty continuations, through the actual V04 contact parent.",
       "status": "partial",
       "sources": [
         "src/OpenCiv2.Core/DiplomaticAudience.Operation.cs",
@@ -5653,7 +5663,8 @@
       ],
       "tests": [
         "tests/OpenCiv2.FoundationCases/DiplomaticAudienceCases.cs",
-        "tests/OpenCiv2.FoundationCases/DiplomaticAudienceCheckpointCases.cs"
+        "tests/OpenCiv2.FoundationCases/DiplomaticAudienceCheckpointCases.cs",
+        "tests/OpenCiv2.FoundationCases/OpeningTreatyCheckpointCases.cs"
       ],
       "sharedGroups": [
         "V05.audience-checkpoint-emissary",
@@ -5674,7 +5685,14 @@
         "V05.audience-technology-second-demand",
         "V05.audience-threat-order-failure",
         "V05.audience-tribute-live-payment-variants",
-        "V05.audience-war-request-dismissal"
+        "V05.audience-war-request-dismissal",
+        "V05.opening-checkpoint-alliance",
+        "V05.opening-checkpoint-cash",
+        "V05.opening-checkpoint-contact",
+        "V05.opening-checkpoint-emissary",
+        "V05.opening-checkpoint-grant",
+        "V05.opening-checkpoint-senate",
+        "V05.opening-checkpoint-validation"
       ]
     },
     {

@@ -3047,8 +3047,8 @@ the live local civilization after the first closes, retaining both private choic
 restored runs using the same scripted choices. It checks prepared emissaries and
 offers against later live tribute, war and technology operands, actual nested
 government decisions, retained scenario vetoes, one-shot prefixes, diagnostics
-and unchanged world/RNG on restore. Invalid checkpoint shapes and unsupported treaty/conversation children are
-rejected; exchange checkpoint coverage is described below. The contact regressions
+and unchanged world/RNG on restore. Invalid checkpoint shapes and unsupported
+conversation children are rejected; exchange checkpoint coverage is described below. The contact regressions
 restore both ordered audiences and retain the second audience's live admission.
 These are core continuation regressions; native owner/file and graphical
 mid-contact saving remain separate gates.
@@ -3064,3 +3064,13 @@ prices against live wanted technology, private grants in both directions, allied
 gifts and status-failure prefixes. The actual contact parent restores both
 exchanges and captured choices before publishing common contact once. These are
 core continuation checks, not native owner/file or graphical save qualification.
+
+`OpeningTreatyCheckpointCases` compares independent uninterrupted/restored V05
+opening negotiations and unchanged world/RNG on capture replacement. It covers
+prepared offers with live solidarity and technology operands, cached cash versus
+live treasuries, grovel's live future advances and retained ascending cursor,
+actual government and intelligence choices, status diagnostics, required failures,
+senate draw order and invalid child/state rejection. The actual V04 contact parent
+restores the opening child through its audience before common contact publication.
+Conversation checkpoints, native owner/file persistence and graphical mid-contact
+save acceptance remain separate gates.
