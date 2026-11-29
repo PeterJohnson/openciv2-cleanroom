@@ -14,7 +14,7 @@ an isolated passing test do not close an integrated gate.
 
 | Gate | Required desktop result | Current evidence / remaining work |
 | --- | --- | --- |
-| Scenario authority | Separately enabled host-issued scenario client, owned near-global observations, explicit mechanic operations, identity and grants; player scripts cannot acquire these capabilities | Host-issued client and shared Lua tasks now join the native owner with bounded hidden reads, S02 treasury, aggression and retained technology effects, tokenized AI unit orders and private prompts; explicit package activation, durable native authority and producer-free replay are implemented; declared hotseat engine authority and private handoffs are integrated; desktop task hosting and OC2DHT03 step files are integrated; joint player/scenario cold restore is graphically qualified; additional mechanics and event hooks remain |
+| Scenario authority | Separately enabled host-issued scenario client, owned near-global observations, explicit mechanic operations, identity and grants; player scripts cannot acquire these capabilities | Host-issued client and shared Lua tasks now join the native owner with bounded hidden reads, S02 treasury, aggression, retained technology and unit-creation effects, tokenized AI unit orders and private prompts; explicit package activation, durable native authority and producer-free replay are implemented; declared hotseat engine authority and private handoffs are integrated; desktop task hosting and OC2DHT03 step files are integrated; joint player/scenario cold restore is graphically qualified; additional mechanics and event hooks remain |
 | Event composition | Classic and native event definitions feed the same S02 model; reactive and random-turn callers retain action order, wildcard state, reentry and late one-shot publication | Native setup, quiescent saves, turn-entry text and nested technology owner checkpoints bind definitions, runtime state and exact media sources; Library government choices now have desktop save/load/replay evidence; other nested mechanic checkpoints, graphical emissary/intelligence qualification, platform playback and reactive caller qualification remain |
 | Private choices and effects | A real authored scenario observes hidden state, performs effects and suspends for a private branch; remaining effects resume once | Actual Lua branches now exercise granted effects, private choices, accepted replies, timeouts and failure prefixes; native step branches and declared values now survive desktop save/resume/replay; hotseat private step choices now join desktop save/resume; event stages and nesting/cursors remain |
 | Scenario setup/content | Complete S01 setup, authored resources and final-alternative briefing association, safe candidate failure and ordinary saved event-state restoration | Classic and hybrid native desktop launch, briefing and quiescent continuation are integrated. Declared step-task and turn-entry text continuation is integrated; nested technology engine continuation now has save/replay coverage, including desktop Library government choices. Graphical emissary/intelligence, standalone catalogs and full media remain |
@@ -3054,3 +3054,46 @@ all eight identity and three coverage-validator tests pass. Desktop single-playe
 file checks pass, including malformed resource envelopes, bounds and integrity.
 Validation logs use `build/test-results/m5-scenario-resources-`. Browser product
 delivery remains deferred and the wider M5 acceptance inventory remains open.
+
+
+## Scenario-authored unit creation
+
+`scenario.create-unit` accepts independently granted civilization/type operands,
+zero through ten ordered JSON location pairs, veteran status and an optional home
+name. It invokes the same S02 §9 action and U01/W03/V04 child graph as classic
+events. The immutable native input adapter preserves all classic live event reads
+in the existing adapter; no duplicate eligibility or creation algorithm is added.
+World eligibility is checked when queued work executes. Sea-on-ocean occupancy,
+coastal-city admission, foreign home-name stopping and barbarian creation keep
+their owning contracts.
+
+The private contact continuation runs in the actual owning presentation scope.
+One invocation receipt survives denial/failure after allocation; cancellation and
+revocation decline the current mechanic choice while retaining accepted effects.
+The result distinguishes S02 rejection from a U01 capacity failure and returns the
+allocation's original unit identity, including stale/reused slots and F02's zero
+wrap. Queued and terminal creation commands survive full native owner/task saves,
+hotseat restoration and recorded-command replay without producer Lua. Suspended
+creation/contact iterator children remain an explicit persistence gap. The
+single-player capture predicate now rejects those unsupported continuations before
+advertising Save, matching the existing hotseat behavior.
+
+Five new foundation groups exercise real owner commands, strict malformed-input
+and saved-input admission, all S02 location domains, home ordering, capacity,
+barbarians, stale allocation identities, zero token wrap, dead/changed terrain at
+execution, cancellation, revocation, denied/private contact replies, queued and
+terminal save/replay, and hotseat restoration. Shared Lua tests run both coroutine
+and explicit-step creation, restore a queued step/engine pair, and preserve the
+created unit after producer failure. These are specification-derived integration
+cases; graphical creation qualification and mid-contact persistence remain open.
+
+Root, Desktop.Automation and Automation formatting/verification and Release builds
+pass with zero warnings/errors. The core suite passes 2,435 tests with two existing
+skips; all 78 native Lua tests pass. Native/WASM receipts match all 78 groups and
+the complete production outcome, binding 1,293/1,295 compiled inputs. The receipt
+validator now includes the new creation group in its required ordered case list.
+Graph and coverage checks account for 44 projects, 310 families and 2,387 shared
+groups; all eight identity and three coverage-validator tests pass. Desktop
+hotseat file checks pass. Validation logs use
+`build/test-results/m5-scenario-creation-`. Browser product delivery remains
+deferred; the wider M5 acceptance inventory remains open.

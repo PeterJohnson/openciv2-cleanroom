@@ -23,7 +23,7 @@ objects with these required fields:
 | `api` | Integer 1 for the implemented scenario Lua profile. |
 | `source` | `{path,sha256}` for the exact source bytes. |
 | `read` | Unique names from `units`, `cities`, `civilizations`, `map`, `variables`; an empty array grants no world reads. |
-| `operations` | Unique names from `scenario.change-money`, `scenario.make-aggression`, `scenario.give-technology`, `scenario.dialog`, `scenario.order-unit`, `scenario.set-integer`, `scenario.set-boolean`, `scenario.set-text`; an empty array grants no commands. |
+| `operations` | Unique names from `scenario.change-money`, `scenario.make-aggression`, `scenario.give-technology`, `scenario.create-unit`, `scenario.dialog`, `scenario.order-unit`, `scenario.set-integer`, `scenario.set-boolean`, `scenario.set-text`; an empty array grants no commands. |
 | `recipients` | Unique civilization-slot integers 1–7 that may receive this task's private dialogs. |
 
 Two optional fields select checkpointable execution. `execution` is `coroutine`
@@ -143,3 +143,45 @@ queued order; it does not reissue a completed order. Cancellation or lease
 revocation before execution leaves the unit unchanged. Failure of the producing
 Lua task after completion retains the order. Replay executes the recorded command
 once without running the producer Lua source.
+
+
+## Native unit creation
+
+`scenario.create-unit civilization=OWNER type=TYPE locations="[[X,Y],...]" veteran=BOOL`
+is an independently granted API 1 operation. An optional `home="NAME"` supplies
+S02's case-insensitive city-name search. Locations are a strict JSON array of
+zero through ten signed-integer coordinate pairs, with at most 1,024 UTF-16 units
+in the encoded argument. Home names have at most 256 UTF-16 units. Civilization
+slots 0–7 and backed unit types are admitted; the command adds no ordinary player
+buildability, prerequisite, distance or occupancy restrictions.
+
+At execution, the real S02 §9 action checks the live civilization and selects the
+first eligible location in order. Out-of-bounds locations are skipped. Sea units
+accept ocean without an occupancy test; on land they need the owner's coastal
+city. Other domains keep S02's terrain, city-owner and unit-owner conditions.
+There is no fallback after the last rejected location. The existing U01/W03/V04
+services allocate the unit and perform revelation/contact before the action sets
+veteran status and clears/chooses its home. Home selection stops at the first
+matching live city, even if that city is foreign. The classic event adapter keeps
+its live event-field reads; native command operands are immutable.
+
+Results contain integer `result` (zero or one), Boolean `invoked`, and an optional
+`unit` target when creation succeeds. `invoked` distinguishes entering U01 from
+rejection by S02; capacity failure can return zero after invocation. One invocation
+effect retains the exact request arguments, including when a later private prompt
+is denied or a child fails after effects. A returned unit target retains the token
+allocated before contact callbacks, even if it has become stale or the slot has
+been reused. F02's token wrap, including zero, is unchanged; scripts must recheck
+target validity before issuing later commands.
+
+Nested contacts use the existing explicit private-recipient grants and the owning
+presentation scope. Cancelling a presented choice supplies that mechanic's decline
+reply; it does not remove an already created unit. Revoking a task also retains
+accepted effects. Failure of the producer Lua task cannot roll creation back.
+
+Queued and terminal commands are retained by native owner/task checkpoints and
+recorded commands/choices replay without executing producer Lua. Creation suspended
+inside revelation/contact still contains iterator children and cannot yet be
+checkpointed: the desktop save-availability predicate rejects that boundary before
+attempting a save. This remaining persistence work is an explicit M5 requirement,
+not an alternate serialization of the iterator or a silent restart of creation.

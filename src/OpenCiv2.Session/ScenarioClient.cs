@@ -17,7 +17,7 @@ internal sealed class ScenarioLease(ScenarioIdentity identity, ScenarioGrant gra
 public sealed partial class SessionRuntime
 {
     public const string ScenarioMoney = "scenario.change-money", ScenarioDialog = "scenario.dialog", ScenarioOrderUnit = "scenario.order-unit",
-        ScenarioAggression = "scenario.make-aggression", ScenarioTechnology = "scenario.give-technology",
+        ScenarioAggression = "scenario.make-aggression", ScenarioTechnology = "scenario.give-technology", ScenarioCreateUnit = "scenario.create-unit",
         ScenarioSetInteger = "scenario.set-integer", ScenarioSetBoolean = "scenario.set-boolean", ScenarioSetText = "scenario.set-text";
     private static bool ScenarioVariableCommand(string name) => name is ScenarioSetInteger or ScenarioSetBoolean or ScenarioSetText;
     private static ScenarioValue VariableValue(CommandValue value) => value switch
@@ -25,6 +25,9 @@ public sealed partial class SessionRuntime
     private static CommandValue VariableValue(ScenarioValue value) => value.Integer is { } n ? new CommandValue.Integer(n)
         : value.Boolean is { } b ? new CommandValue.Boolean(b) : new CommandValue.Text(value.Text!);
     internal static readonly OwnedList<CommandDescriptor> ScenarioDescriptors = new([
+        new(1, ScenarioCreateUnit, "Create an S02 unit at the first eligible location, retaining revelation/contact decisions.", AccessClass.Player,
+            new([new("civilization", ValueKind.Civilization), new("type"), new("locations", ValueKind.Text), new("veteran", ValueKind.Boolean), new("home", ValueKind.Text, false)]),
+            new([new("result"), new("invoked", ValueKind.Boolean), new("unit", ValueKind.Unit, false)])),
         new(1, ScenarioTechnology, "Grant an advance through S02/V03, retaining private Library and emissary choices.", AccessClass.Player,
             new([new("civilization", ValueKind.Civilization), new("advance")]), new([new("result")])),
         new(1, ScenarioAggression, "Invoke S02 force-war with explicit civilizations; a zero result can still change treaties.", AccessClass.Player,
@@ -192,8 +195,14 @@ public sealed partial class SessionRuntime
             { return EmptyUpdate(id, code: "decision_or_command_pending"); }
             if (state.Commands.Values.Count(r => ReferenceEquals(r.Scenario, lease)) >= 64)
             { return EmptyUpdate(id, code: "scenario_command_budget"); }
-            if (request.Name is ScenarioAggression or ScenarioTechnology && state.LocalGameplay is null)
+            if (request.Name is ScenarioAggression or ScenarioTechnology or ScenarioCreateUnit && state.LocalGameplay is null)
             { return EmptyUpdate(id, code: "scenario_owner_required"); }
+            if (request.Name == ScenarioCreateUnit)
+            {
+                try
+                { ParseScenarioCreation(request); }
+                catch (ArgumentException error) { return EmptyUpdate(id, code: error.Message); }
+            }
             if (request.Name == ScenarioTechnology && ((CommandValue.Integer)CommandDescriptor.Value(request.Arguments, "advance")).Value < 0)
             { return EmptyUpdate(id, code: "invalid_advance"); }
             if (request.Name == ScenarioOrderUnit && ScenarioOrderError(state.World, request) is { } orderError)
@@ -284,6 +293,12 @@ public sealed partial class SessionRuntime
             {
                 if (!lease.Active)
                 { return new(CommandStatus.Cancelled, Code: "scenario_binding_revoked"); }
+                if (request.Name == ScenarioCreateUnit)
+                {
+                    child = state.LocalGameplay?.BeginScenarioCreation(request)
+                        ?? throw new InvalidOperationException("Scenario creation requires its owning gameplay graph");
+                    return child.Resume(context, input);
+                }
                 if (request.Name == ScenarioTechnology)
                 {
                     child = state.LocalGameplay?.BeginScenarioTechnology(request)

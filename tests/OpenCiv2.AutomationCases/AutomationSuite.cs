@@ -40,6 +40,7 @@ public static partial class AutomationSuite
         ("scenario-unit-order", ScenarioUnitOrderLua),
         ("scenario-aggression", ScenarioAggressionLua),
             ("scenario-technology", ScenarioTechnologyLua),
+            ("scenario-creation", ScenarioCreationLua),
         ("scenario-package", ScenarioPackageLuaFlow), ("scenario-replay", ScenarioLuaReplay),
         ("scenario-flow", ScenarioLuaFlow), ("scenario-lifetime", ScenarioLuaLifetime),
         ("scenario-authority", ScenarioLuaAuthority), ("scenario-budgets", ScenarioLuaBudgets),

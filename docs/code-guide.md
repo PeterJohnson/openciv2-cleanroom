@@ -2949,3 +2949,15 @@ set. `LoadedGame` captures those inputs before composing native scenario content
 classic paths or seed validation. The automation persistence provider retains its
 inner format and receives the host's resource-envelope encoder for atomic saves.
 `DesktopNativeReplay` uses the same captured resources after restoration.
+
+
+`Core/ScenarioUnitActions` now accepts immutable `ScenarioUnitCreation` operands
+as well as live classic events, through the same S02 selection and U01 child.
+`SinglePlayerLifecycle.ScenarioUnits` is shared by event dispatch and native
+scenario commands. `Session/ScenarioCreationCommand` owns bounded argument
+parsing, presentation scope, private contact prompts and the invocation/result
+join. `UnitCreation.Operation.Created` captures the allocated lifetime identity
+before revelation callbacks. The native command codec retains queued/terminal
+creation records; active creation/contact children remain outside its capture
+boundary. `CanCaptureSinglePlayerOwner` checks that boundary before advertising
+native save availability, matching the existing hotseat check.

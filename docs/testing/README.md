@@ -3010,3 +3010,15 @@ checks the same resource envelope around joint player/scenario tasks.
 length, integrity and routing admission. These are specification-derived
 regressions; standalone content startup and original-game interchange remain
 separate acceptance gates.
+
+
+`ScenarioCreationCommandCases` joins native scenario authority to actual S02/U01
+creation and W03/V04 contact. It covers ordered domain/occupancy choices, home
+name semantics, capacity/no-location outcomes, lifetime reuse/wrap, private
+contact refusal/cancel/revocation, malformed requests and saved commands, queued
+and terminal native state, replay and hotseat. Unsupported active creation/contact
+children must make full-owner capture unavailable. The shared Lua creation case
+runs coroutine/step forms and queued task restoration, including an error after
+the unit was created. Existing classic creation tests retain live event-field
+mutation during contact. These cases do not qualify saving mid-contact or the
+new command through the desktop graphical scenario workflow.

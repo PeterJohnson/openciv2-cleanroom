@@ -41,6 +41,7 @@ public sealed class SinglePlayerLifecycle
     public CivilizationRemoval Civilizations { get; }
     public CivilWar CivilWar { get; }
     public ScenarioTerrain Terrain { get; }
+    public ScenarioUnitActions ScenarioUnits { get; }
     public ScenarioCivilizationActions ScenarioCivilizations { get; }
     public ScenarioDispatcher Events { get; }
     public ScenarioTriggers Triggers { get; }
@@ -70,7 +71,8 @@ public sealed class SinglePlayerLifecycle
         Terrain = new(world, stacks, Cities, Elimination, Incidents, Create, terrain,
             effects.RedrawTile, (_, _) => effects.RedrawMaps());
         ScenarioCivilizations = new(world, diplomacy.War, research.Grants);
-        Events = new(world, new(world, rules, Units), Terrain, ScenarioCivilizations,
+        ScenarioUnits = new(world, rules, Units);
+        Events = new(world, ScenarioUnits, Terrain, ScenarioCivilizations,
             new(world, Civilizations), presentation);
         Triggers = new(world, random, () => Events);
     }

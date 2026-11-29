@@ -28,6 +28,8 @@ public sealed partial class SessionRuntime
     }
     internal bool CanCaptureSinglePlayerOwner(IPlayerClient frontend, OwnedList<ClientIdentity>? automations = null)
     {
+        if (state.Commands.Values.Any(c => c.Scenario is not null && !SupportedScenarioContinuation(c)))
+        { return false; }
         var identity = frontend.Identity;
         automations ??= OwnedList<ClientIdentity>.Empty;
         var round = PendingRoundRecord();

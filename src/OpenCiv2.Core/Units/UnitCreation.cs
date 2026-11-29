@@ -34,6 +34,9 @@ public sealed class UnitCreation(GameState world, ProcessContext process, StackO
         private bool disposed, faulted;
         public bool Completed { get; private set; }
         public UnitSlot? Result { get; internal set; }
+        /// <summary>Identity allocated before revelation/contact callbacks. It can already be stale
+        /// when creation returns; later slot reuse must not change the reported identity.</summary>
+        public UnitTarget? Created { get; internal set; }
         public DiplomaticContactDecision? Pending { get; private set; }
         public IReadOnlyList<Exception> PresentationFailures => failures.AsReadOnly();
         internal Operation(UnitCreation parent, UnitType type, CivilizationSlot owner, MapPoint position, string call)
@@ -81,6 +84,7 @@ public sealed class UnitCreation(GameState world, ProcessContext process, StackO
         { MapKnowledge.RequireLocal(world); }
         if (Initialize(type, owner, position) is not { } slot)
         { yield break; }
+        operation.Created = new(slot, world.Entities.Units.At(slot).Token);
         if (revelation is null)
         { effects.RevealSurroundings(slot.Value, true); }
         else

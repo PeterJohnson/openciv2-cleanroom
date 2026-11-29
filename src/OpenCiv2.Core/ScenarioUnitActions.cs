@@ -1,3 +1,4 @@
+using OpenCiv2.Base;
 using OpenCiv2.Contracts;
 using OpenCiv2.Core.City;
 using OpenCiv2.Core.Rules;
@@ -5,6 +6,17 @@ using OpenCiv2.Core.State;
 using OpenCiv2.Core.Units;
 
 namespace OpenCiv2.Core;
+
+/// <summary>Resolved native operands. Classic events keep their separate live field reads.</summary>
+public sealed record ScenarioUnitCreation(int Civilization, int Type, OwnedList<MapPoint> Locations, bool Veteran, string? Home)
+{
+    public void Validate()
+    {
+        if (Civilization is < 0 or >= EntityLimits.Civilizations || Type is < 0 or >= RuleLimits.UnitTypes
+            || Locations is null || Locations.Count > 10 || Home?.Length > 256)
+        { throw new ArgumentException("Invalid scenario unit creation operands"); }
+    }
+}
 
 /// <summary>S02 §9 unit actions. Creation retains actual U01/W03 contact before its caller-owned
 /// veteran/home assignments. MoveUnit assigns classic slot-selected orders; it does not move units.</summary>
@@ -16,25 +28,63 @@ public sealed class ScenarioUnitActions(GameState world, RuleTables rules, UnitC
 
     // F06's ordered event string fields: creation home is field 30.
     public const int HomeNameField = 30;
-    public CreateOperation BeginCreate(Event entry, string call) => new(this, entry, call);
+    public CreateOperation BeginCreate(Event entry, string call)
+    {
+        ArgumentNullException.ThrowIfNull(entry);
+        return new(this, new EventInput(entry), call);
+    }
+    public CreateOperation BeginCreate(ScenarioUnitCreation input, string call)
+    {
+        input.Validate();
+        return new(this, new ResolvedInput(input), call);
+    }
+    internal interface ICreateInput
+    {
+        int Owner { get; }
+        int Type { get; }
+        int Count { get; }
+        MapPoint Location(int index);
+        bool Veteran { get; }
+        string? Home { get; }
+    }
+    private sealed class EventInput(Event entry) : ICreateInput
+    {
+        public int Owner => ScenarioActions.ResolveCivilization(entry, entry.Values.CreateOwnerCiv);
+        public int Type => entry.Values.CreateUnitType;
+        public int Count => entry.Values.CreateLocationCount;
+        public MapPoint Location(int index) => entry.Values.CreateLocations[index];
+        public bool Veteran => entry.Values.CreateVeteran;
+        public string? Home => entry.Strings[HomeNameField].Present ? entry.Strings[HomeNameField].Value : null;
+    }
+    private sealed class ResolvedInput(ScenarioUnitCreation input) : ICreateInput
+    {
+        public int Owner => input.Civilization;
+        public int Type => input.Type;
+        public int Count => input.Locations.Count;
+        public MapPoint Location(int index) => input.Locations[index];
+        public bool Veteran => input.Veteran;
+        public string? Home => input.Home;
+    }
     public sealed class CreateOperation : IDisposable
     {
         private readonly ScenarioUnitActions parent;
-        private readonly Event entry;
+        private readonly ICreateInput input;
         private readonly string call;
         private UnitCreation.Operation? child;
         private int owner;
         private bool started, faulted, disposed;
         public int? Result { get; private set; }
+        public bool Invoked { get; private set; }
+        public UnitTarget? Created { get; private set; }
         public bool Completed => Result is not null;
         public DiplomaticContactDecision? Pending => child?.Pending;
         public IReadOnlyList<Exception> PresentationFailures => child?.PresentationFailures ?? [];
-        internal CreateOperation(ScenarioUnitActions parent, Event entry, string call)
+        internal CreateOperation(ScenarioUnitActions parent, ICreateInput input, string call)
         {
-            ArgumentNullException.ThrowIfNull(entry);
+            ArgumentNullException.ThrowIfNull(input);
             ArgumentException.ThrowIfNullOrEmpty(call);
             this.parent = parent;
-            this.entry = entry;
+            this.input = input;
             this.call = call;
         }
         public DiplomaticContactDecision? Resume(ResearchReply? reply = null)
@@ -50,18 +100,18 @@ public sealed class ScenarioUnitActions(GameState world, RuleTables rules, UnitC
                 if (!started)
                 {
                     started = true;
-                    owner = ScenarioActions.ResolveCivilization(entry, entry.Values.CreateOwnerCiv);
+                    owner = input.Owner;
                     if (!parent.World.Globals.CivsAlive.Contains(owner & 31))
                     { Result = 0; return null; }
                     MapPoint? selected = null;
-                    for (int i = 0; i < entry.Values.CreateLocationCount; ++i)
+                    for (int i = 0; i < input.Count; ++i)
                     {
                         if (i >= 10)
                         { throw new InvalidOperationException("Scenario creation location exceeds supplied backing"); }
-                        var point = entry.Values.CreateLocations[i];
+                        var point = input.Location(i);
                         if (!parent.World.Map.Geometry.InBounds(point))
                         { continue; }
-                        if (parent.Rules.Units[entry.Values.CreateUnitType].Domain == RuleDomain.Sea)
+                        if (parent.Rules.Units[input.Type].Domain == RuleDomain.Sea)
                         {
                             if (!parent.World.Map.TileAt(point).Ocean)
                             {
@@ -73,7 +123,7 @@ public sealed class ScenarioUnitActions(GameState world, RuleTables rules, UnitC
                         }
                         else
                         {
-                            if (parent.World.Map.TileAt(point).Ocean && parent.Rules.Units[entry.Values.CreateUnitType].Domain != RuleDomain.Air
+                            if (parent.World.Map.TileAt(point).Ocean && parent.Rules.Units[input.Type].Domain != RuleDomain.Air
                                 || CityQueries.At(parent.World, point) is not null && parent.World.Map.CityOwner(point) != owner
                                 || parent.World.Map.UnitOwner(point) is not null && parent.World.Map.UnitOwner(point) != owner)
                             { continue; }
@@ -84,24 +134,25 @@ public sealed class ScenarioUnitActions(GameState world, RuleTables rules, UnitC
                     if (selected is not { } location)
                     { Result = 0; return null; }
                     // Do not let a wide invalid selector silently alias a byte-backed owner/type.
-                    if (owner < 0 || owner >= EntityLimits.Civilizations || entry.Values.CreateUnitType < 0 || entry.Values.CreateUnitType >= RuleLimits.UnitTypes)
+                    if (owner < 0 || owner >= EntityLimits.Civilizations || input.Type < 0 || input.Type >= RuleLimits.UnitTypes)
                     { throw new InvalidOperationException("Scenario creation requires backed owner and unit definitions"); }
-                    child = parent.Creation.Begin(new((byte)entry.Values.CreateUnitType), new((byte)owner), location, call + "/unit");
+                    Invoked = true;
+                    child = parent.Creation.Begin(new((byte)input.Type), new((byte)owner), location, call + "/unit");
                 }
                 var decision = child!.Resume(reply);
                 if (!child.Completed)
                 { return decision; }
                 if (child.Result is not { } created)
                 { Result = 0; return null; }
-                if (entry.Values.CreateVeteran)
+                if (input.Veteran)
                 { parent.World.Entities.Units.At(created).Flags.Veteran = true; }
                 parent.World.Entities.Units.At(created).Home = null;
-                if (entry.Strings[HomeNameField].Present)
+                if (input.Home is not null)
                 {
                     for (int i = 0; i < parent.World.Entities.Cities.End; ++i)
                     {
                         ref readonly var city = ref parent.World.Entities.Cities.Storage[i];
-                        if (!city.Token.Occupied || !string.Equals(city.Name, entry.Strings[HomeNameField].Value, StringComparison.OrdinalIgnoreCase))
+                        if (!city.Token.Occupied || !string.Equals(city.Name, input.Home, StringComparison.OrdinalIgnoreCase))
                         { continue; }
                         if (city.Owner.Value == owner)
                         {
@@ -111,6 +162,7 @@ public sealed class ScenarioUnitActions(GameState world, RuleTables rules, UnitC
                         break;
                     }
                 }
+                Created = child.Created;
                 Result = 1;
                 return null;
             }
