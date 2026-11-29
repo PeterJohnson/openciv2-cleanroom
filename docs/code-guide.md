@@ -126,8 +126,8 @@ by their existing iterator adapters. The owning lifecycle completes each returne
 unit's synchronization tail, stack successor, cargo/redraw position and city
 prefix; supported-unit traversal restarts from the live bound after each child.
 They restore against a matching world/process image without repeating earlier
-effects. Full elimination/recreation checkpoints and destruction owner-file
-integration remain open. `CityFood` runs C05 starvation/growth before
+effects. Elimination/recreation now retain those children; destruction owner-file
+integration remains open. `CityFood` runs C05 starvation/growth before
 recalculation and food accumulation after it, using actual removal/loss and
 routes. Its retained operation waits through cargo loss, city cleanup, the captured
 owner's elimination and recreation. `CityFoodOperation` routes private decisions;
@@ -1442,8 +1442,17 @@ prefix, actual checkpointable U01 loss and captured owner/type/identity for the
 caught notice. Its existing callers share this operation through the iterator
 adapter. `EspionageIncidents.State` restores the exact prepared pretext and reads
 the subsequent incident/senate inputs live. Typed restoration does not repeat
-escape draws, removal or prior notices. Full elimination/mission checkpoints,
+escape draws, removal or prior notices. Mission-level checkpoints,
 native owner-file integration and network responses remain open.
+
+`CivilizationElimination.Operation` and `.Check` now share explicit frames between
+the synchronous adapter and retained callers. `CivilizationElimination.State`
+captures the root-to-leaf checks, descending scan cursors, basic/stack/cargo/city
+losses, escape/incident pairs and actual recreation. Restore validates adjacent
+frame bindings and requires a separate recreation restorer, so the original
+restart-entry callback is not repeated. The synchronous path still delegates its
+nested checks/incidents to configured effects. Pending destruction owner files,
+the editor parent checkpoint and desktop destruction controls remain open.
 
 `Core/UnitEspionage` owns V06 unit bribery and sabotage. It captures the price and
 old owner, applies the actual counter/owner/home/visibility transfer, and consumes

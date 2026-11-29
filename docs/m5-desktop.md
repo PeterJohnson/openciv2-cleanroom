@@ -5261,3 +5261,37 @@ tests pass. All 13 steps in
 `build/test-results/m5-recreation-state-validation.json` exit zero, with logs
 and receipts under `m5-recreation-state-*`. This qualifies the typed checkpoints
 and existing callers; pending destruction owner persistence remains unfinished.
+
+## Checkpointable elimination frames
+
+V01 elimination now shares explicit runtime frames between its synchronous
+adapter and retained lifecycle callers. Frames retain the captured descending
+unit scan, actual basic/stack/cargo/city loss, nested last-settler checks,
+interrupted foreign-spy escape and its private incident, and recreation through
+grants, bounded site search and placement contact. The synchronous adapter still
+delegates nested checks/incidents to configured effects. Accepted history,
+spaceship, removal and password effects are not replayed during restore.
+
+The typed checkpoint validates adjacent frame identities and active leaf phases.
+A separate recreation restorer binds an already-started child; restoring never
+calls the original restart-entry callback. Failed/disposed/executing operations
+cannot be captured. Seven authored groups restore independently decoded
+world/process/RNG images for all initial/terminal entry kinds, captured bounds,
+nested incidents with separate replies, and loss/city parents suspended by actual
+Library/government choices. Retained-world placement/contact restoration compares
+separate executions. These are continuation regressions, not original-game
+captures or durable owner-file evidence.
+
+The destruction editor parent, native owner codec/integration and desktop
+destruction controls remain open. Browser delivery is deferred.
+
+All 82 focused lifecycle/spy/loss/editor groups pass. Final root and App
+formatting, verification and Release builds pass with zero warnings or errors.
+The full native suite passes 2,694 tests with two existing platform/opt-in skips;
+all 375 desktop editor checks pass. The identity receipt verifies 1,547 compiled
+inputs across 17 assemblies. Repository checks cover 44 projects, 347 families
+and 2,646 shared groups; eight identity-tool and three coverage-tool tests pass.
+All 13 steps in `build/test-results/m5-elimination-state-validation.json` exit
+zero, with related logs/receipts under `m5-elimination-state-*`. This evidence
+qualifies typed elimination checkpoints and existing callers; it does not yet
+qualify pending destruction owner files or new desktop controls.

@@ -30,16 +30,19 @@ public static partial class FoundationSuite
         public List<MapPoint> Redraws { get; } = [];
         public int Restarts, Checks, MapRefreshes;
 
-        public EliminationFixture(List<Choice>? choices = null, RevelationFixture? data = null)
+        public EliminationFixture(List<Choice>? choices = null, RevelationFixture? data = null, GameplayRandom? random = null, bool initialize = true)
         {
             Data = data ?? CreationFixture();
-            Random = new(new ControlledChoices(new(choices ?? [])), "elimination");
-            World.Globals.Turn = 20; World.Globals.CivsAlive = CivilizationSet.Only(1);
-            World.Names[1] = new() { Tribe = "Alderfolk", Adjective = "Alder" };
-            World.Names[2] = new() { Tribe = "Birchfolk", Adjective = "Birch" };
-            CustomCivilizationNames(World, Data.Process.Rules, 1); CustomCivilizationNames(World, Data.Process.Rules, 2);
-            Data.Rules.Units[4] = Data.Rules.Units[0] with { Role = RuleRole.Attack };
-            Data.Rules.Units[47] = Data.Rules.Units[0] with { Role = RuleRole.Diplomacy, Identity = new("agent", "Renamed agent") };
+            Random = random ?? new(new ControlledChoices(new(choices ?? [])), "elimination");
+            if (initialize)
+            {
+                World.Globals.Turn = 20; World.Globals.CivsAlive = CivilizationSet.Only(1);
+                World.Names[1] = new() { Tribe = "Alderfolk", Adjective = "Alder" };
+                World.Names[2] = new() { Tribe = "Birchfolk", Adjective = "Birch" };
+                CustomCivilizationNames(World, Data.Process.Rules, 1); CustomCivilizationNames(World, Data.Process.Rules, 2);
+                Data.Rules.Units[4] = Data.Rules.Units[0] with { Role = RuleRole.Attack };
+                Data.Rules.Units[47] = Data.Rules.Units[0] with { Role = RuleRole.Diplomacy, Identity = new("agent", "Renamed agent") };
+            }
             Deletion = new(World, Data.Rules, new(5_000_000, 64), this);
             Loss = new(World, Data.Rules, Data.Stacks, new(World, Data.Rules, Data.Stacks), Deletion, this);
             Escape = new(World, Data.Rules, Data.Stacks, Loss, Random, (a, b) =>

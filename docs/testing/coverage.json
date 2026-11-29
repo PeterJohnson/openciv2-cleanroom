@@ -10541,6 +10541,31 @@
         "V01.creation-checkpoint-search",
         "V01.creation-checkpoint-validation"
       ]
+    },
+    {
+      "id": "elimination-frame-checkpoints",
+      "contract": "V01 \u00a76; actual U01/C01 losses, V06 escape/incidents and V01/V03 recreation",
+      "publicSurface": "CivilizationEliminationState and typed frames; CivilizationElimination.Restore; Operation.Capture/CanCapture/Pending",
+      "review": "Explicit root-to-leaf frames shared by synchronous and retained callers. Independent world/process/RNG restores cover all initial/terminal entries, pending scan bounds, nested spy incidents with separate replies, actual loss/city parents, Library grants and bounded recreation. Contact checkpoints compare retained-world executions. Restore does not reenter the original recreation callback. Invalid parent/child bindings, missing services, faulty recreation binders, failed and disposed capture reject. Pending editor parent/native owner files and desktop destruction controls remain open.",
+      "status": "partial",
+      "sources": [
+        "src/OpenCiv2.Core/CivilizationElimination.Check.cs",
+        "src/OpenCiv2.Core/CivilizationElimination.Operation.cs",
+        "src/OpenCiv2.Core/CivilizationElimination.State.cs",
+        "src/OpenCiv2.Core/CivilizationElimination.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.FoundationCases/EliminationCheckpointCases.cs"
+      ],
+      "sharedGroups": [
+        "V01.elimination-checkpoint-contact",
+        "V01.elimination-checkpoint-entries",
+        "V01.elimination-checkpoint-loss-parents",
+        "V01.elimination-checkpoint-nested-loss",
+        "V01.elimination-checkpoint-pretext",
+        "V01.elimination-checkpoint-recreation",
+        "V01.elimination-checkpoint-validation"
+      ]
     }
   ]
 }

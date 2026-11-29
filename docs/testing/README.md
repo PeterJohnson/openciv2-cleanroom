@@ -49,7 +49,17 @@ and their nested Library/government decisions. Retained-world contact cases comp
 independent executions through private audiences and technology-help pages, without
 repeating allocation or the reset prefix. Initial/completed boundaries, malformed
 child bindings and fault/disposal guards are covered. These are typed Core
-checkpoints; full elimination and pending destruction owner files remain open.
+checkpoints; pending destruction owner files remain open.
+
+`EliminationCheckpointCases` covers all V01 lifecycle entry kinds, terminal
+idempotence, captured descending bounds, nested foreign-spy incidents and the
+separate replies they require. Independent world/process/RNG restoration joins
+actual deletion, stack/cargo and city-removal parents to catch-up Library grants,
+government decisions and bounded recreation searches. Retained-world contact
+restoration compares separate executions. Restore does not invoke the original
+restart-entry callback; missing services, mismatched frame/child state and faulty
+recreation binding reject. Failed/disposed operations cannot be captured. The
+editor parent and pending destruction owner-file integration remain open.
 
 `UnitCreationEditorCases` adds five S03 §4 groups for the 62-type selection domain,
 obsolete/prerequisite overrides, the owner-picker/retained-owner distinction,
