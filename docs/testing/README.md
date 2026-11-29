@@ -6,6 +6,16 @@ and the browser host. Native I/O/API boundary tests are in `OpenCiv2.Base.Tests`
 Optional Lua/SQLite and the X02 adapter have separate test hosts. See
 [implementation coverage](coverage.md) for admitted APIs and exclusions.
 
+`WorldDestructionEditorCases` adds S03 §3 groups for cursor whole-stack deletion,
+Absent handling, human-membership clearing, descending city removal and actual
+elimination/recreation. Real supported-unit loss can suspend the city scan for
+Library/government choices; newly published cities outside the retained bound
+are left to the final destruction check, with no independent unit purge. Private
+reply routing, cancel/timeout behavior, pure pre-execution cancellation, required
+failure prefixes and once-only completion use actual lifecycle children. These
+are authored composition tests; trusted host commands, desktop controls, native
+pending owner persistence and replay remain separate work.
+
 `UnitCreationEditorCases` adds five S03 §4 groups for the 62-type selection domain,
 obsolete/prerequisite overrides, the owner-picker/retained-owner distinction,
 unrestricted U01 placement, nearest-home retention and capacity failure. Actual

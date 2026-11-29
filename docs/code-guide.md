@@ -674,6 +674,15 @@ FutureTechs for the bulk label. Closing clears the draft without cancelling an
 admitted operation. Native attach follows the saved pending command through the
 same dialog path.
 
+`Core/WorldDestructionEditor` composes S03 §3 destruction through the actual
+U01 whole-stack, C01 city-removal and V01 elimination continuations. Civilization
+destruction clears human membership, retains a descending city bound and only
+then invokes the final check with the live local human. It adds no independent
+unit purge or retirement behavior. `WorldDestructionEditorOperation` routes
+private lifecycle choices and retains accepted effects across cancel/timeout.
+Production trusted admission, desktop controls, native pending-state capture
+and replay are separate integration work.
+
 `Core/UnitCreationEditor` owns S03 §4's obsolete/prerequisite filtering and accepted
 U01 creation continuation. The picker offers barbarian zero and alive civilizations;
 retained backed owners are not silently invalidated by that picker filter. Creation

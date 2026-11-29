@@ -5087,3 +5087,35 @@ compiled inputs across 17 assemblies. Repository checks cover 44 projects,
 tests pass. `build/test-results/m5-unit-ui-validation.json` records all 14 checks
 and the separate successful core rerun after the combined process terminated
 before a core result. Related logs and receipts use the `m5-unit-ui-*` prefix.
+
+
+## Retained destruction editor composition
+
+S03's destruction operations now compose the actual U01/C01/V01 lifecycle.
+Destroy units queries the cursor's first stack, including Absent, and runs
+whole-stack deletion. Destroy civilization accepts an alive nonbarbarian owner,
+clears human membership, retains the city high-water bound, deletes owned live
+cities descending, then calls the normal destruction check with the live local
+human. It adds no separate all-unit purge or retirement behavior.
+
+Real supported-unit loss and final elimination can suspend for research and
+government choices during recreation. The session adapter routes these privately,
+treats cancellation before execution as pure, and preserves accepted effects when
+a later child choice is cancelled or times out. Required failures stop with their
+earlier valid effects retained. Completed operations publish one terminal effect.
+
+Five authored groups cover stack selection and Absent, actual descending city
+removal and recreation, the captured scan across a real nested grant decision,
+safe invalid selections, failure prefixes, private replies and cancellation.
+These are core/session composition tests. Trusted production admission, desktop
+controls, durable pending owner state and replay integration remain open. This
+boundary does not complete the S03 destruction workflow or M5; browser delivery
+remains deferred.
+
+All five focused groups pass. Root formatting/verification and the Release build
+pass with zero warnings or errors. The full core suite passes 2,666 tests with
+two existing platform/opt-in skips. Repository checks cover 44 projects,
+342 families and 2618 shared groups; eight identity-tool and three coverage-tool
+tests pass. All eight steps in `build/test-results/m5-destruction-core-validation.json`
+exit zero, with related logs under `m5-destruction-core-*`. No desktop UI or
+durable pending-state qualification is claimed by this foundation boundary.
