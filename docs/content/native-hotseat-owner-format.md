@@ -1,4 +1,4 @@
-# Native hotseat engine owner: OC2HOT01–06
+# Native hotseat engine owner: OC2HOT01–07
 
 This format persists `NativeHotseatOwnerState` at supported input and event boundaries. It retains
 the complete local roster independently of N04's temporary single-actor human
@@ -9,7 +9,7 @@ require additional profiles. Classic scenario events may coexist with explicitly
 selected custom rules: the world block retains event definitions/runtime state,
 and the gameplay archive retains rule sources. Version 4 adds native packages and
 declared scenario variables. Version 5 adds enabled scenario authority at authenticated
-input or private scenario choices. Version 6 adds host-owned turn-entry event choices.
+input or private scenario choices. Version 6 adds host-owned turn-entry event choices. Version 7 retains nonzero shared rate holds.
 No Lua VM stack
 or executable delegate is stored.
 
@@ -312,3 +312,31 @@ information remain retained. Later actions and late one-shot publication resume
 once, followed by the ordinary return access and concealed civilization handoff.
 Scenario authority still requires explicit approval and a complete enclosing task
 archive, exactly as version 5 does.
+
+
+## Shared rate holds: OC2HOT07
+
+Version 7 is selected when any V02 persistent rate hold is nonzero. It preserves
+these owner-wide preferences across native reload and N04 player handoffs,
+including holds chosen in a subsequently cancelled rate dialog. Older profiles
+remain byte-for-byte unchanged when all three holds are zero.
+
+Immediately after the magic are three one-byte flags (0 or 1): native scenario
+content present, scenario authority enabled, and pending host turn-entry event
+present. Authority requires content. The five common blocks follow, with optional
+content and scenario-command blocks as in versions 5–6. The maximum envelope is
+the sum of all block budgets plus 71 bytes. Checksums cover the flags and blocks.
+
+The event flag selects the version 6 replacement for metadata fields 5–6;
+otherwise those fields retain the normal input state. Metadata always includes
+the version 3 player extension, allowing zero automation bindings and requiring
+an exact frontend cursor. Native content and authority fields follow their flags.
+Finally, three little-endian signed i32 values store tax, science and luxury
+holds, in that order. All-zero values are rejected in this profile; full-width
+negative and multiple nonzero values are valid under V02. Unknown flags,
+truncated tails, trailing bytes and reinterpretation as an earlier version reject.
+
+Restoration installs the shared holds before restoring command continuations.
+Authentication, explicit automation/scenario authorization and private delivery
+validation are unchanged. This profile does not add suspended ordinary rate
+commands to the supported capture boundaries.

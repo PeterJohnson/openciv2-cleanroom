@@ -9128,9 +9128,9 @@
     {
       "id": "native-hotseat-owner-codec",
       "status": "partial",
-      "contract": "OC2HOT01\u201306 durable native owner; N04 roster and private delivery; F04 input/event retention; F06 opaque data; X01 exact native restoration",
+      "contract": "OC2HOT01\u201307 durable native owner; V02 shared holds; N04 roster and private delivery; F04 input/event retention; F06 opaque data; X01 exact native restoration",
       "publicSurface": "NativeHotseatOwnerStateCodec.Encode/Decode and explicit version/byte budgets",
-      "review": "Five bounded components retain exact world/process/RNG, selected gameplay source bytes, owner identities and histories, private caches, classic scratch and hotseat input. Decode is inert and copies input; restoration still authenticates the saved frontend. Reuses frozen OC2OWN01 value encodings without changing existing versions. Generated and loaded-scenario integrations compare subsequent handoffs, exact state and HOT bytes; all advisor alternatives and city reports round trip. OC2HOT02 additionally preserves the exact frontend submission cursor through rejection, result retirement and authentication; legacy decoding remains byte-stable with a documented retained-command fallback. An actual completed rate-edit decision retains queued private delivery without accepting stale replies; forged recipients reject. Malformed version/length/checksum/component/identity/roster/input metadata rejects before installation. Desktop resource/timer transaction, custom-rule autosaves, tasks, suspended operations and fallback remain open; browser delivery is deferred. OC2HOT06 carries pending host event commands with optional native content and scenario authority; accepted replies and nested contact components survive exact round trips. Earlier envelope downgrades and malformed content flags reject. NativeHotseatRoundCases supplies integrated event coverage in the owner-state family.",
+      "review": "Five bounded components retain exact world/process/RNG, selected gameplay source bytes, owner identities and histories, private caches, classic scratch and hotseat input. Decode is inert and copies input; restoration still authenticates the saved frontend. Reuses frozen OC2OWN01 value encodings without changing existing versions. Generated and loaded-scenario integrations compare subsequent handoffs, exact state and HOT bytes; all advisor alternatives and city reports round trip. OC2HOT02 additionally preserves the exact frontend submission cursor through rejection, result retirement and authentication; legacy decoding remains byte-stable with a documented retained-command fallback. An actual completed rate-edit decision retains queued private delivery without accepting stale replies; forged recipients reject. Malformed version/length/checksum/component/identity/roster/input metadata rejects before installation. Desktop resource/timer transaction, custom-rule autosaves, tasks, suspended operations and fallback remain open; browser delivery is deferred. OC2HOT06 carries pending host event commands with optional native content and scenario authority; accepted replies and nested contact components survive exact round trips. Earlier envelope downgrades and malformed content flags reject. NativeHotseatRoundCases supplies integrated event coverage in the owner-state family. OC2HOT07 retains signed shared rate holds through native reload, two handoffs, player automation, native content, scenario authority and waiting/accepted host events. Actual rate balancing matches uninterrupted owners; malformed flags, empty holds, older-version reinterpretation and truncated/trailing tails reject. Pending ordinary rate decisions remain outside the profile.",
       "sources": [
         "src/OpenCiv2.Session/NativeHotseatOwnerStateCodec.cs",
         "src/OpenCiv2.Session/NativeScenarioOwnerStateCodec.Hotseat.cs",
@@ -9139,7 +9139,8 @@
         "src/OpenCiv2.Session/NativeScenarioOwnerStateCodec.Validation.cs"
       ],
       "tests": [
-        "tests/OpenCiv2.FoundationCases/NativeHotseatOwnerCodecCases.cs"
+        "tests/OpenCiv2.FoundationCases/NativeHotseatOwnerCodecCases.cs",
+        "tests/OpenCiv2.FoundationCases/NativeHotseatRateHoldCases.cs"
       ],
       "sharedGroups": [
         "N04.native-codec-admission",
@@ -9147,7 +9148,11 @@
         "N04.native-codec-cursor",
         "N04.native-codec-private-queue",
         "N04.native-codec-reports",
-        "N04.native-codec-resume"
+        "N04.native-codec-resume",
+        "N04.native-rate-hold-authority",
+        "N04.native-rate-hold-round",
+        "N04.native-rate-hold-validation",
+        "N04.native-rate-holds"
       ]
     },
     {

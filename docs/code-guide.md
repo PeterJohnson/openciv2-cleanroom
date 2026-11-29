@@ -2869,6 +2869,15 @@ Ready or paused scenario task, cancelled approval, private cold restoration and
 separate task effects through the same event. Graphical nested-event choices,
 simultaneous player tasks and other pending hotseat mechanics remain separate work.
 
+`HotseatRuntimeState.RateHolds` retains the shared V02 dialog preferences across
+native reload, independently of the active seat. OC2HOT07 selects optional native
+content, scenario authority and pending host events through explicit flags, then
+appends three signed hold values to metadata. Zero holds continue to use existing
+profiles. Restoration installs them before continuations and private activation.
+`NativeHotseatRateHoldCases` exercises actual cancelled dialogs, balancing after
+reload, two handoffs, automation, scenario authority, host events and malformed
+wire inputs. Pending ordinary rate decisions remain a separate owner boundary.
+
 `HotseatDesktopState` now joins the engine image with `SinglePlayerDesktopState`
 and `TurnTimerState` at authenticated settled input. `HotseatDesktopGame.RestoreNative`
 stages a candidate which reports `Ready = false` until the saved player accepts

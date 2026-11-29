@@ -102,7 +102,7 @@ public static partial class NativeScenarioOwnerStateCodec
         { Write(output, command); }
         Write(output, saved.Call);
         Write(output, saved.View);
-        if (owner.Automations.Count > 0 || saved.NativeScenario is not null || saved.Round is not null)
+        if (owner.Automations.Count > 0 || saved.NativeScenario is not null || saved.Round is not null || owner.RateHolds != default)
         { WritePlayers(output, HotseatPlayerState(owner)); }
         else if (owner.FrontendSubmissionCursor is { } cursor)
         { output.U64(cursor); }
@@ -110,13 +110,15 @@ public static partial class NativeScenarioOwnerStateCodec
         { Write(output, native.Id); Write(output, native.Events); }
         if (saved.NativeScenario?.Authority is { } authority)
         { WriteHotseatAuthority(output, authority); }
+        if (owner.RateHolds != default)
+        { output.I32(owner.RateHolds.Tax); output.I32(owner.RateHolds.Science); output.I32(owner.RateHolds.Luxury); }
         Budget(output);
         return output.ToArray();
     }
 
     internal static NativeHotseatOwnerState DecodeHotseatMetadata(ReadOnlySpan<byte> bytes,
         OwnedList<byte> world, OwnedList<byte> gameplay, OwnedList<byte> presentation, GameplayArchive archive, bool exactCursor, bool players,
-        OwnedList<byte>? nativeContent = null, OwnedList<byte>? scenarioCommands = null, bool eventRound = false)
+        OwnedList<byte>? nativeContent = null, OwnedList<byte>? scenarioCommands = null, bool eventRound = false, bool holds = false)
     {
         var input = new ByteReader(bytes);
         var common = Required(ReadSinglePlayerOwnerState(ref input));
@@ -166,7 +168,7 @@ public static partial class NativeScenarioOwnerStateCodec
         var view = ReadHumanMovementView(ref input);
         if (players)
         {
-            var extended = ReadPlayers(ref input, common, allowEmpty: nativeContent is not null || eventRound);
+            var extended = ReadPlayers(ref input, common, allowEmpty: nativeContent is not null || eventRound || holds);
             owner = owner with
             {
                 FrontendSubmissionCursor = extended.FrontendSubmissionCursor,
@@ -182,6 +184,11 @@ public static partial class NativeScenarioOwnerStateCodec
         {
             Require(native is not null, "scenario authority without content");
             native = native! with { Authority = ReadHotseatAuthority(ref input, scenarioCommands) };
+        }
+        if (holds)
+        {
+            owner = owner with { RateHolds = new(input.I32(), input.I32(), input.I32()) };
+            Require(owner.RateHolds != default, "empty hotseat holds profile");
         }
         Require(input.Remaining.IsEmpty, "trailing hotseat metadata bytes");
         return new(world, gameplay, presentation, archive, owner, human, files,

@@ -143,8 +143,8 @@ public static partial class NativeScenarioOwnerStateCodec
                 }
             }
         }
-        Require(owner.FrontendSubmissionCursor.HasValue || owner.Automations.Count == 0 && owner.Dialog is null,
-            "hotseat tasks require exact cursors");
+        Require(owner.FrontendSubmissionCursor.HasValue || owner.Automations.Count == 0 && owner.Dialog is null && owner.RateHolds == default,
+            "hotseat tasks and rate holds require exact cursors");
         if (owner.FrontendSubmissionCursor.HasValue)
         {
             ValidatePlayers(new(HotseatPlayerState(owner), saved.Files, null, null,

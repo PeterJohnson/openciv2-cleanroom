@@ -89,7 +89,9 @@ to later players. Successful starts save to `Scenario.HOT` and resume through
 `Loaded.oc2save` or `Scenario.oc2save` at settled human input. **Hotseat → Load game**
 restores these files without the original content directories, behind the saved
 player's password. Native loading retains exact world/RNG, private inputs and
-countdown instead of running classic load/setup events. In a native-loaded game,
+countdown instead of running classic load/setup events. Shared tax/science/luxury
+holds also survive native reload and later player handoffs, including holds chosen
+before cancelling a rate dialog. In a native-loaded game,
 **Save game** writes `Loaded.oc2save`. Generated, loaded and Classic scenario
 hotseat games also accept an explicit **Rules bundle**; custom games use full native files for
 manual saves. Their rotating autosaves are rule-bound `.oc2save` files that still

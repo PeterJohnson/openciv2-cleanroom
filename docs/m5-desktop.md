@@ -4679,3 +4679,30 @@ failure feedback captures were visually reviewed. The final probe includes the
 plain-language preference-failure message. Receipts use
 `build/test-results/m5-government-desktop-*`, with validation exit zero. No Lua
 task/resource machinery changed in this boundary.
+
+## Native hotseat rate holds
+
+Native hotseat saves now retain the shared V02 tax/science/luxury holds, including
+changes made in a cancelled rate dialog. OC2HOT07 stores their signed values with
+explicit content, authority and pending-event flags; zero holds continue to use
+existing versions. Restoration installs them before command continuations and
+private authentication. This closes the settled-owner persistence gap left by
+the government editor work; pending ordinary rate dialogs remain separate work.
+
+Authored regression fixtures compare actual rate balancing after independent
+restore, with generated and native scenario owners, optional player automation,
+two normal handoffs, enabled scenario authority and waiting/accepted host events.
+They also check full-width signed multiple holds, clearing back to an older
+profile, malformed flags, empty profiles, truncation, trailing bytes and earlier
+version reinterpretation. These are implementation tests, not original-game
+interchange evidence. No desktop UI or Lua task/resource machinery changed;
+browser delivery remains deferred.
+
+Root formatting and verification pass, and the Release build has zero warnings
+or errors. The full core suite passes 2,618 tests with two existing platform
+skips, including all four new hold groups. Graph/coverage checks cover 44 projects,
+332 families and 2570 shared groups; eight identity-tool and three coverage-tool
+tests pass. Receipts use `build/test-results/m5-hotseat-rate-holds-*`. The initial
+focused run found one fixture error (scenario task activation after a rate command
+rather than at authenticated human input); activation now precedes that command,
+and the final full suite passes. No optional desktop project changed.

@@ -22,6 +22,7 @@ internal sealed record HotseatRuntimeState(ClientIdentity Frontend, CheckpointCo
     internal ulong? FrontendSubmissionCursor { get; init; }
     internal OwnedList<PlayerAutomationState> Automations { get; init; } = OwnedList<PlayerAutomationState>.Empty;
     internal PendingPlayerDialog? Dialog { get; init; }
+    internal RateHolds RateHolds { get; init; }
 }
 
 public sealed partial class SessionRuntime
@@ -114,6 +115,7 @@ public sealed partial class SessionRuntime
             new(state.CityReports), new(state.AdvisorReports))
         {
             FrontendSubmissionCursor = lease.SubmissionCursor,
+            RateHolds = state.LocalGameplay!.RateHolds,
             Automations = new(automations.OrderBy(a => a.Controller.Value).Select(a =>
             {
                 var automation = state.Leases[a.Controller.Value];
@@ -155,6 +157,7 @@ public sealed partial class SessionRuntime
             || state.NextSession > saved.Counters.Session || frontend.Controller.Value >= saved.Counters.Controller
             || state.Participants.Keys.Any(p => p >= saved.Counters.Participant))
         { throw new InvalidDataException("Native hotseat identity does not match the staged session"); }
+        state.LocalGameplay!.RateHolds = saved.RateHolds;
         foreach (var command in saved.PlayerCommands)
         {
             if (!state.Definitions.TryGetValue(command.Request.Name, out var definition) || definition.Descriptor != command.Descriptor

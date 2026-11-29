@@ -35,8 +35,17 @@ It compares independently restored world/process and both RNG streams, starts
 replay inside each submenu, and rejects malformed selector/rate state and older
 version reinterpretation. Shared holds persist after cancelled ordinary rate
 editing, both at settled input and alongside pending technology/research commands.
-These are authored fixtures; desktop controls and hotseat hold persistence remain
-separate work.
+These are authored fixtures; desktop controls and hotseat hold persistence have
+separate coverage.
+
+`NativeHotseatRateHoldCases` covers OC2HOT07 shared holds chosen through actual
+rate dialogs and retained after cancellation. Generated and native scenario owners
+restore with optional player automation, cross two handoffs and apply rate edits
+under the same holds. Enabled scenario authority and waiting/accepted host events
+retain holds, private access and world/process/RNG. Malformed flags, empty holds,
+older-version reinterpretation and truncated/trailing tails reject; imported
+full-width signed multiple holds round-trip without normalization. Pending
+ordinary rate commands remain outside the native hotseat capture profile.
 
 `ResearchCompletionCheckpointCases` covers V03 §9's ordinary completion before
 and after research selection, nested goal/Help/reference/path choices, actual
