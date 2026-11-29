@@ -5,13 +5,14 @@ using OpenCiv2.IO;
 
 namespace OpenCiv2.Session;
 
-/// <summary>Bounded OC2CMD01 authority/command component. Integrity is not authorization.
+/// <summary>Bounded OC2CMD01/02 authority/command component. Integrity is not authorization.
 /// Decode creates inert owned data; the Session host must independently approve restoration.</summary>
 public static partial class ScenarioCommandStateCodec
 {
     public const int MaximumBytes = 32 * 1024 * 1024, MaximumBindings = 256, MaximumParticipants = 256,
         MaximumCommands = MaximumBindings * 64, MaximumTextUnits = 32768;
     private static ReadOnlySpan<byte> Magic => "OC2CMD01"u8;
+    private static ReadOnlySpan<byte> TechnologyMagic => "OC2CMD02"u8;
     private static void Require(bool valid, string message)
     {
         if (!valid)
@@ -121,7 +122,8 @@ public static partial class ScenarioCommandStateCodec
         ArgumentNullException.ThrowIfNull(saved);
         Validate(saved);
         var output = new ByteWriter();
-        output.Append(Magic);
+        bool technology = saved.Commands.Any(c => c.Request.Name == SessionRuntime.ScenarioTechnology);
+        output.Append(technology ? TechnologyMagic : Magic);
         output.U64(saved.Runtime.Value);
         output.U64(saved.Session.Value);
         output.U64(saved.NextSession);
@@ -168,6 +170,8 @@ public static partial class ScenarioCommandStateCodec
             foreach (var effect in update.Committed)
             { output.U64(effect.Index); Text(output, effect.Name); Values(output, effect.Values); }
             Flag(output, command.DialogStarted);
+            if (technology)
+            { NativeScenarioOwnerStateCodec.WriteScenarioTechnology(output, command.Technology); }
             Flag(output, update.Interaction is not null);
             if (update.Interaction is { } interaction)
             {
@@ -202,10 +206,11 @@ public static partial class ScenarioCommandStateCodec
 
     public static ScenarioCommandState Decode(ReadOnlySpan<byte> bytes)
     {
-        Require(bytes.Length is >= 128 and <= MaximumBytes && bytes.StartsWith(Magic), "unsupported framing");
+        Require(bytes.Length is >= 128 and <= MaximumBytes && (bytes.StartsWith(Magic) || bytes.StartsWith(TechnologyMagic)), "unsupported framing");
         Require(SHA256.HashData(bytes[..^32]).AsSpan().SequenceEqual(bytes[^32..]), "integrity failure");
         try
         {
+            bool technology = bytes.StartsWith(TechnologyMagic);
             var input = new ByteReader(bytes[8..^32]);
             var runtime = new RuntimeId(input.U64());
             var session = new SessionId(input.U64());
@@ -238,10 +243,12 @@ public static partial class ScenarioCommandStateCodec
                 var status = (CommandStatus)input.U8();
                 string code = Text(ref input);
                 var result = Values(ref input);
-                var effects = new Effect[Count(ref input, 1)];
+                var effects = new Effect[Count(ref input, technology ? MaximumTechnologyEffects : 1)];
                 for (int j = 0; j < effects.Length; ++j)
                 { effects[j] = new(input.U64(), Text(ref input), Values(ref input)); }
                 bool started = Flag(ref input);
+                var grantState = technology ? NativeScenarioOwnerStateCodec.ReadScenarioTechnology(ref input) : null;
+                Require(technology || request.Name != SessionRuntime.ScenarioTechnology, "technology requires OC2CMD02");
                 Interaction? interaction = null;
                 if (Flag(ref input))
                 {
@@ -249,11 +256,12 @@ public static partial class ScenarioCommandStateCodec
                     var recipient = new ParticipantId(input.U64());
                     var observer = new CivilizationSlot(input.U8());
                     ulong? deadline = OptionalId(ref input);
-                    Require(request.Name == SessionRuntime.ScenarioDialog, "non-dialog interaction");
-                    var dialog = Dialog(request);
-                    interaction = new(id, recipient, observer, AuthoredDialogOperation.Specification(dialog, recipient, deadline));
+                    Require(request.Name == SessionRuntime.ScenarioDialog || grantState is not null, "unsupported interaction");
+                    var spec = grantState?.Prepared ?? AuthoredDialogOperation.Specification(Dialog(request), recipient, deadline);
+                    Require(grantState is null || deadline is null, "technology deadline");
+                    interaction = new(id, recipient, observer, spec);
                 }
-                commands[i] = new(controller, request, new(new(runtime, session, command), status, code, result, interaction, new(effects)), started);
+                commands[i] = new(controller, request, new(new(runtime, session, command), status, code, result, interaction, new(effects)), started, grantState);
             }
             var ready = new Work[Count(ref input, MaximumCommands)];
             for (int i = 0; i < ready.Length; ++i)

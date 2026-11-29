@@ -57,6 +57,7 @@ civilization is inferred from the displayed seat.
 | --- | --- | --- |
 | `scenario.change-money` | `civilization` (civilization), `amount` (signed integer) | Calls S02's existing treasury action, retaining its recipient rules, wrapping addition and clamp. Returns integer `result`; records an effect for an applied action. |
 | `scenario.make-aggression` | `who`, `whom` (civilizations) | Rechecks S02's live recipient gates and invokes the owning V04 force-war service. Returns integer `result` (0/1) and Boolean `invoked`. A zero result can still clear treaties; every completed invocation records the exact request as an effect. No separate different-civilizations rule is added. |
+| `scenario.give-technology` | `civilization` (civilization), `advance` (nonnegative integer) | Calls V03 with S02 source 0 and quiet false after live recipient checks. Returns integer `result` (0/1). Retains real emissary and recursive Great Library/government choices under the explicit recipient grant. The invocation effect precedes the child, so failures retain the applied prefix. |
 | `scenario.dialog` | `recipient` (canonical decimal participant ID string), `spec` (PlayerDialog JSON) | Rechecks the exact recipient grant before publishing a private prompt. Uses existing authored-dialog limits, choices, optional text input and timeout/default semantics. |
 
 The issuer polls its own `Result`; other scenario leases cannot read it. Player
@@ -176,3 +177,15 @@ requires its own grant. They accept a declared `name` and a correctly typed
 `value`, return `changed`, and retain committed writes across native checkpoints
 and replay. Pure behavior conditions/hooks consume these values through the
 existing evaluator. No client can replace the schema or acquire mutable state.
+
+
+Technology commands use OC2CMD02 inside the existing native owner/task envelopes.
+Queued commands recheck the live civilization; pending commands retain resolved
+V03 operands, recursive Library state and the prepared private prompt. Saving
+an accepted reply preserves the input without displaying or applying it twice.
+Restoration does not rerun grant admission, announcements or intelligence
+preparation. Cancelling a pending mechanical choice supplies its existing decline
+reply and continues the grant; it does not undo the stored advance. Revoking the
+issuer likewise retains accepted work; a later prompt outside its active grant
+fails with earlier effects intact. Invalid negative advance identities reject at
+submission. Future-technology selectors and duplicate grants keep V03 behavior.

@@ -30,6 +30,22 @@ public sealed class ScenarioCivilizationActions(GameState world, DiplomaticWar w
         return war.Force(who, whom) ? 1 : 0;
     }
 
+    /// <summary>S02 resolved technology operands. Null means the live recipient was rejected;
+    /// an admitted child retains V03 effects and choices with source zero and quiet false.</summary>
+    public ResearchGrants.Operation? BeginGrant(int recipient, int advance, string call) =>
+        BeginResolvedGrant(world, grants, recipient, advance, call);
+
+    private static ResearchGrants.Operation? BeginResolvedGrant(
+        GameState world, ResearchGrants grants, int recipient, int advance, string call)
+    {
+        MapKnowledge.RequireLocal(world);
+        if (recipient is < 1 or > 7 || !world.Globals.CivsAlive.Contains(recipient))
+        {
+            return null;
+        }
+        return grants.Begin(recipient, advance, 0, false, call);
+    }
+
     public GrantOperation BeginGrant(Event entry, string call) => new(world, grants, entry, call);
     public GrantOperation RestoreGrant(ScenarioGrantState saved)
     {
@@ -100,9 +116,12 @@ public sealed class ScenarioCivilizationActions(GameState world, DiplomaticWar w
                     started = true;
                     int recipient = ScenarioActions.ResolveCivilization(entry, entry.Values.GiveTechCiv);
                     int advance = entry.Values.GiveTech;
-                    if (recipient is < 1 or > 7 || !world.Globals.CivsAlive.Contains(recipient))
-                    { Result = 0; return null; }
-                    child = grants.Begin(recipient, advance, 0, false, call + "/grant");
+                    child = BeginResolvedGrant(world, grants, recipient, advance, call + "/grant");
+                    if (child is null)
+                    {
+                        Result = 0;
+                        return null;
+                    }
                     answer = null;
                 }
                 var pending = child!.Resume(answer);

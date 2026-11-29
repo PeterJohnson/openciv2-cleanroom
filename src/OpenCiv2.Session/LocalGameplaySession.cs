@@ -30,6 +30,7 @@ public abstract partial class LocalGameplaySession : IDisposable
     private const ulong StackStepsPerSlice = 5_000_000;
     private readonly StackBudget stackBudget = new(StackStepsPerSlice, 64);
     protected readonly SessionRuntime runtime;
+    private readonly Func<int, ParticipantId> scenarioRecipient;
     protected readonly SinglePlayerSessionPresentation presentation;
     protected OperationContext? current;
     protected bool inputHandled, disposed, failed;
@@ -62,6 +63,7 @@ public abstract partial class LocalGameplaySession : IDisposable
         if (world.Globals.Multiplayer is not (GameMode.SinglePlayer or GameMode.Hotseat))
         { throw new InvalidOperationException("This host requires a local game mode"); }
         this.runtime = runtime;
+        scenarioRecipient = recipient;
         runtime.RegisterPlayerDialogs(admit: PlayerAdmission);
         presentation = present(Current);
         Gameplay = new(world, process, random, content, presentation.Gameplay.Effects, call + "/gameplay", stackBudget);

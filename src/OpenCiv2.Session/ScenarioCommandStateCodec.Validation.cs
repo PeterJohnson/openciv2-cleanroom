@@ -111,6 +111,13 @@ public static partial class ScenarioCommandStateCodec
             Require(CommandDescriptor.ValidateValues(descriptor!.Arguments, command.Request.Arguments) is null, "invalid request arguments");
             if (update.Status == CommandStatus.Completed)
             { Require(CommandDescriptor.ValidateValues(descriptor.Result, update.Result) is null, "invalid completed result"); }
+            ready.TryGetValue(update.Correlation.Command, out var technologyInput);
+            if (command.Request.Name == SessionRuntime.ScenarioTechnology)
+            {
+                ValidateTechnology(saved, command, binding, bindings, participants, technologyInput);
+                continue;
+            }
+            Require(command.Technology is null, "grant attached to another operation");
             bool money = command.Request.Name == SessionRuntime.ScenarioMoney;
             bool order = command.Request.Name == SessionRuntime.ScenarioOrderUnit;
             bool aggression = command.Request.Name == SessionRuntime.ScenarioAggression;

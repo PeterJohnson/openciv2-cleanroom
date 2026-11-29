@@ -14,7 +14,7 @@ public sealed record ScenarioAuthorization(ScenarioIdentity Identity, ScenarioGr
 public sealed class ScenarioCommandState
 {
     internal sealed record Binding(ScenarioAuthorization Authorization, bool Active, ulong SubmissionCursor);
-    internal sealed record Command(ControllerId Controller, CommandRequest Request, CommandUpdate Update, bool DialogStarted);
+    internal sealed record Command(ControllerId Controller, CommandRequest Request, CommandUpdate Update, bool DialogStarted, ScenarioTechnologyCommandState? Technology = null);
     internal readonly RuntimeId Runtime;
     internal readonly SessionId Session;
     internal readonly ulong NextSession, NextParticipant, NextController, NextCommand, NextInteraction, Revision, Clock;
@@ -64,7 +64,8 @@ public sealed class ScenarioCommandState
         Authorizations = new(Bindings.Select(b => b.Authorization));
         Commands = new(state.Commands.Values.Where(c => c.Scenario is not null).Select(c => new Command(
             c.Scenario!.Identity.Controller, c.Request, c.Update with { Committed = new(c.Effects) },
-            c.Continuation is not null)));
+            c.Continuation is SessionRuntime.ScenarioOperation { DialogStarted: true },
+            (c.Continuation as SessionRuntime.ScenarioOperation)?.CaptureTechnology())));
         Ready = new(state.Ready.Where(w => state.Commands[w.Command.Value].Scenario is not null));
     }
 }
@@ -106,7 +107,7 @@ public sealed partial class SessionRuntime
 
     private static bool SupportedScenarioContinuation(CommandRecord command) => command.PlayerActor is null && command.Executor is null
         && command.ReplyTo is null && !command.ResultApplication && command.Resolved.Count == 0
-        && (command.Continuation is null || command.Continuation is ScenarioOperation { DialogStarted: true });
+        && (command.Continuation is null || command.Continuation is ScenarioOperation { CanCapture: true });
 
     /// <summary>Install into a separately staged, matching session with no command history or scenario
     /// leases. The host must independently approve every saved identity and grant, including revoked
@@ -172,7 +173,9 @@ public sealed partial class SessionRuntime
             var record = new CommandRecord(null, command.Request, ScenarioDefinition(state, lease, command.Request, dialog, recipient, clock), update)
             {
                 Scenario = lease,
-                Continuation = command.DialogStarted ? new ScenarioOperation(state, lease, command.Request, dialog, recipient, clock, restoreDialog: true) : null
+                Continuation = command.DialogStarted || command.Technology is not null
+                    ? new ScenarioOperation(state, lease, command.Request, dialog, recipient, clock,
+                        restoreDialog: command.DialogStarted, technology: command.Technology) : null
             };
             record.Effects.AddRange(update.Committed);
             commands.Add(record);

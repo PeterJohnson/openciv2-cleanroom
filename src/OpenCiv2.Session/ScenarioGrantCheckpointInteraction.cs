@@ -8,7 +8,10 @@ internal static class ScenarioGrantCheckpointInteraction
 {
     internal static ResearchGrantState Leaf(ScenarioDispatchState dispatch)
     {
-        var grant = dispatch.Technology?.Grant ?? throw new ArgumentException("Missing scenario grant");
+        return Leaf(dispatch.Technology?.Grant ?? throw new ArgumentException("Missing scenario grant"));
+    }
+    internal static ResearchGrantState Leaf(ResearchGrantState grant)
+    {
         for (int depth = 0; grant.Library is { } child; ++depth)
         {
             if (depth >= ResearchGrants.MaximumCheckpointDepth)
@@ -29,7 +32,11 @@ internal static class ScenarioGrantCheckpointInteraction
         { return; } // A core child can be captured before its first presentation.
         if (dispatch?.Phase != ScenarioDispatchPhase.Technology)
         { throw new ArgumentException("Prepared grant prompt has no pending grant"); }
-        var leaf = Leaf(dispatch);
+        Validate(dispatch.Technology!.Grant!, prepared);
+    }
+    internal static void Validate(ResearchGrantState grant, InteractionSpec prepared)
+    {
+        var leaf = Leaf(grant);
         int[] choices = leaf.Government is not null ? [0, 1]
             : leaf.Emissary?.Pending is EmissaryDecision.Receive receive ? receive.Offer.AllowIntelligence ? [0, 1, 2] : [0, 1]
             : leaf.Emissary?.Pending is EmissaryDecision.Intelligence ? [0]

@@ -2930,3 +2930,13 @@ marking player input handled. `ScenarioAggressionCases` covers native full-owner
 queue/terminal restoration, live admission, hotseat and replay; the shared Lua
 case exercises coroutine and explicit-step failure after an applied zero-result
 force-war action. The command codec validates invocation separately from result.
+
+
+`ScenarioTechnologyCommand` uses the shared resolved S02 grant entry and owning
+`SinglePlayerResearch.Grants` service. Its continuation scopes every V03 resume and retains the
+prepared prompt; `ScenarioCommandStateCodec.Technology` validates OC2CMD02's
+resolved child, invocation prefix and accepted private input. Grant/prompt value
+encoding is shared with the existing native-owner codec, without a second grant
+algorithm or synthetic event. Foundation and shared Lua cases exercise full-owner
+and explicit-step restoration, Library/government order, emissary replies,
+revocation, failure prefixes and producer-free replay.

@@ -17,7 +17,7 @@ internal sealed class ScenarioLease(ScenarioIdentity identity, ScenarioGrant gra
 public sealed partial class SessionRuntime
 {
     public const string ScenarioMoney = "scenario.change-money", ScenarioDialog = "scenario.dialog", ScenarioOrderUnit = "scenario.order-unit",
-        ScenarioAggression = "scenario.make-aggression",
+        ScenarioAggression = "scenario.make-aggression", ScenarioTechnology = "scenario.give-technology",
         ScenarioSetInteger = "scenario.set-integer", ScenarioSetBoolean = "scenario.set-boolean", ScenarioSetText = "scenario.set-text";
     private static bool ScenarioVariableCommand(string name) => name is ScenarioSetInteger or ScenarioSetBoolean or ScenarioSetText;
     private static ScenarioValue VariableValue(CommandValue value) => value switch
@@ -25,6 +25,8 @@ public sealed partial class SessionRuntime
     private static CommandValue VariableValue(ScenarioValue value) => value.Integer is { } n ? new CommandValue.Integer(n)
         : value.Boolean is { } b ? new CommandValue.Boolean(b) : new CommandValue.Text(value.Text!);
     internal static readonly OwnedList<CommandDescriptor> ScenarioDescriptors = new([
+        new(1, ScenarioTechnology, "Grant an advance through S02/V03, retaining private Library and emissary choices.", AccessClass.Player,
+            new([new("civilization", ValueKind.Civilization), new("advance")]), new([new("result")])),
         new(1, ScenarioAggression, "Invoke S02 force-war with explicit civilizations; a zero result can still change treaties.", AccessClass.Player,
             new([new("who", ValueKind.Civilization), new("whom", ValueKind.Civilization)]),
             new([new("result"), new("invoked", ValueKind.Boolean)])),
@@ -190,8 +192,10 @@ public sealed partial class SessionRuntime
             { return EmptyUpdate(id, code: "decision_or_command_pending"); }
             if (state.Commands.Values.Count(r => ReferenceEquals(r.Scenario, lease)) >= 64)
             { return EmptyUpdate(id, code: "scenario_command_budget"); }
-            if (request.Name == ScenarioAggression && state.LocalGameplay is null)
+            if (request.Name is ScenarioAggression or ScenarioTechnology && state.LocalGameplay is null)
             { return EmptyUpdate(id, code: "scenario_owner_required"); }
+            if (request.Name == ScenarioTechnology && ((CommandValue.Integer)CommandDescriptor.Value(request.Arguments, "advance")).Value < 0)
+            { return EmptyUpdate(id, code: "invalid_advance"); }
             if (request.Name == ScenarioOrderUnit && ScenarioOrderError(state.World, request) is { } orderError)
             { return EmptyUpdate(id, code: orderError); }
             if (ScenarioVariableCommand(request.Name))
@@ -263,17 +267,29 @@ public sealed partial class SessionRuntime
             (_, _, _) => throw new InvalidOperationException("Scenario dispatch has no player admission"),
             _ => new ScenarioOperation(state, lease, request, dialog, recipient, clock));
 
-    private sealed class ScenarioOperation(RuntimeState state, ScenarioLease lease, CommandRequest request, PlayerDialog? dialog,
-        ParticipantId? recipient, IPlatformClock clock, bool restoreDialog = false) : IContinuation
+    internal sealed class ScenarioOperation(RuntimeState state, ScenarioLease lease, CommandRequest request, PlayerDialog? dialog,
+        ParticipantId? recipient, IPlatformClock clock, bool restoreDialog = false, ScenarioTechnologyCommandState? technology = null) : IContinuation
     {
-        private IContinuation? child = restoreDialog ? new AuthoredDialogOperation(dialog!, clock, null, recipient) : null;
-        public bool DialogStarted => child is not null;
+        private IContinuation? child = technology is not null
+            ? state.LocalGameplay?.RestoreScenarioTechnology(request, technology)
+                ?? throw new InvalidOperationException("Scenario technology requires its owning gameplay graph")
+            : restoreDialog ? new AuthoredDialogOperation(dialog!, clock, null, recipient) : null;
+        public bool DialogStarted => child is AuthoredDialogOperation;
+        public ScenarioTechnologyCommandState? CaptureTechnology() =>
+            (child as LocalGameplaySession.ScenarioTechnologyContinuation)?.Capture();
+        public bool CanCapture => DialogStarted || child is LocalGameplaySession.ScenarioTechnologyContinuation { CanCapture: true };
         public OperationStep Resume(OperationContext context, OperationInput input)
         {
             if (input.Kind == OperationInputKind.Begin)
             {
                 if (!lease.Active)
                 { return new(CommandStatus.Cancelled, Code: "scenario_binding_revoked"); }
+                if (request.Name == ScenarioTechnology)
+                {
+                    child = state.LocalGameplay?.BeginScenarioTechnology(request)
+                        ?? throw new InvalidOperationException("Scenario technology requires its owning gameplay graph");
+                    return child.Resume(context, input);
+                }
                 if (request.Name == ScenarioAggression)
                 { return state.LocalGameplay?.ScenarioAggression(context, request) ?? new(CommandStatus.Failed, Code: "scenario_owner_required"); }
                 if (request.Name == ScenarioOrderUnit)

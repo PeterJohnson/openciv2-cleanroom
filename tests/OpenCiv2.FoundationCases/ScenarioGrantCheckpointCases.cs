@@ -126,10 +126,20 @@ public static partial class FoundationSuite
     }
     private static CommandId SuspendNativeGrant(LoadedOwnerFixture f, SinglePlayerGame game, bool library)
     {
-        var runtime = f.Candidate!; var w = runtime.World; int human = game.Player.Identity.Observer.Value;
-        int other = human == 1 ? 2 : 1;
+        int other = PrepareNativeGrant(f.Candidate!, game.Player, library);
+        var entry = f.Candidate!.World.Events.Collection.At(0); entry.Values.Actions.GiveTechnology = true;
+        entry.Values.GiveTechCiv = other; entry.Values.GiveTech = AdvanceIds.Monarchy;
+        var command = SuspendNativeRoundEvent(f, game, EventTrigger.Turn);
+        var prompt = game.Player.Result(command)!.Interaction!;
+        Equal(true, prompt.Spec.Prompt.StartsWith(library ? "Begin a revolution" : "Receive an emissary", StringComparison.Ordinal));
+        return command;
+    }
+    private static int PrepareNativeGrant(SessionRuntime runtime, IPlayerClient player, bool library)
+    {
+        var w = runtime.World; int human = player.Identity.Observer.Value;
+        int other = Enumerable.Range(1, 7).First(c => !w.Globals.HumanPlayers.Contains(c));
         w.Globals.Turn = 10; w.Globals.RevealMap = 0; w.Multiplayer.Saved.AutoplayActive = false;
-        w.Globals.CivsAlive = w.Globals.CivsAlive.With(other); w.Globals.HumanPlayers = CivilizationSet.Only(human);
+        w.Globals.CivsAlive = w.Globals.CivsAlive.With(other);
         w.Civilizations[human].Government = Government.Despotism;
         w.Civilizations[other].Government = Government.Monarchy;
         w.Civilizations[human].MilitaryStrength = w.Civilizations[other].MilitaryStrength = 20;
@@ -145,7 +155,7 @@ public static partial class FoundationSuite
             int third = Enumerable.Range(1, 7).First(c => c != human && c != other);
             w.Civilizations[third].Advances = w.Civilizations[third].Advances.With(AdvanceIds.Monarchy);
             w.Globals.AdvanceKnownBy[AdvanceIds.Monarchy] = CivilizationSet.Only(third);
-            var city = game.Player.OwnCities().Records.Single(); w.Globals.WonderCity[WonderIds.GreatLibrary] = (short)city.Slot.Value;
+            var city = player.OwnCities().Records.Single(); w.Globals.WonderCity[WonderIds.GreatLibrary] = (short)city.Slot.Value;
             int obsolete = (int)runtime.Process.Rules.Definitions.WonderObsolescence[WonderIds.GreatLibrary];
             if (obsolete >= 0) { w.Globals.AdvanceKnownBy[obsolete] = default; }
         }
@@ -160,12 +170,7 @@ public static partial class FoundationSuite
                 { runtime.GameplayRandom.Restore(checkpoint, 1_000_000); break; }
             }
         }
-        var entry = w.Events.Collection.At(0); entry.Values.Actions.GiveTechnology = true;
-        entry.Values.GiveTechCiv = other; entry.Values.GiveTech = AdvanceIds.Monarchy;
-        var command = SuspendNativeRoundEvent(f, game, EventTrigger.Turn);
-        var prompt = game.Player.Result(command)!.Interaction!;
-        Equal(true, prompt.Spec.Prompt.StartsWith(library ? "Begin a revolution" : "Receive an emissary", StringComparison.Ordinal));
-        return command;
+        return other;
     }
     private static void NativeOwnerGrantCheckpoints()
     {

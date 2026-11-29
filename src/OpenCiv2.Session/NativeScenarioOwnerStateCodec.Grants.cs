@@ -7,6 +7,19 @@ namespace OpenCiv2.Session;
 // OC2OWN03 nested technology extension. Only explicit owned values cross this boundary.
 public static partial class NativeScenarioOwnerStateCodec
 {
+    // OC2CMD02 shares the declared grant/prompt value layouts with OC2OWN03.
+    internal static void WriteScenarioTechnology(ByteWriter output, ScenarioTechnologyCommandState? value)
+    {
+        Flag(output, value is not null);
+        if (value is not null)
+        {
+            WriteGrant(output, value.Grant, 0);
+            Write(output, value.Prepared);
+        }
+    }
+    internal static ScenarioTechnologyCommandState? ReadScenarioTechnology(ref ByteReader input) =>
+        !Flag(ref input) ? null : new(Required(ReadGrant(ref input, 0)), Required(ReadInteractionSpec(ref input)));
+
     private static void Write(ByteWriter output, ScenarioGrantState? value)
     {
         Flag(output, value is not null);

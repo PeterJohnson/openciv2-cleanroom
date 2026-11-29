@@ -7,7 +7,7 @@ data. `RestoreScenarioCommands` still requires a separately staged matching
 session and independent host approval of every saved scenario identity and grant.
 A checksum establishes integrity, not authority or source authenticity.
 
-The current profile admits `scenario.change-money`, `scenario.make-aggression`, `scenario.order-unit`, the
+The OC2CMD01 profile admits `scenario.change-money`, `scenario.make-aggression`, `scenario.order-unit`, the
 three declared-value setters, and `scenario.dialog`, with
 one nonterminal scenario command globally. It preserves active leases and revoked
 leases still referenced by retained commands, including queued accepted replies.
@@ -69,7 +69,7 @@ and 1 Developer. Read scope retains its declared `ScenarioReadScope` bit mask.
 The component is at most 32 MiB, including integrity bytes. It admits at most 256
 participants, 256 retained bindings, 64 command records per binding (16,384 total),
 16,384 ready entries, 32 named values per list and 32,768 UTF-16 units per text.
-Operation lists contain only the two supported descriptors; recipient lists have
+Operation lists contain only supported descriptors; recipient lists have
 at most 256 unique participants. A treasury command has at most one committed
 effect; a dialog has none. Limits apply before large allocations. The ordinary
 authored-dialog parser's UTF-8, option, text, timeout and JSON limits also apply.
@@ -127,3 +127,46 @@ match the request exactly; an uninvoked action must return zero. V04 may change
 treaties while returning zero, so `result` does not equal the effect count.
 Queued and terminal records use the existing lifecycle and encoding; there is no
 retained nested decision or different-civilization requirement for this action.
+
+
+## OC2CMD02 technology continuation
+
+Images containing a `scenario.give-technology` command use magic `OC2CMD02`.
+Images without that operation still encode OC2CMD01. The header, binding,
+participant, ready-input and checksum sequences remain as above. A version-01
+image containing a technology command rejects, including terminal records.
+
+For every command in version 02, insert an optional technology continuation
+immediately after the dialog-started Boolean. Its presence is a canonical byte.
+When present, encode a required `ResearchGrantState` and required
+`InteractionSpec`, using the explicit OC2OWN03 value definitions in
+[native owner state](native-owner-state-format.md). These values include their
+existing presence tags; required values cannot be absent. The grant contains
+resolved civilization/advance/source, quiet flag, call identity, retained phase,
+first-discovery flag, optional emissary/government/recursive Library state and
+presentation failures. Its prompt is already prepared; decoding or restoring it
+must not rerun intelligence calculations. Nesting is bounded by V03's 64-level
+checkpoint limit and all data remains inside this component's 32 MiB budget.
+
+Technology request arguments are `civilization` (civilization) and `advance`
+(nonnegative integer). The first effect has the command name and exact request
+arguments; it records invocation before V03 executes its storage/effect prefix.
+Later effects may be `government.revolution_started`, with one integer
+`civilization` in 1–7. Indices are consecutive from 1; at most 65 effects are
+admitted. A completed result has integer `result`, zero without invocation and
+one with it. A failed command can retain invocation and later effects. An
+unstarted cancellation has none. No terminal record retains a grant or prompt.
+
+A started command's grant must match its request, use source 0, quiet false,
+retained children and call identity `scenario-technology/{session}/{command}`
+with invariant decimal IDs. Initial/completed grant phases cannot be pending.
+The existing V03 validation applies recursively. The prepared prompt's observer
+comes from the leaf government/emissary child and must match a declared recipient;
+choices/options must match that child. It has no timeout/default or text input.
+A waiting interaction uses that exact prompt, a live matching recipient seat,
+an active issuer and no ready input. A withdrawn prompt has exactly one accepted
+Choice or Cancel input; the original recipient identity and controller are
+validated even after revocation or a later seat change. The dialog-started flag
+remains false. Unstarted technology commands retain the ordinary Begin input and
+no effect or grant. Reusing a grant with another operation, changing its operands,
+downgrading the framing, and impossible effect/result/input combinations reject.
