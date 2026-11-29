@@ -3072,7 +3072,7 @@ live treasuries, grovel's live future advances and retained ascending cursor,
 actual government and intelligence choices, status diagnostics, required failures,
 senate draw order and invalid child/state rejection. The actual V04 contact parent
 restores the opening child through its audience before common contact publication.
-Remaining conversation child checkpoints, native owner/file persistence and
+Remaining AI contact child checkpoints, native owner/file persistence and
 graphical mid-contact save acceptance remain separate gates.
 
 `ConversationCheckpointCases` compares independent uninterrupted/restored V05
@@ -3083,8 +3083,7 @@ actual private government decisions, one-time greeting/denunciation, round ident
 reception/intelligence, signed cleanup-count continuations, post-reset tutorial
 reads, failures and malformed states. The actual contact/audience chain restores
 a private gift grant and returns through the common cleanup and contact tail.
-Proposal child capture remains guarded; native file/owner and graphical
-mid-contact save evidence is still required.
+Native file/owner and graphical mid-contact save evidence is still required.
 
 `FavorCheckpointCases` compares uninterrupted/restored V05 favor runs and unchanged
 world/RNG at replacement. It covers retained target lists, target-zero repetition,
@@ -3095,3 +3094,13 @@ Malformed child identities/calls/phases are rejected. The full contact/audience/
 conversation path retains both mercenary grants before war publication and common
 cleanup. This is core continuation evidence; native owner/file and graphical save
 qualification remain separate.
+
+`ProposalCheckpointCases` compares uninterrupted/restored V05 bargaining and
+demands. It covers prepared prices against changed treasuries, retained willingness
+and wonder compulsion, live technology valuation after an actual private grant,
+solidarity's live target, paid/unpaid abandonment and required failure prefixes.
+Demand cases retain the captured request's exchange mode and actual sale/grant
+children, one-time withdrawal/request effects and live post-grant ceasefire reads.
+Malformed phases/offers/child identities are rejected. Both proposal branches
+restore through actual contact/audience/conversation owners before common cleanup.
+These are core continuation checks, not native owner/file or graphical save evidence.

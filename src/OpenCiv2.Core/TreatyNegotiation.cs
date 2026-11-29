@@ -28,10 +28,17 @@ public interface ITreatyNegotiationEffects
 }
 
 /// <summary>V05 §5 alliance/peace bargaining, real A08 willingness, V03 payments and V04 treaties/war.</summary>
-public sealed class TreatyNegotiation(GameState world, RuleState rules, GameplayRandom random,
+public sealed partial class TreatyNegotiation(GameState world, RuleState rules, GameplayRandom random,
     DiplomaticStance stance, ResearchGrants grants, NegotiatedTreaties treaties, DiplomaticWar war, ITreatyNegotiationEffects effects)
 {
     private GameState World => world;
+    private RuleState Rules => rules;
+    private GameplayRandom Random => random;
+    private DiplomaticStance Stance => stance;
+    private ResearchGrants Grants => grants;
+    private NegotiatedTreaties Treaties => treaties;
+    private DiplomaticWar War => war;
+    private ITreatyNegotiationEffects Effects => effects;
     private DiplomacyWorkspace E => world.Diplomacy;
     private int Distrust(int a, int b) => world.Civilizations[a].Reputation - world.Civilizations[b].ReputationCredit[a];
     private int Rank(int c) => world.Globals.PowerRank[c];
@@ -81,144 +88,6 @@ public sealed class TreatyNegotiation(GameState world, RuleState rules, Gameplay
         || E.Attitude > (alliance ? 25 : 50) || (alliance ? world.Civilizations[a].Reputation != 0 || E.DeclareWar : Distrust(a, b) > 1);
     public Operation Begin(int actor, int other, bool alliance, string call) => new(this, actor, other, alliance, call);
 
-    public sealed class Operation : IDisposable
-    {
-        private readonly TreatyNegotiation parent;
-        private readonly IEnumerator<TreatyNegotiationDecision?> steps;
-        private readonly List<Exception> failures = [];
-        private ResearchReply? reply;
-        private bool disposed, faulted;
-        public bool Completed { get; private set; }
-        public bool EndsAudience { get; internal set; }
-        public TreatyNegotiationDecision? Pending { get; private set; }
-        public IReadOnlyList<Exception> PresentationFailures => failures.AsReadOnly();
-        internal Operation(TreatyNegotiation parent, int a, int b, bool alliance, string call)
-        {
-            ArgumentException.ThrowIfNullOrEmpty(call);
-            this.parent = parent;
-            steps = parent.Run(this, a, b, alliance, call).GetEnumerator();
-        }
-        internal ResearchReply? TakeReply() { var answer = reply; reply = null; return answer; }
-        internal void Present(Action action) { try { action(); } catch (Exception error) { failures.Add(error); } }
-        internal void Report(IEnumerable<Exception> errors) => failures.AddRange(errors);
-        public TreatyNegotiationDecision? Resume(ResearchReply? answer = null)
-        {
-            ObjectDisposedException.ThrowIf(disposed, this);
-            if (faulted)
-            { throw new InvalidOperationException("A failed treaty negotiation cannot resume"); }
-            if (Completed)
-            { return null; }
-            try
-            {
-                MapKnowledge.RequireLocal(parent.World);
-                if (Pending is not null && answer is null)
-                { return Pending; }
-                reply = Pending is null ? null : answer;
-                Pending = null;
-                if (steps.MoveNext())
-                { return Pending = steps.Current; }
-                Completed = true;
-                steps.Dispose();
-                return null;
-            }
-            catch { faulted = true; steps.Dispose(); throw; }
-        }
-        public void Dispose() { disposed = true; steps.Dispose(); }
-    }
-
-    private IEnumerable<TreatyNegotiationDecision?> Run(Operation op, int a, int b, bool alliance, string call)
-    {
-        AllianceReasons allianceReasons = AllianceReasons.None;
-        PeaceReasons peaceReasons = PeaceReasons.None;
-        bool willing = alliance ? stance.AllianceWilling(a, b, ref allianceReasons) : (peaceReasons = PeaceWillingness(a, b)) != PeaceReasons.None;
-        if (!willing)
-        { Refuse(a, b, alliance); yield break; }
-        bool dangerous = alliance ? allianceReasons.HasFlag(AllianceReasons.DangerousEnemy) : peaceReasons.HasFlag(PeaceReasons.DangerousEnemy);
-        bool allied = alliance ? allianceReasons.HasFlag(AllianceReasons.ExistingAlliedTarget) : peaceReasons.HasFlag(PeaceReasons.ExistingAlliedTarget);
-        bool paid = false;
-        if (WantsPayment(a, b, alliance) && ((!dangerous && !allied) || alliance && E.DeclareWar) && E.BestTechnology is > 0)
-        {
-            int variant = random.SecondaryRange(new ChoiceKey("V05.treaty-secret", call), 0, 1);
-            yield return new TreatyNegotiationDecision.Technology(a, Party(b), alliance, Advance(Required(E.BestTechnology)), variant);
-            if (op.TakeReply()!.Value.Selected == 0)
-            { Reject(); }
-            else
-            {
-                paid = true;
-                foreach (var decision in Grant(op, b, Required(E.BestTechnology), a, call + "/technology"))
-                { yield return decision; }
-                int benefit = unchecked(2 * AdvanceValuation.Value(world, rules, b, Required(E.BestTechnology)));
-                DiplomaticAttitudes.Adjust(world, b, a, unchecked(-benefit));
-                E.BestTechnology = E.SecondTechnology;
-                E.SecondTechnology = null;
-            }
-        }
-        if (WantsPayment(a, b, alliance) && (alliance ? !dangerous || E.DeclareWar : !allied) && willing && !paid)
-        {
-            int price = GoldPrice(a, b, alliance);
-            if (price > 0)
-            {
-                int variant = random.SecondaryRange(new ChoiceKey("V05.treaty-gold", call), 0, 1);
-                yield return new TreatyNegotiationDecision.Gold(a, Party(b), alliance, price, variant);
-                if (op.TakeReply()!.Value.Selected == 0)
-                { Reject(); }
-                else
-                {
-                    world.Civilizations[a].Gold = unchecked(world.Civilizations[a].Gold - price);
-                    world.Civilizations[b].Gold = unchecked(world.Civilizations[b].Gold + price);
-                    paid = true;
-                    DiplomaticAttitudes.Adjust(world, b, a, unchecked(-DiplomaticGifts.GoldValue(price)));
-                    op.Present(effects.RefreshStatus);
-                }
-            }
-        }
-        if (!willing)
-        { Notice(TreatyNegotiationNoticeKind.NoPatience, a, b, alliance); yield break; }
-        if (E.WarTarget is > 0 and var target)
-        {
-            yield return new TreatyNegotiationDecision.Solidarity(a, Party(b), alliance, Party(target));
-            if (op.TakeReply()!.Value.Selected == 0)
-            {
-                bool abandon = alliance ? allianceReasons != AllianceReasons.None || Rank(a) == 7 || Distrust(a, b) > 2 || E.DeclareWar
-                    : dangerous || allied || Rank(a) == 7 || Distrust(a, b) > 3;
-                if (abandon)
-                {
-                    Request(b);
-                    Notice(paid ? TreatyNegotiationNoticeKind.ThanksAnyway : TreatyNegotiationNoticeKind.Goodbye, a, b, alliance);
-                    op.EndsAudience = !paid;
-                    yield break;
-                }
-            }
-            else
-            {
-                war.Declare(a, Required(E.WarTarget), b);
-                if (alliance)
-                {
-                    if (allianceReasons.HasFlag(AllianceReasons.NewCommonTarget))
-                    {
-                        DiplomaticRelations.Set(world, b, Required(E.WarTarget), new() { Contact = true, War = true });
-                        DiplomaticRelations.Set(world, a, Required(E.WarTarget), new() { Contact = true });
-                    }
-                    world.Civilizations[b].Treaties[Required(E.WarTarget)].Aggressor = true;
-                    world.Civilizations[b].Treaties[Required(E.WarTarget)].ExtendedAggressor = true;
-                }
-                E.WarTarget = null;
-            }
-        }
-        if (alliance)
-        { treaties.FormAlliance(a, b, call + "/alliance"); }
-        else
-        { treaties.SignPeace(a, b, call + "/peace"); }
-
-        void Reject()
-        {
-            if (alliance)
-            { willing = false; }
-            else
-            { peaceReasons &= PeaceReasons.Wonder; willing = peaceReasons != PeaceReasons.None; dangerous = allied = false; }
-        }
-    }
-
     private void Refuse(int a, int b, bool alliance)
     {
         bool vendetta = world.Civilizations[b].Treaties[a].Vendetta;
@@ -249,16 +118,5 @@ public sealed class TreatyNegotiation(GameState world, RuleState rules, Gameplay
         bool weak = !vendetta && distrust > (alliance ? 2 : 4)
             && (E.Fear != 0 || DiplomaticAttitudes.Category(E.Attitude < 2 ? 1 : 0) != 0);
         Notice(weak ? TreatyNegotiationNoticeKind.NoBetrayWeak : TreatyNegotiationNoticeKind.NoBetray, a, b, alliance, weak ? 3 : 4);
-    }
-    private IEnumerable<TreatyNegotiationDecision?> Grant(Operation op, int c, int a, int source, string call)
-    {
-        using var grant = grants.Begin(c, a, source, false, call);
-        while (!grant.Completed)
-        {
-            var decision = grant.Resume(op.TakeReply()?.Selected);
-            if (!grant.Completed)
-            { yield return decision is null ? null : new TreatyNegotiationDecision.Grant(decision); }
-        }
-        op.Report(grant.PresentationFailures);
     }
 }

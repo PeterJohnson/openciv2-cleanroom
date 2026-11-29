@@ -5525,19 +5525,30 @@
       "id": "treaty-negotiation",
       "status": "partial",
       "contract": "V04 section5 negotiated alliance/peace/ceasefire; V05 section5 alliance and peace bargaining",
-      "publicSurface": "NegotiatedTreaties.FormAlliance/SignPeace/AgreeCeasefire; TreatyNegotiation.Begin/PeaceWillingness/GoldPrice; TreatyNegotiationOperation",
-      "review": "Actual A08 willingness/evaluation, V03 retained grants and V04 mediated war. Payment conditions, live post-grant valuation, wonder-compelled peace, cached gold and solidarity refusal preserve ordered state. Treaty wrappers retain attitude gates, contact/request updates and post-notice ceasefire cleanup. Session routes payment/solidarity and nested government choices privately. Production movement/turn and desktop audience integration remain open; network, browser and cross-platform work deferred.",
+      "publicSurface": "NegotiatedTreaties.FormAlliance/SignPeace/AgreeCeasefire; TreatyNegotiation.Begin/Restore/ValidateState/Operation/PeaceWillingness/GoldPrice; TreatyNegotiationState; TreatyNegotiationOperation",
+      "review": "Actual A08 willingness/evaluation, V03 retained grants and V04 mediated war. Payment conditions, live post-grant valuation, wonder-compelled peace, cached gold and solidarity refusal preserve ordered state. Treaty wrappers retain attitude gates, contact/request updates and post-notice ceasefire cleanup. Session routes payment/solidarity and nested government choices privately. Production movement/turn and desktop audience integration remain open; network, browser and cross-platform work deferred. Explicit checkpoints retain willingness/reasons, paid/ended flags, prepared offers and the actual grant. Restore consumes no RNG or payment prefix; live post-grant valuation and solidarity targets remain live. Core continuation evidence does not qualify native owner/file or graphical mid-contact saving.",
       "sources": [
         "src/OpenCiv2.Core/NegotiatedTreaties.cs",
+        "src/OpenCiv2.Core/TreatyNegotiation.Operation.cs",
+        "src/OpenCiv2.Core/TreatyNegotiation.State.cs",
         "src/OpenCiv2.Core/TreatyNegotiation.cs",
         "src/OpenCiv2.Session/TreatyNegotiationInteraction.cs",
         "src/OpenCiv2.Session/TreatyNegotiationOperation.cs"
       ],
       "tests": [
+        "tests/OpenCiv2.FoundationCases/ProposalCheckpointCases.cs",
         "tests/OpenCiv2.FoundationCases/TreatyNegotiationCases.cs"
       ],
       "sharedGroups": [
         "V04.negotiated-treaty-wrappers",
+        "V05.proposal-checkpoint-contact",
+        "V05.proposal-checkpoint-demand-exchange",
+        "V05.proposal-checkpoint-demand-grant",
+        "V05.proposal-checkpoint-treaty-gold",
+        "V05.proposal-checkpoint-treaty-grant",
+        "V05.proposal-checkpoint-treaty-solidarity",
+        "V05.proposal-checkpoint-treaty-wonder",
+        "V05.proposal-checkpoint-validation",
         "V05.treaty-gold-pricing-payment",
         "V05.treaty-peace-reasons",
         "V05.treaty-private-session-grant",
@@ -5553,18 +5564,23 @@
       "id": "diplomatic-demands-proposals",
       "status": "partial",
       "contract": "V05 section5 proposal options/response dispatch, aid, tribute and withdrawal",
-      "publicSurface": "DiplomaticDemands.Begin; DiplomaticProposals.Options/BeginResponse; DiplomaticProposalOperation; DiplomacyWorkspace.HadCeasefire",
-      "review": "Real A08 patience/stance, U01 relocation, C01 nearest cities, V03 grants, V05 allied exchange/treaty negotiation and V04 alliance cancellation. Counter capture, conditional draws, protection, tribute arithmetic, request modes, payment and provocation order preserve their live-state boundaries. Private Session routes nested treaty/exchange/grant decisions. The local audience now composes entry/loop; production movement/turn and desktop acceptance remain open; browser/cross-platform and network execution deferred.",
+      "publicSurface": "DiplomaticDemands.Begin/Restore/ValidateState/Operation; DiplomaticDemandState; DiplomaticProposals.Options/BeginResponse/Restore/ValidateState/Operation; DiplomaticProposalState; DiplomaticProposalOperation; DiplomacyWorkspace.HadCeasefire",
+      "review": "Real A08 patience/stance, U01 relocation, C01 nearest cities, V03 grants, V05 allied exchange/treaty negotiation and V04 alliance cancellation. Counter capture, conditional draws, protection, tribute arithmetic, request modes, payment and provocation order preserve their live-state boundaries. Private Session routes nested treaty/exchange/grant decisions. The local audience now composes entry/loop; production movement/turn and desktop acceptance remain open; browser/cross-platform and network execution deferred. Checkpoints retain actual exchange/grant children, captured request-mode selection and withdrawal diagnostics; restore skips request, withdrawal and attitude prefixes. Proposal state composes either treaty or demand and validates child identity/call. Native owner codecs and graphical saving remain open.",
       "sources": [
         "src/OpenCiv2.Core/DiplomaticAttitudes.cs",
+        "src/OpenCiv2.Core/DiplomaticDemands.Operation.cs",
+        "src/OpenCiv2.Core/DiplomaticDemands.State.cs",
         "src/OpenCiv2.Core/DiplomaticDemands.cs",
+        "src/OpenCiv2.Core/DiplomaticProposals.Operation.cs",
+        "src/OpenCiv2.Core/DiplomaticProposals.State.cs",
         "src/OpenCiv2.Core/DiplomaticProposals.cs",
         "src/OpenCiv2.Session/DiplomaticProposalInteraction.cs",
         "src/OpenCiv2.Session/DiplomaticProposalOperation.cs",
         "src/OpenCiv2.Session/TreatyNegotiationInteraction.cs"
       ],
       "tests": [
-        "tests/OpenCiv2.FoundationCases/DiplomaticDemandCases.cs"
+        "tests/OpenCiv2.FoundationCases/DiplomaticDemandCases.cs",
+        "tests/OpenCiv2.FoundationCases/ProposalCheckpointCases.cs"
       ],
       "sharedGroups": [
         "V05.demand-aid-wonder-gates",
@@ -5575,6 +5591,14 @@
         "V05.demand-withdrawal",
         "V05.demand-withdrawal-draws",
         "V05.proposal-cancel-alliance",
+        "V05.proposal-checkpoint-contact",
+        "V05.proposal-checkpoint-demand-exchange",
+        "V05.proposal-checkpoint-demand-grant",
+        "V05.proposal-checkpoint-treaty-gold",
+        "V05.proposal-checkpoint-treaty-grant",
+        "V05.proposal-checkpoint-treaty-solidarity",
+        "V05.proposal-checkpoint-treaty-wonder",
+        "V05.proposal-checkpoint-validation",
         "V05.proposal-options-dispatch",
         "V05.proposal-private-grant",
         "V05.proposal-session-cancellation"
@@ -5608,7 +5632,7 @@
       "id": "diplomatic-conversation",
       "contract": "V05 section6 main conversation and common cleanup with actual V04 senate/relations/borders and V05 responses",
       "publicSurface": "DiplomaticConversation.Begin/BeginCleanup/Restore/ValidateState/Operation; DiplomaticConversationState; AudienceConclusion; DiplomaticConversationOperation",
-      "review": "Actual emissary, gift, favor, map, negotiated proposal and grant continuations; bare forced treaties, live direction-sensitive gates, later-tie denunciation including dead third parties, city-index border text and regions1-62. Cleanup preserves signed request increments, bounded progress with fresh patience, required notices, cosmetic close diagnostics, separate AI-active state and post-reset intelligence/tutorial reads. Private actor/recipient/actor routing, cancellation/timeout, report caching, disposal and failure prefixes are exercised. The local audience now composes entry/opening and S02 admission; production movement/turn contact integration, full desktop audience composition and complete-game acceptance remain open; browser/cross-platform/network execution deferred. Explicit conversation stages and validated checkpoints retain prepared menus, round/ended locals, actual emissary/gift/favor children, bounded cleanup-count progress and post-reset intelligence. Restore does not repeat greetings, request prefixes, reset or grant effects. Full contact/audience restoration joins private gift grants and common cleanup. Proposal child checkpoints, native owner codecs and graphical mid-contact save acceptance remain open. Actual favor checkpoints now include repeated exchange, maps and both mercenary grant choices through the enclosing conversation.",
+      "review": "Actual emissary, gift, favor, map, negotiated proposal and grant continuations; bare forced treaties, live direction-sensitive gates, later-tie denunciation including dead third parties, city-index border text and regions1-62. Cleanup preserves signed request increments, bounded progress with fresh patience, required notices, cosmetic close diagnostics, separate AI-active state and post-reset intelligence/tutorial reads. Private actor/recipient/actor routing, cancellation/timeout, report caching, disposal and failure prefixes are exercised. The local audience now composes entry/opening and S02 admission; production movement/turn contact integration, full desktop audience composition and complete-game acceptance remain open; browser/cross-platform/network execution deferred. Explicit conversation stages and validated checkpoints retain prepared menus, round/ended locals, actual emissary/gift/favor children, bounded cleanup-count progress and post-reset intelligence. Restore does not repeat greetings, request prefixes, reset or grant effects. Full contact/audience restoration joins private gift grants and common cleanup. Proposal child checkpoints, native owner codecs and graphical mid-contact save acceptance remain open. Actual favor checkpoints now include repeated exchange, maps and both mercenary grant choices through the enclosing conversation. Proposal checkpoints now embed actual treaty bargaining and demand exchanges/grants through conversation and audience; restoration preserves common cleanup/publication without repeating dispatch. Remaining AI contact children and native owner/file capture are separate.",
       "status": "partial",
       "sources": [
         "src/OpenCiv2.Core/DiplomaticAttitudes.cs",
@@ -5623,7 +5647,8 @@
       "tests": [
         "tests/OpenCiv2.FoundationCases/ConversationCheckpointCases.cs",
         "tests/OpenCiv2.FoundationCases/DiplomaticConversationCases.cs",
-        "tests/OpenCiv2.FoundationCases/FavorCheckpointCases.cs"
+        "tests/OpenCiv2.FoundationCases/FavorCheckpointCases.cs",
+        "tests/OpenCiv2.FoundationCases/ProposalCheckpointCases.cs"
       ],
       "sharedGroups": [
         "V05.conversation-actual-menus",
@@ -5651,7 +5676,15 @@
         "V05.favor-checkpoint-failures",
         "V05.favor-checkpoint-grant",
         "V05.favor-checkpoint-menu-map",
-        "V05.favor-checkpoint-validation"
+        "V05.favor-checkpoint-validation",
+        "V05.proposal-checkpoint-contact",
+        "V05.proposal-checkpoint-demand-exchange",
+        "V05.proposal-checkpoint-demand-grant",
+        "V05.proposal-checkpoint-treaty-gold",
+        "V05.proposal-checkpoint-treaty-grant",
+        "V05.proposal-checkpoint-treaty-solidarity",
+        "V05.proposal-checkpoint-treaty-wonder",
+        "V05.proposal-checkpoint-validation"
       ]
     },
     {
@@ -5751,7 +5784,7 @@
       "id": "diplomatic-contact",
       "contract": "V04 section10 local contact dispatch and AI peace/alliance/war transitions; V05 audiences and ally help; A08 security and advance exchange; V04 section11 retained turn contact",
       "publicSurface": "DiplomaticContact.Begin/Restore/ValidateState/Operation/NeedsAudience; DiplomaticContactState; DiplomaticContactOperation; DiplomacyTurn.Operation.ResumeDecision",
-      "review": "Actual scenario permission/actions and full local audience preserve double permission checks and post-audience first-contact capture. AI paths use actual security, ordered advance exchange and retained V03 Library grants, raw peace/alliance/war primitives, observer-qualified ordered ally joins and retained ally help. Tests cover no extra alive/distinct gates, contact cadence, historical exclusions, force/ally/observer notices, player-civilization reputation, NATO nearest-city ties, repeated directed incident gate, no expulsion/reputation normalization, failure/disposal prefixes and private Session replies/cancel/timeout. Missing city text is represented semantically as absent, without a native formatter buffer. S02 full authored-action domains still require owning adapters. Actual movement/revelation now composes contact; desktop callers and complete-game acceptance remain open; network forwarding/parley, browser and cross-platform execution deferred. The actual turn contact child suspends before stale-contact cleanup and later relation work, retaining private Library grants and ally-help choices; failures preserve completed effects and relation review uses the specified per-call zero-start repair. The scenario-retained-dispatch family covers actual action composition and retained negotiation/schism callers; remaining trigger families and desktop adapter composition are separate gates. The contact checkpoint also retains supported first/second audience children, restoring the actual private choice and diagnostic prefix without repeating an earlier audience or publishing common contact early. Remaining nested child states and native owner codecs stay guarded. The audience exchange child now restores through the enclosing contact, including donor grants and repeated captured choices before one common relation-publication tail. Conversation checkpoints, including prepared menus, private gift grants and cleanup, now survive the actual audience/contact parent. Proposal and remaining AI contact child checkpoints and native owner codecs remain open.",
+      "review": "Actual scenario permission/actions and full local audience preserve double permission checks and post-audience first-contact capture. AI paths use actual security, ordered advance exchange and retained V03 Library grants, raw peace/alliance/war primitives, observer-qualified ordered ally joins and retained ally help. Tests cover no extra alive/distinct gates, contact cadence, historical exclusions, force/ally/observer notices, player-civilization reputation, NATO nearest-city ties, repeated directed incident gate, no expulsion/reputation normalization, failure/disposal prefixes and private Session replies/cancel/timeout. Missing city text is represented semantically as absent, without a native formatter buffer. S02 full authored-action domains still require owning adapters. Actual movement/revelation now composes contact; desktop callers and complete-game acceptance remain open; network forwarding/parley, browser and cross-platform execution deferred. The actual turn contact child suspends before stale-contact cleanup and later relation work, retaining private Library grants and ally-help choices; failures preserve completed effects and relation review uses the specified per-call zero-start repair. The scenario-retained-dispatch family covers actual action composition and retained negotiation/schism callers; remaining trigger families and desktop adapter composition are separate gates. The contact checkpoint also retains supported first/second audience children, restoring the actual private choice and diagnostic prefix without repeating an earlier audience or publishing common contact early. Remaining nested child states and native owner codecs stay guarded. The audience exchange child now restores through the enclosing contact, including donor grants and repeated captured choices before one common relation-publication tail. Conversation checkpoints, including prepared menus, private gift grants and cleanup, now survive the actual audience/contact parent. Proposal and remaining AI contact child checkpoints and native owner codecs remain open. Proposal checkpoints now embed actual treaty bargaining and demand exchanges/grants through conversation and audience; restoration preserves common cleanup/publication without repeating dispatch. Remaining AI contact children and native owner/file capture are separate.",
       "status": "partial",
       "sources": [
         "src/OpenCiv2.Core/DiplomacyTurn.cs",
@@ -5765,6 +5798,7 @@
         "tests/OpenCiv2.FoundationCases/DiplomacyContactTurnCases.cs",
         "tests/OpenCiv2.FoundationCases/DiplomaticContactCases.cs",
         "tests/OpenCiv2.FoundationCases/FavorCheckpointCases.cs",
+        "tests/OpenCiv2.FoundationCases/ProposalCheckpointCases.cs",
         "tests/OpenCiv2.FoundationCases/TechnologyCheckpointCases.cs"
       ],
       "sharedGroups": [
@@ -5808,6 +5842,14 @@
         "V05.favor-checkpoint-grant",
         "V05.favor-checkpoint-menu-map",
         "V05.favor-checkpoint-validation",
+        "V05.proposal-checkpoint-contact",
+        "V05.proposal-checkpoint-demand-exchange",
+        "V05.proposal-checkpoint-demand-grant",
+        "V05.proposal-checkpoint-treaty-gold",
+        "V05.proposal-checkpoint-treaty-grant",
+        "V05.proposal-checkpoint-treaty-solidarity",
+        "V05.proposal-checkpoint-treaty-wonder",
+        "V05.proposal-checkpoint-validation",
         "V05.technology-checkpoint-grants",
         "V05.technology-checkpoint-repeated",
         "V05.technology-checkpoint-sale",

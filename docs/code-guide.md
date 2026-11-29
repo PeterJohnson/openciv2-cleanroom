@@ -2988,8 +2988,8 @@ children at supported boundaries. Restore does not rerun evaluation, permission,
 random selection or grant prefixes. Offer presentation stays captured while
 accepted replies read the specified live demand, war target and technology.
 `DiplomaticContactState` embeds that state for either ordered audience, preserving
-the later live admission of the second audience. Proposal children still need
-checkpoint forms; full native creation/owner capture remains guarded.
+the later live admission of the second audience. The remaining AI contact children
+and full native creation/owner capture remain guarded.
 
 
 `ResearchGoalState` retains the informational category and prepared list, Help,
@@ -3005,7 +3005,7 @@ A sale retains its price while acceptance reads live gold and wanted technology.
 Embedded sale diagnostics remain visible while its grant is pending. Repeated
 exchange resumes after the captured chooser before applying its one-time tail.
 `DiplomaticAudienceState.Exchange` carries the complete child through contact;
-native owner codecs and the remaining conversation children are separate.
+native owner codecs and the remaining AI contact children are separate.
 
 `OpeningTreaties.Operation` owns explicit alliance, ceasefire, concession and peace
 stages. `OpeningTreatyState` retains prepared offers, accumulated outcomes, actual
@@ -3024,11 +3024,11 @@ refreshes, benefit or acceptance.
 
 `DiplomaticConversation.Operation` retains entry, greeting, round, child, cleanup,
 request-count continuation, reset, intelligence and tutorial stages. Its state
-captures actual emissary/gift children, prepared menus, round and ended locals and
+captures actual emissary/gift/favor/proposal children, prepared menus, round and ended locals and
 diagnostics. Cleanup-count replacement resumes after the bilateral flag/request
 prefix; intelligence resumes after reset and embassy publication. The audience
-and local contact embed supported states. Proposal child checkpoints and
-native owner serialization remain required before full mid-contact saving.
+and local contact embed supported states. Remaining AI contact children and
+native owner serialization are required before full mid-contact saving.
 
 `DiplomaticFavors.Operation` retains explicit menu/target/offer stages and actual
 mode-zero exchange and ordered grant children. `DiplomaticFavorState` keeps the
@@ -3036,4 +3036,18 @@ menu iteration, prepared labels/options, selected target, cached offer price and
 diagnostics. Repetition resumes after the completed exchange; the second payment
 advance is read live after the first grant. Restoring either grant does not repeat
 payment or publish war early. Conversation, audience and contact carry this state;
-proposal and remaining AI contact children still precede native owner capture.
+remaining AI contact children still precede native owner capture.
+
+`TreatyNegotiation.Operation` retains prepared technology/gold/solidarity offers,
+willingness reasons, paid/ended flags and the actual research grant. Payment uses
+the captured gold offer; technology valuation and solidarity targets remain live
+at their specified post-reply points. Wonder-based peace willingness survives
+rejected payments and later world changes.
+
+`DiplomaticDemands.Operation` retains the actual exchange or grant child after
+request replacement, withdrawal and attitude adjustment. The exchange mode embeds
+the original request-count decision. Grant completion clears the live wanted
+technology and applies the current peace/ceasefire tail. `DiplomaticProposalState`
+composes either child without repeating blink cleanup or dispatch. Conversation,
+audience and contact snapshots carry the complete proposal branch. Native owner
+codecs and graphical mid-contact saving remain separate gates.

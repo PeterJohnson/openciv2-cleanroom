@@ -25,11 +25,13 @@ public interface IDiplomaticDemandEffects
 }
 
 /// <summary>V05 §5 local aid, tribute and withdrawal with actual stacks, grants and allied exchange.</summary>
-public sealed class DiplomaticDemands(GameState world, RuleState rules, GameplayRandom random,
+public sealed partial class DiplomaticDemands(GameState world, RuleState rules, GameplayRandom random,
     DiplomaticStance stance, DiplomaticTechnology technology, ResearchGrants grants, StackOperations stacks,
     DiplomaticWar war, IDiplomaticDemandEffects effects)
 {
     private GameState World => world;
+    private DiplomaticTechnology Technology => technology;
+    private ResearchGrants Grants => grants;
     private DiplomacyWorkspace E => world.Diplomacy;
     private int Rank(int c) => world.Globals.PowerRank[c];
     private bool Wonder(int c, int w) => BuildingQueries.HasWonder(world, rules.Definitions, c, w);
@@ -46,53 +48,12 @@ public sealed class DiplomaticDemands(GameState world, RuleState rules, Gameplay
         return new(this, actor, other, proposal, call);
     }
 
-    public sealed class Operation : IDisposable
-    {
-        private readonly DiplomaticDemands parent;
-        private readonly IEnumerator<DiplomaticDemandDecision?> steps;
-        private readonly List<Exception> failures = [];
-        private ResearchReply? reply;
-        private bool faulted, disposed;
-        public bool Completed { get; private set; }
-        public bool EndsAudience { get; internal set; }
-        public DiplomaticDemandDecision? Pending { get; private set; }
-        public IReadOnlyList<Exception> PresentationFailures => failures.AsReadOnly();
-        internal Operation(DiplomaticDemands parent, int a, int b, int proposal, string call)
-        { ArgumentException.ThrowIfNullOrEmpty(call); this.parent = parent; steps = parent.Run(this, a, b, proposal, call).GetEnumerator(); }
-        internal ResearchReply? TakeReply() { var answer = reply; reply = null; return answer; }
-        internal void Report(IEnumerable<Exception> errors) => failures.AddRange(errors);
-        internal void Present(Action action) { try { action(); } catch (Exception error) { failures.Add(error); } }
-        public DiplomaticDemandDecision? Resume(ResearchReply? answer = null)
-        {
-            ObjectDisposedException.ThrowIf(disposed, this);
-            if (faulted)
-            { throw new InvalidOperationException("A failed diplomatic demand cannot resume"); }
-            if (Completed)
-            { return null; }
-            try
-            {
-                MapKnowledge.RequireLocal(parent.World);
-                if (Pending is not null && answer is null)
-                { return Pending; }
-                reply = Pending is null ? null : answer;
-                Pending = null;
-                if (steps.MoveNext())
-                { return Pending = steps.Current; }
-                Completed = true;
-                steps.Dispose();
-                return null;
-            }
-            catch { faulted = true; steps.Dispose(); throw; }
-        }
-        public void Dispose() { disposed = true; steps.Dispose(); }
-    }
-
-    private IEnumerable<DiplomaticDemandDecision?> Run(Operation op, int a, int b, int proposal, string call)
+    private void Start(Operation op, int a, int b, int proposal, string call)
     {
         int capturedRequest = world.Civilizations[b].DiploRequestCount;
         world.Civilizations[b].DiploRequestCount = unchecked((sbyte)(proposal == 5 ? capturedRequest + 1 : stance.Patience(a, b)));
         if (E.DeclareWar || world.Civilizations[b].Treaties[a].HostileIntent || world.Civilizations[b].Treaties[a].BrokenTreaty)
-        { Provoke(op, a, b, proposal, call, true); yield break; }
+        { Provoke(op, a, b, proposal, call, true); op.Complete(); return; }
         if (proposal == 3 && Rank(a) < Rank(b))
         { E.Fear = Rank(b) - Rank(a); }
         int tribute = unchecked(Arithmetic.ClampAB(E.Fear, 0, world.Civilizations[b].Gold / 50) * 50);
@@ -134,7 +95,7 @@ public sealed class DiplomaticDemands(GameState world, RuleState rules, Gameplay
         {
             Notice(DiplomaticDemandNoticeKind.Apologize, a, b, proposal);
             if (proposal == 5)
-            { yield break; }
+            { op.Complete(); return; }
         }
         if (tribute == 0 && (E.WantedTechnology is null || E.Fear == 0) || proposal == 5)
         {
@@ -147,29 +108,11 @@ public sealed class DiplomaticDemands(GameState world, RuleState rules, Gameplay
                 { if (moved == 0) { Notice(proposal == 5 ? DiplomaticDemandNoticeKind.NoViolators : DiplomaticDemandNoticeKind.Feeble, a, b, proposal); } }
                 else
                 { Provoke(op, a, b, proposal, call, false); }
-                yield break;
+                op.Complete();
+                return;
             }
-            using var exchange = technology.Begin(a, b, 2 + (capturedRequest < 2 ? 1 : 0), default, call + "/exchange");
-            while (!exchange.Completed)
-            {
-                var decision = exchange.Resume(op.TakeReply());
-                if (!exchange.Completed)
-                { yield return decision is null ? null : new DiplomaticDemandDecision.Technology(decision); }
-            }
-            op.Report(exchange.PresentationFailures);
-            if (exchange.Result != 0)
-            { yield break; }
-            if (world.Civilizations[a].NumAdvances < world.Civilizations[b].NumAdvances && Rank(a) < Rank(b) || Rank(a) < 4)
-            { Notice(DiplomaticDemandNoticeKind.Sympathy, a, b, proposal); }
-            else if (!E.InitiallyAggressive && E.Attitude < 51 && !E.TargetIsLeader)
-            { if (moved == 0) { Notice(DiplomaticDemandNoticeKind.FeebleAlly, a, b, proposal); } }
-            else
-            {
-                Notice(DiplomaticDemandNoticeKind.TauntAlly, a, b, proposal, 4);
-                war.CancelAlliance(a, b);
-                op.EndsAudience = true;
-            }
-            yield break;
+            op.BeginExchange(2 + (capturedRequest < 2 ? 1 : 0), moved);
+            return;
         }
         if (E.WantedTechnology is null || tribute != 0 && world.Civilizations[b].NumAdvances <= world.Civilizations[a].NumAdvances)
         {
@@ -181,16 +124,28 @@ public sealed class DiplomaticDemands(GameState world, RuleState rules, Gameplay
         else
         {
             Notice(DiplomaticDemandNoticeKind.GiveTechnology, a, b, proposal, 2, advance: E.WantedTechnology);
-            using var grant = grants.Begin(a, Required(E.WantedTechnology), b, false, call + "/grant");
-            while (!grant.Completed)
-            {
-                var decision = grant.Resume(op.TakeReply()?.Selected);
-                if (!grant.Completed)
-                { yield return decision is null ? null : new DiplomaticDemandDecision.Grant(decision); }
-            }
-            op.Report(grant.PresentationFailures);
-            E.WantedTechnology = null;
+            op.BeginGrant(Required(E.WantedTechnology));
+            return;
         }
+        FinishPayment(a, b);
+        op.Complete();
+    }
+    private void FinishExchange(Operation op, int a, int b, int proposal, int moved)
+    {
+        if (world.Civilizations[a].NumAdvances < world.Civilizations[b].NumAdvances && Rank(a) < Rank(b) || Rank(a) < 4)
+        { Notice(DiplomaticDemandNoticeKind.Sympathy, a, b, proposal); }
+        else if (!E.InitiallyAggressive && E.Attitude < 51 && !E.TargetIsLeader)
+        { if (moved == 0) { Notice(DiplomaticDemandNoticeKind.FeebleAlly, a, b, proposal); } }
+        else
+        {
+            Notice(DiplomaticDemandNoticeKind.TauntAlly, a, b, proposal, 4);
+            war.CancelAlliance(a, b);
+            op.EndsAudience = true;
+        }
+        op.Complete();
+    }
+    private void FinishPayment(int a, int b)
+    {
         if (!world.Civilizations[b].Treaties[a].Peace)
         {
             if (!E.HadCeasefire)
