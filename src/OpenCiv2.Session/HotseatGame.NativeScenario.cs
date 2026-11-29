@@ -9,6 +9,9 @@ namespace OpenCiv2.Session;
 public sealed partial class HotseatGame
 {
     private readonly Dictionary<string, ScenarioIdentity> activatedScenarioScripts = new(StringComparer.Ordinal);
+    private readonly Dictionary<ScenarioIdentity, IScenarioClient> restoredScenarios = [];
+    private ScenarioCommandState? restoredScenarioCommands;
+    private bool restoredTemporaryAccess;
     public bool ScenarioScriptsEnabled => nativeScenario?.Profile.EnableScripts == true;
     public OwnedList<ScenarioScript> DeclaredScenarioScripts => nativeScenario?.Profile.Pack.Scenarios
         .Single(s => s.Id == nativeScenario.Profile.Id).Scripts ?? OwnedList<ScenarioScript>.Empty;
@@ -41,7 +44,18 @@ public sealed partial class HotseatGame
     {
         RequireRunning();
         if (activatedScenarioScripts.Values.Contains(identity))
-        { runtime.Revoke(identity.Controller); }
+        { runtime.Revoke(identity.Controller); restoredScenarios.Remove(identity); }
+    }
+
+    /// <summary>Claim an approved active task lease once after the saved player's authentication.
+    /// The host restores its checkpoint before pumping gameplay or task execution.</summary>
+    public IScenarioClient RestoreDeclaredScenarioScript(string taskId)
+    {
+        RequireRunning();
+        if (Player is null || PendingAccess is not null || !activatedScenarioScripts.TryGetValue(taskId, out var identity)
+            || !restoredScenarios.Remove(identity, out var client))
+        { throw new InvalidOperationException("The declared task is not awaiting authenticated restoration"); }
+        return client;
     }
 
     /// <summary>Explicit native package over a declared Classic world. S01/N04 still owns

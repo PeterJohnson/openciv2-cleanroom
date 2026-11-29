@@ -103,12 +103,15 @@ public static partial class NativeScenarioOwnerStateCodec
         { output.U64(cursor); }
         if (saved.NativeScenario is { } native)
         { Write(output, native.Id); Write(output, native.Events); }
+        if (saved.NativeScenario?.Authority is { } authority)
+        { WriteHotseatAuthority(output, authority); }
         Budget(output);
         return output.ToArray();
     }
 
     internal static NativeHotseatOwnerState DecodeHotseatMetadata(ReadOnlySpan<byte> bytes,
-        OwnedList<byte> world, OwnedList<byte> gameplay, OwnedList<byte> presentation, GameplayArchive archive, bool exactCursor, bool players, OwnedList<byte>? nativeContent = null)
+        OwnedList<byte> world, OwnedList<byte> gameplay, OwnedList<byte> presentation, GameplayArchive archive, bool exactCursor, bool players,
+        OwnedList<byte>? nativeContent = null, OwnedList<byte>? scenarioCommands = null)
     {
         var input = new ByteReader(bytes);
         var common = Required(ReadSinglePlayerOwnerState(ref input));
@@ -162,6 +165,11 @@ public static partial class NativeScenarioOwnerStateCodec
         { owner = owner with { FrontendSubmissionCursor = input.U64() }; }
         var native = nativeContent is null ? null : new NativeHotseatScenarioState(nativeContent,
             Required(ReadString(ref input)), Required(ReadNativeEventBindingState(ref input)));
+        if (scenarioCommands is not null)
+        {
+            Require(native is not null, "scenario authority without content");
+            native = native! with { Authority = ReadHotseatAuthority(ref input, scenarioCommands) };
+        }
         Require(input.Remaining.IsEmpty, "trailing hotseat metadata bytes");
         return new(world, gameplay, presentation, archive, owner, new(handled, advance, admitted, round), files,
             initial, live, preferences, new(notices), new(retired), call, view, native);

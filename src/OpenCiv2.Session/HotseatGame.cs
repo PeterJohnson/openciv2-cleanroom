@@ -341,12 +341,14 @@ public sealed partial class HotseatGame : IDisposable
                 runtime.Publish();
             }
         }
+        bool restoring = restoredFrontend is not null;
         if (restoredFrontend is { } frontend)
         {
             advancing = true;
             try
             {
-                Player = runtime.ActivateRestoredHotseatFrontend(frontend, restoredDialog);
+                Player = runtime.ActivateRestoredHotseatFrontend(frontend, restoredDialog, restoredScenarioCommands);
+                restoredScenarioCommands = null;
                 restoredFrontend = null;
                 restoredDialog = null;
                 if (restoreTimedHuman && runtime.World.PlayerPhaseActive)
@@ -358,7 +360,8 @@ public sealed partial class HotseatGame : IDisposable
         }
         else
         { Player = runtime.Bind(seats[expected.Civilization.Value], ControllerKind.Frontend); }
-        temporaryAccess = !returning;
+        temporaryAccess = restoring ? restoredTemporaryAccess : !returning;
+        restoredTemporaryAccess = false;
         PendingAccess = null;
         accessInteraction = null;
         returning = false;

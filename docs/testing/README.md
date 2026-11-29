@@ -2958,3 +2958,19 @@ isolation and exact approved player bindings. `run_hotseat_desktop.py --native-s
 --custom-scenario data --native-scenario` exercises the graphical package path;
 use `--custom-scenario hooks` with the automation launcher to exercise pure Lua
 rules. These tests are specification-derived, not original-game evidence.
+
+
+`S02.hotseat-authority-resume/save-choices/save-admission` exercises OC2HOT05's
+explicit enabled profile through the real native hotseat owner. Cases retain
+activation before/after revocation, exact grants, current-seat player tasks,
+private foreign choices before/after display, accepted input, timeout and
+revocation. Authentication excludes elapsed file/password wait from pending
+scenario deadlines. Restored owners return to the interrupted player and compare
+world/process bytes, both RNGs and the next normal handoff with uninterrupted
+owners. Corruption, downgrade, wrong grants and overlapping controller identities
+reject. `hotseat-scenario-owner` joins real Lua step metadata to the engine image
+for pending/accepted choices and completed tasks; shared native/WASM outcomes must
+agree. `--hotseat-file-checks` rejects this engine from incomplete OC2DHT01/02 files
+before opening replacement output, including forged outer envelopes. These are
+engine/task component checks; desktop scenario task hosting and its complete file
+transaction remain open.

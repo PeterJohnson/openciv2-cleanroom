@@ -34,31 +34,33 @@ public sealed partial class SessionRuntime
     }
 
     internal bool CanCaptureHotseatOwner(IPlayerClient frontend, IReadOnlyDictionary<int, ParticipantId> seats,
-        OwnedList<ClientIdentity> automations)
+        OwnedList<ClientIdentity> automations, bool scenario = false)
     {
         var identity = frontend.Identity;
         var dialog = PendingPlayerDialogRecord();
         return Active && !state.Advancing && !state.Checkpointing && state.Activities == 2
-            && state.LocalGameplay is HotseatSession && !state.ScenarioAuthorityUsed
+            && state.LocalGameplay is HotseatSession && (scenario || !state.ScenarioAuthorityUsed)
             && state.Replay is null && state.SingleReplay is null
             && CanCaptureAutomations(identity, automations)
-            && (dialog is null ? state.Ready.Count == 0 : automations.Any(a => a.Controller == dialog.Actor.Controller)
-                && CanCapturePlayerDialog(dialog))
+            && (dialog is null ? state.Ready.All(w => scenario && state.Commands[w.Command.Value].Scenario is not null)
+                : automations.Any(a => a.Controller == dialog.Actor.Controller) && CanCapturePlayerDialog(dialog)
+                    && state.Commands.Values.All(c => c.Scenario is null || c.Update.Status.Terminal()))
             && state.Requests.Count == 0 && state.Replies.Count == 0 && state.Received.Count == 0
             && state.Leases.Count == automations.Count + 1 && state.Leases.TryGetValue(identity.Controller.Value, out var lease)
             && lease.Active && lease.Identity == identity && identity.Kind == ControllerKind.Frontend && identity.Access == AccessClass.Player
             && state.Participants.Count == seats.Count && state.Participants.Values.All(p => p.Connection is null
                 && seats.TryGetValue(p.Civilization.Value, out var seat) && seat == p.Id)
-            && state.Commands.Values.All(c => (c.Update.Status.Terminal() && c.Continuation is null || ReferenceEquals(c, dialog)) && c.Scenario is null
-                && c.PlayerActor?.Source is null && (c.PlayerActor is not null || c.HotseatRound is not null)
-                && c.Executor is null && c.ReplyTo is null && !c.ResultApplication && c.Resolved.Count == 0);
+            && state.Commands.Values.All(c => c.Scenario is not null ? scenario && SupportedScenarioContinuation(c)
+                : (c.Update.Status.Terminal() && c.Continuation is null || ReferenceEquals(c, dialog))
+                    && c.PlayerActor?.Source is null && (c.PlayerActor is not null || c.HotseatRound is not null)
+                    && c.Executor is null && c.ReplyTo is null && !c.ResultApplication && c.Resolved.Count == 0);
     }
 
     internal HotseatRuntimeState CaptureHotseatOwner(IPlayerClient frontend, IReadOnlyDictionary<int, ParticipantId> seats,
-        OwnedList<ClientIdentity> automations)
+        OwnedList<ClientIdentity> automations, bool scenario = false)
     {
         state.RequireActive();
-        if (!CanCaptureHotseatOwner(frontend, seats, automations))
+        if (!CanCaptureHotseatOwner(frontend, seats, automations, scenario))
         { throw new InvalidOperationException("Native hotseat capture requires the authenticated seat and a supported owner boundary"); }
         var lease = state.Leases[frontend.Identity.Controller.Value];
         return new(frontend.Identity, new(state.NextSession, state.NextParticipant, state.NextController,
@@ -172,7 +174,7 @@ public sealed partial class SessionRuntime
         dialogClock = clock;
     }
 
-    internal IPlayerClient ActivateRestoredHotseatFrontend(ClientIdentity identity, PendingPlayerDialog? dialog)
+    internal IPlayerClient ActivateRestoredHotseatFrontend(ClientIdentity identity, PendingPlayerDialog? dialog, ScenarioCommandState? scenario = null)
     {
         state.RequireActive();
         if (!state.Leases.TryGetValue(identity.Controller.Value, out var lease)
@@ -185,9 +187,26 @@ public sealed partial class SessionRuntime
             // Time spent reading the file or authenticating is not player decision time.
             var record = state.Commands[dialog.Update.Correlation.Command.Value];
             record.Update = RestoredPlayerDialogUpdate(dialog, dialogClock!);
-            foreach (var saved in state.Leases.Values)
-            { RestorePlayerDelivery(saved, new(saved.Updates), new(saved.DeliveredEffects)); }
         }
+        if (scenario is not null)
+        {
+            foreach (var saved in scenario.Commands)
+            {
+                if (saved.Update.Interaction is { Spec.Deadline: { } deadline } original
+                    && state.Commands.TryGetValue(saved.Update.Correlation.Command.Value, out var record)
+                    && record.Update.Interaction is { } interaction && interaction.Id == original.Id)
+                {
+                    ulong remaining = deadline > scenario.Clock ? deadline - scenario.Clock : 0;
+                    record.Update = record.Update with
+                    {
+                        Interaction = interaction with
+                        { Spec = interaction.Spec with { Deadline = checked(dialogClock!.Milliseconds + remaining) } }
+                    };
+                }
+            }
+        }
+        if (dialog is not null || scenario is not null)
+        { foreach (var saved in state.Leases.Values) { RestorePlayerDelivery(saved, new(saved.Updates), new(saved.DeliveredEffects)); } }
         lease.Active = true;
         return new PlayerClient(state, lease);
     }

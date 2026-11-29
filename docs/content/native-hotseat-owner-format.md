@@ -1,14 +1,15 @@
-# Native hotseat engine owner: OC2HOT01/02/03/04
+# Native hotseat engine owner: OC2HOT01/02/03/04/05
 
 This format persists the settled human-input `NativeHotseatOwnerState`. It retains
 the complete local roster independently of N04's temporary single-actor human
 mask. This is the engine component of a desktop save, not the enclosing file
 transaction, resource archive, timer deadline or task checkpoint. Suspended
-mechanics, handoffs, scenario authority and mode-adapted single-player fallback
+mechanics, concealed handoffs and mode-adapted single-player fallback
 require additional profiles. Classic scenario events may coexist with explicitly
 selected custom rules: the world block retains event definitions/runtime state,
 and the gameplay archive retains rule sources. Version 4 adds native packages and
-declared scenario variables; scenario authority remains excluded. No Lua VM stack
+declared scenario variables. Version 5 adds enabled scenario authority at authenticated
+input or private scenario choices. No Lua VM stack
 or executable delegate is stored.
 
 ## Envelope
@@ -194,3 +195,58 @@ This profile carries no enabled scenario tasks or scenario authority. A package
 with declared tasks may be started only through explicit recovery without those
 tasks. Player task archives remain the enclosing host's responsibility, with
 the same exhaustive approval and saved-seat authentication as version 3.
+
+## Enabled scenario authority: OC2HOT05
+
+Version 5 retains version 4's six blocks and adds a seventh length-prefixed
+`ScenarioCommandStateCodec` component before the checksum, limited to 32 MiB.
+The total maximum adds that limit and four bytes to version 4. The component
+is empty only before any scenario authority has been issued. The enabled flag is
+represented by the envelope version, including before activation and after all
+task leases have been revoked. Earlier envelopes keep their original meaning.
+
+After version 4's metadata, append:
+
+1. Activated task list: i32 count (0–32, `ScenarioScripts.MaximumTasks`), ordered
+   by ordinal task ID. Each entry is the required UTF-16 task ID, then its
+   `ScenarioIdentity`: runtime u64, session u64, controller u64, required UTF-16
+   scenario ID and source SHA-256 strings, and API version u32.
+2. Interrupted normal-turn participant ID (u64).
+3. Temporary private access flag (one byte, 0 or 1).
+
+Activated IDs are unique declared tasks. Their identities match the package's
+scenario, exact source and API, belong to this runtime/session and cannot overlap
+player controllers. Retain these identities even after revocation and history
+retirement; reloading cannot activate a task twice. Every authority in the command
+component must match an activated task and its exact declared read/operation grants.
+Recipient grants intersect declared civilizations with the retained roster in
+civilization order. Component identities, counters, revision and participants
+must match the enclosing engine. Player/host/scenario command IDs and submission
+cursors cannot claim another owner's history.
+
+The round's input actor matches the interrupted participant. During a private
+choice to another human, the frontend instead belongs to that authenticated
+recipient and the temporary flag is true. Temporary access has no player automation
+bindings or player dialog. Normal input has equal interrupted/displayed participants
+and a false flag. Scenario pending/accepted commands retain the existing component's
+validation and exact queued input. A player dialog may coexist with terminal scenario
+history, but competing pending player/scenario operations are rejected. Scenario
+effects and terminal results are never exposed through private player deliveries.
+
+Only `CaptureNativeScenarioOwner` and its explicit player overload produce this
+profile. The older capture APIs still reject enabled tasks. No capture occurs during
+concealed authentication, an N04 handoff, password change or an unsupported mechanic.
+The host must archive every task checkpoint separately; this engine component does
+not make a coroutine stack durable. OC2DHT01/02 reject version 5 until a complete
+scenario-task desktop envelope is integrated, and enabled native autosaves still skip.
+
+`RestoreNativeOwner` requires explicit exact `authorizedScenarios`, even an empty
+list before activation. Scenario history is installed before player/host history,
+without executing commands. Frontend and task capabilities remain inaccessible
+through the owner until the saved displayed player authenticates. The host then
+claims each active scenario lease once with `RestoreDeclaredScenarioScript` and
+reconciles its task before pumping the candidate. Revoked leases stay revoked.
+Authentication rebases remaining scenario deadlines again to exclude file-load
+and password wait time, including queued private deliveries. Accepted input stays
+accepted and runs once; temporary access subsequently returns to the interrupted
+player without starting a new turn or changing simulation actors.

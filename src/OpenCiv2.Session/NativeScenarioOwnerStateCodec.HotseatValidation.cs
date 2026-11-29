@@ -42,12 +42,22 @@ public static partial class NativeScenarioOwnerStateCodec
             && seats.TryGetValue(front.Participant, out var current) && current.Civilization == front.Observer,
             "invalid hotseat participant identity");
         HotseatRoundHost.ValidateInput(saved.Input.Round);
+        var scenario = ValidateHotseatAuthority(saved);
+        var normal = saved.NativeScenario?.Authority?.NormalSeat ?? front.Participant;
         var round = saved.Input.Round;
-        Require(!round.Fallback && round.Failure.Length == 0 && round.Civilization == front.Observer.Value
+        Require(!round.Fallback && round.Failure.Length == 0 && round.Civilization == seats[normal].Civilization.Value
             && round.Human.Observer == round.Civilization && saved.Input.AdmittedCivilization == round.Civilization
             && round.NextCivilization == round.Civilization + 1 && !string.IsNullOrWhiteSpace(saved.Call),
             "invalid hotseat input boundary");
         var commands = new Dictionary<CommandId, CommandUpdate>();
+        if (scenario is not null)
+        {
+            foreach (var command in scenario.Commands)
+            { Require(commands.TryAdd(command.Update.Correlation.Command, command.Update), "duplicate hotseat scenario command"); }
+            Require(owner.Dialog is null || scenario.Ready.Count == 0 && scenario.Commands.All(c => c.Update.Status.Terminal()),
+                "competing hotseat player/scenario continuations");
+        }
+        var authorizations = scenario?.Authorizations ?? OwnedList<ScenarioAuthorization>.Empty;
         var playerCommands = new Dictionary<CommandId, TerminalPlayerCommand>();
         foreach (var command in owner.PlayerCommands)
         {
@@ -77,17 +87,39 @@ public static partial class NativeScenarioOwnerStateCodec
         }
         if (owner.Dialog is { } dialog)
         {
-            ValidatePlayerDialog(HotseatPlayerState(owner), true, OwnedList<ScenarioAuthorization>.Empty, dialog);
+            ValidatePlayerDialog(HotseatPlayerState(owner), true, authorizations, dialog);
             Update(dialog.Update);
             Require(commands.TryAdd(dialog.Update.Correlation.Command, dialog.Update), "duplicate hotseat player dialog");
             playerCommands.Add(dialog.Update.Correlation.Command, new(dialog.Actor, dialog.Request, dialog.Descriptor, dialog.Update));
+        }
+        if (scenario is not null)
+        {
+            foreach (var binding in scenario.Bindings)
+            {
+                Require(!commands.ContainsKey(new(binding.SubmissionCursor)) || scenario.Commands.Any(c =>
+                    c.Update.Correlation.Command.Value == binding.SubmissionCursor && c.Controller == binding.Authorization.Identity.Controller),
+                    "hotseat scenario cursor references another command owner");
+            }
+            foreach (var work in scenario.Ready)
+            {
+                if (work.Input.Source is { } source)
+                {
+                    Require(saved.NativeScenario!.Authority!.Activated.All(p => p.Value.Controller != source.Controller)
+                        && (source.Controller != front.Controller || source.Participant == front.Participant
+                            && source.Civilization == front.Observer && source.Access == front.Access)
+                        && owner.Automations.All(a => a.Identity.Controller != source.Controller || a.Identity.Participant == source.Participant
+                            && a.Identity.Observer == source.Civilization && a.Identity.Access == source.Access),
+                        "hotseat scenario reply scope mismatch");
+                }
+            }
         }
         Require(owner.FrontendSubmissionCursor.HasValue || owner.Automations.Count == 0 && owner.Dialog is null,
             "hotseat tasks require exact cursors");
         if (owner.FrontendSubmissionCursor.HasValue)
         {
-            ValidatePlayers(new(HotseatPlayerState(owner), saved.Files, null, null, OwnedList<byte>.Empty,
-            OwnedList<ScenarioAuthorization>.Empty, saved.Call, ExactFrontendCursor: true), commands, Delivery);
+            ValidatePlayers(new(HotseatPlayerState(owner), saved.Files, null, null,
+                saved.NativeScenario?.Authority?.Commands ?? OwnedList<byte>.Empty,
+                authorizations, saved.Call, ExactFrontendCursor: true), commands, Delivery);
         }
         Unique(saved.RetiredRounds);
         Require(saved.RetiredRounds.All(hosts.Contains) && saved.Notices.All(Enum.IsDefined), "invalid hotseat owner bookkeeping");

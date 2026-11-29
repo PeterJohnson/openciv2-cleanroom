@@ -109,6 +109,8 @@ internal static class DesktopHotseatSaveCodec
         TurnTimer.Validate(state.Timer);
         if (tasks.Count > MaximumTaskBytes)
         { throw new InvalidDataException("Hotseat task archive exceeds its budget"); }
+        if (state.Engine.ScenarioScriptsEnabled)
+        { throw new InvalidDataException("Hotseat scenario authority requires a complete scenario task save profile"); }
         if (tasks.Count == 0 && (state.Engine.PlayerAuthorizations.Count != 0 || state.Engine.PendingPlayerCommand is not null))
         { throw new InvalidDataException("Hotseat player tasks require a complete task save profile"); }
         if (state.View.Cursor != state.Engine.View.Cursor || state.View.SelectedCity?.Slot != state.Engine.View.SelectedCity)

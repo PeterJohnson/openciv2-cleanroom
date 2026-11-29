@@ -2902,5 +2902,13 @@ the complete `seats` roster. `SessionRuntime.BindScenario` admits both local mod
 scenario leases remain separate from the player leases revoked by handoff.
 The existing private-decision owner handles authentication, timeout, withdrawal
 and return to the interrupted view. Enabled task profiles cannot use OC2HOT04
-capture, including before activation or after revocation. Full authority/task
-capture and desktop scheduling remain separate integration work.
+capture, including before activation or after revocation. The explicit OC2HOT05
+profile in `NativeHotseatOwnerStateCodec` adds activated identities, scenario
+command bytes and interrupted/displayed seat separation. `HotseatAuthority`
+validation checks package grants and cross-component ownership. Restore installs
+scenario history first, then player/host history, withholding task claims until
+authentication. `ActivateRestoredHotseatFrontend` rebases private deadlines and
+queued deliveries; `restoredTemporaryAccess` retains the return to normal input.
+`NativeHotseatAuthorityCases` and the shared Lua `hotseat-scenario-owner` group
+exercise exact continuation. Desktop scheduling and complete task files remain
+separate; OC2DHT01/02 explicitly reject this profile.

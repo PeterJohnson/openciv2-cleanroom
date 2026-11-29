@@ -525,3 +525,11 @@ through a normal handoff, then execute the later effect once. This is live engin
 and interpreter coverage. Full hotseat scenario/task files, replay and desktop
 task scheduling remain separate work; the current desktop selector still offers
 recovery without scenario tasks.
+
+
+Hotseat scenario step tasks also have engine-component continuation tests through
+OC2HOT05. Pending or accepted private foreign-player input, retained commands and
+paused/completed step metadata restore under the same approved scenario identity,
+after saved-player authentication. The interrupted normal turn survives the
+recipient view and later effects execute once. This component join does not yet
+provide desktop hotseat scenario task hosting or a complete task save envelope.

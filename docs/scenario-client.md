@@ -132,7 +132,12 @@ Normal turn handoffs retain the same scenario identity, recipients and task stat
 identity issued by this owner. A revoked task cannot activate again. Shutdown
 invalidates every scenario lease. Enabling tasks disables OC2HOT04 capture even
 before the first binding, and native autosaves skip without writing or rotating
-files. Full task/authority persistence requires its own joined owner profile.
+files. The explicit OC2HOT05 engine profile now retains enabled authority, activated
+task identities and private scenario command state. Restoring requires exact host
+approval and the displayed player’s authentication before one-time task claims.
+It distinguishes that player from the interrupted turn seat and preserves accepted
+input and remaining decision time. Full desktop task persistence still requires
+the enclosing task archive; OC2DHT01/02 reject this engine profile.
 Desktop package selection remains recovery-only until that task host is integrated.
 
 `S02.scenario-client-*` tests exercise this boundary through real native owners.

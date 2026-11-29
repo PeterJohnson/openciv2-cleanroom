@@ -78,6 +78,21 @@ internal static class DesktopHotseatFileChecks
             SHA256.HashData(emptyTasks.AsSpan(0, emptyTasks.Length - 32)).CopyTo(emptyTasks, emptyTasks.Length - 32);
             Reject(() => DesktopHotseatSaveCodec.Decode(emptyTasks));
             Reject(() => DesktopHotseatSaveCodec.Encode(saved with { Tasks = new(new byte[DesktopHotseatSaveCodec.MaximumTaskBytes + 1]) }));
+            FoundationSuite.WithDeclaredHotseatScenario("scenario.wait()", (scenario, _) =>
+            {
+                var authority = scenario.CaptureNativeScenarioOwner();
+                foreach (var tasks in new[] { OpenCiv2.Base.OwnedList<byte>.Empty, new OpenCiv2.Base.OwnedList<byte>([1, 2, 3]) })
+                {
+                    Reject(() => DesktopHotseatPersistence.Write(saved with { State = state with { Engine = authority }, Tasks = tasks }, "saved", faults));
+                    Require(faults.Opens == opens, "incomplete scenario file cannot open a replacement");
+                    var outer = new ByteWriter(); outer.Append(tasks.Count == 0 ? "OC2DHT01"u8 : "OC2DHT02"u8);
+                    byte[] engine = NativeHotseatOwnerStateCodec.Encode(authority);
+                    outer.I32(engine.Length); outer.Append(engine); outer.Append(image.AsSpan(tail, image.Length - 32 - tail));
+                    if (tasks.Count != 0) { outer.I32(tasks.Count); outer.Append(tasks.ToArray()); }
+                    outer.Append(SHA256.HashData(outer.ToArray()));
+                    Reject(() => DesktopHotseatSaveCodec.Decode(outer.ToArray()));
+                }
+            });
             string path = Path.Combine(storage, "test.oc2save");
             Require(DesktopHotseatPersistence.Write(saved, path, new ClassicStorage(storage)) == CoreSaveStatus.Success, "native atomic file commit");
             Directory.Delete(source, true);

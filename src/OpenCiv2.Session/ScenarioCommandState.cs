@@ -79,7 +79,7 @@ public sealed partial class SessionRuntime
         if (state.Advancing || state.Replay is not null || state.SingleReplay is not null && !(capture && state.SingleReplay.NativeScenario)
             || state.Requests.Count != 0 || state.Replies.Count != 0 || state.Received.Count != 0
             || state.Participants.Values.Any(p => p.Connection is not null)
-            || !state.World.Globals.Status.HasScenario || state.World.Globals.Multiplayer != GameMode.SinglePlayer)
+            || !state.World.Globals.Status.HasScenario || state.World.Globals.Multiplayer is not (GameMode.SinglePlayer or GameMode.Hotseat))
         { throw new InvalidOperationException("Scenario command state requires a local scenario owner between steps without peer work or an incompatible replay"); }
     }
 
@@ -94,9 +94,7 @@ public sealed partial class SessionRuntime
                 && (!ownerRound || !ReferenceEquals(c, PendingRoundRecord()) && !ReferenceEquals(c, PendingPlayerDialogRecord())))
             || state.Ready.Any(w => state.Commands[w.Command.Value].Scenario is null
                 && (!ownerRound || w.Command != PendingRoundRecord()?.Update.Correlation.Command && w.Command != PendingPlayerDialogRecord()?.Update.Correlation.Command))
-            || state.Commands.Values.Any(c => c.Scenario is not null && (c.PlayerActor is not null || c.Executor is not null
-                || c.ReplyTo is not null || c.ResultApplication || c.Resolved.Count != 0
-                || c.Continuation is not null && c.Continuation is not ScenarioOperation { DialogStarted: true })))
+            || state.Commands.Values.Any(c => c.Scenario is not null && !SupportedScenarioContinuation(c)))
         { throw new InvalidOperationException("Scenario command state requires only supported scenario continuations"); }
         state.Checkpointing = true;
         try
@@ -105,6 +103,10 @@ public sealed partial class SessionRuntime
     }
 
     internal ScenarioCommandState CaptureOwnerScenarioCommands() => CaptureScenarioCommands(true);
+
+    private static bool SupportedScenarioContinuation(CommandRecord command) => command.PlayerActor is null && command.Executor is null
+        && command.ReplyTo is null && !command.ResultApplication && command.Resolved.Count == 0
+        && (command.Continuation is null || command.Continuation is ScenarioOperation { DialogStarted: true });
 
     /// <summary>Install into a separately staged, matching session with no command history or scenario
     /// leases. The host must independently approve every saved identity and grant, including revoked
