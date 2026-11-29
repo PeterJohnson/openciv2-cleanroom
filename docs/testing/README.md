@@ -3072,8 +3072,8 @@ live treasuries, grovel's live future advances and retained ascending cursor,
 actual government and intelligence choices, status diagnostics, required failures,
 senate draw order and invalid child/state rejection. The actual V04 contact parent
 restores the opening child through its audience before common contact publication.
-Remaining AI contact child checkpoints, native owner/file persistence and
-graphical mid-contact save acceptance remain separate gates.
+Native owner/file persistence and graphical mid-contact save acceptance remain
+separate gates.
 
 `ConversationCheckpointCases` compares independent uninterrupted/restored V05
 gifts and conversations. Cases cover prepared menus/options, accepted off-table
@@ -3104,3 +3104,13 @@ children, one-time withdrawal/request effects and live post-grant ceasefire read
 Malformed phases/offers/child identities are rejected. Both proposal branches
 restore through actual contact/audience/conversation owners before common cleanup.
 These are core continuation checks, not native owner/file or graphical save evidence.
+
+`AiContactCheckpointCases` compares uninterrupted/restored A08 exchanges, V05
+ally-help and their actual V04 contact parents. It checks both selected advances
+through private government/Library grants, one-sided tribute prefixes, original
+recipient retention across human-seat changes, emissary intelligence, post-demand
+threat reads, positive/negative cached payments and current treasury arithmetic.
+Required refusal/notice failures preserve their committed prefixes; malformed
+states and mismatched children are rejected. Contact restoration skips common
+relation publication, then completes the correct peace or war tail. These are
+core continuation tests; outer creation and native owner/file qualification remain.

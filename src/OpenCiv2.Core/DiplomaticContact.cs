@@ -19,14 +19,16 @@ public abstract record DiplomaticContactDecision
     public sealed record Ally(AllyHelpDecision Value) : DiplomaticContactDecision;
 }
 
-public enum DiplomaticContactPhase { Initial, Permission, Completed, Audience }
-/// <summary>Supported contact checkpoints. Remaining nested audience/exchange/help children require their
-/// own durable state before those phases can be captured.</summary>
+public enum DiplomaticContactPhase { Initial, Permission, Completed, Audience, Exchange, AllyHelp }
+/// <summary>Local contact checkpoints compose actual permission, audience, exchange and ally-help
+/// children. Restore requires the matching world, rules and random state.</summary>
 public sealed record DiplomaticContactState(int First, int Second, MapPoint Focus, string Call,
     DiplomaticContactPhase Phase, ScenarioPermissionState? Permission, OwnedList<string> PresentationFailures)
 {
     public DiplomaticAudienceState? Audience { get; init; }
     public bool SecondAudience { get; init; }
+    public AiAdvanceExchangeState? Exchange { get; init; }
+    public AllyHelpState? Help { get; init; }
 }
 
 /// <summary>V04 §10 local contact dispatch and AI peace/alliance/war transitions, composed
@@ -85,6 +87,8 @@ public sealed class DiplomaticContact(GameState world, RuleState rules, Diplomat
             || string.IsNullOrEmpty(saved.Call) || !Enum.IsDefined(saved.Phase)
             || (saved.Phase == DiplomaticContactPhase.Permission) != (saved.Permission is not null)
             || (saved.Phase == DiplomaticContactPhase.Audience) != (saved.Audience is not null)
+            || (saved.Phase == DiplomaticContactPhase.Exchange) != (saved.Exchange is not null)
+            || (saved.Phase == DiplomaticContactPhase.AllyHelp) != (saved.Help is not null)
             || saved.Phase != DiplomaticContactPhase.Audience && saved.SecondAudience
             || saved.PresentationFailures is null || saved.PresentationFailures.Any(message => message is null)
             || saved.Phase is DiplomaticContactPhase.Initial or DiplomaticContactPhase.Permission && saved.PresentationFailures.Count != 0)
@@ -106,6 +110,21 @@ public sealed class DiplomaticContact(GameState world, RuleState rules, Diplomat
             {
                 throw new ArgumentException("Invalid contact audience child");
             }
+        }
+        if (saved.Exchange is { } exchange)
+        {
+            AiAdvanceExchange.ValidateState(exchange);
+            if (saved.First == 0 || saved.Second == 0 || exchange.First != saved.First || exchange.Second != saved.Second
+                || exchange.Call != saved.Call + "/exchange" || exchange.Phase != AiAdvanceExchangePhase.Grant)
+            { throw new ArgumentException("Invalid contact AI exchange child"); }
+        }
+        if (saved.Help is { } help)
+        {
+            AllyHelp.ValidateState(help);
+            if (saved.First == 0 || saved.Second == 0
+                || !((help.Ally == saved.First && help.Enemy == saved.Second) || (help.Ally == saved.Second && help.Enemy == saved.First))
+                || help.Call != saved.Call + "/ally-help" || help.Phase is AllyHelpPhase.Initial or AllyHelpPhase.Completed)
+            { throw new ArgumentException("Invalid contact ally-help child"); }
         }
     }
 
@@ -132,7 +151,8 @@ public sealed class DiplomaticContact(GameState world, RuleState rules, Diplomat
         public bool CanCapture => !disposed && !faulted && !advancing
             && first is >= 0 and < EntityLimits.Civilizations && second is >= 0 and < EntityLimits.Civilizations
             && (stage is Stage.Initial or Stage.Completed || stage == Stage.Permission && permission is { CanCapture: true }
-                || stage is Stage.FirstAudience or Stage.SecondAudience && audience is { CanCapture: true });
+                || stage is Stage.FirstAudience or Stage.SecondAudience && audience is { CanCapture: true }
+                || stage == Stage.Exchange && exchange is { CanCapture: true } || stage == Stage.AllyHelp && demand is { CanCapture: true });
         internal Operation(DiplomaticContact parent, int a, int b, MapPoint focus, string call, DiplomaticContactState? saved = null)
         {
             ArgumentException.ThrowIfNullOrEmpty(call);
@@ -148,6 +168,8 @@ public sealed class DiplomaticContact(GameState world, RuleState rules, Diplomat
                 DiplomaticContactPhase.Initial => Stage.Initial,
                 DiplomaticContactPhase.Permission => Stage.Permission,
                 DiplomaticContactPhase.Audience => saved.SecondAudience ? Stage.SecondAudience : Stage.FirstAudience,
+                DiplomaticContactPhase.Exchange => Stage.Exchange,
+                DiplomaticContactPhase.AllyHelp => Stage.AllyHelp,
                 _ => Stage.Completed
             };
             failures.AddRange(saved.PresentationFailures.Select(message => new InvalidOperationException(message)));
@@ -161,20 +183,36 @@ public sealed class DiplomaticContact(GameState world, RuleState rules, Diplomat
                 audience = parent.Audiences.Restore(retainedAudience);
                 Pending = audience.Pending is { } pending ? new DiplomaticContactDecision.Audience(pending) : null;
             }
+            if (saved.Exchange is { } retainedExchange)
+            {
+                exchange = parent.Exchange.Restore(retainedExchange);
+                Pending = exchange.Pending is { } pending ? new DiplomaticContactDecision.Grant(pending) : null;
+            }
+            if (saved.Help is { } retainedHelp)
+            {
+                warAlly = retainedHelp.Ally;
+                warEnemy = retainedHelp.Enemy;
+                demand = parent.Help.Restore(retainedHelp);
+                Pending = demand.Pending is { } pending ? new DiplomaticContactDecision.Ally(pending) : null;
+            }
         }
         public DiplomaticContactState Capture()
         {
             ObjectDisposedException.ThrowIf(disposed, this);
             if (!CanCapture)
             { throw new InvalidOperationException("Contact has no supported checkpoint boundary"); }
-            return new(first, second, focus, call, stage switch
+            var saved = new DiplomaticContactState(first, second, focus, call, stage switch
             {
                 Stage.Initial => DiplomaticContactPhase.Initial,
                 Stage.Permission => DiplomaticContactPhase.Permission,
                 Stage.FirstAudience or Stage.SecondAudience => DiplomaticContactPhase.Audience,
+                Stage.Exchange => DiplomaticContactPhase.Exchange,
+                Stage.AllyHelp => DiplomaticContactPhase.AllyHelp,
                 _ => DiplomaticContactPhase.Completed
             }, permission?.Capture(), new(failures.Select(error => error.Message)))
-            { Audience = audience?.Capture(), SecondAudience = stage == Stage.SecondAudience };
+            { Audience = audience?.Capture(), SecondAudience = stage == Stage.SecondAudience, Exchange = exchange?.Capture(), Help = demand?.Capture() };
+            ValidateState(saved);
+            return saved;
         }
         public DiplomaticContactDecision? Resume(ResearchReply? answer = null)
         {

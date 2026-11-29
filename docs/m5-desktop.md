@@ -3339,3 +3339,32 @@ the complete production outcome. Graph and coverage checks account for 44 projec
 tests pass. Desktop hotseat file checks pass. Validation logs use
 `build/test-results/m5-proposal-state-`. Browser product delivery remains deferred
 and M5 remains in progress.
+
+
+## Remaining AI contact checkpoints
+
+A08 AI exchange now captures both selected advances, its grant cursor and actual
+research child. Restore does not reselect technology, repeat random draws or
+publish one-sided Tribute again. Private government and nested Library decisions
+retain the original second transfer.
+
+V05 ally-help now has explicit admission, emissary, demand and bonus stages.
+Checkpoints preserve the original local recipient and prepared payment while
+threat, live treasuries and refusal attitude retain their specified read points.
+Admitted completion resets once; denied admission performs no reset.
+
+V04 contact snapshots embed both children and retain the ally/enemy pair for the
+later notice and war tail. Seven new shared groups exercise uninterrupted/restored
+runs, actual private children, live state changes, diagnostic/required failures
+and malformed snapshots. The AI contact continuation branches are now covered;
+outer creation/revelation capture, native owner codecs and graphical mid-contact
+saving remain open. M5 stays in progress with browser product delivery deferred.
+
+Root, Desktop.Automation and Automation formatting/verification and Release builds
+pass with zero warnings/errors. The core suite passes 2,496 tests with two existing
+skips; all 78 native Lua tests pass. Native/WASM receipts match all 78 groups and
+the complete production outcome, binding 1,324/1,326 compiled inputs. Graph and
+coverage checks account for 44 projects, 310 families and 2,448 shared groups;
+all eight identity and three coverage-validator tests pass. Desktop hotseat file
+checks pass. Validation logs use `build/test-results/m5-ai-contact-state-`.
+Browser product delivery remains deferred and M5 remains in progress.

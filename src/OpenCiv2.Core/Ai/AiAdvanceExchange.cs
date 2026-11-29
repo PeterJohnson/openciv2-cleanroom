@@ -8,7 +8,7 @@ namespace OpenCiv2.Core.Ai;
 
 /// <summary>A08 §6 ordered AI technology exchange with actual advance valuation,
 /// bilateral tribute and retained V03 grants. The caller owns meeting admission.</summary>
-public sealed class AiAdvanceExchange(GameState world, RuleState rules, GameplayRandom random, ResearchGrants grants)
+public sealed partial class AiAdvanceExchange(GameState world, RuleState rules, GameplayRandom random, ResearchGrants grants)
 {
     private GameState World => world;
     private ResearchGrants Grants => grants;
@@ -68,31 +68,46 @@ public sealed class AiAdvanceExchange(GameState world, RuleState rules, Gameplay
             < world.Civilizations[source].NumAdvances || leaderFarAhead)
         && !world.Civilizations[recipient].Treaties[source].Tribute;
 
-    public sealed class Operation(AiAdvanceExchange parent, int first, int second, string call) : IDisposable
+    public sealed partial class Operation : IDisposable
     {
+        private readonly AiAdvanceExchange parent;
+        private readonly int first, second;
+        private readonly string call;
         private (int Owner, int Advance, int Source)[]? selections;
         private int next;
         private ResearchGrants.Operation? grant;
-        private bool faulted, disposed;
+        private bool faulted, disposed, advancing;
         private readonly List<Exception> failures = [];
         public bool Completed { get; private set; }
         public bool? Result { get; private set; }
         public ResearchGrantDecision? Pending { get; private set; }
         public IReadOnlyList<Exception> PresentationFailures => failures.AsReadOnly();
 
+        internal Operation(AiAdvanceExchange parent, int first, int second, string call, AiAdvanceExchangeState? saved = null)
+        {
+            ArgumentException.ThrowIfNullOrEmpty(call);
+            this.parent = parent;
+            this.first = first;
+            this.second = second;
+            this.call = call;
+            if (saved is not null)
+            { RestoreSaved(saved); }
+        }
         public ResearchGrantDecision? Resume(int? answer = null)
         {
             ObjectDisposedException.ThrowIf(disposed, this);
-            if (faulted)
-            { throw new InvalidOperationException("A failed advance exchange cannot resume"); }
+            if (faulted || advancing)
+            { throw new InvalidOperationException("A failed or advancing advance exchange cannot resume"); }
             if (Completed)
             { return null; }
             try
             {
                 MapKnowledge.RequireLocal(parent.World);
+                if (Pending is not null && answer is null)
+                { return Pending; }
+                advancing = true;
                 if (selections is null)
                 {
-                    ArgumentException.ThrowIfNullOrEmpty(call);
                     selections = parent.Select(first, second, call);
                 }
                 while (next < selections.Length)
@@ -113,6 +128,7 @@ public sealed class AiAdvanceExchange(GameState world, RuleState rules, Gameplay
                 return null;
             }
             catch { faulted = true; grant?.Dispose(); throw; }
+            finally { advancing = false; }
         }
         public void Dispose() { disposed = true; grant?.Dispose(); }
     }

@@ -4040,9 +4040,11 @@
       "id": "emissary-and-ally-help",
       "status": "partial",
       "contract": "V05 section 2 emissary admission/greeting/reset and section 5 ally-demand-help, using actual A08 stance, C08 wonders and V04 war/cancellation",
-      "publicSurface": "EmissaryReception.Begin/Greet/Reset; EmissaryDecision/Offer/Notice/Intelligence; IEmissaryEffects; AllyHelp.Begin; AllyHelpDecision/Request; IAllyHelpEffects; EmissaryOperation; AllyHelpOperation; DiplomacyWorkspace meeting fields; EmissaryReceptionState Capture/Restore/ValidateState",
-      "review": "Preserves autoplay and prior-response admission, asked/response retention, actual stance before nuclear-forced reception, local-human embassy/UN/Marco Polo intelligence gates, report closure/repetition, secondary greeting variants, customized leader/title/gender text and nuclear-threat updates. Meeting reset clears only its owned active/asked/response/initial-evaluation fields. Ally help captures the recipient, tests directed alliance/war admission, calculates threat over regions 1 through 62, retains negative treasury clamping and cached payment across real decisions, and invokes actual mediated V04 declaration or alliance cancellation with unit expulsion. Refusal uses the live shared evaluation attitude; initial rejection skips reset. Cases cover prior responses/autoplay, signed and regional boundaries, repeated intelligence windows, fresh state, captured recipients, live treasury wrapping, private session routing, cancel/timeout and terminal failures/disposal. Cosmetic leader/camera/status failures remain diagnostics without aborting accepted gameplay; required semantic notices still fail truthfully. U06 final notices now invoke this real help operation, including private payment and war decisions inside complete combat execution. Full audience/exchange/proposal controllers, research/contact callers, saved pending negotiations and desktop complete-game acceptance remain open. Browser and cross-platform execution are deferred. Emissary reception now has explicit local checkpoint state for initial, receive, intelligence and completed boundaries, including prepared speaker text, retry cursor and diagnostic messages; matching world/workspace/RNG state remains owned separately. Full saved negotiations are still outside this API.",
+      "publicSurface": "EmissaryReception.Begin/Greet/Reset; EmissaryDecision/Offer/Notice/Intelligence; IEmissaryEffects; AllyHelp.Begin/Restore/ValidateState/Operation; AllyHelpState; AllyHelpDecision/Request; IAllyHelpEffects; EmissaryOperation; AllyHelpOperation; DiplomacyWorkspace meeting fields; EmissaryReceptionState Capture/Restore/ValidateState",
+      "review": "Preserves autoplay and prior-response admission, asked/response retention, actual stance before nuclear-forced reception, local-human embassy/UN/Marco Polo intelligence gates, report closure/repetition, secondary greeting variants, customized leader/title/gender text and nuclear-threat updates. Meeting reset clears only its owned active/asked/response/initial-evaluation fields. Ally help captures the recipient, tests directed alliance/war admission, calculates threat over regions 1 through 62, retains negative treasury clamping and cached payment across real decisions, and invokes actual mediated V04 declaration or alliance cancellation with unit expulsion. Refusal uses the live shared evaluation attitude; initial rejection skips reset. Cases cover prior responses/autoplay, signed and regional boundaries, repeated intelligence windows, fresh state, captured recipients, live treasury wrapping, private session routing, cancel/timeout and terminal failures/disposal. Cosmetic leader/camera/status failures remain diagnostics without aborting accepted gameplay; required semantic notices still fail truthfully. U06 final notices now invoke this real help operation, including private payment and war decisions inside complete combat execution. Full audience/exchange/proposal controllers, research/contact callers, saved pending negotiations and desktop complete-game acceptance remain open. Browser and cross-platform execution are deferred. Emissary reception now has explicit local checkpoint state for initial, receive, intelligence and completed boundaries, including prepared speaker text, retry cursor and diagnostic messages; matching world/workspace/RNG state remains owned separately. Full saved negotiations are still outside this API. Explicit ally-help checkpoints retain the original local recipient, prepared demand/bonus and actual emissary. Threat reads occur after demand replies; accepted cached payments use live treasuries. Reset and required failure prefixes remain ordered. Native owner/file qualification remains separate.",
       "sources": [
+        "src/OpenCiv2.Core/AllyHelp.Operation.cs",
+        "src/OpenCiv2.Core/AllyHelp.State.cs",
         "src/OpenCiv2.Core/AllyHelp.cs",
         "src/OpenCiv2.Core/DiplomaticAttitudes.cs",
         "src/OpenCiv2.Core/EmissaryReception.cs",
@@ -4050,6 +4052,7 @@
         "src/OpenCiv2.Session/EmissaryOperation.cs"
       ],
       "tests": [
+        "tests/OpenCiv2.FoundationCases/AiContactCheckpointCases.cs",
         "tests/OpenCiv2.FoundationCases/AllyHelpCases.cs",
         "tests/OpenCiv2.FoundationCases/ResearchGrantCheckpointCases.cs",
         "tests/OpenCiv2.FoundationCases/ResearchGrantContinuationCases.cs"
@@ -4067,6 +4070,13 @@
         "V03.grant-retained-failure-disposal",
         "V03.grant-retained-government",
         "V03.grant-retained-library",
+        "V04.ai-contact-checkpoint-contact-exchange",
+        "V04.ai-contact-checkpoint-contact-help",
+        "V04.ai-contact-checkpoint-exchange-gift",
+        "V04.ai-contact-checkpoint-exchange-grants",
+        "V04.ai-contact-checkpoint-help-payment",
+        "V04.ai-contact-checkpoint-help-reception",
+        "V04.ai-contact-checkpoint-validation",
         "V05.ally-help-admission-refusal",
         "V05.ally-help-rejection-failure",
         "V05.ally-help-session-privacy",
@@ -5298,15 +5308,17 @@
       "id": "ai-advance-exchange",
       "status": "partial",
       "contract": "A08 \u00a76 ordered AI advance exchange; V03 retained grants; V04 \u00a711 periodic/stale-contact callers",
-      "publicSurface": "AiAdvanceExchange.Begin/Operation; DiplomacyTurn.Begin/Operation and retained exchange composition; DiplomacyTurnDecision.Research",
-      "review": "Actual live A08 valuation and primary candidate draws, first/strict-better selection, scenario option, one-sided directed alliance/tribute/count gates and captured human-leader override. Both ordinary V03 grants retain order across government/emissary and Great Library decisions; real tribute and first-grant prefixes survive later failures. V04 joins both exchange sites without replaying entry draws or earlier relations. Other V04/A08 audience/review/aid children and general desktop AI turns remain open; browser/cross-platform execution deferred.",
+      "publicSurface": "AiAdvanceExchange.Begin/Restore/ValidateState/Operation; AiAdvanceExchangeState; DiplomacyTurn.Begin/Operation and retained exchange composition; DiplomacyTurnDecision.Research",
+      "review": "Actual live A08 valuation and primary candidate draws, first/strict-better selection, scenario option, one-sided directed alliance/tribute/count gates and captured human-leader override. Both ordinary V03 grants retain order across government/emissary and Great Library decisions; real tribute and first-grant prefixes survive later failures. V04 joins both exchange sites without replaying entry draws or earlier relations. Other V04/A08 audience/review/aid children and general desktop AI turns remain open; browser/cross-platform execution deferred. Explicit checkpoints retain ordered selections, next grant and actual research/Library children; restore does not repeat selection draws, one-sided Tribute or earlier transfers. Native owner/file qualification remains separate.",
       "sources": [
+        "src/OpenCiv2.Core/Ai/AiAdvanceExchange.State.cs",
         "src/OpenCiv2.Core/Ai/AiAdvanceExchange.cs",
         "src/OpenCiv2.Core/DiplomacyTurn.cs",
         "src/OpenCiv2.Core/ResearchGrants.cs"
       ],
       "tests": [
-        "tests/OpenCiv2.FoundationCases/AiAdvanceExchangeCases.cs"
+        "tests/OpenCiv2.FoundationCases/AiAdvanceExchangeCases.cs",
+        "tests/OpenCiv2.FoundationCases/AiContactCheckpointCases.cs"
       ],
       "sharedGroups": [
         "A08.exchange-emissary-diagnostics",
@@ -5316,6 +5328,13 @@
         "A08.exchange-retained-government",
         "A08.exchange-scenario-admission",
         "A08.exchange-selection-grants",
+        "V04.ai-contact-checkpoint-contact-exchange",
+        "V04.ai-contact-checkpoint-contact-help",
+        "V04.ai-contact-checkpoint-exchange-gift",
+        "V04.ai-contact-checkpoint-exchange-grants",
+        "V04.ai-contact-checkpoint-help-payment",
+        "V04.ai-contact-checkpoint-help-reception",
+        "V04.ai-contact-checkpoint-validation",
         "V04.turn-actual-exchange-library"
       ]
     },
@@ -5784,7 +5803,7 @@
       "id": "diplomatic-contact",
       "contract": "V04 section10 local contact dispatch and AI peace/alliance/war transitions; V05 audiences and ally help; A08 security and advance exchange; V04 section11 retained turn contact",
       "publicSurface": "DiplomaticContact.Begin/Restore/ValidateState/Operation/NeedsAudience; DiplomaticContactState; DiplomaticContactOperation; DiplomacyTurn.Operation.ResumeDecision",
-      "review": "Actual scenario permission/actions and full local audience preserve double permission checks and post-audience first-contact capture. AI paths use actual security, ordered advance exchange and retained V03 Library grants, raw peace/alliance/war primitives, observer-qualified ordered ally joins and retained ally help. Tests cover no extra alive/distinct gates, contact cadence, historical exclusions, force/ally/observer notices, player-civilization reputation, NATO nearest-city ties, repeated directed incident gate, no expulsion/reputation normalization, failure/disposal prefixes and private Session replies/cancel/timeout. Missing city text is represented semantically as absent, without a native formatter buffer. S02 full authored-action domains still require owning adapters. Actual movement/revelation now composes contact; desktop callers and complete-game acceptance remain open; network forwarding/parley, browser and cross-platform execution deferred. The actual turn contact child suspends before stale-contact cleanup and later relation work, retaining private Library grants and ally-help choices; failures preserve completed effects and relation review uses the specified per-call zero-start repair. The scenario-retained-dispatch family covers actual action composition and retained negotiation/schism callers; remaining trigger families and desktop adapter composition are separate gates. The contact checkpoint also retains supported first/second audience children, restoring the actual private choice and diagnostic prefix without repeating an earlier audience or publishing common contact early. Remaining nested child states and native owner codecs stay guarded. The audience exchange child now restores through the enclosing contact, including donor grants and repeated captured choices before one common relation-publication tail. Conversation checkpoints, including prepared menus, private gift grants and cleanup, now survive the actual audience/contact parent. Proposal and remaining AI contact child checkpoints and native owner codecs remain open. Proposal checkpoints now embed actual treaty bargaining and demand exchanges/grants through conversation and audience; restoration preserves common cleanup/publication without repeating dispatch. Remaining AI contact children and native owner/file capture are separate.",
+      "review": "Actual scenario permission/actions and full local audience preserve double permission checks and post-audience first-contact capture. AI paths use actual security, ordered advance exchange and retained V03 Library grants, raw peace/alliance/war primitives, observer-qualified ordered ally joins and retained ally help. Tests cover no extra alive/distinct gates, contact cadence, historical exclusions, force/ally/observer notices, player-civilization reputation, NATO nearest-city ties, repeated directed incident gate, no expulsion/reputation normalization, failure/disposal prefixes and private Session replies/cancel/timeout. Missing city text is represented semantically as absent, without a native formatter buffer. S02 full authored-action domains still require owning adapters. Actual movement/revelation now composes contact; desktop callers and complete-game acceptance remain open; network forwarding/parley, browser and cross-platform execution deferred. The actual turn contact child suspends before stale-contact cleanup and later relation work, retaining private Library grants and ally-help choices; failures preserve completed effects and relation review uses the specified per-call zero-start repair. The scenario-retained-dispatch family covers actual action composition and retained negotiation/schism callers; remaining trigger families and desktop adapter composition are separate gates. The contact checkpoint also retains supported first/second audience children, restoring the actual private choice and diagnostic prefix without repeating an earlier audience or publishing common contact early. Remaining nested child states and native owner codecs stay guarded. The audience exchange child now restores through the enclosing contact, including donor grants and repeated captured choices before one common relation-publication tail. Conversation checkpoints, including prepared menus, private gift grants and cleanup, now survive the actual audience/contact parent. Proposal and remaining AI contact child checkpoints and native owner codecs remain open. Proposal checkpoints now embed actual treaty bargaining and demand exchanges/grants through conversation and audience; restoration preserves common cleanup/publication without repeating dispatch. Native owner/file capture remains separate. Contact snapshots now cover AI exchange and ally-help children, preserving common relation publication and the selected ally/enemy pair through the final peace/war tail. Outer creation/revelation capture, native owner codecs and graphical saving remain separate.",
       "status": "partial",
       "sources": [
         "src/OpenCiv2.Core/DiplomacyTurn.cs",
@@ -5794,6 +5813,7 @@
         "src/OpenCiv2.Session/DiplomaticContactOperation.cs"
       ],
       "tests": [
+        "tests/OpenCiv2.FoundationCases/AiContactCheckpointCases.cs",
         "tests/OpenCiv2.FoundationCases/ConversationCheckpointCases.cs",
         "tests/OpenCiv2.FoundationCases/DiplomacyContactTurnCases.cs",
         "tests/OpenCiv2.FoundationCases/DiplomaticContactCases.cs",
@@ -5805,6 +5825,13 @@
         "V03.captured-grant-checkpoint",
         "V03.captured-help-checkpoint",
         "V03.goal-checkpoint",
+        "V04.ai-contact-checkpoint-contact-exchange",
+        "V04.ai-contact-checkpoint-contact-help",
+        "V04.ai-contact-checkpoint-exchange-gift",
+        "V04.ai-contact-checkpoint-exchange-grants",
+        "V04.ai-contact-checkpoint-help-payment",
+        "V04.ai-contact-checkpoint-help-reception",
+        "V04.ai-contact-checkpoint-validation",
         "V04.contact-actual-ally-help",
         "V04.contact-admission-needs-audience",
         "V04.contact-alliance-cancellation-history",
