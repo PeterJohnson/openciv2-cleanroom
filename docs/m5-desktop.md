@@ -4396,3 +4396,51 @@ identity-tool and three coverage-tool tests pass. Receipts use
 `build/test-results/m5-completion-session-*`, with final validation exit zero.
 The preliminary build caught a missing test namespace import, corrected before
 the successful formatting/build/test sequence.
+
+## Trusted normal research completion and replay
+
+`IWorldEditor.SubmitResearchCompletion` now admits S03's Advance technology
+operation for an alive nonbarbarian civilization at settled single-player input.
+The owner checks editor mode, revision and frontend authority before queuing it,
+then rechecks civilization availability and editor mode before execution.
+Player/developer/scenario command registries expose no completion capability.
+The real owner V03/C06 graph executes source-zero completion: absent research
+selects ordinarily, grants retain actual Library/emissary decisions, and local
+completion offers next research before the completed advance's government prompt.
+The fixed private recipient is the initiating editor participant, including when
+the selected civilization is AI. Queued cancellation executes no gameplay.
+
+Replay version 12 records completion admission as tag 14, retaining raw rejected
+values, the assigned command ID, status and code. Existing journal inputs audit
+all advances, private replies and cancellations; altered receipts or revisions
+diverge. Mixed earlier civilization edits retain the version-nine optional name
+field. Terminal ordinary/scenario native owner restoration resolves the private
+command definition and retains its results/effects without registering a client
+capability.
+
+Six authored groups cover admission, revalidation, human initial/next research
+and Help/goal navigation, accepted/declined government, actual Library/emissary
+grants, turn-zero automatic recommendation, Future Technology rollover, terminal native
+restoration and full native-scenario replay. These are repository-contract
+regression fixtures, not independent original-game observations. Pending native
+completion envelopes, replay starting while completion is pending and desktop
+completion controls remain open, along with force government and the wider M5
+inventory. Browser product delivery stays deferred; no Lua task/resource or
+Avalonia machinery changed here.
+
+Execution-time revalidation also exposed an existing lifecycle mismatch in forced
+research choice and technology editing: after admission, an operation must fail
+with its specific reason rather than return the admission-only Rejected status.
+All three continuations now return Failed with `editor_disabled` or
+`edit_unavailable` when those live prerequisites change before execution. The
+shared real-owner regression checks each path and verifies no gameplay/RNG change.
+
+Root formatting/verification and the Release build pass with zero warnings or
+errors. The full core suite passes 2,591 tests with two existing skips.
+Graph/coverage checks pass for 44 projects, 326 families and 2543 shared groups;
+eight identity-tool and three coverage-tool tests pass. Final receipts use
+`build/test-results/m5-completion-host-*`, with validation exit zero. The first
+suite run exposed the execution-status mismatch and a fixture expecting turn-zero
+advance-count increment; V03 §10 explicitly skips that increment. Both are
+corrected, with a successful full rerun. The replay review also added a mixed
+version-12/civilization-edit fixture to retain the optional name-field encoding.

@@ -77,10 +77,10 @@ public abstract partial class LocalGameplaySession
                     if (input.Kind is OperationInputKind.Cancel or OperationInputKind.Timeout)
                     { return new(CommandStatus.Cancelled, Code: "cancelled"); }
                     if (!context.World.Globals.GameOptions.CheatMode)
-                    { return new(CommandStatus.Rejected, Code: "editor_disabled"); }
+                    { return new(CommandStatus.Failed, Code: "editor_disabled"); }
                     var civilization = ((CommandValue.Civilization)CommandDescriptor.Value(request.Arguments, "civilization")).Value;
                     if (civilization.Value is < 1 or >= EntityLimits.Civilizations || !context.World.Globals.CivsAlive.Contains(civilization.Value))
-                    { return new(CommandStatus.Rejected, Code: "edit_unavailable"); }
+                    { return new(CommandStatus.Failed, Code: "edit_unavailable"); }
                     child = new(new(context.World, context.Process.Rules, context.Gameplay, host.presentation.Cities.Effects.ResearchChoices,
                         civilization.Value, 1, ResearchChoiceCall(context.Correlation)), context.Actor.Participant);
                 }

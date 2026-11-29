@@ -143,7 +143,8 @@ public sealed partial class SessionRuntime
         var commands = new List<CommandRecord>();
         foreach (var command in saved.PlayerCommands)
         {
-            var definition = command.Request.Name == EditorResearchChoice ? state.SinglePlayer!.EditorResearchChoiceDefinition()
+            var definition = command.Request.Name == EditorResearchCompletion ? state.SinglePlayer!.EditorResearchCompletionDefinition()
+                : command.Request.Name == EditorResearchChoice ? state.SinglePlayer!.EditorResearchChoiceDefinition()
                 : command.Request.Name == EditorTechnology ? state.SinglePlayer!.EditorTechnologyDefinition()
                 : state.Definitions.GetValueOrDefault(command.Request.Name);
             if (definition is null || definition.Descriptor != command.Descriptor

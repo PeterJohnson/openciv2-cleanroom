@@ -140,6 +140,9 @@ public sealed class SinglePlayerReplayRecorder
             }
             switch (input)
             {
+                case SinglePlayerReplayInput.ResearchCompletionEditor research:
+                    Text(research.Code);
+                    break;
                 case SinglePlayerReplayInput.ResearchChoiceEditor research:
                     Text(research.Code);
                     break;

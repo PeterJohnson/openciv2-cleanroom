@@ -25,8 +25,18 @@ returns to its owning dialog and government cancellation declines. Queued
 cancellation has no effects, committed grants survive presentation failures,
 terminal results are idempotent and malformed prompt state rejects. Intelligence
 restoration uses a direct-core branch fixture, not ordinary session admission of
-an unoffered option. Trusted host, native owner, replay and desktop completion
-joins remain open.
+an unoffered option. Trusted host and terminal replay coverage follow below;
+pending native owner envelopes and desktop completion controls remain open.
+
+`ResearchCompletionHostCases` exercises the trusted editor port against real
+ordinary/scenario gameplay owners: disabled/busy/stale admission, absent client
+capabilities, execution-time revalidation of completion/choice/technology commands,
+queued cancellation, ordinary initial and next research, Help/goal navigation,
+accepted/declined final government,
+actual Great Library/emissary grants and Future Technology rollover. Terminal
+owners restore exact results and world/process/RNG. Replay v12 round trips,
+older-version rejection and tampered admission receipts/inputs are checked.
+Pending native completion envelopes and desktop controls remain open.
 
 `ResearchSelectionCheckpointCases` covers V03 §§5–6 and S03 §6 forced selection:
 initial/pending/terminal restore, every nested goal/Help/path boundary, unchanged

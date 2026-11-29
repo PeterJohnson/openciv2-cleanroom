@@ -970,8 +970,14 @@ prepared private prompt; restoration does not rebuild Help text or intelligence
 reports. Ordinary choice excludes None and cancellation; nested goal and grant
 decisions retain their own reply semantics. Completion returns the captured
 advance, records its terminal effect once and reports retained child presentation
-failures. This adapter does not itself admit a trusted editor command or persist a
-native owner envelope.
+failures. The adapter itself grants no command authority or native owner envelope.
+`WorldEditorHost.ResearchCompletion` admits the separate trusted completion action
+at settled input, rechecks the civilization and editor mode at execution, and
+scopes actual V03/C06 effects through the owner's current context. Its command is
+absent from client registries. Replay v12 records accepted/rejected admission and
+reuses existing private reply and execution audits. Terminal ordinary/scenario
+owner restoration resolves the private definition explicitly. Pending native
+owner serialization and desktop completion controls remain separate joins.
 Completion retains its grant and final government prompt; accumulation waits for
 completion before its free-advance check. Darwin retains both sequential completions
 before its production tail. `ResearchFlowOperation` and the desktop turn route the

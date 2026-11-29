@@ -108,13 +108,13 @@ public abstract partial class LocalGameplaySession
                     if (input.Kind is OperationInputKind.Cancel or OperationInputKind.Timeout)
                     { return new(CommandStatus.Cancelled, Code: "cancelled"); }
                     if (!context.World.Globals.GameOptions.CheatMode)
-                    { return new(CommandStatus.Rejected, Code: "editor_disabled"); }
+                    { return new(CommandStatus.Failed, Code: "editor_disabled"); }
                     var civilization = ((CommandValue.Civilization)CommandDescriptor.Value(request.Arguments, "civilization")).Value;
                     int advance = ((CommandValue.Integer)CommandDescriptor.Value(request.Arguments, "advance")).Value;
                     bool all = ((CommandValue.Boolean)CommandDescriptor.Value(request.Arguments, "all")).Value;
                     var operation = host.TechnologyEditor().Begin(civilization, advance, all, TechnologyCall(context.Correlation));
                     if (operation is null)
-                    { return new(CommandStatus.Rejected, Code: "edit_unavailable"); }
+                    { return new(CommandStatus.Failed, Code: "edit_unavailable"); }
                     child = new(operation, host.scenarioRecipient, host.presentation.Intelligence);
                 }
                 return child.Resume(context, input);

@@ -1,4 +1,4 @@
-# Full-session replay files, versions 1–11
+# Full-session replay files, versions 1–12
 
 `SinglePlayerReplayCodec` stores one generated/loaded owner's input journal and
 an initialization manifest. This is a native project format, separate from the
@@ -32,7 +32,7 @@ i32 count followed by its ordered elements. Negative lengths/counts are invalid.
 The envelope consists of:
 
 1. Eight ASCII bytes `OC2REPLY`.
-2. u32 version, 1 through 11. Versions 7–11 then store a bool
+2. u32 version, 1 through 12. Versions 7–12 then store a bool
    indicating whether boundaries include the scenario authority audit.
 3. i32 manifest byte length, followed by the manifest bytes.
 4. Tape bytes.
@@ -711,3 +711,22 @@ player/scenario registries. Completed or cancelled command records survive
 ordinary and native-scenario owner restoration. OC2ONE04/OC2OWN07 preserve pending
 research choices. Native-scenario replay may begin from a queued edit, waiting chooser or nested goal/Help/reference page, or
 an accepted reply/cancellation, without repeating earlier recommendation draws.
+
+
+## Version 12: trusted research completion
+
+Version 12 retains the version 11 layout and adds owner-input tag 14. Its payload
+is captured revision (`u64`), civilization (`u8`), assigned command ID, command
+status and admission code. Rejected scalar inputs remain unchanged; versions
+1–11 reject tag 14. Effective rule identity is required, and the optional scenario
+audit and civilization-name payload conventions remain unchanged.
+
+The trusted editor port admits S03's normal V03 completion `(civilization,0)`.
+It captures the live research target during execution; absent research invokes
+ordinary selection. Grants, nested private decisions, next research and final
+government handling run through the owning gameplay graph. Admission receipts,
+private replies/cancellation and execution boundaries use the journal's existing
+audits. No player or scenario command capability is registered. Completed and
+cancelled records survive ordinary and native-scenario owner restoration;
+unfinished completion envelopes and replay starting from those boundaries remain
+separate work.

@@ -43,6 +43,7 @@ public sealed record EditorCivilization(CivilizationSlot Slot, string Adjective,
     int Reputation, int AudienceRequests, int ResearchProgress, int ResearchCost, string Research,
     int KnownAdvances, bool Female, OwnedList<EditorRelation> Relations, CivilizationNameValues Names);
 public sealed record WorldEditorCivilizations(ulong Revision, int Turn, int Year, OwnedList<EditorCivilization> Civilizations);
+public sealed record ResearchCompletionWorldEdit(ulong Revision, CivilizationSlot Civilization);
 public sealed record ResearchChoiceWorldEdit(ulong Revision, CivilizationSlot Civilization);
 public sealed record TechnologyWorldEdit(ulong Revision, CivilizationSlot Civilization, int Advance, bool All = false);
 public sealed record EditorTechnology(int Advance, string Name, bool Known, bool MissingPrerequisites);
@@ -59,5 +60,6 @@ public interface IWorldEditor
     InputReceipt ApplyCivilization(CivilizationWorldEdit edit);
     WorldEditorTechnologies? InspectTechnologies(CivilizationSlot civilization);
     CommandUpdate SubmitTechnology(TechnologyWorldEdit edit);
+    CommandUpdate SubmitResearchCompletion(ResearchCompletionWorldEdit edit);
     CommandUpdate SubmitResearchChoice(ResearchChoiceWorldEdit edit);
 }
