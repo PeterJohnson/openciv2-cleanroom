@@ -200,6 +200,7 @@ public sealed partial class SessionRuntime
                 : command.Request.Name == EditorResearchCompletion ? state.SinglePlayer!.EditorResearchCompletionDefinition()
                 : command.Request.Name == EditorResearchChoice ? state.SinglePlayer!.EditorResearchChoiceDefinition()
                 : command.Request.Name == EditorUnitCreation ? state.SinglePlayer!.EditorUnitCreationDefinition()
+                : command.Request.Name == EditorDestruction ? state.SinglePlayer!.EditorDestructionDefinition()
                 : command.Request.Name == EditorTechnology ? state.SinglePlayer!.EditorTechnologyDefinition()
                 : state.Definitions.GetValueOrDefault(command.Request.Name);
             if (definition is null || definition.Descriptor != command.Descriptor

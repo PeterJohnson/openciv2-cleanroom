@@ -115,6 +115,21 @@ public sealed partial class SinglePlayerGame
         }
         public WorldEditorUnitCreation? InspectUnitCreation(CivilizationSlot owner, bool showObsolete = false, bool ignorePrerequisites = false)
         { game.CheckAlive(); return game.runtime.InspectEditorUnitCreation(owner, showObsolete, ignorePrerequisites); }
+        public CommandUpdate SubmitDestruction(DestructionWorldEdit edit)
+        {
+            game.CheckAlive();
+            ArgumentNullException.ThrowIfNull(edit);
+            game.ownerWorkStarted = true;
+            var recorder = game.runtime.SinglePlayerRecorder;
+            var view = recorder?.CaptureView();
+            try
+            {
+                var update = game.runtime.SubmitEditorDestruction(edit, game.Player);
+                recorder?.Record(new SinglePlayerReplayInput.DestructionEditor(edit, update.Correlation.Command, update.Status, update.Code), view);
+                return update;
+            }
+            catch { recorder?.Invalidate(); throw; }
+        }
         public CommandUpdate SubmitUnitCreation(UnitCreationWorldEdit edit)
         {
             game.CheckAlive();

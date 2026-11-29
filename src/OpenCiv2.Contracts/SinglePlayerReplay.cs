@@ -29,6 +29,7 @@ public abstract record SinglePlayerReplayInput
     public sealed record ResearchCompletionEditor(ResearchCompletionWorldEdit Edit, CommandId Id, CommandStatus Status, string Code) : SinglePlayerReplayInput;
     public sealed record ResearchChoiceEditor(ResearchChoiceWorldEdit Edit, CommandId Id, CommandStatus Status, string Code) : SinglePlayerReplayInput;
     public sealed record UnitCreationEditor(UnitCreationWorldEdit Edit, CommandId Id, CommandStatus Status, string Code) : SinglePlayerReplayInput;
+    public sealed record DestructionEditor(DestructionWorldEdit Edit, CommandId Id, CommandStatus Status, string Code) : SinglePlayerReplayInput;
     public sealed record TechnologyEditor(TechnologyWorldEdit Edit, CommandId Id, CommandStatus Status, string Code) : SinglePlayerReplayInput;
     public sealed record ScenarioBind(ControllerId Controller, string ScriptSha256, uint ApiVersion, ScenarioGrant Grant) : SinglePlayerReplayInput
     { public string? TaskId { get; init; } }

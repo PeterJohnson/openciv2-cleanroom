@@ -858,3 +858,21 @@ is queued, waiting on contact or holding an accepted reply. The saved U01 child
 resumes without allocating again; the recorded choices complete the retained
 operation before Veteran is applied. Ordinary native replay retains its existing
 separate support limit.
+
+## Version 19: trusted destruction editing
+
+Version 19 retains version 18's layouts and adds owner-input tag 20. Its payload
+is draft revision (`u64`), position-present boolean and optional cursor X/Y
+(`i32` each), civilization-present boolean and optional slot (`u8`), followed by
+command ID, status and result-code text using the existing editor receipt
+encodings. Keep both optional fields independently: rejected submissions may
+contain both or neither, and replay must preserve that rejection. Accepted
+requests select exactly one cursor or civilization. Effective rule identity is
+required; earlier formats reject tag 20.
+
+Replay uses the trusted destruction port, then the ordinary retained lifecycle
+advances and private replies. Admission receipts and command/world/process/RNG
+boundaries are audited without granting player or scenario authority. Completed
+destruction commands restore in native ordinary/scenario owners. Pending native
+destruction checkpoints are not yet admitted; replay from a settled initial
+owner can execute the complete retained command.

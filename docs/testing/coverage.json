@@ -10441,6 +10441,34 @@
         "S03.destruction-editor-retained-scan",
         "S03.destruction-editor-stacks"
       ]
+    },
+    {
+      "id": "world-destruction-editor-host",
+      "contract": "S03 \u00a73; actual U01/C01/V01/V06 deletion and private lifecycle; trusted host authority; replay v19",
+      "publicSurface": "IWorldEditor.SubmitDestruction; DestructionWorldEdit; native terminal owner restoration; full-session replay tag 20",
+      "review": "Ordinary/scenario authority and revision validation, rejected malformed shapes, queued cancellation, execution revalidation, real stack/city/civilization destruction, last-settler espionage pretext with private replies and retained cancellation, exact terminal owner world/process/RNG and command receipts. Replay audits accepted/rejected inputs and replies, tampered identities/status/codes/targets and prior-version reinterpretation. Pending native capture is explicitly unavailable; durable lifecycle checkpoints and desktop controls remain open.",
+      "status": "partial",
+      "sources": [
+        "src/OpenCiv2.Contracts/SinglePlayerReplay.cs",
+        "src/OpenCiv2.Contracts/WorldEditor.cs",
+        "src/OpenCiv2.Formats/SinglePlayerReplayCodec.cs",
+        "src/OpenCiv2.Session/SinglePlayerGame.Editor.cs",
+        "src/OpenCiv2.Session/SinglePlayerOwnerState.cs",
+        "src/OpenCiv2.Session/SinglePlayerReplay.cs",
+        "src/OpenCiv2.Session/SinglePlayerReplayRecorder.cs",
+        "src/OpenCiv2.Session/WorldEditorHost.Destruction.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.FoundationCases/WorldDestructionEditorHostCases.cs"
+      ],
+      "sharedGroups": [
+        "S03.destruction-host-admission",
+        "S03.destruction-host-civilization",
+        "S03.destruction-host-private",
+        "S03.destruction-host-replay",
+        "S03.destruction-host-revalidation",
+        "S03.destruction-host-stacks"
+      ]
     }
   ]
 }

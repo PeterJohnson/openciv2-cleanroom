@@ -13,8 +13,17 @@ Library/government choices; newly published cities outside the retained bound
 are left to the final destruction check, with no independent unit purge. Private
 reply routing, cancel/timeout behavior, pure pre-execution cancellation, required
 failure prefixes and once-only completion use actual lifecycle children. These
-are authored composition tests; trusted host commands, desktop controls, native
-pending owner persistence and replay remain separate work.
+are authored composition tests; trusted host and replay coverage is described
+below. Desktop controls and native pending owner persistence remain open.
+
+`WorldDestructionEditorHostCases` covers trusted ordinary/scenario admission,
+malformed/stale drafts, blocked player/developer/scenario authority, queued
+cancellation and execution revalidation. Actual U01 stacks and C01/V01 city and
+civilization destruction restore terminal native owners; a real last-settler
+check pauses for an espionage pretext and retains prior deletion on cancellation.
+Replay v19 checks accepted/rejected inputs, private replies, altered receipts
+and targets, and old-version rejection. Pending native destruction capture is
+explicitly unavailable until its lifecycle checkpoint integration is complete.
 
 `UnitCreationEditorCases` adds five S03 §4 groups for the 62-type selection domain,
 obsolete/prerequisite overrides, the owner-picker/retained-owner distinction,

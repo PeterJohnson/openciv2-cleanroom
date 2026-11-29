@@ -152,6 +152,9 @@ public sealed class SinglePlayerReplayRecorder
                 case SinglePlayerReplayInput.UnitCreationEditor creation:
                     Text(creation.Code);
                     break;
+                case SinglePlayerReplayInput.DestructionEditor destruction:
+                    Text(destruction.Code);
+                    break;
                 case SinglePlayerReplayInput.TechnologyEditor technology:
                     Text(technology.Code);
                     break;

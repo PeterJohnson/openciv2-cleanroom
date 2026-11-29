@@ -180,6 +180,9 @@ public static class SinglePlayerReplay
                 case SinglePlayerReplayInput.UnitCreationEditor creation:
                     game.Editor.SubmitUnitCreation(creation.Edit);
                     break;
+                case SinglePlayerReplayInput.DestructionEditor destruction:
+                    game.Editor.SubmitDestruction(destruction.Edit);
+                    break;
                 case SinglePlayerReplayInput.TechnologyEditor technology:
                     game.Editor.SubmitTechnology(technology.Edit);
                     break;

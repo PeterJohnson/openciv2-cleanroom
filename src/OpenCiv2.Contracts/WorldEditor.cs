@@ -50,6 +50,8 @@ public sealed record WorldEditorCivilizations(ulong Revision, int Turn, int Year
 public sealed record GovernmentSelectionWorldEdit(ulong Revision, CivilizationSlot Civilization);
 public sealed record ResearchCompletionWorldEdit(ulong Revision, CivilizationSlot Civilization);
 public sealed record ResearchChoiceWorldEdit(ulong Revision, CivilizationSlot Civilization);
+/// <summary>S03 §3 destruction: select exactly one cursor position or civilization.</summary>
+public sealed record DestructionWorldEdit(ulong Revision, MapPoint? Position = null, CivilizationSlot? Civilization = null);
 public sealed record UnitCreationWorldEdit(ulong Revision, CivilizationSlot Owner, int Type, MapPoint Position,
     bool Veteran, bool ShowObsolete = false, bool IgnorePrerequisites = false);
 public sealed record EditorUnitOwner(CivilizationSlot Slot, string Name);
@@ -77,6 +79,7 @@ public interface IWorldEditor
     CommandUpdate SubmitTechnology(TechnologyWorldEdit edit);
     WorldEditorUnitCreation? InspectUnitCreation(CivilizationSlot owner, bool showObsolete = false, bool ignorePrerequisites = false);
     CommandUpdate SubmitUnitCreation(UnitCreationWorldEdit edit);
+    CommandUpdate SubmitDestruction(DestructionWorldEdit edit);
     CommandUpdate SubmitGovernmentSelection(GovernmentSelectionWorldEdit edit);
     CommandUpdate SubmitResearchCompletion(ResearchCompletionWorldEdit edit);
     CommandUpdate SubmitResearchChoice(ResearchChoiceWorldEdit edit);

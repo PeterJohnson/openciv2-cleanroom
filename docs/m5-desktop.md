@@ -19,7 +19,7 @@ an isolated passing test do not close an integrated gate.
 | Private choices and effects | A real authored scenario observes hidden state, performs effects and suspends for a private branch; remaining effects resume once | Actual Lua branches now exercise granted effects, private choices, accepted replies, timeouts and failure prefixes; native step branches and declared values now survive desktop save/resume/replay; hotseat private step choices now join desktop save/resume; event stages and nesting/cursors remain |
 | Scenario setup/content | Complete S01 setup, authored resources and final-alternative briefing association, safe candidate failure and ordinary saved event-state restoration | Classic and hybrid native desktop launch, briefing and quiescent continuation are integrated. Declared step-task and turn-entry text continuation is integrated; nested technology and creation engine continuation has save/replay coverage, including desktop Library government and creation contact/intelligence/audience choices. Other nested callers, standalone catalogs and full media remain |
 | Standalone native content | Redistributable rules/names and every required runtime text family, provenance, semantic message/input/default registry, five-component locale selection, dynamic advice, credits and briefings | Format contracts and per-file inventory exist; full catalogs, executable consumers and original-file-free startup remain |
-| Editors/interchange | World/scenario/rules/asset operations, apply/cancel and classic exports; exported maps/scenarios/assets load in the original game | S03 unit/city mutations now join explicit single-player host authority, desktop Apply/Cancel, native continuation and audited replay; direct civilization/turn and name edits also join owned host inspections, desktop drafts and world/process replay audits; technology edits now have desktop single/bulk controls, actual private grant dialogs and native restoration; forced research choices and normal completion also have desktop controls, retained private Help/goal/grant/government dialogs and native restoration; force-government selection now has desktop controls, actual government/rate dialogs, trusted host/replay integration and native continuation with shared holds; scenario parameters now join trusted revision checks, desktop Apply/Cancel, direct map actions, native retention and replay v14; classic scenario export now has a desktop picker, F06 writer effects, truthful failure outcomes and replay v15; scenario-mode confirmation, retained preparation and folder/initial SCN creation now join desktop controls and isolated replay v16; terrain/features now join trusted Apply, desktop drafts/repeat, imported terrain metadata and replay v17; unit creation now joins trusted replay v18, desktop owner/type/filter preferences, retained contact decisions and native owner/file resume; other S03/S04 editors and multiplayer mode toggling remain; obtain independent original-game interchange evidence, not cleanroom self-round-trips |
+| Editors/interchange | World/scenario/rules/asset operations, apply/cancel and classic exports; exported maps/scenarios/assets load in the original game | S03 unit/city mutations now join explicit single-player host authority, desktop Apply/Cancel, native continuation and audited replay; direct civilization/turn and name edits also join owned host inspections, desktop drafts and world/process replay audits; technology edits now have desktop single/bulk controls, actual private grant dialogs and native restoration; forced research choices and normal completion also have desktop controls, retained private Help/goal/grant/government dialogs and native restoration; force-government selection now has desktop controls, actual government/rate dialogs, trusted host/replay integration and native continuation with shared holds; scenario parameters now join trusted revision checks, desktop Apply/Cancel, direct map actions, native retention and replay v14; classic scenario export now has a desktop picker, F06 writer effects, truthful failure outcomes and replay v15; scenario-mode confirmation, retained preparation and folder/initial SCN creation now join desktop controls and isolated replay v16; terrain/features now join trusted Apply, desktop drafts/repeat, imported terrain metadata and replay v17; unit creation now joins trusted replay v18, desktop owner/type/filter preferences, retained contact decisions and native owner/file resume; destruction now joins trusted commands, real private lifecycle choices, terminal native restoration and replay v19, with pending checkpoints and desktop controls still open; other S03/S04 editors and multiplayer mode toggling remain; obtain independent original-game interchange evidence, not cleanroom self-round-trips |
 | Reports and presentation | Complete advisors/history, diplomacy/chat, Civilopedia/technology links, council/throne and meaningful media; explicit preparation, read-only drawing and layout-independent outcomes | M4 ordinary-game presentations are a starting point; audit all P01–P10 contracts and integrate missing consumers |
 | Council/media | Accepted-state/same-line/seen-category/opinion/three-chapter semantics; supported authored media decoding, fallback, completion, skip/cancel and incoming events during playback | Presentation foundations exist; content/media adapters and integrated tests remain; stock audio availability is separate |
 | Hotseat | N04 roster/password/setup, one world, correct humans/participants/actor/resume transitions, per-seat views, save/resume and two concealed handoffs | Signed introduction state, retained password/view handoff, shared gameplay commands, Quit/Retire, local options/roster selection and actual Session round scheduling are implemented with an outgoing-seat authority barrier; desktop generated/classic scenario setup, protected handoffs, timers, HOT save/resume and settled native save/resume with captured resources are integrated; ordinary custom rules and their autosaves/native manual continuation are integrated; explicit player-task native continuation is integrated; Classic scenario custom rules now share native manual continuation and rule-bound autosaves; native package setup and exact continuation are integrated; desktop scenario step hosting/files are integrated; joint player/scenario cold restore and private task status across two normal handoffs are graphically qualified; shared rate holds and queued/waiting/accepted rate-dialog continuation now persist with private authentication; other suspended mechanics, hotseat replay and original-game interchange remain |
@@ -5119,3 +5119,41 @@ two existing platform/opt-in skips. Repository checks cover 44 projects,
 tests pass. All eight steps in `build/test-results/m5-destruction-core-validation.json`
 exit zero, with related logs under `m5-destruction-core-*`. No desktop UI or
 durable pending-state qualification is claimed by this foundation boundary.
+
+
+## Trusted destruction commands and replay
+
+`IWorldEditor.SubmitDestruction` now accepts exactly one cursor or civilization
+with a current draft revision. Host admission requires enabled, settled
+single-player editing; civilization selection requires an alive nonbarbarian
+slot. Player, developer-controller and scenario catalogs do not expose the
+command. Execution rechecks editing mode and civilization availability. Queued
+cancellation remains pure.
+
+The operation runs through the actual owning U01/C01/V01 graph. Whole-stack
+deletion includes the Absent case; civilization removal performs the descending
+city pass and normal final destruction/recreation check. Actual last-settler
+loss can suspend for a private espionage pretext. Accepted replies and later
+cancellation retain prior deletion, then finish the real child once.
+
+Completed ordinary/scenario native owners retain command receipts and exact
+world/process/RNG outcomes. Replay v19 adds tag 20, preserves rejected shapes,
+follows private lifecycle replies and detects altered identities, status/codes,
+targets and prior-version reinterpretation. Mixed earlier editor inputs retain
+their versioned layout.
+
+Queued or waiting destruction currently makes native capture unavailable.
+Durable lifecycle checkpoints, their owner integration and desktop controls
+remain next work. This boundary does not complete the destruction editor or
+M5. Browser delivery remains deferred.
+
+
+All six focused host groups pass. Root and App formatting/verification and Release
+builds pass with zero warnings or errors. The full core suite passes 2,672 tests
+with two existing platform/opt-in skips, and all 375 desktop editor regression
+checks pass. The desktop identity receipt verifies 1,532 compiled inputs across
+17 assemblies. Repository checks cover 44 projects, 343 families and 2,624 shared
+groups; eight identity-tool and three coverage-tool tests pass. All 13 steps in
+`build/test-results/m5-destruction-host-validation.json` exit zero, with related
+logs and receipts under `m5-destruction-host-*`. These checks do not qualify
+pending destruction saves, new desktop destruction controls or browser delivery.

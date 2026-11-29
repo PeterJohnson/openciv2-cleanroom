@@ -680,8 +680,13 @@ destruction clears human membership, retains a descending city bound and only
 then invokes the final check with the live local human. It adds no independent
 unit purge or retirement behavior. `WorldDestructionEditorOperation` routes
 private lifecycle choices and retains accepted effects across cancel/timeout.
-Production trusted admission, desktop controls, native pending-state capture
-and replay are separate integration work.
+`WorldEditorHost.Destruction` now admits revision-bound requests through the
+host-only `IWorldEditor.SubmitDestruction` port and binds the actual owning
+lifecycle graph. It is absent from player/developer/scenario command catalogs.
+Queued cancellation is pure, and execution rechecks editing mode and selected
+civilization availability. Completed commands restore in native owners; replay
+v19 retains accepted and rejected submissions and actual private replies.
+Desktop controls and native pending-state capture remain separate integration work.
 
 `Core/UnitCreationEditor` owns S03 §4's obsolete/prerequisite filtering and accepted
 U01 creation continuation. The picker offers barbarian zero and alive civilizations;
