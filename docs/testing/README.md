@@ -25,6 +25,15 @@ Replay v19 checks accepted/rejected inputs, private replies, altered receipts
 and targets, and old-version rejection. Pending native destruction capture is
 explicitly unavailable until its lifecycle checkpoint integration is complete.
 
+`LossCheckpointCases` restores U01 basic deletion, whole-stack/cargo/redraw loss
+and C01/C09 supported-unit removal against independently decoded native worlds.
+The actual V01 check handles surviving cities and last-human defeat. Cases retain
+the removed prefix and remaining tails, cover land/ocean/lifted/off-map positions,
+compare full world/process/RNG outcomes and remaining effects, and reject malformed
+parent/child state. Faulted or disposed operations cannot produce checkpoints.
+Existing callers use these explicit operations through their iterator adapters;
+full lifecycle and native owner-file checkpoint integration remains open.
+
 `UnitCreationEditorCases` adds five S03 §4 groups for the 62-type selection domain,
 obsolete/prerequisite overrides, the owner-picker/retained-owner distinction,
 unrestricted U01 placement, nearest-home retention and capacity failure. Actual

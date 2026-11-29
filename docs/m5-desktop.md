@@ -5157,3 +5157,38 @@ groups; eight identity-tool and three coverage-tool tests pass. All 13 steps in
 `build/test-results/m5-destruction-host-validation.json` exit zero, with related
 logs and receipts under `m5-destruction-host-*`. These checks do not qualify
 pending destruction saves, new desktop destruction controls or browser delivery.
+
+## Checkpointable unit and city removal
+
+The lower U01/C01 operations now use explicit continuation state, shared by
+existing synchronous and retained lifecycle callers through iterator adapters.
+Basic deletion preserves its captured position/home and pending V01 check after
+the actual token/count/stack changes. Whole-stack deletion retains its next member;
+cargo loss retains its land/ocean/lifted branch and captured position, and the
+destroy wrapper retains its redraw tail. City removal preserves the accepted
+count decrement and captured city identity/location/owner while supported-unit
+children run. After each child it restarts from the live unit upper bound.
+
+Typed checkpoints validate phases and child bindings, restore against the matching
+world/process image and reject capture after failure/disposal or during execution.
+No iterators or VM stacks are persisted. Four authored groups compare independently
+decoded native worlds after resuming actual V01 checks, including last-human
+defeat, stack/cargo variants, city removal and C09's old-owner filter. They also
+cover malformed states, retained effects after failure and terminal idempotence.
+
+These are lower lifecycle checkpoints. Elimination, spy escape, civilization
+recreation and the destruction parent still need explicit retained state and
+native owner-file integration before pending destruction saves can be enabled.
+Desktop destruction controls and browser delivery remain open/deferred respectively.
+
+The focused run passes 46 checkpoint/lifecycle groups. Final root and App
+formatting/verification and Release builds pass with zero warnings or errors.
+The full core suite passes 2,676 tests with two existing platform/opt-in skips;
+all 375 desktop editor regression checks pass. The identity receipt verifies
+1,536 compiled inputs across 17 assemblies. Repository checks cover 44 projects,
+344 families and 2,628 shared groups, with eight identity-tool and three
+coverage-tool tests passing. All 13 steps in
+`build/test-results/m5-loss-state-validation.json` exit zero; related logs and
+receipts use the `m5-loss-state-*` prefix. This evidence qualifies the lower
+checkpoint operations and existing caller regressions, not pending destruction
+owner files or new desktop controls.

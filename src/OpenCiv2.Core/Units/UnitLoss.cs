@@ -13,7 +13,7 @@ public interface IUnitLossEffects
 }
 
 /// <summary>U01 §6 stack and cargo-aware deletion using the actual grouping and basic-deletion children.</summary>
-public sealed class UnitLoss(GameState world, RuleTables rules, StackOperations stacks,
+public sealed partial class UnitLoss(GameState world, RuleTables rules, StackOperations stacks,
     UnitCargo cargo, UnitDeletion deletion, IUnitLossEffects effects)
 {
     private void Authority()
@@ -42,15 +42,12 @@ public sealed class UnitLoss(GameState world, RuleTables rules, StackOperations 
 
     internal IEnumerable<CivilizationCheck> EraseStackSteps(int slot, bool sync)
     {
-        Authority();
-        for (int current = stacks.First(slot); current >= 0;)
+        using var operation = BeginEraseStack(slot, sync);
+        while (!operation.Completed)
         {
-            int next = stacks.Next(current);
-            foreach (var check in deletion.EraseSteps(current, false))
+            if (operation.Advance() is { } check)
             { yield return check; }
-            current = next;
         }
-        Synchronize(sync);
     }
 
     public void EraseWithCargo(int slot, bool sync)
@@ -61,42 +58,12 @@ public sealed class UnitLoss(GameState world, RuleTables rules, StackOperations 
 
     internal IEnumerable<CivilizationCheck> EraseWithCargoSteps(int slot, bool sync)
     {
-        Authority();
-        world.UnitDeletion.CargoActive = true;
-        ref var unit = ref world.Entities.Units.Storage[slot];
-        var position = unit.Position;
-        bool atSea = false, handled = false;
-        if (rules.Units[unit.Type.Value].Domain == RuleDomain.Sea)
+        using var operation = BeginEraseWithCargo(slot, sync);
+        while (!operation.Completed)
         {
-            if (world.Map.Geometry.InBounds(position))
-            {
-                atSea = world.Map.TileAt(position).Ocean;
-            }
-            else if (position.X == UnitStaging.Lifted(unchecked((sbyte)unit.Owner.Value)).X)
-            {
-                foreach (var check in EraseStackSteps(slot, false))
-                { yield return check; }
-                handled = true;
-            }
-            else
-            {
-                atSea = true;
-            }
-        }
-        if (atSea)
-        {
-            cargo.Gather(slot, false, false);
-            foreach (var check in EraseStackSteps(slot, false))
-            { yield return check; }
-            effects.UnitsChangedAt(position);
-        }
-        else if (!handled)
-        {
-            foreach (var check in deletion.EraseSteps(slot, false))
+            if (operation.Advance() is { } check)
             { yield return check; }
         }
-        Synchronize(sync);
-        world.UnitDeletion.CargoActive = false;
     }
 
     public void DestroyAndRedraw(int slot, bool sync)
@@ -107,16 +74,11 @@ public sealed class UnitLoss(GameState world, RuleTables rules, StackOperations 
 
     internal IEnumerable<CivilizationCheck> DestroyAndRedrawSteps(int slot, bool sync)
     {
-        Authority();
-        world.UnitDeletion.DestroyActive = true;
-        var position = world.Entities.Units.Storage[slot].Position;
-        foreach (var check in EraseWithCargoSteps(slot, false))
-        { yield return check; }
-        if (world.Map.Geometry.InBounds(position))
+        using var operation = BeginDestroyAndRedraw(slot, sync);
+        while (!operation.Completed)
         {
-            effects.RedrawTile(position);
+            if (operation.Advance() is { } check)
+            { yield return check; }
         }
-        Synchronize(sync, position);
-        world.UnitDeletion.DestroyActive = false;
     }
 }

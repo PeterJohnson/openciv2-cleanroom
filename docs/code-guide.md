@@ -113,7 +113,15 @@ V06/research decisions before removal presentation and restart. The session's
 for it before the next calculation/mood/research stage. `CityRemoval` joins descending supported-unit
 processing, real U01 role/stack queries, cargo loss, C07 route removal and C01
 radius repair. It notifies the view owner after committed removal; the remote
-request wrapper remains separate. `CityFood` runs C05 starvation/growth before
+request wrapper remains separate. `Units/Deletion.State`, `Units/UnitLoss.State`
+and `City/CityRemoval.State` retain explicit checkpointable operations shared
+by their existing iterator adapters. The owning lifecycle completes each returned
+`CivilizationCheck` before advancing its parent. Checkpoints retain the removed
+unit's synchronization tail, stack successor, cargo/redraw position and city
+prefix; supported-unit traversal restarts from the live bound after each child.
+They restore against a matching world/process image without repeating earlier
+effects. Full elimination/recreation checkpoints and destruction owner-file
+integration remain open. `CityFood` runs C05 starvation/growth before
 recalculation and food accumulation after it, using actual removal/loss and
 routes. Its retained operation waits through cargo loss, city cleanup, the captured
 owner's elimination and recreation. `CityFoodOperation` routes private decisions;

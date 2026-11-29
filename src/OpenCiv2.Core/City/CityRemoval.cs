@@ -6,7 +6,7 @@ using OpenCiv2.Core.Units;
 namespace OpenCiv2.Core.City;
 
 /// <summary>C01 local city deletion. Presentation owns closing/refreshing views; callers own civilization elimination.</summary>
-public sealed class CityRemoval(GameState world, RuleTables rules, StackOperations stacks,
+public sealed partial class CityRemoval(GameState world, RuleTables rules, StackOperations stacks,
     UnitLoss loss, Action<CityTarget> removed)
 {
     public void Delete(int slot)
@@ -17,19 +17,16 @@ public sealed class CityRemoval(GameState world, RuleTables rules, StackOperatio
 
     internal IEnumerable<CivilizationCheck> DeleteSteps(int slot)
     {
-        if (slot < 0 || !world.Entities.Cities.Storage[slot].Token.Occupied)
+        using var operation = BeginDelete(slot);
+        while (!operation.Completed)
         {
-            yield break;
+            if (operation.Advance() is { } check)
+            { yield return check; }
         }
-        MapKnowledge.RequireLocal(world);
-        world.CityDeletionActive = true;
-        ref var city = ref world.Entities.Cities.Storage[slot];
-        CityTarget target = new(new((ushort)slot), city.Token);
-        var position = city.Position;
-        int owner = unchecked((sbyte)city.Owner.Value);
-        world.Civilizations[owner].CityCount = unchecked((short)(world.Civilizations[owner].CityCount - 1));
-        foreach (var check in SupportedUnitSteps(slot))
-        { yield return check; }
+    }
+
+    private void FinishDeletion(int slot, CityTarget target, MapPoint position, int owner)
+    {
         world.Entities.Cities.Storage[slot].Token = default;
         if (slot == world.Entities.Cities.End - 1)
         {
@@ -103,30 +100,11 @@ public sealed class CityRemoval(GameState world, RuleTables rules, StackOperatio
     /// <summary>C01 deletion scans all supported units; C09 capture passes its retained old owner.</summary>
     internal IEnumerable<CivilizationCheck> SupportedUnitSteps(int slot, int? oldOwner = null)
     {
-        MapKnowledge.RequireLocal(world);
-        for (int i = world.Entities.Units.End - 1; i >= 0; --i)
+        using var operation = BeginSupportedUnits(slot, oldOwner);
+        while (!operation.Completed)
         {
-            ref var unit = ref world.Entities.Units.Storage[i];
-            if (!unit.Token.Occupied || oldOwner is { } owner && unchecked((sbyte)unit.Owner.Value) != owner
-                || (unit.Home?.Value ?? 255) != slot)
-            { continue; }
-            if (unit.Type.Value == UnitTypeIds.Partisans)
-            { unit.Home = null; continue; }
-            if (!world.Globals.HumanPlayers.Contains(unchecked((sbyte)unit.Owner.Value) & 31)
-                && CityQueries.At(world, unit.Position) is { } other && other.Value != slot)
-            {
-                if (rules.Units[unit.Type.Value].Role == RuleRole.Defend
-                    && stacks.CountRole(i, (int)RuleRole.Defend, rules) == 1)
-                {
-                    byte home = unchecked((byte)other.Value);
-                    unit.Home = home == 255 ? null : new(home);
-                    continue;
-                }
-                world.Entities.Cities.At(other).Flags.DefenderLost = true;
-            }
-            foreach (var check in loss.DestroyAndRedrawSteps(i, true))
+            if (operation.Advance() is { } check)
             { yield return check; }
-            i = world.Entities.Units.End;
         }
     }
 }

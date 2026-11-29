@@ -10425,7 +10425,7 @@
       "id": "world-destruction-editor",
       "contract": "S03 \u00a73; U01 whole-stack deletion; C01 city removal; V01 elimination/recreation; V03 retained grants",
       "publicSurface": "WorldDestructionEditor accepted unit-stack/civilization operations; WorldDestructionEditorOperation private lifecycle adapter",
-      "review": "Actual cursor stack and Absent behavior, descending captured city bound, human membership clearing before removal, real supported-unit and final elimination children without an independent unit purge. Retained Library/government choices, private recipients, cancel/timeout semantics, pure pre-execution cancellation, failed prefixes, safe invalid selections and once-only completion. Trusted production command, desktop controls, pending native owner capture and replay integration remain open.",
+      "review": "Actual cursor stack and Absent behavior, descending captured city bound, human membership clearing before removal, real supported-unit and final elimination children without an independent unit purge. Retained Library/government choices, private recipients, cancel/timeout semantics, pure pre-execution cancellation, failed prefixes, safe invalid selections and once-only completion. Trusted production and replay are covered by world-destruction-editor-host; desktop controls and pending native owner capture remain open.",
       "status": "partial",
       "sources": [
         "src/OpenCiv2.Core/WorldDestructionEditor.cs",
@@ -10468,6 +10468,30 @@
         "S03.destruction-host-replay",
         "S03.destruction-host-revalidation",
         "S03.destruction-host-stacks"
+      ]
+    },
+    {
+      "id": "unit-city-loss-checkpoints",
+      "contract": "U01 \u00a76; C01 city deletion and C09 supported-unit processing; actual V01 checks",
+      "publicSurface": "UnitDeletionCheckpoint; UnitLossState; CityRemovalState; Begin/Restore/Capture operations shared by existing lifecycle callers",
+      "review": "Independent native world restoration at actual civilization-check boundaries; exact deletion prefixes and tails, captured stack successors and cargo/redraw locations, land/ocean/lifted/off-map variants, city removal and old-owner filtering, last-human defeat, parent/child validation, failure/disposal capture guards and completed idempotence. Full lifecycle graph checkpoints and pending native owner-file integration remain open.",
+      "status": "partial",
+      "sources": [
+        "src/OpenCiv2.Core/City/CityRemoval.State.cs",
+        "src/OpenCiv2.Core/City/CityRemoval.cs",
+        "src/OpenCiv2.Core/Units/Deletion.State.cs",
+        "src/OpenCiv2.Core/Units/Deletion.cs",
+        "src/OpenCiv2.Core/Units/UnitLoss.State.cs",
+        "src/OpenCiv2.Core/Units/UnitLoss.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.FoundationCases/LossCheckpointCases.cs"
+      ],
+      "sharedGroups": [
+        "C01.removal-checkpoint-restore",
+        "U01.deletion-checkpoint-restore",
+        "U01.loss-checkpoint-failures",
+        "U01.loss-checkpoint-restore"
       ]
     }
   ]

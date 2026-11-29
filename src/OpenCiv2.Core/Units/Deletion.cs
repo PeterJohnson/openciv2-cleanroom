@@ -5,7 +5,7 @@ using OpenCiv2.Core.State;
 
 namespace OpenCiv2.Core.Units;
 
-internal readonly record struct CivilizationCheck(int Owner, int Killer, int Unit);
+public readonly record struct CivilizationCheck(int Owner, int Killer, int Unit);
 
 /// <summary>Required owning children, not optional observers. Failures retain preceding U01 effects.</summary>
 public interface IUnitDeletionEffects
@@ -21,7 +21,7 @@ public interface IUnitDeletionEffects
 }
 
 /// <summary>U01 §§6,9 local/host basic deletion. Session owns remote lifetimes; V01 owns elimination.</summary>
-public sealed class UnitDeletion
+public sealed partial class UnitDeletion
 {
     private readonly GameState world;
     private readonly RuleTables rules;
@@ -80,12 +80,22 @@ public sealed class UnitDeletion
 
     internal void CompleteCheck(CivilizationCheck check) => effects.CheckCivilization(check.Owner, check.Killer);
 
-    // The owning lifecycle operation runs the yielded child before advancing the deletion tail.
+    // Existing synchronous/retained callers share the checkpointable operation.
     internal IEnumerable<CivilizationCheck> EraseSteps(int slot, bool notify)
+    {
+        using var operation = BeginErase(slot, notify);
+        while (!operation.Completed)
+        {
+            if (operation.Advance() is { } check)
+            { yield return check; }
+        }
+    }
+
+    private UnitDeletionCheckpoint Start(int slot, bool notify)
     {
         if (slot < 0 || !stacks.BackedUnit(slot).Token.Occupied)
         {
-            yield break;
+            return new(slot, notify, UnitDeletionPhase.Completed);
         }
 
         if (world.Globals.Multiplayer >= GameMode.Tcp && !world.Multiplayer.NetworkHost)
@@ -146,9 +156,15 @@ public sealed class UnitDeletion
         }
         if (Role(type) == 5 && Civilization(owner).CityCount == 0 && ActiveCount(owner, type) == 0)
         {
-            yield return new(owner, -1, slot);
+            return new(slot, notify, UnitDeletionPhase.AfterCheck, position, home, new(owner, -1, slot));
         }
 
+        Finish(notify, position, home);
+        return new(slot, notify, UnitDeletionPhase.Completed);
+    }
+
+    private void Finish(bool notify, MapPoint position, CitySlot? home)
+    {
         if (world.Globals.Multiplayer >= GameMode.Tcp && notify)
         {
             effects.SynchronizeDeletion(position, home);
