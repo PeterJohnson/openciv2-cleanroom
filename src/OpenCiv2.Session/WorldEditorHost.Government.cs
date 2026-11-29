@@ -54,7 +54,6 @@ public abstract partial class LocalGameplaySession
         var civilization = ((CommandValue.Civilization)CommandDescriptor.Value(request.Arguments, "civilization")).Value;
         if (!saved.AllGovernments || saved.Civilization != civilization.Value)
         { throw new ArgumentException("Government editor checkpoint does not match its request"); }
-        editorRateChoices.Holds = saved.PreferenceHolds;
         return new EditorGovernmentSelectionContinuation(this, request, saved);
     }
 

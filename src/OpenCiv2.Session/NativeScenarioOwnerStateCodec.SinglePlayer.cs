@@ -36,18 +36,23 @@ public static partial class NativeScenarioOwnerStateCodec
         Write(output, saved.LiveRules);
         Write(output, saved.Preferences);
         Write(output, saved.Call);
-        if (saved.Owner.Technology is { } technology)
-        { WriteTechnologyCommand(output, technology); }
-        if (saved.Owner.ResearchChoice is { } research)
-        { WriteResearchChoiceCommand(output, research); }
-        if (saved.Owner.ResearchCompletion is { } completion)
-        { WriteResearchCompletionCommand(output, completion); }
+        if (HasGovernmentState(saved.Owner))
+        { WriteGovernmentExtension(output, saved.Owner); }
+        else
+        {
+            if (saved.Owner.Technology is { } technology)
+            { WriteTechnologyCommand(output, technology); }
+            if (saved.Owner.ResearchChoice is { } research)
+            { WriteResearchChoiceCommand(output, research); }
+            if (saved.Owner.ResearchCompletion is { } completion)
+            { WriteResearchCompletionCommand(output, completion); }
+        }
         Budget(output);
         return output.ToArray();
     }
 
     internal static NativeSinglePlayerOwnerState DecodeSinglePlayerMetadata(ReadOnlySpan<byte> bytes,
-        OwnedList<byte> world, OwnedList<byte> gameplay, OwnedList<byte> presentation, GameplayArchive archive, bool technology = false, bool research = false, bool completion = false)
+        OwnedList<byte> world, OwnedList<byte> gameplay, OwnedList<byte> presentation, GameplayArchive archive, bool technology = false, bool research = false, bool completion = false, bool government = false)
     {
         var input = new ByteReader(bytes);
         var owner = Required(ReadSinglePlayerOwnerState(ref input));
@@ -59,6 +64,8 @@ public static partial class NativeScenarioOwnerStateCodec
         var live = Required(ReadGameRuleIdentity(ref input));
         var preferences = ReadPreferenceSnapshot(ref input);
         string call = Required(ReadString(ref input));
+        if (government)
+        { owner = ReadGovernmentExtension(ref input, owner); }
         if (technology)
         { owner = owner with { Technology = ReadTechnologyCommand(ref input) }; }
         if (research)

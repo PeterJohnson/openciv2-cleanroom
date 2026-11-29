@@ -10077,7 +10077,7 @@
       "status": "partial",
       "contract": "S03 section 3; V02 section 5 and rate children; X01 trusted editor authority",
       "publicSurface": "IWorldEditor.SubmitGovernmentSelection; GovernmentSelectionWorldEdit; private editor.government-selection command; replay v13 tag 15; terminal native owner restoration",
-      "review": "Real ordinary/scenario owner fixtures cover disabled/busy/stale admission, missing player/developer capabilities, live revalidation, queued and chooser cancellation, all seven human choices regardless of prerequisites/scenario government lock, actual Fanatics conversion and rate/hold menus, AI no-op and tutorial ordering. Shared player/editor hold preferences and failed preference output retain committed government/rates. Terminal native owners retain command results and world/process/RNG; replay audits successful/cancelled/failed effects with matching output services and rejects tampered admission receipts. Version 13 retains earlier name-field layout and rejects older reinterpretation. Pending native owner persistence, retained hold preferences across native load, replay from pending selection, desktop controls and wider M5 remain open; no browser or independent original-game qualification.",
+      "review": "Real ordinary/scenario owner fixtures cover disabled/busy/stale admission, missing player/developer capabilities, live revalidation, queued and chooser cancellation, all seven human choices regardless of prerequisites/scenario government lock, actual Fanatics conversion and rate/hold menus, AI no-op and tutorial ordering. Shared player/editor hold preferences and failed preference output retain committed government/rates. Terminal native owners retain command results and world/process/RNG; replay audits successful/cancelled/failed effects with matching output services and rejects tampered admission receipts. Version 13 retains earlier name-field layout and rejects older reinterpretation. Pending native owner persistence, retained hold preferences across native load and replay from pending selection have separate native coverage; desktop controls and wider M5 remain open; no browser or independent original-game qualification.",
       "sources": [
         "src/OpenCiv2.Contracts/SinglePlayerReplay.cs",
         "src/OpenCiv2.Contracts/WorldEditor.cs",
@@ -10099,6 +10099,42 @@
         "S03.government-editor-preferences",
         "S03.government-editor-replay-codec",
         "S03.government-editor-revalidation"
+      ]
+    },
+    {
+      "id": "government-editor-native",
+      "status": "partial",
+      "contract": "S03 section 3; V02 section 5 and rate children; X01 trusted authority and exact continuation",
+      "publicSurface": "OC2ONE06/OC2OWN09; NativeSinglePlayerOwnerState/NativeScenarioOwnerState pending government selection and shared rate holds; native scenario replay",
+      "review": "Queued, waiting and accepted replies/cancellations retain the actual government/rate child, prepared choices, city effects, automation delivery queues and exact cursors. Independent world/process/RNG comparisons cover all rate and hold submenus, shared holds after terminal rate actions, pending technology/research commands with nonzero holds, preference failure and replay starting inside selection. Corrupted child identities, restricted selector, hold mismatch, selected-without-child, draft cap, menu, government and baseline reject. Existing scenario authority remains separate. Desktop controls, hotseat holds and full M5 qualification remain open; no independent original-game or browser qualification.",
+      "sources": [
+        "src/OpenCiv2.Session/LocalGameplaySession.cs",
+        "src/OpenCiv2.Session/NativeScenarioOwnerState.cs",
+        "src/OpenCiv2.Session/NativeScenarioOwnerStateCodec.Government.cs",
+        "src/OpenCiv2.Session/NativeScenarioOwnerStateCodec.Players.cs",
+        "src/OpenCiv2.Session/NativeScenarioOwnerStateCodec.Research.cs",
+        "src/OpenCiv2.Session/NativeScenarioOwnerStateCodec.ResearchCompletion.cs",
+        "src/OpenCiv2.Session/NativeScenarioOwnerStateCodec.SinglePlayer.cs",
+        "src/OpenCiv2.Session/NativeScenarioOwnerStateCodec.Technology.cs",
+        "src/OpenCiv2.Session/NativeScenarioOwnerStateCodec.Validation.cs",
+        "src/OpenCiv2.Session/NativeScenarioOwnerStateCodec.cs",
+        "src/OpenCiv2.Session/NativeSinglePlayerOwnerState.cs",
+        "src/OpenCiv2.Session/NativeSinglePlayerOwnerStateCodec.cs",
+        "src/OpenCiv2.Session/ScenarioCommandState.cs",
+        "src/OpenCiv2.Session/SinglePlayerGovernmentSelectionState.cs",
+        "src/OpenCiv2.Session/SinglePlayerOwnerState.cs",
+        "src/OpenCiv2.Session/WorldEditorHost.Government.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.FoundationCases/GovernmentEditorNativeCases.cs"
+      ],
+      "sharedGroups": [
+        "S03.government-native-cancellation-failure",
+        "S03.government-native-decisions",
+        "S03.government-native-holds",
+        "S03.government-native-queued",
+        "S03.government-native-replay",
+        "S03.government-native-validation"
       ]
     }
   ]

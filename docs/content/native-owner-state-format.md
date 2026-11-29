@@ -1,4 +1,4 @@
-# Native scenario engine owner: OC2OWN01–OC2OWN08
+# Native scenario engine owner: OC2OWN01–OC2OWN09
 
 Version 1 persists `NativeScenarioOwnerState` at settled F04 human input,
 including pending S02 scenario commands. It joins the independently specified
@@ -429,3 +429,56 @@ notices or recommendation draws, consume queued replies, run setup events or
 rebuild an existing reference page. PendingPlayerCommand identifies the command
 for frontend attachment. Completed commands use ordinary terminal history.
 Native-scenario replay may start at any of these retained boundaries.
+
+
+## Version 9: government decisions and shared rate holds
+
+OC2OWN09 retains the six-block envelope and version-1 metadata through
+ActivatedScripts. Its tail is the existing nullable pending-round encoding,
+the version-4 player extension (allowing zero bindings), and a government
+extension. The player extension preserves the exact frontend submission cursor,
+automation authorities and delivery queues. Existing scenario authority remains
+independently validated; a pending government command cannot coexist with other
+pending operations or scenario work.
+
+The government extension stores three signed i32 shared hold flags, in tax,
+science, luxury order. Four canonical presence Booleans follow, each immediately
+followed by its payload when true: technology command (version 6), research choice
+(version 7), research completion (version 8), government selection (below).
+At most one editor command may be pending. Nonzero shared holds or a pending
+government selection are required for this version; older layouts remain unchanged.
+The extension can retain holds at settled input, a supported round event, or an
+existing player/editor decision without changing that continuation's encoding.
+
+A government command uses the existing Actor, Request, Descriptor, Update and
+nullable OperationInput fields, then a presence Boolean for its selector.
+Without a selector, only queued Begin or pre-execution Cancel is valid, with
+no committed effects. A present selector stores:
+
+| Field | Encoding |
+| --- | --- |
+| Civilization, recipient, unrestricted | i32 (1–7), ParticipantId, canonical Boolean (true) |
+| Shared holds | Three signed i32 values matching the owner's holds |
+| Prepared government choices | Existing InteractionSpec; required, offering 0–6 |
+| Selected government | i32; -1 before selection, otherwise 1–6 with a rate child |
+| Rate child | Presence Boolean, then the fields below |
+
+The rate child stores DuringTurn (Boolean, false), civilization (nullable i32),
+recipient (nullable ParticipantId), three signed shared hold flags, and a draft
+presence Boolean. The required draft stores cap i32, preferred and selected
+Tax/Science/Luxury i32 triples, draft hold i32 triple, and a limit-warning Boolean.
+Next are preview Tax/Upkeep/Science and DiscoveryTurns (four i32 values), Menu,
+Government, LiveTax and LiveScience (four i32 values), then the required prepared
+InteractionSpec. Negative prepared luxury and full-width imported hold flags keep
+V02's supported domain; they are not normalized during decoding.
+
+The selector and child identities, government, shared holds, draft cap and rates,
+menu and offered choices are validated together. Waiting updates must match the
+active prepared prompt (rate child when present, otherwise government selector).
+Accepted replies retain exactly one offered Choice or permitted Cancel and its
+validated participant/controller source. Unstarted, selected-without-child,
+foreign-recipient and inconsistent shared-hold records reject. Decode is inert.
+Restoration retains committed effects and prepared text and consumes no reply or
+RNG draw. Native-scenario replay may begin at queued, waiting or accepted-input
+boundaries. Shared holds also persist after the command is terminal, affecting
+later ordinary rate decisions.

@@ -27,7 +27,7 @@ public sealed class NativeScenarioOwnerState
     public string ScenarioId => Scenario;
     /// <summary>Suspended local command to follow when installing the restored frontend.</summary>
     public CommandId? PendingPlayerCommand => RoundCommand?.Update.Correlation.Command ?? Owner.Dialog?.Update.Correlation.Command
-        ?? Owner.Technology?.Update.Correlation.Command ?? Owner.ResearchChoice?.Update.Correlation.Command ?? Owner.ResearchCompletion?.Update.Correlation.Command;
+        ?? Owner.Technology?.Update.Correlation.Command ?? Owner.ResearchChoice?.Update.Correlation.Command ?? Owner.ResearchCompletion?.Update.Correlation.Command ?? Owner.GovernmentSelection?.Update.Correlation.Command;
     public OwnedList<ClientIdentity> PlayerAuthorizations => new(Owner.Automations.Select(a => a.Identity));
     /// <summary>Inert archived declarations for host admission and binding. Reading never runs scripts.</summary>
     public ContentArchive ReadContent() => ContentArchiveCodec.Decode(Content.ToArray());

@@ -3254,3 +3254,12 @@ execution rechecks the live civilization and editor mode. Replay v13 records its
 admission as tag 15 and follows ordinary private replies/effects. Terminal native
 restoration resolves the private command definition. Pending owner persistence,
 shared hold-preference restoration and desktop controls remain separate work.
+
+
+`SinglePlayerGovernmentSelectionState` captures the one private force-government
+command at queued, waiting or accepted-input boundaries. `SinglePlayerOwnerState`
+also owns shared `RateHolds`, restoring them before binding the actual child.
+`NativeScenarioOwnerStateCodec.Government` defines OC2OWN09/OC2ONE06's explicit
+extension; it preserves existing pending-operation layouts when nonzero holds
+outlive the editor command. Default-hold owners without pending government work
+keep older formats. No decoder registers an editor capability on player clients.

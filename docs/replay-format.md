@@ -749,3 +749,11 @@ terminal results. The operation remains absent from player, developer and scenar
 registries. Ordinary/scenario terminal native owners resolve the private descriptor
 explicitly. Pending government owner records, native restoration of shared hold
 preferences and replay starting inside this selection remain separate work.
+
+
+OC2ONE06/OC2OWN09 now retain pending government selection and its actual rate
+child, including prepared menus, accepted input, shared holds and exact frontend
+cursors. Native-scenario replay can begin from these boundaries. Shared holds also
+survive settled native saves after government or ordinary rate editing, so later
+rate adjustments use the same preferences. This engine continuation support does
+not itself add a desktop government control or hotseat checkpoint coverage.

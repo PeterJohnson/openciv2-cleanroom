@@ -24,7 +24,19 @@ terminal native saves preserve command results and world/process/RNG. Replay v13
 covers accepted/rejected inputs and retained failure prefixes with matching output
 services, rejects tampered admission receipts and earlier-version reinterpretation,
 and preserves earlier civilization name-field encoding in mixed tapes. Pending
-native government state, durable holds and desktop controls remain open.
+native government state and durable holds have separate coverage below; desktop
+controls remain open.
+
+`GovernmentEditorNativeCases` covers OC2ONE06/OC2OWN09 queued commands,
+pre-execution cancellation, waiting and accepted government/rate/hold choices,
+private automation replies and delivery queues, retained prepared names, exact
+cursors after rejected submissions, cancellation and preference-output failure.
+It compares independently restored world/process and both RNG streams, starts
+replay inside each submenu, and rejects malformed selector/rate state and older
+version reinterpretation. Shared holds persist after cancelled ordinary rate
+editing, both at settled input and alongside pending technology/research commands.
+These are authored fixtures; desktop controls and hotseat hold persistence remain
+separate work.
 
 `ResearchCompletionCheckpointCases` covers V03 §9's ordinary completion before
 and after research selection, nested goal/Help/reference/path choices, actual

@@ -22,6 +22,7 @@ public static partial class NativeScenarioOwnerStateCodec
     private static ReadOnlySpan<byte> PlayerMagic => "OC2OWN04"u8;
     private static ReadOnlySpan<byte> CreationMagic => "OC2OWN05"u8;
     private static ReadOnlySpan<byte> TechnologyMagic => "OC2OWN06"u8;
+    private static ReadOnlySpan<byte> GovernmentMagic => "OC2OWN09"u8;
     private static ReadOnlySpan<byte> CompletionMagic => "OC2OWN08"u8;
     private static ReadOnlySpan<byte> ResearchMagic => "OC2OWN07"u8;
     private static bool HasGrant(PendingRoundCommand? pending) => pending?.Round.Entry.Trigger?.Trigger.Dispatch?.Phase == ScenarioDispatchPhase.Technology;
@@ -95,7 +96,14 @@ public static partial class NativeScenarioOwnerStateCodec
         bool technology = saved.Owner.Technology is not null;
         bool research = saved.Owner.ResearchChoice is not null;
         bool completion = saved.Owner.ResearchCompletion is not null;
-        if (completion)
+        bool government = HasGovernmentState(saved.Owner);
+        if (government)
+        {
+            Write(metadata, saved.RoundCommand);
+            WritePlayers(metadata, saved.Owner);
+            WriteGovernmentExtension(metadata, saved.Owner);
+        }
+        else if (completion)
         {
             WritePlayers(metadata, saved.Owner);
             WriteResearchCompletionCommand(metadata, saved.Owner.ResearchCompletion!);
@@ -126,7 +134,7 @@ public static partial class NativeScenarioOwnerStateCodec
         { Write(metadata, pending); }
         Budget(metadata);
         var output = new ByteWriter();
-        output.Append(completion ? CompletionMagic : research ? ResearchMagic : technology ? TechnologyMagic : creation ? CreationMagic : players ? PlayerMagic : saved.RoundCommand is null ? Magic : HasGrant(saved.RoundCommand) ? GrantMagic : EventMagic);
+        output.Append(government ? GovernmentMagic : completion ? CompletionMagic : research ? ResearchMagic : technology ? TechnologyMagic : creation ? CreationMagic : players ? PlayerMagic : saved.RoundCommand is null ? Magic : HasGrant(saved.RoundCommand) ? GrantMagic : EventMagic);
         Block(output, saved.World.ToArray(), NativeWorldCodec.MaximumBytes);
         Block(output, saved.GameplayRandom.ToArray(), ContentJson.MaximumBytes);
         Block(output, saved.PresentationRandom.ToArray(), ContentJson.MaximumBytes);
@@ -139,8 +147,9 @@ public static partial class NativeScenarioOwnerStateCodec
     public static NativeScenarioOwnerState Decode(ReadOnlySpan<byte> bytes, ulong replayLimit = RandomCheckpointCodec.DefaultReplayLimit)
     {
         Require(bytes.Length is >= 64 and <= MaximumBytes && (bytes.StartsWith(Magic) || bytes.StartsWith(EventMagic)
-            || bytes.StartsWith(GrantMagic) || bytes.StartsWith(PlayerMagic) || bytes.StartsWith(CreationMagic) || bytes.StartsWith(TechnologyMagic) || bytes.StartsWith(ResearchMagic) || bytes.StartsWith(CompletionMagic)), "unsupported envelope");
+            || bytes.StartsWith(GrantMagic) || bytes.StartsWith(PlayerMagic) || bytes.StartsWith(CreationMagic) || bytes.StartsWith(TechnologyMagic) || bytes.StartsWith(ResearchMagic) || bytes.StartsWith(CompletionMagic) || bytes.StartsWith(GovernmentMagic)), "unsupported envelope");
         Require(SHA256.HashData(bytes[..^32]).AsSpan().SequenceEqual(bytes[^32..]), "integrity failure");
+        bool governmentCheckpoint = bytes.StartsWith(GovernmentMagic);
         bool playerCheckpoint = bytes.StartsWith(PlayerMagic);
         bool grantCheckpoint = bytes.StartsWith(GrantMagic);
         bool creationCheckpoint = bytes.StartsWith(CreationMagic);
@@ -162,7 +171,7 @@ public static partial class NativeScenarioOwnerStateCodec
             var owner = Required(ReadSinglePlayerOwnerState(ref metadata));
             var files = Required(ReadClassicFileSnapshot(ref metadata));
             var round = ReadSinglePlayerInputState(ref metadata);
-            Require(playerCheckpoint || (eventCheckpoint ? round is null : round is not null), "invalid owner input boundary");
+            Require(governmentCheckpoint || playerCheckpoint || (eventCheckpoint ? round is null : round is not null), "invalid owner input boundary");
             var events = Required(ReadNativeEventBindingState(ref metadata));
             var initial = Required(ReadGameRuleIdentity(ref metadata));
             var live = Required(ReadGameRuleIdentity(ref metadata));
@@ -170,7 +179,12 @@ public static partial class NativeScenarioOwnerStateCodec
             string scenario = Required(ReadString(ref metadata)), call = Required(ReadString(ref metadata));
             bool scriptsEnabled = Flag(ref metadata);
             var activated = Required(ReadOwnedListString(ref metadata));
-            var pending = playerCheckpoint ? ReadPendingRoundCommand(ref metadata) : eventCheckpoint ? Required(ReadPendingRoundCommand(ref metadata)) : null;
+            var pending = governmentCheckpoint || playerCheckpoint ? ReadPendingRoundCommand(ref metadata) : eventCheckpoint ? Required(ReadPendingRoundCommand(ref metadata)) : null;
+            if (governmentCheckpoint)
+            {
+                owner = ReadPlayers(ref metadata, owner, allowEmpty: true);
+                owner = ReadGovernmentExtension(ref metadata, owner);
+            }
             if (playerCheckpoint || creationCheckpoint && Flag(ref metadata))
             { owner = ReadPlayers(ref metadata, owner); }
             if (technologyCheckpoint || researchCheckpoint || completionCheckpoint)
@@ -180,7 +194,7 @@ public static partial class NativeScenarioOwnerStateCodec
                     : researchCheckpoint ? owner with { ResearchChoice = ReadResearchChoiceCommand(ref metadata) }
                     : owner with { Technology = ReadTechnologyCommand(ref metadata) };
             }
-            Require(creationCheckpoint == HasCreation(pending) && (playerCheckpoint || grantCheckpoint == HasGrant(pending)),
+            Require(governmentCheckpoint || creationCheckpoint == HasCreation(pending) && (playerCheckpoint || grantCheckpoint == HasGrant(pending)),
                 "owner version does not match nested mechanic state");
             Require(metadata.Remaining.IsEmpty, "trailing metadata bytes");
             // Full world schema and executable binding checks run when staging the candidate.

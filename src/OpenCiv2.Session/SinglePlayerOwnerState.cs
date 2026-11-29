@@ -1,5 +1,6 @@
 using OpenCiv2.Base;
 using OpenCiv2.Contracts;
+using OpenCiv2.Core;
 using OpenCiv2.Formats;
 
 namespace OpenCiv2.Session;
@@ -7,6 +8,8 @@ namespace OpenCiv2.Session;
 internal sealed record PendingRoundCommand(CommandActor Actor, CommandRequest Request, CommandDescriptor Descriptor,
     CommandUpdate Update, OperationInput? Input, SinglePlayerRoundEventState Round);
 internal sealed record TerminalPlayerCommand(CommandActor Actor, CommandRequest Request, CommandDescriptor Descriptor, CommandUpdate Update);
+internal sealed record PendingGovernmentSelectionCommand(CommandActor Actor, CommandRequest Request, CommandDescriptor Descriptor,
+    CommandUpdate Update, OperationInput? Input, GovernmentSelectionOperationState? Government);
 internal sealed record PendingResearchCompletionCommand(CommandActor Actor, CommandRequest Request, CommandDescriptor Descriptor,
     CommandUpdate Update, OperationInput? Input, ResearchCompletionOperationState? Research);
 internal sealed record PendingResearchChoiceCommand(CommandActor Actor, CommandRequest Request, CommandDescriptor Descriptor,
@@ -19,6 +22,8 @@ internal sealed record SinglePlayerOwnerState(ClientIdentity Frontend, Checkpoin
     OwnedList<KeyValuePair<CityTarget, PreparedCityReport>> CityReports,
     OwnedList<KeyValuePair<(CivilizationSlot, AdvisorKind), PreparedAdvisorReport>> AdvisorReports)
 {
+    internal RateHolds RateHolds { get; init; }
+    internal PendingGovernmentSelectionCommand? GovernmentSelection { get; init; }
     internal ulong FrontendSubmissionCursor { get; init; }
     internal OwnedList<PlayerAutomationState> Automations { get; init; } = OwnedList<PlayerAutomationState>.Empty;
     internal PendingPlayerDialog? Dialog { get; init; }
@@ -46,6 +51,7 @@ public sealed partial class SessionRuntime
         var technology = PendingTechnologyRecord();
         var research = PendingResearchChoiceRecord();
         var completion = PendingResearchCompletionRecord();
+        var government = PendingGovernmentSelectionRecord();
         if (!CanCaptureAutomations(identity, automations) || automations.Count > 0 && state.SingleReplay is not null)
         { return false; }
         // The settled human boundary owns two pins; a pending entry event owns only the round pin.
@@ -58,11 +64,19 @@ public sealed partial class SessionRuntime
             || identity.Kind != ControllerKind.Frontend || identity.Access != AccessClass.Player
             || state.Participants.Values.Single().Id != identity.Participant
             || state.Commands.Values.Any(c => c.Scenario is null && ((!c.Update.Status.Terminal() || c.Continuation is not null)
-                && !ReferenceEquals(c, round) && !ReferenceEquals(c, dialog) && !ReferenceEquals(c, technology) && !ReferenceEquals(c, research) && !ReferenceEquals(c, completion) || c.Actor.Source is not null || c.Executor is not null
+                && !ReferenceEquals(c, round) && !ReferenceEquals(c, dialog) && !ReferenceEquals(c, technology) && !ReferenceEquals(c, research) && !ReferenceEquals(c, completion) && !ReferenceEquals(c, government) || c.Actor.Source is not null || c.Executor is not null
                 || c.ReplyTo is not null || c.ResultApplication || c.Resolved.Count != 0))
             || state.Ready.Any(w => state.Commands[w.Command.Value].Scenario is null && w.Command != round?.Update.Correlation.Command
-                && w.Command != dialog?.Update.Correlation.Command && w.Command != technology?.Update.Correlation.Command && w.Command != research?.Update.Correlation.Command && w.Command != completion?.Update.Correlation.Command))
+                && w.Command != dialog?.Update.Correlation.Command && w.Command != technology?.Update.Correlation.Command && w.Command != research?.Update.Correlation.Command && w.Command != completion?.Update.Correlation.Command && w.Command != government?.Update.Correlation.Command))
         { return false; }
+        if (government is not null)
+        {
+            return round is null && dialog is null && technology is null && research is null && completion is null
+                && government.Actor.Controller == identity.Controller && government.Actor.Participant == identity.Participant
+                && government.Actor.Civilization == identity.Observer
+                && state.Commands.Values.All(c => c.Scenario is null || c.Update.Status.Terminal())
+                && CanCaptureGovernmentSelectionCommand(government);
+        }
         if (completion is not null)
         {
             return round is null && dialog is null && technology is null && research is null && completion.Actor.Controller == identity.Controller
@@ -119,7 +133,7 @@ public sealed partial class SessionRuntime
             new(lease.Updates), new(lease.DeliveredEffects), new(state.Notices.Select(p => new KeyValuePair<CivilizationSlot, PlayerNoticeState>(p.Key, p.Value.Capture()))),
             new(state.CityReports), new(state.AdvisorReports))
         {
-            FrontendSubmissionCursor = exactFrontendCursor || automations is { Count: > 0 } || (PendingTechnologyRecord() is not null || PendingResearchChoiceRecord() is not null || PendingResearchCompletionRecord() is not null) ? lease.SubmissionCursor : 0,
+            FrontendSubmissionCursor = exactFrontendCursor || automations is { Count: > 0 } || (PendingTechnologyRecord() is not null || PendingResearchChoiceRecord() is not null || PendingResearchCompletionRecord() is not null || PendingGovernmentSelectionRecord() is not null || state.SinglePlayer!.RateHolds != default) ? lease.SubmissionCursor : 0,
             Automations = new((automations ?? OwnedList<ClientIdentity>.Empty).OrderBy(a => a.Controller.Value).Select(a =>
             {
                 var automation = state.Leases[a.Controller.Value];
@@ -129,7 +143,9 @@ public sealed partial class SessionRuntime
             Dialog = CapturePlayerDialog(),
             Technology = CaptureTechnologyCommand(),
             ResearchChoice = CaptureResearchChoiceCommand(),
-            ResearchCompletion = CaptureResearchCompletionCommand()
+            ResearchCompletion = CaptureResearchCompletionCommand(),
+            GovernmentSelection = CaptureGovernmentSelectionCommand(),
+            RateHolds = state.SinglePlayer!.RateHolds
         };
     }
 
@@ -152,6 +168,7 @@ public sealed partial class SessionRuntime
             || state.NextController > saved.Counters.Controller || state.NextCommand > saved.Counters.Command
             || state.NextInteraction > saved.Counters.Interaction)
         { throw new InvalidDataException("Native owner identity/counters do not match the staged session"); }
+        state.SinglePlayer!.RateHolds = saved.RateHolds;
         var commands = new List<CommandRecord>();
         foreach (var command in saved.PlayerCommands)
         {
@@ -189,6 +206,13 @@ public sealed partial class SessionRuntime
             record.Effects.AddRange(technology.Update.Committed);
             commands.Add(record);
         }
+        if (saved.GovernmentSelection is { } government)
+        {
+            var record = new CommandRecord(government.Actor, government.Request, state.SinglePlayer!.EditorGovernmentSelectionDefinition(), government.Update)
+            { Continuation = government.Government is { } retained ? state.SinglePlayer.RestoreGovernmentSelection(government.Request, retained) : null };
+            record.Effects.AddRange(government.Update.Committed);
+            commands.Add(record);
+        }
         if (saved.ResearchCompletion is { } completion)
         {
             var record = new CommandRecord(completion.Actor, completion.Request, state.SinglePlayer!.EditorResearchCompletionDefinition(), completion.Update)
@@ -212,6 +236,8 @@ public sealed partial class SessionRuntime
         { state.Ready.Enqueue(new(saved.Dialog.Update.Correlation.Command, dialogInput)); }
         if (saved.Technology?.Input is { } technologyInput)
         { state.Ready.Enqueue(new(saved.Technology.Update.Correlation.Command, technologyInput)); }
+        if (saved.GovernmentSelection?.Input is { } governmentInput)
+        { state.Ready.Enqueue(new(saved.GovernmentSelection.Update.Correlation.Command, governmentInput)); }
         if (saved.ResearchCompletion?.Input is { } completionInput)
         { state.Ready.Enqueue(new(saved.ResearchCompletion.Update.Correlation.Command, completionInput)); }
         if (saved.ResearchChoice?.Input is { } researchInput)
@@ -228,7 +254,7 @@ public sealed partial class SessionRuntime
         // Versions 1–3 predate lease cursors. Recover the retained frontend lower bound
         // so starting a new player task after an older save can emit a valid v4 image.
         // Version 4 keeps its exact persisted cursor, including retired submissions.
-        lease.SubmissionCursor = exactFrontendCursor || saved.Automations.Count > 0 || (saved.Technology is not null || saved.ResearchChoice is not null || saved.ResearchCompletion is not null) ? saved.FrontendSubmissionCursor
+        lease.SubmissionCursor = exactFrontendCursor || saved.Automations.Count > 0 || (saved.Technology is not null || saved.ResearchChoice is not null || saved.ResearchCompletion is not null || saved.GovernmentSelection is not null || saved.RateHolds != default) ? saved.FrontendSubmissionCursor
             : saved.PlayerCommands.Where(c => c.Actor.Controller == saved.Frontend.Controller)
                 .Select(c => c.Update.Correlation.Command.Value).Append(pending?.Update.Correlation.Command.Value ?? 0).Max();
         RestorePlayerDelivery(lease, saved.Updates, saved.DeliveredEffects);

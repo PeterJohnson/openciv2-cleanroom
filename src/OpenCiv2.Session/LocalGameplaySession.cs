@@ -43,6 +43,7 @@ public abstract partial class LocalGameplaySession : IDisposable
     public CivilizationScore Score { get; }
     public GlobalTurn Global { get; }
     internal CalendarValues EditorCalendar { get; }
+    internal RateHolds RateHolds { get => editorRateChoices.Holds; set => editorRateChoices.Holds = value; }
     private readonly IPreferenceWriter editorPreferences;
     private readonly RateDecisionPreferences editorRateChoices;
     protected abstract bool HasInputBoundary { get; }

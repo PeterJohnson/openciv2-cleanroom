@@ -1,4 +1,4 @@
-# Native ordinary single-player owner: OC2ONE01–OC2ONE05
+# Native ordinary single-player owner: OC2ONE01–OC2ONE06
 
 Version 1 persists an ordinary generated, loaded or admitted classic-scenario
 single-player owner at human input, a supported turn-entry event text/technology
@@ -125,3 +125,24 @@ advancing gameplay. Prepared pages, committed effects, captured completed advanc
 and actual child states remain owned values. Earlier versions cannot reinterpret
 this payload; their layouts are unchanged. Terminal completion records return to
 the ordinary terminal history format.
+
+
+## Version 6: government decisions and shared rate holds
+
+OC2ONE06 retains the five-block envelope and the version-1 metadata through Call.
+It then stores the shared government extension described under
+[OC2OWN09](native-owner-state-format.md#version-9-government-decisions-and-shared-rate-holds).
+Its explicit presence flags replace the older version-selected editor tail.
+This version is emitted when a government selection is pending or shared rate
+holds are nonzero. It therefore also supports an existing research/technology,
+round or player-dialog continuation alongside retained holds, subject to the
+normal exclusive-operation validation. The existing player extension always
+retains exact frontend submission and delivery cursors.
+
+Shared holds restore before any continuation binds; they also survive a settled
+save after the rate action or government command completes or is cancelled.
+Older envelopes retain their original layouts and initialize holds to zero.
+PendingPlayerCommand includes the private government command. No authority is
+created from its serialized descriptor. Restoration uses the actual government
+selector and rate child without repeating normalization, city preview, setter,
+announcement, tutorial or preference output.
