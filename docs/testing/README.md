@@ -14,6 +14,12 @@ tribe-rule gender propagation and turn/date conversion. These mutation-owner
 tests do not qualify desktop civilization drafts, host/replay admission or
 original-game interchange.
 
+`CivilizationEditorHostCases` adds disabled/busy/invalid/stale admission, owned
+inspection purity, actual accepted operations, native world/process restoration
+and replay v8 receipt/world/process divergence. The editor probe also drives
+civilization treasury Apply/Cancel/Close, treaty flags and cascades, gender rule
+propagation, stale revisions, world turn input and a smaller treaty-draft layout.
+
 `WorldObjectEditorCases` covers S03 §5's direct unit/city edits: byte/short
 conversions without implicit gameplay recalculation, live home-city and rule
 eligibility (including home slot 200 and rejection of sentinel slot 255),

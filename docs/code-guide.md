@@ -652,10 +652,13 @@ and network admission remain separate.
 attitude, reputation, research-store, knowledge-copy, gender and turn/date edits.
 Treaties retain V04 cascades and final unilateral Vendetta/Embassy stores;
 knowledge copies recount ordinary advances without grant effects or global history
-updates. Gender also changes the live tribe's rule value. Callers must provide
-editor authority and retained-draft validation; these operations are not yet
-exposed by the host port, desktop controls or replay inputs. Research choice,
-grants, naming and other gameplay workflows remain separate work.
+updates. Gender also changes the live tribe's rule value.
+`Session/WorldEditorHost.Civilizations` provides owned inspections and validates
+the captured revision at settled human input through `IWorldEditor.ApplyCivilization`.
+`App/CivilizationEditorPanel` stages values and treaty checkboxes under the shared
+world editor's mode controls. Replay v8 audits exact world and native process
+bytes; native owner saves preserve both. Research choice, grants, naming and
+other gameplay workflows remain separate work.
 
 `Core/WorldObjectEditor` owns S03 §5's accepted direct unit/city edits. Selections
 retain world lifetime, entity token and captured owner; Apply rejects replacements

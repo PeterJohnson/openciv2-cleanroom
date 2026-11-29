@@ -166,7 +166,7 @@ internal sealed class SinglePlayerView : UserControl
                 Refresh();
             }, Refresh);
             body.Children.Insert(2, editor);
-            fileActions.Children.Add(Button("editor", "Edit tile objects…", () =>
+            fileActions.Children.Add(Button("editor", "Edit world…", () =>
             {
                 cityOpen = false;
                 cityManagement.Close();

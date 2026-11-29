@@ -23,6 +23,26 @@ public sealed record EditorCity(CityTarget Target, CivilizationSlot Owner, strin
 public sealed record WorldEditorTile(OwnedList<EditorUnit> Units, OwnedList<EditorCity> Cities,
     OwnedList<EditorCityOption> CityOptions, OwnedList<string> Commodities);
 
+public enum CivilizationWorldEditKind
+{
+    // Stable replay-v8 identities.
+    Treasury = 0, Treaties = 1, LastContact = 2, Attitude = 3, Reputation = 4,
+    ClearAudienceRequests = 5, ResetContactClocks = 6, ResearchProgress = 7,
+    ClearResearch = 8, CopyKnowledge = 9, Gender = 10, Turn = 11
+}
+public sealed record EditorTreatyChoices(bool Contact, bool Ceasefire, bool Peace, bool Alliance,
+    bool War, bool Vendetta, bool Embassy);
+/// <summary>An accepted civilization/turn draft from an owned inspection. Any intervening
+/// published change invalidates its revision; civilization slots alone have no incarnation token.</summary>
+public sealed record CivilizationWorldEdit(CivilizationWorldEditKind Kind, ulong Revision,
+    CivilizationSlot? Civilization = null, int Value = 0, CivilizationSlot? Other = null,
+    EditorTreatyChoices? Treaties = null);
+public sealed record EditorRelation(CivilizationSlot Other, EditorTreatyChoices Treaties, int LastContact, int Attitude);
+public sealed record EditorCivilization(CivilizationSlot Slot, string Adjective, string Leader, int Treasury,
+    int Reputation, int AudienceRequests, int ResearchProgress, int ResearchCost, string Research,
+    int KnownAdvances, bool Female, OwnedList<EditorRelation> Relations);
+public sealed record WorldEditorCivilizations(ulong Revision, int Turn, int Year, OwnedList<EditorCivilization> Civilizations);
+
 /// <summary>Explicit trusted-host editor port. Never issued through a player or scenario binding.
 /// Inspection returns owned values; Apply revalidates accepted drafts at settled human input.</summary>
 public interface IWorldEditor
@@ -30,4 +50,6 @@ public interface IWorldEditor
     WorldEditorStatus Status { get; }
     WorldEditorTile? Inspect(MapPoint position);
     InputReceipt Apply(WorldEdit edit);
+    WorldEditorCivilizations? InspectCivilizations();
+    InputReceipt ApplyCivilization(CivilizationWorldEdit edit);
 }

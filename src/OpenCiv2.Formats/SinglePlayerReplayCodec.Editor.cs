@@ -4,6 +4,40 @@ namespace OpenCiv2.Formats;
 
 public static partial class SinglePlayerReplayCodec
 {
+    private static void WriteCivilizationEdit(Writer writer, CivilizationWorldEdit edit)
+    {
+        writer.I32((int)edit.Kind);
+        writer.U64(edit.Revision);
+        writer.Bool(edit.Civilization is not null);
+        if (edit.Civilization is { } civilization)
+        { writer.U8(civilization.Value); }
+        writer.I32(edit.Value);
+        writer.Bool(edit.Other is not null);
+        if (edit.Other is { } other)
+        { writer.U8(other.Value); }
+        writer.Bool(edit.Treaties is not null);
+        if (edit.Treaties is { } treaties)
+        {
+            writer.Bool(treaties.Contact);
+            writer.Bool(treaties.Ceasefire);
+            writer.Bool(treaties.Peace);
+            writer.Bool(treaties.Alliance);
+            writer.Bool(treaties.War);
+            writer.Bool(treaties.Vendetta);
+            writer.Bool(treaties.Embassy);
+        }
+    }
+    private static CivilizationWorldEdit ReadCivilizationEdit(ref Reader reader)
+    {
+        var kind = (CivilizationWorldEditKind)reader.I32();
+        ulong revision = reader.U64();
+        CivilizationSlot? civilization = reader.Bool() ? new(reader.U8()) : null;
+        int value = reader.I32();
+        CivilizationSlot? other = reader.Bool() ? new(reader.U8()) : null;
+        EditorTreatyChoices? treaties = reader.Bool() ? new(reader.Bool(), reader.Bool(), reader.Bool(), reader.Bool(), reader.Bool(), reader.Bool(), reader.Bool()) : null;
+        return new(kind, revision, civilization, value, other, treaties);
+    }
+
     // v7 adds an explicit scenario-audit presence byte after the version. Editor inputs
     // retain rejected values too; semantic admission belongs to the host, not this codec.
     private static void WriteEdit(Writer writer, WorldEdit edit)

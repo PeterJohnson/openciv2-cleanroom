@@ -24,6 +24,8 @@ internal sealed class WorldEditorView : Border
     private readonly ComboBox source = new() { MinWidth = 320 };
     private readonly ComboBox cargo = new() { MinWidth = 320 };
     private readonly StackPanel fields = new() { Spacing = 12 };
+    private readonly ComboBox scope = new() { ItemsSource = new[] { "Tile objects", "Civilizations and turn" }, SelectedIndex = 0 };
+    private readonly CivilizationEditorPanel civilizations;
     private readonly StackPanel confirmation = new() { Spacing = 8, IsVisible = false };
     private readonly TextBlock confirmationText = new() { TextWrapping = TextWrapping.Wrap };
     private readonly Button toggle, apply, reload;
@@ -40,6 +42,9 @@ internal sealed class WorldEditorView : Border
         this.editor = editor;
         this.changed = changed;
         this.closed = closed;
+        civilizations = new(editor, () => { Load(); changed(); });
+        foreach (var control in civilizations.Controls)
+        { Controls.Add("civilization." + control.Key, control.Value); }
         IsVisible = false;
         Background = Brushes.White;
         BorderBrush = Brushes.Gray;
@@ -73,6 +78,7 @@ internal sealed class WorldEditorView : Border
         Add("value", value);
         Add("source", source);
         Add("cargo", cargo);
+        Add("scope", scope);
         fields.Children.Add(new TextBlock { Text = "Object on this tile" });
         fields.Children.Add(objects);
         fields.Children.Add(details);
@@ -89,7 +95,7 @@ internal sealed class WorldEditorView : Border
             {
                 Spacing = 16,
                 Children =
-            { header, state, toggle, confirmation, fields, feedback }
+            { header, state, toggle, confirmation, scope, fields, civilizations, feedback }
             }
         };
         objects.SelectionChanged += (_, _) =>
@@ -111,6 +117,7 @@ internal sealed class WorldEditorView : Border
         value.TextChanged += (_, _) => feedback.Text = "";
         source.SelectionChanged += (_, _) => feedback.Text = "";
         cargo.SelectionChanged += (_, _) => feedback.Text = "";
+        scope.SelectionChanged += (_, _) => { if (!updating) { Load(); } };
     }
 
     private void Add(string id, Control control)
@@ -138,6 +145,7 @@ internal sealed class WorldEditorView : Border
     {
         IsVisible = false;
         tile = null;
+        civilizations.Clear();
         objects.ItemsSource = null;
         source.ItemsSource = null;
         value.Text = "";
@@ -152,7 +160,7 @@ internal sealed class WorldEditorView : Border
         var status = editor.Status;
         state.Text = status.PasswordCount != 0 ? $"Editing mode cannot change while {status.PasswordCount} civilization passwords are set."
             : status.Enabled ? "Editing is enabled. Changes take effect only when you select Apply."
-            : "Editing is disabled. Enable it to inspect and edit objects on this tile.";
+            : "Editing is disabled. Enable it to inspect and edit the world.";
         if (!status.Available)
         {
             state.Text += " Wait for the current game operation to finish.";
@@ -160,7 +168,11 @@ internal sealed class WorldEditorView : Border
         toggle.Content = status.Enabled ? "Disable editing" : "Enable editing…";
         toggle.IsEnabled = status.Available && status.PasswordCount == 0 && !confirmation.IsVisible;
         confirmation.IsEnabled = status.Available;
-        fields.IsVisible = status.Enabled;
+        scope.IsVisible = status.Enabled;
+        scope.IsEnabled = status.Available && !confirmation.IsVisible;
+        fields.IsVisible = status.Enabled && scope.SelectedIndex == 0;
+        civilizations.IsVisible = status.Enabled && scope.SelectedIndex == 1;
+        civilizations.IsEnabled = status.Available && !confirmation.IsVisible;
         fields.IsEnabled = status.Available && !confirmation.IsVisible;
         apply.IsEnabled = operations.Length != 0 && objects.SelectedIndex >= 0;
         reload.IsEnabled = status.Available;
@@ -180,6 +192,11 @@ internal sealed class WorldEditorView : Border
     }
     private void Load()
     {
+        feedback.Text = "";
+        if (scope.SelectedIndex == 1)
+        { civilizations.Load(); }
+        else
+        { civilizations.Clear(); }
         int previous = objects.SelectedIndex;
         tile = editor.Inspect(position);
         updating = true;

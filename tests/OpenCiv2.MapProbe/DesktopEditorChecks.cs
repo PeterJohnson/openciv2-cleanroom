@@ -100,7 +100,56 @@ internal static class DesktopEditorChecks
             ClickEditor("apply");
             Require(runtime.World.Entities.Cities.At(city.Slot).ShieldBox == 31, "owner change rejects a stale graphical selection");
             runtime.World.Entities.Cities.At(city.Slot).Owner = oldOwner;
-            ClickEditor("reload"); ClickEditor("mode");
+            ClickEditor("reload");
+            ((ComboBox)editor.Controls["scope"]).SelectedIndex = 1;
+            var civilizations = editor.GetLogicalDescendants().OfType<CivilizationEditorPanel>().Single();
+            var civPicker = (ComboBox)editor.Controls["civilization.civilization"];
+            civPicker.SelectedIndex = 1;
+            var selectedCiv = civilizations.Inspection!.Civilizations[0];
+            int selectedSlot = selectedCiv.Slot.Value;
+            ChooseCivilization("Set treasury");
+            ((TextBox)editor.Controls["civilization.value"]).Text = "30001";
+            Require(runtime.World.Civilizations[selectedSlot].Gold == selectedCiv.Treasury, "civilization numeric draft has no effects before Apply");
+            ClickEditor("civilization.cancel-draft");
+            Require(runtime.World.Civilizations[selectedSlot].Gold == selectedCiv.Treasury, "cancelled civilization draft preserves treasury");
+            ((TextBox)editor.Controls["civilization.value"]).Text = "30001"; ClickEditor("civilization.apply");
+            Require(runtime.World.Civilizations[selectedSlot].Gold == 30000, "civilization Apply clamps treasury through the host");
+            ChooseCivilization("Set treaties");
+            ((ComboBox)editor.Controls["civilization.other"]).SelectedIndex = 1;
+            int otherSlot = civilizations.Inspection!.Civilizations[1].Slot.Value;
+            bool reverseEmbassy = runtime.World.Civilizations[otherSlot].Treaties[selectedSlot].Embassy;
+            for (int flag = 0; flag < 7; ++flag) { ((CheckBox)editor.Controls["civilization.treaty-" + flag]).IsChecked = flag is 0 or 3 or 6; }
+            Snapshot("civilization-treaty-draft.png");
+            byte[] treatyDraft = NativeWorldRecordCodec.Encode(runtime.World);
+            Resize(840, 640); Snapshot("civilization-treaty-small.png");
+            Require(treatyDraft.AsSpan().SequenceEqual(NativeWorldRecordCodec.Encode(runtime.World)), "civilization draft resize preserves world state");
+            Resize(1200, 850); ClickEditor("civilization.apply");
+            Require(runtime.World.Civilizations[selectedSlot].Treaties[otherSlot].Alliance
+                && runtime.World.Civilizations[otherSlot].Treaties[selectedSlot].Peace
+                && runtime.World.Civilizations[selectedSlot].Treaties[otherSlot].Embassy
+                && runtime.World.Civilizations[otherSlot].Treaties[selectedSlot].Embassy == reverseEmbassy,
+                "treaty controls preserve cascades and unilateral embassy");
+            bool female = runtime.World.Civilizations[selectedSlot].Flags.FemaleLeader;
+            ChooseCivilization("Toggle leader gender"); ClickEditor("civilization.apply");
+            Require(runtime.World.Civilizations[selectedSlot].Flags.FemaleLeader == !female
+                && runtime.Process.Rules.Leaders[runtime.World.Civilizations[selectedSlot].Tribe].Female == !female,
+                "gender control changes both civilization and tribe rules");
+            ChooseCivilization("Set treasury"); ((TextBox)editor.Controls["civilization.value"]).Text = "999";
+            var fresh = game.Editor.InspectCivilizations()!;
+            game.Editor.ApplyCivilization(new(CivilizationWorldEditKind.Treasury, fresh.Revision, selectedCiv.Slot, 111));
+            ClickEditor("civilization.apply");
+            Require(runtime.World.Civilizations[selectedSlot].Gold == 111, "intervening published edit rejects a stale civilization draft");
+            ClickEditor("civilization.reload");
+            ((TextBox)editor.Controls["civilization.value"]).Text = "222";
+            ClickEditor("close");
+            Require(runtime.World.Civilizations[selectedSlot].Gold == 111 && civilizations.Inspection is null,
+                "closing clears civilization observations and discards the draft");
+            Click(open); civPicker.SelectedIndex = 0;
+            ((TextBox)editor.Controls["civilization.value"]).Text = "65540"; ClickEditor("civilization.apply");
+            Require(runtime.World.Globals.Turn == 4, "world date control accepts a turn and stores its narrowed value");
+            Snapshot("civilization-turn-applied.png");
+            ClickEditor("mode");
+            Require(civilizations.Inspection is null, "disabled editing clears civilization observations");
             Require(!game.Editor.Status.Enabled && game.Editor.Status.EverCheated && editor.Inspection is null,
                 "disabling clears editor observations while retaining cheated history");
             ClickEditor("close"); view.Activate(); Layout();
@@ -134,6 +183,12 @@ internal static class DesktopEditorChecks
                 var choices = (ComboBox)editor.Controls["operation"];
                 choices.SelectedIndex = choices.Items.Cast<string>().ToList().IndexOf(label);
                 if (choices.SelectedIndex < 0) { throw new InvalidOperationException("Missing editor option: " + label); }
+            }
+            void ChooseCivilization(string label)
+            {
+                var choices = (ComboBox)editor.Controls["civilization.operation"];
+                choices.SelectedIndex = choices.Items.Cast<string>().ToList().IndexOf(label);
+                if (choices.SelectedIndex < 0) { throw new InvalidOperationException("Missing civilization editor option: " + label); }
             }
             void ClickEditor(string id) => Click((Button)editor.Controls[id]);
             void Click(Button button)

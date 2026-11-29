@@ -1,4 +1,4 @@
-# Full-session replay files, versions 1–7
+# Full-session replay files, versions 1–8
 
 `SinglePlayerReplayCodec` stores one generated/loaded owner's input journal and
 an initialization manifest. This is a native project format, separate from the
@@ -32,7 +32,7 @@ i32 count followed by its ordered elements. Negative lengths/counts are invalid.
 The envelope consists of:
 
 1. Eight ASCII bytes `OC2REPLY`.
-2. u32 version, 1, 2, 3, 4, 5, 6 or 7. Version 7 then stores a bool
+2. u32 version, 1, 2, 3, 4, 5, 6, 7 or 8. Versions 7–8 then store a bool
    indicating whether boundaries include the scenario authority audit.
 3. i32 manifest byte length, followed by the manifest bytes.
 4. Tape bytes.
@@ -470,7 +470,7 @@ it does not reconstruct Lua stacks, task-local output/status or a task checkpoin
 
 The outer envelope is eight ASCII bytes `OC2NRP01`, i32 owner length plus exact
 owner bytes, i32 replay-document length plus exact `OC2REPLY` version 6 (or editor-bearing
-version 7 with scenario audits) bytes,
+versions 7–8 with scenario audits) bytes,
 then SHA-256 of all preceding bytes. Component lengths use their existing codec
 maxima; the complete limit is their sum plus 48 bytes. Decode checks both component
 formats, their binding and outer integrity without executing a game or script.
@@ -601,7 +601,8 @@ defines the versioned world/process extension and unchanged empty-schema images.
 
 ## Version 7 host editor inputs
 
-Version 7 is selected when any editor input is present. It requires effective
+Version 7 is selected for object/mode editor inputs without civilization inputs.
+It requires effective
 rule identity and retains version 5's optional views, advance runs and Save
 continuation flag. The envelope's new scenario-audit bool selects version 6's
 boundary extension and scenario input tags; false retains ordinary boundaries.
@@ -630,3 +631,29 @@ receipt, world digest and normal execution boundary. Neither a journal nor its
 hash grants editor authority to a player or scenario client. There is no editor
 binding to restore: native saves retain CheatMode/EverCheated and the edited
 world while the trusted desktop host reacquires its explicit port.
+
+## Version 8 civilization and turn editor inputs
+
+Version 8 is selected when any civilization/turn editor input is present. It
+retains the version-7 envelope, optional scenario audits and object/mode edits.
+Versions 1–7 retain their layouts and cannot carry the new input tag 11.
+
+Tag 11 stores, in order: i32 `CivilizationWorldEditKind`, u64 captured inspection
+revision, optional(u8 selected civilization), i32 numeric value, optional(u8 other
+civilization), then an optional treaty choice record containing seven bools in
+Contact/Ceasefire/Peace/Alliance/War/Vendetta/Embassy order. The receipt (accepted
+bool and code text) follows, then the resulting world hash and process hash.
+These are SHA-256 of the exact `NativeWorldRecordCodec.Encode` and
+`NativeProcessCodec.Encode` bytes. Process auditing includes mutable tribe rules,
+which the gender operation changes alongside the civilization record.
+
+Kinds 0–11 are Treasury, Treaties, LastContact, Attitude, Reputation,
+ClearAudienceRequests, ResetContactClocks, ResearchProgress, ClearResearch,
+CopyKnowledge, Gender and Turn. The codec preserves rejected input values and
+optional fields; the host validates their allowed combinations, alive civilization
+choices, current revision, enabled editing and settled human input. The Turn edit
+has no selected civilization. A stale revision rejects before mutation, including
+when another editor operation changed the world. Replay executes the trusted host
+operation and compares both digests, receipt and ordinary execution boundary.
+Native owner continuation already captures the world and process; no privileged
+player/scenario binding or editor draft is restored.

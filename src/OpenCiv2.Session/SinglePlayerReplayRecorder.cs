@@ -140,6 +140,9 @@ public sealed class SinglePlayerReplayRecorder
             }
             switch (input)
             {
+                case SinglePlayerReplayInput.CivilizationEditor civilization:
+                    Text(civilization.Receipt.Code);
+                    break;
                 case SinglePlayerReplayInput.Editor edit:
                     Text(edit.Receipt.Code);
                     break;

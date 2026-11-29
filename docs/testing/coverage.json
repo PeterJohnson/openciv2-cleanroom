@@ -9629,11 +9629,40 @@
       ]
     },
     {
+      "id": "civilization-editor-host",
+      "status": "partial",
+      "contract": "S03 sections 2, 3 and 6; X01 accepted drafts and stale selection safety; replay-format version 8; native owner continuation",
+      "publicSurface": "IWorldEditor.InspectCivilizations/ApplyCivilization; CivilizationWorldEdit; owned civilization/relation observations; SinglePlayerReplayInput.CivilizationEditor; CivilizationEditorPanel",
+      "review": "Explicit trusted single-player host edits require enabled editing, settled input and the captured current revision. Invalid combinations and stale drafts reject before mutation. Owned inspections retain live names, research costs and directional relationships. Accepted changes publish and invalidate prepared reports. Desktop controls expose numeric edits, treaty checkboxes, knowledge copying, gender and world turn with Apply/Cancel/Close and stale-draft reload. Replay v8 audits receipt plus exact world/process hashes, including mutable tribe rules. Native owners preserve both state domains. Research choice, grants, naming, other editor workflows and original-game interchange remain open; browser product work is deferred.",
+      "sources": [
+        "src/OpenCiv2.App/CivilizationEditorPanel.cs",
+        "src/OpenCiv2.App/WorldEditorView.cs",
+        "src/OpenCiv2.Contracts/SinglePlayerReplay.cs",
+        "src/OpenCiv2.Contracts/WorldEditor.cs",
+        "src/OpenCiv2.Formats/SinglePlayerReplayCodec.Editor.cs",
+        "src/OpenCiv2.Formats/SinglePlayerReplayCodec.cs",
+        "src/OpenCiv2.Session/LocalGameplaySession.cs",
+        "src/OpenCiv2.Session/SinglePlayerGame.Editor.cs",
+        "src/OpenCiv2.Session/SinglePlayerReplay.cs",
+        "src/OpenCiv2.Session/SinglePlayerReplayRecorder.cs",
+        "src/OpenCiv2.Session/WorldEditorHost.Civilizations.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.FoundationCases/CivilizationEditorHostCases.cs",
+        "tests/OpenCiv2.MapProbe/DesktopEditorChecks.cs"
+      ],
+      "sharedGroups": [
+        "S03.editor-civilization-host-admission",
+        "S03.editor-civilization-host-replay",
+        "S03.editor-civilization-host-resume"
+      ]
+    },
+    {
       "id": "civilization-editor",
       "status": "partial",
       "contract": "S03 sections 2, 3 and 6; V04 section 3 treaty primitives; V03 knowledge queries; F04 calendar conversion",
       "publicSurface": "CivilizationEditor.Apply/SetTurn; CivilizationEdit; EditorTreaties",
-      "review": "Direct accepted civilization edits preserve scalar conversions, treasury clamps, ordered bilateral treaty cascades and unilateral Vendetta/Embassy writes. Contact reset covers all 64 pairs. Knowledge copies retain the local vector and recount ordinary known advances without grants, global history, future-tech or research changes. Gender changes the selected civilization and its live tribe rule. Turn input narrows before F04 conversion. Caller authority, retained draft identity checks, host/replay integration, desktop controls, naming and normal gameplay workflow commands remain open.",
+      "review": "Direct accepted civilization edits preserve scalar conversions, treasury clamps, ordered bilateral treaty cascades and unilateral Vendetta/Embassy writes. Contact reset covers all 64 pairs. Knowledge copies retain the local vector and recount ordinary known advances without grants, global history, future-tech or research changes. Gender changes the selected civilization and its live tribe rule. Turn input narrows before F04 conversion. The civilization-editor-host family covers trusted authority, retained draft revisions, desktop controls, native continuation and world/process replay audits. Naming and normal gameplay workflow commands remain open.",
       "sources": [
         "src/OpenCiv2.Core/CivilizationEditor.cs"
       ],

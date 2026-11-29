@@ -56,5 +56,34 @@ public sealed partial class SinglePlayerGame
                 throw;
             }
         }
+        public WorldEditorCivilizations? InspectCivilizations()
+        {
+            game.CheckAlive();
+            return game.runtime.InspectEditorCivilizations();
+        }
+        public InputReceipt ApplyCivilization(CivilizationWorldEdit edit)
+        {
+            game.CheckAlive();
+            ArgumentNullException.ThrowIfNull(edit);
+            game.ownerWorkStarted = true;
+            var recorder = game.runtime.SinglePlayerRecorder;
+            var view = recorder?.CaptureView();
+            try
+            {
+                var receipt = game.runtime.ApplyEditor(edit);
+                if (recorder is not null)
+                {
+                    string world = Convert.ToHexStringLower(SHA256.HashData(NativeWorldRecordCodec.Encode(game.runtime.World)));
+                    string process = Convert.ToHexStringLower(SHA256.HashData(NativeProcessCodec.Encode(game.runtime.Process)));
+                    recorder.Record(new SinglePlayerReplayInput.CivilizationEditor(edit, receipt, world, process), view);
+                }
+                return receipt;
+            }
+            catch
+            {
+                recorder?.Invalidate();
+                throw;
+            }
+        }
     }
 }

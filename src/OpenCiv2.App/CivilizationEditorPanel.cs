@@ -1,0 +1,191 @@
+using System.Globalization;
+using Avalonia.Automation;
+using Avalonia.Controls;
+using Avalonia.Media;
+using OpenCiv2.Contracts;
+
+namespace OpenCiv2.App;
+
+/// <summary>S03 civilization and turn drafts. Only Apply calls the trusted host mutation port.</summary>
+internal sealed class CivilizationEditorPanel : StackPanel
+{
+    private readonly IWorldEditor editor;
+    private readonly Action changed;
+    private readonly ComboBox civilization = new() { MinWidth = 320 };
+    private readonly ComboBox operation = new() { MinWidth = 320 };
+    private readonly ComboBox other = new() { MinWidth = 320 };
+    private readonly TextBox value = new() { IsUndoEnabled = false };
+    private readonly TextBlock details = new() { TextWrapping = TextWrapping.Wrap };
+    private readonly TextBlock feedback = new() { TextWrapping = TextWrapping.Wrap };
+    private readonly WrapPanel treaties = new();
+    private readonly CheckBox[] flags;
+    private readonly Button apply;
+    private WorldEditorCivilizations? inspection;
+    private CivilizationWorldEditKind[] operations = [];
+    private bool updating;
+    public Dictionary<string, Control> Controls { get; } = [];
+    internal WorldEditorCivilizations? Inspection => inspection;
+
+    public CivilizationEditorPanel(IWorldEditor editor, Action changed)
+    {
+        this.editor = editor;
+        this.changed = changed;
+        Spacing = 12;
+        Add("civilization", civilization);
+        Add("operation", operation);
+        Add("other", other);
+        Add("value", value);
+        flags = new[] { "Contact", "Ceasefire", "Peace", "Alliance", "War", "Vendetta", "Embassy" }.Select((label, index) =>
+        {
+            var checkbox = new CheckBox { Content = label, Margin = new(0, 0, 12, 0) };
+            Add("treaty-" + index, checkbox);
+            treaties.Children.Add(checkbox);
+            return checkbox;
+        }).ToArray();
+        apply = Button("apply", "Apply", Apply);
+        Children.Add(new TextBlock { Text = "Civilization or world date" });
+        Children.Add(civilization);
+        Children.Add(details);
+        Children.Add(operation);
+        Children.Add(other);
+        Children.Add(value);
+        Children.Add(treaties);
+        Children.Add(new WrapPanel { Children = { apply, Button("cancel-draft", "Cancel draft", Load), Button("reload", "Reload", Load) } });
+        Children.Add(feedback);
+        civilization.SelectionChanged += (_, _) => { if (!updating) { ChooseCivilization(); } };
+        operation.SelectionChanged += (_, _) => { if (!updating) { ChooseOperation(); } };
+        other.SelectionChanged += (_, _) => { if (!updating) { FillValues(); } };
+    }
+    private void Add(string id, Control control)
+    {
+        Controls.Add(id, control);
+        AutomationProperties.SetAutomationId(control, "world-editor.civilization." + id);
+    }
+    private Button Button(string id, string label, Action action)
+    {
+        var button = new Button { Content = label, Margin = new(0, 0, 8, 0) };
+        Add(id, button);
+        button.Click += (_, _) => action();
+        return button;
+    }
+    internal void Clear()
+    {
+        inspection = null;
+        updating = true;
+        civilization.ItemsSource = null;
+        other.ItemsSource = null;
+        operation.ItemsSource = null;
+        updating = false;
+        value.Text = "";
+        details.Text = feedback.Text = "";
+        operations = [];
+        foreach (var flag in flags)
+        { flag.IsChecked = false; }
+    }
+    internal void Load()
+    {
+        int selected = civilization.SelectedIndex;
+        inspection = editor.InspectCivilizations();
+        updating = true;
+        civilization.ItemsSource = inspection is null ? [] : new[] { "World turn and date" }
+            .Concat(inspection.Civilizations.Select(c => c.Adjective + " · " + c.Leader)).ToArray();
+        civilization.SelectedIndex = inspection is null ? -1 : Math.Clamp(selected, 0, inspection.Civilizations.Count);
+        updating = false;
+        ChooseCivilization();
+        feedback.Text = "";
+    }
+    private EditorCivilization? Selected => inspection is not null && civilization.SelectedIndex > 0
+        && civilization.SelectedIndex <= inspection.Civilizations.Count ? inspection.Civilizations[civilization.SelectedIndex - 1] : null;
+    private EditorCivilization? Other => inspection is not null && other.SelectedIndex >= 0
+        && other.SelectedIndex < inspection.Civilizations.Count ? inspection.Civilizations[other.SelectedIndex] : null;
+    private CivilizationWorldEditKind? Kind => operation.SelectedIndex >= 0 && operation.SelectedIndex < operations.Length
+        ? operations[operation.SelectedIndex] : null;
+    private void ChooseCivilization()
+    {
+        operations = inspection is null ? [] : Selected is null ? [CivilizationWorldEditKind.Turn]
+            : Enum.GetValues<CivilizationWorldEditKind>().Where(k => k != CivilizationWorldEditKind.Turn).ToArray();
+        updating = true;
+        operation.ItemsSource = operations.Select(Label).ToArray();
+        operation.SelectedIndex = operations.Length == 0 ? -1 : 0;
+        updating = false;
+        ChooseOperation();
+    }
+    private static string Label(CivilizationWorldEditKind kind) => kind switch
+    {
+        CivilizationWorldEditKind.Treasury => "Set treasury",
+        CivilizationWorldEditKind.Treaties => "Set treaties",
+        CivilizationWorldEditKind.LastContact => "Set last contact turn",
+        CivilizationWorldEditKind.Attitude => "Set attitude",
+        CivilizationWorldEditKind.Reputation => "Set reputation",
+        CivilizationWorldEditKind.ClearAudienceRequests => "Clear audience requests",
+        CivilizationWorldEditKind.ResetContactClocks => "Reset all contact clocks to this turn",
+        CivilizationWorldEditKind.ResearchProgress => "Set research progress",
+        CivilizationWorldEditKind.ClearResearch => "Clear research choice",
+        CivilizationWorldEditKind.CopyKnowledge => "Copy knowledge",
+        CivilizationWorldEditKind.Gender => "Toggle leader gender",
+        CivilizationWorldEditKind.Turn => "Set world turn",
+        _ => "Unknown edit"
+    };
+    private void ChooseOperation()
+    {
+        var kind = Kind;
+        other.IsVisible = kind is CivilizationWorldEditKind.Treaties or CivilizationWorldEditKind.LastContact
+            or CivilizationWorldEditKind.Attitude or CivilizationWorldEditKind.CopyKnowledge;
+        value.IsVisible = kind is CivilizationWorldEditKind.Treasury or CivilizationWorldEditKind.LastContact or CivilizationWorldEditKind.Attitude
+            or CivilizationWorldEditKind.Reputation or CivilizationWorldEditKind.ResearchProgress or CivilizationWorldEditKind.Turn;
+        treaties.IsVisible = kind == CivilizationWorldEditKind.Treaties;
+        updating = true;
+        other.ItemsSource = inspection?.Civilizations.Select(c => c.Adjective + " · " + c.Leader).ToArray() ?? [];
+        other.SelectedIndex = inspection is { Civilizations.Count: > 0 } ? 0 : -1;
+        updating = false;
+        FillValues();
+    }
+    private void FillValues()
+    {
+        var selected = Selected;
+        var relation = selected?.Relations.FirstOrDefault(r => r.Other == Other?.Slot);
+        details.Text = inspection is null ? "Editing is unavailable." : selected is null
+            ? $"Current turn {inspection.Turn} · saved calendar value {inspection.Year}. Enter a turn; the calendar date is recalculated."
+            : $"{(selected.Female ? "Female" : "Male")} leader · treasury {selected.Treasury} · reputation {selected.Reputation}\n"
+                + $"Research: {selected.Research} · {selected.ResearchProgress}/{selected.ResearchCost} · {selected.KnownAdvances} known advances";
+        int number = Kind switch
+        {
+            CivilizationWorldEditKind.Treasury => selected?.Treasury ?? 0,
+            CivilizationWorldEditKind.LastContact => relation?.LastContact ?? 0,
+            CivilizationWorldEditKind.Attitude => relation?.Attitude ?? 0,
+            CivilizationWorldEditKind.Reputation => selected?.Reputation ?? 0,
+            CivilizationWorldEditKind.ResearchProgress => selected?.ResearchProgress ?? 0,
+            CivilizationWorldEditKind.Turn => inspection?.Turn ?? 0,
+            _ => 0
+        };
+        value.Text = number.ToString(CultureInfo.InvariantCulture);
+        var choices = relation?.Treaties;
+        bool[] values = [choices?.Contact ?? false, choices?.Ceasefire ?? false, choices?.Peace ?? false,
+            choices?.Alliance ?? false, choices?.War ?? false, choices?.Vendetta ?? false, choices?.Embassy ?? false];
+        for (int i = 0; i < flags.Length; ++i)
+        { flags[i].IsChecked = values[i]; }
+        apply.IsEnabled = inspection is not null && Kind is not null && (!other.IsVisible || Other is not null);
+        feedback.Text = "";
+    }
+    private void Apply()
+    {
+        if (inspection is null || Kind is not { } kind)
+        { return; }
+        int number = 0;
+        if (value.IsVisible && !int.TryParse(value.Text, NumberStyles.Integer, CultureInfo.InvariantCulture, out number))
+        { feedback.Text = "Enter a whole number between -2147483648 and 2147483647."; return; }
+        if (other.IsVisible && Other is null)
+        { feedback.Text = "Select a civilization."; return; }
+        EditorTreatyChoices? choices = treaties.IsVisible ? new(flags[0].IsChecked == true, flags[1].IsChecked == true,
+            flags[2].IsChecked == true, flags[3].IsChecked == true, flags[4].IsChecked == true, flags[5].IsChecked == true, flags[6].IsChecked == true) : null;
+        var result = editor.ApplyCivilization(new(kind, inspection.Revision, Selected?.Slot, number, other.IsVisible ? Other?.Slot : null, choices));
+        if (result.Accepted)
+        { changed(); }
+        feedback.Text = result.Accepted ? "Change applied." : result.Code switch
+        {
+            "stale_target" => "The game changed. Reload before applying this draft.",
+            "editor_busy" => "Wait for the current game operation to finish, then reload.",
+            _ => "This edit is unavailable. Reload and check your selection."
+        };
+    }
+}
