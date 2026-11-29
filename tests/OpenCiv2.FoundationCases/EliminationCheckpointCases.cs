@@ -45,7 +45,7 @@ public static partial class FoundationSuite
                 7 => f.Elimination.BeginEscape(0, -1, -1, "entry", incident.Incidents),
                 _ => f.Elimination.BeginCaught(0, -1, "entry", incident.Incidents)
             };
-            var saved = op.Capture(); var clone = CloneElimination(f); var other = new IncidentFixture(clone.Random, clone.Data, initialize: false);
+            var saved = NativeEliminationRoundTrip(op.Capture()); var clone = CloneElimination(f); var other = new IncidentFixture(clone.Random, clone.Data, initialize: false);
             using var restored = clone.Elimination.Restore(saved, other.Incidents, clone.Loss, EliminationCities(clone));
             Equal(saved, restored.Capture()); EqualEliminationWorld(f, clone);
             Equal(null, op.Resume()); Equal(null, restored.Resume()); Equal(kind == 0 ? 0 : 1, op.Result); Equal(op.Result, restored.Result);
@@ -66,7 +66,7 @@ public static partial class FoundationSuite
         {
             var f = new EliminationFixture(); EliminationSpySetup(f, 4); var incidents = new IncidentFixture(f.Random, f.Data);
             using var op = f.Elimination.Begin(2, 3, "checkpoint", incidents.Incidents); var prompt = op.Resume();
-            var saved = op.Capture(); Equal(2, saved.Frames.Count); Equal(prompt, op.Pending);
+            var saved = NativeEliminationRoundTrip(op.Capture()); Equal(2, saved.Frames.Count); Equal(prompt, op.Pending);
             Equal(1, f.Destructions.Count); f.Order.Clear();
             // Newly published units above the captured descending bound must not extend the scan.
             f.Data.AddUnit(2, 2, 4, new(24, 10));
@@ -97,7 +97,7 @@ public static partial class FoundationSuite
             w.Civilizations[1].UnitsActive[47] = 1;
             DiplomaticRelations.Set(w, 3, 1, new() { Peace = true }); DiplomaticRelations.Set(w, 1, 2, new() { Peace = true });
             var incidents = new IncidentFixture(f.Random, f.Data); f.Recreate = c => Creation(f.Data, c, f.Random);
-            using var op = f.Elimination.Begin(2, 3, "nested", incidents.Incidents); var first = op.Resume(); var saved = op.Capture();
+            using var op = f.Elimination.Begin(2, 3, "nested", incidents.Incidents); var first = op.Resume(); var saved = NativeEliminationRoundTrip(op.Capture());
             Equal(4, saved.Frames.Count); Equal(1, ((EspionagePretext)first!).Victim.Civilization); f.Order.Clear();
             var clone = CloneElimination(f); clone.Recreate = c => Creation(clone.Data, c, clone.Random);
             var other = new IncidentFixture(clone.Random, clone.Data, initialize: false);
@@ -106,7 +106,7 @@ public static partial class FoundationSuite
             var second = op.Resume(1); Equal(second, restored.Resume(1)); Equal(2, ((EspionagePretext)second!).Victim.Civilization);
             Equal(false, w.Civilizations[1].Treaties[2].War); Equal(true, w.Civilizations[3].Treaties[1].War);
             Equal(op.Capture(), restored.Capture()); EqualEliminationWorld(f, clone);
-            var next = restored.Capture(); restored.Dispose();
+            var next = NativeEliminationRoundTrip(restored.Capture()); restored.Dispose();
             using var resumedAgain = clone.Elimination.Restore(next, other.Incidents); Equal(second, resumedAgain.Pending);
             Equal(null, op.Resume(0)); Equal(null, resumedAgain.Resume(0)); Equal(1, resumedAgain.Result);
             EqualEliminationWorld(f, clone); Equal(false, clone.World.UnitDeletion.DestroyActive); Equal(2, clone.Restarts);
@@ -120,7 +120,7 @@ public static partial class FoundationSuite
             var f = new RestartGrantFixture(later: true, placement: true);
             var life = new EliminationFixture(data: f.Data, random: f.Random, initialize: false) { Recreate = _ => f.Create() };
             var incidents = new IncidentFixture(f.Random, f.Data, initialize: false);
-            using var op = life.Elimination.Begin(2, -1, "grant", incidents.Incidents); op.Resume(); var saved = op.Capture();
+            using var op = life.Elimination.Begin(2, -1, "grant", incidents.Incidents); op.Resume(); var saved = NativeEliminationRoundTrip(op.Capture());
             Equal(1, life.Restarts); f.Pending(op.Pending); life.Order.Clear();
             var cloneGrant = RestoreGrantFixture(f.Research);
             var clone = new EliminationFixture(data: cloneGrant.G.Data, random: cloneGrant.G.Random, initialize: false);
@@ -141,7 +141,7 @@ public static partial class FoundationSuite
         var random = CreationRandom(choices); var searchLife = new EliminationFixture(data: data, random: random, initialize: false);
         searchLife.Recreate = c => Creation(data, c, random); var searchIncidents = new IncidentFixture(random, data, initialize: false);
         using var search = searchLife.Elimination.Begin(2, -1, "search", searchIncidents.Incidents, 1);
-        Equal(null, search.Resume()); Equal(null, search.Pending); var held = search.Capture();
+        Equal(null, search.Resume()); Equal(null, search.Pending); var held = NativeEliminationRoundTrip(search.Capture());
         var searchClone = CloneElimination(searchLife); var cloneIncidents = new IncidentFixture(searchClone.Random, searchClone.Data, initialize: false);
         using var copy = searchClone.Elimination.Restore(held, cloneIncidents.Incidents, restoreCreation: child =>
         { using var factory = Creation(searchClone.Data, child.Civilization, searchClone.Random); return factory.Restore(child); });
@@ -159,7 +159,7 @@ public static partial class FoundationSuite
             var op = life.Elimination.Begin(2, -1, "contact", incidents);
             try
             {
-                Equal(true, op.Resume() is LifecycleContact); var saved = op.Capture();
+                Equal(true, op.Resume() is LifecycleContact); var saved = NativeEliminationRoundTrip(op.Capture());
                 if (restore)
                 {
                     var before = NativeWorldCodec.Encode(f.World, f.Data.Process); int restarts = life.Restarts;
@@ -191,7 +191,7 @@ public static partial class FoundationSuite
                 4 => life.Elimination.BeginRemoveCity(cities, 1, "loss", incidents.Incidents),
                 _ => life.Elimination.BeginSupportedLoss(cities, 1, 2, "loss", incidents.Incidents)
             };
-            f.Pending(op.Resume()); var saved = op.Capture(); Equal(2, saved.Frames.Count);
+            f.Pending(op.Resume()); var saved = NativeEliminationRoundTrip(op.Capture()); Equal(2, saved.Frames.Count);
             Equal(true, f.World.UnitDeletion.Active); Equal(true, f.World.Entities.Cities.Storage[1].Token.Occupied); life.Order.Clear();
             var grants = RestoreGrantFixture(f.Research); var clone = new EliminationFixture(data: grants.G.Data, random: grants.G.Random, initialize: false);
             var other = new IncidentFixture(clone.Random, clone.Data, initialize: false);
@@ -208,7 +208,7 @@ public static partial class FoundationSuite
     private static void EliminationCheckpointValidation()
     {
         var f = new EliminationFixture(); EliminationSpySetup(f, 4); var incidents = new IncidentFixture(f.Random, f.Data);
-        using var op = f.Elimination.Begin(2, 3, "validation", incidents.Incidents); op.Resume(); var saved = op.Capture();
+        using var op = f.Elimination.Begin(2, 3, "validation", incidents.Incidents); op.Resume(); var saved = NativeEliminationRoundTrip(op.Capture());
         var root = (EliminationCheckFrame)saved.Frames[0]; var escape = (EliminationEscapeFrame)saved.Frames[1];
         foreach (var invalid in new[] { saved with { CandidateBudget = 0 }, saved with { Frames = new([]) }, saved with { Result = 1 },
             saved with { Frames = new([root]) }, saved with { Frames = new([root with { Next = 3 }, escape]) },
@@ -219,7 +219,7 @@ public static partial class FoundationSuite
         op.Dispose(); Equal(false, op.CanCapture); Throws<InvalidOperationException>(() => op.Capture()); Throws<ObjectDisposedException>(() => op.Resume());
         var broken = new RestartGrantFixture(); var life = new EliminationFixture(data: broken.Data, random: broken.Random, initialize: false) { Recreate = _ => broken.Create() };
         var badIncidents = new IncidentFixture(broken.Random, broken.Data, initialize: false);
-        using var failed = life.Elimination.Begin(2, -1, "failure", badIncidents.Incidents); failed.Resume(); var pending = failed.Capture();
+        using var failed = life.Elimination.Begin(2, -1, "failure", badIncidents.Incidents); failed.Resume(); var pending = NativeEliminationRoundTrip(failed.Capture());
         Throws<ArgumentException>(() => life.Elimination.Restore(pending, badIncidents.Incidents, restoreCreation: _ => broken.Create()));
         broken.Research.FailRevolution = true; Throws<InvalidOperationException>(() => failed.Resume(1));
         Equal(false, failed.CanCapture); Throws<InvalidOperationException>(() => failed.Capture()); Throws<InvalidOperationException>(() => failed.Resume(0));

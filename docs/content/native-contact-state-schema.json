@@ -12,6 +12,14 @@
     "scenarioCreation": {
       "tag": 3,
       "type": "OpenCiv2.Core.ScenarioUnitCreationState"
+    },
+    "elimination": {
+      "tag": 4,
+      "type": "OpenCiv2.Core.CivilizationEliminationState"
+    },
+    "destruction": {
+      "tag": 5,
+      "type": "OpenCiv2.Core.WorldDestructionEditState"
     }
   },
   "types": {
@@ -3642,6 +3650,906 @@
         {
           "name": "Decision",
           "type": "OpenCiv2.Core.EmissaryDecision",
+          "required": true
+        }
+      ]
+    },
+    "short": {
+      "kind": "primitive"
+    },
+    "OpenCiv2.Contracts.CivilizationSlot?": {
+      "kind": "nullable",
+      "inner": "OpenCiv2.Contracts.CivilizationSlot"
+    },
+    "OpenCiv2.Core.ObjectEditResult?": {
+      "kind": "nullable",
+      "inner": "OpenCiv2.Core.ObjectEditResult"
+    },
+    "OpenCiv2.Core.ObjectEditResult": {
+      "kind": "enum",
+      "underlying": "int"
+    },
+    "OpenCiv2.Contracts.CityToken": {
+      "kind": "record",
+      "value": true,
+      "constructor": [
+        "Value"
+      ],
+      "fields": [
+        {
+          "name": "Value",
+          "type": "uint",
+          "required": false
+        }
+      ]
+    },
+    "OpenCiv2.Contracts.CityTarget": {
+      "kind": "record",
+      "value": true,
+      "constructor": [
+        "Slot",
+        "Token"
+      ],
+      "fields": [
+        {
+          "name": "Slot",
+          "type": "OpenCiv2.Contracts.CitySlot",
+          "required": false
+        },
+        {
+          "name": "Token",
+          "type": "OpenCiv2.Contracts.CityToken",
+          "required": false
+        }
+      ]
+    },
+    "OpenCiv2.Core.Units.CivilizationCheck": {
+      "kind": "record",
+      "value": true,
+      "constructor": [
+        "Owner",
+        "Killer",
+        "Unit"
+      ],
+      "fields": [
+        {
+          "name": "Owner",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "Killer",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "Unit",
+          "type": "int",
+          "required": false
+        }
+      ]
+    },
+    "OpenCiv2.Core.Units.UnitDeletionPhase": {
+      "kind": "enum",
+      "underlying": "int"
+    },
+    "OpenCiv2.Core.Units.UnitLossKind": {
+      "kind": "enum",
+      "underlying": "int"
+    },
+    "OpenCiv2.Core.Units.UnitLossPhase": {
+      "kind": "enum",
+      "underlying": "int"
+    },
+    "OpenCiv2.Core.Units.SpyEscapePhase": {
+      "kind": "enum",
+      "underlying": "int"
+    },
+    "OpenCiv2.Core.City.CityRemovalPhase": {
+      "kind": "enum",
+      "underlying": "int"
+    },
+    "OpenCiv2.Core.Units.CivilizationCheck?": {
+      "kind": "nullable",
+      "inner": "OpenCiv2.Core.Units.CivilizationCheck"
+    },
+    "OpenCiv2.Core.Units.UnitDeletionCheckpoint": {
+      "kind": "record",
+      "value": false,
+      "constructor": [
+        "Slot",
+        "Notify",
+        "Phase",
+        "Position",
+        "Home",
+        "Check"
+      ],
+      "fields": [
+        {
+          "name": "Slot",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "Notify",
+          "type": "bool",
+          "required": false
+        },
+        {
+          "name": "Phase",
+          "type": "OpenCiv2.Core.Units.UnitDeletionPhase",
+          "required": false
+        },
+        {
+          "name": "Position",
+          "type": "OpenCiv2.Contracts.MapPoint",
+          "required": false
+        },
+        {
+          "name": "Home",
+          "type": "OpenCiv2.Contracts.CitySlot?",
+          "required": false
+        },
+        {
+          "name": "Check",
+          "type": "OpenCiv2.Core.Units.CivilizationCheck?",
+          "required": false
+        }
+      ]
+    },
+    "OpenCiv2.Core.Units.UnitLossState": {
+      "kind": "record",
+      "value": false,
+      "constructor": [
+        "Kind",
+        "Slot",
+        "Sync",
+        "Phase",
+        "Position",
+        "Next",
+        "AtSea",
+        "Deletion",
+        "Child"
+      ],
+      "fields": [
+        {
+          "name": "Kind",
+          "type": "OpenCiv2.Core.Units.UnitLossKind",
+          "required": false
+        },
+        {
+          "name": "Slot",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "Sync",
+          "type": "bool",
+          "required": false
+        },
+        {
+          "name": "Phase",
+          "type": "OpenCiv2.Core.Units.UnitLossPhase",
+          "required": false
+        },
+        {
+          "name": "Position",
+          "type": "OpenCiv2.Contracts.MapPoint",
+          "required": false
+        },
+        {
+          "name": "Next",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "AtSea",
+          "type": "bool",
+          "required": false
+        },
+        {
+          "name": "Deletion",
+          "type": "OpenCiv2.Core.Units.UnitDeletionCheckpoint",
+          "required": false
+        },
+        {
+          "name": "Child",
+          "type": "OpenCiv2.Core.Units.UnitLossState",
+          "required": false
+        }
+      ]
+    },
+    "OpenCiv2.Contracts.CityTarget?": {
+      "kind": "nullable",
+      "inner": "OpenCiv2.Contracts.CityTarget"
+    },
+    "OpenCiv2.Core.City.CityRemovalState": {
+      "kind": "record",
+      "value": false,
+      "constructor": [
+        "Slot",
+        "Delete",
+        "OldOwner",
+        "Phase",
+        "Target",
+        "Position",
+        "Owner",
+        "Unit",
+        "Loss"
+      ],
+      "fields": [
+        {
+          "name": "Slot",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "Delete",
+          "type": "bool",
+          "required": false
+        },
+        {
+          "name": "OldOwner",
+          "type": "int?",
+          "required": false
+        },
+        {
+          "name": "Phase",
+          "type": "OpenCiv2.Core.City.CityRemovalPhase",
+          "required": false
+        },
+        {
+          "name": "Target",
+          "type": "OpenCiv2.Contracts.CityTarget?",
+          "required": false
+        },
+        {
+          "name": "Position",
+          "type": "OpenCiv2.Contracts.MapPoint",
+          "required": false
+        },
+        {
+          "name": "Owner",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "Unit",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "Loss",
+          "type": "OpenCiv2.Core.Units.UnitLossState",
+          "required": false
+        }
+      ]
+    },
+    "OpenCiv2.Core.Units.SpyEscapeIdentity": {
+      "kind": "record",
+      "value": false,
+      "constructor": [
+        "Unit",
+        "Type",
+        "Owner"
+      ],
+      "fields": [
+        {
+          "name": "Unit",
+          "type": "OpenCiv2.Contracts.UnitTarget",
+          "required": false
+        },
+        {
+          "name": "Type",
+          "type": "OpenCiv2.Contracts.UnitType",
+          "required": false
+        },
+        {
+          "name": "Owner",
+          "type": "int",
+          "required": false
+        }
+      ]
+    },
+    "OpenCiv2.Core.Units.SpyIncidentRequest": {
+      "kind": "record",
+      "value": false,
+      "constructor": [
+        "Actor",
+        "Victim"
+      ],
+      "fields": [
+        {
+          "name": "Actor",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "Victim",
+          "type": "int",
+          "required": false
+        }
+      ]
+    },
+    "OpenCiv2.Core.Units.SpyEscapeResult": {
+      "kind": "record",
+      "value": false,
+      "constructor": [
+        "Lost",
+        "Incident"
+      ],
+      "fields": [
+        {
+          "name": "Lost",
+          "type": "bool",
+          "required": false
+        },
+        {
+          "name": "Incident",
+          "type": "OpenCiv2.Core.Units.SpyIncidentRequest",
+          "required": false
+        }
+      ]
+    },
+    "OpenCiv2.Core.Units.SpyEscapeState": {
+      "kind": "record",
+      "value": false,
+      "constructor": [
+        "Slot",
+        "Mode",
+        "Victim",
+        "Call",
+        "Caught",
+        "Phase",
+        "Identity",
+        "Loss",
+        "Result"
+      ],
+      "fields": [
+        {
+          "name": "Slot",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "Mode",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "Victim",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "Call",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "Caught",
+          "type": "bool",
+          "required": false
+        },
+        {
+          "name": "Phase",
+          "type": "OpenCiv2.Core.Units.SpyEscapePhase",
+          "required": false
+        },
+        {
+          "name": "Identity",
+          "type": "OpenCiv2.Core.Units.SpyEscapeIdentity",
+          "required": false
+        },
+        {
+          "name": "Loss",
+          "type": "OpenCiv2.Core.Units.UnitLossState",
+          "required": false
+        },
+        {
+          "name": "Result",
+          "type": "OpenCiv2.Core.Units.SpyEscapeResult",
+          "required": false
+        }
+      ]
+    },
+    "OpenCiv2.Core.EspionageIncidentPhase": {
+      "kind": "enum",
+      "underlying": "int"
+    },
+    "OpenCiv2.Core.EspionagePretext": {
+      "kind": "record",
+      "value": false,
+      "constructor": [
+        "Actor",
+        "Victim",
+        "Allied"
+      ],
+      "fields": [
+        {
+          "name": "Actor",
+          "type": "OpenCiv2.Core.DiplomaticParty",
+          "required": true
+        },
+        {
+          "name": "Victim",
+          "type": "OpenCiv2.Core.DiplomaticParty",
+          "required": true
+        },
+        {
+          "name": "Allied",
+          "type": "bool",
+          "required": false
+        }
+      ]
+    },
+    "OpenCiv2.Core.EspionageIncidentState": {
+      "kind": "record",
+      "value": false,
+      "constructor": [
+        "Actor",
+        "Victim",
+        "Call",
+        "Phase",
+        "Pretext"
+      ],
+      "fields": [
+        {
+          "name": "Actor",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "Victim",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "Call",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "Phase",
+          "type": "OpenCiv2.Core.EspionageIncidentPhase",
+          "required": false
+        },
+        {
+          "name": "Pretext",
+          "type": "OpenCiv2.Core.EspionagePretext",
+          "required": false
+        }
+      ]
+    },
+    "OpenCiv2.Core.StartingSite": {
+      "kind": "record",
+      "value": true,
+      "constructor": [
+        "Position",
+        "Attempts"
+      ],
+      "fields": [
+        {
+          "name": "Position",
+          "type": "OpenCiv2.Contracts.MapPoint",
+          "required": false
+        },
+        {
+          "name": "Attempts",
+          "type": "int",
+          "required": false
+        }
+      ]
+    },
+    "OpenCiv2.Core.StartingSite?": {
+      "kind": "nullable",
+      "inner": "OpenCiv2.Core.StartingSite"
+    },
+    "OpenCiv2.Core.StartingSiteSearchState": {
+      "kind": "record",
+      "value": false,
+      "constructor": [
+        "Civilization",
+        "CityCounts",
+        "Call",
+        "Attempts",
+        "ChoiceEpoch",
+        "Result"
+      ],
+      "fields": [
+        {
+          "name": "Civilization",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "CityCounts",
+          "type": "OwnedList<int>",
+          "required": true
+        },
+        {
+          "name": "Call",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "Attempts",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "ChoiceEpoch",
+          "type": "uint",
+          "required": false
+        },
+        {
+          "name": "Result",
+          "type": "OpenCiv2.Core.StartingSite?",
+          "required": false
+        }
+      ]
+    },
+    "OpenCiv2.Core.State.StartingPositions": {
+      "kind": "fixed_array",
+      "field": "Positions",
+      "count": 21,
+      "inner": "OpenCiv2.Contracts.MapPoint"
+    },
+    "OpenCiv2.Core.CivilizationCreationPhase": {
+      "kind": "enum",
+      "underlying": "int"
+    },
+    "OpenCiv2.Core.CivilizationCreationState": {
+      "kind": "record",
+      "value": false,
+      "constructor": [
+        "Civilization",
+        "Hints",
+        "Call",
+        "Phase",
+        "OldTribe",
+        "Blocked",
+        "RestoreAlive",
+        "Advance",
+        "RegionalCounts",
+        "Search",
+        "Site",
+        "Grant",
+        "Unit",
+        "Result",
+        "PresentationFailures"
+      ],
+      "fields": [
+        {
+          "name": "Civilization",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "Hints",
+          "type": "OpenCiv2.Core.State.StartingPositions",
+          "required": false
+        },
+        {
+          "name": "Call",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "Phase",
+          "type": "OpenCiv2.Core.CivilizationCreationPhase",
+          "required": false
+        },
+        {
+          "name": "OldTribe",
+          "type": "short",
+          "required": false
+        },
+        {
+          "name": "Blocked",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "RestoreAlive",
+          "type": "bool",
+          "required": false
+        },
+        {
+          "name": "Advance",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "RegionalCounts",
+          "type": "OwnedList<int>",
+          "required": false
+        },
+        {
+          "name": "Search",
+          "type": "OpenCiv2.Core.StartingSiteSearchState",
+          "required": false
+        },
+        {
+          "name": "Site",
+          "type": "OpenCiv2.Core.StartingSite?",
+          "required": false
+        },
+        {
+          "name": "Grant",
+          "type": "OpenCiv2.Core.ResearchGrantState",
+          "required": false
+        },
+        {
+          "name": "Unit",
+          "type": "OpenCiv2.Core.Units.UnitCreationState",
+          "required": false
+        },
+        {
+          "name": "Result",
+          "type": "int?",
+          "required": false
+        },
+        {
+          "name": "PresentationFailures",
+          "type": "OwnedList<string>",
+          "required": true
+        }
+      ]
+    },
+    "OpenCiv2.Core.EliminationCheckPhase": {
+      "kind": "enum",
+      "underlying": "int"
+    },
+    "OpenCiv2.Core.EliminationCheckFrame": {
+      "kind": "record",
+      "value": false,
+      "constructor": [
+        "Civilization",
+        "Killer",
+        "Call",
+        "Phase",
+        "Next",
+        "Result",
+        "Creation"
+      ],
+      "fields": [
+        {
+          "name": "Civilization",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "Killer",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "Call",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "Phase",
+          "type": "OpenCiv2.Core.EliminationCheckPhase",
+          "required": false
+        },
+        {
+          "name": "Next",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "Result",
+          "type": "int?",
+          "required": false
+        },
+        {
+          "name": "Creation",
+          "type": "OpenCiv2.Core.CivilizationCreationState",
+          "required": false
+        }
+      ]
+    },
+    "OpenCiv2.Core.EliminationDeletionFrame": {
+      "kind": "record",
+      "value": false,
+      "constructor": [
+        "Call",
+        "Deletion"
+      ],
+      "fields": [
+        {
+          "name": "Call",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "Deletion",
+          "type": "OpenCiv2.Core.Units.UnitDeletionCheckpoint",
+          "required": true
+        }
+      ]
+    },
+    "OpenCiv2.Core.EliminationLossFrame": {
+      "kind": "record",
+      "value": false,
+      "constructor": [
+        "Call",
+        "Loss"
+      ],
+      "fields": [
+        {
+          "name": "Call",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "Loss",
+          "type": "OpenCiv2.Core.Units.UnitLossState",
+          "required": true
+        }
+      ]
+    },
+    "OpenCiv2.Core.EliminationCityFrame": {
+      "kind": "record",
+      "value": false,
+      "constructor": [
+        "Call",
+        "City"
+      ],
+      "fields": [
+        {
+          "name": "Call",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "City",
+          "type": "OpenCiv2.Core.City.CityRemovalState",
+          "required": true
+        }
+      ]
+    },
+    "OpenCiv2.Core.EliminationEscapeFrame": {
+      "kind": "record",
+      "value": false,
+      "constructor": [
+        "Call",
+        "Escape",
+        "Incident",
+        "Completed"
+      ],
+      "fields": [
+        {
+          "name": "Call",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "Escape",
+          "type": "OpenCiv2.Core.Units.SpyEscapeState",
+          "required": true
+        },
+        {
+          "name": "Incident",
+          "type": "OpenCiv2.Core.EspionageIncidentState",
+          "required": false
+        },
+        {
+          "name": "Completed",
+          "type": "bool",
+          "required": false
+        }
+      ]
+    },
+    "OpenCiv2.Core.CivilizationEliminationFrame": {
+      "kind": "abstract",
+      "children": [
+        "OpenCiv2.Core.EliminationCheckFrame",
+        "OpenCiv2.Core.EliminationDeletionFrame",
+        "OpenCiv2.Core.EliminationLossFrame",
+        "OpenCiv2.Core.EliminationCityFrame",
+        "OpenCiv2.Core.EliminationEscapeFrame"
+      ]
+    },
+    "OwnedList<OpenCiv2.Core.CivilizationEliminationFrame>": {
+      "kind": "list",
+      "inner": "OpenCiv2.Core.CivilizationEliminationFrame"
+    },
+    "OpenCiv2.Core.CivilizationEliminationState": {
+      "kind": "record",
+      "value": false,
+      "constructor": [
+        "CandidateBudget",
+        "Frames",
+        "Result",
+        "PresentationFailures"
+      ],
+      "fields": [
+        {
+          "name": "CandidateBudget",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "Frames",
+          "type": "OwnedList<OpenCiv2.Core.CivilizationEliminationFrame>",
+          "required": true
+        },
+        {
+          "name": "Result",
+          "type": "int?",
+          "required": false
+        },
+        {
+          "name": "PresentationFailures",
+          "type": "OwnedList<string>",
+          "required": true
+        }
+      ]
+    },
+    "OpenCiv2.Core.WorldDestructionPhase": {
+      "kind": "enum",
+      "underlying": "int"
+    },
+    "OpenCiv2.Core.WorldDestructionEditState": {
+      "kind": "record",
+      "value": false,
+      "constructor": [
+        "Civilization",
+        "Cursor",
+        "Call",
+        "CandidateBudget",
+        "Phase",
+        "NextCity",
+        "Child",
+        "Result"
+      ],
+      "fields": [
+        {
+          "name": "Civilization",
+          "type": "OpenCiv2.Contracts.CivilizationSlot?",
+          "required": false
+        },
+        {
+          "name": "Cursor",
+          "type": "OpenCiv2.Contracts.MapPoint",
+          "required": false
+        },
+        {
+          "name": "Call",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "CandidateBudget",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "Phase",
+          "type": "OpenCiv2.Core.WorldDestructionPhase",
+          "required": false
+        },
+        {
+          "name": "NextCity",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "Child",
+          "type": "OpenCiv2.Core.CivilizationEliminationState",
+          "required": false
+        },
+        {
+          "name": "Result",
+          "type": "OpenCiv2.Core.ObjectEditResult?",
+          "required": false
+        },
+        {
+          "name": "PresentationFailures",
+          "type": "OwnedList<string>",
           "required": true
         }
       ]

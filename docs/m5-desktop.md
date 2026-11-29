@@ -5295,3 +5295,41 @@ All 13 steps in `build/test-results/m5-elimination-state-validation.json` exit
 zero, with related logs/receipts under `m5-elimination-state-*`. This evidence
 qualifies typed elimination checkpoints and existing callers; it does not yet
 qualify pending destruction owner files or new desktop controls.
+
+## Destruction editor and native lifecycle component checkpoints
+
+S03 destruction now retains its request, phase, descending city cursor and
+actual elimination child. Restoration preserves the captured city bound and
+accepted human-membership/removal effects; the final V01 check still reads the
+live world. Recreation uses an explicit inert restorer, so its entry callback
+is not repeated. The Session adapter retains prepared private prompts, including
+intelligence reports, and validates their choices and recipient on restoration.
+Bounded site searches retain a ready continuation without inventing a prompt.
+
+OC2CON01 adds elimination and destruction roots without changing the existing
+contact/creation layouts. Its declared schema covers the actual lower removal,
+spy, recreation and search children, with explicit frame tags and all 21 starting
+hints. Generated serialization remains inert and bounded before Core validation.
+The component does not contain world/RNG state or command authority.
+
+Six new shared groups exercise independent world/process/RNG restoration,
+retained city bounds, reused unit slots, government/incident/contact prompts,
+prepared intelligence, cancellation and one-time completion. Existing elimination
+checkpoint tests now serialize their saved frames before restoring them.
+Independent envelope vectors, rehashed corruption, truncation, wrong roots and
+resource limits cover the new native component. These are specification-derived
+and implementation regression checks, not original-game observations.
+
+Queued/pending destruction still needs the native owner command join, desktop
+save/load and replay qualification, and desktop controls. Browser delivery
+remains deferred.
+
+All 29 focused destruction/elimination/native-contact groups pass. Root and App
+formatting, verification and Release builds pass with zero warnings or errors.
+The full native suite passes 2,700 tests with two existing platform/opt-in skips;
+all 375 desktop editor checks pass. The identity receipt verifies 1,549 compiled
+inputs across 17 assemblies. The schema check, 44-project boundary check,
+348-family/2,652-group coverage check, eight identity-tool tests and three
+coverage-tool tests pass. All 14 steps in
+`build/test-results/m5-destruction-state-validation.json` exit zero, with related
+logs and receipts under `m5-destruction-state-*`.

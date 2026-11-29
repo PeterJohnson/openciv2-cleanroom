@@ -10566,6 +10566,40 @@
         "V01.elimination-checkpoint-recreation",
         "V01.elimination-checkpoint-validation"
       ]
+    },
+    {
+      "id": "destruction-editor-native-checkpoints",
+      "contract": "S03 \u00a73; V01 \u00a76; OC2CON01 additive lifecycle/editor roots and prepared private choices",
+      "publicSurface": "WorldDestructionEditState; WorldDestructionEditor.Capture/Restore; WorldDestructionEditorOperationState; NativeContactStateCodec.Encode/DecodeElimination/DecodeDestruction",
+      "review": "Independent world/process/RNG restores at actual stack/city/final-elimination boundaries preserve captured scans and new recreation units. Session state retains government, incident, contact and prepared intelligence prompts and verifies recipients. Existing elimination tests now serialize their snapshots. Independent little-endian envelope vectors, rehashed corruptions, exact decode/reencode, nullability and resource limits cover new roots while existing roots stay unchanged. Native owner command integration and desktop destruction controls remain open.",
+      "status": "partial",
+      "sources": [
+        "src/OpenCiv2.Core/WorldDestructionEditor.State.cs",
+        "src/OpenCiv2.Core/WorldDestructionEditor.cs",
+        "src/OpenCiv2.Formats/NativeContactStateCodec.Values.cs",
+        "src/OpenCiv2.Formats/NativeContactStateCodec.cs",
+        "src/OpenCiv2.Session/ContactCheckpointInteraction.cs",
+        "src/OpenCiv2.Session/WorldDestructionEditorOperation.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.FoundationCases/DestructionCheckpointCases.cs",
+        "tests/OpenCiv2.FoundationCases/EliminationCheckpointCases.cs"
+      ],
+      "sharedGroups": [
+        "S03.destruction-checkpoint-contact-incident",
+        "S03.destruction-checkpoint-core",
+        "S03.destruction-checkpoint-presentation",
+        "S03.destruction-checkpoint-search",
+        "S03.native-destruction-codec-envelope",
+        "S03.native-destruction-codec-rejection",
+        "V01.elimination-checkpoint-contact",
+        "V01.elimination-checkpoint-entries",
+        "V01.elimination-checkpoint-loss-parents",
+        "V01.elimination-checkpoint-nested-loss",
+        "V01.elimination-checkpoint-pretext",
+        "V01.elimination-checkpoint-recreation",
+        "V01.elimination-checkpoint-validation"
+      ]
     }
   ]
 }

@@ -17,7 +17,7 @@ def generate():
     schema = json.loads(SCHEMA.read_text())
     assert schema["format"] == "OC2CON01"
     types = schema["types"]
-    primitives = {"int": "I32", "ulong": "U64", "uint": "U32", "ushort": "U16", "byte": "U8"}
+    primitives = {"int": "I32", "short": "I16", "ulong": "U64", "uint": "U32", "ushort": "U16", "byte": "U8"}
 
     def typename(n):
         d = types[n]
@@ -72,6 +72,9 @@ def generate():
                 for f in d["fields"]:
                     v = "value." + f["name"]
                     body += [write(f["type"], "Required(" + v + ")" if f["required"] else v)]
+        elif d["kind"] == "fixed_array":
+            body += [f"for (int i = 0; i < {d['count']}; ++i)",
+                     "{ " + write(d["inner"], "value." + d["field"] + "[i]") + " }"]
         elif d["kind"] == "enum":
             body += ["output.I32(unchecked((int)value));"]
         elif d["kind"] == "list":
@@ -100,6 +103,9 @@ def generate():
                 body += [("return new " + t + "(" + args + ")" + (";" if not rest else "")).replace("\n", "\n        ")]
                 if rest:
                     body += ["{"] + ["    " + f["name"] + " = " + field(f) + "," for f in rest] + ["};"]
+        elif d["kind"] == "fixed_array":
+            body += ["var value = new " + t + "();", f"for (int i = 0; i < {d['count']}; ++i)",
+                     "{ value." + d["field"] + "[i] = " + read(d["inner"]) + "; }", "return value;"]
         elif d["kind"] == "enum":
             underlying = d["underlying"]
             expr = "input.I32()" if underlying == "int" else "unchecked((uint)input.I32())" if underlying == "uint" else "checked((" + underlying + ")input.I32())"

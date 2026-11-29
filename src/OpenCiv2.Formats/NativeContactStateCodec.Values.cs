@@ -3123,4 +3123,781 @@ public static partial class NativeContactStateCodec
         { return null; }
         return new global::OpenCiv2.Core.AllyHelpDecision.Emissary(Required(ReadCoreEmissaryDecision(ref input, limits, depth + 1)));
     }
+    private static void Write(ByteWriter output, global::OpenCiv2.Contracts.CivilizationSlot? value, Limits limits, int depth)
+    {
+        limits.Enter(depth);
+        Flag(output, value is not null);
+        if (value is null)
+        { return; }
+        Write(output, value.Value, limits, depth + 1);
+        Budget(output);
+    }
+    private static global::OpenCiv2.Contracts.CivilizationSlot? ReadContractsCivilizationSlotOptional(ref ByteReader input, Limits limits, int depth)
+    {
+        limits.Enter(depth);
+        if (!Flag(ref input))
+        { return null; }
+        return ReadContractsCivilizationSlot(ref input, limits, depth + 1);
+    }
+    private static void Write(ByteWriter output, global::OpenCiv2.Core.ObjectEditResult? value, Limits limits, int depth)
+    {
+        limits.Enter(depth);
+        Flag(output, value is not null);
+        if (value is null)
+        { return; }
+        Write(output, value.Value, limits, depth + 1);
+        Budget(output);
+    }
+    private static global::OpenCiv2.Core.ObjectEditResult? ReadCoreObjectEditResultOptional(ref ByteReader input, Limits limits, int depth)
+    {
+        limits.Enter(depth);
+        if (!Flag(ref input))
+        { return null; }
+        return ReadCoreObjectEditResult(ref input, limits, depth + 1);
+    }
+    private static void Write(ByteWriter output, global::OpenCiv2.Core.ObjectEditResult value, Limits limits, int depth)
+    {
+        limits.Enter(depth);
+        output.I32(unchecked((int)value));
+        Budget(output);
+    }
+    private static global::OpenCiv2.Core.ObjectEditResult ReadCoreObjectEditResult(ref ByteReader input, Limits limits, int depth)
+    {
+        limits.Enter(depth);
+        return (global::OpenCiv2.Core.ObjectEditResult)input.I32();
+    }
+    private static void Write(ByteWriter output, global::OpenCiv2.Contracts.CityToken value, Limits limits, int depth)
+    {
+        limits.Enter(depth);
+        output.U32(value.Value);
+        Budget(output);
+    }
+    private static global::OpenCiv2.Contracts.CityToken ReadContractsCityToken(ref ByteReader input, Limits limits, int depth)
+    {
+        limits.Enter(depth);
+        return new global::OpenCiv2.Contracts.CityToken(input.U32());
+    }
+    private static void Write(ByteWriter output, global::OpenCiv2.Contracts.CityTarget value, Limits limits, int depth)
+    {
+        limits.Enter(depth);
+        Write(output, value.Slot, limits, depth + 1);
+        Write(output, value.Token, limits, depth + 1);
+        Budget(output);
+    }
+    private static global::OpenCiv2.Contracts.CityTarget ReadContractsCityTarget(ref ByteReader input, Limits limits, int depth)
+    {
+        limits.Enter(depth);
+        return new global::OpenCiv2.Contracts.CityTarget(ReadContractsCitySlot(ref input, limits, depth + 1),
+            ReadContractsCityToken(ref input, limits, depth + 1));
+    }
+    private static void Write(ByteWriter output, global::OpenCiv2.Core.Units.CivilizationCheck value, Limits limits, int depth)
+    {
+        limits.Enter(depth);
+        output.I32(value.Owner);
+        output.I32(value.Killer);
+        output.I32(value.Unit);
+        Budget(output);
+    }
+    private static global::OpenCiv2.Core.Units.CivilizationCheck ReadCoreUnitsCivilizationCheck(ref ByteReader input, Limits limits, int depth)
+    {
+        limits.Enter(depth);
+        return new global::OpenCiv2.Core.Units.CivilizationCheck(input.I32(),
+            input.I32(),
+            input.I32());
+    }
+    private static void Write(ByteWriter output, global::OpenCiv2.Core.Units.UnitDeletionPhase value, Limits limits, int depth)
+    {
+        limits.Enter(depth);
+        output.I32(unchecked((int)value));
+        Budget(output);
+    }
+    private static global::OpenCiv2.Core.Units.UnitDeletionPhase ReadCoreUnitsUnitDeletionPhase(ref ByteReader input, Limits limits, int depth)
+    {
+        limits.Enter(depth);
+        return (global::OpenCiv2.Core.Units.UnitDeletionPhase)input.I32();
+    }
+    private static void Write(ByteWriter output, global::OpenCiv2.Core.Units.UnitLossKind value, Limits limits, int depth)
+    {
+        limits.Enter(depth);
+        output.I32(unchecked((int)value));
+        Budget(output);
+    }
+    private static global::OpenCiv2.Core.Units.UnitLossKind ReadCoreUnitsUnitLossKind(ref ByteReader input, Limits limits, int depth)
+    {
+        limits.Enter(depth);
+        return (global::OpenCiv2.Core.Units.UnitLossKind)input.I32();
+    }
+    private static void Write(ByteWriter output, global::OpenCiv2.Core.Units.UnitLossPhase value, Limits limits, int depth)
+    {
+        limits.Enter(depth);
+        output.I32(unchecked((int)value));
+        Budget(output);
+    }
+    private static global::OpenCiv2.Core.Units.UnitLossPhase ReadCoreUnitsUnitLossPhase(ref ByteReader input, Limits limits, int depth)
+    {
+        limits.Enter(depth);
+        return (global::OpenCiv2.Core.Units.UnitLossPhase)input.I32();
+    }
+    private static void Write(ByteWriter output, global::OpenCiv2.Core.Units.SpyEscapePhase value, Limits limits, int depth)
+    {
+        limits.Enter(depth);
+        output.I32(unchecked((int)value));
+        Budget(output);
+    }
+    private static global::OpenCiv2.Core.Units.SpyEscapePhase ReadCoreUnitsSpyEscapePhase(ref ByteReader input, Limits limits, int depth)
+    {
+        limits.Enter(depth);
+        return (global::OpenCiv2.Core.Units.SpyEscapePhase)input.I32();
+    }
+    private static void Write(ByteWriter output, global::OpenCiv2.Core.City.CityRemovalPhase value, Limits limits, int depth)
+    {
+        limits.Enter(depth);
+        output.I32(unchecked((int)value));
+        Budget(output);
+    }
+    private static global::OpenCiv2.Core.City.CityRemovalPhase ReadCoreCityCityRemovalPhase(ref ByteReader input, Limits limits, int depth)
+    {
+        limits.Enter(depth);
+        return (global::OpenCiv2.Core.City.CityRemovalPhase)input.I32();
+    }
+    private static void Write(ByteWriter output, global::OpenCiv2.Core.Units.CivilizationCheck? value, Limits limits, int depth)
+    {
+        limits.Enter(depth);
+        Flag(output, value is not null);
+        if (value is null)
+        { return; }
+        Write(output, value.Value, limits, depth + 1);
+        Budget(output);
+    }
+    private static global::OpenCiv2.Core.Units.CivilizationCheck? ReadCoreUnitsCivilizationCheckOptional(ref ByteReader input, Limits limits, int depth)
+    {
+        limits.Enter(depth);
+        if (!Flag(ref input))
+        { return null; }
+        return ReadCoreUnitsCivilizationCheck(ref input, limits, depth + 1);
+    }
+    private static void Write(ByteWriter output, global::OpenCiv2.Core.Units.UnitDeletionCheckpoint? value, Limits limits, int depth)
+    {
+        limits.Enter(depth);
+        Flag(output, value is not null);
+        if (value is null)
+        { return; }
+        output.I32(value.Slot);
+        Flag(output, value.Notify);
+        Write(output, value.Phase, limits, depth + 1);
+        Write(output, value.Position, limits, depth + 1);
+        Write(output, value.Home, limits, depth + 1);
+        Write(output, value.Check, limits, depth + 1);
+        Budget(output);
+    }
+    private static global::OpenCiv2.Core.Units.UnitDeletionCheckpoint? ReadCoreUnitsUnitDeletionCheckpoint(ref ByteReader input, Limits limits, int depth)
+    {
+        limits.Enter(depth);
+        if (!Flag(ref input))
+        { return null; }
+        return new global::OpenCiv2.Core.Units.UnitDeletionCheckpoint(input.I32(),
+            Flag(ref input),
+            ReadCoreUnitsUnitDeletionPhase(ref input, limits, depth + 1),
+            ReadContractsMapPoint(ref input, limits, depth + 1),
+            ReadContractsCitySlotOptional(ref input, limits, depth + 1),
+            ReadCoreUnitsCivilizationCheckOptional(ref input, limits, depth + 1));
+    }
+    private static void Write(ByteWriter output, global::OpenCiv2.Core.Units.UnitLossState? value, Limits limits, int depth)
+    {
+        limits.Enter(depth);
+        Flag(output, value is not null);
+        if (value is null)
+        { return; }
+        Write(output, value.Kind, limits, depth + 1);
+        output.I32(value.Slot);
+        Flag(output, value.Sync);
+        Write(output, value.Phase, limits, depth + 1);
+        Write(output, value.Position, limits, depth + 1);
+        output.I32(value.Next);
+        Flag(output, value.AtSea);
+        Write(output, value.Deletion, limits, depth + 1);
+        Write(output, value.Child, limits, depth + 1);
+        Budget(output);
+    }
+    private static global::OpenCiv2.Core.Units.UnitLossState? ReadCoreUnitsUnitLossState(ref ByteReader input, Limits limits, int depth)
+    {
+        limits.Enter(depth);
+        if (!Flag(ref input))
+        { return null; }
+        return new global::OpenCiv2.Core.Units.UnitLossState(ReadCoreUnitsUnitLossKind(ref input, limits, depth + 1),
+            input.I32(),
+            Flag(ref input),
+            ReadCoreUnitsUnitLossPhase(ref input, limits, depth + 1),
+            ReadContractsMapPoint(ref input, limits, depth + 1),
+            input.I32(),
+            Flag(ref input),
+            ReadCoreUnitsUnitDeletionCheckpoint(ref input, limits, depth + 1),
+            ReadCoreUnitsUnitLossState(ref input, limits, depth + 1));
+    }
+    private static void Write(ByteWriter output, global::OpenCiv2.Contracts.CityTarget? value, Limits limits, int depth)
+    {
+        limits.Enter(depth);
+        Flag(output, value is not null);
+        if (value is null)
+        { return; }
+        Write(output, value.Value, limits, depth + 1);
+        Budget(output);
+    }
+    private static global::OpenCiv2.Contracts.CityTarget? ReadContractsCityTargetOptional(ref ByteReader input, Limits limits, int depth)
+    {
+        limits.Enter(depth);
+        if (!Flag(ref input))
+        { return null; }
+        return ReadContractsCityTarget(ref input, limits, depth + 1);
+    }
+    private static void Write(ByteWriter output, global::OpenCiv2.Core.City.CityRemovalState? value, Limits limits, int depth)
+    {
+        limits.Enter(depth);
+        Flag(output, value is not null);
+        if (value is null)
+        { return; }
+        output.I32(value.Slot);
+        Flag(output, value.Delete);
+        Write(output, value.OldOwner, limits, depth + 1);
+        Write(output, value.Phase, limits, depth + 1);
+        Write(output, value.Target, limits, depth + 1);
+        Write(output, value.Position, limits, depth + 1);
+        output.I32(value.Owner);
+        output.I32(value.Unit);
+        Write(output, value.Loss, limits, depth + 1);
+        Budget(output);
+    }
+    private static global::OpenCiv2.Core.City.CityRemovalState? ReadCoreCityCityRemovalState(ref ByteReader input, Limits limits, int depth)
+    {
+        limits.Enter(depth);
+        if (!Flag(ref input))
+        { return null; }
+        return new global::OpenCiv2.Core.City.CityRemovalState(input.I32(),
+            Flag(ref input),
+            ReadintOptional(ref input, limits, depth + 1),
+            ReadCoreCityCityRemovalPhase(ref input, limits, depth + 1),
+            ReadContractsCityTargetOptional(ref input, limits, depth + 1),
+            ReadContractsMapPoint(ref input, limits, depth + 1),
+            input.I32(),
+            input.I32(),
+            ReadCoreUnitsUnitLossState(ref input, limits, depth + 1));
+    }
+    private static void Write(ByteWriter output, global::OpenCiv2.Core.Units.SpyEscapeIdentity? value, Limits limits, int depth)
+    {
+        limits.Enter(depth);
+        Flag(output, value is not null);
+        if (value is null)
+        { return; }
+        Write(output, value.Unit, limits, depth + 1);
+        Write(output, value.Type, limits, depth + 1);
+        output.I32(value.Owner);
+        Budget(output);
+    }
+    private static global::OpenCiv2.Core.Units.SpyEscapeIdentity? ReadCoreUnitsSpyEscapeIdentity(ref ByteReader input, Limits limits, int depth)
+    {
+        limits.Enter(depth);
+        if (!Flag(ref input))
+        { return null; }
+        return new global::OpenCiv2.Core.Units.SpyEscapeIdentity(ReadContractsUnitTarget(ref input, limits, depth + 1),
+            ReadContractsUnitType(ref input, limits, depth + 1),
+            input.I32());
+    }
+    private static void Write(ByteWriter output, global::OpenCiv2.Core.Units.SpyIncidentRequest? value, Limits limits, int depth)
+    {
+        limits.Enter(depth);
+        Flag(output, value is not null);
+        if (value is null)
+        { return; }
+        output.I32(value.Actor);
+        output.I32(value.Victim);
+        Budget(output);
+    }
+    private static global::OpenCiv2.Core.Units.SpyIncidentRequest? ReadCoreUnitsSpyIncidentRequest(ref ByteReader input, Limits limits, int depth)
+    {
+        limits.Enter(depth);
+        if (!Flag(ref input))
+        { return null; }
+        return new global::OpenCiv2.Core.Units.SpyIncidentRequest(input.I32(),
+            input.I32());
+    }
+    private static void Write(ByteWriter output, global::OpenCiv2.Core.Units.SpyEscapeResult? value, Limits limits, int depth)
+    {
+        limits.Enter(depth);
+        Flag(output, value is not null);
+        if (value is null)
+        { return; }
+        Flag(output, value.Lost);
+        Write(output, value.Incident, limits, depth + 1);
+        Budget(output);
+    }
+    private static global::OpenCiv2.Core.Units.SpyEscapeResult? ReadCoreUnitsSpyEscapeResult(ref ByteReader input, Limits limits, int depth)
+    {
+        limits.Enter(depth);
+        if (!Flag(ref input))
+        { return null; }
+        return new global::OpenCiv2.Core.Units.SpyEscapeResult(Flag(ref input),
+            ReadCoreUnitsSpyIncidentRequest(ref input, limits, depth + 1));
+    }
+    private static void Write(ByteWriter output, global::OpenCiv2.Core.Units.SpyEscapeState? value, Limits limits, int depth)
+    {
+        limits.Enter(depth);
+        Flag(output, value is not null);
+        if (value is null)
+        { return; }
+        output.I32(value.Slot);
+        output.I32(value.Mode);
+        output.I32(value.Victim);
+        Text(output, Required(value.Call));
+        Flag(output, value.Caught);
+        Write(output, value.Phase, limits, depth + 1);
+        Write(output, value.Identity, limits, depth + 1);
+        Write(output, value.Loss, limits, depth + 1);
+        Write(output, value.Result, limits, depth + 1);
+        Budget(output);
+    }
+    private static global::OpenCiv2.Core.Units.SpyEscapeState? ReadCoreUnitsSpyEscapeState(ref ByteReader input, Limits limits, int depth)
+    {
+        limits.Enter(depth);
+        if (!Flag(ref input))
+        { return null; }
+        return new global::OpenCiv2.Core.Units.SpyEscapeState(input.I32(),
+            input.I32(),
+            input.I32(),
+            Required(ReadText(ref input)),
+            Flag(ref input),
+            ReadCoreUnitsSpyEscapePhase(ref input, limits, depth + 1),
+            ReadCoreUnitsSpyEscapeIdentity(ref input, limits, depth + 1),
+            ReadCoreUnitsUnitLossState(ref input, limits, depth + 1),
+            ReadCoreUnitsSpyEscapeResult(ref input, limits, depth + 1));
+    }
+    private static void Write(ByteWriter output, global::OpenCiv2.Core.EspionageIncidentPhase value, Limits limits, int depth)
+    {
+        limits.Enter(depth);
+        output.I32(unchecked((int)value));
+        Budget(output);
+    }
+    private static global::OpenCiv2.Core.EspionageIncidentPhase ReadCoreEspionageIncidentPhase(ref ByteReader input, Limits limits, int depth)
+    {
+        limits.Enter(depth);
+        return (global::OpenCiv2.Core.EspionageIncidentPhase)input.I32();
+    }
+    private static void Write(ByteWriter output, global::OpenCiv2.Core.EspionagePretext? value, Limits limits, int depth)
+    {
+        limits.Enter(depth);
+        Flag(output, value is not null);
+        if (value is null)
+        { return; }
+        Write(output, Required(value.Actor), limits, depth + 1);
+        Write(output, Required(value.Victim), limits, depth + 1);
+        Flag(output, value.Allied);
+        Budget(output);
+    }
+    private static global::OpenCiv2.Core.EspionagePretext? ReadCoreEspionagePretext(ref ByteReader input, Limits limits, int depth)
+    {
+        limits.Enter(depth);
+        if (!Flag(ref input))
+        { return null; }
+        return new global::OpenCiv2.Core.EspionagePretext(Required(ReadCoreDiplomaticParty(ref input, limits, depth + 1)),
+            Required(ReadCoreDiplomaticParty(ref input, limits, depth + 1)),
+            Flag(ref input));
+    }
+    private static void Write(ByteWriter output, global::OpenCiv2.Core.EspionageIncidentState? value, Limits limits, int depth)
+    {
+        limits.Enter(depth);
+        Flag(output, value is not null);
+        if (value is null)
+        { return; }
+        output.I32(value.Actor);
+        output.I32(value.Victim);
+        Text(output, Required(value.Call));
+        Write(output, value.Phase, limits, depth + 1);
+        Write(output, value.Pretext, limits, depth + 1);
+        Budget(output);
+    }
+    private static global::OpenCiv2.Core.EspionageIncidentState? ReadCoreEspionageIncidentState(ref ByteReader input, Limits limits, int depth)
+    {
+        limits.Enter(depth);
+        if (!Flag(ref input))
+        { return null; }
+        return new global::OpenCiv2.Core.EspionageIncidentState(input.I32(),
+            input.I32(),
+            Required(ReadText(ref input)),
+            ReadCoreEspionageIncidentPhase(ref input, limits, depth + 1),
+            ReadCoreEspionagePretext(ref input, limits, depth + 1));
+    }
+    private static void Write(ByteWriter output, global::OpenCiv2.Core.StartingSite value, Limits limits, int depth)
+    {
+        limits.Enter(depth);
+        Write(output, value.Position, limits, depth + 1);
+        output.I32(value.Attempts);
+        Budget(output);
+    }
+    private static global::OpenCiv2.Core.StartingSite ReadCoreStartingSite(ref ByteReader input, Limits limits, int depth)
+    {
+        limits.Enter(depth);
+        return new global::OpenCiv2.Core.StartingSite(ReadContractsMapPoint(ref input, limits, depth + 1),
+            input.I32());
+    }
+    private static void Write(ByteWriter output, global::OpenCiv2.Core.StartingSite? value, Limits limits, int depth)
+    {
+        limits.Enter(depth);
+        Flag(output, value is not null);
+        if (value is null)
+        { return; }
+        Write(output, value.Value, limits, depth + 1);
+        Budget(output);
+    }
+    private static global::OpenCiv2.Core.StartingSite? ReadCoreStartingSiteOptional(ref ByteReader input, Limits limits, int depth)
+    {
+        limits.Enter(depth);
+        if (!Flag(ref input))
+        { return null; }
+        return ReadCoreStartingSite(ref input, limits, depth + 1);
+    }
+    private static void Write(ByteWriter output, global::OpenCiv2.Core.StartingSiteSearchState? value, Limits limits, int depth)
+    {
+        limits.Enter(depth);
+        Flag(output, value is not null);
+        if (value is null)
+        { return; }
+        output.I32(value.Civilization);
+        Write(output, Required(value.CityCounts), limits, depth + 1);
+        Text(output, Required(value.Call));
+        output.I32(value.Attempts);
+        output.U32(value.ChoiceEpoch);
+        Write(output, value.Result, limits, depth + 1);
+        Budget(output);
+    }
+    private static global::OpenCiv2.Core.StartingSiteSearchState? ReadCoreStartingSiteSearchState(ref ByteReader input, Limits limits, int depth)
+    {
+        limits.Enter(depth);
+        if (!Flag(ref input))
+        { return null; }
+        return new global::OpenCiv2.Core.StartingSiteSearchState(input.I32(),
+            Required(ReadListint(ref input, limits, depth + 1)),
+            Required(ReadText(ref input)),
+            input.I32(),
+            input.U32(),
+            ReadCoreStartingSiteOptional(ref input, limits, depth + 1));
+    }
+    private static void Write(ByteWriter output, global::OpenCiv2.Core.State.StartingPositions value, Limits limits, int depth)
+    {
+        limits.Enter(depth);
+        for (int i = 0; i < 21; ++i)
+        { Write(output, value.Positions[i], limits, depth + 1); }
+        Budget(output);
+    }
+    private static global::OpenCiv2.Core.State.StartingPositions ReadCoreStateStartingPositions(ref ByteReader input, Limits limits, int depth)
+    {
+        limits.Enter(depth);
+        var value = new global::OpenCiv2.Core.State.StartingPositions();
+        for (int i = 0; i < 21; ++i)
+        { value.Positions[i] = ReadContractsMapPoint(ref input, limits, depth + 1); }
+        return value;
+    }
+    private static void Write(ByteWriter output, global::OpenCiv2.Core.CivilizationCreationPhase value, Limits limits, int depth)
+    {
+        limits.Enter(depth);
+        output.I32(unchecked((int)value));
+        Budget(output);
+    }
+    private static global::OpenCiv2.Core.CivilizationCreationPhase ReadCoreCivilizationCreationPhase(ref ByteReader input, Limits limits, int depth)
+    {
+        limits.Enter(depth);
+        return (global::OpenCiv2.Core.CivilizationCreationPhase)input.I32();
+    }
+    private static void Write(ByteWriter output, global::OpenCiv2.Core.CivilizationCreationState? value, Limits limits, int depth)
+    {
+        limits.Enter(depth);
+        Flag(output, value is not null);
+        if (value is null)
+        { return; }
+        output.I32(value.Civilization);
+        Write(output, value.Hints, limits, depth + 1);
+        Text(output, Required(value.Call));
+        Write(output, value.Phase, limits, depth + 1);
+        output.I16(value.OldTribe);
+        output.I32(value.Blocked);
+        Flag(output, value.RestoreAlive);
+        output.I32(value.Advance);
+        Write(output, value.RegionalCounts, limits, depth + 1);
+        Write(output, value.Search, limits, depth + 1);
+        Write(output, value.Site, limits, depth + 1);
+        Write(output, value.Grant, limits, depth + 1);
+        Write(output, value.Unit, limits, depth + 1);
+        Write(output, value.Result, limits, depth + 1);
+        Write(output, Required(value.PresentationFailures), limits, depth + 1);
+        Budget(output);
+    }
+    private static global::OpenCiv2.Core.CivilizationCreationState? ReadCoreCivilizationCreationState(ref ByteReader input, Limits limits, int depth)
+    {
+        limits.Enter(depth);
+        if (!Flag(ref input))
+        { return null; }
+        return new global::OpenCiv2.Core.CivilizationCreationState(input.I32(),
+            ReadCoreStateStartingPositions(ref input, limits, depth + 1),
+            Required(ReadText(ref input)),
+            ReadCoreCivilizationCreationPhase(ref input, limits, depth + 1),
+            input.I16(),
+            input.I32(),
+            Flag(ref input),
+            input.I32(),
+            ReadListint(ref input, limits, depth + 1),
+            ReadCoreStartingSiteSearchState(ref input, limits, depth + 1),
+            ReadCoreStartingSiteOptional(ref input, limits, depth + 1),
+            ReadCoreResearchGrantState(ref input, limits, depth + 1),
+            ReadCoreUnitsUnitCreationState(ref input, limits, depth + 1),
+            ReadintOptional(ref input, limits, depth + 1),
+            Required(ReadListstring(ref input, limits, depth + 1)));
+    }
+    private static void Write(ByteWriter output, global::OpenCiv2.Core.EliminationCheckPhase value, Limits limits, int depth)
+    {
+        limits.Enter(depth);
+        output.I32(unchecked((int)value));
+        Budget(output);
+    }
+    private static global::OpenCiv2.Core.EliminationCheckPhase ReadCoreEliminationCheckPhase(ref ByteReader input, Limits limits, int depth)
+    {
+        limits.Enter(depth);
+        return (global::OpenCiv2.Core.EliminationCheckPhase)input.I32();
+    }
+    private static void Write(ByteWriter output, global::OpenCiv2.Core.EliminationCheckFrame? value, Limits limits, int depth)
+    {
+        limits.Enter(depth);
+        Flag(output, value is not null);
+        if (value is null)
+        { return; }
+        output.I32(value.Civilization);
+        output.I32(value.Killer);
+        Text(output, Required(value.Call));
+        Write(output, value.Phase, limits, depth + 1);
+        output.I32(value.Next);
+        Write(output, value.Result, limits, depth + 1);
+        Write(output, value.Creation, limits, depth + 1);
+        Budget(output);
+    }
+    private static global::OpenCiv2.Core.EliminationCheckFrame? ReadCoreEliminationCheckFrame(ref ByteReader input, Limits limits, int depth)
+    {
+        limits.Enter(depth);
+        if (!Flag(ref input))
+        { return null; }
+        return new global::OpenCiv2.Core.EliminationCheckFrame(input.I32(),
+            input.I32(),
+            Required(ReadText(ref input)),
+            ReadCoreEliminationCheckPhase(ref input, limits, depth + 1),
+            input.I32(),
+            ReadintOptional(ref input, limits, depth + 1),
+            ReadCoreCivilizationCreationState(ref input, limits, depth + 1));
+    }
+    private static void Write(ByteWriter output, global::OpenCiv2.Core.EliminationDeletionFrame? value, Limits limits, int depth)
+    {
+        limits.Enter(depth);
+        Flag(output, value is not null);
+        if (value is null)
+        { return; }
+        Text(output, Required(value.Call));
+        Write(output, Required(value.Deletion), limits, depth + 1);
+        Budget(output);
+    }
+    private static global::OpenCiv2.Core.EliminationDeletionFrame? ReadCoreEliminationDeletionFrame(ref ByteReader input, Limits limits, int depth)
+    {
+        limits.Enter(depth);
+        if (!Flag(ref input))
+        { return null; }
+        return new global::OpenCiv2.Core.EliminationDeletionFrame(Required(ReadText(ref input)),
+            Required(ReadCoreUnitsUnitDeletionCheckpoint(ref input, limits, depth + 1)));
+    }
+    private static void Write(ByteWriter output, global::OpenCiv2.Core.EliminationLossFrame? value, Limits limits, int depth)
+    {
+        limits.Enter(depth);
+        Flag(output, value is not null);
+        if (value is null)
+        { return; }
+        Text(output, Required(value.Call));
+        Write(output, Required(value.Loss), limits, depth + 1);
+        Budget(output);
+    }
+    private static global::OpenCiv2.Core.EliminationLossFrame? ReadCoreEliminationLossFrame(ref ByteReader input, Limits limits, int depth)
+    {
+        limits.Enter(depth);
+        if (!Flag(ref input))
+        { return null; }
+        return new global::OpenCiv2.Core.EliminationLossFrame(Required(ReadText(ref input)),
+            Required(ReadCoreUnitsUnitLossState(ref input, limits, depth + 1)));
+    }
+    private static void Write(ByteWriter output, global::OpenCiv2.Core.EliminationCityFrame? value, Limits limits, int depth)
+    {
+        limits.Enter(depth);
+        Flag(output, value is not null);
+        if (value is null)
+        { return; }
+        Text(output, Required(value.Call));
+        Write(output, Required(value.City), limits, depth + 1);
+        Budget(output);
+    }
+    private static global::OpenCiv2.Core.EliminationCityFrame? ReadCoreEliminationCityFrame(ref ByteReader input, Limits limits, int depth)
+    {
+        limits.Enter(depth);
+        if (!Flag(ref input))
+        { return null; }
+        return new global::OpenCiv2.Core.EliminationCityFrame(Required(ReadText(ref input)),
+            Required(ReadCoreCityCityRemovalState(ref input, limits, depth + 1)));
+    }
+    private static void Write(ByteWriter output, global::OpenCiv2.Core.EliminationEscapeFrame? value, Limits limits, int depth)
+    {
+        limits.Enter(depth);
+        Flag(output, value is not null);
+        if (value is null)
+        { return; }
+        Text(output, Required(value.Call));
+        Write(output, Required(value.Escape), limits, depth + 1);
+        Write(output, value.Incident, limits, depth + 1);
+        Flag(output, value.Completed);
+        Budget(output);
+    }
+    private static global::OpenCiv2.Core.EliminationEscapeFrame? ReadCoreEliminationEscapeFrame(ref ByteReader input, Limits limits, int depth)
+    {
+        limits.Enter(depth);
+        if (!Flag(ref input))
+        { return null; }
+        return new global::OpenCiv2.Core.EliminationEscapeFrame(Required(ReadText(ref input)),
+            Required(ReadCoreUnitsSpyEscapeState(ref input, limits, depth + 1)),
+            ReadCoreEspionageIncidentState(ref input, limits, depth + 1),
+            Flag(ref input));
+    }
+    private static void Write(ByteWriter output, global::OpenCiv2.Core.CivilizationEliminationFrame? value, Limits limits, int depth)
+    {
+        limits.Enter(depth);
+        switch (value)
+        {
+            case null:
+                output.U8(0);
+                break;
+            case global::OpenCiv2.Core.EliminationCheckFrame item:
+                output.U8(1);
+                Write(output, item, limits, depth + 1);
+                break;
+            case global::OpenCiv2.Core.EliminationDeletionFrame item:
+                output.U8(2);
+                Write(output, item, limits, depth + 1);
+                break;
+            case global::OpenCiv2.Core.EliminationLossFrame item:
+                output.U8(3);
+                Write(output, item, limits, depth + 1);
+                break;
+            case global::OpenCiv2.Core.EliminationCityFrame item:
+                output.U8(4);
+                Write(output, item, limits, depth + 1);
+                break;
+            case global::OpenCiv2.Core.EliminationEscapeFrame item:
+                output.U8(5);
+                Write(output, item, limits, depth + 1);
+                break;
+            default:
+                throw new InvalidDataException("Unknown contact checkpoint variant");
+        }
+        Budget(output);
+    }
+    private static global::OpenCiv2.Core.CivilizationEliminationFrame? ReadCoreCivilizationEliminationFrame(ref ByteReader input, Limits limits, int depth)
+    {
+        limits.Enter(depth);
+        return input.U8() switch
+        {
+            0 => null,
+            1 => Required(ReadCoreEliminationCheckFrame(ref input, limits, depth + 1)),
+            2 => Required(ReadCoreEliminationDeletionFrame(ref input, limits, depth + 1)),
+            3 => Required(ReadCoreEliminationLossFrame(ref input, limits, depth + 1)),
+            4 => Required(ReadCoreEliminationCityFrame(ref input, limits, depth + 1)),
+            5 => Required(ReadCoreEliminationEscapeFrame(ref input, limits, depth + 1)),
+            _ => throw new InvalidDataException("Unknown contact checkpoint variant")
+        };
+    }
+    private static void Write(ByteWriter output, OwnedList<global::OpenCiv2.Core.CivilizationEliminationFrame>? value, Limits limits, int depth)
+    {
+        limits.Enter(depth);
+        Count(output, value?.Count ?? -1);
+        if (value is null)
+        { return; }
+        foreach (var item in value)
+        { Write(output, Required(item), limits, depth + 1); }
+        Budget(output);
+    }
+    private static OwnedList<global::OpenCiv2.Core.CivilizationEliminationFrame>? ReadListCoreCivilizationEliminationFrame(ref ByteReader input, Limits limits, int depth)
+    {
+        limits.Enter(depth);
+        int count = Count(ref input);
+        if (count == -1)
+        { return null; }
+        var items = new global::OpenCiv2.Core.CivilizationEliminationFrame[count];
+        for (int i = 0; i < count; ++i)
+        { items[i] = Required(ReadCoreCivilizationEliminationFrame(ref input, limits, depth + 1)); }
+        return new(items);
+    }
+    private static void Write(ByteWriter output, global::OpenCiv2.Core.CivilizationEliminationState? value, Limits limits, int depth)
+    {
+        limits.Enter(depth);
+        Flag(output, value is not null);
+        if (value is null)
+        { return; }
+        output.I32(value.CandidateBudget);
+        Write(output, Required(value.Frames), limits, depth + 1);
+        Write(output, value.Result, limits, depth + 1);
+        Write(output, Required(value.PresentationFailures), limits, depth + 1);
+        Budget(output);
+    }
+    private static global::OpenCiv2.Core.CivilizationEliminationState? ReadCoreCivilizationEliminationState(ref ByteReader input, Limits limits, int depth)
+    {
+        limits.Enter(depth);
+        if (!Flag(ref input))
+        { return null; }
+        return new global::OpenCiv2.Core.CivilizationEliminationState(input.I32(),
+            Required(ReadListCoreCivilizationEliminationFrame(ref input, limits, depth + 1)),
+            ReadintOptional(ref input, limits, depth + 1),
+            Required(ReadListstring(ref input, limits, depth + 1)));
+    }
+    private static void Write(ByteWriter output, global::OpenCiv2.Core.WorldDestructionPhase value, Limits limits, int depth)
+    {
+        limits.Enter(depth);
+        output.I32(unchecked((int)value));
+        Budget(output);
+    }
+    private static global::OpenCiv2.Core.WorldDestructionPhase ReadCoreWorldDestructionPhase(ref ByteReader input, Limits limits, int depth)
+    {
+        limits.Enter(depth);
+        return (global::OpenCiv2.Core.WorldDestructionPhase)input.I32();
+    }
+    private static void Write(ByteWriter output, global::OpenCiv2.Core.WorldDestructionEditState? value, Limits limits, int depth)
+    {
+        limits.Enter(depth);
+        Flag(output, value is not null);
+        if (value is null)
+        { return; }
+        Write(output, value.Civilization, limits, depth + 1);
+        Write(output, value.Cursor, limits, depth + 1);
+        Text(output, Required(value.Call));
+        output.I32(value.CandidateBudget);
+        Write(output, value.Phase, limits, depth + 1);
+        output.I32(value.NextCity);
+        Write(output, value.Child, limits, depth + 1);
+        Write(output, value.Result, limits, depth + 1);
+        Write(output, Required(value.PresentationFailures), limits, depth + 1);
+        Budget(output);
+    }
+    private static global::OpenCiv2.Core.WorldDestructionEditState? ReadCoreWorldDestructionEditState(ref ByteReader input, Limits limits, int depth)
+    {
+        limits.Enter(depth);
+        if (!Flag(ref input))
+        { return null; }
+        return new global::OpenCiv2.Core.WorldDestructionEditState(ReadContractsCivilizationSlotOptional(ref input, limits, depth + 1),
+            ReadContractsMapPoint(ref input, limits, depth + 1),
+            Required(ReadText(ref input)),
+            input.I32(),
+            ReadCoreWorldDestructionPhase(ref input, limits, depth + 1),
+            input.I32(),
+            ReadCoreCivilizationEliminationState(ref input, limits, depth + 1),
+            ReadCoreObjectEditResultOptional(ref input, limits, depth + 1))
+        {
+            PresentationFailures = Required(ReadListstring(ref input, limits, depth + 1)),
+        };
+    }
 }

@@ -15,6 +15,7 @@ internal static class ContactCheckpointInteraction
     private static object? First(params object?[] values) => values.FirstOrDefault(value => value is not null);
     internal static Choice? Describe(ScenarioUnitCreationState saved) => DescribeCore(saved);
     internal static Choice? Describe(UnitCreationState saved) => DescribeCore(saved);
+    internal static Choice? Describe(CivilizationEliminationState saved) => DescribeCore(saved);
     private static Choice? DescribeCore(object saved)
     {
         object? value = saved;
@@ -24,6 +25,25 @@ internal static class ContactCheckpointInteraction
             { throw new ArgumentException("Contact prompt nesting budget exceeded"); }
             switch (value)
             {
+                case CivilizationEliminationState v:
+                    if (v.Result is not null)
+                    {
+                        return null;
+                    }
+
+                    value = v.Frames[^1];
+                    break;
+                case EliminationCheckFrame v:
+                    value = v.Creation;
+                    break;
+                case EliminationEscapeFrame v:
+                    value = v.Incident?.Pretext;
+                    break;
+                case CivilizationCreationState v:
+                    value = First(v.Grant, v.Unit);
+                    break;
+                case EspionagePretext v:
+                    return new(v.Victim.Civilization, new([0, 1]));
                 case ScenarioUnitCreationState v:
                     value = v.Creation;
                     break;
@@ -161,6 +181,11 @@ internal static class ContactCheckpointInteraction
     internal static Choice Validate(UnitCreationState saved, InteractionSpec spec)
     {
         UnitCreation.ValidateState(saved);
+        return Validate(Describe(saved), spec);
+    }
+    internal static Choice Validate(CivilizationEliminationState saved, InteractionSpec spec)
+    {
+        CivilizationElimination.ValidateState(saved);
         return Validate(Describe(saved), spec);
     }
     private static Choice Validate(Choice? described, InteractionSpec spec)

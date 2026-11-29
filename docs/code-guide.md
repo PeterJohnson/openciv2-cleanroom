@@ -1451,8 +1451,8 @@ captures the root-to-leaf checks, descending scan cursors, basic/stack/cargo/cit
 losses, escape/incident pairs and actual recreation. Restore validates adjacent
 frame bindings and requires a separate recreation restorer, so the original
 restart-entry callback is not repeated. The synchronous path still delegates its
-nested checks/incidents to configured effects. Pending destruction owner files,
-the editor parent checkpoint and desktop destruction controls remain open.
+nested checks/incidents to configured effects. Pending destruction owner files
+and desktop destruction controls remain open.
 
 `Core/UnitEspionage` owns V06 unit bribery and sabotage. It captures the price and
 old owner, applies the actual counter/owner/home/visibility transfer, and consumes
@@ -3362,7 +3362,8 @@ contact. Session event/trigger adapters retain prepared contact prompts through
 
 
 `NativeContactStateCodec` owns the independent OC2CON01 component for contact,
-unit creation and scenario creation roots. Its explicit value schema includes
+unit creation, scenario creation, elimination and destruction-editor roots.
+Its explicit value schema includes
 actual research, treaty, conversation, proposal and permission/event children.
 The generator reads the declared schema only; runtime serialization uses typed
 code without reflection. Structural budgets precede semantic validation, and
@@ -3370,6 +3371,14 @@ decoding is inert. OC2CMD03 joins prepared private prompts and Session
 authority/accepted inputs for native creation commands. OC2OWN05/OC2ONE02 add
 turn-entry event owners; graphical pending-save qualification remains separate. See the
 [format contract](content/native-contact-state-format.md).
+
+`WorldDestructionEditor.State` retains S03's captured descending city scan and
+actual lifecycle child. `WorldDestructionEditorOperation` retains its prepared
+private prompt, including intelligence reports, with recipient validation through
+`ContactCheckpointInteraction`. Restoring uses an inert recreation binder and
+does not re-clear human membership or repeat accepted removal. These component
+checkpoints do not yet enable queued/pending destruction in native owner files;
+host integration and desktop controls remain open.
 
 `GovernmentSelectionOperation.State` retains V02's prepared government choices and
 its actual `CivilizationRateDecision` child for S03's unrestricted selector.

@@ -1,7 +1,8 @@
-# Native contact and creation checkpoints: OC2CON01
+# Native contact, creation and lifecycle checkpoints: OC2CON01
 
 This component stores a supported `DiplomaticContactState`, `UnitCreationState`
-or `ScenarioUnitCreationState`. It includes actual revelation, permission/event,
+or `ScenarioUnitCreationState`, and now `CivilizationEliminationState` or
+`WorldDestructionEditState`. It includes actual revelation, permission/event,
 audience, exchange, research, treaty, conversation, gift, favor, proposal and
 ally-help children. The owning world, process, RNG and Session authority are
 separate. Decoding never executes gameplay or authorizes a reply. A caller must
@@ -11,13 +12,17 @@ OC2CMD03 now admits this component for scenario creation commands, retaining the
 prepared private prompt, accepted input, command identity and authority inside
 full native-owner saves. OC2OWN05 and OC2ONE02 additionally join turn-event
 creation through the Session event/trigger adapters. Graphical pending-creation
-save qualification remains separate.
+save qualification remains separate. The elimination/destruction roots are
+independent components; pending destruction owner-file integration is not yet
+enabled by their presence.
 
 ## Envelope and layouts
 
 Eight ASCII bytes `OC2CON01` are followed by one root-kind byte, the root value,
 and a 32-byte SHA-256 covering all preceding bytes. Kind 1 is contact, 2 is unit
-creation, and 3 is scenario creation. Each decode entry point requires its own
+creation, 3 is scenario creation, 4 is civilization elimination, and 5 is the
+destruction editor. Tags 4–5 are additive; the layouts and bytes of roots 1–3
+are unchanged. Each decode entry point requires its own
 kind. Trailing payload bytes, unknown kinds and checksum mismatches reject.
 
 The [value schema](native-contact-state-schema.json) fixes every field's order,
@@ -46,6 +51,17 @@ performing a lossy UTF-8 conversion. Lists are i32 element counts followed by
 each element; −1 denotes null. Zero-count lists are distinct from null lists.
 Record `constructor` and remaining init fields describe C# reconstruction only;
 the ordered `fields` array defines the wire order.
+
+The `fixed_array` hint layout writes exactly 21 `MapPoint` pairs in order,
+without a presence flag or count. Each point is two signed i32 values. The
+schema fixes the count independently of future runtime table sizes; generated
+code handles the inline value array. Recreation's old tribe is a signed i16.
+
+Elimination frames are stored root-to-leaf. Their abstract tags are 1 check,
+2 basic deletion, 3 stack/cargo/redraw loss, 4 city removal, and 5 spy escape.
+The editor retains its request, phase, descending city cursor and actual child.
+Core validation checks adjacent frame bindings and the active leaf. These roots
+contain no world, RNG, prepared Session prompt, participant or command authority.
 
 ## Limits and validation
 
