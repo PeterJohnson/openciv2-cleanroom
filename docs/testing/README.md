@@ -3113,4 +3113,14 @@ threat reads, positive/negative cached payments and current treasury arithmetic.
 Required refusal/notice failures preserve their committed prefixes; malformed
 states and mismatched children are rejected. Contact restoration skips common
 relation publication, then completes the correct peace or war tail. These are
-core continuation tests; outer creation and native owner/file qualification remain.
+core continuation tests; engine/event integration and native owner/file qualification remain.
+
+`CreationCheckpointCases` compares uninterrupted/restored U01 creation, W03
+revelation and S02 creation wrappers. Cases retain successive city/unit contacts,
+entry sight/domain and original neighbors against later rule/owner/type changes,
+actual Library grants, one-time origin publication/allocation and delayed tutorials.
+Zero and stale allocated lifetime identities survive restoration. Classic event
+objects are replaced and rebound by identity while veteran/home stay live; native
+operands remain owned. Diagnostics, required tutorial failures, capacity/placement
+refusals and malformed child/state rejection are covered. These do not qualify
+engine continuation codecs, native files or graphical pending-creation saving.

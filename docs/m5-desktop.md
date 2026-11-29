@@ -3368,3 +3368,33 @@ coverage checks account for 44 projects, 310 families and 2,448 shared groups;
 all eight identity and three coverage-validator tests pass. Desktop hotseat file
 checks pass. Validation logs use `build/test-results/m5-ai-contact-state-`.
 Browser product delivery remains deferred and M5 remains in progress.
+
+
+## Creation and revelation checkpoints
+
+U01 creation now captures its requested type/owner, allocated lifetime identity
+and actual W03 revelation child. W03 captures entry sight/domain inputs, the
+current neighbor and scan direction, origin-publication state and actual contact.
+Restore neither reallocates a unit nor repeats terrain/city disclosure, waking
+orders or prior contacts. Later neighbors and tutorial rules retain live reads.
+
+S02 creation snapshots bind immutable native operands or the matching classic
+event identity, with the captured owner and actual U01 child. Rebound classic
+events still supply live veteran/home fields after contact. Capacity refusal and
+placement refusal preserve their distinct invocation states; stale and zero
+allocated identities remain the original reported target.
+
+Six new shared groups compare uninterrupted/restored runs through successive
+contacts and private Library grants, changed live inputs, delayed tutorials,
+failure prefixes and malformed states. Engine/event continuation codecs, native
+owner files and graphical pending-creation saving remain open. M5 stays in
+progress with browser product delivery deferred.
+
+Root, Desktop.Automation and Automation formatting/verification and Release builds
+pass with zero warnings/errors. The core suite passes 2,502 tests with two existing
+skips; all 78 native Lua tests pass. Native/WASM receipts match all 78 groups and
+the complete production outcome. Graph and coverage checks account for 44 projects,
+310 families and 2,454 shared groups; all eight identity and three coverage-validator
+tests pass. Desktop hotseat file checks pass. Validation logs use
+`build/test-results/m5-creation-state-`. Browser product delivery remains deferred
+and M5 remains in progress.

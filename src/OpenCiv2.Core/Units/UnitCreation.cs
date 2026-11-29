@@ -18,7 +18,7 @@ public interface IUnitCreationEffects
 }
 
 /// <summary>U01 §5 authoritative creation. Session owns remote requests and semantic publications.</summary>
-public sealed class UnitCreation(GameState world, ProcessContext process, StackOperations stacks, IUnitCreationEffects effects)
+public sealed partial class UnitCreation(GameState world, ProcessContext process, StackOperations stacks, IUnitCreationEffects effects)
 {
     private readonly UnitRevelation? revelation;
     private GameState World => world;
@@ -28,7 +28,7 @@ public sealed class UnitCreation(GameState world, ProcessContext process, StackO
     { this.revelation = revelation; }
 
     public Operation Begin(UnitType type, CivilizationSlot owner, MapPoint position, string call) => new(this, type, owner, position, call);
-    public sealed class Operation : IDisposable
+    public sealed partial class Operation : IDisposable
     {
         private readonly UnitCreation parent;
         private readonly UnitType type;
@@ -38,7 +38,7 @@ public sealed class UnitCreation(GameState world, ProcessContext process, StackO
         private readonly List<Exception> failures = [];
         private UnitRevelation.Operation? child;
         private UnitSlot? allocated;
-        private bool initialized, disposed, faulted;
+        private bool initialized, disposed, faulted, advancing;
         public bool Completed { get; private set; }
         public UnitSlot? Result { get; private set; }
         /// <summary>Identity allocated before revelation/contact callbacks. It can already be stale
@@ -46,7 +46,7 @@ public sealed class UnitCreation(GameState world, ProcessContext process, StackO
         public UnitTarget? Created { get; private set; }
         public DiplomaticContactDecision? Pending { get; private set; }
         public IReadOnlyList<Exception> PresentationFailures => failures.AsReadOnly();
-        internal Operation(UnitCreation parent, UnitType type, CivilizationSlot owner, MapPoint position, string call)
+        internal Operation(UnitCreation parent, UnitType type, CivilizationSlot owner, MapPoint position, string call, UnitCreationState? saved = null)
         {
             ArgumentException.ThrowIfNullOrEmpty(call);
             this.parent = parent;
@@ -54,11 +54,13 @@ public sealed class UnitCreation(GameState world, ProcessContext process, StackO
             this.owner = owner;
             this.position = position;
             this.call = call;
+            if (saved is not null)
+            { RestoreSaved(saved); }
         }
         public DiplomaticContactDecision? Resume(ResearchReply? answer = null)
         {
             ObjectDisposedException.ThrowIf(disposed, this);
-            if (faulted)
+            if (faulted || advancing)
             { throw new InvalidOperationException("Failed unit creation cannot resume"); }
             if (Completed)
             { return null; }
@@ -69,6 +71,7 @@ public sealed class UnitCreation(GameState world, ProcessContext process, StackO
                 if (Pending is null)
                 { answer = null; }
                 Pending = null;
+                advancing = true;
                 if (!initialized)
                 {
                     initialized = true;
@@ -98,6 +101,7 @@ public sealed class UnitCreation(GameState world, ProcessContext process, StackO
                 return null;
             }
             catch { faulted = true; child?.Dispose(); throw; }
+            finally { advancing = false; }
         }
         public void Dispose() { disposed = true; child?.Dispose(); }
     }

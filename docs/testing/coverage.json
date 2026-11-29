@@ -5886,20 +5886,28 @@
     {
       "id": "revelation-contact",
       "contract": "W03 sections3-5; V04 section10; U02 common finish",
-      "publicSurface": "UnitRevelation.Begin/Operation; MovementCompletionDecision.Contact; MovementInteraction",
-      "review": "Actual contact suspends the adjacent revelation scan after visibility and before live post-contact goals and outer observers. Actual movement retains charged relocation while contact is pending and completes final direction and cleanup after private replies. Covers city/unit contact, cached versus live reads, Library grants, failure/disposal, private Session routing and cancellation/timeout with presentation diagnostics. Synchronous contact-capable invocation is rejected before effects. Desktop composition and full-game acceptance remain open; browser/cross-platform/network execution deferred.",
+      "publicSurface": "UnitRevelation.Begin/Restore/ValidateState/Operation; UnitRevelationState; MovementCompletionDecision.Contact; MovementInteraction",
+      "review": "Actual contact suspends the adjacent revelation scan after visibility and before live post-contact goals and outer observers. Actual movement retains charged relocation while contact is pending and completes final direction and cleanup after private replies. Covers city/unit contact, cached versus live reads, Library grants, failure/disposal, private Session routing and cancellation/timeout with presentation diagnostics. Synchronous contact-capable invocation is rejected before effects. Desktop composition and full-game acceptance remain open; browser/cross-platform/network execution deferred. Validated checkpoints retain entry inputs, adjacent cursor and original neighbor operands through actual contact and Library prompts; restore skips prior scans and origin publication. Engine/event/native codecs and graphical save qualification remain separate.",
       "status": "partial",
       "sources": [
         "src/OpenCiv2.Core/Units/MovementCompletion.cs",
+        "src/OpenCiv2.Core/Units/UnitRevelation.State.cs",
         "src/OpenCiv2.Core/Units/UnitRevelation.cs",
         "src/OpenCiv2.Session/MovementCompletionOperation.cs",
         "src/OpenCiv2.Session/MovementInteraction.cs",
         "src/OpenCiv2.Session/MovementOperation.cs"
       ],
       "tests": [
+        "tests/OpenCiv2.FoundationCases/CreationCheckpointCases.cs",
         "tests/OpenCiv2.FoundationCases/RevelationContactCases.cs"
       ],
       "sharedGroups": [
+        "U01.creation-checkpoint-identity",
+        "U01.creation-checkpoint-revelation-library",
+        "U01.creation-checkpoint-revelation-live",
+        "U01.creation-checkpoint-scenario",
+        "U01.creation-checkpoint-sequential",
+        "U01.creation-checkpoint-validation",
         "U02.actual-contact-retention",
         "U02.actual-contact-session-cancellation",
         "U02.actual-contact-session-privacy",
@@ -5912,15 +5920,18 @@
     {
       "id": "scenario-unit-actions",
       "contract": "U01 section5 retained creation; S02 section9 CreateUnit and MoveUnit",
-      "publicSurface": "UnitCreation.Begin/Operation; ScenarioUnitActions.BeginCreate/Move; ScenarioUnitCreationOperation",
-      "review": "Scenario creation uses actual U01 initialization and retained W03/V04 contact before live veteran/home assignments. Explicit creation and revelation cursors retain the entry/current-neighbor values across successive city/unit audiences without repeating allocation or prior-neighbor effects; disposal and multiple close failures retain their prefixes. Preserves ordered location tests, sea occupancy exception, single selector resolution, first home-name match including foreign cities and byte-domain absence. MoveUnit keeps the classic slot-selector quirk, descending captured bounds, signed attack/orders and destination narrowing, rectangle comparisons and zero/negative/All quantities. Actual contact tests cover private replies, disposal, required failure and cancel/timeout diagnostics. Full retained S02 dispatch, other action domains, production desktop callers and complete-game acceptance remain open; browser/cross-platform/network execution deferred. The scenario-retained-dispatch family covers actual action composition and retained negotiation/schism callers; remaining trigger families and desktop adapter composition are separate gates.",
+      "publicSurface": "UnitCreation.Begin/Restore/ValidateState/Operation; UnitCreationState; ScenarioUnitActions.BeginCreate/Restore/ValidateState/Move; ScenarioUnitCreationState; ScenarioUnitCreationOperation",
+      "review": "Scenario creation uses actual U01 initialization and retained W03/V04 contact before live veteran/home assignments. Explicit creation and revelation cursors retain the entry/current-neighbor values across successive city/unit audiences without repeating allocation or prior-neighbor effects; disposal and multiple close failures retain their prefixes. Preserves ordered location tests, sea occupancy exception, single selector resolution, first home-name match including foreign cities and byte-domain absence. MoveUnit keeps the classic slot-selector quirk, descending captured bounds, signed attack/orders and destination narrowing, rectangle comparisons and zero/negative/All quantities. Actual contact tests cover private replies, disposal, required failure and cancel/timeout diagnostics. Full retained S02 dispatch, other action domains, production desktop callers and complete-game acceptance remain open; browser/cross-platform/network execution deferred. The scenario-retained-dispatch family covers actual action composition and retained negotiation/schism callers; remaining trigger families and desktop adapter composition are separate gates. Core checkpoints preserve allocated lifetime identity including zero/stale targets, actual revelation/contact, original creation inputs and live tutorial reads. S02 state binds owned native operands or a restored classic event identity, preserving live veteran/home fields and captured owner. Native engine/event codecs and graphical saving remain open.",
       "status": "partial",
       "sources": [
+        "src/OpenCiv2.Core/ScenarioUnitActions.State.cs",
         "src/OpenCiv2.Core/ScenarioUnitActions.cs",
+        "src/OpenCiv2.Core/Units/UnitCreation.State.cs",
         "src/OpenCiv2.Core/Units/UnitCreation.cs",
         "src/OpenCiv2.Session/ScenarioUnitCreationOperation.cs"
       ],
       "tests": [
+        "tests/OpenCiv2.FoundationCases/CreationCheckpointCases.cs",
         "tests/OpenCiv2.FoundationCases/ScenarioUnitActionCases.cs"
       ],
       "sharedGroups": [
@@ -5930,6 +5941,12 @@
         "S02.unit-creation-home-selectors",
         "S02.unit-creation-locations",
         "S02.unit-creation-private-session",
+        "U01.creation-checkpoint-identity",
+        "U01.creation-checkpoint-revelation-library",
+        "U01.creation-checkpoint-revelation-live",
+        "U01.creation-checkpoint-scenario",
+        "U01.creation-checkpoint-sequential",
+        "U01.creation-checkpoint-validation",
         "U01.creation-retained-boundaries",
         "U01.creation-retained-contact",
         "U01.creation-sequential-contact"

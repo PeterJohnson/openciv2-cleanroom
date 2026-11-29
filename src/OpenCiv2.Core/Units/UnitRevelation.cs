@@ -16,7 +16,7 @@ public interface IUnitRevelationEffects
 
 /// <summary>W03 §§3–5 local surroundings: terrain, adjacent interactions, then extended observers.
 /// Presentation chooses its own repaint regions; network tile synchronization is a separate adapter.</summary>
-public sealed class UnitRevelation
+public sealed partial class UnitRevelation
 {
     private readonly GameState world;
     private readonly RuleTables rules;
@@ -42,7 +42,7 @@ public sealed class UnitRevelation
 
     /// <summary>Explicit W03 scan cursor. Entry values and the current neighbor survive contact;
     /// later neighbors and post-contact rule/treaty reads remain live.</summary>
-    public sealed class Operation : IDisposable
+    public sealed partial class Operation : IDisposable
     {
         private enum Stage { Start, Adjacent, CityContact, UnitContact, Extended, Complete }
         private readonly UnitRevelation parent;
@@ -56,22 +56,24 @@ public sealed class UnitRevelation
         private int owner, next, other, otherOwner, otherType;
         private RuleDomain domain;
         private bool extended, hidden, originOcean, fullMap, originPublished;
-        private bool faulted, disposed;
+        private bool faulted, disposed, advancing;
         public bool Completed => stage == Stage.Complete;
         public DiplomaticContactDecision? Pending { get; private set; }
         public IReadOnlyList<Exception> PresentationFailures => failures.AsReadOnly();
-        internal Operation(UnitRevelation parent, int slot, bool allowContact, string call)
+        internal Operation(UnitRevelation parent, int slot, bool allowContact, string call, UnitRevelationState? saved = null)
         {
             ArgumentException.ThrowIfNullOrEmpty(call);
             this.parent = parent;
             this.slot = slot;
             this.allowContact = allowContact;
             this.call = call;
+            if (saved is not null)
+            { RestoreSaved(saved); }
         }
         public DiplomaticContactDecision? Resume(ResearchReply? answer = null)
         {
             ObjectDisposedException.ThrowIf(disposed, this);
-            if (faulted)
+            if (faulted || advancing)
             { throw new InvalidOperationException("A failed revelation cannot resume"); }
             if (Completed)
             { return null; }
@@ -83,6 +85,7 @@ public sealed class UnitRevelation
                 if (Pending is null)
                 { answer = null; }
                 Pending = null;
+                advancing = true;
                 while (!Completed)
                 {
                     switch (stage)
@@ -124,6 +127,7 @@ public sealed class UnitRevelation
                 return null;
             }
             catch { faulted = true; child?.Dispose(); throw; }
+            finally { advancing = false; }
         }
         public void Dispose() { disposed = true; child?.Dispose(); }
 

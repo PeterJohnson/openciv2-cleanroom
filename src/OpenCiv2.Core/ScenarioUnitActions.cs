@@ -20,7 +20,7 @@ public sealed record ScenarioUnitCreation(int Civilization, int Type, OwnedList<
 
 /// <summary>S02 §9 unit actions. Creation retains actual U01/W03 contact before its caller-owned
 /// veteran/home assignments. MoveUnit assigns classic slot-selected orders; it does not move units.</summary>
-public sealed class ScenarioUnitActions(GameState world, RuleTables rules, UnitCreation creation)
+public sealed partial class ScenarioUnitActions(GameState world, RuleTables rules, UnitCreation creation)
 {
     private GameState World => world;
     private RuleTables Rules => rules;
@@ -49,6 +49,7 @@ public sealed class ScenarioUnitActions(GameState world, RuleTables rules, UnitC
     }
     private sealed class EventInput(Event entry) : ICreateInput
     {
+        public Event Entry => entry;
         public int Owner => ScenarioActions.ResolveCivilization(entry, entry.Values.CreateOwnerCiv);
         public int Type => entry.Values.CreateUnitType;
         public int Count => entry.Values.CreateLocationCount;
@@ -58,6 +59,7 @@ public sealed class ScenarioUnitActions(GameState world, RuleTables rules, UnitC
     }
     private sealed class ResolvedInput(ScenarioUnitCreation input) : ICreateInput
     {
+        public ScenarioUnitCreation Input => input;
         public int Owner => input.Civilization;
         public int Type => input.Type;
         public int Count => input.Locations.Count;
@@ -65,38 +67,41 @@ public sealed class ScenarioUnitActions(GameState world, RuleTables rules, UnitC
         public bool Veteran => input.Veteran;
         public string? Home => input.Home;
     }
-    public sealed class CreateOperation : IDisposable
+    public sealed partial class CreateOperation : IDisposable
     {
         private readonly ScenarioUnitActions parent;
         private readonly ICreateInput input;
         private readonly string call;
         private UnitCreation.Operation? child;
         private int owner;
-        private bool started, faulted, disposed;
+        private bool started, faulted, disposed, advancing;
         public int? Result { get; private set; }
         public bool Invoked { get; private set; }
         public UnitTarget? Created { get; private set; }
         public bool Completed => Result is not null;
         public DiplomaticContactDecision? Pending => child?.Pending;
         public IReadOnlyList<Exception> PresentationFailures => child?.PresentationFailures ?? [];
-        internal CreateOperation(ScenarioUnitActions parent, ICreateInput input, string call)
+        internal CreateOperation(ScenarioUnitActions parent, ICreateInput input, string call, ScenarioUnitCreationState? saved = null)
         {
             ArgumentNullException.ThrowIfNull(input);
             ArgumentException.ThrowIfNullOrEmpty(call);
             this.parent = parent;
             this.input = input;
             this.call = call;
+            if (saved is not null)
+            { RestoreSaved(saved); }
         }
         public DiplomaticContactDecision? Resume(ResearchReply? reply = null)
         {
             ObjectDisposedException.ThrowIf(disposed, this);
-            if (faulted)
+            if (faulted || advancing)
             { throw new InvalidOperationException("Failed scenario creation cannot resume"); }
             if (Completed)
             { return null; }
             try
             {
                 MapKnowledge.RequireLocal(parent.World);
+                advancing = true;
                 if (!started)
                 {
                     started = true;
@@ -167,6 +172,7 @@ public sealed class ScenarioUnitActions(GameState world, RuleTables rules, UnitC
                 return null;
             }
             catch { faulted = true; child?.Dispose(); throw; }
+            finally { advancing = false; }
         }
         public void Dispose() { disposed = true; child?.Dispose(); }
     }

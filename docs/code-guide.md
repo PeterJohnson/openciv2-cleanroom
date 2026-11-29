@@ -2967,8 +2967,8 @@ and its revelation child directly. `UnitRevelation.Operation` owns explicit
 terrain/adjacent/contact/outer scan stages, entry-cached values and the current
 neighbor cursor. It finishes that neighbor after its contact child and then
 reads the next neighbor live. Neither outer operation retains an enumerator.
-Contact and audience now supply child checkpoint forms. Outer creation/revelation
-capture and native owner codecs still need to join the complete graph.
+Contact, audience and outer creation/revelation now supply checkpoint forms.
+Event/engine continuation codecs still need to join the complete native graph.
 
 `ScenarioPermissionActions` retains the selected permission, ordered event cursor
 and actual dispatcher child. `ScenarioPermissionState` captures entry, supported
@@ -3005,7 +3005,7 @@ A sale retains its price while acceptance reads live gold and wanted technology.
 Embedded sale diagnostics remain visible while its grant is pending. Repeated
 exchange resumes after the captured chooser before applying its one-time tail.
 `DiplomaticAudienceState.Exchange` carries the complete child through contact;
-native owner codecs and outer creation capture remain separate.
+native owner codecs and engine/event continuation integration remain separate.
 
 `OpeningTreaties.Operation` owns explicit alliance, ceasefire, concession and peace
 stages. `OpeningTreatyState` retains prepared offers, accumulated outcomes, actual
@@ -3027,8 +3027,8 @@ request-count continuation, reset, intelligence and tutorial stages. Its state
 captures actual emissary/gift/favor/proposal children, prepared menus, round and ended locals and
 diagnostics. Cleanup-count replacement resumes after the bilateral flag/request
 prefix; intelligence resumes after reset and embassy publication. The audience
-and local contact embed supported states. Outer creation capture and native owner
-serialization are required before full mid-contact saving.
+and local contact embed supported states. Engine/event continuation integration
+and native owner serialization are required before full mid-contact saving.
 
 `DiplomaticFavors.Operation` retains explicit menu/target/offer stages and actual
 mode-zero exchange and ordered grant children. `DiplomaticFavorState` keeps the
@@ -3064,5 +3064,20 @@ retains its amount against later treasury changes. Reset follows the admitted
 operation once; admission failure does not reset. `DiplomaticContactState` embeds
 both AI exchange and ally-help, including the selected ally/enemy pair needed by
 the later contact notice and war tail. Every contact stage can embed its supported
-child checkpoint; outer creation/revelation and native owner serialization remain
-separate work.
+child checkpoint; engine/event continuation integration and native owner
+serialization remain separate work.
+
+`UnitRevelationState` retains cached entry inputs and the current adjacent neighbor,
+including its original owner/type/slot, direction, position and origin-publication
+flag. Restoring the actual contact resumes at the neighbor tail, then reads later
+neighbors live. It does not rerun terrain/city disclosure or waking orders.
+`UnitCreationState` carries the original request and allocated lifetime identity,
+even when that identity is zero or stale, with the actual revelation child.
+Completion still uses original type/owner arguments and live tutorial rules.
+
+`ScenarioUnitCreationState` binds either immutable native operands or a classic
+event identity. Restore resolves that identity in the matching collection; the
+captured owner survives contact while veteran/home remain live classic event
+reads. Denied placement, capacity refusal, actual allocation and completion retain
+distinct invocation/results. These states are core continuations; engine/event
+codecs, native files and graphical pending-creation saving remain separate.
