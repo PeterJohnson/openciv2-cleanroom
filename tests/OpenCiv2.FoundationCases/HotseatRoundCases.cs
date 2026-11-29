@@ -2,6 +2,7 @@ using OpenCiv2.Base;
 using OpenCiv2.Contracts;
 using OpenCiv2.Core;
 using OpenCiv2.Core.State;
+using OpenCiv2.Formats;
 using OpenCiv2.Formats.Content;
 using OpenCiv2.Session;
 
@@ -12,13 +13,14 @@ public static partial class FoundationSuite
     private sealed class HotseatRoundFixture : IDisposable
     {
         public RoundFixture Shared { get; }
-        public HotseatRoundHost Host { get; }
+        public HotseatRoundHost Host { get; private set; }
+        private readonly HotseatRoundEffects effects;
         public GameState World => Shared.World;
         public int Conceals, Starts, Stops, Resets;
         public bool FailConceal;
         public Action? Revoke;
         public List<HotseatHandoffResult> Applied { get; } = [];
-        public HotseatRoundFixture((int Round, int Owner)[]? upkeeps = null, bool twoHumans = false, bool commands = false)
+        public HotseatRoundFixture((int Round, int Owner)[]? upkeeps = null, bool twoHumans = false, bool commands = false, byte? incomingSavedActor = null)
         {
             Shared = new(upkeeps, secondHuman: twoHumans, register: commands ? runtime =>
                 runtime.RegisterCommand(new(new(1, "test.hotseat-round", "Round", AccessClass.Player, new([]), HotseatRoundHost.ResultSchema),
@@ -29,12 +31,19 @@ public static partial class FoundationSuite
             for (int c = 0; c < EntityLimits.Civilizations; ++c) { World.Multiplayer.Saved.Introduced[c] = 1; }
             var common = new SinglePlayerRoundEffects(() => ++Shared.Entered, Shared.Views.Add,
                 Shared.Indicators.Add, () => ++Shared.ResumeRefreshes, Shared.Casualties.Add, _ => { }, () => ++Shared.TimerStops);
-            Host = Shared.CreateHotseatHost(new(common, () =>
+            effects = new(common, () =>
             {
                 ++Conceals;
                 if (FailConceal) { throw new IOException("Unable to conceal outgoing view"); }
                 Revoke?.Invoke();
-            }, Applied.Add, () => ++Starts, () => ++Stops, () => ++Resets), null);
+            }, Applied.Add, () => ++Starts, () => ++Stops, () => ++Resets);
+            Host = Shared.CreateHotseatHost(effects, incomingSavedActor);
+        }
+        public IContinuation RestoreEvent(HotseatRoundEventState saved)
+        {
+            Host.Dispose();
+            Host = Shared.CreateHotseatHost(effects, null);
+            return Host.RestoreEvent(saved);
         }
         public OperationStep Segment(bool handled = false)
         { using var segment = Host.BeginSegment(handled); return Shared.Advance(segment); }
@@ -76,6 +85,53 @@ public static partial class FoundationSuite
         Equal(19, w.Casualties[7].Count); Equal(11, w.Casualties[7].Reported); Equal(0, f.Shared.Casualties.Count);
         f.Shared.Consumed(); f.Host.Dispose(); Equal(1, f.Shared.TimerStops);
         f.Shared.Runtime.PrepareNewGame();
+    }
+
+    private static void HotseatRoundEventCheckpoint()
+    {
+        foreach (bool handled in new[] { false, true })
+        {
+            using var f = new HotseatRoundFixture([], incomingSavedActor: handled ? (byte)7 : null); var w = f.World;
+            w.Multiplayer.ResumeEvent = 1; w.Events.Loaded = true;
+            var entry = f.Shared.Cities.Game.F.Life.Diplomacy.Events.Text("Hotseat round event");
+            entry.Values.Trigger = EventTrigger.Turn; entry.Values.Turn = -1;
+            entry.Values.Actions.JustOnce = entry.Values.Actions.ChangeMoney = true;
+            entry.Values.MoneyReceiverCiv = 1; entry.Values.MoneyAmount = 7;
+            int gold = w.Civilizations[1].Gold;
+            Equal(false, f.Host.CanCaptureEvent); Throws<InvalidOperationException>(() => f.Host.CaptureEvent());
+            using var initial = f.Host.BeginSegment(handled);
+            var pending = f.Shared.Advance(initial); Equal(CommandStatus.AwaitingInteraction, pending.Status);
+            var saved = f.Host.CaptureEvent(); Equal(handled, saved.InputHandled); Equal(0L, saved.CompletedRounds); Equal(handled ? (byte?)7 : null, saved.SavedActor);
+            Equal(gold + 7, w.Civilizations[1].Gold); Equal(1, f.Shared.Entered); Equal(0, f.Conceals); Equal(0, f.Starts);
+            Throws<InvalidOperationException>(() => f.Host.RestoreEvent(saved));
+            w.Multiplayer.ResumeEvent = 0; w.Events.Loaded = false;
+            w.Events.Collection.Restore(w.Events.Collection.Capture());
+            initial.Dispose();
+            var before = NativeWorldCodec.Encode(w, f.Shared.Runtime.Process);
+            var effects = new HotseatRoundEffects(new(() => { }, _ => { }, _ => { }, () => { }, _ => { }, _ => { }, () => { }),
+                () => { }, _ => { }, () => { }, () => { }, () => { });
+            using var unused = f.Shared.CreateHotseatHost(effects, null);
+            foreach (var bad in new[]
+            {
+                saved with { CompletedRounds = -1 }, saved with { CompletedRounds = 1 },
+                saved with { Civilization = 8 }, saved with { Failure = null! },
+                saved with { Entry = saved.Entry with { Call = "different" } }
+            }) { Throws<ArgumentException>(() => unused.RestoreEvent(bad)); }
+            using var restored = f.RestoreEvent(saved);
+            Sequence(before, NativeWorldCodec.Encode(w, f.Shared.Runtime.Process));
+            Equal(saved, f.Host.CaptureEvent());
+            Equal(1, f.Shared.Entered); Equal(0, f.Conceals); Equal(0, f.Starts); Equal(0, f.Applied.Count);
+            Equal(pending.Interaction, f.Shared.Advance(restored).Interaction);
+            Equal(CommandStatus.Completed, f.Shared.Advance(restored, AcknowledgeOutcome).Status);
+            Equal(new HotseatRoundHandoff(1, true, false, null), f.Host.PendingHandoff);
+            Equal(false, f.Host.CanCaptureEvent); Throws<InvalidOperationException>(() => f.Host.CaptureEvent());
+            Equal(gold + 7, w.Civilizations[1].Gold); Equal(1, f.Shared.Entered); Equal((short)10, w.Globals.Turn);
+            Equal(4, f.Shared.Events.Count(e => e == "scenario.trigger.completed"));
+            Equal(true, w.Events.Collection.At(0).Values.Actions.Consumed);
+            restored.Dispose(); f.Handoff(); Equal(1, f.Conceals); Equal(1, f.Applied.Count);
+            Equal(CommandStatus.Completed, f.Segment().Status); Equal(true, f.Host.NeedsInput); Equal(1, f.Starts);
+            f.Shared.Consumed();
+        }
     }
 
     private static CommandUpdate PumpHotseat(HotseatRoundFixture fixture, CommandId command)

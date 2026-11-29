@@ -3187,3 +3187,15 @@ Native owner replay also starts at the suspended creation boundary. These are
 headless owner integrations. The desktop creation-event driver separately qualifies
 native single-player refusal/audience/intelligence, later text and settled-owner
 restoration; hotseat turn-event owner checkpoints remain open.
+
+
+`HotseatEntryCheckpointCases` replaces N04 turn entry at every S02 pass, retained
+creation intelligence and a real Library government choice. It checks unchanged
+world/RNG on restoration, one-time global/wonder work, late Consumed publication,
+live later passes after admission gates change, selected no-humans exits and
+retained presentation failures. Malformed pass/call/child and notice states reject;
+pending retirement/outcome reports remain outside this profile. The hotseat round
+checkpoint case retains its saved actor and input-handled flag, resumes through
+the normal handoff and reaches human input without repeating entry, treasury,
+concealment or timer setup. These are continuation checks; pending host command,
+authentication/owner codecs and graphical hotseat event files remain separate.

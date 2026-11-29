@@ -8630,8 +8630,8 @@
       "id": "hotseat-turn-entry",
       "status": "partial",
       "contract": "N04 \u00a74 round opening and outcome transition; V08 \u00a7\u00a74\u20136 local retirement/Hall/report tail; S02 four turn passes",
-      "publicSurface": "HotseatTurnEntryOperation; HotseatOutcomeOperation; local-game ScheduledRetirementOperation and HallOfFameOperation",
-      "review": "Actual global advancement with reset selector -1, retirement/report completion, captured pre-report human count, live local/roster removal, selected all-humans-dead exit and ordered S02 passes run before the civilization scan. Real Session interaction tests route a nested technology choice privately. Saved/runtime resume fields remain distinct and accepted effects survive disposal/failure. Full hotseat scheduler, concealed frontend authority, native continuation and HOT interchange remain unimplemented.",
+      "publicSurface": "HotseatTurnEntryOperation Capture/Restore; HotseatTurnEntryState; HotseatOutcomeOperation; local-game ScheduledRetirementOperation and HallOfFameOperation",
+      "review": "Actual global advancement with reset selector -1, retirement/report completion, captured pre-report human count, live local/roster removal, selected all-humans-dead exit and ordered S02 passes run before the civilization scan. Real Session interaction tests route a nested technology choice privately. Saved/runtime resume fields remain distinct and accepted effects survive disposal/failure. Turn-entry checkpoints retain all four event passes, actual creation/contact/intelligence and technology decisions, selected no-humans exits, failure prefixes and completion without repeating global effects. Malformed states and unsupported outcome/report children reject. Scheduler/owner features are tracked by their own families; pending-round native owner/command integration and original HOT interchange remain separate.",
       "sources": [
         "src/OpenCiv2.Session/HallOfFameOperation.cs",
         "src/OpenCiv2.Session/HotseatOutcomeOperation.cs",
@@ -8639,10 +8639,15 @@
         "src/OpenCiv2.Session/OutcomeOperations.cs"
       ],
       "tests": [
+        "tests/OpenCiv2.FoundationCases/HotseatEntryCheckpointCases.cs",
         "tests/OpenCiv2.FoundationCases/HotseatTurnEntryCases.cs"
       ],
       "sharedGroups": [
         "N04.entry-admission",
+        "N04.entry-checkpoint-boundaries",
+        "N04.entry-checkpoint-children",
+        "N04.entry-checkpoint-passes",
+        "N04.entry-checkpoint-validation",
         "N04.entry-events",
         "N04.entry-failures",
         "N04.entry-private-session",
@@ -8654,8 +8659,8 @@
       "id": "hotseat-round-scheduler",
       "status": "partial",
       "contract": "N04 \u00a7\u00a74\u20135 local civilization scan, handoff, AI actor and timer tails; F04 upkeep/movement; M5 outgoing binding and queued-input barrier",
-      "publicSurface": "HotseatRoundHost BeginSegment/SubmitSegment/SegmentResult/PendingHandoff/ResumeHandoff; SessionRuntime.PrepareHotseatHandoff; local upkeep and explicit government/rate children",
-      "review": "Actual resume-aware human/AI rounds compose the retained handoff and existing upkeep/movement. Distinct humans/participants, unsigned resume filtering, zero-extended saved actor, selected timer tails and cancellation prefixes are covered. Handoff releases the outgoing command before required concealment/revocation; stale prompt objects fail, queued unstarted commands cancel without factories, running work and accepted replies must settle, and scenario private choices survive recipient revocation/rebinding. Host-owned segments run without a player actor, including AI work and private S02 choices. Default notice recipients are explicit, retained effects/results stay private, rebinding preserves a waiting choice and recipient reassignment cannot disclose it to a replacement civilization. The unsafe sentinel casualty notification is omitted without alias writes. Desktop composition, concealed caches/tasks, full scenario/mode transitions, native checkpoints and HOT interchange remain required.",
+      "publicSurface": "HotseatRoundHost BeginSegment/SubmitSegment/SegmentResult/PendingHandoff/ResumeHandoff/CaptureEvent/RestoreEvent; HotseatRoundEventState; SessionRuntime.PrepareHotseatHandoff; local upkeep and explicit government/rate children",
+      "review": "Actual resume-aware human/AI rounds compose the retained handoff and existing upkeep/movement. Distinct humans/participants, unsigned resume filtering, zero-extended saved actor, selected timer tails and cancellation prefixes are covered. Handoff releases the outgoing command before required concealment/revocation; stale prompt objects fail, queued unstarted commands cancel without factories, running work and accepted replies must settle, and scenario private choices survive recipient revocation/rebinding. Host-owned segments run without a player actor, including AI work and private S02 choices. Default notice recipients are explicit, retained effects/results stay private, rebinding preserves a waiting choice and recipient reassignment cannot disclose it to a replacement civilization. The unsafe sentinel casualty notification is omitted without alias writes. Suspended turn-entry event segments retain round count, saved actor and input-handled state; restoration skips entry/timer/handoff publication and returns to the normal concealed handoff. Native owner/command/file integration for pending rounds, full scenario/mode transitions and original HOT interchange remain separate.",
       "sources": [
         "src/OpenCiv2.Session/CivilizationFinanceOperation.cs",
         "src/OpenCiv2.Session/CivilizationPoliticsOperation.cs",
@@ -8678,6 +8683,7 @@
         "N04.host-scenario-choice",
         "N04.round-authority-boundary",
         "N04.round-cancelled-handoff",
+        "N04.round-event-checkpoint",
         "N04.round-resume",
         "N04.round-scan-actors",
         "N04.round-two-humans"

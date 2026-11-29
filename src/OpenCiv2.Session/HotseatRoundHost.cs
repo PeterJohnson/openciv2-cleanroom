@@ -25,6 +25,11 @@ public sealed record HotseatRoundEffects(SinglePlayerRoundEffects Common, Action
 public sealed record HotseatRoundInputState(long CompletedRounds, int NextCivilization, int Civilization,
     byte? SavedActor, bool HumanMoved, bool Fallback, bool TimedHuman, string Failure, HumanMovementInputState Human);
 
+/// <summary>A retained N04 turn-entry event before the next civilization handoff.
+/// Host command authority, addressed interaction and queued input belong to the enclosing owner.</summary>
+public sealed record HotseatRoundEventState(long CompletedRounds, int Civilization, byte? SavedActor,
+    string Failure, bool InputHandled, HotseatTurnEntryState Entry);
+
 /// <summary>N04 §4 over the actual global, upkeep, start-notice and movement services.
 /// A segment ends before each hotseat handoff so the trusted host can revoke the
 /// outgoing command owner without cancelling its continuation. Handoff prompts
@@ -64,6 +69,7 @@ public sealed class HotseatRoundHost : IDisposable
     private int nextCivilization, civilization;
     private byte? savedActor;
     private bool entered, disposed, segmentActive, handoffActive, humanSegment, timedHuman, timerStopped, fallback, humanMoved;
+    private bool advancing, segmentInputHandled;
     private string failure = "";
     private string RoundCall => call + "/" + CompletedRounds;
     private string CivilizationCall => RoundCall + "/civilization/" + civilization;
@@ -114,7 +120,62 @@ public sealed class HotseatRoundHost : IDisposable
         if (Stopped || segmentActive || PendingHandoff is not null)
         { throw new InvalidOperationException("Finish the current hotseat boundary before beginning a segment"); }
         segmentActive = true;
+        segmentInputHandled = inputHandled;
         return new Segment(this, inputHandled);
+    }
+
+    public bool CanCaptureEvent => !disposed && !advancing && !Stopped && entered && segmentActive
+        && !handoffActive && PendingHandoff is null && handoff is null && stage == Stage.Scan
+        && human is null && !humanSegment && !humanMoved && !fallback && !timedHuman && !timerStopped
+        && child is HotseatTurnEntryOperation { CanCaptureEvent: true };
+
+    internal bool OwnsEventSegment(IContinuation? value) => CanCaptureEvent && value is Segment segment && segment.BelongsTo(this);
+
+    public HotseatRoundEventState CaptureEvent()
+    {
+        ObjectDisposedException.ThrowIf(disposed, this);
+        if (!CanCaptureEvent)
+        { throw new InvalidOperationException("Hotseat round capture requires a suspended turn-entry event"); }
+        return new(CompletedRounds, civilization, savedActor, failure, segmentInputHandled,
+            ((HotseatTurnEntryOperation)child!).Capture());
+    }
+
+    public static void ValidateEventState(HotseatRoundEventState saved)
+    {
+        ArgumentNullException.ThrowIfNull(saved);
+        HotseatTurnEntryOperation.ValidateState(saved.Entry);
+        if (saved.CompletedRounds < 0 || saved.Civilization is < 0 or >= EntityLimits.Civilizations
+            || saved.Failure is null || saved.Entry.Trigger is null)
+        { throw new ArgumentException("Invalid hotseat round event checkpoint"); }
+    }
+
+    /// <summary>Restore an unused scheduler and its pending segment without advancing
+    /// entry, upkeep, handoff, timers or private presentation.</summary>
+    public IContinuation RestoreEvent(HotseatRoundEventState saved)
+    {
+        ObjectDisposedException.ThrowIf(disposed, this);
+        if (segmentActive || child is not null || human is not null || entered || stage != Stage.Entry)
+        { throw new InvalidOperationException("Only an unused hotseat round host can restore an event"); }
+        ValidateEventState(saved);
+        if (saved.Entry.Call != call + "/" + saved.CompletedRounds)
+        { throw new ArgumentException("Hotseat round event belongs to a different invocation"); }
+        child = HotseatTurnEntryOperation.Restore(global, () => gameplay.Lifecycle.Triggers,
+            hall, recipient, saved.Entry, intelligence, reports);
+        CompletedRounds = saved.CompletedRounds;
+        civilization = saved.Civilization;
+        savedActor = saved.SavedActor;
+        failure = saved.Failure;
+        entered = true;
+        stage = Stage.Scan;
+        return BeginSegment(saved.InputHandled);
+    }
+
+    internal IContinuation RestoreOwnedEvent(HotseatRoundEventState saved)
+    {
+        var segment = RestoreEvent(saved);
+        try
+        { return scope is null ? segment : scope(segment) ?? throw new InvalidOperationException("Missing round scope"); }
+        catch { segment.Dispose(); throw; }
     }
 
     public HotseatRoundInputState CaptureInput()
@@ -460,6 +521,7 @@ public sealed class HotseatRoundHost : IDisposable
     }
     private sealed class Segment(HotseatRoundHost owner, bool inputHandled) : IContinuation
     {
+        internal bool BelongsTo(HotseatRoundHost candidate) => ReferenceEquals(owner, candidate) && !disposed && completed is null;
         private OperationStep? completed;
         private bool disposed;
         public OperationStep Resume(OperationContext context, OperationInput input)
@@ -469,12 +531,14 @@ public sealed class HotseatRoundHost : IDisposable
             { return completed; }
             try
             {
+                owner.advancing = true;
                 var result = owner.Advance(context, input, inputHandled);
                 if (result.Status.Terminal())
                 { completed = result; }
                 return result;
             }
             catch { owner.Dispose(); context.Publish(); throw; }
+            finally { owner.advancing = false; }
         }
         public void Dispose()
         {

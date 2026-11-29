@@ -3624,3 +3624,36 @@ with the extended driver, including both replay runs. Their receipts use
 `m5-creation-turn-event-confirmed-{creation-task,technology-task}.json`.
 All five final driver runs exit successfully (67 route checks in total). The
 hybrid event identity binding was committed separately as `e103d35`.
+
+
+## Hotseat turn-entry and round event checkpoints
+
+`HotseatTurnEntryState` retains the admitted N04 event pass and its actual S02
+child, including prepared creation intelligence and nested technology choices.
+Restoration does not re-run global advancement, wonder ranges, retirement/roster
+admission, prior event actions or private prompt preparation. Later event passes
+still read their live operands. The selected no-humans notice, terminal exits and
+presentation failure code also survive restoration. Pending retirement/outcome
+report trees remain outside this capture profile.
+
+`HotseatRoundEventState` retains the enclosing round count, civilization cursor,
+saved actor, input-handled flag and failure prefix. An unused round host restores
+the suspended segment without timer, view, handoff or entry callbacks, then uses
+the ordinary concealed handoff before reaching human input. The five added shared
+groups check each pass, actual creation/intelligence and Library grants, malformed
+states, late one-shot flags, unchanged world/RNG and the real scheduler handoff.
+
+This is the continuation layer needed by pending hotseat event saves. The native
+owner still excludes active rounds: pending host commands, addressed/accepted
+input, authentication and owner/file codecs must be joined before enabling that
+save boundary. Graphical hotseat event qualification remains open, as do the other
+M5 inventory gates. Browser product delivery remains deferred.
+
+Validation for this boundary is recorded under
+`build/test-results/m5-hotseat-entry-checkpoint-*` (validation exit 0): root,
+Desktop.Automation and Automation formatting/verification and Release builds;
+2521 core tests passed with two existing skips; 78 Lua tests and all 78 shared
+native/browser outcomes matched. The graph check covers 44 projects, and coverage
+checks cover 311 families and 2473 shared groups. Identity/coverage tool tests,
+contact codec schema verification and isolated desktop hotseat file checks passed.
+These checks do not qualify graphical saving of the newly retained event segment.
