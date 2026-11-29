@@ -1,4 +1,4 @@
-# Full-session replay files, versions 1–12
+# Full-session replay files, versions 1–13
 
 `SinglePlayerReplayCodec` stores one generated/loaded owner's input journal and
 an initialization manifest. This is a native project format, separate from the
@@ -732,3 +732,20 @@ OC2ONE05/OC2OWN08 also preserve unfinished completion commands and their actual
 selection, grant and government children. Native-scenario replay may start from
 queued/cancelled-before-execution, waiting private choice, or accepted reply and
 cancellation boundaries without repeating committed effects.
+
+## Version 13: trusted government selection
+
+Version 13 retains version 12's layout and adds owner-input tag 15. Its payload is
+revision u64, civilization u8, command ID, admission status and code, matching the
+trusted government-selection request. Rejected raw revision/civilization values
+are preserved. Versions 1–12 reject tag 15. Effective rule identity is required;
+ordinary and scenario tapes use the existing optional scenario-presence flag.
+The earlier civilization-edit optional name-field byte remains present in mixed
+tapes, including edits that do not set names.
+
+Replay invokes the separately issued editor port and audits admission, actual
+private government/rate replies, city effects, preference-output outcomes and
+terminal results. The operation remains absent from player, developer and scenario
+registries. Ordinary/scenario terminal native owners resolve the private descriptor
+explicitly. Pending government owner records, native restoration of shared hold
+preferences and replay starting inside this selection remain separate work.

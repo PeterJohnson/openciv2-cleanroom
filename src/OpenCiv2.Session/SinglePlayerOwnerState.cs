@@ -155,7 +155,8 @@ public sealed partial class SessionRuntime
         var commands = new List<CommandRecord>();
         foreach (var command in saved.PlayerCommands)
         {
-            var definition = command.Request.Name == EditorResearchCompletion ? state.SinglePlayer!.EditorResearchCompletionDefinition()
+            var definition = command.Request.Name == EditorGovernmentSelection ? state.SinglePlayer!.EditorGovernmentSelectionDefinition()
+                : command.Request.Name == EditorResearchCompletion ? state.SinglePlayer!.EditorResearchCompletionDefinition()
                 : command.Request.Name == EditorResearchChoice ? state.SinglePlayer!.EditorResearchChoiceDefinition()
                 : command.Request.Name == EditorTechnology ? state.SinglePlayer!.EditorTechnologyDefinition()
                 : state.Definitions.GetValueOrDefault(command.Request.Name);

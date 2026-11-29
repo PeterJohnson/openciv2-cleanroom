@@ -140,6 +140,9 @@ public sealed class SinglePlayerReplayRecorder
             }
             switch (input)
             {
+                case SinglePlayerReplayInput.GovernmentSelectionEditor government:
+                    Text(government.Code);
+                    break;
                 case SinglePlayerReplayInput.ResearchCompletionEditor research:
                     Text(research.Code);
                     break;

@@ -16,6 +16,16 @@ Malformed snapshots, changed live rates, reentry, fault and disposal are checked
 Trusted editor admission, pending native owners, replay and desktop force-government
 controls remain separate work; these are authored regression fixtures.
 
+`GovernmentEditorHostCases` adds actual ordinary/scenario trusted admission,
+execution revalidation, all seven human government choices, AI no-op, queued and
+chooser cancellation, Fanatics conversion, actual rate/hold choices, tutorial and
+preference-output failure. Shared editor/player holds survive within the owner;
+terminal native saves preserve command results and world/process/RNG. Replay v13
+covers accepted/rejected inputs and retained failure prefixes with matching output
+services, rejects tampered admission receipts and earlier-version reinterpretation,
+and preserves earlier civilization name-field encoding in mixed tapes. Pending
+native government state, durable holds and desktop controls remain open.
+
 `ResearchCompletionCheckpointCases` covers V03 §9's ordinary completion before
 and after research selection, nested goal/Help/reference/path choices, actual
 Great Library/government and emissary children, progress-preservation mode,

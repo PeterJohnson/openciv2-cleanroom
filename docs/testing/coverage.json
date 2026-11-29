@@ -10071,6 +10071,35 @@
         "V02.rate-decision-checkpoint",
         "V02.rate-draft-checkpoint"
       ]
+    },
+    {
+      "id": "government-editor-host",
+      "status": "partial",
+      "contract": "S03 section 3; V02 section 5 and rate children; X01 trusted editor authority",
+      "publicSurface": "IWorldEditor.SubmitGovernmentSelection; GovernmentSelectionWorldEdit; private editor.government-selection command; replay v13 tag 15; terminal native owner restoration",
+      "review": "Real ordinary/scenario owner fixtures cover disabled/busy/stale admission, missing player/developer capabilities, live revalidation, queued and chooser cancellation, all seven human choices regardless of prerequisites/scenario government lock, actual Fanatics conversion and rate/hold menus, AI no-op and tutorial ordering. Shared player/editor hold preferences and failed preference output retain committed government/rates. Terminal native owners retain command results and world/process/RNG; replay audits successful/cancelled/failed effects with matching output services and rejects tampered admission receipts. Version 13 retains earlier name-field layout and rejects older reinterpretation. Pending native owner persistence, retained hold preferences across native load, replay from pending selection, desktop controls and wider M5 remain open; no browser or independent original-game qualification.",
+      "sources": [
+        "src/OpenCiv2.Contracts/SinglePlayerReplay.cs",
+        "src/OpenCiv2.Contracts/WorldEditor.cs",
+        "src/OpenCiv2.Formats/SinglePlayerReplayCodec.cs",
+        "src/OpenCiv2.Session/LocalGameplaySession.cs",
+        "src/OpenCiv2.Session/SinglePlayerGame.Editor.cs",
+        "src/OpenCiv2.Session/SinglePlayerOwnerState.cs",
+        "src/OpenCiv2.Session/SinglePlayerReplay.cs",
+        "src/OpenCiv2.Session/SinglePlayerReplayRecorder.cs",
+        "src/OpenCiv2.Session/WorldEditorHost.Government.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.FoundationCases/GovernmentEditorHostCases.cs"
+      ],
+      "sharedGroups": [
+        "S03.government-editor-admission",
+        "S03.government-editor-cancellation-ai",
+        "S03.government-editor-choices",
+        "S03.government-editor-preferences",
+        "S03.government-editor-replay-codec",
+        "S03.government-editor-revalidation"
+      ]
     }
   ]
 }

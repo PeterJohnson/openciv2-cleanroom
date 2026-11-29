@@ -82,6 +82,22 @@ public sealed partial class SinglePlayerGame
             }
             catch { recorder?.Invalidate(); throw; }
         }
+        public CommandUpdate SubmitGovernmentSelection(GovernmentSelectionWorldEdit edit)
+        {
+            game.CheckAlive();
+            ArgumentNullException.ThrowIfNull(edit);
+            game.ownerWorkStarted = true;
+            var recorder = game.runtime.SinglePlayerRecorder;
+            var view = recorder?.CaptureView();
+            try
+            {
+                var update = game.runtime.SubmitEditorGovernmentSelection(edit, game.Player);
+                recorder?.Record(new SinglePlayerReplayInput.GovernmentSelectionEditor(edit, update.Correlation.Command,
+                    update.Status, update.Code), view);
+                return update;
+            }
+            catch { recorder?.Invalidate(); throw; }
+        }
         public CommandUpdate SubmitResearchCompletion(ResearchCompletionWorldEdit edit)
         {
             game.CheckAlive();

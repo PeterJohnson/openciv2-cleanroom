@@ -43,6 +43,8 @@ public abstract partial class LocalGameplaySession : IDisposable
     public CivilizationScore Score { get; }
     public GlobalTurn Global { get; }
     internal CalendarValues EditorCalendar { get; }
+    private readonly IPreferenceWriter editorPreferences;
+    private readonly RateDecisionPreferences editorRateChoices;
     protected abstract bool HasInputBoundary { get; }
     public bool NeedsInput => runtime.World.TurnLoopActive && HasInputBoundary;
     public abstract bool Stopped { get; }
@@ -65,6 +67,8 @@ public abstract partial class LocalGameplaySession : IDisposable
         { throw new InvalidOperationException("This host requires a local game mode"); }
         this.runtime = runtime;
         EditorCalendar = content.Values.Calendar;
+        editorPreferences = preferences;
+        editorRateChoices = rateChoices;
         scenarioRecipient = recipient;
         runtime.RegisterPlayerDialogs(admit: PlayerAdmission);
         presentation = present(Current);

@@ -3245,3 +3245,12 @@ output; the caller restores shared hold preferences explicitly before binding th
 continuation. Selection still skips AI civilizations. Capture rejects advancing,
 faulted, disposed or completed operations. These records do not themselves provide
 editor authority, native owner persistence or desktop force-government controls.
+
+`WorldEditorHost.Government` admits revision-bound force-government selection
+through `IWorldEditor.SubmitGovernmentSelection`. It invokes the actual unrestricted
+`GovernmentSelectionOperation` under the local owner's context, preference writer
+and shared rate holds. The command is absent from player/scenario registries;
+execution rechecks the live civilization and editor mode. Replay v13 records its
+admission as tag 15 and follows ordinary private replies/effects. Terminal native
+restoration resolves the private command definition. Pending owner persistence,
+shared hold-preference restoration and desktop controls remain separate work.

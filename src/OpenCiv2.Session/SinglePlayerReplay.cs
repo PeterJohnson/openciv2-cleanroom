@@ -150,6 +150,9 @@ public static class SinglePlayerReplay
                 case SinglePlayerReplayInput.CivilizationEditor civilization:
                     game.Editor.ApplyCivilization(civilization.Edit);
                     break;
+                case SinglePlayerReplayInput.GovernmentSelectionEditor government:
+                    game.Editor.SubmitGovernmentSelection(government.Edit);
+                    break;
                 case SinglePlayerReplayInput.ResearchCompletionEditor research:
                     game.Editor.SubmitResearchCompletion(research.Edit);
                     break;

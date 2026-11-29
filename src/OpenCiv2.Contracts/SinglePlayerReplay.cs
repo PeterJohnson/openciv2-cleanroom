@@ -20,6 +20,7 @@ public abstract record SinglePlayerReplayInput
     public sealed record Editor(WorldEdit Edit, InputReceipt Receipt, string WorldSha256) : SinglePlayerReplayInput;
     public sealed record CivilizationEditor(CivilizationWorldEdit Edit, InputReceipt Receipt,
         string WorldSha256, string ProcessSha256) : SinglePlayerReplayInput;
+    public sealed record GovernmentSelectionEditor(GovernmentSelectionWorldEdit Edit, CommandId Id, CommandStatus Status, string Code) : SinglePlayerReplayInput;
     public sealed record ResearchCompletionEditor(ResearchCompletionWorldEdit Edit, CommandId Id, CommandStatus Status, string Code) : SinglePlayerReplayInput;
     public sealed record ResearchChoiceEditor(ResearchChoiceWorldEdit Edit, CommandId Id, CommandStatus Status, string Code) : SinglePlayerReplayInput;
     public sealed record TechnologyEditor(TechnologyWorldEdit Edit, CommandId Id, CommandStatus Status, string Code) : SinglePlayerReplayInput;
