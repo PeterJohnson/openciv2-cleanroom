@@ -32,21 +32,24 @@ public abstract class ResearchOperation : IDisposable
 {
     public bool Finished { get; protected set; }
     public int? Result { get; protected set; }
-    private bool faulted, disposed;
+    private bool faulted, disposed, advancing;
+    protected bool AtBoundary => !faulted && !disposed && !advancing;
     private readonly List<Exception> presentationFailures = [];
     public IReadOnlyList<Exception> PresentationFailures => presentationFailures.AsReadOnly();
     protected void Report(IEnumerable<Exception> failures) => presentationFailures.AddRange(failures);
     public ResearchDecision? Resume(ResearchReply? reply = null)
     {
         ObjectDisposedException.ThrowIf(disposed, this);
-        if (faulted)
+        if (faulted || advancing)
         {
-            throw new InvalidOperationException("A failed research operation cannot resume.");
+            throw new InvalidOperationException("A failed or advancing research operation cannot resume.");
         }
 
+        advancing = true;
         try
         { return ResumeCore(reply); }
         catch { faulted = true; Release(); throw; }
+        finally { advancing = false; }
     }
     protected abstract ResearchDecision? ResumeCore(ResearchReply? reply);
     protected virtual void Release() { }
@@ -55,7 +58,7 @@ public abstract class ResearchOperation : IDisposable
 
 /// <summary>V03 §§8–9 full accumulation and completion, with real grant, production reset, city
 /// recalculation and government children. Player choices suspend before later city/turn effects.</summary>
-public sealed class ResearchFlow(GameState world, RuleState ruleState, GameplayRandom random,
+public sealed partial class ResearchFlow(GameState world, RuleState ruleState, GameplayRandom random,
     ResearchGrants grants, ResearchGovernmentPrompts governmentPrompts, ProductionOrders production,
     CityEconomy economy, IResearchChoiceEffects choiceEffects, IResearchCompletionEffects effects)
 {
@@ -68,121 +71,8 @@ public sealed class ResearchFlow(GameState world, RuleState ruleState, GameplayR
     private RuleTables Rules => ruleState.Definitions;
     private bool Human(int c) => world.Globals.HumanPlayers.Contains(c & 31);
     private ResearchSelection Choose(int c, string call) => new(world, ruleState, random, choiceEffects, c, 0, call);
-    public ResearchOperation Complete(int c, int source, string call) => new Completion(this, c, source, call);
+    public Completion Complete(int c, int source, string call) => new Completion(this, c, source, call);
     public ResearchOperation AddPoints(int c, int points, string call) => new Accumulation(this, c, points, call);
-
-    private sealed class Completion(ResearchFlow flow, int c, int source, string call) : ResearchOperation
-    {
-        private enum Phase { Begin, InitialChoice, BeginGrant, Grant, FinalChoice, Government, Done }
-        private Phase phase;
-        private ResearchSelection? selection;
-        private ResearchGrants.Operation? grant;
-        private ResearchGovernmentPrompts.Operation? government;
-        private int completed;
-
-        protected override ResearchDecision? ResumeCore(ResearchReply? reply)
-        {
-            MapKnowledge.RequireLocal(flow.World);
-            if (Finished)
-            {
-                return null;
-            }
-
-            while (true)
-            {
-                switch (phase)
-                {
-                    case Phase.Begin:
-                        completed = flow.World.Civilizations[c].Researching;
-                        if (completed < 0)
-                        {
-                            selection = flow.Choose(c, call + "/initial");
-                            phase = Phase.InitialChoice;
-                        }
-                        else
-                        {
-                            phase = Phase.BeginGrant;
-                        }
-
-                        break;
-                    case Phase.InitialChoice:
-                        if (selection!.ResumeDecision(reply) is { } initial)
-                        {
-                            return initial;
-                        }
-
-                        reply = null;
-                        completed = flow.World.Civilizations[c].Researching;
-                        phase = completed < 0 ? Phase.Done : Phase.BeginGrant;
-                        break;
-                    case Phase.BeginGrant:
-                        if (flow.Effects.NoticeMode != 2)
-                        {
-                            flow.World.Civilizations[c].ResearchProgress = 0;
-                        }
-
-                        flow.World.Civilizations[c].Researching = -1;
-                        grant = flow.Grants.Begin(c, completed, source, false, call + "/grant");
-                        phase = Phase.Grant;
-                        break;
-                    case Phase.Grant:
-                        if (grant!.Resume(reply?.Selected) is { } acquisition)
-                        { return new ResearchDecision.Grant(acquisition); }
-                        reply = null;
-                        if (!grant.Completed)
-                        { return null; }
-                        Report(grant.PresentationFailures);
-                        grant.Dispose();
-                        grant = null;
-                        if (flow.World.Globals.Turn == 0 || !flow.Human(c))
-                        {
-                            var selected = flow.Effects.SelectedCity;
-                            flow.Production.ResetCivilization(c);
-                            if (flow.World.Globals.Turn != 0 && selected is { } slot && slot.Value < flow.World.Entities.Cities.End
-                                && flow.World.Entities.Cities.At(slot).Token.Occupied && flow.World.Entities.Cities.At(slot).Owner.Value == c)
-                            {
-                                flow.Economy.Calculate(slot, false);
-                            }
-                        }
-                        else if (c == flow.World.Multiplayer.LocalHuman && !flow.World.Multiplayer.Saved.AutoplayActive)
-                        {
-                            flow.LocalNotices(c, completed, call);
-                            if (flow.Human(c) && flow.World.Globals.Turn != 0)
-                            {
-                                selection = flow.Choose(c, call + "/next");
-                                phase = Phase.FinalChoice;
-                                break;
-                            }
-                        }
-                        phase = Phase.Done;
-                        break;
-                    case Phase.FinalChoice:
-                        if (selection!.ResumeDecision(reply) is { } next)
-                        {
-                            return next;
-                        }
-
-                        reply = null;
-                        government = flow.GovernmentPrompts.Begin(c, completed);
-                        phase = Phase.Government;
-                        break;
-                    case Phase.Government:
-                        if (government!.Resume(reply?.Selected) is { } change)
-                        { return new ResearchDecision.Grant(new ResearchGrantDecision.Government(change)); }
-                        reply = null;
-                        government.Dispose();
-                        government = null;
-                        phase = Phase.Done;
-                        break;
-                    default:
-                        Result = completed;
-                        Finished = true;
-                        return null;
-                }
-            }
-        }
-        protected override void Release() { selection?.Dispose(); grant?.Dispose(); government?.Dispose(); }
-    }
 
     private void LocalNotices(int c, int completed, string call)
     {

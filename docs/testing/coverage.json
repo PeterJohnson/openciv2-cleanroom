@@ -9921,6 +9921,27 @@
         "tests/OpenCiv2.MapProbe/DesktopEditorResearchChecks.cs"
       ],
       "sharedGroups": []
+    },
+    {
+      "id": "research-completion-checkpoint",
+      "status": "partial",
+      "contract": "V03 sections 5\u20136 and 9\u201311; S03 section 3 normal research completion",
+      "publicSurface": "ResearchCompletionState; ResearchFlow.Completion.Capture/Decision/CanCapture; ResearchFlow.RestoreCompletion/ValidateCompletionState",
+      "review": "Authored continuation fixtures restore initial, ordinary initial/next choice, nested goal/Help/reference/path, actual emissary/Great Library grant, final government and terminal boundaries against independently decoded world/process and both RNG streams. Completion identity, progress-preservation mode, Future Technology rollover, grant failure messages and accepted prefixes survive without repeating effects. Child identity/call/phase mismatches reject; advancing, failed and disposed operations cannot capture or resume recursively. Trusted editor admission, prepared session prompts, native owner serialization, replay and desktop completion controls remain separate work. No browser or independent original-game qualification.",
+      "sources": [
+        "src/OpenCiv2.Core/ResearchCompletion.State.cs",
+        "src/OpenCiv2.Core/ResearchCompletion.cs",
+        "src/OpenCiv2.Core/ResearchFlow.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.FoundationCases/ResearchCompletionCheckpointCases.cs"
+      ],
+      "sharedGroups": [
+        "V03.completion-checkpoint-grants",
+        "V03.completion-checkpoint-modes",
+        "V03.completion-checkpoint-selections",
+        "V03.completion-checkpoint-validation"
+      ]
     }
   ]
 }

@@ -32,22 +32,25 @@ public static partial class FoundationSuite
         public Action? OnCompleted, OnFirst, OnAdvice, OnSelected;
         public Func<CitySlot, int> ChooseProduction = _ => 2;
 
-        public ResearchFlowFixture(GrantFixture? grant = null, bool retainGrants = false)
+        public ResearchFlowFixture(GrantFixture? grant = null, bool retainGrants = false, bool initialize = true)
         {
             Grant = grant ?? new();
-            for (int a = 0; a < RuleLimits.Advances; ++a)
-                Rules.Definitions.Advances[a] = new()
-                {
-                    Identity = new("a" + a, "Advance " + a),
-                    AiValue = 10,
-                    Prerequisites = new([AdvanceReference.None, AdvanceReference.None])
-                };
-            for (int u = 0; u < RuleLimits.UnitTypes; ++u)
-                Rules.Definitions.Units[u] = Rules.Definitions.Units[u] with { Prerequisite = AdvanceReference.Never, Identity = new("u" + u, "Unit " + u) };
-            for (int i = 0; i < RuleLimits.Improvements; ++i)
-                Rules.Definitions.Improvements[i] = Rules.Definitions.Improvements[i] with { Prerequisite = AdvanceReference.Never };
+            if (initialize)
+            {
+                for (int a = 0; a < RuleLimits.Advances; ++a)
+                    Rules.Definitions.Advances[a] = new()
+                    {
+                        Identity = new("a" + a, "Advance " + a),
+                        AiValue = 10,
+                        Prerequisites = new([AdvanceReference.None, AdvanceReference.None])
+                    };
+                for (int u = 0; u < RuleLimits.UnitTypes; ++u)
+                    Rules.Definitions.Units[u] = Rules.Definitions.Units[u] with { Prerequisite = AdvanceReference.Never, Identity = new("u" + u, "Unit " + u) };
+                for (int i = 0; i < RuleLimits.Improvements; ++i)
+                    Rules.Definitions.Improvements[i] = Rules.Definitions.Improvements[i] with { Prerequisite = AdvanceReference.Never };
+            }
             Goals = new(World, Rules.Definitions, this);
-            Retained = retainGrants ? new(Grant) : null;
+            Retained = retainGrants ? new(Grant, initialize) : null;
             Flow = new(World, Rules, Random, Retained?.Grants ?? Grant.Grants, Retained?.Governments ?? Grant.GovernmentPrompts,
                 new(World, Rules, slot => ChooseProduction(slot), n => Order.Add("production:" + n.Kind)),
                 new(World, Rules, Grant.Data.Stacks), this, this);

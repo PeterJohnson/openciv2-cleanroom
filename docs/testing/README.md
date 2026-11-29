@@ -6,6 +6,16 @@ and the browser host. Native I/O/API boundary tests are in `OpenCiv2.Base.Tests`
 Optional Lua/SQLite and the X02 adapter have separate test hosts. See
 [implementation coverage](coverage.md) for admitted APIs and exclusions.
 
+`ResearchCompletionCheckpointCases` covers V03 §9's ordinary completion before
+and after research selection, nested goal/Help/reference/path choices, actual
+Great Library/government and emissary children, progress-preservation mode,
+Future Technology rollover and terminal idempotence. Restored fixtures decode the
+world/process and both RNG streams independently; they preserve changed live
+rules and retained child operands, committed effects and failure messages.
+Malformed child/call/phase state, recursive callbacks, faults and disposal reject.
+These core continuation checks do not qualify a desktop completion command or
+pending native owner envelope.
+
 `ResearchSelectionCheckpointCases` covers V03 §§5–6 and S03 §6 forced selection:
 initial/pending/terminal restore, every nested goal/Help/path boundary, unchanged
 recommendation/RNG, accepted stale offered choices, malformed snapshots, callback

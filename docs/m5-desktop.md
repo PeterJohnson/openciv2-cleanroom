@@ -4327,3 +4327,39 @@ and three coverage-tool tests pass. Receipts use
 validation process was terminated while starting desktop formatting; the unfinished
 steps were rerun successfully. Screenshot review prompted an explicitly named AI
 fixture; its final desktop format/verify/build and graphical rerun also pass.
+
+
+## Retained normal research completion
+
+S03's Advance technology operation requires V03's normal completion, including
+ordinary initial/next research selection, real grant effects and final government
+prompts. `ResearchFlow.Completion` now exposes an owned `ResearchCompletionState`
+for initial, selectable, grant, government and terminal boundaries. The completed
+identity stays captured across later research changes. Its actual selection,
+recursive Great Library/emissary grant and government children restore against
+matching world/process/RNG; completed notices and grant effects are not repeated.
+Presentation failure messages survive completed child restoration. The parent
+rejects capture and recursive resume while advancing, and cannot resume after a
+fault or disposal.
+
+Four authored groups exercise every initial/next goal, Help, reference and path
+boundary; changed rules after an offered decision; actual Great Library and
+emissary children; progress-preservation mode; Future Technology rollover;
+terminal idempotence; malformed state; and failure after committed effects.
+Continuation worlds and both RNG streams are independently decoded. These are
+specification-derived regression fixtures, not independent original-game evidence.
+
+Trusted completion admission, prepared private session prompts, native owner
+save/replay integration and desktop completion controls remain to be joined.
+Force government and the broader M5 inventory also remain open. Browser delivery
+stays deferred. No Lua task/resource or Avalonia machinery changed here.
+
+Root formatting/verification and the Release build pass with zero warnings or
+errors. The full core suite passes 2,580 tests with two existing skips.
+Graph/coverage checks pass for 44 projects, 324 families and 2532 shared groups;
+eight identity-tool and three coverage-tool tests pass. Final receipts use
+`build/test-results/m5-research-completion-*`, with validation exit zero. The
+combined validation process was terminated after building, so remaining checks
+ran separately. The first test run exposed a fixture embassy that selected the
+announcement branch instead of the intended emissary; the corrected fixture and
+full rerun pass. No graphical host changed in this core checkpoint boundary.

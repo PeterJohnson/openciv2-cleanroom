@@ -957,6 +957,13 @@ help does not become a selection; scalar entry points remain compatibility wrapp
 Session adapters route the concrete recipient and cancellation semantics.
 `CivilizationCreationOperation` exposes the same private choices for an admitted standalone creation.
 `ResearchOperation` is disposable and returns selection or acquisition decisions.
+`ResearchFlow.Completion` additionally captures its initial, ordinary selection,
+grant, final selection/government and terminal boundaries as
+`ResearchCompletionState`. Restoration rebuilds the actual children against the
+saved world/process/RNG, retaining the completed identity and presentation failure
+messages without replaying accepted effects. Advancing callbacks cannot capture
+or recursively resume the parent. This core record does not contain session
+prompts, authority or a native owner envelope.
 Completion retains its grant and final government prompt; accumulation waits for
 completion before its free-advance check. Darwin retains both sequential completions
 before its production tail. `ResearchFlowOperation` and the desktop turn route the
