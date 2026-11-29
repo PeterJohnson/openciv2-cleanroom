@@ -31,6 +31,7 @@ public static class NativeEventContent
         root.Fields(["format", "events"], true);
         root.At("format").Constant("openciv2-events/1");
         var rows = root.At("events");
+        var classicUnits = new Lazy<RuleDefinitions>(() => NativeRules.Load(pack).Input.Definitions);
         HashSet<string> ids = new(StringComparer.Ordinal);
         List<NativeEventDefinition> entries = [];
         for (int i = 0; i < rows.ArraySize(); ++i)
@@ -42,7 +43,7 @@ public static class NativeEventContent
             {
                 row.At("id").Error("duplicate event identity");
             }
-            var binding = new Binding(rules, civilizationNames, pack.Resources);
+            var binding = new Binding(rules, civilizationNames, pack.Resources, pack.Compatibility, classicUnits);
             binding.Values.Actions.JustOnce = Boolean(row.At("once"));
             binding.Trigger(row.At("trigger"));
             binding.Actions(row.At("actions"));
@@ -60,7 +61,8 @@ public static class NativeEventContent
         return field.Value!.GetValue<bool>();
     }
 
-    private sealed class Binding(RuleDefinitions rules, OwnedList<string> names, OwnedList<ResolvedResource> resources)
+    private sealed class Binding(RuleDefinitions rules, OwnedList<string> names, OwnedList<ResolvedResource> resources,
+        ResolvedDocument? compatibility, Lazy<RuleDefinitions> classicUnits)
     {
         public EventValues Values;
         public string?[] Strings { get; } = new string?[Event.StringCount];
@@ -127,7 +129,24 @@ public static class NativeEventContent
                 Strings[text] = "AnyUnit";
                 return -2;
             }
-            int slot = Reference(field, rules.Units.Select(u => u.Identity));
+            string id = field.Id();
+            int slot;
+            if (rules.Units.Any(u => u.Identity.Id == id) || compatibility is null)
+            { slot = Reference(field, rules.Units.Select(u => u.Identity)); }
+            else
+            {
+                // Hybrid imports have no native IDs. Only an explicit, validated
+                // compatibility mapping may identify their installed classic slot.
+                var declared = classicUnits.Value;
+                var mappings = new ContentReader(compatibility.Read(), "compatibility").At("ruleSlots").At("units");
+                var matches = Enumerable.Range(0, mappings.ArraySize())
+                    .Select(i => mappings.Element(i)).Where(row => row.At("id").Id() == id).ToArray();
+                if (matches.Length != 1)
+                { field.Error("unit identity requires an installed definition or one explicit classic mapping"); }
+                slot = matches[0].At("slot").Integer(0, RuleLimits.UnitTypes - 1);
+                if (declared.Units[slot].Identity.Id != id || slot >= rules.Units.Count || rules.Units[slot].Identity.Id.Length != 0)
+                { field.Error("classic unit mapping conflicts with installed identity"); }
+            }
             Strings[text] = rules.Units[slot].Identity.Name;
             return slot;
         }

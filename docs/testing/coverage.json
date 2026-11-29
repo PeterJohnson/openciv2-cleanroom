@@ -7948,6 +7948,7 @@
         "S02.native-event-actions",
         "S02.native-event-admission",
         "S02.native-event-canonical-advances",
+        "S02.native-event-classic-unit-mappings",
         "S02.native-event-gameplay-actions",
         "S02.native-event-mechanics",
         "S02.native-event-triggers",

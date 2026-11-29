@@ -108,6 +108,37 @@ public static partial class FoundationSuite
         }
     }
 
+    private static void NativeEventClassicUnitMappings()
+    {
+        var input = new RulesInput();
+        var rules = Installed(input.Load().Input).Definitions.Snapshot();
+        rules = rules with { Units = new(rules.Units.Select(u => u with { Identity = new("", "同じ名前") })) };
+        var before = rules;
+        NativeEventCatalog Load(RuleDefinitions? installed = null, Action<PackInput>? edit = null)
+        {
+            var pack = input.Pack();
+            var row = NativeEventRow("""{"type":"unitKilled","unit":"units.authored.10","attacker":{"civilizationSlot":1},"defender":{"civilizationSlot":2}}""",
+                """{"createUnit":{"unit":"units.authored.10","owner":{"civilizationSlot":1},"veteran":true,"homeCityName":"NONE","locations":[[4,2]]}}""");
+            pack.Manifest["files"]!["events"] = pack.Source("events.json", new JsonObject
+            { ["format"] = "openciv2-events/1", ["events"] = new JsonArray(row) }.ToJsonString());
+            edit?.Invoke(pack);
+            return NativeEventContent.Load(ContentPacks.Resolve(pack.Mount()), installed ?? rules,
+                new(Enumerable.Range(0, 8).Select(i => "Civ" + i)));
+        }
+        var entry = Load().Inputs[0];
+        Equal(10, entry.Values.UnitType); Equal(10, entry.Values.CreateUnitType);
+        Equal("同じ名前", entry.Strings[0]); Equal("同じ名前", entry.Strings[29]); Equal(before, rules);
+        input.Rules["units"] = new JsonArray(input.Rules["units"]!.AsArray().Reverse().Select(n => n!.DeepClone()).ToArray());
+        input.Compatibility["ruleSlots"]!["units"] = new JsonArray(input.Compatibility["ruleSlots"]!["units"]!.AsArray().Reverse().Select(n => n!.DeepClone()).ToArray());
+        Equal(10, Load().Inputs[0].Values.CreateUnitType);
+        ContentError("invalid-content", () => Load(edit: pack => pack.Manifest["compatibility"] = null));
+        var units = rules.Units.ToArray(); units[10] = units[10] with { Identity = new("different.id", "Same") };
+        ContentError("invalid-content", () => Load(rules with { Units = new(units) }));
+        ContentError("invalid-content", () => Load(rules with { Units = new(rules.Units.Take(10)) }));
+        input.Compatibility["ruleSlots"]!["units"]![0]!["slot"] = 10;
+        ContentError("invalid-content", () => Load());
+    }
+
     private static void NativeEventActionPayloads()
     {
         var row = NativeEventRow("""{"type":"scenarioLoaded"}""", """

@@ -38,7 +38,11 @@ separate scenario choice lists declared nonnull starting worlds.
 
 The package supplies world, gameplay, events, briefing and bound sound resources.
 Installed classic rules/names and other gameplay text still come from the explicit
-classic-content folder. That hybrid profile is intentional and does not claim
+classic-content folder. Native unit events can bind an unnamed installed classic
+unit through the selected package's explicit compatibility mapping, after validating
+the complete native rule catalog. This supplies identity, while the installed
+classic rules continue to supply gameplay operands and names. That hybrid profile
+is intentional and does not claim
 standalone native-content startup. Optional rules selection must match the
 package's captured gameplay identity. Native sounds decode the bound resource
 bytes; no classic filename search is used. This desktop host has no logical music

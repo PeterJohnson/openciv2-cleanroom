@@ -641,6 +641,14 @@ The five registered canonical government-advance IDs described in
 [gameplay/governments](gameplay-format.md) resolve to their fixed classic slots
 even when installed rules have custom IDs or no native IDs. An installed claim
 at another slot is an error. Other references require one installed definition.
+For hybrid classic rules without native unit IDs, a unit reference may instead
+use an explicit `ruleSlots.units` mapping in the selected compatibility descriptor.
+Validate that descriptor and its complete native rule catalog before resolving the
+ID; the mapped installed slot must exist and have no different native ID. This
+binds identity only: installed classic gameplay operands and display names remain
+the event's inputs. Neither JSON order nor matching display names assigns a slot.
+The selected rules and descriptor are retained by the content archive for restore.
+Missing/ambiguous mappings and conflicting installed identities reject admission.
 
 | Type | Other fields |
 | --- | --- |
