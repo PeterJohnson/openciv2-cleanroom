@@ -413,8 +413,17 @@ def main():
                                for row in state['cities']['Records']]}
 
             def save(name='Loaded.SAV'):
-                click('save'); wait(lambda s: s.get('message', '').startswith('Saved to '))
-                return (root / 'storage' / name).read_bytes()
+                path=root/'storage'/name
+                def signature():
+                    try:
+                        info=path.stat(); return info.st_ino,info.st_mtime_ns,info.st_size
+                    except FileNotFoundError: return None
+                previous=signature()
+                click('save')
+                # The last success message may still be visible while the asynchronous
+                # save is in flight. Observe a fresh atomic replacement before reading.
+                wait(lambda s:s.get('message','').startswith('Saved to ') and signature() is not None and signature()!=previous)
+                return path.read_bytes()
 
             load(source); first = playable(); initial = save(); baseline = semantic(first)
             old_identity = first['play']['Observation']['Runtime']
