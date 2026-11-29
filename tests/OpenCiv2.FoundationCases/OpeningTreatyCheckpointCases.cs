@@ -225,7 +225,7 @@ public static partial class FoundationSuite
             }
             using (op)
             {
-                op.Resume(new(1)); Equal(false, op.CanCapture); // Conversation checkpoints remain a separate gate.
+                op.Resume(new(1)); Equal(true, op.CanCapture); DiplomaticContact.ValidateState(op.Capture());
                 op.Resume(new(0)); f.Done(op); Equal(1, f.F.C.Closed); Equal(true, f.World.Civilizations[1].Treaties[2].RecentContact);
             }
             var after = NativeWorldCodec.Encode(f.World, f.Data.Process);

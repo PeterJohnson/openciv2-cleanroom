@@ -3047,8 +3047,8 @@ the live local civilization after the first closes, retaining both private choic
 restored runs using the same scripted choices. It checks prepared emissaries and
 offers against later live tribute, war and technology operands, actual nested
 government decisions, retained scenario vetoes, one-shot prefixes, diagnostics
-and unchanged world/RNG on restore. Invalid checkpoint shapes and unsupported
-conversation children are rejected; exchange checkpoint coverage is described below. The contact regressions
+and unchanged world/RNG on restore. Invalid checkpoint shapes and unsupported nested
+children are rejected; exchange checkpoint coverage is described below. The contact regressions
 restore both ordered audiences and retain the second audience's live admission.
 These are core continuation regressions; native owner/file and graphical
 mid-contact saving remain separate gates.
@@ -3072,5 +3072,16 @@ live treasuries, grovel's live future advances and retained ascending cursor,
 actual government and intelligence choices, status diagnostics, required failures,
 senate draw order and invalid child/state rejection. The actual V04 contact parent
 restores the opening child through its audience before common contact publication.
-Conversation checkpoints, native owner/file persistence and graphical mid-contact
-save acceptance remain separate gates.
+Remaining conversation child checkpoints, native owner/file persistence and
+graphical mid-contact save acceptance remain separate gates.
+
+`ConversationCheckpointCases` compares independent uninterrupted/restored V05
+gifts and conversations. Cases cover prepared menus/options, accepted off-table
+gold, live best/second technologies with cached benefit, captured military
+destinations with live coordinates, committed transfer before breakthrough grants,
+actual private government decisions, one-time greeting/denunciation, round identity,
+reception/intelligence, signed cleanup-count continuations, post-reset tutorial
+reads, failures and malformed states. The actual contact/audience chain restores
+a private gift grant and returns through the common cleanup and contact tail.
+Favor/proposal child capture remains guarded; native file/owner and graphical
+mid-contact save evidence is still required.

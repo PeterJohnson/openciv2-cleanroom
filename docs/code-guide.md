@@ -2988,7 +2988,7 @@ children at supported boundaries. Restore does not rerun evaluation, permission,
 random selection or grant prefixes. Offer presentation stays captured while
 accepted replies read the specified live demand, war target and technology.
 `DiplomaticContactState` embeds that state for either ordered audience, preserving
-the later live admission of the second audience. Conversation still needs its own
+the later live admission of the second audience. Favor/proposal children still need
 checkpoint forms; full native creation/owner capture remains guarded.
 
 
@@ -3014,3 +3014,18 @@ no evaluation, RNG draw or payment. Cash uses the retained offer, while accepted
 solidarity, technology and grovel replies read their specified live operands.
 The enclosing audience/contact embeds the same child; full native owner codecs
 and graphical mid-contact saving remain guarded until the remaining graph closes.
+
+`DiplomaticGifts.Operation` retains explicit menu, technology, gold, city, unit and
+actual grant stages. Its validated state preserves prepared labels/options, the
+source and captured destination cities and the cached technology benefit. Reply
+handling retains live technology/treasury/unit inputs and destination coordinates.
+Military breakthrough grants resume after the committed transfer without repeating
+refreshes, benefit or acceptance.
+
+`DiplomaticConversation.Operation` retains entry, greeting, round, child, cleanup,
+request-count continuation, reset, intelligence and tutorial stages. Its state
+captures actual emissary/gift children, prepared menus, round and ended locals and
+diagnostics. Cleanup-count replacement resumes after the bilateral flag/request
+prefix; intelligence resumes after reset and embassy publication. The audience
+and local contact embed supported states. Favor/proposal child checkpoints and
+native owner serialization remain required before full mid-contact saving.

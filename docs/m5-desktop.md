@@ -3253,3 +3253,35 @@ coverage checks account for 44 projects, 310 families and 2,417 shared groups;
 all eight identity and three coverage-validator tests pass. Desktop hotseat file
 checks pass. Validation logs use `build/test-results/m5-opening-state-`.
 Browser product delivery remains deferred and M5 remains in progress.
+
+
+## Conversation and gift checkpoints
+
+V05 gift handling now retains explicit choices and actual grant children, captured
+military source/destination cities and the cached technology benefit. Prepared
+labels survive restore; accepted replies still use the specified live technology,
+treasury, unit and destination coordinates. A military breakthrough grant resumes
+after transfer and acceptance without repeating those effects.
+
+The conversation owner now retains explicit entry, menu/child, cleanup-count,
+reset, intelligence and tutorial stages. Validated snapshots capture round/ended
+locals, prepared menus, actual emissary/gift children and diagnostics. Cleanup
+restoration skips the committed flag/request prefix, and post-reset intelligence
+continues without repeating reset or embassy publication. Actual audience/contact
+snapshots embed these supported states.
+
+Nine new shared groups cover uninterrupted/restored state equality, live reply
+operands, cached benefit and destination, private government grants, repeated menu
+rounds, bounded signed cleanup, post-reset tutorial reads, failure prefixes and
+invalid states. Favor/proposal and remaining AI contact child checkpoints, native
+owner codecs and graphical mid-contact saving remain open. Active-creation save
+guards remain in place; M5 desktop work continues.
+
+Root, Desktop.Automation and Automation formatting/verification and Release builds
+pass with zero warnings/errors. The core suite passes 2,474 tests with two existing
+skips; all 78 native Lua tests pass. Native/WASM receipts match all 78 groups and
+the complete production outcome, binding 1,310/1,312 compiled inputs. Graph and
+coverage checks account for 44 projects, 310 families and 2,426 shared groups;
+all eight identity and three coverage-validator tests pass. Desktop hotseat file
+checks pass. Validation logs use `build/test-results/m5-conversation-state-`.
+Browser product delivery remains deferred and M5 remains in progress.

@@ -245,7 +245,7 @@ public static partial class FoundationSuite
         {
             Equal(true, demand.CanCapture); DiplomaticAudience.ValidateState(demand.Capture()); demand.Resume(new(1));
         }
-        Equal(false, demand.CanCapture); tribute.End(demand);
+        Equal(true, demand.CanCapture); DiplomaticAudience.ValidateState(demand.Capture()); tribute.End(demand);
         var exchange = new AudienceFixture([AudienceGreeting()]); exchange.T.Pair(); using var trade = exchange.Begin();
         exchange.Receive(trade); trade.Resume(new(0)); Equal(true, trade.Pending is DiplomaticAudienceDecision.Technology);
         Equal(true, trade.CanCapture); var state = trade.Capture(); trade.Dispose();

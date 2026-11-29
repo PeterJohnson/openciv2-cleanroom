@@ -31,7 +31,7 @@ public interface IDiplomaticGiftEffects
 }
 
 /// <summary>V05 §4 local gift menu with actual technology survey, grants and U01 stack transfer.</summary>
-public sealed class DiplomaticGifts(GameState world, RuleState rules, GameplayRandom random,
+public sealed partial class DiplomaticGifts(GameState world, RuleState rules, GameplayRandom random,
     DiplomaticTechnology technology, ResearchGrants grants, StackOperations stacks, IDiplomaticGiftEffects effects)
 {
     private GameState World => world;
@@ -59,100 +59,12 @@ public sealed class DiplomaticGifts(GameState world, RuleState rules, GameplayRa
     }
 
     public Operation Begin(int actor, int other, string call) => new(this, actor, other, call);
-    public sealed class Operation : IDisposable
-    {
-        private readonly DiplomaticGifts parent;
-        private readonly IEnumerator<DiplomaticGiftDecision?> steps;
-        private readonly List<Exception> failures = [];
-        private ResearchReply? answer;
-        private bool disposed, faulted;
-        public bool Completed { get; private set; }
-        public DiplomaticGiftDecision? Pending { get; private set; }
-        public IReadOnlyList<Exception> PresentationFailures => failures.AsReadOnly();
-        internal Operation(DiplomaticGifts parent, int actor, int other, string call)
-        {
-            ArgumentException.ThrowIfNullOrEmpty(call);
-            this.parent = parent;
-            steps = parent.Run(this, actor, other, call).GetEnumerator();
-        }
-        internal ResearchReply? TakeAnswer() { var value = answer; answer = null; return value; }
-        internal void Present(Action action) { try { action(); } catch (Exception error) { failures.Add(error); } }
-        internal void Report(IEnumerable<Exception> errors) => failures.AddRange(errors);
-        public DiplomaticGiftDecision? Resume(ResearchReply? reply = null)
-        {
-            ObjectDisposedException.ThrowIf(disposed, this);
-            if (faulted)
-            { throw new InvalidOperationException("A failed gift cannot resume"); }
-            if (Completed)
-            { return null; }
-            try
-            {
-                MapKnowledge.RequireLocal(parent.World);
-                if (Pending is not null && reply is null)
-                { return Pending; }
-                answer = Pending is null ? null : reply;
-                Pending = null;
-                if (steps.MoveNext())
-                { return Pending = steps.Current; }
-                Completed = true;
-                steps.Dispose();
-                return null;
-            }
-            catch { faulted = true; steps.Dispose(); throw; }
-        }
-        public void Dispose() { disposed = true; steps.Dispose(); }
-    }
-
-    private IEnumerable<DiplomaticGiftDecision?> Run(Operation op, int a, int b, string call)
-    {
-        yield return new DiplomaticGiftDecision.Menu(a, Party(b));
-        int menu = op.TakeAnswer()!.Value.Selected;
-        if (menu == 0)
-        { Request(b, -1); yield break; }
-        if (menu == 1)
-        {
-            using var survey = technology.Begin(a, b, 0, default, call + "/survey", selectionOnly: true);
-            survey.Resume();
-            if (E.BestTechnology is not { } best)
-            { Notice(DiplomaticGiftNoticeKind.KnowNo, a, b, 4); yield break; }
-            yield return new DiplomaticGiftDecision.Technology(a, Advance(best), E.SecondTechnology is { } second ? Advance(second) : null);
-            int reply = op.TakeAnswer()!.Value.Selected;
-            if (reply == 0)
-            { Notice(DiplomaticGiftNoticeKind.Wasting, a, b, 4); yield break; }
-            int benefit = unchecked(AdvanceValuation.Value(world, rules, b, Required(E.BestTechnology)) * (reply == 1 ? 4 : 2));
-            int gift = Required(reply == 1 ? E.BestTechnology : E.SecondTechnology);
-            foreach (var decision in Grant(op, b, gift, a, call + "/technology"))
-            { yield return decision; }
-            DiplomaticAttitudes.Adjust(world, b, a, unchecked(-benefit));
-            Accept(a, b);
-        }
-        else if (menu == 2)
-        {
-            int v = world.Civilizations[a].Gold / 50;
-            List<int> amounts = [];
-            for (int i = 1; i <= 4; ++i)
-            {
-                int amount = unchecked((i * v / 4) * 50);
-                if (amount > 0 && (amounts.Count == 0 || amounts[^1] != amount))
-                { amounts.Add(amount); }
-            }
-            yield return new DiplomaticGiftDecision.Gold(a, new(amounts));
-            int gold = op.TakeAnswer()!.Value.Selected;
-            if (gold == 0)
-            { Notice(DiplomaticGiftNoticeKind.Wasting, a, b, 4); yield break; }
-            world.Civilizations[a].Gold = unchecked(world.Civilizations[a].Gold - gold);
-            world.Civilizations[b].Gold = unchecked(world.Civilizations[b].Gold + gold);
-            op.Present(effects.RefreshStatus);
-            DiplomaticAttitudes.Adjust(world, b, a, unchecked(-(GoldValue(gold) * 3 / 2)));
-            Accept(a, b);
-        }
-        else if (menu == 3)
-        {
-            foreach (var decision in Military(op, a, b, call))
-            { yield return decision; }
-        }
-    }
-
+    private DiplomaticTechnology Technology => technology;
+    private ResearchGrants Grants => grants;
+    private StackOperations Stacks => stacks;
+    private RuleState Rules => rules;
+    private GameplayRandom Random => random;
+    private IDiplomaticGiftEffects Effects => effects;
     private void Accept(int a, int b)
     {
         Notice(DiplomaticGiftNoticeKind.Accept, a, b, 2);
@@ -160,84 +72,4 @@ public sealed class DiplomaticGifts(GameState world, RuleState rules, GameplayRa
         E.GiftsThisMeeting = unchecked(E.GiftsThisMeeting + 1);
     }
 
-    private IEnumerable<DiplomaticGiftDecision?> Military(Operation op, int a, int b, string call)
-    {
-        List<GiftCityOption> cities = [];
-        for (int c = 0; c < world.Entities.Cities.End; ++c)
-        {
-            var city = world.Entities.Cities.Storage[c];
-            if (city.Token.Occupied && city.Owner.Value == a)
-            { cities.Add(new(new((ushort)c), city.Name)); }
-        }
-        if (cities.Count == 0)
-        { Request(b, -1); yield break; }
-        yield return new DiplomaticGiftDecision.City(a, new(cities));
-        int selected = op.TakeAnswer()!.Value.Selected;
-        if (selected < 0)
-        { Request(b, -1); yield break; }
-        var source = new CitySlot(checked((ushort)selected));
-        var origin = world.Entities.Cities.At(source).Position;
-        int first = stacks.FirstAt(origin);
-        if (first < 0)
-        { Notice(DiplomaticGiftNoticeKind.MilitaryNone, a, b); Request(b, -1); yield break; }
-        var destination = CityQueries.Nearest(world, origin, b).Slot;
-        if (destination is not { } target || DiplomaticAttitudes.Category(E.Attitude) > 4
-            || world.Civilizations[a].NumAdvances < world.Civilizations[b].NumAdvances
-            || world.Globals.PowerRank[a] < world.Globals.PowerRank[b]
-            || world.Civilizations[a].MilitaryStrength < world.Civilizations[b].MilitaryStrength)
-        { Notice(DiplomaticGiftNoticeKind.MilitaryNo, a, b, 4); yield break; }
-        List<GiftUnitOption> units = [];
-        for (int u = stacks.First(first); u >= 0; u = stacks.Next(u))
-        { units.Add(new(new((ushort)u), rules.Definitions.Units[world.Entities.Units.Storage[u].Type.Value].Identity.Name)); }
-        yield return new DiplomaticGiftDecision.Unit(a, new(units));
-        int unit = op.TakeAnswer()!.Value.Selected;
-        if (unit < 0)
-        { Request(b, -1); yield break; }
-        var rule = rules.Definitions.Units[world.Entities.Units.Storage[unit].Type.Value];
-        if ((int)rule.ObsoleteBy >= 0 && Knows(b, (int)rule.ObsoleteBy))
-        { Notice(DiplomaticGiftNoticeKind.MilitaryNo, a, b, 4); yield break; }
-        stacks.Detach(unit, true);
-        int type = world.Entities.Units.Storage[unit].Type.Value;
-        world.Civilizations[a].UnitsActive[type] = unchecked((byte)(world.Civilizations[a].UnitsActive[type] - 1));
-        world.Entities.Units.Storage[unit].Owner = new((byte)b);
-        world.Entities.Units.Storage[unit].Visibility = default;
-        world.Civilizations[b].UnitsActive[type] = unchecked((byte)(world.Civilizations[b].UnitsActive[type] + 1));
-        stacks.AttachAtFront(unit, world.Entities.Cities.At(target).Position, true);
-        world.Entities.Units.Storage[unit].Home = null;
-        rule = rules.Definitions.Units[world.Entities.Units.Storage[unit].Type.Value];
-        int benefit = unchecked((sbyte)rule.CostRows * 3);
-        if (Knows(b, (int)rule.Prerequisite))
-        { benefit /= 2; }
-        op.Present(() => effects.RefreshCity(target));
-        op.Present(() => effects.RefreshCity(source));
-        DiplomaticAttitudes.Adjust(world, b, a, unchecked(-benefit));
-        Notice(DiplomaticGiftNoticeKind.Accept, a, b, 2);
-        int prerequisite = (int)rules.Definitions.Units[world.Entities.Units.Storage[unit].Type.Value].Prerequisite;
-        if (Knows(b, prerequisite))
-        { yield break; }
-        for (int advance = 0; advance < RuleLimits.Advances; ++advance)
-        {
-            if (Knows(b, advance) || !Research.DescendsFrom(rules.Definitions, prerequisite, advance))
-            { continue; }
-            if (advance > 0 && random.PrimaryModulo(new ChoiceKey("V05.gift-breakthrough", call), 2) == 0)
-            {
-                Notice(DiplomaticGiftNoticeKind.Breakthrough, a, b, advance: advance);
-                foreach (var decision in Grant(op, b, advance, a, call + "/breakthrough"))
-                { yield return decision; }
-            }
-            yield break;
-        }
-    }
-
-    private IEnumerable<DiplomaticGiftDecision?> Grant(Operation op, int owner, int advance, int source, string call)
-    {
-        using var grant = grants.Begin(owner, advance, source, false, call);
-        while (!grant.Completed)
-        {
-            var decision = grant.Resume(op.TakeAnswer()?.Selected);
-            if (!grant.Completed)
-            { yield return decision is null ? null : new DiplomaticGiftDecision.Grant(decision); }
-        }
-        op.Report(grant.PresentationFailures);
-    }
 }
