@@ -976,8 +976,13 @@ at settled input, rechecks the civilization and editor mode at execution, and
 scopes actual V03/C06 effects through the owner's current context. Its command is
 absent from client registries. Replay v12 records accepted/rejected admission and
 reuses existing private reply and execution audits. Terminal ordinary/scenario
-owner restoration resolves the private definition explicitly. Pending native
-owner serialization and desktop completion controls remain separate joins.
+owner restoration resolves the private definition explicitly.
+`SinglePlayerResearchCompletionState` and `NativeScenarioOwnerStateCodec.ResearchCompletion`
+retain pending completion in OC2ONE05/OC2OWN08, including exact frontend cursors,
+player/scenario authority, delivery queues and accepted private replies. Selection
+uses the frozen research-choice value encoding; grants and government use their
+existing recursive encodings. Restoration binds the actual completion graph and
+prepared prompt without executing it. Desktop completion controls remain open.
 Completion retains its grant and final government prompt; accumulation waits for
 completion before its free-advance check. Darwin retains both sequential completions
 before its production tail. `ResearchFlowOperation` and the desktop turn route the

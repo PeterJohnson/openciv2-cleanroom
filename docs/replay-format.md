@@ -728,5 +728,7 @@ government handling run through the owning gameplay graph. Admission receipts,
 private replies/cancellation and execution boundaries use the journal's existing
 audits. No player or scenario command capability is registered. Completed and
 cancelled records survive ordinary and native-scenario owner restoration;
-unfinished completion envelopes and replay starting from those boundaries remain
-separate work.
+OC2ONE05/OC2OWN08 also preserve unfinished completion commands and their actual
+selection, grant and government children. Native-scenario replay may start from
+queued/cancelled-before-execution, waiting private choice, or accepted reply and
+cancellation boundaries without repeating committed effects.

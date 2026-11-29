@@ -4444,3 +4444,43 @@ suite run exposed the execution-status mismatch and a fixture expecting turn-zer
 advance-count increment; V03 §10 explicitly skips that increment. Both are
 corrected, with a successful full rerun. The replay review also added a mixed
 version-12/civilization-edit fixture to retain the optional name-field encoding.
+
+## Pending normal research completion in native owners
+
+OC2ONE05 and OC2OWN08 now retain the trusted research-completion command before
+execution, while waiting for a private decision, or after a reply/cancellation
+has been accepted. The payload carries the captured completed advance, actual
+ordinary initial/next selector and goal children, recursive grant or final
+government child, presentation failures, fixed recipient and prepared prompt.
+Selection uses the existing frozen research-choice encoding; grants/government
+reuse their declared native encodings. Earlier native versions keep their layouts.
+
+Owner capture/restoration retains the exact frontend cursor, command/effect
+history, automation delivery queues and accepted input authority. Existing
+scenario authority survives alongside the pending editor operation. Decoder
+validation cross-checks request, source-zero call, phase/children, prepared
+choices and recipient; older-version reinterpretation and malformed records
+reject. Restoration binds the real owner graph without consuming an input,
+repeating grants/notices, rerolling recommendation or rebuilding prepared pages.
+Native-scenario replay can begin from these pending commands and audit their
+remaining execution.
+
+Six authored groups exercise ordinary/scenario queued cancellation, waiting and
+accepted replies at every initial/next goal/Help/reference/path boundary, final
+government, actual Library/emissary grants, nested cancellation, changed rules
+and lost wonder ownership, corrupted payloads and replay from pending boundaries.
+Independent world/process/RNG restoration and exact results/notices are compared.
+These are contract-derived regression fixtures; desktop completion controls and
+the wider M5 inventory remain open. Browser product delivery remains deferred.
+No Lua task/resource or Avalonia machinery changed in this native-owner slice.
+
+Root formatting/verification and the Release build pass with zero warnings or
+errors. The full core suite passes 2,597 tests with two existing skips.
+Graph/coverage checks pass for 44 projects, 327 families and 2549 shared groups;
+eight identity-tool and three coverage-tool tests pass. Final receipts use
+`build/test-results/m5-completion-native-*`, with validation exit zero. The first
+suite run exposed an exhaustive navigation fixture using an ordinary research
+option hidden by V03's higher-difficulty filter. The route now explicitly uses
+Chieftain, while a separate Prince fixture verifies the retained filter and an
+already offered identity after its live rule is disabled. The full rerun passes;
+no gameplay filtering change was needed.

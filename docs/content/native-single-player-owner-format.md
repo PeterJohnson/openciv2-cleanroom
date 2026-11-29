@@ -1,4 +1,4 @@
-# Native ordinary single-player owner: OC2ONE01–OC2ONE04
+# Native ordinary single-player owner: OC2ONE01–OC2ONE05
 
 Version 1 persists an ordinary generated, loaded or admitted classic-scenario
 single-player owner at human input, a supported turn-entry event text/technology
@@ -107,3 +107,21 @@ any explicitly authorized automation bindings. PendingPlayerCommand identifies
 the edit, including queued, waiting and accepted-reply boundaries. Restoration
 retains the recommendation, nested goal state, prepared prompt and reply without
 executing them. Older layouts are unchanged; terminal commands use OC2ONE01.
+
+
+## Version 5: retained trusted research completion
+
+OC2ONE05 keeps the five-block envelope and existing metadata. After Call it
+appends exactly one pending completion command using the
+[OC2OWN08 extension](native-owner-state-format.md#version-8-retained-trusted-research-completion).
+The always-present player extension retains the exact frontend cursor and
+optional player bindings/deliveries. Human input is required and no pending
+round, player dialog, technology edit or research-choice command may coexist.
+Existing scenario authority is never synthesized for an ordinary owner.
+
+Queued/cancelled-before-execution commands, waiting ordinary choice or nested
+goal/grant/government prompts, and accepted replies/cancellations restore without
+advancing gameplay. Prepared pages, committed effects, captured completed advance
+and actual child states remain owned values. Earlier versions cannot reinterpret
+this payload; their layouts are unchanged. Terminal completion records return to
+the ordinary terminal history format.

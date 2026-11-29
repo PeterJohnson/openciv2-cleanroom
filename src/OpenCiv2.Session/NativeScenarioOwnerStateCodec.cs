@@ -22,6 +22,7 @@ public static partial class NativeScenarioOwnerStateCodec
     private static ReadOnlySpan<byte> PlayerMagic => "OC2OWN04"u8;
     private static ReadOnlySpan<byte> CreationMagic => "OC2OWN05"u8;
     private static ReadOnlySpan<byte> TechnologyMagic => "OC2OWN06"u8;
+    private static ReadOnlySpan<byte> CompletionMagic => "OC2OWN08"u8;
     private static ReadOnlySpan<byte> ResearchMagic => "OC2OWN07"u8;
     private static bool HasGrant(PendingRoundCommand? pending) => pending?.Round.Entry.Trigger?.Trigger.Dispatch?.Phase == ScenarioDispatchPhase.Technology;
     private static bool HasCreation(PendingRoundCommand? pending) => pending?.Round.Entry.Trigger?.Trigger.Dispatch?.Phase == ScenarioDispatchPhase.Creation;
@@ -93,7 +94,13 @@ public static partial class NativeScenarioOwnerStateCodec
         bool creation = HasCreation(saved.RoundCommand);
         bool technology = saved.Owner.Technology is not null;
         bool research = saved.Owner.ResearchChoice is not null;
-        if (research)
+        bool completion = saved.Owner.ResearchCompletion is not null;
+        if (completion)
+        {
+            WritePlayers(metadata, saved.Owner);
+            WriteResearchCompletionCommand(metadata, saved.Owner.ResearchCompletion!);
+        }
+        else if (research)
         {
             WritePlayers(metadata, saved.Owner);
             WriteResearchChoiceCommand(metadata, saved.Owner.ResearchChoice!);
@@ -119,7 +126,7 @@ public static partial class NativeScenarioOwnerStateCodec
         { Write(metadata, pending); }
         Budget(metadata);
         var output = new ByteWriter();
-        output.Append(research ? ResearchMagic : technology ? TechnologyMagic : creation ? CreationMagic : players ? PlayerMagic : saved.RoundCommand is null ? Magic : HasGrant(saved.RoundCommand) ? GrantMagic : EventMagic);
+        output.Append(completion ? CompletionMagic : research ? ResearchMagic : technology ? TechnologyMagic : creation ? CreationMagic : players ? PlayerMagic : saved.RoundCommand is null ? Magic : HasGrant(saved.RoundCommand) ? GrantMagic : EventMagic);
         Block(output, saved.World.ToArray(), NativeWorldCodec.MaximumBytes);
         Block(output, saved.GameplayRandom.ToArray(), ContentJson.MaximumBytes);
         Block(output, saved.PresentationRandom.ToArray(), ContentJson.MaximumBytes);
@@ -132,13 +139,14 @@ public static partial class NativeScenarioOwnerStateCodec
     public static NativeScenarioOwnerState Decode(ReadOnlySpan<byte> bytes, ulong replayLimit = RandomCheckpointCodec.DefaultReplayLimit)
     {
         Require(bytes.Length is >= 64 and <= MaximumBytes && (bytes.StartsWith(Magic) || bytes.StartsWith(EventMagic)
-            || bytes.StartsWith(GrantMagic) || bytes.StartsWith(PlayerMagic) || bytes.StartsWith(CreationMagic) || bytes.StartsWith(TechnologyMagic) || bytes.StartsWith(ResearchMagic)), "unsupported envelope");
+            || bytes.StartsWith(GrantMagic) || bytes.StartsWith(PlayerMagic) || bytes.StartsWith(CreationMagic) || bytes.StartsWith(TechnologyMagic) || bytes.StartsWith(ResearchMagic) || bytes.StartsWith(CompletionMagic)), "unsupported envelope");
         Require(SHA256.HashData(bytes[..^32]).AsSpan().SequenceEqual(bytes[^32..]), "integrity failure");
         bool playerCheckpoint = bytes.StartsWith(PlayerMagic);
         bool grantCheckpoint = bytes.StartsWith(GrantMagic);
         bool creationCheckpoint = bytes.StartsWith(CreationMagic);
         bool technologyCheckpoint = bytes.StartsWith(TechnologyMagic);
         bool researchCheckpoint = bytes.StartsWith(ResearchMagic);
+        bool completionCheckpoint = bytes.StartsWith(CompletionMagic);
         bool eventCheckpoint = bytes.StartsWith(EventMagic) || grantCheckpoint || creationCheckpoint;
         try
         {
@@ -165,10 +173,11 @@ public static partial class NativeScenarioOwnerStateCodec
             var pending = playerCheckpoint ? ReadPendingRoundCommand(ref metadata) : eventCheckpoint ? Required(ReadPendingRoundCommand(ref metadata)) : null;
             if (playerCheckpoint || creationCheckpoint && Flag(ref metadata))
             { owner = ReadPlayers(ref metadata, owner); }
-            if (technologyCheckpoint || researchCheckpoint)
+            if (technologyCheckpoint || researchCheckpoint || completionCheckpoint)
             {
                 owner = ReadPlayers(ref metadata, owner, allowEmpty: true);
-                owner = researchCheckpoint ? owner with { ResearchChoice = ReadResearchChoiceCommand(ref metadata) }
+                owner = completionCheckpoint ? owner with { ResearchCompletion = ReadResearchCompletionCommand(ref metadata) }
+                    : researchCheckpoint ? owner with { ResearchChoice = ReadResearchChoiceCommand(ref metadata) }
                     : owner with { Technology = ReadTechnologyCommand(ref metadata) };
             }
             Require(creationCheckpoint == HasCreation(pending) && (playerCheckpoint || grantCheckpoint == HasGrant(pending)),

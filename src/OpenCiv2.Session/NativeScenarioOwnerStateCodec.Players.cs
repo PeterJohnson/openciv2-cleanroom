@@ -97,6 +97,7 @@ public static partial class NativeScenarioOwnerStateCodec
                 || owner.PlayerCommands.Any(c => c.Update.Correlation.Command.Value == value && c.Actor.Controller == controller)
                 || saved.RoundCommand is { } round && round.Update.Correlation.Command.Value == value && round.Actor.Controller == controller
                 || owner.Technology is { } technology && technology.Update.Correlation.Command.Value == value && technology.Actor.Controller == controller
+                || owner.ResearchCompletion is { } completion && completion.Update.Correlation.Command.Value == value && completion.Actor.Controller == controller
                 || owner.ResearchChoice is { } research && research.Update.Correlation.Command.Value == value && research.Actor.Controller == controller
                 || owner.Dialog is { } dialog && dialog.Update.Correlation.Command.Value == value && dialog.Actor.Controller == controller,
                 "submission cursor references another command owner");

@@ -1,4 +1,4 @@
-# Native scenario engine owner: OC2OWN01–OC2OWN07
+# Native scenario engine owner: OC2OWN01–OC2OWN08
 
 Version 1 persists `NativeScenarioOwnerState` at settled F04 human input,
 including pending S02 scenario commands. It joins the independently specified
@@ -18,7 +18,7 @@ turn stages and arbitrary name callbacks remain outside this checkpoint profile.
 
 ## Envelope
 
-All integers are little endian. The eight ASCII magic bytes `OC2OWN01`, `OC2OWN02`, `OC2OWN03`, `OC2OWN04`, `OC2OWN05`, `OC2OWN06` or `OC2OWN07` are
+All integers are little endian. The eight ASCII magic bytes `OC2OWN01`, `OC2OWN02`, `OC2OWN03`, `OC2OWN04`, `OC2OWN05`, `OC2OWN06`, `OC2OWN07` or `OC2OWN08` are
 followed by six blocks in this order. Each block is an i32 byte length followed
 by exactly that many bytes. A final SHA-256 covers everything preceding it.
 Trailing bytes are invalid.
@@ -376,3 +376,56 @@ the saved world/process/RNG. It neither rerolls the recommendation nor rebuilds
 prepared text, consumes a queued reply, runs setup events or grants editor client
 authority. PendingPlayerCommand identifies this command for frontend attachment.
 Terminal commands return to the ordinary terminal history format.
+
+
+## Version 8: retained trusted research completion
+
+OC2OWN08 keeps the six-block envelope and version-1 base metadata. After
+ActivatedScripts it stores the version-4 player extension (allowing zero
+bindings) and exactly one pending trusted research-completion command. Human
+input is required; pending rounds, player dialogs, technology edits, research
+choices and scenario work cannot coexist. The frontend cursor is retained exactly,
+including rejected later submissions. Older versions keep their original layouts.
+
+The command starts with existing Actor, CommandRequest, CommandDescriptor,
+CommandUpdate and nullable OperationInput values. A canonical Boolean marks the
+presence of a retained completion. False permits only queued Begin or cancellation
+before execution, with no interaction or effects. True is followed by:
+
+| Field | Encoding |
+| --- | --- |
+| Civilization, source | i32 each; civilization 1–7, source exactly 0 |
+| Invocation call | required UTF-16 string, `editor-research-completion/{session}/{command}` |
+| Phase | u8: InitialChoice=1, Grant=3, FinalChoice=4, Government=5 |
+| Completed advance | i32; negative for InitialChoice, otherwise 0–99 |
+| Finished | canonical Boolean, false |
+| Result | existing nullable i32, absent |
+| Selection | presence Boolean followed by the version-7 selection fields from Civilization through Direct encyclopedia, omitting Recipient/Prepared |
+| Grant | existing nullable recursive ResearchGrantState encoding from version 3 |
+| Government | existing nullable ResearchGovernmentState encoding from version 3 |
+| Presentation failures | existing required list of required strings |
+| Recipient | existing ParticipantId |
+| Prepared interaction | existing nullable InteractionSpec, required |
+
+Exactly the phase's selection, grant or government child is present. Selection
+uses forced=0 and the matching `/initial` or `/next` call, with its actual goal
+child and retained recommendation. Grant uses source=0, skipPedia=false and the
+matching `/grant` call. Government refers to the completed advance, regardless
+of the next selected research. Core validation also checks child identities,
+phase consistency and failure-message ownership. The shared selection encoding
+is unchanged for version 7.
+
+Request, call, frontend authority, recipient and prepared choices are validated
+together. A waiting record retains the matching addressed interaction. An
+accepted reply retains the prepared prompt plus one offered Choice or permitted
+Cancel. Ordinary research choice excludes explicit None and cancellation;
+nested dialogs retain their own semantics. Player automation bindings, delivery
+queues, accepted reply sources and existing scenario authority use their previous
+admission requirements. Decode is inert and grants no new authority.
+
+Restore rebuilds the real completion, selection/grant/government children and
+prepared prompt against the saved world/process/RNG. It does not repeat grants,
+notices or recommendation draws, consume queued replies, run setup events or
+rebuild an existing reference page. PendingPlayerCommand identifies the command
+for frontend attachment. Completed commands use ordinary terminal history.
+Native-scenario replay may start at any of these retained boundaries.

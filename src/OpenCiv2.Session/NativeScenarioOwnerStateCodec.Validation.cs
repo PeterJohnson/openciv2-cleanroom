@@ -19,7 +19,7 @@ public static partial class NativeScenarioOwnerStateCodec
         Require(saved.Events.CivilizationNames.Count == EntityLimits.Civilizations
             && saved.Events.Events.Distinct(StringComparer.Ordinal).Count() == saved.Events.Events.Count, "invalid event binding identities");
         ValidateOwner(new(saved.Owner, saved.Files, saved.Input, saved.RoundCommand, saved.Commands, saved.Authorizations, saved.Call,
-            ExactFrontendCursor: saved.Owner.Technology is not null || saved.Owner.ResearchChoice is not null));
+            ExactFrontendCursor: saved.Owner.Technology is not null || saved.Owner.ResearchChoice is not null || saved.Owner.ResearchCompletion is not null));
     }
 
     private sealed record OwnerValidation(SinglePlayerOwnerState Owner, ClassicFileSnapshot Files,
@@ -78,6 +78,12 @@ public static partial class NativeScenarioOwnerStateCodec
             Update(technology.Update);
             Require(commands.TryAdd(technology.Update.Correlation.Command, technology.Update), "duplicate pending technology command");
         }
+        if (owner.ResearchCompletion is { } completion)
+        {
+            ValidateResearchCompletionOwner(saved, completion);
+            Update(completion.Update);
+            Require(commands.TryAdd(completion.Update.Correlation.Command, completion.Update), "duplicate pending completion command");
+        }
         if (owner.ResearchChoice is { } research)
         {
             ValidateResearchChoiceOwner(saved, research);
@@ -96,10 +102,10 @@ public static partial class NativeScenarioOwnerStateCodec
                 "scenario/player authority mismatch");
             foreach (var command in scenario.Commands)
             {
-                Require(saved.RoundCommand is null && owner.Dialog is null && owner.Technology is null && owner.ResearchChoice is null || command.Update.Status.Terminal(), "competing pending commands");
+                Require(saved.RoundCommand is null && owner.Dialog is null && owner.Technology is null && owner.ResearchChoice is null && owner.ResearchCompletion is null || command.Update.Status.Terminal(), "competing pending commands");
                 Require(commands.TryAdd(command.Update.Correlation.Command, command.Update), "overlapping command identity");
             }
-            Require(saved.RoundCommand is null && owner.Dialog is null && owner.Technology is null && owner.ResearchChoice is null || scenario.Ready.Count == 0, "competing scenario work");
+            Require(saved.RoundCommand is null && owner.Dialog is null && owner.Technology is null && owner.ResearchChoice is null && owner.ResearchCompletion is null || scenario.Ready.Count == 0, "competing scenario work");
         }
         else
         { Require(saved.Authorizations.Count == 0, "authority without commands"); }

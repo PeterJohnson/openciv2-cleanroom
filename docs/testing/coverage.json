@@ -9927,7 +9927,7 @@
       "status": "partial",
       "contract": "V03 sections 5\u20136 and 9\u201311; S03 section 3 normal research completion",
       "publicSurface": "ResearchCompletionState; ResearchFlow.Completion.Capture/Decision/CanCapture; ResearchFlow.RestoreCompletion/ValidateCompletionState",
-      "review": "Authored continuation fixtures restore initial, ordinary initial/next choice, nested goal/Help/reference/path, actual emissary/Great Library grant, final government and terminal boundaries against independently decoded world/process and both RNG streams. Completion identity, progress-preservation mode, Future Technology rollover, grant failure messages and accepted prefixes survive without repeating effects. Child identity/call/phase mismatches reject; advancing, failed and disposed operations cannot capture or resume recursively. Prepared session prompts and trusted host/replay admission have separate coverage; pending native owner serialization and desktop completion controls remain open. No browser or independent original-game qualification.",
+      "review": "Authored continuation fixtures restore initial, ordinary initial/next choice, nested goal/Help/reference/path, actual emissary/Great Library grant, final government and terminal boundaries against independently decoded world/process and both RNG streams. Completion identity, progress-preservation mode, Future Technology rollover, grant failure messages and accepted prefixes survive without repeating effects. Child identity/call/phase mismatches reject; advancing, failed and disposed operations cannot capture or resume recursively. Prepared session prompts and trusted host/replay admission have separate coverage; pending native owners have separate coverage, and desktop completion controls remain open. No browser or independent original-game qualification.",
       "sources": [
         "src/OpenCiv2.Core/ResearchCompletion.State.cs",
         "src/OpenCiv2.Core/ResearchCompletion.cs",
@@ -9948,7 +9948,7 @@
       "status": "partial",
       "contract": "S03 section 3; V03 sections 5\u20136 and 9\u201311",
       "publicSurface": "ResearchCompletionOperation; ResearchCompletionOperationState; retained private completion prompts",
-      "review": "Authored session fixtures restore prepared initial/next selection, goal/Help/reference/path, Great Library government, emissary and intelligence pages against independently decoded world/process and both RNG streams. The completed identity and committed grant prefix survive; the initiating participant receives private choices, foreign/stale replies reject and ordinary choice has no explicit None. Tests cover pre-execution cancellation, government decline, child presentation failure, terminal idempotence, malformed prompts and advancing/fault/disposal guards. The intelligence page uses an explicit direct-core branch fixture, not a claim that ordinary grant admission offers intelligence. Trusted host admission and terminal replay have separate coverage; pending native owner serialization and desktop completion controls remain open. No browser or independent original-game qualification.",
+      "review": "Authored session fixtures restore prepared initial/next selection, goal/Help/reference/path, Great Library government, emissary and intelligence pages against independently decoded world/process and both RNG streams. The completed identity and committed grant prefix survive; the initiating participant receives private choices, foreign/stale replies reject and ordinary choice has no explicit None. Tests cover pre-execution cancellation, government decline, child presentation failure, terminal idempotence, malformed prompts and advancing/fault/disposal guards. The intelligence page uses an explicit direct-core branch fixture, not a claim that ordinary grant admission offers intelligence. Trusted host admission and terminal replay have separate coverage; pending native owners have separate coverage, and desktop completion controls remain open. No browser or independent original-game qualification.",
       "sources": [
         "src/OpenCiv2.Session/ResearchCompletionOperation.cs",
         "src/OpenCiv2.Session/ResearchFlowOperation.cs",
@@ -9971,7 +9971,7 @@
       "status": "partial",
       "contract": "S03 section 3; V03 sections 5\u20136 and 9\u201311; X01 trusted editor authority",
       "publicSurface": "IWorldEditor.SubmitResearchCompletion; ResearchCompletionWorldEdit; WorldEditorHost.ResearchCompletion; replay v12 tag 14; terminal native owner restoration",
-      "review": "Authored real-owner fixtures cover disabled/busy/stale admission, missing player/developer capabilities, queued cancellation and live civilization/mode revalidation for completion, choice and technology commands; human initial/next choices, Help/goal and accepted/declined government; actual Great Library/emissary grants; ordinary turn-zero recommendation and Future Technology rollover. Terminal ordinary/scenario owners retain command results and exact world/process/RNG. Full native-scenario replay audits accepted/rejected admission, private replies and effects; changed ID/status/code/revision diverge, and older codec versions reject the new tag. Pending native completion envelopes, replay starting while completion is pending and desktop controls remain open. Browser and independent original-game qualification are not claimed.",
+      "review": "Authored real-owner fixtures cover disabled/busy/stale admission, missing player/developer capabilities, queued cancellation and live civilization/mode revalidation for completion, choice and technology commands; human initial/next choices, Help/goal and accepted/declined government; actual Great Library/emissary grants; ordinary turn-zero recommendation and Future Technology rollover. Terminal ordinary/scenario owners retain command results and exact world/process/RNG. Full native-scenario replay audits accepted/rejected admission, private replies and effects; changed ID/status/code/revision diverge, and older codec versions reject the new tag. Pending native completion and replay have separate coverage; desktop controls remain open. Browser and independent original-game qualification are not claimed.",
       "sources": [
         "src/OpenCiv2.Contracts/SinglePlayerReplay.cs",
         "src/OpenCiv2.Contracts/WorldEditor.cs",
@@ -9994,6 +9994,39 @@
         "S03.completion-host-ordinary-terminal",
         "S03.completion-host-replay-codec",
         "S03.completion-host-revalidation"
+      ]
+    },
+    {
+      "id": "research-completion-native",
+      "status": "partial",
+      "contract": "S03 section 3; V03 sections 5\u20136 and 9\u201311; X01 retained accepted effects and private replies",
+      "publicSurface": "OC2ONE05/OC2OWN08 pending ResearchCompletionOperation; SinglePlayerResearchCompletionState; native owner restoration and replay from pending completion",
+      "review": "Authored real-owner fixtures independently restore world/process/RNG at queued/cancelled, every ordinary initial/next choice and goal/Help/reference/path page, final government and actual Great Library/emissary boundaries. Waiting and accepted automation replies, delivery queues, exact frontend cursors and existing scenario authority survive; changed rules/wonder ownership do not repeat effects or rebuild prepared prompts. Corrupted civilization/source/call/phase/child records and earlier-version reinterpretation reject. Native-scenario replay starts from pending completion and accepted replies/cancellations, including grants. A higher-difficulty ordinary fixture retains filtered choices and accepts an already offered identity after its live rule is disabled. Shared selection encodings remain unchanged for previous native research-choice formats. Desktop controls, wider M5 and independent original-game qualification remain open; browser delivery is deferred.",
+      "sources": [
+        "src/OpenCiv2.Session/NativeScenarioOwnerState.cs",
+        "src/OpenCiv2.Session/NativeScenarioOwnerStateCodec.Players.cs",
+        "src/OpenCiv2.Session/NativeScenarioOwnerStateCodec.Research.cs",
+        "src/OpenCiv2.Session/NativeScenarioOwnerStateCodec.ResearchCompletion.cs",
+        "src/OpenCiv2.Session/NativeScenarioOwnerStateCodec.SinglePlayer.cs",
+        "src/OpenCiv2.Session/NativeScenarioOwnerStateCodec.Technology.cs",
+        "src/OpenCiv2.Session/NativeScenarioOwnerStateCodec.Validation.cs",
+        "src/OpenCiv2.Session/NativeScenarioOwnerStateCodec.cs",
+        "src/OpenCiv2.Session/NativeSinglePlayerOwnerState.cs",
+        "src/OpenCiv2.Session/NativeSinglePlayerOwnerStateCodec.cs",
+        "src/OpenCiv2.Session/ScenarioCommandState.cs",
+        "src/OpenCiv2.Session/SinglePlayerOwnerState.cs",
+        "src/OpenCiv2.Session/SinglePlayerResearchCompletionState.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.FoundationCases/ResearchCompletionNativeCases.cs"
+      ],
+      "sharedGroups": [
+        "S03.completion-native-cancellation",
+        "S03.completion-native-corruption",
+        "S03.completion-native-decisions",
+        "S03.completion-native-grants",
+        "S03.completion-native-queued",
+        "S03.completion-native-replay"
       ]
     }
   ]

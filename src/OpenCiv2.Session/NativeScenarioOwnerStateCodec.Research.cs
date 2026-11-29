@@ -18,36 +18,7 @@ public static partial class NativeScenarioOwnerStateCodec
         Flag(output, value.Research is not null);
         if (value.Research is { } research)
         {
-            var s = research.Selection;
-            output.I32(s.Civilization);
-            output.I32(s.Forced);
-            Write(output, s.Call);
-            Flag(output, s.Started);
-            output.I32(s.Recommendation);
-            Flag(output, s.Finished);
-            output.I32(s.Result);
-            Flag(output, s.Choice is not null);
-            if (s.Choice is { } choice)
-            {
-                output.I32(choice.Civilization);
-                output.I32(choice.Recommendation);
-                Flag(output, choice.HasInvention);
-                Flag(output, choice.AlternatePosition);
-                WriteResearchOptions(output, choice.Options);
-            }
-            Flag(output, s.Goal is not null);
-            if (s.Goal is { } goal)
-            {
-                output.I32(goal.Civilization);
-                output.I32(goal.ExcludeCurrent);
-                output.I32(goal.OtherCivilization);
-                output.U8((byte)goal.Category);
-                Flag(output, goal.Completed);
-                WriteResearchGoalDecision(output, goal.Pending);
-            }
-            Flag(output, s.Encyclopedia is not null);
-            if (s.Encyclopedia is { } page)
-            { WriteResearchPage(output, page); }
+            WriteResearchSelection(output, research.Selection);
             Write(output, research.Recipient);
             Write(output, research.Prepared);
         }
@@ -63,20 +34,55 @@ public static partial class NativeScenarioOwnerStateCodec
         ResearchSelectionOperationState? research = null;
         if (Flag(ref input))
         {
-            int civ = input.I32(), forced = input.I32();
-            string call = Required(ReadString(ref input));
-            bool started = Flag(ref input);
-            int recommendation = input.I32();
-            bool finished = Flag(ref input);
-            int result = input.I32();
-            ResearchChoiceNotice? choice = Flag(ref input) ? new(input.I32(), input.I32(), Flag(ref input), Flag(ref input), ReadResearchOptions(ref input)) : null;
-            ResearchGoalState? goal = Flag(ref input) ? new(input.I32(), input.I32(), input.I32(), (ResearchTopic)input.U8(),
-                Flag(ref input), ReadResearchGoalDecision(ref input)) : null;
-            ResearchEncyclopediaNotice? page = Flag(ref input) ? ReadResearchPage(ref input) : null;
-            research = new(new(civ, forced, call, started, recommendation, finished, result, choice, goal, page),
-                ReadParticipantId(ref input), ReadInteractionSpec(ref input));
+            research = new(ReadResearchSelection(ref input), ReadParticipantId(ref input), ReadInteractionSpec(ref input));
         }
         return new(actor, request, descriptor, update, accepted, research);
+    }
+    private static void WriteResearchSelection(ByteWriter output, ResearchSelectionState s)
+    {
+        output.I32(s.Civilization);
+        output.I32(s.Forced);
+        Write(output, s.Call);
+        Flag(output, s.Started);
+        output.I32(s.Recommendation);
+        Flag(output, s.Finished);
+        output.I32(s.Result);
+        Flag(output, s.Choice is not null);
+        if (s.Choice is { } choice)
+        {
+            output.I32(choice.Civilization);
+            output.I32(choice.Recommendation);
+            Flag(output, choice.HasInvention);
+            Flag(output, choice.AlternatePosition);
+            WriteResearchOptions(output, choice.Options);
+        }
+        Flag(output, s.Goal is not null);
+        if (s.Goal is { } goal)
+        {
+            output.I32(goal.Civilization);
+            output.I32(goal.ExcludeCurrent);
+            output.I32(goal.OtherCivilization);
+            output.U8((byte)goal.Category);
+            Flag(output, goal.Completed);
+            WriteResearchGoalDecision(output, goal.Pending);
+        }
+        Flag(output, s.Encyclopedia is not null);
+        if (s.Encyclopedia is { } page)
+        { WriteResearchPage(output, page); }
+    }
+    private static ResearchSelectionState ReadResearchSelection(ref ByteReader input)
+    {
+        int civ = input.I32(), forced = input.I32();
+        string call = Required(ReadString(ref input));
+        bool started = Flag(ref input);
+        int recommendation = input.I32();
+        bool finished = Flag(ref input);
+        int result = input.I32();
+        ResearchChoiceNotice? choice = Flag(ref input) ? new(input.I32(), input.I32(), Flag(ref input), Flag(ref input), ReadResearchOptions(ref input)) : null;
+        ResearchGoalState? goal = Flag(ref input) ? new(input.I32(), input.I32(), input.I32(), (ResearchTopic)input.U8(),
+            Flag(ref input), ReadResearchGoalDecision(ref input)) : null;
+        ResearchEncyclopediaNotice? page = Flag(ref input) ? ReadResearchPage(ref input) : null;
+        return new(civ, forced, call, started, recommendation, finished, result, choice, goal, page);
     }
     private static void WriteResearchOptions(ByteWriter output, OwnedList<ResearchOption> options)
     {
@@ -209,7 +215,7 @@ public static partial class NativeScenarioOwnerStateCodec
         ValidateResearchChoiceCommand(command);
         var owner = saved.Owner;
         var front = owner.Frontend;
-        Require(saved.Input is not null && saved.RoundCommand is null && owner.Dialog is null && owner.Technology is null
+        Require(saved.Input is not null && saved.RoundCommand is null && owner.Dialog is null && owner.Technology is null && owner.ResearchCompletion is null
             && command.Actor.Participant == front.Participant && command.Actor.Civilization == front.Observer
             && command.Actor.Controller == front.Controller && command.Actor.Access == AccessClass.Player && command.Actor.Source is null
             && owner.FrontendSubmissionCursor >= command.Update.Correlation.Command.Value, "invalid research editor owner/boundary");
