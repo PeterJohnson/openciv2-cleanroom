@@ -10166,6 +10166,34 @@
         "tests/OpenCiv2.MapProbe/DesktopEditorGovernmentChecks.cs"
       ],
       "sharedGroups": []
+    },
+    {
+      "id": "single-player-rate-native",
+      "status": "partial",
+      "contract": "V02 sections 1 and 6\u20137; F04 player input; X01 exact continuation and authority",
+      "publicSurface": "OC2ONE07/OC2OWN10; NativeSinglePlayerOwnerState/NativeScenarioOwnerState pending ordinary rate edit; native scenario replay and desktop file restoration",
+      "review": "Queued startup/cancel, every waiting/accepted rate/hold submenu, frontend/automation ownership, private queues, cursors, changed-live-rate rejection, shared holds after cancellation and replay from pending boundaries compare independent world/process/RNG. The actual player tail handles outcomes once; pending outcome persistence remains separate. Desktop files resume ten submenu boundaries without source directories and cancel through real controls. Shared Lua tests restore an automation-owned rate command without duplicate submission. Malformed prompts, older-version reinterpretation and truncated/trailing envelopes reject. Broader pending mechanics, original-game evidence and other M5 gates remain open; browser product delivery deferred.",
+      "sources": [
+        "src/OpenCiv2.Session/LocalRateEditState.cs",
+        "src/OpenCiv2.Session/NativeScenarioOwnerStateCodec.RateEdit.cs",
+        "src/OpenCiv2.Session/NativeScenarioOwnerStateCodec.SinglePlayer.cs",
+        "src/OpenCiv2.Session/NativeScenarioOwnerStateCodec.cs",
+        "src/OpenCiv2.Session/NativeSinglePlayerOwnerStateCodec.cs",
+        "src/OpenCiv2.Session/SinglePlayerOwnerState.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.AutomationCases/PlayerStepOwnerCases.cs",
+        "tests/OpenCiv2.FoundationCases/SinglePlayerRateDialogNativeCases.cs",
+        "tests/OpenCiv2.MapProbe/DesktopSinglePlayerFileChecks.cs"
+      ],
+      "sharedGroups": [
+        "V02.single-player-rate-native-choices",
+        "V02.single-player-rate-native-live-changes",
+        "V02.single-player-rate-native-outcome",
+        "V02.single-player-rate-native-queued-cancellation",
+        "V02.single-player-rate-native-replay",
+        "V02.single-player-rate-native-validation"
+      ]
     }
   ]
 }

@@ -57,6 +57,19 @@ tails reject. Desktop hotseat file checks exercise every submenu; shared native
 and browser automation tests join frontend rate decisions with paused scenario
 steps. These are authored regression tests, not original-game comparisons.
 
+`SinglePlayerRateDialogNativeCases` covers OC2ONE07/OC2OWN10 queued, waiting
+and accepted ordinary rate commands, including all hold/tax/science/luxury menus,
+frontend/automation ownership, cancellation, retained private queues and exact
+cursors. Independent world/process/RNG comparisons check subsequent actions,
+changed-live-rate rejection and native-scenario replay starting within each menu.
+The restored action still handles a pending outcome once; saving inside that
+separate outcome tail remains excluded. Malformed prompts, version downgrades
+and truncated/trailing images reject. Desktop single-player file checks restore
+ten waiting/accepted submenu cases without source directories, resave unchanged
+engine state and cancel through actual controls. Shared native/browser Lua tests
+restore an automation-owned rate command and complete its step exactly once.
+These are authored regression tests, not original-game evidence.
+
 `ResearchCompletionCheckpointCases` covers V03 §9's ordinary completion before
 and after research selection, nested goal/Help/reference/path choices, actual
 Great Library/government and emissary children, progress-preservation mode,

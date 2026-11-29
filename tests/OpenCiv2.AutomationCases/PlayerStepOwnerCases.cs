@@ -66,4 +66,59 @@ public static partial class AutomationSuite
             });
         }
     }
+    private static void PlayerStepOwnerRates()
+    {
+        foreach (bool ordinary in new[] { false, true })
+            foreach (bool accepted in new[] { false, true })
+                FoundationSuite.WithGovernmentOwner(ordinary, false, (game, runtime, _) =>
+                {
+                    const string source = "return function(s) if s.phase=='start' then return {next='finish',data={},command='civilization.rates.edit'} end assert(s.previous.status=='Completed'); return {done=true,data={finished=true}} end";
+                    var player = game.Bind(ControllerKind.Automation);
+                    using var task = new PlayerStepTask(player, source, 1);
+                    for (int i = 0; i < 100 && !task.SubmittedCommands.Any(id => player.Result(id)?.Interaction is not null); ++i)
+                    { task.Tick(); game.AdvanceOne(); }
+                    var command = task.SubmittedCommands.Single();
+                    foreach (int choice in new[] { 5, 2 })
+                    {
+                        Check(game.Player.Reply(player.Result(command)!.Interaction!.Id, choice).Accepted);
+                        Check(game.AdvanceOne());
+                    }
+                    var prompt = player.Result(command)!.Interaction!;
+                    Check(prompt.Spec.Prompt.Contains("Hold: Science", StringComparison.Ordinal));
+                    if (accepted) Check(game.Player.Reply(prompt.Id, 1).Accepted);
+                    task.Pause();
+                    var checkpoint = PlayerStepCheckpointCodec.Decode(PlayerStepCheckpointCodec.Encode(task.Detach()));
+                    if (ordinary)
+                    {
+                        var saved = NativeSinglePlayerOwnerStateCodec.Decode(NativeSinglePlayerOwnerStateCodec.Encode(game.CaptureNativeOwner(new OwnedList<ClientIdentity>([player.Identity]))));
+                        FoundationSuite.WithRestoredOrdinaryOwner(saved, (restored, target) => Run(restored.Game, target, restored.Players.Single()));
+                    }
+                    else
+                    {
+                        var saved = NativeScenarioOwnerStateCodec.Decode(NativeScenarioOwnerStateCodec.Encode(game.CaptureNativeScenarioOwner(new OwnedList<ClientIdentity>([player.Identity]))));
+                        FoundationSuite.WithRestoredNativeOwnerState(saved, (restored, target) => Run(restored.Game, target, restored.Players.Single()), saved.PlayerAuthorizations);
+                    }
+                    void Run(SinglePlayerGame restored, SessionRuntime target, IPlayerClient returned)
+                    {
+                        using var resumed = PlayerStepTask.Restore(returned, source, 1, checkpoint);
+                        resumed.Tick(); Check(resumed.Status == ScriptStatus.Paused);
+                        Check(player.Result(command) == returned.Result(command));
+                        if (!accepted)
+                        { Check(game.Player.Reply(prompt.Id, 1).Accepted); Check(restored.Player.Reply(prompt.Id, 1).Accepted); }
+                        Check(game.AdvanceOne());
+                        resumed.Resume();
+                        for (int i = 0; i < 100 && resumed.Status == ScriptStatus.Running; ++i)
+                        { restored.AdvanceOne(); resumed.Tick(); }
+                        Check(resumed.Status == ScriptStatus.Completed, resumed.Error);
+                        Check(resumed.Capture().Data == "{\"finished\":true}");
+                        Check(resumed.SubmittedCommands.Equals(checkpoint.Commands));
+                        Check(player.Result(command) == returned.Result(command));
+                        Check(OpenCiv2.Formats.NativeWorldCodec.Encode(runtime.World, runtime.Process)
+                            .SequenceEqual(OpenCiv2.Formats.NativeWorldCodec.Encode(target.World, target.Process)));
+                        Check(runtime.GameplayRandom.Capture() == target.GameplayRandom.Capture()
+                            && runtime.PresentationRandom.Capture() == target.PresentationRandom.Capture());
+                    }
+                });
+    }
+
 }

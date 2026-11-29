@@ -64,7 +64,7 @@ if (desktopHotseatOwner)
 }
 if (desktopSingleFile)
 {
-    DesktopSinglePlayerFileChecks.Run(args[2]);
+    DesktopSinglePlayerFileChecks.Run(atlas, fonts, args[2]);
     return;
 }
 if (desktopHotseatFile)

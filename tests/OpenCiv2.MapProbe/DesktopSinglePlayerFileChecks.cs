@@ -3,18 +3,24 @@ using System.Security.Cryptography;
 using System.Text.Json;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Interactivity;
+using Avalonia.LogicalTree;
+using Avalonia.Media.Imaging;
 using Avalonia.Themes.Fluent;
+using Avalonia.Threading;
 using OpenCiv2.App;
 using OpenCiv2.Base;
+using OpenCiv2.Formats.Graphics;
 using OpenCiv2.FoundationCases;
 using OpenCiv2.IO;
 using OpenCiv2.IO.Native;
+using OpenCiv2.MapRendering;
 using OpenCiv2.Platform.Native;
 using OpenCiv2.Session;
 
 internal static class DesktopSinglePlayerFileChecks
 {
-    internal static void Run(string output)
+    internal static void Run(AssetAtlas atlas, PinnedFonts fonts, string output)
     {
         AppBuilder.Configure<Application>().UsePlatformDetect().SetupWithoutStarting();
         Application.Current!.Styles.Add(new FluentTheme());
@@ -61,8 +67,49 @@ internal static class DesktopSinglePlayerFileChecks
                 catch (OperationCanceledException) { }
                 Require(game.Ready, "failed candidate leaves source live");
             });
+            Directory.CreateDirectory(source);
+            var rateResources = ClassicGameplayResources.Capture(new(source), new(source, source, source), "GAME", new(), source, source);
+            Directory.Delete(source, true);
+            foreach (int boundary in new[] { 0, 1, 3, 5, 7 })
+                foreach (bool accepted in new[] { false, true })
+                    FoundationSuite.WithSinglePlayerRateDialog(boundary, accepted, engine =>
+                    {
+                        var view = new SinglePlayerDesktopPresentation().Capture();
+                        var saved = new DesktopSinglePlayerSave(engine, view, rateResources, false, OwnedList<byte>.Empty);
+                        string path = Path.Combine(storage, $"rates-{boundary}-{accepted}.oc2save");
+                        Require(DesktopSinglePlayerPersistence.Write(saved, path, new ClassicStorage(storage)) == CoreSaveStatus.Success,
+                            "pending rate edit writes without a task archive");
+                        var presentation = new SinglePlayerDesktopPresentation();
+                        using var owner = DesktopSinglePlayerPersistence.Load(File.ReadAllBytes(path), storage, presentation, null, null, CancellationToken.None, null, null)
+                            ?? throw new Exception("Expected pending rate candidate");
+                        Require(owner.Ready && owner.CanSaveNative, "pending rate decision admits native resave");
+                        Require(owner.Save() == CoreSaveStatus.Success, "pending rate resaves through native primary path");
+                        var copy = DesktopSinglePlayerSaveCodec.Decode(File.ReadAllBytes(owner.SavePath));
+                        Require(NativeSinglePlayerOwnerStateCodec.Encode(copy.Engine).AsSpan().SequenceEqual(NativeSinglePlayerOwnerStateCodec.Encode(engine)),
+                            "rate file resave preserves engine and accepted input");
+                        using var painter = new MapPainter(atlas, fonts);
+                        var screen = new SinglePlayerView(owner, presentation, painter, pinnedFonts: false, cancelLoad: () => { });
+                        screen.AttachAutomation(null);
+                        var window = new Window { Width = 900, Height = 650, Content = screen };
+                        window.Show(); Dispatcher.UIThread.RunJobs();
+                        if (accepted) Require(owner.AdvanceOne(), "accepted rate choice resumes once");
+                        screen.Tick(resume: false);
+                        screen.Measure(new(900, 650)); screen.Arrange(new(0, 0, 900, 650)); Dispatcher.UIThread.RunJobs();
+                        var dialog = screen.GetLogicalDescendants().OfType<InteractionDialogView>().Single();
+                        Require(dialog.IsVisible && dialog.Cancel.IsEnabled, "restored rate prompt exposes desktop controls");
+                        if (!accepted && boundary is 0 or 5)
+                        {
+                            using var bitmap = new RenderTargetBitmap(new(900, 650), new(96, 96));
+                            bitmap.Render(screen); bitmap.Save(Path.Combine(output, $"rates-{boundary}.png"), PngBitmapEncoderOptions.Default);
+                        }
+                        dialog.Cancel.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                        Require(owner.AdvanceOne(), "restored rate cancellation completes");
+                        Require(owner.Player.Result(engine.PendingPlayerCommand!.Value)!.Status == OpenCiv2.Contracts.CommandStatus.Cancelled,
+                            "desktop cancellation discards the restored draft");
+                        window.Close();
+                    });
             File.WriteAllText(Path.Combine(output, "desktop-single-player-file.json"), JsonSerializer.Serialize(new
-            { passed = true, sourceRemoved = true, nativeResave = true, malformedAdmission = true, replacementFailures = true, scenarioResourceEnvelope = true }));
+            { passed = true, sourceRemoved = true, nativeResave = true, malformedAdmission = true, replacementFailures = true, scenarioResourceEnvelope = true, pendingRateFiles = 10, acceptedRateInput = true }));
             File.WriteAllText(Path.Combine(output, "desktop-single-player-file.identity.json"), ApplicationIdentity.Read(typeof(DesktopSinglePlayerFileChecks).Assembly,
                 typeof(FoundationSuite).Assembly, typeof(DesktopHost).Assembly, typeof(ClassicStorage).Assembly, typeof(ClassicGameplayResources).Assembly));
         }

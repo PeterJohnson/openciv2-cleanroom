@@ -7,6 +7,14 @@ namespace OpenCiv2.Session;
 
 public static partial class NativeScenarioOwnerStateCodec
 {
+    private static void WriteRateEditExtension(ByteWriter output, SinglePlayerOwnerState owner)
+    {
+        WriteHolds(output, owner.RateHolds);
+        WriteRateEditCommand(output, owner.RateEdit!);
+    }
+    private static SinglePlayerOwnerState ReadRateEditExtension(ref ByteReader input, SinglePlayerOwnerState owner)
+        => owner with { RateHolds = ReadHolds(ref input), RateEdit = ReadRateEditCommand(ref input) };
+
     private static void WriteRateEditCommand(ByteWriter output, PendingRateEditCommand command)
     {
         Write(output, command.Actor);

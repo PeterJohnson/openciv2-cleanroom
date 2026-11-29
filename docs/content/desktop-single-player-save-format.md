@@ -1,7 +1,7 @@
 # Desktop ordinary single-player save: OC2DSP01
 
-This native desktop container retains an OC2ONE01 ordinary engine owner, the exact
-classic gameplay text/media resource set, desktop inputs and optional explicitly
+This native desktop container retains an OC2ONE01–OC2ONE07 ordinary engine owner,
+the exact classic gameplay text/media resource set, desktop inputs and optional explicitly
 selected player-step task metadata. It is distinct from rule-bound classic
 continuation capsules and the native-scenario OC2DSK formats. No VM stack,
 interpreter, UI control or active device is serialized.
@@ -10,7 +10,7 @@ interpreter, UI control or active device is serialized.
 
 All integers are little endian. Eight ASCII bytes `OC2DSP01` precede:
 
-1. i32 byte count and [OC2ONE01](native-single-player-owner-format.md) engine.
+1. i32 byte count and [OC2ONE](native-single-player-owner-format.md) engine.
 2. i32 byte count and [OC2GRC01](classic-gameplay-resource-format.md) resources.
 3. i32 byte count and optional OC2PLY01 player-task metadata (zero bytes means no
    selected task, at most 128 KiB). Engine player authority without metadata rejects.
@@ -67,5 +67,14 @@ updates have been drained. No F06 intermediary, setup or new turn runs on restor
 Classic games retain classic Save game plus Save native game. Custom ordinary,
 native-loaded and explicit player-step games use native manual saving. Classic
 and rule-bound rotating autosaves keep their existing profiles. Native ordinary
-replay recording and hotseat player-step persistence remain unsupported. Browser
-product delivery is outside this desktop integration.
+replay recording remains unsupported. Hotseat player-step persistence uses its
+separate [native hotseat format](native-hotseat-owner-format.md). Browser product
+delivery is outside this desktop integration.
+
+
+An open ordinary rate command uses OC2ONE07 inside the unchanged desktop
+container. Frontend commands require no player task archive; automation commands
+retain their approved task as usual. The restored desktop follows the saved
+pending-command identity into its prepared rate/hold submenu, or consumes its
+already accepted reply on the next cooperative advance. Native resaving before
+that advance preserves the engine image exactly.

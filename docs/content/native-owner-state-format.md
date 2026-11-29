@@ -1,4 +1,4 @@
-# Native scenario engine owner: OC2OWN01–OC2OWN09
+# Native scenario engine owner: OC2OWN01–OC2OWN10
 
 Version 1 persists `NativeScenarioOwnerState` at settled F04 human input,
 including pending S02 scenario commands. It joins the independently specified
@@ -482,3 +482,35 @@ Restoration retains committed effects and prepared text and consumes no reply or
 RNG draw. Native-scenario replay may begin at queued, waiting or accepted-input
 boundaries. Shared holds also persist after the command is terminal, affecting
 later ordinary rate decisions.
+
+
+## Version 10: ordinary player rate editing
+
+OC2OWN10 retains the six-block envelope and base metadata through ActivatedScripts.
+Append the version-4 player extension (exact frontend cursor and 0–128 automation
+bindings), three signed i32 shared holds in tax/science/luxury order, and one
+required pending rate-edit command. No pending-round field is appended; human
+input is required and another pending player/editor/scenario command is rejected.
+Existing terminal scenario authority may coexist. Older layouts are unchanged.
+
+The rate command stores Actor, Request, Descriptor, Update, nullable OperationInput,
+a canonical rate-state presence Boolean, and the version-9 rate-child encoding
+when present. The descriptor must be the registered `civilization.rates.edit`;
+the actor must be the frontend or an explicitly retained player automation for
+the current participant/civilization. Its exact submission cursor cannot predate
+the command. Accepted reply sources and private delivery identities are validated
+against the owner and scenario authority.
+
+Without rate state, only queued Begin or pre-execution Cancel is permitted, with
+no effects or prompt. With state, DuringTurn is false and civilization/recipient
+are absent, preserving normal player-phase routing. A draft and prepared prompt
+are required; shared holds match the owner. Waiting updates exactly match the
+prepared prompt. Accepted input is one offered Choice or permitted Cancel, with
+no text. Rate/menu/cap/live-baseline validation is shared with the actual decision.
+
+Restoration creates the actual scoped player action and its outcome/input tail,
+installs holds first, and restores effects, prepared text and accepted input
+without pumping commands or repeating previews. An already completed rate child
+waiting in a separate end-game outcome cannot use this profile. Native-scenario
+replay can begin at each supported rate boundary. Terminal commands return to the
+earlier applicable profile, retaining nonzero shared holds through OC2OWN09.

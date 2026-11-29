@@ -30,6 +30,7 @@ public static partial class AutomationSuite
         ("player-scenario-image-lifecycle", PlayerScenarioImageLifecycle),
         ("player-scenario-image-admission", PlayerScenarioImageAdmission),
         ("player-step-owner", PlayerStepOwnerFlow),
+        ("player-step-owner-rates", PlayerStepOwnerRates),
         ("player-step-flow", PlayerStepFlow), ("player-step-admission", PlayerStepAdmission),
         ("player-step-lifetime", PlayerStepLifetime),
         ("scenario-step-flow", ScenarioStepFlow), ("scenario-step-admission", ScenarioStepAdmission),

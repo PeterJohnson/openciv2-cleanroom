@@ -1,4 +1,4 @@
-# Native ordinary single-player owner: OC2ONE01–OC2ONE06
+# Native ordinary single-player owner: OC2ONE01–OC2ONE07
 
 Version 1 persists an ordinary generated, loaded or admitted classic-scenario
 single-player owner at human input, a supported turn-entry event text/technology
@@ -146,3 +146,24 @@ PendingPlayerCommand includes the private government command. No authority is
 created from its serialized descriptor. Restoration uses the actual government
 selector and rate child without repeating normalization, city preview, setter,
 announcement, tutorial or preference output.
+
+
+## Version 7: ordinary player rate editing
+
+OC2ONE07 keeps the five-block envelope and version-1 metadata through Call.
+It appends three signed i32 shared holds (tax, science, luxury), then one required
+pending rate-edit command using the
+[OC2OWN10 encoding](native-owner-state-format.md#version-10-ordinary-player-rate-editing).
+The always-present player extension retains exact frontend and automation cursors,
+private delivery queues and effect cursors. The command belongs to the frontend
+or one explicitly retained player automation; no new capability is created.
+
+Human input is required, with no competing round, dialog or editor command.
+Queued Begin/Cancel, waiting rate/hold submenus and an accepted Choice/Cancel are
+supported. Shared holds restore before the actual scoped player action and its
+input-completion tail. Prepared report/choices, draft, live baseline, committed
+effects and accepted input are restored without executing them. The normal next
+reply still rejects changed live government/tax/science. Once the rate child has
+completed into a pending end-game outcome, that separate tail is not admitted by
+this profile. Terminal rate commands use the earlier applicable format, including
+OC2ONE06 when shared holds remain. Older layouts are unchanged.

@@ -3294,3 +3294,17 @@ successful selection, cancellation, AI no-op and preference-output failure retai
 truthful feedback after command retirement. Closing clears the panel draft without
 cancelling its live command. Native attachment follows the saved command through
 the existing private dialog controls.
+
+
+### Single-player rate-command persistence
+
+`SinglePlayerOwnerState` admits the shared `LocalRateEditState` continuation at
+ordinary and native-scenario human input, alongside explicitly captured player
+leases and terminal scenario authority. `NativeScenarioOwnerStateCodec.RateEdit`
+owns the common command encoding/validation; OC2ONE07 and OC2OWN10 add shared
+holds and that required command. Restoration installs holds before rebuilding
+the actual scoped player action, committed prefix and accepted input. The public
+pending-command identity lets desktop attachment follow its retained interaction.
+A rate action already waiting in its end-game outcome tail remains outside this
+profile. `SinglePlayerRateDialogNativeCases`, `DesktopSinglePlayerFileChecks` and
+`PlayerStepOwnerCases` cover the owner, real desktop file/control and Lua task joins.
