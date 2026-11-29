@@ -4946,3 +4946,36 @@ and three coverage-tool tests pass. All 13 final steps in
 under `m5-terrain-*`. Classic export tests verify edited live tiles, cleared opaque
 terrain flags and codec stability; original-game interchange remains separate.
 This completes the desktop terrain action within the active M5 scope.
+
+
+## Retained unit-creation editor operation
+
+The S03 §4 unit editor now has its own type filter and retained operation over
+actual U01 creation. It scans all 62 types, applies the named obsolete/prerequisite
+overrides, and distinguishes the alive owner picker from a retained backed owner.
+It adds no S02 placement, occupancy, domain, home or production eligibility rule.
+U01 keeps nearest-home selection, counts, revelation, contact choices and notices.
+Veteran is applied after those children finish; a replaced/deleted created identity
+cannot receive the old operation's Veteran write.
+
+The Session adapter follows actual private contact decisions, retains the prepared
+prompt, checks its restored recipient and emits one terminal result. Cancelling
+before creation leaves the world alone; cancelling a later choice preserves the
+allocated unit and follows that child's cancellation semantics. Presentation
+failure remains distinguishable from a successful result without erasing effects.
+Five authored groups cover selection, placement, capacity/failures, core state and
+interaction routing. The child uses the existing bounded native contact codec.
+Operation restoration is tested against retained world state and separate runs;
+full independent owner restore is still required. Trusted command admission,
+desktop controls, durable owner envelopes and full-session replay remain the next
+integration work. This operation foundation does not complete the unit editor or
+M5. Browser delivery remains deferred.
+
+Root and App formatting/verification pass, and both Release builds have zero
+warnings or errors. The core suite passes 2,651 tests with two existing platform
+skips; all 315 existing desktop editor regression checks pass. These desktop
+checks do not claim a unit-creation UI. The identity receipt verifies 1520 compiled
+inputs across 17 assemblies. Repository checks cover 44 projects, 338 families
+and 2603 shared groups; eight identity-tool and three coverage-tool tests pass.
+All 13 steps in `build/test-results/m5-unit-editor-validation.json` exit zero,
+with related receipts under `m5-unit-editor-*`.

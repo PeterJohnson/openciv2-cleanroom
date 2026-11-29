@@ -6,6 +6,17 @@ and the browser host. Native I/O/API boundary tests are in `OpenCiv2.Base.Tests`
 Optional Lua/SQLite and the X02 adapter have separate test hosts. See
 [implementation coverage](coverage.md) for admitted APIs and exclusions.
 
+`UnitCreationEditorCases` adds five S03 §4 groups for the 62-type selection domain,
+obsolete/prerequisite overrides, the owner-picker/retained-owner distinction,
+unrestricted U01 placement, nearest-home retention and capacity failure. Actual
+contact children delay Veteran, survive state restoration and retain earlier
+creation on cancellation, timeout or presentation failure. Tests also cover stale
+tokens, malformed parent/child bindings, prepared prompt validation, wrong-seat
+replies and once-only terminal effects. Child state uses the existing bounded
+native contact codec; these checks restore the operation against its retained
+world and compare separate test executions. They do not establish a durable
+unit-editor owner file, production trusted command, desktop workflow or replay.
+
 `TerrainEditorCases` covers S03 §4 with all 128 feature combinations, pollution
 counter wrapping, visible-only memory updates, irrigation chains and retained
 preparation, all 121 original/target terrain pairs, edge-neighbor landmass minima

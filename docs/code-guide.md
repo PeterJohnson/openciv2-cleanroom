@@ -674,6 +674,18 @@ FutureTechs for the bulk label. Closing clears the draft without cancelling an
 admitted operation. Native attach follows the saved pending command through the
 same dialog path.
 
+`Core/UnitCreationEditor` owns S03 §4's obsolete/prerequisite filtering and accepted
+U01 creation continuation. The picker offers barbarian zero and alive civilizations;
+retained backed owners are not silently invalidated by that picker filter. Creation
+adds no S02 placement or city-production gates and preserves U01 home selection.
+The actual revelation/contact child finishes before Veteran is applied. A stale
+created token cannot receive that post-child write. `UnitCreationEditorOperation`
+uses the shared private contact interactions and validates/restores the prepared
+prompt without running report preparation again. Cancellation before creation
+has no effects; later cancellation follows the accepted child's semantics. The
+operation/state boundary does not yet issue a production editor command or join
+native owner envelopes, replay inputs or desktop controls.
+
 `Core/TerrainEditor` owns S03 §4 accepted irrigation-chain preparation, feature
 editing and full terrain replacement. It validates the complete request before
 publication, safely rejects cyclic/out-of-range custom chains and accepts units

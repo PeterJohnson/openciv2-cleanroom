@@ -13,7 +13,9 @@ internal static class ContactCheckpointInteraction
 {
     internal sealed record Choice(int Observer, OwnedList<int> Values, bool? Cancellable = true);
     private static object? First(params object?[] values) => values.FirstOrDefault(value => value is not null);
-    internal static Choice? Describe(ScenarioUnitCreationState saved)
+    internal static Choice? Describe(ScenarioUnitCreationState saved) => DescribeCore(saved);
+    internal static Choice? Describe(UnitCreationState saved) => DescribeCore(saved);
+    private static Choice? DescribeCore(object saved)
     {
         object? value = saved;
         for (int depth = 0; value is not null; ++depth)
@@ -154,7 +156,16 @@ internal static class ContactCheckpointInteraction
     internal static Choice Validate(ScenarioUnitCreationState saved, InteractionSpec spec)
     {
         ScenarioUnitActions.ValidateState(saved);
-        var choice = Describe(saved) ?? throw new ArgumentException("No saved contact decision");
+        return Validate(Describe(saved), spec);
+    }
+    internal static Choice Validate(UnitCreationState saved, InteractionSpec spec)
+    {
+        UnitCreation.ValidateState(saved);
+        return Validate(Describe(saved), spec);
+    }
+    private static Choice Validate(Choice? described, InteractionSpec spec)
+    {
+        var choice = described ?? throw new ArgumentException("No saved contact decision");
         if (spec.Prompt is null || spec.Recipient is not { Value: > 0 } || spec.Choices is null || !spec.Choices.Equals(choice.Values)
             || choice.Cancellable is { } cancel && spec.Cancellable != cancel || spec.Deadline is not null || spec.DefaultChoice is not null
             || spec.Target is not null || spec.TextInput is not null || spec.CityReport is not null || spec.PowerHistory is not null

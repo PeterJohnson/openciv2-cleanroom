@@ -10324,6 +10324,28 @@
         "S03.terrain-editor-replacement",
         "S03.terrain-editor-replay"
       ]
+    },
+    {
+      "id": "unit-creation-editor",
+      "contract": "S03 \u00a74; U01 \u00a75; W03/V04 retained revelation/contact; X01 stale-target repair",
+      "publicSurface": "UnitCreationEditor options, accepted operation and state; UnitCreationEditorOperation private contact adapter",
+      "review": "All 62 type identities, obsolete/prerequisite options, alive owner picker versus retained owner, U01 placement/home/capacity behavior, Veteran after real contact, retained failures and stale-token protection. Initial/pending/completed state validation and child codec round trip, cosmetic failure, cancellation/timeout, private participant routing and exactly-once terminal effects. Trusted production command, desktop controls, owner envelope and replay integration remain open.",
+      "status": "partial",
+      "sources": [
+        "src/OpenCiv2.Core/UnitCreationEditor.cs",
+        "src/OpenCiv2.Session/ContactCheckpointInteraction.cs",
+        "src/OpenCiv2.Session/UnitCreationEditorOperation.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.FoundationCases/UnitCreationEditorCases.cs"
+      ],
+      "sharedGroups": [
+        "S03.unit-editor-checkpoint",
+        "S03.unit-editor-choices",
+        "S03.unit-editor-failures",
+        "S03.unit-editor-interaction",
+        "S03.unit-editor-placement"
+      ]
     }
   ]
 }
