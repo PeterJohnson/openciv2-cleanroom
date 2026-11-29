@@ -648,6 +648,17 @@ desktop `unit.disband` caller uses these services and handles last-settler defea
 through the existing outcome reports before closing gameplay. General editor
 and network admission remain separate.
 
+`Core/WorldObjectEditor` owns S03 §5's accepted direct unit/city edits. Selections
+retain world lifetime, entity token and captured owner; Apply rejects replacements
+or ownership changes before mutation. Unit home choices use live owned cities,
+and fortification/cargo availability reads current rules. Numeric values retain
+their specified byte/short conversions. City building copies preserve the
+destination Palace; wonder removal changes only locations. These edits do not
+implicitly invoke normal growth, movement, economic or destruction mechanics.
+The caller still owns separately enabled editor authority, draft Apply/Cancel,
+cursor/stack selection and presentation refresh. Session descriptors and desktop
+editor controls remain to be joined; this service is not an editor capability.
+
 `Units/UnitPlayerOrders` owns U04 Fortify/Sleep/Home/Wait, starting settlement
 automation and exhausting local units at End Player Turn. It uses actual stack,
 U01 sleep, U04 recovery and retained selection services. Cosmetic failures do not

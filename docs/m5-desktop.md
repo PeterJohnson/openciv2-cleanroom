@@ -19,7 +19,7 @@ an isolated passing test do not close an integrated gate.
 | Private choices and effects | A real authored scenario observes hidden state, performs effects and suspends for a private branch; remaining effects resume once | Actual Lua branches now exercise granted effects, private choices, accepted replies, timeouts and failure prefixes; native step branches and declared values now survive desktop save/resume/replay; hotseat private step choices now join desktop save/resume; event stages and nesting/cursors remain |
 | Scenario setup/content | Complete S01 setup, authored resources and final-alternative briefing association, safe candidate failure and ordinary saved event-state restoration | Classic and hybrid native desktop launch, briefing and quiescent continuation are integrated. Declared step-task and turn-entry text continuation is integrated; nested technology and creation engine continuation has save/replay coverage, including desktop Library government and creation contact/intelligence/audience choices. Other nested callers, standalone catalogs and full media remain |
 | Standalone native content | Redistributable rules/names and every required runtime text family, provenance, semantic message/input/default registry, five-component locale selection, dynamic advice, credits and briefings | Format contracts and per-file inventory exist; full catalogs, executable consumers and original-file-free startup remain |
-| Editors/interchange | World/scenario/rules/asset operations, apply/cancel and classic exports; exported maps/scenarios/assets load in the original game | Audit S03/S04 operation foundations and join editors; obtain independent original-game interchange evidence, not cleanroom self-round-trips |
+| Editors/interchange | World/scenario/rules/asset operations, apply/cancel and classic exports; exported maps/scenarios/assets load in the original game | S03 unit/city direct mutation owners now retain field conversions, Palace-preserving building copies and lifetime/token/owner validation; separately enabled commands, desktop drafts/controls and other S03/S04 operations remain; obtain independent original-game interchange evidence, not cleanroom self-round-trips |
 | Reports and presentation | Complete advisors/history, diplomacy/chat, Civilopedia/technology links, council/throne and meaningful media; explicit preparation, read-only drawing and layout-independent outcomes | M4 ordinary-game presentations are a starting point; audit all P01–P10 contracts and integrate missing consumers |
 | Council/media | Accepted-state/same-line/seen-category/opinion/three-chapter semantics; supported authored media decoding, fallback, completion, skip/cancel and incoming events during playback | Presentation foundations exist; content/media adapters and integrated tests remain; stock audio availability is separate |
 | Hotseat | N04 roster/password/setup, one world, correct humans/participants/actor/resume transitions, per-seat views, save/resume and two concealed handoffs | Signed introduction state, retained password/view handoff, shared gameplay commands, Quit/Retire, local options/roster selection and actual Session round scheduling are implemented with an outgoing-seat authority barrier; desktop generated/classic scenario setup, protected handoffs, timers, HOT save/resume and settled native save/resume with captured resources are integrated; ordinary custom rules and their autosaves/native manual continuation are integrated; explicit player-task native continuation is integrated; Classic scenario custom rules now share native manual continuation and rule-bound autosaves; native package setup and exact continuation are integrated; desktop scenario step hosting/files are integrated; joint player/scenario cold restore and private task status across two normal handoffs are graphically qualified; original-game interchange remains |
@@ -3779,3 +3779,39 @@ eight identity-tool tests and three coverage-tool tests pass. No production buil
 was needed; the graphical and shared Lua runners validate their current compiled
 source identities and unchanged artifacts. The remaining M5 gates stay open,
 and browser product delivery stays deferred.
+
+## S03 unit and city mutation owners
+
+`WorldObjectEditor` implements S03 §5's twelve accepted unit/city edit operations.
+It separates direct editor stores from normal gameplay: movement restoration
+does not reset orders or fuel; damage and city size keep their low-byte meaning;
+shield stock keeps its signed-short conversion. Fortification and trade cargo
+check the current type/rules, and home-city choices use live cities belonging to
+the captured owner within F02’s representable home slots 0–254. Slot 200 remains
+a positive identity; backing slot 255 cannot be assigned as a home. City
+unrest/objective changes affect only their named flags.
+Building copies can use a foreign city but retain the destination's Palace;
+wonder removal clears only matching locations, without destruction effects or
+changes to discovery history.
+
+Selections retain the world lifetime, entity token and owner. Apply rejects
+ownership changes, deleted/reused slots and replacement worlds before writing.
+Home and copied-building references are revalidated at acceptance. The caller
+still owns editor authority, cursor/stack selection, draft Apply/Cancel and
+presentation refresh. No player or scenario client gains authority from this
+service. Session command descriptors, desktop controls, the other S03/S04
+operations and original-game exports remain open.
+
+Five new specification-derived groups verify field conversions, unchanged
+unrelated object fields, live home and rule availability, all Palace-copy
+combinations, preserved wonder/history state and stale-selection rejection.
+These are mutation-layer checks, not a graphical editor or interchange claim.
+
+Final root and Desktop.Automation formatting/verification and Release builds
+pass with zero warnings/errors. The full core suite passes 2,530 tests with two
+existing skips. Graph/coverage checks (44 projects, 312 families, 2482 shared
+groups), eight identity-tool tests and three coverage-tool tests pass. Logs use
+`build/test-results/m5-object-editor-confirmed-*`; the validation exit is zero.
+No Lua-CSharp runtime or task/resource behavior changed in this slice. Desktop
+editor controls and authority remain unfinished; browser product work stays
+deferred.

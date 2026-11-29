@@ -19,6 +19,11 @@ public static partial class FoundationSuite
 {
     private static readonly (string Name, Action Run)[] Cases =
     [
+        ("S03.editor-unit-values", EditorUnitValues),
+        ("S03.editor-unit-homes", EditorUnitHomeChoices),
+        ("S03.editor-city-values", EditorCityValues),
+        ("S03.editor-copy-buildings", EditorCopyBuildings),
+        ("S03.editor-stale-selections", EditorStaleSelections),
         ("V06.installed-mission-menu-visit-names", MissionInstalledMenuAndVisitNames),
         ("V06.installed-bribery-names", BriberyInstalledNames),
         ("U06.installed-combat-opening-names", CombatOpeningInstalledNames),

@@ -6,6 +6,14 @@ and the browser host. Native I/O/API boundary tests are in `OpenCiv2.Base.Tests`
 Optional Lua/SQLite and the X02 adapter have separate test hosts. See
 [implementation coverage](coverage.md) for admitted APIs and exclusions.
 
+`WorldObjectEditorCases` covers S03 §5's direct unit/city edits: byte/short
+conversions without implicit gameplay recalculation, live home-city and rule
+eligibility (including home slot 200 and rejection of sentinel slot 255),
+Palace-preserving building copies, wonder-location removal, and
+rejection of changed owners, deleted/reused slots and replaced worlds. These
+mutation-owner tests do not qualify editor command authority, desktop draft
+Apply/Cancel, the other S03/S04 operations or original-game export compatibility.
+
 `HotseatHandoffCases` checks N04's retained password and view handoff independently
 of a desktop owner. Classic/native round trips preserve signed introduction
 words, including the distinction between 1 and 2. Password mismatch/cancellation,

@@ -9627,6 +9627,26 @@
         "V05.technology-checkpoint-sale",
         "V05.technology-checkpoint-validation"
       ]
+    },
+    {
+      "id": "world-object-editor",
+      "status": "partial",
+      "contract": "S03 section 5 accepted unit/city edits; X01 draft/commit and stale-target safety; F01 conversions; C08 ordinary building storage",
+      "publicSurface": "WorldObjectEditor.Select/Homes/Apply; lifetime/token/owner selections; UnitEdit/CityEdit; ObjectEditResult",
+      "review": "Direct unit veteran/movement/damage/home/fortification/cargo and city size/wonder removal/unrest/building copy/shields/objective edits. Values retain low-byte/signed-short semantics without normal healing, movement, growth, workers, production or destruction effects. Home choices revalidate live captured-owner cities in slots 0–254, preserving high unsigned identities and excluding sentinel slot 255; building copies preserve the destination Palace and do not transfer wonders. Selections reject changed owners, deleted/reused slots and replacement worlds. Rule-dependent availability uses current unit types/rules. This is the mutation owner only; separately enabled command authority, desktop drafts/controls, remaining S03/S04 editors and original-game exports remain open.",
+      "sources": [
+        "src/OpenCiv2.Core/WorldObjectEditor.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.FoundationCases/WorldObjectEditorCases.cs"
+      ],
+      "sharedGroups": [
+        "S03.editor-city-values",
+        "S03.editor-copy-buildings",
+        "S03.editor-stale-selections",
+        "S03.editor-unit-homes",
+        "S03.editor-unit-values"
+      ]
     }
   ]
 }
