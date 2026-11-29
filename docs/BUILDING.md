@@ -45,6 +45,15 @@ when using an SDK outside the normal installation location. You can always invok
 
 ## Avalonia desktop
 
+**Edit world… → Create units** creates at the editor cursor using the selected
+owner and unit type. **Veteran**, **Show obsolete units** and **Ignore technology
+prerequisites** control the creation choices. Owner, type and checkbox preferences
+survive closing the editor within the game view; changing the local human resets
+the retained owner. Cancel draft changes no game state. Accepted creation uses
+the normal private contact dialogs, and Veteran applies after those finish.
+Pending creation survives native saving and desktop attachment. Browser delivery
+remains deferred.
+
 **Edit world… → Terrain and features** edits non-city tiles at the editor cursor.
 Choose an irrigation-chain terrain and apply features, commit that terrain choice
 alone, or select a full terrain replacement. Cancel discards the draft and keeps

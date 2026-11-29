@@ -694,8 +694,12 @@ waiting and accepted-reply boundaries. OC2ONE08/OC2OWN11 append shared rate hold
 and the validated command, with a bounded native U01/contact child and the exact
 prepared prompt. Restoration installs holds, private deliveries and the accepted
 input without executing them; desktop attachment can follow PendingPlayerCommand.
-Player/scenario clients receive no new command authority. Desktop creation controls
-remain open.
+Player/scenario clients receive no new command authority. `App/UnitCreationEditorPanel`
+owns the desktop owner/type draft and retained Veteran/filter preferences. It
+submits through the trusted port and follows the accepted command in SessionPanel;
+the ordinary interaction view handles private contact decisions. Closing the
+panel preserves accepted work. Terminal feedback distinguishes creation, capacity
+failure and retained partial effects; stale drafts require reload.
 
 `Core/TerrainEditor` owns S03 §4 accepted irrigation-chain preparation, feature
 editing and full terrain replacement. It validates the complete request before

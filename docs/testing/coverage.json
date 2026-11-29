@@ -10404,6 +10404,22 @@
         "S03.unit-editor-native-replay",
         "S03.unit-editor-native-validation"
       ]
+    },
+    {
+      "id": "unit-creation-editor-desktop",
+      "contract": "S03 \u00a74; U01/W03/V04 retained creation and private contact; ordinary desktop native files",
+      "publicSurface": "WorldEditorView Create units scope; UnitCreationEditorPanel; desktop pending-command attachment",
+      "review": "Real ordinary/scenario controls, filters and retained preferences, draft cancellation, stale revisions, small-window access, capacity feedback and actual private contact replies/cancellation. Independent engine-envelope restores attach a second desktop and compare world/RNG. Ordinary .oc2save files cover queued, waiting and accepted choice/cancel boundaries with exact resaving before execution and once-only completion. Scenario desktop file wrapper qualification remains separate; browser delivery deferred.",
+      "status": "partial",
+      "sources": [
+        "src/OpenCiv2.App/UnitCreationEditorPanel.cs",
+        "src/OpenCiv2.App/WorldEditorView.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.MapProbe/DesktopSinglePlayerFileChecks.cs",
+        "tests/OpenCiv2.MapProbe/DesktopUnitCreationChecks.cs"
+      ],
+      "sharedGroups": []
     }
   ]
 }

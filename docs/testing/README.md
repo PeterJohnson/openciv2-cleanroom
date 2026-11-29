@@ -35,6 +35,18 @@ Veteran early. Shared rate holds survive creation; malformed parent/child/prompt
 bindings and older-version reinterpretation reject. Native-scenario replay starts
 from queued creation, a waiting prompt and an accepted choice/cancel.
 
+`DesktopUnitCreationChecks` exercises the actual Create units controls in ordinary
+and scenario views: prerequisite/obsolete filters, owner/type/Veteran preferences,
+pure cancellation, stale drafts, small-window access, capacity feedback and actual
+contact choices/cancellation. Independent native-owner restoration attaches a new
+desktop view and compares the exact prompt, resulting world and both RNG streams.
+MapProbe's `--single-player-file-checks` additionally writes and loads ordinary
+`.oc2save` files at queued, waiting and accepted choice/cancel boundaries, resaves
+before execution, then completes through the real desktop controls. Scenario
+coverage here is native engine-envelope restoration and desktop attachment, not
+the optional scenario desktop file wrapper. Screenshots and identity receipts are
+authored regression evidence, not independent original-game observations.
+
 `TerrainEditorCases` covers S03 §4 with all 128 feature combinations, pollution
 counter wrapping, visible-only memory updates, irrigation chains and retained
 preparation, all 121 original/target terrain pairs, edge-neighbor landmass minima

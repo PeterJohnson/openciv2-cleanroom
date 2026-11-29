@@ -10,6 +10,21 @@ namespace OpenCiv2.FoundationCases;
 
 public static partial class FoundationSuite
 {
+    public static void WithDesktopUnitCreation(bool ordinary, bool contact, Action<SinglePlayerGame, SessionRuntime, MapPoint> run)
+        => WithUnitEditorOwner(ordinary, (game, runtime, point) =>
+        {
+            if (contact) PrepareScenarioCreationContact(runtime.World, game.Player.Identity.Observer.Value, point);
+            run(game, runtime, point);
+        });
+    public static void WithUnitCreationFileCheckpoint(int boundary, Action<NativeSinglePlayerOwnerState> run)
+        => WithDesktopUnitCreation(true, true, (game, _, point) =>
+        {
+            var command = SubmitNativeUnit(game, point);
+            if (boundary > 0) game.AdvanceOne();
+            if (boundary == 2) game.Player.Reply(game.Player.Result(command)!.Interaction!.Id, 1);
+            if (boundary == 3) game.Player.Cancel(command);
+            run(game.CaptureNativeOwner());
+        });
     private static CommandId SubmitNativeUnit(SinglePlayerGame game, MapPoint point)
     {
         Equal(true, game.Editor.Apply(new(WorldEditKind.ToggleMode, 1)).Accepted);

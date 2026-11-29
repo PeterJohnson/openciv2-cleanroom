@@ -83,5 +83,9 @@ that advance preserves the engine image exactly.
 Pending trusted unit creation uses OC2ONE08 for ordinary owners and OC2OWN11 for
 native scenarios inside the existing desktop container. PendingPlayerCommand
 identifies the saved command and its private contact prompt; accepted inputs
-remain queued until the next advance. Dedicated desktop unit-creation controls
-and their file-workflow qualification remain separate work.
+remain queued until the next advance. The desktop Create units scope follows
+contact decisions through the normal interaction view. Ordinary file checks cover
+queued, waiting and accepted choice/cancel boundaries with exact pre-execution
+resaving and once-only completion. Scenario coverage for this operation currently
+exercises native engine-envelope restoration and desktop attachment; the optional
+scenario desktop file wrapper has separate qualification.
