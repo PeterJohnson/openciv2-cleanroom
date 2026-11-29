@@ -3235,3 +3235,13 @@ decoding is inert. OC2CMD03 joins prepared private prompts and Session
 authority/accepted inputs for native creation commands. OC2OWN05/OC2ONE02 add
 turn-entry event owners; graphical pending-save qualification remains separate. See the
 [format contract](content/native-contact-state-format.md).
+
+`GovernmentSelectionOperation.State` retains V02's prepared government choices and
+its actual `CivilizationRateDecision` child for S03's unrestricted selector.
+`CivilizationRateDecision.State` retains the normalized live-rate baseline,
+`RateDraftState` preferred/selected values, holds, report, submenu and prepared
+prompt. Restoration reuses those values without setter, preview or preference
+output; the caller restores shared hold preferences explicitly before binding the
+continuation. Selection still skips AI civilizations. Capture rejects advancing,
+faulted, disposed or completed operations. These records do not themselves provide
+editor authority, native owner persistence or desktop force-government controls.

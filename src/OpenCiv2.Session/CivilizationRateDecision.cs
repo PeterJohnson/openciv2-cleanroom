@@ -13,23 +13,25 @@ public sealed class RateDecisionPreferences
 /// <summary>V02 decisions stay on the session lane. Presentation renders owned choices;
 /// preview and normalization effects survive cancellation of the draft. Supplying a civilization
 /// and recipient is a trusted parent workflow; the legacy constructor keeps player-phase admission.</summary>
-public sealed class CivilizationRateDecision(IPreferenceWriter preferences, RateDecisionPreferences choices, bool duringTurn = false,
+public sealed partial class CivilizationRateDecision(IPreferenceWriter preferences, RateDecisionPreferences choices, bool duringTurn = false,
     int? civilization = null, ParticipantId? recipient = null) : IContinuation
 {
     private RateDraft? draft;
+    private InteractionSpec? prepared;
     private RateReport report;
     private int menu;
     private int government, liveTax, liveScience;
     private OperationStep? completed;
-    private bool disposed, faulted;
+    private bool disposed, faulted, advancing;
 
     public OperationStep Resume(OperationContext context, OperationInput input)
     {
         ObjectDisposedException.ThrowIf(disposed, this);
-        if (faulted)
-        { throw new InvalidOperationException("A failed rate decision cannot resume"); }
+        if (faulted || advancing)
+        { throw new InvalidOperationException("A failed or advancing rate decision cannot resume"); }
         if (completed is not null)
         { return completed; }
+        advancing = true;
         try
         {
             var result = ResumeStep(context, input);
@@ -38,6 +40,7 @@ public sealed class CivilizationRateDecision(IPreferenceWriter preferences, Rate
             return result;
         }
         catch { faulted = true; context.Publish(); throw; }
+        finally { advancing = false; }
     }
     public void Dispose() => disposed = true;
     private OperationStep ResumeStep(OperationContext context, OperationInput input)
@@ -83,6 +86,9 @@ public sealed class CivilizationRateDecision(IPreferenceWriter preferences, Rate
             {
                 return Decision();
             }
+            if (!Decision().Interaction!.Choices.Contains(value))
+            { return Decision(); }
+            prepared = null;
             if (menu == 0)
             {
                 if (value == 1)
@@ -125,6 +131,8 @@ public sealed class CivilizationRateDecision(IPreferenceWriter preferences, Rate
 
     private OperationStep Decision()
     {
+        if (prepared is not null)
+        { return new(CommandStatus.AwaitingInteraction, Interaction: prepared); }
         var selected = draft!.Selected;
         var held = draft.Holds;
         string hold = held.Tax != 0 ? "Tax" : held.Science != 0 ? "Science" : held.Luxury != 0 ? "Luxury" : "None";
@@ -147,9 +155,8 @@ public sealed class CivilizationRateDecision(IPreferenceWriter preferences, Rate
             prompt += $"\nChoose {(RateKind)(menu - 2)}; the other rates will balance to 100%.";
             options = Enumerable.Range(0, draft.Cap + 1).Select(value => new InteractionOption(value, $"{value * 10}%")).ToArray();
         }
-        return new(CommandStatus.AwaitingInteraction, Interaction: new(prompt, recipient, null,
-            new(options.Select(option => option.Value)))
-        { Options = new(options) });
+        prepared = new(prompt, recipient, null, new(options.Select(option => option.Value))) { Options = new(options) };
+        return new(CommandStatus.AwaitingInteraction, Interaction: prepared);
     }
 
     internal static OperationStep Accept(OperationContext context, int owner, RateValues values, IPreferenceWriter preferences)

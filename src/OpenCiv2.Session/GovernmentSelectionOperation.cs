@@ -7,21 +7,22 @@ namespace OpenCiv2.Session;
 
 /// <summary>V02 §5 local selection for a captured civilization, with actual setter/rate children.
 /// The admitted parent supplies its decision recipient; command/phase admission belongs to that parent.</summary>
-public sealed class GovernmentSelectionOperation(int owner, ParticipantId recipient,
+public sealed partial class GovernmentSelectionOperation(int owner, ParticipantId recipient,
     IPreferenceWriter preferences, RateDecisionPreferences choices, bool allGovernments = false) : IContinuation
 {
     private InteractionSpec? decision;
     private CivilizationRateDecision? rates;
     private int selected = -1;
     private OperationStep? completed;
-    private bool disposed, faulted;
+    private bool disposed, faulted, advancing;
     public OperationStep Resume(OperationContext context, OperationInput input)
     {
         ObjectDisposedException.ThrowIf(disposed, this);
-        if (faulted)
-        { throw new InvalidOperationException("A failed government selection cannot resume"); }
+        if (faulted || advancing)
+        { throw new InvalidOperationException("A failed or advancing government selection cannot resume"); }
         if (completed is not null)
         { return completed; }
+        advancing = true;
         try
         {
             if (owner < 0 || owner >= EntityLimits.Civilizations)
@@ -34,9 +35,12 @@ public sealed class GovernmentSelectionOperation(int owner, ParticipantId recipi
             return result;
         }
         catch { faulted = true; rates?.Dispose(); context.Publish(); throw; }
+        finally { advancing = false; }
     }
     private OperationStep ResumeStep(OperationContext context, OperationInput input)
     {
+        if (decision is null && input.Kind is OperationInputKind.Cancel or OperationInputKind.Timeout)
+        { return new(CommandStatus.Cancelled, Code: "cancelled"); }
         if (rates is not null)
         {
             var result = rates.Resume(context, input);

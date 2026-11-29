@@ -14,7 +14,7 @@ public readonly record struct RateReport(RatePreview Preview, int DiscoveryTurns
 
 /// <summary>V02 §9 bounded rate draft. Preferred values and the cap belong to preparation;
 /// adjustments do not change the civilization. Holds may retain multiple imported selections.</summary>
-public sealed class RateDraft
+public sealed partial class RateDraft
 {
     public int Cap { get; }
     public RateValues Preferred { get; }

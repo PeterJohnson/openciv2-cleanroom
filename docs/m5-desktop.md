@@ -4517,3 +4517,42 @@ initial capture omitted pending layout work; the probe now drains Avalonia's
 layout/render jobs before capture, and the final build/probe rerun passes.
 Receipts use `build/test-results/m5-completion-desktop-*`, with validation exit
 zero. No Lua task/resource machinery changed in this boundary.
+
+## Retained force-government selection and rate decisions
+
+V02's government selector and its actual tax-rate child now capture unstarted
+and waiting decision boundaries. State retains offered government identities and
+names, the selected government, prepared rate report, submenu, normalized live
+baseline, preferred/selected draft values, imported holds and limit warning.
+The parent explicitly restores shared hold preferences before binding a child;
+restoration itself performs no setter, preview or preference-output work.
+
+S03 unrestricted selection continues to offer all seven identities only to human
+civilizations; the specification explicitly makes AI selection a no-op. Queued
+cancellation now stops before preparing a selector. Cancelling the rate child
+keeps the accepted government, normalization and preview effects and completes
+the normal announcement/tutorial tail. Terminal outcomes are idempotent; capture
+and recursive resume reject during callbacks, after faults or after disposal.
+Rate decisions also ignore unoffered direct continuation inputs without changing
+the saved menu or draft. Common prepared-choice validation is shared with research.
+
+Five authored groups compare independent world/process and both RNG streams at
+initial government choice and every rate/hold submenu. They include restricted
+choices after knowledge changes, prepared text after rule changes, retained city
+preview fields, cancellation/timeout, changed live rates, preference-write failure,
+legacy and explicit rate routing, tutorial ordering and malformed snapshots.
+Draft coverage includes every normalized tax/science pair for each government cap,
+all imported hold combinations, negative prepared luxury and later adjustments.
+Trusted force-government admission, pending owner formats, replay and desktop
+controls remain open, alongside the full M5 inventory. Browser delivery is deferred.
+
+Root formatting and verification pass; the Release build has zero warnings/errors.
+The final core suite passes 2,602 tests with two existing skips. Graph/coverage
+checks account for 44 projects, 329 families and 2554 shared groups; eight identity-
+tool and three coverage-tool tests pass. Receipts use
+`build/test-results/m5-government-checkpoint-*`, with validation exit zero.
+The initial run exposed two fixture mistakes: a stale-rate test wrote the already
+stored zero, and an adjustment expected science to move despite its hold. The
+fixtures now make a real stale write and lower tax while retaining held science.
+The final run also covers restoration in the luxury-adjustment submenu. No desktop
+control or Lua task/resource machinery changed in this continuation boundary.

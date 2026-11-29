@@ -10045,6 +10045,32 @@
         "tests/OpenCiv2.MapProbe/DesktopEditorTechnologyChecks.cs"
       ],
       "sharedGroups": []
+    },
+    {
+      "id": "government-selection-checkpoint",
+      "status": "partial",
+      "contract": "S03 section 3; V02 sections 5 and 8\u201310",
+      "publicSurface": "RateDraftState; CivilizationRateDecisionState; GovernmentSelectionOperationState; Capture/Restore/ValidateState",
+      "review": "Authored continuation checks retain restricted/all government choices, real setter and tax-rate children, every rate/hold submenu, preferred/selected values, normalization and preview effects, prepared names/reports and separately owned hold preferences. Independent world/process and both RNG streams compare uninterrupted and restored execution, cancellation, tutorial ordering, changed live rates and failed preference writes. Bounded draft coverage includes negative prepared luxury and full-width imported holds. Invalid snapshots, preference mismatches, reentry, faults and disposal reject; AI unrestricted selection remains a no-op. Trusted editor admission, native owner envelopes, replay and desktop force-government controls remain open; no browser or independent original-game qualification.",
+      "sources": [
+        "src/OpenCiv2.Core/CivilizationRates.cs",
+        "src/OpenCiv2.Core/RateDraft.State.cs",
+        "src/OpenCiv2.Session/CivilizationRateDecision.State.cs",
+        "src/OpenCiv2.Session/CivilizationRateDecision.cs",
+        "src/OpenCiv2.Session/GovernmentSelectionOperation.State.cs",
+        "src/OpenCiv2.Session/GovernmentSelectionOperation.cs",
+        "src/OpenCiv2.Session/RetainedInteraction.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.FoundationCases/GovernmentSelectionCheckpointCases.cs"
+      ],
+      "sharedGroups": [
+        "V02.government-checkpoint-cancellation",
+        "V02.government-checkpoint-decisions",
+        "V02.government-checkpoint-validation",
+        "V02.rate-decision-checkpoint",
+        "V02.rate-draft-checkpoint"
+      ]
     }
   ]
 }

@@ -6,6 +6,16 @@ and the browser host. Native I/O/API boundary tests are in `OpenCiv2.Base.Tests`
 Optional Lua/SQLite and the X02 adapter have separate test hosts. See
 [implementation coverage](coverage.md) for admitted APIs and exclusions.
 
+`GovernmentSelectionCheckpointCases` covers V02's retained selector and actual
+rate child for S03 force-government editing. Restricted/all choices, normalization,
+prepared names/reports, hold submenus, city previews, preference-write failures,
+cancellation and tutorial ordering restore against independent world/process/RNG.
+Direct rate decisions also retain legacy player-phase and explicit parent routing.
+Draft round trips include imported multiple holds and negative prepared luxury.
+Malformed snapshots, changed live rates, reentry, fault and disposal are checked.
+Trusted editor admission, pending native owners, replay and desktop force-government
+controls remain separate work; these are authored regression fixtures.
+
 `ResearchCompletionCheckpointCases` covers V03 §9's ordinary completion before
 and after research selection, nested goal/Help/reference/path choices, actual
 Great Library/government and emissary children, progress-preservation mode,
