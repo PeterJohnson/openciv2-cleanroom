@@ -1,0 +1,324 @@
+using System.Globalization;
+using Avalonia;
+using Avalonia.Automation;
+using Avalonia.Controls;
+using Avalonia.Layout;
+using Avalonia.Media;
+using OpenCiv2.Contracts;
+
+namespace OpenCiv2.App;
+
+/// <summary>S03 desktop drafts over a separately issued host editor port.</summary>
+internal sealed class WorldEditorView : Border
+{
+    private readonly IWorldEditor editor;
+    private readonly Action changed;
+    private readonly Action closed;
+    private readonly TextBlock title = new() { FontSize = 24, FontWeight = FontWeight.Bold };
+    private readonly TextBlock state = new() { TextWrapping = TextWrapping.Wrap };
+    private readonly TextBlock feedback = new() { TextWrapping = TextWrapping.Wrap };
+    private readonly TextBlock details = new() { TextWrapping = TextWrapping.Wrap };
+    private readonly ComboBox objects = new() { MinWidth = 320 };
+    private readonly ComboBox operation = new() { MinWidth = 320 };
+    private readonly TextBox value = new() { PlaceholderText = "Value", IsUndoEnabled = false };
+    private readonly ComboBox source = new() { MinWidth = 320 };
+    private readonly ComboBox cargo = new() { MinWidth = 320 };
+    private readonly StackPanel fields = new() { Spacing = 12 };
+    private readonly StackPanel confirmation = new() { Spacing = 8, IsVisible = false };
+    private readonly TextBlock confirmationText = new() { TextWrapping = TextWrapping.Wrap };
+    private readonly Button toggle, apply, reload;
+    private WorldEditorTile? tile;
+    private MapPoint position;
+    private WorldEditKind[] operations = [];
+    private EditorCityOption?[] sources = [];
+    private bool updating;
+    public Dictionary<string, Control> Controls { get; } = [];
+    internal WorldEditorTile? Inspection => tile;
+
+    public WorldEditorView(IWorldEditor editor, Action changed, Action closed)
+    {
+        this.editor = editor;
+        this.changed = changed;
+        this.closed = closed;
+        IsVisible = false;
+        Background = Brushes.White;
+        BorderBrush = Brushes.Gray;
+        BorderThickness = new(1);
+        Padding = new(24);
+        Margin = new(32);
+        MaxWidth = 760;
+        HorizontalAlignment = HorizontalAlignment.Stretch;
+        VerticalAlignment = VerticalAlignment.Stretch;
+        var header = new DockPanel();
+        var close = Make("close", "Close editor", Close);
+        DockPanel.SetDock(close, Dock.Right);
+        header.Children.Add(close);
+        header.Children.Add(title);
+        toggle = Make("mode", "Enable editing…", Toggle);
+        confirmation.Children.Add(confirmationText);
+        confirmation.Children.Add(new WrapPanel
+        {
+            Children =
+        {
+            Make("confirm", "Enable editing", () => Commit(new(WorldEditKind.ToggleMode, 1))),
+            Make("decline", "Cancel", () =>
+            {
+                confirmation.IsVisible = false;
+                Refresh();
+            })
+        }
+        });
+        Add("object", objects);
+        Add("operation", operation);
+        Add("value", value);
+        Add("source", source);
+        Add("cargo", cargo);
+        fields.Children.Add(new TextBlock { Text = "Object on this tile" });
+        fields.Children.Add(objects);
+        fields.Children.Add(details);
+        fields.Children.Add(operation);
+        fields.Children.Add(value);
+        fields.Children.Add(source);
+        fields.Children.Add(cargo);
+        apply = Make("apply", "Apply", Apply);
+        reload = Make("reload", "Reload tile", Load);
+        fields.Children.Add(new WrapPanel { Children = { apply, Make("cancel-draft", "Cancel draft", Load), reload } });
+        Child = new ScrollViewer
+        {
+            Content = new StackPanel
+            {
+                Spacing = 16,
+                Children =
+            { header, state, toggle, confirmation, fields, feedback }
+            }
+        };
+        objects.SelectionChanged += (_, _) =>
+        {
+            if (!updating)
+            {
+                feedback.Text = "";
+                ChooseObject();
+            }
+        };
+        operation.SelectionChanged += (_, _) =>
+        {
+            if (!updating)
+            {
+                feedback.Text = "";
+                ChooseOperation();
+            }
+        };
+        value.TextChanged += (_, _) => feedback.Text = "";
+        source.SelectionChanged += (_, _) => feedback.Text = "";
+        cargo.SelectionChanged += (_, _) => feedback.Text = "";
+    }
+
+    private void Add(string id, Control control)
+    {
+        Controls.Add(id, control);
+        AutomationProperties.SetAutomationId(control, "world-editor." + id);
+    }
+    private Button Make(string id, string label, Action action)
+    {
+        var button = new Button { Content = label, Margin = new(0, 0, 8, 0) };
+        Add(id, button);
+        button.Click += (_, _) => action();
+        return button;
+    }
+    public void Open(MapPoint point)
+    {
+        position = point;
+        title.Text = $"World editor · {point.X}, {point.Y}";
+        feedback.Text = "";
+        confirmation.IsVisible = false;
+        IsVisible = true;
+        Load();
+    }
+    private void Close()
+    {
+        IsVisible = false;
+        tile = null;
+        objects.ItemsSource = null;
+        source.ItemsSource = null;
+        value.Text = "";
+        closed();
+    }
+    public void Refresh()
+    {
+        if (!IsVisible)
+        {
+            return;
+        }
+        var status = editor.Status;
+        state.Text = status.PasswordCount != 0 ? $"Editing mode cannot change while {status.PasswordCount} civilization passwords are set."
+            : status.Enabled ? "Editing is enabled. Changes take effect only when you select Apply."
+            : "Editing is disabled. Enable it to inspect and edit objects on this tile.";
+        if (!status.Available)
+        {
+            state.Text += " Wait for the current game operation to finish.";
+        }
+        toggle.Content = status.Enabled ? "Disable editing" : "Enable editing…";
+        toggle.IsEnabled = status.Available && status.PasswordCount == 0 && !confirmation.IsVisible;
+        confirmation.IsEnabled = status.Available;
+        fields.IsVisible = status.Enabled;
+        fields.IsEnabled = status.Available && !confirmation.IsVisible;
+        apply.IsEnabled = operations.Length != 0 && objects.SelectedIndex >= 0;
+        reload.IsEnabled = status.Available;
+    }
+    private void Toggle()
+    {
+        var status = editor.Status;
+        if (!status.Enabled && !status.EverCheated)
+        {
+            confirmationText.Text = "Enable editing? This game will be marked as cheated."
+                + (status.Scenario ? " Editing this scenario can change its intended challenge." : "");
+            confirmation.IsVisible = true;
+            Refresh();
+            return;
+        }
+        Commit(new(WorldEditKind.ToggleMode));
+    }
+    private void Load()
+    {
+        int previous = objects.SelectedIndex;
+        tile = editor.Inspect(position);
+        updating = true;
+        objects.ItemsSource = tile is null ? Array.Empty<string>() : tile.Units.Select(u => $"{u.Name} · {u.Civilization}")
+            .Concat(tile.Cities.Select(c => $"{c.Name} · {c.Civilization}")).ToArray();
+        int count = (tile?.Units.Count ?? 0) + (tile?.Cities.Count ?? 0);
+        objects.SelectedIndex = count == 0 ? -1 : Math.Clamp(previous, 0, count - 1);
+        updating = false;
+        ChooseObject();
+        Refresh();
+    }
+    private EditorUnit? Unit => tile is not null && objects.SelectedIndex >= 0 && objects.SelectedIndex < tile.Units.Count
+        ? tile.Units[objects.SelectedIndex] : null;
+    private EditorCity? City => tile is not null && objects.SelectedIndex >= tile.Units.Count
+        && objects.SelectedIndex - tile.Units.Count < tile.Cities.Count ? tile.Cities[objects.SelectedIndex - tile.Units.Count] : null;
+    private void ChooseObject()
+    {
+        if (Unit is { } unit)
+        {
+            details.Text = $"{(unit.Veteran ? "Veteran" : "Regular")} · movement used {unit.MovesUsed} · damage {unit.Damage} / {unit.MaximumHitPoints}";
+            operations = [WorldEditKind.UnitVeteran, WorldEditKind.UnitMovement, WorldEditKind.UnitDamage,
+                .. tile!.CityOptions.Any(c => c.Owner == unit.Owner && c.Target.Slot.Value < 255) ? new[] { WorldEditKind.UnitHome } : [],
+                .. unit.CanFortify ? new[] { WorldEditKind.UnitFortification } : [],
+                .. unit.CanCarryTrade ? new[] { WorldEditKind.UnitCargo } : []];
+        }
+        else if (City is { } city)
+        {
+            details.Text = $"Size {city.Size} · shields {city.Shields} · {(city.Objective ? "Objective" : "Not an objective")}";
+            operations = [WorldEditKind.CitySize, WorldEditKind.CityRemoveWonders, WorldEditKind.CityClearUnrest,
+                .. tile!.CityOptions.Any(c => c.Target != city.Target) ? new[] { WorldEditKind.CityCopyImprovements } : [],
+                WorldEditKind.CityShields, WorldEditKind.CityObjective];
+        }
+        else
+        {
+            details.Text = "No unit or city on this tile.";
+            operations = [];
+        }
+        updating = true;
+        operation.ItemsSource = operations.Select(Label).ToArray();
+        operation.SelectedIndex = operations.Length == 0 ? -1 : 0;
+        updating = false;
+        ChooseOperation();
+    }
+    internal static string Label(WorldEditKind kind) => kind switch
+    {
+        WorldEditKind.UnitVeteran => "Toggle veteran",
+        WorldEditKind.UnitMovement => "Restore movement",
+        WorldEditKind.UnitDamage => "Set damage",
+        WorldEditKind.UnitHome => "Set home city",
+        WorldEditKind.UnitFortification => "Toggle fortification",
+        WorldEditKind.UnitCargo => "Set trade cargo",
+        WorldEditKind.CitySize => "Set city size",
+        WorldEditKind.CityRemoveWonders => "Remove wonders",
+        WorldEditKind.CityClearUnrest => "Clear unrest and celebration",
+        WorldEditKind.CityCopyImprovements => "Copy improvements",
+        WorldEditKind.CityShields => "Set shield stock",
+        WorldEditKind.CityObjective => "Toggle objective",
+        _ => "Unknown edit"
+    };
+    private void ChooseOperation()
+    {
+        value.IsVisible = source.IsVisible = cargo.IsVisible = false;
+        if (operation.SelectedIndex < 0 || operation.SelectedIndex >= operations.Length)
+        {
+            return;
+        }
+        var kind = operations[operation.SelectedIndex];
+        value.IsVisible = kind is WorldEditKind.UnitDamage or WorldEditKind.CitySize or WorldEditKind.CityShields;
+        value.Text = (kind switch
+        {
+            WorldEditKind.UnitDamage => Unit!.Damage,
+            WorldEditKind.CitySize => City!.Size,
+            WorldEditKind.CityShields => City!.Shields,
+            _ => 0
+        }).ToString(CultureInfo.InvariantCulture);
+        if (kind == WorldEditKind.UnitCargo)
+        {
+            cargo.IsVisible = true;
+            cargo.ItemsSource = tile!.Commodities.Append("Food").ToArray();
+            cargo.SelectedIndex = Unit!.Cargo >= 128 ? 16 : Unit.Cargo < 16 ? Unit.Cargo : -1;
+        }
+        if (kind is WorldEditKind.UnitHome or WorldEditKind.CityCopyImprovements)
+        {
+            source.IsVisible = true;
+            sources = kind == WorldEditKind.UnitHome
+                ? [null, .. tile!.CityOptions.Where(c => c.Owner == Unit!.Owner && c.Target.Slot.Value < 255)]
+                : [.. tile!.CityOptions.Where(c => c.Target != City!.Target)];
+            source.ItemsSource = sources.Select(c => c is null ? "No home" : c.Name + " · " + c.Civilization).ToArray();
+            source.SelectedIndex = kind == WorldEditKind.UnitHome
+                ? Math.Max(0, Array.FindIndex(sources, c => c?.Target.Slot == Unit!.Home)) : sources.Length == 0 ? -1 : 0;
+        }
+        Refresh();
+    }
+    private void Apply()
+    {
+        if (operation.SelectedIndex < 0 || operation.SelectedIndex >= operations.Length)
+        {
+            return;
+        }
+        int number = 0;
+        if (value.IsVisible && !int.TryParse(value.Text, NumberStyles.Integer, CultureInfo.InvariantCulture, out number))
+        {
+            feedback.Text = "Enter a whole number between -2147483648 and 2147483647.";
+            return;
+        }
+        if (source.IsVisible && (source.SelectedIndex < 0 || source.SelectedIndex >= sources.Length))
+        {
+            feedback.Text = "Select a city.";
+            return;
+        }
+        if (cargo.IsVisible)
+        {
+            if (cargo.SelectedIndex is < 0 or > 16)
+            {
+                feedback.Text = "Select a commodity or food.";
+                return;
+            }
+            number = cargo.SelectedIndex;
+        }
+        Commit(new(operations[operation.SelectedIndex], number, Unit?.Target, City?.Target,
+            source.IsVisible ? sources[source.SelectedIndex]?.Target : null, Unit?.Owner ?? City?.Owner));
+    }
+    private void Commit(WorldEdit edit)
+    {
+        var result = editor.Apply(edit);
+        confirmation.IsVisible = false;
+        if (result.Accepted)
+        {
+            Load();
+            changed();
+        }
+        feedback.Text = result.Accepted ? "Change applied." : result.Code switch
+        {
+            "editor_busy" => "Wait for the current game operation to finish, then try again.",
+            "stale_target" => "This object changed. Reload the tile before editing it.",
+            "editor_passwords" => "Civilization passwords prevent changing editing mode.",
+            "invalid_choice" => "This choice is no longer available. Reload the tile and choose again.",
+            _ => "This edit is unavailable. Reload the tile and check your selection."
+        };
+        Refresh();
+    }
+}

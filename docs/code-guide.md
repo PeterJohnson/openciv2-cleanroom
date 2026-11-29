@@ -655,9 +655,15 @@ and fortification/cargo availability reads current rules. Numeric values retain
 their specified byte/short conversions. City building copies preserve the
 destination Palace; wonder removal changes only locations. These edits do not
 implicitly invoke normal growth, movement, economic or destruction mechanics.
-The caller still owns separately enabled editor authority, draft Apply/Cancel,
-cursor/stack selection and presentation refresh. Session descriptors and desktop
-editor controls remain to be joined; this service is not an editor capability.
+`Session/WorldEditorHost` joins it to the trusted `SinglePlayerGame.Editor` port,
+separate from player/scenario bindings. Its owned inspections require enabled
+editing, and acceptance revalidates tokens/owners at settled human input before
+publishing a revision and invalidating prepared reports. `App/WorldEditorView`
+owns drafts, explicit Apply/Cancel, tile object selection and named source/cargo
+choices. The desktop host obtains this port; no player command grants it.
+`SinglePlayerGame.Editor` records accepted/rejected inputs and exact resulting
+world hashes through replay v7. Native owners retain edited state with ordinary
+player authority. Other S03/S04 editors and multiplayer mode toggling remain open.
 
 `Units/UnitPlayerOrders` owns U04 Fortify/Sleep/Home/Wait, starting settlement
 automation and exhausting local units at End Player Turn. It uses actual stack,

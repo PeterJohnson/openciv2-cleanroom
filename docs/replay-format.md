@@ -1,4 +1,4 @@
-# Full-session replay files, versions 1–6
+# Full-session replay files, versions 1–7
 
 `SinglePlayerReplayCodec` stores one generated/loaded owner's input journal and
 an initialization manifest. This is a native project format, separate from the
@@ -32,14 +32,15 @@ i32 count followed by its ordered elements. Negative lengths/counts are invalid.
 The envelope consists of:
 
 1. Eight ASCII bytes `OC2REPLY`.
-2. u32 version, 1, 2, 3, 4, 5 or 6.
+2. u32 version, 1, 2, 3, 4, 5, 6 or 7. Version 7 then stores a bool
+   indicating whether boundaries include the scenario authority audit.
 3. i32 manifest byte length, followed by the manifest bytes.
 4. Tape bytes.
 5. SHA-256 of all preceding bytes, including magic, version and manifest length.
 
 The manifest is at most 4 MiB, the tape at most 64 MiB, and the envelope at most
-68 MiB + 48 bytes. A tape has at most 65,536 frames. Files, parameters and command
-arguments each have at most 256 entries. The reader bounds lengths before
+68 MiB + 49 bytes (48 for versions 1–6). A tape has at most 65,536 frames. Files,
+parameters and command arguments each have at most 256 entries. The reader bounds lengths before
 allocation and rejects unknown discriminants, invalid enums, truncation, digest
 mismatch and trailing bytes. The writer enforces its byte budget while appending;
 there is no intermediate JSON expansion or 16 MiB JSON parser restriction.
@@ -144,7 +145,7 @@ Inputs begin with one u8 discriminant:
 | 2 | Revoke | controller id |
 | 3 | Save | version 5: continuation bool; then path text, save status, optional(attempted-output hash) |
 | 4 | Stop | none |
-| 5 | Advance run (versions 3–5) | positive i32 count, audit hash |
+| 5 | Advance run (versions 3–7) | positive i32 count, audit hash |
 
 A controller is required for submit/reply/text reply/cancel and absent for
 advance/timeout/retire. Save status is u8: 0 Success, 1 Output. Attempted-output
@@ -468,7 +469,8 @@ export while admitted gameplay continues. This journal records engine behavior;
 it does not reconstruct Lua stacks, task-local output/status or a task checkpoint.
 
 The outer envelope is eight ASCII bytes `OC2NRP01`, i32 owner length plus exact
-owner bytes, i32 replay-document length plus exact `OC2REPLY` version 6 bytes,
+owner bytes, i32 replay-document length plus exact `OC2REPLY` version 6 (or editor-bearing
+version 7 with scenario audits) bytes,
 then SHA-256 of all preceding bytes. Component lengths use their existing codec
 maxima; the complete limit is their sum plus 48 bytes. Decode checks both component
 formats, their binding and outer integrity without executing a game or script.
@@ -596,3 +598,35 @@ Declared scenario variables participate in native replay audit and final world
 identity. Their set operations use ordinary scenario submission frames; no new
 producer callback is needed. [The variable contract](content/scenario-variables.md)
 defines the versioned world/process extension and unchanged empty-schema images.
+
+## Version 7 host editor inputs
+
+Version 7 is selected when any editor input is present. It requires effective
+rule identity and retains version 5's optional views, advance runs and Save
+continuation flag. The envelope's new scenario-audit bool selects version 6's
+boundary extension and scenario input tags; false retains ordinary boundaries.
+Versions 1–6 keep their exact layouts and cannot carry editor input tag 10.
+
+Tag 10 stores an accepted or rejected host editor attempt in this order:
+
+| Field | Encoding |
+| --- | --- |
+| Edit kind | i32, `WorldEditKind` numeric value |
+| Numeric value / mode confirmation | i32 |
+| Unit target | optional(u16 slot, u32 token) |
+| City target | optional(u16 slot, u32 token) |
+| Home / copied-buildings source | optional(u16 slot, u32 token) |
+| Captured owner | optional(u8 civilization) |
+| Receipt | accepted bool, code text |
+| Resulting world | hash of exact `NativeWorldRecordCodec.Encode` bytes |
+
+Kinds 0–12 are ToggleMode, UnitVeteran, UnitMovement, UnitDamage, UnitHome,
+UnitFortification, UnitCargo, CitySize, CityRemoveWonders, CityClearUnrest,
+CityCopyImprovements, CityShields and CityObjective. The codec retains invalid
+kind/scalar/target inputs so rejected attempts can replay exactly; admission
+belongs to the host. The mode confirmation is 0 or 1 for admitted requests.
+The replay owner invokes its separately issued editor port, then compares the
+receipt, world digest and normal execution boundary. Neither a journal nor its
+hash grants editor authority to a player or scenario client. There is no editor
+binding to restore: native saves retain CheatMode/EverCheated and the edited
+world while the trusted desktop host reacquires its explicit port.

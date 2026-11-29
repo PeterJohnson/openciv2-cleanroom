@@ -6,7 +6,7 @@ using OpenCiv2.IO;
 
 namespace OpenCiv2.Formats;
 
-/// <summary>Native full-session replay formats 1–6. Hashes detect damage and bind inputs;
+/// <summary>Native full-session replay formats 1–7. Hashes detect damage and bind inputs;
 /// they do not authenticate a recording or grant access to files, controllers or commands.</summary>
 public static partial class SinglePlayerReplayCodec
 {
@@ -15,7 +15,7 @@ public static partial class SinglePlayerReplayCodec
     public const int MaximumText = 65536;
     public const int MaximumManifestBytes = 4 * 1024 * 1024;
     public const int MaximumTapeBytes = 64 * 1024 * 1024;
-    public const int MaximumBytes = MaximumManifestBytes + MaximumTapeBytes + 48;
+    public const int MaximumBytes = MaximumManifestBytes + MaximumTapeBytes + 49;
     private static ReadOnlySpan<byte> Magic => "OC2REPLY"u8;
 
     public static string InitializationSha256(SinglePlayerReplayInitialization initialization) =>
@@ -31,20 +31,25 @@ public static partial class SinglePlayerReplayCodec
         }
 
         bool scenarios = document.Tape.Initial.ScenarioSha256 is not null;
+        bool editors = document.Tape.Frames.Any(frame => frame.Input is SinglePlayerReplayInput.Editor);
         bool runs = document.Tape.Frames.Any(frame => frame.Input is SinglePlayerReplayInput.AdvanceRun);
         bool rules = document.Tape.RulesSha256 is not null;
         bool continuations = document.Tape.Frames.Any(frame => frame.Input is SinglePlayerReplayInput.Save { RuleContinuation: true });
-        if ((continuations || scenarios) && !rules)
+        if ((continuations || scenarios || editors) && !rules)
         {
             throw new ArgumentException("Continuation replay requires effective rule identity");
         }
 
         bool views = rules || runs || document.Tape.Frames.Any(frame => frame.View is not null);
         var tape = new Writer(MaximumTapeBytes);
-        WriteTape(tape, document.Tape, views, continuations || scenarios, scenarios);
+        WriteTape(tape, document.Tape, views, continuations || scenarios || editors, scenarios);
         var output = new Writer(MaximumBytes);
         output.Raw(Magic);
-        output.U32(scenarios ? 6u : continuations ? 5u : rules ? 4u : runs ? 3u : views ? 2u : 1u);
+        output.U32(editors ? 7u : scenarios ? 6u : continuations ? 5u : rules ? 4u : runs ? 3u : views ? 2u : 1u);
+        if (editors)
+        {
+            output.Bool(scenarios);
+        }
         output.I32(manifest.Length);
         output.Raw(manifest);
         output.Raw(tape.Bytes());
@@ -75,11 +80,12 @@ public static partial class SinglePlayerReplayCodec
         var reader = new Reader(payload);
         bool magic = reader.Raw(8).SequenceEqual(Magic);
         uint version = reader.U32();
-        if (!magic || version is not (1 or 2 or 3 or 4 or 5 or 6))
+        if (!magic || version is not (1 or 2 or 3 or 4 or 5 or 6 or 7))
         {
             throw new ArgumentException("Unsupported full-session replay format.");
         }
 
+        bool scenarios = version == 7 ? reader.Bool() : version == 6;
         int length = reader.Count(MaximumManifestBytes);
         var manifest = reader.Raw(length);
         var manifestReader = new Reader(manifest);
@@ -96,7 +102,7 @@ public static partial class SinglePlayerReplayCodec
             throw new ArgumentException("Replay tape exceeds limit.");
         }
 
-        var tape = ReadTape(ref reader, version >= 2, version >= 3, version >= 4, version >= 5, version >= 6);
+        var tape = ReadTape(ref reader, version >= 2, version >= 3, version >= 4, version >= 5, scenarios, version >= 7);
         reader.End();
         if (tape.InitializationSha256 != Convert.ToHexStringLower(SHA256.HashData(manifest)))
         {
@@ -246,6 +252,12 @@ public static partial class SinglePlayerReplayCodec
                 case SinglePlayerReplayInput.Stop:
                     writer.U8(4);
                     break;
+                case SinglePlayerReplayInput.Editor edit:
+                    writer.U8(10);
+                    WriteEdit(writer, edit.Edit);
+                    WriteReceipt(writer, edit.Receipt);
+                    writer.Hash(edit.WorldSha256);
+                    break;
                 case SinglePlayerReplayInput.AdvanceRun run:
                     writer.U8(5);
                     writer.I32(run.Count);
@@ -260,7 +272,7 @@ public static partial class SinglePlayerReplayCodec
         }
     }
 
-    private static SinglePlayerReplayTape ReadTape(ref Reader reader, bool views, bool runs, bool rules, bool continuations, bool scenarios)
+    private static SinglePlayerReplayTape ReadTape(ref Reader reader, bool views, bool runs, bool rules, bool continuations, bool scenarios, bool editors)
     {
         string initialization = reader.Hash(), script = reader.Hash();
         string? ruleIdentity = rules ? reader.Hash() : null;
@@ -307,6 +319,9 @@ public static partial class SinglePlayerReplayCodec
                     break;
                 case 4:
                     input = new SinglePlayerReplayInput.Stop();
+                    break;
+                case 10 when editors:
+                    input = new SinglePlayerReplayInput.Editor(ReadEdit(ref reader), ReadReceipt(ref reader), reader.Hash());
                     break;
                 case 5 when runs:
                     input = new SinglePlayerReplayInput.AdvanceRun(reader.I32(), reader.Hash());
@@ -585,6 +600,9 @@ public static partial class SinglePlayerReplayCodec
             }
             switch (input)
             {
+                case SinglePlayerReplayInput.Editor edit:
+                    Text(edit.Receipt.Code);
+                    break;
                 case SinglePlayerReplayInput.AdvanceRun run:
                     if (run.Count is < 1 or > MaximumFrames || (advances += run.Count) > MaximumAdvanceSteps)
                     { throw new ArgumentException("Replay advance-run limit exceeded."); }

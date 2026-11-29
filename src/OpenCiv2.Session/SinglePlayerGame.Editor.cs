@@ -1,0 +1,60 @@
+using System.Security.Cryptography;
+using OpenCiv2.Base;
+using OpenCiv2.Contracts;
+using OpenCiv2.Formats;
+
+namespace OpenCiv2.Session;
+
+public sealed partial class SinglePlayerGame
+{
+    private IWorldEditor? editor;
+    /// <summary>Trusted desktop/editor host port, separate from Player and scenario authority.</summary>
+    public IWorldEditor Editor
+    {
+        get
+        {
+            CheckAlive();
+            return editor ??= new EditorPort(this);
+        }
+    }
+
+    private sealed class EditorPort(SinglePlayerGame game) : IWorldEditor
+    {
+        public WorldEditorStatus Status
+        {
+            get
+            {
+                game.CheckAlive();
+                return game.runtime.EditorStatus;
+            }
+        }
+        public WorldEditorTile? Inspect(MapPoint position)
+        {
+            game.CheckAlive();
+            return game.runtime.InspectEditor(position);
+        }
+        public InputReceipt Apply(WorldEdit edit)
+        {
+            game.CheckAlive();
+            ArgumentNullException.ThrowIfNull(edit);
+            game.ownerWorkStarted = true;
+            var recorder = game.runtime.SinglePlayerRecorder;
+            var view = recorder?.CaptureView();
+            try
+            {
+                var receipt = game.runtime.ApplyEditor(edit);
+                if (recorder is not null)
+                {
+                    string world = Convert.ToHexStringLower(SHA256.HashData(NativeWorldRecordCodec.Encode(game.runtime.World)));
+                    recorder.Record(new SinglePlayerReplayInput.Editor(edit, receipt, world), view);
+                }
+                return receipt;
+            }
+            catch
+            {
+                recorder?.Invalidate();
+                throw;
+            }
+        }
+    }
+}

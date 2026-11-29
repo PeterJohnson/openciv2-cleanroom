@@ -140,6 +140,9 @@ public sealed class SinglePlayerReplayRecorder
             }
             switch (input)
             {
+                case SinglePlayerReplayInput.Editor edit:
+                    Text(edit.Receipt.Code);
+                    break;
                 case SinglePlayerReplayInput.Command { Step: LocalReplayStep.Submit submit }:
                     Text(submit.Request.Name);
                     Text(submit.Code);

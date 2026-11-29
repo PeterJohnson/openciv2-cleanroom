@@ -14,6 +14,19 @@ rejection of changed owners, deleted/reused slots and replaced worlds. These
 mutation-owner tests do not qualify editor command authority, desktop draft
 Apply/Cancel, the other S03/S04 operations or original-game export compatibility.
 
+`WorldEditorHostCases` adds single-player editor authority, confirmation/password
+admission, busy/stale rejection, report invalidation, native owner round trips and
+version-7 replay audits. The desktop probe drives actual Avalonia drafts against
+the game owner and writes rendered screenshots plus a compiled-source identity:
+
+```sh
+python3 tools/dotnet/run_xwayland_virtual.py \
+  --compositor-log build/test-results/desktop-editor-compositor.log \
+  dotnet tests/OpenCiv2.MapProbe/bin/Release/net11.0/OpenCiv2.MapProbe.dll \
+  build/desktop/content/assets build/desktop/content/fonts \
+  build/test-results/desktop-editor --editor-checks
+```
+
 `HotseatHandoffCases` checks N04's retained password and view handoff independently
 of a desktop owner. Classic/native round trips preserve signed introduction
 words, including the distinction between 1 and 2. Password mismatch/cancellation,

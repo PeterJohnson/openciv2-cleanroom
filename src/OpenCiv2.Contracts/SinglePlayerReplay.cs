@@ -17,6 +17,7 @@ public abstract record SinglePlayerReplayInput
         public bool RuleContinuation { get; init; }
     }
     public sealed record Stop : SinglePlayerReplayInput;
+    public sealed record Editor(WorldEdit Edit, InputReceipt Receipt, string WorldSha256) : SinglePlayerReplayInput;
     public sealed record ScenarioBind(ControllerId Controller, string ScriptSha256, uint ApiVersion, ScenarioGrant Grant) : SinglePlayerReplayInput
     { public string? TaskId { get; init; } }
     public sealed record ScenarioSubmit(ControllerId Controller, CommandRequest Request, CommandId Id,

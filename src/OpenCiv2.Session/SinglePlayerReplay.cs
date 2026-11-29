@@ -147,6 +147,9 @@ public static class SinglePlayerReplay
                 case SinglePlayerReplayInput.Stop:
                     game.RequestStop();
                     break;
+                case SinglePlayerReplayInput.Editor edit:
+                    game.Editor.Apply(edit.Edit);
+                    break;
                 case SinglePlayerReplayInput.Command input:
                     switch (input.Step)
                     {

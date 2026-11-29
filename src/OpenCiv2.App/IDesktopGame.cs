@@ -14,6 +14,7 @@ public interface IDesktopGame : IDisposable
     bool Busy { get; }
     bool Stopped { get; }
     bool CanSave { get; }
+    IWorldEditor? Editor => null;
     GameRuleIdentity RuleIdentity { get; }
     string ModeName { get; }
     string SavePath { get; }

@@ -18,6 +18,7 @@ public sealed class SinglePlayerDesktopGame(SinglePlayerGame game, Func<CoreSave
     public bool CanSaveNative => nativeSave is not null && (continuation?.CanSave ?? Game.CanCaptureNativeOwner);
     public bool CanSave => continuation?.CanSave ?? (primaryNativeSave ? CanSaveNative : Game.CanSaveContinuation);
     public IPlayerClient Player => Game.Player;
+    public IWorldEditor Editor => Game.Editor;
     public bool Ready => Game.Ready;
     public bool Busy => Game.Busy;
     public bool Stopped => Game.Stopped;

@@ -9633,7 +9633,7 @@
       "status": "partial",
       "contract": "S03 section 5 accepted unit/city edits; X01 draft/commit and stale-target safety; F01 conversions; C08 ordinary building storage",
       "publicSurface": "WorldObjectEditor.Select/Homes/Apply; lifetime/token/owner selections; UnitEdit/CityEdit; ObjectEditResult",
-      "review": "Direct unit veteran/movement/damage/home/fortification/cargo and city size/wonder removal/unrest/building copy/shields/objective edits. Values retain low-byte/signed-short semantics without normal healing, movement, growth, workers, production or destruction effects. Home choices revalidate live captured-owner cities in slots 0–254, preserving high unsigned identities and excluding sentinel slot 255; building copies preserve the destination Palace and do not transfer wonders. Selections reject changed owners, deleted/reused slots and replacement worlds. Rule-dependent availability uses current unit types/rules. This is the mutation owner only; separately enabled command authority, desktop drafts/controls, remaining S03/S04 editors and original-game exports remain open.",
+      "review": "Direct unit veteran/movement/damage/home/fortification/cargo and city size/wonder removal/unrest/building copy/shields/objective edits. Values retain low-byte/signed-short semantics without normal healing, movement, growth, workers, production or destruction effects. Home choices revalidate live captured-owner cities in slots 0–254, preserving high unsigned identities and excluding sentinel slot 255; building copies preserve the destination Palace and do not transfer wonders. Selections reject changed owners, deleted/reused slots and replacement worlds. Rule-dependent availability uses current unit types/rules. This is the mutation owner only; desktop-world-editor covers the separately issued single-player host port, drafts/controls and continuation. Remaining S03/S04 editors and original-game exports stay open.",
       "sources": [
         "src/OpenCiv2.Core/WorldObjectEditor.cs"
       ],
@@ -9646,6 +9646,31 @@
         "S03.editor-stale-selections",
         "S03.editor-unit-homes",
         "S03.editor-unit-values"
+      ]
+    },
+    {
+      "id": "desktop-world-editor",
+      "status": "partial",
+      "contract": "S03 sections 2 and 5; X01 explicit editor authority, accepted drafts and stale identities; native owner continuation and replay-format v7",
+      "publicSurface": "SinglePlayerGame.Editor; IWorldEditor.Status/Inspect/Apply; WorldEdit and owned tile observations; SinglePlayerReplayInput.Editor; WorldEditorView",
+      "review": "Trusted single-player host port is absent from player/scenario bindings. Mode activation preserves confirmation, password blocking and cheated history. Object edits require a settled human boundary, current tokens/owners and enabled mode; successful edits invalidate prepared reports. Native owners preserve edited state without privileged bindings. Replay v7 retains edit inputs, rejection receipts and exact resulting world digests, including optional scenario audits. Desktop controls expose all twelve unit/city operations with staged numeric/home/cargo/building choices, explicit Apply/Cancel, stack selection and stale-target rejection. The graphical probe exercises real owners and controls; other S03/S04 editors, multiplayer mode toggling, original interchange and browser product work remain open.",
+      "sources": [
+        "src/OpenCiv2.App/SinglePlayerView.cs",
+        "src/OpenCiv2.App/WorldEditorView.cs",
+        "src/OpenCiv2.Contracts/WorldEditor.cs",
+        "src/OpenCiv2.Formats/SinglePlayerReplayCodec.Editor.cs",
+        "src/OpenCiv2.Session/SinglePlayerGame.Editor.cs",
+        "src/OpenCiv2.Session/WorldEditorHost.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.FoundationCases/WorldEditorHostCases.cs",
+        "tests/OpenCiv2.MapProbe/DesktopEditorChecks.cs"
+      ],
+      "sharedGroups": [
+        "S03.editor-host-admission",
+        "S03.editor-host-native-resume",
+        "S03.editor-host-objects",
+        "S03.editor-host-replay"
       ]
     }
   ]

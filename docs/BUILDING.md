@@ -124,6 +124,14 @@ and resume through **Load game**. Custom classic scenario rule bundles, classic 
 portrait/style previews remain separate work. Native package continuation and
 recording use the explicit native workflows described below.
 
+Single-player games expose **Edit tile objects…** for the selected map tile.
+Enable editing explicitly; first use marks the game as cheated, and present
+civilization passwords block mode changes. Choose a unit/city and operation,
+then **Apply**. **Cancel draft** and **Close editor** discard unaccepted values.
+The panel supports S03 unit/city edits, including home/cargo choices and copied
+improvements. Native saves retain accepted edits, and full-session replay records
+them. Other world/scenario/rule/asset editor operations remain unfinished.
+
 Launch the Alder Valley playable profile with the desktop host. The pinned
 graphics and font arguments are optional and use the same renderer as Riverbend.
 

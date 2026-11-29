@@ -32,6 +32,7 @@ internal sealed class SinglePlayerView : UserControl
     private readonly MapControl map;
     private readonly InteractionDialogView dialog;
     private readonly HotseatGate? hotseatGate;
+    private readonly WorldEditorView? editor;
     private readonly TextBlock status = new() { TextWrapping = TextWrapping.Wrap };
     private readonly TextBlock selection = new() { TextWrapping = TextWrapping.Wrap };
     private TerrainWorkChoices? terrainWork;
@@ -157,6 +158,22 @@ internal sealed class SinglePlayerView : UserControl
         scenarioAutomationBar.Children.Add(Button("scenario-script.cancel", "Cancel scenario scripts", () => { (automation as IDesktopCombinedAutomation)?.CancelScenarios(); Refresh(); }));
         scenarioAutomationBar.Children.Add(scenarioAutomationStatus);
         var body = new Grid { Children = { main, cityManagement, dialog } };
+        if (owner.Editor is { } editorPort)
+        {
+            editor = new(editorPort, () =>
+            {
+                cityDirty = true;
+                Refresh();
+            }, Refresh);
+            body.Children.Insert(2, editor);
+            fileActions.Children.Add(Button("editor", "Edit tile objects…", () =>
+            {
+                cityOpen = false;
+                cityManagement.Close();
+                editor.Open(presentation.Cursor);
+                Refresh();
+            }));
+        }
         if (owner is HotseatDesktopGame hotseat)
         { hotseatGate = new(hotseat); body.Children.Add(hotseatGate); }
         Grid.SetRow(body, 1);
@@ -452,6 +469,7 @@ internal sealed class SinglePlayerView : UserControl
     private void Refresh()
     {
         hotseatGate?.Refresh();
+        editor?.Refresh();
         if (controls.TryGetValue("cancel-load", out var cancelLoad))
         { cancelLoad.IsVisible = !owner.Ready; }
         if (controls.TryGetValue("password", out var passwordControl))
@@ -535,7 +553,11 @@ internal sealed class SinglePlayerView : UserControl
         { message.Text = observationError; }
         cityManagement.Show(report, cityOpen, play?.CanAct == true && !cityDirty, message.Text ?? "", productionChoices);
         controls["city.manage"].IsEnabled = play?.CanAct == true && presentation.SelectedCity is not null;
-        main.IsEnabled = !cityManagement.IsVisible && view.Command?.Interaction is null;
+        main.IsEnabled = !cityManagement.IsVisible && view.Command?.Interaction is null && editor?.IsVisible != true;
+        if (controls.TryGetValue("editor", out var editorButton))
+        {
+            editorButton.IsEnabled = owner.Editor?.Status.Available == true && editor?.IsVisible != true;
+        }
         cityManagement.IsEnabled = view.Command?.Interaction is null;
         if (automation is not null)
         {
@@ -594,6 +616,9 @@ internal sealed class SinglePlayerView : UserControl
         city = presentation.SelectedCity is { } city ? owner.Player?.ObserveCity(city) : null,
         mapDrawn = map.LastDraw is not null,
         cityOpen = cityManagement.IsVisible,
+        editorOpen = editor?.IsVisible == true,
+        editorTile = editor?.IsVisible == true ? editor.Inspection : null,
+        editorControls = editor?.Controls.ToDictionary(item => item.Key, item => Box(item.Value)),
         cityControls = cityManagement.Controls.ToDictionary(item => item.Key, item => Box(item.Value)),
         controls = controls.ToDictionary(item => item.Key, item => Box(item.Value)),
         choices = dialog.Choices.ToDictionary(item => item.Key, item => Box(item.Value)),

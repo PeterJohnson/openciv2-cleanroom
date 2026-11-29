@@ -19,13 +19,13 @@ an isolated passing test do not close an integrated gate.
 | Private choices and effects | A real authored scenario observes hidden state, performs effects and suspends for a private branch; remaining effects resume once | Actual Lua branches now exercise granted effects, private choices, accepted replies, timeouts and failure prefixes; native step branches and declared values now survive desktop save/resume/replay; hotseat private step choices now join desktop save/resume; event stages and nesting/cursors remain |
 | Scenario setup/content | Complete S01 setup, authored resources and final-alternative briefing association, safe candidate failure and ordinary saved event-state restoration | Classic and hybrid native desktop launch, briefing and quiescent continuation are integrated. Declared step-task and turn-entry text continuation is integrated; nested technology and creation engine continuation has save/replay coverage, including desktop Library government and creation contact/intelligence/audience choices. Other nested callers, standalone catalogs and full media remain |
 | Standalone native content | Redistributable rules/names and every required runtime text family, provenance, semantic message/input/default registry, five-component locale selection, dynamic advice, credits and briefings | Format contracts and per-file inventory exist; full catalogs, executable consumers and original-file-free startup remain |
-| Editors/interchange | World/scenario/rules/asset operations, apply/cancel and classic exports; exported maps/scenarios/assets load in the original game | S03 unit/city direct mutation owners now retain field conversions, Palace-preserving building copies and lifetime/token/owner validation; separately enabled commands, desktop drafts/controls and other S03/S04 operations remain; obtain independent original-game interchange evidence, not cleanroom self-round-trips |
+| Editors/interchange | World/scenario/rules/asset operations, apply/cancel and classic exports; exported maps/scenarios/assets load in the original game | S03 unit/city mutations now join explicit single-player host authority, desktop Apply/Cancel, native continuation and audited replay; other S03/S04 editors and multiplayer mode toggling remain; obtain independent original-game interchange evidence, not cleanroom self-round-trips |
 | Reports and presentation | Complete advisors/history, diplomacy/chat, Civilopedia/technology links, council/throne and meaningful media; explicit preparation, read-only drawing and layout-independent outcomes | M4 ordinary-game presentations are a starting point; audit all P01–P10 contracts and integrate missing consumers |
 | Council/media | Accepted-state/same-line/seen-category/opinion/three-chapter semantics; supported authored media decoding, fallback, completion, skip/cancel and incoming events during playback | Presentation foundations exist; content/media adapters and integrated tests remain; stock audio availability is separate |
 | Hotseat | N04 roster/password/setup, one world, correct humans/participants/actor/resume transitions, per-seat views, save/resume and two concealed handoffs | Signed introduction state, retained password/view handoff, shared gameplay commands, Quit/Retire, local options/roster selection and actual Session round scheduling are implemented with an outgoing-seat authority barrier; desktop generated/classic scenario setup, protected handoffs, timers, HOT save/resume and settled native save/resume with captured resources are integrated; ordinary custom rules and their autosaves/native manual continuation are integrated; explicit player-task native continuation is integrated; Classic scenario custom rules now share native manual continuation and rule-bound autosaves; native package setup and exact continuation are integrated; desktop scenario step hosting/files are integrated; joint player/scenario cold restore and private task status across two normal handoffs are graphically qualified; original-game interchange remains |
 | Automation handoff | Conceal console/output/completion/observation caches; detach outgoing subscriptions and suspend/resume tasks under restored authority | Player task suspension/rebinding joins session revocation and current-target checks; desktop per-seat coroutine/step tasks, output/control concealment, pause retention and replacement disposal are integrated; explicit per-seat task files now restore after script approval and private authentication; scenario authority now survives engine handoffs and OC2HOT05 restoration; desktop scenario step hosting and OC2DHT03 files are integrated; joint player/scenario cold restore, independent pause and two normal handoffs are graphically qualified; wider pending mechanics remain |
 | Durable task continuation | Versioned sidecars/checkpoints, script hashes, cursors, accepted-command reconciliation, typed scenario data and pending private choices; no persisted VM stacks | Declared scenario steps, typed values, grants and private decisions have complete native desktop checkpoints and explicit recovery; OC2DSK03 retains remaining classic resources and has source-free cold-load/replay evidence for pending technology and creation commands, including an authored creation audience with prepared intelligence, technology concession, peace and gift choices; joint player/scenario engine images now have native desktop controls, archived-source save/load and private dialog restoration; ordinary-game full task owners now retain archived resources and scripts; OC2HOT03 preserves current-seat engine authority and private dialogs, and OC2HPT01 joins archived per-seat task state to engine history, packaged with resources and private desktop state by OC2DHT02; OC2DHT03 now packages declared hotseat scenario steps and optional player tasks; joint player/scenario cold restore now has graphical evidence; event cursors beyond supported boundaries and player-step replay remain |
-| Replay and editor authority | Replay task operations and choices without executing producer Lua; retain scenario authority across handoff and explicitly separate editor capabilities | Owned native engine replay now records scenario authority, operations and private decisions without producer Lua; desktop captured-resource replay is integrated; handoff and editor grants remain |
+| Replay and editor authority | Replay task operations and choices without executing producer Lua; retain scenario authority across handoff and explicitly separate editor capabilities | Owned native engine replay now records scenario authority, operations and private decisions without producer Lua; desktop captured-resource replay is integrated; single-player editor access is explicitly host-issued and replayed; handoff replay and other editor operations remain |
 | M5-R01 | Scenario package/editor rule selection, exact resources/fingerprints/grants, explicit enabling and safe missing/changed-resource rejection | Native package/owner binding, source/grant capture and failure isolation are integrated; editor selection and round trips remain |
 | M5-R02 | Scenario facts/restrictions at existing terrain/building sites, actual editor/player/direct/queued/AI callers and safe explanations | Declared values bind through existing terrain/building checks and survive desktop saves/replay; expanded editor/queued/AI and changed-owner/deleted-target qualification remains |
 | M5-R03 | Scenario changes to technology/persistent inputs reach city/unit operands and calculations with correct arithmetic/failure prefixes and save/replay | Declared scenario writes feed existing modifier sites and native checkpoint/replay; actual technology grants now retain V03 decisions and native continuation/replay; technology-dependent city/unit integration coverage remains |
@@ -3815,3 +3815,53 @@ groups), eight identity-tool tests and three coverage-tool tests pass. Logs use
 No Lua-CSharp runtime or task/resource behavior changed in this slice. Desktop
 editor controls and authority remain unfinished; browser product work stays
 deferred.
+
+
+## S03 desktop object editing and host authority
+
+Single-player desktop games now expose **Edit tile objects…**. Enabling editing
+requires the first-use cheated-game confirmation and is blocked by any present
+civilization password. Disabling retains cheated history. The panel selects
+units/cities on the cursor tile, stages numeric, home, named commodity and
+building-source choices, and applies the twelve §5 operations explicitly.
+Cancel draft or Close discards unaccepted values; earlier accepted effects stay.
+
+`IWorldEditor` is issued only through the trusted game/desktop owner. It is not
+available through player, developer-command or scenario bindings. Pure inspection
+returns owned values only while editing is enabled at settled human input.
+Acceptance rejects busy state and changed tokens/owners, then publishes the
+observation revision and clears prepared reports. UI repaint does not recalculate
+city economics; normal explicit report preparation remains the consumer's job.
+The panel preserves a stale draft on rejection until the user reloads it.
+
+Edited state and CheatMode/EverCheated survive ordinary native owner round trips
+without creating a privileged controller. Replay v7 records accepted/rejected
+host edits, exact receipts and resulting native world digests. Its header keeps
+scenario audits optional, so ordinary and native-scenario tape layouts remain
+distinct. Older replay formats retain their encoding and decoding.
+
+The new shared cases exercise busy/disabled/password/confirmation admission,
+owned observations, malformed and stale inputs, report invalidation, native
+restoration and replay divergence. The actual Avalonia probe uses a generated
+owner, actual city founding and a U01-created fixture unit; it checks confirmation
+cancellation, numeric drafts, Apply/Cancel/Close, home selection, veteran/shield/
+objective edits, invalid values, stale ownership and clearing disabled editor
+observations. This is authored regression evidence, not original-game evidence.
+Other S03/S04 operations, multiplayer mode toggling, exports and independent
+original-game interchange remain open. Browser product work stays deferred.
+
+Final root and Desktop.Automation formatting/verification and Release builds
+pass with zero warnings/errors. The unchanged final root sources pass 2,534 core
+tests, with two existing skips, under `build/test-results/m5-desktop-editor-confirmed-*`.
+The graphical probe's subsequent resize correction was formatted, verified and
+rebuilt in its affected optional solution; all 18 control checks pass under
+`build/test-results/m5-desktop-editor-resize-final-*` (validation exit zero).
+The final confirmation, unit/city drafts and settled 840×640 layout were visually
+inspected. The smaller layout retains its Close control within the viewport and
+preserves exact world bytes through resize/repaint. An earlier small capture ran
+before native configure events settled; the final probe waits for native size
+and checks bounds explicitly. The first probe also needed a fresh fixture unit
+after founding consumed its only settler. Those earlier receipts are diagnostic.
+Graph/coverage checks pass for 44 projects, 313 families and 2486 shared groups;
+eight identity-tool and three coverage-tool tests pass. No Lua-CSharp runtime or
+task/resource behavior changed in this slice.

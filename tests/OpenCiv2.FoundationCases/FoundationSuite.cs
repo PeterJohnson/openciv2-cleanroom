@@ -19,6 +19,10 @@ public static partial class FoundationSuite
 {
     private static readonly (string Name, Action Run)[] Cases =
     [
+        ("S03.editor-host-admission", EditorHostAdmission),
+        ("S03.editor-host-objects", EditorHostObjects),
+        ("S03.editor-host-native-resume", EditorHostNativeResume),
+        ("S03.editor-host-replay", EditorHostReplay),
         ("S03.editor-unit-values", EditorUnitValues),
         ("S03.editor-unit-homes", EditorUnitHomeChoices),
         ("S03.editor-city-values", EditorCityValues),
