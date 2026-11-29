@@ -13,8 +13,8 @@ prepared private prompt, accepted input, command identity and authority inside
 full native-owner saves. OC2OWN05 and OC2ONE02 additionally join turn-event
 creation through the Session event/trigger adapters. Graphical pending-creation
 save qualification remains separate. The elimination/destruction roots are
-independent components; pending destruction owner-file integration is not yet
-enabled by their presence.
+independent components; OC2OWN12/OC2ONE09 join destruction to its command
+authority, exact prepared prompt and accepted input.
 
 ## Envelope and layouts
 

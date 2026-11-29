@@ -1,4 +1,4 @@
-# Native ordinary single-player owner: OC2ONE01–OC2ONE07
+# Native ordinary single-player owner: OC2ONE01–OC2ONE09
 
 Version 1 persists an ordinary generated, loaded or admitted classic-scenario
 single-player owner at human input, a supported turn-entry event text/technology
@@ -185,3 +185,13 @@ revelation/contact effects do not repeat; Veteran is still applied only after th
 child completes. PendingPlayerCommand names the suspended editor command.
 Earlier formats remain readable and terminal commands use the earlier applicable
 profile, including OC2ONE06 when shared rate holds remain.
+
+## Version 9: trusted destruction editor
+
+OC2ONE09 preserves the five-block envelope and version-1 metadata through Call.
+Append three signed i32 shared rate holds and one required pending destruction
+command using the [OC2OWN12 encoding](native-owner-state-format.md#version-12-trusted-destruction-editor).
+The metadata's existing player extension retains explicit automation bindings;
+no scenario authority is introduced. Request/continuation binding, private reply
+validation, bounded-search Proceed inputs and restoration semantics are shared
+with the scenario owner. Earlier versions retain their existing layouts.

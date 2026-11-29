@@ -61,7 +61,7 @@ attempts, choice epochs and captured regional counts. `CivilizationCreation.Stat
 and `.Operation` retain V01's catch-up advance and alive flag, bounded search,
 late hint result and actual placement/contact children. Restore binds the owning
 world, RNG and services without repeating accepted reset/grant/allocation effects.
-These typed Core checkpoints do not yet enable pending destruction owner files.
+The destruction owner extension retains these children through native save/load.
 `Core/Research` composes V03 recommendation
 with `Ai/AdvanceValuation` (A08), using `City/BuildingQueries` for C08 wonder
 effects. These are the initial M4 dependency operations; the
@@ -126,8 +126,8 @@ by their existing iterator adapters. The owning lifecycle completes each returne
 unit's synchronization tail, stack successor, cargo/redraw position and city
 prefix; supported-unit traversal restarts from the live bound after each child.
 They restore against a matching world/process image without repeating earlier
-effects. Elimination/recreation now retain those children; destruction owner-file
-integration remains open. `CityFood` runs C05 starvation/growth before
+effects. Elimination/recreation and the destruction owner-file extension retain
+those children. `CityFood` runs C05 starvation/growth before
 recalculation and food accumulation after it, using actual removal/loss and
 routes. Its retained operation waits through cargo loss, city cleanup, the captured
 owner's elimination and recreation. `CityFoodOperation` routes private decisions;
@@ -700,7 +700,11 @@ lifecycle graph. It is absent from player/developer/scenario command catalogs.
 Queued cancellation is pure, and execution rechecks editing mode and selected
 civilization availability. Completed commands restore in native owners; replay
 v19 retains accepted and rejected submissions and actual private replies.
-Desktop controls and native pending-state capture remain separate integration work.
+`SinglePlayerDestructionState` and OC2ONE09/OC2OWN12 retain queued commands,
+private waiting/accepted replies and source-free Proceed inputs for bounded
+recreation searches. Restoration installs the actual graph without replaying
+accepted effects; the recreation restorer bypasses its original entry callback.
+Desktop destruction controls remain separate integration work.
 
 `Core/UnitCreationEditor` owns S03 §4's obsolete/prerequisite filtering and accepted
 U01 creation continuation. The picker offers barbarian zero and alive civilizations;
@@ -1451,8 +1455,8 @@ captures the root-to-leaf checks, descending scan cursors, basic/stack/cargo/cit
 losses, escape/incident pairs and actual recreation. Restore validates adjacent
 frame bindings and requires a separate recreation restorer, so the original
 restart-entry callback is not repeated. The synchronous path still delegates its
-nested checks/incidents to configured effects. Pending destruction owner files
-and desktop destruction controls remain open.
+nested checks/incidents to configured effects. Native owner files retain pending destruction; desktop destruction controls
+remain open.
 
 `Core/UnitEspionage` owns V06 unit bribery and sabotage. It captures the price and
 old owner, applies the actual counter/owner/home/visibility transfer, and consumes
@@ -3376,9 +3380,9 @@ turn-entry event owners; graphical pending-save qualification remains separate. 
 actual lifecycle child. `WorldDestructionEditorOperation` retains its prepared
 private prompt, including intelligence reports, with recipient validation through
 `ContactCheckpointInteraction`. Restoring uses an inert recreation binder and
-does not re-clear human membership or repeat accepted removal. These component
-checkpoints do not yet enable queued/pending destruction in native owner files;
-host integration and desktop controls remain open.
+does not re-clear human membership or repeat accepted removal. The native owner
+extension joins these components to request/command authority, queued input and
+private deliveries. Desktop destruction controls remain open.
 
 `GovernmentSelectionOperation.State` retains V02's prepared government choices and
 its actual `CivilizationRateDecision` child for S03's unrestricted selector.

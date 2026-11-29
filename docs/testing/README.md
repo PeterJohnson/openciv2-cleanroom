@@ -59,7 +59,7 @@ government decisions and bounded recreation searches. Retained-world contact
 restoration compares separate executions. Restore does not invoke the original
 restart-entry callback; missing services, mismatched frame/child state and faulty
 recreation binding reject. Failed/disposed operations cannot be captured. The
-pending destruction owner-file integration remains open.
+native destruction owner-file join is covered separately below.
 
 `DestructionCheckpointCases` restores the editor's stack, city-scan and final
 civilization phases against independent world/process/RNG images. A newly
@@ -69,8 +69,17 @@ prepared intelligence prompts, reject changed recipients/choices, preserve
 queued cancellation and complete accepted effects once. OC2CON01 roots 4–5 have
 independent byte-layout expectations, checksum/truncation/shape corruption and
 collection/text/depth limit checks. Elimination checkpoint cases also pass their
-saved frames through the codec before restoring. Pending native owner files and
-desktop destruction controls remain open.
+saved frames through the codec before restoring. Desktop destruction controls
+remain open.
+
+`DestructionEditorNativeCases` round-trips queued, private waiting/accepted and
+bounded-search destruction commands through both native owner formats. Tests
+retain scenario authority, player automation, rate holds, delivery queues and
+submission cursors; restoration runs actual removal/incident/recreation services.
+Corrupted children, mismatched request bindings and older-version reinterpretation
+reject. Replay starts at queued, waiting and accepted boundaries. Desktop file
+checks additionally load and resave four pending destruction boundaries and use
+the restored private interaction controls.
 
 `UnitCreationEditorCases` adds five S03 §4 groups for the 62-type selection domain,
 obsolete/prerequisite overrides, the owner-picker/retained-owner distinction,

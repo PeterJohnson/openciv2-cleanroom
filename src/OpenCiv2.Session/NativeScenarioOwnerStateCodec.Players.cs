@@ -96,6 +96,7 @@ public static partial class NativeScenarioOwnerStateCodec
             Require(!commands.ContainsKey(new(value))
                 || owner.PlayerCommands.Any(c => c.Update.Correlation.Command.Value == value && c.Actor.Controller == controller)
                 || saved.RoundCommand is { } round && round.Update.Correlation.Command.Value == value && round.Actor.Controller == controller
+                || owner.Destruction is { } destruction && destruction.Update.Correlation.Command.Value == value && destruction.Actor.Controller == controller
                 || owner.UnitCreation is { } creation && creation.Update.Correlation.Command.Value == value && creation.Actor.Controller == controller
                 || owner.Technology is { } technology && technology.Update.Correlation.Command.Value == value && technology.Actor.Controller == controller
                 || owner.RateEdit is { } rates && rates.Update.Correlation.Command.Value == value && rates.Actor.Controller == controller

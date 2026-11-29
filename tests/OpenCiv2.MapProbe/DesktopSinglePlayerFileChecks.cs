@@ -145,8 +145,45 @@ internal static class DesktopSinglePlayerFileChecks
                     }
                     window.Close();
                 });
+            for (int boundary = 0; boundary < 4; ++boundary)
+                FoundationSuite.WithDestructionFileCheckpoint(boundary, engine =>
+                {
+                    var saved = new DesktopSinglePlayerSave(engine, new SinglePlayerDesktopPresentation().Capture(), rateResources, false, OwnedList<byte>.Empty);
+                    string path = Path.Combine(storage, $"destruction-{boundary}.oc2save");
+                    Require(DesktopSinglePlayerPersistence.Write(saved, path, new ClassicStorage(storage)) == CoreSaveStatus.Success, "destruction native file write");
+                    var presentation = new SinglePlayerDesktopPresentation();
+                    using var owner = DesktopSinglePlayerPersistence.Load(File.ReadAllBytes(path), storage, presentation, null, null, CancellationToken.None, null, null)
+                        ?? throw new Exception("Expected pending destruction candidate");
+                    Require(owner.CanSaveNative && owner.Save() == CoreSaveStatus.Success, "destruction native resave before execution");
+                    var copy = DesktopSinglePlayerSaveCodec.Decode(File.ReadAllBytes(owner.SavePath));
+                    Require(NativeSinglePlayerOwnerStateCodec.Encode(copy.Engine).AsSpan().SequenceEqual(NativeSinglePlayerOwnerStateCodec.Encode(engine)),
+                        "destruction file preserves queued and accepted inputs exactly");
+                    using var painter = new MapPainter(atlas, fonts);
+                    var screen = new SinglePlayerView(owner, presentation, painter, pinnedFonts: false, cancelLoad: () => { }); screen.AttachAutomation(null);
+                    var window = new Window { Width = 900, Height = 650, Content = screen }; window.Show(); Dispatcher.UIThread.RunJobs();
+                    if (boundary == 0) Require(owner.AdvanceOne(), "queued destruction resumes after file load");
+                    if (boundary < 2)
+                    {
+                        screen.Tick(false); var dialog = screen.GetLogicalDescendants().OfType<InteractionDialogView>().Single();
+                        Require(dialog.IsVisible && dialog.Choices.ContainsKey(1), "destruction file restores usable private contact controls");
+                        dialog.Choices[1].RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                    }
+                    Require(owner.AdvanceOne(), "destruction file consumes one accepted reply");
+                    var result = owner.Player.Result(engine.PendingPlayerCommand!.Value)!;
+                    Require(result.Status == OpenCiv2.Contracts.CommandStatus.Completed, "destruction file completes retained operation");
+                    Require(result.Committed.Count(e => e.Name == "editor.destruction.completed") == 1, "destruction file publishes one terminal effect");
+                    Require(!owner.AdvanceOne(), "destruction file does not consume the same reply again");
+                    Require(owner.Save() == CoreSaveStatus.Success, "completed destruction native save");
+                    screen.Tick(false); screen.Measure(new(900, 650)); screen.Arrange(new(0, 0, 900, 650)); Dispatcher.UIThread.RunJobs();
+                    if (boundary == 1)
+                    {
+                        using var bitmap = new RenderTargetBitmap(new(900, 650), new(96, 96)); bitmap.Render(screen);
+                        bitmap.Save(Path.Combine(output, "destruction-file.png"), PngBitmapEncoderOptions.Default);
+                    }
+                    window.Close();
+                });
             File.WriteAllText(Path.Combine(output, "desktop-single-player-file.json"), JsonSerializer.Serialize(new
-            { passed = true, sourceRemoved = true, nativeResave = true, malformedAdmission = true, replacementFailures = true, scenarioResourceEnvelope = true, pendingRateFiles = 10, acceptedRateInput = true, pendingUnitCreationFiles = 4, acceptedCreationInput = true }));
+            { passed = true, sourceRemoved = true, nativeResave = true, malformedAdmission = true, replacementFailures = true, scenarioResourceEnvelope = true, pendingRateFiles = 10, acceptedRateInput = true, pendingUnitCreationFiles = 4, acceptedCreationInput = true, pendingDestructionFiles = 4, acceptedDestructionInput = true }));
             File.WriteAllText(Path.Combine(output, "desktop-single-player-file.identity.json"), ApplicationIdentity.Read(typeof(DesktopSinglePlayerFileChecks).Assembly,
                 typeof(FoundationSuite).Assembly, typeof(DesktopHost).Assembly, typeof(ClassicStorage).Assembly, typeof(ClassicGameplayResources).Assembly));
         }

@@ -54,11 +54,37 @@ public abstract partial class LocalGameplaySession
     // Host-only definition: it is not registered in player, developer or scenario catalogs.
     internal CommandDefinition EditorDestructionDefinition() => new(SessionRuntime.EditorDestructionDescriptor,
         (_, _, _) => new("command_not_available"), request => new EditorDestructionContinuation(this, request));
-
-    private sealed class EditorDestructionContinuation(LocalGameplaySession host, CommandRequest request) : IContinuation
+    internal bool CanCaptureDestruction(IContinuation value) => value is EditorDestructionContinuation command && command.CanCapture(this);
+    internal WorldDestructionEditorOperationState CaptureDestruction(IContinuation value) =>
+        value is EditorDestructionContinuation command && command.CanCapture(this) ? command.Capture()
+        : throw new InvalidOperationException("Destruction belongs to another owner or boundary");
+    internal IContinuation RestoreDestruction(CommandRequest request, WorldDestructionEditorOperationState saved) =>
+        new EditorDestructionContinuation(this, request, saved);
+    internal static string DestructionCall(CommandCorrelation correlation) =>
+        FormattableString.Invariant($"editor-destruction/{correlation.Session.Value}/{correlation.Command.Value}");
+    internal static (CivilizationSlot? Civilization, MapPoint Cursor) DestructionRequest(CommandRequest request)
     {
-        private WorldDestructionEditorOperation? child;
+        bool civilization = ((CommandValue.Boolean)CommandDescriptor.Value(request.Arguments, "civilization")).Value;
+        var owner = ((CommandValue.Civilization)CommandDescriptor.Value(request.Arguments, "owner")).Value;
+        var point = new MapPoint(((CommandValue.Integer)CommandDescriptor.Value(request.Arguments, "x")).Value,
+            ((CommandValue.Integer)CommandDescriptor.Value(request.Arguments, "y")).Value);
+        return (civilization ? owner : null, point);
+    }
+    private CivilizationCreation RestoreDestructionCreation(CivilizationCreationState saved)
+    {
+        using var factory = Gameplay.Lifecycle.Create(saved.Civilization, saved.Call);
+        return factory.Restore(saved);
+    }
+
+    private sealed class EditorDestructionContinuation(LocalGameplaySession host, CommandRequest request,
+        WorldDestructionEditorOperationState? saved = null) : IContinuation
+    {
+        private WorldDestructionEditorOperation? child = saved is null ? null : WorldDestructionEditorOperation.Restore(host.DestructionEditor(), saved,
+            host.scenarioRecipient, host.presentation.Intelligence, host.RestoreDestructionCreation);
         private bool disposed, faulted;
+        internal bool CanCapture(LocalGameplaySession candidate) => ReferenceEquals(host, candidate) && !disposed && !faulted
+            && !host.disposed && host.current is null && child is { CanCapture: true };
+        internal WorldDestructionEditorOperationState Capture() => child!.Capture();
         public OperationStep Resume(OperationContext context, OperationInput input)
         {
             ObjectDisposedException.ThrowIf(disposed || host.disposed, this);
@@ -75,13 +101,10 @@ public abstract partial class LocalGameplaySession
                     { return new(CommandStatus.Cancelled, Code: "cancelled"); }
                     if (!context.World.Globals.GameOptions.CheatMode)
                     { return new(CommandStatus.Failed, Code: "editor_disabled"); }
-                    string call = FormattableString.Invariant($"editor-destruction/{context.Correlation.Session.Value}/{context.Correlation.Command.Value}");
-                    bool civilization = ((CommandValue.Boolean)CommandDescriptor.Value(request.Arguments, "civilization")).Value;
-                    var owner = ((CommandValue.Civilization)CommandDescriptor.Value(request.Arguments, "owner")).Value;
-                    var point = new MapPoint(((CommandValue.Integer)CommandDescriptor.Value(request.Arguments, "x")).Value,
-                        ((CommandValue.Integer)CommandDescriptor.Value(request.Arguments, "y")).Value);
+                    string call = DestructionCall(context.Correlation);
+                    var edit = DestructionRequest(request);
                     var editor = host.DestructionEditor();
-                    child = new(civilization ? editor.BeginCivilization(owner, call) : editor.BeginUnits(point, call),
+                    child = new(edit.Civilization is { } owner ? editor.BeginCivilization(owner, call) : editor.BeginUnits(edit.Cursor, call),
                         host.scenarioRecipient, host.presentation.Intelligence);
                 }
                 return child.Resume(context, input);

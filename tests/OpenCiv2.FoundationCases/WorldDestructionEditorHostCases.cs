@@ -40,7 +40,7 @@ public static partial class FoundationSuite
             var command = editor.SubmitDestruction(draft).Correlation.Command;
             Equal("editor_busy", editor.SubmitDestruction(draft).Code);
             Equal("decision_or_command_pending", game.Player.Submit(new(SinglePlayerSession.EndTurn, new([]))).Code);
-            Equal(false, ordinary ? game.CanCaptureNativeOwner : game.CanCaptureNativeScenarioOwner);
+            Equal(true, ordinary ? game.CanCaptureNativeOwner : game.CanCaptureNativeScenarioOwner);
             Equal(true, game.Player.Cancel(command).Accepted); Equal(true, game.AdvanceOne());
             Equal(CommandStatus.Cancelled, game.Player.Result(command)!.Status);
             BytesEqual(before, NativeWorldCodec.Encode(runtime.World, runtime.Process)); Equal(random, runtime.GameplayRandom.Capture());
@@ -157,7 +157,7 @@ public static partial class FoundationSuite
                 var command = game.Editor.SubmitDestruction(DestructionDraft(game, point)).Correlation.Command;
                 Equal(true, game.AdvanceOne()); var pending = game.Player.Result(command)!;
                 Equal(CommandStatus.AwaitingInteraction, pending.Status); Equal(game.Player.Identity.Participant, pending.Interaction!.Recipient);
-                Equal(false, ordinary ? game.CanCaptureNativeOwner : game.CanCaptureNativeScenarioOwner);
+                Equal(true, ordinary ? game.CanCaptureNativeOwner : game.CanCaptureNativeScenarioOwner);
                 Equal(false, game.Player.Reply(pending.Interaction.Id, 999).Accepted);
                 Equal(true, cancel ? game.Player.Cancel(command).Accepted : game.Player.Reply(pending.Interaction.Id, 1).Accepted);
                 for (int i = 0; i < 30 && !game.Player.Result(command)!.Status.Terminal(); ++i) Equal(true, game.AdvanceOne());

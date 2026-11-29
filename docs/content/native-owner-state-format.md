@@ -1,4 +1,4 @@
-# Native scenario engine owner: OC2OWN01–OC2OWN10
+# Native scenario engine owner: OC2OWN01–OC2OWN12
 
 Version 1 persists `NativeScenarioOwnerState` at settled F04 human input,
 including pending S02 scenario commands. It joins the independently specified
@@ -549,3 +549,36 @@ Veteran again. Veteran remains the parent completion step after contact returns.
 PendingPlayerCommand exposes this retained command to desktop attachment.
 Native-scenario replay can start from any of these supported boundaries. Terminal
 commands return to the earlier applicable owner format, preserving nonzero holds.
+
+## Version 12: trusted destruction editor
+
+OC2OWN12 retains the six-block envelope and base metadata through ActivatedScripts.
+Append the version-4 player extension, three signed i32 shared rate holds in
+tax/science/luxury order, then one required pending destruction command. Human
+input is required; there is no pending-round field. Other pending player,
+scenario or editor work cannot coexist. Terminal scenario authority and explicitly
+authorized player automation retain their separate ledgers.
+
+The command stores Actor, Request, Descriptor, Update, nullable OperationInput,
+and a canonical continuation-presence Boolean. Its trusted `editor.destruction`
+request contains civilization-selection Boolean, owner, X and Y. Civilization
+selection requires owner 1–7 and a zero cursor; stack removal uses owner zero and
+the accepted cursor. The actor must be the owning frontend. File descriptors do
+not register editor capabilities for player or scenario clients.
+
+A present continuation stores an i32-length bounded OC2CON01 destruction block
+(root kind 5), then a nullable prepared InteractionSpec. Its request, correlation
+call and candidate budget (64) must match the admitted command; Initial and
+Completed phases are not retained operations. Without a continuation, only queued
+Begin or pre-execution Cancel is admitted, with no effects or prompt. A private
+choice requires the owning participant and exact prepared prompt. Accepted Choice
+or permitted Cancel retains its reply authority and is consumed once. A search
+without a prompt requires Pending status and exactly one source-free Proceed
+input; it cannot acquire an arbitrary reply or cancellation during restoration.
+
+Restoration binds the actual lifecycle and an inert recreation factory. It does
+not repeat human-membership changes, city/unit removal, elimination history,
+recreation entry or report preparation. Shared holds, exact submission cursors
+and private deliveries remain owned. PendingPlayerCommand exposes the command
+for desktop attachment. Replay can start at queued, waiting or accepted-input
+boundaries. Completed receipts use the earlier applicable envelope.

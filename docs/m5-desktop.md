@@ -5333,3 +5333,39 @@ inputs across 17 assemblies. The schema check, 44-project boundary check,
 coverage-tool tests pass. All 14 steps in
 `build/test-results/m5-destruction-state-validation.json` exit zero, with related
 logs and receipts under `m5-destruction-state-*`.
+
+## Native destruction command ownership
+
+OC2OWN12 and OC2ONE09 join the S03 destruction checkpoint to its trusted command,
+exact submission cursor, private deliveries, shared rate holds and accepted
+input. Queued Begin/Cancel, waiting private choices, accepted Choice/Cancel and
+source-free Proceed inputs for bounded recreation searches have distinct
+validated shapes. Request operands and correlation calls must match the retained
+editor. Other pending player/scenario/editor work is excluded; terminal scenario
+authority and explicitly authorized player automation remain separate.
+
+The restored host binds the actual elimination/removal graph and an inert
+recreation factory. It does not repeat accepted human-membership changes,
+elimination history, city/unit removal or report preparation. Scenario-command
+capture admits the separate trusted owner while retaining its own command ledger.
+Replay can begin at queued, waiting and accepted-reply destruction boundaries.
+
+Six new shared groups cover both native owner formats, player automation replies,
+terminal scenario authority, retained rate holds, exact delivery/world/RNG,
+bounded searches through completion, malformed components and version downgrades.
+Desktop file checks add four destruction boundaries, load/resave with source
+resources removed, restore usable private controls and complete accepted work
+once. These are native engine/desktop regressions, not original-file interchange
+or original-game behavioral evidence. New destruction editor controls and the
+remaining M5 acceptance inventory stay open; browser delivery remains deferred.
+
+All 26 focused destruction and native unit-editor groups pass. Root and App
+formatting, verification and Release builds pass with zero warnings or errors.
+The full native suite passes 2,706 tests with two existing platform/opt-in skips;
+all 375 desktop editor checks pass. Desktop file validation passes the four new
+destruction boundaries alongside ten rate and four creation boundaries, including
+accepted input and exact resaves. Both identity receipts verify 1,552 compiled
+inputs across 17 assemblies. Schema, 44-project graph, 349-family/2,658-group
+coverage, eight identity-tool and three coverage-tool checks pass. All 16 steps
+in `build/test-results/m5-destruction-owner-validation.json` exit zero; related
+logs and receipts use `m5-destruction-owner-*`.

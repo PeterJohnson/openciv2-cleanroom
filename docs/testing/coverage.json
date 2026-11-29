@@ -10571,7 +10571,7 @@
       "id": "destruction-editor-native-checkpoints",
       "contract": "S03 \u00a73; V01 \u00a76; OC2CON01 additive lifecycle/editor roots and prepared private choices",
       "publicSurface": "WorldDestructionEditState; WorldDestructionEditor.Capture/Restore; WorldDestructionEditorOperationState; NativeContactStateCodec.Encode/DecodeElimination/DecodeDestruction",
-      "review": "Independent world/process/RNG restores at actual stack/city/final-elimination boundaries preserve captured scans and new recreation units. Session state retains government, incident, contact and prepared intelligence prompts and verifies recipients. Existing elimination tests now serialize their snapshots. Independent little-endian envelope vectors, rehashed corruptions, exact decode/reencode, nullability and resource limits cover new roots while existing roots stay unchanged. Native owner command integration and desktop destruction controls remain open.",
+      "review": "Independent world/process/RNG restores at actual stack/city/final-elimination boundaries preserve captured scans and new recreation units. Session state retains government, incident, contact and prepared intelligence prompts and verifies recipients. Existing elimination tests now serialize their snapshots. Independent little-endian envelope vectors, rehashed corruptions, exact decode/reencode, nullability and resource limits cover new roots while existing roots stay unchanged. Native owner command integration is covered separately; desktop destruction controls remain open.",
       "status": "partial",
       "sources": [
         "src/OpenCiv2.Core/WorldDestructionEditor.State.cs",
@@ -10599,6 +10599,42 @@
         "V01.elimination-checkpoint-pretext",
         "V01.elimination-checkpoint-recreation",
         "V01.elimination-checkpoint-validation"
+      ]
+    },
+    {
+      "id": "destruction-editor-native-owners",
+      "contract": "S03 \u00a73; V01 \u00a76; OC2OWN12/OC2ONE09 trusted command and continuation ownership",
+      "publicSurface": "NativeScenarioOwnerStateCodec; NativeSinglePlayerOwnerStateCodec; SinglePlayerDestructionState; WorldEditorHost.Destruction; DesktopSinglePlayerPersistence",
+      "review": "Native scenario and ordinary owners restore queued commands, private waiting/accepted replies, bounded recreation searches and rate holds with exact world/RNG and delivery cursors. Player automation and terminal scenario authority stay distinct. Rehashed malformed components, request mismatch, truncation and version downgrades reject. Replay starts at pending destruction. Desktop file tests load/resave four queued/private boundaries and complete through actual controls; new destruction editor controls remain open.",
+      "status": "partial",
+      "sources": [
+        "src/OpenCiv2.Desktop/DesktopSinglePlayerPersistence.cs",
+        "src/OpenCiv2.Session/NativeScenarioOwnerStateCodec.Destruction.cs",
+        "src/OpenCiv2.Session/NativeScenarioOwnerStateCodec.cs",
+        "src/OpenCiv2.Session/NativeSinglePlayerOwnerStateCodec.cs",
+        "src/OpenCiv2.Session/ScenarioCommandState.cs",
+        "src/OpenCiv2.Session/SinglePlayerDestructionState.cs",
+        "src/OpenCiv2.Session/SinglePlayerOwnerState.cs",
+        "src/OpenCiv2.Session/WorldEditorHost.Destruction.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.FoundationCases/DestructionEditorNativeCases.cs",
+        "tests/OpenCiv2.FoundationCases/WorldDestructionEditorHostCases.cs",
+        "tests/OpenCiv2.MapProbe/DesktopSinglePlayerFileChecks.cs"
+      ],
+      "sharedGroups": [
+        "S03.destruction-host-admission",
+        "S03.destruction-host-civilization",
+        "S03.destruction-host-private",
+        "S03.destruction-host-replay",
+        "S03.destruction-host-revalidation",
+        "S03.destruction-host-stacks",
+        "S03.destruction-native-holds",
+        "S03.destruction-native-private",
+        "S03.destruction-native-queued",
+        "S03.destruction-native-replay",
+        "S03.destruction-native-search",
+        "S03.destruction-native-validation"
       ]
     }
   ]
