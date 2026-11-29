@@ -17,11 +17,12 @@ public sealed record DiplomaticConversationState(int Actor, int Other, bool Play
     public DiplomaticConversationDecision.Menu? Menu { get; init; }
     public EmissaryReceptionState? Emissary { get; init; }
     public DiplomaticGiftState? Gift { get; init; }
+    public DiplomaticFavorState? Favor { get; init; }
 }
 public sealed partial class DiplomaticConversation
 {
     private static bool CheckpointPhase(ConversationPhase phase) => phase is ConversationPhase.Initial
-        or ConversationPhase.Emissary or ConversationPhase.Menu or ConversationPhase.Gift
+        or ConversationPhase.Emissary or ConversationPhase.Menu or ConversationPhase.Gift or ConversationPhase.Favor
         or ConversationPhase.CleanupCount or ConversationPhase.Intelligence or ConversationPhase.Completed;
     public Operation Restore(DiplomaticConversationState saved)
     {
@@ -35,11 +36,12 @@ public sealed partial class DiplomaticConversation
             || saved.Opening is null || string.IsNullOrEmpty(saved.Call) || !CheckpointPhase(saved.Phase) || saved.Round < 0
             || saved.CleanupOnly != (saved.Focus is null) || saved.Opening.Ended && !saved.Ended
             || saved.CleanupOnly && (saved.Round != 0 || saved.Ended != saved.Opening.Ended
-                || saved.Phase is ConversationPhase.Menu or ConversationPhase.Emissary or ConversationPhase.Gift)
+                || saved.Phase is ConversationPhase.Menu or ConversationPhase.Emissary or ConversationPhase.Gift or ConversationPhase.Favor)
             || saved.PresentationFailures is null || saved.PresentationFailures.Any(message => message is null)
             || (saved.Phase == ConversationPhase.Menu) != (saved.Menu is not null)
             || (saved.Phase == ConversationPhase.Emissary) != (saved.Emissary is not null)
             || (saved.Phase == ConversationPhase.Gift) != (saved.Gift is not null)
+            || (saved.Phase == ConversationPhase.Favor) != (saved.Favor is not null)
             || saved.Phase == ConversationPhase.CleanupCount && !saved.Opening.Conceded && !saved.Opening.Hostile
             || saved.Phase is ConversationPhase.Initial or ConversationPhase.Emissary && (saved.Round != 0 || saved.Ended != saved.Opening.Ended)
             || saved.Phase == ConversationPhase.Initial && saved.PresentationFailures.Count != 0)
@@ -63,12 +65,19 @@ public sealed partial class DiplomaticConversation
                 || gift.Call != saved.Call + "/round-" + (saved.Round - 1) + "/gift" || gift.Phase is GiftPhase.Initial or GiftPhase.Completed)
             { throw new ArgumentException("Invalid conversation gift child"); }
         }
+        if (saved.Favor is { } favor)
+        {
+            DiplomaticFavors.ValidateState(favor);
+            if (saved.Round < 1 || favor.Actor != saved.Actor || favor.Other != saved.Other || favor.Focus != saved.Focus
+                || favor.Call != saved.Call + "/round-" + (saved.Round - 1) + "/favor" || favor.Phase is FavorPhase.Initial or FavorPhase.Completed)
+            { throw new ArgumentException("Invalid conversation favor child"); }
+        }
     }
     public sealed partial class Operation
     {
         public bool CanCapture => !disposed && !faulted && !advancing && CheckpointPhase(phase)
             && a is >= 0 and < EntityLimits.Civilizations && b is >= 0 and < EntityLimits.Civilizations
-            && (emissary?.CanCapture ?? true) && (gift?.CanCapture ?? true);
+            && (emissary?.CanCapture ?? true) && (gift?.CanCapture ?? true) && (favor?.CanCapture ?? true);
         public DiplomaticConversationState Capture()
         {
             ObjectDisposedException.ThrowIf(disposed, this);
@@ -79,7 +88,8 @@ public sealed partial class DiplomaticConversation
             {
                 Menu = Pending as DiplomaticConversationDecision.Menu,
                 Emissary = emissary?.Capture(),
-                Gift = gift?.Capture()
+                Gift = gift?.Capture(),
+                Favor = favor?.Capture()
             };
             ValidateState(saved);
             return saved;
@@ -100,6 +110,11 @@ public sealed partial class DiplomaticConversation
             {
                 gift = parent.Gifts.Restore(retainedGift);
                 Pending = gift.Pending is { } pending ? new DiplomaticConversationDecision.Gift(pending) : null;
+            }
+            if (saved.Favor is { } retainedFavor)
+            {
+                favor = parent.Favors.Restore(retainedFavor);
+                Pending = favor.Pending is { } pending ? new DiplomaticConversationDecision.Favor(pending) : null;
             }
             if (phase == ConversationPhase.Intelligence)
             { Pending = new DiplomaticConversationDecision.Intelligence(new(a, b)); }

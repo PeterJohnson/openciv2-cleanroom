@@ -259,7 +259,7 @@ public static partial class FoundationSuite
             initial with { PresentationFailures = new(["unentered"]) }, menu with { Menu = null }, menu with { CleanupOnly = true },
             menu with { Menu = menu.Menu! with { Options = new([0, 0, 7, 8]) } }, menu with { Menu = menu.Menu! with { Recipient = 2 } }
         }) Throws<ArgumentException>(() => f.Conversation.Restore(bad));
-        op.Resume(new(7)); Equal(false, op.CanCapture); Throws<InvalidOperationException>(() => op.Capture());
+        op.Resume(new(7)); Equal(true, op.CanCapture); DiplomaticConversation.ValidateState(op.Capture());
         op.Resume(new(0)); Equal(true, op.CanCapture); op.Dispose(); Throws<ObjectDisposedException>(() => op.Capture());
         var g = new GiftFixture(); g.Military(); using var gift = g.Begin(3); var city = gift.Capture(); gift.Resume(new(0)); var unit = gift.Capture();
         foreach (var bad in new[]

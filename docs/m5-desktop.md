@@ -3285,3 +3285,29 @@ coverage checks account for 44 projects, 310 families and 2,426 shared groups;
 all eight identity and three coverage-validator tests pass. Desktop hotseat file
 checks pass. Validation logs use `build/test-results/m5-conversation-state-`.
 Browser product delivery remains deferred and M5 remains in progress.
+
+
+## Favor checkpoints
+
+V05 favors now retain explicit menu iteration, target selection, prepared mercenary
+offer and actual exchange and ordered grant children. Snapshots preserve selected
+targets and cached prices while accepted replies retain live affordability, best
+advance and the second advance after the first grant. Exchange completion performs
+its request/patience tail once before another favor round. Restore does not rerun
+map exchange, transfer payments, reset choices or publish war prematurely.
+
+Seven new shared groups compare uninterrupted/restored state, both private grant
+choices, exchange repetition, retained menus/options, live operands, conditional
+betrayal draws, diagnostics, required failure prefixes and invalid snapshots.
+Conversation checkpoints embed favors through the actual audience/contact parent.
+Proposal and remaining AI contact child checkpoints, native owner codecs and
+graphical mid-contact saving remain open; active-creation guards stay in place.
+
+Root, Desktop.Automation and Automation formatting/verification and Release builds
+pass with zero warnings/errors. The core suite passes 2,481 tests with two existing
+skips; all 78 native Lua tests pass. Native/WASM receipts match all 78 groups and
+the complete production outcome, binding 1,313/1,315 compiled inputs. Graph and
+coverage checks account for 44 projects, 310 families and 2,433 shared groups;
+all eight identity and three coverage-validator tests pass. Desktop hotseat file
+checks pass. Validation logs use `build/test-results/m5-favor-state-`.
+Browser product delivery remains deferred and M5 remains in progress.

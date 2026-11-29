@@ -3083,5 +3083,15 @@ actual private government decisions, one-time greeting/denunciation, round ident
 reception/intelligence, signed cleanup-count continuations, post-reset tutorial
 reads, failures and malformed states. The actual contact/audience chain restores
 a private gift grant and returns through the common cleanup and contact tail.
-Favor/proposal child capture remains guarded; native file/owner and graphical
+Proposal child capture remains guarded; native file/owner and graphical
 mid-contact save evidence is still required.
+
+`FavorCheckpointCases` compares uninterrupted/restored V05 favor runs and unchanged
+world/RNG at replacement. It covers retained target lists, target-zero repetition,
+map redraw diagnostics, cached prices with live affordability, later treaty reads
+and betrayal draws, live best/second payment advances, both private government
+grants, exchange-driven repetition and required publication/notice failure prefixes.
+Malformed child identities/calls/phases are rejected. The full contact/audience/
+conversation path retains both mercenary grants before war publication and common
+cleanup. This is core continuation evidence; native owner/file and graphical save
+qualification remain separate.
