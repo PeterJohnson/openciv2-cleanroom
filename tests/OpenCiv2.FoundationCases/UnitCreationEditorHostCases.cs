@@ -59,8 +59,8 @@ public static partial class FoundationSuite
                 var command = editor.SubmitUnitCreation(draft).Correlation.Command;
                 Equal("editor_busy", editor.SubmitUnitCreation(draft).Code); Equal(null, editor.InspectUnitCreation(human));
                 Equal("decision_or_command_pending", game.Player.Submit(new(SinglePlayerSession.EndTurn, new([]))).Code);
-                // Pending native-owner support is a separate integration; never silently lose the command.
-                Equal(false, ordinary ? game.CanCaptureNativeOwner : game.CanCaptureNativeScenarioOwner);
+                // The queued operation remains owned across a native checkpoint.
+                Equal(true, ordinary ? game.CanCaptureNativeOwner : game.CanCaptureNativeScenarioOwner);
                 Equal(true, game.Player.Cancel(command).Accepted); Equal(true, game.AdvanceOne());
                 Equal(CommandStatus.Cancelled, game.Player.Result(command)!.Status);
                 BytesEqual(before, NativeWorldCodec.Encode(runtime.World, runtime.Process)); Equal(random, runtime.GameplayRandom.Capture());
@@ -124,7 +124,7 @@ public static partial class FoundationSuite
                 Equal(CommandStatus.AwaitingInteraction, pending.Status); Equal(game.Player.Identity.Participant, pending.Interaction!.Recipient);
                 int slot = Enumerable.Range(0, runtime.World.Entities.Units.End).Single(i => runtime.World.Entities.Units.Storage[i].Token.Value == next);
                 Equal(false, runtime.World.Entities.Units.Storage[slot].Flags.Veteran);
-                Equal(false, game.CanCaptureNativeScenarioOwner);
+                Equal(true, game.CanCaptureNativeScenarioOwner);
                 Equal(false, game.Player.Reply(pending.Interaction.Id, 999).Accepted);
                 Equal(true, cancel ? game.Player.Cancel(command).Accepted : game.Player.Reply(pending.Interaction.Id, 1).Accepted);
                 for (int i = 0; i < 30 && !game.Player.Result(command)!.Status.Terminal(); ++i) Equal(true, game.AdvanceOne());

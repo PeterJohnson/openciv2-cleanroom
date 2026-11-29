@@ -63,6 +63,12 @@ public abstract partial class LocalGameplaySession
     // Only the trusted editor port can enqueue this definition. It is not a player/scenario capability.
     internal CommandDefinition EditorUnitCreationDefinition() => new(SessionRuntime.EditorUnitCreationDescriptor,
         (_, _, _) => new("command_not_available"), request => new EditorUnitCreationContinuation(this, request));
+    internal bool CanCaptureUnitCreation(IContinuation value) => value is EditorUnitCreationContinuation command && command.CanCapture(this);
+    internal UnitCreationEditorOperationState CaptureUnitCreation(IContinuation value) =>
+        value is EditorUnitCreationContinuation command && command.CanCapture(this) ? command.Capture()
+        : throw new InvalidOperationException("Unit creation belongs to another owner or boundary");
+    internal IContinuation RestoreUnitCreation(CommandRequest request, UnitCreationEditorOperationState saved) =>
+        new EditorUnitCreationContinuation(this, request, saved);
     internal static string UnitCreationCall(CommandCorrelation correlation) =>
         FormattableString.Invariant($"editor-unit/{correlation.Session.Value}/{correlation.Command.Value}");
     internal static EditorUnitCreation UnitCreationRequest(CommandRequest request) => new(
@@ -74,10 +80,15 @@ public abstract partial class LocalGameplaySession
         ((CommandValue.Boolean)CommandDescriptor.Value(request.Arguments, "obsolete")).Value,
         ((CommandValue.Boolean)CommandDescriptor.Value(request.Arguments, "prerequisites")).Value);
 
-    private sealed class EditorUnitCreationContinuation(LocalGameplaySession host, CommandRequest request) : IContinuation
+    private sealed class EditorUnitCreationContinuation(LocalGameplaySession host, CommandRequest request,
+        UnitCreationEditorOperationState? saved = null) : IContinuation
     {
-        private UnitCreationEditorOperation? child;
+        private UnitCreationEditorOperation? child = saved is null ? null : UnitCreationEditorOperation.Restore(host.UnitCreationEditor(), saved,
+            host.scenarioRecipient, host.presentation.Intelligence);
         private bool disposed, faulted;
+        internal bool CanCapture(LocalGameplaySession candidate) => ReferenceEquals(host, candidate) && !disposed && !faulted
+            && !host.disposed && host.current is null && child is { CanCapture: true };
+        internal UnitCreationEditorOperationState Capture() => child!.Capture();
         public OperationStep Resume(OperationContext context, OperationInput input)
         {
             ObjectDisposedException.ThrowIf(disposed || host.disposed, this);

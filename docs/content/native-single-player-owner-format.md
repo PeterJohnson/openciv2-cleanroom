@@ -167,3 +167,21 @@ reply still rejects changed live government/tax/science. Once the rate child has
 completed into a pending end-game outcome, that separate tail is not admitted by
 this profile. Terminal rate commands use the earlier applicable format, including
 OC2ONE06 when shared holds remain. Older layouts are unchanged.
+
+
+## Version 8: trusted unit-creation editor
+
+OC2ONE08 retains the five-block envelope and version-1 metadata through Call.
+Append three signed i32 shared rate holds and one required pending unit-creation
+command using the [OC2OWN11 encoding](native-owner-state-format.md#version-11-trusted-unit-creation-editor).
+The existing player extension always retains exact frontend submission and
+private delivery cursors, with optional explicitly approved automation bindings.
+
+Human input is required with no competing pending round/dialog/editor command.
+Queued Begin/Cancel, waiting U01/contact choices and an accepted Choice/Cancel
+are supported. The bounded contact child and prepared prompt restore against the
+independently restored world, process and random streams. Allocation and earlier
+revelation/contact effects do not repeat; Veteran is still applied only after the
+child completes. PendingPlayerCommand names the suspended editor command.
+Earlier formats remain readable and terminal commands use the earlier applicable
+profile, including OC2ONE06 when shared rate holds remain.

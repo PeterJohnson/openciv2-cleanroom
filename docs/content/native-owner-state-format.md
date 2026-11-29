@@ -514,3 +514,38 @@ without pumping commands or repeating previews. An already completed rate child
 waiting in a separate end-game outcome cannot use this profile. Native-scenario
 replay can begin at each supported rate boundary. Terminal commands return to the
 earlier applicable profile, retaining nonzero shared holds through OC2OWN09.
+
+
+## Version 11: trusted unit-creation editor
+
+OC2OWN11 retains the six-block envelope and base metadata through ActivatedScripts.
+Append the version-4 player extension, three signed i32 shared rate holds in
+tax/science/luxury order, and one required pending unit-creation editor command.
+Human input is required. No pending-round field is appended, and competing
+player/dialog/editor/scenario work is rejected; terminal scenario authority may
+coexist. Earlier version layouts are unchanged.
+
+The command stores Actor, Request, Descriptor, Update, nullable OperationInput,
+and a canonical continuation-presence Boolean. The descriptor is the trusted
+`editor.unit-creation` definition, with owner, type, X, Y, Veteran, ShowObsolete
+and IgnorePrerequisites encoded by its command arguments. Admission ownership
+must be the frontend's current participant/civilization/controller. No descriptor
+from a file registers this command on player or scenario clients.
+
+A present continuation stores its Call string, an i32-length bounded OC2CON01
+unit-creation block (root kind 2), then the required prepared InteractionSpec.
+Its parent phase is Creation, result absent, and accepted edit reconstructed from
+the validated request. U01's owner/type/position and call must match that edit.
+The actual contact leaf determines the private observer and valid choices. A
+waiting update must match the prepared prompt exactly. An accepted input is one
+offered Choice or permitted Cancel, with no text and valid reply authority. No
+continuation means only queued Begin or pre-execution Cancel, with no effects or
+prompt. Shared holds, exact submission cursors and private delivery queues are
+retained even when no player automation is bound.
+
+Restoration binds the real U01/contact graph after shared holds are installed,
+without allocating, revealing, preparing a report, consuming a reply or writing
+Veteran again. Veteran remains the parent completion step after contact returns.
+PendingPlayerCommand exposes this retained command to desktop attachment.
+Native-scenario replay can start from any of these supported boundaries. Terminal
+commands return to the earlier applicable owner format, preserving nonzero holds.

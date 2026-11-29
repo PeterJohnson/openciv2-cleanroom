@@ -5019,3 +5019,37 @@ checks cover 44 projects, 339 families and 2608 shared groups; eight identity-to
 and three coverage-tool tests pass. All 13 steps in
 `build/test-results/m5-unit-host-validation.json` exit zero, with related receipts
 under `m5-unit-host-*`. Desktop regression counts do not claim a creation UI.
+
+
+## Pending unit-creation owner persistence
+
+The trusted S03 unit editor now retains queued commands, pre-execution cancellation,
+waiting contact decisions and accepted replies in ordinary and scenario native
+owners. OC2ONE08/OC2OWN11 preserve shared rate holds, exact frontend submission
+cursors, private deliveries and approved player automation leases. A bounded
+OC2CON01 U01 child and prepared prompt are tied to the accepted request and actual
+contact recipient. Decode grants no editor capability, and competing pending
+operations are rejected.
+
+Restoration uses independent world/process/random state and binds the real
+creation/contact graph without repeating allocation, revelation, report preparation
+or accepted replies. Veteran remains delayed until the actual children return.
+Tests cover nested intelligence/audience/gift choices before and after reply
+acceptance, cancellation, rate-hold persistence, changed child/request/prompt
+bindings and earlier-version reinterpretation. Native-scenario replay can start
+inside the retained unit-creation command. PendingPlayerCommand makes the saved
+command available to desktop attachment.
+
+Dedicated desktop creation controls, their retained selection preferences and
+file/control qualification are next. This persistence boundary does not complete
+the unit editor or M5. Browser delivery remains deferred.
+
+All 15 unit-editor groups pass in the focused run. Root and App formatting and
+verification pass, and both Release builds report zero warnings or errors. The
+full core suite passes 2,661 tests with two existing platform skips; all 315
+existing desktop editor regression checks pass. The identity receipt verifies
+1525 compiled inputs across 17 assemblies. Repository checks cover 44 projects,
+340 families and 2613 shared groups; eight identity-tool and three coverage-tool
+tests pass. All 13 steps in `build/test-results/m5-unit-native-validation.json`
+exit zero, with related receipts under `m5-unit-native-*`. These desktop regression
+counts do not claim a dedicated creation UI or its native file workflow.

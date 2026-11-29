@@ -22,6 +22,7 @@ public static partial class NativeScenarioOwnerStateCodec
     private static ReadOnlySpan<byte> PlayerMagic => "OC2OWN04"u8;
     private static ReadOnlySpan<byte> CreationMagic => "OC2OWN05"u8;
     private static ReadOnlySpan<byte> TechnologyMagic => "OC2OWN06"u8;
+    private static ReadOnlySpan<byte> UnitEditorMagic => "OC2OWN11"u8;
     private static ReadOnlySpan<byte> RateMagic => "OC2OWN10"u8;
     private static ReadOnlySpan<byte> GovernmentMagic => "OC2OWN09"u8;
     private static ReadOnlySpan<byte> CompletionMagic => "OC2OWN08"u8;
@@ -99,7 +100,13 @@ public static partial class NativeScenarioOwnerStateCodec
         bool completion = saved.Owner.ResearchCompletion is not null;
         bool government = HasGovernmentState(saved.Owner);
         bool rates = saved.Owner.RateEdit is not null;
-        if (rates)
+        bool unitEditor = saved.Owner.UnitCreation is not null;
+        if (unitEditor)
+        {
+            WritePlayers(metadata, saved.Owner);
+            WriteUnitCreationExtension(metadata, saved.Owner);
+        }
+        else if (rates)
         {
             WritePlayers(metadata, saved.Owner);
             WriteRateEditExtension(metadata, saved.Owner);
@@ -141,7 +148,7 @@ public static partial class NativeScenarioOwnerStateCodec
         { Write(metadata, pending); }
         Budget(metadata);
         var output = new ByteWriter();
-        output.Append(rates ? RateMagic : government ? GovernmentMagic : completion ? CompletionMagic : research ? ResearchMagic : technology ? TechnologyMagic : creation ? CreationMagic : players ? PlayerMagic : saved.RoundCommand is null ? Magic : HasGrant(saved.RoundCommand) ? GrantMagic : EventMagic);
+        output.Append(unitEditor ? UnitEditorMagic : rates ? RateMagic : government ? GovernmentMagic : completion ? CompletionMagic : research ? ResearchMagic : technology ? TechnologyMagic : creation ? CreationMagic : players ? PlayerMagic : saved.RoundCommand is null ? Magic : HasGrant(saved.RoundCommand) ? GrantMagic : EventMagic);
         Block(output, saved.World.ToArray(), NativeWorldCodec.MaximumBytes);
         Block(output, saved.GameplayRandom.ToArray(), ContentJson.MaximumBytes);
         Block(output, saved.PresentationRandom.ToArray(), ContentJson.MaximumBytes);
@@ -154,8 +161,9 @@ public static partial class NativeScenarioOwnerStateCodec
     public static NativeScenarioOwnerState Decode(ReadOnlySpan<byte> bytes, ulong replayLimit = RandomCheckpointCodec.DefaultReplayLimit)
     {
         Require(bytes.Length is >= 64 and <= MaximumBytes && (bytes.StartsWith(Magic) || bytes.StartsWith(EventMagic)
-            || bytes.StartsWith(GrantMagic) || bytes.StartsWith(PlayerMagic) || bytes.StartsWith(CreationMagic) || bytes.StartsWith(TechnologyMagic) || bytes.StartsWith(ResearchMagic) || bytes.StartsWith(CompletionMagic) || bytes.StartsWith(GovernmentMagic) || bytes.StartsWith(RateMagic)), "unsupported envelope");
+            || bytes.StartsWith(GrantMagic) || bytes.StartsWith(PlayerMagic) || bytes.StartsWith(CreationMagic) || bytes.StartsWith(TechnologyMagic) || bytes.StartsWith(ResearchMagic) || bytes.StartsWith(CompletionMagic) || bytes.StartsWith(GovernmentMagic) || bytes.StartsWith(RateMagic) || bytes.StartsWith(UnitEditorMagic)), "unsupported envelope");
         Require(SHA256.HashData(bytes[..^32]).AsSpan().SequenceEqual(bytes[^32..]), "integrity failure");
+        bool unitEditorCheckpoint = bytes.StartsWith(UnitEditorMagic);
         bool rateCheckpoint = bytes.StartsWith(RateMagic);
         bool governmentCheckpoint = bytes.StartsWith(GovernmentMagic);
         bool playerCheckpoint = bytes.StartsWith(PlayerMagic);
@@ -188,6 +196,11 @@ public static partial class NativeScenarioOwnerStateCodec
             bool scriptsEnabled = Flag(ref metadata);
             var activated = Required(ReadOwnedListString(ref metadata));
             var pending = governmentCheckpoint || playerCheckpoint ? ReadPendingRoundCommand(ref metadata) : eventCheckpoint ? Required(ReadPendingRoundCommand(ref metadata)) : null;
+            if (unitEditorCheckpoint)
+            {
+                owner = ReadPlayers(ref metadata, owner, allowEmpty: true);
+                owner = ReadUnitCreationExtension(ref metadata, owner);
+            }
             if (rateCheckpoint)
             {
                 owner = ReadPlayers(ref metadata, owner, allowEmpty: true);

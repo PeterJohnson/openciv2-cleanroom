@@ -23,9 +23,17 @@ It exercises actual U01 creation with retained inactive owners and unrestricted
 placement, truthful capacity failure, contact decisions and post-contact Veteran.
 Terminal native owners restore exact world/process/RNG and command results;
 replay v18 covers accepted/rejected inputs, private replies and tampered receipts
-and requests, with earlier-version rejection. Pending native owner saves are
-explicitly unavailable until their retained-command integration lands. No desktop
-unit-creation control is claimed by these host tests.
+and requests, with earlier-version rejection. The host checks now admit pending native capture; the independent restore checks
+are described below. No desktop unit-creation control is claimed by these tests.
+
+`UnitCreationEditorNativeCases` covers OC2ONE08/OC2OWN11 queued, cancelled,
+waiting and accepted-reply boundaries against independently restored owners.
+It compares world/process, both random streams, notices, command results and
+frontend/automation deliveries. Actual intelligence, audience and gift submenus
+restore before and after each reply without allocating another unit or applying
+Veteran early. Shared rate holds survive creation; malformed parent/child/prompt
+bindings and older-version reinterpretation reject. Native-scenario replay starts
+from queued creation, a waiting prompt and an accepted choice/cancel.
 
 `TerrainEditorCases` covers S03 §4 with all 128 feature combinations, pollution
 counter wrapping, visible-only memory updates, irrigation chains and retained

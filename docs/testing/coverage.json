@@ -10373,6 +10373,37 @@
         "S03.unit-editor-host-replay",
         "S03.unit-editor-host-revalidation"
       ]
+    },
+    {
+      "id": "unit-creation-editor-native",
+      "contract": "S03 \u00a74; U01/W03/V04 retained creation/contact; native OC2ONE08/OC2OWN11 owner and replay",
+      "publicSurface": "SinglePlayerGame pending unit-creation owner capture/restoration; pending command identity; native unit creation extension",
+      "review": "Queued and cancelled commands, independently restored waiting and accepted contact choices, private automation reply routing and delivery cursors, nested intelligence/audience/gift decisions, delayed Veteran and once-only allocation, shared rate holds, malformed child/request/prompt binding and version rejection, replay from pending boundaries. Desktop unit-creation controls remain separate.",
+      "status": "partial",
+      "sources": [
+        "src/OpenCiv2.Session/NativeScenarioOwnerState.cs",
+        "src/OpenCiv2.Session/NativeScenarioOwnerStateCodec.Players.cs",
+        "src/OpenCiv2.Session/NativeScenarioOwnerStateCodec.SinglePlayer.cs",
+        "src/OpenCiv2.Session/NativeScenarioOwnerStateCodec.UnitCreation.cs",
+        "src/OpenCiv2.Session/NativeScenarioOwnerStateCodec.Validation.cs",
+        "src/OpenCiv2.Session/NativeScenarioOwnerStateCodec.cs",
+        "src/OpenCiv2.Session/NativeSinglePlayerOwnerState.cs",
+        "src/OpenCiv2.Session/NativeSinglePlayerOwnerStateCodec.cs",
+        "src/OpenCiv2.Session/ScenarioCommandState.cs",
+        "src/OpenCiv2.Session/SinglePlayerOwnerState.cs",
+        "src/OpenCiv2.Session/SinglePlayerUnitCreationState.cs",
+        "src/OpenCiv2.Session/WorldEditorHost.UnitCreation.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.FoundationCases/UnitCreationEditorNativeCases.cs"
+      ],
+      "sharedGroups": [
+        "S03.unit-editor-native-contact",
+        "S03.unit-editor-native-holds",
+        "S03.unit-editor-native-queued",
+        "S03.unit-editor-native-replay",
+        "S03.unit-editor-native-validation"
+      ]
     }
   ]
 }

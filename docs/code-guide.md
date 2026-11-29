@@ -689,7 +689,13 @@ choices and filtered type names. Admission requires enabled, settled single-play
 editing and a current revision. It deliberately adds no placement/domain gate.
 The command stays absent from player/scenario catalogs. Terminal results restore
 in native owners; replay v18 records submissions and follows real contact replies.
-Pending native owner checkpoints and desktop controls remain open.
+`SinglePlayerUnitCreationState` now retains the sole pending command at queued,
+waiting and accepted-reply boundaries. OC2ONE08/OC2OWN11 append shared rate holds
+and the validated command, with a bounded native U01/contact child and the exact
+prepared prompt. Restoration installs holds, private deliveries and the accepted
+input without executing them; desktop attachment can follow PendingPlayerCommand.
+Player/scenario clients receive no new command authority. Desktop creation controls
+remain open.
 
 `Core/TerrainEditor` owns S03 §4 accepted irrigation-chain preparation, feature
 editing and full terrain replacement. It validates the complete request before

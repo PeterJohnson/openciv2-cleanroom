@@ -78,3 +78,10 @@ retain their approved task as usual. The restored desktop follows the saved
 pending-command identity into its prepared rate/hold submenu, or consumes its
 already accepted reply on the next cooperative advance. Native resaving before
 that advance preserves the engine image exactly.
+
+
+Pending trusted unit creation uses OC2ONE08 for ordinary owners and OC2OWN11 for
+native scenarios inside the existing desktop container. PendingPlayerCommand
+identifies the saved command and its private contact prompt; accepted inputs
+remain queued until the next advance. Dedicated desktop unit-creation controls
+and their file-workflow qualification remain separate work.

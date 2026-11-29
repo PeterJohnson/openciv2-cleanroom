@@ -853,6 +853,8 @@ in mixed tapes and requires an effective rule identity.
 Replay submits through the trusted unit editor port and compares the recorded
 admission, command boundary, actual U01/contact advances and replies. Earlier
 versions reject tag 19. The input is not a player/scenario command capability.
-Pending unit-editor native owner checkpoints remain a separate integration;
-replay can currently start at settled input and follow creation through contact
-to its terminal result.
+Native-scenario replay can also start from an OC2OWN11 checkpoint while creation
+is queued, waiting on contact or holding an accepted reply. The saved U01 child
+resumes without allocating again; the recorded choices complete the retained
+operation before Veteran is applied. Ordinary native replay retains its existing
+separate support limit.
