@@ -34,6 +34,14 @@ parent/child state. Faulted or disposed operations cannot produce checkpoints.
 Existing callers use these explicit operations through their iterator adapters;
 full lifecycle and native owner-file checkpoint integration remains open.
 
+`SpyCheckpointCases` restores V06 escape/loss and incident decisions against
+independently decoded world/process and RNG images. It checks pending last-settler
+loss, delayed captured-type notices, successful relocation/promotion, sentinel
+and positive victim counters, private allied/nonallied pretexts, declined/accepted
+responses, automatic war/leniency/senate paths, terminal idempotence and malformed
+state rejection. Faulted operations preserve their accepted effects and cannot be
+captured. These typed checkpoints do not yet enable pending lifecycle owner files.
+
 `UnitCreationEditorCases` adds five S03 §4 groups for the 62-type selection domain,
 obsolete/prerequisite overrides, the owner-picker/retained-owner distinction,
 unrestricted U01 placement, nearest-home retention and capacity failure. Actual

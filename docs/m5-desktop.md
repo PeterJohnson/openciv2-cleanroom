@@ -5192,3 +5192,38 @@ coverage-tool tests passing. All 13 steps in
 receipts use the `m5-loss-state-*` prefix. This evidence qualifies the lower
 checkpoint operations and existing caller regressions, not pending destruction
 owner files or new desktop controls.
+
+## Checkpointable escape and espionage incidents
+
+V06 escape/capture now shares an explicit operation with its existing lifecycle
+callers. Its checkpoint retains the accepted roll/movement prefix, the actual
+U01 loss child and the original unit identity/type/owner used by the caught
+notice. Completion emits that notice once and returns the required incident;
+positive victim counters are preserved, never masked into a valid civilization.
+Successful escape retains its completed result without rerolling or relocating
+again. The incident operation separately restores the prepared human-victim
+pretext, then executes its normal live treaty/war/leniency/senate tail.
+
+Five authored groups compare independently decoded world/process and RNG images
+at initial, pending and completed boundaries. They cover failed escape rolls,
+caught notices, successful relocation/promotion, victim sentinels and unsupported
+positive counters, private choices, automatic war/leniency and senate consequences.
+Malformed parent/child/participant state rejects; failed operations retain earlier
+effects but cannot advertise a successful checkpoint. Existing gameplay and
+destruction callers use the same operations through their retained adapters.
+
+Civilization recreation and elimination still need explicit checkpoints before
+the destruction parent and native owner files can retain the whole graph. Pending
+destruction saves and desktop controls remain open; browser delivery is deferred.
+
+All 50 focused checkpoint/lifecycle groups pass. After correcting a missing
+namespace import in the added validation guard, final root and App formatting,
+verification and Release builds pass with zero warnings or errors. The full core
+suite passes 2,681 tests with two existing platform/opt-in skips, and all 375
+desktop editor regression checks pass. The identity receipt verifies 1,539
+compiled inputs across 17 assemblies. Repository checks cover 44 projects,
+345 families and 2,633 shared groups; eight identity-tool and three coverage-tool
+tests pass. All 13 final steps in
+`build/test-results/m5-spy-state-validation.json` exit zero, with related logs
+and receipts under `m5-spy-state-*`. These results qualify the typed operations
+and existing caller regressions, not pending lifecycle owner files.

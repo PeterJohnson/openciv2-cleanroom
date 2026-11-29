@@ -1431,7 +1431,13 @@ city-mission domain. `SpyEscape.Resolve` returns the required incident after
 actual unit loss. `CivilizationElimination.BeginEscape` adds the same resumable
 nested last-settler/incident execution used by elimination; `Session/SpyEscapeOperation`
 now uses that path. The owning mission must admit the action and supply victim
-participant routing. Pending-incident restoration and network responses remain open.
+participant routing. `Units/SpyEscape.State` now retains the accepted escape
+prefix, actual checkpointable U01 loss and captured owner/type/identity for the
+caught notice. Its existing callers share this operation through the iterator
+adapter. `EspionageIncidents.State` restores the exact prepared pretext and reads
+the subsequent incident/senate inputs live. Typed restoration does not repeat
+escape draws, removal or prior notices. Full elimination/mission checkpoints,
+native owner-file integration and network responses remain open.
 
 `Core/UnitEspionage` owns V06 unit bribery and sabotage. It captures the price and
 old owner, applies the actual counter/owner/home/visibility transfer, and consumes

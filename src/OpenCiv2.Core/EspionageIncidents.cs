@@ -17,7 +17,7 @@ public sealed record EspionagePretext(DiplomaticParty Actor, DiplomaticParty Vic
 
 /// <summary>V06 §11 local incident service. Real V04 war, A08 stance and V02 government children
 /// execute here; the human victim's pretext reply is an explicit continuation.</summary>
-public sealed class EspionageIncidents
+public sealed partial class EspionageIncidents
 {
     private readonly GameState world;
     private readonly RuleState rules;
@@ -44,25 +44,39 @@ public sealed class EspionageIncidents
     private DiplomaticParty Party(int owner) => new(owner, CivilizationText.Plural(world, rules, owner), CivilizationText.Adjective(world, rules, owner));
     private void Show(EspionageIncidentKind kind, int actor, int victim, int? category = null) => notice(new(kind, Party(actor), Party(victim), category));
 
-    public sealed class Operation
+    public sealed partial class Operation
     {
         private readonly EspionageIncidents parent;
         private readonly int actor, victim;
         private readonly string call;
-        private bool started;
+        private bool started, faulted, advancing;
         private EspionagePretext? decision;
         public bool Completed { get; private set; }
-        internal Operation(EspionageIncidents parent, int actor, int victim, string call)
-        { this.parent = parent; this.actor = actor; this.victim = victim; this.call = call; }
+        internal Operation(EspionageIncidents parent, int actor, int victim, string call, EspionageIncidentState? saved = null)
+        {
+            this.parent = parent;
+            this.actor = actor;
+            this.victim = victim;
+            this.call = call;
+            if (saved is null)
+            { return; }
+            started = saved.Phase != EspionageIncidentPhase.Initial;
+            Completed = saved.Phase == EspionageIncidentPhase.Completed;
+            decision = saved.Pretext;
+        }
 
         /// <summary>Only reply1 invokes the offered response. Faults terminate the operation with prior effects retained.</summary>
         public EspionagePretext? Resume(int? reply = null)
         {
             if (Completed)
             { return null; }
+            if (advancing)
+            { throw new InvalidOperationException("Executing espionage incident cannot resume"); }
+            advancing = true;
             try
             { return Advance(reply); }
-            catch { Completed = true; throw; }
+            catch { faulted = true; Completed = true; throw; }
+            finally { advancing = false; }
         }
 
         private EspionagePretext? Advance(int? reply)

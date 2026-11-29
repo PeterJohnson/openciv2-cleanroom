@@ -10493,6 +10493,29 @@
         "U01.loss-checkpoint-failures",
         "U01.loss-checkpoint-restore"
       ]
+    },
+    {
+      "id": "spy-incident-checkpoints",
+      "contract": "V06 \u00a7\u00a72,11; actual U01 loss and V01 checks; real V04/A08/V02 incident children",
+      "publicSurface": "SpyEscapeState and SpyEscape.BeginResolve/BeginCaught/Restore; EspionageIncidentState and EspionageIncidents.Restore; typed capture/pending APIs",
+      "review": "Independent native world/process and RNG restoration across failed/successful escape, captured-type notices, positive/sentinel victim inputs, prepared private allied/nonallied pretexts, accepted/declined replies, actual automatic war/leniency/senate paths and terminal idempotence. Invalid parent/child/participant states reject; faults retain prefixes and forbid capture. Full lifecycle checkpoints and pending native owner-file integration remain open.",
+      "status": "partial",
+      "sources": [
+        "src/OpenCiv2.Core/EspionageIncidents.State.cs",
+        "src/OpenCiv2.Core/EspionageIncidents.cs",
+        "src/OpenCiv2.Core/Units/SpyEscape.State.cs",
+        "src/OpenCiv2.Core/Units/SpyEscape.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.FoundationCases/SpyCheckpointCases.cs"
+      ],
+      "sharedGroups": [
+        "V06.incident-checkpoint-automatic",
+        "V06.incident-checkpoint-pretext",
+        "V06.spy-checkpoint-failures",
+        "V06.spy-checkpoint-loss",
+        "V06.spy-checkpoint-survival"
+      ]
     }
   ]
 }

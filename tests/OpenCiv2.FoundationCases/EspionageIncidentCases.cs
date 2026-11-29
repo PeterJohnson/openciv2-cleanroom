@@ -19,7 +19,7 @@ public static partial class FoundationSuite
         public List<EspionageIncidentNotice> Notices { get; } = [];
         public WarNotices WarNotices { get; } = new();
         public bool FailScandal;
-        public IncidentFixture(GameplayRandom? random = null, RevelationFixture? data = null)
+        public IncidentFixture(GameplayRandom? random = null, RevelationFixture? data = null, bool initialize = true)
         {
             Data = data ?? FoodFixture(); Random = random ?? WarRandom();
             var changes = new GovernmentChanges(World, Data.Process.Rules, Data.Stacks,
@@ -33,6 +33,7 @@ public static partial class FoundationSuite
                 if (FailScandal && n.Kind == EspionageIncidentKind.SenateScandal)
                     throw new InvalidOperationException("Scandal output unavailable");
             });
+            if (!initialize) { return; }
             World.Globals.Turn = 100;
             World.Names[1] = new() { Tribe = "Alderfolk", Adjective = "Alder" };
             World.Names[2] = new() { Tribe = "Birchfolk", Adjective = "Birch" };

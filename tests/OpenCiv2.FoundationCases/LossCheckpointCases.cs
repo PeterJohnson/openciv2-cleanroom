@@ -16,27 +16,31 @@ public static partial class FoundationSuite
     {
         public RevelationFixture Data { get; }
         public GameState World => Data.World;
-        public GameplayRandom Random { get; } = new(512, "loss-checkpoint");
+        public GameplayRandom Random { get; }
         public UnitDeletion Deletion { get; }
         public UnitLoss Loss { get; }
         public CityRemoval Cities { get; }
+        public SpyEscape Escape { get; }
         public CivilizationElimination Elimination { get; }
         public List<string> Effects { get; } = [];
-        public bool FailRedraw;
-        public LossCheckpointFixture(RevelationFixture? data = null)
+        public List<SpyNotice> SpyNotices { get; } = [];
+        public bool FailRedraw, FailSpy;
+        public LossCheckpointFixture(RevelationFixture? data = null, GameplayRandom? random = null)
         {
             Data = data ?? new();
+            Random = random ?? new(512, "loss-checkpoint");
             Deletion = new(World, Data.Rules, new(1_000_000, 64), this);
             Loss = new(World, Data.Rules, Data.Stacks, new(World, Data.Rules, Data.Stacks), Deletion, this);
-            var escape = new SpyEscape(World, Data.Rules, Data.Stacks, Loss, Random, this);
-            Elimination = new(World, Data.Process.Rules, Deletion, escape,
+            Escape = new(World, Data.Rules, Data.Stacks, Loss, Random, this);
+            Elimination = new(World, Data.Process.Rules, Deletion, Escape,
                 _ => throw new InvalidOperationException("This fixture retains a city or the last human"), this);
             Cities = new(World, Data.Rules, Data.Stacks, Loss, target => Effects.Add("city:" + target.Slot.Value));
         }
         public LossCheckpointFixture Clone()
         {
             var saved = NativeWorldCodec.Decode(NativeWorldCodec.Encode(World, Data.Process));
-            return new(new(saved.Process, saved.World, initialize: false));
+            var random = new GameplayRandom(1, Random.Context); random.Restore(Random.Capture(), 100_000);
+            return new(new(saved.Process, saved.World, initialize: false), random);
         }
         public void Check(CivilizationCheck check) => CheckCivilization(check.Owner, check.Killer);
         public void CheckCivilization(int owner, int killer) => Elimination.Check(owner, killer, "checkpoint/check");
@@ -46,7 +50,8 @@ public static partial class FoundationSuite
         public void UnitsChangedAt(MapPoint point) => Effects.Add("changed:" + point);
         public void RedrawTile(MapPoint point) { Effects.Add("redraw:" + point); if (FailRedraw) throw new IOException("No view"); }
         public void SynchronizeLoss(MapPoint? point) => Effects.Add("sync-loss:" + point);
-        public void Notice(SpyNotice notice) => Effects.Add("spy:" + notice.Fate);
+        public void Notice(SpyNotice notice)
+        { SpyNotices.Add(notice); Effects.Add("spy:" + notice.Fate); if (FailSpy) throw new IOException("No spy view"); }
         public void Redraw(MapPoint point) => RedrawTile(point);
         public void Destroyed(CivilizationDestroyedNotice notice) => Effects.Add("destroyed:" + notice.Civilization);
         public void SpaceshipLost(SpaceshipLossNotice notice) => Effects.Add("spaceship");
