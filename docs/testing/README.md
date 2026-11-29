@@ -6,6 +6,13 @@ and the browser host. Native I/O/API boundary tests are in `OpenCiv2.Base.Tests`
 Optional Lua/SQLite and the X02 adapter have separate test hosts. See
 [implementation coverage](coverage.md) for admitted APIs and exclusions.
 
+`WorldControlEditorCases` checks S03 §§2–3's alive human choices, stale selection
+rejection, No Human, all eight civilization views, All/Normal view defaults and
+the separate reveal shortcut. Full native world/process comparisons protect
+turn work, active selections and explored/remembered map layers. Native world
+round trips preserve the accepted values; this does not qualify session client
+rebinding, native game-owner admission, replay or desktop control integration.
+
 `WorldDestructionEditorCases` adds S03 §3 groups for cursor whole-stack deletion,
 Absent handling, human-membership clearing, descending city removal and actual
 elimination/recreation. Real supported-unit loss can suspend the city scan for

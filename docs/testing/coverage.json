@@ -9777,6 +9777,25 @@
       ]
     },
     {
+      "id": "world-control-editor",
+      "status": "partial",
+      "contract": "S03 sections 2 and 3; X01 accepted semantic choices and stale-target safety",
+      "publicSurface": "WorldControlEditor.Humans/DefaultView/SetHuman/SetView/ToggleReveal; EditorMapView",
+      "review": "Core human selection admits alive slots 1 through 7 and replaces human membership and player/turn/local identities without turn initialization. No Human clears only membership and player-active state. Civilization views accept all eight slots regardless of Alive and replace local control without changing the turn owner. All/Normal defaults and the separate reveal shortcut preserve existing map knowledge. Full world/process comparisons and native world round trips cover accepted effects and rejection purity. Session client rebinding, observation authority, replay/native-owner integration, desktop controls and original-game interchange remain open; browser delivery is deferred.",
+      "sources": [
+        "src/OpenCiv2.Core/WorldControlEditor.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.FoundationCases/WorldControlEditorCases.cs"
+      ],
+      "sharedGroups": [
+        "S03.control-editor-choices",
+        "S03.control-editor-human",
+        "S03.control-editor-reveal-shortcut",
+        "S03.control-editor-views"
+      ]
+    },
+    {
       "id": "civilization-editor",
       "status": "partial",
       "contract": "S03 sections 2, 3 and 6; V04 section 3 treaty primitives; V03 knowledge queries; F04 calendar conversion",

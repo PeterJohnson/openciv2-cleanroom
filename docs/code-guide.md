@@ -795,6 +795,15 @@ custom names and generic tribe titles before staging three accepted text values.
 Cancel retains this preparation; replay v9 adds the optional name payload.
 Research choice, grants and other gameplay workflows remain separate work.
 
+`Core/WorldControlEditor` owns S03 §§2–3's accepted human-control and map-view
+mutations. Set Human revalidates alive nonbarbarian slots and changes the player,
+turn and local identities without initializing a turn; No Human clears only
+human membership and player-active state. Civilization views admit all eight
+slots and change local control without changing turn ownership. All/Normal view
+and the separate reveal shortcut preserve exploration and remembered layers.
+Session client rebinding, observer projection, replay/native-owner admission and
+desktop controls remain separate integration work.
+
 `Core/WorldObjectEditor` owns S03 §5's accepted direct unit/city edits. Selections
 retain world lifetime, entity token and captured owner; Apply rejects replacements
 or ownership changes before mutation. Unit home choices use live owned cities,
