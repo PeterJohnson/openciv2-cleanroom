@@ -25,7 +25,16 @@ bulk saves before/after Future Technology and real foreign Barracks effects.
 Ordinary and native-scenario owners round-trip through OC2ONE03/OC2OWN06 and
 continue with exact world/process/RNG, notices and command results. It also checks
 malformed native state, prepared intelligence reuse and replay starting from each
-pending boundary. Graphical technology controls remain open.
+pending boundary.
+
+`DesktopEditorChecks` and `DesktopEditorTechnologyChecks` exercise the technology
+scope under `--editor-checks`: enabled/known/prerequisite labels, pure drafts and
+small-window repaint, stale rejection, actual Gunpowder/Barracks effects, single
+removal, bulk add/remove and refreshed Future Tech labels. Real Great Library
+and emissary prompts run through the desktop dialog; native scenario saves restore
+the same decision without reapplying effects, and desktop replies produce the
+same world as uninterrupted execution. These authored fixtures are graphical
+integration evidence, not original-game comparison evidence.
 
 `CivilizationEditorCases` covers S03 §§3,6's direct civilization and turn stores:
 all 128 treaty checkbox combinations with both initial-history variants,

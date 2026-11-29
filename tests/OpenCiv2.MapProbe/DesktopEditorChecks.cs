@@ -10,6 +10,8 @@ using Avalonia.Themes.Fluent;
 using Avalonia.Threading;
 using OpenCiv2.App;
 using OpenCiv2.Contracts;
+using OpenCiv2.Core;
+using OpenCiv2.Core.Rules;
 using OpenCiv2.Core.Units;
 using OpenCiv2.Formats;
 using OpenCiv2.Formats.Graphics;
@@ -18,7 +20,7 @@ using OpenCiv2.MapRendering;
 using OpenCiv2.Session;
 
 /// <summary>S03 graphical drafts and explicit editor access over the actual single-player owner.</summary>
-internal static class DesktopEditorChecks
+internal static partial class DesktopEditorChecks
 {
     internal static void Run(AssetAtlas atlas, PinnedFonts fonts, string output)
     {
@@ -190,7 +192,75 @@ internal static class DesktopEditorChecks
             ((TextBox)editor.Controls["civilization.value"]).Text = "65540"; ClickEditor("civilization.apply");
             Require(runtime.World.Globals.Turn == 4, "world date control accepts a turn and stores its narrowed value");
             Snapshot("civilization-turn-applied.png");
+            // S03 §3: real grant effects and retained command completion, through explicit controls.
+            runtime.Process.Rules.Definitions.Advances[AdvanceIds.Gunpowder] =
+                runtime.Process.Rules.Definitions.Advances[AdvanceIds.Gunpowder] with { Enabled = true };
+            var human = game.Player.Identity.Observer;
+            runtime.World.Civilizations[human.Value].Advances = runtime.World.Civilizations[human.Value].Advances.With(AdvanceIds.Gunpowder, false);
+            runtime.World.Entities.Cities.At(city.Slot).Improvements = runtime.World.Entities.Cities.At(city.Slot).Improvements.With(BuildingIds.Barracks);
+            ((ComboBox)editor.Controls["scope"]).SelectedIndex = 2;
+            var technology = editor.GetLogicalDescendants().OfType<TechnologyEditorPanel>().Single();
+            var technologyCiv = (ComboBox)editor.Controls["technology.civilization"];
+            technologyCiv.SelectedIndex = game.Editor.InspectCivilizations()!.Civilizations.ToList().FindIndex(c => c.Slot == human);
+            var advances = (ComboBox)editor.Controls["technology.advance"];
+            advances.SelectedIndex = technology.Inspection!.Advances.ToList().FindIndex(a => a.Advance == AdvanceIds.Gunpowder);
+            Require(technology.Inspection.Advances.Select(a => a.Advance).SequenceEqual(
+                runtime.Process.Rules.Definitions.Advances.Select((a, i) => (a, i)).Where(x => x.a.Enabled).Select(x => x.i)),
+                "technology chooser offers enabled advances in slot order");
+            Require(advances.Items.Cast<string>().SequenceEqual(technology.Inspection.Advances.Select(a =>
+                (a.Known ? "* " : a.MissingPrerequisites ? "− " : "") + a.Name)), "technology chooser distinguishes knowledge and missing prerequisites");
+            var technologyDraft = NativeWorldRecordCodec.Encode(runtime.World);
+            Resize(840, 640); Snapshot("technology-draft-small.png"); Resize(1200, 850);
+            ClickEditor("technology.cancel-draft"); ClickEditor("close");
+            Require(technology.Inspection is null && technologyDraft.AsSpan().SequenceEqual(NativeWorldRecordCodec.Encode(runtime.World)),
+                "technology selection, resizing, cancelling and closing have no world effects");
+            Click(open);
+            technologyCiv.SelectedIndex = game.Editor.InspectCivilizations()!.Civilizations.ToList().FindIndex(c => c.Slot == human);
+            advances.SelectedIndex = technology.Inspection!.Advances.ToList().FindIndex(a => a.Advance == AdvanceIds.Gunpowder);
+            var technologyRevision = technology.Inspection.Revision;
+            game.Editor.ApplyCivilization(new(CivilizationWorldEditKind.Treasury, technologyRevision, human, 123));
+            ClickEditor("technology.apply");
+            Require(!runtime.World.Civilizations[human.Value].Advances.Contains(AdvanceIds.Gunpowder)
+                && technology.Inspection.Revision == technologyRevision
+                && ((TextBlock)editor.Controls["technology.feedback"]).Text!.Contains("Reload"),
+                "stale technology draft rejects without silently refreshing its revision");
+            ClickEditor("technology.reload");
+            advances.SelectedIndex = technology.Inspection!.Advances.ToList().FindIndex(a => a.Advance == AdvanceIds.Gunpowder);
+            ClickEditor("technology.apply");
+            Require(!technology.IsEffectivelyEnabled && !runtime.World.Civilizations[human.Value].Advances.Contains(AdvanceIds.Gunpowder),
+                "accepted technology action queues once and disables repeat submission");
+            FinishTechnology();
+            Require(runtime.World.Civilizations[human.Value].Advances.Contains(AdvanceIds.Gunpowder)
+                && !runtime.World.Entities.Cities.At(city.Slot).Improvements.Contains(BuildingIds.Barracks),
+                "desktop grant runs real V03 knowledge and Barracks effects");
+            Require(technology.Inspection!.Advances[advances.SelectedIndex].Advance == AdvanceIds.Gunpowder
+                && (string)((Button)editor.Controls["technology.apply"]).Content! == "Remove selected technology",
+                "completion refreshes knowledge while retaining the accepted advance");
+            ClickEditor("technology.apply"); FinishTechnology();
+            Require(!runtime.World.Civilizations[human.Value].Advances.Contains(AdvanceIds.Gunpowder)
+                && !runtime.World.Entities.Cities.At(city.Slot).Improvements.Contains(BuildingIds.Barracks),
+                "desktop removal clears knowledge without undoing grant effects");
+            runtime.World.Globals.Turn = 0;
+            runtime.World.Globals.WonderCity[WonderIds.GreatLibrary] = -1;
+            runtime.World.Civilizations[human.Value].FutureTechs = 0;
+            ClickEditor("technology.reload"); ClickEditor("technology.all"); FinishTechnology();
+            Require(runtime.World.Civilizations[human.Value].FutureTechs == 1
+                && technology.Inspection!.Advances.Where(a => a.Advance != 89).All(a => a.Known)
+                && (string)((Button)editor.Controls["technology.all"]).Content! == "Remove all technologies",
+                "bulk grant finishes all real children and refreshes its Future Tech toggle");
+            Snapshot("technology-all-applied.png");
+            ClickEditor("technology.all"); FinishTechnology();
+            Require(runtime.World.Civilizations[human.Value].FutureTechs == 0
+                && runtime.World.Civilizations[human.Value].NumAdvances == 1
+                && technology.Inspection!.Advances.All(a => !a.Known), "bulk removal resets knowledge and the specified counters");
+            void FinishTechnology()
+            {
+                for (int i = 0; i < 110 && !game.Editor.Status.Available; ++i) { view.Tick(); }
+                view.Tick(); Layout();
+                Require(game.Editor.Status.Available && technology.IsEffectivelyEnabled, "technology command settles through desktop pumping");
+            }
             ClickEditor("mode");
+            Require(technology.Inspection is null, "disabled editing clears technology observations");
             Require(civilizations.Inspection is null, "disabled editing clears civilization observations");
             Require(!game.Editor.Status.Enabled && game.Editor.Status.EverCheated && editor.Inspection is null,
                 "disabling clears editor observations while retaining cheated history");
@@ -261,6 +331,7 @@ internal static class DesktopEditorChecks
                 bitmap.Render(view); bitmap.Save(Path.Combine(output, name), PngBitmapEncoderOptions.Default);
             }
         });
+        TechnologyDecisions(atlas, fonts, output, checks);
         File.WriteAllText(Path.Combine(output, "desktop-editor.json"), JsonSerializer.Serialize(new { passed = true, checks }));
         File.WriteAllText(Path.Combine(output, "desktop-editor.identity.json"),
             ApplicationIdentity.Read(typeof(DesktopEditorChecks).Assembly, typeof(FoundationSuite).Assembly));

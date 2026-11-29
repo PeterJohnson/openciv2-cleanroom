@@ -19,7 +19,7 @@ public sealed partial class SessionRuntime
             || !state.World.Globals.CivsAlive.Contains(civilization.Value))
         { return null; }
         var options = state.SinglePlayer!.TechnologyEditor().Options(civilization);
-        return new(state.Revision, civilization, new(options.Select(o => new EditorTechnology(o.Advance, o.Name, o.Known, o.MissingPrerequisites))));
+        return new(state.Revision, civilization, state.World.Civilizations[civilization.Value].FutureTechs, new(options.Select(o => new EditorTechnology(o.Advance, o.Name, o.Known, o.MissingPrerequisites))));
     }
 
     internal CommandUpdate SubmitEditorTechnology(TechnologyWorldEdit edit, IPlayerClient frontend)

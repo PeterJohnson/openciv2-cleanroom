@@ -164,7 +164,7 @@ internal sealed class SinglePlayerView : UserControl
             {
                 cityDirty = true;
                 Refresh();
-            }, Refresh);
+            }, Refresh, id => { panel.Follow(id); Refresh(); });
             body.Children.Insert(2, editor);
             fileActions.Children.Add(Button("editor", "Edit world…", () =>
             {
@@ -469,7 +469,6 @@ internal sealed class SinglePlayerView : UserControl
     private void Refresh()
     {
         hotseatGate?.Refresh();
-        editor?.Refresh();
         if (controls.TryGetValue("cancel-load", out var cancelLoad))
         { cancelLoad.IsVisible = !owner.Ready; }
         if (controls.TryGetValue("password", out var passwordControl))
@@ -478,6 +477,7 @@ internal sealed class SinglePlayerView : UserControl
         { return; }
         panel.Refresh();
         var view = panel.View;
+        editor?.Refresh(view.Command);
         string? observationError = view.ObservationError;
         T? Observe<T>(Func<T?> read) where T : class
         {

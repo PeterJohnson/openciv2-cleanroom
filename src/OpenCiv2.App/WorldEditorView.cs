@@ -4,6 +4,7 @@ using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
+using OpenCiv2.Base;
 using OpenCiv2.Contracts;
 
 namespace OpenCiv2.App;
@@ -24,8 +25,9 @@ internal sealed class WorldEditorView : Border
     private readonly ComboBox source = new() { MinWidth = 320 };
     private readonly ComboBox cargo = new() { MinWidth = 320 };
     private readonly StackPanel fields = new() { Spacing = 12 };
-    private readonly ComboBox scope = new() { ItemsSource = new[] { "Tile objects", "Civilizations and turn" }, SelectedIndex = 0 };
+    private readonly ComboBox scope = new() { ItemsSource = new[] { "Tile objects", "Civilizations and turn", "Technologies" }, SelectedIndex = 0 };
     private readonly CivilizationEditorPanel civilizations;
+    private readonly TechnologyEditorPanel technologies;
     private readonly StackPanel confirmation = new() { Spacing = 8, IsVisible = false };
     private readonly TextBlock confirmationText = new() { TextWrapping = TextWrapping.Wrap };
     private readonly Button toggle, apply, reload;
@@ -37,12 +39,15 @@ internal sealed class WorldEditorView : Border
     public Dictionary<string, Control> Controls { get; } = [];
     internal WorldEditorTile? Inspection => tile;
 
-    public WorldEditorView(IWorldEditor editor, Action changed, Action closed)
+    public WorldEditorView(IWorldEditor editor, Action changed, Action closed, Action<CommandId> follow)
     {
         this.editor = editor;
         this.changed = changed;
         this.closed = closed;
         civilizations = new(editor, () => { Load(); changed(); });
+        technologies = new(editor, follow, changed);
+        foreach (var control in technologies.Controls)
+        { Controls.Add("technology." + control.Key, control.Value); }
         foreach (var control in civilizations.Controls)
         { Controls.Add("civilization." + control.Key, control.Value); }
         IsVisible = false;
@@ -95,7 +100,7 @@ internal sealed class WorldEditorView : Border
             {
                 Spacing = 16,
                 Children =
-            { header, state, toggle, confirmation, scope, fields, civilizations, feedback }
+            { header, state, toggle, confirmation, scope, fields, civilizations, technologies, feedback }
             }
         };
         objects.SelectionChanged += (_, _) =>
@@ -146,17 +151,19 @@ internal sealed class WorldEditorView : Border
         IsVisible = false;
         tile = null;
         civilizations.Clear();
+        technologies.Clear();
         objects.ItemsSource = null;
         source.ItemsSource = null;
         value.Text = "";
         closed();
     }
-    public void Refresh()
+    public void Refresh(CommandUpdate? command = null)
     {
         if (!IsVisible)
         {
             return;
         }
+        technologies.Refresh(command);
         var status = editor.Status;
         state.Text = status.PasswordCount != 0 ? $"Editing mode cannot change while {status.PasswordCount} civilization passwords are set."
             : status.Enabled ? "Editing is enabled. Use the action buttons to apply changes."
@@ -173,6 +180,8 @@ internal sealed class WorldEditorView : Border
         fields.IsVisible = status.Enabled && scope.SelectedIndex == 0;
         civilizations.IsVisible = status.Enabled && scope.SelectedIndex == 1;
         civilizations.IsEnabled = status.Available && !confirmation.IsVisible;
+        technologies.IsVisible = status.Enabled && scope.SelectedIndex == 2;
+        technologies.IsEnabled = status.Available && !confirmation.IsVisible;
         fields.IsEnabled = status.Available && !confirmation.IsVisible;
         apply.IsEnabled = operations.Length != 0 && objects.SelectedIndex >= 0;
         reload.IsEnabled = status.Available;
@@ -197,6 +206,10 @@ internal sealed class WorldEditorView : Border
         { civilizations.Load(); }
         else
         { civilizations.Clear(); }
+        if (scope.SelectedIndex == 2)
+        { technologies.Load(); }
+        else
+        { technologies.Clear(); }
         int previous = objects.SelectedIndex;
         tile = editor.Inspect(position);
         updating = true;

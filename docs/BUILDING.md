@@ -137,8 +137,13 @@ reload before applying them. **Edit names…** explicitly materializes inherited
 names and resets tribe titles; cancelling the subsequent text draft retains that
 preparation. **Apply names** accepts leader, plural and adjective text, up to
 23 Unicode characters each. Native saves retain accepted edits, and full-session
-replay audits both world and mutable process rules. Research-choice/grant
-workflows and other world/scenario/rule/asset editor operations remain unfinished.
+replay audits both world and mutable process rules. Select **Technologies** to give
+or remove an enabled advance, or give/remove all technologies. The chooser marks
+known advances and missing prerequisites; the bulk action uses the displayed
+Future Tech count. Grants run normal technology effects and may open private game
+decisions. Admitted edits continue after closing the editor, and native saves can
+resume them. Research-choice/completion workflows and other world/scenario/rule/asset
+editor operations remain unfinished.
 
 Launch the Alder Valley playable profile with the desktop host. The pinned
 graphics and font arguments are optional and use the same renderer as Riverbend.

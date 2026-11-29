@@ -665,7 +665,14 @@ terminal native owners retain the command and effects.
 edits, cooperative bulk cursors, actual V03 children, prepared prompts and accepted
 replies. Validation binds those values to the frontend, request and command call;
 restore neither repeats completed grants nor issues editor command authority.
-Desktop technology controls remain separate work.
+`App/TechnologyEditorPanel` holds owned civilization/advance drafts and their
+revision. Explicit individual/bulk actions submit through the trusted editor port,
+then `SinglePlayerView` follows the command in `SessionPanel`. Existing game dialogs
+handle real child decisions. Terminal receipts refresh choices after retirement;
+ordinary repainting does not replace stale drafts. The owned inspection includes
+FutureTechs for the bulk label. Closing clears the draft without cancelling an
+admitted operation. Native attach follows the saved pending command through the
+same dialog path.
 
 `Core/CivilizationEditor` owns S03 §§3,6's direct treasury, treaty, contact,
 attitude, reputation, research-store, knowledge-copy, gender and turn/date edits.
