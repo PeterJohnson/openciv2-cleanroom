@@ -648,6 +648,16 @@ desktop `unit.disband` caller uses these services and handles last-settler defea
 through the existing outcome reports before closing gameplay. General editor
 and network admission remain separate.
 
+`Core/TechnologyEditor` owns S03 §3's individual and all-knowledge edits.
+Additions compose retained V03 grants with source zero; removals change only the
+specified local/global stores and counts. Bulk grants yield between all 100
+advances and retain their chosen branch/cursor, including after FutureTechs
+changes. `TechnologyEditState` includes the current grant child and presentation
+failures, restored against matching world/process/RNG. `TechnologyEditorOperation`
+routes actual child decisions through the shared private grant interaction
+adapter. This does not issue editor authority: production host admission,
+desktop controls and native owner/replay integration remain separate work.
+
 `Core/CivilizationEditor` owns S03 §§3,6's direct treasury, treaty, contact,
 attitude, reputation, research-store, knowledge-copy, gender and turn/date edits.
 Treaties retain V04 cascades and final unilateral Vendetta/Embassy stores;

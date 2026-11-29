@@ -3998,3 +3998,52 @@ final 840×640 name panel was visually inspected with all three fields and Apply
 Cancel and Reload in reach after scrolling. The final Core/Session sources are
 unchanged from the passing full core run. No Lua-CSharp task/resource machinery
 changed.
+
+## S03 retained technology editing
+
+`TechnologyEditor` owns the technology editor's individual and all-knowledge
+operations. Its pure options contain only enabled advances, with known and
+missing-prerequisite indicators. Individual additions run actual source-zero V03
+grants and then recount ordinary knowledge; removals clear local/global membership
+and recount without reversing prior grant effects, research choice or provenance.
+
+Give-all invokes all 100 advances in ascending order, including disabled and
+already-known advances. It yields between grants, preserves V03's count behavior
+and sets FutureTechs to one only after the final child. Take-all uses the captured
+branch selected from the live FutureTech count, clears all local/global knowledge,
+sets FutureTechs to zero and NumAdvances to one, and retains research/provenance
+and first-discovery effects. Summary notices and city refresh run after accepted
+changes; cosmetic failures are retained without replaying completed effects.
+
+`TechnologyEditState` retains the chosen phase/cursor, any actual V03 child and
+presentation failures. Restoring against separately decoded world/process/RNG
+state neither reruns completed grants nor switches to removal after the Future
+Technology grant changes the counter. Nested Great Library government/emissary
+decisions remain actual grant children. Structural validation checks the child
+owner, advance, source, call path and phase. Failed grant children retain their
+committed prefix and cannot resume or checkpoint.
+
+`TechnologyEditorOperation` supplies private recipient routing and cooperative
+continuation through the existing grant interaction adapter. Authored test
+commands verify that an initiating civilization cannot answer another recipient's
+Library decision. This adapter issues no authority. Production trusted-host
+admission, desktop technology controls, native owner checkpoint serialization and
+replay inputs remain unfinished; so do the separate research choice/completion
+commands and other M5 gates. Browser product work remains deferred.
+
+Six specification-derived groups cover offered domains, individual and bulk
+edits, real Barracks effects, count conversions, checkpoints before and after
+Future Technology, nested Great Library decisions, malformed checkpoints,
+presentation failures and private/cooperative session continuations. Native
+world/process/RNG round trips create separate regression objects; they are not
+independent original-game observations or original-interchange qualification.
+
+Root formatting/verification and the final Release build pass with zero
+warnings/errors. The full core suite passes 2,552 tests with two existing skips.
+Graph/coverage checks pass for 44 projects, 317 families and 2504 shared groups;
+eight identity-tool and three coverage-tool tests pass. Final receipts use
+`build/test-results/m5-technology-editor-*`, with validation exit zero. Earlier
+fixture failures requested Monarchy without enabling it in the editor's offered
+list; the final fixtures explicitly enable it. No graphical or Lua-CSharp
+machinery changed, so these receipts do not qualify a desktop technology panel
+or browser product delivery.

@@ -9629,6 +9629,28 @@
       ]
     },
     {
+      "id": "technology-editor-operation",
+      "status": "partial",
+      "contract": "S03 section 3 technology editor; V03 sections 10\u201311 grant children; X01 admitted input and retained effects; F01 byte counts",
+      "publicSurface": "TechnologyEditor.Options/Begin/Restore; TechnologyEditState; TechnologyEditor.Operation; TechnologyEditorOperation; ITechnologyEditorEffects",
+      "review": "Enabled advance choices retain known/prerequisite indicators. Individual additions run V03 source-zero grants before recounting; individual removals clear local/global membership and recount without undoing effects. Give-all invokes all 100 grants in ascending order, including disabled and already-known advances, yields between grants, and forces FutureTechs to one only after completion without recount. Take-all clears local/global knowledge, FutureTechs and sets NumAdvances to one while retaining research, provenance and first-discovery effects. Checkpoints retain branch, cursor, child decisions and presentation failures; restoration uses matching world/process/RNG and does not replay prior grants. The session adapter routes real Great Library government/emissary decisions to their recipients. Tests use actual Barracks and Great Library effects, decoded world/process/RNG continuations and authored session commands. Trusted production host admission, desktop controls, native owner checkpoint serialization and replay inputs remain open; browser product work and independent original-game interchange are not qualified.",
+      "sources": [
+        "src/OpenCiv2.Core/TechnologyEditor.cs",
+        "src/OpenCiv2.Session/TechnologyEditorOperation.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.FoundationCases/TechnologyEditorCases.cs"
+      ],
+      "sharedGroups": [
+        "S03.technology-editor-all",
+        "S03.technology-editor-checkpoints",
+        "S03.technology-editor-failures",
+        "S03.technology-editor-options",
+        "S03.technology-editor-session",
+        "S03.technology-editor-single"
+      ]
+    },
+    {
       "id": "civilization-name-editor",
       "status": "partial",
       "contract": "S03 section 6 name preparation and accepted text; architecture logical custom-name flags; X01 draft/commit and safe string domains; replay-format version 9",

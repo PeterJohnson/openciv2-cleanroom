@@ -6,6 +6,15 @@ and the browser host. Native I/O/API boundary tests are in `OpenCiv2.Base.Tests`
 Optional Lua/SQLite and the X02 adapter have separate test hosts. See
 [implementation coverage](coverage.md) for admitted APIs and exclusions.
 
+`TechnologyEditorCases` covers S03 §3 with actual V03 children: enabled options,
+individual add/remove, all 100 grants, FutureTech switching and retained count
+semantics, Barracks effects, bulk checkpoints before/after Future Technology,
+Great Library government decisions, malformed checkpoint rejection, presentation
+failures and private session routing. Native world/process/RNG codecs provide
+independent continuation objects; this is authored regression evidence, not
+original-game capture evidence. Production host admission, graphical technology
+controls, native owner checkpoint serialization and replay inputs remain open.
+
 `CivilizationEditorCases` covers S03 §§3,6's direct civilization and turn stores:
 all 128 treaty checkbox combinations with both initial-history variants,
 bilateral cascades versus unilateral Vendetta/Embassy, numeric narrowing and
