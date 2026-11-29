@@ -18,8 +18,14 @@ rejection, absence from player/developer registries, pre-execution cancellation,
 forced human/AI choices, Help/goal navigation, explicit None, unchanged
 beakers/knowledge and retained recommendation RNG. Completed ordinary/scenario
 native owners and full native-scenario replay are checked, including version 11
-codec round trips and older-version rejection. Pending native owner envelopes
-and graphical research-choice controls remain open.
+codec round trips and older-version rejection.
+`ResearchEditorNativeCases` covers queued/cancelled commands, all chooser and
+nested goal/Help/reference/path boundaries, accepted choices/cancellations,
+retained prompts across changed rules, automation deliveries, exact frontend
+cursors and existing scenario authority. OC2ONE04/OC2OWN07 round trips continue
+with identical world/process/RNG and command results. Malformed records and
+older-version reinterpretation reject; native-scenario replay can start while the
+edit is pending. Graphical research-choice controls remain open.
 
 `TechnologyEditorCases` covers S03 §3 with actual V03 children: enabled options,
 individual add/remove, all 100 grants, FutureTech switching and retained count

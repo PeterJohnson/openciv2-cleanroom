@@ -1,4 +1,4 @@
-# Native scenario engine owner: OC2OWN01–OC2OWN06
+# Native scenario engine owner: OC2OWN01–OC2OWN07
 
 Version 1 persists `NativeScenarioOwnerState` at settled F04 human input,
 including pending S02 scenario commands. It joins the independently specified
@@ -18,7 +18,7 @@ turn stages and arbitrary name callbacks remain outside this checkpoint profile.
 
 ## Envelope
 
-All integers are little endian. The eight ASCII magic bytes `OC2OWN01`, `OC2OWN02`, `OC2OWN03`, `OC2OWN04`, `OC2OWN05` or `OC2OWN06` are
+All integers are little endian. The eight ASCII magic bytes `OC2OWN01`, `OC2OWN02`, `OC2OWN03`, `OC2OWN04`, `OC2OWN05`, `OC2OWN06` or `OC2OWN07` are
 followed by six blocks in this order. Each block is an i32 byte length followed
 by exactly that many bytes. A final SHA-256 covers everything preceding it.
 Trailing bytes are invalid.
@@ -313,3 +313,66 @@ world/process/RNG. It does not replay completed grants, regenerate prepared
 intelligence, choose the bulk branch again, consume accepted replies or issue
 player/scenario editor authority. The resumed command remains owned by the saved
 frontend and uses the existing recipient-scoped reply lane.
+
+
+## Version 7: retained trusted research choice
+
+OC2OWN07 keeps the six-block envelope and version-1 base metadata. After
+ActivatedScripts it stores the version-4 player extension (allowing zero
+bindings) and exactly one pending trusted research-choice command. Human input
+must be present; no pending round, technology edit or player dialog may coexist.
+The frontend submission cursor is exact, including rejected later submissions.
+Older versions retain their layouts.
+
+The command begins with the existing Actor, CommandRequest, CommandDescriptor,
+CommandUpdate and nullable OperationInput encodings. A canonical Boolean marks
+whether execution has begun. False permits only queued Begin or pre-execution
+Cancel, with no interaction or committed effects. True is followed by:
+
+| Field | Encoding |
+| --- | --- |
+| Selected civilization, forced selector | i32 each; civilization 1–7, forced exactly 1 |
+| Invocation call | required UTF-16 string, `editor-research/{session}/{command}` |
+| Started | canonical Boolean, true |
+| Recommendation | i32, -1–99 |
+| Finished | canonical Boolean, false |
+| Result | i32, -1 |
+| Choice | presence Boolean; civilization and recommendation i32, HasInvention and AlternatePosition Booleans, options below |
+| Goal | presence Boolean; civilization, ExcludeCurrent and OtherCivilization i32, category u8, Completed Boolean, decision below |
+| Direct encyclopedia | presence Boolean; civilization i32, topic u8, identity i32 |
+| Recipient | existing ParticipantId |
+| Prepared interaction | existing nullable InteractionSpec, required for started selection |
+
+Exactly one of Choice, Goal and Direct encyclopedia is present. A goal must have
+matching civilization, ExcludeCurrent=0, OtherCivilization=0, Completed=false and
+a pending decision. Research topics use the existing enum ordinals: Advance=0,
+Unit=1, Improvement=2. Each options list is an i32 count (0–100), followed by
+identity i32, required name string, nullable FutureNumber i32, nullable prerequisite
+i32 and nullable prerequisite-name string. Nullable integers use the frozen
+presence-Boolean/value encoding. Core validation further restricts options to the
+owning decision's domain, including nonempty selectable lists and at most 99 path
+entries.
+
+A goal decision starts with a u8 tag:
+
+| Tag | Following fields, in order |
+| --- | --- |
+| 0 | None; rejected for a pending owner |
+| 1 | civilization i32, category u8, Icons Boolean, options, i32 count (0–3) and u8 other categories |
+| 2 | civilization i32, category u8, identity i32, required name, prerequisite i32, required prerequisite name |
+| 3 | civilization i32, topic u8, identity i32 |
+| 4 | civilization i32, goal i32, required name, Stealing Boolean, path options |
+
+State, request, command call, frontend authority, recipient and prepared choice
+values are cross-validated. Waiting commands retain their addressed interaction;
+accepted replies retain the prepared prompt plus one offered Choice or permitted
+Cancel. Reply authority is checked separately from the selected civilization.
+This permits editing an AI civilization without granting it the frontend's private
+interaction. Automation bindings and their delivery queues retain the existing
+explicit host admission requirements.
+
+Restoration constructs the actual V03 selector and nested goal operation against
+the saved world/process/RNG. It neither rerolls the recommendation nor rebuilds
+prepared text, consumes a queued reply, runs setup events or grants editor client
+authority. PendingPlayerCommand identifies this command for frontend attachment.
+Terminal commands return to the ordinary terminal history format.

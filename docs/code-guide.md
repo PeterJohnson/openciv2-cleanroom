@@ -973,8 +973,12 @@ checkpoint keeps prepared reference text and validates prompt/child consistency.
 it under the owner's actual research presentation scope. It routes even AI
 choices to the initiating frontend. Replay v11 retains admissions and rejections;
 terminal native records resolve the private definition explicitly without
-registering client authority. Pending owner checkpoints and desktop controls for
-research choice remain separate integration work.
+registering client authority. `SinglePlayerResearchChoiceState` and
+`NativeScenarioOwnerStateCodec.Research` retain pending choices in OC2ONE04 and
+OC2OWN07, including queued cancellation, actual goal children, prepared text and
+accepted replies. Restoration validates the frontend authority and exact cursor
+and resumes against saved world/process/RNG without rerolling. Graphical research
+controls remain separate integration work.
 
 `ResearchSelection` suspends for an accepted choice and retains its recommendation;
 `ResearchGoals` owns informational goal/advice data. `Begin` retains goal lists,

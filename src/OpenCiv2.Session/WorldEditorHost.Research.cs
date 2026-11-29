@@ -44,13 +44,24 @@ public abstract partial class LocalGameplaySession
     // Only trusted host admission can enqueue this definition; it is never registered on a client.
     internal CommandDefinition EditorResearchChoiceDefinition() => new(SessionRuntime.EditorResearchChoiceDescriptor,
         (_, _, _) => new("command_not_available"), request => new EditorResearchChoiceContinuation(this, request));
+    internal bool CanCaptureResearchChoice(IContinuation value) => value is EditorResearchChoiceContinuation command && command.CanCapture(this);
+    internal ResearchSelectionOperationState CaptureResearchChoice(IContinuation value) =>
+        value is EditorResearchChoiceContinuation command && command.CanCapture(this) ? command.Capture()
+        : throw new InvalidOperationException("Research choice belongs to another owner or boundary");
+    internal IContinuation RestoreResearchChoice(CommandRequest request, ResearchSelectionOperationState saved) =>
+        new EditorResearchChoiceContinuation(this, request, saved);
     internal static string ResearchChoiceCall(CommandCorrelation correlation) =>
         FormattableString.Invariant($"editor-research/{correlation.Session.Value}/{correlation.Command.Value}");
 
-    private sealed class EditorResearchChoiceContinuation(LocalGameplaySession host, CommandRequest request) : IContinuation
+    private sealed class EditorResearchChoiceContinuation(LocalGameplaySession host, CommandRequest request,
+        ResearchSelectionOperationState? saved = null) : IContinuation
     {
-        private ResearchSelectionOperation? child;
+        private ResearchSelectionOperation? child = saved is null ? null : ResearchSelectionOperation.Restore(host.runtime.World,
+            host.runtime.Process.Rules, host.runtime.GameplayRandom, host.presentation.Cities.Effects.ResearchChoices, saved);
         private bool disposed, faulted;
+        internal bool CanCapture(LocalGameplaySession candidate) => ReferenceEquals(host, candidate) && !disposed && !faulted
+            && !host.disposed && host.current is null && child is { CanCapture: true };
+        internal ResearchSelectionOperationState Capture() => child!.Capture();
         public OperationStep Resume(OperationContext context, OperationInput input)
         {
             ObjectDisposedException.ThrowIf(disposed || host.disposed, this);

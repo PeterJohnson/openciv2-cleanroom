@@ -96,7 +96,7 @@ public static partial class NativeScenarioOwnerStateCodec
         ValidateTechnologyCommand(command);
         var owner = saved.Owner;
         var front = owner.Frontend;
-        Require(saved.Input is not null && saved.RoundCommand is null && owner.Dialog is null
+        Require(saved.Input is not null && saved.RoundCommand is null && owner.Dialog is null && owner.ResearchChoice is null
             && command.Actor.Participant == front.Participant && command.Actor.Civilization == front.Observer
             && command.Actor.Controller == front.Controller && command.Actor.Access == AccessClass.Player && command.Actor.Source is null
             && owner.FrontendSubmissionCursor >= command.Update.Correlation.Command.Value,

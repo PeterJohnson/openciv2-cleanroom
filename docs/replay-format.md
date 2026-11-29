@@ -708,5 +708,6 @@ The trusted editor port admits a forced V03 research choice for an alive
 civilization. Execution, Help/goal navigation, explicit None and private replies
 use the existing command journal and boundary audits. The command is absent from
 player/scenario registries. Completed or cancelled command records survive
-ordinary and native-scenario owner restoration. Pending research-choice owner
-checkpoints and replay starting from those pending boundaries remain open.
+ordinary and native-scenario owner restoration. OC2ONE04/OC2OWN07 preserve pending
+research choices. Native-scenario replay may begin from a queued edit, waiting chooser or nested goal/Help/reference page, or
+an accepted reply/cancellation, without repeating earlier recommendation draws.

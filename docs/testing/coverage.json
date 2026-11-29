@@ -9876,6 +9876,35 @@
         "S03.research-editor-ordinary-terminal-save",
         "S03.research-editor-replay-codec"
       ]
+    },
+    {
+      "id": "research-editor-native",
+      "status": "partial",
+      "contract": "S03 section 6; V03 sections 5\u20136; OC2ONE04/OC2OWN07 native owner extensions",
+      "publicSurface": "Pending research-choice capture and restoration; native owner codecs; PendingPlayerCommand; native-scenario replay from pending research boundaries",
+      "review": "Authored ordinary/scenario fixtures retain queued/cancelled commands, forced human/AI choices, goal lists, captured Help operands, reference/path pages, accepted replies, exact frontend submission cursor and automation deliveries. Continuations use independently decoded world/process/RNG, including changed live rules after prompt preparation. Tests reject malformed records and older-version reinterpretation and replay from queued/waiting/accepted boundaries. This does not qualify graphical controls, browser delivery or original-game interoperability.",
+      "sources": [
+        "src/OpenCiv2.Session/NativeScenarioOwnerStateCodec.Players.cs",
+        "src/OpenCiv2.Session/NativeScenarioOwnerStateCodec.Research.cs",
+        "src/OpenCiv2.Session/NativeScenarioOwnerStateCodec.SinglePlayer.cs",
+        "src/OpenCiv2.Session/NativeScenarioOwnerStateCodec.Validation.cs",
+        "src/OpenCiv2.Session/NativeScenarioOwnerStateCodec.cs",
+        "src/OpenCiv2.Session/NativeSinglePlayerOwnerStateCodec.cs",
+        "src/OpenCiv2.Session/ScenarioCommandState.cs",
+        "src/OpenCiv2.Session/SinglePlayerOwnerState.cs",
+        "src/OpenCiv2.Session/SinglePlayerResearchChoiceState.cs",
+        "src/OpenCiv2.Session/WorldEditorHost.Research.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.FoundationCases/ResearchEditorNativeCases.cs"
+      ],
+      "sharedGroups": [
+        "S03.research-editor-native-cancellation",
+        "S03.research-editor-native-corruption",
+        "S03.research-editor-native-decisions",
+        "S03.research-editor-native-queued",
+        "S03.research-editor-native-replay"
+      ]
     }
   ]
 }

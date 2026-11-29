@@ -4252,3 +4252,42 @@ three coverage-tool tests pass. Final receipts use
 `build/test-results/m5-research-host-*`, with validation exit zero. These checks
 qualify the trusted host and replay boundary, not graphical research controls or
 pending native research-choice restoration.
+
+
+## Pending research-choice native owners
+
+OC2ONE04 and OC2OWN07 now retain the trusted forced-research edit in ordinary and
+native-scenario owners. Queued Begin/Cancel, the chooser, nested goal lists,
+captured Help operands, encyclopedia/path pages and accepted replies keep their
+actual V03 state. Prepared text and the recommendation survive restoration without
+rerunning presentation or consuming RNG. Exact frontend submission cursors and
+separately authorized automation deliveries remain intact, including rejected
+submissions and accepted prompt withdrawals. Existing scenario authority can
+coexist with the edit but cannot issue it.
+
+The codecs cross-check the private descriptor, selected civilization, forced
+selector, invocation identity, frontend recipient, offered choices and reply
+authority. The new extensions leave older layouts unchanged. PendingPlayerCommand
+allows a restored frontend to follow the edit; native-scenario replay can begin
+at queued, waiting or accepted boundaries.
+
+Five authored test groups cover ordinary/scenario and human/AI choices, all
+nested navigation states, changed live rules after Help/page preparation, nested
+cancellation and explicit None, automation queues, exact world/process/RNG and
+malformed-save/version rejection. They compare uninterrupted execution with
+independently decoded native owners and replay. These are regression fixtures,
+not independent original-game interoperability evidence.
+
+Graphical research-choice controls, research completion, force government and
+the wider M5 acceptance inventory remain open. Browser product delivery stays
+deferred. No Lua task/resource machinery or Avalonia controls changed here.
+
+Root formatting/verification and the Release build pass with zero warnings or
+errors. The full core suite passes 2,576 tests with two existing skips.
+Graph/coverage checks pass for 44 projects, 322 families and 2528 shared groups;
+eight identity-tool and three coverage-tool tests pass, as do Python syntax checks
+for both envelope inspection helpers. Final receipts use
+`build/test-results/m5-research-native-*`, with validation exit zero. The initial
+run found that the shared submission-cursor validator needed to recognize the
+new pending command; the corrected full run passes. No graphical host changed,
+so this boundary does not qualify desktop research-choice controls.

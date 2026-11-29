@@ -1,4 +1,4 @@
-# Native ordinary single-player owner: OC2ONE01 / OC2ONE02 / OC2ONE03
+# Native ordinary single-player owner: OC2ONE01–OC2ONE04
 
 Version 1 persists an ordinary generated, loaded or admitted classic-scenario
 single-player owner at human input, a supported turn-entry event text/technology
@@ -94,3 +94,16 @@ cursor and any separately authorized automation bindings. PendingPlayerCommand
 identifies the editor command so a restored desktop can follow its private
 interaction or cooperative work. Older versions reject the extension and keep
 their original layouts. Terminal editor commands continue to use OC2ONE01.
+
+
+## Version 4: retained trusted research choice
+
+OC2ONE04 retains the five-block envelope and existing metadata. After Call,
+append exactly one pending research-choice command using the
+[OC2OWN07 extension](native-owner-state-format.md#version-7-retained-trusted-research-choice).
+It requires human input, with no pending round, technology edit or player dialog.
+The existing player extension preserves the exact frontend submission cursor and
+any explicitly authorized automation bindings. PendingPlayerCommand identifies
+the edit, including queued, waiting and accepted-reply boundaries. Restoration
+retains the recommendation, nested goal state, prepared prompt and reply without
+executing them. Older layouts are unchanged; terminal commands use OC2ONE01.

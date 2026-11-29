@@ -38,12 +38,14 @@ public static partial class NativeScenarioOwnerStateCodec
         Write(output, saved.Call);
         if (saved.Owner.Technology is { } technology)
         { WriteTechnologyCommand(output, technology); }
+        if (saved.Owner.ResearchChoice is { } research)
+        { WriteResearchChoiceCommand(output, research); }
         Budget(output);
         return output.ToArray();
     }
 
     internal static NativeSinglePlayerOwnerState DecodeSinglePlayerMetadata(ReadOnlySpan<byte> bytes,
-        OwnedList<byte> world, OwnedList<byte> gameplay, OwnedList<byte> presentation, GameplayArchive archive, bool technology = false)
+        OwnedList<byte> world, OwnedList<byte> gameplay, OwnedList<byte> presentation, GameplayArchive archive, bool technology = false, bool research = false)
     {
         var input = new ByteReader(bytes);
         var owner = Required(ReadSinglePlayerOwnerState(ref input));
@@ -57,6 +59,8 @@ public static partial class NativeScenarioOwnerStateCodec
         string call = Required(ReadString(ref input));
         if (technology)
         { owner = owner with { Technology = ReadTechnologyCommand(ref input) }; }
+        if (research)
+        { owner = owner with { ResearchChoice = ReadResearchChoiceCommand(ref input) }; }
         Require(input.Remaining.IsEmpty, "trailing single-player metadata bytes");
         return new(world, gameplay, presentation, archive, owner, files, human, round, initial, live, preferences, call);
     }
