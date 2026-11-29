@@ -6,7 +6,7 @@ using OpenCiv2.IO;
 
 namespace OpenCiv2.Formats;
 
-/// <summary>Native full-session replay formats 1–15. Hashes detect damage and bind inputs;
+/// <summary>Native full-session replay formats 1–16. Hashes detect damage and bind inputs;
 /// they do not authenticate a recording or grant access to files, controllers or commands.</summary>
 public static partial class SinglePlayerReplayCodec
 {
@@ -31,7 +31,8 @@ public static partial class SinglePlayerReplayCodec
         }
 
         bool scenarios = document.Tape.Initial.ScenarioSha256 is not null;
-        bool scenarioExport = document.Tape.Frames.Any(frame => frame.Input is SinglePlayerReplayInput.Save { ScenarioExport: true });
+        bool scenarioMode = document.Tape.Frames.Any(frame => frame.Input is SinglePlayerReplayInput.ScenarioMode);
+        bool scenarioExport = scenarioMode || document.Tape.Frames.Any(frame => frame.Input is SinglePlayerReplayInput.Save { ScenarioExport: true });
         bool scenarioEditor = document.Tape.Frames.Any(frame => frame.Input is SinglePlayerReplayInput.ScenarioEditor);
         bool governmentSelection = document.Tape.Frames.Any(frame => frame.Input is SinglePlayerReplayInput.GovernmentSelectionEditor);
         bool researchCompletion = document.Tape.Frames.Any(frame => frame.Input is SinglePlayerReplayInput.ResearchCompletionEditor);
@@ -54,7 +55,7 @@ public static partial class SinglePlayerReplayCodec
         WriteTape(tape, document.Tape, views, continuations || scenarios || editors, scenarios, names, scenarioExport);
         var output = new Writer(MaximumBytes);
         output.Raw(Magic);
-        output.U32(scenarioExport ? 15u : scenarioEditor ? 14u : governmentSelection ? 13u : researchCompletion ? 12u : researchChoice ? 11u : technology ? 10u : names ? 9u : civilizations ? 8u : editors ? 7u : scenarios ? 6u : continuations ? 5u : rules ? 4u : runs ? 3u : views ? 2u : 1u);
+        output.U32(scenarioMode ? 16u : scenarioExport ? 15u : scenarioEditor ? 14u : governmentSelection ? 13u : researchCompletion ? 12u : researchChoice ? 11u : technology ? 10u : names ? 9u : civilizations ? 8u : editors ? 7u : scenarios ? 6u : continuations ? 5u : rules ? 4u : runs ? 3u : views ? 2u : 1u);
         if (editors)
         {
             output.Bool(scenarios);
@@ -89,7 +90,7 @@ public static partial class SinglePlayerReplayCodec
         var reader = new Reader(payload);
         bool magic = reader.Raw(8).SequenceEqual(Magic);
         uint version = reader.U32();
-        if (!magic || version is not (1 or 2 or 3 or 4 or 5 or 6 or 7 or 8 or 9 or 10 or 11 or 12 or 13 or 14 or 15))
+        if (!magic || version is not (1 or 2 or 3 or 4 or 5 or 6 or 7 or 8 or 9 or 10 or 11 or 12 or 13 or 14 or 15 or 16))
         {
             throw new ArgumentException("Unsupported full-session replay format.");
         }
@@ -111,7 +112,7 @@ public static partial class SinglePlayerReplayCodec
             throw new ArgumentException("Replay tape exceeds limit.");
         }
 
-        var tape = ReadTape(ref reader, version >= 2, version >= 3, version >= 4, version >= 5, scenarios, version >= 7, version >= 8, version >= 9, version >= 10, version >= 11, version >= 12, version >= 13, version >= 14, version >= 15);
+        var tape = ReadTape(ref reader, version >= 2, version >= 3, version >= 4, version >= 5, scenarios, version >= 7, version >= 8, version >= 9, version >= 10, version >= 11, version >= 12, version >= 13, version >= 14, version >= 15, version >= 16);
         reader.End();
         if (tape.InitializationSha256 != Convert.ToHexStringLower(SHA256.HashData(manifest)))
         {
@@ -268,6 +269,23 @@ public static partial class SinglePlayerReplayCodec
                 case SinglePlayerReplayInput.Stop:
                     writer.U8(4);
                     break;
+                case SinglePlayerReplayInput.ScenarioMode mode:
+                    writer.U8(17);
+                    writer.I32((int)mode.Edit.Kind);
+                    writer.U64(mode.Edit.Revision);
+                    writer.Bool(mode.Edit.Confirm);
+                    writer.Bool(mode.Edit.Folder is not null);
+                    if (mode.Edit.Folder is { } folder)
+                    {
+                        writer.Text(folder);
+                    }
+
+                    WriteReceipt(writer, mode.Result.Receipt);
+                    writer.Bool(mode.Result.FolderRequired);
+                    WriteModeOutput(writer, mode.Output);
+                    writer.Hash(mode.WorldSha256);
+                    writer.Hash(mode.FilesSha256);
+                    break;
                 case SinglePlayerReplayInput.ScenarioEditor edit:
                     writer.U8(16);
                     writer.I32((int)edit.Edit.Kind);
@@ -343,7 +361,7 @@ public static partial class SinglePlayerReplayCodec
         }
     }
 
-    private static SinglePlayerReplayTape ReadTape(ref Reader reader, bool views, bool runs, bool rules, bool continuations, bool scenarios, bool editors, bool civilizations, bool names, bool technology, bool researchChoice, bool researchCompletion, bool governmentSelection, bool scenarioEditor, bool scenarioExport)
+    private static SinglePlayerReplayTape ReadTape(ref Reader reader, bool views, bool runs, bool rules, bool continuations, bool scenarios, bool editors, bool civilizations, bool names, bool technology, bool researchChoice, bool researchCompletion, bool governmentSelection, bool scenarioEditor, bool scenarioExport, bool scenarioMode)
     {
         string initialization = reader.Hash(), script = reader.Hash();
         string? ruleIdentity = rules ? reader.Hash() : null;
@@ -396,6 +414,11 @@ public static partial class SinglePlayerReplayCodec
                     break;
                 case 4:
                     input = new SinglePlayerReplayInput.Stop();
+                    break;
+                case 17 when scenarioMode:
+                    var modeEdit = new ScenarioModeEdit((ScenarioModeEditKind)reader.I32(), reader.U64(), reader.Bool(), reader.Bool() ? reader.Text() : null);
+                    var modeResult = new ScenarioModeResult(ReadReceipt(ref reader), reader.Bool());
+                    input = new SinglePlayerReplayInput.ScenarioMode(modeEdit, modeResult, ReadModeOutput(ref reader), reader.Hash(), reader.Hash());
                     break;
                 case 16 when scenarioEditor:
                     var kind = (ScenarioWorldEditKind)reader.I32();
@@ -714,6 +737,14 @@ public static partial class SinglePlayerReplayCodec
                     break;
                 case SinglePlayerReplayInput.TechnologyEditor technology:
                     Text(technology.Code);
+                    break;
+                case SinglePlayerReplayInput.ScenarioMode mode:
+                    Text(mode.Result.Receipt.Code);
+                    if (mode.Edit.Folder is { } folder)
+                    {
+                        Text(folder);
+                    }
+
                     break;
                 case SinglePlayerReplayInput.ScenarioEditor scenario:
                     Text(scenario.Receipt.Code);

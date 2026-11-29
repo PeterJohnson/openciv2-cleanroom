@@ -6,6 +6,16 @@ and the browser host. Native I/O/API boundary tests are in `OpenCiv2.Base.Tests`
 Optional Lua/SQLite and the X02 adapter have separate test hosts. See
 [implementation coverage](coverage.md) for admitted APIs and exclusions.
 
+`ScenarioModeCases` adds four S03 §7 groups for confirmation and retained cheat
+preparation, case-sensitive home comparison, folder admission and output failure,
+native restoration, isolated replay and v16 mixed-input codecs. It checks mkdir,
+open/write/close failures without rolling back the published directory or writer
+preparation. Replay rejects altered world/file hashes, results and output digests.
+`DesktopScenarioModeChecks` drives actual confirmation, cancellation, invalid and
+existing names, stale drafts, native folder/SCN output, absent parents and mode
+reactivation after disabling editing. Recorded folder paths never authorize I/O.
+These authored checks do not establish independent original-game interchange.
+
 `ScenarioExportCases` covers trusted enabled/idle admission, F06 knowledge and
 flag preparation, retained effects on open/write/close failure, omission of saved
 events, unchanged RNG, native owner restoration and classic codec round trips.
@@ -33,8 +43,8 @@ and detects tampered receipts/world results and earlier-version reinterpretation
 native-scenario owners: draft/repaint immutability, Apply/Cancel, stale reload,
 signed storage, special rules, all objective slots, reveal/cover and unchanged
 RNG. It runs under MapProbe's existing `--editor-checks` mode and writes screenshots
-and the shared desktop editor identity receipt. Scenario-mode/folders, event and
-rule/asset editors remain separate work.
+and the shared desktop editor identity receipt. Event and rule/asset editors
+remain separate work.
 
 `GovernmentSelectionCheckpointCases` covers V02's retained selector and actual
 rate child for S03 force-government editing. Restricted/all choices, normalization,

@@ -29,6 +29,7 @@ internal sealed class WorldEditorView : Border
     private readonly CivilizationEditorPanel civilizations;
     private readonly TechnologyEditorPanel technologies;
     private readonly ScenarioEditorPanel scenario;
+    private readonly ScenarioModePanel? scenarioMode;
     private readonly StackPanel confirmation = new() { Spacing = 8, IsVisible = false };
     private readonly TextBlock confirmationText = new() { TextWrapping = TextWrapping.Wrap };
     private readonly Button toggle, apply, reload;
@@ -41,7 +42,7 @@ internal sealed class WorldEditorView : Border
     public Dictionary<string, Control> Controls { get; } = [];
     internal WorldEditorTile? Inspection => tile;
 
-    public WorldEditorView(IWorldEditor editor, Action changed, Action closed, Action<CommandId> follow, Action? export = null)
+    public WorldEditorView(IWorldEditor editor, Action changed, Action closed, Action<CommandId> follow, Action? export = null, IScenarioModeEditor? scenarioModeEditor = null)
     {
         this.editor = editor;
         this.changed = changed;
@@ -49,6 +50,14 @@ internal sealed class WorldEditorView : Border
         civilizations = new(editor, () => { Load(); changed(); }, follow);
         technologies = new(editor, follow, changed);
         scenario = new(editor, changed);
+        if (scenarioModeEditor is not null)
+        {
+            scenarioMode = new(scenarioModeEditor, finished => { if (finished) { Load(); } else { Refresh(); } changed(); });
+            foreach (var control in scenarioMode.Controls)
+            {
+                Controls.Add("scenario-mode." + control.Key, control.Value);
+            }
+        }
         foreach (var control in scenario.Controls)
         { Controls.Add("scenario." + control.Key, control.Value); }
         foreach (var control in technologies.Controls)
@@ -108,6 +117,11 @@ internal sealed class WorldEditorView : Border
             { header, state, toggle, confirmation, scope, fields, civilizations, technologies, scenario, feedback }
             }
         };
+        if (scenarioMode is not null)
+        {
+            ((StackPanel)((ScrollViewer)Child).Content!).Children.Insert(3, scenarioMode);
+        }
+
         if (export is not null)
         {
             exportScenario = Make("export-scenario", "Save as scenario…", export);
@@ -164,6 +178,7 @@ internal sealed class WorldEditorView : Border
         civilizations.Clear();
         technologies.Clear();
         scenario.Clear();
+        scenarioMode?.Clear();
         objects.ItemsSource = null;
         source.ItemsSource = null;
         value.Text = "";
@@ -178,7 +193,14 @@ internal sealed class WorldEditorView : Border
         civilizations.Refresh(command);
         technologies.Refresh(command);
         var status = editor.Status;
-        state.Text = status.PasswordCount != 0 ? $"Editing mode cannot change while {status.PasswordCount} civilization passwords are set."
+        scenarioMode?.Refresh();
+        if (scenarioMode is not null)
+        {
+            scenarioMode.IsEnabled = status.Available && !confirmation.IsVisible;
+        }
+
+        bool modeDraft = scenarioMode?.HasDraft == true;
+        state.Text = status.PasswordCount != 0 ? $"The editing-mode toggle is blocked while {status.PasswordCount} civilization passwords are set."
             : status.Enabled ? "Editing is enabled. Use the action buttons to apply changes."
             : "Editing is disabled. Enable it to inspect and edit the world.";
         if (!status.Available)
@@ -186,18 +208,18 @@ internal sealed class WorldEditorView : Border
             state.Text += " Wait for the current game operation to finish.";
         }
         toggle.Content = status.Enabled ? "Disable editing" : "Enable editing…";
-        toggle.IsEnabled = status.Available && status.PasswordCount == 0 && !confirmation.IsVisible;
+        toggle.IsEnabled = status.Available && status.PasswordCount == 0 && !confirmation.IsVisible && !modeDraft;
         confirmation.IsEnabled = status.Available;
         scope.IsVisible = status.Enabled;
-        scope.IsEnabled = status.Available && !confirmation.IsVisible;
+        scope.IsEnabled = status.Available && !confirmation.IsVisible && !modeDraft;
         fields.IsVisible = status.Enabled && scope.SelectedIndex == 0;
         civilizations.IsVisible = status.Enabled && scope.SelectedIndex == 1;
-        civilizations.IsEnabled = status.Available && !confirmation.IsVisible;
+        civilizations.IsEnabled = status.Available && !confirmation.IsVisible && !modeDraft;
         technologies.IsVisible = status.Enabled && scope.SelectedIndex == 2;
-        technologies.IsEnabled = status.Available && !confirmation.IsVisible;
+        technologies.IsEnabled = status.Available && !confirmation.IsVisible && !modeDraft;
         scenario.IsVisible = status.Enabled && scope.SelectedIndex == 3;
-        scenario.IsEnabled = status.Available && !confirmation.IsVisible;
-        fields.IsEnabled = status.Available && !confirmation.IsVisible;
+        scenario.IsEnabled = status.Available && !confirmation.IsVisible && !modeDraft;
+        fields.IsEnabled = status.Available && !confirmation.IsVisible && !modeDraft;
         apply.IsEnabled = operations.Length != 0 && objects.SelectedIndex >= 0;
         reload.IsEnabled = status.Available;
         if (exportScenario is not null)

@@ -45,6 +45,16 @@ when using an SDK outside the normal installation location. You can always invok
 
 ## Avalonia desktop
 
+**Edit world… → Enable scenario mode…** prepares S03 scenario editing. The first
+confirmation marks the game as cheated; cancelling the subsequent folder draft
+retains that accepted change. Folder names use the displayed eight-character
+ASCII profile and are uppercased. The `SCENARIO` parent must already exist beneath
+the game home. An accepted name publishes its directory, attempts the new folder,
+`SOUND` subdirectory and initial `.SCN`, then enables scenario mode even if output
+fails; the panel reports that failure. Outside the home directory, mode changes
+do not create folders or write a new file. Disabling scenario mode preserves
+editing mode, parameters and files.
+
 In a single-player game, **Edit world… → Civilizations and turn** shows the
 selected civilization's government and human/AI status. **Force government…**
 opens all seven government choices for human civilizations, followed by the

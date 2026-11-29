@@ -64,7 +64,8 @@ internal sealed class SinglePlayerView : UserControl
 
     public SinglePlayerView(IDesktopGame owner, SinglePlayerDesktopPresentation presentation,
         MapPainter painter, bool pinnedFonts, Action? newGame = null, Action? cancelLoad = null,
-        Func<Task<string?>>? chooseScenarioPath = null, Func<string, CoreSaveStatus>? exportScenario = null)
+        Func<Task<string?>>? chooseScenarioPath = null, Func<string, CoreSaveStatus>? exportScenario = null,
+        IScenarioModeEditor? scenarioMode = null)
     {
         this.owner = owner;
         this.chooseScenarioPath = chooseScenarioPath;
@@ -171,7 +172,7 @@ internal sealed class SinglePlayerView : UserControl
                 cityDirty = true;
                 Refresh();
             }, Refresh, id => { panel.Follow(id); Refresh(); },
-                owner is SinglePlayerDesktopGame && chooseScenarioPath is not null && exportScenario is not null ? ExportScenario : null);
+                owner is SinglePlayerDesktopGame && chooseScenarioPath is not null && exportScenario is not null ? ExportScenario : null, scenarioMode);
             body.Children.Insert(2, editor);
             fileActions.Children.Add(Button("editor", "Edit world…", () =>
             {

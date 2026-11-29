@@ -156,6 +156,9 @@ public static class SinglePlayerReplay
                 case SinglePlayerReplayInput.Stop:
                     game.RequestStop();
                     break;
+                case SinglePlayerReplayInput.ScenarioMode mode:
+                    game.ScenarioModeEditor(ScenarioModeReplay.Services(mode)).Apply(mode.Edit);
+                    break;
                 case SinglePlayerReplayInput.ScenarioEditor scenarioEdit:
                     game.Editor.ApplyScenario(scenarioEdit.Edit);
                     break;

@@ -4,7 +4,7 @@ namespace OpenCiv2.IO.Native;
 
 /// <summary>Native F03/F06 byte storage with an explicit working directory and ASCII case aliases.
 /// Replacement truncates an existing file; it neither publishes atomically nor changes process cwd.</summary>
-public sealed class ClassicStorage : IFileStorage
+public sealed partial class ClassicStorage : IFileStorage
 {
     public string Working { get; private set; }
 

@@ -1,4 +1,4 @@
-# Full-session replay files, versions 1–15
+# Full-session replay files, versions 1–16
 
 `SinglePlayerReplayCodec` stores one generated/loaded owner's input journal and
 an initialization manifest. This is a native project format, separate from the
@@ -32,7 +32,7 @@ i32 count followed by its ordered elements. Negative lengths/counts are invalid.
 The envelope consists of:
 
 1. Eight ASCII bytes `OC2REPLY`.
-2. u32 version, 1 through 15. Versions 7–15 then store a bool
+2. u32 version, 1 through 16. Versions 7–16 then store a bool
    indicating whether boundaries include the scenario authority audit.
 3. i32 manifest byte length, followed by the manifest bytes.
 4. Tape bytes.
@@ -794,3 +794,26 @@ The path remains an opaque label interpreted only by the supplied isolated save
 storage. Native replay continues to require that storage when any Save occurs;
 recorded paths never authorize writes on the replay machine. Picker cancellation
 or a rejected stale desktop selection causes no save input or writer effects.
+
+
+## Version 16: scenario mode and folder preparation
+
+Version 16 retains version 15 layouts, including both Save flags, and adds owner
+input tag 17. Its payload is edit kind i32 (Prepare=0, Folder=1), revision u64,
+confirmation bool, optional folder text, input receipt, folder-required bool,
+output outcomes, native world-record hash and retained classic file-state hash.
+Raw invalid edit kinds and names remain representable for rejected requests.
+The outcomes are three optional bools (entry exists, directory created, SOUND
+created), optional ReplaySaveStatus and optional attempted-byte hash. Each optional
+value starts with a presence bool. Versions 1–15 reject the new input tag.
+Effective rule identity, optional scenario audit and mixed name inputs remain
+encoded under the existing conventions.
+
+The trusted owner applies S03 §7 preparation, folder creation and mode changes.
+First confirmation commits cheat flags before the folder draft; cancellation does
+not roll them back. Folder acceptance publishes its directory before SOUND and
+F06 output, retaining that prefix on output failure. Replay uses recorded I/O
+outcomes with bounded in-memory output and never accesses recorded paths. It
+compares the complete newly recorded request/result/outcomes and world/file
+hashes, including absent outcomes on rejected or non-I/O operations. Existing
+native checkpoints retain the accepted state; unsubmitted UI drafts are discarded.

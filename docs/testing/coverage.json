@@ -10258,6 +10258,41 @@
         "S03.scenario-export-replay",
         "S03.scenario-export-rule-continuation"
       ]
+    },
+    {
+      "id": "scenario-mode-editor",
+      "contract": "S03 \u00a77 scenario mode and folder preparation; F06 core writer",
+      "publicSurface": "IScenarioModeEditor; trusted single-player mode preparation and folder commit; desktop confirmation/cancel; isolated replay v16",
+      "review": "Case-sensitive home comparison; first confirmation retains cheat flags on cancellation; already-cheated path retains editing state until writer completion; strict ASCII names, existing-entry retry, missing parent and mkdir/open/write/close failures. Native owner restoration and world/file replay audits. Desktop native directory/output checks. Other editors, browser and independent original interchange remain separate.",
+      "status": "partial",
+      "sources": [
+        "src/OpenCiv2.App/ScenarioModePanel.cs",
+        "src/OpenCiv2.App/SeamApp.SinglePlayer.cs",
+        "src/OpenCiv2.App/SinglePlayerView.cs",
+        "src/OpenCiv2.App/WorldEditorView.cs",
+        "src/OpenCiv2.Contracts/ScenarioModeEditor.cs",
+        "src/OpenCiv2.Contracts/SinglePlayerReplay.cs",
+        "src/OpenCiv2.Desktop/DesktopScenarioFolders.cs",
+        "src/OpenCiv2.Desktop/Program.cs",
+        "src/OpenCiv2.Formats/SinglePlayerReplayCodec.ScenarioMode.cs",
+        "src/OpenCiv2.Formats/SinglePlayerReplayCodec.cs",
+        "src/OpenCiv2.IO.Native/ClassicStorage.Directories.cs",
+        "src/OpenCiv2.Session/NativeScenarioOwnerStateCodec.Editor.cs",
+        "src/OpenCiv2.Session/ScenarioModeEditor.cs",
+        "src/OpenCiv2.Session/ScenarioModeReplay.cs",
+        "src/OpenCiv2.Session/SinglePlayerReplay.cs",
+        "src/OpenCiv2.Session/SinglePlayerReplayRecorder.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.FoundationCases/ScenarioModeCases.cs",
+        "tests/OpenCiv2.MapProbe/DesktopScenarioModeChecks.cs"
+      ],
+      "sharedGroups": [
+        "S03.scenario-mode-codec",
+        "S03.scenario-mode-folders",
+        "S03.scenario-mode-preparation",
+        "S03.scenario-mode-replay"
+      ]
     }
   ]
 }

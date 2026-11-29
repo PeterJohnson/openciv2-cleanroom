@@ -692,8 +692,19 @@ launcher supplies native storage; `AvaloniaScenarioExport` only selects a path.
 captured revision again and ignores completion after owner disposal. The world
 editor shows cancellation, success and failure outcomes. `DesktopReplaySaves`
 routes recorded external exports into bounded, isolated outputs; ordinary replay
-storage retains its existing root restrictions. Scenario-mode/folder
-creation and event editing remain separate.
+storage retains its existing root restrictions. Event editing remains separate.
+
+`Contracts/ScenarioModeEditor` is a separate trusted owner capability. Session
+owns S03 §7 confirmation, retained cheat preparation, case-sensitive directory
+comparison, folder validation and ordered F06 output. `App/ScenarioModePanel`
+keeps confirmation/folder drafts separate from accepted changes. Cancel discards
+only the draft. `DesktopScenarioFolders` binds explicit native services;
+`ClassicStorage.Directories` resolves ASCII case aliases, requires existing
+parents and creates new output without replacing an existing file. Replay v16
+records nullable filesystem outcomes and exact world/file metadata hashes.
+`ScenarioModeReplay` reproduces those outcomes using bounded isolated output;
+no recorded directory or file path reaches the filesystem. Existing native owner
+records retain the accepted state without a checkpoint version change.
 
 `Core/CivilizationEditor` owns S03 §§3,6's direct treasury, treaty, contact,
 attitude, reputation, research-store, knowledge-copy, gender and turn/date edits.

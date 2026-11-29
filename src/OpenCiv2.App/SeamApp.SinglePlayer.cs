@@ -1,6 +1,7 @@
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Threading;
+using OpenCiv2.Contracts;
 using OpenCiv2.MapRendering;
 using OpenCiv2.Session;
 using OpenCiv2.ViewModels;
@@ -17,6 +18,8 @@ public sealed partial class SeamApp
         hotseatAutomation = factory;
     private static Func<SinglePlayerGame, string, CoreSaveStatus>? scenarioExport;
     public static void ConfigureScenarioExport(Func<SinglePlayerGame, string, CoreSaveStatus>? write) => scenarioExport = write;
+    private static Func<SinglePlayerGame, IScenarioModeEditor>? scenarioMode;
+    public static void ConfigureScenarioMode(Func<SinglePlayerGame, IScenarioModeEditor>? factory) => scenarioMode = factory;
     private static NewGameFactory? newGameFactory;
     private static bool showNewGame, allowReplacement = true;
     private static NewGameRequest? initialRequest;
@@ -67,7 +70,8 @@ public sealed partial class SeamApp
             var next = new SinglePlayerView(candidate, presentation, renderer, pinnedFonts,
                 newGameFactory is null || !allowReplacement ? null : ShowSetup, () => Discard("Loading cancelled."),
                 candidate is SinglePlayerDesktopGame && scenarioExport is not null ? () => AvaloniaScenarioExport.ChoosePath(window) : null,
-                candidate is SinglePlayerDesktopGame single && scenarioExport is { } write ? path => write(single.Game, path) : null);
+                candidate is SinglePlayerDesktopGame single && scenarioExport is { } write ? path => write(single.Game, path) : null,
+                candidate is SinglePlayerDesktopGame modeOwner ? scenarioMode?.Invoke(modeOwner.Game) : null);
             if (candidate.Ready)
             { Finish(candidate, next); }
             else

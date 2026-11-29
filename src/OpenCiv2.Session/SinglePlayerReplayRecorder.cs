@@ -152,6 +152,14 @@ public sealed class SinglePlayerReplayRecorder
                 case SinglePlayerReplayInput.TechnologyEditor technology:
                     Text(technology.Code);
                     break;
+                case SinglePlayerReplayInput.ScenarioMode mode:
+                    Text(mode.Result.Receipt.Code);
+                    if (mode.Edit.Folder is { } folder)
+                    {
+                        Text(folder);
+                    }
+
+                    break;
                 case SinglePlayerReplayInput.ScenarioEditor scenario:
                     Text(scenario.Receipt.Code);
                     if (scenario.Edit.Text is { } name)
