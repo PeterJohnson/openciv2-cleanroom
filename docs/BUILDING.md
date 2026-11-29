@@ -45,6 +45,13 @@ when using an SDK outside the normal installation location. You can always invok
 
 ## Avalonia desktop
 
+In a single-player game, **Edit world… → Civilizations and turn** shows the
+selected civilization's government and human/AI status. **Force government…**
+opens all seven government choices for human civilizations, followed by the
+normal rate dialog when applicable. Cancelling the chooser leaves government unchanged;
+cancelling rates retains the chosen government. AI civilizations retain their
+government. Native saves can resume either dialog, including held rate choices.
+
 The optional App solution includes `OpenCiv2.MapRendering`, the shared Skia
 renderer library. App supplies the Avalonia controls and host integration;
 MapProbe references both for raster and application-boundary checks. The root

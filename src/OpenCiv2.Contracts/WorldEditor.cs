@@ -41,7 +41,11 @@ public sealed record CivilizationNameValues(string Leader, string Plural, string
 public sealed record EditorRelation(CivilizationSlot Other, EditorTreatyChoices Treaties, int LastContact, int Attitude);
 public sealed record EditorCivilization(CivilizationSlot Slot, string Adjective, string Leader, int Treasury,
     int Reputation, int AudienceRequests, int ResearchProgress, int ResearchCost, string Research,
-    int KnownAdvances, bool Female, OwnedList<EditorRelation> Relations, CivilizationNameValues Names);
+    int KnownAdvances, bool Female, OwnedList<EditorRelation> Relations, CivilizationNameValues Names)
+{
+    public string Government { get; init; } = "";
+    public bool Human { get; init; }
+}
 public sealed record WorldEditorCivilizations(ulong Revision, int Turn, int Year, OwnedList<EditorCivilization> Civilizations);
 public sealed record GovernmentSelectionWorldEdit(ulong Revision, CivilizationSlot Civilization);
 public sealed record ResearchCompletionWorldEdit(ulong Revision, CivilizationSlot Civilization);

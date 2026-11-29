@@ -24,8 +24,8 @@ terminal native saves preserve command results and world/process/RNG. Replay v13
 covers accepted/rejected inputs and retained failure prefixes with matching output
 services, rejects tampered admission receipts and earlier-version reinterpretation,
 and preserves earlier civilization name-field encoding in mixed tapes. Pending
-native government state and durable holds have separate coverage below; desktop
-controls remain open.
+native government state, durable holds and desktop controls have separate
+coverage below.
 
 `GovernmentEditorNativeCases` covers OC2ONE06/OC2OWN09 queued commands,
 pre-execution cancellation, waiting and accepted government/rate/hold choices,
@@ -148,6 +148,16 @@ produce identical world/process and both RNG streams. Terminal receipts refresh
 knowledge, research and cleared beakers. `DesktopEditorTechnologyChecks` also runs
 actual Library/government and emissary completion children through save/restore
 and the desktop reply controls.
+
+`DesktopEditorGovernmentChecks` exercises the civilization-scope action, owned
+government/human labels, pure drafts and small-window access, stale rejection,
+all seven choices, actual Fanatics conversion, rate/hold submenus and tutorial.
+Ordinary/scenario saves at the government chooser and each submenu reattach to
+the same private dialog and finish with identical world/process and both RNG
+streams. Closing the editor preserves its live decision. Chooser/rate cancellation,
+Anarchy/Democracy, AI no-op and preference-output failure use actual controls;
+terminal receipts refresh the label and distinguish retained effects. These
+are graphical integration fixtures, not independent original-game evidence.
 
 `CivilizationEditorCases` covers S03 §§3,6's direct civilization and turn stores:
 all 128 treaty checkbox combinations with both initial-history variants,

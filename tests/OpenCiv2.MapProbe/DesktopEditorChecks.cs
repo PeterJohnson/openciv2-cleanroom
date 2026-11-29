@@ -334,6 +334,7 @@ internal static partial class DesktopEditorChecks
         TechnologyDecisions(atlas, fonts, output, checks);
         ResearchDecisions(atlas, fonts, output, checks);
         CompletionDecisions(atlas, fonts, output, checks);
+        GovernmentDecisions(atlas, fonts, output, checks);
         File.WriteAllText(Path.Combine(output, "desktop-editor.json"), JsonSerializer.Serialize(new { passed = true, checks }));
         File.WriteAllText(Path.Combine(output, "desktop-editor.identity.json"),
             ApplicationIdentity.Read(typeof(DesktopEditorChecks).Assembly, typeof(FoundationSuite).Assembly));

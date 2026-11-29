@@ -31,7 +31,12 @@ public sealed partial class SessionRuntime
             civilizations.Add(new(new((byte)slot), CivilizationText.Adjective(world, rules, slot),
                 CivilizationText.Leader(world, rules, slot), civ.Gold, civ.Reputation, civ.DiploRequestCount,
                 civ.ResearchProgress, Research.Cost(world, rules.Definitions, slot), research, civ.NumAdvances,
-                civ.Flags.FemaleLeader, new(relations), new(world.Names[slot].Leader, world.Names[slot].Tribe, world.Names[slot].Adjective)));
+                civ.Flags.FemaleLeader, new(relations), new(world.Names[slot].Leader, world.Names[slot].Tribe, world.Names[slot].Adjective))
+            {
+                Government = (byte)civ.Government < RuleLimits.Governments
+                    ? RuleText.Display(rules.Definitions.Governments[(byte)civ.Government].Identity.Name) : $"Unknown ({(byte)civ.Government})",
+                Human = world.Globals.HumanPlayers.Contains(slot)
+            });
         }
         return new(state.Revision, world.Globals.Turn, world.Globals.Year, new(civilizations));
     }

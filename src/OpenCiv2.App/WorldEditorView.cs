@@ -44,7 +44,7 @@ internal sealed class WorldEditorView : Border
         this.editor = editor;
         this.changed = changed;
         this.closed = closed;
-        civilizations = new(editor, () => { Load(); changed(); });
+        civilizations = new(editor, () => { Load(); changed(); }, follow);
         technologies = new(editor, follow, changed);
         foreach (var control in technologies.Controls)
         { Controls.Add("technology." + control.Key, control.Value); }
@@ -163,6 +163,7 @@ internal sealed class WorldEditorView : Border
         {
             return;
         }
+        civilizations.Refresh(command);
         technologies.Refresh(command);
         var status = editor.Status;
         state.Text = status.PasswordCount != 0 ? $"Editing mode cannot change while {status.PasswordCount} civilization passwords are set."

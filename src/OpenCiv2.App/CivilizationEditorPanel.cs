@@ -2,15 +2,18 @@ using System.Globalization;
 using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Media;
+using OpenCiv2.Base;
 using OpenCiv2.Contracts;
 
 namespace OpenCiv2.App;
 
-/// <summary>S03 civilization and turn drafts. Only Apply calls the trusted host mutation port.</summary>
+/// <summary>S03 civilization/turn drafts and retained government decisions through the trusted editor port.</summary>
 internal sealed class CivilizationEditorPanel : StackPanel
 {
     private readonly IWorldEditor editor;
     private readonly Action changed;
+    private readonly Action<CommandId> follow;
+    private CommandId? pendingGovernment;
     private readonly ComboBox civilization = new() { MinWidth = 320 };
     private readonly ComboBox operation = new() { MinWidth = 320 };
     private readonly ComboBox other = new() { MinWidth = 320 };
@@ -19,7 +22,7 @@ internal sealed class CivilizationEditorPanel : StackPanel
     private readonly TextBlock feedback = new() { TextWrapping = TextWrapping.Wrap };
     private readonly WrapPanel treaties = new();
     private readonly CheckBox[] flags;
-    private readonly Button apply;
+    private readonly Button apply, government;
     private readonly StackPanel nameFields = new() { Spacing = 8, IsVisible = false };
     private readonly TextBox leaderName = new() { IsUndoEnabled = false };
     private readonly TextBox pluralName = new() { IsUndoEnabled = false };
@@ -31,16 +34,18 @@ internal sealed class CivilizationEditorPanel : StackPanel
     public Dictionary<string, Control> Controls { get; } = [];
     internal WorldEditorCivilizations? Inspection => inspection;
 
-    public CivilizationEditorPanel(IWorldEditor editor, Action changed)
+    public CivilizationEditorPanel(IWorldEditor editor, Action changed, Action<CommandId> follow)
     {
         this.editor = editor;
         this.changed = changed;
+        this.follow = follow;
         Spacing = 12;
         Add("civilization", civilization);
         Add("operation", operation);
         Add("other", other);
         Add("value", value);
         Add("feedback", feedback);
+        Add("details", details);
         Add("leader-name", leaderName);
         Add("plural-name", pluralName);
         Add("adjective-name", adjectiveName);
@@ -61,9 +66,11 @@ internal sealed class CivilizationEditorPanel : StackPanel
             return checkbox;
         }).ToArray();
         apply = Button("apply", "Apply", Apply);
+        government = Button("government", "Force government…", ChooseGovernment);
         Children.Add(new TextBlock { Text = "Civilization or world date" });
         Children.Add(civilization);
         Children.Add(details);
+        Children.Add(government);
         Children.Add(operation);
         Children.Add(other);
         Children.Add(value);
@@ -90,6 +97,8 @@ internal sealed class CivilizationEditorPanel : StackPanel
     internal void Clear()
     {
         inspection = null;
+        pendingGovernment = null;
+        government.IsVisible = false;
         ClearNames();
         updating = true;
         civilization.ItemsSource = null;
@@ -168,8 +177,13 @@ internal sealed class CivilizationEditorPanel : StackPanel
         var relation = selected?.Relations.FirstOrDefault(r => r.Other == Other?.Slot);
         details.Text = inspection is null ? "Editing is unavailable." : selected is null
             ? $"Current turn {inspection.Turn} · saved calendar value {inspection.Year}. Enter a turn; the calendar date is recalculated."
-            : $"{(selected.Female ? "Female" : "Male")} leader · treasury {selected.Treasury} · reputation {selected.Reputation}\n"
+            : $"Government: {selected.Government} · {(selected.Human ? "Human" : "AI")}\n"
+                + $"{(selected.Female ? "Female" : "Male")} leader · treasury {selected.Treasury} · reputation {selected.Reputation}\n"
                 + $"Research: {selected.Research} · {selected.ResearchProgress}/{selected.ResearchCost} · {selected.KnownAdvances} known advances";
+        government.IsVisible = selected is not null;
+        government.IsEnabled = selected is not null && pendingGovernment is null;
+        if (selected is { Human: false })
+        { details.Text += "\nGovernment selection leaves AI civilizations unchanged."; }
         int number = Kind switch
         {
             CivilizationWorldEditKind.Treasury => selected?.Treasury ?? 0,
@@ -191,6 +205,40 @@ internal sealed class CivilizationEditorPanel : StackPanel
         apply.Content = Kind == CivilizationWorldEditKind.PrepareNames ? "Edit names…" : "Apply";
         if (Kind == CivilizationWorldEditKind.PrepareNames)
         { details.Text += "\nStarting a name edit keeps inherited names locally and resets tribe titles to government defaults. Cancel keeps these changes."; }
+    }
+    private void ChooseGovernment()
+    {
+        if (inspection is null || Selected is not { } selected || pendingGovernment is not null)
+        { return; }
+        var update = editor.SubmitGovernmentSelection(new(inspection.Revision, selected.Slot));
+        if (update.Status == CommandStatus.Rejected)
+        {
+            feedback.Text = update.Code == "stale_target" ? "The game changed. Reload before applying this draft."
+                : "Government selection is unavailable. Reload and check your selection.";
+            return;
+        }
+        pendingGovernment = update.Correlation.Command;
+        government.IsEnabled = false;
+        feedback.Text = "Opening government choices…";
+        follow(pendingGovernment.Value);
+    }
+    internal void Refresh(CommandUpdate? update)
+    {
+        if (pendingGovernment is null || update is null || update.Correlation.Command != pendingGovernment)
+        { return; }
+        if (!update.Status.Terminal())
+        {
+            feedback.Text = update.Interaction is null ? "Opening government choices…"
+                : "Answer the game’s question to continue the edit.";
+            return;
+        }
+        pendingGovernment = null;
+        changed();
+        feedback.Text = update.Status == CommandStatus.Completed
+            ? Selected is { Human: false } ? "AI government unchanged." : "Government selection applied."
+            : update.Status == CommandStatus.Cancelled ? "Government selection cancelled."
+            : update.Code == "preferences_output_failed" ? "Government changed, but rate preferences could not be saved. Applied rates are retained."
+            : "Government selection stopped. Any changes already applied are retained.";
     }
     private void ClearNames()
     {

@@ -3263,3 +3263,13 @@ also owns shared `RateHolds`, restoring them before binding the actual child.
 extension; it preserves existing pending-operation layouts when nonzero holds
 outlive the editor command. Default-hold owners without pending government work
 keep older formats. No decoder registers an editor capability on player clients.
+
+
+`CivilizationEditorPanel` exposes the trusted force-government action in the
+civilization scope. Owned `EditorCivilization` observations include government
+text and human membership; unknown government bytes remain visibly unknown.
+`WorldEditorView.Refresh` routes cached terminal receipts into this panel so
+successful selection, cancellation, AI no-op and preference-output failure retain
+truthful feedback after command retirement. Closing clears the panel draft without
+cancelling its live command. Native attachment follows the saved command through
+the existing private dialog controls.
