@@ -3691,3 +3691,45 @@ corrected fixture was reformatted, verified, rebuilt and passed under
 `m5-hotseat-round-owner-file-confirm-*` (exit 0), including waiting and accepted
 event files, source removal, authentication and native resave. Shared engine and
 Lua checks did not need repeating for that desktop-only test setup correction.
+
+## Graphical hotseat text-event checkpoints
+
+The native hotseat driver now has `--turn-event initial` and `--turn-event
+next-round` routes. They author one native S02 text/treasury/sound event over the
+driver's generated HOT, retaining ordinary package, locale, briefing and private
+roster setup. The later route follows the saved civilization cursor into the next
+global round; it does not assume a new round starts at the selected first seat.
+
+The route saves an actual pending prompt as OC2DHT01/OC2HOT06, rejects malformed
+replacement and cancels private candidate authentication without changing the
+original owner. It then removes package, custom-rule and Classic text directories,
+restarts the desktop process, checks concealment after a wrong password, and
+compares the restored command, player observation, engine, world and resource
+bytes. The treasury effect is already committed at the prompt; its one-shot flag
+must remain clear until acknowledgment. A subsequent OC2HOT04 checkpoint and two
+normal handoffs must preserve the effect without another event prompt.
+
+These are implementation regressions from authored inputs, not original-game
+interchange evidence. They qualify text-event prompts without task authority;
+graphical nested creation/technology decisions and joint task checkpoints remain
+separate work, alongside the rest of the M5 inventory. Browser product delivery
+remains deferred. This boundary changes only the Python fixture/driver and
+coverage documentation; production C# and Lua sources remain unchanged.
+
+Both isolated Linux desktop routes pass 26 checks each (52 route checks), with
+receipts at `build/test-results/m5-hotseat-turn-desktop-initial-retry.json` and
+`m5-hotseat-turn-desktop-next-round.json`. The pending event has treasury 31 and
+Consumed `[true, false]`; acknowledgment retains that treasury and changes the
+flags to `[true, true]`. Engine/world/resources match exactly after restoration;
+later handoffs do not repeat the event. Pending-prompt and wrong-password
+concealment screenshots were inspected. The first initial-route run exposed a
+driver race that attempted another password entry before observing the completed
+handoff; the corrected driver waits for the transition. That failed run is
+retained under `m5-hotseat-turn-desktop-initial*` and is not acceptance evidence.
+
+Python compilation, graph checks (44 projects), coverage checks (311 families,
+2477 shared groups), all eight identity-tool tests and all three coverage-tool
+tests pass. Each graphical receipt validates its compiled source identities and
+unchanged driver/input/artifact hashes. Existing C# and Lua validation from the
+preceding owner-file boundary remains applicable; this change does not broaden
+its platform or mechanic scope.

@@ -2994,6 +2994,17 @@ independent pause/resume, separate treasury/rate effects, terminal reload and pr
 task status through two normal handoffs. The route retains state/screenshots for
 assertion failures as well as UI timeouts.
 
+`run_hotseat_desktop.py --native-save --custom-scenario data --native-scenario
+--turn-event initial` uses the ordinary desktop launcher to save a pending native
+turn-event text prompt. `--turn-event next-round` exercises the same boundary
+at the next global round after the saved civilization cursor. Both routes retain
+OC2HOT06 checkpoints, verify unchanged engine/world/resources after malformed or cancelled replacement and
+source-independent cold restoration, authenticate the recipient before revealing
+the prompt, and finish the one-shot event before normal handoffs resume. The
+authored treasury effect precedes the prompt; Consumed publication follows its
+acknowledgment. These graphical routes exclude task authority and nested mechanic
+choices; shared engine cases provide that broader coverage.
+
 
 The desktop scenario technology route is exercised by
 `run_native_scenario_desktop.py --technology-task --scenario-scripts --record-replay`

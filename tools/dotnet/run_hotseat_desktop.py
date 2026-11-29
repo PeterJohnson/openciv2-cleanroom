@@ -5,10 +5,12 @@ Run on an isolated virtual display. Classic installation inputs are text data;
 this is an implementation regression, not original-game interchange evidence.
 """
 import argparse
+import hashlib
 import json
 import shutil
 from pathlib import Path
 import subprocess
+import struct
 import tempfile
 import time
 
@@ -30,6 +32,7 @@ def main():
     parser.add_argument('--native-scenario', action='store_true', help='Start the authored native package and qualify its archive/autosaves')
     parser.add_argument('--scenario-scripts', action='store_true', help='Exercise enabled scenario steps and complete private task saves')
     parser.add_argument('--joint-tasks', action='store_true', help='Also suspend, save and independently resume a per-seat player step task')
+    parser.add_argument('--turn-event', choices=['initial', 'next-round'], help='Save a live native turn-event prompt, restore privately and finish it once')
     parser.add_argument('--adapter', nargs=argparse.REMAINDER, required=True)
     args = parser.parse_args()
     if args.native_scenario and (not args.custom_scenario or not args.native_save):
@@ -38,6 +41,8 @@ def main():
         parser.error('--scenario-scripts requires --native-scenario')
     if args.joint_tasks and not args.scenario_scripts:
         parser.error('--joint-tasks requires --scenario-scripts')
+    if args.turn_event and (not args.native_scenario or args.scenario_scripts):
+        parser.error('--turn-event requires --native-scenario without --scenario-scripts')
     args.output.parent.mkdir(parents=True, exist_ok=True)
     leaves = {'rules.txt', 'labels.txt', 'city.txt', 'citypref.txt', 'game.txt'}
     content = {str(p.resolve()): identity.sha(p) for p in args.content.iterdir() if p.is_file() and p.name.lower() in leaves}
@@ -162,7 +167,7 @@ def main():
                 wait(lambda s: not s.get('handoff') and (s.get('play') or {}).get('CanAct'))
                 checks.append({'name': 'password-set-' + name.replace(' ', '-').lower()})
 
-            def playable(name, forbidden_prompt=None):
+            def playable(name=None, forbidden_prompt=None):
                 nonlocal password_handoff_checked
                 for _ in range(50):
                     state = wait(lambda s: s.get('kind') == 'hotseat' and
@@ -175,20 +180,21 @@ def main():
                         if 'ended' in state['handoff']: raise RuntimeError(state['handoffText'])
                         old = (state['handoff'], state['handoffText'])
                         if 'password' in (state.get('handoffControls') or {}):
+                            seat_name = name or next(seat for seat in secrets if seat in state['handoff'])
                             if not password_handoff_checked:
-                                secret_reply(secrets[name].lower())
+                                secret_reply(secrets[seat_name].lower())
                                 rejected = wait(lambda s: 'Incorrect password' in (s.get('handoffText') or ''))
                                 assert rejected['play'] is None and not rejected['mapDrawn']
                                 checks.append({'name': 'incorrect-handoff-remains-concealed', 'state': rejected})
                                 password_handoff_checked = True
                                 old = (rejected['handoff'], rejected['handoffText'])
-                            secret_reply(secrets[name])
+                            secret_reply(secrets[seat_name])
                         else:
                             click('continue', 'handoffControls')
                         wait(lambda s: (s.get('handoff'), s.get('handoffText')) != old)
                         continue
                     if (state.get('play') or {}).get('CanAct'):
-                        assert state['play']['Ruler'] == name, state['play']['Ruler']
+                        if name is not None: assert state['play']['Ruler'] == name, state['play']['Ruler']
                         return state
                     interaction = state['command']['Interaction']
                     spec = interaction['Spec']
@@ -312,9 +318,14 @@ def main():
             entry_events.write_text('@BEGINEVENTS\n@IF\nScenarioLoaded\n@THEN\nText\n' + entry_message + '\nENDTEXT\nJustOnce\n@ENDIF\n@ENDEVENTS\n')
             briefing = entry_dir / 'start.TXT'
             briefing.write_text('@SCENARIO\n@TITLE=%STRING0 briefing\n^^Technology %NUMBER0/10\n^^Dates %STRING1 to %STRING2\nAuthored hotseat instructions.\n\n@END\n')
+            turn_message = 'Retained hotseat turn %STRING0 世界'
+            turn_event = {'id': 'event.turn', 'trigger': {'type': 'turn',
+                'turn': 'every' if args.turn_event == 'initial' else second['play']['Turn'] + 1}, 'once': True,
+                'actions': {'showText': {'lines': [turn_message]}, 'playSound': {'sound': 'sound.native'},
+                    'changeTreasury': {'receiver': {'civilizationSlot': 2}, 'amount': 31}}} if args.turn_event else None
             package = create_package(root / 'native', entry, rules, entry_message,
                 task_source(args.joint_tasks) if args.scenario_scripts else None,
-                ['civilizations', 'units'] if args.joint_tasks else None) if args.native_scenario else None
+                ['civilizations', 'units'] if args.joint_tasks else None, turn_event) if args.native_scenario else None
             native_sources = {str(p.relative_to(package.parent)): identity.sha(p) for p in package.parent.rglob('*') if p.is_file()} if package else None
             authored_entry = {'scenario': identity.sha(entry), 'events': entry_events.read_text(),
                               'briefing': briefing.read_text(), 'command': entry_command}
@@ -408,6 +419,130 @@ def main():
                 choose('scenario-human', civilization); question('scenario-human-name')
                 enter('leader', name); click('accept'); choose('scenario-human-gender', 0)
                 secrets[name] = secrets[previous]
+            if args.turn_event:
+                def save_event(name, artifact):
+                    path = storage / name
+                    def signature():
+                        try:
+                            info = path.stat(); return info.st_ino, info.st_mtime_ns, info.st_size
+                        except FileNotFoundError: return None
+                    before = signature(); click('save')
+                    wait(lambda s: s.get('message', '').startswith('Saved to ') and signature() is not None and signature() != before)
+                    image = path.read_bytes()
+                    Path(str(args.output) + '.' + artifact + '.oc2save').write_bytes(image)
+                    return image
+
+                def checkpoint(image, version):
+                    def block(value, offset):
+                        size, = struct.unpack_from('<i', value, offset)
+                        assert 0 < size <= len(value) - offset - 36
+                        return value[offset + 4:offset + 4 + size], offset + 4 + size
+                    assert image[:8] == b'OC2DHT01' and hashlib.sha256(image[:-32]).digest() == image[-32:]
+                    engine, offset = block(image, 8); resources, _ = block(image, offset)
+                    assert engine[:8] == version and hashlib.sha256(engine[:-32]).digest() == engine[-32:]
+                    assert resources[:8] == b'OC2GRC01' and hashlib.sha256(resources[:-32]).digest() == resources[-32:]
+                    world, _ = block(engine, 10 if version == b'OC2HOT06' else 8)
+                    world_path = root / 'event-world.oc2world'; world_path.write_bytes(world)
+                    result = subprocess.run(['dotnet', str(args.probe), '--native-event-summary', str(world_path)],
+                        check=True, capture_output=True, text=True)
+                    return engine, resources, world, json.loads(result.stdout)
+
+                def pending_event(advance=False):
+                    for _ in range(20):
+                        state = wait(lambda s: s.get('kind') == 'hotseat' and (s.get('handoff') or s.get('prompt') == turn_message
+                            or advance and (s.get('play') or {}).get('CanAct')))
+                        if state.get('prompt') == turn_message: return state
+                        if (state.get('play') or {}).get('CanAct'):
+                            click('end'); wait(lambda s: not (s.get('play') or {}).get('CanAct')); continue
+                        assert state['play'] is None and state['command'] is None and state['cities'] is None and not state['mapDrawn']
+                        old = (state['handoff'], state['handoffText'])
+                        if 'password' in (state.get('handoffControls') or {}):
+                            name = 'Scenario One' if 'Scenario One' in state['handoff'] else 'Scenario Two'
+                            secret_reply(secrets[name])
+                        else: click('continue', 'handoffControls')
+                        wait(lambda s: (s.get('handoff'), s.get('handoffText')) != old)
+                    raise RuntimeError('Turn event never reached its private prompt')
+
+                if args.turn_event == 'next-round':
+                    playable('Scenario Two', forbidden_prompt=turn_message)
+                    initial = checkpoint(save_event('Scenario.oc2save', 'before'), b'OC2HOT04')
+                    assert initial[3]['Consumed'] == [True, False]
+                    click('end')
+                pending = pending_event(advance=args.turn_event == 'next-round')
+                assert pending['controls']['save']['enabled'] and not pending['play']['CanAct']
+                image = save_event('Scenario.oc2save', 'pending'); captured = checkpoint(image, b'OC2HOT06')
+                assert captured[3]['Consumed'] == [True, False]
+                if args.turn_event == 'next-round':
+                    assert captured[3]['Turn'] == initial[3]['Turn'] + 1
+                    assert captured[3]['Gold'][2] == initial[3]['Gold'][2] + 31
+                else:
+                    assert captured[3]['Gold'][2] == second['play']['Gold'] + 31
+                pending_path = root / 'pending.oc2save'; pending_path.write_bytes(image)
+                checks.append({'name': 'turn-event-pending-owner', 'state': pending, 'summary': captured[3], 'phase': args.turn_event})
+                subprocess.run(['import', '-window', str(window), str(args.output) + '.turn-pending.png'], check=True, timeout=10)
+                corrupt = root / 'corrupt-event.oc2save'; corrupt.write_bytes(image[:-1])
+                load(corrupt)
+                wait(lambda s: s.get('kind') == 'new-game-setup' and not s['busy'] and 'Invalid desktop hotseat save' in s.get('message', ''))
+                click('return'); preserved = pending_event()
+                assert preserved['command'] == pending['command'] and preserved['play'] == pending['play']
+                load(pending_path)
+                gate = wait(lambda s: s.get('kind') == 'hotseat' and s.get('handoff'))
+                assert gate['play'] is None and gate['command'] is None and not gate['mapDrawn']
+                click('cancel-load'); wait(lambda s: s.get('kind') == 'new-game-setup' and not s['busy']); click('return')
+                preserved = pending_event()
+                assert preserved['command'] == pending['command'] and preserved['play'] == pending['play']
+                assert checkpoint(save_event('Scenario.oc2save', 'preserved'), b'OC2HOT06')[:3] == captured[:3]
+                checks.append({'name': 'turn-event-failed-cancelled-load-preserves-owner'})
+                shutil.rmtree(package.parent); shutil.rmtree(rules.parent); shutil.rmtree(data); shutil.rmtree(entry_dir); shutil.rmtree(scenario_dir)
+                driver.close_window(window); assert process.wait(timeout=10) == 0
+                observation.unlink()
+                process = subprocess.Popen(command, stdout=log, stderr=subprocess.STDOUT)
+                wait(lambda s: s.get('kind') == 'new-game-setup' and s.get('controls', {}).get('start'))
+                window = driver.window_for(process.pid)
+                if window is None: raise RuntimeError('No cold turn-event resume window')
+                driver.wait_placement(window)
+                enter('load-path', str(pending_path)); click('hotseat'); click('load')
+                gate = wait(lambda s: s.get('kind') == 'hotseat' and s.get('handoff'))
+                assert gate['play'] is None and gate['command'] is None and gate['cities'] is None and not gate['mapDrawn']
+                recipient = pending['play']['Ruler']
+                if 'password' in (gate.get('handoffControls') or {}):
+                    secret_reply(secrets[recipient].lower())
+                    rejected = wait(lambda s: 'Incorrect password' in (s.get('handoffText') or ''))
+                    assert rejected['play'] is None and rejected['command'] is None and not rejected['mapDrawn']
+                    subprocess.run(['import', '-window', str(window), str(args.output) + '.turn-concealed.png'], check=True, timeout=10)
+                restored = pending_event()
+                assert restored['command'] == pending['command'] and restored['play'] == pending['play']
+                assert checkpoint(save_event('Loaded.oc2save', 'restored'), b'OC2HOT06')[:3] == captured[:3]
+                checks.append({'name': 'turn-event-cold-private-exact-resume', 'state': restored})
+                spec = restored['command']['Interaction']['Spec']
+                choice = spec['DefaultChoice'] if spec['DefaultChoice'] is not None else spec['Choices'][0]
+                click(str(choice), 'choices')
+                completed = playable(forbidden_prompt=turn_message)
+                current_seat = completed['play']['Ruler']
+                assert current_seat == ('Scenario Two' if args.turn_event == 'initial' else 'Scenario One')
+                done = save_event('Loaded.oc2save', 'completed'); settled = checkpoint(done, b'OC2HOT04')
+                assert settled[3]['Consumed'] == [True, True] and settled[3]['Gold'][2] == captured[3]['Gold'][2]
+                assert settled[3]['Units'] == captured[3]['Units'] and settled[1] == captured[1]
+                done_path = root / 'completed.oc2save'; done_path.write_bytes(done)
+                load(done_path); resumed = playable(current_seat, forbidden_prompt=turn_message)
+                assert resumed['play'] == completed['play']
+                click('end'); next_seat = playable(forbidden_prompt=turn_message)
+                assert next_seat['play']['Ruler'] != current_seat
+                click('end'); returned = playable(current_seat, forbidden_prompt=turn_message)
+                assert returned['play']['Turn'] == completed['play']['Turn'] + 1
+                after_round = checkpoint(save_event('Loaded.oc2save', 'next-round'), b'OC2HOT04')
+                assert after_round[3]['Consumed'] == [True, True] and after_round[3]['Gold'][2] == captured[3]['Gold'][2]
+                checks.append({'name': 'turn-event-consumed-once-and-normal-handoffs', 'state': returned, 'summary': settled[3]})
+                build = json.loads(Path(str(observation) + '.identity.json').read_text())
+                compiled = validate(build, desktop_automation=args.custom_scenario == 'hooks')
+                assert all(secret not in json.dumps(checks) for secret in secrets.values() if secret)
+                driver.close_window(window); assert process.wait(timeout=10) == 0
+                for path, digest in {**content, **artifacts, **reporting}.items(): assert identity.sha(Path(path)) == digest, path
+                args.output.write_text(json.dumps({'format': 'openciv2-hotseat-turn-event-desktop/1', 'passed': True,
+                    'checks': checks, 'compiledSources': compiled, 'reportingInputs': reporting, 'invokedArtifacts': artifacts,
+                    'contentInputs': content, 'authoredNativeSources': native_sources, 'command': command}, indent=2) + '\n')
+                print(f'{len(checks)} graphical hotseat turn-event checks passed.', flush=True)
+                return
             if args.scenario_scripts:
                 scenario_key = 'scenarioAutomation' if args.joint_tasks else 'automation'
                 pause_scenario = 'scenario-script.pause' if args.joint_tasks else 'script.pause'

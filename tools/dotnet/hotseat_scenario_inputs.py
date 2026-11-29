@@ -6,7 +6,7 @@ import shutil
 import wave
 
 
-def create_package(root, scenario, rules, message, script=None, script_reads=None):
+def create_package(root, scenario, rules, message, script=None, script_reads=None, turn_event=None):
     root.mkdir()
     def source(name, value):
         data = value if isinstance(value, bytes) else json.dumps(value, ensure_ascii=False).encode()
@@ -21,9 +21,11 @@ def create_package(root, scenario, rules, message, script=None, script_reads=Non
     for key, form in {'rules': 'openciv2-rules/1', 'cityNames': 'openciv2-city-names/1',
                       'cityPreferences': 'openciv2-city-preferences/1'}.items():
         pack['files'][key] = source(key + '.json', {'format': form})
-    pack['files']['events'] = source('events.json', {'format': 'openciv2-events/1', 'events': [
+    events = [
         {'id': 'event.load', 'trigger': {'type': 'scenarioLoaded'}, 'once': True,
-         'actions': {'showText': {'lines': [message]}, 'playSound': {'sound': 'sound.native'}}}]})
+         'actions': {'showText': {'lines': [message]}, 'playSound': {'sound': 'sound.native'}}}]
+    if turn_event is not None: events.append(turn_event)
+    pack['files']['events'] = source('events.json', {'format': 'openciv2-events/1', 'events': events})
     for locale in ('en', 'fr'):
         text = {'format': 'openciv2-text/1', 'locale': locale, 'labels': [], 'helpTopics': [], 'facts': [],
             'productionAdvice': {}, 'messages': [{'id': 'briefing.authored',

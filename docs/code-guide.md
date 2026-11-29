@@ -2752,8 +2752,11 @@ without session startup, command admission, timer restart or replaying event wor
 `NativeScenarioOwnerStateCodec.HotseatRound.cs` owns its explicit encoding, and
 the hotseat validator joins it to participants, delivery and optional task authority.
 `NativeHotseatRoundCases` covers all passes, nested contact and joint authority;
-the desktop file probe covers waiting and accepted event files. Broader graphical
-qualification and other pending hotseat mechanics remain separate work.
+the desktop file probe covers waiting and accepted event files.
+`run_hotseat_desktop.py --turn-event initial|next-round` exercises graphical text
+event saves through source removal, cold authentication, exact owner restoration
+and subsequent normal handoffs. Graphical nested-event/task choices and other
+pending hotseat mechanics remain separate work.
 
 `HotseatDesktopState` now joins the engine image with `SinglePlayerDesktopState`
 and `TurnTimerState` at authenticated settled input. `HotseatDesktopGame.RestoreNative`
