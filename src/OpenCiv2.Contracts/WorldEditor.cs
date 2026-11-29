@@ -43,6 +43,9 @@ public sealed record EditorCivilization(CivilizationSlot Slot, string Adjective,
     int Reputation, int AudienceRequests, int ResearchProgress, int ResearchCost, string Research,
     int KnownAdvances, bool Female, OwnedList<EditorRelation> Relations, CivilizationNameValues Names);
 public sealed record WorldEditorCivilizations(ulong Revision, int Turn, int Year, OwnedList<EditorCivilization> Civilizations);
+public sealed record TechnologyWorldEdit(ulong Revision, CivilizationSlot Civilization, int Advance, bool All = false);
+public sealed record EditorTechnology(int Advance, string Name, bool Known, bool MissingPrerequisites);
+public sealed record WorldEditorTechnologies(ulong Revision, CivilizationSlot Civilization, OwnedList<EditorTechnology> Advances);
 
 /// <summary>Explicit trusted-host editor port. Never issued through a player or scenario binding.
 /// Inspection returns owned values; Apply revalidates accepted drafts at settled human input.</summary>
@@ -53,4 +56,6 @@ public interface IWorldEditor
     InputReceipt Apply(WorldEdit edit);
     WorldEditorCivilizations? InspectCivilizations();
     InputReceipt ApplyCivilization(CivilizationWorldEdit edit);
+    WorldEditorTechnologies? InspectTechnologies(CivilizationSlot civilization);
+    CommandUpdate SubmitTechnology(TechnologyWorldEdit edit);
 }

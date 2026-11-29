@@ -61,6 +61,27 @@ public sealed partial class SinglePlayerGame
             game.CheckAlive();
             return game.runtime.InspectEditorCivilizations();
         }
+        public WorldEditorTechnologies? InspectTechnologies(CivilizationSlot civilization)
+        {
+            game.CheckAlive();
+            return game.runtime.InspectEditorTechnologies(civilization);
+        }
+        public CommandUpdate SubmitTechnology(TechnologyWorldEdit edit)
+        {
+            game.CheckAlive();
+            ArgumentNullException.ThrowIfNull(edit);
+            game.ownerWorkStarted = true;
+            var recorder = game.runtime.SinglePlayerRecorder;
+            var view = recorder?.CaptureView();
+            try
+            {
+                var update = game.runtime.SubmitEditorTechnology(edit, game.Player);
+                recorder?.Record(new SinglePlayerReplayInput.TechnologyEditor(edit, update.Correlation.Command,
+                    update.Status, update.Code), view);
+                return update;
+            }
+            catch { recorder?.Invalidate(); throw; }
+        }
         public InputReceipt ApplyCivilization(CivilizationWorldEdit edit)
         {
             game.CheckAlive();

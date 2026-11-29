@@ -655,8 +655,13 @@ advances and retain their chosen branch/cursor, including after FutureTechs
 changes. `TechnologyEditState` includes the current grant child and presentation
 failures, restored against matching world/process/RNG. `TechnologyEditorOperation`
 routes actual child decisions through the shared private grant interaction
-adapter. This does not issue editor authority: production host admission,
-desktop controls and native owner/replay integration remain separate work.
+adapter. `WorldEditorHost.Technology` admits owned revision-bound drafts only
+through `SinglePlayerGame.Editor`, then runs them under the actual gameplay
+presentation scope. The command definition is absent from player/scenario
+registries, including developer player bindings. Execution and private replies
+share the existing cooperative lane. Replay v10 retains admission inputs;
+terminal native owners retain the command and effects. Pending native owner
+serialization and desktop technology controls remain separate work.
 
 `Core/CivilizationEditor` owns S03 §§3,6's direct treasury, treaty, contact,
 attitude, reputation, research-store, knowledge-copy, gender and turn/date edits.

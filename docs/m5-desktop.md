@@ -4047,3 +4047,50 @@ fixture failures requested Monarchy without enabling it in the editor's offered
 list; the final fixtures explicitly enable it. No graphical or Lua-CSharp
 machinery changed, so these receipts do not qualify a desktop technology panel
 or browser product delivery.
+
+## Trusted technology command integration
+
+The trusted editor port now exposes owned technology choices and accepts explicit
+revision-bound technology drafts. Admission requires settled single-player human
+input, enabled editor mode, a live nonbarbarian civilization and an enabled
+selected advance, including for the all-knowledge action. Busy, disabled, stale
+and invalid drafts receive recorded rejections without world changes. The
+accepted draft queues one command in the existing cooperative mutation lane.
+
+The editor definition is intentionally absent from player/scenario registries;
+even developer player bindings cannot submit it by name. Its result and effects
+are delivered to the owning frontend, while real V03 government/emissary choices
+use their addressed recipient. Execution installs the actual local gameplay
+presentation context and resets its per-slice stack guard. All-knowledge summary
+notices and city-report invalidation run through that context. Unexecuted edits
+can be cancelled; bulk processing yields between all 100 advances and blocks
+other gameplay/editor submissions until completion.
+
+Replay v10 records the draft, assigned command ID and admission receipt. Existing
+advance/reply/cancel inputs and command/RNG boundary audits retain subsequent
+execution. Earlier replay versions keep their layouts. Terminal native owners
+restore the editor's descriptor and effects through a dedicated resolver without
+registering player authority. Pending native capture is explicitly unavailable:
+serializing queued edits, bulk cursors, prepared prompts and accepted replies is
+the next continuation slice, followed by desktop technology controls. Separate
+research workflows and the other M5 gates remain unfinished; browser product
+work stays deferred.
+
+Four specification-derived groups cover admission and read purity, authority
+separation, queued cancellation, real Library and emissary decisions, cooperative
+bulk add/remove, completed native restoration, replay and version gating. These
+are authored fixtures and regression comparisons, not independent original-game
+observations. The existing S01 briefing specification and implementation already
+match the confirmed SCENARIO/SCENARIOLOADED substitution mapping; no changes to
+that mapping were necessary.
+
+Root formatting and verification pass. The Release build reports zero warnings
+and errors; the full core suite passes 2,556 tests with two existing skips.
+Graph/coverage checks pass for 44 projects, 318 families and 2508 shared groups;
+eight identity-tool and three coverage-tool tests pass. Final receipts are
+`build/test-results/m5-technology-host-*`, with validation exit zero. Initial test
+failures were incorrect fixture assumptions about preexisting knowledge and the
+replay decoder's exception type; the corrected tests verify the specified
+recount and existing decoder contract. No graphical or Lua-CSharp machinery
+changed, so these results do not qualify a desktop technology panel or browser
+product delivery.

@@ -12,8 +12,13 @@ semantics, Barracks effects, bulk checkpoints before/after Future Technology,
 Great Library government decisions, malformed checkpoint rejection, presentation
 failures and private session routing. Native world/process/RNG codecs provide
 independent continuation objects; this is authored regression evidence, not
-original-game capture evidence. Production host admission, graphical technology
-controls, native owner checkpoint serialization and replay inputs remain open.
+original-game capture evidence.
+
+`TechnologyEditorHostCases` adds trusted admission and owned inspection, exclusion
+from player/developer command registries, queued cancellation, actual Library and
+emissary replies, cooperative bulk add/remove, terminal native owner restoration,
+replay v10 and version gating. Graphical technology controls and pending native
+owner checkpoint serialization remain open; capture refuses unfinished edits.
 
 `CivilizationEditorCases` covers S03 §§3,6's direct civilization and turn stores:
 all 128 treaty checkbox combinations with both initial-history variants,

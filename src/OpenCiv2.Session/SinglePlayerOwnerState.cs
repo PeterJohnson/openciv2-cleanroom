@@ -118,7 +118,9 @@ public sealed partial class SessionRuntime
         var commands = new List<CommandRecord>();
         foreach (var command in saved.PlayerCommands)
         {
-            if (!state.Definitions.TryGetValue(command.Request.Name, out var definition) || definition.Descriptor != command.Descriptor
+            var definition = command.Request.Name == EditorTechnology ? state.SinglePlayer!.EditorTechnologyDefinition()
+                : state.Definitions.GetValueOrDefault(command.Request.Name);
+            if (definition is null || definition.Descriptor != command.Descriptor
                 || !command.Update.Status.Terminal() || state.Commands.ContainsKey(command.Update.Correlation.Command.Value))
             { throw new InvalidDataException("Native owner command descriptors changed"); }
             var record = new CommandRecord(command.Actor, command.Request, definition, command.Update);

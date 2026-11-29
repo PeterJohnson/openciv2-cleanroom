@@ -140,6 +140,9 @@ public sealed class SinglePlayerReplayRecorder
             }
             switch (input)
             {
+                case SinglePlayerReplayInput.TechnologyEditor technology:
+                    Text(technology.Code);
+                    break;
                 case SinglePlayerReplayInput.CivilizationEditor civilization:
                     Text(civilization.Receipt.Code);
                     if (civilization.Edit.Names is { } names)

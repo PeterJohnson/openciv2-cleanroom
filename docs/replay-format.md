@@ -1,4 +1,4 @@
-# Full-session replay files, versions 1–9
+# Full-session replay files, versions 1–10
 
 `SinglePlayerReplayCodec` stores one generated/loaded owner's input journal and
 an initialization manifest. This is a native project format, separate from the
@@ -676,3 +676,20 @@ Cancel is a discarded UI draft and produces no journal input. Both accepted
 preparation and text changes retain world/process hashes, so replay audits the
 mutable custom-name flags and titles as well as local names. Neither saved owner
 state nor replay restores an unaccepted text draft.
+
+
+## Version 10: trusted technology edits
+
+Version 10 retains the version 9 layout, including its optional scenario-audit
+byte and name payloads, and adds owner-input tag 12. The payload is the captured
+revision (`u64`), civilization (`u8`), selected advance (`i32`), all-knowledge
+flag (`bool`), assigned command ID, command status and admission code. Rejected
+scalar inputs are retained unchanged. Versions 1–9 reject tag 12.
+
+The trusted editor port performs admission and queues an ordinary retained
+execution record; it does not register an editor command with player or scenario
+clients. Advances, private replies and cancellations then use the existing
+journal inputs and boundary audits. The journal audits the assigned ID and
+receipt as well as every subsequent operation boundary. Terminal native owners
+retain the command and its effects; native capture during an unfinished
+technology edit is not yet supported and is refused.
