@@ -3398,3 +3398,27 @@ the complete production outcome. Graph and coverage checks account for 44 projec
 tests pass. Desktop hotseat file checks pass. Validation logs use
 `build/test-results/m5-creation-state-`. Browser product delivery remains deferred
 and M5 remains in progress.
+
+
+## Creation checkpoints through scenario events
+
+S02 dispatch now retains the actual creation child and resumes after CreateUnit.
+The entry Consumed check and earlier media are not repeated; later enabled flags,
+operands and final JustOnce stay live. Ordinary trigger and negotiation/NoSchism
+checkpoints embed this boundary with their captured matching and permission state.
+
+Six shared groups compare uninterrupted/restored execution through real contact,
+including wildcard technology polling, live successor events, nested negotiation
+creation, rebound event objects, cosmetic diagnostics and required-failure prefixes.
+Core snapshots do not mutate the matching world or consume RNG while restoring.
+Session adapters explicitly reject pending creation snapshots until prepared
+contact presentation and native graph codecs are joined. Native file and graphical
+save qualification remain open; M5 remains in progress with browser delivery deferred.
+
+Root, Desktop.Automation and Automation formatting/verification and Release builds
+pass with zero warnings/errors. The core suite passes 2,508 tests with two existing
+skips; all 78 native Lua tests pass. Native/WASM receipts match all 78 groups and
+the complete production outcome. Graph and coverage checks account for 44 projects,
+310 families and 2,460 shared groups; all eight identity and three coverage-validator
+tests pass. Desktop hotseat file checks pass. Validation logs use
+`build/test-results/m5-creation-dispatch-`.

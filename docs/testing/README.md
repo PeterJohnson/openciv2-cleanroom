@@ -3124,3 +3124,14 @@ objects are replaced and rebound by identity while veteran/home stay live; nativ
 operands remain owned. Diagnostics, required tutorial failures, capacity/placement
 refusals and malformed child/state rejection are covered. These do not qualify
 engine continuation codecs, native files or graphical pending-creation saving.
+
+
+`ScenarioCreationCheckpointCases` restores actual S02 dispatch, trigger and
+permission parents through U01/W03 contact. Cases preserve prior media and
+allocation, live later money/text/one-shot flags, post-contact veteran fields,
+ReceivedTechnology wildcard progress and newly appended successors. A real
+contact → permission → event → creation → contact chain retains the selected
+veto. Cosmetic child errors survive a later text checkpoint; required text failure
+keeps allocation/money but does not publish Consumed. Malformed child identities
+and phases reject. Session event/trigger checkpoint admission remains explicitly
+guarded until prepared contact presentation and native codecs support this graph.

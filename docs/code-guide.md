@@ -1955,9 +1955,10 @@ research replies through creation/contact and lifecycle chains. Dispatch and ord
 trigger scans use explicit progress fields. `Capture`/`Restore` retain entry, prepared
 text acknowledgments and completion against a matching event/world image, including
 call identity, wildcard receiver progress, live city slots and diagnostic messages.
-Nested mechanic decisions and arbitrary city-name callbacks reject capture. These
-local checkpoints are joined to the turn-entry and round-segment adapters, but
-not yet to owner save files or command queues.
+Creation/contact and technology children now have core checkpoint forms; terrain,
+destruction and arbitrary city-name callbacks still reject capture. Text and
+technology checkpoints join turn-entry/round adapters and native owner files.
+Creation presentation and native codecs remain separate work and reject admission.
 `ScenarioEventOperation`
 uses the shared private decision routing, including local scenario text acknowledgements.
 `ScenarioPermissionActions` performs first-match negotiation and all-match NoSchism
@@ -2972,7 +2973,7 @@ Event/engine continuation codecs still need to join the complete native graph.
 
 `ScenarioPermissionActions` retains the selected permission, ordered event cursor
 and actual dispatcher child. `ScenarioPermissionState` captures entry, supported
-text/technology dispatch or completion; restore resolves the current event's
+text/technology/creation dispatch or completion; restore resolves the current event's
 identity in the matching world without rechecking the predicate. `DiplomaticContact`
 now owns explicit permission, first/second audience, relation publication,
 exchange and war/help stages. `DiplomaticContactState` currently supports entry,
@@ -3081,3 +3082,10 @@ captured owner survives contact while veteran/home remain live classic event
 reads. Denied placement, capacity refusal, actual allocation and completion retain
 distinct invocation/results. These states are core continuations; engine/event
 codecs, native files and graphical pending-creation saving remain separate.
+
+`ScenarioDispatchState.Creation` now embeds that child. Restore advances beyond
+CreateUnit without repeating entry consumption checks or prior media. Later action
+flags, operands and final JustOnce remain live. Ordinary trigger and permission
+states retain this boundary, including wildcard polling and nested negotiation
+contact. Session event/trigger adapters still reject creation checkpoint admission
+until their prepared contact presentation and native graph codecs are implemented.

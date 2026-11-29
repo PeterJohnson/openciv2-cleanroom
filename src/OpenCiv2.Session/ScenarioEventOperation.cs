@@ -16,7 +16,9 @@ public sealed class ScenarioEventOperation(ScenarioDispatcher.Operation operatio
     private InteractionSpec? window, prepared;
     private OperationStep? completed;
     private bool faulted, disposed, advancing;
-    public bool CanCapture => !disposed && !faulted && !advancing && operation.CanCapture;
+    // Creation needs retained contact presentation and native graph codecs before Session admission.
+    public bool CanCapture => !disposed && !faulted && !advancing && operation.CanCapture
+        && operation.Capture().Phase != ScenarioDispatchPhase.Creation;
     public ScenarioEventOperationState Capture()
     {
         ObjectDisposedException.ThrowIf(disposed, this);
@@ -28,6 +30,8 @@ public sealed class ScenarioEventOperation(ScenarioDispatcher.Operation operatio
     {
         ArgumentNullException.ThrowIfNull(saved);
         ScenarioDispatcher.ValidateState(saved.Dispatch);
+        if (saved.Dispatch.Phase == ScenarioDispatchPhase.Creation)
+        { throw new ArgumentException("Scenario creation presentation checkpoints are not yet supported"); }
         ScenarioGrantCheckpointInteraction.Validate(saved.Dispatch, saved.PreparedInteraction);
         if (saved.CompletionPublished && saved.Dispatch.Phase is not (ScenarioDispatchPhase.Completed or ScenarioDispatchPhase.PreviouslyConsumed))
         { throw new ArgumentException("Scenario completion was published before execution finished"); }

@@ -5,13 +5,16 @@ using OpenCiv2.Core.Units;
 
 namespace OpenCiv2.Core;
 
-public enum ScenarioDispatchPhase { Initial, Text, Completed, PreviouslyConsumed, Technology }
+public enum ScenarioDispatchPhase { Initial, Text, Completed, PreviouslyConsumed, Technology, Creation }
 
-/// <summary>Owned S02 dispatch continuation at entry, text/technology decisions or completion.
-/// Restore requires the matching world/event image. Technology grants retain their actual child.</summary>
+/// <summary>Owned S02 dispatch continuation at entry, supported child decisions or completion.
+/// Restore requires the matching world/event image and retains the actual creation/grant child.</summary>
 public sealed record ScenarioDispatchState(ulong EventIdentity, string Call, ScenarioDispatchPhase Phase,
     ScenarioText? Text, OwnedList<string> PresentationFailures)
-{ public ScenarioGrantState? Technology { get; init; } }
+{
+    public ScenarioGrantState? Technology { get; init; }
+    public ScenarioUnitCreationState? Creation { get; init; }
+}
 
 /// <summary>S02 §8 retained action dispatch with actual gameplay children. No early consumption
 /// or recursion guard: each reached action and the final JustOnce flag are read live.</summary>
@@ -38,9 +41,17 @@ public sealed class ScenarioDispatcher(GameState world, ScenarioUnitActions unit
         if (saved.EventIdentity == 0 || string.IsNullOrEmpty(saved.Call) || !Enum.IsDefined(saved.Phase)
             || (saved.Phase == ScenarioDispatchPhase.Text) != (saved.Text is not null)
             || (saved.Phase == ScenarioDispatchPhase.Technology) != (saved.Technology is not null)
+            || (saved.Phase == ScenarioDispatchPhase.Creation) != (saved.Creation is not null)
             || saved.PresentationFailures is null || saved.PresentationFailures.Any(message => message is null)
             || saved.Phase is ScenarioDispatchPhase.Initial or ScenarioDispatchPhase.PreviouslyConsumed && saved.PresentationFailures.Count != 0)
         { throw new ArgumentException("Invalid scenario dispatch state"); }
+        if (saved.Creation is { } creation)
+        {
+            ScenarioUnitActions.ValidateState(creation);
+            if (creation.Phase != ScenarioUnitCreationPhase.Creation || creation.EventIdentity != saved.EventIdentity
+                || creation.Call != saved.Call + "/create")
+            { throw new ArgumentException("Invalid pending scenario creation"); }
+        }
         if (saved.Technology is { } technology)
         {
             ScenarioCivilizationActions.ValidateGrantState(technology);
@@ -67,7 +78,7 @@ public sealed class ScenarioDispatcher(GameState world, ScenarioUnitActions unit
         public int? Result { get; private set; }
         public LifecycleDecision? Pending { get; private set; }
         public IReadOnlyList<Exception> PresentationFailures => failures.AsReadOnly();
-        public bool CanCapture => !disposed && !faulted && !advancing && creation is null && terrain is null
+        public bool CanCapture => !disposed && !faulted && !advancing && (creation?.CanCapture ?? true) && terrain is null
             && destruction is null && (grant?.CanCapture ?? true) && parent.World.Events.Collection.Contains(entry);
         internal Operation(ScenarioDispatcher parent, Event entry, string call, ScenarioDispatchState? saved = null)
         {
@@ -81,11 +92,17 @@ public sealed class ScenarioDispatcher(GameState world, ScenarioUnitActions unit
             started = saved.Phase != ScenarioDispatchPhase.Initial;
             nextAction = saved.Phase == ScenarioDispatchPhase.Text ? ScenarioActions.Order.TakeWhile(action => action != ScenarioAction.Text).Count() + 1
                 : saved.Phase == ScenarioDispatchPhase.Technology ? ScenarioActions.Order.TakeWhile(action => action != ScenarioAction.GiveTechnology).Count() + 1
+                : saved.Phase == ScenarioDispatchPhase.Creation ? ScenarioActions.Order.TakeWhile(action => action != ScenarioAction.CreateUnit).Count() + 1
                 : saved.Phase == ScenarioDispatchPhase.Completed ? ScenarioActions.Order.Count : 0;
             Result = saved.Phase switch { ScenarioDispatchPhase.Completed => 1, ScenarioDispatchPhase.PreviouslyConsumed => 0, _ => null };
             Pending = saved.Text;
             if (saved.Technology is { } technology)
             { grant = parent.Civilizations.RestoreGrant(technology); Pending = grant.Pending; }
+            if (saved.Creation is { } retained)
+            {
+                creation = parent.Units.Restore(retained);
+                Pending = creation.Pending is { } pending ? new LifecycleContact(pending) : null;
+            }
             failures.AddRange(saved.PresentationFailures.Select(message => new InvalidOperationException(message)));
         }
         public ScenarioDispatchState Capture()
@@ -93,13 +110,16 @@ public sealed class ScenarioDispatcher(GameState world, ScenarioUnitActions unit
             ObjectDisposedException.ThrowIf(disposed, this);
             if (!CanCapture)
             { throw new InvalidOperationException("Scenario dispatch has no supported checkpoint boundary"); }
-            return new(entry.Identity, call, Result switch
+            var saved = new ScenarioDispatchState(entry.Identity, call, Result switch
             {
                 0 => ScenarioDispatchPhase.PreviouslyConsumed,
                 1 => ScenarioDispatchPhase.Completed,
-                _ => grant is not null ? ScenarioDispatchPhase.Technology : started ? ScenarioDispatchPhase.Text : ScenarioDispatchPhase.Initial
+                _ => creation is not null ? ScenarioDispatchPhase.Creation : grant is not null ? ScenarioDispatchPhase.Technology
+                    : started ? ScenarioDispatchPhase.Text : ScenarioDispatchPhase.Initial
             }, Pending as ScenarioText, new(failures.Select(error => error.Message)))
-            { Technology = grant?.Capture() };
+            { Technology = grant?.Capture(), Creation = creation?.Capture() };
+            ValidateState(saved);
+            return saved;
         }
         public LifecycleDecision? Resume(ResearchReply? answer = null)
         {

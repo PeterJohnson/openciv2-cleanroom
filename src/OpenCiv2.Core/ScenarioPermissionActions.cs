@@ -37,7 +37,7 @@ public sealed class ScenarioPermissionActions(GameState world, Func<ScenarioDisp
         if (saved.Dispatch is { } dispatch)
         {
             ScenarioDispatcher.ValidateState(dispatch);
-            if (dispatch.Phase is not (ScenarioDispatchPhase.Text or ScenarioDispatchPhase.Technology)
+            if (dispatch.Phase is not (ScenarioDispatchPhase.Text or ScenarioDispatchPhase.Technology or ScenarioDispatchPhase.Creation)
                 || saved.Allowed is not null || saved.Schism && saved.SelectedPermission
                 || !saved.Schism && saved.PresentationFailures.Count != 0
                 || dispatch.Call != ChildCall(saved.Call, dispatch.EventIdentity))

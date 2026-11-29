@@ -6,7 +6,7 @@ using OpenCiv2.Core.Units;
 
 namespace OpenCiv2.Core;
 
-/// <summary>Owned S02 scan locals at entry, retained dispatch text/technology or completion. CityTaken
+/// <summary>Owned S02 scan locals at entry, retained dispatch text/technology/creation or completion. CityTaken
 /// stores a live city slot; arbitrary name callbacks cannot be checkpointed.</summary>
 public sealed record ScenarioTriggerState(EventTrigger Trigger, int Value, int Who, int Whom, CitySlot? City,
     string Call, bool Matched, int? Result, bool Wildcard, int Civilization, ScenarioDispatchState? Dispatch,
@@ -52,7 +52,7 @@ public sealed class ScenarioTriggers(GameState world, GameplayRandom random, Fun
         if (saved.Dispatch is { } dispatch)
         {
             ScenarioDispatcher.ValidateState(dispatch);
-            if (dispatch.Phase is not (ScenarioDispatchPhase.Text or ScenarioDispatchPhase.Technology) || saved.Result is not null || !saved.Matched
+            if (dispatch.Phase is not (ScenarioDispatchPhase.Text or ScenarioDispatchPhase.Technology or ScenarioDispatchPhase.Creation) || saved.Result is not null || !saved.Matched
                 || saved.Wildcard && saved.Trigger != EventTrigger.ReceivedTechnology
                 || saved.Civilization < 0 || saved.Civilization >= (saved.Wildcard ? EntityLimits.Civilizations : 1)
                 || dispatch.Call != ChildCall(saved.Call, dispatch.EventIdentity, saved.Wildcard, saved.Civilization))
