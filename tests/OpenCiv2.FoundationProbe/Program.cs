@@ -1,5 +1,36 @@
 using System.Text.Json;
+using OpenCiv2.Formats;
 using OpenCiv2.FoundationCases;
+
+if (args is ["--desktop-creation-event", string eventInput, string eventOutput, string eventRules, string eventCatalog, .. var eventOptions]
+    && (eventOptions.Length == 0 || eventOptions is ["intelligence"]))
+{
+    var fixture = FoundationSuite.DesktopScenarioCreationEvent(File.ReadAllBytes(eventInput), ClassicText.DecodeWindows1252(File.ReadAllBytes(eventRules), eventRules), eventOptions.Length != 0);
+    using var output = new FileStream(eventOutput, FileMode.CreateNew); output.Write(fixture.Save);
+    using var catalog = new StreamWriter(new FileStream(eventCatalog, FileMode.CreateNew)); catalog.Write(fixture.Events);
+    using var rules = new FileStream(eventCatalog + ".rules.json", FileMode.CreateNew); rules.Write(fixture.Rules.Rules.ToArray());
+    using var mapping = new FileStream(eventCatalog + ".mapping.json", FileMode.CreateNew); mapping.Write(fixture.Rules.Compatibility.ToArray());
+    return 0;
+}
+if (args is ["--native-event-summary", string nativeWorld])
+{
+    var world = NativeWorldCodec.Decode(File.ReadAllBytes(nativeWorld)).World;
+    Console.WriteLine(JsonSerializer.Serialize(new
+    {
+        Turn = world.Globals.Turn,
+        Gold = Enumerable.Range(0, 8).Select(c => world.Civilizations[c].Gold).ToArray(),
+        Units = Enumerable.Range(0, world.Entities.Units.End).Where(i => world.Entities.Units.Storage[i].Token.Occupied)
+            .Select(i => new
+            {
+                Slot = i,
+                Token = world.Entities.Units.Storage[i].Token.Value,
+                Type = world.Entities.Units.Storage[i].Type.Value,
+                Owner = world.Entities.Units.Storage[i].Owner.Value
+            }).ToArray(),
+        Consumed = world.Events.Collection.Capture().Events.Select(e => e.Values.Actions.Consumed).ToArray()
+    }));
+    return 0;
+}
 
 if (args is ["--desktop-nuclear", string nuclearSource, string nuclearOutput, string deliveryMode]
     && deliveryMode is "defended" or "undefended" or "defended-sdi" or "undefended-sdi")

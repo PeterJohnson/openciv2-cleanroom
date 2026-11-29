@@ -3037,8 +3037,18 @@ and gives 50 gold; `--creation-contact intelligence` cold-restores a prepared P0
 report before entering that audience. The encounter also restores its opening
 technology-concession and peace choices. Each pending choice retains the exact prompt,
 world, task and resources, and the created unit and gift survive terminal reload.
-Turn-event creation still needs separate graphical qualification. Failed tasks
-retain a native checkpoint for diagnosis.
+Failed tasks retain a native checkpoint for diagnosis.
+
+The `--creation-event` variant exercises a native turn-entry event through the
+same refusal/audience/intelligence routes. It retains the actual creation child,
+then the later treasury/text actions and late one-shot flag. An inert saved-world
+probe checks that the same unit lifetime survives and that Consumed remains false
+until text acknowledgment. Both the text checkpoint and completed owner reload
+without source directories. The native event uses explicit compatibility unit
+mappings against unnamed classic rules; mapping tests cover reordered catalogs,
+retained installed display names, absent descriptors, conflicting identities and
+malformed slots. These checks do not establish standalone native startup or
+hotseat turn-event persistence.
 
 `U01.creation-sequential-contact` exercises two actual audiences during one
 creation, with both city-first and unit-first contact. Repeated polling and
@@ -3174,5 +3184,6 @@ contact replies, cancellation, optional player automation authority, exact
 world/RNG and single allocation. Later money/text actions execute once and
 Consumed remains late. Corrupted contact components and version downgrades reject.
 Native owner replay also starts at the suspended creation boundary. These are
-headless owner integrations; graphical save qualification and hotseat turn-event
-owner checkpoints remain separate.
+headless owner integrations. The desktop creation-event driver separately qualifies
+native single-player refusal/audience/intelligence, later text and settled-owner
+restoration; hotseat turn-event owner checkpoints remain open.

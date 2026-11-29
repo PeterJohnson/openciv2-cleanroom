@@ -167,7 +167,8 @@ def main():
     parser.add_argument('--scenario-grants', action='store_true', help='Exercise a nested Great Library government checkpoint; requires a multi-civilization city save')
     parser.add_argument('--technology-task', action='store_true', help='Run focused desktop technology-task checkpoint, cold restore and replay checks')
     parser.add_argument('--creation-task', action='store_true', help='Run focused desktop creation-task first-contact checkpoint, cold restore and replay checks')
-    parser.add_argument('--creation-contact', choices=('refuse','audience','intelligence'), default='refuse', help='With --creation-task, qualify nested audience/gift choices or a prepared intelligence report')
+    parser.add_argument('--creation-event', action='store_true', help='Qualify a turn-entry creation event, its late treasury/text tail and native owner restoration')
+    parser.add_argument('--creation-contact', choices=('refuse','audience','intelligence'), default='refuse', help='With --creation-task or --creation-event, qualify nested audience/gift choices or a prepared intelligence report')
     parser.add_argument('--record-replay', action='store_true', help='Record accepted owners and replay from captured resources after hiding their source directories')
     parser.add_argument('--adapter', nargs=argparse.REMAINDER, required=True)
     args = parser.parse_args()
@@ -176,9 +177,9 @@ def main():
     if args.record_replay and not args.scenario_scripts: parser.error('--record-replay requires --scenario-scripts')
     if args.scenario_values and not args.record_replay: parser.error('--scenario-values requires --record-replay and --scenario-scripts')
     if args.scenario_grants and not args.record_replay: parser.error('--scenario-grants requires --record-replay and --scenario-scripts')
-    if (args.technology_task or args.creation_task) and (not args.record_replay or args.player_steps or args.scenario_grants or args.scenario_values or (args.technology_task and args.creation_task)):
-        parser.error('--technology-task/--creation-task requires --record-replay/--scenario-scripts without the other specialized modes')
-    if args.creation_contact != 'refuse' and not args.creation_task: parser.error('--creation-contact requires --creation-task')
+    if (args.technology_task or args.creation_task or args.creation_event) and (not args.record_replay or args.player_steps or args.scenario_grants or args.scenario_values or sum((args.technology_task,args.creation_task,args.creation_event))>1):
+        parser.error('--technology-task/--creation-task/--creation-event requires --record-replay/--scenario-scripts without the other specialized modes')
+    if args.creation_contact != 'refuse' and not (args.creation_task or args.creation_event): parser.error('--creation-contact requires --creation-task or --creation-event')
     args.output.parent.mkdir(parents=True, exist_ok=True)
     leaves = {'rules.txt', 'labels.txt', 'city.txt', 'citypref.txt', 'game.txt'}
     content = {str(p.resolve()): identity.sha(p) for p in args.content.iterdir() if p.is_file() and p.name.lower() in leaves}
@@ -196,9 +197,10 @@ def main():
         replay_path = Path(str(args.output) + '.replay').resolve()
         source = root / 'source.SAV'; source.write_bytes(args.save.read_bytes())
         scenario_dir = root / 'scenario'; scenario_dir.mkdir(); scenario = scenario_dir / 'scenario.SCN'
-        fixture_command = ['dotnet', str(args.probe), '--desktop-creation-scenario' if args.creation_task else '--desktop-grant-scenario' if args.scenario_grants or args.technology_task else '--desktop-new-scenario', str(source), str(scenario)]
-        if args.scenario_grants or args.technology_task or args.creation_task:
+        fixture_command = ['dotnet', str(args.probe), '--desktop-creation-event' if args.creation_event else '--desktop-creation-scenario' if args.creation_task else '--desktop-grant-scenario' if args.scenario_grants or args.technology_task else '--desktop-new-scenario', str(source), str(scenario)]
+        if args.scenario_grants or args.technology_task or args.creation_task or args.creation_event:
             fixture_command.append(str(next(p for p in args.content.iterdir() if p.name.lower()=='rules.txt')))
+        if args.creation_event: fixture_command.append(str(root/'creation-event.json'))
         if args.creation_contact == 'intelligence': fixture_command.append('intelligence')
         subprocess.run(fixture_command, check=True, stdout=log, stderr=subprocess.STDOUT)
         parent = root / 'parent'; parent.mkdir(); leaf = root / 'leaf'; leaf.mkdir()
@@ -372,7 +374,7 @@ def main():
 
             def load(path, content_directory=args.content, scenario_setup=False):
                 wait(lambda s: s.get('kind') == 'new-game-setup' and not s.get('busy'))
-                enter('directory', str(content_directory.resolve())); enter('seed', '123')
+                enter('directory', str(Path(content_directory).resolve()) if content_directory else ''); enter('seed', '123')
                 enter('load-path', str(path.resolve())); click('native-scenario' if scenario_setup else 'load')
 
             def playable(after=None):
@@ -443,11 +445,15 @@ def main():
                 choose('scenario-civilization', old_observer); choose('scenario-difficulty', 2); choose('scenario-gender', 0)
                 question('scenario-leader'); enter('leader', 'Script Pilot'); click('accept')
 
-            if args.technology_task or args.creation_task:
-                task_kind = 'creation' if args.creation_task else 'technology'
-                command_magic = b'OC2CMD03' if args.creation_task else b'OC2CMD02'
-                prompt_prefix = 'Receive an emissary' if args.creation_task else 'Begin a revolution'
-                reply_choice = 0 if args.creation_task and args.creation_contact != 'refuse' else 1
+            if args.technology_task or args.creation_task or args.creation_event:
+                task_kind = 'creation-event' if args.creation_event else 'creation' if args.creation_task else 'technology'
+                command_magic = b'OC2CMD01' if args.creation_event else b'OC2CMD03' if args.creation_task else b'OC2CMD02'
+                owner_magic = b'OC2OWN05' if args.creation_event else b'OC2OWN01'
+                def held(state):
+                    task=state.get('automation') or {}
+                    return task.get('Paused')
+                prompt_prefix = 'Receive an emissary' if args.creation_task or args.creation_event else 'Begin a revolution'
+                reply_choice = 0 if (args.creation_task or args.creation_event) and args.creation_contact != 'refuse' else 1
                 other = 2 if old_observer == 1 else 1
                 task_source = ("""
 return function(s)
@@ -502,10 +508,19 @@ return function(s)
   end
 end
 """
+                if args.creation_event:
+                    task_source=b'return function(s) return {done=true,data={}} end'
+                    base['provenance']['license']='MIT AND LicenseRef-Original-Game-Data'
+                    base['provenance']['notes'].append('Converted rules are local original-game test inputs, not redistributable catalogs.')
+                    base['files']['rules']=put_source(parent,'rules.json',(root/'creation-event.json.rules.json').read_bytes())
+                    base['compatibility']=put_source(parent,'mapping.json',(root/'creation-event.json.mapping.json').read_bytes())
+                    event_catalog=json.loads((parent/'events.json').read_bytes())
+                    event_catalog['events'].extend(json.loads((root/'creation-event.json').read_bytes())['events'])
+                    base['files']['events']=put_source(parent,'events.json',event_catalog)
                 catalog = {'format':'openciv2-scenario-scripts/1', 'tasks':[
                     {'id':'task.'+task_kind,'api':1,'execution':'steps','stateVersion':1,
                      'source':put_source(parent,task_kind+'.lua',task_source), 'read':['units'] if args.creation_task else [],
-                     'operations':['scenario.change-money','scenario.create-unit' if args.creation_task else 'scenario.give-technology'], 'recipients':[old_observer]}]}
+                     'operations':[] if args.creation_event else ['scenario.change-money','scenario.create-unit' if args.creation_task else 'scenario.give-technology'], 'recipients':[old_observer]}]}
                 base['scenarios'][0]['scripts'] = put_source(parent,'scripts.json',catalog)
                 put_source(parent,'content.json',base); overlay['base']['sha256'] = identity.sha(parent_manifest)
                 put_source(leaf,'content.json',overlay)
@@ -513,7 +528,8 @@ end
                 click('new-game'); load(package,scenario_setup=True); script_selection(); finish_script_setup(True)
                 pending = wait(lambda s: ((s.get('command') or {}).get('Interaction') or {}).get('Spec',{}).get('Prompt','').startswith(prompt_prefix)
                     and (s.get('choices',{}).get('1') or {}).get('enabled') and s['controls']['save']['enabled'])
-                click('script.pause'); wait(lambda s:(s.get('automation') or {}).get('Paused'))
+                click('script.pause')
+                wait(held)
                 if args.creation_contact == 'intelligence':
                     pending=wait(lambda s:((s.get('command') or {}).get('Interaction') or {}).get('Id')==pending['command']['Interaction']['Id']
                         and (s.get('choices',{}).get('2') or {}).get('enabled'))
@@ -522,14 +538,24 @@ end
                         and (s.get('choices',{}).get('0') or {}).get('enabled') and s['controls']['save']['enabled'])
                     checks.append({'name':'creation-task-prepared-intelligence','state':pending})
                 image = save('Scenario.oc2save')
-                retained = grant_checkpoint_state(image,b'OC2OWN01',command_magic)
+                retained = grant_checkpoint_state(image,owner_magic,command_magic)
                 pending_path = root/f'{task_kind}-pending.oc2save'; pending_path.write_bytes(image)
                 Path(str(args.output)+'.pending.oc2save').write_bytes(image)
                 prompt = pending['command']['Interaction']; gold = pending['play']['Gold']
                 government = pending['play']['Government']['Id']
-                assert args.creation_task or government != 0
-                expected_government = government if args.creation_task else 0
-                if args.creation_task: assert len(pending['play']['Units']) == 2
+                assert args.creation_task or args.creation_event or government != 0
+                expected_government = government if args.creation_task or args.creation_event else 0
+                if args.creation_task or args.creation_event: assert len(pending['play']['Units']) == 2
+                def event_summary(image, expected_owner):
+                    state=grant_checkpoint_state(image,expected_owner,command_magic)
+                    world_path=root/'event-world.oc2world'; world_path.write_bytes(state[2])
+                    result=subprocess.run(['dotnet',str(args.probe),'--native-event-summary',str(world_path)],check=True,capture_output=True,text=True)
+                    return json.loads(result.stdout)
+                if args.creation_event:
+                    initial_event=event_summary(image,owner_magic)
+                    assert initial_event['Consumed']==[True,False] and len(initial_event['Units'])==3
+                    assert initial_event['Gold'][old_observer]==gold
+                    checks.append({'name':'creation-event-allocation-before-tail','summary':initial_event,'ownerVersion':owner_version(image)})
                 checks.append({'name':f'{task_kind}-task-private-choice-checkpoint','state':read(),
                     'worldSha256':hashlib.sha256(retained[2]).hexdigest()})
 
@@ -542,16 +568,16 @@ end
                 click('new-game'); load(pending_path); question('resume-scenario-scripts'); click('cancel-setup')
                 wait(lambda s:s.get('kind')=='new-game-setup' and not s.get('busy')); click('return')
                 unchanged = wait(lambda s:((s.get('command') or {}).get('Interaction') or {}).get('Id')==prompt['Id'])
-                assert grant_checkpoint_state(save('Scenario.oc2save'),b'OC2OWN01',command_magic)==retained
+                assert grant_checkpoint_state(save('Scenario.oc2save'),owner_magic,command_magic)==retained
                 checks.append({'name':f'{task_kind}-task-rejected-load-preserves-choice','state':unchanged})
 
                 legacy_path=root/f'{task_kind}-legacy.oc2save'; legacy_path.write_bytes(scenario_checkpoint(image))
                 click('new-game'); load(legacy_path); question('resume-scenario-scripts'); click('accept')
                 legacy=wait(lambda s:((s.get('command') or {}).get('Interaction') or {}).get('Id')==prompt['Id']
-                    and (s.get('automation') or {}).get('Paused') and s['controls']['save']['enabled'])
+                    and held(s) and s['controls']['save']['enabled'])
                 upgraded=save('Loaded.oc2save')
                 Path(str(args.output)+'.legacy-upgraded.oc2save').write_bytes(upgraded)
-                upgraded_retained=grant_checkpoint_state(upgraded,b'OC2OWN01',command_magic)
+                upgraded_retained=grant_checkpoint_state(upgraded,owner_magic,command_magic)
                 # The old envelope has no resources: upgrading recaptures those inputs.
                 # Require exact engine/task/view preservation, then compare all resources
                 # as well for every subsequent source-free OC2DSK03 restoration.
@@ -572,37 +598,37 @@ end
                 question('resume-scenario-scripts'); window=driver.window_for(process.pid)
                 assert window is not None; driver.wait_placement(window); click('accept')
                 cold = wait(lambda s:((s.get('command') or {}).get('Interaction') or {}).get('Id')==prompt['Id']
-                    and (s.get('choices',{}).get(str(reply_choice)) or {}).get('enabled') and (s.get('automation') or {}).get('Paused'))
+                    and (s.get('choices',{}).get(str(reply_choice)) or {}).get('enabled') and held(s))
                 assert cold['command']['Interaction']==prompt and cold['play']['Gold']==gold
                 assert cold['cursor']==pending['cursor']
-                assert grant_checkpoint_state(save('Loaded.oc2save'),b'OC2OWN01',command_magic)==retained
+                assert grant_checkpoint_state(save('Loaded.oc2save'),owner_magic,command_magic)==retained
                 assert not any(path.exists() for path in removed)
                 wait(lambda s:s.get('mapDrawn')); time.sleep(.3)
                 subprocess.run(['import','-window',str(window),str(args.output)+f'.{task_kind}-restored.png'],check=True,timeout=10)
                 checks.append({'name':f'{task_kind}-task-cold-restore-without-sources','state':cold,'command':startup})
 
                 driver.click(window,cold['choices'][str(reply_choice)])
-                if args.creation_task and args.creation_contact != 'refuse':
+                if (args.creation_task or args.creation_event) and args.creation_contact != 'refuse':
                     previous_id=prompt['Id']; gifted=False; saw_audience=False
                     for decision_index in range(16):
                         decision=wait(lambda s:s.get('ready') and s['controls']['save']['enabled'] and
                             (not (s.get('command') or {}).get('Interaction') or s['command']['Interaction']['Id']!=previous_id))
                         interaction=(decision.get('command') or {}).get('Interaction')
-                        if interaction is None: break
+                        if interaction is None or args.creation_event and interaction['Spec']['Prompt']=='Creation event tail 世界': break
                         previous_id=interaction['Id']; title=interaction['Spec']['Prompt']
                         nested_image=save('Loaded.oc2save')
                         nested_path=root/f'creation-contact-{decision_index}.oc2save'; nested_path.write_bytes(nested_image)
                         Path(str(args.output)+f'.contact-{decision_index}.oc2save').write_bytes(nested_image)
-                        nested_retained=grant_checkpoint_state(nested_image,b'OC2OWN01',command_magic)
+                        nested_retained=grant_checkpoint_state(nested_image,owner_magic,command_magic)
                         click('new-game')
                         wait(lambda s:s.get('kind')=='new-game-setup' and not s.get('busy'))
                         enter('directory',''); enter('seed','invalid'); enter('load-path',str(nested_path)); click('load')
                         question('resume-scenario-scripts'); click('accept')
                         decision=wait(lambda s:((s.get('command') or {}).get('Interaction') or {}).get('Id')==previous_id
-                            and s['controls']['save']['enabled'] and (s.get('automation') or {}).get('Paused')
+                            and s['controls']['save']['enabled'] and held(s)
                             and all((s.get('choices',{}).get(str(value)) or {}).get('enabled') for value in interaction['Spec']['Choices']))
                         assert decision['command']['Interaction']==interaction
-                        assert grant_checkpoint_state(save('Loaded.oc2save'),b'OC2OWN01',command_magic)==nested_retained
+                        assert grant_checkpoint_state(save('Loaded.oc2save'),owner_magic,command_magic)==nested_retained
                         assert decision['play']['Gold']==gold and len(decision['play']['Units'])==2
                         assert not any(path.exists() for path in removed)
                         wait(lambda s:s.get('mapDrawn')); time.sleep(.3)
@@ -623,40 +649,71 @@ end
                         driver.click(window,decision['choices'][str(reply)])
                     else: raise AssertionError('Creation contact exceeded its decision budget')
                     assert gifted and saw_audience, 'The encounter must reach the audience and commit its gift'
-                accepted = wait(lambda s:not (s.get('command') or {}).get('Interaction') and (s.get('automation') or {}).get('Paused')
-                    and s['controls']['save']['enabled'] and s['play']['Government']['Id']==expected_government)
-                assert accepted['play']['Gold']==gold
-                accepted_image=save('Loaded.oc2save'); accepted_path=root/f'{task_kind}-accepted.oc2save'; accepted_path.write_bytes(accepted_image)
-                Path(str(args.output)+'.accepted.oc2save').write_bytes(accepted_image)
-                accepted_retained=grant_checkpoint_state(accepted_image,b'OC2OWN01',command_magic)
-                click('new-game')
-                wait(lambda s:s.get('kind')=='new-game-setup' and not s.get('busy'))
-                enter('directory',''); enter('seed','invalid'); enter('load-path',str(accepted_path.resolve())); click('load')
-                question('resume-scenario-scripts'); click('accept')
-                resumed = wait(lambda s:s.get('ready') and (s.get('automation') or {}).get('Paused') and s['controls']['save']['enabled'])
-                assert not (resumed.get('command') or {}).get('Interaction') and resumed['play']['Government']['Id']==expected_government
-                assert resumed['play']['Gold']==gold
-                assert grant_checkpoint_state(save('Loaded.oc2save'),b'OC2OWN01',command_magic)==accepted_retained
-                checks.append({'name':f'{task_kind}-task-accepted-result-restoration','state':resumed})
-                click('script.pause')
-                completed=wait(lambda s:(s.get('automation') or {}).get('Status') in ('Completed','Scenario task failed') and s['controls']['save']['enabled'])
-                if completed['automation']['Status'] != 'Completed':
-                    Path(str(args.output)+'.failed-task.oc2save').write_bytes(save('Loaded.oc2save'))
-                    raise AssertionError('Scenario task failed; retained its checkpoint for diagnosis')
-                assert completed['play']['Gold']==gold+13 and completed['play']['Government']['Id']==expected_government
-                done=save('Loaded.oc2save'); done_path=root/f'{task_kind}-completed.oc2save'; done_path.write_bytes(done)
-                Path(str(args.output)+'.completed.oc2save').write_bytes(done)
-                final_retained=grant_checkpoint_state(done,b'OC2OWN01',command_magic)
-                click('new-game'); load(done_path); question('resume-scenario-scripts'); click('accept')
-                final=wait(lambda s:s.get('ready') and (s.get('automation') or {}).get('Status')=='Completed' and s['controls']['save']['enabled'])
-                assert semantic(final)==semantic(completed)
-                assert grant_checkpoint_state(save('Loaded.oc2save'),b'OC2OWN01',command_magic)==final_retained
-                assert not any(path.exists() for path in removed)
-                checks.append({'name':f'{task_kind}-task-later-effect-and-terminal-reload-once','state':final,
-                    'worldSha256':hashlib.sha256(final_retained[2]).hexdigest()})
+                if args.creation_event:
+                    event_text=wait(lambda s:((s.get('command') or {}).get('Interaction') or {}).get('Spec',{}).get('Prompt')=='Creation event tail 世界'
+                        and (s.get('choices',{}).get('0') or {}).get('enabled') and s['controls']['save']['enabled'])
+                    assert event_text['play']['Gold']==gold+31
+                    text_image=save('Loaded.oc2save'); text_path=root/'creation-event-text.oc2save'; text_path.write_bytes(text_image)
+                    Path(str(args.output)+'.event-text.oc2save').write_bytes(text_image)
+                    text_retained=grant_checkpoint_state(text_image,b'OC2OWN02',command_magic)
+                    text_summary=event_summary(text_image,b'OC2OWN02')
+                    assert text_summary['Consumed']==[True,False] and text_summary['Units']==initial_event['Units']
+                    text_prompt=event_text['command']['Interaction']
+                    click('new-game'); load(text_path,content_directory=''); question('resume-scenario-scripts'); click('accept')
+                    restored_text=wait(lambda s:((s.get('command') or {}).get('Interaction') or {}).get('Id')==text_prompt['Id']
+                        and (s.get('choices',{}).get('0') or {}).get('enabled') and s['controls']['save']['enabled'])
+                    assert restored_text['command']['Interaction']==text_prompt and restored_text['play']['Gold']==gold+31
+                    assert grant_checkpoint_state(save('Loaded.oc2save'),b'OC2OWN02',command_magic)==text_retained
+                    wait(lambda s:s.get('mapDrawn')); time.sleep(.3)
+                    subprocess.run(['import','-window',str(window),str(args.output)+'.event-text.png'],check=True,timeout=10)
+                    checks.append({'name':'creation-event-late-tail-and-text-restoration','state':restored_text,'summary':text_summary,'ownerVersion':'OC2OWN02'})
+                    driver.click(window,restored_text['choices']['0']); completed=playable()
+                    done=save('Loaded.oc2save'); done_path=root/'creation-event-completed.oc2save'; done_path.write_bytes(done)
+                    Path(str(args.output)+'.completed.oc2save').write_bytes(done)
+                    done_summary=event_summary(done,b'OC2OWN01')
+                    assert done_summary['Consumed']==[True,True] and done_summary['Units']==initial_event['Units']
+                    done_retained=grant_checkpoint_state(done,b'OC2OWN01',command_magic)
+                    click('new-game'); load(done_path,content_directory=''); question('resume-scenario-scripts'); click('accept')
+                    final=playable()
+                    assert semantic(final)==semantic(completed)
+                    assert grant_checkpoint_state(save('Loaded.oc2save'),b'OC2OWN01',command_magic)==done_retained
+                    assert not any(path.exists() for path in removed)
+                    checks.append({'name':'creation-event-consumed-after-text-once','state':final,'summary':done_summary,'ownerVersion':'OC2OWN01'})
+                else:
+                    accepted = wait(lambda s:not (s.get('command') or {}).get('Interaction') and held(s)
+                        and s['controls']['save']['enabled'] and s['play']['Government']['Id']==expected_government)
+                    assert accepted['play']['Gold']==gold
+                    accepted_image=save('Loaded.oc2save'); accepted_path=root/f'{task_kind}-accepted.oc2save'; accepted_path.write_bytes(accepted_image)
+                    Path(str(args.output)+'.accepted.oc2save').write_bytes(accepted_image)
+                    accepted_retained=grant_checkpoint_state(accepted_image,owner_magic,command_magic)
+                    click('new-game')
+                    wait(lambda s:s.get('kind')=='new-game-setup' and not s.get('busy'))
+                    enter('directory',''); enter('seed','invalid'); enter('load-path',str(accepted_path.resolve())); click('load')
+                    question('resume-scenario-scripts'); click('accept')
+                    resumed = wait(lambda s:s.get('ready') and held(s) and s['controls']['save']['enabled'])
+                    assert not (resumed.get('command') or {}).get('Interaction') and resumed['play']['Government']['Id']==expected_government
+                    assert resumed['play']['Gold']==gold
+                    assert grant_checkpoint_state(save('Loaded.oc2save'),owner_magic,command_magic)==accepted_retained
+                    checks.append({'name':f'{task_kind}-task-accepted-result-restoration','state':resumed})
+                    click('script.pause')
+                    completed=wait(lambda s:(s.get('automation') or {}).get('Status') in ('Completed','Scenario task failed') and s['controls']['save']['enabled'])
+                    if completed['automation']['Status'] != 'Completed':
+                        Path(str(args.output)+'.failed-task.oc2save').write_bytes(save('Loaded.oc2save'))
+                        raise AssertionError('Scenario task failed; retained its checkpoint for diagnosis')
+                    assert completed['play']['Gold']==gold+13 and completed['play']['Government']['Id']==expected_government
+                    done=save('Loaded.oc2save'); done_path=root/f'{task_kind}-completed.oc2save'; done_path.write_bytes(done)
+                    Path(str(args.output)+'.completed.oc2save').write_bytes(done)
+                    final_retained=grant_checkpoint_state(done,owner_magic,command_magic)
+                    click('new-game'); load(done_path); question('resume-scenario-scripts'); click('accept')
+                    final=wait(lambda s:s.get('ready') and (s.get('automation') or {}).get('Status')=='Completed' and s['controls']['save']['enabled'])
+                    assert semantic(final)==semantic(completed)
+                    assert grant_checkpoint_state(save('Loaded.oc2save'),owner_magic,command_magic)==final_retained
+                    assert not any(path.exists() for path in removed)
+                    checks.append({'name':f'{task_kind}-task-later-effect-and-terminal-reload-once','state':final,
+                        'worldSha256':hashlib.sha256(final_retained[2]).hexdigest()})
 
 
-            if not args.player_steps and not args.technology_task and not args.creation_task:
+            if not args.player_steps and not args.technology_task and not args.creation_task and not args.creation_event:
                 click('new-game'); load(bad, scenario_setup=True)
                 wait(lambda s: s.get('kind') == 'new-game-setup' and 'Could not start' in s.get('message', ''))
                 click('return'); returned = playable()

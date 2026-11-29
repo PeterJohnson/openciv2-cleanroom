@@ -15,9 +15,9 @@ an isolated passing test do not close an integrated gate.
 | Gate | Required desktop result | Current evidence / remaining work |
 | --- | --- | --- |
 | Scenario authority | Separately enabled host-issued scenario client, owned near-global observations, explicit mechanic operations, identity and grants; player scripts cannot acquire these capabilities | Host-issued client and shared Lua tasks now join the native owner with bounded hidden reads, S02 treasury, aggression, retained technology and unit-creation effects, tokenized AI unit orders and private prompts; explicit package activation, durable native authority and producer-free replay are implemented; declared hotseat engine authority and private handoffs are integrated; desktop task hosting and OC2DHT03 step files are integrated; joint player/scenario cold restore is graphically qualified; additional mechanics and event hooks remain |
-| Event composition | Classic and native event definitions feed the same S02 model; reactive and random-turn callers retain action order, wildcard state, reentry and late one-shot publication | Native setup, quiescent saves, turn-entry text and nested technology owner checkpoints bind definitions, runtime state and exact media sources; Library government choices now have desktop save/load/replay evidence; other nested mechanic checkpoints, graphical emissary/intelligence qualification, platform playback and reactive caller qualification remain |
+| Event composition | Classic and native event definitions feed the same S02 model; reactive and random-turn callers retain action order, wildcard state, reentry and late one-shot publication | Native setup, quiescent saves, turn-entry text and nested technology/creation owner checkpoints bind definitions, runtime state and exact media sources; Library government choices and creation contact/intelligence/audience branches have desktop save/load/replay evidence; other nested mechanics, hotseat event persistence, platform playback and reactive caller qualification remain |
 | Private choices and effects | A real authored scenario observes hidden state, performs effects and suspends for a private branch; remaining effects resume once | Actual Lua branches now exercise granted effects, private choices, accepted replies, timeouts and failure prefixes; native step branches and declared values now survive desktop save/resume/replay; hotseat private step choices now join desktop save/resume; event stages and nesting/cursors remain |
-| Scenario setup/content | Complete S01 setup, authored resources and final-alternative briefing association, safe candidate failure and ordinary saved event-state restoration | Classic and hybrid native desktop launch, briefing and quiescent continuation are integrated. Declared step-task and turn-entry text continuation is integrated; nested technology engine continuation now has save/replay coverage, including desktop Library government choices. Graphical emissary/intelligence, standalone catalogs and full media remain |
+| Scenario setup/content | Complete S01 setup, authored resources and final-alternative briefing association, safe candidate failure and ordinary saved event-state restoration | Classic and hybrid native desktop launch, briefing and quiescent continuation are integrated. Declared step-task and turn-entry text continuation is integrated; nested technology and creation engine continuation has save/replay coverage, including desktop Library government and creation contact/intelligence/audience choices. Other nested callers, standalone catalogs and full media remain |
 | Standalone native content | Redistributable rules/names and every required runtime text family, provenance, semantic message/input/default registry, five-component locale selection, dynamic advice, credits and briefings | Format contracts and per-file inventory exist; full catalogs, executable consumers and original-file-free startup remain |
 | Editors/interchange | World/scenario/rules/asset operations, apply/cancel and classic exports; exported maps/scenarios/assets load in the original game | Audit S03/S04 operation foundations and join editors; obtain independent original-game interchange evidence, not cleanroom self-round-trips |
 | Reports and presentation | Complete advisors/history, diplomacy/chat, Civilopedia/technology links, council/throne and meaningful media; explicit preparation, read-only drawing and layout-independent outcomes | M4 ordinary-game presentations are a starting point; audit all P01–P10 contracts and integrate missing consumers |
@@ -3573,3 +3573,54 @@ the full production outcome. Graph/coverage retain 44 projects, 311 families and
 2,467 shared groups. Identity/coverage-validator tests, contact-codec schema,
 desktop hotseat file checks and Python compilation pass. Validation logs use
 `build/test-results/m5-creation-contact-`.
+
+
+## Hybrid unit identities and turn-entry creation
+
+Native unit event references can now bind unnamed installed classic rules through
+an explicit `ruleSlots.units` compatibility mapping. The complete selected native
+rule catalog and descriptor are validated; absent/ambiguous mappings, out-of-backing
+slots and conflicting installed IDs reject admission. The mapping supplies an
+identity, while gameplay operands and retained display names still come from the
+installed classic rules. This does not enable standalone native startup. The shared
+mapping regression checks reordered catalogs and names that cannot identify slots.
+
+The desktop creation-event fixture now supplies a converted catalog and explicit
+mapping from the selected classic text data. Its native turn event creates one
+Settler, waits through actual first contact, changes treasury by 31 and displays
+text before publishing Consumed. A paused no-op declared task exercises the
+resource/task envelope; all gameplay effects come from the event. The driver
+compares the creation owner (`OC2OWN05`), later text owner (`OC2OWN02`) and settled
+owner (`OC2OWN01`) across saved-file restoration. An inert world decoder verifies
+unit lifetime identities and event flags without advancing gameplay.
+
+The focused route retains failed/cancelled replacement isolation, legacy upgrade,
+fresh-process restoration with source directories removed, exact prepared prompts
+and component bytes, and replay without producer Lua. The same event driver can
+exercise refusal, nested audience/gift choices, and a prepared intelligence report.
+Hotseat turn-event persistence and the other M5 inventory gates remain open.
+
+The final refusal route passes 11 desktop checks, the audience route 17, and the
+intelligence route 19. Each saves and restores the event's actual creation tree,
+then its later text and settled turn owner. Refusal retains treasury 131; audience
+and intelligence retain 81 after one 50-gold gift and one 31-gold event effect.
+All three retain the same three occupied unit identities and publish the event's
+Consumed flag only after text acknowledgment. Restored emissary, intelligence and
+text screenshots were inspected. Each route passes both source-hidden replay runs.
+Receipts use `build/test-results/m5-creation-turn-event-confirmed-{refuse,intelligence}.json`
+and `m5-creation-turn-event-confirmed-audience-retry.json`. The audience retry follows
+an interrupted isolated display run (status 143), which produced no final receipt.
+
+Root, Desktop.Automation and Automation formatting/verification and Release builds
+pass with zero warnings/errors. The core suite passes 2,516 tests with two existing
+skips, all 78 native Lua tests pass, and native/WASM receipts match every group and
+the full production outcome. Graph/coverage checks retain 44 projects, 311 families
+and 2,468 shared groups. Identity/coverage-validator tests, contact-codec schema,
+desktop hotseat file checks and Python compilation pass. Validation logs use
+`build/test-results/m5-creation-turn-event-`. Browser product delivery remains deferred.
+
+The existing creation-task and technology-task routes each pass all ten checks
+with the extended driver, including both replay runs. Their receipts use
+`m5-creation-turn-event-confirmed-{creation-task,technology-task}.json`.
+All five final driver runs exit successfully (67 route checks in total). The
+hybrid event identity binding was committed separately as `e103d35`.

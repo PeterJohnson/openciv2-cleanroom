@@ -1020,6 +1020,16 @@ the paused task; screenshots and checkpoints accompany the receipt. The driver
 waits for a fresh save-file replacement before reading it, even when an earlier
 save-success message remains visible.
 
+Use `--creation-event --scenario-scripts --record-replay` for the turn-entry
+variant, with the same optional `--creation-contact` choices. The probe's
+`--desktop-creation-event INPUT OUTPUT RULES.TXT EVENTS.JSON [intelligence]`
+authors the world, event catalog and converted rule/mapping catalogs. The event
+creates a unit, changes treasury by 31 and shows text before publishing Consumed.
+The driver retains creation (`OC2OWN05`), later text (`OC2OWN02`) and completed
+human-input (`OC2OWN01`) saves, comparing unit identities and event flags through
+an inert world-codec probe. A paused no-op declared task exercises the desktop
+resource envelope without supplying the event's gameplay effects.
+
 Add `--scenario-values` to the native scenario driver's `--scenario-scripts
 --record-replay` invocation to test declared state in a custom behavior package.
 It retains pending/accepted/completed `.oc2save` artifacts beside the report and
