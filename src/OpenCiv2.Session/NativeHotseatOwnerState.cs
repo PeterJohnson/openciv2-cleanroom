@@ -44,6 +44,24 @@ public sealed class NativeHotseatOwnerState
     public CommandId? PendingPlayerCommand => Owner.Dialog?.Update.Correlation.Command;
     public OwnedList<Participant> Participants => new(Owner.Participants);
 
+    /// <summary>Reconcile a declared task's inert checkpoint before approving or restoring it.</summary>
+    public void ValidateScenarioTask(string taskId, ScenarioIdentity identity, ulong cursor, OwnedList<CommandId> commands, CommandId? pending)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(taskId);
+        ArgumentNullException.ThrowIfNull(identity);
+        ArgumentNullException.ThrowIfNull(commands);
+        var state = ReadScenarioCommands();
+        var binding = state?.Bindings.SingleOrDefault(b => b.Authorization.Identity == identity);
+        if (NativeScenario?.Authority?.Activated.Any(p => p.Key == taskId && p.Value == identity) != true
+            || binding is not { Active: true } || binding.SubmissionCursor != cursor
+            || pending is { } waiting && !commands.Contains(waiting) || commands.Distinct().Count() != commands.Count)
+        { throw new InvalidDataException("Hotseat scenario task binding does not match its engine"); }
+        var owned = state!.Commands.Where(c => c.Controller == identity.Controller).ToArray();
+        if (owned.Length != commands.Count || owned.Any(c => !commands.Contains(c.Update.Correlation.Command)
+            || c.Update.Correlation.Command != pending && !c.Update.Status.Terminal()))
+        { throw new InvalidDataException("Hotseat scenario task history is missing or changed"); }
+    }
+
     /// <summary>Validate a trusted host's explicit task references against this inert owner.
     /// Suspended tasks carry historical identity only; this method grants no player access.</summary>
     public void ValidatePlayerTask(ClientIdentity identity, ulong cursor, ulong inheritedCursor, OwnedList<CommandId> commands,

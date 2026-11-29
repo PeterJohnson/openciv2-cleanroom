@@ -522,14 +522,18 @@ Recipients come from `scenario.identity().recipients`, not civilization-number
 aliases. The shared `hotseat-scenario-tasks` case uses both task forms to commit a
 treasury effect, wait for a different player's authenticated choice, remain paused
 through a normal handoff, then execute the later effect once. This is live engine
-and interpreter coverage. Full hotseat scenario/task files, replay and desktop
-task scheduling remain separate work; the current desktop selector still offers
-recovery without scenario tasks.
+and interpreter coverage. The desktop integration below adds declared-task
+scheduling and complete step files; hotseat replay remains separate work.
 
 
 Hotseat scenario step tasks also have engine-component continuation tests through
 OC2HOT05. Pending or accepted private foreign-player input, retained commands and
 paused/completed step metadata restore under the same approved scenario identity,
 after saved-player authentication. The interrupted normal turn survives the
-recipient view and later effects execute once. This component join does not yet
-provide desktop hotseat scenario task hosting or a complete task save envelope.
+recipient view and later effects execute once. The desktop automation launcher
+now joins these components in OC2DHT03, including
+optional per-seat player tasks. Its scheduler preserves one active step evaluation,
+conceals player controls at handoff and retains session-owned scenario tasks.
+Scenario sources remain explicitly enabled and approved; loading restores archived
+metadata after the saved player authenticates. Native autosaves and hotseat replay
+remain unavailable for enabled tasks.

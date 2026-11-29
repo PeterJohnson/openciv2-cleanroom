@@ -1,4 +1,4 @@
-# Desktop hotseat saves: OC2DHT01 and OC2DHT02
+# Desktop hotseat saves: OC2DHT01/02/03
 
 This profile persists a settled, authenticated hotseat input phase.
 Owners carrying player authority require a complete task envelope and
@@ -120,3 +120,43 @@ Package starts use `Scenario.oc2save` as the primary save. Native restoration
 still requires the saved player's authentication and runs neither setup nor F06
 load events. OC2SCN02 autosaves are a separate profile requiring Classic content
 and new RNG seeds, with the selected package retained inside the capsule.
+
+## Scenario tasks and joint player state: OC2DHT03
+
+Version 3 retains the version 2 field order, uses magic `OC2DHT03` and requires an
+OC2HOT05 engine plus a nonempty OC2HST01 archive. Its task byte budget is 16 MiB;
+the total bound is the engine/resource maxima plus that budget and 132 bytes.
+Earlier versions continue to reject enabled scenario authority. The outer codec
+recognizes the required task profile; the optional automation provider validates
+its full source/schema/authority/history join before approval or construction.
+
+OC2HST01 contains eight magic bytes, a started flag, next-task index (i32),
+player-next scheduling flag, task count (i32), then each declared task in package
+order: UTF-8 ID as an i32-length-prefixed block (at most 1,024 bytes) and a bounded
+ScenarioStepCheckpointCodec block. A final block contains optional OC2HPT01
+player tasks (empty means absent), followed by SHA-256 over all preceding bytes.
+Flags are 0/1; counts are 0–32; unknown versions, excess lengths, invalid flags,
+trailing bytes and checksum errors reject. The next index is zero for no tasks,
+otherwise in range. Before first activation, started is false and the engine and
+archive have no activated identities. After activation, every declared task occurs
+exactly once with its declared source/API/state version and an active engine lease.
+The saved cursor and exhaustive command history must match the engine; only the
+retained pending command may be unfinished. Player tasks separately retain their
+per-seat identity, suspension, source, schema and history checks.
+
+The desktop automation launcher can explicitly enable native hotseat tasks during
+package selection. One serialized scheduler runs player and scenario steps, finishing
+an interpreter evaluation before switching tasks. Scenario tasks keep session
+authority through handoff; player tasks conceal and suspend with their seats.
+Scenario output/errors are never copied to player controls; only prompts visible
+to the actual authenticated frontend are followed. Separate pause/cancel controls
+are available when both task sets are present. Coroutine task sets remain playable
+but cannot use this explicit-step save profile.
+
+The saved package and gameplay resources supply all future inputs after source
+removal. Loading asks for scenario/player script approval, then authenticates the
+saved displayed player. Task reconciliation occurs before candidate installation;
+paused and terminal state is retained, and accepted choices/effects are not submitted
+again. Foreign scenario choices preserve the interrupted turn and return to its
+player after resolution. Autosaves with enabled tasks remain unavailable. Concealed
+handoff snapshots, arbitrary pending mechanics and hotseat replay remain separate.

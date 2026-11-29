@@ -136,9 +136,10 @@ files. The explicit OC2HOT05 engine profile now retains enabled authority, activ
 task identities and private scenario command state. Restoring requires exact host
 approval and the displayed player’s authentication before one-time task claims.
 It distinguishes that player from the interrupted turn seat and preserves accepted
-input and remaining decision time. Full desktop task persistence still requires
-the enclosing task archive; OC2DHT01/02 reject this engine profile.
-Desktop package selection remains recovery-only until that task host is integrated.
+input and remaining decision time. The automation launcher now supplies OC2DHT03
+with explicit scenario steps and optional per-seat player tasks. Package selection
+offers enabling or recovery; loading requires approval of archived scripts and the
+saved player’s authentication. OC2DHT01/02 still reject this engine profile.
 
 `S02.scenario-client-*` tests exercise this boundary through real native owners.
 They are implementation evidence, not independent original-game observations or

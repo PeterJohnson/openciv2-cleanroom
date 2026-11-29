@@ -2910,5 +2910,14 @@ scenario history first, then player/host history, withholding task claims until
 authentication. `ActivateRestoredHotseatFrontend` rebases private deadlines and
 queued deliveries; `restoredTemporaryAccess` retains the return to normal input.
 `NativeHotseatAuthorityCases` and the shared Lua `hotseat-scenario-owner` group
-exercise exact continuation. Desktop scheduling and complete task files remain
-separate; OC2DHT01/02 explicitly reject this profile.
+exercise exact continuation. OC2DHT01/02 explicitly reject this profile; the
+OC2DHT03 host below supplies the complete task archive.
+
+`HotseatScenarioTasks` hosts the declared task set on the desktop owner lane;
+`HotseatScenarioCheckpointCodec` validates the inert OC2HST01 task/engine join.
+`DesktopHotseatScenarioScripts` schedules that set with optional per-seat player
+tasks, uses the existing combined controls, and follows only recipient-visible
+prompts. `DesktopHotseatScenarioPersistence` owns approval, authenticated task claims
+and joint capture. `HotseatDesktopGame.CaptureNativeScenario` includes the private
+view and timer; OC2DHT03 adds complete task metadata to the existing atomic desktop
+file transaction. Earlier envelope meanings and the recovery path remain intact.

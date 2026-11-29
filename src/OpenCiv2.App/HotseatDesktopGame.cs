@@ -42,6 +42,8 @@ public sealed class HotseatDesktopGame : IDesktopGame
     public bool CanSaveNative => nativeSave is not null && (continuation?.CanSave ?? CanCaptureNative);
     public bool CanCaptureNativeWithPlayers(OwnedList<ClientIdentity> players) => !stopped && !concealed && !suspendedTimer
         && Game.CanCaptureNativeOwnerWithPlayers(players);
+    public bool CanCaptureNativeScenarioWithPlayers(OwnedList<ClientIdentity> players) => !stopped && !concealed && !suspendedTimer
+        && Game.CanCaptureNativeScenarioOwnerWithPlayers(players);
     public string? NativeSavePath { get; private set; }
     public GameRuleIdentity RuleIdentity => Game.RuleIdentity;
     public string ModeName => "Hotseat";
@@ -164,11 +166,15 @@ public sealed class HotseatDesktopGame : IDesktopGame
         return CaptureNative(OwnedList<ClientIdentity>.Empty);
     }
     public HotseatDesktopState CaptureNative(OwnedList<ClientIdentity> players)
+        => CaptureNative(players, scenario: false);
+    public HotseatDesktopState CaptureNativeScenario(OwnedList<ClientIdentity> players)
+        => CaptureNative(players, scenario: true);
+    private HotseatDesktopState CaptureNative(OwnedList<ClientIdentity> players, bool scenario)
     {
         ObjectDisposedException.ThrowIf(disposed, this);
-        if (!CanCaptureNativeWithPlayers(players))
+        if (!(scenario ? CanCaptureNativeScenarioWithPlayers(players) : CanCaptureNativeWithPlayers(players)))
         { throw new InvalidOperationException("Native hotseat task capture requires authenticated input"); }
-        var engine = Game.CaptureNativeOwner(players);
+        var engine = scenario ? Game.CaptureNativeScenarioOwner(players) : Game.CaptureNativeOwner(players);
         var captured = presentation.Capture();
         ulong now = SeamApp.Clock.Milliseconds;
         int remaining = timerDeadline > now ? (int)Math.Min(500UL, timerDeadline - now) : 0;
@@ -203,14 +209,16 @@ public sealed class HotseatDesktopGame : IDesktopGame
 
     public static HotseatDesktopGame RestoreNative(HotseatDesktopState saved, LoadedSinglePlayerServices services,
         SinglePlayerDesktopPresentation presentation, string path, Func<HotseatGame, CoreSaveStatus> save, Action release,
-        OwnedList<ClientIdentity>? authorizedPlayers = null, Action<ResolvedResource>? playWave = null, Action<int>? playMusic = null)
+        OwnedList<ClientIdentity>? authorizedPlayers = null, Action<ResolvedResource>? playWave = null, Action<int>? playMusic = null,
+        OwnedList<ScenarioAuthorization>? authorizedScenarios = null)
     {
         ArgumentNullException.ThrowIfNull(saved);
         TurnTimer.Validate(saved.Timer);
         if (saved.View.Cursor != saved.Engine.View.Cursor || saved.View.SelectedCity?.Slot != saved.Engine.View.SelectedCity)
         { throw new ArgumentException("Desktop view does not match the captured engine input"); }
         var owner = Start((effects, present) => HotseatGame.RestoreNativeOwner(saved.Engine,
-            new(services with { Present = present }, effects), SeamApp.Clock, authorizedPlayers: authorizedPlayers, playWave: playWave, playMusic: playMusic), services.Present, presentation, path, save, release)!;
+            new(services with { Present = present }, effects), SeamApp.Clock, authorizedPlayers: authorizedPlayers, playWave: playWave, playMusic: playMusic,
+            authorizedScenarios: authorizedScenarios), services.Present, presentation, path, save, release)!;
         owner.restoredView = saved.View;
         owner.restoredTimer = saved.Timer;
         owner.concealedCursor = saved.View.Cursor;

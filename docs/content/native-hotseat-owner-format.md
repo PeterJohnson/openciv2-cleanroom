@@ -237,8 +237,9 @@ Only `CaptureNativeScenarioOwner` and its explicit player overload produce this
 profile. The older capture APIs still reject enabled tasks. No capture occurs during
 concealed authentication, an N04 handoff, password change or an unsupported mechanic.
 The host must archive every task checkpoint separately; this engine component does
-not make a coroutine stack durable. OC2DHT01/02 reject version 5 until a complete
-scenario-task desktop envelope is integrated, and enabled native autosaves still skip.
+not make a coroutine stack durable. OC2DHT01/02 reject version 5; the complete
+[OC2DHT03 profile](desktop-hotseat-save-format.md#scenario-tasks-and-joint-player-state-oc2dht03)
+joins explicit task checkpoints. Enabled native autosaves still skip.
 
 `RestoreNativeOwner` requires explicit exact `authorizedScenarios`, even an empty
 list before activation. Scenario history is installed before player/host history,

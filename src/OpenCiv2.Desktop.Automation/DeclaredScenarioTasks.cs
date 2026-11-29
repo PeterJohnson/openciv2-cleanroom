@@ -63,6 +63,8 @@ internal sealed class DeclaredScenarioTasks : IDisposable
         for (int i = 0; i < entries.Count; ++i)
         {
             var entry = entries[next];
+            if (entry.Status != ScriptStatus.Running && entry.Step?.AtCheckpoint == false)
+            { return; }
             if (entry.Status != ScriptStatus.Running)
             { next = (next + 1) % entries.Count; continue; }
             entry.Tick();

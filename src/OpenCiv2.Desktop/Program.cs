@@ -270,7 +270,7 @@ public static class DesktopHost
                         { throw new NotSupportedException("Hotseat requires its per-seat script host and does not yet support replay recording."); }
                         if (request.NativeScenarioPath is { } hotseatPackage)
                         {
-                            var selected = DesktopNativeScenario.Select(hotseatPackage, ask, cancellation);
+                            var selected = DesktopNativeScenario.Select(hotseatPackage, ask, cancellation, hotseatPersistence?.SupportsScenarioTasks == true);
                             return selected is null ? null : LoadedHotseatGame.Start(request, saveDirectory, presentation, cancellation,
                                 DesktopRuleSelection.Load(request.GameplayPath), ruleHooks, ask, hotseatPersistence, selected);
                         }

@@ -16,6 +16,7 @@ from run_application_native import X11
 from run_application import validate
 from rule_inputs import create_pilot
 from hotseat_scenario_inputs import create_package
+from hotseat_scenario_task_inputs import task_source
 import write_identity as identity
 
 
@@ -27,10 +28,13 @@ def main():
     parser.add_argument('--native-save', action='store_true', help='Qualify native save/load after removing source content')
     parser.add_argument('--custom-scenario', choices=['data', 'hooks'], help='Select authored custom rules for Classic scenario entry and native continuation')
     parser.add_argument('--native-scenario', action='store_true', help='Start the authored native package and qualify its archive/autosaves')
+    parser.add_argument('--scenario-scripts', action='store_true', help='Exercise enabled scenario steps and complete private task saves')
     parser.add_argument('--adapter', nargs=argparse.REMAINDER, required=True)
     args = parser.parse_args()
     if args.native_scenario and (not args.custom_scenario or not args.native_save):
         parser.error('--native-scenario requires --custom-scenario and --native-save')
+    if args.scenario_scripts and not args.native_scenario:
+        parser.error('--scenario-scripts requires --native-scenario')
     args.output.parent.mkdir(parents=True, exist_ok=True)
     leaves = {'rules.txt', 'labels.txt', 'city.txt', 'citypref.txt', 'game.txt'}
     content = {str(p.resolve()): identity.sha(p) for p in args.content.iterdir() if p.is_file() and p.name.lower() in leaves}
@@ -38,7 +42,7 @@ def main():
     artifacts = {str(p.resolve()): identity.sha(p) for parent in [entrypoint.parent, args.probe.resolve().parent]
                  for p in parent.rglob('*') if p.is_file() and p.suffix != '.pdb'}
     reporting = {str(p): identity.sha(p) for p in [Path(__file__).resolve(),
-        *[identity.ROOT / 'tools/dotnet' / name for name in ('rule_inputs.py', 'hotseat_scenario_inputs.py', 'run_application_native.py',
+        *[identity.ROOT / 'tools/dotnet' / name for name in ('rule_inputs.py', 'hotseat_scenario_inputs.py', 'hotseat_scenario_task_inputs.py', 'run_application_native.py',
           'run_application.py', 'write_identity.py', 'run_xwayland_virtual.py')]]}
     checks = []
     with tempfile.TemporaryDirectory(prefix='oc2-hotseat-') as directory, open(str(args.output) + '.log', 'w') as log:
@@ -50,7 +54,7 @@ def main():
         copy_content()
         rules = create_pilot(root / 'rules', terrain=True, hooks=args.custom_scenario == 'hooks') if args.custom_scenario else None
         rule_sources = {str(p.relative_to(rules.parent)): p.read_text() for p in rules.parent.rglob('*') if p.is_file()} if rules else None
-        command = [*args.adapter, *(['--human'] if args.custom_scenario == 'hooks' and '--human' not in args.adapter else []),
+        command = [*args.adapter, *(['--human'] if (args.custom_scenario == 'hooks' or args.scenario_scripts) and '--human' not in args.adapter else []),
                    '--observe', str(observation), '--storage-directory', str(storage), '--renderer-settings', str(root / 'renderer.json')]
         process = subprocess.Popen(command, stdout=log, stderr=subprocess.STDOUT)
         driver = X11()
@@ -302,7 +306,7 @@ def main():
             entry_events.write_text('@BEGINEVENTS\n@IF\nScenarioLoaded\n@THEN\nText\n' + entry_message + '\nENDTEXT\nJustOnce\n@ENDIF\n@ENDEVENTS\n')
             briefing = entry_dir / 'start.TXT'
             briefing.write_text('@SCENARIO\n@TITLE=%STRING0 briefing\n^^Technology %NUMBER0/10\n^^Dates %STRING1 to %STRING2\nAuthored hotseat instructions.\n\n@END\n')
-            package = create_package(root / 'native', entry, rules, entry_message) if args.native_scenario else None
+            package = create_package(root / 'native', entry, rules, entry_message, task_source() if args.scenario_scripts else None) if args.native_scenario else None
             native_sources = {str(p.relative_to(package.parent)): identity.sha(p) for p in package.parent.rglob('*') if p.is_file()} if package else None
             authored_entry = {'scenario': identity.sha(entry), 'events': entry_events.read_text(),
                               'briefing': briefing.read_text(), 'command': entry_command}
@@ -315,6 +319,7 @@ def main():
                 enter('load-path', str(package if native else path)); click('hotseat'); click('native-scenario' if native else 'scenario')
                 if native:
                     choose('native-locale', 1); choose('native-scenario', 0)
+                    if args.scenario_scripts: choose('native-scripts', 0)
 
             start_scenario(bad)
             wait(lambda s: s.get('kind') == 'new-game-setup' and not s['busy'] and 'could not be read' in s.get('message', ''))
@@ -380,6 +385,76 @@ def main():
                 choose('scenario-human', civilization); question('scenario-human-name')
                 enter('leader', name); click('accept'); choose('scenario-human-gender', 0)
                 secrets[name] = secrets[previous]
+            if args.scenario_scripts:
+                # Wait through first-seat authentication without replying to the authored branch.
+                for _ in range(20):
+                    state = wait(lambda s: s.get('kind') == 'hotseat' and (s.get('handoff') or s.get('prompt') == 'Private saved scenario branch'))
+                    if state.get('prompt') == 'Private saved scenario branch': break
+                    assert state['play'] is None and state['automation'] is None and not state['mapDrawn']
+                    if 'password' in (state.get('handoffControls') or {}):
+                        secret_reply(secrets['Scenario One' if 'Scenario One' in state['handoff'] else 'Scenario Two'])
+                    else: click('continue', 'handoffControls')
+                else: raise RuntimeError('Scenario task never reached its private branch')
+                assert state['scenarioScripts']['enabled'] and state['play']['Ruler'] == 'Scenario One'
+                click('script.pause'); wait(lambda s: (s.get('automation') or {}).get('Status') == 'Paused')
+                click('save'); wait(lambda s: s.get('message', '').startswith('Saved to '))
+                task_save = root / 'paused.oc2save'; task_save.write_bytes((storage / 'Scenario.oc2save').read_bytes())
+                assert task_save.read_bytes().startswith(b'OC2DHT03') and task_save.read_bytes()[12:20] == b'OC2HOT05'
+                subprocess.run(['import', '-window', str(window), str(args.output) + '.scenario-task.png'], check=True, timeout=10)
+                checks.append({'name': 'scenario-private-paused-save', 'state': read(), 'sha256': identity.sha(task_save)})
+                shutil.rmtree(package.parent); shutil.rmtree(rules.parent); shutil.rmtree(data)
+                # A malformed image and cancelled script approval preserve the live private choice.
+                corrupt = root / 'corrupt-tasks.oc2save'; corrupt.write_bytes(task_save.read_bytes()[:-1])
+                load(corrupt)
+                wait(lambda s: s.get('kind') == 'new-game-setup' and not s['busy'] and 'Invalid desktop hotseat save' in s.get('message', ''))
+                click('return'); wait(lambda s: s.get('prompt') == 'Private saved scenario branch')
+                load(task_save); question('resume-hotseat-scenario-scripts'); click('back')
+                wait(lambda s: s.get('kind') == 'new-game-setup' and not s['busy']); click('return')
+                wait(lambda s: s.get('prompt') == 'Private saved scenario branch')
+                checks.append({'name': 'scenario-task-failed-cancelled-load-isolation'})
+                driver.close_window(window); assert process.wait(timeout=10) == 0
+                process = subprocess.Popen(command, stdout=log, stderr=subprocess.STDOUT)
+                wait(lambda s: s.get('kind') == 'new-game-setup' and s.get('controls', {}).get('start'))
+                window = driver.window_for(process.pid)
+                if window is None: raise RuntimeError('No cold-resume native window')
+                driver.wait_placement(window)
+                enter('load-path', str(task_save)); click('hotseat'); click('load')
+                choose('resume-hotseat-scenario-scripts', 0)
+                gate = wait(lambda s: s.get('kind') == 'hotseat' and s.get('handoff'))
+                assert gate['play'] is None and gate['automation'] is None and not gate['mapDrawn']
+                secret_reply(secrets['Scenario One'].lower())
+                rejected = wait(lambda s: 'Incorrect password' in (s.get('handoffText') or ''))
+                assert rejected['command'] is None and rejected['automation'] is None
+                secret_reply(secrets['Scenario One'])
+                restored = wait(lambda s: s.get('prompt') == 'Private saved scenario branch' and (s.get('automation') or {}).get('Status') == 'Paused')
+                assert restored['controls']['save']['enabled']
+                checks.append({'name': 'scenario-task-source-independent-private-resume', 'state': restored})
+                click('0', 'choices'); returned = playable('Scenario Two')
+                gold = returned['play']['Gold']
+                assert returned['automation']['Status'] == 'Paused'
+                click('save'); wait(lambda s: s.get('message', '').startswith('Saved to '))
+                accepted_save = root / 'accepted.oc2save'; accepted_save.write_bytes((storage / 'Loaded.oc2save').read_bytes())
+                load(accepted_save); choose('resume-hotseat-scenario-scripts', 0); playable('Scenario Two')
+                click('script.pause')
+                completed = wait(lambda s: (s.get('automation') or {}).get('Status') == 'Completed' and (s.get('play') or {}).get('CanAct'))
+                assert completed['play']['Gold'] == gold + 13
+                checks.append({'name': 'scenario-task-accepted-once', 'state': completed})
+                click('save'); wait(lambda s: s.get('message', '').startswith('Saved to '))
+                finished = root / 'completed.oc2save'; finished.write_bytes((storage / 'Loaded.oc2save').read_bytes())
+                load(finished); choose('resume-hotseat-scenario-scripts', 0)
+                final = playable('Scenario Two'); assert final['automation']['Status'] == 'Completed' and final['play']['Gold'] == gold + 13
+                click('end'); next_seat = playable('Scenario One')
+                assert next_seat['automation']['Status'] == 'Completed'
+                checks.append({'name': 'scenario-task-terminal-and-normal-handoff', 'state': next_seat})
+                build = json.loads(Path(str(observation) + '.identity.json').read_text()); compiled = validate(build, desktop_automation=True)
+                assert all(secret not in json.dumps(checks) for secret in secrets.values())
+                driver.close_window(window); assert process.wait(timeout=10) == 0
+                for path, digest in {**content, **artifacts, **reporting}.items(): assert identity.sha(Path(path)) == digest, path
+                print(f'{len(checks)} graphical hotseat scenario task checks passed.', flush=True)
+                args.output.write_text(json.dumps({'format': 'openciv2-hotseat-scenario-tasks-desktop/1', 'passed': True,
+                    'checks': checks, 'compiledSources': compiled, 'reportingSources': reporting, 'invokedArtifacts': artifacts,
+                    'content': content, 'nativeSources': native_sources, 'command': command}, indent=2))
+                return
             started = playable('Scenario Two', forbidden_prompt=entry_message)
             assert started['ready'] and started['play']['Turn'] == second['play']['Turn']
             assert 'Hidden One' not in json.dumps(started)

@@ -96,6 +96,9 @@ public static partial class AutomationSuite
         FoundationSuite.WithDeclaredScenarioOwner(source, (game, runtime) =>
         {
             EnterDeclaredHumanInput(game); using var tasks = new DeclaredScenarioTasks(game, DeclaredMachine);
+            tasks.Tick(); Check(!tasks.AtCheckpoint); tasks.TogglePause();
+            for (int i = 0; i < 4; ++i) { tasks.Tick(); }
+            Check(!tasks.AtCheckpoint && tasks.Commands.Count == 0); tasks.TogglePause();
             for (int i = 0; i < 30 && (tasks.Commands.Count == 0 || !tasks.AtCheckpoint); ++i) { tasks.Tick(); }
             Check(game.Busy && tasks.Commands.Count == 1 && tasks.AtCheckpoint);
             tasks.TogglePause(); Check(tasks.Paused); var saved = DeclaredScenarioCheckpointCodec.Decode(tasks.Capture());

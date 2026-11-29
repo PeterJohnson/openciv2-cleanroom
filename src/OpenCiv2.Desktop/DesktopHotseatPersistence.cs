@@ -39,7 +39,7 @@ internal static class DesktopHotseatPersistence
         if (saved.Tasks.Count != 0)
         {
             if (persistence is null || ask is null)
-            { throw new NotSupportedException("Use the desktop automation launcher to approve and resume these saved player scripts."); }
+            { throw new NotSupportedException("Use the desktop automation launcher to approve and resume these saved scripts."); }
             tasks = persistence.Read(saved.Tasks.ToArray(), saved.State.Engine);
             if (!tasks.Approve(ask, cancellation))
             { return null; }
@@ -57,7 +57,8 @@ internal static class DesktopHotseatPersistence
         string destination = Path.Combine(storage.Working, "Loaded.oc2save");
         // The desktop factory owns release once invoked, including construction failure.
         var owner = HotseatDesktopGame.RestoreNative(saved.State, services, presentation, destination,
-            _ => throw new InvalidOperationException("Native save binding is not installed"), content.Dispose, tasks?.PlayerAuthorizations, content.PlayNativeWave, content.PlayNativeTrack);
+            _ => throw new InvalidOperationException("Native save binding is not installed"), content.Dispose, tasks?.PlayerAuthorizations,
+            content.PlayNativeWave, content.PlayNativeTrack, tasks?.ScenarioAuthorizations);
         try
         {
             cancellation.ThrowIfCancellationRequested();

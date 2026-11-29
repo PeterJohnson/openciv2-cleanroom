@@ -1,5 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
+    <Compile Include="../../src/OpenCiv2.Desktop.Automation/HotseatScenarioTasks.cs" Link="Desktop/HotseatScenarioTasks.cs" />
+    <Compile Include="../../src/OpenCiv2.Desktop.Automation/HotseatScenarioCheckpointCodec.cs" Link="Desktop/HotseatScenarioCheckpointCodec.cs" />
+    <_Oc2IdentityInput Include="../../src/OpenCiv2.Desktop.Automation/HotseatScenarioTasks.cs;../../src/OpenCiv2.Desktop.Automation/HotseatScenarioCheckpointCodec.cs" />
     <Compile Include="../../src/OpenCiv2.Desktop.Automation/HotseatPlayerCheckpointCodec.cs" Link="Desktop/HotseatPlayerCheckpointCodec.cs" />
     <_Oc2IdentityInput Include="../../src/OpenCiv2.Desktop.Automation/HotseatPlayerCheckpointCodec.cs" />
     <Compile Include="../../src/OpenCiv2.Desktop.Automation/PlayerScenarioTasks.cs" Link="Desktop/PlayerScenarioTasks.cs" />

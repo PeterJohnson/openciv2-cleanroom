@@ -2972,5 +2972,16 @@ reject. `hotseat-scenario-owner` joins real Lua step metadata to the engine imag
 for pending/accepted choices and completed tasks; shared native/WASM outcomes must
 agree. `--hotseat-file-checks` rejects this engine from incomplete OC2DHT01/02 files
 before opening replacement output, including forged outer envelopes. These are
-engine/task component checks; desktop scenario task hosting and its complete file
-transaction remain open.
+engine/task component checks, supplemented by the desktop transaction route below.
+
+The shared `hotseat-scenario-image` and `hotseat-scenario-image-lifecycle` groups
+exercise the production declared-task scheduler and OC2HST01 join: Ready, paused
+private choices, accepted replies, terminal tasks, mixed player/scenario metadata,
+changed schema/cursors, malformed images and coroutine/mid-step exclusion. Run
+`run_hotseat_desktop.py --native-save --custom-scenario data --native-scenario
+--scenario-scripts` with the automation launcher for actual declared-script enabling,
+private recipient handoff, pause/save, source-independent cold loading, approval
+cancellation, wrong passwords, effect-once continuation and later normal handoff.
+The graphical fixture authors its package over the driver's own generated HOT;
+original installation files supply text data, not executable behavior. No hotseat
+replay or wider pending-mechanic save qualification is implied.

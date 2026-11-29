@@ -4,15 +4,19 @@ using OpenCiv2.Contracts;
 using OpenCiv2.Session;
 using OpenCiv2.ViewModels;
 
-internal sealed class DesktopHotseatTaskPersistence(PlayerStepSource? selected = null) : IDesktopHotseatPersistence
+internal sealed class DesktopHotseatTaskPersistence(PlayerStepSource? selected = null, string? coroutine = null, string? coroutineName = null) : IDesktopHotseatPersistence
 {
+    public bool SupportsScenarioTasks => true;
     public void Prepare(HotseatDesktopGame owner, DesktopHotseatTaskSave save)
     {
-        if (selected is not null)
+        if (owner.ScenarioScriptsEnabled)
+        { owner.SetContinuation(new DesktopHotseatScenarioPersistence.Continuation(owner, save, selected, coroutine, coroutineName)); }
+        else if (selected is not null)
         { owner.SetContinuation(new Continuation(owner, save, selected)); }
     }
     public IDesktopHotseatRestore Read(byte[] bytes, NativeHotseatOwnerState engine)
-        => new Restoration(engine, HotseatPlayerCheckpointCodec.Decode(bytes, engine));
+        => engine.ScenarioScriptsEnabled ? new DesktopHotseatScenarioPersistence.Restoration(bytes, engine)
+            : new Restoration(engine, HotseatPlayerCheckpointCodec.Decode(bytes, engine));
 
     private sealed class Restoration(NativeHotseatOwnerState engine, HotseatPlayerCheckpoint saved) : IDesktopHotseatRestore
     {

@@ -11,19 +11,20 @@ internal sealed record DesktopHotseatSave(HotseatDesktopState State, ClassicGame
     internal OwnedList<byte> Tasks { get; init; } = OwnedList<byte>.Empty;
 }
 
-/// <summary>OC2DHT01 game-only and OC2DHT02 task-bearing hotseat continuation. Decode never starts a game.</summary>
+/// <summary>OC2DHT01 game-only, OC2DHT02 player tasks and OC2DHT03 scenario tasks. Decode never starts a game.</summary>
 internal static class DesktopHotseatSaveCodec
 {
     internal const int MaximumTaskBytes = 1024 * 1024;
-    internal const int MaximumBytes = NativeHotseatOwnerStateCodec.MaximumBytes + ClassicGameplayResourcesCodec.MaximumBytes + MaximumTaskBytes + 132;
-    internal static bool Recognizes(ReadOnlySpan<byte> bytes) => bytes.StartsWith("OC2DHT01"u8) || bytes.StartsWith("OC2DHT02"u8);
+    internal const int MaximumScenarioTaskBytes = 16 * 1024 * 1024;
+    internal const int MaximumBytes = NativeHotseatOwnerStateCodec.MaximumBytes + ClassicGameplayResourcesCodec.MaximumBytes + MaximumScenarioTaskBytes + 132;
+    internal static bool Recognizes(ReadOnlySpan<byte> bytes) => bytes.StartsWith("OC2DHT01"u8) || bytes.StartsWith("OC2DHT02"u8) || bytes.StartsWith("OC2DHT03"u8);
     internal static byte[] Encode(DesktopHotseatSave saved)
     {
-        Validate(saved.State, saved.Tasks);
+        Validate(saved.State, saved.Tasks, saved.State.Engine.ScenarioScriptsEnabled);
         byte[] engine = NativeHotseatOwnerStateCodec.Encode(saved.State.Engine);
         byte[] resources = ClassicGameplayResourcesCodec.Encode(saved.Resources);
         var output = new ByteWriter();
-        output.Append(saved.Tasks.Count == 0 ? "OC2DHT01"u8 : "OC2DHT02"u8);
+        output.Append(saved.State.Engine.ScenarioScriptsEnabled ? "OC2DHT03"u8 : saved.Tasks.Count == 0 ? "OC2DHT01"u8 : "OC2DHT02"u8);
         output.I32(engine.Length);
         output.Append(engine);
         output.I32(resources.Length);
@@ -82,13 +83,14 @@ internal static class DesktopHotseatSaveCodec
             UnitTarget? unit = Flag(ref input) ? new(new(input.U16()), new(input.U32())) : null;
             bool open = Flag(ref input), dirty = Flag(ref input);
             var timer = new TurnTimerState(input.I32(), input.U32(), input.U32(), Flag(ref input), Flag(ref input), Flag(ref input), input.I32());
-            var tasks = bytes.StartsWith("OC2DHT02"u8) ? new OwnedList<byte>(Blob(ref input, MaximumTaskBytes).ToArray()) : OwnedList<byte>.Empty;
-            if (bytes.StartsWith("OC2DHT02"u8) && tasks.Count == 0)
+            bool scenario = bytes.StartsWith("OC2DHT03"u8), hasTasks = scenario || bytes.StartsWith("OC2DHT02"u8);
+            var tasks = hasTasks ? new OwnedList<byte>(Blob(ref input, scenario ? MaximumScenarioTaskBytes : MaximumTaskBytes).ToArray()) : OwnedList<byte>.Empty;
+            if (hasTasks && tasks.Count == 0)
             { throw new InvalidDataException("Task-bearing hotseat save has no task archive"); }
             if (!input.Remaining.IsEmpty)
             { throw new InvalidDataException("Trailing desktop hotseat bytes"); }
             var state = new HotseatDesktopState(engine, new(cursor, selected, pending, drop, ship, suppress, unit, open, dirty), timer);
-            Validate(state, tasks);
+            Validate(state, tasks, scenario);
             return new(state, resources, prepare) { Tasks = tasks };
         }
         catch (DecodeException error) { throw new InvalidDataException("Truncated desktop hotseat save", error); }
@@ -104,12 +106,12 @@ internal static class DesktopHotseatSaveCodec
     private static bool Flag(ref ByteReader input) => input.U8() switch
     { 0 => false, 1 => true, _ => throw new InvalidDataException("Invalid desktop hotseat flag") };
     private static CityTarget? City(ref ByteReader input) => Flag(ref input) ? new(new(input.U16()), new(input.U32())) : null;
-    private static void Validate(HotseatDesktopState state, OwnedList<byte> tasks)
+    private static void Validate(HotseatDesktopState state, OwnedList<byte> tasks, bool scenario)
     {
         TurnTimer.Validate(state.Timer);
-        if (tasks.Count > MaximumTaskBytes)
+        if (tasks.Count > (scenario ? MaximumScenarioTaskBytes : MaximumTaskBytes))
         { throw new InvalidDataException("Hotseat task archive exceeds its budget"); }
-        if (state.Engine.ScenarioScriptsEnabled)
+        if (state.Engine.ScenarioScriptsEnabled != scenario || scenario && (tasks.Count < 54 || !tasks.ToArray().AsSpan().StartsWith("OC2HST01"u8)))
         { throw new InvalidDataException("Hotseat scenario authority requires a complete scenario task save profile"); }
         if (tasks.Count == 0 && (state.Engine.PlayerAuthorizations.Count != 0 || state.Engine.PendingPlayerCommand is not null))
         { throw new InvalidDataException("Hotseat player tasks require a complete task save profile"); }
