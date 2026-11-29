@@ -1010,6 +1010,15 @@ generated save. The task pauses at first contact, restores the private emissary
 choice without source files, refuses the audience and then verifies the created
 unit's identity/count and the subsequent treasury effect. This mode also retains
 pending, upgraded, completed-command and terminal native save artifacts.
+Add `--creation-contact audience` to receive the emissary and restore each nested
+audience/gift choice before giving 50 gold. `--creation-contact intelligence`
+adds an authored existing embassy (`intelligence` after the probe's rules path),
+saves the prepared intelligence report and cold-restores it before the same
+audience. Both routes accept the AI's opening technology request and peace offer
+before the gift. Every nested save loads without a content path or valid seed, retaining
+the paused task; screenshots and checkpoints accompany the receipt. The driver
+waits for a fresh save-file replacement before reading it, even when an earlier
+save-success message remains visible.
 
 Add `--scenario-values` to the native scenario driver's `--scenario-scripts
 --record-replay` invocation to test declared state in a custom behavior package.

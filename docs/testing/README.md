@@ -3031,9 +3031,14 @@ emissary choice. The driver checks corrupted/cancelled load preservation, legacy
 envelope upgrade, cold restoration without source files, completed-command loading
 while the task is paused, the later treasury effect and terminal reload. Engine,
 task, view and captured-resource bytes must match across native restoration; replay
-uses recorded commands without producer Lua. The route refuses the emissary;
-audience/intelligence choices and turn-event creation need separate graphical
-qualification. Failed tasks retain a native checkpoint for diagnosis.
+uses recorded commands without producer Lua. The default route refuses the emissary.
+`--creation-contact audience` instead restores each nested conversation/gift choice
+and gives 50 gold; `--creation-contact intelligence` cold-restores a prepared P07
+report before entering that audience. The encounter also restores its opening
+technology-concession and peace choices. Each pending choice retains the exact prompt,
+world, task and resources, and the created unit and gift survive terminal reload.
+Turn-event creation still needs separate graphical qualification. Failed tasks
+retain a native checkpoint for diagnosis.
 
 `U01.creation-sequential-contact` exercises two actual audiences during one
 creation, with both city-first and unit-first contact. Repeated polling and

@@ -167,6 +167,7 @@ def main():
     parser.add_argument('--scenario-grants', action='store_true', help='Exercise a nested Great Library government checkpoint; requires a multi-civilization city save')
     parser.add_argument('--technology-task', action='store_true', help='Run focused desktop technology-task checkpoint, cold restore and replay checks')
     parser.add_argument('--creation-task', action='store_true', help='Run focused desktop creation-task first-contact checkpoint, cold restore and replay checks')
+    parser.add_argument('--creation-contact', choices=('refuse','audience','intelligence'), default='refuse', help='With --creation-task, qualify nested audience/gift choices or a prepared intelligence report')
     parser.add_argument('--record-replay', action='store_true', help='Record accepted owners and replay from captured resources after hiding their source directories')
     parser.add_argument('--adapter', nargs=argparse.REMAINDER, required=True)
     args = parser.parse_args()
@@ -177,6 +178,7 @@ def main():
     if args.scenario_grants and not args.record_replay: parser.error('--scenario-grants requires --record-replay and --scenario-scripts')
     if (args.technology_task or args.creation_task) and (not args.record_replay or args.player_steps or args.scenario_grants or args.scenario_values or (args.technology_task and args.creation_task)):
         parser.error('--technology-task/--creation-task requires --record-replay/--scenario-scripts without the other specialized modes')
+    if args.creation_contact != 'refuse' and not args.creation_task: parser.error('--creation-contact requires --creation-task')
     args.output.parent.mkdir(parents=True, exist_ok=True)
     leaves = {'rules.txt', 'labels.txt', 'city.txt', 'citypref.txt', 'game.txt'}
     content = {str(p.resolve()): identity.sha(p) for p in args.content.iterdir() if p.is_file() and p.name.lower() in leaves}
@@ -197,6 +199,7 @@ def main():
         fixture_command = ['dotnet', str(args.probe), '--desktop-creation-scenario' if args.creation_task else '--desktop-grant-scenario' if args.scenario_grants or args.technology_task else '--desktop-new-scenario', str(source), str(scenario)]
         if args.scenario_grants or args.technology_task or args.creation_task:
             fixture_command.append(str(next(p for p in args.content.iterdir() if p.name.lower()=='rules.txt')))
+        if args.creation_contact == 'intelligence': fixture_command.append('intelligence')
         subprocess.run(fixture_command, check=True, stdout=log, stderr=subprocess.STDOUT)
         parent = root / 'parent'; parent.mkdir(); leaf = root / 'leaf'; leaf.mkdir()
         def put_source(directory, name, value):
@@ -444,6 +447,7 @@ def main():
                 task_kind = 'creation' if args.creation_task else 'technology'
                 command_magic = b'OC2CMD03' if args.creation_task else b'OC2CMD02'
                 prompt_prefix = 'Receive an emissary' if args.creation_task else 'Begin a revolution'
+                reply_choice = 0 if args.creation_task and args.creation_contact != 'refuse' else 1
                 other = 2 if old_observer == 1 else 1
                 task_source = ("""
 return function(s)
@@ -510,6 +514,13 @@ end
                 pending = wait(lambda s: ((s.get('command') or {}).get('Interaction') or {}).get('Spec',{}).get('Prompt','').startswith(prompt_prefix)
                     and (s.get('choices',{}).get('1') or {}).get('enabled') and s['controls']['save']['enabled'])
                 click('script.pause'); wait(lambda s:(s.get('automation') or {}).get('Paused'))
+                if args.creation_contact == 'intelligence':
+                    pending=wait(lambda s:((s.get('command') or {}).get('Interaction') or {}).get('Id')==pending['command']['Interaction']['Id']
+                        and (s.get('choices',{}).get('2') or {}).get('enabled'))
+                    driver.click(window,pending['choices']['2'])
+                    pending=wait(lambda s:((s.get('command') or {}).get('Interaction') or {}).get('Spec',{}).get('Prompt','').startswith('Intelligence:')
+                        and (s.get('choices',{}).get('0') or {}).get('enabled') and s['controls']['save']['enabled'])
+                    checks.append({'name':'creation-task-prepared-intelligence','state':pending})
                 image = save('Scenario.oc2save')
                 retained = grant_checkpoint_state(image,b'OC2OWN01',command_magic)
                 pending_path = root/f'{task_kind}-pending.oc2save'; pending_path.write_bytes(image)
@@ -561,7 +572,7 @@ end
                 question('resume-scenario-scripts'); window=driver.window_for(process.pid)
                 assert window is not None; driver.wait_placement(window); click('accept')
                 cold = wait(lambda s:((s.get('command') or {}).get('Interaction') or {}).get('Id')==prompt['Id']
-                    and (s.get('choices',{}).get('1') or {}).get('enabled') and (s.get('automation') or {}).get('Paused'))
+                    and (s.get('choices',{}).get(str(reply_choice)) or {}).get('enabled') and (s.get('automation') or {}).get('Paused'))
                 assert cold['command']['Interaction']==prompt and cold['play']['Gold']==gold
                 assert cold['cursor']==pending['cursor']
                 assert grant_checkpoint_state(save('Loaded.oc2save'),b'OC2OWN01',command_magic)==retained
@@ -570,7 +581,48 @@ end
                 subprocess.run(['import','-window',str(window),str(args.output)+f'.{task_kind}-restored.png'],check=True,timeout=10)
                 checks.append({'name':f'{task_kind}-task-cold-restore-without-sources','state':cold,'command':startup})
 
-                driver.click(window,cold['choices']['1'])
+                driver.click(window,cold['choices'][str(reply_choice)])
+                if args.creation_task and args.creation_contact != 'refuse':
+                    previous_id=prompt['Id']; gifted=False; saw_audience=False
+                    for decision_index in range(16):
+                        decision=wait(lambda s:s.get('ready') and s['controls']['save']['enabled'] and
+                            (not (s.get('command') or {}).get('Interaction') or s['command']['Interaction']['Id']!=previous_id))
+                        interaction=(decision.get('command') or {}).get('Interaction')
+                        if interaction is None: break
+                        previous_id=interaction['Id']; title=interaction['Spec']['Prompt']
+                        nested_image=save('Loaded.oc2save')
+                        nested_path=root/f'creation-contact-{decision_index}.oc2save'; nested_path.write_bytes(nested_image)
+                        Path(str(args.output)+f'.contact-{decision_index}.oc2save').write_bytes(nested_image)
+                        nested_retained=grant_checkpoint_state(nested_image,b'OC2OWN01',command_magic)
+                        click('new-game')
+                        wait(lambda s:s.get('kind')=='new-game-setup' and not s.get('busy'))
+                        enter('directory',''); enter('seed','invalid'); enter('load-path',str(nested_path)); click('load')
+                        question('resume-scenario-scripts'); click('accept')
+                        decision=wait(lambda s:((s.get('command') or {}).get('Interaction') or {}).get('Id')==previous_id
+                            and s['controls']['save']['enabled'] and (s.get('automation') or {}).get('Paused')
+                            and all((s.get('choices',{}).get(str(value)) or {}).get('enabled') for value in interaction['Spec']['Choices']))
+                        assert decision['command']['Interaction']==interaction
+                        assert grant_checkpoint_state(save('Loaded.oc2save'),b'OC2OWN01',command_magic)==nested_retained
+                        assert decision['play']['Gold']==gold and len(decision['play']['Units'])==2
+                        assert not any(path.exists() for path in removed)
+                        wait(lambda s:s.get('mapDrawn')); time.sleep(.3)
+                        subprocess.run(['import','-window',str(window),str(args.output)+f'.contact-{decision_index}.png'],check=True,timeout=10)
+                        checks.append({'name':'creation-task-nested-choice-restoration','state':decision,'index':decision_index,
+                            'worldSha256':hashlib.sha256(nested_retained[2]).hexdigest()})
+                        if title.startswith('Receive an emissary'): reply=0
+                        elif title.startswith(('Give ','Accept peace','Accept a ceasefire')) or ' also demand ' in title:
+                            reply=next(option['Value'] for option in interaction['Spec']['Options'] if option['Label']=='Accept')
+                        elif title.startswith('Speak with'):
+                            saw_audience=True; reply=0 if gifted else 8
+                        elif title.startswith('Offer a gift'): reply=2
+                        elif title=='Choose gold to give':
+                            assert not gifted, 'The creation encounter must give gold only once'
+                            reply=50; gifted=True; gold-=50
+                        else: reply=interaction['Spec']['Choices'][0]
+                        assert decision['choices'][str(reply)]['enabled'], (title,reply)
+                        driver.click(window,decision['choices'][str(reply)])
+                    else: raise AssertionError('Creation contact exceeded its decision budget')
+                    assert gifted and saw_audience, 'The encounter must reach the audience and commit its gift'
                 accepted = wait(lambda s:not (s.get('command') or {}).get('Interaction') and (s.get('automation') or {}).get('Paused')
                     and s['controls']['save']['enabled'] and s['play']['Government']['Id']==expected_government)
                 assert accepted['play']['Gold']==gold

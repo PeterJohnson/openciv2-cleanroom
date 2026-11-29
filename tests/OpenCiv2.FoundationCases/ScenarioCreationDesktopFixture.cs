@@ -9,7 +9,7 @@ public static partial class FoundationSuite
 {
     /// <summary>Authored S02/U01/W03 first-contact encounter for desktop checkpoint
     /// qualification. Creating a unit on the sole human army's tile meets the adjacent rival.</summary>
-    public static byte[] DesktopScenarioCreationEntry(byte[] input, string rulesText)
+    public static byte[] DesktopScenarioCreationEntry(byte[] input, string rulesText, bool intelligence = false)
     {
         var text = new ClassicTextInput(); text.Files["scenario/RULES.TXT"] = rulesText;
         using var reader = text.Reader();
@@ -26,11 +26,18 @@ public static partial class FoundationSuite
                 ClassicText.EncodeField(rules.Leaders[saved.Civilizations[c].Tribe].Plural.Text).CopyTo(plural, 0);
                 return names with { Tribe = new(plural) };
             })),
-            Civilizations = new(saved.Civilizations.Select(stored =>
+            Civilizations = new(saved.Civilizations.Select((stored, c) =>
             {
                 var live = StateConversion.ToLive(stored);
                 live.Treaties = default;
-                for (int c = 0; c < 8; ++c) { live.LastContactTurn[c] = -1; }
+                for (int other = 0; other < 8; ++other)
+                {
+                    live.LastContactTurn[other] = -1;
+                    // V05 admits intelligence through a pre-existing embassy even
+                    // when this imported encounter has not established contact.
+                    if (intelligence && c == human && other > 0 && other != human)
+                    { live.Treaties[other].Embassy = true; }
+                }
                 return StateConversion.PreserveOpaque(StateConversion.ToStored(live), stored);
             }))
         });

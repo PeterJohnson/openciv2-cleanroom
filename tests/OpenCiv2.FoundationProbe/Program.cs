@@ -59,10 +59,11 @@ if (args is ["--desktop-premade-map", string savedTerrain, string mapOutput])
     return 0;
 }
 
-if (args is ["--desktop-creation-scenario", string creationSave, string creationScenario, string creationRules])
+if (args is ["--desktop-creation-scenario", string creationSave, string creationScenario, string creationRules, .. var creationOptions]
+    && (creationOptions.Length == 0 || creationOptions is ["intelligence"]))
 {
     using var output = new FileStream(creationScenario, FileMode.CreateNew);
-    output.Write(FoundationSuite.DesktopScenarioCreationEntry(File.ReadAllBytes(creationSave), File.ReadAllText(creationRules, System.Text.Encoding.Latin1)));
+    output.Write(FoundationSuite.DesktopScenarioCreationEntry(File.ReadAllBytes(creationSave), File.ReadAllText(creationRules, System.Text.Encoding.Latin1), creationOptions.Length != 0));
     return 0;
 }
 if (args is ["--desktop-grant-scenario", string grantSave, string grantScenario, string grantRules])

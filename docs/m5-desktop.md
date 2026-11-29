@@ -24,7 +24,7 @@ an isolated passing test do not close an integrated gate.
 | Council/media | Accepted-state/same-line/seen-category/opinion/three-chapter semantics; supported authored media decoding, fallback, completion, skip/cancel and incoming events during playback | Presentation foundations exist; content/media adapters and integrated tests remain; stock audio availability is separate |
 | Hotseat | N04 roster/password/setup, one world, correct humans/participants/actor/resume transitions, per-seat views, save/resume and two concealed handoffs | Signed introduction state, retained password/view handoff, shared gameplay commands, Quit/Retire, local options/roster selection and actual Session round scheduling are implemented with an outgoing-seat authority barrier; desktop generated/classic scenario setup, protected handoffs, timers, HOT save/resume and settled native save/resume with captured resources are integrated; ordinary custom rules and their autosaves/native manual continuation are integrated; explicit player-task native continuation is integrated; Classic scenario custom rules now share native manual continuation and rule-bound autosaves; native package setup and exact continuation are integrated; desktop scenario step hosting/files are integrated; joint player/scenario cold restore and private task status across two normal handoffs are graphically qualified; original-game interchange remains |
 | Automation handoff | Conceal console/output/completion/observation caches; detach outgoing subscriptions and suspend/resume tasks under restored authority | Player task suspension/rebinding joins session revocation and current-target checks; desktop per-seat coroutine/step tasks, output/control concealment, pause retention and replacement disposal are integrated; explicit per-seat task files now restore after script approval and private authentication; scenario authority now survives engine handoffs and OC2HOT05 restoration; desktop scenario step hosting and OC2DHT03 files are integrated; joint player/scenario cold restore, independent pause and two normal handoffs are graphically qualified; wider pending mechanics remain |
-| Durable task continuation | Versioned sidecars/checkpoints, script hashes, cursors, accepted-command reconciliation, typed scenario data and pending private choices; no persisted VM stacks | Declared scenario steps, typed values, grants and private decisions have complete native desktop checkpoints and explicit recovery; OC2DSK03 retains remaining classic resources and has source-free cold-load/replay evidence for a pending technology command; joint player/scenario engine images now have native desktop controls, archived-source save/load and private dialog restoration; ordinary-game full task owners now retain archived resources and scripts; OC2HOT03 preserves current-seat engine authority and private dialogs, and OC2HPT01 joins archived per-seat task state to engine history, packaged with resources and private desktop state by OC2DHT02; OC2DHT03 now packages declared hotseat scenario steps and optional player tasks; joint player/scenario cold restore now has graphical evidence; event cursors beyond supported boundaries and player-step replay remain |
+| Durable task continuation | Versioned sidecars/checkpoints, script hashes, cursors, accepted-command reconciliation, typed scenario data and pending private choices; no persisted VM stacks | Declared scenario steps, typed values, grants and private decisions have complete native desktop checkpoints and explicit recovery; OC2DSK03 retains remaining classic resources and has source-free cold-load/replay evidence for pending technology and creation commands, including an authored creation audience with prepared intelligence, technology concession, peace and gift choices; joint player/scenario engine images now have native desktop controls, archived-source save/load and private dialog restoration; ordinary-game full task owners now retain archived resources and scripts; OC2HOT03 preserves current-seat engine authority and private dialogs, and OC2HPT01 joins archived per-seat task state to engine history, packaged with resources and private desktop state by OC2DHT02; OC2DHT03 now packages declared hotseat scenario steps and optional player tasks; joint player/scenario cold restore now has graphical evidence; event cursors beyond supported boundaries and player-step replay remain |
 | Replay and editor authority | Replay task operations and choices without executing producer Lua; retain scenario authority across handoff and explicitly separate editor capabilities | Owned native engine replay now records scenario authority, operations and private decisions without producer Lua; desktop captured-resource replay is integrated; handoff and editor grants remain |
 | M5-R01 | Scenario package/editor rule selection, exact resources/fingerprints/grants, explicit enabling and safe missing/changed-resource rejection | Native package/owner binding, source/grant capture and failure isolation are integrated; editor selection and round trips remain |
 | M5-R02 | Scenario facts/restrictions at existing terrain/building sites, actual editor/player/direct/queued/AI callers and safe explanations | Declared values bind through existing terrain/building checks and survive desktop saves/replay; expanded editor/queued/AI and changed-owner/deleted-target qualification remains |
@@ -3534,3 +3534,42 @@ and native/WASM receipts match all 78 groups and the full production outcome.
 Graph/coverage checks retain 44 projects, 311 families and 2,467 shared groups;
 identity/coverage validator tests, contact-codec schema, desktop hotseat file checks
 and Python compilation pass. Validation logs use `m5-creation-desktop-final-`.
+
+
+## Desktop creation audience and intelligence
+
+The creation-task driver now restores the prepared P07 intelligence report in a
+fresh process without its source directories. It then saves and reloads each
+nested emissary, technology-concession, peace, conversation, gift-menu and gold
+choice through the real desktop controls. Prepared prompts, world/task/view bytes
+and captured resources remain exact. The authored encounter accepts the demand for
+Advanced Flight and the peace offer, gives 50 gold once, then ends the audience. The original created
+unit survives with the same lifetime identity; the paused Lua step reconciles its
+completed command, applies its later treasury effect once and survives terminal
+reload. The resulting native owners replay without producer Lua.
+
+The driver now waits for a fresh atomic save-file replacement instead of treating
+a previous success message as completion of a new save. It also waits for the
+restored choice buttons to be laid out before selecting one. Refusal and technology
+routes are requalified with this stronger save check. These changes qualify the
+tested creation-command audience; turn-event creation, hotseat event persistence
+and the other M5 inventory gates remain open. Browser product delivery stays
+deferred.
+
+The audience route passes 16 desktop checks and the intelligence route passes 18;
+refusal and technology regressions each pass ten. Both audience routes preserve the gift through completed-command restoration.
+Terminal reload retains two human units and treasury 70 after the single 50-gold
+gift and later 13-gold task effect. Restored intelligence, peace, gift and
+conversation screenshots were inspected. Receipts are
+`build/test-results/m5-creation-contact-audience-confirmed.json` and
+`m5-creation-contact-final-{intelligence,refuse,technology}.json`; all four driver
+runs exit successfully. The confirmation follows an earlier complete audience
+receipt whose display wrapper subsequently returned termination status 143.
+
+Root, Desktop.Automation and Automation formatting/verification and Release builds
+pass with zero warnings/errors. The core suite passes 2,515 tests with two existing
+skips; all 78 native Lua tests pass, and native/WASM receipts match every group and
+the full production outcome. Graph/coverage retain 44 projects, 311 families and
+2,467 shared groups. Identity/coverage-validator tests, contact-codec schema,
+desktop hotseat file checks and Python compilation pass. Validation logs use
+`build/test-results/m5-creation-contact-`.
