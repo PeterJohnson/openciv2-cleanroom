@@ -13,8 +13,13 @@ reentrancy and retained failure effects. Session cases route AI-civilization
 choices to the editor participant, reject foreign/stale replies and retain
 prepared reference text across changed rules. Independent world/process decoding
 supports continuation comparisons; these are authored regression fixtures.
-Production editor admission, native owner envelopes, replay and graphical
-research-choice controls remain open.
+`ResearchEditorHostCases` adds actual single-player admission, disabled/busy/stale
+rejection, absence from player/developer registries, pre-execution cancellation,
+forced human/AI choices, Help/goal navigation, explicit None, unchanged
+beakers/knowledge and retained recommendation RNG. Completed ordinary/scenario
+native owners and full native-scenario replay are checked, including version 11
+codec round trips and older-version rejection. Pending native owner envelopes
+and graphical research-choice controls remain open.
 
 `TechnologyEditorCases` covers S03 §3 with actual V03 children: enabled options,
 individual add/remove, all 100 grants, FutureTech switching and retained count

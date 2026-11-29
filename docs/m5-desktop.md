@@ -4217,3 +4217,38 @@ eight identity-tool and three coverage-tool tests pass. Final receipts are
 `build/test-results/m5-research-selection-*`, with validation exit zero. No
 Avalonia controls changed, so this boundary does not qualify a desktop research
 chooser or native owner save workflow for research selection.
+
+
+## Trusted research-choice admission
+
+`IWorldEditor.SubmitResearchChoice` now admits a revision-bound alive civilization
+at settled single-player input. Mode, lease identity, busy state and revision are
+checked before queuing. Research-choice commands remain absent from player,
+developer-player and scenario registries. Queued cancellation changes no world
+state and consumes no recommendation RNG.
+
+The actual owning gameplay graph runs V03 forced selection with its existing
+research presentation services. AI civilization choices route to the initiating
+frontend, with the selected civilization named in the prompt. Help and goal
+navigation retain the recommendation; explicit None or an offered advance
+changes research without granting knowledge or changing accumulated beakers.
+
+Full-session replay v11 adds tag 13 for the draft and admission receipt, including
+rejections; execution and private replies use the existing journal. Terminal
+native owner restoration resolves this private command explicitly without
+exposing it as a client capability. Tests cover ordinary and scenario terminal
+saves, exact world/process/RNG replay, version gating and unchanged older layouts.
+These authored tests do not establish original-game interoperability.
+
+Pending research-choice native checkpoints and desktop controls remain open;
+research completion, force government and the wider M5 gates also remain.
+Browser product delivery stays deferred. No Lua task/resource machinery or
+Avalonia controls changed in this boundary.
+
+Root formatting and verification pass. The Release build reports zero warnings
+and errors; all 2,571 tests pass with two existing skips. Graph/coverage checks
+pass for 44 projects, 321 families and 2523 shared groups; eight identity-tool and
+three coverage-tool tests pass. Final receipts use
+`build/test-results/m5-research-host-*`, with validation exit zero. These checks
+qualify the trusted host and replay boundary, not graphical research controls or
+pending native research-choice restoration.

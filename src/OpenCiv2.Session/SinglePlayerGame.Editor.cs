@@ -82,6 +82,22 @@ public sealed partial class SinglePlayerGame
             }
             catch { recorder?.Invalidate(); throw; }
         }
+        public CommandUpdate SubmitResearchChoice(ResearchChoiceWorldEdit edit)
+        {
+            game.CheckAlive();
+            ArgumentNullException.ThrowIfNull(edit);
+            game.ownerWorkStarted = true;
+            var recorder = game.runtime.SinglePlayerRecorder;
+            var view = recorder?.CaptureView();
+            try
+            {
+                var update = game.runtime.SubmitEditorResearchChoice(edit, game.Player);
+                recorder?.Record(new SinglePlayerReplayInput.ResearchChoiceEditor(edit, update.Correlation.Command,
+                    update.Status, update.Code), view);
+                return update;
+            }
+            catch { recorder?.Invalidate(); throw; }
+        }
         public InputReceipt ApplyCivilization(CivilizationWorldEdit edit)
         {
             game.CheckAlive();

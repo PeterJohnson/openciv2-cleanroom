@@ -1,4 +1,4 @@
-# Full-session replay files, versions 1–10
+# Full-session replay files, versions 1–11
 
 `SinglePlayerReplayCodec` stores one generated/loaded owner's input journal and
 an initialization manifest. This is a native project format, separate from the
@@ -32,7 +32,7 @@ i32 count followed by its ordered elements. Negative lengths/counts are invalid.
 The envelope consists of:
 
 1. Eight ASCII bytes `OC2REPLY`.
-2. u32 version, 1, 2, 3, 4, 5, 6, 7, 8 or 9. Versions 7–9 then store a bool
+2. u32 version, 1 through 11. Versions 7–11 then store a bool
    indicating whether boundaries include the scenario authority audit.
 3. i32 manifest byte length, followed by the manifest bytes.
 4. Tape bytes.
@@ -694,3 +694,19 @@ receipt as well as every subsequent operation boundary. Terminal native owners
 retain the command and its effects. OC2OWN06/OC2ONE03 additionally preserve
 unfinished technology edits, and native-scenario replay may begin from a queued
 edit, cooperative grant boundary, waiting prompt or accepted reply.
+
+
+## Version 11: trusted research choice
+
+Version 11 retains the version 10 layout and adds owner-input tag 13. Its payload
+is captured revision (`u64`), civilization (`u8`), assigned command ID, command
+status and admission code. It retains rejected scalar inputs unchanged; versions
+1–10 reject tag 13. The optional scenario-audit byte and civilization-name
+payload conventions remain unchanged.
+
+The trusted editor port admits a forced V03 research choice for an alive
+civilization. Execution, Help/goal navigation, explicit None and private replies
+use the existing command journal and boundary audits. The command is absent from
+player/scenario registries. Completed or cancelled command records survive
+ordinary and native-scenario owner restoration. Pending research-choice owner
+checkpoints and replay starting from those pending boundaries remain open.

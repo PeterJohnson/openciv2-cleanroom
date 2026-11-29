@@ -968,8 +968,13 @@ presentation work. `ResearchSelectionOperation` adapts forced S03 research choic
 to the supplied editor participant, including for an AI civilization; explicit
 None stores absent research, while leaving goal/Help returns to the choice. Its
 checkpoint keeps prepared reference text and validates prompt/child consistency.
-Trusted editor admission, desktop controls and native owner serialization for
-this research-choice operation remain separate integration work.
+`WorldEditorHost.Research` admits revision-bound alive-civilization requests through
+`IWorldEditor.SubmitResearchChoice`, queues the unregistered command and executes
+it under the owner's actual research presentation scope. It routes even AI
+choices to the initiating frontend. Replay v11 retains admissions and rejections;
+terminal native records resolve the private definition explicitly without
+registering client authority. Pending owner checkpoints and desktop controls for
+research choice remain separate integration work.
 
 `ResearchSelection` suspends for an accepted choice and retains its recommendation;
 `ResearchGoals` owns informational goal/advice data. `Begin` retains goal lists,

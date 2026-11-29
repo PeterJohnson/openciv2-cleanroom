@@ -9850,6 +9850,32 @@
         "V03.selection-checkpoint-goal-pages",
         "V03.selection-checkpoint-rejection"
       ]
+    },
+    {
+      "id": "research-editor-host",
+      "status": "partial",
+      "contract": "S03 section 6; V03 section 5 forced research choice; X01 trusted editor authority; replay-format version 11",
+      "publicSurface": "IWorldEditor.SubmitResearchChoice; ResearchChoiceWorldEdit; WorldEditorHost.Research; ResearchChoiceEditor replay input; terminal native command restoration",
+      "review": "The trusted frontend port admits revision-bound alive civilization choices at settled single-player input. The command is absent from player/developer/scenario registries. The real forced selector runs under the owning research presentation scope and routes foreign AI selections to the frontend. Tests cover disabled/busy/stale/invalid admission, queued cancellation without RNG or world changes, actual Help/goal loops, explicit None, preserved beakers/knowledge, no recommendation reroll, ordinary/scenario terminal native restoration and full native-scenario replay. Rejected scalar inputs survive the version 11 codec and older versions reject the new tag. Pending native owner saves and desktop controls remain open; no browser or independent original-game qualification.",
+      "sources": [
+        "src/OpenCiv2.Contracts/SinglePlayerReplay.cs",
+        "src/OpenCiv2.Contracts/WorldEditor.cs",
+        "src/OpenCiv2.Formats/SinglePlayerReplayCodec.cs",
+        "src/OpenCiv2.Session/SinglePlayerGame.Editor.cs",
+        "src/OpenCiv2.Session/SinglePlayerOwnerState.cs",
+        "src/OpenCiv2.Session/SinglePlayerReplay.cs",
+        "src/OpenCiv2.Session/SinglePlayerReplayRecorder.cs",
+        "src/OpenCiv2.Session/WorldEditorHost.Research.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.FoundationCases/ResearchEditorHostCases.cs"
+      ],
+      "sharedGroups": [
+        "S03.research-editor-host-admission",
+        "S03.research-editor-host-choices",
+        "S03.research-editor-ordinary-terminal-save",
+        "S03.research-editor-replay-codec"
+      ]
     }
   ]
 }
