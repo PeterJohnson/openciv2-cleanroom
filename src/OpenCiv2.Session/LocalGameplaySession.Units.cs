@@ -144,6 +144,7 @@ public abstract partial class LocalGameplaySession
     {
         private OperationStep? actionResult, completed;
         private PendingOutcomeOperation? outcome;
+        internal IContinuation? RetainedAction => actionResult is null && completed is null ? action : null;
         public OperationStep Resume(OperationContext context, OperationInput input)
         {
             if (completed is not null)

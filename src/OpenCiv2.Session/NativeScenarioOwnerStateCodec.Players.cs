@@ -97,6 +97,7 @@ public static partial class NativeScenarioOwnerStateCodec
                 || owner.PlayerCommands.Any(c => c.Update.Correlation.Command.Value == value && c.Actor.Controller == controller)
                 || saved.RoundCommand is { } round && round.Update.Correlation.Command.Value == value && round.Actor.Controller == controller
                 || owner.Technology is { } technology && technology.Update.Correlation.Command.Value == value && technology.Actor.Controller == controller
+                || owner.RateEdit is { } rates && rates.Update.Correlation.Command.Value == value && rates.Actor.Controller == controller
                 || owner.GovernmentSelection is { } government && government.Update.Correlation.Command.Value == value && government.Actor.Controller == controller
                 || owner.ResearchCompletion is { } completion && completion.Update.Correlation.Command.Value == value && completion.Actor.Controller == controller
                 || owner.ResearchChoice is { } research && research.Update.Correlation.Command.Value == value && research.Actor.Controller == controller

@@ -15,6 +15,7 @@ public static partial class AutomationSuite
         ("hotseat-scenario-owner", HotseatScenarioOwner),
         ("hotseat-scenario-image", HotseatScenarioImageFlow),
         ("hotseat-scenario-image-lifecycle", HotseatScenarioImageLifecycle),
+        ("hotseat-scenario-image-rates", HotseatScenarioImageRates),
         ("hotseat-player-image-flow", HotseatPlayerImageFlow),
         ("hotseat-player-image-dialogs", HotseatPlayerImageDialogs),
         ("hotseat-player-image-lifecycle", HotseatPlayerImageLifecycle),

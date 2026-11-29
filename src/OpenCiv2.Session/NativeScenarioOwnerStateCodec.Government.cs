@@ -94,6 +94,10 @@ public static partial class NativeScenarioOwnerStateCodec
             return;
         }
 
+        WriteRateDecision(output, rates);
+    }
+    private static void WriteRateDecision(ByteWriter output, CivilizationRateDecisionState rates)
+    {
         Flag(output, rates.DuringTurn);
         Write(output, rates.Civilization);
         Write(output, rates.Recipient);
@@ -136,17 +140,21 @@ public static partial class NativeScenarioOwnerStateCodec
             CivilizationRateDecisionState? rates = null;
             if (Flag(ref input))
             {
-                bool duringTurn = Flag(ref input);
-                int? rateCiv = ReadNullableInt32(ref input);
-                var rateRecipient = ReadNullableParticipantId(ref input);
-                var rateHolds = ReadHolds(ref input);
-                var draft = Flag(ref input) ? new RateDraftState(input.I32(), ReadRates(ref input), ReadRates(ref input), ReadHolds(ref input), Flag(ref input)) : null;
-                var report = new RateReport(new(input.I32(), input.I32(), input.I32()), input.I32());
-                rates = new(duringTurn, rateCiv, rateRecipient, rateHolds, draft, report, input.I32(), input.I32(), input.I32(), input.I32(), ReadInteractionSpec(ref input));
+                rates = ReadRateDecision(ref input);
             }
             government = new(civ, recipient, all, holds, prepared, selected, rates);
         }
         return new(actor, request, descriptor, update, accepted, government);
+    }
+    private static CivilizationRateDecisionState ReadRateDecision(ref ByteReader input)
+    {
+        bool duringTurn = Flag(ref input);
+        int? rateCiv = ReadNullableInt32(ref input);
+        var rateRecipient = ReadNullableParticipantId(ref input);
+        var rateHolds = ReadHolds(ref input);
+        var draft = Flag(ref input) ? new RateDraftState(input.I32(), ReadRates(ref input), ReadRates(ref input), ReadHolds(ref input), Flag(ref input)) : null;
+        var report = new RateReport(new(input.I32(), input.I32(), input.I32()), input.I32());
+        return new(duringTurn, rateCiv, rateRecipient, rateHolds, draft, report, input.I32(), input.I32(), input.I32(), input.I32(), ReadInteractionSpec(ref input));
     }
     internal static void ValidateGovernmentSelectionCommand(PendingGovernmentSelectionCommand command)
     {

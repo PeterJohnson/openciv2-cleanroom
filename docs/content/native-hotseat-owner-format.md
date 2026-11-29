@@ -1,4 +1,4 @@
-# Native hotseat engine owner: OC2HOT01–07
+# Native hotseat engine owner: OC2HOT01–08
 
 This format persists `NativeHotseatOwnerState` at supported input and event boundaries. It retains
 the complete local roster independently of N04's temporary single-actor human
@@ -340,3 +340,41 @@ Restoration installs the shared holds before restoring command continuations.
 Authentication, explicit automation/scenario authorization and private delivery
 validation are unchanged. This profile does not add suspended ordinary rate
 commands to the supported capture boundaries.
+
+
+## Ordinary rate decisions: OC2HOT08
+
+Version 8 is selected while a frontend or approved player automation owns an
+ordinary `civilization.rates.edit` command. It uses the version 7 envelope and
+three flags; the pending host-event flag must be zero. The metadata retains the
+normal human-input boundary, exact frontend/player cursors, optional native
+content and scenario authority, and three signed holds (zero is allowed here).
+A required pending-rate record follows those holds:
+
+1. `CommandActor`, `CommandRequest`, exact rate-edit `CommandDescriptor`,
+   `CommandUpdate`, and nullable `OperationInput`, using OC2OWN value encodings.
+2. Rate-state presence flag; absent means admitted but not started.
+3. If present, the rate state uses the unchanged OC2OWN09 government-child rate
+   encoding: during-turn bool, nullable civilization and recipient, three signed
+   preference holds, nullable draft, report, menu, government, live tax/science
+   baselines and nullable prepared `InteractionSpec`. The draft contains cap,
+   preferred and selected rate triples, three signed holds and warning bool.
+   The report contains tax, upkeep, science and discovery-turn integers.
+
+A player rate decision requires during-turn false and absent explicit civilization
+and recipient. Started decisions retain a draft and prepared prompt without a
+deadline. Waiting commands match that prompt exactly; accepted choices belong to
+its offered values. Cancellation retains its actual command input. Queued commands
+have no prepared state or effects and retain Begin or Cancel. Shared preference
+holds match the owner. Actor, cursor, reply and private delivery checks join the
+record to the authenticated frontend or an explicitly retained player binding.
+Competing round, player-dialog or live scenario commands reject.
+
+Restoration reinstates the original scoped player action and its input-completion
+tail, without rerunning preparation or consuming an accepted reply. Authentication
+still precedes pumping. The existing live-rate baseline check runs on the next
+reply, and cancellation keeps normalization/preview effects and shared holds while
+discarding the draft. `PendingPlayerCommand` identifies either frontend or
+automation work; `HasPendingAutomationCommand` distinguishes the task-archive
+requirement. This profile does not add other player mechanics, hotseat replay or
+single-player ordinary rate-command persistence.

@@ -44,6 +44,7 @@ public abstract partial class LocalGameplaySession : IDisposable
     public GlobalTurn Global { get; }
     internal CalendarValues EditorCalendar { get; }
     internal RateHolds RateHolds { get => editorRateChoices.Holds; set => editorRateChoices.Holds = value; }
+    private readonly HallOfFame hall;
     private readonly IPreferenceWriter editorPreferences;
     private readonly RateDecisionPreferences editorRateChoices;
     protected abstract bool HasInputBoundary { get; }
@@ -68,6 +69,7 @@ public abstract partial class LocalGameplaySession : IDisposable
         { throw new InvalidOperationException("This host requires a local game mode"); }
         this.runtime = runtime;
         EditorCalendar = content.Values.Calendar;
+        this.hall = hall;
         editorPreferences = preferences;
         editorRateChoices = rateChoices;
         scenarioRecipient = recipient;
@@ -161,7 +163,7 @@ public abstract partial class LocalGameplaySession : IDisposable
     protected sealed class Scoped(LocalGameplaySession host, Func<OperationContext, string?> validate,
         Func<OperationContext, IContinuation> create, bool handlesInput, IContinuation? restoredChild = null) : IContinuation
     {
-        internal IContinuation? RetainedChild(LocalGameplaySession candidate) => ReferenceEquals(host, candidate) && !handlesInput
+        internal IContinuation? RetainedChild(LocalGameplaySession candidate, bool playerInput = false) => ReferenceEquals(host, candidate) && handlesInput == playerInput
             && !disposed && !faulted && completed is null ? child : null;
         private IContinuation? child = restoredChild;
         private OperationStep? completed;

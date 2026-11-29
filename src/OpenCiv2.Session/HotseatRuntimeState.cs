@@ -23,6 +23,7 @@ internal sealed record HotseatRuntimeState(ClientIdentity Frontend, CheckpointCo
     internal OwnedList<PlayerAutomationState> Automations { get; init; } = OwnedList<PlayerAutomationState>.Empty;
     internal PendingPlayerDialog? Dialog { get; init; }
     internal RateHolds RateHolds { get; init; }
+    internal PendingRateEditCommand? RateEdit { get; init; }
 }
 
 public sealed partial class SessionRuntime
@@ -77,12 +78,17 @@ public sealed partial class SessionRuntime
     {
         var identity = frontend.Identity;
         var dialog = PendingPlayerDialogRecord();
+        var rates = PendingRateEditRecord();
         var round = PendingHotseatRoundRecord();
         return Active && !state.Advancing && !state.Checkpointing && state.Activities == (round is null ? 2 : 1)
             && state.LocalGameplay is HotseatSession && (scenario || !state.ScenarioAuthorityUsed)
             && state.Replay is null && state.SingleReplay is null
             && CanCaptureAutomations(identity, automations)
-            && (round is not null ? dialog is null && CanCapturePendingHotseatRound(round, identity)
+            && (rates is not null ? round is null && dialog is null && CanCaptureRateEditCommand(rates)
+                    && rates.Actor.Participant == identity.Participant && rates.Actor.Civilization == identity.Observer
+                    && (rates.Actor.Controller == identity.Controller || automations.Any(a => a.Controller == rates.Actor.Controller))
+                    && state.Commands.Values.All(c => c.Scenario is null || c.Update.Status.Terminal())
+                : round is not null ? dialog is null && CanCapturePendingHotseatRound(round, identity)
                 : dialog is null ? state.Ready.All(w => scenario && state.Commands[w.Command.Value].Scenario is not null)
                 : automations.Any(a => a.Controller == dialog.Actor.Controller) && CanCapturePlayerDialog(dialog)
                     && state.Commands.Values.All(c => c.Scenario is null || c.Update.Status.Terminal()))
@@ -92,7 +98,7 @@ public sealed partial class SessionRuntime
             && state.Participants.Count == seats.Count && state.Participants.Values.All(p => p.Connection is null
                 && seats.TryGetValue(p.Civilization.Value, out var seat) && seat == p.Id)
             && state.Commands.Values.All(c => c.Scenario is not null ? scenario && SupportedScenarioContinuation(c)
-                : (c.Update.Status.Terminal() && c.Continuation is null || ReferenceEquals(c, dialog) || ReferenceEquals(c, round))
+                : (c.Update.Status.Terminal() && c.Continuation is null || ReferenceEquals(c, dialog) || ReferenceEquals(c, round) || ReferenceEquals(c, rates))
                     && c.PlayerActor?.Source is null && (c.PlayerActor is not null || c.HotseatRound is not null)
                     && c.Executor is null && c.ReplyTo is null && !c.ResultApplication && c.Resolved.Count == 0);
     }
@@ -122,7 +128,8 @@ public sealed partial class SessionRuntime
                 return new PlayerAutomationState(a, automation.SubmissionCursor, new(automation.Updates),
                     new(automation.DeliveredEffects), automation.CaptureProductionEvents());
             })),
-            Dialog = CapturePlayerDialog()
+            Dialog = CapturePlayerDialog(),
+            RateEdit = CaptureRateEditCommand()
         };
     }
 
@@ -193,6 +200,13 @@ public sealed partial class SessionRuntime
             state.Commands.Add(pending.Update.Correlation.Command.Value, record);
             if (pending.Input is { } accepted)
             { state.Ready.Enqueue(new(pending.Update.Correlation.Command, accepted)); }
+        }
+        if (saved.RateEdit is { } rates)
+        {
+            var record = RestoreRateEditCommand(rates);
+            state.Commands.Add(rates.Update.Correlation.Command.Value, record);
+            if (rates.Input is { } input)
+            { state.Ready.Enqueue(new(rates.Update.Correlation.Command, input)); }
         }
         if (saved.Dialog is { } dialog)
         {

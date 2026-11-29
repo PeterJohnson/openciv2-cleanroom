@@ -45,7 +45,17 @@ under the same holds. Enabled scenario authority and waiting/accepted host event
 retain holds, private access and world/process/RNG. Malformed flags, empty holds,
 older-version reinterpretation and truncated/trailing tails reject; imported
 full-width signed multiple holds round-trip without normalization. Pending
-ordinary rate commands remain outside the native hotseat capture profile.
+ordinary rate commands have separate coverage below.
+
+`NativeHotseatRateDialogCases` covers OC2HOT08 queued startup, all waiting and
+accepted hold/tax/science/luxury choices, cancellation before and after capture,
+frontend and player-automation ownership, generated/native/authority games,
+retained prompts, changed live-rate rejection and subsequent handoff. Codec round trips are byte-stable; native
+restoration waits for private authentication. Malformed prompts,
+competing event flags, earlier-version reinterpretation and truncated/trailing
+tails reject. Desktop hotseat file checks exercise every submenu; shared native
+and browser automation tests join frontend rate decisions with paused scenario
+steps. These are authored regression tests, not original-game comparisons.
 
 `ResearchCompletionCheckpointCases` covers V03 §9's ordinary completion before
 and after research selection, nested goal/Help/reference/path choices, actual

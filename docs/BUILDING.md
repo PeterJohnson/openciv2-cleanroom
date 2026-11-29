@@ -91,7 +91,9 @@ restores these files without the original content directories, behind the saved
 player's password. Native loading retains exact world/RNG, private inputs and
 countdown instead of running classic load/setup events. Shared tax/science/luxury
 holds also survive native reload and later player handoffs, including holds chosen
-before cancelling a rate dialog. In a native-loaded game,
+before cancelling a rate dialog. Native hotseat saves also retain an open rate
+dialog, including its current submenu, draft and already accepted reply; the saved
+player must authenticate before it resumes. In a native-loaded game,
 **Save game** writes `Loaded.oc2save`. Generated, loaded and Classic scenario
 hotseat games also accept an explicit **Rules bundle**; custom games use full native files for
 manual saves. Their rotating autosaves are rule-bound `.oc2save` files that still
@@ -742,8 +744,8 @@ dotnet build solutions/OpenCiv2.Automation.slnx -c Release --no-restore
 dotnet test --project tests/OpenCiv2.Automation.Tests -c Release --no-build --no-restore
 ```
 
-SQLite adds four tests and the independent export CLI driver. Lua has forty-six
-shared player/scenario-session, pure-hook and resource groups. To test Lua-CSharp in WebAssembly:
+SQLite adds four tests and the independent export CLI driver. Lua has shared
+player/scenario-session, pure-hook and resource groups. To test Lua-CSharp in WebAssembly:
 
 ```sh
 dotnet restore tests/OpenCiv2.AutomationBrowser --locked-mode

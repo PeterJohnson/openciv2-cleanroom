@@ -58,7 +58,7 @@ public static partial class NativeScenarioOwnerStateCodec
         {
             foreach (var command in scenario.Commands)
             { Require(commands.TryAdd(command.Update.Correlation.Command, command.Update), "duplicate hotseat scenario command"); }
-            Require(owner.Dialog is null && saved.Round is null || scenario.Ready.Count == 0 && scenario.Commands.All(c => c.Update.Status.Terminal()),
+            Require(owner.Dialog is null && owner.RateEdit is null && saved.Round is null || scenario.Ready.Count == 0 && scenario.Commands.All(c => c.Update.Status.Terminal()),
                 "competing hotseat player/scenario continuations");
         }
         var authorizations = scenario?.Authorizations ?? OwnedList<ScenarioAuthorization>.Empty;
@@ -93,7 +93,7 @@ public static partial class NativeScenarioOwnerStateCodec
         {
             var command = pending.Command;
             HotseatSession.ValidateEvent(command.Session);
-            Require(owner.Dialog is null && owner.FrontendSubmissionCursor.HasValue
+            Require(owner.Dialog is null && owner.RateEdit is null && owner.FrontendSubmissionCursor.HasValue
                 && SessionRuntime.IsHotseatRoundDescriptor(command.Descriptor)
                 && command.Request.Name == command.Descriptor.Name && command.Request.Arguments.Count == 0
                 && seats.ContainsKey(command.NoticeRecipient) && command.Update.Code.Length == 0 && command.Update.Result.Count == 0
@@ -114,6 +114,16 @@ public static partial class NativeScenarioOwnerStateCodec
             }
             Update(command.Update);
             Require(commands.TryAdd(command.Update.Correlation.Command, command.Update), "duplicate pending hotseat round");
+        }
+        if (owner.RateEdit is { } rate)
+        {
+            Require(saved.Input is not null && saved.Round is null && owner.Dialog is null
+                && (saved.NativeScenario?.Authority is not { } authority || !authority.TemporaryAccess && authority.NormalSeat == front.Participant),
+                "invalid rate edit owner boundary");
+            ValidateRateEditOwner(HotseatPlayerState(owner), owner.RateHolds, rate, authorizations);
+            Update(rate.Update);
+            Require(commands.TryAdd(rate.Update.Correlation.Command, rate.Update), "duplicate hotseat rate command");
+            playerCommands.Add(rate.Update.Correlation.Command, new(rate.Actor, rate.Request, rate.Descriptor, rate.Update));
         }
         if (owner.Dialog is { } dialog)
         {
@@ -143,7 +153,7 @@ public static partial class NativeScenarioOwnerStateCodec
                 }
             }
         }
-        Require(owner.FrontendSubmissionCursor.HasValue || owner.Automations.Count == 0 && owner.Dialog is null && owner.RateHolds == default,
+        Require(owner.FrontendSubmissionCursor.HasValue || owner.Automations.Count == 0 && owner.Dialog is null && owner.RateEdit is null && owner.RateHolds == default,
             "hotseat tasks and rate holds require exact cursors");
         if (owner.FrontendSubmissionCursor.HasValue)
         {

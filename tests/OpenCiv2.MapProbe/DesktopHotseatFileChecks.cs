@@ -3,6 +3,9 @@ using System.Security.Cryptography;
 using System.Text.Json;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Interactivity;
+using Avalonia.LogicalTree;
+using Avalonia.Media.Imaging;
 using Avalonia.Themes.Fluent;
 using Avalonia.Threading;
 using OpenCiv2.App;
@@ -151,6 +154,45 @@ internal static class DesktopHotseatFileChecks
                     eventWindow.Close();
                 });
             }
+            foreach (int boundary in new[] { 0, 1, 3, 5, 7 })
+                foreach (bool accepted in new[] { false, true })
+                    FoundationSuite.WithHotseatRateDialog(boundary, accepted, engine =>
+                    {
+                        var rateView = view with { Cursor = engine.View.Cursor, SelectedCity = null, SelectedUnit = null };
+                        var pending = new DesktopHotseatSave(new(engine, rateView, new(0, 0, 0, false, false, false, 0)), resources, false);
+                        string ratePath = Path.Combine(storage, $"rates-{boundary}-{accepted}.oc2save");
+                        Require(DesktopHotseatPersistence.Write(pending, ratePath, new ClassicStorage(storage)) == CoreSaveStatus.Success,
+                            "pending rate edit writes without a task archive");
+                        var ratePresentation = new SinglePlayerDesktopPresentation();
+                        using var rateOwner = DesktopHotseatPersistence.Load(ratePath, storage, ratePresentation, null, null, CancellationToken.None)
+                            ?? throw new Exception("Expected pending rate candidate");
+                        using var ratePainter = new MapPainter(atlas, fonts);
+                        var rateScreen = new SinglePlayerView(rateOwner, ratePresentation, ratePainter, pinnedFonts: false, cancelLoad: () => { });
+                        var rateWindow = new Window { Width = 900, Height = 650, Content = rateScreen };
+                        rateWindow.Show(); Dispatcher.UIThread.RunJobs();
+                        Require(rateOwner.Player is null && rateOwner.Decision is null && !rateOwner.CanSaveNative, "rate decision is private before authentication");
+                        rateOwner.Answer(rateOwner.Access!, true, "");
+                        Require(rateOwner.Ready && rateOwner.CanSaveNative, "authenticated rate decision admits native saving");
+                        Require(accepted ? rateOwner.Decision is null : rateOwner.Decision?.Interaction is not null, "rate choice boundary survives the file");
+                        Require(World(engine).AsSpan().SequenceEqual(World(rateOwner.CaptureNative().Engine)), "rate file has no world effects");
+                        rateOwner.MarkInstalled();
+                        Require(rateOwner.Save() == CoreSaveStatus.Success, "pending rate resaves through native primary path");
+                        if (accepted) Require(rateOwner.AdvanceOne(), "accepted rate choice resumes once");
+                        rateScreen.Tick(resume: false);
+                        rateScreen.Measure(new(900, 650)); rateScreen.Arrange(new(0, 0, 900, 650)); Dispatcher.UIThread.RunJobs();
+                        var dialog = rateScreen.GetLogicalDescendants().OfType<InteractionDialogView>().Single();
+                        Require(dialog.IsVisible && dialog.Cancel.IsEnabled, "restored rate prompt exposes real desktop controls");
+                        if (!accepted && boundary is 0 or 5)
+                        {
+                            using var bitmap = new RenderTargetBitmap(new(900, 650), new(96, 96));
+                            bitmap.Render(rateScreen); bitmap.Save(Path.Combine(output, $"rates-{boundary}.png"), PngBitmapEncoderOptions.Default);
+                        }
+                        dialog.Cancel.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                        Require(rateOwner.AdvanceOne(), "restored rate cancellation completes");
+                        Require(rateOwner.Player!.Result(engine.PendingPlayerCommand!.Value)!.Status == OpenCiv2.Contracts.CommandStatus.Cancelled,
+                            "desktop cancellation discards the restored draft");
+                        rateWindow.Close();
+                    });
             using var cancelled = DesktopHotseatPersistence.Load(path, storage, new(), null, null, CancellationToken.None) ?? throw new Exception("Expected native hotseat candidate");
             cancelled.Dispose(); Require(fixture.SourceRuntime.Active, "cancelled candidate leaves source live");
             using var cancellation = new CancellationTokenSource(); cancellation.Cancel();
@@ -166,7 +208,9 @@ internal static class DesktopHotseatFileChecks
                 malformedAdmission = true,
                 replacementFailures = true,
                 pendingEventFiles = true,
-                acceptedEventInput = true
+                acceptedEventInput = true,
+                pendingRateFiles = true,
+                acceptedRateInput = true
             }));
             File.WriteAllText(Path.Combine(output, "desktop-hotseat-file.identity.json"), ApplicationIdentity.Read(typeof(DesktopHotseatFileChecks).Assembly,
                 typeof(FoundationSuite).Assembly, typeof(DesktopHost).Assembly, typeof(ClassicStorage).Assembly, typeof(ClassicGameplayResources).Assembly));
@@ -176,7 +220,8 @@ internal static class DesktopHotseatFileChecks
     private static byte[] World(NativeHotseatOwnerState state)
     {
         byte[] bytes = NativeHotseatOwnerStateCodec.Encode(state);
-        int offset = bytes.AsSpan().StartsWith("OC2HOT06"u8) ? 10 : 8;
+        int offset = bytes.AsSpan().StartsWith("OC2HOT06"u8) ? 10
+            : bytes.AsSpan().StartsWith("OC2HOT07"u8) || bytes.AsSpan().StartsWith("OC2HOT08"u8) ? 11 : 8;
         return bytes.AsSpan(offset + 4, BinaryPrimitives.ReadInt32LittleEndian(bytes.AsSpan(offset))).ToArray();
     }
     private static void Malformed(byte[] bytes)

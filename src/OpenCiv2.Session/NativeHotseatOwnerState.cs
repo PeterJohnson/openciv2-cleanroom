@@ -43,7 +43,9 @@ public sealed class NativeHotseatOwnerState
     public HumanMovementView View { get; }
     public GameplayBundle ReadGameplay() => Gameplay.Load();
     public OwnedList<ClientIdentity> PlayerAuthorizations => new(Owner.Automations.Select(a => a.Identity));
-    public CommandId? PendingPlayerCommand => Owner.Dialog?.Update.Correlation.Command;
+    public CommandId? PendingPlayerCommand => Owner.Dialog?.Update.Correlation.Command ?? Owner.RateEdit?.Update.Correlation.Command;
+    public bool HasPendingAutomationCommand => Owner.Dialog is not null || Owner.RateEdit is { } rate
+        && rate.Actor.Controller != Owner.Frontend.Controller;
     public OwnedList<Participant> Participants => new(Owner.Participants);
 
     /// <summary>Reconcile a declared task's inert checkpoint before approving or restoring it.</summary>
@@ -86,6 +88,8 @@ public sealed class NativeHotseatOwnerState
         var records = Owner.PlayerCommands.AsEnumerable();
         if (Owner.Dialog is { } dialog)
         { records = records.Append(new(dialog.Actor, dialog.Request, dialog.Descriptor, dialog.Update)); }
+        if (Owner.RateEdit is { } rate)
+        { records = records.Append(new(rate.Actor, rate.Request, rate.Descriptor, rate.Update)); }
         var history = records.ToDictionary(c => c.Update.Correlation.Command);
         foreach (var command in commands)
         {

@@ -80,7 +80,7 @@ internal static class HotseatScenarioCheckpointCodec
         }
         if (saved.Players is { } players)
         { HotseatPlayerCheckpointCodec.Validate(players, engine); }
-        else if (engine.PlayerAuthorizations.Count != 0 || engine.PendingPlayerCommand is not null)
+        else if (engine.PlayerAuthorizations.Count != 0 || engine.HasPendingAutomationCommand)
         { throw new InvalidDataException("Missing hotseat player task archive"); }
     }
     private static bool Flag(ref ByteReader input) => input.U8() switch

@@ -113,7 +113,7 @@ internal static class DesktopHotseatSaveCodec
         { throw new InvalidDataException("Hotseat task archive exceeds its budget"); }
         if (state.Engine.ScenarioScriptsEnabled != scenario || scenario && (tasks.Count < 54 || !tasks.ToArray().AsSpan().StartsWith("OC2HST01"u8)))
         { throw new InvalidDataException("Hotseat scenario authority requires a complete scenario task save profile"); }
-        if (tasks.Count == 0 && (state.Engine.PlayerAuthorizations.Count != 0 || state.Engine.PendingPlayerCommand is not null))
+        if (tasks.Count == 0 && (state.Engine.PlayerAuthorizations.Count != 0 || state.Engine.HasPendingAutomationCommand))
         { throw new InvalidDataException("Hotseat player tasks require a complete task save profile"); }
         if (state.View.Cursor != state.Engine.View.Cursor || state.View.SelectedCity?.Slot != state.Engine.View.SelectedCity)
         { throw new InvalidDataException("Desktop hotseat view does not match its engine"); }

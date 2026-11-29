@@ -21,8 +21,7 @@ public abstract partial class LocalGameplaySession
                 return CivilizationRateDecision.Accept(context, context.Actor.Civilization.Value,
                     new(tax, science, unchecked(10 - tax - science)), preferences);
             }));
-        Register(EditRates, "Preview and edit civilization rates with balancing and holds.", [],
-            [new("tax"), new("science"), new("luxury")], (_, _) => new CivilizationRateDecision(preferences, rateChoices));
+        runtime.RegisterCommand(new(RateEditDescriptor, (actor, _, _) => new(PlayerAdmission(actor)), _ => RateEditCommand()));
         Register(Revolution, "Request revolution or choose an available new government.", [], [new("government")],
             (_, _) => new PlayerRevolutionOperation(preferences, rateChoices));
         Register(ResearchGoal, "Browse research goals and prerequisite paths without changing research.", [], [], (context, _) =>

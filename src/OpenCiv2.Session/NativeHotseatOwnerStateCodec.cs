@@ -6,7 +6,7 @@ using OpenCiv2.IO;
 
 namespace OpenCiv2.Session;
 
-/// <summary>OC2HOT01–07: inert, bounded native hotseat engine owner. External resources,
+/// <summary>OC2HOT01–08: inert, bounded native hotseat engine owner. External resources,
 /// timer deadlines and tasks belong to the enclosing desktop save transaction.</summary>
 public static class NativeHotseatOwnerStateCodec
 {
@@ -24,13 +24,15 @@ public static class NativeHotseatOwnerStateCodec
 
     private static ReadOnlySpan<byte> HoldsMagic => "OC2HOT07"u8;
 
+    private static ReadOnlySpan<byte> RateMagic => "OC2HOT08"u8;
+
     public static byte[] Encode(NativeHotseatOwnerState saved)
     {
         ArgumentNullException.ThrowIfNull(saved);
         NativeScenarioOwnerStateCodec.ValidateHotseat(saved);
         var output = new ByteWriter();
-        bool holds = saved.Owner.RateHolds != default;
-        output.Append(holds ? HoldsMagic : saved.Round is not null ? RoundMagic : saved.ScenarioScriptsEnabled ? AuthorityMagic : saved.NativeScenario is not null ? ScenarioMagic : saved.Owner.Automations.Count > 0 ? PlayerMagic : saved.Owner.FrontendSubmissionCursor.HasValue ? CursorMagic : Magic);
+        bool rates = saved.Owner.RateEdit is not null, holds = rates || saved.Owner.RateHolds != default;
+        output.Append(rates ? RateMagic : holds ? HoldsMagic : saved.Round is not null ? RoundMagic : saved.ScenarioScriptsEnabled ? AuthorityMagic : saved.NativeScenario is not null ? ScenarioMagic : saved.Owner.Automations.Count > 0 ? PlayerMagic : saved.Owner.FrontendSubmissionCursor.HasValue ? CursorMagic : Magic);
         if (holds || saved.Round is not null)
         {
             output.U8(saved.NativeScenario is not null ? (byte)1 : (byte)0);
@@ -54,7 +56,7 @@ public static class NativeHotseatOwnerStateCodec
     public static NativeHotseatOwnerState Decode(ReadOnlySpan<byte> bytes,
         ulong replayLimit = RandomCheckpointCodec.DefaultReplayLimit)
     {
-        bool holds = bytes.StartsWith(HoldsMagic), round = bytes.StartsWith(RoundMagic), authority = bytes.StartsWith(AuthorityMagic), native = authority || bytes.StartsWith(ScenarioMagic),
+        bool rates = bytes.StartsWith(RateMagic), holds = rates || bytes.StartsWith(HoldsMagic), round = bytes.StartsWith(RoundMagic), authority = bytes.StartsWith(AuthorityMagic), native = authority || bytes.StartsWith(ScenarioMagic),
             players = holds || round || native || bytes.StartsWith(PlayerMagic), exactCursor = players || bytes.StartsWith(CursorMagic);
         Require(bytes.Length is >= 60 and <= MaximumBytes && (exactCursor || bytes.StartsWith(Magic)), "unsupported envelope");
         Require(SHA256.HashData(bytes[..^32]).AsSpan().SequenceEqual(bytes[^32..]), "integrity failure");
@@ -71,7 +73,7 @@ public static class NativeHotseatOwnerStateCodec
                 if (holds)
                 {
                     byte hasRound = input.U8();
-                    Require(hasRound <= 1, "invalid round flag");
+                    Require(hasRound <= 1 && (!rates || hasRound == 0), "invalid round flag");
                     round = hasRound != 0;
                 }
             }
@@ -83,7 +85,7 @@ public static class NativeHotseatOwnerStateCodec
             var content = native ? new OwnedList<byte>(Block(ref input, ContentArchiveCodec.MaximumBytes).ToArray()) : null;
             var commands = authority ? new OwnedList<byte>(Block(ref input, ScenarioCommandStateCodec.MaximumBytes).ToArray()) : null;
             var saved = NativeScenarioOwnerStateCodec.DecodeHotseatMetadata(
-                metadata, world, gameplay, presentation, archive, exactCursor, players, content, commands, round, holds);
+                metadata, world, gameplay, presentation, archive, exactCursor, players, content, commands, round, holds, rates);
             Require(input.Remaining.IsEmpty, "trailing envelope bytes");
             byte[] worldBytes = world.ToArray();
             Require(worldBytes.Length >= 64 && (worldBytes.AsSpan().StartsWith("OC2WLD01"u8) || worldBytes.AsSpan().StartsWith("OC2WLD02"u8))

@@ -2878,6 +2878,18 @@ profiles. Restoration installs them before continuations and private activation.
 reload, two handoffs, automation, scenario authority, host events and malformed
 wire inputs. Pending ordinary rate decisions remain a separate owner boundary.
 
+OC2HOT08 adds ordinary rate commands at queued, waiting and accepted-input
+boundaries. `LocalRateEditState` captures the actual `Scoped` / `PlayerActionTail`
+rate child and restores its normal input-completion tail. The frozen government
+rate-child encoding is shared without changing older layouts. The hotseat owner
+joins pending command history, private delivery, shared holds and task references.
+Frontend decisions need no task archive; automation-owned decisions still do.
+`NativeHotseatRateDialogCases` covers every submenu, cancellation, queued startup,
+changed live rates, scenario authority, player automation and later handoff.
+Desktop file checks cover authentication and native resaving in each submenu;
+shared automation image checks cover a frontend decision beside paused scenario
+steps without inventing a player task archive.
+
 `HotseatDesktopState` now joins the engine image with `SinglePlayerDesktopState`
 and `TurnTimerState` at authenticated settled input. `HotseatDesktopGame.RestoreNative`
 stages a candidate which reports `Ready = false` until the saved player accepts

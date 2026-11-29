@@ -27,6 +27,7 @@ internal sealed record SinglePlayerOwnerState(ClientIdentity Frontend, Checkpoin
     internal ulong FrontendSubmissionCursor { get; init; }
     internal OwnedList<PlayerAutomationState> Automations { get; init; } = OwnedList<PlayerAutomationState>.Empty;
     internal PendingPlayerDialog? Dialog { get; init; }
+    internal PendingRateEditCommand? RateEdit { get; init; }
     internal PendingTechnologyCommand? Technology { get; init; }
     internal PendingResearchCompletionCommand? ResearchCompletion { get; init; }
     internal PendingResearchChoiceCommand? ResearchChoice { get; init; }

@@ -96,11 +96,11 @@ public sealed partial class SessionRuntime
         if (!state.ScenarioAuthorityUsed || state.Commands.Values.Any(c => c.Scenario is null && !c.Update.Status.Terminal()
                 && (!ownerRound || !ReferenceEquals(c, PendingRoundRecord()) && !ReferenceEquals(c, PendingPlayerDialogRecord())
                     && !ReferenceEquals(c, PendingTechnologyRecord()) && !ReferenceEquals(c, PendingResearchChoiceRecord()) && !ReferenceEquals(c, PendingResearchCompletionRecord()) && !ReferenceEquals(c, PendingGovernmentSelectionRecord())
-                    && !ReferenceEquals(c, PendingHotseatRoundRecord())))
+                    && !ReferenceEquals(c, PendingRateEditRecord()) && !ReferenceEquals(c, PendingHotseatRoundRecord())))
             || state.Ready.Any(w => state.Commands[w.Command.Value].Scenario is null
                 && (!ownerRound || w.Command != PendingRoundRecord()?.Update.Correlation.Command && w.Command != PendingPlayerDialogRecord()?.Update.Correlation.Command
                     && w.Command != PendingTechnologyRecord()?.Update.Correlation.Command && w.Command != PendingResearchChoiceRecord()?.Update.Correlation.Command && w.Command != PendingResearchCompletionRecord()?.Update.Correlation.Command && w.Command != PendingGovernmentSelectionRecord()?.Update.Correlation.Command
-                    && w.Command != PendingHotseatRoundRecord()?.Update.Correlation.Command))
+                    && w.Command != PendingRateEditRecord()?.Update.Correlation.Command && w.Command != PendingHotseatRoundRecord()?.Update.Correlation.Command))
             || state.Commands.Values.Any(c => c.Scenario is not null && !SupportedScenarioContinuation(c)))
         { throw new InvalidOperationException("Scenario command state requires only supported scenario continuations"); }
         state.Checkpointing = true;

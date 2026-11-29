@@ -22,7 +22,7 @@ an isolated passing test do not close an integrated gate.
 | Editors/interchange | World/scenario/rules/asset operations, apply/cancel and classic exports; exported maps/scenarios/assets load in the original game | S03 unit/city mutations now join explicit single-player host authority, desktop Apply/Cancel, native continuation and audited replay; direct civilization/turn and name edits also join owned host inspections, desktop drafts and world/process replay audits; technology edits now have desktop single/bulk controls, actual private grant dialogs and native restoration; forced research choices and normal completion also have desktop controls, retained private Help/goal/grant/government dialogs and native restoration; force-government selection now has desktop controls, actual government/rate dialogs, trusted host/replay integration and native continuation with shared holds; other S03/S04 editors and multiplayer mode toggling remain; obtain independent original-game interchange evidence, not cleanroom self-round-trips |
 | Reports and presentation | Complete advisors/history, diplomacy/chat, Civilopedia/technology links, council/throne and meaningful media; explicit preparation, read-only drawing and layout-independent outcomes | M4 ordinary-game presentations are a starting point; audit all P01–P10 contracts and integrate missing consumers |
 | Council/media | Accepted-state/same-line/seen-category/opinion/three-chapter semantics; supported authored media decoding, fallback, completion, skip/cancel and incoming events during playback | Presentation foundations exist; content/media adapters and integrated tests remain; stock audio availability is separate |
-| Hotseat | N04 roster/password/setup, one world, correct humans/participants/actor/resume transitions, per-seat views, save/resume and two concealed handoffs | Signed introduction state, retained password/view handoff, shared gameplay commands, Quit/Retire, local options/roster selection and actual Session round scheduling are implemented with an outgoing-seat authority barrier; desktop generated/classic scenario setup, protected handoffs, timers, HOT save/resume and settled native save/resume with captured resources are integrated; ordinary custom rules and their autosaves/native manual continuation are integrated; explicit player-task native continuation is integrated; Classic scenario custom rules now share native manual continuation and rule-bound autosaves; native package setup and exact continuation are integrated; desktop scenario step hosting/files are integrated; joint player/scenario cold restore and private task status across two normal handoffs are graphically qualified; original-game interchange remains |
+| Hotseat | N04 roster/password/setup, one world, correct humans/participants/actor/resume transitions, per-seat views, save/resume and two concealed handoffs | Signed introduction state, retained password/view handoff, shared gameplay commands, Quit/Retire, local options/roster selection and actual Session round scheduling are implemented with an outgoing-seat authority barrier; desktop generated/classic scenario setup, protected handoffs, timers, HOT save/resume and settled native save/resume with captured resources are integrated; ordinary custom rules and their autosaves/native manual continuation are integrated; explicit player-task native continuation is integrated; Classic scenario custom rules now share native manual continuation and rule-bound autosaves; native package setup and exact continuation are integrated; desktop scenario step hosting/files are integrated; joint player/scenario cold restore and private task status across two normal handoffs are graphically qualified; shared rate holds and queued/waiting/accepted rate-dialog continuation now persist with private authentication; other suspended mechanics, hotseat replay and original-game interchange remain |
 | Automation handoff | Conceal console/output/completion/observation caches; detach outgoing subscriptions and suspend/resume tasks under restored authority | Player task suspension/rebinding joins session revocation and current-target checks; desktop per-seat coroutine/step tasks, output/control concealment, pause retention and replacement disposal are integrated; explicit per-seat task files now restore after script approval and private authentication; scenario authority now survives engine handoffs and OC2HOT05 restoration; desktop scenario step hosting and OC2DHT03 files are integrated; joint player/scenario cold restore, independent pause and two normal handoffs are graphically qualified; wider pending mechanics remain |
 | Durable task continuation | Versioned sidecars/checkpoints, script hashes, cursors, accepted-command reconciliation, typed scenario data and pending private choices; no persisted VM stacks | Declared scenario steps, typed values, grants and private decisions have complete native desktop checkpoints and explicit recovery; OC2DSK03 retains remaining classic resources and has source-free cold-load/replay evidence for pending technology and creation commands, including an authored creation audience with prepared intelligence, technology concession, peace and gift choices; joint player/scenario engine images now have native desktop controls, archived-source save/load and private dialog restoration; ordinary-game full task owners now retain archived resources and scripts; OC2HOT03 preserves current-seat engine authority and private dialogs, and OC2HPT01 joins archived per-seat task state to engine history, packaged with resources and private desktop state by OC2DHT02; OC2DHT03 now packages declared hotseat scenario steps and optional player tasks; joint player/scenario cold restore now has graphical evidence; event cursors beyond supported boundaries and player-step replay remain |
 | Replay and editor authority | Replay task operations and choices without executing producer Lua; retain scenario authority across handoff and explicitly separate editor capabilities | Owned native engine replay now records scenario authority, operations and private decisions without producer Lua; desktop captured-resource replay is integrated; single-player editor access is explicitly host-issued and replayed; handoff replay and other editor operations remain |
@@ -4706,3 +4706,49 @@ tests pass. Receipts use `build/test-results/m5-hotseat-rate-holds-*`. The initi
 focused run found one fixture error (scenario task activation after a rate command
 rather than at authenticated human input); activation now precedes that command,
 and the final full suite passes. No optional desktop project changed.
+
+## Native hotseat rate-dialog continuation
+
+OC2HOT08 now retains ordinary rate editing while queued, waiting in any submenu,
+or holding an accepted reply/cancellation. The owner restores the actual scoped
+player action, its prepared draft/report/choices, shared holds, live-rate baseline,
+private command/delivery state and input-completion tail. It does not repeat
+preparation or pump work before saved-player authentication. The normal live-rate
+check still rejects a changed government/tax/science baseline on the next reply.
+
+Both frontend and approved automation commands are supported for generated,
+native-scenario and enabled-scenario owners. Scenario command capture now admits
+this separate owner continuation while still excluding it from the public
+scenario-only capture API. The native format shares the frozen government-child
+rate encoding; old layouts are unchanged. Other pending mechanics, ordinary
+single-player rate-owner persistence and hotseat replay remain separate work.
+
+Desktop envelopes and scenario task archives distinguish a pending frontend
+command from a pending automation command. Frontend rates require no invented
+player task archive; existing automation authorization/history checks remain.
+The file probe loads waiting and accepted choices from each submenu, preserves
+concealment until authentication, resaves natively, opens the retained controls
+and cancels through the actual dialog. Shared Lua task tests join a frontend rate
+choice with paused scenario steps and no player task archive. Browser execution
+here validates the shared automation machinery required by repository workflow;
+browser product delivery remains deferred.
+
+Root, Desktop.Automation and Automation formatting/verification pass. Release
+builds have zero warnings/errors. The core suite passes 2,622 tests with two
+existing platform skips; all 79 native automation tests pass. Source-bound Lua
+reports pass all 79 groups on native and Chromium and their production outcomes
+match. Browser validation used the existing local Node/Playwright/Chromium tools.
+The graphical hotseat file probe passes all existing checks and ten new waiting/
+accepted rate-file cases; restored main/science-menu captures were visually
+reviewed. Its identity receipt matches 1490 compiled inputs across 17 assemblies.
+Graph/coverage checks cover 44 projects, 332 families and 2574 shared groups;
+eight identity-tool and three coverage-tool tests pass.
+
+Receipts use `build/test-results/m5-hotseat-rate-dialog-*`, with final validation
+exit zero. Earlier focused runs exposed the missing owner-aware scenario capture
+join, a settled-only comparison helper used on a pending dialog, and an invalid
+expectation that scenario clocks would not rebase. The corrected checks compare
+owned world/process/RNG, prompt and command state at the supported boundary.
+The new Lua fixture now reaches a valid named step checkpoint before pausing;
+its corrected focused and full native/browser runs pass. Other M5 gates remain
+open; this is authored regression evidence, not original-game interchange proof.

@@ -53,6 +53,39 @@ public static partial class AutomationSuite
             }, stateVersion: 7);
         }
     }
+    private static void HotseatScenarioImageRates()
+    {
+        foreach (bool accepted in new[] { false, true })
+            FoundationSuite.WithDeclaredHotseatScenario("return function(s) if not s.data.ready then return {next='finish',data={ready=true}} end return {done=true,data={finished=true}} end", (game, _) =>
+            {
+                using var tasks = new HotseatScenarioTasks(game, (text, limits, profile) => new LuaMachine(text, limits, profile));
+                for (int i = 0; i < 20 && (i == 0 || !tasks.AtCheckpoint); ++i) tasks.Tick();
+                tasks.TogglePause(); Check(tasks.AtCheckpoint && tasks.Paused, "Expected paused checkpoint: " + tasks.Status);
+                var command = game.Player!.Submit(new(LocalGameplaySession.EditRates, new([]))).Correlation.Command;
+                Check(game.AdvanceOne());
+                if (accepted) Check(game.Player.Reply(game.Player.Result(command)!.Interaction!.Id, 5).Accepted);
+                var engine = game.CaptureNativeScenarioOwner();
+                Check(engine.PendingPlayerCommand == command && !engine.HasPendingAutomationCommand);
+                var saved = HotseatScenarioCheckpointCodec.Decode(HotseatScenarioCheckpointCodec.Encode(tasks.Capture(null, true), engine), engine);
+                Check(saved.Players is null);
+                FoundationSuite.WithRestoredHotseatScenario(engine, (restored, _) =>
+                {
+                    Check(restored.AnswerAccess(restored.PendingAccess!, true));
+                    int machines = 0;
+                    using var resumed = global::HotseatScenarioTasks.Restore(restored, saved, (text, limits, profile) =>
+                    { ++machines; return new LuaMachine(text, limits, profile); });
+                    resumed.Tick(); Check(machines == 0 && resumed.Paused);
+                    if (accepted) Check(restored.AdvanceOne());
+                    Check(restored.Player!.Result(command)!.Interaction is not null);
+                    Check(restored.Player.Cancel(command).Accepted && restored.AdvanceOne());
+                    Check(restored.Player.Result(command)!.Status == CommandStatus.Cancelled);
+                    PumpHotseatScenarioOwner(restored, () => restored.CanSave);
+                    resumed.TogglePause();
+                    for (int i = 0; i < 20 && resumed.Active; ++i) { restored.AdvanceOne(); resumed.Tick(); }
+                    Check(resumed.Status == "Completed" && machines == 1);
+                });
+            }, stateVersion: 7);
+    }
     private static void HotseatScenarioImageLifecycle()
     {
         const string playerSource = "return function(s) return {done=true,data={finished=true}} end";
