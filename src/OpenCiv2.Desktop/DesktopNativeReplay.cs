@@ -20,6 +20,7 @@ internal sealed class DesktopNativeReplay(string engine, string script) : IDispo
 {
     internal const string Profile = "desktop-native-owner/1";
     private ClassicTextCapture? text;
+    private ClassicGameplayResources? resources;
     private ReplayGameStorage? storage;
     private string? home, working;
     private SessionRuntime? runtime;
@@ -31,11 +32,28 @@ internal sealed class DesktopNativeReplay(string engine, string script) : IDispo
     public DesktopReplayWaves? Waves { get; private set; }
     public DesktopGameStorage Initialize(ClassicStorage data, string saveDirectory)
     {
-        if (text is not null)
+        if (text is not null || resources is not null)
         { throw new InvalidOperationException("Native recording already initialized"); }
         text = new(data);
         Waves = new(data);
         home = ClassicStorage.ClassicPath(data.Working);
+        return InitializeStorage(saveDirectory);
+    }
+    public DesktopGameStorage Initialize(ClassicGameplayResources captured, string saveDirectory)
+    {
+        if (text is not null || resources is not null)
+        { throw new InvalidOperationException("Native recording already initialized"); }
+        UseResources(captured);
+        return InitializeStorage(saveDirectory);
+    }
+    public void UseResources(ClassicGameplayResources captured)
+    {
+        resources = captured;
+        home = captured.Context.Home;
+        working = captured.Working;
+    }
+    private DesktopGameStorage InitializeStorage(string saveDirectory)
+    {
         Directory.CreateDirectory(saveDirectory);
         var native = new ClassicStorage(saveDirectory);
         var files = new Dictionary<string, byte[]>(StringComparer.Ordinal);
@@ -87,7 +105,8 @@ internal sealed class DesktopNativeReplay(string engine, string script) : IDispo
                 if (failure is not null || journal is null || !storage!.Valid)
                 { throw new InvalidOperationException(failure ?? "Native recording has no supported checkpoint or its storage failed"); }
                 var environment = new DesktopNativeEnvironment(home!, working!, storage.Root,
-                    ClassicTextSnapshotCodec.Encode(text!.Capture()), initialStorage!, Waves!.Capture(), initialView!);
+                    ClassicTextSnapshotCodec.Encode(resources?.Text ?? text!.Capture()), initialStorage!,
+                    resources is null ? Waves!.Capture() : resources.Waves.Select(w => new DesktopReplayWave(resources.Working, w.Path, w.Bytes?.ToArray())).ToArray(), initialView!);
                 byte[] external = DesktopNativeReplayCodec.EncodeEnvironment(environment);
                 var document = journal.Capture();
                 var initialization = document.Replay.Initialization with

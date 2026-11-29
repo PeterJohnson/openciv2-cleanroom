@@ -27,6 +27,7 @@ internal static class DesktopSinglePlayerFileChecks
             FoundationSuite.WithOrdinaryOwner((game, _) =>
             {
                 var resources = ClassicGameplayResources.Capture(new(source), new(source, source, source), "GAME", new(), source, source);
+                ScenarioResources(resources);
                 var selected = game.Player.OwnUnits().Records[0];
                 var view = new SinglePlayerDesktopState(new(10, 11), null, null, null, 3, true,
                     new(selected.Slot, selected.Token), false, true);
@@ -61,11 +62,41 @@ internal static class DesktopSinglePlayerFileChecks
                 Require(game.Ready, "failed candidate leaves source live");
             });
             File.WriteAllText(Path.Combine(output, "desktop-single-player-file.json"), JsonSerializer.Serialize(new
-            { passed = true, sourceRemoved = true, nativeResave = true, malformedAdmission = true, replacementFailures = true }));
+            { passed = true, sourceRemoved = true, nativeResave = true, malformedAdmission = true, replacementFailures = true, scenarioResourceEnvelope = true }));
             File.WriteAllText(Path.Combine(output, "desktop-single-player-file.identity.json"), ApplicationIdentity.Read(typeof(DesktopSinglePlayerFileChecks).Assembly,
                 typeof(FoundationSuite).Assembly, typeof(DesktopHost).Assembly, typeof(ClassicStorage).Assembly, typeof(ClassicGameplayResources).Assembly));
         }
         finally { Directory.Delete(root, true); }
+    }
+    private static void ScenarioResources(ClassicGameplayResources resources)
+    {
+        // The optional automation provider validates the opaque inner checkpoint. The
+        // desktop boundary owns resource integrity, bounded components and format routing.
+        foreach (byte[] checkpoint in new[] { "OC2DSK01"u8.ToArray(), "OC2DSK02"u8.ToArray() })
+        {
+            const int limit = 128;
+            byte[] image = DesktopScenarioResourcesCodec.Encode(checkpoint, resources, limit);
+            var decoded = DesktopScenarioResourcesCodec.Decode(image, limit);
+            Require(decoded.Checkpoint.SequenceEqual(checkpoint)
+                && image.SequenceEqual(DesktopScenarioResourcesCodec.Encode(decoded.Checkpoint, decoded.Resources, limit)), "scenario resources round trip");
+            foreach (int length in new[] { 0, 7, 48, image.Length - 1 })
+            { Reject(() => DesktopScenarioResourcesCodec.Decode(image.AsSpan(0, length), limit)); }
+            var corrupt = (byte[])image.Clone(); corrupt[^1] ^= 1;
+            Reject(() => DesktopScenarioResourcesCodec.Decode(corrupt, limit));
+            Bad(b => BinaryPrimitives.WriteInt32LittleEndian(b.AsSpan(8), limit + 1));
+            Bad(b => BinaryPrimitives.WriteInt32LittleEndian(b.AsSpan(12 + checkpoint.Length), -1));
+            Bad(b => b[12] = 0);
+            Bad(b => b[16 + checkpoint.Length] ^= 1);
+            Reject(() => DesktopScenarioResourcesCodec.Decode(image, checkpoint.Length - 1));
+            Reject(() => DesktopScenarioResourcesCodec.Encode(checkpoint, resources, checkpoint.Length - 1));
+            Reject(() => DesktopScenarioResourcesCodec.Encode(image, resources, image.Length));
+            void Bad(Action<byte[]> change)
+            {
+                var bad = (byte[])image.Clone(); change(bad);
+                SHA256.HashData(bad.AsSpan(0, bad.Length - 32)).CopyTo(bad, bad.Length - 32);
+                Reject(() => DesktopScenarioResourcesCodec.Decode(bad, limit));
+            }
+        }
     }
     private static void Malformed(byte[] bytes)
     {

@@ -102,8 +102,8 @@ internal sealed class DesktopReplaySegment(string scriptSha256, IRuleHookCompile
                 return scenario is null ? null : LoadedGame.StartNativeScenario(Path.GetFullPath(request.Directory), saveDirectory,
                     request.Seed, presentation, ask, cancellation, scenario, rules, ruleHooks, persistence, native);
             }
-            return LoadedGame.StartSelected(Path.GetFullPath(request.Directory), Path.GetFullPath(request.LoadPath!), saveDirectory,
-                request.Seed, presentation, ask, cancellation, rules, ruleHooks, persistence, native);
+            return LoadedGame.StartSelected(request.Directory, Path.GetFullPath(request.LoadPath!), saveDirectory,
+                request.Seed, presentation, ask, cancellation, rules, ruleHooks, persistence, native, request.SeedValid);
         }
         if (request.ScenarioPath is not null)
         { throw new NotSupportedException("Recording scenario setup is not available yet."); }
@@ -673,6 +673,7 @@ internal sealed class DesktopReplaySegment(string scriptSha256, IRuleHookCompile
         { return false; }
         using var file = File.OpenRead(path);
         Span<byte> magic = stackalloc byte[8];
-        return file.Read(magic) == 8 && (magic.SequenceEqual("OC2SCN01"u8) || magic.SequenceEqual("OC2DSK01"u8) || magic.SequenceEqual("OC2DSK02"u8) || magic.SequenceEqual("OC2DSP01"u8));
+        return file.Read(magic) == 8 && (magic.SequenceEqual("OC2SCN01"u8) || magic.SequenceEqual("OC2DSK01"u8) || magic.SequenceEqual("OC2DSK02"u8)
+            || DesktopScenarioResourcesCodec.Recognizes(magic) || magic.SequenceEqual("OC2DSP01"u8));
     }
 }

@@ -51,9 +51,15 @@ internal static class LoadedGame
         cancellation.ThrowIfCancellationRequested();
         byte[]? capsule = DesktopRuleSelection.IsContinuation(selectedPath)
             ? DesktopRuleSelection.ReadContinuation(selectedPath, Math.Max(DesktopSinglePlayerSaveCodec.MaximumBytes,
-                persistence?.MaximumBytes ?? ScenarioContinuationCodec.MaximumBytes)) : null;
+                DesktopScenarioResourcesCodec.MaximumBytes(persistence?.MaximumBytes ?? ScenarioContinuationCodec.MaximumBytes))) : null;
         if (scenario is not null && capsule is not null)
         { throw new NotSupportedException("Choose a classic .SCN or .SAV file to start a scenario."); }
+        if (capsule is not null && DesktopScenarioResourcesCodec.Recognizes(capsule))
+        {
+            if (ordinaryReplay || suppliedStorage is not null)
+            { throw new NotSupportedException("Use native scenario recording for this checkpoint."); }
+            return DesktopScenarioResources.Load(capsule, saveDirectory, presentation, selectedRules, ruleHooks, cancellation, persistence, approve, recording);
+        }
         if (capsule is not null && DesktopSinglePlayerSaveCodec.Recognizes(capsule))
         {
             if (recording is not null || ordinaryReplay || suppliedStorage is not null)
@@ -122,15 +128,19 @@ internal static class LoadedGame
                 { throw new InvalidDataException("Loaded replay currently requires an ordinary save without scenario events."); }
                 if (resume is null)
                 { selected.Text.Search = selected.ScenarioDirectory; }
-                if (captureOrdinary)
+                if (captureOrdinary || persistence is not null && (native is not null || resume is not null || nativeResume))
                 {
                     captured?.Dispose();
                     captured = null;
                     captured = new(ClassicGameplayResources.Capture(data, selected.Text, selected.GameStem,
                         runtime.World.Events.Collection, selected.ScenarioDirectory, selected.Text.Home));
-                    presentation.Cursor = selected.Cursor;
-                    var loaded = captured.Load(runtime, selected.Starts, bundle, selected.RecordBytes!.Map!, true);
-                    selected.Text.Working = selected.Text.Home;
+                    if (resume is null)
+                    { presentation.Cursor = selected.Cursor; }
+                    recording?.UseResources(captured.Resources);
+                    var loaded = captured.Load(runtime, selected.Starts, bundle, selected.RecordBytes!.Map!, true,
+                        nativeEvents: !captureOrdinary);
+                    if (captureOrdinary)
+                    { selected.Text.Working = selected.Text.Home; }
                     return loaded;
                 }
                 media?.Dispose();
@@ -160,7 +170,7 @@ internal static class LoadedGame
             if (resume is not null)
             {
                 restored = SinglePlayerGame.RestoreNativeScenarioOwner(resume.Owner, services,
-                    resource => media!.PlayNativeWave(resource), track => media!.PlayNativeTrack(track),
+                    PlayNativeWave, PlayNativeTrack,
                     resume.Owner.Authorizations, new SystemPlatformClock(), authorizedPlayers: resume.PlayerAuthorizations);
                 game = restored.Game;
             }
@@ -169,7 +179,7 @@ internal static class LoadedGame
                 var started = native is null ? SinglePlayerGame.StartScenario(identity, seeds, PreferenceFiles.Capture(preferences),
                     new(services, scenario.ChooseFile, scenario.LoadDecision, scenario.Services), cancellation)
                     : SinglePlayerGame.StartNativeScenario(identity, seeds, PreferenceFiles.Capture(preferences),
-                        new(native.Content, native.Id, resource => media!.PlayNativeWave(resource), track => media!.PlayNativeTrack(track), native.EnableScripts),
+                        new(native.Content, native.Id, PlayNativeWave, PlayNativeTrack, native.EnableScripts),
                         new(services, scenario.LoadDecision, scenario.Services, scenario.RetryNative), cancellation);
                 game = started.Game;
                 if (game is null)
@@ -184,7 +194,7 @@ internal static class LoadedGame
                 var loaded = capsule is null
                     ? SinglePlayerGame.LoadClassic(identity, seeds, PreferenceFiles.Capture(preferences), ClassicStorage.ClassicPath(selectedPath), services)
                     : nativeResume ? SinglePlayerGame.LoadScenarioContinuation(identity, seeds, PreferenceFiles.Capture(preferences),
-                        ClassicStorage.ClassicPath(selectedPath), capsule, services, resource => media!.PlayNativeWave(resource), track => media!.PlayNativeTrack(track))
+                        ClassicStorage.ClassicPath(selectedPath), capsule, services, PlayNativeWave, PlayNativeTrack)
                     : SinglePlayerGame.LoadContinuation(identity, seeds, PreferenceFiles.Capture(preferences), ClassicStorage.ClassicPath(selectedPath), capsule, services);
                 game = loaded.Game;
                 if (game is null)
@@ -199,10 +209,10 @@ internal static class LoadedGame
             try
             {
                 if (resume is not null)
-                { resume.Attach(owner, restored!, presentation); }
+                { resume.Attach(owner, restored!, presentation, Archive); }
                 else if (candidate.NativeScenarioId is not null)
-                { persistence?.Prepare(owner, presentation); }
-                if (captured is not null)
+                { persistence?.Prepare(owner, presentation, Archive); }
+                if (captured is not null && captureOrdinary)
                 {
                     var save = DesktopSinglePlayerPersistence.Attach(owner, presentation, captured.Resources, true,
                         Path.ChangeExtension(path, ".oc2save"), storage.Files, primary: bundle.CustomMode || capsule is not null);
@@ -220,6 +230,21 @@ internal static class LoadedGame
             }
         }
         catch { game?.Dispose(); media?.Dispose(); captured?.Dispose(); throw; }
+        byte[] Archive(byte[] bytes) => DesktopScenarioResourcesCodec.Encode(bytes, captured!.Resources, persistence!.MaximumBytes);
+        void PlayNativeWave(ResolvedResource resource)
+        {
+            if (captured is not null)
+            { captured.PlayNativeWave(resource); }
+            else
+            { media!.PlayNativeWave(resource); }
+        }
+        void PlayNativeTrack(int track)
+        {
+            if (captured is not null)
+            { captured.PlayNativeTrack(track); }
+            else
+            { media!.PlayNativeTrack(track); }
+        }
     }
 
     private sealed class DeferredRansom(Func<ClassicReader> reader, Func<DesktopClassicGameplayContent?> captured) : IBarbarianRansomText

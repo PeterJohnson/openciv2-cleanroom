@@ -993,6 +993,16 @@ The probe authors the scenario with `--desktop-grant-scenario INPUT OUTPUT RULES
 the driver saves/restores the pending grant, continues to event text, and resumes
 the grant in a fresh process before replaying from captured resources.
 
+Use `--technology-task --scenario-scripts --record-replay` for the focused
+`scenario.give-technology` desktop route with the same city-bearing source save.
+It pauses at the real Library government choice, upgrades an older checkpoint,
+removes the fixture package/classic directories, cold-loads OC2DSK03 and verifies
+accepted-result restoration and the later task effect exactly once. New scenario
+step saves include remaining classic gameplay resources and load without a
+content path or new seed. Older OC2DSK01/OC2DSK02 saves still require their classic
+installation. Original-file-free startup and redistributable catalogs remain
+separate work.
+
 Add `--scenario-values` to the native scenario driver's `--scenario-scripts
 --record-replay` invocation to test declared state in a custom behavior package.
 It retains pending/accepted/completed `.oc2save` artifacts beside the report and

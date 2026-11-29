@@ -8,7 +8,7 @@ public interface IDesktopScenarioPersistence
 {
     int MaximumBytes { get; }
     IDesktopScenarioRestore? Read(byte[] bytes);
-    void Prepare(SinglePlayerDesktopGame owner, SinglePlayerDesktopPresentation presentation);
+    void Prepare(SinglePlayerDesktopGame owner, SinglePlayerDesktopPresentation presentation, Func<byte[], byte[]> archive);
     void PreparePlayer(SinglePlayerDesktopGame owner, DesktopPlayerSave save);
     IDesktopPlayerRestore ReadPlayer(byte[] bytes, NativeSinglePlayerOwnerState engine);
 }
@@ -28,5 +28,5 @@ public interface IDesktopScenarioRestore
     bool SupportsReplay { get; }
     OwnedList<ClientIdentity> PlayerAuthorizations { get; }
     bool Approve(Func<SetupPrompt, Task<SetupReply>> ask, CancellationToken cancellation);
-    void Attach(SinglePlayerDesktopGame owner, NativeScenarioOwnerRestoration restoration, SinglePlayerDesktopPresentation presentation);
+    void Attach(SinglePlayerDesktopGame owner, NativeScenarioOwnerRestoration restoration, SinglePlayerDesktopPresentation presentation, Func<byte[], byte[]> archive);
 }

@@ -2993,3 +2993,20 @@ foreign private choice; cold restoration removes both script sources and uses
 independent pause/resume, separate treasury/rate effects, terminal reload and private
 task status through two normal handoffs. The route retains state/screenshots for
 assertion failures as well as UI timeouts.
+
+
+The desktop scenario technology route is exercised by
+`run_native_scenario_desktop.py --technology-task --scenario-scripts --record-replay`
+with the city-bearing source described in [BUILDING](../BUILDING.md). It retains
+pending, legacy-upgraded, accepted and completed save artifacts; checks exact
+engine/task/view state; and removes fixture source directories before cold
+restoration. OC2DSK03 resource bytes must also match on subsequent restores.
+Accepted-result loading deliberately supplies neither a content directory nor a
+valid seed. The real Library government decision and the later Lua treasury
+effect each complete once. Replay consumes recorded commands with captured
+resources, without rerunning producer Lua. The existing `--player-steps` route
+checks the same resource envelope around joint player/scenario tasks.
+`--single-player-file-checks` additionally exercises the outer resource codec's
+length, integrity and routing admission. These are specification-derived
+regressions; standalone content startup and original-game interchange remain
+separate acceptance gates.

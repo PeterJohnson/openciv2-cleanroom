@@ -2940,3 +2940,12 @@ encoding is shared with the existing native-owner codec, without a second grant
 algorithm or synthetic event. Foundation and shared Lua cases exercise full-owner
 and explicit-step restoration, Library/government order, emissary replies,
 revocation, failure prefixes and producer-free replay.
+
+
+`DesktopScenarioResourcesCodec` wraps the optional launcher's OC2DSK01/OC2DSK02
+checkpoints in OC2DSK03 with the complete remaining classic gameplay resource
+set. `LoadedGame` captures those inputs before composing native scenario content;
+`DesktopScenarioResources` restores directly from the archive before considering
+classic paths or seed validation. The automation persistence provider retains its
+inner format and receives the host's resource-envelope encoder for atomic saves.
+`DesktopNativeReplay` uses the same captured resources after restoration.

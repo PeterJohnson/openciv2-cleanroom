@@ -1,11 +1,12 @@
-# Desktop scenario continuation: OC2DSK01 and OC2DSK02
+# Desktop scenario continuation: OC2DSK01–OC2DSK03
 
 The optional desktop automation host saves explicitly enabled, all-step native
 scenario task sets at settled human input or a supported ordinary turn-entry
 event text acknowledgment. The image contains the
 complete [engine/task checkpoint](declared-scenario-checkpoint-format.md) and the
 desktop inputs that gameplay callbacks can read. Browser product integration,
-coroutine stacks, other pending classic event stacks and scenario replay remain open.
+coroutine stacks and other pending classic event stacks remain open. Declared scenario
+command replay is supported without running producer tasks; player-step replay remains open.
 
 ## Envelope
 
@@ -62,12 +63,12 @@ interpreter runs during reconstruction. The candidate
 and its controls are prepared before the previous game is disposed. Malformed
 images and failed admission cannot replace the active game.
 
-The native package and task sources come from the image; removing their original
-mounts does not restart or lose a task. This currently remains a hybrid content
-host: the selected classic content installation supplies other gameplay text and
-services. Original-file-free native content and relocation of those external
-resources retain their separate M5 gates. The optional host's initial command-line
-`--human --game loaded` request enters the same load and approval UI.
+New saves wrap the native package, task sources and desktop inputs in OC2DSK03,
+with the remaining classic gameplay resources described below. Earlier unwrapped
+OC2DSK01/OC2DSK02 files remain readable with their selected classic installation
+and a valid seed. Saving a loaded older file upgrades it to the resource envelope.
+The optional host's initial command-line `--human --game loaded` request enters
+the same load and approval UI.
 
 ## Joint player and scenario tasks: OC2DSK02
 
@@ -97,12 +98,37 @@ the approved matching ordinary identities to engine restoration and reconciles
 both task sets before installing the candidate. A pending player prompt is followed
 through the restored frontend even if its update queue was already drained.
 Loading with `--human` uses the archived source; the original player script and
-scenario package mounts are not needed. Classic supporting content is still needed.
+scenario package mounts are not needed. Unwrapped version 2 images still need
+classic supporting content; new OC2DSK03 saves capture it.
 
-Player steps can run on generated and ordinary loaded single-player games, but
-their complete desktop task persistence currently requires a native scenario
-owner. Ordinary game saves omit script progress; their restored scripts stay Ready
-until explicitly started again. The controls label that limitation. Hotseat step tasks and player-step replay remain unsupported and explicitly
-guarded. A version 2 image is rejected by recording loads even when the archived
-task is Ready. The existing coroutine launcher and version 1 scenario saves retain
-their prior workflows. Browser delivery remains deferred.
+Ordinary single-player tasks use the separate [OC2DSP01 desktop image](desktop-single-player-save-format.md);
+hotseat uses its own owned desktop profiles. Player-step replay remains unsupported:
+recording rejects both an unwrapped OC2DSK02 image and an OC2DSK03 image containing
+it, even when the archived task is Ready. The coroutine launcher retains its
+nonpersistent workflow. Browser delivery remains deferred.
+
+## Captured desktop resources: OC2DSK03
+
+New single-player scenario/task saves use this outer envelope. All integers are
+little endian; ordered fields are:
+
+1. Eight ASCII bytes `OC2DSK03`.
+2. An i32 length and complete OC2DSK01 or OC2DSK02 checkpoint.
+3. An i32 length and complete OC2GRC01 classic gameplay resource collection.
+4. SHA-256 of all preceding bytes.
+
+The inner checkpoint keeps its original layout and limits. The resource component
+uses `ClassicGameplayResourcesCodec`'s 144 MiB limit; the outer maximum is the
+selected task provider's checkpoint maximum plus that limit and 48 bytes.
+Truncation, negative/oversized lengths, unsupported or nested outer magic,
+resource integrity failures and trailing bytes reject before candidate installation.
+The task provider independently validates the inner engine/task/view join.
+
+The resource set captures future city names, mission/revolt/ransom text and
+remaining classic media lookups, including declared absence. The native content
+archive supplies native scenario events and audio. Paths are opaque lookup
+identities during restoration; they never authorize reads from recorded locations.
+Loading needs neither the original directories nor a new seed, runs no F06/S01
+startup, and retains the normal explicit script approval. Repeated saves retain
+the same resources. Recording a restored scenario uses these resources for its
+existing native owner replay profile. Player-step recording remains guarded.

@@ -11,12 +11,12 @@ internal sealed class DesktopScenarioPersistence(PlayerStepSource? player = null
     public IDesktopScenarioRestore? Read(byte[] bytes) => DesktopScenarioCheckpointCodec.RecognizesPlayer(bytes)
         ? new PlayerRestoration(DesktopScenarioCheckpointCodec.DecodePlayer(bytes))
         : DesktopScenarioCheckpointCodec.Recognizes(bytes) ? new Restoration(DesktopScenarioCheckpointCodec.Decode(bytes)) : null;
-    public void Prepare(SinglePlayerDesktopGame owner, SinglePlayerDesktopPresentation presentation)
+    public void Prepare(SinglePlayerDesktopGame owner, SinglePlayerDesktopPresentation presentation, Func<byte[], byte[]> archive)
     {
         if (player is not null)
-        { owner.SetContinuation(new PlayerContinuation(owner, presentation, player)); }
+        { owner.SetContinuation(new PlayerContinuation(owner, presentation, archive, player)); }
         else if (owner.Game.ScenarioScriptsEnabled)
-        { owner.SetContinuation(new Continuation(owner, presentation)); }
+        { owner.SetContinuation(new Continuation(owner, presentation, archive)); }
     }
     public void PreparePlayer(SinglePlayerDesktopGame owner, DesktopPlayerSave save)
     {
@@ -103,13 +103,13 @@ internal sealed class DesktopScenarioPersistence(PlayerStepSource? player = null
             { throw new InvalidDataException("Unknown scenario resume choice"); }
             return true;
         }
-        public void Attach(SinglePlayerDesktopGame owner, NativeScenarioOwnerRestoration restoration, SinglePlayerDesktopPresentation presentation)
+        public void Attach(SinglePlayerDesktopGame owner, NativeScenarioOwnerRestoration restoration, SinglePlayerDesktopPresentation presentation, Func<byte[], byte[]> archive)
         {
             var tasks = DeclaredScenarioTasks.Restore(owner.Game, restoration.Scenarios, saved.Engine, Machine);
             try
             {
                 presentation.Restore(saved.View);
-                owner.SetContinuation(new Continuation(owner, presentation, tasks, saved.Engine.Owner.PendingPlayerCommand));
+                owner.SetContinuation(new Continuation(owner, presentation, archive, tasks, saved.Engine.Owner.PendingPlayerCommand));
             }
             catch { tasks.Dispose(); throw; }
         }
@@ -141,7 +141,7 @@ internal sealed class DesktopScenarioPersistence(PlayerStepSource? player = null
             approved = true;
             return true;
         }
-        public void Attach(SinglePlayerDesktopGame owner, NativeScenarioOwnerRestoration restoration, SinglePlayerDesktopPresentation presentation)
+        public void Attach(SinglePlayerDesktopGame owner, NativeScenarioOwnerRestoration restoration, SinglePlayerDesktopPresentation presentation, Func<byte[], byte[]> archive)
         {
             if (!approved)
             { throw new InvalidOperationException("Saved scripts were not approved"); }
@@ -149,13 +149,13 @@ internal sealed class DesktopScenarioPersistence(PlayerStepSource? player = null
             try
             {
                 presentation.Restore(saved.View);
-                owner.SetContinuation(new PlayerContinuation(owner, presentation, saved.Engine.Definition, tasks, Owner.PendingPlayerCommand));
+                owner.SetContinuation(new PlayerContinuation(owner, presentation, archive, saved.Engine.Definition, tasks, Owner.PendingPlayerCommand));
             }
             catch { tasks.Dispose(); throw; }
         }
     }
 
-    private sealed class PlayerContinuation(SinglePlayerDesktopGame owner, SinglePlayerDesktopPresentation presentation,
+    private sealed class PlayerContinuation(SinglePlayerDesktopGame owner, SinglePlayerDesktopPresentation presentation, Func<byte[], byte[]> archive,
         PlayerStepSource definition, PlayerScenarioTasks? restored = null, CommandId? restoredCommand = null) : IDesktopGameContinuation
     {
         private PlayerScenarioTasks? tasks = restored;
@@ -176,13 +176,13 @@ internal sealed class DesktopScenarioPersistence(PlayerStepSource? player = null
         {
             if (!CanSave)
             { throw new InvalidOperationException("Wait for a settled player and scenario step before saving"); }
-            return Write(owner.SavePath, DesktopScenarioCheckpointCodec.EncodePlayer(tasks!.Capture(), presentation.Capture()));
+            return Write(owner.SavePath, archive(DesktopScenarioCheckpointCodec.EncodePlayer(tasks!.Capture(), presentation.Capture())));
         }
         public void Dispose()
         { if (disposed) { return; } disposed = true; tasks?.Dispose(); tasks = null; }
     }
 
-    private sealed class Continuation(SinglePlayerDesktopGame owner, SinglePlayerDesktopPresentation presentation,
+    private sealed class Continuation(SinglePlayerDesktopGame owner, SinglePlayerDesktopPresentation presentation, Func<byte[], byte[]> archive,
         DeclaredScenarioTasks? restored = null, CommandId? restoredCommand = null) : IDesktopGameContinuation
     {
         private DeclaredScenarioTasks? tasks = restored;
@@ -204,7 +204,7 @@ internal sealed class DesktopScenarioPersistence(PlayerStepSource? player = null
             if (!CanSave)
             { throw new InvalidOperationException("Wait for a settled scenario step before saving"); }
             byte[] bytes = DesktopScenarioCheckpointCodec.Encode(tasks!.Capture(), presentation.Capture());
-            return Write(owner.SavePath, bytes);
+            return Write(owner.SavePath, archive(bytes));
         }
         public void Dispose()
         { if (disposed) { return; } disposed = true; tasks?.Dispose(); tasks = null; }

@@ -24,7 +24,7 @@ an isolated passing test do not close an integrated gate.
 | Council/media | Accepted-state/same-line/seen-category/opinion/three-chapter semantics; supported authored media decoding, fallback, completion, skip/cancel and incoming events during playback | Presentation foundations exist; content/media adapters and integrated tests remain; stock audio availability is separate |
 | Hotseat | N04 roster/password/setup, one world, correct humans/participants/actor/resume transitions, per-seat views, save/resume and two concealed handoffs | Signed introduction state, retained password/view handoff, shared gameplay commands, Quit/Retire, local options/roster selection and actual Session round scheduling are implemented with an outgoing-seat authority barrier; desktop generated/classic scenario setup, protected handoffs, timers, HOT save/resume and settled native save/resume with captured resources are integrated; ordinary custom rules and their autosaves/native manual continuation are integrated; explicit player-task native continuation is integrated; Classic scenario custom rules now share native manual continuation and rule-bound autosaves; native package setup and exact continuation are integrated; desktop scenario step hosting/files are integrated; joint player/scenario cold restore and private task status across two normal handoffs are graphically qualified; original-game interchange remains |
 | Automation handoff | Conceal console/output/completion/observation caches; detach outgoing subscriptions and suspend/resume tasks under restored authority | Player task suspension/rebinding joins session revocation and current-target checks; desktop per-seat coroutine/step tasks, output/control concealment, pause retention and replacement disposal are integrated; explicit per-seat task files now restore after script approval and private authentication; scenario authority now survives engine handoffs and OC2HOT05 restoration; desktop scenario step hosting and OC2DHT03 files are integrated; joint player/scenario cold restore, independent pause and two normal handoffs are graphically qualified; wider pending mechanics remain |
-| Durable task continuation | Versioned sidecars/checkpoints, script hashes, cursors, accepted-command reconciliation, typed scenario data and pending private choices; no persisted VM stacks | Declared scenario steps, typed values, grants and private decisions have complete native desktop checkpoints and explicit recovery; joint player/scenario engine images now have native desktop controls, archived-source save/load and private dialog restoration; ordinary-game full task owners now retain archived resources and scripts; OC2HOT03 preserves current-seat engine authority and private dialogs, and OC2HPT01 joins archived per-seat task state to engine history, packaged with resources and private desktop state by OC2DHT02; OC2DHT03 now packages declared hotseat scenario steps and optional player tasks; joint player/scenario cold restore now has graphical evidence; event cursors beyond supported boundaries and player-step replay remain |
+| Durable task continuation | Versioned sidecars/checkpoints, script hashes, cursors, accepted-command reconciliation, typed scenario data and pending private choices; no persisted VM stacks | Declared scenario steps, typed values, grants and private decisions have complete native desktop checkpoints and explicit recovery; OC2DSK03 retains remaining classic resources and has source-free cold-load/replay evidence for a pending technology command; joint player/scenario engine images now have native desktop controls, archived-source save/load and private dialog restoration; ordinary-game full task owners now retain archived resources and scripts; OC2HOT03 preserves current-seat engine authority and private dialogs, and OC2HPT01 joins archived per-seat task state to engine history, packaged with resources and private desktop state by OC2DHT02; OC2DHT03 now packages declared hotseat scenario steps and optional player tasks; joint player/scenario cold restore now has graphical evidence; event cursors beyond supported boundaries and player-step replay remain |
 | Replay and editor authority | Replay task operations and choices without executing producer Lua; retain scenario authority across handoff and explicitly separate editor capabilities | Owned native engine replay now records scenario authority, operations and private decisions without producer Lua; desktop captured-resource replay is integrated; handoff and editor grants remain |
 | M5-R01 | Scenario package/editor rule selection, exact resources/fingerprints/grants, explicit enabling and safe missing/changed-resource rejection | Native package/owner binding, source/grant capture and failure isolation are integrated; editor selection and round trips remain |
 | M5-R02 | Scenario facts/restrictions at existing terrain/building sites, actual editor/player/direct/queued/AI callers and safe explanations | Declared values bind through existing terrain/building checks and survive desktop saves/replay; expanded editor/queued/AI and changed-owner/deleted-target qualification remains |
@@ -3010,3 +3010,47 @@ as do the isolated desktop hotseat file checks. Logs and receipts use
 `build/test-results/m5-scenario-technology-`. These results are specification-derived
 integration evidence; browser product delivery remains deferred and M5 is still
 in progress.
+
+
+## Scenario task resources and graphical technology continuation
+
+New optional-launcher scenario/task saves use OC2DSK03 around the existing
+OC2DSK01/OC2DSK02 engine/task/view image and an OC2GRC01 resource set. This closes
+the cold-load dependency exposed by the technology task qualification: the older
+loader required the original classic directory before it could restore a saved
+owner. New loads decode archived resources before consulting a classic path or
+seed, obtain the existing script approval, and restore directly without F06/S01.
+Resaves preserve the resource collection; native replay uses it as well. Older
+unwrapped saves remain readable with classic content and upgrade when saved.
+This does not supply redistributable catalogs or original-file-free startup.
+
+`run_native_scenario_desktop.py --technology-task --scenario-scripts --record-replay`
+passes all ten checks in `build/test-results/m5-technology-desktop-ready.json`.
+The authored Lua task suspends its real `scenario.give-technology` operation at a
+Great Library government choice, retains the paused task through corrupted and
+cancelled replacement attempts, and upgrades an older checkpoint without changing
+engine/task/view bytes. Legacy recapture retains identical text but may include
+additional unused missing-wave lookups; new-format restorations require exact
+resource bytes too. After removing all fixture package/classic/scenario directories
+and the source save, a new process restores the same choice, cursor and native
+state. An accepted revolution survives another load with an empty content path
+and invalid seed; resuming the task applies its later treasury effect once. A
+terminal reload and both source-hidden native replays pass. The retained screenshot
+shows the private government choice and paused script controls without clipping.
+
+The joint player/scenario workflow also passes all ten checks in
+`build/test-results/m5-scenario-resources-joint.json`, covering independent controls,
+private dialog cold restore from archived scripts, failed/cancelled replacements,
+accepted and terminal reconciliation, restart/cancel and the player-replay guard.
+Both graphical receipts validate 1,009 compiled inputs. These are authored
+integration fixtures, not original-game compatibility observations.
+
+Root, Desktop.Automation and Automation formatting/verification and Release builds
+pass with zero warnings/errors. The core suite passes 2,430 tests with two existing
+skips; all 77 native Lua tests pass. Native/WASM receipts match all 77 groups and
+the complete production outcome, binding 1,290/1,292 compiled inputs. Graph and
+coverage checks account for 44 projects, 310 families and 2,382 shared groups;
+all eight identity and three coverage-validator tests pass. Desktop single-player
+file checks pass, including malformed resource envelopes, bounds and integrity.
+Validation logs use `build/test-results/m5-scenario-resources-`. Browser product
+delivery remains deferred and the wider M5 acceptance inventory remains open.
