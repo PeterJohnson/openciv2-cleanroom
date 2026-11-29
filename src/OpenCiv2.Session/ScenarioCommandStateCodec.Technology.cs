@@ -68,10 +68,18 @@ public static partial class ScenarioCommandStateCodec
         ScenarioGrantCheckpointInteraction.Validate(technology.Grant, spec);
         var leaf = ScenarioGrantCheckpointInteraction.Leaf(technology.Grant);
         int observer = leaf.Government?.Civilization ?? leaf.Emissary!.Actor;
+        ValidatePrivateDecision(saved, command, binding, bindings, participants, input, spec, observer);
+    }
+
+    private static void ValidatePrivateDecision(ScenarioCommandState saved, ScenarioCommandState.Command command,
+        ScenarioCommandState.Binding binding, Dictionary<ControllerId, ScenarioCommandState.Binding> bindings,
+        Dictionary<ParticipantId, Participant> participants, OperationInput? input, InteractionSpec spec, int observer)
+    {
+        var update = command.Update;
         var recipient = spec.Recipient!.Value;
         var granted = binding.Authorization.Grant.Recipients.SingleOrDefault(r => r.Participant == recipient);
         Require(granted is not null && granted.Civilization.Value == observer && spec.Deadline is null
-            && spec.DefaultChoice is null && spec.TextInput is null, "invalid technology recipient/prompt");
+            && spec.DefaultChoice is null && spec.TextInput is null, "invalid gameplay recipient/prompt");
         TextValid(spec.Prompt);
         foreach (var option in spec.Options)
         {
@@ -84,20 +92,20 @@ public static partial class ScenarioCommandStateCodec
                 && interaction.Id.Value > 0 && interaction.Id.Value < saved.NextInteraction
                 && interaction.Recipient == recipient && interaction.Observer.Value == observer && interaction.Spec == spec
                 && participants.TryGetValue(recipient, out var participant) && participant.Civilization.Value == observer,
-                "invalid waiting technology");
+                "invalid waiting gameplay");
             return;
         }
         Require(update.Status == CommandStatus.Pending && input is not null
             && input.Kind is OperationInputKind.Choice or OperationInputKind.Cancel && input.Text is null,
-            "invalid technology resume input");
+            "invalid gameplay resume input");
         if (input!.Source is { } source)
         {
             Require(source.Participant == recipient && source.Civilization.Value == observer && source.Source is null
                 && source.Controller is { } controller && controller.Value > 0 && controller.Value < saved.NextController
-                && !bindings.ContainsKey(controller) && Enum.IsDefined(source.Access), "invalid technology reply actor");
+                && !bindings.ContainsKey(controller) && Enum.IsDefined(source.Access), "invalid gameplay reply actor");
         }
         Require(input.Kind == OperationInputKind.Cancel ? input.Choice is null
             : input.Source is not null && input.Choice is { } choice && spec.Choices.Contains(choice),
-            "invalid technology reply");
+            "invalid gameplay reply");
     }
 }

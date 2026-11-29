@@ -111,25 +111,24 @@ public static partial class ScenarioCommandStateCodec
             Require(CommandDescriptor.ValidateValues(descriptor!.Arguments, command.Request.Arguments) is null, "invalid request arguments");
             if (update.Status == CommandStatus.Completed)
             { Require(CommandDescriptor.ValidateValues(descriptor.Result, update.Result) is null, "invalid completed result"); }
-            ready.TryGetValue(update.Correlation.Command, out var technologyInput);
+            ready.TryGetValue(update.Correlation.Command, out var continuationInput);
+            Require(command.Creation is null || command.Request.Name == SessionRuntime.ScenarioCreateUnit, "creation attached to another operation");
             if (command.Request.Name == SessionRuntime.ScenarioTechnology)
             {
-                ValidateTechnology(saved, command, binding, bindings, participants, technologyInput);
+                ValidateTechnology(saved, command, binding, bindings, participants, continuationInput);
                 continue;
             }
             Require(command.Technology is null, "grant attached to another operation");
+            if (command.Request.Name == SessionRuntime.ScenarioCreateUnit)
+            {
+                ValidateCreation(saved, command, binding, bindings, participants, continuationInput);
+                continue;
+            }
             bool money = command.Request.Name == SessionRuntime.ScenarioMoney;
             bool order = command.Request.Name == SessionRuntime.ScenarioOrderUnit;
             bool aggression = command.Request.Name == SessionRuntime.ScenarioAggression;
             bool variable = command.Request.Name is SessionRuntime.ScenarioSetInteger or SessionRuntime.ScenarioSetBoolean or SessionRuntime.ScenarioSetText;
-            bool creation = command.Request.Name == SessionRuntime.ScenarioCreateUnit;
-            if (creation)
-            {
-                try
-                { SessionRuntime.ParseScenarioCreation(command.Request); }
-                catch (ArgumentException error) { throw new InvalidDataException("Invalid scenario creation operands", error); }
-            }
-            bool mutation = money || variable || order || aggression || creation;
+            bool mutation = money || variable || order || aggression;
             PlayerDialog? dialog = mutation ? null : Dialog(command.Request);
             var recipient = mutation ? default : Recipient(command.Request);
             var granted = mutation ? null : grant.Recipients.SingleOrDefault(r => r.Participant == recipient);
@@ -145,7 +144,7 @@ public static partial class ScenarioCommandStateCodec
             {
                 ValuesValid(effect.Values);
                 Require(effect.Index == 1 && effect.Name == command.Request.Name
-                    && effect.Values.Equals(order || aggression || creation ? command.Request.Arguments : variable ? new OwnedList<NamedValue>([
+                    && effect.Values.Equals(order || aggression ? command.Request.Arguments : variable ? new OwnedList<NamedValue>([
                         new("name", CommandDescriptor.Value(command.Request.Arguments, "name")), new("value", CommandDescriptor.Value(command.Request.Arguments, "value"))])
                         : new OwnedList<NamedValue>([new("result", new CommandValue.Integer(1))])), "invalid scenario mutation effect");
             }
@@ -158,15 +157,6 @@ public static partial class ScenarioCommandStateCodec
                 Require(CommandDescriptor.Value(update.Result, "invoked") == new CommandValue.Boolean(update.Committed.Count != 0), "inconsistent scenario aggression invocation");
                 int result = ((CommandValue.Integer)CommandDescriptor.Value(update.Result, "result")).Value;
                 Require(result is 0 or 1 && (update.Committed.Count != 0 || result == 0), "invalid scenario aggression result");
-            }
-            if (creation && (update.Status == CommandStatus.Completed || update.Result.Count != 0))
-            {
-                Require(CommandDescriptor.ValidateValues(descriptor.Result, update.Result) is null, "invalid creation result");
-                Require(CommandDescriptor.Value(update.Result, "invoked") == new CommandValue.Boolean(update.Committed.Count != 0), "inconsistent creation invocation");
-                int result = ((CommandValue.Integer)CommandDescriptor.Value(update.Result, "result")).Value;
-                var unit = update.Result.FirstOrDefault(v => v.Name == "unit")?.Value as CommandValue.Unit;
-                Require(result is 0 or 1 && (result == 0 || update.Committed.Count == 1)
-                    && (result == 1) == (unit is not null), "invalid created target");
             }
             if (dialog is not null && update.Status == CommandStatus.Completed)
             { DialogResult(dialog, update.Result); }

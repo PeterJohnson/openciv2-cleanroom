@@ -3448,3 +3448,28 @@ the complete production outcome. Graph and coverage checks account for 44 projec
 311 families and 2,464 shared groups; all eight identity and three coverage-validator
 tests pass. The generated codec matches its declared schema, and desktop hotseat
 file checks pass. Validation logs use `build/test-results/m5-contact-codec-`.
+
+
+## Native scenario creation command checkpoints
+
+OC2CMD03 composes the bounded contact tree with the exact prepared private prompt,
+scenario authority and accepted reply. Restoring a pending creation reconnects its
+actual S02/U01/W03/V04 children without reallocating, repeating revelation or
+re-emitting the invocation receipt. A read-only saved-state walker checks the
+recipient, choices and cancellation policy; it does not regenerate intelligence
+reports. Older queued/terminal command images remain readable.
+
+Shared owner cases cover waiting and accepted contact replies, cancellation and
+revocation, audience/intelligence/gift continuation, unchanged allocation counters,
+corrupt operand admission and producer-free replay. This closes the command owner
+join; decision-free scheduler boundaries, round-event/trigger creation, pending
+Lua-task and graphical save qualification remain separate. M5 stays active with
+browser product delivery deferred.
+
+Root, Desktop.Automation and Automation formatting/verification and Release builds
+pass with zero warnings/errors. The core suite passes 2,512 tests with two existing
+skips; all 78 native Lua tests pass. Native/WASM receipts match all 78 groups and
+the complete production outcome. Graph and coverage checks account for 44 projects,
+311 families and 2,464 shared groups; all eight identity and three coverage-validator
+tests pass. The contact schema check and desktop hotseat file checks pass.
+Validation logs use `build/test-results/m5-creation-command-checkpoint-`.

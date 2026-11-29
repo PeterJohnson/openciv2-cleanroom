@@ -5,6 +5,8 @@ using OpenCiv2.Core;
 
 namespace OpenCiv2.Session;
 
+internal sealed record ScenarioCreationCommandState(ScenarioUnitCreationState Creation, InteractionSpec Prepared);
+
 public sealed partial class SessionRuntime
 {
     internal static ScenarioUnitCreation ParseScenarioCreation(CommandRequest request)
@@ -44,14 +46,40 @@ public sealed partial class SessionRuntime
 
 public abstract partial class LocalGameplaySession
 {
-    internal IContinuation BeginScenarioCreation(CommandRequest request) => new ScenarioCreationContinuation(this, request);
+    internal ScenarioCreationContinuation BeginScenarioCreation(CommandRequest request) => new(this, request);
+    internal ScenarioCreationContinuation RestoreScenarioCreation(CommandRequest request, ScenarioCreationCommandState saved) => new(this, request, saved);
 
-    private sealed class ScenarioCreationContinuation(LocalGameplaySession host, CommandRequest request) : IContinuation
+    internal sealed class ScenarioCreationContinuation : IContinuation
     {
+        private readonly LocalGameplaySession host;
+        private readonly CommandRequest request;
         private ScenarioUnitActions.CreateOperation? creation;
         private DiplomaticContactDecision? pending;
         private InteractionSpec? prepared;
         private bool disposed, faulted, recorded;
+
+        internal ScenarioCreationContinuation(LocalGameplaySession host, CommandRequest request, ScenarioCreationCommandState? saved = null)
+        {
+            this.host = host;
+            this.request = request;
+            if (saved is not null)
+            {
+                creation = host.Gameplay.Lifecycle.ScenarioUnits.Restore(saved.Creation);
+                pending = creation.Pending;
+                prepared = saved.Prepared;
+                recorded = creation.Invoked;
+            }
+        }
+        internal bool CanCapture => !disposed && !faulted && recorded && prepared is not null
+            && creation is { CanCapture: true, Completed: false, Pending: not null };
+        internal ScenarioCreationCommandState Capture()
+        {
+            if (!CanCapture)
+            { throw new InvalidOperationException("Scenario creation has no retained decision boundary"); }
+            return new(creation!.Capture(), prepared!);
+        }
+        internal static string Call(CommandCorrelation correlation) =>
+            FormattableString.Invariant($"scenario-creation/{correlation.Session.Value}/{correlation.Command.Value}");
 
         public OperationStep Resume(OperationContext context, OperationInput input)
         {
@@ -64,7 +92,7 @@ public abstract partial class LocalGameplaySession
             {
                 host.stackBudget.Steps = StackStepsPerSlice;
                 creation ??= host.Gameplay.Lifecycle.ScenarioUnits.BeginCreate(SessionRuntime.ParseScenarioCreation(request),
-                    FormattableString.Invariant($"scenario-creation/{context.Correlation.Session.Value}/{context.Correlation.Command.Value}"));
+                    Call(context.Correlation));
                 var previous = pending;
                 pending = creation.Resume(DiplomaticContactInteraction.Reply(pending, input));
                 RecordInvocation();
@@ -72,9 +100,9 @@ public abstract partial class LocalGameplaySession
                 { prepared = null; }
                 if (pending is not null)
                 {
-                    var prompt = DiplomaticContactInteraction.Prompt(context, pending, host.scenarioRecipient, host.presentation.Intelligence, ref prepared);
+                    prepared ??= DiplomaticContactInteraction.Prompt(context, pending, host.scenarioRecipient, host.presentation.Intelligence, ref prepared);
                     context.Publish();
-                    return new(CommandStatus.AwaitingInteraction, Interaction: prompt);
+                    return new(CommandStatus.AwaitingInteraction, Interaction: prepared);
                 }
                 if (!creation.Completed)
                 { context.Publish(); return new(CommandStatus.Pending) { ReadyToContinue = true }; }

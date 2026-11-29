@@ -1,3 +1,4 @@
+using System.Buffers.Binary;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -140,6 +141,16 @@ public static partial class FoundationSuite
         Equal(true, client.Units(revision: page.Revision).Stale);
         Equal(false, page.Items.Any(u => u.Target == created));
         byte[] damaged = ScenarioCommandStateCodec.Encode(runtime.CaptureScenarioCommands())[..^32];
+        // A terminal one-command image ends with four false flags and an empty ready list.
+        // Remove the newly added absent slots to exercise both older encodings.
+        Sequence(new byte[8], damaged[^8..]);
+        foreach (bool versionTwo in new[] { false, true })
+        {
+            byte[] legacy = [.. damaged[..^(versionTwo ? 6 : 7)], .. damaged[^5..]];
+            legacy[7] = (byte)(versionTwo ? '2' : '1');
+            Sequence(ScenarioCommandStateCodec.Encode(runtime.CaptureScenarioCommands()),
+                ScenarioCommandStateCodec.Encode(ScenarioCommandStateCodec.Decode(NativeRecordSeal(legacy))));
+        }
         string locations = ((CommandValue.Text)CommandDescriptor.Value(request.Arguments, "locations")).Value;
         int locationOffset = damaged.AsSpan().IndexOf(Encoding.Unicode.GetBytes(locations));
         Equal(true, locationOffset >= 0); damaged[locationOffset] = (byte)'{';
@@ -205,16 +216,106 @@ public static partial class FoundationSuite
                     Equal(CommandStatus.AwaitingInteraction, update.Status);
                     Equal(game.Player.Identity.Participant, update.Interaction!.Recipient);
                     Equal(0, game.Player.Result(command)!.Committed.Count);
-                    Equal(false, game.CanCaptureNativeScenarioOwner);
-                    Throws<InvalidOperationException>(() => game.CaptureNativeScenarioOwner());
+                    Equal(true, game.CanCaptureNativeScenarioOwner);
+                    if (mode == "decline")
+                    {
+                        byte[] image = ScenarioCommandStateCodec.Encode(runtime.CaptureScenarioCommands());
+                        Equal(true, image.AsSpan().StartsWith("OC2CMD03"u8));
+                        int start = image.AsSpan().IndexOf("OC2CON01"u8);
+                        Equal(true, start > 4);
+                        int length = BinaryPrimitives.ReadInt32LittleEndian(image.AsSpan(start - 4));
+                        var retained = NativeContactStateCodec.DecodeScenarioCreation(image.AsSpan(start, length));
+                        var changed = NativeContactStateCodec.Encode(retained with
+                        { Resolved = retained.Resolved! with { Veteran = !retained.Resolved.Veteran } });
+                        Equal(length, changed.Length);
+                        changed.CopyTo(image, start);
+                        Throws<InvalidDataException>(() => ScenarioCommandStateCodec.Decode(NativeRecordSeal(image[..^32])));
+                    }
+                    var waiting = RoundTripNativeOwner(game.CaptureNativeScenarioOwner());
+                    WithRestoredNativeOwnerState(waiting, (restored, target) =>
+                    {
+                        Equal(update, restored.Scenarios[0].Result(command));
+                        Equal(0, restored.Game.Player.Result(command)!.Committed.Count);
+                        SameNativeReplayWorld(runtime, target);
+                        Equal(false, restored.Game.AdvanceOne());
+                        Equal(true, restored.Game.Player.Reply(update.Interaction.Id, 1).Accepted);
+                        Equal(true, restored.Game.AdvanceOne());
+                        Equal(CommandStatus.Completed, restored.Scenarios[0].Result(command)!.Status);
+                        Equal(next + 1, target.Process.Tokens.NextUnit);
+                    });
                     if (mode == "revoke") game.Revoke(client.Identity);
                     else if (mode == "cancel") Equal(true, client.Cancel(command).Accepted);
                     else Equal(true, game.Player.Reply(update.Interaction.Id, 1).Accepted);
-                    for (int i = 0; i < 100 && game.AdvanceOne(); ++i) { }
+                    var accepted = RoundTripNativeOwner(game.CaptureNativeScenarioOwner());
+                    WithRestoredNativeOwnerState(accepted, (restored, target) =>
+                    {
+                        SameNativeReplayWorld(runtime, target);
+                        for (int i = 0; i < 100 && game.AdvanceOne(); ++i) { }
+                        for (int i = 0; i < 100 && restored.Game.AdvanceOne(); ++i) { }
+                        if (mode != "revoke") Equal(client.Result(command), restored.Scenarios[0].Result(command));
+                        SameNativeReplayWorld(runtime, target);
+                        Equal(next + 1, target.Process.Tokens.NextUnit);
+                        RoundTripNativeOwner(restored.Game.CaptureNativeScenarioOwner());
+                    });
                     if (mode != "revoke") Equal(CommandStatus.Completed, client.Result(command)!.Status);
                 }
                 Equal(next + 1, runtime.Process.Tokens.NextUnit);
                 RoundTripNativeOwner(game.CaptureNativeScenarioOwner());
+                WithReplayedNativeScenario(recording.Capture(), (_, target) => SameNativeReplayWorld(runtime, target));
+            }, contact: true);
+        ScenarioCreationConversationCheckpoints();
+    }
+
+    private static void ScenarioCreationConversationCheckpoints()
+    {
+        foreach (bool intelligence in new[] { false, true })
+            WithScenarioCreationOwner((game, runtime, point) =>
+            {
+                if (intelligence)
+                    for (int other = 1; other < EntityLimits.Civilizations; ++other)
+                    { runtime.World.Civilizations[game.Player.Identity.Observer.Value].Treaties[other].Embassy = true; }
+                var client = game.BindScenario(ReplayScript, 1, ScenarioAccess(ScenarioReadScope.None, [SessionRuntime.ScenarioCreateUnit],
+                    [new(game.Player.Identity.Participant, game.Player.Identity.Observer)]));
+                uint next = runtime.Process.Tokens.NextUnit;
+                using var recording = BeginFixtureNativeReplay(game);
+                var command = client.Submit(ScenarioCreationRequest(game.Player.Identity.Observer, point)).Correlation.Command;
+                Equal(true, game.AdvanceOne());
+                int decisions = 0;
+                bool visitedIntelligence = false, offeredGift = false;
+                for (int step = 0; step < 50 && !client.Result(command)!.Status.Terminal(); ++step)
+                {
+                    if (client.Result(command)!.Interaction is not { } prompt)
+                    { Equal(true, game.AdvanceOne()); continue; }
+                    ++decisions;
+                    int reply = prompt.Spec.Choices[0];
+                    if (prompt.Spec.Prompt.StartsWith("Receive an emissary", StringComparison.Ordinal)
+                        && intelligence && !visitedIntelligence && prompt.Spec.Choices.Contains(2))
+                    { reply = 2; visitedIntelligence = true; }
+                    else if (prompt.Spec.Prompt.StartsWith("Speak with", StringComparison.Ordinal)
+                        && !offeredGift && prompt.Spec.Choices.Contains(8))
+                    { reply = 8; offeredGift = true; }
+                    var waiting = RoundTripNativeOwner(game.CaptureNativeScenarioOwner());
+                    WithRestoredNativeOwnerState(waiting, (restored, target) =>
+                    {
+                        Equal(client.Result(command), restored.Scenarios[0].Result(command));
+                        SameNativeReplayWorld(runtime, target);
+                        Equal(true, game.Player.Reply(prompt.Id, reply).Accepted);
+                        Equal(true, restored.Game.Player.Reply(prompt.Id, reply).Accepted);
+                        var accepted = RoundTripNativeOwner(restored.Game.CaptureNativeScenarioOwner());
+                        WithRestoredNativeOwnerState(accepted, (again, final) =>
+                        {
+                            Equal(true, game.AdvanceOne()); Equal(true, again.Game.AdvanceOne());
+                            Equal(client.Result(command), again.Scenarios[0].Result(command));
+                            SameNativeReplayWorld(runtime, final);
+                            Equal(next + 1, final.Process.Tokens.NextUnit);
+                        });
+                    });
+                }
+                Equal(true, decisions > 1);
+                Equal(intelligence, visitedIntelligence);
+                Equal(true, offeredGift);
+                Equal(CommandStatus.Completed, client.Result(command)!.Status);
+                Equal(next + 1, runtime.Process.Tokens.NextUnit);
                 WithReplayedNativeScenario(recording.Capture(), (_, target) => SameNativeReplayWorld(runtime, target));
             }, contact: true);
     }

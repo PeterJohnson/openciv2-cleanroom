@@ -3016,11 +3016,12 @@ separate acceptance gates.
 creation and W03/V04 contact. It covers ordered domain/occupancy choices, home
 name semantics, capacity/no-location outcomes, lifetime reuse/wrap, private
 contact refusal/cancel/revocation, malformed requests and saved commands, queued
-and terminal native state, replay and hotseat. Unsupported active creation/contact
-children must make full-owner capture unavailable. The shared Lua creation case
+and terminal native state, replay and hotseat. Native owner restoration now also
+covers waiting/accepted contact replies, revocation, audience/intelligence/gift
+choices, unchanged allocation counters and request/checkpoint operand mismatch. The shared Lua creation case
 runs coroutine/step forms and queued task restoration, including an error after
 the unit was created. Existing classic creation tests retain live event-field
-mutation during contact. These cases do not qualify saving mid-contact or the
+mutation during contact. These cases do not qualify the
 new command through the desktop graphical scenario workflow.
 
 `U01.creation-sequential-contact` exercises two actual audiences during one
@@ -3143,6 +3144,7 @@ zero identities and actual creation restoration. Existing contact/creation
 checkpoint cases now encode and decode their actual saved graphs before restore,
 including exchange, opening treaty, conversation/gift/favor/proposal, AI help,
 Library grants and nested scenario permission creation. These are component
-and continuation regressions; Session/native owner and graphical joins remain open.
+and continuation regressions; scenario creation commands now have a Session/native
+owner join, while round-event/trigger and graphical joins remain open.
 The declared schema can be checked with
 `python3 tools/dotnet/generate_contact_codec.py --check`.

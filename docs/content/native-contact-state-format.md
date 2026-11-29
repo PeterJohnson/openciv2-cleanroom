@@ -7,9 +7,10 @@ ally-help children. The owning world, process, RNG and Session authority are
 separate. Decoding never executes gameplay or authorizes a reply. A caller must
 restore against the matching world and service graph.
 
-This component is not yet admitted by Session event/command or desktop save
-containers. Those joins must retain prepared private prompts, accepted inputs,
-command identity and authority before their current creation guards are removed.
+OC2CMD03 now admits this component for scenario creation commands, retaining the
+prepared private prompt, accepted input, command identity and authority inside
+full native-owner saves. Session round-event/trigger joins still guard creation
+children; graphical pending-creation save qualification remains separate.
 
 ## Envelope and layouts
 

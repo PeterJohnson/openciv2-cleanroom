@@ -132,7 +132,7 @@ retained nested decision or different-civilization requirement for this action.
 ## OC2CMD02 technology continuation
 
 Images containing a `scenario.give-technology` command use magic `OC2CMD02`.
-Images without that operation still encode OC2CMD01. The header, binding,
+Images without technology or creation commands still encode OC2CMD01. The header, binding,
 participant, ready-input and checksum sequences remain as above. A version-01
 image containing a technology command rejects, including terminal records.
 
@@ -170,3 +170,40 @@ validated even after revocation or a later seat change. The dialog-started flag
 remains false. Unstarted technology commands retain the ordinary Begin input and
 no effect or grant. Reusing a grant with another operation, changing its operands,
 downgrading the framing, and impossible effect/result/input combinations reject.
+
+
+## OC2CMD03 creation continuation
+
+Images containing `scenario.create-unit` use `OC2CMD03`, with the version-02
+technology slot followed by an optional creation slot in every command. The
+creation slot is a Boolean; when present, an i32 byte count and complete
+[OC2CON01](native-contact-state-format.md) scenario-creation root precede a required
+`InteractionSpec` in the existing OC2OWN03 layout. The contact component retains
+its own checksum and 8 MiB budget; the command component remains bounded to 32 MiB.
+Older version-01/02 queued and terminal creation records still decode.
+
+The creation root must contain the exact resolved request operands, no event
+identity, the Creation phase and invariant call identity
+`scenario-creation/{session}/{command}`. Its actual nested contact tree owns the
+pending decision. A read-only projection validates the saved prompt's recipient,
+choice order, cancellation policy and option values without running gameplay,
+reading live rules or regenerating intelligence. Prompt text and labels are
+retained presentation. There is no deadline, default, target, text input, city
+report or power history. Waiting and accepted private inputs obey the same
+recipient, lease, seat and controller rules as version 02.
+
+The invocation receipt has the command name and exact arguments. It occurs once
+after the first creation slice, so nested government effects may precede it.
+Other effects must be `government.revolution_started` with one integer
+`civilization` in 1–7. Indices are consecutive from 1 and the ledger is bounded
+to 65,536 entries. An active creation requires its invocation receipt; queued
+creation has none. Terminal result fields are `result` (0/1), `invoked` (Boolean)
+and a unit target exactly when result is 1. Invocation need not succeed: allocation
+failure returns zero after invocation. A historical target may already be stale,
+including a wrapped zero token. Terminal records have no creation child.
+
+The prepared decision and already accepted input survive full native-owner
+restoration without reallocating the unit, repeating revelation or duplicating
+the invocation receipt. Creation paused at a scheduler boundary without a
+private decision remains outside this profile, as do creation children of Session
+round-event/trigger adapters. Their guards remain explicit.

@@ -277,16 +277,22 @@ public sealed partial class SessionRuntime
             _ => new ScenarioOperation(state, lease, request, dialog, recipient, clock));
 
     internal sealed class ScenarioOperation(RuntimeState state, ScenarioLease lease, CommandRequest request, PlayerDialog? dialog,
-        ParticipantId? recipient, IPlatformClock clock, bool restoreDialog = false, ScenarioTechnologyCommandState? technology = null) : IContinuation
+        ParticipantId? recipient, IPlatformClock clock, bool restoreDialog = false, ScenarioTechnologyCommandState? technology = null,
+        ScenarioCreationCommandState? creation = null) : IContinuation
     {
         private IContinuation? child = technology is not null
             ? state.LocalGameplay?.RestoreScenarioTechnology(request, technology)
                 ?? throw new InvalidOperationException("Scenario technology requires its owning gameplay graph")
+            : creation is not null ? state.LocalGameplay?.RestoreScenarioCreation(request, creation)
+                ?? throw new InvalidOperationException("Scenario creation requires its owning gameplay graph")
             : restoreDialog ? new AuthoredDialogOperation(dialog!, clock, null, recipient) : null;
         public bool DialogStarted => child is AuthoredDialogOperation;
         public ScenarioTechnologyCommandState? CaptureTechnology() =>
             (child as LocalGameplaySession.ScenarioTechnologyContinuation)?.Capture();
-        public bool CanCapture => DialogStarted || child is LocalGameplaySession.ScenarioTechnologyContinuation { CanCapture: true };
+        public ScenarioCreationCommandState? CaptureCreation() =>
+            (child as LocalGameplaySession.ScenarioCreationContinuation)?.Capture();
+        public bool CanCapture => DialogStarted || child is LocalGameplaySession.ScenarioTechnologyContinuation { CanCapture: true }
+            or LocalGameplaySession.ScenarioCreationContinuation { CanCapture: true };
         public OperationStep Resume(OperationContext context, OperationInput input)
         {
             if (input.Kind == OperationInputKind.Begin)

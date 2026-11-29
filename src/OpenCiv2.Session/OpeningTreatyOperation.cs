@@ -45,6 +45,7 @@ internal static class OpeningTreatyInteraction
 {
     private static bool ZeroAccepts(OpeningTreatyOfferKind kind) => kind is OpeningTreatyOfferKind.Alliance
         or OpeningTreatyOfferKind.GrantCease or OpeningTreatyOfferKind.WallCease or OpeningTreatyOfferKind.Ceasefire or OpeningTreatyOfferKind.Peace;
+    internal static OwnedList<int> Choices(OpeningTreatyOfferKind kind) => new(ZeroAccepts(kind) ? [1, 0] : [0, 1]);
     public static ResearchReply? Reply(OpeningTreatyDecision? pending, OperationInput input)
     {
         if (pending is OpeningTreatyDecision.Grant grant)
@@ -77,7 +78,7 @@ internal static class OpeningTreatyInteraction
             _ => throw new InvalidOperationException("Unknown opening treaty offer")
         };
         int accept = ZeroAccepts(offer.Kind) ? 0 : 1, decline = 1 - accept;
-        return new(title, recipient(offer.Recipient), null, new([decline, accept]))
+        return new(title, recipient(offer.Recipient), null, Choices(offer.Kind))
         { Options = new([new(decline, "Decline"), new(accept, "Accept")]) };
     }
 }

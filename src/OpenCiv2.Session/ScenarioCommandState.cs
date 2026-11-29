@@ -14,7 +14,8 @@ public sealed record ScenarioAuthorization(ScenarioIdentity Identity, ScenarioGr
 public sealed class ScenarioCommandState
 {
     internal sealed record Binding(ScenarioAuthorization Authorization, bool Active, ulong SubmissionCursor);
-    internal sealed record Command(ControllerId Controller, CommandRequest Request, CommandUpdate Update, bool DialogStarted, ScenarioTechnologyCommandState? Technology = null);
+    internal sealed record Command(ControllerId Controller, CommandRequest Request, CommandUpdate Update, bool DialogStarted,
+        ScenarioTechnologyCommandState? Technology = null, ScenarioCreationCommandState? Creation = null);
     internal readonly RuntimeId Runtime;
     internal readonly SessionId Session;
     internal readonly ulong NextSession, NextParticipant, NextController, NextCommand, NextInteraction, Revision, Clock;
@@ -65,7 +66,8 @@ public sealed class ScenarioCommandState
         Commands = new(state.Commands.Values.Where(c => c.Scenario is not null).Select(c => new Command(
             c.Scenario!.Identity.Controller, c.Request, c.Update with { Committed = new(c.Effects) },
             c.Continuation is SessionRuntime.ScenarioOperation { DialogStarted: true },
-            (c.Continuation as SessionRuntime.ScenarioOperation)?.CaptureTechnology())));
+            (c.Continuation as SessionRuntime.ScenarioOperation)?.CaptureTechnology(),
+            (c.Continuation as SessionRuntime.ScenarioOperation)?.CaptureCreation())));
         Ready = new(state.Ready.Where(w => state.Commands[w.Command.Value].Scenario is not null));
     }
 }
@@ -173,9 +175,9 @@ public sealed partial class SessionRuntime
             var record = new CommandRecord(null, command.Request, ScenarioDefinition(state, lease, command.Request, dialog, recipient, clock), update)
             {
                 Scenario = lease,
-                Continuation = command.DialogStarted || command.Technology is not null
+                Continuation = command.DialogStarted || command.Technology is not null || command.Creation is not null
                     ? new ScenarioOperation(state, lease, command.Request, dialog, recipient, clock,
-                        restoreDialog: command.DialogStarted, technology: command.Technology) : null
+                        restoreDialog: command.DialogStarted, technology: command.Technology, creation: command.Creation) : null
             };
             record.Effects.AddRange(update.Committed);
             commands.Add(record);

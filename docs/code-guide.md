@@ -2959,9 +2959,12 @@ scenario commands. `Session/ScenarioCreationCommand` owns bounded argument
 parsing, presentation scope, private contact prompts and the invocation/result
 join. `UnitCreation.Operation.Created` captures the allocated lifetime identity
 before revelation callbacks. The native command codec retains queued/terminal
-creation records; active creation/contact children remain outside its capture
-boundary. `CanCaptureSinglePlayerOwner` checks that boundary before advertising
-native save availability, matching the existing hotseat check.
+creation records and OC2CMD03 decisions with actual nested contact state.
+`ContactCheckpointInteraction` walks saved children to validate the pending
+recipient and choices without evaluating rules or recreating reports. Prepared
+prompts and accepted replies restore through the owning graph, preserving one
+allocation and invocation receipt. Event/trigger creation and decision-free
+scheduler boundaries remain guarded; graphical qualification is separate.
 
 `UnitCreation.Operation` now retains initialization, the allocated slot/identity
 and its revelation child directly. `UnitRevelation.Operation` owns explicit
@@ -2978,8 +2981,9 @@ identity in the matching world without rechecking the predicate. `DiplomaticCont
 now owns explicit permission, first/second audience, relation publication,
 exchange and war/help stages. `DiplomaticContactState` currently supports entry,
 pending scenario permission, first/second audience, AI exchange, ally-help children
-and completion. Native creation/owner codecs are separate work; neither API
-replays effects or captures compiler iterator state.
+and completion. Native command creation now composes these states through
+OC2CMD03; round-event owner joins remain separate. Neither API replays effects
+or captures compiler iterator state.
 
 
 `DiplomaticAudience.Operation` owns the explicit V05 entry, request, threat,
@@ -2989,8 +2993,8 @@ children at supported boundaries. Restore does not rerun evaluation, permission,
 random selection or grant prefixes. Offer presentation stays captured while
 accepted replies read the specified live demand, war target and technology.
 `DiplomaticContactState` embeds that state for either ordered audience, preserving
-the later live admission of the second audience. Full native creation/owner
-capture remains guarded.
+the later live admission of the second audience. Native creation command
+capture is admitted at private choices; round-event creation remains guarded.
 
 
 `ResearchGoalState` retains the informational category and prepared list, Help,
@@ -3080,8 +3084,9 @@ Completion still uses original type/owner arguments and live tutorial rules.
 event identity. Restore resolves that identity in the matching collection; the
 captured owner survives contact while veteran/home remain live classic event
 reads. Denied placement, capacity refusal, actual allocation and completion retain
-distinct invocation/results. These states are core continuations; engine/event
-codecs, native files and graphical pending-creation saving remain separate.
+distinct invocation/results. OC2CMD03 joins these core continuations to native
+command saves; round-event joins and graphical pending-creation qualification
+remain separate.
 
 `ScenarioDispatchState.Creation` now embeds that child. Restore advances beyond
 CreateUnit without repeating entry consumption checks or prior media. Later action
@@ -3096,6 +3101,7 @@ unit creation and scenario creation roots. Its explicit value schema includes
 actual research, treaty, conversation, proposal and permission/event children.
 The generator reads the declared schema only; runtime serialization uses typed
 code without reflection. Structural budgets precede semantic validation, and
-decoding is inert. Prepared private prompts, Session authority/accepted inputs
-and desktop owner/container joins remain separate and guarded. See the
+decoding is inert. OC2CMD03 joins prepared private prompts and Session
+authority/accepted inputs for native creation commands. Round-event/trigger
+admission and graphical pending-save qualification remain separate. See the
 [format contract](content/native-contact-state-format.md).
