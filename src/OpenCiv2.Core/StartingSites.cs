@@ -12,7 +12,7 @@ public readonly record struct StartingSite(MapPoint Position, int Attempts);
 
 /// <summary>F05 §7 resumable search. A human turn-zero search has no invented retry limit.
 /// The owning session must retain its world and prevent interleaved gameplay while this search is pending.</summary>
-public sealed class StartingSiteSearch
+public sealed partial class StartingSiteSearch
 {
     private readonly GameState world;
     private readonly int civilization;
@@ -21,6 +21,7 @@ public sealed class StartingSiteSearch
     private readonly string call;
     private int attempts;
     private uint choiceEpoch;
+    private bool advancing, faulted;
 
     public StartingSite? Result { get; private set; }
 
@@ -50,12 +51,17 @@ public sealed class StartingSiteSearch
     public StartingSite? Advance(int candidateBudget)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(candidateBudget);
-        for (int i = 0; i < candidateBudget && Result is null; ++i)
+        if (advancing || faulted)
+        { throw new InvalidOperationException("Failed or executing site search cannot advance"); }
+        advancing = true;
+        try
         {
-            EvaluateCandidate();
+            for (int i = 0; i < candidateBudget && Result is null; ++i)
+            { EvaluateCandidate(); }
+            return Result;
         }
-
-        return Result;
+        catch { faulted = true; throw; }
+        finally { advancing = false; }
     }
 
     private int Draw(string coordinate, int bound)

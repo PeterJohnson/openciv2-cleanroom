@@ -56,7 +56,13 @@ connectivity domain. `Session/WorldGeneration` integrates the actual F05 world
 entry child. See [generation inputs, retained state and evidence](map-generation.md).
 
 `Core/StartingSites` and `Session/StartingPositionOperation` own F05 start search,
-scoring and V01's late hint boundary. `Core/Research` composes V03 recommendation
+scoring and V01's late hint boundary. `StartingSites.State` retains candidate
+attempts, choice epochs and captured regional counts. `CivilizationCreation.State`
+and `.Operation` retain V01's catch-up advance and alive flag, bounded search,
+late hint result and actual placement/contact children. Restore binds the owning
+world, RNG and services without repeating accepted reset/grant/allocation effects.
+These typed Core checkpoints do not yet enable pending destruction owner files.
+`Core/Research` composes V03 recommendation
 with `Ai/AdvanceValuation` (A08), using `City/BuildingQueries` for C08 wonder
 effects. These are the initial M4 dependency operations; the
 [desktop work record](m4-desktop.md) distinguishes them from complete setup,

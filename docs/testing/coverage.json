@@ -10516,6 +10516,31 @@
         "V06.spy-checkpoint-loss",
         "V06.spy-checkpoint-survival"
       ]
+    },
+    {
+      "id": "recreation-site-checkpoints",
+      "contract": "F05 \u00a77; V01 \u00a7\u00a72\u20135; actual V03 grant and U01/W03/V04 placement children",
+      "publicSurface": "StartingSiteSearchState and StartingSiteSearch.Capture/Restore; CivilizationCreationState and CivilizationCreation.Capture/Restore",
+      "review": "Independent native world/process and RNG restoration for bounded searches, retained regional counts, signed attempts and choice epochs, late hints and catch-up Library/government choices. Retained-world contact checkpoints compare independent executions through private audiences and technology-help pages. Completed calls do not repeat effects; invalid child bindings, faulted and disposed capture reject. Full elimination and native pending destruction owner files remain open.",
+      "status": "partial",
+      "sources": [
+        "src/OpenCiv2.Core/CivilizationCreation.Operation.cs",
+        "src/OpenCiv2.Core/CivilizationCreation.State.cs",
+        "src/OpenCiv2.Core/CivilizationCreation.cs",
+        "src/OpenCiv2.Core/StartingSites.State.cs",
+        "src/OpenCiv2.Core/StartingSites.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.FoundationCases/RecreationCheckpointCases.cs"
+      ],
+      "sharedGroups": [
+        "F05.start-checkpoint-restore",
+        "F05.start-checkpoint-wrap-and-failure",
+        "V01.creation-checkpoint-contact",
+        "V01.creation-checkpoint-grant",
+        "V01.creation-checkpoint-search",
+        "V01.creation-checkpoint-validation"
+      ]
     }
   ]
 }

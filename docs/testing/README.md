@@ -42,6 +42,15 @@ responses, automatic war/leniency/senate paths, terminal idempotence and malform
 state rejection. Faulted operations preserve their accepted effects and cannot be
 captured. These typed checkpoints do not yet enable pending lifecycle owner files.
 
+`RecreationCheckpointCases` restores F05 candidate searches and V01 recreation.
+Separately decoded native world/process and RNG images cover candidate slicing,
+captured regional counts, signed attempt/choice-epoch wrap, hints, catch-up grants
+and their nested Library/government decisions. Retained-world contact cases compare
+independent executions through private audiences and technology-help pages, without
+repeating allocation or the reset prefix. Initial/completed boundaries, malformed
+child bindings and fault/disposal guards are covered. These are typed Core
+checkpoints; full elimination and pending destruction owner files remain open.
+
 `UnitCreationEditorCases` adds five S03 §4 groups for the 62-type selection domain,
 obsolete/prerequisite overrides, the owner-picker/retained-owner distinction,
 unrestricted U01 placement, nearest-home retention and capacity failure. Actual

@@ -5227,3 +5227,37 @@ tests pass. All 13 final steps in
 `build/test-results/m5-spy-state-validation.json` exit zero, with related logs
 and receipts under `m5-spy-state-*`. These results qualify the typed operations
 and existing caller regressions, not pending lifecycle owner files.
+
+## Checkpointable recreation and starting-site search
+
+V01 creation now retains explicit stages for catch-up research, bounded site
+search and first/second/defender placement. Its checkpoint owns the old tribe,
+leader-reuse result, original alive flag, next catch-up advance, captured regional
+counts, hints and actual grant/contact children. F05 search retains both its
+signed attempt counter and random-choice epoch. Restoring binds the saved state
+to the owning world and services without repeating reset, leader selection,
+grants, allocation or completed candidate draws. Existing callers use the same
+operations; no retry ceiling is introduced for human turn-zero searches.
+
+Six authored groups cover independently decoded world/process/RNG restoration
+for search slices and nested catch-up Library/government choices, late hints,
+retained counts, signed counter wrap and completed idempotence. Contact tests
+compare separate executions with and without retained-world restoration through
+private audiences and technology-help pages. Faulted/disposed capture and
+malformed parent/child bindings reject. These are typed Core checkpoints, not
+full native owner files or original-game behavior captures.
+
+The remaining destruction path needs explicit elimination frames, the editor
+parent checkpoint, native owner integration and desktop controls. Browser
+delivery remains deferred.
+
+All 49 focused creation/search/elimination/editor groups pass. Final root and
+App formatting, verification and Release builds pass with zero warnings or
+errors. The full core suite passes 2,687 tests with two existing platform/opt-in
+skips; all 375 desktop editor checks pass. The identity receipt verifies 1,543
+compiled inputs across 17 assemblies. Repository checks cover 44 projects,
+346 families and 2,639 shared groups; eight identity-tool and three coverage-tool
+tests pass. All 13 steps in
+`build/test-results/m5-recreation-state-validation.json` exit zero, with logs
+and receipts under `m5-recreation-state-*`. This qualifies the typed checkpoints
+and existing callers; pending destruction owner persistence remains unfinished.
