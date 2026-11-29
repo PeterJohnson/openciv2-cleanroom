@@ -3089,3 +3089,13 @@ flags, operands and final JustOnce remain live. Ordinary trigger and permission
 states retain this boundary, including wildcard polling and nested negotiation
 contact. Session event/trigger adapters still reject creation checkpoint admission
 until their prepared contact presentation and native graph codecs are implemented.
+
+
+`NativeContactStateCodec` owns the independent OC2CON01 component for contact,
+unit creation and scenario creation roots. Its explicit value schema includes
+actual research, treaty, conversation, proposal and permission/event children.
+The generator reads the declared schema only; runtime serialization uses typed
+code without reflection. Structural budgets precede semantic validation, and
+decoding is inert. Prepared private prompts, Session authority/accepted inputs
+and desktop owner/container joins remain separate and guarded. See the
+[format contract](content/native-contact-state-format.md).

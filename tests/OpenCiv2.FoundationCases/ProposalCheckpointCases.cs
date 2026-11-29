@@ -267,7 +267,7 @@ public static partial class FoundationSuite
                 void Replace()
                 {
                     if (!restore) return;
-                    var checkpoint = op.Capture(); var pending = op.Pending; var random = f.F.T.T.Random.Capture(); op.Dispose();
+                    var checkpoint = NativeContactRoundTrip(op.Capture()); var pending = op.Pending; var random = f.F.T.T.Random.Capture(); op.Dispose();
                     var before = NativeWorldCodec.Encode(w, f.Data.Process); op = f.Service.Restore(checkpoint);
                     Equal(checkpoint, op.Capture()); Equal(pending, op.Resume()); Equal(random, f.F.T.T.Random.Capture());
                     Sequence(before, NativeWorldCodec.Encode(w, f.Data.Process));

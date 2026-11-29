@@ -198,7 +198,7 @@ public static partial class FoundationSuite
                 void Replace()
                 {
                     if (!restore) return;
-                    var saved = op.Capture(); var pending = op.Pending; var random = f.F.T.T.Random.Capture(); op.Dispose();
+                    var saved = NativeContactRoundTrip(op.Capture()); var pending = op.Pending; var random = f.F.T.T.Random.Capture(); op.Dispose();
                     var before = NativeWorldCodec.Encode(w, f.Data.Process); op = f.Service.Restore(saved);
                     Equal(saved, op.Capture()); Equal(pending, op.Resume()); Equal(random, f.F.T.T.Random.Capture());
                     Sequence(before, NativeWorldCodec.Encode(w, f.Data.Process));
@@ -241,7 +241,7 @@ public static partial class FoundationSuite
                 void Replace()
                 {
                     if (!restore) return;
-                    var saved = op.Capture(); var pending = op.Pending; var random = f.F.T.T.Random.Capture(); op.Dispose();
+                    var saved = NativeContactRoundTrip(op.Capture()); var pending = op.Pending; var random = f.F.T.T.Random.Capture(); op.Dispose();
                     var before = NativeWorldCodec.Encode(w, f.Data.Process); op = f.Service.Restore(saved);
                     Equal(saved, op.Capture()); Equal(pending, op.Resume()); Equal(random, f.F.T.T.Random.Capture());
                     Sequence(before, NativeWorldCodec.Encode(w, f.Data.Process));

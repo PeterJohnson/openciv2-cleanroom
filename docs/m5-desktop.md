@@ -3422,3 +3422,29 @@ the complete production outcome. Graph and coverage checks account for 44 projec
 310 families and 2,460 shared groups; all eight identity and three coverage-validator
 tests pass. Desktop hotseat file checks pass. Validation logs use
 `build/test-results/m5-creation-dispatch-`.
+
+
+## Native contact and creation component
+
+OC2CON01 now stores owned contact, unit-creation and scenario-creation roots,
+including their actual nested research, treaty, conversation, gift, favor,
+proposal, ally-help and scenario-permission/event children. Its checked-in schema
+fixes field order, nullability and variant tags; generated typed code performs no
+runtime reflection. Both directions enforce structural budgets before recursive
+semantic validation. Decode neither runs gameplay nor grants authority.
+
+Four new shared groups check format bytes, corruption, limits and actual resumed
+creation. Existing continuation comparisons now traverse serialized bytes through
+real contacts, research choices and nested events, preserving later world/RNG
+behavior and canonical encoding. This component still needs prepared private
+prompts, Session command/owner authority, accepted replies and desktop save-container
+integration. Those guards remain in place. M5 stays active; browser product
+delivery remains deferred.
+
+Root, Desktop.Automation and Automation formatting/verification and Release builds
+pass with zero warnings/errors. The core suite passes 2,512 tests with two existing
+skips; all 78 native Lua tests pass. Native/WASM receipts match all 78 groups and
+the complete production outcome. Graph and coverage checks account for 44 projects,
+311 families and 2,464 shared groups; all eight identity and three coverage-validator
+tests pass. The generated codec matches its declared schema, and desktop hotseat
+file checks pass. Validation logs use `build/test-results/m5-contact-codec-`.

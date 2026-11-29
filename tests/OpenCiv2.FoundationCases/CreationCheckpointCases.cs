@@ -13,7 +13,7 @@ public static partial class FoundationSuite
     // U01 §5, W03 §§3–5 and S02 §9: restore actual contact children without repeating allocation or scans.
     private static UnitCreation.Operation ReplaceCreation(ContactFixture f, UnitCreation service, UnitCreation.Operation op)
     {
-        var saved = op.Capture(); var pending = op.Pending; op.Dispose();
+        var saved = NativeCreationRoundTrip(op.Capture()); var pending = op.Pending; op.Dispose();
         var before = NativeWorldCodec.Encode(f.World, f.Data.Process); var random = f.F.T.T.Random.Capture();
         var restored = service.Restore(saved); Equal(saved, restored.Capture()); Equal(pending, restored.Pending);
         if (pending is not null) Equal(pending, restored.Resume());
@@ -156,7 +156,7 @@ public static partial class FoundationSuite
                 void Replace()
                 {
                     if (!restore) return;
-                    var saved = op.Capture(); var pending = op.Pending; op.Dispose();
+                    var saved = NativeScenarioCreationRoundTrip(op.Capture()); var pending = op.Pending; op.Dispose();
                     var before = NativeWorldCodec.Encode(w, d.Process); var random = f.F.T.T.Random.Capture();
                     // A cold world uses new Event objects; resolve the saved identity, never retain the old object.
                     if (classic) w.Events.Collection.Restore(w.Events.Collection.Capture());

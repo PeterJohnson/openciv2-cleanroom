@@ -153,7 +153,7 @@ public static partial class FoundationSuite
             e.Values.TalkerType = e.Values.ListenerType = 4; e.Values.DenyNegotiation = true;
             f.World.Events.Loaded = true; var op = f.Contact.Service.Begin(4, 5, new(10, 8), "outer");
             Equal(true, op.Resume() is DiplomaticContactDecision.Scenario { Value: LifecycleContact });
-            var saved = op.Capture(); Equal(ScenarioDispatchPhase.Creation, saved.Permission!.Dispatch!.Phase);
+            var saved = NativeContactRoundTrip(op.Capture()); Equal(ScenarioDispatchPhase.Creation, saved.Permission!.Dispatch!.Phase);
             if (restore)
             {
                 op.Dispose(); f.World.Events.Collection.Restore(f.World.Events.Collection.Capture());

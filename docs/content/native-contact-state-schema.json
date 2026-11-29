@@ -1,0 +1,3650 @@
+{
+  "format": "OC2CON01",
+  "roots": {
+    "contact": {
+      "tag": 1,
+      "type": "OpenCiv2.Core.DiplomaticContactState"
+    },
+    "unitCreation": {
+      "tag": 2,
+      "type": "OpenCiv2.Core.Units.UnitCreationState"
+    },
+    "scenarioCreation": {
+      "tag": 3,
+      "type": "OpenCiv2.Core.ScenarioUnitCreationState"
+    }
+  },
+  "types": {
+    "OpenCiv2.Core.ScenarioUnitCreationState": {
+      "kind": "record",
+      "value": false,
+      "constructor": [
+        "Resolved",
+        "EventIdentity",
+        "Call",
+        "Phase",
+        "Owner",
+        "Result",
+        "Creation"
+      ],
+      "fields": [
+        {
+          "name": "Resolved",
+          "type": "OpenCiv2.Core.ScenarioUnitCreation",
+          "required": false
+        },
+        {
+          "name": "EventIdentity",
+          "type": "ulong?",
+          "required": false
+        },
+        {
+          "name": "Call",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "Phase",
+          "type": "OpenCiv2.Core.ScenarioUnitCreationPhase",
+          "required": false
+        },
+        {
+          "name": "Owner",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "Result",
+          "type": "int?",
+          "required": false
+        },
+        {
+          "name": "Creation",
+          "type": "OpenCiv2.Core.Units.UnitCreationState",
+          "required": false
+        }
+      ]
+    },
+    "OpenCiv2.Core.ScenarioUnitCreation": {
+      "kind": "record",
+      "value": false,
+      "constructor": [
+        "Civilization",
+        "Type",
+        "Locations",
+        "Veteran",
+        "Home"
+      ],
+      "fields": [
+        {
+          "name": "Civilization",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "Type",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "Locations",
+          "type": "OwnedList<OpenCiv2.Contracts.MapPoint>",
+          "required": true
+        },
+        {
+          "name": "Veteran",
+          "type": "bool",
+          "required": false
+        },
+        {
+          "name": "Home",
+          "type": "string",
+          "required": false
+        }
+      ]
+    },
+    "int": {
+      "kind": "primitive"
+    },
+    "OwnedList<OpenCiv2.Contracts.MapPoint>": {
+      "kind": "list",
+      "inner": "OpenCiv2.Contracts.MapPoint"
+    },
+    "OpenCiv2.Contracts.MapPoint": {
+      "kind": "record",
+      "value": true,
+      "constructor": [
+        "X",
+        "Y"
+      ],
+      "fields": [
+        {
+          "name": "X",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "Y",
+          "type": "int",
+          "required": false
+        }
+      ]
+    },
+    "bool": {
+      "kind": "primitive"
+    },
+    "string": {
+      "kind": "primitive"
+    },
+    "ulong?": {
+      "kind": "nullable",
+      "inner": "ulong"
+    },
+    "ulong": {
+      "kind": "primitive"
+    },
+    "OpenCiv2.Core.ScenarioUnitCreationPhase": {
+      "kind": "enum",
+      "underlying": "int"
+    },
+    "int?": {
+      "kind": "nullable",
+      "inner": "int"
+    },
+    "OpenCiv2.Core.Units.UnitCreationState": {
+      "kind": "record",
+      "value": false,
+      "constructor": [
+        "Type",
+        "Owner",
+        "Position",
+        "Call",
+        "RetainedRevelation",
+        "Phase",
+        "Created",
+        "Result",
+        "Revelation",
+        "PresentationFailures"
+      ],
+      "fields": [
+        {
+          "name": "Type",
+          "type": "OpenCiv2.Contracts.UnitType",
+          "required": false
+        },
+        {
+          "name": "Owner",
+          "type": "OpenCiv2.Contracts.CivilizationSlot",
+          "required": false
+        },
+        {
+          "name": "Position",
+          "type": "OpenCiv2.Contracts.MapPoint",
+          "required": false
+        },
+        {
+          "name": "Call",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "RetainedRevelation",
+          "type": "bool",
+          "required": false
+        },
+        {
+          "name": "Phase",
+          "type": "OpenCiv2.Core.Units.UnitCreationPhase",
+          "required": false
+        },
+        {
+          "name": "Created",
+          "type": "OpenCiv2.Contracts.UnitTarget?",
+          "required": false
+        },
+        {
+          "name": "Result",
+          "type": "OpenCiv2.Contracts.UnitSlot?",
+          "required": false
+        },
+        {
+          "name": "Revelation",
+          "type": "OpenCiv2.Core.Units.UnitRevelationState",
+          "required": false
+        },
+        {
+          "name": "PresentationFailures",
+          "type": "OwnedList<string>",
+          "required": true
+        }
+      ]
+    },
+    "OpenCiv2.Contracts.UnitType": {
+      "kind": "record",
+      "value": true,
+      "constructor": [
+        "Value"
+      ],
+      "fields": [
+        {
+          "name": "Value",
+          "type": "byte",
+          "required": false
+        }
+      ]
+    },
+    "byte": {
+      "kind": "primitive"
+    },
+    "OpenCiv2.Contracts.CivilizationSlot": {
+      "kind": "record",
+      "value": true,
+      "constructor": [
+        "Value"
+      ],
+      "fields": [
+        {
+          "name": "Value",
+          "type": "byte",
+          "required": false
+        }
+      ]
+    },
+    "OpenCiv2.Core.Units.UnitCreationPhase": {
+      "kind": "enum",
+      "underlying": "int"
+    },
+    "OpenCiv2.Contracts.UnitTarget?": {
+      "kind": "nullable",
+      "inner": "OpenCiv2.Contracts.UnitTarget"
+    },
+    "OpenCiv2.Contracts.UnitTarget": {
+      "kind": "record",
+      "value": true,
+      "constructor": [
+        "Slot",
+        "Token"
+      ],
+      "fields": [
+        {
+          "name": "Slot",
+          "type": "OpenCiv2.Contracts.UnitSlot",
+          "required": false
+        },
+        {
+          "name": "Token",
+          "type": "OpenCiv2.Contracts.UnitToken",
+          "required": false
+        }
+      ]
+    },
+    "OpenCiv2.Contracts.UnitSlot": {
+      "kind": "record",
+      "value": true,
+      "constructor": [
+        "Value"
+      ],
+      "fields": [
+        {
+          "name": "Value",
+          "type": "ushort",
+          "required": false
+        }
+      ]
+    },
+    "ushort": {
+      "kind": "primitive"
+    },
+    "OpenCiv2.Contracts.UnitToken": {
+      "kind": "record",
+      "value": true,
+      "constructor": [
+        "Value"
+      ],
+      "fields": [
+        {
+          "name": "Value",
+          "type": "uint",
+          "required": false
+        }
+      ]
+    },
+    "uint": {
+      "kind": "primitive"
+    },
+    "OpenCiv2.Contracts.UnitSlot?": {
+      "kind": "nullable",
+      "inner": "OpenCiv2.Contracts.UnitSlot"
+    },
+    "OpenCiv2.Core.Units.UnitRevelationState": {
+      "kind": "record",
+      "value": false,
+      "constructor": [
+        "Slot",
+        "AllowContact",
+        "Call",
+        "RetainedContact",
+        "Phase",
+        "Entry",
+        "Neighbor",
+        "Contact",
+        "PresentationFailures"
+      ],
+      "fields": [
+        {
+          "name": "Slot",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "AllowContact",
+          "type": "bool",
+          "required": false
+        },
+        {
+          "name": "Call",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "RetainedContact",
+          "type": "bool",
+          "required": false
+        },
+        {
+          "name": "Phase",
+          "type": "OpenCiv2.Core.Units.UnitRevelationPhase",
+          "required": false
+        },
+        {
+          "name": "Entry",
+          "type": "OpenCiv2.Core.Units.RevelationEntry",
+          "required": false
+        },
+        {
+          "name": "Neighbor",
+          "type": "OpenCiv2.Core.Units.RevelationNeighbor",
+          "required": false
+        },
+        {
+          "name": "Contact",
+          "type": "OpenCiv2.Core.DiplomaticContactState",
+          "required": false
+        },
+        {
+          "name": "PresentationFailures",
+          "type": "OwnedList<string>",
+          "required": true
+        }
+      ]
+    },
+    "OpenCiv2.Core.Units.UnitRevelationPhase": {
+      "kind": "enum",
+      "underlying": "int"
+    },
+    "OpenCiv2.Core.Units.RevelationEntry": {
+      "kind": "record",
+      "value": false,
+      "constructor": [
+        "Origin",
+        "Owner",
+        "Domain",
+        "Extended",
+        "Hidden",
+        "OriginOcean",
+        "FullMap",
+        "OriginPublished"
+      ],
+      "fields": [
+        {
+          "name": "Origin",
+          "type": "OpenCiv2.Contracts.MapPoint",
+          "required": false
+        },
+        {
+          "name": "Owner",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "Domain",
+          "type": "OpenCiv2.Core.Rules.RuleDomain",
+          "required": false
+        },
+        {
+          "name": "Extended",
+          "type": "bool",
+          "required": false
+        },
+        {
+          "name": "Hidden",
+          "type": "bool",
+          "required": false
+        },
+        {
+          "name": "OriginOcean",
+          "type": "bool",
+          "required": false
+        },
+        {
+          "name": "FullMap",
+          "type": "bool",
+          "required": false
+        },
+        {
+          "name": "OriginPublished",
+          "type": "bool",
+          "required": false
+        }
+      ]
+    },
+    "OpenCiv2.Core.Rules.RuleDomain": {
+      "kind": "enum",
+      "underlying": "byte"
+    },
+    "OpenCiv2.Core.Units.RevelationNeighbor": {
+      "kind": "record",
+      "value": false,
+      "constructor": [
+        "Direction",
+        "Position",
+        "Unit",
+        "Owner",
+        "Type"
+      ],
+      "fields": [
+        {
+          "name": "Direction",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "Position",
+          "type": "OpenCiv2.Contracts.MapPoint",
+          "required": false
+        },
+        {
+          "name": "Unit",
+          "type": "int?",
+          "required": false
+        },
+        {
+          "name": "Owner",
+          "type": "int?",
+          "required": false
+        },
+        {
+          "name": "Type",
+          "type": "int?",
+          "required": false
+        }
+      ]
+    },
+    "OpenCiv2.Core.DiplomaticContactState": {
+      "kind": "record",
+      "value": false,
+      "constructor": [
+        "First",
+        "Second",
+        "Focus",
+        "Call",
+        "Phase",
+        "Permission",
+        "PresentationFailures"
+      ],
+      "fields": [
+        {
+          "name": "First",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "Second",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "Focus",
+          "type": "OpenCiv2.Contracts.MapPoint",
+          "required": false
+        },
+        {
+          "name": "Call",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "Phase",
+          "type": "OpenCiv2.Core.DiplomaticContactPhase",
+          "required": false
+        },
+        {
+          "name": "Permission",
+          "type": "OpenCiv2.Core.ScenarioPermissionState",
+          "required": false
+        },
+        {
+          "name": "PresentationFailures",
+          "type": "OwnedList<string>",
+          "required": true
+        },
+        {
+          "name": "Audience",
+          "type": "OpenCiv2.Core.DiplomaticAudienceState",
+          "required": false
+        },
+        {
+          "name": "SecondAudience",
+          "type": "bool",
+          "required": false
+        },
+        {
+          "name": "Exchange",
+          "type": "OpenCiv2.Core.Ai.AiAdvanceExchangeState",
+          "required": false
+        },
+        {
+          "name": "Help",
+          "type": "OpenCiv2.Core.AllyHelpState",
+          "required": false
+        }
+      ]
+    },
+    "OpenCiv2.Core.DiplomaticContactPhase": {
+      "kind": "enum",
+      "underlying": "int"
+    },
+    "OpenCiv2.Core.ScenarioPermissionState": {
+      "kind": "record",
+      "value": false,
+      "constructor": [
+        "First",
+        "Second",
+        "Schism",
+        "Call",
+        "SelectedPermission",
+        "Allowed",
+        "Dispatch",
+        "PresentationFailures"
+      ],
+      "fields": [
+        {
+          "name": "First",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "Second",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "Schism",
+          "type": "bool",
+          "required": false
+        },
+        {
+          "name": "Call",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "SelectedPermission",
+          "type": "bool",
+          "required": false
+        },
+        {
+          "name": "Allowed",
+          "type": "bool?",
+          "required": false
+        },
+        {
+          "name": "Dispatch",
+          "type": "OpenCiv2.Core.ScenarioDispatchState",
+          "required": false
+        },
+        {
+          "name": "PresentationFailures",
+          "type": "OwnedList<string>",
+          "required": true
+        }
+      ]
+    },
+    "bool?": {
+      "kind": "nullable",
+      "inner": "bool"
+    },
+    "OpenCiv2.Core.ScenarioDispatchState": {
+      "kind": "record",
+      "value": false,
+      "constructor": [
+        "EventIdentity",
+        "Call",
+        "Phase",
+        "Text",
+        "PresentationFailures"
+      ],
+      "fields": [
+        {
+          "name": "EventIdentity",
+          "type": "ulong",
+          "required": false
+        },
+        {
+          "name": "Call",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "Phase",
+          "type": "OpenCiv2.Core.ScenarioDispatchPhase",
+          "required": false
+        },
+        {
+          "name": "Text",
+          "type": "OpenCiv2.Core.ScenarioText",
+          "required": false
+        },
+        {
+          "name": "PresentationFailures",
+          "type": "OwnedList<string>",
+          "required": true
+        },
+        {
+          "name": "Technology",
+          "type": "OpenCiv2.Core.ScenarioGrantState",
+          "required": false
+        },
+        {
+          "name": "Creation",
+          "type": "OpenCiv2.Core.ScenarioUnitCreationState",
+          "required": false
+        }
+      ]
+    },
+    "OpenCiv2.Core.ScenarioDispatchPhase": {
+      "kind": "enum",
+      "underlying": "int"
+    },
+    "OpenCiv2.Core.ScenarioText": {
+      "kind": "record",
+      "value": false,
+      "constructor": [
+        "Recipient",
+        "Lines"
+      ],
+      "fields": [
+        {
+          "name": "Recipient",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "Lines",
+          "type": "OwnedList<string>",
+          "required": true
+        }
+      ]
+    },
+    "OwnedList<string>": {
+      "kind": "list",
+      "inner": "string"
+    },
+    "OpenCiv2.Core.ScenarioGrantState": {
+      "kind": "record",
+      "value": false,
+      "constructor": [
+        "EventIdentity",
+        "Call",
+        "Started",
+        "Result",
+        "Grant"
+      ],
+      "fields": [
+        {
+          "name": "EventIdentity",
+          "type": "ulong",
+          "required": false
+        },
+        {
+          "name": "Call",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "Started",
+          "type": "bool",
+          "required": false
+        },
+        {
+          "name": "Result",
+          "type": "int?",
+          "required": false
+        },
+        {
+          "name": "Grant",
+          "type": "OpenCiv2.Core.ResearchGrantState",
+          "required": false
+        }
+      ]
+    },
+    "OpenCiv2.Core.ResearchGrantState": {
+      "kind": "record",
+      "value": false,
+      "constructor": [
+        "Civilization",
+        "Advance",
+        "Source",
+        "SkipPedia",
+        "Call",
+        "Retained",
+        "Phase",
+        "FirstDiscovery",
+        "Emissary",
+        "Government",
+        "Library",
+        "PresentationFailures"
+      ],
+      "fields": [
+        {
+          "name": "Civilization",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "Advance",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "Source",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "SkipPedia",
+          "type": "bool",
+          "required": false
+        },
+        {
+          "name": "Call",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "Retained",
+          "type": "bool",
+          "required": false
+        },
+        {
+          "name": "Phase",
+          "type": "OpenCiv2.Core.ResearchGrantPhase",
+          "required": false
+        },
+        {
+          "name": "FirstDiscovery",
+          "type": "bool",
+          "required": false
+        },
+        {
+          "name": "Emissary",
+          "type": "OpenCiv2.Core.EmissaryReceptionState",
+          "required": false
+        },
+        {
+          "name": "Government",
+          "type": "OpenCiv2.Core.ResearchGovernmentState",
+          "required": false
+        },
+        {
+          "name": "Library",
+          "type": "OpenCiv2.Core.ResearchGrantState",
+          "required": false
+        },
+        {
+          "name": "PresentationFailures",
+          "type": "OwnedList<string>",
+          "required": true
+        }
+      ]
+    },
+    "OpenCiv2.Core.ResearchGrantPhase": {
+      "kind": "enum",
+      "underlying": "int"
+    },
+    "OpenCiv2.Core.EmissaryReceptionState": {
+      "kind": "record",
+      "value": false,
+      "constructor": [
+        "Actor",
+        "Counterpart",
+        "Focus",
+        "Call",
+        "Phase",
+        "Attempt",
+        "Forced",
+        "Accepted",
+        "Pending",
+        "PresentationFailures"
+      ],
+      "fields": [
+        {
+          "name": "Actor",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "Counterpart",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "Focus",
+          "type": "OpenCiv2.Contracts.MapPoint?",
+          "required": false
+        },
+        {
+          "name": "Call",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "Phase",
+          "type": "OpenCiv2.Core.EmissaryPhase",
+          "required": false
+        },
+        {
+          "name": "Attempt",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "Forced",
+          "type": "bool",
+          "required": false
+        },
+        {
+          "name": "Accepted",
+          "type": "bool?",
+          "required": false
+        },
+        {
+          "name": "Pending",
+          "type": "OpenCiv2.Core.EmissaryDecision",
+          "required": false
+        },
+        {
+          "name": "PresentationFailures",
+          "type": "OwnedList<string>",
+          "required": true
+        }
+      ]
+    },
+    "OpenCiv2.Contracts.MapPoint?": {
+      "kind": "nullable",
+      "inner": "OpenCiv2.Contracts.MapPoint"
+    },
+    "OpenCiv2.Core.EmissaryPhase": {
+      "kind": "enum",
+      "underlying": "int"
+    },
+    "OpenCiv2.Core.EmissaryDecision": {
+      "kind": "abstract",
+      "children": [
+        "OpenCiv2.Core.EmissaryDecision.Intelligence",
+        "OpenCiv2.Core.EmissaryDecision.Receive"
+      ]
+    },
+    "OpenCiv2.Core.EmissaryDecision.Intelligence": {
+      "kind": "record",
+      "value": false,
+      "constructor": [
+        "Visit"
+      ],
+      "fields": [
+        {
+          "name": "Visit",
+          "type": "OpenCiv2.Core.EmissaryIntelligence",
+          "required": true
+        }
+      ]
+    },
+    "OpenCiv2.Core.EmissaryIntelligence": {
+      "kind": "record",
+      "value": false,
+      "constructor": [
+        "Observer",
+        "Counterpart"
+      ],
+      "fields": [
+        {
+          "name": "Observer",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "Counterpart",
+          "type": "int",
+          "required": false
+        }
+      ]
+    },
+    "OpenCiv2.Core.EmissaryDecision.Receive": {
+      "kind": "record",
+      "value": false,
+      "constructor": [
+        "Offer"
+      ],
+      "fields": [
+        {
+          "name": "Offer",
+          "type": "OpenCiv2.Core.EmissaryOffer",
+          "required": true
+        }
+      ]
+    },
+    "OpenCiv2.Core.EmissaryOffer": {
+      "kind": "record",
+      "value": false,
+      "constructor": [
+        "Actor",
+        "Counterpart",
+        "AttitudeCategory",
+        "AllowIntelligence"
+      ],
+      "fields": [
+        {
+          "name": "Actor",
+          "type": "OpenCiv2.Core.EmissarySpeaker",
+          "required": true
+        },
+        {
+          "name": "Counterpart",
+          "type": "OpenCiv2.Core.EmissarySpeaker",
+          "required": true
+        },
+        {
+          "name": "AttitudeCategory",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "AllowIntelligence",
+          "type": "bool",
+          "required": false
+        }
+      ]
+    },
+    "OpenCiv2.Core.EmissarySpeaker": {
+      "kind": "record",
+      "value": false,
+      "constructor": [
+        "Civilization",
+        "Leader",
+        "Title",
+        "Plural",
+        "Adjective",
+        "Female"
+      ],
+      "fields": [
+        {
+          "name": "Civilization",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "Leader",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "Title",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "Plural",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "Adjective",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "Female",
+          "type": "bool",
+          "required": false
+        }
+      ]
+    },
+    "OpenCiv2.Core.ResearchGovernmentState": {
+      "kind": "record",
+      "value": false,
+      "constructor": [
+        "Civilization",
+        "Advance",
+        "Completed",
+        "Pending"
+      ],
+      "fields": [
+        {
+          "name": "Civilization",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "Advance",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "Completed",
+          "type": "bool",
+          "required": false
+        },
+        {
+          "name": "Pending",
+          "type": "OpenCiv2.Core.ResearchGovernmentChoice",
+          "required": false
+        }
+      ]
+    },
+    "OpenCiv2.Core.ResearchGovernmentChoice": {
+      "kind": "record",
+      "value": false,
+      "constructor": [
+        "Civilization",
+        "Advance",
+        "Current",
+        "Proposed",
+        "Monarchy"
+      ],
+      "fields": [
+        {
+          "name": "Civilization",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "Advance",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "Current",
+          "type": "OpenCiv2.Contracts.Government",
+          "required": false
+        },
+        {
+          "name": "Proposed",
+          "type": "OpenCiv2.Contracts.Government",
+          "required": false
+        },
+        {
+          "name": "Monarchy",
+          "type": "bool",
+          "required": false
+        }
+      ]
+    },
+    "OpenCiv2.Contracts.Government": {
+      "kind": "enum",
+      "underlying": "int"
+    },
+    "OpenCiv2.Core.DiplomaticAudienceState": {
+      "kind": "record",
+      "value": false,
+      "constructor": [
+        "Actor",
+        "Other",
+        "PlayerInitiated",
+        "Focus",
+        "Call",
+        "Phase",
+        "Progress",
+        "ScenarioDenied",
+        "PresentationFailures"
+      ],
+      "fields": [
+        {
+          "name": "Actor",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "Other",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "PlayerInitiated",
+          "type": "bool",
+          "required": false
+        },
+        {
+          "name": "Focus",
+          "type": "OpenCiv2.Contracts.MapPoint",
+          "required": false
+        },
+        {
+          "name": "Call",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "Phase",
+          "type": "OpenCiv2.Core.AudiencePhase",
+          "required": false
+        },
+        {
+          "name": "Progress",
+          "type": "OpenCiv2.Core.AudienceProgress",
+          "required": false
+        },
+        {
+          "name": "ScenarioDenied",
+          "type": "bool",
+          "required": false
+        },
+        {
+          "name": "PresentationFailures",
+          "type": "OwnedList<string>",
+          "required": true
+        },
+        {
+          "name": "ResumePhase",
+          "type": "OpenCiv2.Core.AudiencePhase",
+          "required": false
+        },
+        {
+          "name": "Permission",
+          "type": "OpenCiv2.Core.ScenarioPermissionState",
+          "required": false
+        },
+        {
+          "name": "Emissary",
+          "type": "OpenCiv2.Core.EmissaryReceptionState",
+          "required": false
+        },
+        {
+          "name": "Grant",
+          "type": "OpenCiv2.Core.ResearchGrantState",
+          "required": false
+        },
+        {
+          "name": "Offer",
+          "type": "OpenCiv2.Core.AudienceOffer",
+          "required": false
+        },
+        {
+          "name": "Exchange",
+          "type": "OpenCiv2.Core.DiplomaticTechnologyState",
+          "required": false
+        },
+        {
+          "name": "Opening",
+          "type": "OpenCiv2.Core.OpeningTreatyState",
+          "required": false
+        },
+        {
+          "name": "Conversation",
+          "type": "OpenCiv2.Core.DiplomaticConversationState",
+          "required": false
+        }
+      ]
+    },
+    "OpenCiv2.Core.AudiencePhase": {
+      "kind": "enum",
+      "underlying": "int"
+    },
+    "OpenCiv2.Core.AudienceProgress": {
+      "kind": "record",
+      "value": true,
+      "constructor": [
+        "DeclaredWar",
+        "Paid",
+        "Propose",
+        "Hostile",
+        "TechGap",
+        "NoContact",
+        "EmissarySent",
+        "Ended",
+        "Stop",
+        "Accepted"
+      ],
+      "fields": [
+        {
+          "name": "DeclaredWar",
+          "type": "bool",
+          "required": false
+        },
+        {
+          "name": "Paid",
+          "type": "bool",
+          "required": false
+        },
+        {
+          "name": "Propose",
+          "type": "bool",
+          "required": false
+        },
+        {
+          "name": "Hostile",
+          "type": "bool",
+          "required": false
+        },
+        {
+          "name": "TechGap",
+          "type": "bool",
+          "required": false
+        },
+        {
+          "name": "NoContact",
+          "type": "bool",
+          "required": false
+        },
+        {
+          "name": "EmissarySent",
+          "type": "bool",
+          "required": false
+        },
+        {
+          "name": "Ended",
+          "type": "bool",
+          "required": false
+        },
+        {
+          "name": "Stop",
+          "type": "bool",
+          "required": false
+        },
+        {
+          "name": "Accepted",
+          "type": "bool",
+          "required": false
+        }
+      ]
+    },
+    "OpenCiv2.Core.AudienceOffer": {
+      "kind": "record",
+      "value": false,
+      "constructor": [
+        "Kind",
+        "Recipient",
+        "Partner",
+        "Reaction",
+        "Variant",
+        "Gold",
+        "Advance",
+        "Target",
+        "Aggressive",
+        "Allied"
+      ],
+      "fields": [
+        {
+          "name": "Kind",
+          "type": "OpenCiv2.Core.AudienceOfferKind",
+          "required": false
+        },
+        {
+          "name": "Recipient",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "Partner",
+          "type": "OpenCiv2.Core.DiplomaticParty",
+          "required": true
+        },
+        {
+          "name": "Reaction",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "Variant",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "Gold",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "Advance",
+          "type": "OpenCiv2.Core.ResearchOption",
+          "required": false
+        },
+        {
+          "name": "Target",
+          "type": "OpenCiv2.Core.DiplomaticParty",
+          "required": false
+        },
+        {
+          "name": "Aggressive",
+          "type": "bool",
+          "required": false
+        },
+        {
+          "name": "Allied",
+          "type": "bool",
+          "required": false
+        }
+      ]
+    },
+    "OpenCiv2.Core.AudienceOfferKind": {
+      "kind": "enum",
+      "underlying": "int"
+    },
+    "OpenCiv2.Core.DiplomaticParty": {
+      "kind": "record",
+      "value": false,
+      "constructor": [
+        "Civilization",
+        "Plural",
+        "Adjective"
+      ],
+      "fields": [
+        {
+          "name": "Civilization",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "Plural",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "Adjective",
+          "type": "string",
+          "required": true
+        }
+      ]
+    },
+    "OpenCiv2.Core.ResearchOption": {
+      "kind": "record",
+      "value": false,
+      "constructor": [
+        "Identity",
+        "Name",
+        "FutureNumber",
+        "Prerequisite",
+        "PrerequisiteName"
+      ],
+      "fields": [
+        {
+          "name": "Identity",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "Name",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "FutureNumber",
+          "type": "int?",
+          "required": false
+        },
+        {
+          "name": "Prerequisite",
+          "type": "int?",
+          "required": false
+        },
+        {
+          "name": "PrerequisiteName",
+          "type": "string",
+          "required": false
+        }
+      ]
+    },
+    "OpenCiv2.Core.DiplomaticTechnologyState": {
+      "kind": "record",
+      "value": false,
+      "constructor": [
+        "Actor",
+        "Other",
+        "Mode",
+        "Focus",
+        "Call",
+        "SelectionOnly",
+        "DirectSale",
+        "Phase",
+        "Allied",
+        "Iteration",
+        "Survey",
+        "Benefit",
+        "Purpose",
+        "SaleReason",
+        "Result",
+        "PresentationFailures"
+      ],
+      "fields": [
+        {
+          "name": "Actor",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "Other",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "Mode",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "Focus",
+          "type": "OpenCiv2.Contracts.MapPoint",
+          "required": false
+        },
+        {
+          "name": "Call",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "SelectionOnly",
+          "type": "bool",
+          "required": false
+        },
+        {
+          "name": "DirectSale",
+          "type": "bool",
+          "required": false
+        },
+        {
+          "name": "Phase",
+          "type": "OpenCiv2.Core.TechnologyPhase",
+          "required": false
+        },
+        {
+          "name": "Allied",
+          "type": "bool",
+          "required": false
+        },
+        {
+          "name": "Iteration",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "Survey",
+          "type": "OpenCiv2.Core.TechnologySurvey",
+          "required": false
+        },
+        {
+          "name": "Benefit",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "Purpose",
+          "type": "OpenCiv2.Core.TechnologyGrantPurpose",
+          "required": false
+        },
+        {
+          "name": "SaleReason",
+          "type": "OpenCiv2.Core.TechnologySaleReason",
+          "required": false
+        },
+        {
+          "name": "Result",
+          "type": "int?",
+          "required": false
+        },
+        {
+          "name": "PresentationFailures",
+          "type": "OwnedList<string>",
+          "required": true
+        },
+        {
+          "name": "Offer",
+          "type": "OpenCiv2.Core.TechnologyNegotiationDecision",
+          "required": false
+        },
+        {
+          "name": "Emissary",
+          "type": "OpenCiv2.Core.EmissaryReceptionState",
+          "required": false
+        },
+        {
+          "name": "Grant",
+          "type": "OpenCiv2.Core.ResearchGrantState",
+          "required": false
+        },
+        {
+          "name": "Captured",
+          "type": "OpenCiv2.Core.CapturedTechnologyState",
+          "required": false
+        },
+        {
+          "name": "Sale",
+          "type": "OpenCiv2.Core.DiplomaticTechnologyState",
+          "required": false
+        }
+      ]
+    },
+    "OpenCiv2.Core.TechnologyPhase": {
+      "kind": "enum",
+      "underlying": "int"
+    },
+    "OpenCiv2.Core.TechnologySurvey": {
+      "kind": "record",
+      "value": false,
+      "constructor": [
+        "ActorKnown",
+        "OtherKnown",
+        "BestScore",
+        "SecondScore",
+        "WantedScore",
+        "FirstKnown",
+        "BlockingWonder"
+      ],
+      "fields": [
+        {
+          "name": "ActorKnown",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "OtherKnown",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "BestScore",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "SecondScore",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "WantedScore",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "FirstKnown",
+          "type": "int?",
+          "required": false
+        },
+        {
+          "name": "BlockingWonder",
+          "type": "int?",
+          "required": false
+        }
+      ]
+    },
+    "OpenCiv2.Core.TechnologyGrantPurpose": {
+      "kind": "enum",
+      "underlying": "int"
+    },
+    "OpenCiv2.Core.TechnologySaleReason": {
+      "kind": "enum",
+      "underlying": "int"
+    },
+    "OpenCiv2.Core.TechnologyNegotiationDecision": {
+      "kind": "abstract",
+      "children": [
+        "OpenCiv2.Core.TechnologyNegotiationDecision.Captured",
+        "OpenCiv2.Core.TechnologyNegotiationDecision.Emissary",
+        "OpenCiv2.Core.TechnologyNegotiationDecision.Exchange",
+        "OpenCiv2.Core.TechnologyNegotiationDecision.Grant",
+        "OpenCiv2.Core.TechnologyNegotiationDecision.Sale"
+      ]
+    },
+    "OpenCiv2.Core.TechnologyNegotiationDecision.Captured": {
+      "kind": "record",
+      "value": false,
+      "constructor": [
+        "Decision"
+      ],
+      "fields": [
+        {
+          "name": "Decision",
+          "type": "OpenCiv2.Core.CapturedTechnologyDecision",
+          "required": true
+        }
+      ]
+    },
+    "OpenCiv2.Core.CapturedTechnologyDecision": {
+      "kind": "abstract",
+      "children": [
+        "OpenCiv2.Core.CapturedTechnologyChoice",
+        "OpenCiv2.Core.CapturedTechnologyDecision.Goal",
+        "OpenCiv2.Core.CapturedTechnologyDecision.Grant"
+      ]
+    },
+    "OpenCiv2.Core.CapturedTechnologyChoice": {
+      "kind": "record",
+      "value": false,
+      "constructor": [
+        "Civilization",
+        "Victim",
+        "Interactive",
+        "Recommendation",
+        "Options"
+      ],
+      "fields": [
+        {
+          "name": "Civilization",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "Victim",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "Interactive",
+          "type": "bool",
+          "required": false
+        },
+        {
+          "name": "Recommendation",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "Options",
+          "type": "OwnedList<OpenCiv2.Core.ResearchOption>",
+          "required": true
+        }
+      ]
+    },
+    "OwnedList<OpenCiv2.Core.ResearchOption>": {
+      "kind": "list",
+      "inner": "OpenCiv2.Core.ResearchOption"
+    },
+    "OpenCiv2.Core.CapturedTechnologyDecision.Goal": {
+      "kind": "record",
+      "value": false,
+      "constructor": [
+        "Decision"
+      ],
+      "fields": [
+        {
+          "name": "Decision",
+          "type": "OpenCiv2.Core.ResearchGoalDecision",
+          "required": true
+        }
+      ]
+    },
+    "OpenCiv2.Core.ResearchGoalDecision": {
+      "kind": "abstract",
+      "children": [
+        "OpenCiv2.Core.ResearchEncyclopediaNotice",
+        "OpenCiv2.Core.ResearchGoalHelp",
+        "OpenCiv2.Core.ResearchGoalNotice",
+        "OpenCiv2.Core.ResearchPathNotice"
+      ]
+    },
+    "OpenCiv2.Core.ResearchEncyclopediaNotice": {
+      "kind": "record",
+      "value": false,
+      "constructor": [
+        "Civilization",
+        "Topic",
+        "Identity"
+      ],
+      "fields": [
+        {
+          "name": "Civilization",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "Topic",
+          "type": "OpenCiv2.Core.ResearchTopic",
+          "required": false
+        },
+        {
+          "name": "Identity",
+          "type": "int",
+          "required": false
+        }
+      ]
+    },
+    "OpenCiv2.Core.ResearchTopic": {
+      "kind": "enum",
+      "underlying": "int"
+    },
+    "OpenCiv2.Core.ResearchGoalHelp": {
+      "kind": "record",
+      "value": false,
+      "constructor": [
+        "Civilization",
+        "Category",
+        "Identity",
+        "Name",
+        "Prerequisite",
+        "PrerequisiteName"
+      ],
+      "fields": [
+        {
+          "name": "Civilization",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "Category",
+          "type": "OpenCiv2.Core.ResearchTopic",
+          "required": false
+        },
+        {
+          "name": "Identity",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "Name",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "Prerequisite",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "PrerequisiteName",
+          "type": "string",
+          "required": true
+        }
+      ]
+    },
+    "OpenCiv2.Core.ResearchGoalNotice": {
+      "kind": "record",
+      "value": false,
+      "constructor": [
+        "Civilization",
+        "Category",
+        "Icons",
+        "Options",
+        "OtherCategories"
+      ],
+      "fields": [
+        {
+          "name": "Civilization",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "Category",
+          "type": "OpenCiv2.Core.ResearchTopic",
+          "required": false
+        },
+        {
+          "name": "Icons",
+          "type": "bool",
+          "required": false
+        },
+        {
+          "name": "Options",
+          "type": "OwnedList<OpenCiv2.Core.ResearchOption>",
+          "required": true
+        },
+        {
+          "name": "OtherCategories",
+          "type": "OwnedList<OpenCiv2.Core.ResearchTopic>",
+          "required": true
+        }
+      ]
+    },
+    "OwnedList<OpenCiv2.Core.ResearchTopic>": {
+      "kind": "list",
+      "inner": "OpenCiv2.Core.ResearchTopic"
+    },
+    "OpenCiv2.Core.ResearchPathNotice": {
+      "kind": "record",
+      "value": false,
+      "constructor": [
+        "Civilization",
+        "Goal",
+        "Name",
+        "Stealing",
+        "Path"
+      ],
+      "fields": [
+        {
+          "name": "Civilization",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "Goal",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "Name",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "Stealing",
+          "type": "bool",
+          "required": false
+        },
+        {
+          "name": "Path",
+          "type": "OwnedList<OpenCiv2.Core.ResearchOption>",
+          "required": true
+        }
+      ]
+    },
+    "OpenCiv2.Core.CapturedTechnologyDecision.Grant": {
+      "kind": "record",
+      "value": false,
+      "constructor": [
+        "Decision"
+      ],
+      "fields": [
+        {
+          "name": "Decision",
+          "type": "OpenCiv2.Core.ResearchGrantDecision",
+          "required": true
+        }
+      ]
+    },
+    "OpenCiv2.Core.ResearchGrantDecision": {
+      "kind": "abstract",
+      "children": [
+        "OpenCiv2.Core.ResearchGrantDecision.Emissary",
+        "OpenCiv2.Core.ResearchGrantDecision.Government"
+      ]
+    },
+    "OpenCiv2.Core.ResearchGrantDecision.Emissary": {
+      "kind": "record",
+      "value": false,
+      "constructor": [
+        "Decision"
+      ],
+      "fields": [
+        {
+          "name": "Decision",
+          "type": "OpenCiv2.Core.EmissaryDecision",
+          "required": true
+        }
+      ]
+    },
+    "OpenCiv2.Core.ResearchGrantDecision.Government": {
+      "kind": "record",
+      "value": false,
+      "constructor": [
+        "Choice"
+      ],
+      "fields": [
+        {
+          "name": "Choice",
+          "type": "OpenCiv2.Core.ResearchGovernmentChoice",
+          "required": true
+        }
+      ]
+    },
+    "OpenCiv2.Core.TechnologyNegotiationDecision.Emissary": {
+      "kind": "record",
+      "value": false,
+      "constructor": [
+        "Decision"
+      ],
+      "fields": [
+        {
+          "name": "Decision",
+          "type": "OpenCiv2.Core.EmissaryDecision",
+          "required": true
+        }
+      ]
+    },
+    "OpenCiv2.Core.TechnologyNegotiationDecision.Exchange": {
+      "kind": "record",
+      "value": false,
+      "constructor": [
+        "Offer"
+      ],
+      "fields": [
+        {
+          "name": "Offer",
+          "type": "OpenCiv2.Core.TechnologyExchangeOffer",
+          "required": true
+        }
+      ]
+    },
+    "OpenCiv2.Core.TechnologyExchangeOffer": {
+      "kind": "record",
+      "value": false,
+      "constructor": [
+        "Recipient",
+        "Counterpart",
+        "Wanted",
+        "Best",
+        "Alternative",
+        "Friendly"
+      ],
+      "fields": [
+        {
+          "name": "Recipient",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "Counterpart",
+          "type": "OpenCiv2.Core.DiplomaticParty",
+          "required": true
+        },
+        {
+          "name": "Wanted",
+          "type": "OpenCiv2.Core.ResearchOption",
+          "required": true
+        },
+        {
+          "name": "Best",
+          "type": "OpenCiv2.Core.ResearchOption",
+          "required": true
+        },
+        {
+          "name": "Alternative",
+          "type": "OpenCiv2.Core.ResearchOption",
+          "required": false
+        },
+        {
+          "name": "Friendly",
+          "type": "bool",
+          "required": false
+        }
+      ]
+    },
+    "OpenCiv2.Core.TechnologyNegotiationDecision.Grant": {
+      "kind": "record",
+      "value": false,
+      "constructor": [
+        "Decision"
+      ],
+      "fields": [
+        {
+          "name": "Decision",
+          "type": "OpenCiv2.Core.ResearchGrantDecision",
+          "required": true
+        }
+      ]
+    },
+    "OpenCiv2.Core.TechnologyNegotiationDecision.Sale": {
+      "kind": "record",
+      "value": false,
+      "constructor": [
+        "Offer"
+      ],
+      "fields": [
+        {
+          "name": "Offer",
+          "type": "OpenCiv2.Core.TechnologySaleOffer",
+          "required": true
+        }
+      ]
+    },
+    "OpenCiv2.Core.TechnologySaleOffer": {
+      "kind": "record",
+      "value": false,
+      "constructor": [
+        "Recipient",
+        "Counterpart",
+        "Advance",
+        "Price",
+        "Mode"
+      ],
+      "fields": [
+        {
+          "name": "Recipient",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "Counterpart",
+          "type": "OpenCiv2.Core.DiplomaticParty",
+          "required": true
+        },
+        {
+          "name": "Advance",
+          "type": "OpenCiv2.Core.ResearchOption",
+          "required": true
+        },
+        {
+          "name": "Price",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "Mode",
+          "type": "int",
+          "required": false
+        }
+      ]
+    },
+    "OpenCiv2.Core.CapturedTechnologyState": {
+      "kind": "record",
+      "value": false,
+      "constructor": [
+        "Civilization",
+        "Victim",
+        "Call",
+        "Phase",
+        "Interactive",
+        "Best",
+        "BestValue",
+        "Selected",
+        "Result",
+        "PresentationFailures"
+      ],
+      "fields": [
+        {
+          "name": "Civilization",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "Victim",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "Call",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "Phase",
+          "type": "OpenCiv2.Core.CapturedTechnologyPhase",
+          "required": false
+        },
+        {
+          "name": "Interactive",
+          "type": "bool",
+          "required": false
+        },
+        {
+          "name": "Best",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "BestValue",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "Selected",
+          "type": "int?",
+          "required": false
+        },
+        {
+          "name": "Result",
+          "type": "int?",
+          "required": false
+        },
+        {
+          "name": "PresentationFailures",
+          "type": "OwnedList<string>",
+          "required": true
+        },
+        {
+          "name": "Choice",
+          "type": "OpenCiv2.Core.CapturedTechnologyChoice",
+          "required": false
+        },
+        {
+          "name": "Goal",
+          "type": "OpenCiv2.Core.ResearchGoalState",
+          "required": false
+        },
+        {
+          "name": "Grant",
+          "type": "OpenCiv2.Core.ResearchGrantState",
+          "required": false
+        }
+      ]
+    },
+    "OpenCiv2.Core.CapturedTechnologyPhase": {
+      "kind": "enum",
+      "underlying": "int"
+    },
+    "OpenCiv2.Core.ResearchGoalState": {
+      "kind": "record",
+      "value": false,
+      "constructor": [
+        "Civilization",
+        "ExcludeCurrent",
+        "OtherCivilization",
+        "Category",
+        "Completed",
+        "Pending"
+      ],
+      "fields": [
+        {
+          "name": "Civilization",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "ExcludeCurrent",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "OtherCivilization",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "Category",
+          "type": "OpenCiv2.Core.ResearchTopic",
+          "required": false
+        },
+        {
+          "name": "Completed",
+          "type": "bool",
+          "required": false
+        },
+        {
+          "name": "Pending",
+          "type": "OpenCiv2.Core.ResearchGoalDecision",
+          "required": false
+        }
+      ]
+    },
+    "OpenCiv2.Core.OpeningTreatyState": {
+      "kind": "record",
+      "value": false,
+      "constructor": [
+        "Actor",
+        "Other",
+        "Focus",
+        "Inputs",
+        "Call",
+        "Phase",
+        "Progress",
+        "PresentationFailures"
+      ],
+      "fields": [
+        {
+          "name": "Actor",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "Other",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "Focus",
+          "type": "OpenCiv2.Contracts.MapPoint?",
+          "required": false
+        },
+        {
+          "name": "Inputs",
+          "type": "OpenCiv2.Core.OpeningTreatyInputs",
+          "required": true
+        },
+        {
+          "name": "Call",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "Phase",
+          "type": "OpenCiv2.Core.OpeningTreatyPhase",
+          "required": false
+        },
+        {
+          "name": "Progress",
+          "type": "OpenCiv2.Core.OpeningTreatyResult",
+          "required": true
+        },
+        {
+          "name": "PresentationFailures",
+          "type": "OwnedList<string>",
+          "required": true
+        },
+        {
+          "name": "ResumePhase",
+          "type": "OpenCiv2.Core.OpeningTreatyPhase",
+          "required": false
+        },
+        {
+          "name": "NextAdvance",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "Offer",
+          "type": "OpenCiv2.Core.OpeningTreatyOffer",
+          "required": false
+        },
+        {
+          "name": "Emissary",
+          "type": "OpenCiv2.Core.EmissaryReceptionState",
+          "required": false
+        },
+        {
+          "name": "Grant",
+          "type": "OpenCiv2.Core.ResearchGrantState",
+          "required": false
+        }
+      ]
+    },
+    "OpenCiv2.Core.OpeningTreatyInputs": {
+      "kind": "record",
+      "value": false,
+      "constructor": [
+        "DeclaredWar",
+        "Paid",
+        "NoContact",
+        "Hostile"
+      ],
+      "fields": [
+        {
+          "name": "DeclaredWar",
+          "type": "bool",
+          "required": false
+        },
+        {
+          "name": "Paid",
+          "type": "bool",
+          "required": false
+        },
+        {
+          "name": "NoContact",
+          "type": "bool",
+          "required": false
+        },
+        {
+          "name": "Hostile",
+          "type": "bool",
+          "required": false
+        }
+      ]
+    },
+    "OpenCiv2.Core.OpeningTreatyPhase": {
+      "kind": "enum",
+      "underlying": "int"
+    },
+    "OpenCiv2.Core.OpeningTreatyResult": {
+      "kind": "record",
+      "value": false,
+      "constructor": [
+        "TreatyMade",
+        "Conceded",
+        "SenateBlocked",
+        "EndsAudience"
+      ],
+      "fields": [
+        {
+          "name": "TreatyMade",
+          "type": "bool",
+          "required": false
+        },
+        {
+          "name": "Conceded",
+          "type": "bool",
+          "required": false
+        },
+        {
+          "name": "SenateBlocked",
+          "type": "bool",
+          "required": false
+        },
+        {
+          "name": "EndsAudience",
+          "type": "bool",
+          "required": false
+        }
+      ]
+    },
+    "OpenCiv2.Core.OpeningTreatyOffer": {
+      "kind": "record",
+      "value": false,
+      "constructor": [
+        "Kind",
+        "Recipient",
+        "Partner",
+        "Reaction",
+        "Target",
+        "Advance",
+        "Gold"
+      ],
+      "fields": [
+        {
+          "name": "Kind",
+          "type": "OpenCiv2.Core.OpeningTreatyOfferKind",
+          "required": false
+        },
+        {
+          "name": "Recipient",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "Partner",
+          "type": "OpenCiv2.Core.DiplomaticParty",
+          "required": true
+        },
+        {
+          "name": "Reaction",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "Target",
+          "type": "OpenCiv2.Core.DiplomaticParty",
+          "required": false
+        },
+        {
+          "name": "Advance",
+          "type": "OpenCiv2.Core.ResearchOption",
+          "required": false
+        },
+        {
+          "name": "Gold",
+          "type": "int",
+          "required": false
+        }
+      ]
+    },
+    "OpenCiv2.Core.OpeningTreatyOfferKind": {
+      "kind": "enum",
+      "underlying": "int"
+    },
+    "OpenCiv2.Core.DiplomaticConversationState": {
+      "kind": "record",
+      "value": false,
+      "constructor": [
+        "Actor",
+        "Other",
+        "PlayerInitiated",
+        "Focus",
+        "Opening",
+        "Call",
+        "CleanupOnly",
+        "Phase",
+        "Round",
+        "Ended",
+        "PresentationFailures"
+      ],
+      "fields": [
+        {
+          "name": "Actor",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "Other",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "PlayerInitiated",
+          "type": "bool",
+          "required": false
+        },
+        {
+          "name": "Focus",
+          "type": "OpenCiv2.Contracts.MapPoint?",
+          "required": false
+        },
+        {
+          "name": "Opening",
+          "type": "OpenCiv2.Core.AudienceConclusion",
+          "required": true
+        },
+        {
+          "name": "Call",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "CleanupOnly",
+          "type": "bool",
+          "required": false
+        },
+        {
+          "name": "Phase",
+          "type": "OpenCiv2.Core.ConversationPhase",
+          "required": false
+        },
+        {
+          "name": "Round",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "Ended",
+          "type": "bool",
+          "required": false
+        },
+        {
+          "name": "PresentationFailures",
+          "type": "OwnedList<string>",
+          "required": true
+        },
+        {
+          "name": "Menu",
+          "type": "OpenCiv2.Core.DiplomaticConversationDecision.Menu",
+          "required": false
+        },
+        {
+          "name": "Emissary",
+          "type": "OpenCiv2.Core.EmissaryReceptionState",
+          "required": false
+        },
+        {
+          "name": "Gift",
+          "type": "OpenCiv2.Core.DiplomaticGiftState",
+          "required": false
+        },
+        {
+          "name": "Favor",
+          "type": "OpenCiv2.Core.DiplomaticFavorState",
+          "required": false
+        },
+        {
+          "name": "Proposal",
+          "type": "OpenCiv2.Core.DiplomaticProposalState",
+          "required": false
+        }
+      ]
+    },
+    "OpenCiv2.Core.AudienceConclusion": {
+      "kind": "record",
+      "value": false,
+      "constructor": [
+        "TreatyMade",
+        "Paid",
+        "NoContact",
+        "Conceded",
+        "Hostile",
+        "EmissarySent",
+        "Ended"
+      ],
+      "fields": [
+        {
+          "name": "TreatyMade",
+          "type": "bool",
+          "required": false
+        },
+        {
+          "name": "Paid",
+          "type": "bool",
+          "required": false
+        },
+        {
+          "name": "NoContact",
+          "type": "bool",
+          "required": false
+        },
+        {
+          "name": "Conceded",
+          "type": "bool",
+          "required": false
+        },
+        {
+          "name": "Hostile",
+          "type": "bool",
+          "required": false
+        },
+        {
+          "name": "EmissarySent",
+          "type": "bool",
+          "required": false
+        },
+        {
+          "name": "Ended",
+          "type": "bool",
+          "required": false
+        }
+      ]
+    },
+    "OpenCiv2.Core.ConversationPhase": {
+      "kind": "enum",
+      "underlying": "int"
+    },
+    "OpenCiv2.Core.DiplomaticConversationDecision.Menu": {
+      "kind": "record",
+      "value": false,
+      "constructor": [
+        "Recipient",
+        "Partner",
+        "Options"
+      ],
+      "fields": [
+        {
+          "name": "Recipient",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "Partner",
+          "type": "OpenCiv2.Core.DiplomaticParty",
+          "required": true
+        },
+        {
+          "name": "Options",
+          "type": "OwnedList<int>",
+          "required": true
+        }
+      ]
+    },
+    "OwnedList<int>": {
+      "kind": "list",
+      "inner": "int"
+    },
+    "OpenCiv2.Core.DiplomaticGiftState": {
+      "kind": "record",
+      "value": false,
+      "constructor": [
+        "Actor",
+        "Other",
+        "Call",
+        "Phase",
+        "PresentationFailures"
+      ],
+      "fields": [
+        {
+          "name": "Actor",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "Other",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "Call",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "Phase",
+          "type": "OpenCiv2.Core.GiftPhase",
+          "required": false
+        },
+        {
+          "name": "PresentationFailures",
+          "type": "OwnedList<string>",
+          "required": true
+        },
+        {
+          "name": "Choice",
+          "type": "OpenCiv2.Core.DiplomaticGiftDecision",
+          "required": false
+        },
+        {
+          "name": "Source",
+          "type": "OpenCiv2.Contracts.CitySlot?",
+          "required": false
+        },
+        {
+          "name": "Target",
+          "type": "OpenCiv2.Contracts.CitySlot?",
+          "required": false
+        },
+        {
+          "name": "Purpose",
+          "type": "OpenCiv2.Core.GiftGrantPurpose",
+          "required": false
+        },
+        {
+          "name": "Benefit",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "Grant",
+          "type": "OpenCiv2.Core.ResearchGrantState",
+          "required": false
+        }
+      ]
+    },
+    "OpenCiv2.Core.GiftPhase": {
+      "kind": "enum",
+      "underlying": "int"
+    },
+    "OpenCiv2.Core.DiplomaticGiftDecision": {
+      "kind": "abstract",
+      "children": [
+        "OpenCiv2.Core.DiplomaticGiftDecision.City",
+        "OpenCiv2.Core.DiplomaticGiftDecision.Gold",
+        "OpenCiv2.Core.DiplomaticGiftDecision.Grant",
+        "OpenCiv2.Core.DiplomaticGiftDecision.Menu",
+        "OpenCiv2.Core.DiplomaticGiftDecision.Technology",
+        "OpenCiv2.Core.DiplomaticGiftDecision.Unit"
+      ]
+    },
+    "OpenCiv2.Core.DiplomaticGiftDecision.City": {
+      "kind": "record",
+      "value": false,
+      "constructor": [
+        "Recipient",
+        "Options"
+      ],
+      "fields": [
+        {
+          "name": "Recipient",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "Options",
+          "type": "OwnedList<OpenCiv2.Core.GiftCityOption>",
+          "required": true
+        }
+      ]
+    },
+    "OwnedList<OpenCiv2.Core.GiftCityOption>": {
+      "kind": "list",
+      "inner": "OpenCiv2.Core.GiftCityOption"
+    },
+    "OpenCiv2.Core.GiftCityOption": {
+      "kind": "record",
+      "value": false,
+      "constructor": [
+        "City",
+        "Name"
+      ],
+      "fields": [
+        {
+          "name": "City",
+          "type": "OpenCiv2.Contracts.CitySlot",
+          "required": false
+        },
+        {
+          "name": "Name",
+          "type": "string",
+          "required": true
+        }
+      ]
+    },
+    "OpenCiv2.Contracts.CitySlot": {
+      "kind": "record",
+      "value": true,
+      "constructor": [
+        "Value"
+      ],
+      "fields": [
+        {
+          "name": "Value",
+          "type": "ushort",
+          "required": false
+        }
+      ]
+    },
+    "OpenCiv2.Core.DiplomaticGiftDecision.Gold": {
+      "kind": "record",
+      "value": false,
+      "constructor": [
+        "Recipient",
+        "Amounts"
+      ],
+      "fields": [
+        {
+          "name": "Recipient",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "Amounts",
+          "type": "OwnedList<int>",
+          "required": true
+        }
+      ]
+    },
+    "OpenCiv2.Core.DiplomaticGiftDecision.Grant": {
+      "kind": "record",
+      "value": false,
+      "constructor": [
+        "Decision"
+      ],
+      "fields": [
+        {
+          "name": "Decision",
+          "type": "OpenCiv2.Core.ResearchGrantDecision",
+          "required": true
+        }
+      ]
+    },
+    "OpenCiv2.Core.DiplomaticGiftDecision.Menu": {
+      "kind": "record",
+      "value": false,
+      "constructor": [
+        "Recipient",
+        "Counterpart"
+      ],
+      "fields": [
+        {
+          "name": "Recipient",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "Counterpart",
+          "type": "OpenCiv2.Core.DiplomaticParty",
+          "required": true
+        }
+      ]
+    },
+    "OpenCiv2.Core.DiplomaticGiftDecision.Technology": {
+      "kind": "record",
+      "value": false,
+      "constructor": [
+        "Recipient",
+        "Best",
+        "Second"
+      ],
+      "fields": [
+        {
+          "name": "Recipient",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "Best",
+          "type": "OpenCiv2.Core.ResearchOption",
+          "required": true
+        },
+        {
+          "name": "Second",
+          "type": "OpenCiv2.Core.ResearchOption",
+          "required": false
+        }
+      ]
+    },
+    "OpenCiv2.Core.DiplomaticGiftDecision.Unit": {
+      "kind": "record",
+      "value": false,
+      "constructor": [
+        "Recipient",
+        "Options"
+      ],
+      "fields": [
+        {
+          "name": "Recipient",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "Options",
+          "type": "OwnedList<OpenCiv2.Core.GiftUnitOption>",
+          "required": true
+        }
+      ]
+    },
+    "OwnedList<OpenCiv2.Core.GiftUnitOption>": {
+      "kind": "list",
+      "inner": "OpenCiv2.Core.GiftUnitOption"
+    },
+    "OpenCiv2.Core.GiftUnitOption": {
+      "kind": "record",
+      "value": false,
+      "constructor": [
+        "Unit",
+        "Name"
+      ],
+      "fields": [
+        {
+          "name": "Unit",
+          "type": "OpenCiv2.Contracts.UnitSlot",
+          "required": false
+        },
+        {
+          "name": "Name",
+          "type": "string",
+          "required": true
+        }
+      ]
+    },
+    "OpenCiv2.Contracts.CitySlot?": {
+      "kind": "nullable",
+      "inner": "OpenCiv2.Contracts.CitySlot"
+    },
+    "OpenCiv2.Core.GiftGrantPurpose": {
+      "kind": "enum",
+      "underlying": "int"
+    },
+    "OpenCiv2.Core.DiplomaticFavorState": {
+      "kind": "record",
+      "value": false,
+      "constructor": [
+        "Actor",
+        "Other",
+        "Focus",
+        "Call",
+        "Phase",
+        "Iteration",
+        "Target",
+        "PresentationFailures"
+      ],
+      "fields": [
+        {
+          "name": "Actor",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "Other",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "Focus",
+          "type": "OpenCiv2.Contracts.MapPoint",
+          "required": false
+        },
+        {
+          "name": "Call",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "Phase",
+          "type": "OpenCiv2.Core.FavorPhase",
+          "required": false
+        },
+        {
+          "name": "Iteration",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "Target",
+          "type": "int?",
+          "required": false
+        },
+        {
+          "name": "PresentationFailures",
+          "type": "OwnedList<string>",
+          "required": true
+        },
+        {
+          "name": "Choice",
+          "type": "OpenCiv2.Core.DiplomaticFavorDecision",
+          "required": false
+        },
+        {
+          "name": "Exchange",
+          "type": "OpenCiv2.Core.DiplomaticTechnologyState",
+          "required": false
+        },
+        {
+          "name": "Grant",
+          "type": "OpenCiv2.Core.ResearchGrantState",
+          "required": false
+        }
+      ]
+    },
+    "OpenCiv2.Core.FavorPhase": {
+      "kind": "enum",
+      "underlying": "int"
+    },
+    "OpenCiv2.Core.DiplomaticFavorDecision": {
+      "kind": "abstract",
+      "children": [
+        "OpenCiv2.Core.DiplomaticFavorDecision.Grant",
+        "OpenCiv2.Core.DiplomaticFavorDecision.Menu",
+        "OpenCiv2.Core.DiplomaticFavorDecision.Target",
+        "OpenCiv2.Core.DiplomaticFavorDecision.Technology",
+        "OpenCiv2.Core.DiplomaticFavorDecision.War"
+      ]
+    },
+    "OpenCiv2.Core.DiplomaticFavorDecision.Grant": {
+      "kind": "record",
+      "value": false,
+      "constructor": [
+        "Decision"
+      ],
+      "fields": [
+        {
+          "name": "Decision",
+          "type": "OpenCiv2.Core.ResearchGrantDecision",
+          "required": true
+        }
+      ]
+    },
+    "OpenCiv2.Core.DiplomaticFavorDecision.Menu": {
+      "kind": "record",
+      "value": false,
+      "constructor": [
+        "Recipient",
+        "Partner"
+      ],
+      "fields": [
+        {
+          "name": "Recipient",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "Partner",
+          "type": "OpenCiv2.Core.DiplomaticParty",
+          "required": true
+        }
+      ]
+    },
+    "OpenCiv2.Core.DiplomaticFavorDecision.Target": {
+      "kind": "record",
+      "value": false,
+      "constructor": [
+        "Recipient",
+        "Options"
+      ],
+      "fields": [
+        {
+          "name": "Recipient",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "Options",
+          "type": "OwnedList<OpenCiv2.Core.DiplomaticParty>",
+          "required": true
+        }
+      ]
+    },
+    "OwnedList<OpenCiv2.Core.DiplomaticParty>": {
+      "kind": "list",
+      "inner": "OpenCiv2.Core.DiplomaticParty"
+    },
+    "OpenCiv2.Core.DiplomaticFavorDecision.Technology": {
+      "kind": "record",
+      "value": false,
+      "constructor": [
+        "Decision"
+      ],
+      "fields": [
+        {
+          "name": "Decision",
+          "type": "OpenCiv2.Core.TechnologyNegotiationDecision",
+          "required": true
+        }
+      ]
+    },
+    "OpenCiv2.Core.DiplomaticFavorDecision.War": {
+      "kind": "record",
+      "value": false,
+      "constructor": [
+        "Offer"
+      ],
+      "fields": [
+        {
+          "name": "Offer",
+          "type": "OpenCiv2.Core.MercenaryOffer",
+          "required": true
+        }
+      ]
+    },
+    "OpenCiv2.Core.MercenaryOffer": {
+      "kind": "record",
+      "value": false,
+      "constructor": [
+        "Recipient",
+        "Partner",
+        "Target",
+        "Gold",
+        "First",
+        "Second"
+      ],
+      "fields": [
+        {
+          "name": "Recipient",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "Partner",
+          "type": "OpenCiv2.Core.DiplomaticParty",
+          "required": true
+        },
+        {
+          "name": "Target",
+          "type": "OpenCiv2.Core.DiplomaticParty",
+          "required": true
+        },
+        {
+          "name": "Gold",
+          "type": "int?",
+          "required": false
+        },
+        {
+          "name": "First",
+          "type": "OpenCiv2.Core.ResearchOption",
+          "required": false
+        },
+        {
+          "name": "Second",
+          "type": "OpenCiv2.Core.ResearchOption",
+          "required": false
+        }
+      ]
+    },
+    "OpenCiv2.Core.DiplomaticProposalState": {
+      "kind": "record",
+      "value": false,
+      "constructor": [
+        "Actor",
+        "Other",
+        "Proposal",
+        "Call",
+        "Phase",
+        "EndsAudience",
+        "PresentationFailures"
+      ],
+      "fields": [
+        {
+          "name": "Actor",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "Other",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "Proposal",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "Call",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "Phase",
+          "type": "OpenCiv2.Core.DiplomaticProposalPhase",
+          "required": false
+        },
+        {
+          "name": "EndsAudience",
+          "type": "bool",
+          "required": false
+        },
+        {
+          "name": "PresentationFailures",
+          "type": "OwnedList<string>",
+          "required": true
+        },
+        {
+          "name": "Treaty",
+          "type": "OpenCiv2.Core.TreatyNegotiationState",
+          "required": false
+        },
+        {
+          "name": "Demand",
+          "type": "OpenCiv2.Core.DiplomaticDemandState",
+          "required": false
+        }
+      ]
+    },
+    "OpenCiv2.Core.DiplomaticProposalPhase": {
+      "kind": "enum",
+      "underlying": "int"
+    },
+    "OpenCiv2.Core.TreatyNegotiationState": {
+      "kind": "record",
+      "value": false,
+      "constructor": [
+        "Actor",
+        "Other",
+        "Alliance",
+        "Call",
+        "Phase",
+        "AllianceReasons",
+        "PeaceReasons",
+        "Willing",
+        "Paid",
+        "EndsAudience",
+        "PresentationFailures"
+      ],
+      "fields": [
+        {
+          "name": "Actor",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "Other",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "Alliance",
+          "type": "bool",
+          "required": false
+        },
+        {
+          "name": "Call",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "Phase",
+          "type": "OpenCiv2.Core.TreatyNegotiationPhase",
+          "required": false
+        },
+        {
+          "name": "AllianceReasons",
+          "type": "OpenCiv2.Core.Ai.AllianceReasons",
+          "required": false
+        },
+        {
+          "name": "PeaceReasons",
+          "type": "OpenCiv2.Core.PeaceReasons",
+          "required": false
+        },
+        {
+          "name": "Willing",
+          "type": "bool",
+          "required": false
+        },
+        {
+          "name": "Paid",
+          "type": "bool",
+          "required": false
+        },
+        {
+          "name": "EndsAudience",
+          "type": "bool",
+          "required": false
+        },
+        {
+          "name": "PresentationFailures",
+          "type": "OwnedList<string>",
+          "required": true
+        },
+        {
+          "name": "Offer",
+          "type": "OpenCiv2.Core.TreatyNegotiationDecision",
+          "required": false
+        },
+        {
+          "name": "Grant",
+          "type": "OpenCiv2.Core.ResearchGrantState",
+          "required": false
+        }
+      ]
+    },
+    "OpenCiv2.Core.TreatyNegotiationPhase": {
+      "kind": "enum",
+      "underlying": "int"
+    },
+    "OpenCiv2.Core.Ai.AllianceReasons": {
+      "kind": "enum",
+      "underlying": "int"
+    },
+    "OpenCiv2.Core.PeaceReasons": {
+      "kind": "enum",
+      "underlying": "int"
+    },
+    "OpenCiv2.Core.TreatyNegotiationDecision": {
+      "kind": "abstract",
+      "children": [
+        "OpenCiv2.Core.TreatyNegotiationDecision.Gold",
+        "OpenCiv2.Core.TreatyNegotiationDecision.Grant",
+        "OpenCiv2.Core.TreatyNegotiationDecision.Solidarity",
+        "OpenCiv2.Core.TreatyNegotiationDecision.Technology"
+      ]
+    },
+    "OpenCiv2.Core.TreatyNegotiationDecision.Gold": {
+      "kind": "record",
+      "value": false,
+      "constructor": [
+        "Recipient",
+        "Partner",
+        "Alliance",
+        "Price",
+        "Variant"
+      ],
+      "fields": [
+        {
+          "name": "Recipient",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "Partner",
+          "type": "OpenCiv2.Core.DiplomaticParty",
+          "required": true
+        },
+        {
+          "name": "Alliance",
+          "type": "bool",
+          "required": false
+        },
+        {
+          "name": "Price",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "Variant",
+          "type": "int",
+          "required": false
+        }
+      ]
+    },
+    "OpenCiv2.Core.TreatyNegotiationDecision.Grant": {
+      "kind": "record",
+      "value": false,
+      "constructor": [
+        "Decision"
+      ],
+      "fields": [
+        {
+          "name": "Decision",
+          "type": "OpenCiv2.Core.ResearchGrantDecision",
+          "required": true
+        }
+      ]
+    },
+    "OpenCiv2.Core.TreatyNegotiationDecision.Solidarity": {
+      "kind": "record",
+      "value": false,
+      "constructor": [
+        "Recipient",
+        "Partner",
+        "Alliance",
+        "Target"
+      ],
+      "fields": [
+        {
+          "name": "Recipient",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "Partner",
+          "type": "OpenCiv2.Core.DiplomaticParty",
+          "required": true
+        },
+        {
+          "name": "Alliance",
+          "type": "bool",
+          "required": false
+        },
+        {
+          "name": "Target",
+          "type": "OpenCiv2.Core.DiplomaticParty",
+          "required": true
+        }
+      ]
+    },
+    "OpenCiv2.Core.TreatyNegotiationDecision.Technology": {
+      "kind": "record",
+      "value": false,
+      "constructor": [
+        "Recipient",
+        "Partner",
+        "Alliance",
+        "Advance",
+        "Variant"
+      ],
+      "fields": [
+        {
+          "name": "Recipient",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "Partner",
+          "type": "OpenCiv2.Core.DiplomaticParty",
+          "required": true
+        },
+        {
+          "name": "Alliance",
+          "type": "bool",
+          "required": false
+        },
+        {
+          "name": "Advance",
+          "type": "OpenCiv2.Core.ResearchOption",
+          "required": true
+        },
+        {
+          "name": "Variant",
+          "type": "int",
+          "required": false
+        }
+      ]
+    },
+    "OpenCiv2.Core.DiplomaticDemandState": {
+      "kind": "record",
+      "value": false,
+      "constructor": [
+        "Actor",
+        "Other",
+        "Proposal",
+        "Call",
+        "Phase",
+        "Moved",
+        "EndsAudience",
+        "PresentationFailures"
+      ],
+      "fields": [
+        {
+          "name": "Actor",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "Other",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "Proposal",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "Call",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "Phase",
+          "type": "OpenCiv2.Core.DiplomaticDemandPhase",
+          "required": false
+        },
+        {
+          "name": "Moved",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "EndsAudience",
+          "type": "bool",
+          "required": false
+        },
+        {
+          "name": "PresentationFailures",
+          "type": "OwnedList<string>",
+          "required": true
+        },
+        {
+          "name": "Exchange",
+          "type": "OpenCiv2.Core.DiplomaticTechnologyState",
+          "required": false
+        },
+        {
+          "name": "Grant",
+          "type": "OpenCiv2.Core.ResearchGrantState",
+          "required": false
+        }
+      ]
+    },
+    "OpenCiv2.Core.DiplomaticDemandPhase": {
+      "kind": "enum",
+      "underlying": "int"
+    },
+    "OpenCiv2.Core.Ai.AiAdvanceExchangeState": {
+      "kind": "record",
+      "value": false,
+      "constructor": [
+        "First",
+        "Second",
+        "Call",
+        "Phase",
+        "Selections",
+        "Next",
+        "Result",
+        "Grant",
+        "PresentationFailures"
+      ],
+      "fields": [
+        {
+          "name": "First",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "Second",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "Call",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "Phase",
+          "type": "OpenCiv2.Core.Ai.AiAdvanceExchangePhase",
+          "required": false
+        },
+        {
+          "name": "Selections",
+          "type": "OwnedList<OpenCiv2.Core.Ai.AiAdvanceTransfer>",
+          "required": false
+        },
+        {
+          "name": "Next",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "Result",
+          "type": "bool?",
+          "required": false
+        },
+        {
+          "name": "Grant",
+          "type": "OpenCiv2.Core.ResearchGrantState",
+          "required": false
+        },
+        {
+          "name": "PresentationFailures",
+          "type": "OwnedList<string>",
+          "required": true
+        }
+      ]
+    },
+    "OpenCiv2.Core.Ai.AiAdvanceExchangePhase": {
+      "kind": "enum",
+      "underlying": "int"
+    },
+    "OwnedList<OpenCiv2.Core.Ai.AiAdvanceTransfer>": {
+      "kind": "list",
+      "inner": "OpenCiv2.Core.Ai.AiAdvanceTransfer"
+    },
+    "OpenCiv2.Core.Ai.AiAdvanceTransfer": {
+      "kind": "record",
+      "value": false,
+      "constructor": [
+        "Owner",
+        "Advance",
+        "Source"
+      ],
+      "fields": [
+        {
+          "name": "Owner",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "Advance",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "Source",
+          "type": "int",
+          "required": false
+        }
+      ]
+    },
+    "OpenCiv2.Core.AllyHelpState": {
+      "kind": "record",
+      "value": false,
+      "constructor": [
+        "Ally",
+        "Enemy",
+        "Call",
+        "Phase",
+        "Recipient",
+        "Admitted",
+        "Helped",
+        "PresentationFailures"
+      ],
+      "fields": [
+        {
+          "name": "Ally",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "Enemy",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "Call",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "Phase",
+          "type": "OpenCiv2.Core.AllyHelpPhase",
+          "required": false
+        },
+        {
+          "name": "Recipient",
+          "type": "int?",
+          "required": false
+        },
+        {
+          "name": "Admitted",
+          "type": "bool",
+          "required": false
+        },
+        {
+          "name": "Helped",
+          "type": "bool",
+          "required": false
+        },
+        {
+          "name": "PresentationFailures",
+          "type": "OwnedList<string>",
+          "required": true
+        },
+        {
+          "name": "Emissary",
+          "type": "OpenCiv2.Core.EmissaryReceptionState",
+          "required": false
+        },
+        {
+          "name": "Offer",
+          "type": "OpenCiv2.Core.AllyHelpDecision",
+          "required": false
+        }
+      ]
+    },
+    "OpenCiv2.Core.AllyHelpPhase": {
+      "kind": "enum",
+      "underlying": "int"
+    },
+    "OpenCiv2.Core.AllyHelpDecision": {
+      "kind": "abstract",
+      "children": [
+        "OpenCiv2.Core.AllyHelpDecision.Bonus",
+        "OpenCiv2.Core.AllyHelpDecision.Demand",
+        "OpenCiv2.Core.AllyHelpDecision.Emissary"
+      ]
+    },
+    "OpenCiv2.Core.AllyHelpDecision.Bonus": {
+      "kind": "record",
+      "value": false,
+      "constructor": [
+        "Request"
+      ],
+      "fields": [
+        {
+          "name": "Request",
+          "type": "OpenCiv2.Core.AllyHelpRequest",
+          "required": true
+        }
+      ]
+    },
+    "OpenCiv2.Core.AllyHelpRequest": {
+      "kind": "record",
+      "value": false,
+      "constructor": [
+        "Recipient",
+        "Ally",
+        "Enemy",
+        "Payment"
+      ],
+      "fields": [
+        {
+          "name": "Recipient",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "Ally",
+          "type": "OpenCiv2.Core.DiplomaticParty",
+          "required": true
+        },
+        {
+          "name": "Enemy",
+          "type": "OpenCiv2.Core.DiplomaticParty",
+          "required": true
+        },
+        {
+          "name": "Payment",
+          "type": "int",
+          "required": false
+        }
+      ]
+    },
+    "OpenCiv2.Core.AllyHelpDecision.Demand": {
+      "kind": "record",
+      "value": false,
+      "constructor": [
+        "Request"
+      ],
+      "fields": [
+        {
+          "name": "Request",
+          "type": "OpenCiv2.Core.AllyHelpRequest",
+          "required": true
+        }
+      ]
+    },
+    "OpenCiv2.Core.AllyHelpDecision.Emissary": {
+      "kind": "record",
+      "value": false,
+      "constructor": [
+        "Decision"
+      ],
+      "fields": [
+        {
+          "name": "Decision",
+          "type": "OpenCiv2.Core.EmissaryDecision",
+          "required": true
+        }
+      ]
+    }
+  }
+}

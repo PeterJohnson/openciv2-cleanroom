@@ -254,7 +254,7 @@ public static partial class FoundationSuite
         {
             if (op.Pending is DiplomaticContactDecision.Audience { Value: DiplomaticAudienceDecision.Technology })
             {
-                var saved = op.Capture(); var pending = op.Pending; op.Dispose();
+                var saved = NativeContactRoundTrip(op.Capture()); var pending = op.Pending; op.Dispose();
                 var before = NativeWorldCodec.Encode(f.World, f.Data.Process);
                 op = f.Service.Restore(saved); Equal(saved, op.Capture()); Equal(pending, op.Resume());
                 Sequence(before, NativeWorldCodec.Encode(f.World, f.Data.Process)); ++restored;

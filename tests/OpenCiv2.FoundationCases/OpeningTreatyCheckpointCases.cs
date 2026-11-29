@@ -209,7 +209,7 @@ public static partial class FoundationSuite
             var f = new ContactFixture([GreetingChoice("contact/first-audience/emissary/greet")]);
             var op = f.Begin(1, 2); op.Resume(); op.Resume(new(0));
             Equal(true, op.Pending is DiplomaticContactDecision.Audience { Value: DiplomaticAudienceDecision.Treaty });
-            var saved = op.Capture(); var audience = saved.Audience!;
+            var saved = NativeContactRoundTrip(op.Capture()); var audience = saved.Audience!;
             foreach (var bad in new[]
             {
                 audience with { Opening = null }, audience with { Progress = audience.Progress with { Stop = true } },

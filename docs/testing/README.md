@@ -3135,3 +3135,14 @@ veto. Cosmetic child errors survive a later text checkpoint; required text failu
 keeps allocation/money but does not publish Consumed. Malformed child identities
 and phases reject. Session event/trigger checkpoint admission remains explicitly
 guarded until prepared contact presentation and native codecs support this graph.
+
+
+`NativeContactCheckpointCases` verifies the OC2CON01 envelope, independently
+written initial-contact bytes, corruption/truncation, resource limits, Unicode,
+zero identities and actual creation restoration. Existing contact/creation
+checkpoint cases now encode and decode their actual saved graphs before restore,
+including exchange, opening treaty, conversation/gift/favor/proposal, AI help,
+Library grants and nested scenario permission creation. These are component
+and continuation regressions; Session/native owner and graphical joins remain open.
+The declared schema can be checked with
+`python3 tools/dotnet/generate_contact_codec.py --check`.
