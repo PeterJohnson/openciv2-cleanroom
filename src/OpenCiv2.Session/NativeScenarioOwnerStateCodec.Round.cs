@@ -1,10 +1,11 @@
 using OpenCiv2.Core;
 using OpenCiv2.Core.State;
+using OpenCiv2.Formats;
 using OpenCiv2.IO;
 
 namespace OpenCiv2.Session;
 
-// OC2OWN02/03 extensions. Base value encodings remain the OC2OWN01 schema.
+// OC2OWN02/03/05 extensions. Base value encodings remain the OC2OWN01 schema.
 public static partial class NativeScenarioOwnerStateCodec
 {
     private static void Write(ByteWriter output, PendingRoundCommand? value)
@@ -74,7 +75,7 @@ public static partial class NativeScenarioOwnerStateCodec
         { return; }
         Write(output, Required(value.Trigger));
         Write(output, value.CompletionPublished);
-        if (value.Trigger.Dispatch?.Phase == ScenarioDispatchPhase.Technology)
+        if (value.Trigger.Dispatch?.Phase is ScenarioDispatchPhase.Technology or ScenarioDispatchPhase.Creation)
         { Write(output, value.PreparedInteraction); }
         Budget(output);
     }
@@ -83,7 +84,7 @@ public static partial class NativeScenarioOwnerStateCodec
         if (!Flag(ref input))
         { return null!; }
         var value = new ScenarioTriggerOperationState(Required(ReadScenarioTriggerState(ref input)), Flag(ref input));
-        return value.Trigger.Dispatch?.Phase == ScenarioDispatchPhase.Technology
+        return value.Trigger.Dispatch?.Phase is ScenarioDispatchPhase.Technology or ScenarioDispatchPhase.Creation
             ? value with { PreparedInteraction = ReadInteractionSpec(ref input) } : value;
     }
     private static void Write(ByteWriter output, ScenarioTriggerState? value)
@@ -119,6 +120,8 @@ public static partial class NativeScenarioOwnerStateCodec
         Write(output, value.Text);
         if (value.Phase == ScenarioDispatchPhase.Technology)
         { Write(output, value.Technology); }
+        if (value.Phase == ScenarioDispatchPhase.Creation)
+        { Block(output, NativeContactStateCodec.Encode(Required(value.Creation)), NativeContactStateCodec.MaximumBytes); }
         Write(output, Required(value.PresentationFailures));
         Budget(output);
     }
@@ -131,7 +134,9 @@ public static partial class NativeScenarioOwnerStateCodec
         var phase = (ScenarioDispatchPhase)input.U8();
         var text = ReadScenarioText(ref input);
         var technology = phase == ScenarioDispatchPhase.Technology ? ReadScenarioGrantState(ref input) : null;
-        return new(identity, call, phase, text, Required(ReadOwnedListString(ref input))) { Technology = technology };
+        var creation = phase == ScenarioDispatchPhase.Creation
+            ? NativeContactStateCodec.DecodeScenarioCreation(Block(ref input, NativeContactStateCodec.MaximumBytes)) : null;
+        return new(identity, call, phase, text, Required(ReadOwnedListString(ref input))) { Technology = technology, Creation = creation };
     }
     private static void Write(ByteWriter output, ScenarioText? value)
     {

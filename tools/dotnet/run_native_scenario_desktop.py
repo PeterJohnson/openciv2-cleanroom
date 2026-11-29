@@ -63,7 +63,7 @@ def owner_version(image):
         length, = struct.unpack_from('<i', image, 8)
         assert 0 < length <= len(image) - 44
         image = image[12:12 + length]
-    assert image[:8] in (b'OC2OWN01', b'OC2OWN02', b'OC2OWN03')
+    assert image[:8] in (b'OC2OWN01', b'OC2OWN02', b'OC2OWN03', b'OC2OWN04', b'OC2OWN05')
     assert hashlib.sha256(image[:-32]).digest() == image[-32:]
     return image[:8].decode('ascii')
 
@@ -116,7 +116,7 @@ def scenario_values(image):
     if image.startswith(b'OC2DSK01'):
         checked(image, b'OC2DSK01'); image, _ = block(image, 8)
         checked(image, b'OC2TASK1'); image, _ = block(image, 8)
-        checked(image, (b'OC2OWN01', b'OC2OWN02', b'OC2OWN03')); image, _ = block(image, 8)
+        checked(image, (b'OC2OWN01', b'OC2OWN02', b'OC2OWN03', b'OC2OWN04', b'OC2OWN05')); image, _ = block(image, 8)
     checked(image, b'OC2WLD02')
     offset = 8
     for _ in range(7): component, offset = block(image, offset)

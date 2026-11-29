@@ -1,4 +1,4 @@
-# Native ordinary single-player owner: OC2ONE01
+# Native ordinary single-player owner: OC2ONE01 / OC2ONE02
 
 Version 1 persists an ordinary generated, loaded or admitted classic-scenario
 single-player owner at human input, a supported turn-entry event text/technology
@@ -68,3 +68,16 @@ dialog deadlines rebase against the supplied clock. Restore runs no task; the ho
 must bind its saved tasks and presentation before installing the candidate.
 Replay recording, native scenario authority and arbitrary pending mechanics are
 excluded from this profile.
+
+
+## Version 2 turn-event creation
+
+OC2ONE02 uses the same five blocks and metadata order, and is required only when
+the pending round dispatch is Creation (tag 5). Its dispatch and prepared prompt
+use the same conditional OC2CON01 fields as OC2OWN05 in the
+[native scenario owner contract](native-owner-state-format.md#version-5-turn-event-creation-extension).
+The ordinary player extension remains always present and permits zero bindings;
+there is no new extension-presence Boolean in OC2ONE02. Authority still belongs
+to ordinary player controllers, with no scenario script grants. Version 1 rejects
+creation and version 2 rejects other boundaries. Later text or settled input
+returns to version 1. Older version-1 images retain their original layout.

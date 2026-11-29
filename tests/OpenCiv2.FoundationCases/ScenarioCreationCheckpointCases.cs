@@ -201,15 +201,14 @@ public static partial class FoundationSuite
             saved with { Creation = saved.Creation! with { EventIdentity = e.Identity + 1 } },
             saved with { Creation = saved.Creation! with { Call = "wrong" } }, saved with { Text = new(1, new(["invalid"])) } })
             Throws<ArgumentException>(() => f.Dispatcher.Restore(bad));
-        // Session/native adapters must not silently drop the new core child before their codecs join it.
-        using var adapter = new ScenarioEventOperation(op, c => new((ulong)c)); Equal(false, adapter.CanCapture);
-        Throws<InvalidOperationException>(() => adapter.Capture());
-        Throws<ArgumentException>(() => ScenarioEventOperation.ValidateState(new(saved, false)));
+        using var adapter = new ScenarioEventOperation(op, c => new((ulong)c)); Equal(true, adapter.CanCapture);
+        Equal(saved, adapter.Capture().Dispatch);
+        ScenarioEventOperation.ValidateState(new(saved, false));
         var g = new EventFixture(); var load = CreationDispatchEvent(g); load.Values.Trigger = EventTrigger.ScenarioLoaded;
         using var trigger = g.Triggers.BeginLoaded("loaded"); trigger.Resume(); var triggerState = trigger.Capture();
-        using var triggerAdapter = new ScenarioTriggerOperation(trigger, c => new((ulong)c)); Equal(false, triggerAdapter.CanCapture);
-        Throws<InvalidOperationException>(() => triggerAdapter.Capture());
-        Throws<ArgumentException>(() => ScenarioTriggerOperation.ValidateState(new(triggerState, false)));
+        using var triggerAdapter = new ScenarioTriggerOperation(trigger, c => new((ulong)c)); Equal(true, triggerAdapter.CanCapture);
+        Equal(triggerState, triggerAdapter.Capture().Trigger);
+        ScenarioTriggerOperation.ValidateState(new(triggerState, false));
         f.World.Events.Collection.Reset(); Equal(false, op.CanCapture); Throws<ArgumentException>(() => f.Dispatcher.Restore(saved));
         f.Consumed(); g.Consumed();
     }

@@ -1,4 +1,4 @@
-# Native scenario engine owner: OC2OWN01 / OC2OWN02 / OC2OWN03 / OC2OWN04
+# Native scenario engine owner: OC2OWN01 / OC2OWN02 / OC2OWN03 / OC2OWN04 / OC2OWN05
 
 Version 1 persists `NativeScenarioOwnerState` at settled F04 human input,
 including pending S02 scenario commands. It joins the independently specified
@@ -18,7 +18,7 @@ turn stages and arbitrary name callbacks remain outside this checkpoint profile.
 
 ## Envelope
 
-All integers are little endian. The eight ASCII magic bytes `OC2OWN01`, `OC2OWN02`, `OC2OWN03` or `OC2OWN04` are
+All integers are little endian. The eight ASCII magic bytes `OC2OWN01`, `OC2OWN02`, `OC2OWN03`, `OC2OWN04` or `OC2OWN05` are
 followed by six blocks in this order. Each block is an i32 byte length followed
 by exactly that many bytes. A final SHA-256 covers everything preceding it.
 Trailing bytes are invalid.
@@ -241,3 +241,30 @@ still be at a supported checkpoint; coroutine and scripted autosave guards remai
 
 These are native engine persistence contracts. They do not redefine classic
 F06 bytes or establish independent original-game compatibility evidence.
+
+
+## Version 5 turn-event creation extension
+
+OC2OWN05 is required while the pending turn-entry dispatch is Creation (u8 tag 5).
+It retains the version-02 six-block envelope and required pending-round root.
+Dispatch stores an i32 byte count and complete OC2CON01 scenario-creation root
+immediately after Text; the child has its own checksum and 8 MiB limit. The
+trigger adapter stores its required prepared InteractionSpec after
+CompletionPublished, just as technology does in version 3. These conditional
+fields are specified in the [extension schema](native-owner-round-state-schema.json).
+
+After PendingRoundCommand, a canonical Boolean indicates whether the OC2OWN04
+player extension follows. True requires at least one ordinary automation binding;
+false adds no extension. This preserves both sole-frontend and joint player-task
+owners without changing older metadata. Versions 1–4 reject creation; version 5
+rejects other dispatch phases. After creation reaches later text, normal version
+selection resumes (2, or 4 with player bindings).
+
+Core validation ties the child to its event identity, invocation and actual
+contact/revelation state. The prepared prompt must match the nested decision's
+recipient, ordered choices, options and cancellation policy, and the sole
+frontend. Accepted replies retain the existing round authority checks. Restoring
+or polling does not allocate another unit, repeat revelation, regenerate an
+intelligence report or consume an event. Veteran/home and later action fields
+retain their specified live reads; final JustOnce consumption remains late.
+Decision-free creation scheduler slices remain outside owner capture.

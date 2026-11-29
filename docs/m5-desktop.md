@@ -3473,3 +3473,28 @@ the complete production outcome. Graph and coverage checks account for 44 projec
 311 families and 2,464 shared groups; all eight identity and three coverage-validator
 tests pass. The contact schema check and desktop hotseat file checks pass.
 Validation logs use `build/test-results/m5-creation-command-checkpoint-`.
+
+
+## Turn-event creation owner checkpoints
+
+Session event and trigger adapters now retain the exact prepared contact prompt,
+including intelligence, and restore the actual creation child. OC2OWN05 adds the
+bounded OC2CON01 child to native scenario turn-entry owners with an optional
+player automation extension. OC2ONE02 supplies the same boundary for ordinary
+classic-scenario owners. Earlier versions keep their layouts and reject creation
+states; later text returns to the existing versions.
+
+Three shared groups cover cached event/trigger presentation, native and ordinary
+owner restoration, waiting/accepted replies, cancellation, optional player
+bindings, corrupted components/version downgrades, single allocation, ordered
+money/text tails, late Consumed publication and native replay. Decision-free
+scheduler slices, hotseat turn-event owner persistence and graphical qualification
+remain separate. M5 remains active; browser product delivery stays deferred.
+
+Root, Desktop.Automation and Automation formatting/verification and Release builds
+pass with zero warnings/errors. The core suite passes 2,515 tests with two existing
+skips; all 78 native Lua tests pass. Native/WASM receipts match all 78 groups and
+the complete production outcome. Graph and coverage checks account for 44 projects,
+311 families and 2,467 shared groups; all eight identity and three coverage-validator
+tests pass. The contact schema check, desktop hotseat file checks and Python driver
+compilation pass. Validation logs use `build/test-results/m5-creation-event-owner-`.

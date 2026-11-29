@@ -159,13 +159,13 @@ public static partial class NativeScenarioOwnerStateCodec
         var trigger = pending.Round.Entry.Trigger!;
         var dispatch = trigger.Trigger.Dispatch!;
         InteractionSpec spec;
-        if (dispatch.Phase == ScenarioDispatchPhase.Technology)
+        if (dispatch.Phase is ScenarioDispatchPhase.Technology or ScenarioDispatchPhase.Creation)
         {
-            Require(ScenarioGrantCheckpointInteraction.Observer(dispatch) == front.Observer.Value, "foreign pending grant choice");
+            Require(ScenarioCheckpointInteraction.Observer(dispatch) == front.Observer.Value, "foreign pending mechanic choice");
             spec = Required(trigger.PreparedInteraction);
             Require(spec.Recipient == front.Participant && spec.Deadline is null && spec.DefaultChoice is null
                 && spec.Target is null && spec.TextInput is null && spec.CityReport is null && spec.PowerHistory is null,
-                "unsupported nested grant prompt");
+                "unsupported nested mechanic prompt");
         }
         else
         {

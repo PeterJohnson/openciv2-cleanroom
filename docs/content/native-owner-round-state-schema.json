@@ -691,6 +691,36 @@
         "Prepared interaction belongs to the actual leaf decision observer and sole frontend. Choices match government [0,1], reception [0,1] or [0,1,2], or intelligence [0].",
         "The version must match the boundary: v3 requires Technology; v2 excludes it. Versions 1 and 2 preserve exact byte layouts."
       ]
+    },
+    "OC2OWN05": {
+      "extends": "OC2OWN02",
+      "boundary": "Required pending turn-entry dispatch phase Creation (5), with a required prepared private interaction, including accepted queued replies.",
+      "metadataChanges": {
+        "PlayerExtension": "Append canonical Boolean after PendingRoundCommand. True is followed by the OC2OWN04 player extension with at least one automation; false has no payload."
+      },
+      "conditionalMembers": [
+        {
+          "type": "OpenCiv2.Core.ScenarioDispatchState",
+          "when": "Phase == Creation (5)",
+          "after": "Text",
+          "member": {
+            "name": "Creation",
+            "encoding": "i32 byte count, then complete OC2CON01 scenario-creation root with its checksum",
+            "maximumBytes": 8388608
+          }
+        },
+        {
+          "type": "OpenCiv2.Session.ScenarioTriggerOperationState",
+          "when": "Trigger.Dispatch.Phase == Creation (5)",
+          "after": "CompletionPublished",
+          "member": {
+            "name": "PreparedInteraction",
+            "type": "OpenCiv2.Contracts.InteractionSpec",
+            "optional": false
+          }
+        }
+      ],
+      "legacy": "OC2OWN01\u201304 reject Creation phase. Other phases keep their original layouts and encode under their prior versions."
     }
   }
 }

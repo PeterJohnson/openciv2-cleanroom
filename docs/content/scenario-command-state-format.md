@@ -205,5 +205,5 @@ including a wrapped zero token. Terminal records have no creation child.
 The prepared decision and already accepted input survive full native-owner
 restoration without reallocating the unit, repeating revelation or duplicating
 the invocation receipt. Creation paused at a scheduler boundary without a
-private decision remains outside this profile, as do creation children of Session
-round-event/trigger adapters. Their guards remain explicit.
+private decision remains outside this profile. Session turn-event creation uses
+the separate OC2OWN05/OC2ONE02 owner extensions.

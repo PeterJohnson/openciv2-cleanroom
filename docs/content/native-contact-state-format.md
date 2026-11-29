@@ -9,8 +9,9 @@ restore against the matching world and service graph.
 
 OC2CMD03 now admits this component for scenario creation commands, retaining the
 prepared private prompt, accepted input, command identity and authority inside
-full native-owner saves. Session round-event/trigger joins still guard creation
-children; graphical pending-creation save qualification remains separate.
+full native-owner saves. OC2OWN05 and OC2ONE02 additionally join turn-event
+creation through the Session event/trigger adapters. Graphical pending-creation
+save qualification remains separate.
 
 ## Envelope and layouts
 

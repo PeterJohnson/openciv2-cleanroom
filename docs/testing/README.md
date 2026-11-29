@@ -3134,8 +3134,8 @@ ReceivedTechnology wildcard progress and newly appended successors. A real
 contact → permission → event → creation → contact chain retains the selected
 veto. Cosmetic child errors survive a later text checkpoint; required text failure
 keeps allocation/money but does not publish Consumed. Malformed child identities
-and phases reject. Session event/trigger checkpoint admission remains explicitly
-guarded until prepared contact presentation and native codecs support this graph.
+and phases reject. Session event/trigger checkpoint admission now retains prepared contact
+presentation; OC2OWN05/OC2ONE02 join turn-entry owner saves.
 
 
 `NativeContactCheckpointCases` verifies the OC2CON01 envelope, independently
@@ -3145,6 +3145,18 @@ checkpoint cases now encode and decode their actual saved graphs before restore,
 including exchange, opening treaty, conversation/gift/favor/proposal, AI help,
 Library grants and nested scenario permission creation. These are component
 and continuation regressions; scenario creation commands now have a Session/native
-owner join, while round-event/trigger and graphical joins remain open.
+owner join, and OC2OWN05/OC2ONE02 join turn-entry events. Graphical qualification
+remains open.
 The declared schema can be checked with
 `python3 tools/dotnet/generate_contact_codec.py --check`.
+
+
+`NativeCreationEventCases` checks cached creation intelligence through both event
+and trigger adapters, with malformed-choice rejection and no repeated preparation.
+Native scenario and ordinary classic-scenario owners retain waiting or accepted
+contact replies, cancellation, optional player automation authority, exact
+world/RNG and single allocation. Later money/text actions execute once and
+Consumed remains late. Corrupted contact components and version downgrades reject.
+Native owner replay also starts at the suspended creation boundary. These are
+headless owner integrations; graphical save qualification and hotseat turn-event
+owner checkpoints remain separate.

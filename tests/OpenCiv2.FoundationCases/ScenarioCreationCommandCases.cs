@@ -31,23 +31,28 @@ public static partial class FoundationSuite
                 && !world.Map.TileAt(u.Position).Ocean).Position;
             if (contact)
             {
-                int slot = Enumerable.Range(0, world.Entities.Units.End).First(i => world.Entities.Units.Storage[i].Token.Occupied
-                    && world.Entities.Units.Storage[i].Owner.Value != human);
-                int other = world.Entities.Units.Storage[slot].Owner.Value;
-                var adjacent = MapNeighborhoods.Directions.Select(d => MapNeighborhoods.Offset(world.Map.Geometry, point, d, world.Globals.Rules.FlatWorld))
-                    .First(p => world.Map.Geometry.InBounds(p) && world.Map.CityOwner(p) is null && world.Map.UnitOwner(p) is null);
-                world.Map.TileAt(adjacent).Terrain = Terrain.Grassland;
-                new StackOperations(world, new(1_000_000, 64)).Relocate(slot, adjacent, false);
-                world.Globals.Turn = 10;
-                world.Globals.CivsAlive = world.Globals.CivsAlive.With(other);
-                world.Civilizations[human].Treaties[other] = default;
-                world.Civilizations[other].Treaties[human] = default;
-                world.Civilizations[human].LastContactTurn[other] = -1;
-                world.Diplomacy.AskedEmissary = world.Diplomacy.MeetingActive = world.Diplomacy.InitialEvaluationDone = false;
-                world.Diplomacy.EmissaryResponse = 0;
+                PrepareScenarioCreationContact(world, human, point);
             }
             run(game, runtime, point);
         });
+
+    private static void PrepareScenarioCreationContact(GameState world, int human, MapPoint point)
+    {
+        int slot = Enumerable.Range(0, world.Entities.Units.End).First(i => world.Entities.Units.Storage[i].Token.Occupied
+            && world.Entities.Units.Storage[i].Owner.Value != human);
+        int other = world.Entities.Units.Storage[slot].Owner.Value;
+        var adjacent = MapNeighborhoods.Directions.Select(d => MapNeighborhoods.Offset(world.Map.Geometry, point, d, world.Globals.Rules.FlatWorld))
+            .First(p => world.Map.Geometry.InBounds(p) && world.Map.CityOwner(p) is null && world.Map.UnitOwner(p) is null);
+        world.Map.TileAt(adjacent).Terrain = Terrain.Grassland;
+        new StackOperations(world, new(1_000_000, 64)).Relocate(slot, adjacent, false);
+        world.Globals.Turn = 10;
+        world.Globals.CivsAlive = world.Globals.CivsAlive.With(other);
+        world.Civilizations[human].Treaties[other] = default;
+        world.Civilizations[other].Treaties[human] = default;
+        world.Civilizations[human].LastContactTurn[other] = -1;
+        world.Diplomacy.AskedEmissary = world.Diplomacy.MeetingActive = world.Diplomacy.InitialEvaluationDone = false;
+        world.Diplomacy.EmissaryResponse = 0;
+    }
 
     private static CommandRequest ScenarioCreationRequest(CivilizationSlot owner, MapPoint point, string? locations = null, int type = 0)
         => new(SessionRuntime.ScenarioCreateUnit, new([

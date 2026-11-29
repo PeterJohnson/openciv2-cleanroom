@@ -16,9 +16,9 @@ public sealed class ScenarioEventOperation(ScenarioDispatcher.Operation operatio
     private InteractionSpec? window, prepared;
     private OperationStep? completed;
     private bool faulted, disposed, advancing;
-    // Creation needs retained contact presentation and native graph codecs before Session admission.
+    // Decision-free creation scheduler slices still require a later private choice or completion.
     public bool CanCapture => !disposed && !faulted && !advancing && operation.CanCapture
-        && operation.Capture().Phase != ScenarioDispatchPhase.Creation;
+        && (operation.Capture().Phase != ScenarioDispatchPhase.Creation || operation.Pending is not null);
     public ScenarioEventOperationState Capture()
     {
         ObjectDisposedException.ThrowIf(disposed, this);
@@ -30,9 +30,7 @@ public sealed class ScenarioEventOperation(ScenarioDispatcher.Operation operatio
     {
         ArgumentNullException.ThrowIfNull(saved);
         ScenarioDispatcher.ValidateState(saved.Dispatch);
-        if (saved.Dispatch.Phase == ScenarioDispatchPhase.Creation)
-        { throw new ArgumentException("Scenario creation presentation checkpoints are not yet supported"); }
-        ScenarioGrantCheckpointInteraction.Validate(saved.Dispatch, saved.PreparedInteraction);
+        ScenarioCheckpointInteraction.Validate(saved.Dispatch, saved.PreparedInteraction);
         if (saved.CompletionPublished && saved.Dispatch.Phase is not (ScenarioDispatchPhase.Completed or ScenarioDispatchPhase.PreviouslyConsumed))
         { throw new ArgumentException("Scenario completion was published before execution finished"); }
     }
@@ -69,7 +67,7 @@ public sealed class ScenarioEventOperation(ScenarioDispatcher.Operation operatio
             {
                 context.Publish();
                 var prompt = prepared ?? LifecycleInteraction.Prompt(context, pending, recipient, ref window, intelligence);
-                if (pending is ResearchGrantDecision)
+                if (pending is ResearchGrantDecision or LifecycleContact)
                 { prepared = prompt; }
                 return new(CommandStatus.AwaitingInteraction, Interaction: prompt);
             }

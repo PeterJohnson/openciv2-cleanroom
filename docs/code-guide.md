@@ -2328,10 +2328,12 @@ their original controller provenance even if that controller has since detached.
 
 
 `Session/NativeScenarioOwnerStateCodec` persists that complete engine checkpoint
-as [OC2OWN01/OC2OWN02/OC2OWN03/OC2OWN04](content/native-owner-state-format.md). Version 1 retains
+as [OC2OWN01/OC2OWN02/OC2OWN03/OC2OWN04/OC2OWN05](content/native-owner-state-format.md). Version 1 retains
 its exact encoding for settled human input; version 2 replaces the input state
 with an explicit pending round command. Version 3 adds GiveTechnology state and
-the prepared private interaction, including nested Library choices. Restoring it
+the prepared private interaction, including nested Library choices. Version 5
+adds turn-event creation/contact state and its cached private prompt, with optional
+player bindings. Restoring it
 does not repeat grant effects, report preparation or random draws. The extension schema names every field
 and its order. Explicit metadata fields retain
 player delivery, reports, round locals and classic adapter data, including raw
@@ -2810,7 +2812,8 @@ described below; hotseat step tasks use the per-seat suspension adapter, while
 durable hotseat task files and player-step recording remain guarded.
 
 `NativeSinglePlayerOwnerState` and `NativeSinglePlayerOwnerStateCodec` add the
-ordinary single-player engine component (`OC2ONE01`). Generated/loaded owners
+ordinary single-player engine component (`OC2ONE01`, or `OC2ONE02` for pending
+turn-event creation). Generated/loaded owners
 retain their gameplay archive independently of a native scenario package. The
 codec shares frozen value encodings and ordinary owner validation with OC2OWN,
 including supported event choices and authored player dialogs, and always saves
@@ -2963,8 +2966,9 @@ creation records and OC2CMD03 decisions with actual nested contact state.
 `ContactCheckpointInteraction` walks saved children to validate the pending
 recipient and choices without evaluating rules or recreating reports. Prepared
 prompts and accepted replies restore through the owning graph, preserving one
-allocation and invocation receipt. Event/trigger creation and decision-free
-scheduler boundaries remain guarded; graphical qualification is separate.
+allocation and invocation receipt. Turn-entry event creation uses the
+OC2OWN05/OC2ONE02 owner extensions; decision-free scheduler boundaries remain
+guarded and graphical qualification is separate.
 
 `UnitCreation.Operation` now retains initialization, the allocated slot/identity
 and its revelation child directly. `UnitRevelation.Operation` owns explicit
@@ -2982,7 +2986,7 @@ now owns explicit permission, first/second audience, relation publication,
 exchange and war/help stages. `DiplomaticContactState` currently supports entry,
 pending scenario permission, first/second audience, AI exchange, ally-help children
 and completion. Native command creation now composes these states through
-OC2CMD03; round-event owner joins remain separate. Neither API replays effects
+OC2CMD03; turn-entry event owners use OC2OWN05/OC2ONE02. Neither API replays effects
 or captures compiler iterator state.
 
 
@@ -2994,7 +2998,7 @@ random selection or grant prefixes. Offer presentation stays captured while
 accepted replies read the specified live demand, war target and technology.
 `DiplomaticContactState` embeds that state for either ordered audience, preserving
 the later live admission of the second audience. Native creation command
-capture is admitted at private choices; round-event creation remains guarded.
+capture is admitted at private choices; turn-entry event creation is admitted through OC2OWN05/OC2ONE02.
 
 
 `ResearchGoalState` retains the informational category and prepared list, Help,
@@ -3085,15 +3089,15 @@ event identity. Restore resolves that identity in the matching collection; the
 captured owner survives contact while veteran/home remain live classic event
 reads. Denied placement, capacity refusal, actual allocation and completion retain
 distinct invocation/results. OC2CMD03 joins these core continuations to native
-command saves; round-event joins and graphical pending-creation qualification
-remain separate.
+command saves; OC2OWN05/OC2ONE02 join turn-entry events. Graphical pending-creation
+qualification remains separate.
 
 `ScenarioDispatchState.Creation` now embeds that child. Restore advances beyond
 CreateUnit without repeating entry consumption checks or prior media. Later action
 flags, operands and final JustOnce remain live. Ordinary trigger and permission
 states retain this boundary, including wildcard polling and nested negotiation
-contact. Session event/trigger adapters still reject creation checkpoint admission
-until their prepared contact presentation and native graph codecs are implemented.
+contact. Session event/trigger adapters retain prepared contact prompts through
+`ScenarioCheckpointInteraction`; turn-entry owner images use OC2OWN05/OC2ONE02.
 
 
 `NativeContactStateCodec` owns the independent OC2CON01 component for contact,
@@ -3102,6 +3106,6 @@ actual research, treaty, conversation, proposal and permission/event children.
 The generator reads the declared schema only; runtime serialization uses typed
 code without reflection. Structural budgets precede semantic validation, and
 decoding is inert. OC2CMD03 joins prepared private prompts and Session
-authority/accepted inputs for native creation commands. Round-event/trigger
-admission and graphical pending-save qualification remain separate. See the
+authority/accepted inputs for native creation commands. OC2OWN05/OC2ONE02 add
+turn-entry event owners; graphical pending-save qualification remains separate. See the
 [format contract](content/native-contact-state-format.md).

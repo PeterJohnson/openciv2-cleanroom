@@ -20,7 +20,9 @@ public static partial class NativeScenarioOwnerStateCodec
     private static ReadOnlySpan<byte> EventMagic => "OC2OWN02"u8;
     private static ReadOnlySpan<byte> GrantMagic => "OC2OWN03"u8;
     private static ReadOnlySpan<byte> PlayerMagic => "OC2OWN04"u8;
+    private static ReadOnlySpan<byte> CreationMagic => "OC2OWN05"u8;
     private static bool HasGrant(PendingRoundCommand? pending) => pending?.Round.Entry.Trigger?.Trigger.Dispatch?.Phase == ScenarioDispatchPhase.Technology;
+    private static bool HasCreation(PendingRoundCommand? pending) => pending?.Round.Entry.Trigger?.Trigger.Dispatch?.Phase == ScenarioDispatchPhase.Creation;
     private static T Required<T>(T? value) where T : class => value ?? throw new InvalidDataException("Missing native owner field");
     private static void Require(bool valid, string message)
     { if (!valid) { throw new InvalidDataException("Native owner: " + message); } }
@@ -86,7 +88,15 @@ public static partial class NativeScenarioOwnerStateCodec
         Flag(metadata, saved.ScriptsEnabled);
         Write(metadata, saved.ActivatedScripts);
         bool players = saved.Owner.Automations.Count > 0;
-        if (players)
+        bool creation = HasCreation(saved.RoundCommand);
+        if (creation)
+        {
+            Write(metadata, saved.RoundCommand);
+            Flag(metadata, players);
+            if (players)
+            { WritePlayers(metadata, saved.Owner); }
+        }
+        else if (players)
         {
             Write(metadata, saved.RoundCommand);
             WritePlayers(metadata, saved.Owner);
@@ -95,7 +105,7 @@ public static partial class NativeScenarioOwnerStateCodec
         { Write(metadata, pending); }
         Budget(metadata);
         var output = new ByteWriter();
-        output.Append(players ? PlayerMagic : saved.RoundCommand is null ? Magic : HasGrant(saved.RoundCommand) ? GrantMagic : EventMagic);
+        output.Append(creation ? CreationMagic : players ? PlayerMagic : saved.RoundCommand is null ? Magic : HasGrant(saved.RoundCommand) ? GrantMagic : EventMagic);
         Block(output, saved.World.ToArray(), NativeWorldCodec.MaximumBytes);
         Block(output, saved.GameplayRandom.ToArray(), ContentJson.MaximumBytes);
         Block(output, saved.PresentationRandom.ToArray(), ContentJson.MaximumBytes);
@@ -107,11 +117,13 @@ public static partial class NativeScenarioOwnerStateCodec
     }
     public static NativeScenarioOwnerState Decode(ReadOnlySpan<byte> bytes, ulong replayLimit = RandomCheckpointCodec.DefaultReplayLimit)
     {
-        Require(bytes.Length is >= 64 and <= MaximumBytes && (bytes.StartsWith(Magic) || bytes.StartsWith(EventMagic) || bytes.StartsWith(GrantMagic) || bytes.StartsWith(PlayerMagic)), "unsupported envelope");
+        Require(bytes.Length is >= 64 and <= MaximumBytes && (bytes.StartsWith(Magic) || bytes.StartsWith(EventMagic)
+            || bytes.StartsWith(GrantMagic) || bytes.StartsWith(PlayerMagic) || bytes.StartsWith(CreationMagic)), "unsupported envelope");
         Require(SHA256.HashData(bytes[..^32]).AsSpan().SequenceEqual(bytes[^32..]), "integrity failure");
         bool playerCheckpoint = bytes.StartsWith(PlayerMagic);
         bool grantCheckpoint = bytes.StartsWith(GrantMagic);
-        bool eventCheckpoint = bytes.StartsWith(EventMagic) || grantCheckpoint;
+        bool creationCheckpoint = bytes.StartsWith(CreationMagic);
+        bool eventCheckpoint = bytes.StartsWith(EventMagic) || grantCheckpoint || creationCheckpoint;
         try
         {
             var input = new ByteReader(bytes[..^32]);
@@ -135,9 +147,10 @@ public static partial class NativeScenarioOwnerStateCodec
             bool scriptsEnabled = Flag(ref metadata);
             var activated = Required(ReadOwnedListString(ref metadata));
             var pending = playerCheckpoint ? ReadPendingRoundCommand(ref metadata) : eventCheckpoint ? Required(ReadPendingRoundCommand(ref metadata)) : null;
-            if (playerCheckpoint)
+            if (playerCheckpoint || creationCheckpoint && Flag(ref metadata))
             { owner = ReadPlayers(ref metadata, owner); }
-            Require(playerCheckpoint || grantCheckpoint == HasGrant(pending), "owner version does not match nested grant state");
+            Require(creationCheckpoint == HasCreation(pending) && (playerCheckpoint || grantCheckpoint == HasGrant(pending)),
+                "owner version does not match nested mechanic state");
             Require(metadata.Remaining.IsEmpty, "trailing metadata bytes");
             // Full world schema and executable binding checks run when staging the candidate.
             // The inert envelope still validates component integrity and independently readable inputs.
