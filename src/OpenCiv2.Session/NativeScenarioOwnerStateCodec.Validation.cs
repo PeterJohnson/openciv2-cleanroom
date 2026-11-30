@@ -34,7 +34,7 @@ public static partial class NativeScenarioOwnerStateCodec
         Require(front.Runtime.Value != 0 && front.Session.Value > 0 && front.Session.Value < counters.Session
             && front.Participant.Value > 0 && front.Participant.Value < counters.Participant
             && front.Controller.Value > 0 && front.Controller.Value < counters.Controller
-            && front.Observer.Value is > 0 and < EntityLimits.Civilizations
+            && front.Observer.Value < EntityLimits.Civilizations
             && front.Kind == ControllerKind.Frontend && front.Access == AccessClass.Player
             && counters.Command > 0 && counters.Interaction > 0, "invalid frontend identity or counters");
         Require(!string.IsNullOrWhiteSpace(saved.Call), "missing owner call");
@@ -43,8 +43,7 @@ public static partial class NativeScenarioOwnerStateCodec
         {
             var round = input.Round;
             Require(round.CompletedRounds >= 0 && round.NextCivilization is >= 0 and <= EntityLimits.Civilizations
-                && round.Civilization is >= 0 and < EntityLimits.Civilizations
-                && (round.Fallback || round.Civilization == front.Observer.Value), "invalid human round state");
+                && round.Civilization is >= 0 and < EntityLimits.Civilizations, "invalid human round state");
             HumanMovementPhase.ValidateInput(round.Human);
         }
         var commands = new Dictionary<CommandId, CommandUpdate>();
@@ -54,8 +53,9 @@ public static partial class NativeScenarioOwnerStateCodec
             Require(command.Request.Name == command.Descriptor.Name
                 && CommandDescriptor.ValidateValues(command.Descriptor.Arguments, command.Request.Arguments) is null
                 && command.Update.Status.Terminal() && command.Update.Interaction is null
-                && command.Actor.Participant == front.Participant && command.Actor.Civilization == front.Observer
+                && command.Actor.Participant == front.Participant && command.Actor.Civilization.Value < EntityLimits.Civilizations
                 && command.Actor.Controller is { Value: > 0 } controller && controller.Value < counters.Controller
+                && (command.Actor.Civilization == front.Observer || controller.Value < front.Controller.Value)
                 && command.Actor.Source is null && command.Actor.Access == AccessClass.Player, "invalid terminal player command");
             Update(command.Update);
             Require(commands.TryAdd(command.Update.Correlation.Command, command.Update), "duplicate player command");
@@ -147,7 +147,7 @@ public static partial class NativeScenarioOwnerStateCodec
         { Require(commands.TryGetValue(cursor.Key, out var command) && cursor.Value >= 0 && cursor.Value <= command.Committed.Count, "invalid effect delivery cursor"); }
         Unique(owner.Notices.Select(p => p.Key));
         foreach (var notice in owner.Notices)
-        { Require(notice.Key == front.Observer, "foreign notice history"); _ = PlayerNoticeHistory.Restore(notice.Value); }
+        { Require(notice.Key.Value < EntityLimits.Civilizations, "invalid notice history owner"); _ = PlayerNoticeHistory.Restore(notice.Value); }
         Unique(owner.CityReports.Select(p => p.Key));
         Unique(owner.AdvisorReports.Select(p => p.Key));
         foreach (var report in owner.CityReports)

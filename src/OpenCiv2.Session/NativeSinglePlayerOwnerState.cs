@@ -105,7 +105,7 @@ public sealed partial class SinglePlayerGame
                 RuleHookContent.Bind(bundle.Hooks, rules, services.RuleHooks),
                 RuleCalculationContent.Bind(bundle.Calculations, rules, services.RuleHooks as IRuleCalculationCompiler)) : null);
         int human = world.World.Multiplayer.LocalHuman;
-        if (world.World.Globals.Multiplayer != GameMode.SinglePlayer || human is < 1 or >= EntityLimits.Civilizations
+        if (world.World.Globals.Multiplayer != GameMode.SinglePlayer || human is < 0 or >= EntityLimits.Civilizations
             || human != saved.Owner.Frontend.Observer.Value
             || world.World.Globals.HumanPlayers.Except(CivilizationSet.Only(human)).Count != 0
             || world.World.ScenarioVariables.Schema is not null)

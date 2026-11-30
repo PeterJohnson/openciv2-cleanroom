@@ -165,6 +165,15 @@ public static class SinglePlayerReplay
                 case SinglePlayerReplayInput.ScenarioEditor scenarioEdit:
                     game.Editor.ApplyScenario(scenarioEdit.Edit);
                     break;
+                case SinglePlayerReplayInput.ControlEditor control:
+                    var outgoing = game.Player.Identity.Controller;
+                    game.Editor.ApplyControl(control.Edit);
+                    if (game.Player.Identity.Controller != outgoing)
+                    {
+                        clients.Clear();
+                        clients.Add(game.Player.Identity.Controller, game.Player);
+                    }
+                    break;
                 case SinglePlayerReplayInput.CivilizationEditor civilization:
                     game.Editor.ApplyCivilization(civilization.Edit);
                     break;

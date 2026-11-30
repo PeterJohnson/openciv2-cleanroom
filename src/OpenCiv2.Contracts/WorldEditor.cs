@@ -47,6 +47,13 @@ public sealed record EditorCivilization(CivilizationSlot Slot, string Adjective,
     public bool Human { get; init; }
 }
 public sealed record WorldEditorCivilizations(ulong Revision, int Turn, int Year, OwnedList<EditorCivilization> Civilizations);
+// Stable replay-v20 identities; append without renumbering.
+public enum ControlWorldEditKind { SetHuman = 0, NoHuman = 1, CivilizationView = 2, RevealAll = 3, NormalView = 4, ToggleReveal = 5 }
+/// <summary>S03 §§2–3 accepted control/view choice. Only SetHuman and CivilizationView take a slot.</summary>
+public sealed record ControlWorldEdit(ControlWorldEditKind Kind, ulong Revision, CivilizationSlot? Civilization = null);
+public sealed record EditorControlCivilization(CivilizationSlot Slot, string Name, bool Alive, bool Human);
+public sealed record WorldEditorControl(ulong Revision, int LocalHuman, bool PlayerActive, bool Revealed,
+    int? ViewCivilization, bool DefaultRevealAll, OwnedList<EditorControlCivilization> Civilizations);
 public sealed record GovernmentSelectionWorldEdit(ulong Revision, CivilizationSlot Civilization);
 public sealed record ResearchCompletionWorldEdit(ulong Revision, CivilizationSlot Civilization);
 public sealed record ResearchChoiceWorldEdit(ulong Revision, CivilizationSlot Civilization);
@@ -74,6 +81,11 @@ public interface IWorldEditor
     WorldEditorTile? Inspect(MapPoint position);
     InputReceipt Apply(WorldEdit edit);
     WorldEditorCivilizations? InspectCivilizations();
+    WorldEditorControl? InspectControl();
+    InputReceipt ApplyControl(ControlWorldEdit edit);
+    /// <summary>Trusted host map view. RevealMap permits actual terrain and entities here;
+    /// ordinary player clients retain their own observer-filtered observations.</summary>
+    MapObservation? ObserveMap();
     InputReceipt ApplyCivilization(CivilizationWorldEdit edit);
     WorldEditorTechnologies? InspectTechnologies(CivilizationSlot civilization);
     CommandUpdate SubmitTechnology(TechnologyWorldEdit edit);

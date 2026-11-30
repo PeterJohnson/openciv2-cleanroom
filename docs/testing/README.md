@@ -13,6 +13,16 @@ turn work, active selections and explored/remembered map layers. Native world
 round trips preserve the accepted values; this does not qualify session client
 rebinding, native game-owner admission, replay or desktop control integration.
 
+`WorldControlEditorHostCases` covers ordinary/scenario trusted admission, stale
+or malformed drafts, old-client revocation, retained movement state and RNG,
+No Human and barbarian views, native continuation and private government dialogs
+for the new human. Real commands after a civilization-view change preserve the
+round owner, while multiple-human contact and hotseat retain turn-owner admission. Replay v20 checks accepted/rejected inputs and altered audits.
+OC2OWN13/OC2ONE10 retain former-civilization command and notice history; stripping
+the new envelope or damaging the embedded layout rejects. Authorized full-map
+observations show actual terrain and entities while ordinary frontend/automation
+queries keep their knowledge limits. These tests do not qualify desktop controls.
+
 `WorldDestructionEditorCases` adds S03 §3 groups for cursor whole-stack deletion,
 Absent handling, human-membership clearing, descending city removal and actual
 elimination/recreation. Real supported-unit loss can suspend the city scan for

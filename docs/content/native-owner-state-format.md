@@ -1,4 +1,4 @@
-# Native scenario engine owner: OC2OWN01–OC2OWN12
+# Native scenario engine owner: OC2OWN01–OC2OWN13
 
 Version 1 persists `NativeScenarioOwnerState` at settled F04 human input,
 including pending S02 scenario commands. It joins the independently specified
@@ -32,7 +32,8 @@ Trailing bytes are invalid.
 | Commands | OC2CMD01 scenario state, or zero bytes if authority was never used | 32 MiB |
 | Metadata | Fields below | 64 MiB |
 
-The complete size limit is the sum of these six maxima plus 64 bytes. Decode
+The complete size limit is the sum of these six maxima plus 72 bytes (64 for
+versions 1–12). Decode
 checks outer and world-container integrity, decodes the content/RNG/command
 components and validates metadata. The caller may explicitly increase the RNG
 replay limit; the default is one million draws. Full world schema and executable
@@ -582,3 +583,25 @@ recreation entry or report preparation. Shared holds, exact submission cursors
 and private deliveries remain owned. PendingPlayerCommand exposes the command
 for desktop attachment. Replay can start at queued, waiting or accepted-input
 boundaries. Completed receipts use the earlier applicable envelope.
+
+## Version 13: changed human/control identity
+
+OC2OWN13 precedes the existing eight-byte layout discriminator (OC2OWN01–12).
+The six blocks and metadata retain that embedded layout. One final SHA-256
+covers both discriminators and all blocks; no inner checksum is added. The
+maximum envelope allowance increases by eight bytes, with unchanged block limits.
+
+This envelope is required exactly when the frontend uses barbarian slot 0,
+the retained human round/active-cycle observer differs from the current frontend,
+or terminal command/notice history belongs to another civilization. A former
+civilization's terminal command retains its original actor and must have a
+controller older than the current frontend. Notice histories stay scoped by
+civilization. Scenario authority continues to bind the same participant with
+its current civilization; pending private decisions keep their existing current-
+recipient checks. Rebinding revokes ordinary player leases, not scenario grants.
+
+The embedded discriminator composes the existing pending-operation/player/rate
+extensions. Original round counters and selection state, accepted-input latch,
+world and RNG survive restoration without a new turn. Removing the control
+prefix and resealing, unknown embedded layouts, trailing bytes and invalid
+bounds/checksums reject. Unchanged owners retain their existing encodings.

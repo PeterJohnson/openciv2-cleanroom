@@ -15,7 +15,8 @@ public static partial class NativeScenarioOwnerStateCodec
 {
     public const int MaximumMetadataBytes = 64 * 1024 * 1024, MaximumTextUnits = 65536, MaximumListItems = 1048576;
     public const int MaximumBytes = NativeWorldCodec.MaximumBytes + ContentArchiveCodec.MaximumBytes
-        + ScenarioCommandStateCodec.MaximumBytes + MaximumMetadataBytes + 2 * ContentJson.MaximumBytes + 64;
+        + ScenarioCommandStateCodec.MaximumBytes + MaximumMetadataBytes + 2 * ContentJson.MaximumBytes + 72;
+    private static ReadOnlySpan<byte> ControlMagic => "OC2OWN13"u8;
     private static ReadOnlySpan<byte> Magic => "OC2OWN01"u8;
     private static ReadOnlySpan<byte> EventMagic => "OC2OWN02"u8;
     private static ReadOnlySpan<byte> GrantMagic => "OC2OWN03"u8;
@@ -155,6 +156,8 @@ public static partial class NativeScenarioOwnerStateCodec
         { Write(metadata, pending); }
         Budget(metadata);
         var output = new ByteWriter();
+        if (HasControlState(saved.Owner, saved.Input))
+        { output.Append(ControlMagic); }
         output.Append(destruction ? DestructionMagic : unitEditor ? UnitEditorMagic : rates ? RateMagic : government ? GovernmentMagic : completion ? CompletionMagic : research ? ResearchMagic : technology ? TechnologyMagic : creation ? CreationMagic : players ? PlayerMagic : saved.RoundCommand is null ? Magic : HasGrant(saved.RoundCommand) ? GrantMagic : EventMagic);
         Block(output, saved.World.ToArray(), NativeWorldCodec.MaximumBytes);
         Block(output, saved.GameplayRandom.ToArray(), ContentJson.MaximumBytes);
@@ -167,24 +170,27 @@ public static partial class NativeScenarioOwnerStateCodec
     }
     public static NativeScenarioOwnerState Decode(ReadOnlySpan<byte> bytes, ulong replayLimit = RandomCheckpointCodec.DefaultReplayLimit)
     {
-        Require(bytes.Length is >= 64 and <= MaximumBytes && (bytes.StartsWith(Magic) || bytes.StartsWith(EventMagic)
-            || bytes.StartsWith(GrantMagic) || bytes.StartsWith(PlayerMagic) || bytes.StartsWith(CreationMagic) || bytes.StartsWith(TechnologyMagic) || bytes.StartsWith(ResearchMagic) || bytes.StartsWith(CompletionMagic) || bytes.StartsWith(GovernmentMagic) || bytes.StartsWith(RateMagic) || bytes.StartsWith(UnitEditorMagic) || bytes.StartsWith(DestructionMagic)), "unsupported envelope");
+        Require(bytes.Length is >= 64 and <= MaximumBytes, "unsupported envelope");
+        bool control = bytes.StartsWith(ControlMagic);
+        var layout = control ? bytes[8..] : bytes;
+        Require(layout.StartsWith(Magic) || layout.StartsWith(EventMagic)
+            || layout.StartsWith(GrantMagic) || layout.StartsWith(PlayerMagic) || layout.StartsWith(CreationMagic) || layout.StartsWith(TechnologyMagic) || layout.StartsWith(ResearchMagic) || layout.StartsWith(CompletionMagic) || layout.StartsWith(GovernmentMagic) || layout.StartsWith(RateMagic) || layout.StartsWith(UnitEditorMagic) || layout.StartsWith(DestructionMagic), "unsupported envelope");
         Require(SHA256.HashData(bytes[..^32]).AsSpan().SequenceEqual(bytes[^32..]), "integrity failure");
-        bool destructionCheckpoint = bytes.StartsWith(DestructionMagic);
-        bool unitEditorCheckpoint = bytes.StartsWith(UnitEditorMagic);
-        bool rateCheckpoint = bytes.StartsWith(RateMagic);
-        bool governmentCheckpoint = bytes.StartsWith(GovernmentMagic);
-        bool playerCheckpoint = bytes.StartsWith(PlayerMagic);
-        bool grantCheckpoint = bytes.StartsWith(GrantMagic);
-        bool creationCheckpoint = bytes.StartsWith(CreationMagic);
-        bool technologyCheckpoint = bytes.StartsWith(TechnologyMagic);
-        bool researchCheckpoint = bytes.StartsWith(ResearchMagic);
-        bool completionCheckpoint = bytes.StartsWith(CompletionMagic);
-        bool eventCheckpoint = bytes.StartsWith(EventMagic) || grantCheckpoint || creationCheckpoint;
+        bool destructionCheckpoint = layout.StartsWith(DestructionMagic);
+        bool unitEditorCheckpoint = layout.StartsWith(UnitEditorMagic);
+        bool rateCheckpoint = layout.StartsWith(RateMagic);
+        bool governmentCheckpoint = layout.StartsWith(GovernmentMagic);
+        bool playerCheckpoint = layout.StartsWith(PlayerMagic);
+        bool grantCheckpoint = layout.StartsWith(GrantMagic);
+        bool creationCheckpoint = layout.StartsWith(CreationMagic);
+        bool technologyCheckpoint = layout.StartsWith(TechnologyMagic);
+        bool researchCheckpoint = layout.StartsWith(ResearchMagic);
+        bool completionCheckpoint = layout.StartsWith(CompletionMagic);
+        bool eventCheckpoint = layout.StartsWith(EventMagic) || grantCheckpoint || creationCheckpoint;
         try
         {
             var input = new ByteReader(bytes[..^32]);
-            input.Take(8);
+            input.Take(control ? 16 : 8);
             var world = new OwnedList<byte>(Block(ref input, NativeWorldCodec.MaximumBytes).ToArray());
             var gameplay = new OwnedList<byte>(Block(ref input, ContentJson.MaximumBytes).ToArray());
             var presentation = new OwnedList<byte>(Block(ref input, ContentJson.MaximumBytes).ToArray());
@@ -248,6 +254,7 @@ public static partial class NativeScenarioOwnerStateCodec
                 : ScenarioCommandStateCodec.Decode(commands.ToArray()).Authorizations;
             var saved = new NativeScenarioOwnerState(world, gameplay, presentation, content, commands, owner, files, round,
                 events, initial, live, preferences, scenario, call, scriptsEnabled, activated, authorizations, pending);
+            Require(control == HasControlState(saved.Owner, saved.Input), "owner control version mismatch");
             Validate(saved);
             return saved;
         }

@@ -1,4 +1,4 @@
-# Native ordinary single-player owner: OC2ONE01–OC2ONE09
+# Native ordinary single-player owner: OC2ONE01–OC2ONE10
 
 Version 1 persists an ordinary generated, loaded or admitted classic-scenario
 single-player owner at human input, a supported turn-entry event text/technology
@@ -23,7 +23,7 @@ failures reject.
 | Gameplay sources | OC2HOT01 gameplay source archive | 16 MiB + 64 × (16,384 + 12) + 8 |
 | Metadata | Fields below | 64 MiB |
 
-The total limit is the block limits plus 60 bytes. The gameplay source archive
+The total limit is the block limits plus 68 bytes (60 for versions 1–9). The gameplay source archive
 uses the [hotseat format](native-hotseat-owner-format.md)'s manifest/resource
 encoding; it does not contain hotseat owner data. Decode validates component
 integrity, RNG state, source resolution and metadata without executing rules,
@@ -195,3 +195,25 @@ The metadata's existing player extension retains explicit automation bindings;
 no scenario authority is introduced. Request/continuation binding, private reply
 validation, bounded-search Proceed inputs and restoration semantics are shared
 with the scenario owner. Earlier versions retain their existing layouts.
+
+## Version 10: changed human/control identity
+
+OC2ONE10 precedes the existing eight-byte layout discriminator (OC2ONE01–09).
+The five blocks and metadata follow that embedded layout unchanged. There is
+one final SHA-256 over all preceding bytes, including both discriminators;
+there is no nested checksum. This adds eight bytes to the envelope.
+
+Use this envelope when the frontend is barbarian slot 0, the retained human
+round/active-cycle observer differs from the current frontend, or terminal
+command/notice history belongs to another civilization. The current frontend
+still matches the saved local human and sole human membership (or no humans).
+A former civilization's terminal commands retain their actor and must have a
+controller older than the current frontend; they confer no current authority.
+Notice histories remain civilization-scoped. Pending operations retain their
+existing strict current-recipient rules. Restoring preserves the accepted-input
+latch and existing round; it does not initialize the selected civilization's turn.
+
+The decoder requires this envelope exactly for those extended states and rejects
+an old-layout reinterpretation, unknown embedded layouts, trailing data and
+invalid component bounds/checksums. Existing unchanged owners keep their older
+encodings. Desktop task/view rebinding is a separate host responsibility.

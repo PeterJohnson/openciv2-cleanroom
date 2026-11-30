@@ -1,4 +1,4 @@
-# Full-session replay files, versions 1–17
+# Full-session replay files, versions 1–20
 
 `SinglePlayerReplayCodec` stores one generated/loaded owner's input journal and
 an initialization manifest. This is a native project format, separate from the
@@ -32,7 +32,7 @@ i32 count followed by its ordered elements. Negative lengths/counts are invalid.
 The envelope consists of:
 
 1. Eight ASCII bytes `OC2REPLY`.
-2. u32 version, 1 through 17. Versions 7–17 then store a bool
+2. u32 version, 1 through 20. Versions 7–20 then store a bool
    indicating whether boundaries include the scenario authority audit.
 3. i32 manifest byte length, followed by the manifest bytes.
 4. Tape bytes.
@@ -876,3 +876,21 @@ boundaries are audited without granting player or scenario authority. Completed
 destruction commands restore in native ordinary/scenario owners. Pending native
 destruction checkpoints are not yet admitted; replay from a settled initial
 owner can execute the complete retained command.
+
+## Version 20: trusted human-control and reveal editing
+
+Version 20 retains version 19's layouts and adds owner-input tag 21:
+`kind:i32, revision:u64, civilization:optional(u8), receipt:(bool,text), world:hash`.
+Kinds are SetHuman=0, NoHuman=1, CivilizationView=2, RevealAll=3, NormalView=4,
+ToggleReveal=5. Only SetHuman/CivilizationView take a civilization. Raw malformed
+kinds and slot values can be retained as rejected attempts. Earlier versions
+reject the tag, and the effective rule identity remains required.
+
+The hash covers the complete `NativeWorldCodec` world/process image, including
+player-active state and exploration/remembered layers. Replay applies the trusted
+port, audits receipt/hash and the resulting execution boundary, then follows the
+new frontend when control changed. No synthetic Bind input is recorded: the
+accepted editor input owns revocation and replacement of all outgoing ordinary
+player bindings. Scenario grants remain separate. Retained round state is not
+reinitialized; the existing movement continuation consumes a control edit on its
+next ordinary pump. View-only changes do not consume that input boundary.

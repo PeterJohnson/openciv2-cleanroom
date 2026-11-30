@@ -801,8 +801,17 @@ turn and local identities without initializing a turn; No Human clears only
 human membership and player-active state. Civilization views admit all eight
 slots and change local control without changing turn ownership. All/Normal view
 and the separate reveal shortcut preserve exploration and remembered layers.
-Session client rebinding, observer projection, replay/native-owner admission and
-desktop controls remain separate integration work.
+`Session/WorldEditorHost.Control` revalidates trusted revision-bound choices,
+revokes outdated player clients and issues a new frontend without restarting the
+round. Recipients resolve the current participant. Control inputs resume the
+existing movement boundary on the next pump; view-only edits do not consume it.
+Sole-human single-player input follows the local human even when the round owner
+is unchanged; multiple-human hosts and hotseat retain turn-owner admission.
+`IWorldEditor.ObserveMap` alone uses authorized actual map/entity information
+when reveal is enabled. Ordinary clients remain observer-filtered. Replay v20
+and OC2OWN13/OC2ONE10 preserve changes, including former-civilization history
+and private dialogs for the new human. Desktop controls and view rebinding remain
+separate integration work.
 
 `Core/WorldObjectEditor` owns S03 §5's accepted direct unit/city edits. Selections
 retain world lifetime, entity token and captured owner; Apply rejects replacements

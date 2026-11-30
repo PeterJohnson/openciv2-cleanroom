@@ -42,8 +42,15 @@ public static partial class LocalPlayCommands
 
     internal static string? ValidatePhase(CommandActor actor, GameState world, bool playerPhase = true)
     {
+        // F04 separates the processing civilization from the input/view civilization.
+        // S03 civilization-view selection can change local control mid-phase without
+        // changing TurnCiv. That selection installs one local human. Multiple-human
+        // command hosts and hotseat continue to require the active turn's seat.
+        bool localControl = world.Globals.Multiplayer == GameMode.SinglePlayer && world.Globals.HumanPlayers.Count == 1
+            && world.Globals.HumanPlayers.Contains(world.Multiplayer.LocalHuman);
+        int owner = localControl ? world.Multiplayer.LocalHuman : world.Globals.TurnCiv;
         if (world.Globals.Multiplayer is not (GameMode.SinglePlayer or GameMode.Hotseat) || actor.Source is not null
-            || actor.Civilization.Value != world.Globals.TurnCiv
+            || actor.Civilization.Value != owner
             || !world.Globals.HumanPlayers.Contains(actor.Civilization.Value) || !world.TurnLoopActive
             || world.PlayerPhaseActive != playerPhase)
         {

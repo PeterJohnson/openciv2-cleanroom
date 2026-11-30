@@ -9777,6 +9777,44 @@
       ]
     },
     {
+      "id": "world-control-editor-host",
+      "status": "partial",
+      "contract": "S03 sections 2 and 3; P02 authorized reveal and observer knowledge; F04 retained human input; replay v20; OC2OWN13/OC2ONE10",
+      "publicSurface": "IWorldEditor.InspectControl/ApplyControl/ObserveMap; ControlWorldEdit; WorldEditorControl; SinglePlayerReplayInput.ControlEditor; MapProjection.ObserveRevealed",
+      "review": "Trusted revision-bound control changes revoke outdated player clients and bind the new frontend without replacing the round or movement operation. Private recipients follow the current participant. Control changes latch accepted input, while view-only changes do not advance it. Native control envelopes preserve prior-civilization terminal command and notice history, original round selectors, counters and existing pending private mechanics. Replay audits full world/process state and follows the new frontend. Authorized host maps show actual terrain and entities while ordinary clients retain knowledge limits; queries never modify exploration. Desktop controls, desktop view/task rebinding, integrated attachment and original-game interchange remain open; browser delivery is deferred.",
+      "sources": [
+        "src/OpenCiv2.Contracts/SinglePlayerReplay.cs",
+        "src/OpenCiv2.Contracts/WorldEditor.cs",
+        "src/OpenCiv2.Formats/SinglePlayerReplayCodec.cs",
+        "src/OpenCiv2.Query/MapProjection.cs",
+        "src/OpenCiv2.Session/LocalPlayCommands.cs",
+        "src/OpenCiv2.Session/NativeScenarioOwnerStateCodec.Control.cs",
+        "src/OpenCiv2.Session/NativeScenarioOwnerStateCodec.Validation.cs",
+        "src/OpenCiv2.Session/NativeScenarioOwnerStateCodec.cs",
+        "src/OpenCiv2.Session/NativeSinglePlayerOwnerState.cs",
+        "src/OpenCiv2.Session/NativeSinglePlayerOwnerStateCodec.cs",
+        "src/OpenCiv2.Session/SinglePlayerGame.Editor.cs",
+        "src/OpenCiv2.Session/SinglePlayerGame.Load.cs",
+        "src/OpenCiv2.Session/SinglePlayerGame.cs",
+        "src/OpenCiv2.Session/SinglePlayerReplay.cs",
+        "src/OpenCiv2.Session/SinglePlayerReplayRecorder.cs",
+        "src/OpenCiv2.Session/WorldEditorHost.Control.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.FoundationCases/WorldControlEditorHostCases.cs"
+      ],
+      "sharedGroups": [
+        "S03.control-host-admission",
+        "S03.control-host-authority",
+        "S03.control-host-map",
+        "S03.control-host-native",
+        "S03.control-host-native-validation",
+        "S03.control-host-private",
+        "S03.control-host-replay",
+        "S03.control-host-viewing-input"
+      ]
+    },
+    {
       "id": "world-control-editor",
       "status": "partial",
       "contract": "S03 sections 2 and 3; X01 accepted semantic choices and stale-target safety",

@@ -9,6 +9,14 @@ namespace OpenCiv2.Query;
 public static class MapProjection
 {
     public static MapObservation? Observe(GameState world, ClientIdentity identity, ulong revision, RuleState rules)
+        => Observe(world, identity, revision, rules, false);
+
+    /// <summary>S03/P02 authorized full-map presentation. The caller must hold a trusted
+    /// host capability; global RevealMap alone never grants ordinary clients this projection.</summary>
+    public static MapObservation? ObserveRevealed(GameState world, ClientIdentity identity, ulong revision, RuleState rules)
+        => Observe(world, identity, revision, rules, true);
+
+    private static MapObservation? Observe(GameState world, ClientIdentity identity, ulong revision, RuleState rules, bool revealed)
     {
         var map = world.Map;
         if (!map.Allocated)
@@ -29,7 +37,7 @@ public static class MapProjection
         for (int i = 0; i < tiles.Length; i++)
         {
             ref readonly var tile = ref map.Tiles[i];
-            if (!tile.RevealedTo.Contains(observer))
+            if (!revealed && !tile.RevealedTo.Contains(observer))
             {
                 continue;
             }
@@ -37,10 +45,13 @@ public static class MapProjection
             var point = geometry.Coordinates(i);
             // A remembered unit bit is never current detection. City sites come from memory,
             // independent of live foreign city names, size, ownership or lifetime.
-            tiles[i] = new((byte)tile.Terrain, i < memory.Length ? ObserveImprovements(memory[i]) : default,
+            tiles[i] = new((byte)tile.Terrain, revealed || observer == 0 ? ObserveImprovements(tile.Features)
+                    : i < memory.Length ? ObserveImprovements(memory[i]) : default,
                 tile.River, map.SpecialResource(point),
                 tile.Terrain == Terrain.Grassland && Geometry.GrasslandShield(point),
-                map.HutCandidate(point) ? MapFact<MapPresence>.Withheld : Present(false));
+                revealed ? Present(map.Hut(point)) : map.HutCandidate(point) ? MapFact<MapPresence>.Withheld : Present(false),
+                revealed && (tile.Owner is null or < EntityLimits.Civilizations)
+                    ? MapFact<MapTileOwnership>.Known(new(tile.Owner is { } owner ? new(owner) : null)) : default);
         }
 
         var units = new List<ObservedMapUnit>();
@@ -55,7 +66,7 @@ public static class MapProjection
                 continue;
             }
 
-            if (unit.Owner == identity.Observer)
+            if (revealed || unit.Owner == identity.Observer)
             {
                 own[i] = true;
             }
@@ -69,8 +80,8 @@ public static class MapProjection
         UnitTarget? active = null;
         var ownPositions = new HashSet<int>();
 
-        // Display order follows consecutive own links only, with a bounded fallback for malformed
-        // links. Foreign links never contribute a rank, count, identity or traversal.
+        // Ordinary display follows only consecutive own links. Authorized full-map display
+        // also admits foreign links; neither path follows undisclosed stack members.
         for (int pass = 0; pass < 2; pass++)
         {
             for (int i = 0; i < pool.Length; i++)
@@ -94,8 +105,8 @@ public static class MapProjection
                 {
                     ref readonly var member = ref pool[j];
                     own[j] = false;
-                    var target = new UnitTarget(new((ushort)j), member.Token);
-                    if ((world.Globals.ActiveUnit?.Value ?? -1) == j)
+                    UnitTarget? target = member.Owner == identity.Observer ? new(new((ushort)j), member.Token) : null;
+                    if (target is not null && (world.Globals.ActiveUnit?.Value ?? -1) == j)
                     {
                         active = target;
                     }
@@ -113,10 +124,10 @@ public static class MapProjection
                     {
                         tiles[tileIndex] = tile with
                         {
-                            Ownership = MapFact<MapTileOwnership>.Known(new(identity.Observer)),
+                            Ownership = MapFact<MapTileOwnership>.Known(new(member.Owner)),
                             Hut = Present(false),
                             AirbaseOccupant = stationary
-                                ? MapFact<MapTileOwnership>.Known(new(identity.Observer))
+                                ? MapFact<MapTileOwnership>.Known(new(member.Owner))
                                 : tile.AirbaseOccupant
                         };
                     }
@@ -134,7 +145,7 @@ public static class MapProjection
         for (int i = 0; i < cityPool.Length; i++)
         {
             ref readonly var city = ref cityPool[i];
-            if (!city.Token.Occupied || city.Owner != identity.Observer || !geometry.Canonical(city.Position))
+            if (!city.Token.Occupied || !revealed && city.Owner != identity.Observer || !geometry.Canonical(city.Position))
             {
                 continue;
             }
@@ -144,20 +155,26 @@ public static class MapProjection
             {
                 tiles[tileIndex] = tiles[tileIndex] with
                 {
-                    Ownership = MapFact<MapTileOwnership>.Known(new(identity.Observer)),
+                    Ownership = MapFact<MapTileOwnership>.Known(new(city.Owner)),
                     Hut = Present(false)
                 };
             }
 
             cities.Add(new(city.Position, new((ushort)i), city.Token,
                 city.Name, city.Size,
-                CityDetails(world, rules, city, ownPositions.Contains(tileIndex))));
+                revealed ? CityDetails(world, rules, city, ownPositions.Contains(tileIndex)) with
+                {
+                    Knowledge = city.Owner == identity.Observer ? CityKnowledge.Own : CityKnowledge.AuthorizedReveal,
+                    Garrison = Present(ownPositions.Contains(tileIndex))
+                } : CityDetails(world, rules, city, ownPositions.Contains(tileIndex))));
         }
         var admittedOwners = CivilizationSet.Only(observer);
         foreach (var unit in units)
         {
             admittedOwners = admittedOwners.With(unit.Owner.Value);
         }
+        foreach (var city in cities)
+        { admittedOwners = admittedOwners.With(city.Details!.Owner.Value); }
 
         var colors = new byte[EntityLimits.Civilizations];
         for (byte i = 0; i < colors.Length; i++)

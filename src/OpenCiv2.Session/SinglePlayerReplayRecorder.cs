@@ -152,6 +152,9 @@ public sealed class SinglePlayerReplayRecorder
                 case SinglePlayerReplayInput.UnitCreationEditor creation:
                     Text(creation.Code);
                     break;
+                case SinglePlayerReplayInput.ControlEditor control:
+                    Text(control.Receipt.Code);
+                    break;
                 case SinglePlayerReplayInput.DestructionEditor destruction:
                     Text(destruction.Code);
                     break;

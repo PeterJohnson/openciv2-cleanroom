@@ -38,7 +38,7 @@ public sealed partial class SinglePlayerGame : IDisposable
     private readonly NativeScenarioBinding? nativeScenario;
     private readonly string? continuationCall;
     private bool disposed, ownerWorkStarted;
-    public IPlayerClient Player { get; }
+    public IPlayerClient Player { get; private set; }
     public GameRuleIdentity RuleIdentity { get; }
     public string? NativeScenarioId => nativeScenario?.Profile.Id;
     public bool Busy { get { CheckAlive(); return runtime.HasPendingCommands; } }
@@ -126,7 +126,7 @@ public sealed partial class SinglePlayerGame : IDisposable
             var autosave = SinglePlayerRules.Autosave(services.Bundle, ruleIdentity, services.Autosave);
             files.ScenarioDirectory = services.Autosave.Directory;
             ParticipantId? participant = null;
-            ParticipantId Recipient(int civilization) => civilization == human && participant is { } seat
+            ParticipantId Recipient(int civilization) => participant is { } seat && civilization == runtime.Participant(seat).Civilization.Value
                 ? seat : throw new InvalidOperationException("No human participant owns this recipient");
             runtime.World.TurnLoopActive = true;
             session = new(runtime, random, new(seeds.PresentationContent, call), content, services.Movement, services.Ransom,

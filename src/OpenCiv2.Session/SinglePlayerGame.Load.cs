@@ -115,7 +115,7 @@ public sealed partial class SinglePlayerGame
             }
 
             int human = runtime.World.Multiplayer.LocalHuman;
-            if (runtime.World.Globals.Multiplayer != GameMode.SinglePlayer || human is < 1 or >= EntityLimits.Civilizations
+            if (runtime.World.Globals.Multiplayer != GameMode.SinglePlayer || human is < 0 or >= EntityLimits.Civilizations
                 || runtime.World.Globals.HumanPlayers.Except(CivilizationSet.Only(human)).Count != 0)
             { throw new NotSupportedException("This desktop host requires a single-player save with one local human seat"); }
             runtime.EndClientSession();
@@ -154,7 +154,7 @@ public sealed partial class SinglePlayerGame
             { content = content with { Media = native.Events.WithClassicFallback(content.Media), PrepareScenarioText = static lines => lines }; }
             int human = runtime.World.Multiplayer.LocalHuman;
             ParticipantId? participant = null;
-            ParticipantId Recipient(int civilization) => civilization == human && participant is { } seat
+            ParticipantId Recipient(int civilization) => participant is { } seat && civilization == runtime.Participant(seat).Civilization.Value
                 ? seat : throw new InvalidOperationException("No human participant owns this recipient");
             SinglePlayerSessionPresentation? presentation = null;
             runtime.World.TurnLoopActive = true;
