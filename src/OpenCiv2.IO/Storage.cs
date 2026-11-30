@@ -85,3 +85,13 @@ public interface IFileStorage
 
     bool Remove(string path);
 }
+
+/// <summary>Prepared text export. Reads distinguish absence from failure (which throws).
+/// Replacement publishes a complete value and keeps the former target at backupPath.
+/// If no target exists, a successful write removes any stale backup. Failures throw;
+/// an existing target must remain complete. Backup changes need not be transactional.</summary>
+public interface IBackupFileStorage
+{
+    byte[]? ReadAll(string path);
+    void ReplaceWithBackup(string path, string backupPath, ReadOnlySpan<byte> bytes);
+}

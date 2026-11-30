@@ -10761,7 +10761,7 @@
       "status": "partial",
       "contract": "S03 section 12; S02 classic text parser and retained names; F03 Windows-1252 encoding",
       "publicSurface": "ClassicEventWriter.Encode",
-      "review": "Exact CRLF trigger/action output in file flag order, saved names versus resolved destruction/gift recipients, signed invariant numbers and wide coordinates, first-hole text termination, consumed marker and negotiation permission re-import differences. Preserves readable-backup preamble/trailer bytes and marker chunks without mutating live events. Rejects missing markers, unbacked coordinates/recipient names and unrepresentable text. This is the pure content encoder; file replacement/backup failures, trusted event editor/session/UI integration and independent original-game interchange remain open. Browser product delivery is deferred.",
+      "review": "Exact CRLF trigger/action output in file flag order, saved names versus resolved destruction/gift recipients, signed invariant numbers and wide coordinates, first-hole text termination, consumed marker and negotiation permission re-import differences. Preserves readable-backup preamble/trailer bytes and marker chunks without mutating live events. Rejects missing markers, unbacked coordinates/recipient names and unrepresentable text. This is the pure content encoder; file replacement is covered by classic-event-file. Trusted event editor/session/UI integration and independent original-game interchange remain open. Browser product delivery is deferred.",
       "sources": [
         "src/OpenCiv2.Formats/Classic/EventWriter.cs"
       ],
@@ -10773,6 +10773,26 @@
         "S03.classic-event-writer-envelope",
         "S03.classic-event-writer-retained-values",
         "S03.classic-event-writer-triggers"
+      ]
+    },
+    {
+      "id": "classic-event-file",
+      "status": "partial",
+      "contract": "S03 section 12; X01 safe-failure and atomic file replacement policy",
+      "publicSurface": "ClassicEventFile.Write; IBackupFileStorage; ClassicStorage.ReadAll/ReplaceWithBackup",
+      "review": "Prepares classic EVENTS bytes before publication and propagates encoding/read/write failures without changing accepted events or Loaded. Native output retains the old target as EVENTS.BAK, replaces complete values, supports case aliases and existing readers, discards stale backups for first export and leaves process/working directory unchanged. Malformed input and file/directory collisions preserve existing content; staging is cleaned. File backup changes are not a multi-file transaction. Trusted live event-editor admission, desktop controls, original-game interoperability and other platforms remain unqualified; browser delivery is deferred.",
+      "sources": [
+        "src/OpenCiv2.Formats/Classic/EventFile.cs",
+        "src/OpenCiv2.IO.Native/ClassicStorage.Backups.cs",
+        "src/OpenCiv2.IO/Storage.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.Base.Tests/NativeEventFileTests.cs",
+        "tests/OpenCiv2.FoundationCases/ClassicEventFileCases.cs"
+      ],
+      "sharedGroups": [
+        "S03.classic-event-file-failures",
+        "S03.classic-event-file-preparation"
       ]
     }
   ]

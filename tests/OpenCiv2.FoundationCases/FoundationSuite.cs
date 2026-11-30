@@ -171,6 +171,8 @@ public static partial class FoundationSuite
         ("S03.classic-event-writer-actions", ClassicEventWriterActions),
         ("S03.classic-event-writer-envelope", ClassicEventWriterEnvelope),
         ("S03.classic-event-writer-retained-values", ClassicEventWriterRetainedValues),
+        ("S03.classic-event-file-preparation", ClassicEventFilePreparation),
+        ("S03.classic-event-file-failures", ClassicEventFileFailures),
         ("S02.classic-event-actions", ClassicEventActions),
         ("S02.classic-event-shared-recognition", ClassicEventSharedRecognition),
         ("S02.classic-event-text-failures", ClassicEventTextAndFailures),

@@ -15,6 +15,15 @@ marker chunks; missing markers, invalid backing and unrepresentable text reject.
 These cases qualify the content encoder, not filesystem replacement, desktop
 event editing or independent original-game interchange.
 
+`ClassicEventFileCases` checks language-file selection, preparation before
+publication, propagated failures and preservation of event payload/Loaded.
+`NativeEventFileTests` exercises actual native files: first export, stale backup
+removal, exact backup rotation, retained outer content, ASCII case aliases, old
+readers, unchanged working directories, malformed input and file/directory
+collisions. X01 permits the implemented atomic target replacement; a backup
+change is not a multi-file transaction. Editor/UI integration and independent
+original-game interchange are not established by these tests.
+
 `WorldControlEditorCases` checks S03 §§2–3's alive human choices, stale selection
 rejection, No Human, all eight civilization views, All/Normal view defaults and
 the separate reveal shortcut. Full native world/process comparisons protect

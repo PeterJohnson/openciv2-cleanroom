@@ -2276,8 +2276,13 @@ distinct from destruction/gift recipients resolved against supplied civilization
 names. Text stops at its first absent slot, and Consumed emits HASTRIGGERED even
 though parsing it does not restore that flag. The optional readable-backup image
 retains its preamble and trailer bytes; missing markers reject. Encoding is pure
-and does not claim a runtime-state round trip. File replacement/backup operations,
-trusted editor admission and desktop controls are separate unfinished joins.
+and does not claim a runtime-state round trip. `ClassicEventFile.Write` prepares
+the chosen language file before invoking `IBackupFileStorage`. Native
+`ClassicStorage.ReadAll/ReplaceWithBackup` retains the old file as EVENTS.BAK and
+publishes a flushed, closed staging file using X01's atomic safe-failure policy.
+Failures propagate; accepted event edits and Loaded do not change. This port is
+separate from F06's existing partial-write `Replace`. Trusted editor admission
+and desktop controls remain unfinished joins.
 
 `Formats/Content/NativeEventContent.Load` admits `openciv2-events/1` from the
 resolved content pack and binds installed rule IDs and current civilization names
