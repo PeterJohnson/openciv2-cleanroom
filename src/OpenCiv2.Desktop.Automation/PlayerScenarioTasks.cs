@@ -160,6 +160,12 @@ internal sealed class PlayerScenarioTasks : IDisposable
         player = null;
         identity = null;
     }
+    internal void PlayerControlChanged()
+    {
+        ObjectDisposedException.ThrowIf(disposed, this);
+        ReleasePlayer();
+        playerTurn = true;
+    }
     public void Dispose()
     {
         if (disposed)

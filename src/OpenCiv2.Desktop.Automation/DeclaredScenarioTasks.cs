@@ -135,12 +135,15 @@ internal sealed class DeclaredScenarioTasks : IDisposable
             var definition = definitions[i];
             var task = tasks[i];
             var identity = task.State.Identity;
-            var grant = new ScenarioGrant(definition.Read, definition.Operations,
-                new(definition.RecipientCivilizations.Contains(frontend.Observer) ? [new(frontend.Participant, frontend.Observer)] : []));
+            // Grants are fixed when the task activates. S03 may later change the human
+            // controlling this participant; it must not widen or rewrite recipient authority.
+            var grant = authority.SingleOrDefault(a => a.Identity == identity)?.Grant;
             if (definition.Id != task.Id || definition.Execution != ScenarioScriptExecution.Steps || definition.StateVersion != task.State.StateVersion
                 || identity.Runtime != frontend.Runtime || identity.Session != frontend.Session || identity.ScenarioId != game.NativeScenarioId
                 || identity.ScriptSha256 != definition.File.Receipt.Sha256 || identity.ApiVersion != definition.ApiVersion
-                || !authority.Contains(new(identity, grant)))
+                || grant is null || grant.Read != definition.Read || !grant.Operations.Equals(definition.Operations)
+                || grant.Recipients.Count > 1 || grant.Recipients.Any(r => r.Participant != frontend.Participant
+                    || !definition.RecipientCivilizations.Contains(r.Civilization)))
             { throw new InvalidDataException("Scenario task identity, schema or grants changed"); }
         }
     }

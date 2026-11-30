@@ -26,6 +26,7 @@ public static partial class AutomationSuite
         ("ordinary-player-image-flow", OrdinaryPlayerImageFlow),
         ("ordinary-player-image-lifecycle", OrdinaryPlayerImageLifecycle),
         ("ordinary-player-image-admission", OrdinaryPlayerImageAdmission),
+        ("player-control-change", PlayerControlChange),
         ("player-scenario-image-flow", PlayerScenarioImageFlow),
         ("player-scenario-image-lifecycle", PlayerScenarioImageLifecycle),
         ("player-scenario-image-admission", PlayerScenarioImageAdmission),

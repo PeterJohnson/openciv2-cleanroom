@@ -14,6 +14,65 @@ namespace OpenCiv2.AutomationCases;
 
 public static partial class AutomationSuite
 {
+    // S03 control changes revoke player authority while independently granted scenario tasks survive.
+    private static void PlayerControlChange()
+    {
+        foreach (bool ordinary in new[] { false, true })
+            foreach (bool paused in new[] { false, true })
+            {
+                void Run(SinglePlayerGame game, SessionRuntime runtime)
+                {
+                    if (!ordinary) { EnterDeclaredHumanInput(game); }
+                    int live = 0;
+                    using var tasks = new PlayerScenarioTasks(game, JointPlayerSource(), (source, limits, profile) =>
+                    { live++; return new CountedStepMachine(DeclaredMachine(source, limits, profile), () => live--); });
+                    var originalGrants = ordinary ? null : PlayerScenarioCheckpointCodec.Decode(tasks.Capture()).Scenario.Owner.Authorizations;
+                    tasks.StartPlayer(); tasks.Tick();
+                    Check(live == 1 && tasks.PlayerStatus == ScriptStatus.Running);
+                    if (paused) { tasks.TogglePlayerPause(); }
+                    Check(game.Editor.Apply(new(WorldEditKind.ToggleMode, 1)).Accepted);
+                    var draft = game.Editor.InspectControl()!;
+                    var incoming = draft.Civilizations.First(c => c.Alive && c.Slot.Value != 0 && c.Slot != game.Player.Identity.Observer).Slot;
+                    Check(game.Editor.ApplyControl(new(ControlWorldEditKind.SetHuman, draft.Revision, incoming)).Accepted);
+                    var committed = NativeWorldCodec.Encode(runtime.World, runtime.Process);
+                    tasks.PlayerControlChanged();
+                    Check(live == 0 && tasks.PlayerStatus is null && tasks.PlayerCommands.Count == 0 && tasks.CanCapture);
+                    Check(committed.SequenceEqual(NativeWorldCodec.Encode(runtime.World, runtime.Process)));
+                    if (ordinary)
+                    {
+                        var captured = tasks.CaptureOrdinary();
+                        Check(captured.Engine.PlayerAuthorizations.Count == 0);
+                        var saved = PlayerScenarioCheckpointCodec.DecodeOrdinary(captured.Task, captured.Engine);
+                        Check(saved.Player is null);
+                        FoundationSuite.WithRestoredOrdinaryOwner(captured.Engine, (restored, _) =>
+                        {
+                            using var resumed = PlayerScenarioTasks.RestoreOrdinary(restored, captured.Engine, saved, DeclaredMachine);
+                            resumed.Tick(); Check(resumed.PlayerStatus is null && restored.Game.Player.Identity.Observer == incoming);
+                        });
+                    }
+                    else
+                    {
+                        var captured = PlayerScenarioCheckpointCodec.Decode(tasks.Capture());
+                        Check(captured.Player is null && captured.Scenario.Owner.PlayerAuthorizations.Count == 0
+                            && captured.Scenario.Owner.Authorizations.Equals(originalGrants) && tasks.ScenarioActive);
+                        FoundationSuite.WithRestoredNativeOwnerState(captured.Scenario.Owner, (restored, _) =>
+                        {
+                            using var resumed = PlayerScenarioTasks.Restore(restored, captured, DeclaredMachine);
+                            Check(resumed.CanCapture && resumed.PlayerStatus is null && resumed.ScenarioActive);
+                            var client = restored.Scenarios.Single();
+                            Check(client.Grant == originalGrants![0].Grant && client.Civilizations().Items.Count > 0);
+                            // The old civilization's private recipient does not follow the new human.
+                            Check(client.Grant.Recipients.Single().Civilization != restored.Game.Player.Identity.Observer);
+                        });
+                    }
+                    // A fresh explicit Start binds the selected civilization and never resumes old data.
+                    tasks.StartPlayer();
+                    Check(tasks.PlayerStatus == ScriptStatus.Running && tasks.PlayerCommands.Count == 0);
+                }
+                if (ordinary) { FoundationSuite.WithOrdinaryOwner(Run); }
+                else { FoundationSuite.WithDeclaredScenarioOwner(DeclaredStepSource, Run, stateVersion: 7); }
+            }
+    }
     private static void OrdinaryPlayerImageFlow()
     {
         foreach (bool accepted in new[] { false, true })

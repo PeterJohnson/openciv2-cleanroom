@@ -43,6 +43,7 @@ internal sealed class DesktopPlayerScenarioScripts(SinglePlayerGame game, Sessio
         tasks.Tick();
     }
     public bool Retains(CommandId command) => !disposed && tasks.Retains(command);
+    public void PlayerControlChanged() { if (!disposed) { tasks.PlayerControlChanged(); } }
     public void Dispose()
     { if (disposed) { return; } disposed = true; if (!externalOwner) { tasks.Dispose(); } }
 }

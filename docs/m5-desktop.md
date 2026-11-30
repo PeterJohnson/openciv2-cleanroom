@@ -19,7 +19,7 @@ an isolated passing test do not close an integrated gate.
 | Private choices and effects | A real authored scenario observes hidden state, performs effects and suspends for a private branch; remaining effects resume once | Actual Lua branches now exercise granted effects, private choices, accepted replies, timeouts and failure prefixes; native step branches and declared values now survive desktop save/resume/replay; hotseat private step choices now join desktop save/resume; event stages and nesting/cursors remain |
 | Scenario setup/content | Complete S01 setup, authored resources and final-alternative briefing association, safe candidate failure and ordinary saved event-state restoration | Classic and hybrid native desktop launch, briefing and quiescent continuation are integrated. Declared step-task and turn-entry text continuation is integrated; nested technology and creation engine continuation has save/replay coverage, including desktop Library government and creation contact/intelligence/audience choices. Other nested callers, standalone catalogs and full media remain |
 | Standalone native content | Redistributable rules/names and every required runtime text family, provenance, semantic message/input/default registry, five-component locale selection, dynamic advice, credits and briefings | Format contracts and per-file inventory exist; full catalogs, executable consumers and original-file-free startup remain |
-| Editors/interchange | World/scenario/rules/asset operations, apply/cancel and classic exports; exported maps/scenarios/assets load in the original game | S03 unit/city mutations now join explicit single-player host authority, desktop Apply/Cancel, native continuation and audited replay; direct civilization/turn and name edits also join owned host inspections, desktop drafts and world/process replay audits; technology edits now have desktop single/bulk controls, actual private grant dialogs and native restoration; forced research choices and normal completion also have desktop controls, retained private Help/goal/grant/government dialogs and native restoration; force-government selection now has desktop controls, actual government/rate dialogs, trusted host/replay integration and native continuation with shared holds; scenario parameters now join trusted revision checks, desktop Apply/Cancel, direct map actions, native retention and replay v14; classic scenario export now has a desktop picker, F06 writer effects, truthful failure outcomes and replay v15; scenario-mode confirmation, retained preparation and folder/initial SCN creation now join desktop controls and isolated replay v16; terrain/features now join trusted Apply, desktop drafts/repeat, imported terrain metadata and replay v17; unit creation now joins trusted replay v18, desktop owner/type/filter preferences, retained contact decisions and native owner/file resume; destruction now joins trusted commands, real private lifecycle choices, queued/pending native restoration and replay v19, with desktop confirmation drafts and restored private controls; human-control and reveal commands now join trusted revisions, client revocation, retained rounds, authorized map projection, replay v20 and native-owner continuation; their desktop controls and view rebinding remain open; other S03/S04 editors and multiplayer mode toggling remain; obtain independent original-game interchange evidence, not cleanroom self-round-trips |
+| Editors/interchange | World/scenario/rules/asset operations, apply/cancel and classic exports; exported maps/scenarios/assets load in the original game | S03 unit/city mutations now join explicit single-player host authority, desktop Apply/Cancel, native continuation and audited replay; direct civilization/turn and name edits also join owned host inspections, desktop drafts and world/process replay audits; technology edits now have desktop single/bulk controls, actual private grant dialogs and native restoration; forced research choices and normal completion also have desktop controls, retained private Help/goal/grant/government dialogs and native restoration; force-government selection now has desktop controls, actual government/rate dialogs, trusted host/replay integration and native continuation with shared holds; scenario parameters now join trusted revision checks, desktop Apply/Cancel, direct map actions, native retention and replay v14; classic scenario export now has a desktop picker, F06 writer effects, truthful failure outcomes and replay v15; scenario-mode confirmation, retained preparation and folder/initial SCN creation now join desktop controls and isolated replay v16; terrain/features now join trusted Apply, desktop drafts/repeat, imported terrain metadata and replay v17; unit creation now joins trusted replay v18, desktop owner/type/filter preferences, retained contact decisions and native owner/file resume; destruction now joins trusted commands, real private lifecycle choices, queued/pending native restoration and replay v19, with desktop confirmation drafts and restored private controls; human-control and reveal commands now join trusted revisions, client revocation, retained rounds, authorized map projection, replay v20 and native-owner continuation; desktop control drafts now rebind frontend/tasks, retain the cursor and restore authorized native map display; other S03/S04 editors and multiplayer mode toggling remain; obtain independent original-game interchange evidence, not cleanroom self-round-trips |
 | Reports and presentation | Complete advisors/history, diplomacy/chat, Civilopedia/technology links, council/throne and meaningful media; explicit preparation, read-only drawing and layout-independent outcomes | M4 ordinary-game presentations are a starting point; audit all P01–P10 contracts and integrate missing consumers |
 | Council/media | Accepted-state/same-line/seen-category/opinion/three-chapter semantics; supported authored media decoding, fallback, completion, skip/cancel and incoming events during playback | Presentation foundations exist; content/media adapters and integrated tests remain; stock audio availability is separate |
 | Hotseat | N04 roster/password/setup, one world, correct humans/participants/actor/resume transitions, per-seat views, save/resume and two concealed handoffs | Signed introduction state, retained password/view handoff, shared gameplay commands, Quit/Retire, local options/roster selection and actual Session round scheduling are implemented with an outgoing-seat authority barrier; desktop generated/classic scenario setup, protected handoffs, timers, HOT save/resume and settled native save/resume with captured resources are integrated; ordinary custom rules and their autosaves/native manual continuation are integrated; explicit player-task native continuation is integrated; Classic scenario custom rules now share native manual continuation and rule-bound autosaves; native package setup and exact continuation are integrated; desktop scenario step hosting/files are integrated; joint player/scenario cold restore and private task status across two normal handoffs are graphically qualified; shared rate holds and queued/waiting/accepted rate-dialog continuation now persist with private authentication; other suspended mechanics, hotseat replay and original-game interchange remain |
@@ -5473,3 +5473,46 @@ skips; all 2,670 portable groups pass and verify 1,387 compiled inputs. The
 steps in `build/test-results/m5-control-host-validation.json` exit zero; related
 reports use `m5-control-host-*`. This validates the session boundary, not the
 remaining desktop controls or independent original-game compatibility.
+
+## Human-control desktop integration
+
+The Human control and map view editor section supplies explicit Set Human, No
+Human, all civilization views, Reveal All, Normal View and reveal toggle drafts.
+Human selection has no default; reveal defaults follow S03. Apply keeps the
+inspected revision, and stale choices require Reload. Cancel/close discard drafts.
+The desktop rebinds the frontend after control changes, clears old command/report
+displays and retains the cursor. Its map uses the trusted editor projection while
+SessionPanel and player scripts retain ordinary knowledge limits. No Human's
+cleared active flag allows the desktop to advance the accepted input boundary.
+
+The optional task adapter releases revoked player interpreters and their save
+authorizations. A fresh Start is explicit. Scenario tasks keep independent grants
+and scheduling. Their original civilization-scoped private recipients do not
+automatically follow the new human; native task validation preserves those grants.
+Graphical cases cover ordinary/scenario controls, stale drafts,
+small-window access, reveal privacy, cursor/round retention, No Human pumping and
+barbarian/full-map native desktop attachment. Native desktop files load/resave
+changed humans, barbarian views and No Human, retaining engine/input state.
+Shared native/browser Lua cases
+cover running/paused task release, native metadata and explicit restart. The shared
+browser tests maintain the Lua implementation; browser product delivery is still
+deferred. Remaining scenario/rules/asset editors and independent original-game
+interchange retain their existing M5 scope.
+
+Control edits still use the host's settled human-input admission boundary.
+F04 already supplies a fallback human phase after an all-AI round. Returning to
+human control through that existing phase still needs desktop qualification;
+these controls do not close that M5 requirement.
+
+Root, App, desktop-automation and automation formatting/verification pass, as do
+the native Release builds. The native suite passes 2,718 tests with two existing
+platform skips. All 497 graphical editor checks pass, including the inspected
+840×640 control draft. Native desktop file checks pass all three control states
+alongside existing rate/creation/destruction continuations; both graphical and
+file reports verify 1,561 compiled inputs across 17 assemblies. All 81 shared Lua
+groups pass on native and browser, with matching production outcomes; six report
+validation tests and three coverage-tool tests pass. The 44-project graph and
+353-family coverage inventory pass. All 24 recorded steps in
+`build/test-results/m5-control-desktop-validation.json` exit zero; associated
+reports use `m5-control-desktop-*`. Browser product delivery, remaining M5 editor
+work and independent original-game interchange remain outside this evidence.

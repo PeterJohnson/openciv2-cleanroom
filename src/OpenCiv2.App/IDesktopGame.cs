@@ -6,7 +6,7 @@ using OpenCiv2.ViewModels;
 namespace OpenCiv2.App;
 
 /// <summary>Trusted desktop lifetime and execution ports shared by local game modes.
-/// Views and command controls obtain gameplay observations only through Player.</summary>
+/// Commands use Player. An explicit Editor capability supplies authorized revealed map presentation.</summary>
 public interface IDesktopGame : IDisposable
 {
     IPlayerClient? Player { get; }

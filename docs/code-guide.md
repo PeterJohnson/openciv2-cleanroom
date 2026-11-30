@@ -810,8 +810,13 @@ is unchanged; multiple-human hosts and hotseat retain turn-owner admission.
 `IWorldEditor.ObserveMap` alone uses authorized actual map/entity information
 when reveal is enabled. Ordinary clients remain observer-filtered. Replay v20
 and OC2OWN13/OC2ONE10 preserve changes, including former-civilization history
-and private dialogs for the new human. Desktop controls and view rebinding remain
-separate integration work.
+and private dialogs for the new human. `App/ControlEditorPanel` supplies explicit
+revision-bound drafts. `SinglePlayerView` rebinds the current frontend, preserves
+the cursor and renders the trusted map separately from its ordinary SessionPanel.
+No Human's cleared active flag permits the next desktop advance. The automation
+control-change hook releases only the revoked player task; independent scenario
+tasks survive and fresh player execution requires Start. Native desktop attachment
+restores the saved observer and reveal display without initializing a turn.
 
 `Core/WorldObjectEditor` owns S03 §5's accepted direct unit/city edits. Selections
 retain world lifetime, entity token and captured owner; Apply rejects replacements

@@ -105,6 +105,13 @@ internal sealed class DesktopScript(Func<IPlayerClient> player, Func<bool> busy,
 
     public bool Retains(CommandId command) => task?.SubmittedCommands.Contains(command) == true;
 
+    public void PlayerControlChanged()
+    {
+        Release();
+        status = "Stopped";
+        detail = "Player control changed. Start explicitly to run for the current civilization.";
+    }
+
     private void UpdateStatus()
     {
         if (task is not null)

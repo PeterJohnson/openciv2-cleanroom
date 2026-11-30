@@ -45,6 +45,16 @@ when using an SDK outside the normal installation location. You can always invok
 
 ## Avalonia desktop
 
+**Edit world… → Human control and map view** offers **Set human**, **Reveal map**
+and **Toggle reveal**. Choose a civilization or **No human**, then Apply; human
+selection has no implicit default. Reveal offers all civilizations, **Reveal all**
+and **Normal view**. Cancel draft, closing or changing sections discards pending
+choices; stale drafts require Reload. Control changes retain the current turn
+work and cursor. Outgoing player scripts stop; use Start explicitly to run for
+the new civilization. Scenario scripts retain their independent authority.
+Revealed terrain and entities appear on the map while ordinary commands and
+scripts keep their knowledge limits. Native saves retain control and reveal state.
+
 **Edit world… → Destroy units or civilization** removes the entire stack at the
 editor cursor or a selected alive civilization. Review the named target, then
 choose **Confirm destruction**. Cancel, Reload, closing the editor or switching

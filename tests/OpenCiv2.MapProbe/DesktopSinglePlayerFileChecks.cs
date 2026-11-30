@@ -70,6 +70,39 @@ internal static class DesktopSinglePlayerFileChecks
             Directory.CreateDirectory(source);
             var rateResources = ClassicGameplayResources.Capture(new(source), new(source, source, source), "GAME", new(), source, source);
             Directory.Delete(source, true);
+            foreach (var kind in new[] { OpenCiv2.Contracts.ControlWorldEditKind.SetHuman, OpenCiv2.Contracts.ControlWorldEditKind.CivilizationView, OpenCiv2.Contracts.ControlWorldEditKind.NoHuman })
+                FoundationSuite.WithDesktopUnitCreation(true, false, (game, runtime, point) =>
+                {
+                    Require(game.Editor.Apply(new(OpenCiv2.Contracts.WorldEditKind.ToggleMode, 1)).Accepted, "control file enables editor");
+                    var control = game.Editor.InspectControl()!;
+                    OpenCiv2.Contracts.CivilizationSlot? selected = kind == OpenCiv2.Contracts.ControlWorldEditKind.CivilizationView ? new(0)
+                        : kind == OpenCiv2.Contracts.ControlWorldEditKind.SetHuman
+                        ? control.Civilizations.First(c => c.Alive && c.Slot.Value != 0 && c.Slot != game.Player.Identity.Observer).Slot : null;
+                    Require(game.Editor.ApplyControl(new(kind, control.Revision, selected)).Accepted, "control file accepts selected control");
+                    Require(game.Editor.ApplyControl(new(OpenCiv2.Contracts.ControlWorldEditKind.RevealAll, game.Editor.InspectControl()!.Revision)).Accepted,
+                        "control file enables authorized reveal");
+                    var engine = game.CaptureNativeOwner();
+                    var view = new SinglePlayerDesktopPresentation { Cursor = point }.Capture();
+                    var saved = new DesktopSinglePlayerSave(engine, view, rateResources, false, OwnedList<byte>.Empty);
+                    string path = Path.Combine(storage, $"control-{kind}.oc2save");
+                    Require(DesktopSinglePlayerPersistence.Write(saved, path, new ClassicStorage(storage)) == CoreSaveStatus.Success, "changed control writes a native desktop file");
+                    var presentation = new SinglePlayerDesktopPresentation();
+                    using var owner = DesktopSinglePlayerPersistence.Load(File.ReadAllBytes(path), storage, presentation, null, null, CancellationToken.None, null, null)!;
+                    using var painter = new MapPainter(atlas, fonts);
+                    var screen = new SinglePlayerView(owner, presentation, painter, pinnedFonts: false); screen.AttachAutomation(null);
+                    var map = screen.GetLogicalDescendants().OfType<OpenCiv2.App.Map.MapControl>().Single();
+                    Require(owner.Player.Identity == game.Player.Identity && presentation.Cursor == point
+                        && map.Scene!.Map.Tiles.All(t => t.Terrain is not null), "control file reattaches the saved player, cursor and revealed map");
+                    Require(owner.CanSaveNative && owner.Save() == CoreSaveStatus.Success, "changed control resaves through the native primary path");
+                    var copy = DesktopSinglePlayerSaveCodec.Decode(File.ReadAllBytes(owner.SavePath));
+                    Require(NativeSinglePlayerOwnerStateCodec.Encode(copy.Engine).SequenceEqual(NativeSinglePlayerOwnerStateCodec.Encode(engine)),
+                        "control file attachment and resave preserve the engine and accepted input");
+                    if (kind == OpenCiv2.Contracts.ControlWorldEditKind.NoHuman)
+                    {
+                        for (int i = 0; i < 8 && owner.Game.NeedsInput; ++i) { screen.Tick(); }
+                        Require(!owner.Game.NeedsInput, "restored No Human resumes through the ordinary desktop pump");
+                    }
+                });
             foreach (int boundary in new[] { 0, 1, 3, 5, 7 })
                 foreach (bool accepted in new[] { false, true })
                     FoundationSuite.WithSinglePlayerRateDialog(boundary, accepted, engine =>
@@ -183,7 +216,7 @@ internal static class DesktopSinglePlayerFileChecks
                     window.Close();
                 });
             File.WriteAllText(Path.Combine(output, "desktop-single-player-file.json"), JsonSerializer.Serialize(new
-            { passed = true, sourceRemoved = true, nativeResave = true, malformedAdmission = true, replacementFailures = true, scenarioResourceEnvelope = true, pendingRateFiles = 10, acceptedRateInput = true, pendingUnitCreationFiles = 4, acceptedCreationInput = true, pendingDestructionFiles = 4, acceptedDestructionInput = true }));
+            { passed = true, sourceRemoved = true, nativeResave = true, controlFiles = 3, inactiveControlResume = true, malformedAdmission = true, replacementFailures = true, scenarioResourceEnvelope = true, pendingRateFiles = 10, acceptedRateInput = true, pendingUnitCreationFiles = 4, acceptedCreationInput = true, pendingDestructionFiles = 4, acceptedDestructionInput = true }));
             File.WriteAllText(Path.Combine(output, "desktop-single-player-file.identity.json"), ApplicationIdentity.Read(typeof(DesktopSinglePlayerFileChecks).Assembly,
                 typeof(FoundationSuite).Assembly, typeof(DesktopHost).Assembly, typeof(ClassicStorage).Assembly, typeof(ClassicGameplayResources).Assembly));
         }

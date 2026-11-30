@@ -23,6 +23,19 @@ the new envelope or damaging the embedded layout rejects. Authorized full-map
 observations show actual terrain and entities while ordinary frontend/automation
 queries keep their knowledge limits. These tests do not qualify desktop controls.
 
+`DesktopEditorControlChecks` exercises actual ordinary/scenario controls: no
+implicit human selection, all eight view choices, defaults, Apply/Cancel/close,
+stale rejection, small-window access, revealed rendering with filtered player
+observations, frontend/task rebinding, retained cursor/round and No Human pumping.
+Both native owner formats reattach barbarian control and full-map rendering
+without executing gameplay. Native desktop files load/resave changed humans,
+barbarian views and No Human, then resume its accepted inactive input.
+Shared native/browser Lua `player-control-change`
+checks release of running/paused interpreters, save metadata with no stale player
+authority, preserved scenario grants across native restore and explicit fresh Start.
+Original civilization-scoped private recipients do not follow the new human. Browser product
+delivery and independent original-game interchange remain outside this evidence.
+
 `WorldDestructionEditorCases` adds S03 §3 groups for cursor whole-stack deletion,
 Absent handling, human-membership clearing, descending city removal and actual
 elimination/recreation. Real supported-unit loss can suspend the city scan for

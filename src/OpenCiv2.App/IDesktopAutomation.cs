@@ -11,6 +11,9 @@ public interface IDesktopAutomation : IDisposable
     void Cancel();
     void Tick();
     bool Retains(CommandId command);
+    /// <summary>Release revoked player tasks after an editor control change. Scenario
+    /// tasks retain their independent session authority; restarting a player task is explicit.</summary>
+    void PlayerControlChanged() { }
 }
 
 /// <summary>Independent scenario controls sharing the primary adapter's single Tick and lifetime.</summary>

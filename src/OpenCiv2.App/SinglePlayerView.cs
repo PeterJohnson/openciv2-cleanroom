@@ -27,6 +27,7 @@ internal sealed class SinglePlayerView : UserControl
     private readonly TextBlock scenarioAutomationStatus = new() { MaxWidth = 650, MaxLines = 2, TextWrapping = TextWrapping.Wrap };
     private readonly IDesktopGame owner;
     private IPlayerClient? boundPlayer;
+    private MapObservation? editorMap;
     private readonly SinglePlayerDesktopPresentation presentation;
     private readonly SessionPanel panel = new(observeMap: true);
     private readonly MapControl map;
@@ -470,6 +471,7 @@ internal sealed class SinglePlayerView : UserControl
     }
     public void Tick(bool resume = true)
     {
+        RebindEditorPlayer();
         if (exportingScenario)
         {
             return;
@@ -516,13 +518,15 @@ internal sealed class SinglePlayerView : UserControl
         }
         else if (resume && play is { CanAct: true } && presentation.PendingShip is not null)
         { presentation.PendingShip = null; Submit(SinglePlayerSession.Spaceship); }
-        else if ((resume || !owner.Ready) && play is { CanAdvance: true, InputRequired: false, Stopped: false })
+        else if ((resume || !owner.Ready) && play is { CanAdvance: true, Stopped: false }
+            && (!play.InputRequired || !play.PlayerPhase))
         { Submit(SinglePlayerSession.Advance); }
         Refresh();
         map.AdvancePresentation(checked((long)SeamApp.Clock.Milliseconds));
     }
     private void Refresh()
     {
+        RebindEditorPlayer();
         hotseatGate?.Refresh();
         if (controls.TryGetValue("cancel-load", out var cancelLoad))
         { cancelLoad.IsVisible = !owner.Ready; }
@@ -541,7 +545,17 @@ internal sealed class SinglePlayerView : UserControl
             catch (RuleHookException error) { observationError ??= error.Message; return null; }
         }
         var play = view.SinglePlayer;
-        map.Show(view.Map);
+        var observedMap = view.Map;
+        if (owner.Editor is { } editorPort && observedMap is not null)
+        {
+            if (editorMap?.Identity != observedMap.Identity || editorMap.Revision != observedMap.Revision)
+            { editorMap = Observe(editorPort.ObserveMap); }
+            observedMap = editorMap;
+        }
+        bool reboundMap = map.Scene is { } previousScene && observedMap?.Identity != previousScene.Map.Identity;
+        map.Show(observedMap);
+        if (reboundMap)
+        { map.Recenter(presentation.Cursor); }
         if (!positioned && owner.Ready && map.Bounds.Width > 0 && map.Bounds.Height > 0)
         {
             MapPoint? center = presentation.Restored ? presentation.Cursor
@@ -637,6 +651,32 @@ internal sealed class SinglePlayerView : UserControl
             controls["script.cancel"].IsEnabled = false;
         }
         dialog.Refresh(map);
+    }
+    private void RebindEditorPlayer()
+    {
+        if (owner.Editor is null || owner.Player is not { } current || ReferenceEquals(boundPlayer, current))
+        { return; }
+        // S03 changes control within the retained turn. Clear controller-owned displays,
+        // not the cursor or the session's input continuation as at a hotseat handoff.
+        automation?.PlayerControlChanged();
+        boundPlayer = current;
+        panel.Bind(current);
+        editorMap = null;
+        revision = null;
+        updating = true;
+        try
+        {
+            input.Clear();
+            help.Text = feedback = "";
+            commands.ItemsSource = panel.View.Commands.Select(command => command.Name).ToArray();
+            displayedHookFailure = null;
+            cityReport.Show(null);
+            cityManagement.Conceal();
+            cityOpen = false;
+            cityDirty = true;
+            dialog.Conceal(map);
+        }
+        finally { updating = false; }
     }
     public void RestoreModalFocus() => dialog.RestoreFocus();
     public string Failure => owner is HotseatDesktopGame hotseat ? hotseat.Failure : panel.View.Command?.Code ?? "load_failed";
