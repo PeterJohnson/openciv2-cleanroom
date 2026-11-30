@@ -57,6 +57,7 @@ internal sealed class SinglePlayerView : UserControl
     private ulong? revision;
     private bool updating;
     private bool exportingScenario;
+    private bool pauseForControl;
     private readonly Func<Task<string?>>? chooseScenarioPath;
     private readonly Func<string, CoreSaveStatus>? exportScenario;
     private bool positioned;
@@ -175,13 +176,8 @@ internal sealed class SinglePlayerView : UserControl
             }, Refresh, id => { panel.Follow(id); Refresh(); },
                 owner is SinglePlayerDesktopGame && chooseScenarioPath is not null && exportScenario is not null ? ExportScenario : null, scenarioMode);
             body.Children.Insert(2, editor);
-            fileActions.Children.Add(Button("editor", "Edit world…", () =>
-            {
-                cityOpen = false;
-                cityManagement.Close();
-                editor.Open(presentation.Cursor);
-                Refresh();
-            }));
+            fileActions.Children.Add(Button("editor", "Edit world…", OpenEditor));
+            fileActions.Children.Add(Button("cancel-control-pause", "Cancel pause", () => { pauseForControl = false; feedback = ""; Refresh(); }));
         }
         if (owner is HotseatDesktopGame hotseat)
         { hotseatGate = new(hotseat); body.Children.Add(hotseatGate); }
@@ -427,6 +423,18 @@ internal sealed class SinglePlayerView : UserControl
         { feedback = error.Message; }
         Refresh();
     }
+    private void OpenEditor()
+    {
+        if (editor is null || owner.Editor is not { } port || !owner.Ready || owner.Stopped)
+        { return; }
+        cityOpen = false;
+        cityManagement.Close();
+        if (port.Status.ControlAvailable)
+        { editor.Open(presentation.Cursor, controlOnly: !port.Status.Available); }
+        else
+        { pauseForControl = true; feedback = "Finishing the current operation before changing control. Any open question still needs an answer."; }
+        Refresh();
+    }
     private async void ExportScenario()
     {
         if (exportingScenario || owner is not SinglePlayerDesktopGame single || single.IsDisposed
@@ -485,11 +493,19 @@ internal sealed class SinglePlayerView : UserControl
         if (owner is HotseatDesktopGame { Decision: { } decision })
         { panel.Follow(decision.Correlation.Command); }
         panel.Refresh();
+        if (pauseForControl && owner.Editor?.Status.ControlAvailable == true)
+        {
+            pauseForControl = false;
+            feedback = "";
+            editor!.Open(presentation.Cursor, controlOnly: !owner.Editor.Status.Available);
+        }
         if (panel.View.Command is { } completed && completed.Status.Terminal() && automation?.Retains(completed.Correlation.Command) != true)
         { owner.RetireCommand(completed.Correlation.Command); }
-        automation?.Tick();
+        if (!pauseForControl && editor?.IsVisible != true)
+        { automation?.Tick(); }
         panel.Refresh();
         var play = panel.View.SinglePlayer;
+        bool resumeView = resume && !pauseForControl && editor?.IsVisible != true;
         if (panel.View.Command is { Status: CommandStatus.Failed or CommandStatus.Rejected } failed
             && failed.Code.StartsWith("rule_hook_", StringComparison.Ordinal)
             && displayedHookFailure != failed.Correlation.Command)
@@ -504,9 +520,9 @@ internal sealed class SinglePlayerView : UserControl
             cityManagement.Close();
             presentation.PendingCity = null;
         }
-        if (resume && play is { CanAct: true } && presentation.PendingCity is { } city)
+        if (resumeView && play is { CanAct: true } && presentation.PendingCity is { } city)
         { presentation.SelectedCity = city; presentation.PendingCity = null; PrepareCity(); }
-        else if (resume && play is { CanAct: true } && cityOpen && presentation.SelectedCity is { } selectedCity
+        else if (resumeView && play is { CanAct: true } && cityOpen && presentation.SelectedCity is { } selectedCity
             && (cityDirty || owner.Player?.ObserveCity(selectedCity) is null)
             && panel.View.Cities?.Records.Any(value => value.Slot == selectedCity.Slot && value.Token == selectedCity.Token) == true)
         {
@@ -516,9 +532,9 @@ internal sealed class SinglePlayerView : UserControl
             // Painting and pure observation never schedule this operation.
             Issue(new(SinglePlayerSession.PrepareCity, new([new("city", new CommandValue.City(selectedCity))])));
         }
-        else if (resume && play is { CanAct: true } && presentation.PendingShip is not null)
+        else if (resumeView && play is { CanAct: true } && presentation.PendingShip is not null)
         { presentation.PendingShip = null; Submit(SinglePlayerSession.Spaceship); }
-        else if ((resume || !owner.Ready) && play is { CanAdvance: true, Stopped: false }
+        else if ((resumeView || !owner.Ready) && play is { CanAdvance: true, Stopped: false }
             && (!play.InputRequired || !play.PlayerPhase))
         { Submit(SinglePlayerSession.Advance); }
         Refresh();
@@ -625,7 +641,9 @@ internal sealed class SinglePlayerView : UserControl
         main.IsEnabled = !cityManagement.IsVisible && view.Command?.Interaction is null && editor?.IsVisible != true;
         if (controls.TryGetValue("editor", out var editorButton))
         {
-            editorButton.IsEnabled = owner.Editor?.Status.Available == true && editor?.IsVisible != true;
+            editorButton.IsEnabled = owner.Ready && !owner.Stopped && editor?.IsVisible != true && !pauseForControl;
+            ((Button)editorButton).Content = owner.Editor?.Status.Available == true ? "Edit world…" : "Pause to change control…";
+            controls["cancel-control-pause"].IsVisible = pauseForControl;
         }
         cityManagement.IsEnabled = view.Command?.Interaction is null;
         if (automation is not null)

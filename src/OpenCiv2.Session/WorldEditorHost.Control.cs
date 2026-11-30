@@ -25,7 +25,7 @@ public sealed partial class SessionRuntime
     internal WorldEditorControl? InspectEditorControl()
     {
         var status = EditorStatus;
-        if (!status.Available || !status.Enabled)
+        if (!status.ControlAvailable || !status.Enabled)
         { return null; }
         var world = state.World;
         return new(state.Revision, world.Multiplayer.LocalHuman, world.PlayerPhaseActive,
@@ -39,7 +39,7 @@ public sealed partial class SessionRuntime
     {
         current = frontend;
         var status = EditorStatus;
-        if (!status.Available)
+        if (!status.ControlAvailable)
         { return new(false, "editor_busy"); }
         if (!status.Enabled)
         { return new(false, "editor_disabled"); }
@@ -95,7 +95,7 @@ public sealed partial class SessionRuntime
         }
         if (result != ObjectEditResult.Applied)
         { return new(false, "edit_unavailable"); }
-        if (edit.Kind is ControlWorldEditKind.SetHuman or ControlWorldEditKind.NoHuman or ControlWorldEditKind.CivilizationView)
+        if (state.SinglePlayer!.NeedsInput && edit.Kind is (ControlWorldEditKind.SetHuman or ControlWorldEditKind.NoHuman or ControlWorldEditKind.CivilizationView))
         { state.SinglePlayer!.AcceptEditorControlInput(); }
         if (world.Multiplayer.LocalHuman != identity.Observer.Value || world.Globals.HumanPlayers != humans)
         {

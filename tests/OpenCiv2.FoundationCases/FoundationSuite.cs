@@ -36,6 +36,7 @@ public static partial class FoundationSuite
         ("S03.control-host-native-validation", ControlHostNativeValidation),
         ("S03.control-host-map", ControlHostMap),
         ("S03.control-host-viewing-input", ControlHostViewingInput),
+        ("S03.control-host-round-boundary", ControlHostRoundBoundary),
         ("S03.technology-editor-options", TechnologyEditorOptions),
         ("S03.technology-editor-single", TechnologyEditorSingle),
         ("S03.technology-editor-all", TechnologyEditorAll),

@@ -55,6 +55,13 @@ the new civilization. Scenario scripts retain their independent authority.
 Revealed terrain and entities appear on the map while ordinary commands and
 scripts keep their knowledge limits. Native saves retain control and reveal state.
 
+During automatic play, choose **Pause to change control…** to finish the accepted
+operation and pause between rounds. Open questions still need an answer; **Cancel
+pause** withdraws the pause request. At a completed round, only human control,
+map view and the editing-mode toggle are available. Choose a human civilization
+and close the editor to resume. Native saving becomes available at the next human
+input phase. While the editor is open, automatic rounds and scripts wait.
+
 **Edit world… → Destroy units or civilization** removes the entire stack at the
 editor cursor or a selected alive civilization. Review the named target, then
 choose **Confirm destruction**. Cancel, Reload, closing the editor or switching

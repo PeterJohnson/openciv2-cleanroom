@@ -11,12 +11,43 @@ namespace OpenCiv2.FoundationCases;
 
 public static partial class FoundationSuite
 {
+    // S03 direct control commands may pause at a completed F04 round without manufacturing human input.
+    private static void ControlHostRoundBoundary()
+    {
+        foreach (bool ordinary in new[] { false, true })
+            WithUnitEditorOwner(ordinary, (game, runtime, _) =>
+            {
+                Equal(true, game.Editor.Apply(new(WorldEditKind.ToggleMode, 1)).Accepted);
+                var incoming = OtherControlHuman(game);
+                Equal(true, game.Editor.ApplyControl(ControlDraft(game, ControlWorldEditKind.NoHuman)).Accepted);
+                Equal(true, game.Editor.Apply(new(WorldEditKind.ToggleMode)).Accepted);
+                Equal(CommandStatus.Completed, OwnedCommand(game, SinglePlayerSession.Advance).Status);
+                Equal(false, game.NeedsInput); Equal(false, game.Editor.Status.Available);
+                Equal(true, game.Editor.Status.ControlAvailable); Equal(null, game.Editor.InspectControl());
+                Equal("editor_busy", game.Editor.Apply(new(WorldEditKind.CityShields, 1)).Code);
+                Equal(true, game.Editor.Apply(new(WorldEditKind.ToggleMode)).Accepted);
+                var before = NativeWorldCodec.Encode(runtime.World, runtime.Process);
+                var random = runtime.GameplayRandom.Capture(); var old = game.Player;
+                Equal(true, game.Editor.InspectControl() is not null);
+                BytesEqual(before, NativeWorldCodec.Encode(runtime.World, runtime.Process));
+                Equal(random, runtime.GameplayRandom.Capture());
+                Equal(true, game.Editor.ApplyControl(ControlDraft(game, ControlWorldEditKind.SetHuman, incoming)).Accepted);
+                Equal(incoming, game.Player.Identity.Observer); Throws<AccessException>(() => old.OwnUnits());
+                Equal(false, game.NeedsInput); Equal(true, game.Editor.Status.ControlAvailable);
+                Equal(false, ordinary ? game.CanCaptureNativeOwner : game.CanCaptureNativeScenarioOwner);
+                Equal(CommandStatus.Completed, OwnedCommand(game, SinglePlayerSession.Advance).Status);
+                Equal(true, game.NeedsInput); Equal(true, game.Editor.Status.Available);
+                Equal(true, game.Player.ObserveSinglePlayer()!.CanAct);
+                RestoreControlOwner(game, ordinary, (restored, target) =>
+                { Equal(incoming, restored.Player.Identity.Observer); SameNativeReplayWorld(runtime, target); });
+            });
+    }
     private static ControlWorldEdit ControlDraft(SinglePlayerGame game, ControlWorldEditKind kind, CivilizationSlot? civilization = null)
         => new(kind, game.Editor.InspectControl()!.Revision, civilization);
     private static CivilizationSlot OtherControlHuman(SinglePlayerGame game) => game.Editor.InspectControl()!.Civilizations
         .First(c => c.Alive && c.Slot.Value != 0 && c.Slot != game.Player.Identity.Observer).Slot;
 
-    // S03 §§2–3/X01: the trusted port admits explicit choices at settled input only.
+    // S03 §§2–3/X01: the trusted port admits explicit choices only at settled boundaries.
     private static void ControlHostAdmission()
     {
         foreach (bool ordinary in new[] { false, true })
@@ -178,6 +209,12 @@ public static partial class FoundationSuite
         Equal(true, game.Editor.ApplyControl(draft).Accepted); Equal("stale_target", game.Editor.ApplyControl(draft).Code);
         Equal(true, game.Editor.ApplyControl(ControlDraft(game, ControlWorldEditKind.CivilizationView, new(0))).Accepted);
         Equal(true, game.Editor.ApplyControl(ControlDraft(game, ControlWorldEditKind.RevealAll)).Accepted);
+        Equal(true, game.Editor.ApplyControl(ControlDraft(game, ControlWorldEditKind.NoHuman)).Accepted);
+        Equal(CommandStatus.Completed, OwnedCommand(game, SinglePlayerSession.Advance).Status);
+        Equal(false, game.NeedsInput); Equal(true, game.Editor.Status.ControlAvailable);
+        Equal(true, game.Editor.ApplyControl(ControlDraft(game, ControlWorldEditKind.SetHuman, OtherControlHuman(game))).Accepted);
+        Equal(CommandStatus.Completed, OwnedCommand(game, SinglePlayerSession.Advance).Status);
+        Equal(true, game.NeedsInput);
         var tape = RoundTripOwnerTape(recording.Capture());
         using (var target = new GeneratedOwnerFixture())
         using (var restored = target.Start(999)!)
@@ -200,6 +237,11 @@ public static partial class FoundationSuite
             Equal(true, scenarioGame.Editor.Apply(new(WorldEditKind.ToggleMode, 1)).Accepted);
             Equal(true, scenarioGame.Editor.ApplyControl(ControlDraft(scenarioGame, ControlWorldEditKind.SetHuman, OtherControlHuman(scenarioGame))).Accepted);
             Equal(true, scenarioGame.Editor.ApplyControl(ControlDraft(scenarioGame, ControlWorldEditKind.NoHuman)).Accepted);
+            Equal(CommandStatus.Completed, OwnedCommand(scenarioGame, SinglePlayerSession.Advance).Status);
+            Equal(false, scenarioGame.NeedsInput); Equal(true, scenarioGame.Editor.Status.ControlAvailable);
+            Equal(true, scenarioGame.Editor.ApplyControl(ControlDraft(scenarioGame, ControlWorldEditKind.SetHuman, OtherControlHuman(scenarioGame))).Accepted);
+            Equal(CommandStatus.Completed, OwnedCommand(scenarioGame, SinglePlayerSession.Advance).Status);
+            Equal(true, scenarioGame.NeedsInput);
             var document = NativeReplayRoundTrip(nativeRecording.Capture());
             WithReplayedNativeScenario(document, (_, target) => SameNativeReplayWorld(runtime, target));
         });

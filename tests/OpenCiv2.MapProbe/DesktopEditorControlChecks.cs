@@ -102,12 +102,92 @@ internal static partial class DesktopEditorChecks
                 action.SelectedIndex = 0; choice.SelectedIndex = choice.ItemCount - 1; ClickControl("apply");
                 Require(runtime.World.Globals.HumanPlayers.Count == 0 && !runtime.World.PlayerPhaseActive && task.Changes == 3,
                     "No Human clears active input and updates the bound desktop");
+                Click((Button)editor.Controls["mode"]);
+                Require(!game.Editor.Status.Enabled, "editing can be disabled before returning to all-AI play");
                 Click((Button)editor.Controls["close"]);
                 Require(panel.Inspection is null, "closing the editor clears its control draft");
-                for (int i = 0; i < 8 && game.NeedsInput; ++i) { view.Tick(); }
-                Require(!game.NeedsInput, "ordinary desktop pumping consumes No Human's accepted input");
+                view.Tick();
+                Require(!game.Editor.Status.ControlAvailable, "desktop queues the accepted No Human advance");
+                var cancelPause = view.GetLogicalDescendants().OfType<Button>().Single(b => AutomationProperties.GetAutomationId(b) == "single-player.cancel-control-pause");
+                Click(open); Click(cancelPause);
+                Require(!cancelPause.IsVisible && !editor.IsVisible && !game.Editor.Status.ControlAvailable,
+                    "cancelling a pause leaves the accepted advance intact");
+                Click(open);
+                int ticks = task.Ticks;
+                for (int i = 0; i < 1000 && !editor.IsVisible; ++i) { view.Tick(); }
+                Require(editor.IsVisible && !game.NeedsInput && !game.Editor.Status.Available && game.Editor.Status.ControlAvailable
+                    && task.Ticks == ticks && !cancelPause.IsVisible,
+                    "requested control pause finishes the all-AI round without ticking scripts or manufacturing human input");
+                Require(!editor.Controls["scope"].IsEnabled && ((ComboBox)editor.Controls["scope"]).SelectedIndex == 7,
+                    "completed-round pause exposes only human control and map view");
+                Click((Button)editor.Controls["mode"]);
+                Require(game.Editor.Status.Enabled && panel.Inspection is not null, "editing can be re-enabled at a completed round");
+                var pausedWorld = NativeWorldCodec.Encode(runtime.World, runtime.Process);
+                var pausedRandom = runtime.GameplayRandom.Capture(); var pausedRound = game.CompletedRounds;
+                for (int i = 0; i < 5; ++i) { view.Tick(); }
+                Require(pausedWorld.SequenceEqual(NativeWorldCodec.Encode(runtime.World, runtime.Process))
+                    && pausedRandom == runtime.GameplayRandom.Capture() && pausedRound == game.CompletedRounds && task.Ticks == ticks,
+                    "open control editor holds automatic rounds and script pumping without world or RNG changes");
+                using (var bitmap = new RenderTargetBitmap(new(840, 640), new(96, 96)))
+                { bitmap.Render(view); bitmap.Save(Path.Combine(output, "control-round-pause.png"), PngBitmapEncoderOptions.Default); }
+                action.SelectedIndex = 0; choice.SelectedIndex = 0;
+                var returning = panel.Inspection!.Civilizations.First(c => c.Alive && c.Slot.Value != 0).Slot;
+                ClickControl("apply");
+                Require(game.Player.Identity.Observer == returning && task.Changes == 4 && !game.NeedsInput
+                    && map.Scene!.Map.Identity == game.Player.Identity,
+                    "completed-round Set Human rebinds the desktop before the next round");
+                Click((Button)editor.Controls["close"]);
+                var dialog = view.GetLogicalDescendants().OfType<InteractionDialogView>().Single();
+                for (int i = 0; i < 1000 && !game.Player.ObserveSinglePlayer()!.CanAct; ++i)
+                {
+                    view.Tick();
+                    if (dialog.IsVisible)
+                    {
+                        Require(dialog.Model!.Spec.Prompt == "Choose the next advance." && dialog.Model.Spec.Recipient == game.Player.Identity.Participant,
+                            "turn-entry research question belongs to the returning human");
+                        Click(dialog.Choices.OrderBy(pair => pair.Key).First().Value);
+                    }
+                }
+                if (!game.NeedsInput || !game.Player.ObserveSinglePlayer()!.CanAct
+                    || !(ordinary ? game.CanCaptureNativeOwner : game.CanCaptureNativeScenarioOwner))
+                { throw new InvalidOperationException("Control return did not settle: " + view.Snapshot()); }
+                Require(game.Player.ObserveSinglePlayer()!.CanAct && game.NeedsInput && game.Editor.Status.Available
+                    && (ordinary ? game.CanCaptureNativeOwner : game.CanCaptureNativeScenarioOwner),
+                    "closing the control pause resumes a real human input phase with native saving available");
+                if (ordinary)
+                {
+                    var saved = NativeSinglePlayerOwnerStateCodec.Decode(NativeSinglePlayerOwnerStateCodec.Encode(game.CaptureNativeOwner()));
+                    FoundationSuite.WithRestoredOrdinaryOwner(saved, (restored, target) => Returned(restored.Game, target));
+                }
+                else
+                {
+                    var saved = NativeScenarioOwnerStateCodec.Decode(NativeScenarioOwnerStateCodec.Encode(game.CaptureNativeScenarioOwner()));
+                    FoundationSuite.WithRestoredNativeOwnerState(saved, (restored, target) => Returned(restored.Game, target));
+                }
+                Click(open); ((ComboBox)editor.Controls["scope"]).SelectedIndex = 1;
+                var civilizations = editor.GetLogicalDescendants().OfType<CivilizationEditorPanel>().Single();
+                ((ComboBox)editor.Controls["civilization.civilization"]).SelectedIndex =
+                    civilizations.Inspection!.Civilizations.ToList().FindIndex(c => c.Slot == returning) + 1;
+                Click((Button)editor.Controls["civilization.government"]); view.Tick();
+                Require(dialog.IsVisible, "returned human can issue a real private government command");
+                Click((Button)editor.Controls["close"]); Click(open);
+                var pendingWorld = NativeWorldCodec.Encode(runtime.World, runtime.Process);
+                for (int i = 0; i < 5; ++i) { view.Tick(); }
+                Require(dialog.IsVisible && !editor.IsVisible && cancelPause.IsVisible
+                    && pendingWorld.SequenceEqual(NativeWorldCodec.Encode(runtime.World, runtime.Process)),
+                    "control pause waits for an open private question without answering or cancelling it");
+                Click(dialog.Cancel); view.Tick();
+                Require(editor.IsVisible && game.Editor.Status.Available && !dialog.IsVisible,
+                    "answering the private question completes the pending control pause");
                 window.Close();
 
+                void Returned(SinglePlayerGame restored, SessionRuntime target)
+                {
+                    Require(restored.Player.Identity.Observer == returning && restored.Player.ObserveSinglePlayer()!.CanAct
+                        && NativeWorldCodec.Encode(runtime.World, runtime.Process).SequenceEqual(NativeWorldCodec.Encode(target.World, target.Process))
+                        && runtime.GameplayRandom.Capture() == target.GameplayRandom.Capture(),
+                        "native restore after returning from No Human preserves full world, RNG and player authority");
+                }
                 void Restored(SinglePlayerGame restored, SessionRuntime target)
                 {
                     var restoredPresentation = new SinglePlayerDesktopPresentation(); restoredPresentation.Restore(state);
@@ -134,11 +214,12 @@ internal static partial class DesktopEditorChecks
     private sealed class ControlTaskProbe : IDesktopAutomation
     {
         internal int Changes { get; private set; }
+        internal int Ticks { get; private set; }
         public DesktopAutomationState State => new("Ready", "Control lifecycle test");
         public void Start() { }
         public void TogglePause() { }
         public void Cancel() { }
-        public void Tick() { }
+        public void Tick() => Ticks++;
         public void Dispose() { }
         public bool Retains(CommandId command) => false;
         public void PlayerControlChanged() => Changes++;

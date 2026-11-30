@@ -14,10 +14,12 @@ public sealed partial class SessionRuntime
         {
             state.RequireActive();
             var world = state.World;
-            bool available = !state.Advancing && !state.Pending && state.Requests.Count == 0 && state.Replies.Count == 0
-                && world.Globals.Multiplayer == GameMode.SinglePlayer && state.SinglePlayer is { NeedsInput: true, Stopped: false };
+            bool settled = !state.Advancing && !state.Pending && state.Requests.Count == 0 && state.Replies.Count == 0
+                && world.Globals.Multiplayer == GameMode.SinglePlayer && state.SinglePlayer is { Initialized: true, Stopped: false };
+            bool available = settled && state.SinglePlayer!.NeedsInput;
             int passwords = Enumerable.Range(0, EntityLimits.Civilizations).Count(c => world.Multiplayer.Passwords.Present[c]);
-            return new(available, world.Globals.GameOptions.CheatMode, world.Globals.Status.Cheated, passwords, world.Globals.Status.Scenario);
+            return new(available, world.Globals.GameOptions.CheatMode, world.Globals.Status.Cheated, passwords, world.Globals.Status.Scenario)
+            { ControlAvailable = available || settled && state.SinglePlayer!.AtRoundBoundary };
         }
     }
 
@@ -68,7 +70,7 @@ public sealed partial class SessionRuntime
     internal InputReceipt ApplyEditor(WorldEdit edit)
     {
         var status = EditorStatus;
-        if (!status.Available)
+        if (!status.Available && !(edit.Kind == WorldEditKind.ToggleMode && status.ControlAvailable))
         {
             return new(false, "editor_busy");
         }

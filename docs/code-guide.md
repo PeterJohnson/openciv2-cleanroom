@@ -817,6 +817,13 @@ No Human's cleared active flag permits the next desktop advance. The automation
 control-change hook releases only the revoked player task; independent scenario
 tasks survive and fresh player execution requires Start. Native desktop attachment
 restores the saved observer and reveal display without initializing a turn.
+`WorldEditorStatus.ControlAvailable` additionally admits control/view edits and
+the editing-mode toggle at a completed F04 round, with no queued or pending work.
+Other editors still require human input. The desktop pause request drains accepted
+work, leaves private questions to the player and holds automatic advances and
+script ticks while the editor is open. Completed-round control edits do not latch
+human input; F04 starts the next round normally on close. Replay includes these
+edits; native saving requires the next supported input/continuation boundary.
 
 `Core/WorldObjectEditor` owns S03 §5's accepted direct unit/city edits. Selections
 retain world lifetime, entity token and captured owner; Apply rejects replacements

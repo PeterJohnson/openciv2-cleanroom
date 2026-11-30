@@ -13,7 +13,12 @@ public enum WorldEditKind
 /// Source is the chosen home/copy city, or null for no home. ToggleMode Value is confirmation.</summary>
 public sealed record WorldEdit(WorldEditKind Kind, int Value = 0, UnitTarget? Unit = null,
     CityTarget? City = null, CityTarget? Source = null, CivilizationSlot? Owner = null);
-public sealed record WorldEditorStatus(bool Available, bool Enabled, bool EverCheated, int PasswordCount, bool Scenario);
+public sealed record WorldEditorStatus(bool Available, bool Enabled, bool EverCheated, int PasswordCount, bool Scenario)
+{
+    /// <summary>Control/view choices and the editing-mode toggle also admit a completed
+    /// round boundary. Object and gameplay edits still require Available.</summary>
+    public bool ControlAvailable { get; init; } = Available;
+}
 public sealed record EditorCityOption(CityTarget Target, CivilizationSlot Owner, string Name, string Civilization);
 public sealed record EditorUnit(UnitTarget Target, CivilizationSlot Owner, string Name, bool Veteran,
     int MovesUsed, int Damage, int MaximumHitPoints, CitySlot? Home, bool CanFortify, bool Fortified, bool CanCarryTrade, int Cargo,
@@ -70,7 +75,8 @@ public sealed record EditorTechnology(int Advance, string Name, bool Known, bool
 public sealed record WorldEditorTechnologies(ulong Revision, CivilizationSlot Civilization, int FutureTechs, OwnedList<EditorTechnology> Advances);
 
 /// <summary>Explicit trusted-host editor port. Never issued through a player or scenario binding.
-/// Inspection returns owned values; Apply revalidates accepted drafts at settled human input.</summary>
+/// Inspection returns owned values; Apply revalidates accepted drafts at settled human input.
+/// Control/view choices additionally admit completed round boundaries.</summary>
 public interface IWorldEditor
 {
     WorldEditorStatus Status { get; }

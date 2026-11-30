@@ -22,11 +22,17 @@ OC2OWN13/OC2ONE10 retain former-civilization command and notice history; strippi
 the new envelope or damaging the embedded layout rejects. Authorized full-map
 observations show actual terrain and entities while ordinary frontend/automation
 queries keep their knowledge limits. These tests do not qualify desktop controls.
+Completed-round cases return from No Human with editing disabled, re-enable it,
+reject ordinary object edits at that boundary, switch humans and resume to native
+saveable input. Ordinary and scenario replay cover the same round-boundary edits.
 
 `DesktopEditorControlChecks` exercises actual ordinary/scenario controls: no
 implicit human selection, all eight view choices, defaults, Apply/Cancel/close,
 stale rejection, small-window access, revealed rendering with filtered player
 observations, frontend/task rebinding, retained cursor/round and No Human pumping.
+They also cancel and complete control-pause requests, re-enable editing between
+rounds, hold world/RNG and script ticks while the editor is open, return to human
+play, save/restore both owner formats and preserve unanswered private questions.
 Both native owner formats reattach barbarian control and full-map rendering
 without executing gameplay. Native desktop files load/resave changed humans,
 barbarian views and No Human, then resume its accepted inactive input.

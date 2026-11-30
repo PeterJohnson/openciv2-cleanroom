@@ -181,13 +181,15 @@ internal sealed class WorldEditorView : Border
         button.Click += (_, _) => action();
         return button;
     }
-    public void Open(MapPoint point)
+    public void Open(MapPoint point, bool controlOnly = false)
     {
         position = point;
         title.Text = $"World editor · {point.X}, {point.Y}";
         feedback.Text = "";
         confirmation.IsVisible = false;
         IsVisible = true;
+        if (controlOnly)
+        { updating = true; scope.SelectedIndex = 7; updating = false; }
         Load();
     }
     private void Close()
@@ -228,17 +230,19 @@ internal sealed class WorldEditorView : Border
         state.Text = status.PasswordCount != 0 ? $"The editing-mode toggle is blocked while {status.PasswordCount} civilization passwords are set."
             : status.Enabled ? "Editing is enabled. Use the action buttons to apply changes."
             : "Editing is disabled. Enable it to inspect and edit the world.";
-        if (!status.Available)
+        if (!status.Available && status.ControlAvailable)
+        { state.Text += " Play is paused between rounds. Human control and map view can be changed here."; }
+        else if (!status.Available)
         {
             state.Text += " Wait for the current game operation to finish.";
         }
         toggle.Content = status.Enabled ? "Disable editing" : "Enable editing…";
-        toggle.IsEnabled = status.Available && status.PasswordCount == 0 && !confirmation.IsVisible && !modeDraft;
-        confirmation.IsEnabled = status.Available;
+        toggle.IsEnabled = status.ControlAvailable && status.PasswordCount == 0 && !confirmation.IsVisible && !modeDraft;
+        confirmation.IsEnabled = status.ControlAvailable;
         scope.IsVisible = status.Enabled;
         scope.IsEnabled = status.Available && !confirmation.IsVisible && !modeDraft;
         control.IsVisible = status.Enabled && scope.SelectedIndex == 7;
-        control.IsEnabled = status.Available && !confirmation.IsVisible && !modeDraft;
+        control.IsEnabled = status.ControlAvailable && !confirmation.IsVisible && !modeDraft;
         fields.IsVisible = status.Enabled && scope.SelectedIndex == 0;
         civilizations.IsVisible = status.Enabled && scope.SelectedIndex == 1;
         civilizations.IsEnabled = status.Available && !confirmation.IsVisible && !modeDraft;

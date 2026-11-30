@@ -5500,9 +5500,9 @@ deferred. Remaining scenario/rules/asset editors and independent original-game
 interchange retain their existing M5 scope.
 
 Control edits still use the host's settled human-input admission boundary.
-F04 already supplies a fallback human phase after an all-AI round. Returning to
-human control through that existing phase still needs desktop qualification;
-these controls do not close that M5 requirement.
+F04 supplies a fallback human phase after an all-AI round, but its membership
+gates can end that phase without waiting. This first desktop boundary did not
+qualify return to human control; the completed-round pause below addresses it.
 
 Root, App, desktop-automation and automation formatting/verification pass, as do
 the native Release builds. The native suite passes 2,718 tests with two existing
@@ -5516,3 +5516,41 @@ validation tests and three coverage-tool tests pass. The 44-project graph and
 `build/test-results/m5-control-desktop-validation.json` exit zero; associated
 reports use `m5-control-desktop-*`. Browser product delivery, remaining M5 editor
 work and independent original-game interchange remain outside this evidence.
+
+## Returning from No Human at a completed round
+
+The desktop offers **Pause to change control…** during automatic play. It finishes
+accepted work, leaves private questions unanswered and opens the control editor
+at the next settled boundary. Cancel pause withdraws only that request. At a
+completed F04 round, control/view choices and the editing-mode toggle are admitted;
+other object/gameplay editors still require human input. This allows recovery
+even when editing was disabled before resuming all-AI play. The existing F04 human
+membership and fallback exit gates are unchanged.
+
+Open editors hold automatic advances and task ticks. Set Human at a completed
+round replaces the frontend and releases revoked player task authority without
+manufacturing an input continuation or consuming next-round input. Closing the
+editor resumes normal F04 entry, including any research/private choices for the
+new human. Replay v20 records these control edits at their actual boundary.
+Native saving is available at the next supported human input/continuation; the
+completed-round pause itself is not a new native checkpoint format.
+
+Host cases cover ordinary/scenario round boundaries, rejected object edits,
+editing-mode recovery, revoked clients, pure inspections, resumed human input,
+native world/RNG equality and replay. Actual desktop controls cover cancelled
+pause requests, held script/world/RNG state, returning human research choices,
+native save/restore and preservation of pending private government questions.
+
+Root and App formatting/verification and root, desktop-automation and automation
+Release builds pass. The native suite passes 2,719 tests with two existing
+platform skips; all 547 graphical editor checks pass, including the inspected
+840×640 completed-round pause. Desktop file checks retain all three control states
+and existing rate/creation/destruction continuations. Both application reports
+verify 1,561 compiled inputs across 17 assemblies. All 81 shared Lua groups pass
+on native/browser with matching results, and six report validation tests pass.
+The 44-project graph and 353-family/2,671-group coverage inventory pass.
+Results are recorded under `build/test-results/m5-control-return-*`; the final
+validation receipt has 19 successful steps. An interrupted combined runner and
+browser publish were rerun; they are not counted as successful evidence. These
+are contract-derived regressions, not independent original-game observations.
+Browser product delivery remains deferred; the wider M5 inventory remains open.
