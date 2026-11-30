@@ -6,6 +6,15 @@ and the browser host. Native I/O/API boundary tests are in `OpenCiv2.Base.Tests`
 Optional Lua/SQLite and the X02 adapter have separate test hosts. See
 [implementation coverage](coverage.md) for admitted APIs and exclusions.
 
+`ClassicEventWriterCases` checks S03 §12 exact authored output for every trigger
+and action, invariant signed values, wide coordinates, name sources, null/empty
+strings, text holes and action ordering. Real S02 re-import demonstrates loss of
+Consumed, wildcard re-resolution and negotiation permission changes. Prior file
+preamble/trailer bytes survive, including undecodable outer bytes and 255-byte
+marker chunks; missing markers, invalid backing and unrepresentable text reject.
+These cases qualify the content encoder, not filesystem replacement, desktop
+event editing or independent original-game interchange.
+
 `WorldControlEditorCases` checks S03 §§2–3's alive human choices, stale selection
 rejection, No Human, all eight civilization views, All/Normal view defaults and
 the separate reveal shortcut. Full native world/process comparisons protect

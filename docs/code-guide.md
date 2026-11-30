@@ -2270,6 +2270,15 @@ and accepted-load cases execute parsed actions through the existing dispatcher.
 Bare THEN without IF is explicitly rejected; original DEBUG traces are not
 reproduced. Native scenario admission/error notices and media adapters remain open.
 
+`Formats/Classic/ClassicEventWriter.Encode` produces S03 §12's event text in
+Windows-1252 with CRLF records and flag-ordered actions. Saved payload names remain
+distinct from destruction/gift recipients resolved against supplied civilization
+names. Text stops at its first absent slot, and Consumed emits HASTRIGGERED even
+though parsing it does not restore that flag. The optional readable-backup image
+retains its preamble and trailer bytes; missing markers reject. Encoding is pure
+and does not claim a runtime-state round trip. File replacement/backup operations,
+trusted editor admission and desktop controls are separate unfinished joins.
+
 `Formats/Content/NativeEventContent.Load` admits `openciv2-events/1` from the
 resolved content pack and binds installed rule IDs and current civilization names
 into the same S02 records. It stages the complete catalog before installation;

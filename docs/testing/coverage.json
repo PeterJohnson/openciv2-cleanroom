@@ -10755,6 +10755,25 @@
         "S03.control-host-round-boundary",
         "S03.control-host-viewing-input"
       ]
+    },
+    {
+      "id": "classic-event-writer",
+      "status": "partial",
+      "contract": "S03 section 12; S02 classic text parser and retained names; F03 Windows-1252 encoding",
+      "publicSurface": "ClassicEventWriter.Encode",
+      "review": "Exact CRLF trigger/action output in file flag order, saved names versus resolved destruction/gift recipients, signed invariant numbers and wide coordinates, first-hole text termination, consumed marker and negotiation permission re-import differences. Preserves readable-backup preamble/trailer bytes and marker chunks without mutating live events. Rejects missing markers, unbacked coordinates/recipient names and unrepresentable text. This is the pure content encoder; file replacement/backup failures, trusted event editor/session/UI integration and independent original-game interchange remain open. Browser product delivery is deferred.",
+      "sources": [
+        "src/OpenCiv2.Formats/Classic/EventWriter.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.FoundationCases/ClassicEventWriterCases.cs"
+      ],
+      "sharedGroups": [
+        "S03.classic-event-writer-actions",
+        "S03.classic-event-writer-envelope",
+        "S03.classic-event-writer-retained-values",
+        "S03.classic-event-writer-triggers"
+      ]
     }
   ]
 }
