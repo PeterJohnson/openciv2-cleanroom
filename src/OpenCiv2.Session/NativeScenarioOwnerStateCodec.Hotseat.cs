@@ -108,7 +108,7 @@ public static partial class NativeScenarioOwnerStateCodec
         else if (owner.FrontendSubmissionCursor is { } cursor)
         { output.U64(cursor); }
         if (saved.NativeScenario is { } native)
-        { Write(output, native.Id); Write(output, native.Events); }
+        { Write(output, native.Id); Write(output, native.Events, native.Events.EditedSounds is not null); }
         if (saved.NativeScenario?.Authority is { } authority)
         { WriteHotseatAuthority(output, authority); }
         if (owner.RateHolds != default || owner.RateEdit is not null)
@@ -121,7 +121,7 @@ public static partial class NativeScenarioOwnerStateCodec
 
     internal static NativeHotseatOwnerState DecodeHotseatMetadata(ReadOnlySpan<byte> bytes,
         OwnedList<byte> world, OwnedList<byte> gameplay, OwnedList<byte> presentation, GameplayArchive archive, bool exactCursor, bool players,
-        OwnedList<byte>? nativeContent = null, OwnedList<byte>? scenarioCommands = null, bool eventRound = false, bool holds = false, bool rates = false)
+        OwnedList<byte>? nativeContent = null, OwnedList<byte>? scenarioCommands = null, bool eventRound = false, bool holds = false, bool rates = false, bool editedEvents = false)
     {
         var input = new ByteReader(bytes);
         var common = Required(ReadSinglePlayerOwnerState(ref input));
@@ -182,7 +182,7 @@ public static partial class NativeScenarioOwnerStateCodec
         else if (exactCursor)
         { owner = owner with { FrontendSubmissionCursor = input.U64() }; }
         var native = nativeContent is null ? null : new NativeHotseatScenarioState(nativeContent,
-            Required(ReadString(ref input)), Required(ReadNativeEventBindingState(ref input)));
+            Required(ReadString(ref input)), Required(ReadNativeEventBindingState(ref input, editedEvents)));
         if (scenarioCommands is not null)
         {
             Require(native is not null, "scenario authority without content");

@@ -10819,6 +10819,33 @@
         "S03.event-editor-runtime",
         "S03.event-editor-triggers"
       ]
+    },
+    {
+      "id": "native-edited-event-bindings",
+      "status": "partial",
+      "contract": "S03 accepted editor effects; native event snapshot and owner persistence/resource contracts",
+      "publicSurface": "NativeScenarioEvents.AcceptEditorChanges/InspectBindings; NativeEventSnapshot.EditedSounds; NativeEventBindingState.EditedSounds; OC2EVT02/OC2OWN14/OC2HOT09",
+      "review": "Explicit accepted edits retain surviving native identities, assign collision-free new IDs and bind every ordered event to a declared audio resource or explicit classic wave fallback. Validates complete bindings before publication; cancellation retains old handles, and output errors retain accepted graph/media. Native logical music and exact source receipts persist. Legacy snapshots retain original catalog matching. Edited snapshot, sparse-alias rebind and real one-shot dispatch are tested; authored native owner envelopes cold-restore and resave edited graphs through single-player/hotseat owners. Trusted host editor admission, replay and desktop integration remain open; browser delivery is deferred.",
+      "sources": [
+        "src/OpenCiv2.Formats/Content/NativeEventSnapshot.cs",
+        "src/OpenCiv2.Formats/NativeEventSnapshotCodec.cs",
+        "src/OpenCiv2.Session/NativeHotseatOwnerStateCodec.cs",
+        "src/OpenCiv2.Session/NativeScenarioEvents.cs",
+        "src/OpenCiv2.Session/NativeScenarioOwnerStateCodec.Hotseat.cs",
+        "src/OpenCiv2.Session/NativeScenarioOwnerStateCodec.HotseatValidation.cs",
+        "src/OpenCiv2.Session/NativeScenarioOwnerStateCodec.Validation.cs",
+        "src/OpenCiv2.Session/NativeScenarioOwnerStateCodec.Values.cs",
+        "src/OpenCiv2.Session/NativeScenarioOwnerStateCodec.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.FoundationCases/NativeEventEditorBindingCases.cs"
+      ],
+      "sharedGroups": [
+        "S03.native-edited-bindings",
+        "S03.native-edited-hotseat-owner",
+        "S03.native-edited-owner",
+        "S03.native-edited-snapshot"
+      ]
     }
   ]
 }

@@ -31,9 +31,22 @@ Failed admission leaves the candidate untouched and the media selection unbound.
 The enclosing session must also verify the installed rule identity and matching
 world before running effects. No filesystem lookup or script execution occurs here.
 
-Native event graph edits must be accompanied by the owning definition/identity
-update; this profile does not guess identities for newly appended or reordered
-records. Media remains subject to the existing live sound option, native logical
+`AcceptEditorChanges` explicitly accepts a completed S03 edit while gameplay is
+stopped. The caller supplies every current logical event ID and its selected audio
+resource ID, or null for classic filename fallback. It validates the full ordered
+selection before publishing bindings. Surviving events retain their native IDs;
+new events receive deterministic `editor.event.<logical-ID>` identities, with a
+numeric suffix if that name is already used by the source or current bindings.
+The original source archive/receipt stays unchanged. An unrelated append, reset
+or replacement still invalidates capture until explicitly accepted. Cancelling
+an editor restores original handles without accepting new bindings.
+
+An edited graph keeps native logical music playback. An explicitly selected audio
+resource must be declared with kind Audio and match the enabled wave's stored
+path. Explicit null permits classic filename lookup for that event's wave only;
+this is not an implicit fallback from a stale native resource. Missing resources,
+stale selections and mismatched paths reject before binding publication.
+An export failure after acceptance retains the new bindings and event effects. Media remains subject to the existing live sound option, native logical
 track handling and rejection of stale/mismatched bindings.
 
 ## Binary envelope
@@ -72,3 +85,25 @@ binds a city-capture wildcard, persists both sources and state, then restores in
 a new candidate. It checks skipped consumed effects, retained wildcard selection,
 changed live operands and native media playback without classic filename lookup.
 This does not establish pending-operation or full-world resume.
+
+## Version 2: accepted editor graphs
+
+`OC2EVT02` retains version 1's fields and limits, inserting one nullable metadata
+text immediately after each event ID: the selected audio resource ID, or -1 for
+explicit classic wave fallback. An empty string is not a valid resource ID.
+Even an empty edited collection uses version 2. `EditedSounds == null` in memory
+selects the unchanged version 1 contract; a present list must match the current
+event count, including zero. Version 2 IDs need not match the original catalog's
+count or order, but remain unique canonical content identities. The archived
+owner and source receipt must still match, and declared resources are resolved
+from that exact archive before restoration. Version 1 still requires the original
+ordered catalog and retains its stricter media checks.
+
+The same binding list joins exact-world owners through OC2OWN14 and OC2HOT09.
+Their world block retains logical event IDs and aliases; rebind validates media
+without replacing those records. `S03.native-edited-*` cases cover explicit
+acceptance/cancellation, identity collisions, resource and fallback dispatch,
+empty edited collections, inert codec rejection, sparse alias retention and cold
+single-player/hotseat restoration. Owner-envelope fixtures author the documented
+extension directly; trusted editor commands, replay and desktop controls are not
+qualified by that evidence.

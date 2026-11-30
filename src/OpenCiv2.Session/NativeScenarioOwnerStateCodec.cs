@@ -15,7 +15,8 @@ public static partial class NativeScenarioOwnerStateCodec
 {
     public const int MaximumMetadataBytes = 64 * 1024 * 1024, MaximumTextUnits = 65536, MaximumListItems = 1048576;
     public const int MaximumBytes = NativeWorldCodec.MaximumBytes + ContentArchiveCodec.MaximumBytes
-        + ScenarioCommandStateCodec.MaximumBytes + MaximumMetadataBytes + 2 * ContentJson.MaximumBytes + 72;
+        + ScenarioCommandStateCodec.MaximumBytes + MaximumMetadataBytes + 2 * ContentJson.MaximumBytes + 80;
+    private static ReadOnlySpan<byte> EditedEventsMagic => "OC2OWN14"u8;
     private static ReadOnlySpan<byte> ControlMagic => "OC2OWN13"u8;
     private static ReadOnlySpan<byte> Magic => "OC2OWN01"u8;
     private static ReadOnlySpan<byte> EventMagic => "OC2OWN02"u8;
@@ -87,7 +88,8 @@ public static partial class NativeScenarioOwnerStateCodec
         Write(metadata, saved.Owner);
         Write(metadata, saved.Files);
         Write(metadata, saved.Input);
-        Write(metadata, saved.Events);
+        bool editedEvents = saved.Events.EditedSounds is not null;
+        Write(metadata, saved.Events, editedEvents);
         Write(metadata, saved.InitialRules);
         Write(metadata, saved.LiveRules);
         Write(metadata, saved.Preferences);
@@ -156,6 +158,8 @@ public static partial class NativeScenarioOwnerStateCodec
         { Write(metadata, pending); }
         Budget(metadata);
         var output = new ByteWriter();
+        if (editedEvents)
+        { output.Append(EditedEventsMagic); }
         if (HasControlState(saved.Owner, saved.Input))
         { output.Append(ControlMagic); }
         output.Append(destruction ? DestructionMagic : unitEditor ? UnitEditorMagic : rates ? RateMagic : government ? GovernmentMagic : completion ? CompletionMagic : research ? ResearchMagic : technology ? TechnologyMagic : creation ? CreationMagic : players ? PlayerMagic : saved.RoundCommand is null ? Magic : HasGrant(saved.RoundCommand) ? GrantMagic : EventMagic);
@@ -171,8 +175,11 @@ public static partial class NativeScenarioOwnerStateCodec
     public static NativeScenarioOwnerState Decode(ReadOnlySpan<byte> bytes, ulong replayLimit = RandomCheckpointCodec.DefaultReplayLimit)
     {
         Require(bytes.Length is >= 64 and <= MaximumBytes, "unsupported envelope");
-        bool control = bytes.StartsWith(ControlMagic);
-        var layout = control ? bytes[8..] : bytes;
+        bool editedEvents = bytes.StartsWith(EditedEventsMagic);
+        var layout = editedEvents ? bytes[8..] : bytes;
+        bool control = layout.StartsWith(ControlMagic);
+        if (control)
+        { layout = layout[8..]; }
         Require(layout.StartsWith(Magic) || layout.StartsWith(EventMagic)
             || layout.StartsWith(GrantMagic) || layout.StartsWith(PlayerMagic) || layout.StartsWith(CreationMagic) || layout.StartsWith(TechnologyMagic) || layout.StartsWith(ResearchMagic) || layout.StartsWith(CompletionMagic) || layout.StartsWith(GovernmentMagic) || layout.StartsWith(RateMagic) || layout.StartsWith(UnitEditorMagic) || layout.StartsWith(DestructionMagic), "unsupported envelope");
         Require(SHA256.HashData(bytes[..^32]).AsSpan().SequenceEqual(bytes[^32..]), "integrity failure");
@@ -190,7 +197,7 @@ public static partial class NativeScenarioOwnerStateCodec
         try
         {
             var input = new ByteReader(bytes[..^32]);
-            input.Take(control ? 16 : 8);
+            input.Take(8 + (control ? 8 : 0) + (editedEvents ? 8 : 0));
             var world = new OwnedList<byte>(Block(ref input, NativeWorldCodec.MaximumBytes).ToArray());
             var gameplay = new OwnedList<byte>(Block(ref input, ContentJson.MaximumBytes).ToArray());
             var presentation = new OwnedList<byte>(Block(ref input, ContentJson.MaximumBytes).ToArray());
@@ -202,7 +209,7 @@ public static partial class NativeScenarioOwnerStateCodec
             var files = Required(ReadClassicFileSnapshot(ref metadata));
             var round = ReadSinglePlayerInputState(ref metadata);
             Require(governmentCheckpoint || playerCheckpoint || (eventCheckpoint ? round is null : round is not null), "invalid owner input boundary");
-            var events = Required(ReadNativeEventBindingState(ref metadata));
+            var events = Required(ReadNativeEventBindingState(ref metadata, editedEvents));
             var initial = Required(ReadGameRuleIdentity(ref metadata));
             var live = Required(ReadGameRuleIdentity(ref metadata));
             var preferences = ReadPreferenceSnapshot(ref metadata);

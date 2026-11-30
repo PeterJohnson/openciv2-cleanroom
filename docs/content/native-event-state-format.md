@@ -2,7 +2,7 @@
 
 `OC2EST01` retains the S02 collection's actual runtime identities, next identity,
 Loaded flag, semantic operands and mutable string-sharing relationships. It is
-separate from OC2EVT01's quiescent package/media snapshot. No F06 scalar narrowing,
+separate from OC2EVT01/02's quiescent package/media snapshot. No F06 scalar narrowing,
 classic text conversion, event execution or identity renewal occurs. Pending event
 action/trigger continuations and package/media bindings remain separate owner state.
 

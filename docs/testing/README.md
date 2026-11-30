@@ -34,6 +34,14 @@ turn dispatcher. These qualify Core editing under an exclusive owner; trusted
 session/replay admission, native media rebinding, desktop UI and original-game
 interchange remain separate work.
 
+`NativeEventEditorBindingCases` covers accepted/cancelled graph edits, deterministic
+identity collisions, explicit declared audio versus classic fallback, native music,
+rejected/stale media selections, empty graphs, edited snapshot round trips and
+real S02 one-shot execution. Exact rebind preserves event IDs and sparse aliases.
+Authored OC2OWN14/OC2HOT09 envelopes exercise real cold owner restoration and
+resaving, with no original content reads. Those wire fixtures do not qualify a
+trusted host editor command, replay or desktop interaction.
+
 `WorldControlEditorCases` checks S03 §§2–3's alive human choices, stale selection
 rejection, No Human, all eight civilization views, All/Normal view defaults and
 the separate reveal shortcut. Full native world/process comparisons protect

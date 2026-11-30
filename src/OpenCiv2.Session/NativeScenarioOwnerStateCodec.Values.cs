@@ -98,7 +98,7 @@ public static partial class NativeScenarioOwnerStateCodec
         var field1 = Required(ReadSinglePlayerRoundInputState(ref input));
         return new global::OpenCiv2.Session.SinglePlayerInputState(field0, field1);
     }
-    private static void Write(ByteWriter output, global::OpenCiv2.Session.NativeEventBindingState? value)
+    private static void Write(ByteWriter output, global::OpenCiv2.Session.NativeEventBindingState? value, bool edited = false)
     {
         Flag(output, value is not null);
         if (value is null)
@@ -108,9 +108,16 @@ public static partial class NativeScenarioOwnerStateCodec
         Write(output, Required(value.Events));
         Write(output, Required(value.Rules));
         Write(output, Required(value.CivilizationNames));
+        Require(edited == (value.EditedSounds is not null), "event binding version mismatch");
+        if (edited)
+        {
+            Count(output, value.EditedSounds!.Count);
+            foreach (string? sound in value.EditedSounds)
+            { Write(output, sound); }
+        }
         Budget(output);
     }
-    private static global::OpenCiv2.Session.NativeEventBindingState ReadNativeEventBindingState(ref ByteReader input)
+    private static global::OpenCiv2.Session.NativeEventBindingState ReadNativeEventBindingState(ref ByteReader input, bool edited = false)
     {
         if (!Flag(ref input))
         { return null!; }
@@ -119,7 +126,18 @@ public static partial class NativeScenarioOwnerStateCodec
         var field2 = Required(ReadOwnedListString(ref input));
         var field3 = Required(ReadRuleDefinitions(ref input));
         var field4 = Required(ReadOwnedListString(ref input));
-        return new global::OpenCiv2.Session.NativeEventBindingState(field0, field1, field2, field3, field4);
+        OpenCiv2.Base.OwnedList<string?>? sounds = null;
+        if (edited)
+        {
+            int count = Count(ref input);
+            Require(count == field2.Count && count <= OpenCiv2.Formats.NativeEventSnapshotCodec.MaximumEvents, "invalid edited event count");
+            var values = new string?[count];
+            for (int i = 0; i < count; ++i)
+            { values[i] = ReadString(ref input); }
+            sounds = new(values);
+        }
+        return new global::OpenCiv2.Session.NativeEventBindingState(field0, field1, field2, field3, field4)
+        { EditedSounds = sounds };
     }
     private static void Write(ByteWriter output, global::OpenCiv2.Session.PreferenceSnapshot value)
     {

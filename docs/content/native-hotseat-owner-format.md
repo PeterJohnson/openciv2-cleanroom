@@ -1,4 +1,4 @@
-# Native hotseat engine owner: OC2HOT01–08
+# Native hotseat engine owner: OC2HOT01–09
 
 This format persists `NativeHotseatOwnerState` at supported input and event boundaries. It retains
 the complete local roster independently of N04's temporary single-actor human
@@ -378,3 +378,17 @@ discarding the draft. `PendingPlayerCommand` identifies either frontend or
 automation work; `HasPendingAutomationCommand` distinguishes the task-archive
 requirement. This profile does not add other player mechanics, hotseat replay or
 single-player ordinary rate-command persistence.
+
+## Version 9: edited native event bindings
+
+OC2HOT09 prefixes the existing OC2HOT01–08 discriminator and preserves its flags,
+blocks and metadata. It requires native scenario content. Within the native event
+binding metadata, append a nonnegative i32 count after CivilizationNames and then
+nullable UTF-16 audio resource IDs, as in OC2OWN14. The list must match the current
+event IDs (at most 4,096); null explicitly selects classic wave fallback. The
+final hash covers both discriminators. The maximum envelope overhead grows by
+eight bytes, to 79. The original source receipt remains
+mandatory, while edited event IDs may differ from the original catalog. Restoring
+validates the selected resources and current event payload before attaching media.
+Unedited owners retain their existing layouts. This permits restoring an edited
+graph into hotseat; it does not grant editor authority during hotseat play.

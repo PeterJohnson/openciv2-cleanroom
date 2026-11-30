@@ -16,6 +16,7 @@ public static partial class NativeScenarioOwnerStateCodec
             && saved.ActivatedScripts.All(s => !string.IsNullOrWhiteSpace(s))
             && saved.ActivatedScripts.Distinct(StringComparer.Ordinal).Count() == saved.ActivatedScripts.Count
             && (saved.ScriptsEnabled || saved.ActivatedScripts.Count == 0), "invalid scenario/task identity");
+        NativeEventSnapshotCodec.ValidateBindings(saved.Events.Events, saved.Events.EditedSounds);
         Require(saved.Events.CivilizationNames.Count == EntityLimits.Civilizations
             && saved.Events.Events.Distinct(StringComparer.Ordinal).Count() == saved.Events.Events.Count, "invalid event binding identities");
         ValidateOwner(new(saved.Owner, saved.Files, saved.Input, saved.RoundCommand, saved.Commands, saved.Authorizations, saved.Call,

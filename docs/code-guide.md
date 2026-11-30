@@ -2317,6 +2317,15 @@ rebinds their actual objects to archived native sources after checking source an
 ordered event identities. `Formats/NativeEventSnapshotCodec` preserves canonical
 scalar state and all nullable UTF-8 strings, without refreshing stored names or
 resetting Consumed/wildcards. Restore requires an empty candidate event collection.
+`NativeScenarioEvents.AcceptEditorChanges` reconciles a completed S03 edit under
+exclusive host ownership. Surviving handles retain native IDs; new handles get
+collision-free editor IDs. Every current event supplies an explicit declared
+sound resource or classic wave fallback. Preparation validates the entire list;
+accepted bindings survive later file errors. Edited snapshots use OC2EVT02 and
+exact owners use OC2OWN14/OC2HOT09, retaining source receipts, event payload and
+logical media choices. Legacy snapshots keep the exact original-catalog contract.
+Trusted editor admission/replay and graphical controls still need to compose this
+service with the Core editor lifecycle.
 `SinglePlayerGame.NativeScenario` now composes declared world/gameplay/events/media
 with host-supplied rules/text and S01 presentation. `ScenarioContinuationCodec`
 binds the current F06 world, exact content archive and native snapshot;

@@ -1,4 +1,4 @@
-# Native scenario engine owner: OC2OWN01–OC2OWN13
+# Native scenario engine owner: OC2OWN01–OC2OWN14
 
 Version 1 persists `NativeScenarioOwnerState` at settled F04 human input,
 including pending S02 scenario commands. It joins the independently specified
@@ -18,8 +18,9 @@ turn stages and arbitrary name callbacks remain outside this checkpoint profile.
 
 ## Envelope
 
-All integers are little endian. The eight ASCII magic bytes `OC2OWN01`, `OC2OWN02`, `OC2OWN03`, `OC2OWN04`, `OC2OWN05`, `OC2OWN06`, `OC2OWN07` or `OC2OWN08` are
-followed by six blocks in this order. Each block is an i32 byte length followed
+All integers are little endian. An eight-byte ASCII OC2OWN01–12 mechanic
+discriminator, optionally preceded by OC2OWN14 and then OC2OWN13, is followed by
+six blocks in this order. Each block is an i32 byte length followed
 by exactly that many bytes. A final SHA-256 covers everything preceding it.
 Trailing bytes are invalid.
 
@@ -32,8 +33,8 @@ Trailing bytes are invalid.
 | Commands | OC2CMD01 scenario state, or zero bytes if authority was never used | 32 MiB |
 | Metadata | Fields below | 64 MiB |
 
-The complete size limit is the sum of these six maxima plus 72 bytes (64 for
-versions 1–12). Decode
+The complete size limit is the sum of these six maxima plus 80 bytes (72 for
+version 13 without edited events; 64 for versions 1–12). Decode
 checks outer and world-container integrity, decodes the content/RNG/command
 components and validates metadata. The caller may explicitly increase the RNG
 replay limit; the default is one million draws. Full world schema and executable
@@ -605,3 +606,18 @@ extensions. Original round counters and selection state, accepted-input latch,
 world and RNG survive restoration without a new turn. Removing the control
 prefix and resealing, unknown embedded layouts, trailing bytes and invalid
 bounds/checksums reject. Unchanged owners retain their existing encodings.
+
+## Version 14: edited event bindings
+
+OC2OWN14 is an outer prefix for an owner whose native events have accepted editor
+bindings. It precedes the optional OC2OWN13 control prefix and then the existing
+OC2OWN01–12 mechanic discriminator. The six blocks and final integrity hash remain;
+the hash covers every prefix. In the metadata's NativeEventBindingState, append
+a nonnegative i32 count immediately after CivilizationNames, followed by that
+many nullable UTF-16 strings using the existing text encoding. The count must
+match Events and be at most 4,096. Each non-null string names a declared audio
+resource; null explicitly chooses classic wave lookup. IDs and media are validated
+again when staging the restored world. The source owner/receipt and captured
+rules/names stay intact. Removing the prefix cannot downgrade the extra metadata.
+Owners without edited bindings continue to use their historical encodings.
+This profile retains completed edits, not an open editor transaction.
