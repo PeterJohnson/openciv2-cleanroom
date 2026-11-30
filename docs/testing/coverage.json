@@ -10794,6 +10794,31 @@
         "S03.classic-event-file-failures",
         "S03.classic-event-file-preparation"
       ]
+    },
+    {
+      "id": "scenario-event-editor",
+      "status": "partial",
+      "contract": "S03 sections 8\u201311 accepted drafts and live event editing; S02 section 2 logical copying",
+      "publicSurface": "ScenarioEventEditor; EventTriggerEdit; EventActionEdit; EventEditorLimits",
+      "review": "Grouped accepted drafts cover all nine triggers and thirteen recognized action flags, nominal picker domains, live names, confirmed unknown city names, clamping, stored indirection, sparse text, creation count and retained unrelated payload. Session cancellation restores S02 copies and original event identities without reusing cancelled IDs or changing Loaded. Explicit logical limits reject oversized drafts before publication. Finish acknowledges clamping, exports through the classic adapter and closes on reported output failure without undoing accepted edits. Real S02 dispatch consumes an edited one-shot money event. This is an exclusive-owner Core service; trusted session/replay admission, native media rebinding, desktop controls and independent original-game interchange remain open. Browser delivery is deferred.",
+      "sources": [
+        "src/OpenCiv2.Core/ScenarioEventEditor.Fields.cs",
+        "src/OpenCiv2.Core/ScenarioEventEditor.cs",
+        "src/OpenCiv2.Core/ScenarioEventEdits.cs",
+        "src/OpenCiv2.Core/State/Events.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.FoundationCases/ScenarioEventEditorCases.cs"
+      ],
+      "sharedGroups": [
+        "S03.event-editor-actions",
+        "S03.event-editor-availability",
+        "S03.event-editor-finish",
+        "S03.event-editor-lifecycle",
+        "S03.event-editor-limits",
+        "S03.event-editor-runtime",
+        "S03.event-editor-triggers"
+      ]
     }
   ]
 }

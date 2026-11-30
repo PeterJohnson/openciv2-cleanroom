@@ -177,6 +177,25 @@ public sealed class EventCollection
 
     public void Reset() => entries.Clear();
 
+    internal void RemoveForEditor(Event entry) => entries.Remove(entry);
+
+    /// <summary>S03 cancel restores S02 logical copies and the original event handles. IDs allocated
+    /// by cancelled edits stay retired, so stale drafts cannot target a subsequent new event.</summary>
+    internal void RestoreEditorBackup(EventCollection backup, Event[] originals)
+    {
+        if (backup.Count != originals.Length)
+        { throw new ArgumentException("Editor backup mismatch"); }
+        var restored = new EventCollection();
+        restored.CopyFrom(backup);
+        var replacement = new List<Event>(originals);
+        for (int i = 0; i < originals.Length; ++i)
+        {
+            originals[i].Values = restored.At(i).Values;
+            restored.At(i).Strings.CopyTo(originals[i].Strings);
+        }
+        entries = replacement;
+    }
+
     /// <summary>S02 §2: append payloads before copying strings from both heads; text holes retain aliases.</summary>
     public void CopyFrom(EventCollection source)
     {

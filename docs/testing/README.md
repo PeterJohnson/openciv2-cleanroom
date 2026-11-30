@@ -24,6 +24,16 @@ collisions. X01 permits the implemented atomic target replacement; a backup
 change is not a multi-file transaction. Editor/UI integration and independent
 original-game interchange are not established by these tests.
 
+`ScenarioEventEditorCases` checks S03 accepted drafts for all nine triggers and
+recognized actions, stored/live names, unknown-name confirmation, picker domains,
+coordinates, ten-location count, sparse Text, deletion and imported actions.
+It checks explicit storage limits, pure rejected drafts, retained event handles,
+S02 copy aliases on Cancel, retired IDs, sticky clamp acknowledgement and export
+failure without rollback. An edited one-shot event runs through the real S02
+turn dispatcher. These qualify Core editing under an exclusive owner; trusted
+session/replay admission, native media rebinding, desktop UI and original-game
+interchange remain separate work.
+
 `WorldControlEditorCases` checks S03 §§2–3's alive human choices, stale selection
 rejection, No Human, all eight civilization views, All/Normal view defaults and
 the separate reveal shortcut. Full native world/process comparisons protect

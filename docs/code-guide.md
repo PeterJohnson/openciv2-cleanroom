@@ -749,6 +749,20 @@ keeps draft/last-feature preferences locally and sends explicit revision-bound
 requests. Replay v17 audits world and classic file state; ordinary/scenario native
 owner records already preserve the accepted map and metadata.
 
+`Core/ScenarioEventEditor` owns S03 §§8–11 live event editing. Immutable typed
+trigger/action drafts publish only after complete validation and logical resource
+admission. The host supplies current civilization/unit names and CITY-file name
+membership; unknown city names need explicit draft confirmation. Limits count
+records and UTF-16 units plus terminators per present field, including retained
+payload and text after holes; they do not emulate a native allocation pool.
+Cancel restores S02 logical backup copies into the original event handles and
+retires IDs allocated by cancelled additions. Disposing an open session cancels;
+Finish acknowledges pending clamps before exporting, and ends the session even
+when that export throws, retaining accepted edits. Loaded is never changed.
+The host must exclusively own events and stop gameplay during the session.
+Trusted admission, replay, native media catalog rebinding and desktop controls
+are subsequent integration work; this Core API is not player/script authority.
+
 `Core/ScenarioParameterEditor` owns S03 §7's signed numeric parameters, name,
 victory/special-rule flags and direct owner/reveal/cover map publications.
 `Contracts/ScenarioWorldEditor` defines owned inspections and revision-bound
