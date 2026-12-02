@@ -7662,3 +7662,39 @@ Final 680×600 preview/confirmation captures were inspected. Logs and receipts u
 retained separately and are not qualification evidence. Shared gameplay and the
 ordinary replay implementation were unchanged in this UI slice, so their prior
 results are not relabeled as new runs.
+
+
+## Accepted terrain graphics presentation
+
+`MapArtSelection.ApplyAccepted` now layers TERRAIN1 bodies, both resource rows,
+roads, railroads and terrain details over the owner's baseline. TERRAIN2 supplies
+rivers, connected forest, river mouths and all coast quarters/variants. Pixels
+retain the accepted palette, exact transparency key and full live dimensions.
+S04 §11 does not rebuild P03 §5's separately loaded blend and fog sprites, so
+those retain the baseline selection or stock fallback.
+
+The existing P03/S04 Hills/Mountains bank disagreement is still unresolved. Both
+connected banks retain baseline art and the selection reports a diagnostic; no
+ordering is inferred from reconstructed code. This restriction does not affect
+the unambiguous overlays above. ICONS presentation, city editing authority,
+pixel acceptance, independent interchange and the wider M5 gates remain open.
+
+Two shared groups check all mappings, key/extents, baseline retention, archive
+ownership and mixed-family composition. The desktop regression imports terrain
+through its actual staged parent, observes rendered pixels and cache refresh,
+retains the import after parent Cancel, restores baseline on archive removal and
+recovers current art after a canceled candidate. A cold native load and resave
+retain the accepted pixels after source removal. These are implementation checks,
+not independent original-game observations. Browser delivery remains deferred.
+
+Validation: both focused groups and 2,951 native tests pass (two existing
+platform/audio skips). The desktop editor probe passes all 1,400 checks. Root,
+App and Desktop.Automation Release builds finish with zero warnings/errors;
+root/App formatting and verification pass. Initial desktop test builds required
+namespace/nullable-access corrections before the final successful build.
+The probe's 3,483 compiled source entries across 1,723 paths and six affected
+project receipts (1,454 entries) match the checkout. Graph/coverage checks pass
+for 44 projects, 399 families and 2,879 shared groups. Logs and receipts use
+`build/test-results/m5-terrain-graphics-*`. All 49 protected unrelated files
+remain unchanged and excluded. No Lua implementation changed; the ordinary
+replay matrix was not rerun for this presentation-only change. M5 stays active.

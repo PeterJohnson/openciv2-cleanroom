@@ -31,6 +31,7 @@ internal static partial class DesktopEditorChecks
         ReplayWaveInputs(output, checks);
         AssetArchivePersistence(atlas, fonts, output, checks);
         CityArchivePresentation(atlas, fonts, output, checks);
+        TerrainArchivePresentation(atlas, fonts, output, checks);
         UnitAssetPersistence(output, checks);
         RuleAssetPersistence(output, checks);
         RuleAssetControls(output, checks);

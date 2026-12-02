@@ -101,6 +101,14 @@ probe. Root/App formatting verification and root/App/Desktop.Automation Release
 builds passed. Compiled source receipts matched the checkout; these are
 implementation regressions, not independent original-game observations.
 
+`AcceptedTerrainArtCases` checks every accepted ground/resource/detail and
+unambiguous overlay/coast mapping, exact keys and dimensions, immutable pixels,
+mixed archives and retained baseline blends/fog/Hills/Mountains.
+`DesktopTerrainArchiveChecks` imports through the staged terrain parent and checks
+actual drawing, parent Cancel, resource removal, candidate recovery and cold
+native save/resave after source removal. These are specification-derived and
+implementation regression checks; they do not resolve the P03/S04 bank question.
+
 `ClassicAssetFamilyCases` adds all-family bulk publication, snapshot isolation,
 marker retention, unnormalized editor backdrops, scoped ICONS output, real
 pixel-overlap traversal assertions, palette/source-region preservation, file

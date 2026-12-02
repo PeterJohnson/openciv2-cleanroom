@@ -759,8 +759,11 @@ bindings now join these imports to resources, cold native saves, inert previews
 and source-free ordinary/native replay with mixed-sheet journals. Desktop rule
 editors now offer cell previews and confirmed bulk imports for units, technology
 icons, buildings/wonders, explosions, terrain textures/details, overlays and coasts.
-Pixel editing, single-image acceptance, city controls and remaining sheet
-presentation remain open.
+Accepted terrain now reaches map presentation for bodies/resources/details,
+rivers, forest, mouths and coasts. Baseline blends/fog remain separately loaded;
+connected Hills/Mountains retain baseline art pending the P03/S04 bank question.
+Pixel editing, single-image acceptance, city controls and ICONS presentation
+remain open.
 
 - Implement the scenario Lua profile as a separate host-issued Contracts client
   with scenario/session identity, provisionally `IScenarioClient`. Keep read

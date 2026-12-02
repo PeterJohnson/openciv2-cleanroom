@@ -2026,6 +2026,8 @@ public static partial class FoundationSuite
         ("S04.asset-archive-malformed", ClassicAssetArchiveMalformed),
         ("S04.asset-archive-budgets", ClassicAssetArchiveBudgets),
         ("S04.accepted-city-art", AcceptedCityArt),
+        ("S04.accepted-ground-art", AcceptedGroundArt),
+        ("S04.accepted-overlay-art", AcceptedOverlayArt),
         ("S04.asset-import-paths", ClassicAssetImportPaths),
         ("S04.asset-import-ownership", ClassicAssetImportOwnership),
         ("S04.asset-import-single", ClassicAssetImportSingle),
