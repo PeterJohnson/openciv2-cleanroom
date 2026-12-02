@@ -84,6 +84,17 @@ expiry and shows first-wonder expiry read-only. `DesktopImprovementRuleEditor`
 binds generated, loaded and restored owners to native output. Nested asset
 editing remains open.
 
+`Core/TerrainRuleEditor` owns S04's 33-row signed drafts and the 31-choice picker
+mapping. It corrects nine numeric fields, validates newly selected results and
+governments, and publishes only base-row work definitions. Resource-row auxiliary
+drafts are inert; existing resource work state survives Apply. Untouched imported
+government bytes and transformation=ImproveInPlace are retained even though new
+choices use the nominal picker domains. Apply changes no tiles, regions or city
+workspace. `ClassicRuleWriter.EncodeTerrain/ReplaceTerrain` writes all 33 rows,
+including the omitted picker rows, using F03 terrain abbreviations and signed-byte
+values. `ClassicRuleFile.PrepareTerrain` shares owned RULES/BAK publication.
+Trusted terrain-rule sessions, replay, desktop controls and nested assets remain.
+
 ## Project map
 
 Projects live in `src/`; case libraries and executable hosts live in `tests/`.

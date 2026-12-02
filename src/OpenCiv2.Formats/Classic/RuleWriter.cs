@@ -5,7 +5,7 @@ using OpenCiv2.Core.Rules;
 
 namespace OpenCiv2.Formats.Classic;
 
-/// <summary>S04 §§3–5,8 rule rows and sequential section replacement. Produces an
+/// <summary>S04 §§3–6,8 rule rows and sequential section replacement. Produces an
 /// unpublished image; the host owns RULES/BAK selection, replacement and failure reporting.</summary>
 public static class ClassicRuleWriter
 {
@@ -61,6 +61,42 @@ public static class ClassicRuleWriter
 
     public static byte[] ReplaceImprovements(byte[] source, RuleTables rules)
         => ReplaceSections(source, [("IMPROVE", EncodeImprovements(rules)), ("ENDWONDER", EncodeWonderExpiry(rules))]);
+
+    public static byte[] EncodeTerrain(RuleTables rules)
+    {
+        ArgumentNullException.ThrowIfNull(rules);
+        var output = new StringBuilder();
+        for (int i = 0; i < RuleLimits.Terrains; ++i)
+        {
+            var row = rules.Terrain[i];
+            string name = row.Identity.Name;
+            ValidateName(name);
+            output.Append(name).Append(',').Append(' ', Math.Max(0, 11 - name.Length));
+            output.Append(Signed(row.MovementCost)).Append(',').Append(Signed(row.DefenseFactor)).Append(",  ");
+            output.Append(Signed(row.Food)).Append(',').Append(Signed(row.Shields)).Append(',').Append(Signed(row.Trade)).Append(',');
+            if (i < RuleLimits.BaseTerrains)
+            {
+                var work = row.Work ?? throw new InvalidDataException("TERRAIN base rows require work definitions");
+                Improvement(work.Irrigation, false);
+                Improvement(work.Mining, true);
+                output.Append("  ").Append(Terrain(work.Transformation, true)).Append("   ; ").Append(Terrain((TerrainResult)i, false));
+            }
+            output.Append("\r\n");
+        }
+        return ClassicText.EncodeWindows1252(output.ToString(), "TERRAIN");
+        void Improvement(TerrainWork work, bool mining)
+        {
+            output.Append("   ").Append(Terrain(work.Result, true)).Append(Signed(work.YieldBonus).PadLeft(2)).Append(',');
+            output.Append(Signed(work.WorkTurns).PadLeft(2)).Append(',');
+            if (mining)
+            { output.Append(' '); }
+            output.Append(Signed(work.AiGovernmentThreshold).PadLeft(2)).Append(',');
+        }
+    }
+    public static byte[] ReplaceTerrain(byte[] source, RuleTables rules)
+        => ReplaceSections(source, [("TERRAIN", EncodeTerrain(rules))]);
+    private static string Terrain(TerrainResult result, bool comma)
+        => RuleLoader.TerrainCode(result) + (comma ? "," : "") + (result == TerrainResult.NoResult ? " " : "");
 
     public static byte[] EncodeUnits(RuleTables rules)
     {

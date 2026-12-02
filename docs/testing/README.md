@@ -66,6 +66,14 @@ correction, session holds, small-window access, two-section backup output and
 retained edits on encoding failure. Nested assets and independent original-game
 acceptance remain open.
 
+`TerrainRuleEditorCases` checks S04's omitted-row mapping, all 256 signed-byte
+loads, preserved untouched imported values, all-row Apply, inert resource work
+fields, nine numeric bounds and nominal choices. Existing W04 work admission
+reads accepted rules without immediate world effects. Exact TERRAIN rows cover
+base/resource differences, sentinel abbreviations, signed values, invariant text,
+all-row F03 re-import, section boundaries and prepared file destinations/failures.
+Terrain-rule session/replay and desktop controls remain open.
+
 `ClassicRuleFileCases` and `NativeRuleFileTests` qualify S04 RULES/BAK source and
 destination selection, owned preparation, home-only backup output, new-scenario
 fallback and existing-scenario rotation. They cover retained accepted rule edits

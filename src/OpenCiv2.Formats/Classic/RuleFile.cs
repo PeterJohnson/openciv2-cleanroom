@@ -35,6 +35,10 @@ public static class ClassicRuleFile
         string scenarioDirectory, string homeDirectory, string languageExtension = "TXT")
         => Prepare(storage, rules, scenarioDirectory, homeDirectory, languageExtension, ClassicRuleWriter.ReplaceUnits);
 
+    public static ClassicRuleFileWrite PrepareTerrain(IBackupFileStorage storage, RuleTables rules,
+        string scenarioDirectory, string homeDirectory, string languageExtension = "TXT")
+        => Prepare(storage, rules, scenarioDirectory, homeDirectory, languageExtension, ClassicRuleWriter.ReplaceTerrain);
+
     private static ClassicRuleFileWrite Prepare(IBackupFileStorage storage, RuleTables rules,
         string scenarioDirectory, string homeDirectory, string languageExtension, Func<byte[], RuleTables, byte[]> replace)
     {

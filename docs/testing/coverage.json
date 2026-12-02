@@ -11284,6 +11284,32 @@
       "tests": [
         "tests/OpenCiv2.MapProbe/DesktopUnitRuleEditorChecks.cs"
       ]
+    },
+    {
+      "id": "terrain-rule-editor",
+      "contract": "S04 \u00a7\u00a72,6,8; F03 TERRAIN grammar; X01 staged publication",
+      "publicSurface": "TerrainRuleEditor owned drafts, correction, picker mapping, Apply/Cancel; ClassicRuleWriter TERRAIN rows/replacement; ClassicRuleFile.PrepareTerrain",
+      "review": "Specification-derived cases cover all 33 stored rows and the 31 offered choices, all 256 signed-byte loads, 39-character draft and 14-character publication names, stable identities, nine numeric bounds, nominal result/government choices, untouched imported government bytes and transformation=ImproveInPlace. Resource-row auxiliary drafts never publish and existing resource Work survives. Apply has no current-map/unit effects while W04 admission sees new rules. Exact base/resource TERRAIN output covers sentinel codes, signed numbers, invariant formatting, F03 re-import, preserved outer bytes and prepared home/new/existing scenario RULES/BAK outcomes. Trusted host/replay, desktop controls, nested assets and independent original-game interchange remain open; browser delivery is deferred.",
+      "sharedGroups": [
+        "S04.terrain-rule-admission",
+        "S04.terrain-rule-classic-output",
+        "S04.terrain-rule-classic-reimport",
+        "S04.terrain-rule-consumers",
+        "S04.terrain-rule-file-publication",
+        "S04.terrain-rule-mapping",
+        "S04.terrain-rule-publication",
+        "S04.terrain-rule-signed-loading"
+      ],
+      "status": "partial",
+      "sources": [
+        "src/OpenCiv2.Core/TerrainRuleEditor.cs",
+        "src/OpenCiv2.Formats/Classic/RuleFile.cs",
+        "src/OpenCiv2.Formats/Classic/RuleLoader.cs",
+        "src/OpenCiv2.Formats/Classic/RuleWriter.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.FoundationCases/TerrainRuleEditorCases.cs"
+      ]
     }
   ]
 }

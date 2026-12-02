@@ -196,6 +196,15 @@ public sealed class RuleLoader
         return index < 0 ? AdvanceReference.Invalid : (AdvanceReference)index;
     }
 
+    internal static string TerrainCode(TerrainResult result) => result switch
+    {
+        TerrainResult.NoResult => "no",
+        TerrainResult.ImproveInPlace => "yes",
+        >= 0 and < (TerrainResult)RuleLimits.BaseTerrains => TerrainCodes[(int)result],
+        >= (TerrainResult)RuleLimits.BaseTerrains => "err",
+        _ => throw new ArgumentOutOfRangeException(nameof(result), "Terrain code has no classic spelling")
+    };
+
     public static TerrainResult ResolveTerrain(ReadOnlySpan<byte> token, TextCase comparison)
     {
         ArgumentNullException.ThrowIfNull(comparison.Equal);
