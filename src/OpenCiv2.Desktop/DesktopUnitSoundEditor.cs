@@ -1,5 +1,8 @@
+using OpenCiv2.App;
 using OpenCiv2.Base;
 using OpenCiv2.Contracts;
+using OpenCiv2.Formats;
+using OpenCiv2.Formats.Classic;
 using OpenCiv2.IO;
 using OpenCiv2.IO.Native;
 using OpenCiv2.Session;
@@ -8,15 +11,51 @@ internal sealed record DesktopSoundPublication(string Destination, OwnedList<str
 
 /// <summary>S04 independent sound output. Preflight captured media before the atomic write,
 /// then publish accepted bytes even if the enclosing unit-rule draft is later cancelled.</summary>
-internal sealed class DesktopUnitSoundEditor : IExportFileStorage
+internal sealed class DesktopUnitSoundEditor : IExportFileStorage, IUnitSoundEditor, IUnitSoundPreviewSource
 {
     private readonly ClassicStorage storage = new(Directory.GetCurrentDirectory());
     private readonly DesktopClassicGameplayContent? content;
-    private DesktopUnitSoundEditor(DesktopClassicGameplayContent? content) => this.content = content;
+    private readonly IUnitSoundEditor port;
+    private DesktopUnitSoundEditor(SinglePlayerGame game, DesktopClassicGameplayContent? content)
+    { this.content = content; port = game.UnitSoundEditor(new(this, storage.EntryExists)); }
     internal static IUnitSoundEditor Bind(SinglePlayerGame game, DesktopClassicGameplayContent? content)
     {
-        var adapter = new DesktopUnitSoundEditor(content);
-        return game.UnitSoundEditor(new(adapter, adapter.storage.EntryExists));
+        return new DesktopUnitSoundEditor(game, content);
+    }
+    public UnitSoundInspection? Inspect(int row) => port.Inspect(row);
+    public UnitSoundResult Apply(UnitSoundEdit edit) => port.Apply(edit);
+    public UnitSoundPreview Preview(UnitSoundInspection selection, UnitSoundSlot slot)
+    {
+        if (port.Inspect(selection.Row) is not { } current || current != selection)
+        { return new(new(false, "stale_editor")); }
+        if (!Enum.IsDefined(slot) || current.Choices[slot] is not { } effect)
+        { return new(new(false, "sound_unavailable")); }
+        string leaf = ClassicUnitSoundFile.FileName(effect);
+        string PathIn(string directory) => directory.TrimEnd('/', '\\') + "\\SOUND\\" + leaf;
+        try
+        {
+            string path = PathIn(current.ScenarioDirectory);
+            byte[]? bytes = ReadPreview(path);
+            if (bytes is null && content is not null)
+            { path = PathIn(content.Resources.MediaHome); bytes = ReadPreview(path); }
+            return bytes is null ? new(new(false, "preview_missing"))
+                : new(new(true, ""), new(path, leaf, WaveAudio.Decode(bytes)));
+        }
+        catch (Exception error) when (error is IOException or InvalidDataException or UnauthorizedAccessException or ArgumentException)
+        { return new(new(false, "preview_failed")); }
+    }
+    private byte[]? ReadPreview(string path)
+    {
+        if (content?.Resources.Waves.FirstOrDefault(w => w.Path == path) is { } captured)
+        { return captured.Bytes?.ToArray(); }
+        using var input = storage.OpenReadStream(storage.Working, path, out _);
+        if (input is null)
+        { return null; }
+        if (input.Length > SinglePlayerReplayCodec.MaximumUnitSoundBytes)
+        { throw new IOException("Preview WAV exceeds its byte limit"); }
+        byte[] bytes = new byte[checked((int)input.Length)];
+        input.ReadExactly(bytes);
+        return bytes;
     }
     public byte[]? ReadAll(string path) => throw new InvalidOperationException("Sound publication never reads its destination");
     public void ReplaceWithBackup(string path, string backupPath, ReadOnlySpan<byte> bytes)

@@ -11685,10 +11685,15 @@
       "id": "desktop-unit-sound-media",
       "contract": "S04 \u00a712 independent sound publication; S02 captured media; native OC2ENV02 ordered replay inputs",
       "publicSurface": "SinglePlayerDesktopGame.UnitSoundEditor; DesktopUnitSoundEditor; ClassicGameplayResources.PrepareWaveReplacement; DesktopSoundReplay",
-      "review": "Generated/loaded/restored desktop ports preflight captured aliases and budgets before atomic native output, then publish live/save resources independently of parent cancellation. Ordinary and native cold resaves retain bytes after source deletion. Native replay freezes initial wave inputs, captures bounded successful alias lists, checks output ordering and applies exact decoded samples without filesystem access. Missing directory and post-preflight write failures retain previous media. Preview/UI, independent original-game interchange and browser delivery remain open.",
+      "review": "Generated/loaded/restored desktop ports preflight captured aliases and budgets before atomic native output, then publish live/save resources independently of parent cancellation. Ordinary and native cold resaves retain bytes after source deletion. Native replay freezes initial wave inputs, captures bounded successful alias lists, checks output ordering and applies exact decoded samples without filesystem access. Missing directory and post-preflight write failures retain previous media. Desktop child controls now separate selection/preview from explicit replacement, retain accepted writes after parent cancellation, reject stale views and cancel pending picker/playback work on close or detach. Actual ordinary/native controls cover file outcomes, decoded preview samples and late completion isolation. Independent original-game interchange, physical audio evidence and browser delivery remain open.",
       "status": "partial",
       "sources": [
         "src/OpenCiv2.App/SinglePlayerDesktopGame.cs",
+        "src/OpenCiv2.App/SinglePlayerView.cs",
+        "src/OpenCiv2.App/UnitRuleEditorPanel.cs",
+        "src/OpenCiv2.App/UnitSoundEditorPanel.cs",
+        "src/OpenCiv2.App/UnitSoundPreview.cs",
+        "src/OpenCiv2.App/WorldEditorView.cs",
         "src/OpenCiv2.Desktop/DesktopClassicGameplayContent.cs",
         "src/OpenCiv2.Desktop/DesktopNativeReplay.cs",
         "src/OpenCiv2.Desktop/DesktopNativeReplayCodec.cs",
@@ -11703,7 +11708,9 @@
       ],
       "tests": [
         "tests/OpenCiv2.Base.Tests/ClassicGameplayResourcesTests.cs",
-        "tests/OpenCiv2.MapProbe/DesktopUnitSoundChecks.cs"
+        "tests/OpenCiv2.MapProbe/DesktopUnitRuleEditorChecks.cs",
+        "tests/OpenCiv2.MapProbe/DesktopUnitSoundChecks.cs",
+        "tests/OpenCiv2.MapProbe/DesktopUnitSoundControlChecks.cs"
       ],
       "sharedGroups": []
     },
@@ -11711,7 +11718,7 @@
       "id": "desktop-ordinary-replay-media",
       "contract": "F03/F05/F06 captured startup; S02/S04 media and sound publication; OC2CAPS1 version-3 profiles",
       "publicSurface": "DesktopReplaySegment; DesktopReplayStartup; DesktopOrdinaryMediaCodec",
-      "review": "Generated, loaded and wizard recordings retain semantic content paths with frozen startup reads. Initial text and first wave inputs plus ordered sound aliases replay without source folders. Built-in/custom rules, home/child/outside loads and random/custom/premade setup reproduce exact saved output. Malformed metadata and startup paths reject. Native ordinary checkpoint recording, sound preview/UI, independent original-game evidence and browser delivery remain open.",
+      "review": "Generated, loaded and wizard recordings retain semantic content paths with frozen startup reads. Initial text and first wave inputs plus ordered sound aliases replay without source folders. Built-in/custom rules, home/child/outside loads and random/custom/premade setup reproduce exact saved output. Malformed metadata and startup paths reject. Native ordinary checkpoint recording, independent original-game evidence and browser delivery remain open.",
       "status": "partial",
       "sources": [
         "src/OpenCiv2.Desktop/DesktopClassicGameplayContent.cs",

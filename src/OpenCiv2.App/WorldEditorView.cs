@@ -71,7 +71,7 @@ internal sealed class WorldEditorView : Border
     internal WorldEditorTile? Inspection => tile;
     internal bool ContentSessionOpen => events?.Open == true || rules?.Open == true || improvements?.Open == true || unitRules?.Open == true || terrainRules?.Open == true || tribeRules?.Open == true || cosmicRules?.Open == true;
 
-    public WorldEditorView(IWorldEditor editor, Action changed, Action closed, Action<CommandId> follow, Action? export = null, IScenarioModeEditor? scenarioModeEditor = null, IEventWorldEditor? eventEditor = null, IAdvanceRuleEditor? ruleEditor = null, IImprovementRuleEditor? improvementEditor = null, IUnitRuleEditor? unitRuleEditor = null, ITerrainRuleEditor? terrainRuleEditor = null, ITribeRuleEditor? tribeRuleEditor = null, ICosmicRuleEditor? cosmicRuleEditor = null)
+    public WorldEditorView(IWorldEditor editor, Action changed, Action closed, Action<CommandId> follow, Action? export = null, IScenarioModeEditor? scenarioModeEditor = null, IEventWorldEditor? eventEditor = null, IAdvanceRuleEditor? ruleEditor = null, IImprovementRuleEditor? improvementEditor = null, IUnitRuleEditor? unitRuleEditor = null, ITerrainRuleEditor? terrainRuleEditor = null, ITribeRuleEditor? tribeRuleEditor = null, ICosmicRuleEditor? cosmicRuleEditor = null, IUnitSoundEditor? unitSoundEditor = null)
     {
         this.editor = editor;
         this.changed = changed;
@@ -122,7 +122,7 @@ internal sealed class WorldEditorView : Border
             var choices = ((IEnumerable<string>)scope.ItemsSource!).ToArray();
             unitRuleScope = choices.Length;
             scope.ItemsSource = choices.Append("Unit rules").ToArray();
-            unitRules = new(unitRuleEditor, () => { Refresh(); changed(); });
+            unitRules = new(unitRuleEditor, () => { Refresh(); changed(); }, unitSoundEditor);
             foreach (var item in unitRules.Controls)
             { controls.Add("rule-unit." + item.Key, item.Value); }
         }

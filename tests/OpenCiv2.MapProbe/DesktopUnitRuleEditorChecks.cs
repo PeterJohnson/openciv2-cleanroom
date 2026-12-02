@@ -31,7 +31,8 @@ internal static partial class DesktopEditorChecks
             void Run(SinglePlayerGame game, SessionRuntime runtime)
             {
                 var presentation = new SinglePlayerDesktopPresentation(); using var painter = new MapPainter(atlas, fonts);
-                using var owner = new SinglePlayerDesktopGame(game, () => throw new InvalidOperationException(), "", presentation);
+                using var owner = new SinglePlayerDesktopGame(game, () => throw new InvalidOperationException(), "", presentation)
+                { UnitSoundEditor = DesktopUnitSoundEditor.Bind(game, null) };
                 var port = DesktopUnitRuleEditor.Bind(game);
                 var view = new SinglePlayerView(owner, presentation, painter, false, ruleEditor: DesktopAdvanceRuleEditor.Bind(game),
                     improvementEditor: DesktopImprovementRuleEditor.Bind(game), unitRuleEditor: port)
@@ -44,6 +45,8 @@ internal static partial class DesktopEditorChecks
                 RuleCompatibility.RestoreUnitFlags(rules, new(Enumerable.Repeat(0x8000U, 62)));
                 var before = rules.Snapshot(); var random = runtime.GameplayRandom.Capture();
                 Click("begin"); Require(!scope.IsEnabled && !game.CanSaveContinuation, "unit session holds operations and saves");
+                Click("sounds"); Require(!panel.Controls["finish"].IsEnabled && panel.Controls["sounds.close"].IsEffectivelyVisible,
+                    "ordinary/native game view wires the sound child"); Click("sounds.close");
                 Require(Combo("unit").ItemCount == 62 && Combo("prerequisite").ItemCount == 102 && Combo("obsolete").ItemCount == 102, "unit and technology choices complete");
                 Require(Combo("role").ItemCount == 8 && Combo("domain").ItemCount == 3, "role and domain order offered");
                 Select("domain", 2); Set("holds", "17"); Select("domain", 1); Set("range", "19"); Select("domain", 0);

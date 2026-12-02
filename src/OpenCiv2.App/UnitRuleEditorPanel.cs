@@ -2,7 +2,9 @@ using System.Globalization;
 using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Media;
+using OpenCiv2.Base;
 using OpenCiv2.Contracts;
+using OpenCiv2.IO;
 
 namespace OpenCiv2.App;
 
@@ -20,12 +22,14 @@ internal sealed class UnitRuleEditorPanel : StackPanel
     private readonly StackPanel editing = new() { Spacing = 8 }, rowEditing = new() { Spacing = 8 }, abilities = new() { Spacing = 8, IsVisible = false };
     private readonly TextBlock abilityName = new() { TextWrapping = TextWrapping.Wrap };
     private readonly CheckBox[] flags = Enumerable.Range(0, 15).Select(_ => new CheckBox()).ToArray();
-    private readonly Button begin, stage, rename, finish, openAbilities;
+    private readonly Button begin, stage, rename, finish, openAbilities, openSounds;
+    private readonly UnitSoundEditorPanel? sounds;
     private UnitRuleInspection? inspection;
     private bool updating, fieldsDirty, nameDirty, canBegin;
     internal Dictionary<string, Control> Controls { get; } = [];
     internal bool Open => inspection?.Open == true;
-    internal UnitRuleEditorPanel(IUnitRuleEditor port, Action changed)
+    internal UnitRuleEditorPanel(IUnitRuleEditor port, Action changed, IUnitSoundEditor? soundPort = null,
+        IFileTransfer? transfer = null, IPresentationMedia? media = null)
     {
         this.port = port;
         this.changed = changed;
@@ -60,6 +64,9 @@ internal sealed class UnitRuleEditorPanel : StackPanel
         rowEditing.Children.Add(new WrapPanel { Children = { stage, Button("discard", "Discard row changes", Load) } });
         openAbilities = Button("abilities", "Edit abilities…", OpenAbilities);
         rowEditing.Children.Add(openAbilities);
+        openSounds = Button("sounds", "Edit sounds…", () => { sounds?.Load(rows.SelectedIndex); Refresh(); });
+        openSounds.IsVisible = soundPort is not null;
+        rowEditing.Children.Add(openSounds);
         string[] names = ["See two spaces", "Ignore zones of control", "Amphibious", "Submarine", "Attack air units", "Coast bound", "Ignore city walls", "Carry aircraft", "Paradrop", "Alpine movement", "Defense against mounted units", "Free support under Fundamentalism", "Destroyed after attacking", "Defense against air units", "Detect submarines"];
         abilities.Children.Add(abilityName);
         for (int i = 0; i < flags.Length; ++i)
@@ -67,6 +74,15 @@ internal sealed class UnitRuleEditorPanel : StackPanel
         abilities.Children.Add(new WrapPanel { Children = { Button("abilities-accept", "Accept abilities", () => ReplyAbilities(0)), Button("abilities-cancel", "Cancel abilities", () => ReplyAbilities(-1)) } });
         editing.Children.Add(rowEditing);
         editing.Children.Add(abilities);
+        if (soundPort is not null)
+        {
+            sounds = new(soundPort, transfer ?? new AvaloniaFileTransfer(() => TopLevel.GetTopLevel(this)), media ?? SeamApp.Media,
+                () => { inspection = port.Inspect(); Refresh(); changed(); },
+                () => { inspection = port.Inspect(); RebuildNames(Math.Max(rows.SelectedIndex, 0)); ShowRow(); });
+            foreach (var item in sounds.Controls)
+            { Controls.Add("sounds." + item.Key, item.Value); }
+            editing.Children.Add(sounds);
+        }
         finish = Button("finish", "Apply all and export rules", Finish);
         editing.Children.Add(new WrapPanel { Children = { finish, Button("cancel", "Cancel all rule changes", Cancel) } });
         editing.Children.Add(Button("reload", "Reload draft", Load));
@@ -89,6 +105,8 @@ internal sealed class UnitRuleEditorPanel : StackPanel
     private void Dirty() { if (!updating) { Refresh(); } }
     internal void Load()
     {
+        if (sounds?.Open == true)
+        { sounds.Close(); }
         abilities.IsVisible = false;
         int selected = Math.Max(rows.SelectedIndex, 0);
         inspection = port.Inspect();
@@ -150,11 +168,13 @@ internal sealed class UnitRuleEditorPanel : StackPanel
         begin.IsVisible = !Open;
         begin.IsEnabled = inspection is { MaximumMovement: not null } && canBegin;
         editing.IsVisible = Open;
-        rowEditing.IsEnabled = !abilities.IsVisible;
+        rowEditing.IsEnabled = !abilities.IsVisible && sounds?.Open != true;
+        rowEditing.IsVisible = sounds?.Open != true;
         stage.IsEnabled = Open && fieldsDirty;
         rename.IsEnabled = Open && nameDirty;
         openAbilities.IsEnabled = Open && !nameDirty && !fieldsDirty;
-        finish.IsEnabled = Open && !fieldsDirty && !nameDirty && !abilities.IsVisible;
+        openSounds.IsEnabled = Open && !nameDirty && !fieldsDirty;
+        finish.IsEnabled = Open && !fieldsDirty && !nameDirty && !abilities.IsVisible && sounds?.Open != true;
         state.Text = !Open ? inspection is { MaximumMovement: null } ? "Unit rules require a nonzero road movement multiplier." : "Edit unit definitions for this game. Begin to stage changes."
             : $"Gameplay and saving are paused. Movement is limited to 0…{inspection!.MaximumMovement}. Stage rows, then Apply all. Cancel all or closing discards the session."
                 + (inspection.Files is { } files ? files.Scenario == files.Home ? $"\nApplying writes RULES.BAK in {files.Home}." : $"\nApplying writes RULES.{files.Language} in {files.Scenario} with RULES.BAK backup." : "")
@@ -230,7 +250,7 @@ internal sealed class UnitRuleEditorPanel : StackPanel
     }
     private void Finish()
     {
-        if (inspection is not { Open: true } view || fieldsDirty || nameDirty || abilities.IsVisible)
+        if (inspection is not { Open: true } view || fieldsDirty || nameDirty || abilities.IsVisible || sounds?.Open == true)
         { return; }
         var result = port.Apply(new(UnitRuleEditKind.Finish, view.Revision, view.Session));
         if (!result.Receipt.Accepted)
@@ -249,7 +269,7 @@ internal sealed class UnitRuleEditorPanel : StackPanel
         { var result = port.Apply(new(UnitRuleEditKind.Cancel, view.Revision, view.Session)); if (!result.Receipt.Accepted) { feedback.Text = Message(result.Receipt.Code); return; } }
         Load();
         changed();
-        feedback.Text = "Unit rule changes cancelled.";
+        feedback.Text = "Unit rule changes cancelled." + (sounds is null ? "" : " Accepted sound replacements remain.");
     }
     private static string Message(string code) => code switch
     {

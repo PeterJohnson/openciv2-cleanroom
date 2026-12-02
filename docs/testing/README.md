@@ -21,8 +21,13 @@ failure after resource preflight, exact saved alias bytes, cold resaves and nati
 replay after source removal. It checks ordered decoded samples and rejects
 invalid/missing publication metadata. `ClassicGameplayResourcesTests` adds native
 case/directory/leaf-link resolution, target-versus-link replacement and aggregate
-resource limits before output. Preview/UI remain
-separate work; these checks make no physical audio or original-game evidence claim.
+resource limits before output. `DesktopUnitSoundControlChecks` drives the actual
+child controls on ordinary/native owners, with authored file-picker and media
+responses. It covers staged availability, scenario/home and captured previews,
+invalid WAVs, explicit output, missing folders, stale selections, parent Cancel,
+late async completions, Stop/close/detach cancellation and small-window access.
+`DesktopUnitRuleEditorChecks` also verifies the complete game view wires the child.
+These checks make no physical audio or original-game evidence claim.
 
 `DesktopOrdinaryReplayChecks` drives generated, home/child/outside-loaded and
 random/custom/premade wizard owners with built-in and custom rules. Each records

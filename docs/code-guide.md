@@ -205,7 +205,15 @@ access. Ordinary generated/loaded/setup recordings use version-3 capsule profile
 `DesktopReplayStartup` freezes F03/F06 reads under real semantic paths, and
 `DesktopOrdinaryMediaCodec` retains the initial text context, first wave inputs
 and ordered alias publications. Playback uses captured media and memory storage;
-recorded content paths grant no native access. Preview/controls remain.
+recorded content paths grant no native access. `UnitSoundEditorPanel` opens under
+the unit draft, offers only staged roles, separates WAV selection/preview from
+explicit replacement and retains accepted output after parent cancellation.
+`IUnitSoundPreviewSource` revalidates the captured inspection before reading;
+`DesktopUnitSoundEditor` prefers captured media, otherwise reads a bounded scenario
+WAV with home fallback. Invalid overrides report failure. Preview uses the shared
+presentation media provider directly without changing game options or RNG.
+Closing, reloading or detaching cancels outstanding selection/playback; late results
+cannot populate or overwrite a reopened child.
 
 ## Project map
 

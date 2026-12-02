@@ -30,6 +30,7 @@ internal static partial class DesktopEditorChecks
         List<string> checks = [];
         ReplayWaveInputs(output, checks);
         UnitSoundPersistence(output, checks);
+        UnitSoundControls(output, checks);
         ScenarioMediaDirectories(output, checks);
         EventMediaPersistence(output, checks);
         EventEditing(atlas, fonts, output, checks);

@@ -318,7 +318,8 @@ counts and trailing bytes reject. The enclosing capsule hashes this resource.
 These profiles admit S04 sound writes while preserving real selected directories
 and reproducing media changes without filesystem access during replay. They keep
 the ordinary loaded-save scenario/alternative exclusions. Native ordinary-owner
-checkpoint recording and sound preview/controls remain separate work.
+checkpoint recording remains separate work. Sound previews are presentation-only
+and add no gameplay frames; accepted replacements use the existing UnitSound input.
 
 ## Desktop ordinary loaded-save profile
 
