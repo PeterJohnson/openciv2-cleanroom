@@ -137,6 +137,14 @@ CITY results alongside successful/failed RULES output. Encoding failures retain
 accepted edits and prior files. These are authored contract/regression cases;
 independent original-game interchange and browser delivery remain separate.
 
+`UnitSoundEditorCases` covers S04's distinct staged sound routing: fixed identities,
+attack-zero gating, capability/domain priority, signed imports, threshold/range
+boundaries and the six roles. It checks exact P10 names, source ownership, folder
+admission, output failure and sound publication surviving rule cancellation.
+`NativeUnitSoundFileTests` exercises actual case aliases, exact WAV bytes, open
+readers, same-source replacement and missing/colliding destinations. Host/replay,
+media capture/preview and desktop controls remain separate work.
+
 `CosmicRuleOutputCases` checks exact staged COSMIC values and right-padding,
 first-semicolon suffixes, missing-comment `(null)` without a newline, raw comment
 bytes, text-mode newlines and 127-character chunk boundaries. EOF repeats the

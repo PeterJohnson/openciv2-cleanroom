@@ -57,6 +57,16 @@ public sealed class ClassicUnitRuleEditor
         { ValidateReferences(row.Fields); }
     }
 
+    /// <summary>S04 §12 reads this draft, including imported signed values and staged abilities.</summary>
+    public UnitSoundChoices SoundChoices(int row)
+    {
+        Check(row);
+        var draft = rows[row];
+        var fields = draft.Fields;
+        return OpenCiv2.Core.Units.UnitRuleSounds.Select(row, fields.Attack, fields.Domain, fields.Range,
+            StateConversion.DecodeUnitAbilities(draft.Flags));
+    }
+
     public bool SetFields(int row, ClassicUnitRuleFields fields)
     {
         Check(row);

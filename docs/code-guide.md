@@ -180,6 +180,15 @@ Generated desktop games set `GeneratedSinglePlayerServices.HomeDirectory` from
 the selected content directory, independently of their autosave destination.
 Native restoration preserves the recorded resource home.
 
+`Core/Units/UnitRuleSounds` implements S04's six sound roles from staged values,
+separately from combat playback. `ClassicUnitRuleEditor.SoundChoices` supplies
+its current signed fields and decoded ability flags; names do not redirect fixed
+unit identities. `ClassicUnitSoundFile` maps semantic choices to P10 filenames,
+owns source bytes and publishes only into the existing scenario SOUND resource.
+X01 atomic replacement preserves old files on failure and safely supports a
+source already at the destination. A completed sound write survives parent-rule
+cancellation. Session/replay, preview/media capture and desktop controls remain.
+
 ## Project map
 
 Projects live in `src/`; case libraries and executable hosts live in `tests/`.

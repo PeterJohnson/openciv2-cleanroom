@@ -11624,6 +11624,30 @@
       "tests": [
         "tests/OpenCiv2.MapProbe/DesktopCosmicRuleEditorChecks.cs"
       ]
+    },
+    {
+      "id": "unit-sound-editing",
+      "contract": "S04 \u00a712 staged unit sound routing and independent file publication; P10 \u00a718 classic resource names; X01 prepared replacement",
+      "publicSurface": "UnitRuleSounds.Select; ClassicUnitRuleEditor.SoundChoices; UnitSoundChoices; ClassicUnitSoundFile.FileName/Prepare/Publish",
+      "review": "Five shared groups cover attack-zero gating, fixed test/custom unit priority, missile threshold, old/new aircraft and nonzero signed range, submarine and naval orders, every land row, imported signed fields, staged names/abilities/fields and closed drafts. All 35 sound identities map to explicit P10 filenames. Prepared source bytes are owned; folder lookup does not create a directory; replacement does not select home or backups. Accepted sound output survives parent-rule cancellation. Three native tests cover case aliases, exact decodable WAV bytes, retained readers and unrelated files, same-source replacement and missing/non-directory/colliding destinations. Atomic publication is the X01 safe replacement profile. Trusted host/replay, media capture/preview and desktop controls remain open; these are authored contract/regression cases, not independent original-game interoperability. Browser delivery is deferred.",
+      "sharedGroups": [
+        "S04.unit-sound-air-sea",
+        "S04.unit-sound-catalog-files",
+        "S04.unit-sound-land",
+        "S04.unit-sound-priority",
+        "S04.unit-sound-staged-draft"
+      ],
+      "status": "partial",
+      "sources": [
+        "src/OpenCiv2.Contracts/UnitSoundEditing.cs",
+        "src/OpenCiv2.Core/Units/UnitRuleSounds.cs",
+        "src/OpenCiv2.Formats/Classic/UnitRuleEditor.cs",
+        "src/OpenCiv2.Formats/Classic/UnitSoundFile.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.Base.Tests/NativeUnitSoundFileTests.cs",
+        "tests/OpenCiv2.FoundationCases/UnitSoundEditorCases.cs"
+      ]
     }
   ]
 }
