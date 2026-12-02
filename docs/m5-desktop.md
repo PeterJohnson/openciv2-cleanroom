@@ -5873,3 +5873,47 @@ Logs and the validation receipt use `build/test-results/m5-media-folder-`. The
 first build's test storage-constructor error and review's empty-graph replacement
 issue were corrected before the final run. Unrelated map/rendering edits remain
 preserved outside this commit.
+
+
+## Custom-rule classic scenarios and event saves
+
+The former ordinary-owner admission guard no longer rejects classic scenario
+flags or event catalogs solely because a custom rule bundle is selected. Exact
+native capture/restore retains archived rules, live bindings, world/RNG, event
+consumption and supported pending replies. Native scenario packages, declared
+scenario variables and task/grant authority retain their dedicated profiles.
+No checkpoint format changed.
+
+Classic S01 startup now binds an explicitly selected custom bundle before F06
+load effects and player selection. Rule-bound F06 manual saves, rotating
+custom autosaves and their load/replay paths admit classic scenario and event
+state, including event blocks without scenario flags. Desktop scenario startup
+chooses the `.oc2save` extension for a custom selection; native manual saving
+remains the primary desktop path for that owner.
+
+Expanded shared regressions cover selected-human setup, invalid bindings before
+scenario effects, consumed one-shot load events, scenario autosaves, empty event
+blocks, rule-save replay and unanswered/accepted pending turn events through
+exact restore. Desktop event and scenario-folder probes now run with both builtin
+and custom rules. Their native files cold-load and resave after removal of source
+files, including accepted EVENTS output failure and failed folder output. These
+are authored cleanroom checks, not independent original-game interoperability.
+
+The supplied SCENARIO/SCENARIOLOADED substitution mapping already matches S01,
+ScenarioBriefingSetup and DesktopScenarioSetup: STRING0 is the name, NUMBER0 the
+raw paradigm, STRING1 the converted current-turn date, and STRING2 the converted
+maximum-turn date or directly formatted 2000. No briefing change was needed.
+
+Browser product delivery and the remaining M5 acceptance gates stay open.
+
+Root and App formatting/verification and both Release builds pass with zero
+warnings/errors. The final native suite passes 2,749 tests with two existing
+platform skips; four focused continuation groups also pass. The desktop editor
+probe passes 560 checks, and the single-player file probe passes native cold
+restore/resave, malformed admission, replacement failure and pending operation
+cases. Graph/coverage checks pass for 44 projects, 359 families and 2693 shared
+groups. Receipts use `build/test-results/m5-custom-events-*`. Initial test-fixture
+failures were corrected: autosave testing must enter human play after loading,
+and replay comparison at that boundary must not request a settled input
+checkpoint. No production workaround was added. Existing rendering changes
+remain untouched and outside this commit.

@@ -52,7 +52,13 @@ public static partial class FoundationSuite
 
     private static void ScenarioOwnerSelectsNewHuman()
     {
+        foreach (bool custom in new[] { false, true }) { ScenarioOwnerSelectsNewHuman(custom); }
+    }
+
+    private static void ScenarioOwnerSelectsNewHuman(bool custom)
+    {
         using var f = new LoadedOwnerFixture(); int removed = f.Scenario();
+        if (custom) { f.Services = f.Services with { Bundle = CustomFortressBundle() }; }
         int gold = ClassicFiles.DecodeStoredSave(f.Bytes).Civilizations[4].Gold;
         var previous = SinglePlayerSnapshot.Capture(f.Active.Player);
         int selected = 0, decisions = 0, titles = 0; IPlayerClient? oldClient = null; ClientIdentity? oldIdentity = null;
@@ -82,6 +88,7 @@ public static partial class FoundationSuite
             }
         };
         var result = StartOwnedScenario(f, services); using var game = result.Game!;
+        Equal(custom, game.RuleIdentity.CustomMode);
         Equal((CoreLoadStatus?)CoreLoadStatus.Success, result.Status); Equal(true, game.Ready); Equal(false, game.Busy); Equal(0L, game.CompletedRounds);
         Equal(1, decisions); Equal(1, f.Reads); Equal(1, f.Parses); Equal(1, f.Music);
         Equal((byte)selected, game.Player.Identity.Observer.Value); Equal(true, game.Player.Identity.Session != oldIdentity!.Session);
@@ -95,6 +102,7 @@ public static partial class FoundationSuite
         Equal(selected, (int)saved.Globals.SavedCurrentCiv); Equal(selected, (int)saved.Globals.PlayerCiv);
         Equal(gold + 7, saved.Civilizations[4].Gold); Equal(1, saved.Events!.Count);
         Equal(CommandStatus.Completed, OwnedCommand(game, SinglePlayerSession.Advance).Status);
+        Equal(game.RuleIdentity, RoundTripSingleOwner(game.CaptureNativeOwner()).RuleIdentity);
         Equal((byte)selected, game.Player.Identity.Observer.Value);
         f.Bytes = f.Source.Files["selected.SAV"];
         var reload = f.Load(961); using var resumed = reload.Game!;

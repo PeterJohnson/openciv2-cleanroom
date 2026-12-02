@@ -35,7 +35,7 @@ public sealed partial class SinglePlayerGame
         PreferenceSnapshot preferences, string path, LoadedSinglePlayerServices services, string call = "loaded-single-player")
         => Load(identity, seeds, preferences, path, services, call, null);
 
-    /// <summary>Load an explicitly selected ordinary rule capsule. Its sources select the
+    /// <summary>Load an explicitly selected classic-world rule capsule. Its sources select the
     /// gameplay bundle, while the host supplies matching classic rules/text and fresh RNG seeds.</summary>
     public static (CoreLoadStatus Status, SinglePlayerGame? Game) LoadContinuation(RuntimeId identity, Seeds seeds,
         PreferenceSnapshot preferences, string path, ReadOnlySpan<byte> capsule, LoadedSinglePlayerServices services,
@@ -96,9 +96,6 @@ public sealed partial class SinglePlayerGame
             var status = ClassicGameFiles.Load(runtime, files, path, input.Input, call + "/read");
             if (status != CoreLoadStatus.Success)
             { runtime.Dispose(); return (status, null); }
-            if (native is null && (services.Bundle.CustomMode || requiredIdentity is not null)
-                && (runtime.World.Globals.Status.HasScenario || runtime.World.Events.Loaded || runtime.World.Events.Collection.Count != 0))
-            { throw new NotSupportedException("Custom rule behavior selection currently requires an ordinary game"); }
             var ruleIdentity = GameRuleIdentityContent.Create(services.Bundle, runtime.Process.Rules.Definitions);
             if (requiredIdentity is not null && requiredIdentity != ruleIdentity)
             {

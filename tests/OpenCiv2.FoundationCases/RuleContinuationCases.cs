@@ -99,14 +99,42 @@ public static partial class FoundationSuite
         Equal(loads, mismatch.Source.ContentLoads); Equal(0, mismatch.Parses); Equal(0, mismatch.Music);
         Equal(active, SinglePlayerSnapshot.Capture(mismatch.Active.Player));
         using var scenario = new LoadedOwnerFixture(); scenario.Scenario();
-        var bad = RuleContinuationCodec.Encode(game.RuleIdentity, bundle, scenario.Bytes);
-        Throws<NotSupportedException>(() => LoadRuleCandidate(scenario, bad)); Equal(0, scenario.Parses);
+        var scenarioImage = RuleContinuationCodec.Encode(game.RuleIdentity, bundle, scenario.Bytes);
+        using var customScenario = LoadRuleCandidate(scenario, scenarioImage);
+        Equal(CommandStatus.Completed, OwnedCommand(customScenario, SinglePlayerSession.Advance).Status);
+        Equal(game.RuleIdentity, customScenario.RuleIdentity); Equal(1, scenario.Parses);
+        Equal(true, scenario.Candidate!.World.Events.Collection.At(0).Values.Actions.Consumed);
+        int gold = scenario.Candidate.World.Civilizations[4].Gold;
+        Equal(CoreSaveStatus.Success, customScenario.SaveContinuation("scenario.oc2save", scenario.Source.Storage));
+        using var continued = new LoadedOwnerFixture();
+        using var continuedScenario = LoadRuleCandidate(continued, scenario.Source.Files["scenario.oc2save"]);
+        Equal(CommandStatus.Completed, OwnedCommand(continuedScenario, SinglePlayerSession.Advance).Status);
+        Equal(0, continued.Parses); Equal(gold, continued.Candidate!.World.Civilizations[4].Gold);
+        Equal(true, continued.Candidate.World.Globals.Status.Scenario);
+        Equal(true, continued.Candidate.World.Events.Collection.At(0).Values.Actions.Consumed);
+        Equal(game.RuleIdentity, continuedScenario.RuleIdentity);
+        Equal(CommandStatus.Completed, OwnedCommand(customScenario, SinglePlayerSession.Advance).Status);
+        Equal(CommandStatus.Completed, OwnedCommand(customScenario, SinglePlayerSession.EndTurn).Status);
+        Equal(CommandStatus.Completed, OwnedCommand(customScenario, SinglePlayerSession.Advance).Status);
+        var scenarioAuto = scenario.Source.Files.Where(file => file.Key.EndsWith(".oc2save", StringComparison.Ordinal)
+            && file.Key != "scenario.oc2save").Select(file => RuleContinuationCodec.Decode(file.Value)).ToArray();
+        Equal(true, scenarioAuto.Length > 0);
+        foreach (var autosave in scenarioAuto)
+        {
+            Equal(game.RuleIdentity, autosave.Identity);
+            Equal(1, ClassicFiles.DecodeStoredSave(autosave.ClassicSave.ToArray()).Events!.Count);
+        }
         using var events = new LoadedOwnerFixture();
         var eventOnly = ClassicFiles.EncodeStoredSave(ClassicFiles.DecodeStoredSave(saved.ClassicSave.ToArray()) with { Events = new([]) });
-        Throws<NotSupportedException>(() => LoadRuleCandidate(events, RuleContinuationCodec.Encode(game.RuleIdentity, bundle, eventOnly)));
-        Equal(0, events.Parses);
-        using var classicScenario = scenario.Load().Game!; OwnedCommand(classicScenario, SinglePlayerSession.Advance);
-        Throws<NotSupportedException>(() => classicScenario.SaveContinuation("scenario.oc2save", scenario.Source.Storage));
+        using var eventGame = LoadRuleCandidate(events, RuleContinuationCodec.Encode(game.RuleIdentity, bundle, eventOnly));
+        Equal(CommandStatus.Completed, OwnedCommand(eventGame, SinglePlayerSession.Advance).Status);
+        Equal(0, events.Parses); Equal(true, events.Candidate!.World.Events.Loaded);
+        Equal(false, events.Candidate.World.Globals.Status.HasScenario);
+        Equal(CoreSaveStatus.Success, eventGame.SaveContinuation("empty-events.oc2save", events.Source.Storage));
+        Equal(0, ClassicFiles.DecodeStoredSave(RuleContinuationCodec.Decode(events.Source.Files["empty-events.oc2save"]).ClassicSave.ToArray()).Events!.Count);
+        using var builtin = new LoadedOwnerFixture(); builtin.Scenario();
+        using var classicScenario = builtin.Load().Game!; OwnedCommand(classicScenario, SinglePlayerSession.Advance);
+        Equal(CoreSaveStatus.Success, classicScenario.SaveContinuation("builtin-scenario.oc2save", builtin.Source.Storage));
     }
 
     private static void RuleContinuationReplayAndFailures()
@@ -143,6 +171,19 @@ public static partial class FoundationSuite
         using var again = new LoadedOwnerFixture(); using var repeated = LoadRuleCandidate(again, source.Files["custom.oc2save"]);
         SinglePlayerReplay.Run(RoundTripOwnerTape(resumeRecorder.Capture()), repeated, ReplayOwnerInitialization, _ => again.Source.Storage);
         BytesEqual(loaded.Source.Files["after-turn.oc2save"], again.Source.Files["after-turn.oc2save"]);
+
+        using var scenario = new LoadedOwnerFixture(); scenario.Scenario();
+        scenario.Services = scenario.Services with { Bundle = bundle };
+        using var scenarioGame = scenario.Load().Game!;
+        var scenarioRecorder = scenarioGame.BeginReplayRecording(ReplayOwnerInitialization, ReplayScript, compactAdvances: true);
+        OwnedCommand(scenarioGame, SinglePlayerSession.Advance);
+        Equal(CoreSaveStatus.Success, scenarioGame.SaveContinuation("scenario.oc2save", scenario.Source.Storage));
+        using var scenarioTarget = new LoadedOwnerFixture(); scenarioTarget.Scenario();
+        scenarioTarget.Services = scenarioTarget.Services with { Bundle = bundle };
+        using var scenarioRepeated = scenarioTarget.Load().Game!;
+        SinglePlayerReplay.Run(RoundTripOwnerTape(scenarioRecorder.Capture()), scenarioRepeated, ReplayOwnerInitialization, _ => scenarioTarget.Source.Storage);
+        BytesEqual(scenario.Source.Files["scenario.oc2save"], scenarioTarget.Source.Files["scenario.oc2save"]);
+        SameNativeReplayWorld(scenario.Candidate!, scenarioTarget.Candidate!);
     }
 
     private static void RuleContinuationReplayCodec()

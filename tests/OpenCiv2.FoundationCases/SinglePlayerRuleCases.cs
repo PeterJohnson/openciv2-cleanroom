@@ -71,9 +71,9 @@ public static partial class FoundationSuite
         using var recovered = failed.Start()!;
         Equal(false, recovered.RuleIdentity.CustomMode);
         using var scenario = new LoadedOwnerFixture(); scenario.Scenario();
-        scenario.Services = scenario.Services with { Bundle = CustomFortressBundle() };
-        Throws<NotSupportedException>(() => scenario.Load());
-        Equal(0, scenario.Parses); // M5 extension scope is rejected before scenario effects.
+        scenario.Services = scenario.Services with { Bundle = CustomFortressBundle("authored.missing") };
+        ContentError("unresolved-reference", () => scenario.Load());
+        Equal(0, scenario.Parses); // Invalid rule references fail before scenario effects.
     }
 
     private static void SinglePlayerRuleReplayIdentity()

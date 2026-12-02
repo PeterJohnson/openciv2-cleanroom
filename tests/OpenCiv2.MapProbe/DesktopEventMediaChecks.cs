@@ -14,91 +14,94 @@ internal static partial class DesktopEditorChecks
     // S03 accepted event media through the real desktop file envelope, including source-free restore.
     private static void EventMediaPersistence(string output, List<string> checks)
     {
-        foreach (bool outputFailure in new[] { false, true })
-        {
-            string root = Path.GetFullPath(Path.Combine(output, "event-media-" + outputFailure));
-            string home = Path.Combine(root, "home"), saves = Path.Combine(root, "saves");
-            Directory.CreateDirectory(Path.Combine(home, "SOUND")); Directory.CreateDirectory(saves);
-            byte[] wave = EventWave(); // Authored decodable PCM; no physical playback assertion.
-            File.WriteAllBytes(Path.Combine(home, "SOUND", "NEW.WAV"), wave);
-            using (var huge = File.Create(Path.Combine(home, "SOUND", "HUGE.WAV")))
-            { huge.SetLength(ClassicGameplayResourcesCodec.MaximumWaveBytes + 1L); }
-            FoundationSuite.WithScenarioModeOwner(home, (game, runtime) =>
+        foreach (bool customRules in new[] { false, true })
+            foreach (bool outputFailure in new[] { false, true })
             {
-                var resources = ClassicGameplayResources.Capture(new(home), new(home, home, home), "GAME", runtime.World.Events.Collection, home, home);
-                using var content = new DesktopClassicGameplayContent(resources);
-                int publications = 0; content.ResourcesChanged += _ => ++publications;
-                var presentation = new SinglePlayerDesktopPresentation();
-                var port = DesktopEventEditor.Bind(game, content);
-                using var owner = new SinglePlayerDesktopGame(game, () => throw new InvalidOperationException(), "", presentation)
-                { EventEditor = port };
-                DesktopSinglePlayerPersistence.Attach(owner, presentation, content, false, Path.Combine(saves, "edited.oc2save"), new ClassicStorage(saves), primary: true);
-                Require(game.Editor.Apply(new(WorldEditKind.ToggleMode, 1)).Accepted, "media editor enabled");
-                Apply(EventWorldEditKind.Begin);
-                ulong cancelled = Apply(EventWorldEditKind.AddTrigger, trigger: new EventTriggerEdit.Turn(2)).AddedEvent;
-                Apply(EventWorldEditKind.AddAction, cancelled, action: new EventActionEdit.PlayWaveFile("NEW"));
-                Apply(EventWorldEditKind.Cancel);
-                Require(ReferenceEquals(resources, content.Resources) && publications == 0, "cancel does not capture or publish draft media");
-                Apply(EventWorldEditKind.Begin);
-                ulong id = Apply(EventWorldEditKind.AddTrigger, trigger: new EventTriggerEdit.Turn(2)).AddedEvent;
-                Apply(EventWorldEditKind.AddAction, id, action: new EventActionEdit.PlayWaveFile("HUGE"));
-                var invalid = port.Inspect()!;
-                Require(port.Apply(new(EventWorldEditKind.Finish, invalid.Revision - 1, invalid.Session)).Receipt.Code == "stale_target",
-                    "stale Finish performs no media capture");
-                Require(port.Apply(new(EventWorldEditKind.Finish, invalid.Revision, invalid.Session, 1)).Receipt.Code == "invalid_edit",
-                    "malformed Finish performs no media capture");
-                var failure = Send(EventWorldEditKind.Finish);
-                Require(!failure.Receipt.Accepted && failure.Receipt.Code == "event_media_capture_failed" && failure.Open,
-                    "capture failure keeps editing open for correction or cancellation");
-                Require(ReferenceEquals(resources, content.Resources) && publications == 0 && !owner.CanSaveNative
-                    && !File.Exists(Path.Combine(home, "EVENTS.TXT")), "failed capture publishes no media or EVENTS and holds saving");
-                Apply(EventWorldEditKind.EditAction, id, action: new EventActionEdit.PlayWaveFile("NEW"));
-                Apply(EventWorldEditKind.AddAction, id, action: new EventActionEdit.ChangeMoney(-3, 999999));
-                Require(Apply(EventWorldEditKind.Finish).ClampNotice && ReferenceEquals(resources, content.Resources), "clamp notice does not capture media");
-                ulong dormant = Apply(EventWorldEditKind.AddTrigger, trigger: new EventTriggerEdit.Turn(3)).AddedEvent;
-                Apply(EventWorldEditKind.AddAction, dormant, action: new EventActionEdit.PlayWaveFile("HUGE"));
-                var view = port.Inspect()!;
-                Require(port.Apply(new(EventWorldEditKind.DeleteAction, view.Revision, view.Session, dormant, ActionKind: EventActionKind.PlayWaveFile)).Receipt.Accepted,
-                    "newly deleted sound retains no active resource requirement");
-                ulong missing = Apply(EventWorldEditKind.AddTrigger, trigger: new EventTriggerEdit.Turn(4)).AddedEvent;
-                Apply(EventWorldEditKind.AddAction, missing, action: new EventActionEdit.PlayWaveFile("MISSING"));
-                if (outputFailure) { Apply(EventWorldEditKind.AddAction, id, action: new EventActionEdit.Text(new(["世界"]))); }
-                var finish = Apply(EventWorldEditKind.Finish);
-                string path = home + "\\SOUND\\NEW.WAV";
-                Require(!finish.Open && finish.Exported == !outputFailure && publications == 1, "Finish publishes once even when text output fails");
-                Require(content.WaveExists(path) && content.Resources.ReadWave(path)!.SequenceEqual(wave), "live media uses accepted archive");
-                Require(WaveAudio.Decode(content.Resources.ReadWave(path)!.ToArray()).Frames == 2, "accepted media remains decodable for playback");
-                Require(!content.WaveExists(home + "\\SOUND\\MISSING.WAV"), "missing new media is a captured absence");
-                content.Resources.ValidateEvents(runtime.World.Events.Collection);
-                Require(owner.SaveNative() == CoreSaveStatus.Success, "pre-attached save callback captures replacement resources");
-                byte[] image = File.ReadAllBytes(owner.NativeSavePath!);
-                var saved = DesktopSinglePlayerSaveCodec.Decode(image);
-                Require(saved.Resources.ReadWave(path)!.SequenceEqual(wave), "desktop file includes edited wave bytes");
-                Directory.Delete(home, true);
-                using var restored = DesktopSinglePlayerPersistence.Load(image, saves, new(), null, null, CancellationToken.None, null, null)!;
-                Require(restored.Ready && restored.EventEditor is not null && restored.Save() == CoreSaveStatus.Success,
-                    "source-free cold restore installs editor and resaves");
-                var restoredPort = restored.EventEditor!; var initial = restoredPort.Inspect()!;
-                Require(restoredPort.Apply(new(EventWorldEditKind.Begin, initial.Revision)).Receipt.Accepted, "restored media editor opens without files");
-                var opened = restoredPort.Inspect()!;
-                var done = restoredPort.Apply(new(EventWorldEditKind.Finish, opened.Revision, opened.Session));
-                Require(done.Receipt.Accepted && !done.Open && done.Exported == false, "unchanged media needs no source during Finish despite failed EVENTS output");
-                Require(restored.Save() == CoreSaveStatus.Success, "restored Finish preserves native saving");
-                var resaved = DesktopSinglePlayerSaveCodec.Decode(File.ReadAllBytes(restored.SavePath));
-                Require(ClassicGameplayResourcesCodec.Encode(saved.Resources).SequenceEqual(ClassicGameplayResourcesCodec.Encode(resaved.Resources)),
-                    "cold resave preserves captured media exactly");
-                EventWorldResult Send(EventWorldEditKind kind, ulong target = 0, EventTriggerEdit? trigger = null, EventActionEdit? action = null)
+                string root = Path.GetFullPath(Path.Combine(output, "event-media-" + customRules + "-" + outputFailure));
+                string home = Path.Combine(root, "home"), saves = Path.Combine(root, "saves");
+                Directory.CreateDirectory(Path.Combine(home, "SOUND")); Directory.CreateDirectory(saves);
+                byte[] wave = EventWave(); // Authored decodable PCM; no physical playback assertion.
+                File.WriteAllBytes(Path.Combine(home, "SOUND", "NEW.WAV"), wave);
+                using (var huge = File.Create(Path.Combine(home, "SOUND", "HUGE.WAV")))
+                { huge.SetLength(ClassicGameplayResourcesCodec.MaximumWaveBytes + 1L); }
+                FoundationSuite.WithScenarioModeOwner(home, (game, runtime) =>
                 {
-                    var inspection = port.Inspect()!;
-                    return port.Apply(new(kind, inspection.Revision, inspection.Session, target, trigger, action));
-                }
-                EventWorldResult Apply(EventWorldEditKind kind, ulong target = 0, EventTriggerEdit? trigger = null, EventActionEdit? action = null)
-                {
-                    var result = Send(kind, target, trigger, action); Require(result.Receipt.Accepted, "media edit accepted: " + kind + " " + result.Receipt.Code); return result;
-                }
-            });
-            checks.Add("events-media-publication-cold-file-restore-output-failure-" + outputFailure);
-        }
+                    var resources = ClassicGameplayResources.Capture(new(home), new(home, home, home), "GAME", runtime.World.Events.Collection, home, home);
+                    using var content = new DesktopClassicGameplayContent(resources);
+                    int publications = 0; content.ResourcesChanged += _ => ++publications;
+                    var presentation = new SinglePlayerDesktopPresentation();
+                    var port = DesktopEventEditor.Bind(game, content);
+                    using var owner = new SinglePlayerDesktopGame(game, () => throw new InvalidOperationException(), "", presentation)
+                    { EventEditor = port };
+                    DesktopSinglePlayerPersistence.Attach(owner, presentation, content, false, Path.Combine(saves, "edited.oc2save"), new ClassicStorage(saves), primary: true);
+                    Require(game.Editor.Apply(new(WorldEditKind.ToggleMode, 1)).Accepted, "media editor enabled");
+                    Apply(EventWorldEditKind.Begin);
+                    ulong cancelled = Apply(EventWorldEditKind.AddTrigger, trigger: new EventTriggerEdit.Turn(2)).AddedEvent;
+                    Apply(EventWorldEditKind.AddAction, cancelled, action: new EventActionEdit.PlayWaveFile("NEW"));
+                    Apply(EventWorldEditKind.Cancel);
+                    Require(ReferenceEquals(resources, content.Resources) && publications == 0, "cancel does not capture or publish draft media");
+                    Apply(EventWorldEditKind.Begin);
+                    ulong id = Apply(EventWorldEditKind.AddTrigger, trigger: new EventTriggerEdit.Turn(2)).AddedEvent;
+                    Apply(EventWorldEditKind.AddAction, id, action: new EventActionEdit.PlayWaveFile("HUGE"));
+                    var invalid = port.Inspect()!;
+                    Require(port.Apply(new(EventWorldEditKind.Finish, invalid.Revision - 1, invalid.Session)).Receipt.Code == "stale_target",
+                        "stale Finish performs no media capture");
+                    Require(port.Apply(new(EventWorldEditKind.Finish, invalid.Revision, invalid.Session, 1)).Receipt.Code == "invalid_edit",
+                        "malformed Finish performs no media capture");
+                    var failure = Send(EventWorldEditKind.Finish);
+                    Require(!failure.Receipt.Accepted && failure.Receipt.Code == "event_media_capture_failed" && failure.Open,
+                        "capture failure keeps editing open for correction or cancellation");
+                    Require(ReferenceEquals(resources, content.Resources) && publications == 0 && !owner.CanSaveNative
+                        && !File.Exists(Path.Combine(home, "EVENTS.TXT")), "failed capture publishes no media or EVENTS and holds saving");
+                    Apply(EventWorldEditKind.EditAction, id, action: new EventActionEdit.PlayWaveFile("NEW"));
+                    Apply(EventWorldEditKind.AddAction, id, action: new EventActionEdit.ChangeMoney(-3, 999999));
+                    Require(Apply(EventWorldEditKind.Finish).ClampNotice && ReferenceEquals(resources, content.Resources), "clamp notice does not capture media");
+                    ulong dormant = Apply(EventWorldEditKind.AddTrigger, trigger: new EventTriggerEdit.Turn(3)).AddedEvent;
+                    Apply(EventWorldEditKind.AddAction, dormant, action: new EventActionEdit.PlayWaveFile("HUGE"));
+                    var view = port.Inspect()!;
+                    Require(port.Apply(new(EventWorldEditKind.DeleteAction, view.Revision, view.Session, dormant, ActionKind: EventActionKind.PlayWaveFile)).Receipt.Accepted,
+                        "newly deleted sound retains no active resource requirement");
+                    ulong missing = Apply(EventWorldEditKind.AddTrigger, trigger: new EventTriggerEdit.Turn(4)).AddedEvent;
+                    Apply(EventWorldEditKind.AddAction, missing, action: new EventActionEdit.PlayWaveFile("MISSING"));
+                    if (outputFailure) { Apply(EventWorldEditKind.AddAction, id, action: new EventActionEdit.Text(new(["世界"]))); }
+                    var finish = Apply(EventWorldEditKind.Finish);
+                    string path = home + "\\SOUND\\NEW.WAV";
+                    Require(!finish.Open && finish.Exported == !outputFailure && publications == 1, "Finish publishes once even when text output fails");
+                    Require(content.WaveExists(path) && content.Resources.ReadWave(path)!.SequenceEqual(wave), "live media uses accepted archive");
+                    Require(WaveAudio.Decode(content.Resources.ReadWave(path)!.ToArray()).Frames == 2, "accepted media remains decodable for playback");
+                    Require(!content.WaveExists(home + "\\SOUND\\MISSING.WAV"), "missing new media is a captured absence");
+                    content.Resources.ValidateEvents(runtime.World.Events.Collection);
+                    Require(owner.SaveNative() == CoreSaveStatus.Success, "pre-attached save callback captures replacement resources");
+                    byte[] image = File.ReadAllBytes(owner.NativeSavePath!);
+                    var saved = DesktopSinglePlayerSaveCodec.Decode(image);
+                    Require(saved.Resources.ReadWave(path)!.SequenceEqual(wave), "desktop file includes edited wave bytes");
+                    Directory.Delete(home, true);
+                    using var restored = DesktopSinglePlayerPersistence.Load(image, saves, new(), null, null, CancellationToken.None, null, null)!;
+                    Require(restored.Game.RuleIdentity.CustomMode == customRules && restored.Game.RuleIdentity == game.RuleIdentity,
+                        "source-free restore retains selected rule sources and identity");
+                    Require(restored.Ready && restored.EventEditor is not null && restored.Save() == CoreSaveStatus.Success,
+                        "source-free cold restore installs editor and resaves");
+                    var restoredPort = restored.EventEditor!; var initial = restoredPort.Inspect()!;
+                    Require(restoredPort.Apply(new(EventWorldEditKind.Begin, initial.Revision)).Receipt.Accepted, "restored media editor opens without files");
+                    var opened = restoredPort.Inspect()!;
+                    var done = restoredPort.Apply(new(EventWorldEditKind.Finish, opened.Revision, opened.Session));
+                    Require(done.Receipt.Accepted && !done.Open && done.Exported == false, "unchanged media needs no source during Finish despite failed EVENTS output");
+                    Require(restored.Save() == CoreSaveStatus.Success, "restored Finish preserves native saving");
+                    var resaved = DesktopSinglePlayerSaveCodec.Decode(File.ReadAllBytes(restored.SavePath));
+                    Require(ClassicGameplayResourcesCodec.Encode(saved.Resources).SequenceEqual(ClassicGameplayResourcesCodec.Encode(resaved.Resources)),
+                        "cold resave preserves captured media exactly");
+                    EventWorldResult Send(EventWorldEditKind kind, ulong target = 0, EventTriggerEdit? trigger = null, EventActionEdit? action = null)
+                    {
+                        var inspection = port.Inspect()!;
+                        return port.Apply(new(kind, inspection.Revision, inspection.Session, target, trigger, action));
+                    }
+                    EventWorldResult Apply(EventWorldEditKind kind, ulong target = 0, EventTriggerEdit? trigger = null, EventActionEdit? action = null)
+                    {
+                        var result = Send(kind, target, trigger, action); Require(result.Receipt.Accepted, "media edit accepted: " + kind + " " + result.Receipt.Code); return result;
+                    }
+                }, customRules);
+                checks.Add("events-media-publication-cold-file-restore-custom-" + customRules + "-output-failure-" + outputFailure);
+            }
         NativeEventMediaPersistence(output, checks);
         static void Require(bool value, string message) { if (!value) { throw new InvalidOperationException(message); } }
     }

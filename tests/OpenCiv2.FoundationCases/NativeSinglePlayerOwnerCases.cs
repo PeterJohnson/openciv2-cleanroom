@@ -3,6 +3,7 @@ using System.Security.Cryptography;
 using OpenCiv2.Base;
 using OpenCiv2.Contracts;
 using OpenCiv2.Core;
+using OpenCiv2.Core.Rules;
 using OpenCiv2.Core.State;
 using OpenCiv2.Formats;
 using OpenCiv2.IO;
@@ -159,37 +160,43 @@ public static partial class FoundationSuite
 
     private static void NativeSingleOwnerClassicEvents()
     {
-        foreach (bool accepted in new[] { false, true })
-        {
-            using var f = new LoadedOwnerFixture(); f.Scenario(); using var game = f.Load().Game!;
-            OwnedCommand(game, SinglePlayerSession.Advance); // Finish classic load event, retaining its consumed state.
-            int gold = f.Candidate!.World.Civilizations[4].Gold;
-            var command = SuspendNativeRoundEvent(f, game, EventTrigger.Turn, "Classic checkpoint event");
-            var prompt = game.Player.Result(command)!.Interaction!;
-            Equal(gold + 7, f.Candidate.World.Civilizations[4].Gold);
-            if (accepted) { Equal(true, game.Player.Reply(prompt.Id, 0).Accepted); }
-            var saved = RoundTripSingleOwner(game.CaptureNativeOwner());
-            Equal(command, saved.PendingPlayerCommand);
-            using var target = new LoadedOwnerFixture();
-            using var restored = SinglePlayerGame.RestoreNativeOwner(saved, NativeOwnerRestoreServices(target),
-                new ManualPlatformClock(DateTimeOffset.UnixEpoch)).Game;
-            Equal(0, target.Reads); Equal(0, target.Parses); Equal(0, target.Music);
-            Equal(game.Player.Result(command), restored.Player.Result(command));
-            Equal(game.Player.Updates(), restored.Player.Updates());
-            Sequence(NativeWorldCodec.Encode(f.Candidate.World, f.Candidate.Process), NativeWorldCodec.Encode(target.Candidate!.World, target.Candidate.Process));
-            if (!accepted)
+        foreach (bool custom in new[] { false, true })
+            foreach (bool accepted in new[] { false, true })
             {
-                Equal(false, restored.AdvanceOne());
-                Equal(true, game.Player.Reply(prompt.Id, 0).Accepted); Equal(true, restored.Player.Reply(prompt.Id, 0).Accepted);
+                using var f = new LoadedOwnerFixture(); f.Scenario();
+                if (custom) { f.Services = f.Services with { Bundle = CustomFortressBundle() }; }
+                using var game = f.Load().Game!;
+                OwnedCommand(game, SinglePlayerSession.Advance); // Finish classic load event, retaining its consumed state.
+                int gold = f.Candidate!.World.Civilizations[4].Gold;
+                var command = SuspendNativeRoundEvent(f, game, EventTrigger.Turn, "Classic checkpoint event");
+                var prompt = game.Player.Result(command)!.Interaction!;
+                Equal(gold + 7, f.Candidate.World.Civilizations[4].Gold);
+                if (accepted) { Equal(true, game.Player.Reply(prompt.Id, 0).Accepted); }
+                var saved = RoundTripSingleOwner(game.CaptureNativeOwner());
+                Equal(command, saved.PendingPlayerCommand);
+                using var target = new LoadedOwnerFixture();
+                using var restored = SinglePlayerGame.RestoreNativeOwner(saved, NativeOwnerRestoreServices(target),
+                    new ManualPlatformClock(DateTimeOffset.UnixEpoch)).Game;
+                Equal(custom, restored.RuleIdentity.CustomMode); Equal(game.RuleIdentity, restored.RuleIdentity);
+                Equal(custom ? AdvanceIds.Radio : AdvanceIds.Construction,
+                    target.Candidate!.Process.Rules.Definitions.Behaviors!.Requirements[0].Reference);
+                Equal(0, target.Reads); Equal(0, target.Parses); Equal(0, target.Music);
+                Equal(game.Player.Result(command), restored.Player.Result(command));
+                Equal(game.Player.Updates(), restored.Player.Updates());
+                Sequence(NativeWorldCodec.Encode(f.Candidate.World, f.Candidate.Process), NativeWorldCodec.Encode(target.Candidate!.World, target.Candidate.Process));
+                if (!accepted)
+                {
+                    Equal(false, restored.AdvanceOne());
+                    Equal(true, game.Player.Reply(prompt.Id, 0).Accepted); Equal(true, restored.Player.Reply(prompt.Id, 0).Accepted);
+                }
+                for (int i = 0; i < 1000 && !game.Player.Result(command)!.Status.Terminal(); ++i)
+                { Equal(true, game.AdvanceOne()); Equal(true, restored.AdvanceOne()); }
+                Equal(CommandStatus.Completed, restored.Player.Result(command)!.Status);
+                Equal(game.Player.Result(command), restored.Player.Result(command));
+                SameNativeOwners(f.Candidate, target.Candidate);
+                Equal(gold + 7, target.Candidate.World.Civilizations[4].Gold);
+                Equal(null, RoundTripSingleOwner(restored.CaptureNativeOwner()).PendingPlayerCommand);
             }
-            for (int i = 0; i < 1000 && !game.Player.Result(command)!.Status.Terminal(); ++i)
-            { Equal(true, game.AdvanceOne()); Equal(true, restored.AdvanceOne()); }
-            Equal(CommandStatus.Completed, restored.Player.Result(command)!.Status);
-            Equal(game.Player.Result(command), restored.Player.Result(command));
-            SameNativeOwners(f.Candidate, target.Candidate);
-            Equal(gold + 7, target.Candidate.World.Civilizations[4].Gold);
-            Equal(null, RoundTripSingleOwner(restored.CaptureNativeOwner()).PendingPlayerCommand);
-        }
     }
 
     private static void NativeSingleOwnerCodecAdmission()

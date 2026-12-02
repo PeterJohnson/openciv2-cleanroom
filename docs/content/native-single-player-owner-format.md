@@ -56,8 +56,9 @@ human input and its explicitly captured automation. Other pending mechanics are
 unsupported. All OC2OWN04 ordinary owner, actor, command, private delivery,
 deadline, production-queue and file-scratch checks apply, with no scenario grants
 or commands. Submission cursors are checked even with an empty automation list.
-Both rule identities match the archived gameplay bundle. Native scenario variable
-declarations and custom classic-scenario/event combinations remain unsupported.
+Both rule identities match the archived gameplay bundle. Custom rules support
+classic scenarios and event catalogs, including supported pending event choices.
+Native scenario variable declarations still require the native scenario profile.
 
 Restoration requires exact explicit approval of every archived player identity
 before any lease is created. The saved world must be single-player with its local

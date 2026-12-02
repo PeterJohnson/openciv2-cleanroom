@@ -62,7 +62,6 @@ public sealed partial class SinglePlayerGame
             && runtime.World.Globals.Multiplayer == GameMode.SinglePlayer
             && runtime.World.Multiplayer.LocalHuman == Player.Identity.Observer.Value
             && runtime.World.Globals.HumanPlayers.Except(CivilizationSet.Only(Player.Identity.Observer.Value)).Count == 0
-            && !(bundle.CustomMode && (runtime.World.Globals.Status.HasScenario || runtime.World.Events.Loaded || runtime.World.Events.Collection.Count != 0))
             && runtime.CanCaptureSinglePlayerOwner(Player, players);
     }
 
@@ -110,8 +109,6 @@ public sealed partial class SinglePlayerGame
             || world.World.Globals.HumanPlayers.Except(CivilizationSet.Only(human)).Count != 0
             || world.World.ScenarioVariables.Schema is not null)
         { throw new InvalidDataException("Saved world does not match its ordinary single-player owner"); }
-        if (bundle.CustomMode && (world.World.Globals.Status.HasScenario || world.World.Events.Loaded || world.World.Events.Collection.Count != 0))
-        { throw new NotSupportedException("Custom scenarios require their native package continuation profile"); }
         if (GameRuleIdentityContent.Create(bundle, world.Process.Rules.Definitions) != saved.LiveRules)
         { throw new InvalidDataException("Restored single-player rules do not match their saved identity"); }
         var randomState = RandomCheckpointCodec.Decode(saved.GameplayRandom.ToArray(), replayLimit);

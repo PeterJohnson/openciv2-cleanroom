@@ -20,7 +20,7 @@ public sealed partial class SinglePlayerGame
     /// Reloads retain the RNG streams and preferences. Successful setup rebuilds the gameplay
     /// graph and issues a fresh client for the selected human; no round has run yet.
     /// Null status means file selection was cancelled. A non-success status is an F06 failure.
-    /// Native package continuation and custom scenario rule bundles are separate profiles.</summary>
+    /// Explicit rule bundles apply to classic scenarios; native packages use their own continuation profile.</summary>
     public static (CoreLoadStatus? Status, SinglePlayerGame? Game) StartScenario(RuntimeId identity, Seeds seeds,
         PreferenceSnapshot preferences, ScenarioSinglePlayerServices services,
         CancellationToken cancellation = default, string call = "scenario-single-player")
@@ -40,8 +40,6 @@ public sealed partial class SinglePlayerGame
         var loading = services.Loading;
         ArgumentException.ThrowIfNullOrEmpty(loading.HomeDirectory);
         SinglePlayerRules.Validate(loading.Bundle, loading.Values, native is not null);
-        if (loading.Bundle.CustomMode && native is null)
-        { throw new NotSupportedException("Scenario rule bundles require the scenario continuation profile"); }
         var process = new ProcessContext
         { OrdinaryPreferences = preferences.Ordinary, MultiplayerPreferences = preferences.Multiplayer };
         PreferenceFiles.ReplaceImported(process, preferences.ImportedOrdinary);

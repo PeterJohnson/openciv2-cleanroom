@@ -210,9 +210,6 @@ public sealed partial class SinglePlayerGame : IDisposable
         { throw new InvalidOperationException("Complete loading before saving the game"); }
         if (continuation && (runtime.ScenarioAuthorityUsed || ScenarioScriptsEnabled))
         { throw new NotSupportedException("Scenario task/grant continuation is not yet encoded; use explicit classic recovery export or restart"); }
-        // An ordinary save clears the retained export marker; it does not activate scenario rules.
-        if (continuation && nativeScenario is null && (runtime.World.Globals.Status.Scenario || runtime.World.Events.Loaded || runtime.World.Events.Collection.Count != 0))
-        { throw new NotSupportedException("Rule continuations currently require an ordinary game without scenario events"); }
         CoreSaveStatus Write(IFileStorage target) => continuation && nativeScenario is not null
             ? ClassicGameFiles.SaveWithoutEvents(runtime, files, path, nativeScenario.Storage(target, RuleIdentity, runtime.World))
             : ClassicGameFiles.Save(runtime, files, path, scenarioExport,

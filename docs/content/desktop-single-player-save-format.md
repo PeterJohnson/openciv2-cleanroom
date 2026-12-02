@@ -56,6 +56,9 @@ Generated, loaded and classic-scenario ordinary games freeze the same resource
 set before composing live gameplay that native restoration later uses. Manual
 native saving captures engine/task state and desktop inputs before opening atomic
 replacement. Failed encoding or replacement preserves the preceding file.
+Custom rules remain eligible when classic scenario mode or event state is present.
+Their exact rule sources, consumed events and supported pending event replies
+survive native restore alongside the captured media, without rerunning F06.
 
 A native load needs neither a content folder nor fresh seeds. Rule selection must
 match the archived bundle; event resource coverage is validated before installation.

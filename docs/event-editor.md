@@ -47,9 +47,9 @@ Editing does not activate the separate events-loaded indicator.
 open, restores its starting events. Closing the game also cancels an open event
 session. Section switching and other world edits remain unavailable until Finish
 or Cancel. Hotseat and browser event controls remain outside this desktop slice.
-Native saving of events in custom-rule ordinary games is still an open M5
-integration; the current ordinary custom-rule owner rejects event-bearing
-checkpoints. Classic EVENTS export remains available.
+Native saves retain edited events and selected custom rules in ordinary games,
+including games with scenario mode enabled. Cold restore reuses the captured rule
+sources and event media. Classic EVENTS export remains available.
 
 At Finish, newly selected classic sound files are captured for live playback and
 native saving, including both scenario and home fallback paths. Missing files are

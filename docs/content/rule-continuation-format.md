@@ -72,9 +72,12 @@ Session then binds and installs those rules into a fresh candidate, compares the
 complete effective identity (including resolved bindings and normalized installed
 tables), and only then constructs gameplay/presentation. A changed installed rule
 rejects without replacing the active owner or beginning scenario/load effects.
-Scenario saves and saved event catalogs reject even if wrapped in an otherwise
-valid capsule; this also covers an event block without scenario flags. Session
-does not write these unsupported continuations.
+Classic scenarios and saved event catalogs are admitted, including event blocks
+without scenario flags. S01 startup binds the explicitly selected rule bundle
+before scenario effects; F06 resume retains saved event state and its consumed
+one-shot actions. Declared scenario variables and native package event sources
+still require the native scenario profile. Task/grant authority is not encoded
+by a rule capsule.
 
 F06 still owns preparation effects and coherent classic encoding. The wrapper
 encodes the complete capsule before opening the external output; open, write and

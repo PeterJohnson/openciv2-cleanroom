@@ -90,8 +90,6 @@ internal static class LoadedGame
         var bundle = resume is not null ? DesktopRuleSelection.Match(resume.Owner.ReadContent().Load().Gameplay.Bundle, selectedRules)
             : native is not null ? DesktopRuleSelection.Match(native.Pack.Gameplay.Bundle, selectedRules)
             : capsule is null ? selectedRules ?? GameplayContent.Builtin : DesktopRuleSelection.SelectContinuation(capsule, selectedRules);
-        if (scenario is not null && native is null && bundle.CustomMode)
-        { throw new NotSupportedException("Custom rules are not yet supported when starting a scenario."); }
         var values = bundle.Values;
         ClassicGameMedia? media = null;
         DesktopClassicGameplayContent? captured = null;
@@ -204,7 +202,9 @@ internal static class LoadedGame
             }
             cancellation.ThrowIfCancellationRequested();
             bool continuation = native is not null || bundle.CustomMode || capsule is not null;
-            string path = Path.Combine(storage.Working, native is not null ? "Scenario.oc2save" : scenario is not null ? "Scenario.SAV" : continuation ? "Loaded.oc2save" : "Loaded.SAV");
+            string path = Path.Combine(storage.Working, scenario is not null || native is not null
+                ? continuation ? "Scenario.oc2save" : "Scenario.SAV"
+                : continuation ? "Loaded.oc2save" : "Loaded.SAV");
             var candidate = game;
             var owner = new SinglePlayerDesktopGame(candidate, () => continuation ? candidate.SaveContinuation(path, storage.Files)
                 : candidate.SaveClassic(path, storage.Files), path, presentation, () => { media?.Dispose(); captured?.Dispose(); })

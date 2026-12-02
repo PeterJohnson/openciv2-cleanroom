@@ -131,7 +131,12 @@ public static partial class FoundationSuite
         Equal(game.RuleIdentity, restored.RuleIdentity);
         Equal(false, target.Candidate!.World.Globals.Status.HasScenario);
         source.Loaded.World.Globals.Status.Scenario = true;
-        Throws<NotSupportedException>(() => game.SaveContinuation("active-scenario.oc2save", source.Storage));
+        Equal(CoreSaveStatus.Success, game.SaveContinuation("active-scenario.oc2save", source.Storage));
+        using var scenarioTarget = new LoadedOwnerFixture();
+        using var scenario = LoadRuleCandidate(scenarioTarget, source.Files["active-scenario.oc2save"]);
+        Equal(CommandStatus.Completed, OwnedCommand(scenario, SinglePlayerSession.Advance).Status);
+        Equal(game.RuleIdentity, scenario.RuleIdentity);
+        Equal(true, scenarioTarget.Candidate!.World.Globals.Status.Scenario);
     }
     private static void ScenarioExportCodec()
     {
