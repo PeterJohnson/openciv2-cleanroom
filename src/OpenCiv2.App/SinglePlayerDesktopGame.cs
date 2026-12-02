@@ -22,6 +22,7 @@ public sealed class SinglePlayerDesktopGame(SinglePlayerGame game, Func<CoreSave
     public IWorldEditor Editor => Game.Editor;
     public IScenarioModeEditor? ScenarioModeEditor { get; init; }
     public IEventWorldEditor? EventEditor { get; init; }
+    public IAdvanceRuleEditor? RuleEditor { get; init; }
     public bool Ready => Game.Ready;
     public bool Busy => Game.Busy;
     public bool Stopped => Game.Stopped;

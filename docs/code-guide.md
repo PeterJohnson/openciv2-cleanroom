@@ -32,7 +32,12 @@ identities and exact definition carriers when tables change. The native load
 profile restores these tables without F03 normalization, then checks rebound
 providers before gameplay. Dynamic autosave storage retains edits in `.oc2save`,
 including builtin-mode edits and owners restored from capsules or native saves.
-Desktop controls and standalone native rule/text resource loading remain open.
+`App/AdvanceRuleEditorPanel` owns desktop row inputs over that port; it stages
+names and six fields, preserves independent unsubmitted inputs, and exposes
+correction, cycle-repair, backup and output-failure results. `DesktopAdvanceRuleEditor`
+binds native storage to generated, loaded and restored owners. Closing cancels the
+exclusive draft. Icon/asset editing and standalone native rule/text resources
+remain open.
 
 ## Project map
 

@@ -31,6 +31,7 @@ internal static partial class DesktopEditorChecks
         ScenarioMediaDirectories(output, checks);
         EventMediaPersistence(output, checks);
         EventEditing(atlas, fonts, output, checks);
+        AdvanceRuleEditing(atlas, fonts, output, checks);
         FoundationSuite.WithOrdinaryOwner((game, runtime) =>
         {
             var settler = game.Player.OwnUnits().Records.First(u => u.Type.Value == 0);

@@ -67,7 +67,7 @@ internal sealed class SinglePlayerView : UserControl
     public SinglePlayerView(IDesktopGame owner, SinglePlayerDesktopPresentation presentation,
         MapPainter painter, bool pinnedFonts, Action? newGame = null, Action? cancelLoad = null,
         Func<Task<string?>>? chooseScenarioPath = null, Func<string, CoreSaveStatus>? exportScenario = null,
-        IScenarioModeEditor? scenarioMode = null, IEventWorldEditor? eventEditor = null)
+        IScenarioModeEditor? scenarioMode = null, IEventWorldEditor? eventEditor = null, IAdvanceRuleEditor? ruleEditor = null)
     {
         this.owner = owner;
         this.chooseScenarioPath = chooseScenarioPath;
@@ -174,7 +174,7 @@ internal sealed class SinglePlayerView : UserControl
                 cityDirty = true;
                 Refresh();
             }, Refresh, id => { panel.Follow(id); Refresh(); },
-                owner is SinglePlayerDesktopGame && chooseScenarioPath is not null && exportScenario is not null ? ExportScenario : null, scenarioMode, eventEditor);
+                owner is SinglePlayerDesktopGame && chooseScenarioPath is not null && exportScenario is not null ? ExportScenario : null, scenarioMode, eventEditor, ruleEditor);
             body.Children.Insert(2, editor);
             fileActions.Children.Add(Button("editor", "Edit world…", OpenEditor));
             fileActions.Children.Add(Button("cancel-control-pause", "Cancel pause", () => { pauseForControl = false; feedback = ""; Refresh(); }));
@@ -621,11 +621,11 @@ internal sealed class SinglePlayerView : UserControl
             ToolTip.SetTip(control, option?.Message ?? job.Name);
             ToolTip.SetShowOnDisabled(control, true);
         }
-        save.IsEnabled = owner.CanSave && editor?.EventSessionOpen != true;
+        save.IsEnabled = owner.CanSave && editor?.ContentSessionOpen != true;
         if (controls.TryGetValue("save-native", out var nativeSave))
-        { nativeSave.IsEnabled = owner.CanSaveNative && editor?.EventSessionOpen != true; }
+        { nativeSave.IsEnabled = owner.CanSaveNative && editor?.ContentSessionOpen != true; }
         if (controls.TryGetValue("new-game", out var newGame))
-        { newGame.IsEnabled = owner.Ready && (!owner.Busy || owner.CanSave) && editor?.EventSessionOpen != true; }
+        { newGame.IsEnabled = owner.Ready && (!owner.Busy || owner.CanSave) && editor?.ContentSessionOpen != true; }
         message.Text = feedback.Length != 0 ? feedback : view.Command is { Status: CommandStatus.Failed or CommandStatus.Rejected } error
             ? error.Result.FirstOrDefault(value => value.Name == "message")?.Value is CommandValue.Text explanation ? explanation.Value : error.Code
             : play?.Stopped == true ? "The game has stopped." : owner.Busy ? "Resolving command…" : "";

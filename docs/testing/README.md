@@ -17,7 +17,12 @@ acknowledgment and repairable cycles. It verifies accepted read/write/encoding
 failures, exact native restoration of live tables and v22 replay without external
 files, including tamper rejection. `LiveRuleContinuationCases` qualifies exact
 live tables in F06 capsules, repeated saves/autosaves, hotseat movement and source
-provider admission. Desktop rule-editor controls remain integration work.
+provider admission. `DesktopAdvanceRuleEditorChecks` drives actual technology-rule
+controls on ordinary and native scenario owners, stages all fields/names, tests
+stale drafts, whole-session cancellation/close and disabled-cycle repair, and
+checks correction notices and small-window access. Real native output preserves
+home RULES and writes BAK; encoding failure retains accepted rules and both
+failure/backup notices. Nested asset editing remains open.
 
 `ClassicRuleFileCases` and `NativeRuleFileTests` qualify S04 RULES/BAK source and
 destination selection, owned preparation, home-only backup output, new-scenario

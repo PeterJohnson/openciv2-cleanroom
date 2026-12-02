@@ -35,6 +35,8 @@ internal sealed class WorldEditorView : Border
     private readonly ControlEditorPanel control;
     private readonly ScenarioModePanel? scenarioMode;
     private readonly EventEditorPanel? events;
+    private readonly AdvanceRuleEditorPanel? rules;
+    private readonly int ruleScope = -1;
     private readonly StackPanel confirmation = new() { Spacing = 8, IsVisible = false };
     private readonly TextBlock confirmationText = new() { TextWrapping = TextWrapping.Wrap };
     private readonly Button toggle, apply, reload;
@@ -57,9 +59,9 @@ internal sealed class WorldEditorView : Border
         }
     }
     internal WorldEditorTile? Inspection => tile;
-    internal bool EventSessionOpen => events?.Open == true;
+    internal bool ContentSessionOpen => events?.Open == true || rules?.Open == true;
 
-    public WorldEditorView(IWorldEditor editor, Action changed, Action closed, Action<CommandId> follow, Action? export = null, IScenarioModeEditor? scenarioModeEditor = null, IEventWorldEditor? eventEditor = null)
+    public WorldEditorView(IWorldEditor editor, Action changed, Action closed, Action<CommandId> follow, Action? export = null, IScenarioModeEditor? scenarioModeEditor = null, IEventWorldEditor? eventEditor = null, IAdvanceRuleEditor? ruleEditor = null)
     {
         this.editor = editor;
         this.changed = changed;
@@ -86,6 +88,15 @@ internal sealed class WorldEditorView : Border
         {
             scope.ItemsSource = new[] { "Tile objects", "Civilizations and turn", "Technologies and research", "Scenario parameters", "Terrain and features", "Create units", "Destroy units or civilization", "Human control and map view", "Events" };
             events = new(eventEditor, () => { Refresh(); changed(); });
+        }
+        if (ruleEditor is not null)
+        {
+            var choices = ((IEnumerable<string>)scope.ItemsSource!).ToArray();
+            ruleScope = choices.Length;
+            scope.ItemsSource = choices.Append("Technology rules").ToArray();
+            rules = new(ruleEditor, () => { Refresh(); changed(); });
+            foreach (var item in rules.Controls)
+            { controls.Add("rule-technology." + item.Key, item.Value); }
         }
         if (scenarioModeEditor is not null)
         {
@@ -156,6 +167,8 @@ internal sealed class WorldEditorView : Border
         };
         if (events is not null)
         { ((StackPanel)((ScrollViewer)Child).Content!).Children.Add(events); }
+        if (rules is not null)
+        { ((StackPanel)((ScrollViewer)Child).Content!).Children.Add(rules); }
         if (scenarioMode is not null)
         {
             ((StackPanel)((ScrollViewer)Child).Content!).Children.Insert(3, scenarioMode);
@@ -216,6 +229,8 @@ internal sealed class WorldEditorView : Border
     {
         if (events?.Open == true)
         { events.Cancel(); }
+        if (rules?.Open == true)
+        { rules.Cancel(); }
         IsVisible = false;
         tile = null;
         civilizations.Clear();
@@ -245,6 +260,9 @@ internal sealed class WorldEditorView : Border
         events?.Refresh(status.Available && status.Enabled);
         if (events is not null)
         { events.IsVisible = status.Enabled && scope.SelectedIndex == 8; }
+        rules?.Refresh(status.Available && status.Enabled);
+        if (rules is not null)
+        { rules.IsVisible = status.Enabled && scope.SelectedIndex == ruleScope; }
         scenarioMode?.Refresh();
         if (scenarioMode is not null)
         {
@@ -257,7 +275,7 @@ internal sealed class WorldEditorView : Border
             : "Editing is disabled. Enable it to inspect and edit the world.";
         if (!status.Available && status.ControlAvailable)
         { state.Text += " Play is paused between rounds. Human control and map view can be changed here."; }
-        else if (!status.Available && events?.Open != true)
+        else if (!status.Available && !ContentSessionOpen)
         {
             state.Text += " Wait for the current game operation to finish.";
         }
@@ -306,6 +324,10 @@ internal sealed class WorldEditorView : Border
     private void Load()
     {
         feedback.Text = "";
+        if (rules is not null && scope.SelectedIndex == ruleScope)
+        { rules.Load(); }
+        else if (rules?.Open == true)
+        { rules.Cancel(); }
         if (scope.SelectedIndex == 8)
         { events?.Load(); }
         else if (events?.Open == true)

@@ -122,7 +122,7 @@ public sealed partial class SinglePlayerGame
             { return Result(false, "revision_exhausted"); }
             if (edit.Kind == AdvanceRuleEditKind.Begin)
             {
-                string language = edit.Language ?? "TXT";
+                string language = edit.Language ?? game.files.Text.Extension;
                 if (language.Length == 0 || language.IndexOfAny(['/', '\\', '\0', '.', ':']) >= 0 || language.Equals("BAK", StringComparison.OrdinalIgnoreCase))
                 { return Result(false, "invalid_language"); }
                 Core.AdvanceRuleEditor prepared;

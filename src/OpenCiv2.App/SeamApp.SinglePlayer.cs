@@ -70,7 +70,8 @@ public sealed partial class SeamApp
                 candidate is SinglePlayerDesktopGame && scenarioExport is not null ? () => AvaloniaScenarioExport.ChoosePath(window) : null,
                 candidate is SinglePlayerDesktopGame single && scenarioExport is { } write ? path => write(single.Game, path) : null,
                 candidate is SinglePlayerDesktopGame modeOwner ? modeOwner.ScenarioModeEditor : null,
-                candidate is SinglePlayerDesktopGame eventOwner ? eventOwner.EventEditor : null);
+                candidate is SinglePlayerDesktopGame eventOwner ? eventOwner.EventEditor : null,
+                candidate is SinglePlayerDesktopGame ruleOwner ? ruleOwner.RuleEditor : null);
             if (candidate.Ready)
             { Finish(candidate, next); }
             else

@@ -191,4 +191,24 @@ public static partial class FoundationSuite
         var tooMany = input with { Output = input.Output with { Reads = new(Enumerable.Repeat(input.Output.Reads[0], 3)) } };
         Throws<ArgumentException>(() => SinglePlayerReplayCodec.AdvanceRuleInputCost(tooMany));
     }
+    private static void AdvanceRuleHostLanguage()
+    {
+        using var fixture = new LoadedOwnerFixture(); var original = fixture.Services.Input;
+        fixture.Services = fixture.Services with
+        {
+            Input = (runtime, files) =>
+        {
+            var input = original(runtime, files); files.Text.Extension = "FRE"; return input;
+        }
+        };
+        using var game = fixture.Load().Game!;
+        OwnedCommand(game, SinglePlayerSession.Advance); OwnedCommand(game, SinglePlayerSession.Advance);
+        game.Editor.Apply(new(WorldEditKind.ToggleMode, 1));
+        var storage = new RuleExportStorage(); var port = game.AdvanceRuleEditor(new(storage));
+        Equal(true, RuleHostApply(port, AdvanceRuleEditKind.Begin).Receipt.Accepted);
+        Equal("FRE", port.Inspect()!.Files!.Language); RuleHostSource(port, storage);
+        Equal(true, RuleHostApply(port, AdvanceRuleEditKind.Finish).Exported);
+        Equal(true, storage.Calls.Any(call => call.Contains("RULES.FRE", StringComparison.Ordinal)));
+    }
+
 }

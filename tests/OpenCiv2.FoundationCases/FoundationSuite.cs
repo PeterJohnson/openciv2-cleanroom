@@ -28,6 +28,7 @@ public static partial class FoundationSuite
         ("S04.live-rule-continuation-hotseat", LiveRuleContinuationHotseat),
         ("S04.live-rule-continuation-admission", LiveRuleContinuationAdmission),
         ("S04.live-rule-continuation-replay", LiveRuleContinuationReplay),
+        ("S04.advance-host-language", AdvanceRuleHostLanguage),
         ("S04.advance-host-admission", AdvanceRuleHostAdmission),
         ("S04.advance-host-publication", AdvanceRuleHostPublication),
         ("S04.advance-host-cycle-repair", AdvanceRuleHostCycleRepair),

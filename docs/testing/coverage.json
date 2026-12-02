@@ -10931,7 +10931,7 @@
       "id": "advance-rule-editor",
       "contract": "S04 \u00a7\u00a72\u20133,8; F03 CIVILIZE vocabulary; X01 staged validation and excluded nontermination",
       "publicSurface": "AdvanceRuleEditor staged names/fields, numeric correction, live usage, Apply/Cancel and disabled-chain relinking; ClassicRuleWriter CIVILIZE records and section replacement",
-      "review": "Authored vectors cover all 100 rows, retained Enabled and identities, no unrelated rule normalization, Unicode drafts, rejected domains, disabled-chain cycles and correction, enabled cycles, live dependency names, invariant exact output and actual F03 reimport. Replacement preserves outer bytes and CRLF text-mode chunk boundaries; missing headers/separators and unrepresentable names reject before output publication. RULES/BAK publication has separate component evidence. Trusted host admission, exact native saving and isolated replay are covered separately by advance-rule-editor-host. F06 capsule rule rebinding is covered by live-rule-continuation. Desktop controls and independent original-game interoperability remain open.",
+      "review": "Authored vectors cover all 100 rows, retained Enabled and identities, no unrelated rule normalization, Unicode drafts, rejected domains, disabled-chain cycles and correction, enabled cycles, live dependency names, invariant exact output and actual F03 reimport. Replacement preserves outer bytes and CRLF text-mode chunk boundaries; missing headers/separators and unrepresentable names reject before output publication. RULES/BAK publication has separate component evidence. Trusted host admission, exact native saving and isolated replay are covered separately by advance-rule-editor-host. F06 capsule rule rebinding is covered by live-rule-continuation. Desktop controls are covered separately; nested asset editing and independent original-game interoperability remain open.",
       "sharedGroups": [
         "S04.advance-rule-classic-output",
         "S04.advance-rule-draft-publication",
@@ -10954,7 +10954,7 @@
       "id": "classic-rule-file-export",
       "contract": "S04 \u00a78 RULES/BAK source selection; X01 safe prepared publication",
       "publicSurface": "ClassicRuleFile.PrepareAdvances/Publish; owned ClassicRuleFileWrite destination metadata; IExportFileStorage.ReplaceAll; ClassicStorage prepared file publication",
-      "review": "Shared cases distinguish home backup, absent scenario and existing scenario paths, case-sensitive directory choice, language extensions, read/encoding/output errors, immutable preparation and retained accepted rules. Real native files check home preservation, stale-backup retention on first scenario output, subsequent exact rotation, old readers, ASCII case aliases, missing parents, directory collisions and no working-directory changes or staging leaks. Session admission, exact native restoration and isolated replay are covered by advance-rule-editor-host. F06 live rule identity restoration is covered by live-rule-continuation. Desktop warning/error controls remain open. No independent original-game interoperability is claimed.",
+      "review": "Shared cases distinguish home backup, absent scenario and existing scenario paths, case-sensitive directory choice, language extensions, read/encoding/output errors, immutable preparation and retained accepted rules. Real native files check home preservation, stale-backup retention on first scenario output, subsequent exact rotation, old readers, ASCII case aliases, missing parents, directory collisions and no working-directory changes or staging leaks. Session admission, exact native restoration and isolated replay are covered by advance-rule-editor-host. F06 live rule identity restoration is covered by live-rule-continuation. Desktop warning/error controls are covered by desktop-advance-rule-editor. No independent original-game interoperability is claimed.",
       "sharedGroups": [
         "S04.rule-file-destinations",
         "S04.rule-file-preparation-failures",
@@ -10975,11 +10975,12 @@
       "id": "advance-rule-editor-host",
       "contract": "S04 \u00a7\u00a72\u20133,8; X01 staged validation; native owner and isolated replay contracts",
       "publicSurface": "SinglePlayerGame.AdvanceRuleEditor trusted drafts and file outcomes; shared content-editing holds; replay v22",
-      "review": "Ordinary and native scenario owners enforce mode, settled input, session/revision and raw field domains. Shared holds block gameplay, event/world editors and saving until Cancel or Finish; multiple handles share the active session. Numeric correction requires acknowledgment; disabled prerequisite cycles remain repairable. Accepted rules survive read/write/encoding failures without research, treasury or RNG effects. Native owners restore exact live tables including Enabled flags that differ from F03 reimport. Replay consumes recorded source bytes and outcomes without external files, audits world/draft/output hashes and rejects tampering. Live rule-bound F06 capsule restoration is covered by live-rule-continuation. Desktop controls and independent original-game interchange remain open; browser delivery is deferred.",
+      "review": "Ordinary and native scenario owners enforce mode, settled input, session/revision and raw field domains. Shared holds block gameplay, event/world editors and saving until Cancel or Finish; multiple handles share the active session. Numeric correction requires acknowledgment; disabled prerequisite cycles remain repairable. Accepted rules survive read/write/encoding failures without research, treasury or RNG effects. Native owners restore exact live tables including Enabled flags that differ from F03 reimport. Replay consumes recorded source bytes and outcomes without external files, audits world/draft/output hashes and rejects tampering. Live rule-bound F06 capsule restoration is covered by live-rule-continuation. Desktop controls have separate graphical coverage; active-language output selection has a shared case. Independent original-game interchange remains open; browser delivery is deferred.",
       "sharedGroups": [
         "S04.advance-host-admission",
         "S04.advance-host-codec",
         "S04.advance-host-cycle-repair",
+        "S04.advance-host-language",
         "S04.advance-host-native-replay",
         "S04.advance-host-publication",
         "S04.advance-host-replay"
@@ -11004,7 +11005,7 @@
       "id": "live-rule-continuation",
       "contract": "S04 accepted rule edits; native rule-bound F06 continuation; N01 double movement; initial/live owner identity",
       "publicSurface": "OC2RULE2 and OC2SCN03 live definition carriers; RuleTables.Restore; native-profile F06 installation; dynamic builtin/custom autosaves; desktop capsule recognition",
-      "review": "Authored tests exercise failed classic output followed by exact capsule restoration, live Enabled flags unlike F03 reimport, changed external rule values, initial/live identities, repeated saves and autosaves, native owner restoration, hotseat movement applied once, provider rebinding and missing/changed provider rejection, malformed identity pairing and isolated replay of attempted save bytes. Legacy capsules and explicit F06 exports retain their prior contracts. These are specification-derived and implementation integration checks, not original-game interchange. Desktop rule-editor controls and standalone native resource loading remain open; browser delivery is deferred.",
+      "review": "Authored tests exercise failed classic output followed by exact capsule restoration, live Enabled flags unlike F03 reimport, changed external rule values, initial/live identities, repeated saves and autosaves, native owner restoration, hotseat movement applied once, provider rebinding and missing/changed provider rejection, malformed identity pairing and isolated replay of attempted save bytes. Legacy capsules and explicit F06 exports retain their prior contracts. These are specification-derived and implementation integration checks, not original-game interchange. Desktop rule-editor controls are covered separately; standalone native resource loading remains open; browser delivery is deferred.",
       "sharedGroups": [
         "S04.live-rule-continuation-admission",
         "S04.live-rule-continuation-hotseat",
@@ -11038,6 +11039,29 @@
       ],
       "tests": [
         "tests/OpenCiv2.FoundationCases/LiveRuleContinuationCases.cs"
+      ]
+    },
+    {
+      "id": "desktop-advance-rule-editor",
+      "contract": "S04 \u00a7\u00a72\u20133,8; X01 staged validation; desktop trusted editor contracts",
+      "publicSurface": "Technology rules panel over IAdvanceRuleEditor; desktop generated/load/native attachment; qualified native RULES/BAK storage",
+      "review": "Graphical checks drive actual ordinary and native scenario owners, all six fields and names, staging/cancellation/close, pure live usage, stale revision rejection, numeric correction acknowledgment, repairable disabled cycles, small-window scrolling, real home backup output and retained edits after encoding failure. Scope switching and save controls are held during a session. The host defaults to its active language. Native save/replay and F06 live-table restoration have separate shared coverage. Icon/asset editing, other rule editor domains, standalone native catalogs and independent original-game interchange remain open. Browser product delivery is deferred.",
+      "sharedGroups": [],
+      "status": "partial",
+      "sources": [
+        "src/OpenCiv2.App/AdvanceRuleEditorPanel.cs",
+        "src/OpenCiv2.App/SeamApp.SinglePlayer.cs",
+        "src/OpenCiv2.App/SinglePlayerDesktopGame.cs",
+        "src/OpenCiv2.App/SinglePlayerView.cs",
+        "src/OpenCiv2.App/WorldEditorView.cs",
+        "src/OpenCiv2.Desktop/DesktopAdvanceRuleEditor.cs",
+        "src/OpenCiv2.Desktop/DesktopScenarioResources.cs",
+        "src/OpenCiv2.Desktop/DesktopSinglePlayerPersistence.cs",
+        "src/OpenCiv2.Desktop/GeneratedGame.cs",
+        "src/OpenCiv2.Desktop/LoadedGame.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.MapProbe/DesktopAdvanceRuleEditorChecks.cs"
       ]
     }
   ]
