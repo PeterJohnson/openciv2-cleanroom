@@ -8,7 +8,7 @@ using OpenCiv2.Session;
 using ClassicReader = OpenCiv2.Formats.Classic.TextReader;
 
 /// <summary>One owned resource set for live and restored local gameplay graphs.</summary>
-internal sealed class DesktopClassicGameplayContent(ClassicGameplayResources initialResources) : IBarbarianRansomText, IScenarioMedia, IDisposable
+internal sealed class DesktopClassicGameplayContent(ClassicGameplayResources initialResources, IScenarioMedia? replayMedia = null) : IBarbarianRansomText, IScenarioMedia, IDisposable
 {
     private ClassicGameplayResources resources = initialResources;
     internal event Action<ClassicGameplayResources>? ResourcesChanged;
@@ -26,7 +26,7 @@ internal sealed class DesktopClassicGameplayContent(ClassicGameplayResources ini
     private readonly CancellationTokenSource cancellation = new();
     private bool disposed;
     public ClassicGameplayResources Resources => resources;
-    public string ScenarioDirectory => resources.ScenarioDirectory;
+    public string ScenarioDirectory => replayMedia?.ScenarioDirectory ?? resources.ScenarioDirectory;
     public string HomeDirectory => resources.MediaHome;
     private ClassicReader Reader() => new(workspace, directories, new(resources.Open), TextCase.Ascii);
     public SinglePlayerGameplayContent Load(SessionRuntime runtime, StartingPositions starts, GameplayBundle bundle,
@@ -40,9 +40,11 @@ internal sealed class DesktopClassicGameplayContent(ClassicGameplayResources ini
             "Food", " (Spy)", resources.Context.MissionFilename);
     }
     public BarbarianRansomText Read(OpenCiv2.Contracts.MapPoint city) => new ClassicRansomText(Reader()).Read(city);
-    public bool WaveExists(string path) => resources.WaveExists(path);
+    public bool WaveExists(string path) => replayMedia?.WaveExists(path) ?? resources.WaveExists(path);
     public void PlayWave(string path)
     {
+        if (replayMedia is not null)
+        { replayMedia.PlayWave(path); return; }
         var bytes = resources.ReadWave(path) ?? throw new IOException("Captured scenario wave is unavailable");
         _ = audio.PlayAsync(new(path, Path.GetFileName(path), WaveAudio.Decode(bytes.ToArray())), cancellation.Token);
     }

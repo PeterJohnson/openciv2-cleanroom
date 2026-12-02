@@ -47,23 +47,24 @@ internal sealed record GeneratedGameOptions(ulong Seed, int Size = 1, int Diffic
     public SetupNumericChoice ChooseOpponentTribe(CivilizationSlot civilization, OwnedList<SetupTribeOption> options) => new SetupNumericChoice.Random();
 
     public SinglePlayerDesktopGame Start(string contentDirectory, string saveDirectory, SinglePlayerDesktopPresentation presentation,
-        DesktopGameStorage? suppliedStorage = null)
+        DesktopGameStorage? suppliedStorage = null, DesktopReplayStartup? replayStartup = null)
         => Start(contentDirectory, saveDirectory, presentation, this, this, (_, _) => new WorldParameterChoice.Random(),
-            NewWorldChoice.Random, (_, _) => { }, suppliedStorage: suppliedStorage) ?? throw new InvalidOperationException("Generated setup was cancelled");
+            NewWorldChoice.Random, (_, _) => { }, suppliedStorage: suppliedStorage, replayStartup: replayStartup) ?? throw new InvalidOperationException("Generated setup was cancelled");
 
     public SinglePlayerDesktopGame? Start(string contentDirectory, string saveDirectory, SinglePlayerDesktopPresentation presentation,
         IWorldSizeInteraction size, IPlayerSetupInteraction players, Func<WorldParameter, short, WorldParameterChoice> parameter,
         NewWorldChoice choice, Action<CivilizationSlot, string> introduce, CancellationToken cancellation = default,
-        string? mapPath = null, PremadeWorldChoices? mapChoices = null, DesktopGameStorage? suppliedStorage = null)
+        string? mapPath = null, PremadeWorldChoices? mapChoices = null, DesktopGameStorage? suppliedStorage = null, DesktopReplayStartup? replayStartup = null)
     {
         Validate();
         var data = new ClassicStorage(contentDirectory);
+        string home = replayStartup?.Home ?? data.Working;
         var storage = suppliedStorage ?? DesktopGameStorage.Native(saveDirectory);
         var preferenceState = new ProcessContext();
         if (PreferenceFiles.Load(preferenceState, new(1024, true), storage.Files) == PreferenceLoadStatus.Input)
         { throw new IOException("Could not read gameplay preferences"); }
-        var directories = new TextDirectories(data.Working, data.Working, data.Working);
-        var text = new TextFiles(new ClassicTextFiles(data).Open);
+        var directories = new TextDirectories(home, home, home);
+        var text = new TextFiles(replayStartup is null ? new ClassicTextFiles(data).Open : replayStartup.Open);
         var workspace = new TextWorkspace();
         ClassicReader Reader() => new(workspace, directories, text, TextCase.Ascii);
         LoadedContent content;
@@ -86,16 +87,18 @@ internal sealed record GeneratedGameOptions(ulong Seed, int Size = 1, int Diffic
             new(parameter, preferences), players, () => { }, null, null, null,
             introduce, new(unchecked((uint)Seed)), new(names), cancellation);
         SinglePlayerGame? mediaOwner = null;
-        var media = new ClassicGameMedia(data, data.Working, data.Working, scenarioDirectory: () => mediaOwner?.ClassicScenarioDirectory ?? data.Working);
+        var media = new ClassicGameMedia(data, home, home, scenarioDirectory: () => mediaOwner?.ClassicScenarioDirectory ?? home);
         DesktopClassicGameplayContent? captured = null;
         SinglePlayerDesktopGame? owner = null;
         try
         {
             var services = new GeneratedSinglePlayerServices(setup, values, (runtime, starts) =>
             {
-                if (suppliedStorage is null)
+                if (suppliedStorage is null || replayStartup is not null)
                 {
-                    captured = new(ClassicGameplayResources.Capture(data, directories, "GAME", runtime.World.Events.Collection, data.Working, data.Working));
+                    captured = replayStartup?.CreateContent(data, directories, "GAME", runtime.World.Events.Collection, home, home,
+                        () => mediaOwner?.ClassicScenarioDirectory ?? home)
+                        ?? new(ClassicGameplayResources.Capture(data, directories, "GAME", runtime.World.Events.Collection, home, home));
                     return captured.Load(runtime, starts, bundle, mapSource?.MapBytes ?? new(runtime.World.Map), false);
                 }
                 return new ClassicGameplayContent(workspace, directories, text, TextCase.Ascii).Load(runtime.Process.Rules,
@@ -103,7 +106,7 @@ internal sealed record GeneratedGameOptions(ulong Seed, int Size = 1, int Diffic
             },
                 new(new(false), 0, 0, "", "Diplomat", ""), new GeneratedRansom(() => captured is null ? new ClassicRansomText(Reader()) : captured), presentation.Create,
                 new(storage.Files), new(storage.Working, new(storage.Files, storage.Rename, storage.ChangeDirectory, () => "Auto")))
-            { Bundle = bundle, RuleHooks = RuleHooks, HomeDirectory = data.Working };
+            { Bundle = bundle, RuleHooks = RuleHooks, HomeDirectory = home };
             var game = SinglePlayerGame.StartNew(NextRuntime(), new(Seed, Seed ^ 0x9e3779b97f4a7c15UL),
                 PreferenceFiles.Capture(preferenceState), choice, services);
             if (game is null)
@@ -113,7 +116,7 @@ internal sealed record GeneratedGameOptions(ulong Seed, int Size = 1, int Diffic
             owner = new SinglePlayerDesktopGame(game, () => bundle.CustomMode ? game.SaveContinuation(path, storage.Files) : game.SaveClassic(path, storage.Files),
                 path, presentation, () => { media.Dispose(); captured?.Dispose(); })
             { CosmicRuleEditor = DesktopCosmicRuleEditor.Bind(game), TribeRuleEditor = DesktopTribeRuleEditor.Bind(game), TerrainRuleEditor = DesktopTerrainRuleEditor.Bind(game), UnitRuleEditor = DesktopUnitRuleEditor.Bind(game, captured), UnitSoundEditor = DesktopUnitSoundEditor.Bind(game, captured), ImprovementEditor = DesktopImprovementRuleEditor.Bind(game), RuleEditor = DesktopAdvanceRuleEditor.Bind(game), EventEditor = DesktopEventEditor.Bind(game, captured), ScenarioModeEditor = DesktopScenarioFolders.Bind(game, captured) };
-            if (captured is not null)
+            if (captured is not null && suppliedStorage is null)
             {
                 var save = DesktopSinglePlayerPersistence.Attach(owner, presentation, captured, false,
                     Path.Combine(storage.Working, "Generated.oc2save"), storage.Files, primary: bundle.CustomMode);

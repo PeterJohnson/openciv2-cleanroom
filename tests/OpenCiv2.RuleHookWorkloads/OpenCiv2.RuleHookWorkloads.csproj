@@ -1,23 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup><OutputType>Exe</OutputType></PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="../../src/OpenCiv2.App/OpenCiv2.App.csproj" />
-    <ProjectReference Include="../../src/OpenCiv2.Platform.Native/OpenCiv2.Platform.Native.csproj" />
+    <ProjectReference Include="../../src/OpenCiv2.Desktop/OpenCiv2.Desktop.csproj" />
     <ProjectReference Include="../../src/OpenCiv2.Automation/OpenCiv2.Automation.csproj" />
-    <Compile Include="../../src/OpenCiv2.Desktop/GeneratedGame.cs" Link="GeneratedGame.cs" />
-    <Compile Include="../../src/OpenCiv2.Desktop/DesktopGameStorage.cs" Link="DesktopGameStorage.cs" />
-    <Compile Include="../../src/OpenCiv2.Desktop/ClassicGameMedia.cs" Link="ClassicGameMedia.cs" />
-    <_Oc2IdentityInput Include="../../src/OpenCiv2.Desktop/ClassicGameMedia.cs" />
-    <_Oc2IdentityInput Include="../../src/OpenCiv2.Desktop/GeneratedGame.cs;../../src/OpenCiv2.Desktop/DesktopGameStorage.cs" />
-    <Compile Include="../../src/OpenCiv2.Desktop/DesktopClassicGameplayContent.cs" Link="DesktopClassicGameplayContent.cs" />
-    <_Oc2IdentityInput Include="../../src/OpenCiv2.Desktop/DesktopClassicGameplayContent.cs" />
-    <Compile Include="../../src/OpenCiv2.Desktop/DesktopSinglePlayerPersistence.cs" Link="DesktopSinglePlayerPersistence.cs" />
-    <_Oc2IdentityInput Include="../../src/OpenCiv2.Desktop/DesktopSinglePlayerPersistence.cs" />
-    <Compile Include="../../src/OpenCiv2.Desktop/DesktopSinglePlayerSaveCodec.cs" Link="DesktopSinglePlayerSaveCodec.cs" />
-    <_Oc2IdentityInput Include="../../src/OpenCiv2.Desktop/DesktopSinglePlayerSaveCodec.cs" />
-    <Compile Include="../../src/OpenCiv2.Desktop/IDesktopScenarioPersistence.cs" Link="IDesktopScenarioPersistence.cs" />
-    <_Oc2IdentityInput Include="../../src/OpenCiv2.Desktop/IDesktopScenarioPersistence.cs" />
-    <Compile Include="../../src/OpenCiv2.Desktop/DesktopRuleSelection.cs" Link="DesktopRuleSelection.cs" />
-    <_Oc2IdentityInput Include="../../src/OpenCiv2.Desktop/DesktopRuleSelection.cs" />
   </ItemGroup>
 </Project>

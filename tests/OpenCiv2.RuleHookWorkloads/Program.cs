@@ -80,7 +80,7 @@ try
         typeof(OpenCiv2.ViewModels.SessionPanel).Assembly, typeof(OpenCiv2.Console.CommandText).Assembly,
         typeof(OpenCiv2.Query.StoredInspection).Assembly, typeof(OpenCiv2.Network.SendQueue).Assembly,
         typeof(SinglePlayerDesktopPresentation).Assembly, typeof(OpenCiv2.MapRendering.MapScene).Assembly,
-        typeof(ClassicStorage).Assembly, typeof(OpenCiv2.Platform.Native.ClassicTextFiles).Assembly,
+        typeof(ClassicStorage).Assembly, typeof(OpenCiv2.Platform.Native.ClassicTextFiles).Assembly, typeof(GeneratedGameOptions).Assembly,
         typeof(LuaRuleHook).Assembly, Assembly.GetExecutingAssembly() };
     Console.WriteLine(JsonSerializer.Serialize(new
     {

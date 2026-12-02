@@ -286,6 +286,40 @@ rule continuation; use an `.oc2save` output filename. Classic output remains `.S
 These profiles preserve the ordinary scenario/event exclusions and fresh load-seed
 semantics of the [rule continuation format](content/rule-continuation-format.md).
 
+## Desktop ordinary media profiles
+
+New recordings use `desktop-generated/3`, `desktop-loaded/3` or `desktop-setup/3`.
+The earlier profiles remain readable under their existing engine-identity checks.
+Version 3 adds absolute text parameters `startup-home` and `startup-source`, a
+Boolean `captured-rules`, and required resource `media/ordinary`. When the Boolean
+is true, the explicit rule archive and backing-identity parameters described above
+are required. Otherwise gameplay resources/parameters are forbidden.
+
+The startup paths preserve real F03/F06 lookup context and editor destinations
+while recording. A frozen input adapter supplies only allowlisted classic text
+and the selected save. Playback treats these paths as identities: it never opens
+or recreates them. The source/home relationship must agree with `load-location`
+(or be identical for generated/setup profiles). Premade map bytes still use a
+fixed private temporary file; game outputs remain in memory during replay.
+
+`media/ordinary` is bounded to 64 MiB, within the unchanged aggregate 64 MiB input
+budget. Its little-endian layout is eight ASCII bytes `OC2OMD01`, i32 resource
+image length, an `OC2GRC01` classic gameplay-resource image, then the sound
+publication list defined for OC2ENV02 below. The list's i32 count can be zero;
+otherwise the same sorted, unique, captured-path and destination-membership
+rules apply. The resource image retains the initial text context and the first
+bytes or absence for every wave path observed across resource publications.
+Successful sound replacements add ordered alias observations; exact output bytes
+come from the audited UnitSound frames. Capture requires every successful frame
+to have its matching publication. Replay applies it at that frame and rejects
+missing, mismatched or unused publications. Truncation, unknown paths, excessive
+counts and trailing bytes reject. The enclosing capsule hashes this resource.
+
+These profiles admit S04 sound writes while preserving real selected directories
+and reproducing media changes without filesystem access during replay. They keep
+the ordinary loaded-save scenario/alternative exclusions. Native ordinary-owner
+checkpoint recording and sound preview/controls remain separate work.
+
 ## Desktop ordinary loaded-save profile
 
 `desktop-loaded/1` uses the same `OC2CAPS1` capsule, document, identity checks,

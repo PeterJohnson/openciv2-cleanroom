@@ -105,8 +105,6 @@ def expected_inputs(root, name):
     if name == "OpenCiv2.AutomationCases":
         paths += [root / "src/OpenCiv2.Desktop.Automation" / p for p in ("DeclaredScenarioTasks.cs", "DeclaredScenarioCheckpointCodec.cs", "DesktopScenarioCheckpointCodec.cs", "PlayerScenarioTasks.cs", "PlayerScenarioCheckpointCodec.cs", "HotseatPlayerCheckpointCodec.cs", "HotseatScenarioTasks.cs", "HotseatScenarioCheckpointCodec.cs")]
         paths += [root / "src/OpenCiv2.App/SinglePlayerDesktopState.cs"]
-    if name == "OpenCiv2.RuleHookWorkloads":
-        paths += [root / "src/OpenCiv2.Desktop" / p for p in ("GeneratedGame.cs", "DesktopGameStorage.cs", "ClassicGameMedia.cs", "DesktopClassicGameplayContent.cs", "DesktopSinglePlayerPersistence.cs", "DesktopSinglePlayerSaveCodec.cs", "IDesktopScenarioPersistence.cs", "DesktopRuleSelection.cs")]
     if name == "OpenCiv2.MapBrowser":
         paths += sorted((root / "src/OpenCiv2.Browser").glob("*.cs"))
         paths += [root / "src/OpenCiv2.Browser/wwwroot/index.html"]

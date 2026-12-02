@@ -21,8 +21,20 @@ failure after resource preflight, exact saved alias bytes, cold resaves and nati
 replay after source removal. It checks ordered decoded samples and rejects
 invalid/missing publication metadata. `ClassicGameplayResourcesTests` adds native
 case/directory/leaf-link resolution, target-versus-link replacement and aggregate
-resource limits before output. Preview/UI and ordinary replay-capsule media remain
+resource limits before output. Preview/UI remain
 separate work; these checks make no physical audio or original-game evidence claim.
+
+`DesktopOrdinaryReplayChecks` drives generated, home/child/outside-loaded and
+random/custom/premade wizard owners with built-in and custom rules. Each records
+an event-media declaration and repeated sound replacements, checks first-input
+retention, then deletes source folders before exact saved-output replay. Additional
+checks cover frozen startup ownership, path aliases and malformed publications.
+It reads only five allowlisted text filenames from the supplied classic content
+folder and records their hashes; WAVs and maps are authored fixtures. Run with the
+virtual compositor and `OpenCiv2.MapProbe ASSET_ROOT FONT_ROOT OUTPUT
+--ordinary-replay-checks CLASSIC_CONTENT`. `tests/desktop_replay.py` checks these
+capsules through the launcher, including missing/malformed media and startup paths.
+These are implementation regressions, not independent original-game observations.
 
 `AdvanceRuleEditorCases` checks S04 technology-rule drafts, Apply/Cancel, signed
 AI-value correction, nominal reference domains, retained Enabled flags, disabled

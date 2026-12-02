@@ -1,0 +1,225 @@
+using System.Buffers.Binary;
+using System.Security.Cryptography;
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using Avalonia;
+using Avalonia.Themes.Fluent;
+using OpenCiv2.App;
+using OpenCiv2.Contracts;
+using OpenCiv2.Formats;
+using OpenCiv2.Formats.Classic;
+using OpenCiv2.Formats.Content;
+using OpenCiv2.FoundationCases;
+using OpenCiv2.IO;
+using OpenCiv2.IO.Native;
+using OpenCiv2.Platform.Native;
+using OpenCiv2.Session;
+
+/// <summary>Actual F05/F06 ordinary desktop capsules with captured S04 media.
+/// The caller supplies classic text data; only five allowlisted text files are copied.
+/// WAVs and assertions are authored here, not original-game behavior observations.</summary>
+internal static class DesktopOrdinaryReplayChecks
+{
+    internal static void Run(string content, string output)
+    {
+        AppBuilder.Configure<Application>().UsePlatformDetect().SetupWithoutStarting();
+        Application.Current!.Styles.Add(new FluentTheme());
+        Directory.CreateDirectory(output);
+        var checks = new List<string>(); var provenance = new Dictionary<string, string>();
+        StartupInputs(Path.GetFullPath(output)); checks.Add("frozen-startup-inputs");
+        var text = new Dictionary<string, byte[]>(); var sourceStorage = new ClassicStorage(content);
+        foreach (string leaf in new[] { "RULES.TXT", "LABELS.TXT", "CITY.TXT", "CITYPREF.TXT", "GAME.TXT" })
+        {
+            using var input = sourceStorage.OpenReadStream(sourceStorage.Working, leaf, out string actual);
+            if (input is null) { continue; }
+            using var bytes = new MemoryStream(); input.CopyTo(bytes); text[leaf] = bytes.ToArray();
+            provenance[actual] = Convert.ToHexStringLower(SHA256.HashData(text[leaf]));
+        }
+        foreach (bool custom in new[] { false, true })
+            foreach (string kind in new[] { "generated", "loaded-home", "loaded-child", "loaded-outside", "setup-random", "setup-custom", "setup-premade" })
+            {
+                string tag = kind + "-" + custom;
+                string root = Path.GetFullPath(Path.Combine(output, tag));
+                if (Directory.Exists(root)) { Directory.Delete(root, true); }
+                string home = Path.Combine(root, "source", "home"), saves = Path.Combine(root, "saves");
+                string scenario = kind == "loaded-child" ? Path.Combine(home, "campaign")
+                    : kind == "loaded-outside" ? Path.Combine(root, "source", "outside") : home;
+                foreach (string directory in new[] { home, scenario }.Distinct())
+                {
+                    Directory.CreateDirectory(Path.Combine(directory, "SOUND"));
+                    foreach (var (leaf, bytes) in text) { File.WriteAllBytes(Path.Combine(directory, leaf), bytes); }
+                }
+                Directory.CreateDirectory(saves);
+                string selected = Path.Combine(scenario, "initial.SAV");
+                if (kind.StartsWith("loaded-", StringComparison.Ordinal))
+                {
+                    FoundationSuite.WithOrdinaryOwner((game, _) => Require(game.SaveClassic(selected, new ClassicStorage(scenario)) == CoreSaveStatus.Success, "prepare ordinary F06 fixture"));
+                }
+                byte[] before = Wave(129), first = Wave(130), second = Wave(140);
+                string physical = Path.Combine(scenario, "SOUND", "helishot.wav"); File.WriteAllBytes(physical, before);
+                GameplayBundle? rules = null; string? rulesPath = null;
+                if (custom)
+                {
+                    var manifest = JsonNode.Parse(GameplayContent.BuiltinBytes("gameplay.json"))!;
+                    manifest["id"] = "fixture.replay-media"; manifest["mode"] = "custom";
+                    rulesPath = Path.Combine(home, "rules", "gameplay.json");
+                    Directory.CreateDirectory(Path.GetDirectoryName(rulesPath)!);
+                    byte[] manifestBytes = JsonSerializer.SerializeToUtf8Bytes(manifest);
+                    File.WriteAllBytes(rulesPath, manifestBytes);
+                    rules = GameplayContent.Load(manifestBytes, path =>
+                    {
+                        string selectedRule = Path.Combine(home, "rules", path);
+                        Directory.CreateDirectory(Path.GetDirectoryName(selectedRule)!);
+                        byte[] bytes = GameplayContent.BuiltinBytes(path); File.WriteAllBytes(selectedRule, bytes);
+                        return new(selectedRule, new(bytes));
+                    });
+                }
+                string? mapPath = null;
+                if (kind == "setup-premade")
+                {
+                    mapPath = Path.Combine(home, "authored.MP");
+                    File.WriteAllBytes(mapPath, ClassicFiles.EncodeRawMap(new(
+                        new() { Width = 100, Height = 40, Area = 2000, Seed = 24, CoarseWidth = 25, CoarseHeight = 10 },
+                        new(Enumerable.Repeat((short)-1, 21)), new(Enumerable.Repeat((short)-1, 21)),
+                        new(Enumerable.Repeat(new StoredTile { Terrain = OpenCiv2.Core.Terrain.Grassland }, 2000)), new([]))));
+                }
+                using var recording = new DesktopReplaySegment(new string('b', 64));
+                using var owner = kind == "generated"
+                    ? recording.Start(new GeneratedGameOptions(1234, Size: 0, Difficulty: 0, Opponents: 2) { SelectedRules = rules }, home, saves, new())
+                    : kind.StartsWith("setup-", StringComparison.Ordinal)
+                    ? recording.StartSetup(new(home, 1234, kind == "setup-custom", MapPath: mapPath, GameplayPath: rulesPath),
+                        saves, new(), Reply, CancellationToken.None)!
+                    : recording.StartLoaded(home, selected, saves, 1234, new(), rules);
+                for (int i = 0; i < 10 && !owner.Game.NeedsInput && !owner.Game.Stopped; ++i)
+                { Command(owner.Game, new(SinglePlayerSession.Advance, new([]))); }
+                var enabled = owner.Editor.Apply(new(WorldEditKind.ToggleMode, 1));
+                Require(enabled.Accepted, "enable ordinary editor: " + enabled.Code);
+                var events = owner.EventEditor!; var opening = events.Inspect()!;
+                Require(events.Apply(new(EventWorldEditKind.Begin, opening.Revision)).Receipt.Accepted, "open ordinary event capture");
+                var view = events.Inspect()!;
+                var added = events.Apply(new(EventWorldEditKind.AddTrigger, view.Revision, view.Session, Trigger: new EventTriggerEdit.Turn(9999)));
+                view = events.Inspect()!;
+                Require(events.Apply(new(EventWorldEditKind.AddAction, view.Revision, view.Session, added.AddedEvent,
+                    Action: new EventActionEdit.PlayWaveFile("HELISHOT"))).Receipt.Accepted, "declare original wave before sound replacement");
+                view = events.Inspect()!;
+                Require(events.Apply(new(EventWorldEditKind.Finish, view.Revision, view.Session)).Receipt.Accepted, "capture ordinary future media");
+                var unit = owner.UnitRuleEditor!; var sound = owner.UnitSoundEditor!;
+                Apply(UnitRuleEditKind.Begin);
+                Apply(UnitRuleEditKind.Fields, unit.Inspect()!.Rows[29].Fields with
+                { Role = 0, Domain = 1, Cost = 1, Holds = 0, Movement = 1, Range = 0, Attack = 2, Defense = 1, HitPoints = 1, Firepower = 1 });
+                Apply(UnitRuleEditKind.Abilities, abilities: new(0, 0));
+                Require(ClassicStorage.PathEqual(sound.Inspect(29)!.ScenarioDirectory.Replace('\\', '/'), scenario.Replace('\\', '/')),
+                    "recording retains the real content directory");
+                Replace(first); Replace(second); Apply(UnitRuleEditKind.Cancel);
+                Require(File.ReadAllBytes(physical).SequenceEqual(second), "accepted sound replaces the real selected content file");
+                Require(owner.Save() == CoreSaveStatus.Success, "ordinary recording saves its result");
+                byte[] expected = File.ReadAllBytes(owner.SavePath);
+                owner.Dispose(); byte[] capsule = recording.Capture();
+                File.WriteAllBytes(Path.Combine(root, "recording.oc2replay"), capsule);
+                var (document, media) = ReadMedia(capsule);
+                Require(document.Initialization.Profile == (kind == "generated" ? "desktop-generated/3"
+                    : kind.StartsWith("setup-", StringComparison.Ordinal) ? "desktop-setup/3" : "desktop-loaded/3"), "media profile binds startup and resources");
+                Require(media.Publications.Length == 2, "ordinary capsule retains ordered sound publications");
+                foreach (string path in media.Publications[0].Paths)
+                { Require(media.Resources.ReadWave(path)!.SequenceEqual(before), "earlier audio inputs survive later replacements"); }
+                Require(DesktopOrdinaryMediaCodec.Encode(DesktopOrdinaryMediaCodec.Decode(DesktopOrdinaryMediaCodec.Encode(media)))
+                    .SequenceEqual(DesktopOrdinaryMediaCodec.Encode(media)), "ordinary media codec is canonical");
+                Invalid(() => DesktopOrdinaryMediaCodec.Encode(media with
+                { Publications = [new("uncaptured", new(["uncaptured"]))] }));
+                var publication = media.Publications[0];
+                Invalid(() => DesktopOrdinaryMediaCodec.Encode(media with
+                { Publications = [publication with { Paths = new([publication.Destination, publication.Destination]) }] }));
+                Invalid(() => DesktopOrdinaryMediaCodec.Encode(media with
+                { Publications = [publication with { Paths = new([]) }] }));
+                Directory.Delete(Path.Combine(root, "source"), true);
+                byte[] actual = DesktopReplaySegment.Replay(capsule);
+                Require(expected.SequenceEqual(actual), "source-free replay reproduces exact saved output");
+                Require(!Directory.Exists(Path.Combine(root, "source")), "replay does not recreate recorded content paths");
+                checks.Add(tag);
+
+                void Apply(UnitRuleEditKind action, UnitRuleValues? fields = null, UnitRuleAbilityReply? abilities = null)
+                {
+                    var current = unit.Inspect()!;
+                    var result = unit.Apply(new(action, current.Revision, action == UnitRuleEditKind.Begin ? 0 : current.Session,
+                        action is UnitRuleEditKind.Fields or UnitRuleEditKind.Abilities ? 29 : 0, fields, Abilities: abilities));
+                    Require(result.Receipt.Accepted, "ordinary unit draft: " + result.Receipt.Code);
+                }
+                void Replace(byte[] wave)
+                {
+                    var current = sound.Inspect(29)!;
+                    Require(sound.Apply(new(current.Revision, current.Session, 29, UnitSoundSlot.Attack, new(wave))).Exported == true, "ordinary sound replacement");
+                }
+            }
+        File.WriteAllText(Path.Combine(output, "ordinary-replay.json"), JsonSerializer.Serialize(new { passed = true, checks, provenance }));
+        File.WriteAllText(Path.Combine(output, "ordinary-replay.identity.json"), ApplicationIdentity.Read(typeof(DesktopOrdinaryReplayChecks).Assembly,
+            typeof(FoundationSuite).Assembly, typeof(DesktopHost).Assembly, typeof(ClassicStorage).Assembly, typeof(ClassicGameplayResources).Assembly));
+    }
+    private static void StartupInputs(string output)
+    {
+        string home = Path.Combine(output, "absent-home"), source = Path.Combine(home, "campaign");
+        var bytes = new Dictionary<string, byte[]> { ["content/RULES.TXT"] = [65], ["save/source"] = [1, 2, 3] };
+        var startup = new DesktopReplayStartup(home, source, "test.SAV", bytes);
+        bytes["save/source"][0] = 99; bytes.Clear();
+        Require(startup.Exists(home.ToUpperInvariant(), ".\\rules.txt"), "startup resolves frozen ASCII case and path aliases");
+        Require(!startup.Exists(home, "absent.txt") && startup.Read(Path.Combine(source, "absent.SAV")) is null,
+            "unknown startup input stays absent");
+        startup.ChangeDirectory(source);
+        using var input = startup.Read("TEST.sav")!;
+        Require(input.Item(2).Prefix.SequenceEqual(new byte[] { 1, 2 }) && input.Byte() == 3 && input.Byte() is null,
+            "selected input owns its bytes and cursor");
+        using var again = startup.Read("test.SAV")!;
+        Require(again.Byte() == 1, "selected input can be reopened independently");
+        Invalid(() => startup.ChangeDirectory(output));
+        Invalid(() => new DesktopReplayStartup("relative", source, null, bytes));
+        Require(!Directory.Exists(home), "frozen startup does not materialize semantic directories");
+    }
+    private static void Invalid(Action action)
+    {
+        try { action(); } catch (InvalidDataException) { return; }
+        throw new InvalidOperationException("Malformed ordinary replay input was accepted");
+    }
+    private static Task<SetupReply> Reply(SetupPrompt prompt)
+    {
+        int choice = prompt.Id switch
+        {
+            "size" or "difficulty" or "rules" or "gender" or "map-pattern" or "map-starts" => 0,
+            "opponents" => 4,
+            _ => prompt.Options.Any(o => o.Id == prompt.Selected) ? prompt.Selected : prompt.Options.FirstOrDefault()?.Id ?? 0
+        };
+        return Task.FromResult(new SetupReply(choice, (prompt.Fields ?? []).ToDictionary(f => f.Id, f => f.Value),
+            (prompt.Checks ?? []).ToDictionary(c => c.Id, c => c.Id == "custom" || c.Value)));
+    }
+    private static (SinglePlayerReplayDocument, DesktopOrdinaryMedia) ReadMedia(byte[] capsule)
+    {
+        int length = BinaryPrimitives.ReadInt32LittleEndian(capsule.AsSpan(8));
+        var document = SinglePlayerReplayCodec.Decode(capsule.AsSpan(12, length)); int offset = 12 + length;
+        foreach (var file in document.Initialization.Files.OrderBy(f => f.Name, StringComparer.Ordinal))
+        {
+            if (file.Name == "media/ordinary") { return (document, DesktopOrdinaryMediaCodec.Decode(capsule.AsSpan(offset, checked((int)file.Length)))); }
+            offset += checked((int)file.Length);
+        }
+        throw new InvalidDataException("Missing ordinary media");
+    }
+    private static byte[] Wave(byte sample)
+    {
+        var w = new ByteWriter(); w.Append("RIFF"u8); w.U32(38); w.Append("WAVEfmt "u8); w.U32(16);
+        w.U16(1); w.U16(1); w.U32(8000); w.U32(8000); w.U16(1); w.U16(8);
+        w.Append("data"u8); w.U32(2); w.Append([128, sample]); return w.ToArray();
+    }
+    private static void Command(SinglePlayerGame game, CommandRequest request)
+    {
+        var result = game.Player.Submit(request);
+        for (int i = 0; i < 100000 && !result.Status.Terminal(); ++i)
+        {
+            if (result.Interaction is { } ask)
+            {
+                int choice = ask.Spec.TextInput?.SubmitChoice ?? ask.Spec.DefaultChoice ?? ask.Spec.Choices[0];
+                if (ask.Spec.TextInput is { } text) { game.Player.Reply(ask.Id, choice, text.InitialText); }
+                else { game.Player.Reply(ask.Id, choice); }
+            }
+            game.AdvanceOne(); result = game.Player.Result(result.Correlation.Command)!;
+        }
+        Require(result.Status == CommandStatus.Completed, "ordinary replay command: " + result.Code);
+    }
+    private static void Require(bool value, string message) { if (!value) { throw new InvalidOperationException(message); } }
+}

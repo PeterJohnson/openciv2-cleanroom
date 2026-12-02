@@ -24,7 +24,7 @@ identity = automation.identity
 ROOT = identity.ROOT
 ASSEMBLIES = identity.LIBRARIES - {'OpenCiv2.FoundationCases'} | {
     'OpenCiv2.App', 'OpenCiv2.MapRendering', 'OpenCiv2.IO.Native',
-    'OpenCiv2.Platform.Native', 'OpenCiv2.Automation', 'OpenCiv2.RuleHookWorkloads'}
+    'OpenCiv2.Platform.Native', 'OpenCiv2.Desktop', 'OpenCiv2.Automation', 'OpenCiv2.RuleHookWorkloads'}
 PROFILE = 'openciv2-numeric-lua-pilot/2'
 CALCULATION_PROFILE = 'openciv2-calculation-lua/1'
 

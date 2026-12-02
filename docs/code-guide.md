@@ -201,7 +201,11 @@ directory and leaf-link aliases of the replaced directory entry; the resource
 preflight preserves unrelated files and updates captured absences as well as
 existing waves. Native replay retains those affected path lists in OC2ENV02 and
 applies each successful sound output at its recorded point without filesystem
-access. Preview/controls and ordinary replay-capsule media integration remain.
+access. Ordinary generated/loaded/setup recordings use version-3 capsule profiles:
+`DesktopReplayStartup` freezes F03/F06 reads under real semantic paths, and
+`DesktopOrdinaryMediaCodec` retains the initial text context, first wave inputs
+and ordered alias publications. Playback uses captured media and memory storage;
+recorded content paths grant no native access. Preview/controls remain.
 
 ## Project map
 
@@ -2675,7 +2679,8 @@ native/WASM isolation and resource cases; `RuleHookPilot` and
 `tools/dotnet/measure_rule_hooks.py` compare primitive runtime calls in ordinary
 and managed-heap-limited processes. `tests/OpenCiv2.RuleHookWorkloads` composes native
 setup/load, presentation, observation and turn services with retained owner access
-for measurements. It links the unchanged desktop bootstrap/storage/media sources;
+for measurements. It references the desktop assembly for bootstrap/storage/media
+and includes that assembly in its source-identity receipt;
 `tools/dotnet/measure_rule_workloads.py` authors equivalent data/Lua definitions and
 binds interleaved full-game measurements to source, artifact and fixture identities.
 It times no rendering and replaces no mechanics or AI policies.

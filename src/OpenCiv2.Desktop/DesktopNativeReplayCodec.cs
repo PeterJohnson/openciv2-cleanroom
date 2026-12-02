@@ -51,17 +51,8 @@ internal static class DesktopNativeReplayCodec
         { throw new InvalidDataException("Native replay environment exceeds its limits"); }
         long size = environment.Text.Length + environment.Storage.Sum(p => (long)p.Value.Length)
             + environment.Waves.Sum(w => (long)(w.Bytes?.Length ?? 0));
-        if (environment.SoundPublications.Length > SinglePlayerReplayCodec.MaximumFrames)
-        { throw new InvalidDataException("Too many sound publications"); }
-        var wavePaths = environment.Waves.Where(w => w.Working == environment.Working).Select(w => w.Path).ToHashSet(StringComparer.Ordinal);
-        foreach (var publication in environment.SoundPublications)
-        {
-            if (publication.Paths.Count is < 1 or > 128 || !publication.Paths.Contains(publication.Destination)
-                || !publication.Paths.SequenceEqual(publication.Paths.Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal))
-                || publication.Paths.Any(p => !wavePaths.Contains(p)))
-            { throw new InvalidDataException("Invalid sound publication paths"); }
-            size += 8L + 2L * publication.Destination.Length + publication.Paths.Sum(p => 4L + 2L * p.Length);
-        }
+        size += DesktopSoundPublicationCodec.Validate(environment.SoundPublications,
+            environment.Waves.Where(w => w.Working == environment.Working).Select(w => w.Path));
         if (size > MaximumEnvironmentBytes)
         { throw new InvalidDataException("Native replay input byte limit exceeded"); }
         _ = ClassicTextSnapshotCodec.Decode(environment.Text);
@@ -103,16 +94,7 @@ internal static class DesktopNativeReplayCodec
             w.U32(city.Token.Value);
         }
         if (environment.SoundPublications.Length != 0)
-        {
-            w.I32(environment.SoundPublications.Length);
-            foreach (var publication in environment.SoundPublications)
-            {
-                Text(w, publication.Destination);
-                w.I32(publication.Paths.Count);
-                foreach (string path in publication.Paths)
-                { Text(w, path); }
-            }
-        }
+        { DesktopSoundPublicationCodec.Write(w, environment.SoundPublications); }
         byte[] result = w.ToArray();
         if (result.Length > MaximumEnvironmentBytes)
         { throw new InvalidDataException("Native replay environment byte limit exceeded"); }
@@ -150,16 +132,7 @@ internal static class DesktopNativeReplayCodec
             if (present > 1)
             { throw new InvalidDataException("Invalid replay view flag"); }
             CityTarget? city = present == 0 ? null : new(new(r.U16()), new(r.U32()));
-            var publications = new DesktopSoundPublication[sounds ? Count(ref r, SinglePlayerReplayCodec.MaximumFrames) : 0];
-            for (int i = 0; i < publications.Length; ++i)
-            {
-                string destination = Text(ref r);
-                int pathCount = Count(ref r, 128, 4);
-                var paths = new string[pathCount];
-                for (int j = 0; j < paths.Length; ++j)
-                { paths[j] = Text(ref r); }
-                publications[i] = new(destination, new(paths));
-            }
+            var publications = sounds ? DesktopSoundPublicationCodec.Read(ref r) : [];
             if (!r.Remaining.IsEmpty)
             { throw new InvalidDataException("Trailing replay environment bytes"); }
             var environment = new DesktopNativeEnvironment(home, working, root, text, files, waves, new(cursor, city))
@@ -171,7 +144,7 @@ internal static class DesktopNativeReplayCodec
         catch (DecodeException e) { throw new InvalidDataException("Truncated replay environment", e); }
         catch (ArgumentException e) { throw new InvalidDataException("Invalid replay environment", e); }
     }
-    private static int Count(ref ByteReader r, int maximum, int minimumBytes = 8)
+    internal static int Count(ref ByteReader r, int maximum, int minimumBytes = 8)
     {
         int count = r.I32();
         if (count < 0 || count > maximum || count > r.Remaining.Length / minimumBytes)
@@ -186,7 +159,7 @@ internal static class DesktopNativeReplayCodec
         return r.Take(count).ToArray();
     }
     private static void WriteBlob(ByteWriter w, byte[] bytes) { w.I32(bytes.Length); w.Append(bytes); }
-    private static void Text(ByteWriter w, string text)
+    internal static void Text(ByteWriter w, string text)
     {
         if (text is null || text.Length > 32768 || text.Contains('\0'))
         { throw new InvalidDataException("Invalid replay resource name"); }
@@ -194,7 +167,7 @@ internal static class DesktopNativeReplayCodec
         foreach (char c in text)
         { w.U16(c); }
     }
-    private static string Text(ref ByteReader r)
+    internal static string Text(ref ByteReader r)
     {
         int length = r.I32();
         if (length is < 0 or > 32768 || length > r.Remaining.Length / 2)

@@ -7,6 +7,7 @@ using OpenCiv2.Core.State;
 using OpenCiv2.Formats;
 using OpenCiv2.Formats.Classic;
 using OpenCiv2.Formats.Content;
+using OpenCiv2.IO;
 using OpenCiv2.IO.Native;
 using OpenCiv2.Platform.Native;
 using OpenCiv2.Session;
@@ -18,9 +19,10 @@ internal static class LoadedGame
 {
     public static SinglePlayerDesktopGame Start(string contentDirectory, string selectedPath, string saveDirectory,
         ulong seed, SinglePlayerDesktopPresentation presentation, CancellationToken cancellation,
-        DesktopGameStorage? suppliedStorage = null, bool ordinaryReplay = false, GameplayBundle? selectedRules = null, IRuleHookCompiler? ruleHooks = null)
+        DesktopGameStorage? suppliedStorage = null, bool ordinaryReplay = false, GameplayBundle? selectedRules = null, IRuleHookCompiler? ruleHooks = null,
+        DesktopReplayStartup? replayStartup = null)
         => StartCore(contentDirectory, selectedPath, saveDirectory, seed, presentation, cancellation, suppliedStorage,
-            ordinaryReplay, selectedRules, ruleHooks, null)!;
+            ordinaryReplay, selectedRules, ruleHooks, null, replayStartup: replayStartup)!;
 
     public static SinglePlayerDesktopGame? StartSelected(string contentDirectory, string selectedPath, string saveDirectory,
         ulong seed, SinglePlayerDesktopPresentation presentation, Func<SetupPrompt, Task<SetupReply>> ask,
@@ -46,11 +48,11 @@ internal static class LoadedGame
         ulong seed, SinglePlayerDesktopPresentation presentation, CancellationToken cancellation,
         DesktopGameStorage? suppliedStorage, bool ordinaryReplay, GameplayBundle? selectedRules, IRuleHookCompiler? ruleHooks,
         DesktopScenarioSetup? scenario, DesktopNativeScenario? native = null, IDesktopScenarioPersistence? persistence = null,
-        Func<SetupPrompt, Task<SetupReply>>? approve = null, DesktopNativeReplay? recording = null, bool seedValid = true)
+        Func<SetupPrompt, Task<SetupReply>>? approve = null, DesktopNativeReplay? recording = null, bool seedValid = true, DesktopReplayStartup? replayStartup = null)
     {
         cancellation.ThrowIfCancellationRequested();
         byte[]? capsule = DesktopRuleSelection.IsContinuation(selectedPath)
-            ? DesktopRuleSelection.ReadContinuation(selectedPath, Math.Max(DesktopSinglePlayerSaveCodec.MaximumBytes,
+            ? replayStartup?.SelectedBytes ?? DesktopRuleSelection.ReadContinuation(selectedPath, Math.Max(DesktopSinglePlayerSaveCodec.MaximumBytes,
                 DesktopScenarioResourcesCodec.MaximumBytes(persistence?.MaximumBytes ?? ScenarioContinuationCodec.MaximumBytes))) : null;
         if (scenario is not null && capsule is not null)
         { throw new NotSupportedException("Choose a classic .SCN or .SAV file to start a scenario."); }
@@ -69,12 +71,14 @@ internal static class LoadedGame
         if (string.IsNullOrWhiteSpace(contentDirectory) || !seedValid)
         { throw new ArgumentException("Choose a classic content folder and a valid whole-number seed for this save format."); }
         var data = new ClassicStorage(contentDirectory);
+        Func<string, string, bool> exists = replayStartup is null ? data.Exists : replayStartup.Exists;
+        Action<string> changeDirectory = replayStartup is null ? data.ChangeDirectory : replayStartup.ChangeDirectory;
         var storage = recording?.Initialize(data, saveDirectory) ?? suppliedStorage ?? DesktopGameStorage.Native(saveDirectory);
         var preferences = new ProcessContext();
         if (PreferenceFiles.Load(preferences, new(1024, true), storage.Files) == PreferenceLoadStatus.Input)
         { throw new IOException("Could not read gameplay preferences"); }
         var workspace = new TextWorkspace();
-        var text = new TextFiles(recording is null ? new ClassicTextFiles(data).Open : recording.Open);
+        var text = new TextFiles(replayStartup is not null ? replayStartup.Open : recording is null ? new ClassicTextFiles(data).Open : recording.Open);
         ClassicFileState? files = null;
         ClassicReader Reader() => new(workspace, files!.Text, text, TextCase.Ascii);
         var resume = capsule is null ? null : persistence?.Read(capsule);
@@ -93,20 +97,21 @@ internal static class LoadedGame
         var values = bundle.Values;
         ClassicGameMedia? media = null;
         DesktopClassicGameplayContent? captured = null;
-        bool captureOrdinary = native is null && resume is null && !nativeResume && !ordinaryReplay && recording is null && suppliedStorage is null;
+        bool captureOrdinary = replayStartup is not null || native is null && resume is null && !nativeResume && !ordinaryReplay && recording is null && suppliedStorage is null;
         SinglePlayerGame? game = null;
         try
         {
-            var services = new LoadedSinglePlayerServices(ClassicStorage.ClassicPath(contentDirectory), (runtime, selected) =>
+            var services = new LoadedSinglePlayerServices(ClassicStorage.ClassicPath(replayStartup?.Home ?? contentDirectory), (runtime, selected) =>
             {
                 files = selected;
                 scenario?.Bind(runtime, Reader);
-                var core = new CoreLoadServices(data, () => { }, data.ChangeDirectory, data.Exists, ClassicStorage.PathEqual, () =>
+                var core = new CoreLoadServices((IFileStorage?)replayStartup ?? data, () => { }, changeDirectory, exists, ClassicStorage.PathEqual, () =>
                 {
-                    using var rules = new ClassicRuleContext(selected, workspace, text, data.Exists, TextCase.Ascii);
+                    using var rules = new ClassicRuleContext(selected, workspace, text, exists, TextCase.Ascii);
                     return rules.Load();
                 });
-                return new(core, TextCase.Ascii.UppercasePath, _ => { }, (directory, _) => new(
+                return new(core, TextCase.Ascii.UppercasePath, _ => { }, (directory, _) => replayStartup is not null
+                    ? throw new InvalidDataException("Ordinary replay does not capture scenario alternatives") : new(
                     Directory.EnumerateFiles(directory.Replace('\\', Path.DirectorySeparatorChar))
                         .Where(path => Path.GetExtension(path).Equals(".ALT", StringComparison.OrdinalIgnoreCase))
                         .Select(path => Path.GetFileName(path))), () =>
@@ -130,8 +135,10 @@ internal static class LoadedGame
                 {
                     captured?.Dispose();
                     captured = null;
-                    captured = new(ClassicGameplayResources.Capture(data, selected.Text, selected.GameStem,
-                        runtime.World.Events.Collection, selected.ScenarioDirectory, selected.Text.Home));
+                    captured = replayStartup?.CreateContent(data, selected.Text, selected.GameStem, runtime.World.Events.Collection,
+                        selected.ScenarioDirectory, selected.Text.Home, () => selected.ScenarioDirectory)
+                        ?? new(ClassicGameplayResources.Capture(data, selected.Text, selected.GameStem,
+                            runtime.World.Events.Collection, selected.ScenarioDirectory, selected.Text.Home));
                     if (resume is null)
                     { presentation.Cursor = selected.Cursor; }
                     recording?.UseResources(captured.Resources);
@@ -215,7 +222,7 @@ internal static class LoadedGame
                 { resume.Attach(owner, restored!, presentation, Archive); }
                 else if (candidate.NativeScenarioId is not null)
                 { persistence?.Prepare(owner, presentation, Archive); }
-                if (captured is not null && captureOrdinary)
+                if (captured is not null && captureOrdinary && replayStartup is null)
                 {
                     var save = DesktopSinglePlayerPersistence.Attach(owner, presentation, captured, true,
                         Path.ChangeExtension(path, ".oc2save"), storage.Files, primary: bundle.CustomMode || capsule is not null);

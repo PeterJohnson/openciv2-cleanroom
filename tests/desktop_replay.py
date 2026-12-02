@@ -18,12 +18,19 @@ def capsule(document, resources):
 
 
 def rebind(data, mutate):
-    length, = struct.unpack_from('<i', data, 12)
-    manifest = bytearray(data[16:16 + length])
+    start, length = manifest_extent(data)
+    manifest = bytearray(data[start:start + length])
     mutate(manifest)
-    tape = hashlib.sha256(manifest).digest() + data[16 + length + 32:-32]
-    result = data[:12] + struct.pack('<i', len(manifest)) + manifest + tape
+    tape = hashlib.sha256(manifest).digest() + data[start + length + 32:-32]
+    result = data[:start - 4] + struct.pack('<i', len(manifest)) + manifest + tape
     return result + hashlib.sha256(result).digest()
+
+
+def manifest_extent(document):
+    version, = struct.unpack_from('<I', document, 8)
+    offset = 13 if version >= 7 else 12  # v7+ carries scenario-presence before the manifest
+    length, = struct.unpack_from('<i', document, offset)
+    return offset + 4, length
 
 
 def text(data, position):
@@ -147,8 +154,8 @@ def main():
     assert encoded[:8] == b'OC2CAPS1' and hashlib.sha256(encoded[:-32]).digest() == encoded[-32:]
     length, = struct.unpack_from('<i', encoded, 8)
     original, data = encoded[12:12 + length], encoded[12 + length:-32]
-    manifest_length, = struct.unpack_from('<i', original, 12)
-    manifest = original[16:16 + manifest_length]
+    manifest_start, manifest_length = manifest_extent(original)
+    manifest = original[manifest_start:manifest_start + manifest_length]
     _, _, files = resources(manifest)
     assert {name for name, _, _ in files if name.startswith('content/')} <= {
         'content/RULES.TXT', 'content/LABELS.TXT', 'content/CITY.TXT', 'content/CITYPREF.TXT', 'content/GAME.TXT'}
@@ -190,7 +197,8 @@ def main():
         def profile(manifest):
             value, end = text(manifest, 0)
             assert value in ('desktop-generated/1', 'desktop-loaded/1', 'desktop-setup/1',
-                             'desktop-generated/2', 'desktop-loaded/2', 'desktop-setup/2')
+                             'desktop-generated/2', 'desktop-loaded/2', 'desktop-setup/2',
+                             'desktop-generated/3', 'desktop-loaded/3', 'desktop-setup/3')
             manifest[end - 2] = ord('9')
         def engine(manifest):
             _, end = text(manifest, 0)
@@ -255,7 +263,23 @@ def main():
             source = next(key for key in blobs if key.startswith('gameplay/') and key != 'gameplay/manifest')
             changed_blob('missing-gameplay-source', source, None, 'missing captured gameplay source')
             changed_blob('changed-gameplay-source', source, b'{}', ('hash', 'sha256'))
-        if text(manifest, 0)[0] in ('desktop-setup/1', 'desktop-setup/2'):
+        if text(manifest, 0)[0].endswith('/3'):
+            media = blobs['media/ordinary']
+            changed_blob('missing-media', 'media/ordinary', None, 'missing replay media')
+            changed_blob('truncated-media', 'media/ordinary', media[:20], ('truncated', 'unexpected end'))
+            changed_blob('trailing-media', 'media/ordinary', media + b'x', 'trailing ordinary replay media')
+            changed_blob('invalid-media', 'media/ordinary', b'invalid', 'invalid ordinary replay media')
+            size, = struct.unpack_from('<i', media, 8)
+            publication_offset = 12 + size
+            changed_blob('excessive-sound-publications', 'media/ordinary',
+                         media[:publication_offset] + struct.pack('<i', 65537), 'count')
+            if struct.unpack_from('<i', media, publication_offset)[0]:
+                changed_blob('missing-sound-publications', 'media/ordinary',
+                             media[:publication_offset] + struct.pack('<i', 0), 'unrecorded desktop sound publication')
+            for parameter in ('startup-home', 'startup-source'):
+                changed = rebind(original, lambda m: set_text_parameter(m, parameter, 'relative'))
+                reject(parameter + '-relative', capsule(changed, data), 'paths must be absolute')
+        if text(manifest, 0)[0] in ('desktop-setup/1', 'desktop-setup/2', 'desktop-setup/3'):
             transcript = blobs['setup/choices']
             changed_blob('missing-transcript', 'setup/choices', None, 'missing setup')
             changed_blob('empty-transcript', 'setup/choices', b'OC2SETU1' + struct.pack('<i', 0), 'missing setup replay input')
@@ -315,7 +339,7 @@ def main():
             assert field_case and check_case, 'Fixture must include real text and checkbox answers'
             if 'map/source' in blobs:
                 changed_blob('malformed-selected-map', 'map/source', b'not a classic map', 'selected classic map')
-        if text(manifest, 0)[0] in ('desktop-loaded/1', 'desktop-loaded/2'):
+        if text(manifest, 0)[0] in ('desktop-loaded/1', 'desktop-loaded/2', 'desktop-loaded/3'):
             for name, target, value, message in [
                 ('load-name-traversal', 'load-name', '../escape.SAV', 'ordinary .SAV'),
                 ('load-scenario-name', 'load-name', 'scenario.SCN', 'ordinary .SAV'),

@@ -108,19 +108,20 @@ internal sealed class DesktopCapturedMedia(string working, string scenario, stri
 
 /// <summary>Native alias resolution is a captured external input. The ordered publication
 /// list supplies no filesystem authority and must match successful engine sound outputs.</summary>
-internal sealed class DesktopSoundReplay(DesktopNativeEnvironment environment)
+internal sealed class DesktopSoundReplay(DesktopSoundPublication[] publications)
 {
+    internal DesktopSoundReplay(DesktopNativeEnvironment environment) : this(environment.SoundPublications) { }
     private int next;
     internal void Apply(DesktopCapturedMedia media, UnitSoundPublication output)
     {
-        if (next == environment.SoundPublications.Length || environment.SoundPublications[next].Destination != output.Destination)
+        if (next == publications.Length || publications[next].Destination != output.Destination)
         { throw new InvalidDataException("Unrecorded desktop sound publication"); }
-        var publication = environment.SoundPublications[next++];
+        var publication = publications[next++];
         media.Publish(publication.Paths, output.Wave);
     }
     internal void Complete()
     {
-        if (next != environment.SoundPublications.Length)
+        if (next != publications.Length)
         { throw new InvalidDataException("Unused desktop sound publication"); }
     }
 }

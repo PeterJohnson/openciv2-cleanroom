@@ -1038,6 +1038,12 @@ F05 wizard adapter, with bounded exact replies, question digests, selected map b
 and explicit pattern-clock inputs. Failed/cancelled candidates can retry from newly
 captured storage; one successful owner is recorded. Scenario and replacement
 recording remain open. The existing Alder Valley file journal is separate.
+Current ordinary recordings use version-3 generated/loaded/setup profiles.
+Frozen F03/F06 inputs retain real semantic content paths during recording so editor
+writes reach the selected files. A separate captured media image retains initial
+text context, first wave bytes/absences and ordered successful sound aliases.
+Playback consumes those resources through isolated adapters; semantic paths confer
+no filesystem authority. Native ordinary checkpoint recording remains open.
 Desktop capture uses bounded advance runs in version 4: consecutive cooperative steps
 with equal pre-input view share a frame, but an ordered hash chain retains every
 original receipt and execution boundary. Replies, saves, bindings and view changes
