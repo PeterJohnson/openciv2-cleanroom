@@ -19,6 +19,15 @@ public static partial class FoundationSuite
 {
     private static readonly (string Name, Action Run)[] Cases =
     [
+        ("S04.unit-host-admission", UnitRuleHostAdmission),
+        ("S04.unit-host-publication", UnitRuleHostPublication),
+        ("S04.unit-host-event-outputs", UnitRuleHostEventOutputs),
+        ("S04.unit-host-continuation", UnitRuleHostContinuation),
+        ("S04.unit-host-replay", UnitRuleHostReplay),
+        ("S04.unit-host-native-replay", UnitRuleHostNativeReplay),
+        ("S04.unit-host-native-media", UnitRuleHostNativeMedia),
+        ("S04.unit-host-codec", UnitRuleHostCodec),
+        ("S04.unit-host-language-zero-road", UnitRuleHostLanguageAndZeroRoad),
         ("S04.unit-metadata-lifetime", UnitRuleMetadataLifetime),
         ("S04.unit-metadata-native-codec", UnitRuleMetadataNativeCodec),
         ("S04.unit-metadata-ordinary", UnitRuleMetadataOrdinaryContinuation),

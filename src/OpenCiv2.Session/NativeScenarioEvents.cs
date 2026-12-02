@@ -67,6 +67,22 @@ public sealed class NativeScenarioEvents(ResolvedPack pack, Action<ResolvedResou
         Bind(world, Catalog!, bindingRules!, bindingNames!, prepared, true);
     }
 
+    /// <summary>S04 name propagation may also change an aliased wave filename. Keep
+    /// matching declared resources; changed filenames use the existing classic fallback.
+    /// Rebinding retains event handles, numeric selectors and shared string identities.</summary>
+    public void AcceptUnitRuleChanges(GameState world)
+    {
+        _ = Capture(world);
+        var sounds = new OwnedList<NativeEventSoundBinding>(Enumerable.Range(0, collection!.Count).Select(i =>
+        {
+            var entry = collection.At(i);
+            var sound = entries[entry].Sound;
+            var name = entry.Strings[ScenarioPresentationActions.WaveNameField];
+            return new NativeEventSoundBinding(entry.Identity, name.Present && name.Value == sound?.File.Receipt.Path ? sound?.Id : null);
+        }));
+        AcceptEditorChanges(world, sounds);
+    }
+
     private OwnedList<Binding> PrepareEditorChanges(GameState world, OwnedList<NativeEventSoundBinding> sounds)
     {
         if (!ReferenceEquals(collection, world.Events.Collection) || !world.Events.Loaded || Catalog is null)

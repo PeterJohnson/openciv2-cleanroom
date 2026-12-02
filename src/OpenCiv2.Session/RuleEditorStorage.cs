@@ -5,7 +5,7 @@ using OpenCiv2.IO;
 
 namespace OpenCiv2.Session;
 
-internal sealed class RuleEditorObservedStorage(IExportFileStorage target) : IExportFileStorage
+internal sealed class RuleEditorObservedStorage(IBackupFileStorage target) : IExportFileStorage
 {
     private readonly List<RuleFileRead> reads = [];
     private bool? written;
@@ -33,7 +33,7 @@ internal sealed class RuleEditorObservedStorage(IExportFileStorage target) : IEx
         attempted = Convert.ToHexStringLower(SHA256.HashData(bytes));
         written = false;
         if (backupPath is null)
-        { target.ReplaceAll(path, bytes); }
+        { ((IExportFileStorage)target).ReplaceAll(path, bytes); }
         else
         { target.ReplaceWithBackup(path, backupPath, bytes); }
         written = true;
@@ -94,4 +94,13 @@ internal sealed class ImprovementRuleEditorReplay
     private readonly IImprovementRuleEditor editor;
     internal ImprovementRuleEditorReplay(SinglePlayerGame game) => editor = game.ImprovementRuleEditor(new(storage));
     internal void Apply(SinglePlayerReplayInput.ImprovementRules input) => storage.Apply(input.Output, () => editor.Apply(input.Edit));
+}
+
+internal sealed class UnitRuleEditorReplay
+{
+    private readonly RuleEditorReplayStorage rules = new(), events = new();
+    private readonly IUnitRuleEditor editor;
+    internal UnitRuleEditorReplay(SinglePlayerGame game) => editor = game.UnitRuleEditor(new(rules, events));
+    internal void Apply(SinglePlayerReplayInput.UnitRules input) => events.Apply(input.EventsOutput,
+        () => rules.Apply(input.Output, () => editor.Apply(input.Edit)));
 }

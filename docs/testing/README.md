@@ -36,8 +36,14 @@ sees changed names before live rules; failure retains edits, with no Loaded gate
 or unit damage/movement rescaling. `UnitRuleMetadataCases` covers input rebinding,
 fresh table lifetimes, native process versions3/4, canonical definition carriers,
 explicit zero overrides, ordinary/scenario/hotseat continuation, native owners,
-builtin autosaves and existing save/gameplay replay. Trusted unit-edit commands,
-their replay inputs and desktop controls remain open.
+builtin autosaves and existing save/gameplay replay. `UnitRuleHostCases` adds
+trusted ordinary/native admission, exclusive holds, raw choices, clamp notices,
+full flag replies, disposal, language capture and zero-multiplier rejection.
+It checks ordered event/rule publication with independent failures, aliases,
+native media reconciliation, actual native/F06 restoration and mixed v24 replay.
+Replay uses captured files and rejects altered output/world/draft/media audits;
+retained-memory checks cover both unit outputs and improvement payloads. Desktop
+unit controls, nested assets and independent original-game acceptance remain open.
 
 `ImprovementRuleEditorCases` checks all 67 improvement/wonder rows, cost/upkeep
 correction, name limits, unchanged first-wonder expiry and live C08 queries with

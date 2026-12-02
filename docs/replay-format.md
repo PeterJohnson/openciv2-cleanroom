@@ -971,3 +971,51 @@ port, without opening any recorded path. It compares receipts, external outcomes
 world/draft hashes and the execution boundary. Retained-memory budgets account
 for both request text and source bytes. Exact native owner saves preserve edited
 live tables; F06 external-rule rebinding is a separate integration boundary.
+
+
+## Version 23: trusted improvement-rule editing
+
+Version 23 retains version 22's layout and adds owner-input tag 24. The input
+uses the technology editor's field order and external-output record, with four
+i32 fields: cost, upkeep, prerequisite and expiry. Kind values 0–4 are Begin,
+Fields, Rename, Cancel and Finish. The draft hash contains row count:i32 and,
+for each row, identity:text, name:text, wonder:bool, editable-expiry:bool and the
+four fields. Result, output, world hash and draft hash follow version 22.
+First-wonder expiry is preserved; accepted edits remain after export failure.
+Retained-memory budgets include the complete improvement input and source bytes.
+Technology-only tapes continue to encode as version 22.
+
+## Version 24: trusted unit-rule editing
+
+Version 24 retains version 23's layout and adds owner-input tag 25. Earlier
+versions reject it. The unit input stores:
+
+- Edit: kind:i32, revision:u64, session:u64, row:i32, optional fields record,
+  optional name:text, optional language:text, optional abilities:(reply:i32,
+  flags:u32).
+- Result: receipt:(bool,text), session:u64, open:bool, clamp-notice:bool,
+  optional rules-exported:bool, optional events-exported:bool,
+  renamed-references:i32, home-backup:bool.
+- Two version 22 external-output records, RULES first and EVENTS second.
+- World hash, draft hash and native-media binding hash.
+
+Kind values 0–5 are Begin, Fields, Rename, Abilities, Cancel and Finish.
+The fields record has twelve i32 values: prerequisite, obsolete-by, role,
+domain, cost, holds, movement, range, attack, defense, hit points and firepower.
+Raw values and rejected shapes remain representable. Ability reply zero accepts
+the lower 15 bits and clears retained upper bits; other replies retain the draft.
+The draft hash contains count:i32 and each identity:text, name:text, twelve-field
+record and full flags:u32. A closed zero-road-multiplier inspection hashes an empty
+row list; Begin rejects this invalid division domain.
+
+Finish acknowledges any correction before applying. Changed unit names propagate
+through stored event strings in ascending type order, and EVENTS export runs before
+live rule publication. RULES export follows. Either output may fail independently;
+accepted edits persist. Unchanged native wave filenames retain declared resource
+bindings; changed aliased filenames use classic fallback. The media hash uses the
+accepted native bindings with no separate event-editor sound-choice draft.
+
+Replay supplies both recorded output streams to the actual trusted port. It opens
+no recorded path and compares receipts, file outcomes and all three hashes. Its
+retained-memory budget includes both source streams. Improvement-only tapes remain
+version 23; unit edits select version 24 even in mixed editor recordings.

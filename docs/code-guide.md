@@ -54,8 +54,15 @@ the live road multiplier; no existing unit damage or movement is rescaled.
 `ClassicRuleWriter.EncodeUnits/ReplaceUnits` emits signed-byte UNITS values and
 lower-15 ability positions; `ClassicRuleFile.PrepareUnits` uses the shared staged
 RULES/BAK path. Metadata-only drift selects continuation autosaves; full native
-owners and existing replay audits retain it. The unit-edit session port, its replay
-input, desktop controls and nested assets remain open.
+owners and existing replay audits retain it. `Session/UnitRuleEditorHost` supplies
+an exclusive trusted draft with owned row/advance choices and captured RULES/EVENTS
+contexts. It validates raw choices before narrowing, acknowledges corrections,
+then reconciles native event media and exports renamed events before publishing
+rules. Both file outcomes remain independent. Native event names retain matching
+resource bindings; an aliased changed wave filename selects classic fallback.
+Replay v24 records both outputs and world/draft/media hashes without filesystem
+access. Earlier tapes retain their versions. Desktop controls and nested assets
+remain open.
 
 `Core/ImprovementRuleEditor` stages all 67 improvement/wonder names and fields.
 Apply preserves the first wonder's live expiry and does not run C08 effects or
@@ -63,7 +70,7 @@ F03 normalization. `ClassicRuleWriter` emits IMPROVE and ENDWONDER, replacing
 them in source order; `ClassicRuleFile.PrepareImprovements` uses the same owned
 RULES/BAK publication as technologies. `Session/ImprovementRuleEditorHost` supplies the trusted revision/session port,
 owned advance-name choices and correction acknowledgment. Shared `RuleEditingSession`
-and `RuleEditorStorage` enforce holds and record file outcomes for both rule editors.
+and `RuleEditorStorage` enforce holds and record file outcomes for all three rule editors.
 Improvement edits use replay v23; technology-only tapes retain v22 encoding. Native
 owners and F06 capsules retain the full edited table.
 `App/ImprovementRuleEditorPanel` stages names and four fields, hides ordinary
