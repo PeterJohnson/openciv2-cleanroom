@@ -18,8 +18,6 @@ public sealed partial class SeamApp
         hotseatAutomation = factory;
     private static Func<SinglePlayerGame, string, CoreSaveStatus>? scenarioExport;
     public static void ConfigureScenarioExport(Func<SinglePlayerGame, string, CoreSaveStatus>? write) => scenarioExport = write;
-    private static Func<SinglePlayerGame, IScenarioModeEditor>? scenarioMode;
-    public static void ConfigureScenarioMode(Func<SinglePlayerGame, IScenarioModeEditor>? factory) => scenarioMode = factory;
     private static NewGameFactory? newGameFactory;
     private static bool showNewGame, allowReplacement = true;
     private static NewGameRequest? initialRequest;
@@ -71,7 +69,7 @@ public sealed partial class SeamApp
                 newGameFactory is null || !allowReplacement ? null : ShowSetup, () => Discard("Loading cancelled."),
                 candidate is SinglePlayerDesktopGame && scenarioExport is not null ? () => AvaloniaScenarioExport.ChoosePath(window) : null,
                 candidate is SinglePlayerDesktopGame single && scenarioExport is { } write ? path => write(single.Game, path) : null,
-                candidate is SinglePlayerDesktopGame modeOwner ? scenarioMode?.Invoke(modeOwner.Game) : null,
+                candidate is SinglePlayerDesktopGame modeOwner ? modeOwner.ScenarioModeEditor : null,
                 candidate is SinglePlayerDesktopGame eventOwner ? eventOwner.EventEditor : null);
             if (candidate.Ready)
             { Finish(candidate, next); }

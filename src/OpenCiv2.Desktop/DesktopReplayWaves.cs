@@ -53,9 +53,9 @@ internal sealed class DesktopReplayWaves(ClassicStorage storage)
     }
 }
 
-internal sealed class DesktopCapturedMedia(string working, string scenario, string home, DesktopReplayWave[] waves) : IScenarioMedia
+internal sealed class DesktopCapturedMedia(string working, string scenario, string home, DesktopReplayWave[] waves, Func<string>? scenarioDirectory = null) : IScenarioMedia
 {
-    public string ScenarioDirectory => scenario;
+    public string ScenarioDirectory => scenarioDirectory?.Invoke() ?? scenario;
     public string HomeDirectory => home;
     private readonly Dictionary<(string, string), byte[]?> files = waves.ToDictionary(w => (w.Working, w.Path), w => w.Bytes);
     private byte[]? Find(string path) => files.TryGetValue((working, path), out var bytes) ? bytes

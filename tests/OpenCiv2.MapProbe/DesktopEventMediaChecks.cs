@@ -115,6 +115,7 @@ internal static partial class DesktopEditorChecks
     {
         string root = Path.GetFullPath(Path.Combine(output, "event-media-native"));
         string home = Path.Combine(root, "home"), saves = Path.Combine(root, "saves");
+        if (Directory.Exists(home)) { Directory.Delete(home, true); }
         Directory.CreateDirectory(Path.Combine(home, "SOUND")); Directory.CreateDirectory(saves);
         byte[] wave = EventWave(); File.WriteAllBytes(Path.Combine(home, "SOUND", "NEW.WAV"), wave);
         FoundationSuite.WithScenarioCreationOwner((game, _, _) =>
@@ -135,6 +136,7 @@ internal static partial class DesktopEditorChecks
             Apply(EventWorldEditKind.AddAction, id, action: new EventActionEdit.NativeSound(port.Inspect()!.Audio[0].Id));
             Apply(EventWorldEditKind.Finish);
             var native = DesktopScenarioResourcesCodec.Decode(provider.Save(), provider.MaximumBytes);
+            Require(owner.ScenarioModeEditor!.PreviewFolder(new(ScenarioModeEditKind.Folder, owner.ScenarioModeEditor.Inspect()!.Revision, Folder: "shift"))!.ClassicWaves.Count == 0, "folder preview excludes native audio paths");
             Require(native.Resources.Waves.Count == 0, "native sound selection never captures its package path as a classic file");
             Apply(EventWorldEditKind.Begin);
             Apply(EventWorldEditKind.EditAction, id, action: new EventActionEdit.PlayWaveFile("NEW"));
@@ -143,18 +145,39 @@ internal static partial class DesktopEditorChecks
             var classic = DesktopScenarioResourcesCodec.Decode(image, provider.MaximumBytes);
             string path = resources.ScenarioDirectory + "\\SOUND\\NEW.WAV";
             Require(classic.Resources.ReadWave(path)!.SequenceEqual(wave), "native scenario save callback captures replaced classic media");
+            var mode = owner.ScenarioModeEditor!;
+            Directory.CreateDirectory(Path.Combine(home, "SCENARIO"));
+            var folder = mode.PreviewFolder(new(ScenarioModeEditKind.Folder, mode.Inspect()!.Revision, Folder: "shift"))!;
+            Require(folder.ClassicWaves.Contains("NEW.WAV"), "folder preview includes the active classic choice");
+            Require(mode.Apply(new(ScenarioModeEditKind.Folder, mode.Inspect()!.Revision, Folder: "shift")).Receipt.Accepted,
+                "native scenario accepts folder transition");
+            File.WriteAllBytes(Path.Combine(home, "SCENARIO", "SHIFT", "SOUND", "MOVED.WAV"), wave);
+            Apply(EventWorldEditKind.Begin);
+            Apply(EventWorldEditKind.EditAction, id, action: new EventActionEdit.PlayWaveFile("MOVED"));
+            Apply(EventWorldEditKind.Finish);
+            image = provider.Save();
+            var moved = DesktopScenarioResourcesCodec.Decode(image, provider.MaximumBytes);
+            string movedPath = folder.Directory + "\\SOUND\\MOVED.WAV";
+            Require(moved.Resources.ScenarioDirectory == folder.Directory && moved.Resources.ReadWave(movedPath)!.SequenceEqual(wave),
+                "native scenario file keeps the accepted directory and its subsequently edited media");
             owner.Dispose();
             byte[] replay = recording.Capture();
             var tape = DesktopNativeReplayCodec.Decode(replay);
             var environment = DesktopNativeReplayCodec.DecodeEnvironment(tape.Environment);
             Require(environment.Waves.Single(w => w.Path == path).Bytes!.SequenceEqual(wave),
                 "native replay environment follows accepted media publication");
+            Require(environment.Waves.Single(w => w.Path == movedPath).Bytes!.SequenceEqual(wave),
+                "native replay retains media from the changed directory");
+            var media = new DesktopCapturedMedia(environment.Working, resources.ScenarioDirectory, resources.MediaHome,
+                environment.Waves, () => folder.Directory);
+            Require(media.ScenarioDirectory == folder.Directory && media.WaveExists(movedPath), "replay media follows the current directory");
+            media.PlayWave(movedPath);
             Directory.Delete(home, true);
             _ = DesktopNativeReplay.Replay(replay, new string('a', 64), null);
             using var restored = DesktopScenarioResources.Load(image, saves, new(), null, null, CancellationToken.None, provider,
                 _ => throw new InvalidOperationException(), null)!;
             var roundTrip = DesktopScenarioResourcesCodec.Decode(provider.Save(), provider.MaximumBytes);
-            Require(roundTrip.Resources.ReadWave(path)!.SequenceEqual(wave), "native scenario media survives source-free restore and resave");
+            Require(roundTrip.Resources.ScenarioDirectory == folder.Directory && roundTrip.Resources.ReadWave(movedPath)!.SequenceEqual(wave), "native scenario media survives source-free restore and resave");
             EventWorldResult Apply(EventWorldEditKind kind, ulong target = 0, EventTriggerEdit? trigger = null, EventActionEdit? action = null)
             {
                 var view = port.Inspect()!; var result = port.Apply(new(kind, view.Revision, view.Session, target, trigger, action));

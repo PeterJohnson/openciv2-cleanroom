@@ -5,11 +5,11 @@ using OpenCiv2.IO.Native;
 using OpenCiv2.Platform.Native;
 
 internal sealed class ClassicGameMedia(ClassicStorage storage, string scenario, string home,
-    Func<string, bool>? capturedExists = null, Func<string, byte[]?>? capturedRead = null) : IScenarioMedia, IDisposable
+    Func<string, bool>? capturedExists = null, Func<string, byte[]?>? capturedRead = null, Func<string>? scenarioDirectory = null) : IScenarioMedia, IDisposable
 {
     private readonly NativeAudio audio = new();
     private readonly CancellationTokenSource cancellation = new();
-    public string ScenarioDirectory => scenario;
+    public string ScenarioDirectory => scenarioDirectory?.Invoke() ?? scenario;
     public string HomeDirectory => home;
     public bool WaveExists(string path) => capturedExists?.Invoke(path) ?? storage.Exists(storage.Working, path);
     public void PlayWave(string path)

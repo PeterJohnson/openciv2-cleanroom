@@ -85,7 +85,8 @@ internal sealed record GeneratedGameOptions(ulong Seed, int Size = 1, int Diffic
         var setup = new WorldEntryServices(() => { }, () => content, size, () => mapPath, premade,
             new(parameter, preferences), players, () => { }, null, null, null,
             introduce, new(unchecked((uint)Seed)), new(names), cancellation);
-        var media = new ClassicGameMedia(data, data.Working, data.Working);
+        SinglePlayerGame? mediaOwner = null;
+        var media = new ClassicGameMedia(data, data.Working, data.Working, scenarioDirectory: () => mediaOwner?.ClassicScenarioDirectory ?? data.Working);
         DesktopClassicGameplayContent? captured = null;
         SinglePlayerDesktopGame? owner = null;
         try
@@ -107,10 +108,11 @@ internal sealed record GeneratedGameOptions(ulong Seed, int Size = 1, int Diffic
                 PreferenceFiles.Capture(preferenceState), choice, services);
             if (game is null)
             { media.Dispose(); captured?.Dispose(); return null; }
+            mediaOwner = game;
             string path = Path.Combine(storage.Working, bundle.CustomMode ? "Generated.oc2save" : "Generated.SAV");
             owner = new SinglePlayerDesktopGame(game, () => bundle.CustomMode ? game.SaveContinuation(path, storage.Files) : game.SaveClassic(path, storage.Files),
                 path, presentation, () => { media.Dispose(); captured?.Dispose(); })
-            { EventEditor = DesktopEventEditor.Bind(game, captured) };
+            { EventEditor = DesktopEventEditor.Bind(game, captured), ScenarioModeEditor = DesktopScenarioFolders.Bind(game, captured) };
             if (captured is not null)
             {
                 var save = DesktopSinglePlayerPersistence.Attach(owner, presentation, captured, false,

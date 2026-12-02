@@ -40,6 +40,8 @@ public sealed partial class SinglePlayerGame : IDisposable
     private bool disposed, ownerWorkStarted;
     public IPlayerClient Player { get; private set; }
     public GameRuleIdentity RuleIdentity { get; }
+    /// <summary>Host media context; follows accepted S03 directory publication, including failed output.</summary>
+    public string ClassicScenarioDirectory { get { CheckAlive(); return files.ScenarioDirectory; } }
     public string? NativeScenarioId => nativeScenario?.Profile.Id;
     public bool Busy { get { CheckAlive(); return runtime.HasPendingCommands; } }
     public bool Ready { get { CheckAlive(); return session.Initialized; } }

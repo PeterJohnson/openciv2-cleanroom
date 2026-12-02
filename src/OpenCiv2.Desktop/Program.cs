@@ -229,7 +229,6 @@ public static class DesktopHost
                         preferenceStorage.ChangeDirectory, () => "Auto")));
             }
 
-            SeamApp.ConfigureScenarioMode(DesktopScenarioFolders.Bind);
             SeamApp.ConfigureScenarioExport((game, path) => game.ExportScenario(path,
                 new ClassicStorage(Path.GetDirectoryName(Path.GetFullPath(path))!)));
 

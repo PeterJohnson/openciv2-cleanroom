@@ -124,6 +124,7 @@ internal sealed class ScenarioModePanel : StackPanel
         "invalid_folder" => "Choose a valid folder name of up to eight characters.",
         "folder_exists" => "That name already exists. Choose another folder name.",
         "stale_target" => "The game changed. Cancel this draft and start again.",
+        "scenario_media_capture_failed" => "The sound archive cannot include the new folder within its limits. The folder change was not applied; cancel this draft or adjust the event media before retrying.",
         "scenario_folder_output_failed" => "Scenario mode is enabled, but a folder or the initial SCN could not be written. Check the scenario directory above.",
         _ => "The scenario mode change was not applied. Finish the current operation and try again."
     };

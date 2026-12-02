@@ -60,5 +60,9 @@ bytes, including earlier accepted paths needed by replay. A capture failure keep
 the session open with feedback so you can correct the files or edit, retry Finish,
 or Cancel all. A later EVENTS output failure retains the accepted media archive.
 
-Changing the scenario folder still needs media-directory integration. The current
-archive workflow uses the media directories selected when the game was loaded.
+Creating a scenario folder changes live and saved sound lookup to that directory.
+Existing captured home sounds remain the fallback; later event edits can capture
+new filenames from the new folder. If the archive cannot accommodate the folder
+change, the folder draft stays open without changing the game. Failed folder/SCN
+output still selects the directory, following S03; native saves retain that media
+context even when the original files are later removed.

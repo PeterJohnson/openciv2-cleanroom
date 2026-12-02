@@ -1,5 +1,6 @@
 using System.Security.Cryptography;
 using OpenCiv2.Contracts;
+using OpenCiv2.Core;
 using OpenCiv2.Formats;
 using OpenCiv2.IO;
 
@@ -31,6 +32,49 @@ public sealed partial class SinglePlayerGame
             return status.Available ? new(game.runtime.EditorRevision, status.Scenario, status.Enabled, !status.Enabled && !status.EverCheated,
                 game.files.Text.Home, game.files.ScenarioDirectory) : null;
         }
+        public ScenarioFolderPreview? PreviewFolder(ScenarioModeEdit edit)
+        {
+            game.CheckAlive();
+            ArgumentNullException.ThrowIfNull(edit);
+            if (edit.Kind != ScenarioModeEditKind.Folder || Validate(edit, out var state) is not null
+                || state.ConfirmationRequired || state.Directory != state.Home
+                || FolderPath(state, edit.Folder!) is not { } path)
+            { return null; }
+            var events = game.runtime.World.Events.Collection;
+            var native = game.nativeScenario?.Events.InspectBindings(game.runtime.World).Where(b => b.Resource is not null)
+                .Select(b => b.Identity).ToHashSet();
+            var names = Enumerable.Range(0, events.Count).Select(events.At)
+                .Where(e => e.Values.Actions.PlayWaveFile && native?.Contains(e.Identity) != true)
+                .Select(e => e.Strings[ScenarioPresentationActions.WaveNameField])
+                .Where(name => name.Present).Select(name => name.Value).Distinct(StringComparer.Ordinal);
+            return new(path, new(names));
+        }
+        private string? Validate(ScenarioModeEdit edit, out ScenarioModeInspection state)
+        {
+            state = Inspect()!;
+            if (state is null)
+            { return "editor_busy"; }
+            if (state.Revision == ulong.MaxValue)
+            { return "revision_exhausted"; }
+            if (edit.Revision != state.Revision)
+            { return "stale_target"; }
+            int revisions = edit.Kind == ScenarioModeEditKind.Folder ? 3 : state.ConfirmationRequired && state.Directory != state.Home ? 2 : 1;
+            if (state.Revision > ulong.MaxValue - (ulong)revisions)
+            { return "revision_exhausted"; }
+            if (!Enum.IsDefined(edit.Kind) || edit.Kind == ScenarioModeEditKind.Prepare && edit.Folder is not null
+                || edit.Kind == ScenarioModeEditKind.Folder && (edit.Folder is null || edit.Confirm))
+            { return "invalid_edit"; }
+            return null;
+        }
+        private static string? FolderPath(ScenarioModeInspection state, string name)
+        {
+            if (name.Length is < 1 or > 8 || name.Any(c => !(c is >= 'a' and <= 'z' or >= 'A' and <= 'Z' or >= '0' and <= '9'
+                || "!#$%&'()-@^_`{}~".Contains(c))))
+            { return null; }
+            name = name.ToUpperInvariant();
+            string path = state.Home.TrimEnd('\\', '/') + "\\SCENARIO\\" + name;
+            return path.Length + "\\SOUND".Length >= 260 || path.Length + name.Length + 5 >= 260 ? null : path;
+        }
         public ScenarioModeResult Apply(ScenarioModeEdit edit)
         {
             game.CheckAlive();
@@ -54,33 +98,9 @@ public sealed partial class SinglePlayerGame
             ScenarioModeResult Reject(string code) => new(new(false, code), false);
             ScenarioModeResult Execute()
             {
-                var state = Inspect();
-                if (state is null)
-                {
-                    return Reject("editor_busy");
-                }
-
-                if (state.Revision == ulong.MaxValue)
-                {
-                    return Reject("revision_exhausted");
-                }
-
-                if (edit.Revision != state.Revision)
-                {
-                    return Reject("stale_target");
-                }
-
-                int revisions = edit.Kind == ScenarioModeEditKind.Folder ? 3 : state.ConfirmationRequired && state.Directory != state.Home ? 2 : 1;
-                if (state.Revision > ulong.MaxValue - (ulong)revisions)
-                {
-                    return Reject("revision_exhausted");
-                }
-
-                if (!Enum.IsDefined(edit.Kind) || edit.Kind == ScenarioModeEditKind.Prepare && edit.Folder is not null
-                    || edit.Kind == ScenarioModeEditKind.Folder && (edit.Folder is null || edit.Confirm))
-                {
-                    return Reject("invalid_edit");
-                }
+                string? failure = Validate(edit, out var state);
+                if (failure is not null)
+                { return Reject(failure); }
 
                 var world = game.runtime.World;
                 using var pin = game.runtime.PinWorld();
@@ -118,20 +138,10 @@ public sealed partial class SinglePlayerGame
                     return Reject("edit_unavailable");
                 }
 
-                string name = edit.Folder!;
-                if (name.Length is < 1 or > 8 || name.Any(c => !(c is >= 'a' and <= 'z' or >= 'A' and <= 'Z' or >= '0' and <= '9'
-                    || "!#$%&'()-@^_`{}~".Contains(c))))
-                {
-                    return Reject("invalid_folder");
-                }
-
-                name = name.ToUpperInvariant();
-                string path = state.Home.TrimEnd('\\', '/') + "\\SCENARIO\\" + name;
-                // S03's declared ASCII filename profile and bounded path repair.
-                if (path.Length + "\\SOUND".Length >= 260 || path.Length + name.Length + 5 >= 260)
-                {
-                    return Reject("invalid_folder");
-                }
+                string? path = FolderPath(state, edit.Folder!);
+                if (path is null)
+                { return Reject("invalid_folder"); }
+                string name = edit.Folder!.ToUpperInvariant();
 
                 exists = services.Exists(path);
                 if (exists.Value)

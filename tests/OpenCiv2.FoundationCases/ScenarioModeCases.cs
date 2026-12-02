@@ -83,6 +83,14 @@ public static partial class FoundationSuite
                     }));
                     Equal(true, editor.Apply(new(ScenarioModeEditKind.Prepare, editor.Inspect()!.Revision, true)).FolderRequired);
                     var gameplay = runtime.GameplayRandom.Capture(); var presentation = runtime.PresentationRandom.Capture();
+                    var previewState = editor.Inspect()!;
+                    byte[] previewWorld = NativeWorldCodec.Encode(runtime.World, runtime.Process);
+                    var preview = editor.PreviewFolder(new(ScenarioModeEditKind.Folder, previewState.Revision, Folder: "ab_19"));
+                    Equal("HOME\\SCENARIO\\AB_19", preview!.Directory); Equal(0, preview.ClassicWaves.Count);
+                    Equal(null, editor.PreviewFolder(new(ScenarioModeEditKind.Folder, previewState.Revision - 1, Folder: "ab_19")));
+                    Equal(null, editor.PreviewFolder(new(ScenarioModeEditKind.Folder, previewState.Revision, Folder: "../bad")));
+                    Equal(0, trace.Count); Equal(previewState, editor.Inspect());
+                    BytesEqual(previewWorld, NativeWorldCodec.Encode(runtime.World, runtime.Process));
                     var result = editor.Apply(new(ScenarioModeEditKind.Folder, editor.Inspect()!.Revision, Folder: "ab_19"));
                     Equal(true, result.Receipt.Accepted); Equal(false, result.FolderRequired);
                     Equal(failure == 0 ? "" : "scenario_folder_output_failed", result.Receipt.Code);

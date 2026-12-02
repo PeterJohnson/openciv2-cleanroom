@@ -72,17 +72,19 @@ public sealed class ClassicGameplayResources
     /// <summary>Explicit editor capture of new classic wave identities. Retain all prior bytes and
     /// missing-file observations, including paths needed by earlier replay frames. No text is reread.
     /// Preparing this replacement does not publish it or authorize filesystem reads during restore.</summary>
-    public ClassicGameplayResources CaptureAdditionalWaves(IEnumerable<string> names)
+    public ClassicGameplayResources CaptureAdditionalWaves(IEnumerable<string> names, string? scenarioDirectory = null)
     {
         ArgumentNullException.ThrowIfNull(names);
-        var paths = WavePaths(names, ScenarioDirectory, MediaHome).Where(path => !waves.ContainsKey(path)).ToArray();
+        string scenario = scenarioDirectory ?? ScenarioDirectory;
+        ClassicTextSnapshotCodec.Path(scenario);
+        var paths = WavePaths(names, scenario, MediaHome).Where(path => !waves.ContainsKey(path)).ToArray();
         if (paths.Length == 0)
-        { return this; }
+        { return scenario == ScenarioDirectory ? this : new(Working, Context, scenario, MediaHome, Text, Waves); }
         // Missing source directories remain missing observations. The explicit working
         // argument preserves relative resolution without changing process cwd.
         var storage = new ClassicStorage(Directory.Exists(Working) ? Working : Path.GetPathRoot(Path.GetFullPath(Working))!);
         var captured = CaptureWaves(storage, Working, paths, Waves);
-        return new(Working, Context, ScenarioDirectory, MediaHome, Text, new(captured));
+        return new(Working, Context, scenario, MediaHome, Text, new(captured));
     }
 
     private static List<ClassicGameplayWave> CaptureWaves(ClassicStorage storage, string working, IEnumerable<string> paths,

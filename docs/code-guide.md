@@ -3542,3 +3542,12 @@ owns the replaceable archive used by live media, while ordinary and scenario
 save callbacks read its current value. Native recording observes each publication
 and retains the union of accepted lookup identities for earlier replay frames.
 No additional session replay wire format or browser editor is introduced.
+
+`IScenarioModeEditor.PreviewFolder` shares mutation admission and path validation,
+then returns owned active classic sound names without file access. The desktop
+mode port prepares a bounded archive for that path before calling the mutation
+port. It publishes media whenever the owner's directory changes, including
+S03's retained-directory failure path. `SinglePlayerDesktopGame.ScenarioModeEditor`
+binds the correct media lifetime; `SeamApp` no longer constructs this port from a
+global game-only factory. Direct desktop media uses current owner/file directory
+providers, and native replay reads the same retained file state dynamically.

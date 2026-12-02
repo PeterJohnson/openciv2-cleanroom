@@ -74,3 +74,11 @@ classic filenames. A deleted action's retained filename creates no active media
 requirement. Reopening a save remains inert; it never recaptures resources. A
 later explicit edit may capture a newly selected classic path, while finishing
 without new identities works even after the original source directory is gone.
+
+A trusted scenario-folder preview can also prepare a replacement scenario media
+directory with its active classic wave alternatives. The text context and home
+media directory stay fixed, and earlier wave identities remain for replay. Failed
+archive preparation rejects the folder mutation before filesystem output. Once
+S03 publishes its directory, the desktop publishes the prepared archive even when
+mkdir or the initial SCN fails. No wire-format change or filesystem read is added
+to restoring the resulting archive.

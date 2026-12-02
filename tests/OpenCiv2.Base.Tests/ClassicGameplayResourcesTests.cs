@@ -146,6 +146,25 @@ public sealed class ClassicGameplayResourcesTests : IDisposable
         saved.ValidateEvents(dormant);
     }
     [Fact]
+    public void Scenario_directory_rebase_retains_home_fallback_and_prior_replay_paths()
+    {
+        Directory.CreateDirectory(Path.Combine(Home, "SOUND"));
+        File.WriteAllBytes(Path.Combine(Home, "SOUND", "HOME.WAV"), [1, 2]);
+        var before = Capture(Events("HOME.WAV"));
+        string next = Home + "\\SCENARIO\\NEW";
+        var after = before.CaptureAdditionalWaves(["HOME.WAV"], next);
+        Assert.Equal(next, after.ScenarioDirectory); Assert.Equal(Home, after.MediaHome);
+        Assert.Equal(Scenario, before.ScenarioDirectory); Assert.Same(before.Text, after.Text);
+        Assert.Equal(before.Waves.Count + 1, after.Waves.Count);
+        Assert.Null(after.ReadWave(next + "\\SOUND\\HOME.WAV"));
+        Assert.Equal(new byte[] { 1, 2 }, after.ReadWave(Home + "\\SOUND\\HOME.WAV")!.ToArray());
+        Assert.Null(after.ReadWave(Scenario + "\\SOUND\\HOME.WAV"));
+        Directory.Delete(Home, true); Directory.Delete(Scenario, true);
+        var restored = ClassicGameplayResourcesCodec.Decode(ClassicGameplayResourcesCodec.Encode(after));
+        Assert.Equal(next, restored.ScenarioDirectory); restored.ValidateEvents(Events("HOME.WAV"));
+        Assert.Equal(next + "2", restored.CaptureAdditionalWaves([], next + "2").ScenarioDirectory);
+    }
+    [Fact]
     public void Rejected_editor_capture_preserves_the_original_archive()
     {
         var before = Capture(); byte[] bytes = ClassicGameplayResourcesCodec.Encode(before);

@@ -147,7 +147,7 @@ internal static class LoadedGame
                 }
                 media?.Dispose();
                 media = new(data, selected.ScenarioDirectory, selected.Text.Home,
-                    recording is null ? null : recording.Waves!.Exists, recording is null ? null : recording.Waves!.TryRead);
+                    recording is null ? null : recording.Waves!.Exists, recording is null ? null : recording.Waves!.TryRead, () => selected.ScenarioDirectory);
                 if (resume is null)
                 { presentation.Cursor = selected.Cursor; }
                 var directories = (selected.Text.Working, selected.Text.Search, selected.Text.Home, selected.Text.Extension);
@@ -208,7 +208,7 @@ internal static class LoadedGame
             var candidate = game;
             var owner = new SinglePlayerDesktopGame(candidate, () => continuation ? candidate.SaveContinuation(path, storage.Files)
                 : candidate.SaveClassic(path, storage.Files), path, presentation, () => { media?.Dispose(); captured?.Dispose(); })
-            { EventEditor = DesktopEventEditor.Bind(candidate, captured) };
+            { EventEditor = DesktopEventEditor.Bind(candidate, captured), ScenarioModeEditor = DesktopScenarioFolders.Bind(candidate, captured) };
             try
             {
                 if (resume is not null)

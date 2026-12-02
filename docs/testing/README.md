@@ -3736,3 +3736,12 @@ retains accepted media. Source directories are removed before ordinary/native
 scenario restore, resave and isolated native replay. A minimal no-task scenario
 provider exercises the production resource wrapper without claiming Lua task
 qualification. Authored PCM is decoded; physical audio output remains separate.
+
+`DesktopScenarioMediaChecks` adds scenario-folder transitions to `--editor-checks`:
+real S02 sound selection through the captured desktop media, missing-parent
+publication, home fallback, later new-folder sound edits, archive-limit rejection
+before mutation, and ordinary native file restore/resave after removing sources.
+The native event-media case now changes folders before its second sound edit and
+qualifies native scenario archive callbacks and isolated replay with both old and
+new lookup paths. Shared scenario-mode vectors verify preview is pure and retains
+the existing request validation and filesystem trace.

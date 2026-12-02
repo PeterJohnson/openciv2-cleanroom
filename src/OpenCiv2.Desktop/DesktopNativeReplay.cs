@@ -154,7 +154,7 @@ internal sealed class DesktopNativeReplay(string engine, string script) : IDispo
                 {
                     return new ClassicGameplayContent(workspace, selected.Text, text, TextCase.Ascii).Load(candidate.Process.Rules,
                         new(), selected.Starts, bundle.Values, selected.RecordBytes!.Map!,
-                        new DesktopCapturedMedia(environment.Working, selected.ScenarioDirectory, selected.Text.Home, environment.Waves),
+                        new DesktopCapturedMedia(environment.Working, selected.ScenarioDirectory, selected.Text.Home, environment.Waves, () => selected.ScenarioDirectory),
                         new ClassicScenarioText(candidate.Process).Prepare, "Food", " (Spy)", selected.GameStem);
                 }
                 finally { (selected.Text.Working, selected.Text.Search, selected.Text.Home, selected.Text.Extension) = directories; }

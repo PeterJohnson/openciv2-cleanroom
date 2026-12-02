@@ -59,7 +59,7 @@ internal static class DesktopSinglePlayerPersistence
             presentation.Restore(saved.View);
             string path = Path.Combine(storage.Working, "Loaded.oc2save");
             owner = new(game, () => throw new InvalidOperationException("Native save binding is not installed"), path, presentation, content.Dispose)
-            { EventEditor = DesktopEventEditor.Bind(game, content) };
+            { EventEditor = DesktopEventEditor.Bind(game, content), ScenarioModeEditor = DesktopScenarioFolders.Bind(game, content) };
             var save = Attach(owner, presentation, content, saved.PrepareScenarioText, path, storage.Files, primary: true);
             if (tasks is not null)
             { tasks.Attach(owner, restored, save); }
