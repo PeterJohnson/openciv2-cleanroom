@@ -121,7 +121,7 @@ public static partial class FoundationSuite
         rules.Cosmic = rules.Cosmic with { RoadMovementMultiplier = 0 };
         Throws<InvalidDataException>(() => ClassicRuleWriter.EncodeUnits(rules));
         rules.Cosmic = rules.Cosmic with { RoadMovementMultiplier = 3 };
-        foreach (string name in new[] { "A,B", "A;B", "A\nB", "@RULES", " A", "世界" })
+        foreach (string name in new[] { "A,B", "A\nB", "A\0B", "A\u001aB", "世界" })
         {
             rules.Units[0] = rules.Units[0] with { Identity = new("stable", name) };
             if (name == "世界") { Throws<ContentException>(() => ClassicRuleWriter.EncodeUnits(rules)); }

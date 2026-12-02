@@ -85,6 +85,18 @@ values. It verifies stale/reload/cancel/close behavior, correction notices, shar
 holds, small-window access, real native output and retained encoding failure.
 Nested asset editing and independent original-game acceptance remain open.
 
+`TribeRuleOutputCases` verifies exact GOVERNMENTS, LEADERS and CARAVAN text,
+installed leader values versus source-owned gender and custom-title tails,
+minimum padding, signed values and invariant formatting. Empty/repeated/commented
+suffixes and raw suffix bytes survive. Cases exercise F03's 254-character reader
+window, ordered section search, preserved outer bytes, surplus-row consumption,
+short-source rejection, classic encoding failures, full re-import and prepared
+home/new/existing scenario output. Tribe drafts, CITY rewriting and host/desktop
+integration remain open; these are authored contract cases, not independent
+original-game interchange observations.
+Shared token admission also covers blank names, semicolons, @ and surrounding
+spaces, with F03 read-back and rejection of structural delimiters/control bytes.
+
 `ClassicRuleFileCases` and `NativeRuleFileTests` qualify S04 RULES/BAK source and
 destination selection, owned preparation, home-only backup output, new-scenario
 fallback and existing-scenario rotation. They cover retained accepted rule edits

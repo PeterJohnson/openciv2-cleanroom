@@ -5,9 +5,9 @@ using OpenCiv2.Core.Rules;
 
 namespace OpenCiv2.Formats.Classic;
 
-/// <summary>S04 §§3–6,8 rule rows and sequential section replacement. Produces an
+/// <summary>S04 §§3–8 rule rows and sequential section replacement. Produces an
 /// unpublished image; the host owns RULES/BAK selection, replacement and failure reporting.</summary>
-public static class ClassicRuleWriter
+public static partial class ClassicRuleWriter
 {
     public static byte[] EncodeAdvances(RuleTables rules)
     {
@@ -129,7 +129,13 @@ public static class ClassicRuleWriter
     public static byte[] ReplaceUnits(byte[] source, RuleTables rules)
         => ReplaceSections(source, [("UNITS", EncodeUnits(rules))]);
 
+    private sealed record SectionContent(byte[] Rows, int Offset);
+    private sealed record SectionReplacement(string Header, Func<byte[], int, SectionContent> Write);
     private static byte[] ReplaceSections(byte[] source, (string Header, byte[] Rows)[] sections)
+        => ReplaceSections(source, sections.Select(section => new SectionReplacement(section.Header,
+            (_, offset) => new(section.Rows, offset))).ToArray());
+
+    private static byte[] ReplaceSections(byte[] source, SectionReplacement[] sections)
     {
         ArgumentNullException.ThrowIfNull(source);
         using var output = new MemoryStream();
@@ -153,7 +159,9 @@ public static class ClassicRuleWriter
             }
             if (!found)
             { throw new InvalidDataException("RULES has no subsequent " + section.Header + " section"); }
-            output.Write(section.Rows);
+            var replacement = section.Write(source, offset);
+            output.Write(replacement.Rows);
+            offset = replacement.Offset;
             found = false;
             while (offset < source.Length)
             {
@@ -170,7 +178,9 @@ public static class ClassicRuleWriter
 
     private static void ValidateName(string name)
     {
-        if (name.IndexOfAny(['\0', '\r', '\n', ',', ';', '@']) >= 0 || name != name.Trim())
+        // F03 splits tokens on commas, not semicolons or @. Preserve blanks and
+        // surrounding spaces exactly; the reader applies its documented trimming.
+        if (name.IndexOfAny(['\0', '\u001a', '\r', '\n', ',']) >= 0)
         { throw new InvalidDataException("Name cannot be represented as a classic rule token"); }
     }
 

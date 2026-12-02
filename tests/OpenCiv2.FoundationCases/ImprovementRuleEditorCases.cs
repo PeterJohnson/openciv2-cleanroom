@@ -134,7 +134,7 @@ public static partial class FoundationSuite
             Equal(before.Improvements[i].Prerequisite, actual.Improvements[i].Prerequisite);
         }
         Equal(before.WonderObsolescence, actual.WonderObsolescence); Equal(before, rules.Snapshot());
-        foreach (string name in new[] { "A,B", "A;B", "A\nB", "@RULES", " A", "世界" })
+        foreach (string name in new[] { "A,B", "A\nB", "A\0B", "A\u001aB", "世界" })
         {
             rules.Improvements[0] = rules.Improvements[0] with { Identity = rules.Improvements[0].Identity with { Name = name } };
             if (name == "世界") { Throws<ContentException>(() => ClassicRuleWriter.EncodeImprovements(rules)); }

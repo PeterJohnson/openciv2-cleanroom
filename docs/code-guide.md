@@ -108,6 +108,18 @@ Apply without field staging preserves them. `DesktopTerrainRuleEditor` binds
 qualified RULES/BAK output for generated, loaded and restored owners. Nested asset
 editing remains open.
 
+`Classic/RuleWriter.Tribes` writes government names/generic titles and commodity
+names, and replaces GOVERNMENTS, LEADERS and CARAVAN in registration order.
+LEADERS consumes 21 source rows through F03's reader, keeps each old clamped gender
+and exact remaining title suffix, and writes installed leader names, color, style
+and traits. Custom-name markers do not select a civilization's local name here.
+The shared section engine supports writers that consume source rows before the
+separator scan. `ClassicRuleFile.PrepareTribes` owns the completed output through
+the existing home/new/existing scenario publication path. Shared name validation
+preserves F03 blank markers and literal punctuation/spacing while rejecting field
+and line delimiters, NUL and control-Z. Tribe drafts, CITY
+rewriting and session/desktop integration remain open.
+
 ## Project map
 
 Projects live in `src/`; case libraries and executable hosts live in `tests/`.

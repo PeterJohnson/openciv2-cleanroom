@@ -11368,6 +11368,30 @@
       "tests": [
         "tests/OpenCiv2.MapProbe/DesktopTerrainRuleEditorChecks.cs"
       ]
+    },
+    {
+      "id": "tribe-rule-output",
+      "contract": "S04 \u00a7\u00a77\u20138; F03 leader tokens and read windows; X01 staged file replacement",
+      "publicSurface": "ClassicRuleWriter.EncodeGovernments/EncodeCommodities/ReplaceTribes; ClassicRuleFile.PrepareTribes",
+      "review": "Specification-derived cases cover all seven government rows, sixteen commodities and twenty-one installed leaders. Exact output uses minimum name widths, invariant signed values, source-clamped gender and retained old custom-title tails, including repeated triples, comments, empty tails and raw bytes. Live names and traits come from installed leader state without mutating it or resolving custom markers through a civilization. Sequential registration preserves outer bytes, consumes the F03 254-character leader read window, discards surplus rows and rejects missing/out-of-order sections, separators, short sources and unrepresentable names. F03 re-import recovers named rules and source-owned title overrides. Prepared home/new/existing scenario output owns its bytes and retains prior files on publication failure. Tribe drafts, CITY rewriting, session/replay/desktop controls and independent original-game interchange remain open; browser delivery is deferred. Shared name admission preserves F03 blank markers, punctuation and surrounding spaces while rejecting commas, NUL, control-Z and line breaks; actual F03 read-back verifies its trimming.",
+      "sharedGroups": [
+        "S04.tribe-output-admission",
+        "S04.tribe-output-files",
+        "S04.tribe-output-names",
+        "S04.tribe-output-reimport",
+        "S04.tribe-output-sections",
+        "S04.tribe-output-tails",
+        "S04.tribe-output-text"
+      ],
+      "status": "partial",
+      "sources": [
+        "src/OpenCiv2.Formats/Classic/RuleFile.cs",
+        "src/OpenCiv2.Formats/Classic/RuleWriter.Tribes.cs",
+        "src/OpenCiv2.Formats/Classic/RuleWriter.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.FoundationCases/TribeRuleOutputCases.cs"
+      ]
     }
   ]
 }

@@ -19,6 +19,13 @@ public static partial class FoundationSuite
 {
     private static readonly (string Name, Action Run)[] Cases =
     [
+        ("S04.tribe-output-names", TribeRuleOutputNames),
+        ("S04.tribe-output-text", TribeRuleOutputText),
+        ("S04.tribe-output-tails", TribeRuleOutputTails),
+        ("S04.tribe-output-sections", TribeRuleOutputSections),
+        ("S04.tribe-output-admission", TribeRuleOutputAdmission),
+        ("S04.tribe-output-reimport", TribeRuleOutputReimport),
+        ("S04.tribe-output-files", TribeRuleOutputFiles),
         ("S04.terrain-host-admission", TerrainRuleHostAdmission),
         ("S04.terrain-host-publication", TerrainRuleHostPublication),
         ("S04.terrain-host-continuation", TerrainRuleHostContinuation),

@@ -137,7 +137,7 @@ public static partial class FoundationSuite
             Equal(expected.Epoch, actual.Epoch); Equal(expected.Category, actual.Category);
         }
         Equal(true, rules.Advances[0].Enabled); Equal(false, installed.Definitions.Advances[0].Enabled); // F03 recalculates; S04 Apply does not.
-        foreach (string name in new[] { "A,B", "A;B", "A\nB", "@RULES", " A", "世界" })
+        foreach (string name in new[] { "A,B", "A\nB", "A\0B", "A\u001aB", "世界" })
         {
             rules.Advances[0] = rules.Advances[0] with { Identity = rules.Advances[0].Identity with { Name = name } };
             if (name == "世界") { Throws<ContentException>(() => ClassicRuleWriter.EncodeAdvances(rules)); }

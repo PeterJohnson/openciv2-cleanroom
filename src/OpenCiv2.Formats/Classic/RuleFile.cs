@@ -39,6 +39,14 @@ public static class ClassicRuleFile
         string scenarioDirectory, string homeDirectory, string languageExtension = "TXT")
         => Prepare(storage, rules, scenarioDirectory, homeDirectory, languageExtension, ClassicRuleWriter.ReplaceTerrain);
 
+    public static ClassicRuleFileWrite PrepareTribes(IBackupFileStorage storage, RuleState rules,
+        string scenarioDirectory, string homeDirectory, string languageExtension = "TXT")
+    {
+        ArgumentNullException.ThrowIfNull(rules);
+        return Prepare(storage, rules.Definitions, scenarioDirectory, homeDirectory, languageExtension,
+            (source, _) => ClassicRuleWriter.ReplaceTribes(source, rules));
+    }
+
     private static ClassicRuleFileWrite Prepare(IBackupFileStorage storage, RuleTables rules,
         string scenarioDirectory, string homeDirectory, string languageExtension, Func<byte[], RuleTables, byte[]> replace)
     {
