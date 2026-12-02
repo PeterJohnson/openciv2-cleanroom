@@ -7502,3 +7502,40 @@ screens were inspected at 680×600. Coverage and graph checks retain 396 familie
 2,870 shared groups and 44 projects; all 49 protected unrelated file hashes are
 unchanged. Logs use `build/test-results/m5-unit-asset-controls-*`. No portable
 gameplay or Lua interpreter implementation changed at this boundary.
+
+## Accepted city graphics presentation
+
+`MapArtSelection.ApplyAccepted` now layers CITIES alongside UNITS in the desktop
+map. The S04 family order is translated to the renderer's interleaved wall
+variants for all 48 city bodies. The 16 bright/dark flags, fortification, fortress
+and airbase sprites also use their accepted pixels. Occupied airbases retain
+owner-specific primary/secondary recoloring. Conversion keeps each sprite's
+exact transparency key, initialized palette and full live extent.
+
+S04 bulk imports do not refresh marker offsets. City population and flag anchors,
+and civilization label/shield colors, therefore remain from the selected baseline
+art; absent overrides use stock defaults. The accepted archive conveys sprite
+replacement, not a new city-anchor/color mutation. The existing owner refresh
+path restores baseline art when a family is removed and reapplies current city
+graphics when returning from a canceled candidate. The separately edited map
+renderer implementation is untouched.
+
+Shared checks cover every city and flag mapping, retained custom anchors/colors,
+occupied-airbase placeholders, exact transparency, oversized live sprites and
+combined city/unit archives. The desktop probe founds a city through the actual
+command and verifies its drawn pixels through refresh, removal, canceled-candidate
+recovery, cold native-save restoration and resaving after source deletion.
+These are specification-derived and implementation regression checks. City
+editing ports/controls, other sheet presentation, pixel acceptance and independent
+original-game interchange remain open; M5 and browser deferral are unchanged.
+
+Validation: root/App formatting and verification pass. Root, App and
+Desktop.Automation Release builds report zero warnings/errors. Both focused
+accepted-art groups pass; the full native suite passes 2,943 tests with two
+existing platform/audio skips. The desktop editor probe passes 784 checks.
+Seven affected project receipts match 1,880 compiled entries; the desktop probe
+matches 3,471 entries across 1,711 distinct source paths. Coverage and graph
+checks account for 396 families, 2,871 shared groups and 44 projects. All 49
+protected unrelated file hashes remain unchanged. Logs use
+`build/test-results/m5-city-graphics-*`. These results do not establish
+original-game interchange or qualify city editing authority.

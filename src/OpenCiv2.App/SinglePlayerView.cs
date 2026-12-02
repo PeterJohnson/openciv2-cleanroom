@@ -337,7 +337,7 @@ internal sealed class SinglePlayerView : UserControl
         archive ??= ClassicAssetArchive.Empty;
         if (!ReferenceEquals(appliedGraphics, archive))
         {
-            selectedArt = MapArtSelection.ApplyAcceptedUnits(baselineArt, archive);
+            selectedArt = MapArtSelection.ApplyAccepted(baselineArt, archive);
             appliedGraphics = archive;
             force = true;
         }

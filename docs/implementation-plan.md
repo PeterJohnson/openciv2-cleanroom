@@ -744,11 +744,12 @@ the existing rule bindings.
 
 Owners: S01–S04, N04, P01–P10; F03/F06 and the actual mutation owners.
 
-Accepted UNITS archives now supply owned pixels and shield markers to desktop
-map presentation, including source-free restoration, subsequent resource refresh
-and baseline restoration on removal or candidate cancellation. This closes only
-the unit-archive presentation join; other sheet families, interactive asset
-acceptance and original-game export evidence remain open. Trusted all-unit
+Accepted UNITS and CITIES archives now supply owned pixels to desktop map
+presentation, including source-free restoration, subsequent resource refresh
+and baseline restoration on removal or candidate cancellation. Unit shield
+markers and existing city anchors/colors are retained. This closes these
+archive presentation joins; other sheet families, city editing authority,
+pixel acceptance and original-game export evidence remain open. Trusted all-unit
 imports now have shared ordinary/native owner replay audits and cumulative
 archive preflight. Desktop ports publish accepted archives to map-facing
 resources and native saves, with ordered graphics journals and source-free

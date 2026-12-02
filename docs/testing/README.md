@@ -68,7 +68,14 @@ restores ordinary/scenario archives without source files, draws their unit pixel
 through the playable view, and checks resource publication, removal and return
 from a canceled candidate against the renderer cache. `DesktopHotseatFileChecks`
 also verifies source-free accepted-graphics restoration and resaving through the
-hotseat owner. Other sheet families and interactive pixel acceptance remain open.
+hotseat owner. Terrain and interface-sheet presentation and interactive pixel
+acceptance remain open.
+`AcceptedCityArtCases` adds all 48 city variant mappings, flags and miscellaneous
+sprites, retained city anchors/civilization colors, occupied-airbase placeholders,
+exact keys, full extents, baseline restoration and combined unit/city archives.
+`DesktopCityArchiveChecks` founds an actual city and checks accepted city pixels,
+live refresh, removal, canceled-candidate recovery and cold native save restoration
+and resaving without source files. It does not qualify a city editing port.
 The Linux `m5-unit-graphics-*` run passed 2,936 native tests (two platform/sink
 skips), 653 desktop editor checks, 15 ordinary replay checks and the hotseat file
 probe. Root/App formatting verification and root/App/Desktop.Automation Release

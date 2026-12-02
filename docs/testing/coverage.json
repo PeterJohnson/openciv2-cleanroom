@@ -11809,9 +11809,10 @@
     {
       "id": "classic-asset-archives",
       "contract": "S04 accepted assets/cancellation and P03 source pixels; architecture native continuation and explicit replay input identity",
-      "publicSurface": "ClassicAssetSnapshot/ClassicAssetArchive immutable accepted family state; OC2GFX01 bounded codec; OC2GRC02 captured graphics; OC2ENV03 initial native replay graphics; ordinary replay media preservation; MapArtSelection.ApplyAcceptedUnits and desktop owner/view refresh",
-      "review": "Lossless all-family pixels, dimensions, keys, palettes, backdrops and marker63; stable identity and independent copies; canonical ordering/shape/checksum and cumulative pixel limits; source-free resource updates, ordinary/native desktop resave and initial replay envelopes. New graphics command recording is explicitly rejected until ordered audits exist. Source-free desktop UNITS rendering preserves keys, dimensions and markers, invalidates cached art on resource publication and restores baseline/canceled-candidate selections. Other sheet presentation, host editing ports and live graphics replay mutations remain open.",
+      "publicSurface": "ClassicAssetSnapshot/ClassicAssetArchive immutable accepted family state; OC2GFX01 bounded codec; OC2GRC02 captured graphics; OC2ENV03 initial native replay graphics; ordinary replay media preservation; MapArtSelection.ApplyAccepted/ApplyAcceptedUnits and desktop owner/view refresh",
+      "review": "Lossless all-family pixels, dimensions, keys, palettes, backdrops and marker63; stable identity and independent copies; canonical ordering/shape/checksum and cumulative pixel limits; source-free resource updates, ordinary/native desktop resave and initial replay envelopes. UNITS and CITIES rendering preserves exact keys and dimensions, retains unit markers and baseline city anchors/colors, tints occupied airbases, invalidates cached art on publication and restores baseline/canceled-candidate selections. Audited unit-import mutations have separate coverage. Other sheet presentation, city import authority, pixel acceptance and original-game interchange remain open.",
       "sharedGroups": [
+        "S04.accepted-city-art",
         "S04.accepted-unit-art",
         "S04.asset-archive-budgets",
         "S04.asset-archive-malformed",
@@ -11834,9 +11835,11 @@
       ],
       "tests": [
         "tests/OpenCiv2.Base.Tests/ClassicGameplayResourcesTests.cs",
+        "tests/OpenCiv2.FoundationCases/AcceptedCityArtCases.cs",
         "tests/OpenCiv2.FoundationCases/AcceptedUnitArtCases.cs",
         "tests/OpenCiv2.FoundationCases/ClassicAssetArchiveCases.cs",
         "tests/OpenCiv2.MapProbe/DesktopAssetArchiveChecks.cs",
+        "tests/OpenCiv2.MapProbe/DesktopCityArchiveChecks.cs",
         "tests/OpenCiv2.MapProbe/DesktopHotseatFileChecks.cs"
       ]
     },

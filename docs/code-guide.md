@@ -67,6 +67,17 @@ unit-import frames and rejects untracked changes, even if subsequently restored.
 `DesktopGraphicsReplay` applies and verifies the same owned resource chain without
 source access. Rendering refresh remains separate from persistence.
 
+`MapArtSelection.ApplyAccepted` layers UNITS and CITIES over the owner's fixed
+baseline selection. CITIES maps all 48 style/size/wall variants, all 16 flags,
+fortification/fortress/airbase sprites and owner-tinted occupied airbases.
+Exact transparency keys and live extents are preserved. S04 bulk imports do not
+refresh city markers or civilization colors: these remain from the selected
+baseline, with stock defaults when absent. The archive conveys no city-anchor
+or civilization-color mutation. `SinglePlayerView` uses the existing art-selection
+refresh to invalidate renderer caches, restore removed families and recover after
+a canceled candidate. City import authority and other family presentation remain
+separate work.
+
 `ClassicAssetImport` owns an S04 image picker: classic filename/type admission,
 source identity and palette, cell preview, single draft import and confirmed
 bulk publication. Invoke the pixel draft's `BeginImport` before opening a chooser
