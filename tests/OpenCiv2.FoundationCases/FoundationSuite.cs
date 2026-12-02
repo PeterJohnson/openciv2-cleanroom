@@ -19,6 +19,11 @@ public static partial class FoundationSuite
 {
     private static readonly (string Name, Action Run)[] Cases =
     [
+        ("S04.advance-rule-draft-publication", AdvanceRuleDraftPublication),
+        ("S04.advance-rule-relink-admission", AdvanceRuleRelinkAndAdmission),
+        ("S04.advance-rule-live-usage", AdvanceRuleLiveUsage),
+        ("S04.advance-rule-classic-output", AdvanceRuleClassicOutput),
+        ("S04.advance-rule-section-replacement", AdvanceRuleSectionReplacement),
         ("S03.editor-host-admission", EditorHostAdmission),
         ("S03.editor-host-objects", EditorHostObjects),
         ("S03.editor-host-native-resume", EditorHostNativeResume),

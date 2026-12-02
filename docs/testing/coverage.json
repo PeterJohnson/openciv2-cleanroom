@@ -10926,6 +10926,29 @@
         "tests/OpenCiv2.MapProbe/DesktopEventMediaChecks.cs"
       ],
       "sharedGroups": []
+    },
+    {
+      "id": "advance-rule-editor",
+      "contract": "S04 \u00a7\u00a72\u20133,8; F03 CIVILIZE vocabulary; X01 staged validation and excluded nontermination",
+      "publicSurface": "AdvanceRuleEditor staged names/fields, numeric correction, live usage, Apply/Cancel and disabled-chain relinking; ClassicRuleWriter CIVILIZE records and section replacement",
+      "review": "Authored vectors cover all 100 rows, retained Enabled and identities, no unrelated rule normalization, Unicode drafts, rejected domains, disabled-chain cycles and correction, enabled cycles, live dependency names, invariant exact output and actual F03 reimport. Replacement preserves outer bytes and CRLF text-mode chunk boundaries; missing headers/separators and unrepresentable names reject before output publication. Host authority, native saving of edited rules, RULES/BAK storage, desktop controls and independent original-game interoperability remain open.",
+      "sharedGroups": [
+        "S04.advance-rule-classic-output",
+        "S04.advance-rule-draft-publication",
+        "S04.advance-rule-live-usage",
+        "S04.advance-rule-relink-admission",
+        "S04.advance-rule-section-replacement"
+      ],
+      "status": "partial",
+      "sources": [
+        "src/OpenCiv2.Core/AdvanceRuleEditor.cs",
+        "src/OpenCiv2.Core/Rules/RuleNormalization.cs",
+        "src/OpenCiv2.Formats/Classic/RuleLoader.cs",
+        "src/OpenCiv2.Formats/Classic/RuleWriter.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.FoundationCases/AdvanceRuleEditorCases.cs"
+      ]
     }
   ]
 }

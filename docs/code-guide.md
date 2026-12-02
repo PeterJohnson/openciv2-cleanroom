@@ -16,6 +16,12 @@ Whole-calculation extension ownership is described in [rule-calculations](rule-c
 content and C04 happiness; Formats binds/archives sources, while the optional Lua
 adapter implements the guarded calculation profile. C# remains the default.
 
+S04 technology-rule drafting lives in `Core/AdvanceRuleEditor`; it stages names
+and fields, preserves Enabled on Apply and uses `RuleNormalization` for disabled
+prerequisite chains. `Formats/Classic/RuleWriter` owns CIVILIZE vocabulary/output
+and byte-preserving section replacement. These components do not grant editor
+authority, write files or refresh a running owner's rule identity.
+
 ## Project map
 
 Projects live in `src/`; case libraries and executable hosts live in `tests/`.

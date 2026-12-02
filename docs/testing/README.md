@@ -6,6 +6,14 @@ and the browser host. Native I/O/API boundary tests are in `OpenCiv2.Base.Tests`
 Optional Lua/SQLite and the X02 adapter have separate test hosts. See
 [implementation coverage](coverage.md) for admitted APIs and exclusions.
 
+`AdvanceRuleEditorCases` checks S04 technology-rule drafts, Apply/Cancel, signed
+AI-value correction, nominal reference domains, retained Enabled flags, disabled
+prerequisite relinking and live dependency usage. Exact CIVILIZE records reimport
+through F03; section replacement preserves unrelated bytes and rejects missing
+separators or unrepresentable names. This is rule-definition editing, separate
+from S03 civilization technology grants. Session authority, RULES/BAK storage,
+save/replay and desktop controls remain integration work.
+
 `ClassicEventWriterCases` checks S03 §12 exact authored output for every trigger
 and action, invariant signed values, wide coordinates, name sources, null/empty
 strings, text holes and action ordering. Real S02 re-import demonstrates loss of

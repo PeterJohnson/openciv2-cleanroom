@@ -171,6 +171,15 @@ public sealed class RuleLoader
             TitleOverrides = new(titles.Select(t => new OwnedList<LeaderTitleOverride>(t)))
         }, unitFlags);
 
+    internal static string AdvanceCode(AdvanceReference reference) => reference switch
+    {
+        AdvanceReference.Never => "no",
+        AdvanceReference.None => "nil",
+        >= 0 and < (AdvanceReference)RuleLimits.Advances => AdvanceCodes[(int)reference],
+        >= (AdvanceReference)RuleLimits.Advances => "err",
+        _ => throw new ArgumentOutOfRangeException(nameof(reference), "Advance code has no classic spelling")
+    };
+
     public static AdvanceReference ResolveAdvance(ReadOnlySpan<byte> token)
     {
         if (token.SequenceEqual("nil"u8))
