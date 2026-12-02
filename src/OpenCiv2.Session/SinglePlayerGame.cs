@@ -241,6 +241,7 @@ public sealed partial class SinglePlayerGame : IDisposable
         if (disposed)
         { return; }
         advanceRuleEditorPort?.CancelForDisposal();
+        improvementRuleEditorPort?.CancelForDisposal();
         eventEditorPort?.CancelForDisposal();
         disposed = true;
         try

@@ -25,7 +25,7 @@ S04 home/scenario output and publishes through `IExportFileStorage`;
 components do not grant editor authority or refresh a running owner's rule identity.
 `Session/AdvanceRuleEditorHost` supplies a separately issued trusted owner port,
 revision/session checks, shared content-editing holds, clamp acknowledgment and
-accepted output-failure outcomes. `AdvanceRuleEditorStorage` records bounded
+accepted output-failure outcomes. `RuleEditorStorage` records bounded
 source bytes and publication outcomes; replay uses them without filesystem access.
 Native owners retain initial and live rule snapshots separately. `RuleContinuationCodec` v2 and `ScenarioContinuationCodec` v3 carry initial/live
 identities and exact definition carriers when tables change. The native load
@@ -43,8 +43,12 @@ remain open.
 Apply preserves the first wonder's live expiry and does not run C08 effects or
 F03 normalization. `ClassicRuleWriter` emits IMPROVE and ENDWONDER, replacing
 them in source order; `ClassicRuleFile.PrepareImprovements` uses the same owned
-RULES/BAK publication as technologies. These components still need their trusted
-session/replay and desktop bindings; they are not an additional exposed editor.
+RULES/BAK publication as technologies. `Session/ImprovementRuleEditorHost` supplies the trusted revision/session port,
+owned advance-name choices and correction acknowledgment. Shared `RuleEditingSession`
+and `RuleEditorStorage` enforce holds and record file outcomes for both rule editors.
+Improvement edits use replay v23; technology-only tapes retain v22 encoding. Native
+owners and F06 capsules retain the full edited table. Desktop controls and nested
+asset editing remain open for improvements.
 
 ## Project map
 

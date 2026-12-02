@@ -5,12 +5,12 @@ using OpenCiv2.IO;
 
 namespace OpenCiv2.Session;
 
-internal sealed class AdvanceRuleObservedStorage(IExportFileStorage target) : IExportFileStorage
+internal sealed class RuleEditorObservedStorage(IExportFileStorage target) : IExportFileStorage
 {
-    private readonly List<AdvanceRuleRead> reads = [];
+    private readonly List<RuleFileRead> reads = [];
     private bool? written;
     private string? destination, backup, attempted;
-    internal AdvanceRuleOutput Capture() => new(new(reads), written, destination, backup, attempted);
+    internal RuleFileOutput Capture() => new(new(reads), written, destination, backup, attempted);
     public byte[]? ReadAll(string path)
     {
         try
@@ -40,28 +40,30 @@ internal sealed class AdvanceRuleObservedStorage(IExportFileStorage target) : IE
     }
 }
 
-/// <summary>Recorded rule file inputs drive the real host port without accessing external files.</summary>
-internal sealed class AdvanceRuleEditorReplay : IExportFileStorage
+/// <summary>Recorded rule file inputs drive real editor ports without external file access.</summary>
+internal sealed class RuleEditorReplayStorage : IExportFileStorage
 {
-    private readonly IAdvanceRuleEditor editor;
-    private SinglePlayerReplayInput.AdvanceRules? current;
+    private RuleFileOutput? current;
     private int read;
     private bool written;
-    internal AdvanceRuleEditorReplay(SinglePlayerGame game) => editor = game.AdvanceRuleEditor(new(this));
-    internal void Apply(SinglePlayerReplayInput.AdvanceRules input)
+    internal void Apply(RuleFileOutput output, Action apply)
     {
-        current = input;
+        current = output;
         read = 0;
         written = false;
-        _ = editor.Apply(input.Edit);
-        if (read != input.Output.Reads.Count || written != input.Output.WriteSucceeded.HasValue)
-        { throw new InvalidDataException("Rule editor replay did not consume its recorded external outcomes"); }
+        try
+        {
+            apply();
+            if (read != output.Reads.Count || written != output.WriteSucceeded.HasValue)
+            { throw new InvalidDataException("Rule editor replay did not consume its recorded external outcomes"); }
+        }
+        finally { current = null; }
     }
     public byte[]? ReadAll(string path)
     {
-        if (current is null || read >= current.Output.Reads.Count || current.Output.Reads[read].Path != path)
+        if (current is null || read >= current.Reads.Count || current.Reads[read].Path != path)
         { throw new InvalidDataException("Unrecorded RULES read"); }
-        var result = current.Output.Reads[read++];
+        var result = current.Reads[read++];
         if (!result.Succeeded)
         { throw new IOException("Recorded RULES read failure"); }
         return result.Bytes?.ToArray();
@@ -70,10 +72,26 @@ internal sealed class AdvanceRuleEditorReplay : IExportFileStorage
     public void ReplaceWithBackup(string path, string backupPath, ReadOnlySpan<byte> bytes) => Write(path, backupPath);
     private void Write(string path, string? backup)
     {
-        if (written || current?.Output.WriteSucceeded is null || current.Output.Destination != path || current.Output.Backup != backup)
+        if (written || current?.WriteSucceeded is null || current.Destination != path || current.Backup != backup)
         { throw new InvalidDataException("Unrecorded RULES publication"); }
         written = true;
-        if (current.Output.WriteSucceeded != true)
+        if (current.WriteSucceeded != true)
         { throw new IOException("Recorded RULES publication failure"); }
     }
+}
+
+internal sealed class AdvanceRuleEditorReplay
+{
+    private readonly RuleEditorReplayStorage storage = new();
+    private readonly IAdvanceRuleEditor editor;
+    internal AdvanceRuleEditorReplay(SinglePlayerGame game) => editor = game.AdvanceRuleEditor(new(storage));
+    internal void Apply(SinglePlayerReplayInput.AdvanceRules input) => storage.Apply(input.Output, () => editor.Apply(input.Edit));
+}
+
+internal sealed class ImprovementRuleEditorReplay
+{
+    private readonly RuleEditorReplayStorage storage = new();
+    private readonly IImprovementRuleEditor editor;
+    internal ImprovementRuleEditorReplay(SinglePlayerGame game) => editor = game.ImprovementRuleEditor(new(storage));
+    internal void Apply(SinglePlayerReplayInput.ImprovementRules input) => storage.Apply(input.Output, () => editor.Apply(input.Edit));
 }

@@ -12,19 +12,6 @@ namespace OpenCiv2.Session;
 
 public sealed record AdvanceRuleEditorServices(IExportFileStorage Storage);
 
-public sealed partial class SessionRuntime
-{
-    internal SessionActivity BeginRuleEditing()
-    {
-        if (EditorStatus is not { Available: true, Enabled: true })
-        { throw new InvalidOperationException("Rule editor is unavailable"); }
-        var pin = new SessionActivity(state);
-        state.RuleEditing = true;
-        return pin;
-    }
-    internal void EndRuleEditing() => state.RuleEditing = false;
-}
-
 public sealed partial class SinglePlayerGame
 {
     private AdvanceRuleEditorPort? advanceRuleEditorPort;
@@ -40,7 +27,7 @@ public sealed partial class SinglePlayerGame
     {
         private Core.AdvanceRuleEditor? core;
         private SessionActivity? pin;
-        private AdvanceRuleFileContext? files;
+        private RuleFileContext? files;
         private ulong sessionId;
         private bool applying, clamped;
         private bool Open => core is { IsOpen: true };
@@ -88,7 +75,7 @@ public sealed partial class SinglePlayerGame
             game.ownerWorkStarted = true;
             var recorder = Runtime.SinglePlayerRecorder;
             var view = recorder?.CaptureView();
-            var storage = new AdvanceRuleObservedStorage(services.Storage);
+            var storage = new RuleEditorObservedStorage(services.Storage);
             try
             {
                 var result = Execute(edit, storage);

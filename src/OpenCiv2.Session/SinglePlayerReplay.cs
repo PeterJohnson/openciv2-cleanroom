@@ -71,6 +71,7 @@ public static class SinglePlayerReplay
 
         var eventEditor = new EventEditorReplay(game);
         var advanceRules = new AdvanceRuleEditorReplay(game);
+        var improvementRules = new ImprovementRuleEditorReplay(game);
         var clients = new Dictionary<ControllerId, IPlayerClient> { [game.Player.Identity.Controller] = game.Player };
         IPlayerClient Client(ControllerId? id) => id is { } controller && clients.TryGetValue(controller, out var client)
             ? client : throw new InvalidDataException("Replay controller is unavailable.");
@@ -160,6 +161,9 @@ public static class SinglePlayerReplay
                     break;
                 case SinglePlayerReplayInput.AdvanceRules rulesEdit:
                     advanceRules.Apply(rulesEdit);
+                    break;
+                case SinglePlayerReplayInput.ImprovementRules improvements:
+                    improvementRules.Apply(improvements);
                     break;
                 case SinglePlayerReplayInput.EventEditor events:
                     eventEditor.Apply(events);

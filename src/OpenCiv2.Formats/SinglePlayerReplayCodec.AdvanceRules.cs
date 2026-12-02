@@ -51,7 +51,12 @@ public static partial class SinglePlayerReplayCodec
         w.Bool(result.ClampNotice);
         OptionalBool(w, result.Exported);
         w.Bool(result.HomeBackup);
-        var output = input.Output;
+        WriteRuleFileOutput(w, input.Output);
+        w.Hash(input.WorldSha256);
+        w.Hash(input.DraftSha256);
+    }
+    private static void WriteRuleFileOutput(Writer w, RuleFileOutput output)
+    {
         w.Count(output.Reads.Count, 2);
         foreach (var read in output.Reads)
         {
@@ -67,8 +72,6 @@ public static partial class SinglePlayerReplayCodec
         w.Bool(output.AttemptedSha256 is not null);
         if (output.AttemptedSha256 is { } hash)
         { w.Hash(hash); }
-        w.Hash(input.WorldSha256);
-        w.Hash(input.DraftSha256);
     }
     private static SinglePlayerReplayInput.AdvanceRules ReadAdvanceRules(ref Reader r)
     {
@@ -78,8 +81,12 @@ public static partial class SinglePlayerReplayCodec
         var fields = r.Bool() ? ReadAdvanceRuleValues(ref r) : null;
         var edit = new AdvanceRuleEdit(kind, revision, session, row, fields, OptionalText(ref r), OptionalText(ref r));
         var result = new AdvanceRuleResult(ReadReceipt(ref r), r.U64(), r.Bool(), r.Bool(), OptionalBool(ref r), r.Bool());
+        return new(edit, result, ReadRuleFileOutput(ref r), r.Hash(), r.Hash());
+    }
+    private static RuleFileOutput ReadRuleFileOutput(ref Reader r)
+    {
         int count = r.Count(2);
-        var reads = new AdvanceRuleRead[count];
+        var reads = new RuleFileRead[count];
         for (int i = 0; i < count; ++i)
         {
             string path = r.Text();
@@ -87,7 +94,6 @@ public static partial class SinglePlayerReplayCodec
             OwnedList<byte>? bytes = r.Bool() ? new(r.Raw(r.Count(MaximumEventFileBytes)).ToArray()) : null;
             reads[i] = new(path, success, bytes);
         }
-        var output = new AdvanceRuleOutput(new(reads), OptionalBool(ref r), OptionalText(ref r), OptionalText(ref r), r.Bool() ? r.Hash() : null);
-        return new(edit, result, output, r.Hash(), r.Hash());
+        return new(new(reads), OptionalBool(ref r), OptionalText(ref r), OptionalText(ref r), r.Bool() ? r.Hash() : null);
     }
 }

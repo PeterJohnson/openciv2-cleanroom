@@ -19,6 +19,13 @@ public static partial class FoundationSuite
 {
     private static readonly (string Name, Action Run)[] Cases =
     [
+        ("S04.improvement-host-admission", ImprovementRuleHostAdmission),
+        ("S04.improvement-host-publication", ImprovementRuleHostPublication),
+        ("S04.improvement-host-continuation", ImprovementRuleHostContinuation),
+        ("S04.improvement-host-replay", ImprovementRuleHostReplay),
+        ("S04.improvement-host-native-replay", ImprovementRuleHostNativeReplay),
+        ("S04.improvement-host-codec", ImprovementRuleHostCodec),
+        ("S04.improvement-host-language", ImprovementRuleHostLanguage),
         ("S04.improvement-rule-publication", ImprovementRuleDraftPublication),
         ("S04.improvement-rule-admission", ImprovementRuleAdmission),
         ("S04.improvement-rule-consumers", ImprovementRuleConsumers),

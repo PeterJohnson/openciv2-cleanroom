@@ -29,8 +29,12 @@ correction, name limits, unchanged first-wonder expiry and live C08 queries with
 no immediate world effects. Exact IMPROVE and ENDWONDER output reimports through
 F03; ordered replacement preserves surrounding bytes and fails safely on
 missing/out-of-order sections. Prepared RULES/BAK outputs retain accepted edits
-on failure. Trusted host, desktop and independent original-game acceptance for
-this editor remain open.
+on failure. `ImprovementRuleHostCases` adds ordinary/native admission, mutual
+editor/gameplay/save holds, raw reference rejection, correction acknowledgment,
+retained first-wonder expiry and exact native/F06 restoration after output failure.
+Mixed technology/improvement replay uses captured file outcomes and rejects
+tampered audits; v22 technology-only encoding remains supported. Desktop controls,
+nested assets and independent original-game acceptance remain open.
 
 `ClassicRuleFileCases` and `NativeRuleFileTests` qualify S04 RULES/BAK source and
 destination selection, owned preparation, home-only backup output, new-scenario

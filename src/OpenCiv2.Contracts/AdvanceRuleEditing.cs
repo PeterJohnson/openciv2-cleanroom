@@ -8,9 +8,8 @@ public sealed record AdvanceRuleEdit(AdvanceRuleEditKind Kind, ulong Revision, u
     AdvanceRuleValues? Fields = null, string? Name = null, string? Language = null);
 public sealed record AdvanceRuleRow(string Id, string Name, bool Enabled, AdvanceRuleValues Fields);
 public sealed record AdvanceRuleDependency(bool Unit, int Index, string Name, string? OtherPrerequisite);
-public sealed record AdvanceRuleFileContext(string Scenario, string Home, string Language);
 public sealed record AdvanceRuleInspection(ulong Revision, ulong Session, bool Open, bool ClampOccurred,
-    OwnedList<AdvanceRuleRow> Rows, AdvanceRuleFileContext? Files);
+    OwnedList<AdvanceRuleRow> Rows, RuleFileContext? Files);
 public sealed record AdvanceRuleResult(InputReceipt Receipt, ulong Session, bool Open, bool ClampNotice,
     bool? Exported, bool HomeBackup);
 
@@ -21,8 +20,3 @@ public interface IAdvanceRuleEditor
     OwnedList<AdvanceRuleDependency>? Usage(int row);
     AdvanceRuleResult Apply(AdvanceRuleEdit edit);
 }
-
-/// <summary>Observed bounded file inputs/outcomes; recorded paths do not confer storage authority.</summary>
-public sealed record AdvanceRuleRead(string Path, bool Succeeded, OwnedList<byte>? Bytes);
-public sealed record AdvanceRuleOutput(OwnedList<AdvanceRuleRead> Reads, bool? WriteSucceeded,
-    string? Destination, string? Backup, string? AttemptedSha256);

@@ -10988,11 +10988,13 @@
       "status": "partial",
       "sources": [
         "src/OpenCiv2.Contracts/AdvanceRuleEditing.cs",
+        "src/OpenCiv2.Contracts/RuleFileEditing.cs",
         "src/OpenCiv2.Contracts/SinglePlayerReplay.cs",
         "src/OpenCiv2.Formats/SinglePlayerReplayCodec.AdvanceRules.cs",
         "src/OpenCiv2.Formats/SinglePlayerReplayCodec.cs",
         "src/OpenCiv2.Session/AdvanceRuleEditorHost.cs",
-        "src/OpenCiv2.Session/AdvanceRuleEditorStorage.cs",
+        "src/OpenCiv2.Session/RuleEditingSession.cs",
+        "src/OpenCiv2.Session/RuleEditorStorage.cs",
         "src/OpenCiv2.Session/RuntimeState.cs",
         "src/OpenCiv2.Session/SinglePlayerReplay.cs",
         "src/OpenCiv2.Session/SinglePlayerReplayRecorder.cs"
@@ -11068,7 +11070,7 @@
       "id": "improvement-rule-editor",
       "contract": "S04 \u00a7\u00a72,4,8; F03 IMPROVE/ENDWONDER grammar; X01 staged publication",
       "publicSurface": "ImprovementRuleEditor names/scalars/expiry drafts and Apply/Cancel; ClassicRuleWriter improvement and wonder rows; ordered two-section replacement; ClassicRuleFile.PrepareImprovements",
-      "review": "Authored cases cover all 67 rows, stable name identities, 24-character publication, independent owned drafts, unsigned cost/upkeep correction, nominal references, preserved first-wonder expiry, no disabled-advance normalization and live maintenance/expiry consumers without immediate world effects. Exact invariant IMPROVE and all 28 ENDWONDER rows reimport through F03. Sequential replacement retains unrelated bytes and rejects missing, unterminated or out-of-order sections before publication. Prepared home/new/existing scenario outputs preserve BAK semantics and accepted rule changes on write or encoding failures. Trusted session admission, native continuation/replay integration, desktop controls, nested assets and independent original-game interoperability remain open; browser delivery is deferred.",
+      "review": "Authored cases cover all 67 rows, stable name identities, 24-character publication, independent owned drafts, unsigned cost/upkeep correction, nominal references, preserved first-wonder expiry, no disabled-advance normalization and live maintenance/expiry consumers without immediate world effects. Exact invariant IMPROVE and all 28 ENDWONDER rows reimport through F03. Sequential replacement retains unrelated bytes and rejects missing, unterminated or out-of-order sections before publication. Prepared home/new/existing scenario outputs preserve BAK semantics and accepted rule changes on write or encoding failures. Trusted admission, native continuation and replay are covered by improvement-rule-editor-host. Desktop controls, nested assets and independent original-game interoperability remain open; browser delivery is deferred.",
       "sharedGroups": [
         "S04.improvement-rule-admission",
         "S04.improvement-rule-classic-output",
@@ -11085,6 +11087,38 @@
       ],
       "tests": [
         "tests/OpenCiv2.FoundationCases/ImprovementRuleEditorCases.cs"
+      ]
+    },
+    {
+      "id": "improvement-rule-editor-host",
+      "contract": "S04 \u00a74 trusted improvement/wonder editing; native rule retention and replay v23; shared editor and gameplay holds",
+      "publicSurface": "SinglePlayerGame.ImprovementRuleEditor; owned improvement and advance-name inspection; RuleFileContext/Read/Output shared with technology edits; exact native and F06 continuation; version 23 replay inputs and audit",
+      "review": "Ordinary and packaged scenario owners enforce editor mode, settled input, revisions/session IDs and raw field domains. Exclusive drafts block technology/events/world edits, gameplay, scenario commands and saves; cancellation/disposal retains live rules. Clamp acknowledgment precedes publication. First-wonder expiry remains unchanged, and accepted rules survive read/write/encoding failure. Native owners and repeated F06 capsules restore all edited definitions. Replay records file inputs/outcomes and world/draft/output hashes without filesystem access, supports mixed rule-editor tapes, rejects tampering and preserves prior v22 encoding for technology-only edits. Desktop controls, nested assets and independent original-game interchange remain open; browser delivery is deferred.",
+      "sharedGroups": [
+        "S04.improvement-host-admission",
+        "S04.improvement-host-codec",
+        "S04.improvement-host-continuation",
+        "S04.improvement-host-language",
+        "S04.improvement-host-native-replay",
+        "S04.improvement-host-publication",
+        "S04.improvement-host-replay"
+      ],
+      "status": "partial",
+      "sources": [
+        "src/OpenCiv2.Contracts/ImprovementRuleEditing.cs",
+        "src/OpenCiv2.Contracts/RuleFileEditing.cs",
+        "src/OpenCiv2.Contracts/SinglePlayerReplay.cs",
+        "src/OpenCiv2.Formats/SinglePlayerReplayCodec.ImprovementRules.cs",
+        "src/OpenCiv2.Formats/SinglePlayerReplayCodec.cs",
+        "src/OpenCiv2.Session/ImprovementRuleEditorHost.cs",
+        "src/OpenCiv2.Session/RuleEditingSession.cs",
+        "src/OpenCiv2.Session/RuleEditorStorage.cs",
+        "src/OpenCiv2.Session/SinglePlayerGame.cs",
+        "src/OpenCiv2.Session/SinglePlayerReplay.cs",
+        "src/OpenCiv2.Session/SinglePlayerReplayRecorder.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.FoundationCases/ImprovementRuleHostCases.cs"
       ]
     }
   ]
