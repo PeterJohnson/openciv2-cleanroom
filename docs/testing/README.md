@@ -41,6 +41,12 @@ virtual compositor and `OpenCiv2.MapProbe ASSET_ROOT FONT_ROOT OUTPUT
 capsules through the launcher, including missing/malformed media and startup paths.
 These are implementation regressions, not independent original-game observations.
 
+`ClassicAssetCases` covers S04 source-sheet cell boundaries, family selection,
+bulk omissions/order, authored BMP/GIF import, palette range/ownership, color-key
+normalization, live sprite extents, keyed backdrop clipping, shield markers and
+exact P03 BMP headers/palette/pixel bytes. These are shared specification-derived
+codec tests; they do not establish desktop editor or original-game acceptance.
+
 `AdvanceRuleEditorCases` checks S04 technology-rule drafts, Apply/Cancel, signed
 AI-value correction, nominal reference domains, retained Enabled flags, disabled
 prerequisite relinking and live dependency usage. Exact CIVILIZE records reimport

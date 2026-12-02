@@ -14,6 +14,8 @@ internal sealed class IndexedMapSheet(byte[] indices, uint[] palette, byte? tran
 
     public uint Rgb(int x, int y) => palette[Index(x, y)];
 
+    internal void CopyPalette(Span<uint> destination) => palette.AsSpan(0, Math.Min(palette.Length, destination.Length)).CopyTo(destination);
+
     private static byte SheetColor(byte index) => unchecked((byte)(index + 10));
 
     public ArtPoint Anchor(int x, int y, int width, int height, byte marker, ArtPoint adjustment)

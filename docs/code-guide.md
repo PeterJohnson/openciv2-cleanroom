@@ -16,6 +16,16 @@ Whole-calculation extension ownership is described in [rule-calculations](rule-c
 content and C04 happiness; Formats binds/archives sources, while the optional Lua
 adapter implements the guarded calculation profile. C# remains the default.
 
+`Formats/Graphics/ClassicAssetLayout` owns S04's twelve source-sheet layouts,
+family filenames and bulk-import cell order, including unused picker cells.
+`ClassicIndexedSprite` retains owned logical palette slots and transparency.
+`ClassicAssetSheet` imports indexed BMP/GIF pixels through the bounded existing
+sheet decoder, applies the classic palette offset, preserves initialized colors
+outside the imported range, extracts normalized sprites, paints live extents and
+encodes shield markers and deterministic original-readable BMPs. Callers own
+family traversal, backdrop selection and live/disk publication. Pixel controls,
+asset-owner integration and independent original-game interchange remain open.
+
 S04 technology-rule drafting lives in `Core/AdvanceRuleEditor`; it stages names
 and fields, preserves Enabled on Apply and uses `RuleNormalization` for disabled
 prerequisite chains. `Formats/Classic/RuleWriter` owns CIVILIZE vocabulary/output
