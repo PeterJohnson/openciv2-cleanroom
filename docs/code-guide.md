@@ -165,8 +165,14 @@ snapshot and closes; Cancel only closes. Neither can write to live tables.
 `CosmicConversion.Parameters` owns classic parameter ordering. `ClassicCosmicDraft`
 loads defaults with F03 and pairs DEBUG/EDITCOSMIC descriptions with named keys,
 retaining resource fallback, workspace, line-window and close behavior. Description
-reading stops below three bytes or after twenty-two rows. Trusted host/replay
-and desktop controls remain open.
+reading stops below three bytes or after twenty-two rows.
+`Session/CosmicRuleEditorHost` acquires the shared editing hold before resource
+reads, captures directories/language and stages only offered description rows.
+Failed preparation releases the hold; Finish exports without publishing live
+parameters and closes even after output failure. `SinglePlayerReplayCodec.CosmicRules`
+adds version27/tag28, allowing up to eight captured reads for RULES/DEBUG fallback
+while preserving older tags' two-read limit. Replay and retention budgets include
+resource reads as well as export outcomes. Desktop controls remain open.
 
 ## Project map
 

@@ -55,9 +55,9 @@ public static partial class SinglePlayerReplayCodec
         w.Hash(input.WorldSha256);
         w.Hash(input.DraftSha256);
     }
-    private static void WriteRuleFileOutput(Writer w, RuleFileOutput output)
+    private static void WriteRuleFileOutput(Writer w, RuleFileOutput output, int maximumReads = 2)
     {
-        w.Count(output.Reads.Count, 2);
+        w.Count(output.Reads.Count, maximumReads);
         foreach (var read in output.Reads)
         {
             w.Text(read.Path);
@@ -83,9 +83,9 @@ public static partial class SinglePlayerReplayCodec
         var result = new AdvanceRuleResult(ReadReceipt(ref r), r.U64(), r.Bool(), r.Bool(), OptionalBool(ref r), r.Bool());
         return new(edit, result, ReadRuleFileOutput(ref r), r.Hash(), r.Hash());
     }
-    private static RuleFileOutput ReadRuleFileOutput(ref Reader r)
+    private static RuleFileOutput ReadRuleFileOutput(ref Reader r, int maximumReads = 2)
     {
-        int count = r.Count(2);
+        int count = r.Count(maximumReads);
         var reads = new RuleFileRead[count];
         for (int i = 0; i < count; ++i)
         {

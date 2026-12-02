@@ -24,6 +24,8 @@ public abstract record SinglePlayerReplayInput
         string WorldSha256, string DraftSha256) : SinglePlayerReplayInput;
     public sealed record ImprovementRules(ImprovementRuleEdit Edit, ImprovementRuleResult Result, RuleFileOutput Output,
         string WorldSha256, string DraftSha256) : SinglePlayerReplayInput;
+    public sealed record CosmicRules(CosmicRuleEdit Edit, CosmicRuleResult Result, RuleFileOutput Output,
+        string WorldSha256, string DraftSha256) : SinglePlayerReplayInput;
     public sealed record TribeRules(TribeRuleEdit Edit, TribeRuleResult Result, RuleFileOutput Output, RuleFileOutput CityOutput,
         string WorldSha256, string DraftSha256) : SinglePlayerReplayInput;
     public sealed record TerrainRules(TerrainRuleEdit Edit, TerrainRuleResult Result, RuleFileOutput Output,

@@ -1,4 +1,4 @@
-# Full-session replay files, versions 1–26
+# Full-session replay files, versions 1–27
 
 `SinglePlayerReplayCodec` stores one generated/loaded owner's input journal and
 an initialization manifest. This is a native project format, separate from the
@@ -32,7 +32,7 @@ i32 count followed by its ordered elements. Negative lengths/counts are invalid.
 The envelope consists of:
 
 1. Eight ASCII bytes `OC2REPLY`.
-2. u32 version, 1 through 26. Versions 7–26 then store a bool
+2. u32 version, 1 through 27. Versions 7–27 then store a bool
    indicating whether boundaries include the scenario authority audit.
 3. i32 manifest byte length, followed by the manifest bytes.
 4. Tape bytes.
@@ -1086,3 +1086,37 @@ Both codec and recorder budgets account for both file images and the complete
 request/result payload. Ordinary and native scenario replay compare the receipt,
 file outcomes, world/process hash, draft hash and execution boundary. Tapes with
 tribe commands select version 26; older tapes retain their existing selection.
+
+
+## Version 27: trusted cosmic-rule editing
+
+Version 27 adds owner-input tag 28; earlier versions reject that tag. The request
+stores kind:i32 (Begin=0, Value=1, Cancel=2, Finish=3), revision:u64, session:u64,
+optional parameter:i32 (presence bool then value), optional value:i32, and
+optional language text. Parameter IDs follow `CosmicRuleParameter`; codecs retain
+unknown IDs and full-width values so the host can replay rejected requests.
+The result stores the receipt, session:u64, open:bool, optional exported:bool,
+and home-backup:bool. One file-output record follows, then world/process and
+draft hashes.
+
+The file-output record uses version 22's layout with a maximum of eight reads
+for this tag only. Begin captures RULES and DEBUG resource bytes and read failures,
+including F03's search/home retries. Finish captures RULES reads, attempted-output
+hash and publication outcome. Older rule tags retain their two-read limit.
+Replay supplies captured resource bytes/outcomes through the real host port and
+never opens external paths. Both codec and recorder budgets include these reads.
+
+The draft hash stores an i32 row count (at most22), then parameter:i32, optional
+description text, saved:i32, value:i32, minimum:i32 and maximum:i32 for every row.
+Open snapshots include all twenty-two parameters, including unoffered rows whose
+description is absent. Closed snapshots contain zero rows. Revision/session/open
+state is audited through requests, results and execution boundaries.
+
+Begin acquires the shared gameplay/save/editor hold before resource reads and
+releases it on preparation failure. Loaded defaults remain separate from saved
+live parameters. Only described rows admit edits, which clamp at S04 bounds.
+Finish exports the draft without publishing cosmic values to live rules, then
+closes on either success or failure. Home output uses RULES.BAK. Cancel/disposal
+discards the open draft. Ordinary and native scenario replay audit receipt,
+resource reads, output outcomes/hashes, world/process hash and draft hash.
+Tapes with cosmic commands select version27; older tapes retain prior selection.

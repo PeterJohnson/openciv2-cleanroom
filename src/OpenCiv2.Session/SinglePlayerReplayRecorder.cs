@@ -112,7 +112,7 @@ public sealed class SinglePlayerReplayRecorder
                 input = run;
             }
             long bytes = 1024 + SinglePlayerReplayCodec.ScenarioInputCost(input) + SinglePlayerReplayCodec.EventEditorInputCost(input)
-                + SinglePlayerReplayCodec.AdvanceRuleInputCost(input) + SinglePlayerReplayCodec.ImprovementRuleInputCost(input) + SinglePlayerReplayCodec.UnitRuleInputCost(input) + SinglePlayerReplayCodec.TerrainRuleInputCost(input) + SinglePlayerReplayCodec.TribeRuleInputCost(input);
+                + SinglePlayerReplayCodec.AdvanceRuleInputCost(input) + SinglePlayerReplayCodec.ImprovementRuleInputCost(input) + SinglePlayerReplayCodec.UnitRuleInputCost(input) + SinglePlayerReplayCodec.TerrainRuleInputCost(input) + SinglePlayerReplayCodec.TribeRuleInputCost(input) + SinglePlayerReplayCodec.CosmicRuleInputCost(input);
             void Text(string value)
             {
                 if (value is null || value.Length > 65536)

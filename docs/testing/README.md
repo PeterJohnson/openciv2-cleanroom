@@ -145,8 +145,8 @@ replacement observes the consumed source cursor and requires a later separator.
 F03 re-import applies normalization independently, including odd food-box rows;
 export itself leaves live rules and the draft unchanged. Prepared home/new/existing
 scenario outputs retain source/backup policy and prior files on failure. Cosmic
-loading and draft behavior are covered separately below; trusted host/replay
-and desktop controls remain open.
+loading, drafts and trusted host/replay behavior are covered below; desktop
+controls remain open.
 
 `CosmicRuleDraftCases` tests separately retained live/default values, all named
 parameter bounds, immutable snapshots, odd food-box drafts, finish/cancel and
@@ -156,6 +156,16 @@ trimming, short-line/EOF/read-failure stops, twenty-two-row limits and long-line
 splits. Missing resources and early numeric EOF reject; the final missing row
 uses the existing backed cursor boundary. Composed export succeeds/fails without
 publishing any cosmic values to the running game's tables.
+
+`CosmicRuleHostCases` checks ordinary/native admission, revision/session/language
+validation and shared holds acquired before resource reads. Failed or unexpected
+preparation releases holds; aliases cannot reenter Apply. Described rows alone
+admit clamped edits. Cancellation/disposal and successful/failed export preserve
+the complete world/process image. Reopening reloads resources. Tests cover source
+size limits, actual language inheritance, imported live values, mixed ordinary
+and native scenario replay, altered read/output/hash rejection, version gating
+and resource-byte budgets. Replay consumes captured RULES/DEBUG bytes and file
+outcomes without external files. Desktop controls remain separate.
 
 `ClassicRuleFileCases` and `NativeRuleFileTests` qualify S04 RULES/BAK source and
 destination selection, owned preparation, home-only backup output, new-scenario

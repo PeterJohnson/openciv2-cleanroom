@@ -120,3 +120,11 @@ internal sealed class TribeRuleEditorReplay
     internal void Apply(SinglePlayerReplayInput.TribeRules input) => city.Apply(input.CityOutput,
         () => rules.Apply(input.Output, () => editor.Apply(input.Edit)));
 }
+
+internal sealed class CosmicRuleEditorReplay
+{
+    private readonly RuleEditorReplayStorage storage = new();
+    private readonly ICosmicRuleEditor editor;
+    internal CosmicRuleEditorReplay(SinglePlayerGame game) => editor = game.CosmicRuleEditor(new(storage));
+    internal void Apply(SinglePlayerReplayInput.CosmicRules input) => storage.Apply(input.Output, () => editor.Apply(input.Edit));
+}
