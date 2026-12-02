@@ -1,0 +1,149 @@
+using Avalonia;
+using Avalonia.Automation;
+using Avalonia.Controls;
+using Avalonia.Interactivity;
+using Avalonia.LogicalTree;
+using Avalonia.Media;
+using Avalonia.Media.Imaging;
+using Avalonia.Threading;
+using OpenCiv2.App;
+using OpenCiv2.Base;
+using OpenCiv2.Contracts;
+using OpenCiv2.Formats.Graphics;
+using OpenCiv2.FoundationCases;
+using OpenCiv2.IO.Native;
+using OpenCiv2.MapRendering;
+using OpenCiv2.Platform.Native;
+using OpenCiv2.Session;
+
+internal static partial class DesktopEditorChecks
+{
+    private static void RuleIconPresentation(AssetAtlas atlas, PinnedFonts fonts, string output, List<string> checks)
+    {
+        string root = Path.GetFullPath(Path.Combine(output, "rule-icons"));
+        string home = Path.Combine(root, "home"), saves = Path.Combine(root, "saves");
+        Directory.CreateDirectory(home); Directory.CreateDirectory(saves);
+        var stock = new RuleIconSource(atlas);
+        for (int c = 0; c < 5; c++) for (int e = 0; e < 4; e++)
+        { Require(stock.Technology(c, e) is { Width: > 0, Height: > 0 }, "stock technology icon binding exists"); }
+        for (int i = 1; i <= 66; i++) { Require(stock.Building(i) is { Width: > 0, Height: > 0 }, "stock building/wonder icon binding exists"); }
+        Require(stock.Building(0) is null && stock.Building(67) is null && stock.Technology(5, 0) is null, "invalid rule icon identifiers are not clamped");
+        Require(ReferenceEquals(stock.Building(1), stock.Building(1)), "immutable stock icon decode is cached");
+        uint[] palette = Enumerable.Range(0, 256).Select(i => 0x201000u + (uint)i).ToArray();
+        var family = ClassicAssetFamily.Load(ClassicAssetKind.Technology, AssetSheet(7));
+        for (int i = 0; i < 20; i++) { family.Replace(ClassicAssetKind.Technology, i, Solid((byte)(20 + i))); }
+        for (int i = 0; i < 66; i++) { family.Replace(ClassicAssetKind.Building, i, Solid((byte)(100 + i))); }
+        var initial = new ClassicAssetArchive([new(family, palette)]);
+        var resources = ClassicGameplayResources.Capture(new(home), new(home, home, home), "GAME", new(), home, home).WithGraphics(initial);
+        FoundationSuite.WithScenarioModeOwner(home, (game, _) =>
+        {
+            Require(game.Editor.Apply(new(WorldEditKind.ToggleMode, 1)).Accepted, "enable rule icon owner");
+            using var content = new DesktopClassicGameplayContent(resources);
+            var presentation = new SinglePlayerDesktopPresentation { Cursor = game.Player.OwnUnits().Records.First().Position };
+            using var owner = new SinglePlayerDesktopGame(game, () => throw new InvalidOperationException(), "", presentation)
+            { RuleEditor = DesktopAdvanceRuleEditor.Bind(game), ImprovementEditor = DesktopImprovementRuleEditor.Bind(game), RuleAssetImporter = DesktopRuleAssetImporter.Bind(game, content) };
+            DesktopSinglePlayerPersistence.Attach(owner, presentation, content, false, Path.Combine(saves, "icons.oc2save"), new ClassicStorage(saves), primary: true);
+            using var painter = new MapPainter(atlas, fonts);
+            var view = new SinglePlayerView(owner, presentation, painter, false, ruleEditor: owner.RuleEditor, improvementEditor: owner.ImprovementEditor, iconAtlas: atlas) { Background = Brushes.White };
+            var window = new Window { Width = 1100, Height = 850, Content = view }; window.Show(); Dispatcher.UIThread.RunJobs(); view.Activate();
+            var editor = view.GetLogicalDescendants().OfType<WorldEditorView>().Single(); editor.Open(presentation.Cursor);
+            var scope = (ComboBox)editor.Controls["scope"]; scope.SelectedItem = "Technology rules";
+            var advances = view.GetLogicalDescendants().OfType<AdvanceRuleEditorPanel>().Single();
+            var (currentAdvance, cancelAdvance) = OpenAssetRules(owner, RuleAssetParent.Advance); advances.Load(); view.Tick(resume: false);
+            var advanceIcon = (RuleIconControl)advances.Controls["icon"];
+            Require(Blue(advanceIcon) == 39, "technology image follows staged category four and epoch three");
+            ((ComboBox)advances.Controls["category"]).SelectedIndex = 0; Dispatcher.UIThread.RunJobs();
+            Require(Blue(advanceIcon) == 39, "unstaged category changes do not select a different accepted technology icon");
+            advances.Load(); Capture("technology-staged", view, advanceIcon);
+            Import(currentAdvance(), 0x21d759, 20); advances.Load(); view.Tick(resume: false);
+            Require(Rgb(advanceIcon) == 0x21d759, "live game view refreshes technology image after trusted import");
+            Capture("technology-imported", view, advanceIcon); cancelAdvance(); advances.Load(); view.Tick(resume: false);
+            scope.SelectedItem = "Improvement and wonder rules";
+            var improvements = view.GetLogicalDescendants().OfType<ImprovementRuleEditorPanel>().Single();
+            var (currentBuilding, cancelBuilding) = OpenAssetRules(owner, RuleAssetParent.Improvement); improvements.Load(); view.Tick(resume: false);
+            var buildingIcon = (RuleIconControl)improvements.Controls["icon"];
+            foreach (int item in new[] { 1, 38, 39, 66 })
+            {
+                ((ComboBox)improvements.Controls["improvement"]).SelectedIndex = item; Dispatcher.UIThread.RunJobs();
+                Require(Blue(buildingIcon) == 99 + item, "rule editor maps improvement/wonder boundary to its own icon");
+            }
+            ((ComboBox)improvements.Controls["improvement"]).SelectedIndex = 0; Dispatcher.UIThread.RunJobs();
+            Require(!buildingIcon.IsVisible && buildingIcon.Pixels is null, "improvement row zero has no synthetic icon");
+            ((ComboBox)improvements.Controls["improvement"]).SelectedIndex = 66; Dispatcher.UIThread.RunJobs(); Capture("wonder", view, buildingIcon);
+            Import(currentBuilding(), 0xf1513c, 66); improvements.Load(); view.Tick(resume: false);
+            Require(Rgb(buildingIcon) == 0xf1513c, "live game view refreshes the selected wonder after bulk import");
+            cancelBuilding(); improvements.Load(); view.Tick(resume: false);
+            string accepted = owner.Graphics!.Identity; Directory.Delete(home, true);
+            Require(owner.Save() == CoreSaveStatus.Success, "rule icon resources save after source removal");
+            byte[] saved = File.ReadAllBytes(owner.SavePath);
+            window.Close(); Dispatcher.UIThread.RunJobs();
+            using var restored = DesktopSinglePlayerPersistence.Load(saved, saves, new(), null, null, CancellationToken.None, null, null)!;
+            using var restoredPainter = new MapPainter(atlas, fonts);
+            var restoredView = new SinglePlayerView(restored, new(), restoredPainter, false, ruleEditor: restored.RuleEditor, improvementEditor: restored.ImprovementEditor, iconAtlas: atlas);
+            restoredView.Activate();
+            var (_, cancelRestored) = OpenAssetRules(restored, RuleAssetParent.Advance);
+            var restoredPanel = restoredView.GetLogicalDescendants().OfType<AdvanceRuleEditorPanel>().Single(); restoredPanel.Load(); restoredView.Tick(resume: false);
+            Require(Rgb((RuleIconControl)restoredPanel.Controls["icon"]) == 0xf1513c, "cold restore displays captured technology pixels and the shared ICONS palette"); cancelRestored();
+            Require(restored.Save() == CoreSaveStatus.Success && DesktopSinglePlayerSaveCodec.Decode(File.ReadAllBytes(restored.SavePath)).Resources.Graphics.Identity == accepted && !Directory.Exists(home),
+                "cold rule icon resave retains resources without opening source folders");
+
+            void Import(RuleAssetRequest request, uint color, int count)
+            {
+                palette[13] = color;
+                var bmp = new ClassicAssetSheet(Enumerable.Repeat((byte)13, 640 * 480).ToArray(), palette).EncodeBmp();
+                var result = owner.RuleAssetImporter!.Apply(new(request, "ICONS.BMP", new(bmp), true));
+                Require(result.Receipt.Accepted && result.Imported == count, "rule icon display uses a confirmed owner import");
+            }
+        });
+        var source = new RuleIconSource(atlas); source.Select(MapArtSelection.ApplyAccepted(null, initial));
+        var target = new CityTarget(new(1), new(1));
+        var report = new CityManagementReport(target, new(1), "Icon city", new(2, 2), 3, 4, false, false, false,
+            new(6, 6, 20, 0, 0, 3, 0, 0, 4, 0, 0, 2, 2, 0), new(5, 5, 0, 10), new(1, 0, 0, new([])),
+            new(-39, "First wonder", 3, 40, 13, false, false, false), new([]),
+            new([new(1, "Palace", 0, false), new(38, "Last improvement", 1, false), new(39, "First wonder", 0, false), new(66, "Last wonder", 0, true)]),
+            new([]), new([]), new([]), new([]), new([]));
+        var readOnly = new CityReportView(); readOnly.Show(report, source);
+        Require(Blue(Find(readOnly, "city-report.production.icon")) == 138, "read-only city production resolves the negative wonder item");
+        foreach (int item in new[] { 1, 38, 39, 66 }) { Require(Blue(Find(readOnly, "city-report.facility." + item)) == 99 + item, "read-only city facility resolves its positive item"); }
+        int submitted = 0;
+        var city = new CityManagementView((command, cityTarget, args) =>
+        {
+            Require(command == SinglePlayerSession.Sell && cityTarget == target && args.Single().Value is CommandValue.Integer { Value: 38 }, "icon rows preserve the authorized sell command and target"); ++submitted;
+        }, () => { });
+        city.Show(report, true, true, "", null, source);
+        var cityWindow = new Window { Width = 700, Height = 650, Content = city }; cityWindow.Show(); Dispatcher.UIThread.RunJobs();
+        ((TabItem)city.Controls["production-tab"]).IsSelected = true;
+        Require(Blue(Find(city, "city-management.production.icon")) == 138, "owned city production displays its wonder icon");
+        var oldSell = (Button)city.Controls["sell.38"]; ((TextBox)city.Controls["name"]).Text = "Keep draft";
+        CaptureCity("city-accepted");
+        palette[14] = 0x3377aa; byte[] baselineBytes = new ClassicAssetSheet(Enumerable.Repeat((byte)14, 640 * 480).ToArray(), palette).EncodeBmp();
+        var baseline = MapArtSelection.Load(scenario: name => name == "ICONS.BMP" ? new MemoryStream(baselineBytes) : null);
+        source.Select(baseline); readOnly.Show(report, source); city.Show(report, true, true, "", null, source);
+        Require(Rgb(Find(readOnly, "city-report.facility.38")) == 0x3377aa && Rgb(Find(city, "city-management.facility.38")) == 0x3377aa,
+            "same immutable city report refreshes when icon selection changes");
+        Require(((TextBox)city.Controls["name"]).Text == "Keep draft", "icon refresh preserves an edited city name");
+        oldSell.RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); Require(submitted == 0, "old icon row cannot submit after presentation replacement");
+        ((Button)city.Controls["sell.38"]).RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); Require(submitted == 1, "current icon row retains its sell control");
+        CaptureCity("city-baseline");
+        var unchanged = Find(city, "city-management.facility.38"); city.Show(report, true, true, "", null, source);
+        Require(ReferenceEquals(unchanged, Find(city, "city-management.facility.38")), "unchanged report and art reuse city controls");
+        source.Select(null); city.Show(report, true, true, "", null, source);
+        Require(ReferenceEquals(Find(city, "city-management.facility.38").Pixels, source.Building(38)), "removing custom icons restores pinned stock art");
+        CaptureCity("city-stock");
+        readOnly.Show(null, source); city.Conceal(); Require(readOnly.Children.Count == 0 && !city.IsVisible, "concealing city information clears its icon rows");
+        cityWindow.Close(); Dispatcher.UIThread.RunJobs();
+
+        void Capture(string name, Control control, Control focus)
+        {
+            focus.BringIntoView(); Dispatcher.UIThread.RunJobs();
+            using var bitmap = new RenderTargetBitmap(new(1100, 850), new(96, 96)); bitmap.Render(control); bitmap.Save(Path.Combine(root, name + ".png"), PngBitmapEncoderOptions.Default);
+        }
+        void CaptureCity(string name)
+        { Dispatcher.UIThread.RunJobs(); using var bitmap = new RenderTargetBitmap(new(700, 650), new(96, 96)); bitmap.Render(city); bitmap.Save(Path.Combine(root, name + ".png"), PngBitmapEncoderOptions.Default); }
+        static RuleIconControl Find(Control root, string id) => root.GetLogicalDescendants().OfType<RuleIconControl>().Distinct().Single(c => AutomationProperties.GetAutomationId(c) == id);
+        static int Blue(RuleIconControl icon) => icon.Pixels is { } p ? p.Pixels[2] : -1;
+        static uint Rgb(RuleIconControl icon) => icon.Pixels is { } p ? ((uint)p.Pixels[0] << 16) | ((uint)p.Pixels[1] << 8) | p.Pixels[2] : 0;
+        static ClassicIndexedSprite Solid(byte color) => new(36, 20, 7, Enumerable.Repeat(color, 720).ToArray());
+        void Require(bool value, string message) { if (!value) { throw new InvalidOperationException(message); } checks.Add(message); }
+    }
+}

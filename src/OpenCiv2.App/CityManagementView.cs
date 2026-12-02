@@ -20,6 +20,8 @@ internal sealed class CityManagementView : Border
     private readonly TextBlock message = new() { TextWrapping = TextWrapping.Wrap };
     private readonly Action<string, CityTarget, NamedValue[]> submit;
     private CityManagementReport? shown;
+    private RuleIconSource? shownIcons;
+    private long iconVersion = -1;
     private CityProductionChoices? shownChoices;
     private ulong generation;
     public Dictionary<string, Control> Controls { get; } = [];
@@ -50,18 +52,20 @@ internal sealed class CityManagementView : Border
         Child = layout;
     }
 
-    public void Show(CityManagementReport? report, bool open, bool enabled, string feedback, CityProductionChoices? productionChoices)
+    public void Show(CityManagementReport? report, bool open, bool enabled, string feedback, CityProductionChoices? productionChoices, RuleIconSource? icons = null)
     {
         IsVisible = open && report is not null;
         body.IsEnabled = enabled;
         message.Text = feedback;
-        if (!IsVisible || ReferenceEquals(report, shown) && Equals(productionChoices, shownChoices))
+        if (!IsVisible || ReferenceEquals(report, shown) && Equals(productionChoices, shownChoices) && ReferenceEquals(icons, shownIcons) && iconVersion == (icons?.Version ?? -1))
         { return; }
         bool changedCity = shown?.City != report!.City;
         ++generation;
         if (changedCity || name.Text == shown?.Name)
         { name.Text = report.Name; }
         shown = report;
+        shownIcons = icons;
+        iconVersion = icons?.Version ?? -1;
         shownChoices = productionChoices;
         title.Text = $"{report.Name} · Size {report.Size}";
         foreach (var key in Controls.Keys.Where(key => key != "close").ToArray())
@@ -99,8 +103,9 @@ internal sealed class CityManagementView : Border
         workers.Children.Add(specialists);
         var production = new StackPanel { Spacing = 10 };
         var p = report.Production;
-        production.Children.Add(Text($"{p.Name} · {p.Stock}/{p.Cost} shields · {p.Turns} turns" +
-            (p.Automated ? $" · Automatic ({(p.UnitsOnly ? "units" : p.ImprovementsOnly ? "improvements" : "all")})" : "")));
+        production.Children.Add(RuleIconControl.Row($"{p.Name} · {p.Stock}/{p.Cost} shields · {p.Turns} turns" +
+            (p.Automated ? $" · Automatic ({(p.UnitsOnly ? "units" : p.ImprovementsOnly ? "improvements" : "all")})" : ""),
+            p.Item is >= -66 and < 0 ? icons?.Building(-p.Item) : null, "city-management.production.icon"));
         var choices = new WrapPanel();
         choices.Children.Add(Make("production", "Change production…", () => Command(SinglePlayerSession.ChooseProduction)));
         choices.Children.Add(Make("buy", "Buy production…", () => Command(SinglePlayerSession.Buy)));
@@ -129,8 +134,8 @@ internal sealed class CityManagementView : Border
         production.Children.Add(Text(report.ImprovementSold ? "An improvement has been sold this turn." : "Improvements and wonders"));
         foreach (var facility in report.Facilities)
         {
-            var row = new WrapPanel();
-            row.Children.Add(Text($"{facility.Name} · upkeep {facility.Upkeep}" + (facility.Expired ? " · expired" : "")));
+            var row = new StackPanel { Spacing = 4 };
+            row.Children.Add(RuleIconControl.Row($"{facility.Name} · upkeep {facility.Upkeep}" + (facility.Expired ? " · expired" : ""), icons?.Building(facility.Item), "city-management.facility." + facility.Item));
             if (facility.Item is > 1 and < 39)
             {
                 var sell = Make("sell." + facility.Item, "Sell…", () => Command(SinglePlayerSession.Sell, "improvement", new CommandValue.Integer(facility.Item)));
@@ -140,7 +145,7 @@ internal sealed class CityManagementView : Border
             production.Children.Add(row);
         }
         var information = new CityReportView();
-        information.Show(report);
+        information.Show(report, icons);
         int selected = changedCity ? 0 : tabs.SelectedIndex;
         tabs.Items.Clear();
         Tab("workers", "Workers", workers);
@@ -168,6 +173,8 @@ internal sealed class CityManagementView : Border
         ++generation;
         Close();
         shownChoices = null;
+        shownIcons = null;
+        iconVersion = -1;
         title.Text = message.Text = name.Text = "";
         tabs.Items.Clear();
         rename.Children.Clear();

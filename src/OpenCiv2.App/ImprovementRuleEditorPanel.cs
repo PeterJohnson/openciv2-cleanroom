@@ -11,6 +11,8 @@ internal sealed class ImprovementRuleEditorPanel : StackPanel
 {
     private readonly IImprovementRuleEditor port;
     private readonly Action changed;
+    private readonly RuleIconSource? iconSource;
+    private readonly RuleIconControl icon = new();
     private readonly RuleAssetImportPanel? images;
     private readonly Button openImages;
     private readonly WrapPanel sessionActions;
@@ -28,10 +30,11 @@ internal sealed class ImprovementRuleEditorPanel : StackPanel
     private bool updating, fieldsDirty, nameDirty, canBegin;
     internal Dictionary<string, Control> Controls { get; } = [];
     internal bool Open => inspection?.Open == true;
-    internal ImprovementRuleEditorPanel(IImprovementRuleEditor port, Action changed, IRuleAssetImporter? assetPort = null, IClassicAssetPicker? assetPicker = null)
+    internal ImprovementRuleEditorPanel(IImprovementRuleEditor port, Action changed, IRuleAssetImporter? assetPort = null, IClassicAssetPicker? assetPicker = null, RuleIconSource? iconSource = null)
     {
         this.port = port;
         this.changed = changed;
+        this.iconSource = iconSource;
         Spacing = 10;
         Register("state", state);
         Register("feedback", feedback);
@@ -39,6 +42,8 @@ internal sealed class ImprovementRuleEditorPanel : StackPanel
         Register("expiry-field", expiryField);
         begin = Button("begin", "Begin editing improvement and wonder rules", Begin);
         Field("improvement", "Improvement or wonder", rows);
+        Register("icon", icon);
+        editing.Children.Add(icon);
         Field("name", "Name (up to 24 characters)", name);
         rename = Button("rename", "Stage name", Rename);
         editing.Children.Add(rename);
@@ -165,6 +170,8 @@ internal sealed class ImprovementRuleEditorPanel : StackPanel
         }
         else
         { fieldsDirty = nameDirty = false; }
+        var iconRow = Open && rows.SelectedIndex >= 0 && rows.SelectedIndex < inspection!.Rows.Count ? inspection.Rows[rows.SelectedIndex] : null;
+        icon.Show(iconRow is null ? null : iconSource?.Building(rows.SelectedIndex), iconRow?.Name ?? "improvement");
         begin.IsVisible = !Open;
         begin.IsEnabled = inspection is not null && canBegin;
         sessionActions.IsVisible = Open;

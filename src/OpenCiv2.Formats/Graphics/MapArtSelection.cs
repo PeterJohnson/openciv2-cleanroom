@@ -153,7 +153,12 @@ public sealed partial class MapArtSelection
         }
         if (Resolve("ICONS") is { } icons)
         {
-            // P03 §5: map-facing interface sprites; unrelated dialog icons stay separate.
+            foreach (var binding in RuleIconBindings.All)
+            {
+                var r = ClassicAssetLayout.Cell(binding.Kind, binding.Cell);
+                images[binding.Key] = new(icons.Crop(r.X, r.Y, r.Width, r.Height));
+            }
+            // P03 §5: map-facing interface sprites.
             Add(icons, catalog.Overlays["selection"], 199, 256);
             Add(icons, catalog.Overlays["grid"], 199, 289);
             Add(icons, catalog.Overlays["cityRadius"], 248, 430);
@@ -241,7 +246,9 @@ public sealed partial class MapArtSelection
         long pixels = 0;
         foreach (var image in imageTable.EnumerateObject())
         {
-            if (!catalog.Images.TryGetValue(image.Name, out var definition) || !bindings.Add(image.Name))
+            var logical = catalog.Images.TryGetValue(image.Name, out var definition) ? definition.Logical
+                : RuleIconBindings.Contains(image.Name) ? new ArtPoint(36, 20) : default;
+            if (logical == default || !bindings.Add(image.Name))
             {
                 throw new InvalidDataException($"Unknown or duplicate map art binding '{image.Name}'");
             }
@@ -259,8 +266,8 @@ public sealed partial class MapArtSelection
             }
 
             var (width, height) = AtlasPng.Dimensions(bytes);
-            if (width % definition.Logical.X != 0 || height % definition.Logical.Y != 0 ||
-                width / definition.Logical.X != height / definition.Logical.Y)
+            if (width % logical.X != 0 || height % logical.Y != 0 ||
+                width / logical.X != height / logical.Y)
             {
                 throw new InvalidDataException($"Map art '{image.Name}' has incorrect logical registration");
             }

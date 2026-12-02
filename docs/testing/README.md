@@ -117,6 +117,14 @@ imports through the staged improvement parent, checks cache refresh/cancellation
 and cold native save/resave after source deletion. These cosmetic frames are
 authored test inputs; they do not qualify combat scheduling or original-game art.
 
+`RuleIconArtCases` covers all technology/building/wonder bindings, invalid IDs,
+classic and native image registration/precedence and accepted sprite ownership.
+`DesktopRuleIconChecks` verifies pinned stock bindings, live staged editor icons,
+confirmed imports, source-free native restore/resave, same-report art refresh,
+city name preservation and authorized sell callbacks. It captures technology,
+wonder and city views; these are implementation regressions, not original-game
+observations or qualification of the wider research/encyclopedia UI.
+
 `ClassicAssetFamilyCases` adds all-family bulk publication, snapshot isolation,
 marker retention, unnormalized editor backdrops, scoped ICONS output, real
 pixel-overlap traversal assertions, palette/source-region preservation, file

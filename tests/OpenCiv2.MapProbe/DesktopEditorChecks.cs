@@ -33,6 +33,7 @@ internal static partial class DesktopEditorChecks
         CityArchivePresentation(atlas, fonts, output, checks);
         TerrainArchivePresentation(atlas, fonts, output, checks);
         IconArchivePresentation(atlas, fonts, output, checks);
+        RuleIconPresentation(atlas, fonts, output, checks);
         UnitAssetPersistence(output, checks);
         RuleAssetPersistence(output, checks);
         RuleAssetControls(output, checks);

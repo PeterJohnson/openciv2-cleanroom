@@ -4,7 +4,7 @@ namespace OpenCiv2.Formats.Graphics;
 
 public sealed partial class MapArtSelection
 {
-    private static MapArtSelection? ApplyAcceptedMapIcons(MapArtSelection? baseline, ClassicAssetArchive archive)
+    private static MapArtSelection? ApplyAcceptedIcons(MapArtSelection? baseline, ClassicAssetArchive archive)
     {
         if (archive.Family("ICONS") is not { } snapshot)
         { return baseline; }
@@ -16,8 +16,10 @@ public sealed partial class MapArtSelection
         Add(ClassicAssetKind.Cursor, 0, catalog.Overlays["selection"]);
         for (int i = 0; i < catalog.Explosion.Count; i++)
         { Add(ClassicAssetKind.Explosion, i, catalog.Explosion[i]); }
+        foreach (var binding in RuleIconBindings.All)
+        { Add(binding.Kind, binding.Cell, binding.Key); }
         // S04's accepted family has no grid, radius, disorder or nuclear target.
-        // Retain those P03 baseline selections; technology/building UI is separate.
+        // Retain those P03 baseline selections.
         sources.Add(new("accepted/ICONS", archive.Identity));
         return new(images, colors, sources, diagnostics);
 

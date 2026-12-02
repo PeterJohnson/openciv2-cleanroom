@@ -764,8 +764,11 @@ rivers, forest, mouths and coasts. Baseline blends/fog remain separately loaded;
 connected Hills/Mountains retain baseline art pending the P03/S04 bank question.
 Classic ICONS now supplies map cursors, grids, disorder markers and explosions;
 accepted archives refresh cursor/explosion sprites and retain the other baseline
-images. Pixel editing, single-image acceptance, city controls and technology/
-building icon presentation remain open.
+images. Technology and improvement rule editors now show selected icons, and
+city reports/management display building production and facilities with stock,
+native/classic and accepted-art precedence and source-free restoration. Broader
+research/encyclopedia presentation, pixel editing, single-image acceptance and
+city asset controls remain open.
 
 - Implement the scenario Lua profile as a separate host-issued Contracts client
   with scenario/session identity, provisionally `IScenarioClient`. Keep read

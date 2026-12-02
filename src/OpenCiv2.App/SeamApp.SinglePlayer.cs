@@ -28,7 +28,7 @@ public sealed partial class SeamApp
     { newGameFactory = factory; showNewGame = initially; allowReplacement = replacements; initialRequest = initial; }
 
     private void StartSinglePlayerDesktop(IClassicDesktopStyleApplicationLifetime desktop, MapPainter renderer,
-        bool pinnedFonts, Func<SinglePlayerDesktopPresentation, SinglePlayerDesktopGame>? start, MapArtSelection? baselineArt)
+        bool pinnedFonts, Func<SinglePlayerDesktopPresentation, SinglePlayerDesktopGame>? start, MapArtSelection? baselineArt, AssetAtlas? iconAtlas)
     {
         baselineArt ??= MapArtSelection.Load();
         SinglePlayerView? gameView = null;
@@ -78,7 +78,7 @@ public sealed partial class SeamApp
                 candidate is SinglePlayerDesktopGame unitRuleOwner ? unitRuleOwner.UnitRuleEditor : null,
                 candidate is SinglePlayerDesktopGame terrainRuleOwner ? terrainRuleOwner.TerrainRuleEditor : null,
                 candidate is SinglePlayerDesktopGame tribeRuleOwner ? tribeRuleOwner.TribeRuleEditor : null,
-                candidate is SinglePlayerDesktopGame cosmicRuleOwner ? cosmicRuleOwner.CosmicRuleEditor : null, baselineArt);
+                candidate is SinglePlayerDesktopGame cosmicRuleOwner ? cosmicRuleOwner.CosmicRuleEditor : null, baselineArt, iconAtlas);
             if (candidate.Ready)
             { Finish(candidate, next); }
             else

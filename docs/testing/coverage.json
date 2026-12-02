@@ -11989,6 +11989,37 @@
         "tests/OpenCiv2.MapProbe/DesktopRuleAssetControlChecks.cs",
         "tests/OpenCiv2.MapProbe/DesktopTerrainRuleEditorChecks.cs"
       ]
+    },
+    {
+      "id": "desktop-rule-icon-presentation",
+      "contract": "P03 \u00a75 and S04 \u00a79/11 technology/building/wonder art; P06 authorized city reports; X01 presentation over immutable data",
+      "publicSurface": "RuleIconBindings; MapArtSelection classic/native/accepted icon selection; RuleIconSource/RuleIconControl; technology and improvement rule panels; CityReportView/CityManagementView; desktop owner art refresh",
+      "review": "All 20 category/epoch and 66 building/wonder mappings, invalid domains, classic/native registration and precedence, exact accepted keys/extents, stock atlas bindings and cached images, staged rather than dirty technology selection, real parent imports and cold source-free native restoration. City icon refresh preserves name drafts, report information, command targets and obsolete-control rejection. Screenshots cover editors and city art changes. Broader research/encyclopedia icon consumers, city asset mutation, pixel acceptance and independent interchange remain open. Browser delivery deferred.",
+      "sharedGroups": [
+        "P03.native-rule-icons",
+        "P03.rule-icon-bindings",
+        "S04.accepted-rule-icons"
+      ],
+      "status": "partial",
+      "sources": [
+        "src/OpenCiv2.App/AdvanceRuleEditorPanel.cs",
+        "src/OpenCiv2.App/CityManagementView.cs",
+        "src/OpenCiv2.App/CityReportView.cs",
+        "src/OpenCiv2.App/ImprovementRuleEditorPanel.cs",
+        "src/OpenCiv2.App/RuleIconControl.cs",
+        "src/OpenCiv2.App/RuleIconSource.cs",
+        "src/OpenCiv2.App/SeamApp.SinglePlayer.cs",
+        "src/OpenCiv2.App/SeamApp.cs",
+        "src/OpenCiv2.App/SinglePlayerView.cs",
+        "src/OpenCiv2.App/WorldEditorView.cs",
+        "src/OpenCiv2.Formats/Graphics/MapArtSelection.AcceptedIcons.cs",
+        "src/OpenCiv2.Formats/Graphics/MapArtSelection.cs",
+        "src/OpenCiv2.Formats/Graphics/RuleIconBindings.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.FoundationCases/RuleIconArtCases.cs",
+        "tests/OpenCiv2.MapProbe/DesktopRuleIconChecks.cs"
+      ]
     }
   ]
 }

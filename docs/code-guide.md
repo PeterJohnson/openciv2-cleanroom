@@ -82,7 +82,13 @@ loaded blend/fog sprites remain baseline art, as do connected Hills/Mountains
 until the P03/S04 bank question is resolved. `MapArtSelection.Load` also loads
 ICONS cursor/grid/radius/disorder/explosion sprites. `AcceptedIcons` layers the
 accepted cursor and eight explosion frames while retaining the other baseline
-images. Technology/building icon UI and city import authority remain separate.
+images. `RuleIconBindings` adds the 20 technology category/epoch and 66 building/
+wonder keys shared by classic sheets, native selections, accepted archives and
+the pinned atlas. `RuleIconSource` reads the selected art with cached stock fallback;
+`RuleIconControl` owns disposable UI bitmaps. Rule editors show staged icons and
+city reports show production/facilities without acquiring new query authority.
+City views invalidate on art revision while retaining names and command targets.
+Broader research/encyclopedia presentation and city import authority remain separate.
 
 `ClassicAssetImport` owns an S04 image picker: classic filename/type admission,
 source identity and palette, cell preview, single draft import and confirmed

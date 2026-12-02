@@ -35,6 +35,7 @@ internal sealed class SinglePlayerView : UserControl
     private readonly MapArtSelection? baselineArt;
     private ClassicAssetArchive? appliedGraphics;
     private MapArtSelection? selectedArt;
+    private readonly RuleIconSource icons;
     private readonly InteractionDialogView dialog;
     private readonly HotseatGate? hotseatGate;
     private readonly WorldEditorView? editor;
@@ -73,10 +74,12 @@ internal sealed class SinglePlayerView : UserControl
         Func<Task<string?>>? chooseScenarioPath = null, Func<string, CoreSaveStatus>? exportScenario = null,
         IScenarioModeEditor? scenarioMode = null, IEventWorldEditor? eventEditor = null, IAdvanceRuleEditor? ruleEditor = null,
         IImprovementRuleEditor? improvementEditor = null, IUnitRuleEditor? unitRuleEditor = null, ITerrainRuleEditor? terrainRuleEditor = null, ITribeRuleEditor? tribeRuleEditor = null, ICosmicRuleEditor? cosmicRuleEditor = null,
-        MapArtSelection? baselineArt = null)
+        MapArtSelection? baselineArt = null, AssetAtlas? iconAtlas = null)
     {
         this.owner = owner;
         this.baselineArt = baselineArt;
+        icons = new(iconAtlas);
+        icons.Select(baselineArt);
         this.chooseScenarioPath = chooseScenarioPath;
         this.exportScenario = exportScenario;
         this.presentation = presentation;
@@ -182,7 +185,7 @@ internal sealed class SinglePlayerView : UserControl
                 Refresh();
             }, Refresh, id => { panel.Follow(id); Refresh(); },
                 owner is SinglePlayerDesktopGame && chooseScenarioPath is not null && exportScenario is not null ? ExportScenario : null, scenarioMode, eventEditor, ruleEditor, improvementEditor, unitRuleEditor, terrainRuleEditor, tribeRuleEditor, cosmicRuleEditor,
-                (owner as SinglePlayerDesktopGame)?.UnitSoundEditor, (owner as SinglePlayerDesktopGame)?.UnitAssetImporter, (owner as SinglePlayerDesktopGame)?.RuleAssetImporter);
+                (owner as SinglePlayerDesktopGame)?.UnitSoundEditor, (owner as SinglePlayerDesktopGame)?.UnitAssetImporter, (owner as SinglePlayerDesktopGame)?.RuleAssetImporter, icons);
             body.Children.Insert(2, editor);
             fileActions.Children.Add(Button("editor", "Edit world…", OpenEditor));
             fileActions.Children.Add(Button("cancel-control-pause", "Cancel pause", () => { pauseForControl = false; feedback = ""; Refresh(); }));
@@ -338,6 +341,7 @@ internal sealed class SinglePlayerView : UserControl
         if (!ReferenceEquals(appliedGraphics, archive))
         {
             selectedArt = MapArtSelection.ApplyAccepted(baselineArt, archive);
+            icons.Select(selectedArt);
             appliedGraphics = archive;
             force = true;
         }
@@ -658,12 +662,12 @@ internal sealed class SinglePlayerView : UserControl
             : play?.Stopped == true ? "The game has stopped." : owner.Busy ? "Resolving command…" : "";
         notices.Text = string.Join('\n', view.Notices?.Items.Select(notice => notice.Text) ?? []);
         var report = presentation.SelectedCity is { } own ? Observe(() => owner.Player?.ObserveCity(own))?.City : null;
-        cityReport.Show(cityDirty ? null : report);
+        cityReport.Show(cityDirty ? null : report, icons);
         productionChoices = presentation.SelectedCity is { } productionTarget
             ? Observe(() => owner.Player?.ObserveProductionChoices(productionTarget)) : null;
         if (observationError is not null)
         { message.Text = observationError; }
-        cityManagement.Show(report, cityOpen, play?.CanAct == true && !cityDirty, message.Text ?? "", productionChoices);
+        cityManagement.Show(report, cityOpen, play?.CanAct == true && !cityDirty, message.Text ?? "", productionChoices, icons);
         controls["city.manage"].IsEnabled = play?.CanAct == true && presentation.SelectedCity is not null;
         main.IsEnabled = !cityManagement.IsVisible && view.Command?.Interaction is null && editor?.IsVisible != true;
         if (controls.TryGetValue("editor", out var editorButton))

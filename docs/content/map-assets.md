@@ -213,3 +213,25 @@ hashes. No original-game renderer or reconstruction code was consulted for these
 bindings. Exact binding coverage proves that the art exists, not that the new
 renderer selects, composes or discloses it correctly; P02's visual acceptance
 and the [M2 coverage ledger](../validation/map-visual-coverage.md) cover that work.
+
+## Technology and building icons in desktop views
+
+`RuleIconBindings` declares a separate set of 86 interface keys alongside the
+map catalog: technology category 0–4 and epoch 0–3, improvements 1–38, and wonders
+39–66. Building zero has no icon. Each has a 36×20 logical box. The opaque pinned
+atlas keys use the P03 §5/S04 §9 ICONS rectangles: technology
+`(343+37*category,211+21*epoch,36,20)`; improvement item `i` uses
+`(343+37*((i-1)%8),1+21*((i-1)/8),36,20)`; wonder item `i` uses
+`(343+37*((i-39)%7),106+21*((i-39)/7),36,20)`. Integer division truncates.
+These expressions select existing `crop/file/icons/x,y,width,height` keys in the
+pinned package, not external files or reconstructed source.
+
+The same keys can appear in `openciv2-map-art/1`'s `map-art.json` image table.
+Existing relative-path, SHA-256 and decoded-pixel budget checks apply. Native
+images must be uniform integer multiples of 36×20. A selected classic ICONS
+sheet takes precedence over native images; accepted ICONS sprites take precedence
+over that baseline and retain their own dimensions and exact transparency key.
+Desktop controls fit the complete image into their icon box without trimming it.
+Absent custom images use the pinned atlas. Invalid IDs display no icon and retain
+the accompanying text. Selecting an icon never loads an adjacent script or
+prepares gameplay state.

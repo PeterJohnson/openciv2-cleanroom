@@ -10,7 +10,7 @@ public sealed partial class MapArtSelection
     {
         var selected = ApplyAcceptedUnits(baseline, archive);
         selected = ApplyAcceptedTerrain(selected, archive);
-        selected = ApplyAcceptedMapIcons(selected, archive);
+        selected = ApplyAcceptedIcons(selected, archive);
         if (archive.Family("CITIES") is not { } snapshot)
         { return selected; }
         var images = selected is null ? new Dictionary<string, MapImageOverride>(StringComparer.Ordinal) : new(selected.images);

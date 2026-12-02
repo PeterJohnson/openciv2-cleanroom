@@ -7732,3 +7732,45 @@ Graph/coverage checks pass for 44 projects, 399 families and 2,881 shared groups
 Logs and receipts use `build/test-results/m5-map-icons-*`. All 49 protected files
 remain unchanged. No Lua implementation changed; ordinary replay was not rerun
 for this presentation join. M5 remains active.
+
+
+## Technology and building icon presentation
+
+`RuleIconBindings` declares all 20 category/epoch technology images and the 66
+improvement/wonder images from P03 §5/S04 §9. Their opaque stock atlas keys are
+also accepted native theme keys with 36×20 logical registration. Classic ICONS
+loading and accepted archives populate the same keys; the desktop uses accepted
+art over its baseline and cached pinned art when neither supplies an image.
+Invalid category/epoch or building IDs show no invented/clamped icon.
+
+Technology and improvement rule editors display their staged row's image;
+uncommitted dropdown changes do not redirect the accepted icon. City information
+and management show images beside facilities and building/wonder production,
+using the IDs already admitted by their immutable reports. An art revision
+refreshes a retained report without preparing city state, exposing additional
+information or discarding a city-name draft. Existing sell targets and stale
+control guards are preserved. Image controls dispose their bitmap on replacement
+and detachment, retaining owned pixels for subsequent rendering.
+
+The desktop regression uses actual staged parent imports and a live game view,
+then cold native load/resave after source deletion. Separate authored report
+vectors check facility/wonder boundaries, same-report art replacement, stock
+fallback, name drafts, sell targets and concealment. It captures staged/imported
+technology, a wonder and city production views. Shared checks cover every mapping,
+classic/native precedence and registration, exact keys/extents and ownership.
+These are implementation tests; broader research/encyclopedia consumers, city
+asset controls, pixel acceptance and independent interchange remain open. M5
+stays active with browser delivery deferred.
+
+Validation: all three focused groups and 2,956 native tests pass, with the two
+existing platform/audio skips. The final desktop probe passes 1,535 checks;
+all six technology/wonder/city captures were visually reviewed, including stock
+art. Its first run exposed repeated logical-tree references in the test's
+selected-tab lookup; distinct-control lookup fixed the probe before the full
+successful rerun. Root/App formatting and verification plus root/App/
+Desktop.Automation Release builds pass with zero warnings/errors. The final
+probe's 3,491 entries across 1,731 paths and six project receipts (1,462 entries)
+match current source bytes. Graph/coverage checks pass for 44 projects, 400
+families and 2,884 shared groups. Receipts use `build/test-results/m5-rule-icon-ui-*`.
+All 49 protected unrelated files remain unchanged and excluded. No Lua code or
+replay behavior changed; ordinary replay was not rerun for this presentation work.

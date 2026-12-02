@@ -11,6 +11,8 @@ internal sealed class AdvanceRuleEditorPanel : StackPanel
 {
     private readonly IAdvanceRuleEditor port;
     private readonly Action changed;
+    private readonly RuleIconSource? iconSource;
+    private readonly RuleIconControl icon = new();
     private readonly RuleAssetImportPanel? images;
     private readonly Button openImages;
     private readonly WrapPanel sessionActions;
@@ -29,16 +31,19 @@ internal sealed class AdvanceRuleEditorPanel : StackPanel
     private bool updating, fieldsDirty, nameDirty;
     internal Dictionary<string, Control> Controls { get; } = [];
     internal bool Open => inspection?.Open == true;
-    internal AdvanceRuleEditorPanel(IAdvanceRuleEditor port, Action changed, IRuleAssetImporter? assetPort = null, IClassicAssetPicker? assetPicker = null)
+    internal AdvanceRuleEditorPanel(IAdvanceRuleEditor port, Action changed, IRuleAssetImporter? assetPort = null, IClassicAssetPicker? assetPicker = null, RuleIconSource? iconSource = null)
     {
         this.port = port;
         this.changed = changed;
+        this.iconSource = iconSource;
         Spacing = 10;
         Register("state", state);
         Register("feedback", feedback);
         Register("usage", usage);
         begin = Button("begin", "Begin editing technology rules", Begin);
         Field("technology", "Technology", rows);
+        Register("icon", icon);
+        editing.Children.Add(icon);
         Field("name", "Name (up to 19 characters)", name);
         rename = Button("rename", "Stage name", Rename);
         editing.Children.Add(rename);
@@ -165,6 +170,8 @@ internal sealed class AdvanceRuleEditorPanel : StackPanel
         }
         else
         { fieldsDirty = nameDirty = false; }
+        var iconRow = Open && rows.SelectedIndex >= 0 && rows.SelectedIndex < inspection!.Rows.Count ? inspection.Rows[rows.SelectedIndex] : null;
+        icon.Show(iconRow is null ? null : iconSource?.Technology(iconRow.Fields.Category, iconRow.Fields.Epoch), iconRow?.Name ?? "technology");
         begin.IsVisible = !Open;
         begin.IsEnabled = inspection is not null && available;
         sessionActions.IsVisible = Open;
