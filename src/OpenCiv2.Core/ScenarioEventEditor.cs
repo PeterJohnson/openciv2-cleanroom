@@ -1,4 +1,5 @@
 using OpenCiv2.Base;
+using OpenCiv2.Contracts;
 using OpenCiv2.Core.State;
 
 namespace OpenCiv2.Core;
@@ -12,13 +13,15 @@ public sealed partial class ScenarioEventEditor : IDisposable
     private readonly Func<int, string> civilizationName, unitName;
     private readonly Func<string, bool> knownCityName;
     private readonly EventEditorLimits limits;
+    private readonly Func<string, string?>? nativeSoundPath;
     private EventCollection? backup;
     private Event[]? originals;
     public bool Running => backup is not null;
     public bool ClampOccurred { get; private set; }
 
     public ScenarioEventEditor(EventState state, Func<int, string> civilizationName,
-        Func<int, string> unitName, Func<string, bool> knownCityName, EventEditorLimits limits)
+        Func<int, string> unitName, Func<string, bool> knownCityName, EventEditorLimits limits,
+        Func<string, string?>? nativeSoundPath = null)
     {
         ArgumentNullException.ThrowIfNull(state);
         ArgumentNullException.ThrowIfNull(civilizationName);
@@ -32,6 +35,7 @@ public sealed partial class ScenarioEventEditor : IDisposable
         this.unitName = unitName;
         this.knownCityName = knownCityName;
         this.limits = limits;
+        this.nativeSoundPath = nativeSoundPath;
         var saved = new EventCollection();
         saved.CopyFrom(collection);
         originals = Enumerable.Range(0, collection.Count).Select(collection.At).ToArray();

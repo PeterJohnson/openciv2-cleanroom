@@ -53,11 +53,21 @@ public sealed class NativeScenarioEvents(ResolvedPack pack, Action<ResolvedResou
         Bind(world, catalog, saved.Rules, saved.CivilizationNames, bindings, saved.EditedSounds is not null);
     }
 
+    /// <summary>Validate a draft graph without publishing new bindings or closing the editor.</summary>
+    public void ValidateEditorChanges(GameState world, OwnedList<NativeEventSoundBinding> sounds)
+        => _ = PrepareEditorChanges(world, sounds);
+
     /// <summary>Accept a completed S03 editor transaction while gameplay remains stopped. The host
     /// supplies every event's explicit sound choice in current order. Preparation precedes binding;
     /// rejected choices preserve prior bindings. Call before file export; an export failure must
     /// retain these accepted bindings. Cancelled editor sessions do not call this method.</summary>
     public void AcceptEditorChanges(GameState world, OwnedList<NativeEventSoundBinding> sounds)
+    {
+        var prepared = PrepareEditorChanges(world, sounds);
+        Bind(world, Catalog!, bindingRules!, bindingNames!, prepared, true);
+    }
+
+    private OwnedList<Binding> PrepareEditorChanges(GameState world, OwnedList<NativeEventSoundBinding> sounds)
     {
         if (!ReferenceEquals(collection, world.Events.Collection) || !world.Events.Loaded || Catalog is null)
         { throw new InvalidOperationException("Native events are not bound to this world"); }
@@ -82,9 +92,8 @@ public sealed class NativeScenarioEvents(ResolvedPack pack, Action<ResolvedResou
                 ids.Add(id);
             }
         }
-        var prepared = PrepareBindings(Catalog, new(ids), new(sounds.Select(s => s.Resource)),
+        return PrepareBindings(Catalog, new(ids), new(sounds.Select(s => s.Resource)),
             new(Enumerable.Range(0, collection.Count).Select(i => Input(collection.At(i)))));
-        Bind(world, Catalog, bindingRules!, bindingNames!, prepared, true);
     }
 
     /// <summary>Current resource choices, without guessing bindings for externally changed records.</summary>

@@ -3506,3 +3506,21 @@ pending-command identity lets desktop attachment follow its retained interaction
 A rate action already waiting in its end-game outcome tail remains outside this
 profile. `SinglePlayerRateDialogNativeCases`, `DesktopSinglePlayerFileChecks` and
 `PlayerStepOwnerCases` cover the owner, real desktop file/control and Lua task joins.
+
+`Contracts/ScenarioEventEdits` owns immutable S03 event drafts;
+`Core/ScenarioEventEditor` validates and applies them to the live collection.
+`SinglePlayerGame.EventEditor` is a separately trusted host port. Begin pins a
+settled human-input world and holds gameplay, other editors and saving until
+Finish or Cancel. Host handles share the active session and its services; the
+persisted revision supplies monotonic session identities. Inspections own their
+values, including all ten stored creation-location pairs and the separate count.
+CITY membership comes from an explicit pure host query, not live city records.
+Native audio selections resolve declared resource IDs without classic filename
+normalization. Finish preflights native bindings, publishes them and exports
+EVENTS; output failure closes the session while retaining accepted changes.
+
+`SinglePlayerReplayCodec.Events` encodes version 21 event edits, receipts, CITY
+answers, previous file bytes and publication outcomes. `EventEditorReplay` feeds
+those observations through the same trusted port without file access. Each input
+audits the world and native media bindings, including the active session's draft
+choices. Desktop event controls remain separate work.

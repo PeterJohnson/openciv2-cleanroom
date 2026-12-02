@@ -186,6 +186,8 @@ public sealed partial class SessionRuntime
         {
             var id = Correlation(state);
             lease.SubmissionCursor = id.Command.Value;
+            if (state.EventEditing)
+            { return EmptyUpdate(id, code: "editor_busy"); }
             if (!lease.Grant.Operations.Contains(request.Name))
             { return EmptyUpdate(id, code: "command_not_available"); }
             var descriptor = ScenarioDescriptors.Single(d => d.Name == request.Name);

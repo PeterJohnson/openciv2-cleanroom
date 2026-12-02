@@ -3707,3 +3707,15 @@ corrupted contact components reject. `DesktopHotseatFileChecks` also writes,
 loads, authenticates and resaves waiting/accepted event files through the actual
 desktop persistence path. Broader graphical event interaction qualification and
 other pending hotseat mechanics remain open.
+
+The `S03.event-host-*` groups exercise the trusted single-player event-editor
+session: admission, stale revisions/session IDs, shared host handles, settled
+world pinning, player/scenario command rejection, save/stop exclusion, cancellation
+and disposal. They cover clamp acknowledgement, malformed old files, read/write
+failures and Unicode classic-encoding failure without rolling back accepted edits.
+Actual ordinary/native owner snapshots cold-restore the resulting graphs and
+native resource selections. Version 21 replay covers CITY lookup outcomes,
+previous EVENTS bytes, failed output and tampered world/media/result audits without
+opening external paths. Codec cases retain all trigger/action draft variants and
+malformed rejected inputs. These are contract-derived headless integrations;
+desktop event controls and original-game interoperability remain unqualified.

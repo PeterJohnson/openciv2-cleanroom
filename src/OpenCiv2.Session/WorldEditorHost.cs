@@ -14,7 +14,7 @@ public sealed partial class SessionRuntime
         {
             state.RequireActive();
             var world = state.World;
-            bool settled = !state.Advancing && !state.Pending && state.Requests.Count == 0 && state.Replies.Count == 0
+            bool settled = !state.EventEditing && !state.Advancing && !state.Pending && state.Requests.Count == 0 && state.Replies.Count == 0
                 && world.Globals.Multiplayer == GameMode.SinglePlayer && state.SinglePlayer is { Initialized: true, Stopped: false };
             bool available = settled && state.SinglePlayer!.NeedsInput;
             int passwords = Enumerable.Range(0, EntityLimits.Civilizations).Count(c => world.Multiplayer.Passwords.Present[c]);

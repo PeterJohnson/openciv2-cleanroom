@@ -99,7 +99,7 @@ public sealed partial class ScenarioEventEditor
             EventActionEdit.MoveUnit => EventActionKind.MoveUnit,
             EventActionEdit.CreateUnit => EventActionKind.CreateUnit,
             EventActionEdit.ChangeMoney => EventActionKind.ChangeMoney,
-            EventActionEdit.PlayWaveFile => EventActionKind.PlayWaveFile,
+            EventActionEdit.PlayWaveFile or EventActionEdit.NativeSound => EventActionKind.PlayWaveFile,
             EventActionEdit.MakeAggression => EventActionKind.MakeAggression,
             EventActionEdit.JustOnce => EventActionKind.JustOnce,
             EventActionEdit.PlayCdTrack => EventActionKind.PlayCdTrack,
@@ -169,6 +169,9 @@ public sealed partial class ScenarioEventEditor
                 if (string.IsNullOrEmpty(e.Filename) || e.Filename.EnumerateRunes().Count() > 10)
                 { return false; }
                 return draft.Name(34, (e.Filename.Contains('.') ? e.Filename : e.Filename + ".WAV").ToUpperInvariant());
+            case EventActionEdit.NativeSound e:
+                return e.Resource is not null && nativeSoundPath?.Invoke(e.Resource) is { Length: > 0 } path
+                    && draft.Name(34, path);
             case EventActionEdit.MakeAggression e:
                 if (!Civilization(e.Who) || !Civilization(e.Whom) || !draft.Name(27, civilizationName(e.Who))
                     || !draft.Name(26, civilizationName(e.Whom)))

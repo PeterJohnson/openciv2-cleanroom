@@ -111,7 +111,7 @@ public sealed class SinglePlayerReplayRecorder
                 }
                 input = run;
             }
-            long bytes = 1024 + SinglePlayerReplayCodec.ScenarioInputCost(input);
+            long bytes = 1024 + SinglePlayerReplayCodec.ScenarioInputCost(input) + SinglePlayerReplayCodec.EventEditorInputCost(input);
             void Text(string value)
             {
                 if (value is null || value.Length > 65536)

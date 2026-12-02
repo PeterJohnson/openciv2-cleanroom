@@ -1,4 +1,4 @@
-# Full-session replay files, versions 1–20
+# Full-session replay files, versions 1–21
 
 `SinglePlayerReplayCodec` stores one generated/loaded owner's input journal and
 an initialization manifest. This is a native project format, separate from the
@@ -32,7 +32,7 @@ i32 count followed by its ordered elements. Negative lengths/counts are invalid.
 The envelope consists of:
 
 1. Eight ASCII bytes `OC2REPLY`.
-2. u32 version, 1 through 20. Versions 7–20 then store a bool
+2. u32 version, 1 through 21. Versions 7–21 then store a bool
    indicating whether boundaries include the scenario authority audit.
 3. i32 manifest byte length, followed by the manifest bytes.
 4. Tape bytes.
@@ -894,3 +894,42 @@ accepted editor input owns revocation and replacement of all outgoing ordinary
 player bindings. Scenario grants remain separate. Retained round state is not
 reinitialized; the existing movement continuation consumes a control edit on its
 next ordinary pump. View-only changes do not consume that input boundary.
+
+
+## Version 21: trusted event editing
+
+Version 21 retains version 20's layout and adds owner-input tag 22. Earlier
+versions reject this tag. The effective rule identity remains required.
+Fields appear in this order:
+
+- Edit: kind:i32, revision:u64, session:u64, event:u64, trigger draft, action
+  draft, optional action-kind:i32, optional language:text.
+- Result: receipt:(bool,text), session:u64, added-event:u64, open:bool,
+  clamp-notice:bool, optional exported:bool.
+- External outcomes: CITY answer count:u32 (maximum 256), each (text,bool),
+  optional read-succeeded:bool, optional previous-file:(u32 byte count, bytes;
+  maximum 16 MiB), optional write-succeeded:bool, optional attempted-output:hash.
+- World hash and native-media binding hash.
+
+Optional fields use a presence bool followed by their value. Draft tags are u8.
+Trigger tags 0–9 are absent, UnitKilled, CityTaken, Turn, TurnInterval,
+Negotiation, ScenarioLoaded, RandomTurn, NoSchism, ReceivedTechnology. Action
+tags 0–14 are absent, Text, MoveUnit, CreateUnit, ChangeMoney, PlayWaveFile,
+MakeAggression, JustOnce, PlayCdTrack, SuppressWonderMovies, ChangeTerrain,
+DestroyCivilization, GiveTechnology, Consumed, NativeSound. Draft fields follow
+`Contracts/ScenarioEventEdits.cs` declaration order: integers are i32, booleans
+are bool, map points are two i32s, and strings retain exact UTF-16 code units.
+City names are optional records containing optional text and an accept-unknown
+bool. Lists are optional, with u32 count (maximum 4096) and their ordered items;
+text-list elements are optional strings. Move quantity is optional i32.
+Malformed values remain representable so rejected requests can be replayed.
+
+Begin acquires a settled editing session whose identity is the published revision.
+All trusted host handles share that session. Edits require its latest revision
+and session identity. Cancel restores the event backup; Finish may first return
+a clamp notice before a later Finish publishes bindings and attempts export.
+File/encoding failures are accepted edits with failed output, not a rollback.
+Replay supplies recorded CITY answers and file outcomes, never opens a recorded
+path, and compares receipts, both hashes and the execution boundary. The media
+hash includes the original bindings and draft choices while editing, or the
+accepted bindings after closure. Frame budgets account for drafts and old bytes.

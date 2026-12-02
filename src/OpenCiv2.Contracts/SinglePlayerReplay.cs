@@ -20,6 +20,8 @@ public abstract record SinglePlayerReplayInput
     public sealed record Stop : SinglePlayerReplayInput;
     public sealed record Editor(WorldEdit Edit, InputReceipt Receipt, string WorldSha256) : SinglePlayerReplayInput;
     public sealed record ControlEditor(ControlWorldEdit Edit, InputReceipt Receipt, string WorldSha256) : SinglePlayerReplayInput;
+    public sealed record EventEditor(EventWorldEdit Edit, EventWorldResult Result, EventEditorOutput Output,
+        string WorldSha256, string MediaSha256) : SinglePlayerReplayInput;
     public sealed record ScenarioMode(ScenarioModeEdit Edit, ScenarioModeResult Result, ScenarioModeOutput Output,
         string WorldSha256, string FilesSha256) : SinglePlayerReplayInput;
     public sealed record TerrainEditor(TerrainWorldEdit Edit, InputReceipt Receipt, string WorldSha256, string FilesSha256) : SinglePlayerReplayInput;

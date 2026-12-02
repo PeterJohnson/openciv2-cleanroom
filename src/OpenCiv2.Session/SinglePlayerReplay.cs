@@ -69,6 +69,7 @@ public static class SinglePlayerReplay
             throw new InvalidDataException("Replay initial execution boundary does not match.");
         }
 
+        var eventEditor = new EventEditorReplay(game);
         var clients = new Dictionary<ControllerId, IPlayerClient> { [game.Player.Identity.Controller] = game.Player };
         IPlayerClient Client(ControllerId? id) => id is { } controller && clients.TryGetValue(controller, out var client)
             ? client : throw new InvalidDataException("Replay controller is unavailable.");
@@ -155,6 +156,9 @@ public static class SinglePlayerReplay
                     break;
                 case SinglePlayerReplayInput.Stop:
                     game.RequestStop();
+                    break;
+                case SinglePlayerReplayInput.EventEditor events:
+                    eventEditor.Apply(events);
                     break;
                 case SinglePlayerReplayInput.ScenarioMode mode:
                     game.ScenarioModeEditor(ScenarioModeReplay.Services(mode)).Apply(mode.Edit);
