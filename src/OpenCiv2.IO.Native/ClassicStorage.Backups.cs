@@ -2,6 +2,32 @@ namespace OpenCiv2.IO.Native;
 
 public sealed partial class ClassicStorage : IExportFileStorage
 {
+    /// <summary>Whether a read follows the directory entry replaced by ReplaceAll. Includes
+    /// missing leaves, directory aliases and each leaf-link hop; distinct hard links do not
+    /// follow an atomic replacement of another entry. Does not open or change file contents.</summary>
+    public bool ReplacementAffectsRead(string destination, string directory, string name)
+    {
+        string target = Resolve("", destination, true) ?? throw new IOException("Cannot resolve export destination");
+        string? selected = Resolve(directory, name, true);
+        var visited = new HashSet<string>(StringComparer.Ordinal);
+        while (selected is not null)
+        {
+            if (PathEqual(target, selected))
+            { return true; }
+            if (!visited.Add(selected) || visited.Count > 128)
+            { throw new IOException("Cyclic or excessive wave file aliases"); }
+            FileAttributes attributes;
+            try
+            { attributes = File.GetAttributes(selected); }
+            catch (Exception error) when (error is FileNotFoundException or DirectoryNotFoundException) { return false; }
+            if ((attributes & FileAttributes.ReparsePoint) == 0)
+            { return false; }
+            var link = new FileInfo(selected).ResolveLinkTarget(false);
+            selected = link is null ? null : Resolve("", link.FullName, true);
+        }
+        return false;
+    }
+
     public void ReplaceAll(string path, ReadOnlySpan<byte> bytes)
     {
         string target = Resolve("", path, true) ?? throw new IOException("Cannot resolve export destination");

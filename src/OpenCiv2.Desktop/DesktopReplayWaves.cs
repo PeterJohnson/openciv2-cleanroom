@@ -1,4 +1,5 @@
 using OpenCiv2.Base;
+using OpenCiv2.Contracts;
 using OpenCiv2.Core;
 using OpenCiv2.Formats;
 using OpenCiv2.Formats.Content;
@@ -84,7 +85,16 @@ internal sealed class DesktopCapturedMedia(string working, string scenario, stri
     private byte[]? Find(string path) => files.TryGetValue((working, path), out var bytes) ? bytes
         : throw new InvalidDataException("Replay requested an uncaptured wave lookup");
     public bool WaveExists(string path) => Find(path) is not null;
-    public void PlayWave(string path) => _ = WaveAudio.Decode(Find(path) ?? throw new IOException("Selected wave is unavailable"));
+    internal void Publish(OwnedList<string> paths, OwnedList<byte> wave)
+    {
+        foreach (string path in paths)
+        { _ = Find(path); }
+        byte[] bytes = wave.ToArray();
+        foreach (string path in paths)
+        { files[(working, path)] = bytes; }
+    }
+    internal PcmAudio DecodeWave(string path) => WaveAudio.Decode(Find(path) ?? throw new IOException("Selected wave is unavailable"));
+    public void PlayWave(string path) => _ = DecodeWave(path);
     public static void PlayNativeWave(ResolvedResource resource)
     {
         if (resource.Kind != ResourceKind.Audio || resource.File.Bytes.Count > DesktopReplayWaves.MaximumBytes)
@@ -94,4 +104,23 @@ internal sealed class DesktopCapturedMedia(string working, string scenario, stri
     public int CdTrackCount() => 0;
     public void CloseCd() { }
     public void PlayCdTrack(int track, bool forced) => throw new NotSupportedException("No CD drive provider");
+}
+
+/// <summary>Native alias resolution is a captured external input. The ordered publication
+/// list supplies no filesystem authority and must match successful engine sound outputs.</summary>
+internal sealed class DesktopSoundReplay(DesktopNativeEnvironment environment)
+{
+    private int next;
+    internal void Apply(DesktopCapturedMedia media, UnitSoundPublication output)
+    {
+        if (next == environment.SoundPublications.Length || environment.SoundPublications[next].Destination != output.Destination)
+        { throw new InvalidDataException("Unrecorded desktop sound publication"); }
+        var publication = environment.SoundPublications[next++];
+        media.Publish(publication.Paths, output.Wave);
+    }
+    internal void Complete()
+    {
+        if (next != environment.SoundPublications.Length)
+        { throw new InvalidDataException("Unused desktop sound publication"); }
+    }
 }

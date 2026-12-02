@@ -165,6 +165,72 @@ public sealed class ClassicGameplayResourcesTests : IDisposable
         Assert.Equal(next + "2", restored.CaptureAdditionalWaves([], next + "2").ScenarioDirectory);
     }
     [Fact]
+    public void Sound_replacement_preflights_aliases_and_retains_cold_bytes_without_touching_other_files()
+    {
+        Directory.CreateDirectory(Path.Combine(Home, "SOUND"));
+        Directory.CreateDirectory(Path.Combine(Scenario, "sound"));
+        File.WriteAllBytes(Path.Combine(Home, "SOUND", "FIRE---.WAV"), [9]);
+        File.WriteAllBytes(Path.Combine(Scenario, "sound", "OTHER.WAV"), [8]);
+        var before = Capture(Events("FIRE---.WAV", "fire---.wav", "OTHER.WAV"));
+        string destination = Scenario + "\\SOUND\\FIRE---.WAV";
+        var storage = new ClassicStorage(root);
+        var prepared = before.PrepareWaveReplacement(storage, destination, new([3, 4]));
+        Assert.Equal(2, prepared.Paths.Count);
+        Assert.Null(before.ReadWave(destination));
+        Assert.False(File.Exists(Path.Combine(Scenario, "sound", "FIRE---.WAV")));
+        Assert.Equal(new byte[] { 9 }, prepared.Resources.ReadWave(Home + "\\SOUND\\FIRE---.WAV")!.ToArray());
+        Assert.Equal(new byte[] { 8 }, prepared.Resources.ReadWave(Scenario + "\\SOUND\\OTHER.WAV")!.ToArray());
+        storage.ReplaceAll(destination, [3, 4]);
+        Directory.Delete(Home, true); Directory.Delete(Scenario, true);
+        var saved = ClassicGameplayResourcesCodec.Decode(ClassicGameplayResourcesCodec.Encode(prepared.Resources));
+        foreach (string path in prepared.Paths) { Assert.Equal(new byte[] { 3, 4 }, saved.ReadWave(path)!.ToArray()); }
+    }
+
+    [Fact]
+    public void Sound_replacement_tracks_directory_and_leaf_link_chains_by_replaced_entry()
+    {
+        if (OperatingSystem.IsWindows()) { return; } // Windows link creation requires separate host privileges.
+        Directory.CreateDirectory(Path.Combine(Scenario, "SOUND"));
+        Directory.CreateDirectory(Path.Combine(Scenario, "deep"));
+        Directory.CreateSymbolicLink(Path.Combine(Home, "alias"), Path.Combine(Scenario, "deep"));
+        string target = Path.Combine(Scenario, "SOUND", "FIRE---.WAV"); File.WriteAllBytes(target, [1]);
+        string link = Path.Combine(Home, "linked.wav"), chain = Path.Combine(Home, "chain.wav");
+        File.CreateSymbolicLink(link, target); File.CreateSymbolicLink(chain, link);
+        string directoryAlias = Home + "\\alias\\..\\SOUND\\fire---.wav";
+        var template = Capture();
+        var before = new ClassicGameplayResources(template.Working, template.Context, Scenario, Home, template.Text,
+            new(new[] { target, link, chain, directoryAlias }.Select(path => new ClassicGameplayWave(path, new([1])))));
+        var storage = new ClassicStorage(root);
+        var targetEdit = before.PrepareWaveReplacement(storage, target, new([2]));
+        Assert.Equal(4, targetEdit.Paths.Count);
+        storage.ReplaceAll(target, [2]);
+        foreach (string path in targetEdit.Paths) { Assert.Equal(new byte[] { 2 }, storage.ReadAll(path)); }
+        var linkEdit = targetEdit.Resources.PrepareWaveReplacement(storage, link, new([3]));
+        Assert.Equal(new[] { chain, link }.Order(StringComparer.Ordinal), linkEdit.Paths);
+        storage.ReplaceAll(link, [3]);
+        Assert.Equal(new byte[] { 3 }, storage.ReadAll(chain));
+        Assert.Equal(new byte[] { 2 }, storage.ReadAll(target));
+        Assert.Equal(new byte[] { 2 }, linkEdit.Resources.ReadWave(directoryAlias)!.ToArray());
+    }
+
+    [Fact]
+    public void Sound_replacement_rejects_resource_limits_before_native_publication()
+    {
+        Directory.CreateDirectory(Path.Combine(Scenario, "SOUND"));
+        string target = Path.Combine(Scenario, "SOUND", "FIRE---.WAV"); File.WriteAllBytes(target, [1]);
+        var before = Capture(Events("FIRE---.WAV", "fire---.wav", "OTHER.WAV"));
+        var storage = new ClassicStorage(root);
+        var full = new ClassicGameplayResources(before.Working, before.Context, Scenario, Home, before.Text,
+            new(Enumerable.Range(0, 128).Select(i => new ClassicGameplayWave("missing" + i, null))));
+        Assert.Throws<InvalidDataException>(() => full.PrepareWaveReplacement(storage, target, new([2])));
+        var large = new OwnedList<byte>(new byte[ClassicGameplayResourcesCodec.MaximumWaveBytes / 2]);
+        // A new destination spelling plus the two captured case spellings exceeds the aggregate byte limit.
+        Assert.Throws<InvalidDataException>(() => before.PrepareWaveReplacement(storage, target, large));
+        Assert.Equal(new byte[] { 1 }, File.ReadAllBytes(target));
+        Assert.Equal(new byte[] { 1 }, before.ReadWave(Scenario + "\\SOUND\\FIRE---.WAV")!.ToArray());
+    }
+
+    [Fact]
     public void Rejected_editor_capture_preserves_the_original_archive()
     {
         var before = Capture(); byte[] bytes = ClassicGameplayResourcesCodec.Encode(before);

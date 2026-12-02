@@ -13,6 +13,7 @@ public sealed record ClassicGameplayTextContext(string Working, string Search, s
     public TextDirectories Directories() => new(Working, Search, Home, Extension);
 }
 public sealed record ClassicGameplayWave(string Path, OwnedList<byte>? Bytes);
+public sealed record ClassicGameplayWaveReplacement(ClassicGameplayResources Resources, OwnedList<string> Paths);
 
 /// <summary>Complete external inputs for the classic local gameplay content adapter:
 /// city names/preferences, future mission/revolt/ransom text, and declared S02 waves.
@@ -85,6 +86,27 @@ public sealed class ClassicGameplayResources
         var storage = new ClassicStorage(Directory.Exists(Working) ? Working : Path.GetPathRoot(Path.GetFullPath(Working))!);
         var captured = CaptureWaves(storage, Working, paths, Waves);
         return new(Working, Context, scenario, MediaHome, Text, new(captured));
+    }
+
+    /// <summary>Preflight an explicit native WAV replacement. Resolve affected captured lookup
+    /// identities using the same native directory rules as the writer, including prior absences.
+    /// No source bytes are reread and no file or live archive is changed. Retain the returned paths
+    /// as external replay inputs so replay never needs to resolve native aliases.</summary>
+    public ClassicGameplayWaveReplacement PrepareWaveReplacement(ClassicStorage storage, string destination, OwnedList<byte> bytes)
+    {
+        ArgumentNullException.ThrowIfNull(storage);
+        ArgumentNullException.ThrowIfNull(bytes);
+        ClassicTextSnapshotCodec.Path(destination);
+        var paths = new HashSet<string>(StringComparer.Ordinal) { destination };
+        foreach (var wave in Waves)
+        {
+            if (storage.ReplacementAffectsRead(destination, Working, wave.Path))
+            { paths.Add(wave.Path); }
+        }
+        var replacement = Waves.Select(w => paths.Contains(w.Path) ? w with { Bytes = bytes } : w).ToList();
+        if (!waves.ContainsKey(destination))
+        { replacement.Add(new(destination, bytes)); }
+        return new(new(Working, Context, ScenarioDirectory, MediaHome, Text, new(replacement)), new(paths.Order(StringComparer.Ordinal)));
     }
 
     private static List<ClassicGameplayWave> CaptureWaves(ClassicStorage storage, string working, IEnumerable<string> paths,

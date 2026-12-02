@@ -193,8 +193,15 @@ and bounded WAV data before directory/file access. Sound writes keep the parent
 open; parent/child callback reentry is rejected. Replay version28/tag29 captures
 selected bytes, directory outcomes, output attempts and world/draft hashes.
 Ordinary/native replay can update isolated media through `unitSoundPublished`;
-that callback never grants filesystem authority. Desktop resource mutation,
-preview and controls remain to be joined.
+that callback never grants filesystem authority. `DesktopUnitSoundEditor` binds
+the child port on generated, loaded and restored desktop owners. It prepares a
+bounded resource replacement before writing, then publishes file bytes to live
+media and save callbacks. `ClassicStorage.ReplacementAffectsRead` resolves case,
+directory and leaf-link aliases of the replaced directory entry; the resource
+preflight preserves unrelated files and updates captured absences as well as
+existing waves. Native replay retains those affected path lists in OC2ENV02 and
+applies each successful sound output at its recorded point without filesystem
+access. Preview/controls and ordinary replay-capsule media integration remain.
 
 ## Project map
 

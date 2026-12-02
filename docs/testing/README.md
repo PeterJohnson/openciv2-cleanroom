@@ -13,7 +13,16 @@ enforce cumulative count/byte limits across individually bounded publications.
 `DesktopEventMediaChecks` also publishes changed resources during an actual
 native recording and checks that its exported initial environment preserves
 earlier inputs and still replays after source removal. Ordered sound replacement
-inside desktop replay remains a separate integration step.
+inside desktop native replay is now covered by `DesktopUnitSoundChecks`.
+
+`DesktopUnitSoundChecks` drives the real child ports on ordinary and native owners:
+stale inputs, parent cancellation, repeated replacement, missing directories,
+failure after resource preflight, exact saved alias bytes, cold resaves and native
+replay after source removal. It checks ordered decoded samples and rejects
+invalid/missing publication metadata. `ClassicGameplayResourcesTests` adds native
+case/directory/leaf-link resolution, target-versus-link replacement and aggregate
+resource limits before output. Preview/UI and ordinary replay-capsule media remain
+separate work; these checks make no physical audio or original-game evidence claim.
 
 `AdvanceRuleEditorCases` checks S04 technology-rule drafts, Apply/Cancel, signed
 AI-value correction, nominal reference domains, retained Enabled flags, disabled

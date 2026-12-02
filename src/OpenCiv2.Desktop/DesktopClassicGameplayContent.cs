@@ -12,6 +12,8 @@ internal sealed class DesktopClassicGameplayContent(ClassicGameplayResources ini
 {
     private ClassicGameplayResources resources = initialResources;
     internal event Action<ClassicGameplayResources>? ResourcesChanged;
+    internal event Action<DesktopSoundPublication>? SoundPublished;
+    internal void PublishSound(DesktopSoundPublication publication) => SoundPublished?.Invoke(publication);
     internal void PublishResources(ClassicGameplayResources replacement)
     {
         ObjectDisposedException.ThrowIf(disposed, this);

@@ -13,7 +13,10 @@ using OpenCiv2.Session;
 using ClassicReader = OpenCiv2.Formats.Classic.TextReader;
 
 internal sealed record DesktopNativeEnvironment(string Home, string Working, string StorageRoot,
-    byte[] Text, Dictionary<string, byte[]> Storage, DesktopReplayWave[] Waves, SinglePlayerReplayView View);
+    byte[] Text, Dictionary<string, byte[]> Storage, DesktopReplayWave[] Waves, SinglePlayerReplayView View)
+{
+    public DesktopSoundPublication[] SoundPublications { get; init; } = [];
+}
 
 /// <summary>Desktop resource closure around an owned engine checkpoint. Producer tasks never run during replay.</summary>
 internal sealed class DesktopNativeReplay(string engine, string script) : IDisposable
@@ -29,6 +32,8 @@ internal sealed class DesktopNativeReplay(string engine, string script) : IDispo
     private SinglePlayerReplayView? initialView;
     private byte[]? completed;
     private string? failure;
+    private readonly List<DesktopSoundPublication> soundPublications = [];
+    private long soundMetadataBytes;
     public DesktopReplayWaves? Waves { get; private set; }
     public DesktopGameStorage Initialize(ClassicStorage data, string saveDirectory)
     {
@@ -53,6 +58,17 @@ internal sealed class DesktopNativeReplay(string engine, string script) : IDispo
         resources = captured;
         home = captured.Context.Home;
         working = captured.Working;
+    }
+    public void SoundPublished(DesktopSoundPublication publication)
+    {
+        if (journal is null || failure is not null)
+        { return; }
+        long size = 8L + 2L * publication.Destination.Length + publication.Paths.Sum(p => 4L + 2L * p.Length);
+        if (soundPublications.Count == SinglePlayerReplayCodec.MaximumFrames
+            || soundMetadataBytes + size > DesktopNativeReplayCodec.MaximumEnvironmentBytes)
+        { failure = "Sound publication metadata exceeds replay limits"; return; }
+        soundPublications.Add(publication);
+        soundMetadataBytes += size;
     }
     private DesktopGameStorage InitializeStorage(string saveDirectory)
     {
@@ -115,9 +131,14 @@ internal sealed class DesktopNativeReplay(string engine, string script) : IDispo
                 { throw new InvalidOperationException(failure ?? "Native recording has no supported checkpoint or its storage failed"); }
                 var environment = new DesktopNativeEnvironment(home!, working!, storage.Root,
                     ClassicTextSnapshotCodec.Encode(resources?.Text ?? text!.Capture()), initialStorage!,
-                    Waves!.Capture(), initialView!);
+                    Waves!.Capture(), initialView!)
+                { SoundPublications = soundPublications.ToArray() };
                 byte[] external = DesktopNativeReplayCodec.EncodeEnvironment(environment);
                 var document = journal.Capture();
+                var soundOutputs = document.Replay.Tape.Frames.Select(f => f.Input).OfType<SinglePlayerReplayInput.UnitSound>()
+                    .Where(s => s.Result.Exported == true).Select(s => s.Output.Destination);
+                if (!soundOutputs.SequenceEqual(soundPublications.Select(p => p.Destination)))
+                { throw new InvalidDataException("Native sound publication capture is incomplete"); }
                 var initialization = document.Replay.Initialization with
                 { Parameters = new([new("services", new CommandValue.Text(ContentIdentity.Sha256(external)))]) };
                 document = document with
@@ -151,6 +172,8 @@ internal sealed class DesktopNativeReplay(string engine, string script) : IDispo
         var text = new TextFiles((directory, name) => captured.Open(environment.Working, directory, name));
         ClassicFileState? files = null;
         SessionRuntime? runtime = null;
+        DesktopCapturedMedia? media = null;
+        var sounds = new DesktopSoundReplay(environment);
         ClassicReader Reader() => new(workspace, files!.Text, text, TextCase.Ascii);
         var services = new LoadedSinglePlayerServices(environment.Home,
             (_, _) => throw new InvalidOperationException("Owned replay must not invoke F06 loading"), bundle.Values,
@@ -163,7 +186,7 @@ internal sealed class DesktopNativeReplay(string engine, string script) : IDispo
                 {
                     return new ClassicGameplayContent(workspace, selected.Text, text, TextCase.Ascii).Load(candidate.Process.Rules,
                         new(), selected.Starts, bundle.Values, selected.RecordBytes!.Map!,
-                        new DesktopCapturedMedia(environment.Working, selected.ScenarioDirectory, selected.Text.Home, environment.Waves, () => selected.ScenarioDirectory),
+                        media = new DesktopCapturedMedia(environment.Working, selected.ScenarioDirectory, selected.Text.Home, environment.Waves, () => selected.ScenarioDirectory),
                         new ClassicScenarioText(candidate.Process).Prepare, "Food", " (Spy)", selected.GameStem);
                 }
                 finally { (selected.Text.Working, selected.Text.Search, selected.Text.Home, selected.Text.Extension) = directories; }
@@ -173,7 +196,9 @@ internal sealed class DesktopNativeReplay(string engine, string script) : IDispo
         using var game = NativeScenarioReplay.Run(document, engine, ContentIdentity.Sha256(external), services,
             DesktopCapturedMedia.PlayNativeWave, _ => { }, owner.Authorizations,
             new(document.Replay.Tape.Frames.Select(f => f.Input).OfType<SinglePlayerReplayInput.ScenarioBind>()),
-            presentation.ReplayViewHost, saveStorage: new DesktopReplaySaves(document.Replay.Tape, storage).Next);
+            presentation.ReplayViewHost, saveStorage: new DesktopReplaySaves(document.Replay.Tape, storage).Next,
+            unitSoundPublished: publication => sounds.Apply(media!, publication));
+        sounds.Complete();
         byte[] world = NativeWorldCodec.Encode(runtime!.World, runtime.Process);
         if (!storage.Valid || !SHA256.HashData(world).AsSpan().SequenceEqual(expectedWorld))
         { throw new InvalidDataException("Native replay final world or storage diverged"); }

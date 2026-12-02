@@ -560,7 +560,7 @@ owned content archive. The host has no CD provider or logical music library;
 replay preserves those policies and validates wave decoding without audio output.
 
 The envelope contains eight ASCII bytes `OC2DNR01`, i32 OC2NRP01 byte length and
-image, i32 OC2ENV01 byte length and image, the 32-byte SHA-256 of the final native world
+image, i32 OC2ENV01/OC2ENV02 byte length and image, the 32-byte SHA-256 of the final native world
 world/process image, then SHA-256 of all preceding bytes. The complete limit is
 144 MiB. Component codecs retain their own limits. No trailing bytes are allowed.
 
@@ -578,6 +578,21 @@ OC2ENV01 contains these fields in order, with a maximum complete size of 64 MiB:
    and ordinally sorted by working/path. Each wave is at most 64 MiB.
 6. Initial cursor x/y i32 values, selected-city presence u8 (0 or 1), and, if
    present, city slot u16 and nonzero entity token u32.
+
+OC2ENV02 uses the same fields with magic `OC2ENV02`, followed by an i32 sound
+publication count (1–65,536). Each publication contains its destination text,
+an i32 affected-path count (1–128), and ordinally sorted distinct path texts.
+The destination must be in that list, and every path must occur in the wave
+lookup table with the environment's working identity. The complete environment
+still fits 64 MiB, including these lists. Empty publication lists retain OC2ENV01.
+
+These lists record native directory/case/leaf-link resolution at successful S04
+sound writes. They contain no output bytes: replay version28's UnitSound input
+already owns the selected WAV. Failed outputs contribute no list. Publication
+order and destination must match the successful engine inputs, with no unused
+list. Replay replaces those in-memory lookup values at each corresponding input;
+initial bytes/absences remain independent. Both final capture and playback reject
+incomplete publication evidence. Source paths are never consulted during replay.
 
 The storage root must be absolute but grants no filesystem access. Replay supplies
 only memory storage and exact captured text/media lookups; it neither reopens nor

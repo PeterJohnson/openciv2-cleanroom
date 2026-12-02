@@ -29,6 +29,7 @@ internal static partial class DesktopEditorChecks
         Directory.CreateDirectory(output);
         List<string> checks = [];
         ReplayWaveInputs(output, checks);
+        UnitSoundPersistence(output, checks);
         ScenarioMediaDirectories(output, checks);
         EventMediaPersistence(output, checks);
         EventEditing(atlas, fonts, output, checks);
