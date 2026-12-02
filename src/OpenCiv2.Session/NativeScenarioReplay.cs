@@ -75,12 +75,14 @@ public static class NativeScenarioReplay
     /// <summary>Stage an isolated owner, approve initial and subsequently issued authority, and replay
     /// actual inputs without loading any task interpreter. The caller owns the returned game and external
     /// service isolation. Pending final decisions are allowed; no task checkpoint is inferred from them.</summary>
+    /// <param name="unitSoundPublished">Updates isolated in-memory media after recorded
+    /// successful sound writes; it does not authorize filesystem publication.</param>
     public static SinglePlayerGame Run(NativeScenarioReplayDocument document, string engineSha256, string servicesSha256,
         LoadedSinglePlayerServices services, Action<ResolvedResource> playWave, Action<int> playMusic,
         OwnedList<ScenarioAuthorization> authorized,
         OwnedList<SinglePlayerReplayInput.ScenarioBind> authorizedBindings,
         SinglePlayerReplayViewHost? viewHost = null, RuleHookBindings? hooks = null, RuleCalculationBindings? calculations = null,
-        Func<string, IFileStorage>? saveStorage = null)
+        Func<string, IFileStorage>? saveStorage = null, Action<UnitSoundPublication>? unitSoundPublished = null)
     {
         ArgumentNullException.ThrowIfNull(document);
         ArgumentNullException.ThrowIfNull(authorized);
@@ -101,7 +103,7 @@ public static class NativeScenarioReplay
         {
             SinglePlayerReplay.RunCore(document.Replay.Tape, restored.Game,
                 SinglePlayerReplayCodec.InitializationSha256(document.Replay.Initialization),
-                saveStorage ?? (_ => throw new NotSupportedException("Native replay has no external save destination")), viewHost, restored.Scenarios);
+                saveStorage ?? (_ => throw new NotSupportedException("Native replay has no external save destination")), viewHost, restored.Scenarios, unitSoundPublished);
             restored.Game.EndNativeReplayJournal();
             return restored.Game;
         }

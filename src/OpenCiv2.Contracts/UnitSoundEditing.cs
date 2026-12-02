@@ -27,3 +27,16 @@ public sealed record UnitSoundChoices(UnitSoundEffect? Attack = null, UnitSoundE
         _ => throw new ArgumentOutOfRangeException(nameof(slot))
     };
 }
+
+/// <summary>Trusted child of an open unit-rule draft. Selected bytes never identify an input path.</summary>
+public sealed record UnitSoundEdit(ulong Revision, ulong Session, int Row, UnitSoundSlot Slot, OpenCiv2.Base.OwnedList<byte>? Wave);
+public sealed record UnitSoundInspection(ulong Revision, ulong Session, int Row, string Name,
+    UnitSoundChoices Choices, string ScenarioDirectory);
+public sealed record UnitSoundResult(InputReceipt Receipt, bool? Exported);
+public sealed record UnitSoundDirectory(string Path, bool Succeeded, bool Exists);
+public sealed record UnitSoundPublication(string Destination, OpenCiv2.Base.OwnedList<byte> Wave);
+public interface IUnitSoundEditor
+{
+    UnitSoundInspection? Inspect(int row);
+    UnitSoundResult Apply(UnitSoundEdit edit);
+}

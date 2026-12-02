@@ -11629,7 +11629,7 @@
       "id": "unit-sound-editing",
       "contract": "S04 \u00a712 staged unit sound routing and independent file publication; P10 \u00a718 classic resource names; X01 prepared replacement",
       "publicSurface": "UnitRuleSounds.Select; ClassicUnitRuleEditor.SoundChoices; UnitSoundChoices; ClassicUnitSoundFile.FileName/Prepare/Publish",
-      "review": "Five shared groups cover attack-zero gating, fixed test/custom unit priority, missile threshold, old/new aircraft and nonzero signed range, submarine and naval orders, every land row, imported signed fields, staged names/abilities/fields and closed drafts. All 35 sound identities map to explicit P10 filenames. Prepared source bytes are owned; folder lookup does not create a directory; replacement does not select home or backups. Accepted sound output survives parent-rule cancellation. Three native tests cover case aliases, exact decodable WAV bytes, retained readers and unrelated files, same-source replacement and missing/non-directory/colliding destinations. Atomic publication is the X01 safe replacement profile. Trusted host/replay, media capture/preview and desktop controls remain open; these are authored contract/regression cases, not independent original-game interoperability. Browser delivery is deferred.",
+      "review": "Five shared groups cover attack-zero gating, fixed test/custom unit priority, missile threshold, old/new aircraft and nonzero signed range, submarine and naval orders, every land row, imported signed fields, staged names/abilities/fields and closed drafts. All 35 sound identities map to explicit P10 filenames. Prepared source bytes are owned; folder lookup does not create a directory; replacement does not select home or backups. Accepted sound output survives parent-rule cancellation. Three native tests cover case aliases, exact decodable WAV bytes, retained readers and unrelated files, same-source replacement and missing/non-directory/colliding destinations. Atomic publication is the X01 safe replacement profile. Trusted host/replay is covered separately; media capture/preview and desktop controls remain open; these are authored contract/regression cases, not independent original-game interoperability. Browser delivery is deferred.",
       "sharedGroups": [
         "S04.unit-sound-air-sea",
         "S04.unit-sound-catalog-files",
@@ -11647,6 +11647,35 @@
       "tests": [
         "tests/OpenCiv2.Base.Tests/NativeUnitSoundFileTests.cs",
         "tests/OpenCiv2.FoundationCases/UnitSoundEditorCases.cs"
+      ]
+    },
+    {
+      "id": "unit-sound-host",
+      "contract": "S04 \u00a712 trusted nested sound publication; P10 supported WAV input; X01 session holds and isolated replay",
+      "publicSurface": "SinglePlayerGame.UnitSoundEditor; IUnitSoundEditor; UnitSound replay version28/tag29 and replay publication callback",
+      "review": "A separately issued trusted child reads the active unit-rule draft. Revision/session checks, slot availability and WAV validation precede external storage. Accepted sound writes use the captured scenario directory, advance revision without closing the parent, and survive parent cancellation. Directory/output failures retain the parent hold; parent and child aliases cannot reenter mutation through callbacks. Live rules, world/process bytes, staged parent values and RNG remain unchanged. Six shared groups cover ordinary/native admission, failures/reentry, lifecycle, ordered ordinary/native replay callbacks, altered bytes/directory/results/world/draft/output hashes, version gating and codec/recorder payload budgets. Replay uses captured inputs and offers a callback for isolated in-memory media updates, never external filesystem publication. Desktop captured-resource mutation, preview/UI wiring and independent original-game interchange remain open; browser delivery is deferred.",
+      "sharedGroups": [
+        "S04.unit-sound-host-admission",
+        "S04.unit-sound-host-budget",
+        "S04.unit-sound-host-codec",
+        "S04.unit-sound-host-failures",
+        "S04.unit-sound-host-native-replay",
+        "S04.unit-sound-host-replay"
+      ],
+      "status": "partial",
+      "sources": [
+        "src/OpenCiv2.Contracts/SinglePlayerReplay.cs",
+        "src/OpenCiv2.Contracts/UnitSoundEditing.cs",
+        "src/OpenCiv2.Formats/SinglePlayerReplayCodec.UnitSound.cs",
+        "src/OpenCiv2.Formats/SinglePlayerReplayCodec.cs",
+        "src/OpenCiv2.Session/NativeScenarioReplay.cs",
+        "src/OpenCiv2.Session/SinglePlayerReplay.cs",
+        "src/OpenCiv2.Session/SinglePlayerReplayRecorder.cs",
+        "src/OpenCiv2.Session/UnitRuleEditorHost.cs",
+        "src/OpenCiv2.Session/UnitSoundEditorHost.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.FoundationCases/UnitSoundHostCases.cs"
       ]
     }
   ]

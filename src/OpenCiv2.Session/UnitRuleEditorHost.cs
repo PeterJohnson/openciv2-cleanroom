@@ -27,7 +27,7 @@ public sealed partial class SinglePlayerGame
         return new UnitRuleEditorPort(this, services);
     }
 
-    private sealed class UnitRuleEditorPort(SinglePlayerGame game, UnitRuleEditorServices services) : IUnitRuleEditor
+    private sealed partial class UnitRuleEditorPort(SinglePlayerGame game, UnitRuleEditorServices services) : IUnitRuleEditor
     {
         private ClassicUnitRuleEditor? core;
         private SessionActivity? pin;
@@ -102,7 +102,7 @@ public sealed partial class SinglePlayerGame
             ArgumentNullException.ThrowIfNull(edit);
             if (Other is { } other)
             { return other.Apply(edit); }
-            if (applying)
+            if (applying || game.unitSoundApplying)
             { throw new InvalidOperationException("Rule editor callbacks cannot reenter Apply"); }
             applying = true;
             game.ownerWorkStarted = true;

@@ -142,8 +142,17 @@ attack-zero gating, capability/domain priority, signed imports, threshold/range
 boundaries and the six roles. It checks exact P10 names, source ownership, folder
 admission, output failure and sound publication surviving rule cancellation.
 `NativeUnitSoundFileTests` exercises actual case aliases, exact WAV bytes, open
-readers, same-source replacement and missing/colliding destinations. Host/replay,
+readers, same-source replacement and missing/colliding destinations. Host/replay is covered below;
 media capture/preview and desktop controls remain separate work.
+
+`UnitSoundHostCases` checks the trusted child under an active unit-rule hold,
+revision/session admission, staged sound availability, bounded WAV validation,
+parent/child callback reentry and disposal. File successes/failures leave the
+parent open, while cancellation leaves accepted sound bytes intact. Ordinary and
+native tapes replay actual ports with ordered media callbacks and no external
+files. Altered payloads, outcomes and hashes reject; codec and recorder budgets
+count selected bytes, including failed/rejected attempts. Desktop media/UI
+integration remains open.
 
 `CosmicRuleOutputCases` checks exact staged COSMIC values and right-padding,
 first-semicolon suffixes, missing-comment `(null)` without a newline, raw comment

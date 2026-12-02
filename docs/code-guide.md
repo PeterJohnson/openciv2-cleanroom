@@ -187,7 +187,14 @@ unit identities. `ClassicUnitSoundFile` maps semantic choices to P10 filenames,
 owns source bytes and publishes only into the existing scenario SOUND resource.
 X01 atomic replacement preserves old files on failure and safely supports a
 source already at the destination. A completed sound write survives parent-rule
-cancellation. Session/replay, preview/media capture and desktop controls remain.
+cancellation. `Session/UnitSoundEditorHost` issues a separate child port under the
+active unit-rule hold. It validates current revision/session, staged sound choice
+and bounded WAV data before directory/file access. Sound writes keep the parent
+open; parent/child callback reentry is rejected. Replay version28/tag29 captures
+selected bytes, directory outcomes, output attempts and world/draft hashes.
+Ordinary/native replay can update isolated media through `unitSoundPublished`;
+that callback never grants filesystem authority. Desktop resource mutation,
+preview and controls remain to be joined.
 
 ## Project map
 
