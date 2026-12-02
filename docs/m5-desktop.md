@@ -7698,3 +7698,37 @@ for 44 projects, 399 families and 2,879 shared groups. Logs and receipts use
 `build/test-results/m5-terrain-graphics-*`. All 49 protected unrelated files
 remain unchanged and excluded. No Lua implementation changed; the ordinary
 replay matrix was not rerun for this presentation-only change. M5 stays active.
+
+
+## Map-facing ICONS presentation
+
+P03 §5 classic ICONS loading now supplies the selection cursor, grid, city-radius
+grid, city-disorder marker and all eight explosion frames through the existing
+scenario-BMP/scenario-GIF/installation-GIF selection. Failed candidates retain
+diagnostics and fall back without publishing partial sprites. Accepted ICONS
+archives replace the cursor and explosion frames using exact keys, palettes and
+live dimensions. Grid/radius/disorder and nuclear art are absent from S04's
+accepted family targets and retain their baseline selections.
+
+Two shared groups enumerate every rectangle and accepted frame, source fallback,
+transparency, oversized sprites, ownership and baseline retention. The desktop
+probe renders every distinct explosion frame through a live owner/view, imports
+replacements through the staged improvement parent, retains them after parent
+Cancel, refreshes cached effects and recovers from candidate cancellation/removal.
+Cold native saving, loading and resaving work after source deletion. Effect frames
+are authored presentation inputs; these tests do not qualify combat scheduling.
+
+Technology/building icon UI, city editing authority, pixel acceptance, the
+Hills/Mountains bank question, independent interchange and the wider M5 gates
+remain open. Browser delivery stays deferred. The renderer's separate edits are
+preserved; this join uses its existing art-selection API.
+
+Validation: both focused groups, 2,953 native tests and all 1,418 desktop editor
+checks pass; two existing native platform/audio tests are skipped. Root/App
+formatting and verification pass, as do root/App/Desktop.Automation Release
+builds with zero warnings/errors. The probe's 3,486 compiled entries across
+1,726 paths and six project receipts (1,457 entries) match current source bytes.
+Graph/coverage checks pass for 44 projects, 399 families and 2,881 shared groups.
+Logs and receipts use `build/test-results/m5-map-icons-*`. All 49 protected files
+remain unchanged. No Lua implementation changed; ordinary replay was not rerun
+for this presentation join. M5 remains active.

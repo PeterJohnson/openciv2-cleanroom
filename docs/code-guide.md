@@ -79,8 +79,10 @@ refresh to invalidate renderer caches, restore removed families and recover afte
 a canceled candidate. `MapArtSelection.AcceptedTerrain` maps TERRAIN1 bodies,
 resources and details, plus TERRAIN2 rivers, forest, mouths and coasts. Separately
 loaded blend/fog sprites remain baseline art, as do connected Hills/Mountains
-until the P03/S04 bank question is resolved. City import authority and ICONS
-presentation remain separate work.
+until the P03/S04 bank question is resolved. `MapArtSelection.Load` also loads
+ICONS cursor/grid/radius/disorder/explosion sprites. `AcceptedIcons` layers the
+accepted cursor and eight explosion frames while retaining the other baseline
+images. Technology/building icon UI and city import authority remain separate.
 
 `ClassicAssetImport` owns an S04 image picker: classic filename/type admission,
 source identity and palette, cell preview, single draft import and confirmed

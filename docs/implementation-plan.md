@@ -762,8 +762,10 @@ icons, buildings/wonders, explosions, terrain textures/details, overlays and coa
 Accepted terrain now reaches map presentation for bodies/resources/details,
 rivers, forest, mouths and coasts. Baseline blends/fog remain separately loaded;
 connected Hills/Mountains retain baseline art pending the P03/S04 bank question.
-Pixel editing, single-image acceptance, city controls and ICONS presentation
-remain open.
+Classic ICONS now supplies map cursors, grids, disorder markers and explosions;
+accepted archives refresh cursor/explosion sprites and retain the other baseline
+images. Pixel editing, single-image acceptance, city controls and technology/
+building icon presentation remain open.
 
 - Implement the scenario Lua profile as a separate host-issued Contracts client
   with scenario/session identity, provisionally `IScenarioClient`. Keep read

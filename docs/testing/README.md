@@ -109,6 +109,14 @@ actual drawing, parent Cancel, resource removal, candidate recovery and cold
 native save/resave after source removal. These are specification-derived and
 implementation regression checks; they do not resolve the P03/S04 bank question.
 
+`MapIconArtCases` checks all twelve P03 map-facing ICONS rectangles, keyed
+pixels, malformed-source fallback and accepted cursor/explosion mapping, including
+retained grids/disorder/nuclear art, exact keys/extents and snapshot isolation.
+`DesktopIconArchiveChecks` draws all eight explosion frames through the owner/view,
+imports through the staged improvement parent, checks cache refresh/cancellation
+and cold native save/resave after source deletion. These cosmetic frames are
+authored test inputs; they do not qualify combat scheduling or original-game art.
+
 `ClassicAssetFamilyCases` adds all-family bulk publication, snapshot isolation,
 marker retention, unnormalized editor backdrops, scoped ICONS output, real
 pixel-overlap traversal assertions, palette/source-region preservation, file

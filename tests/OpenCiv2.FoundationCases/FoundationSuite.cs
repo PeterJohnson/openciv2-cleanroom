@@ -2028,6 +2028,8 @@ public static partial class FoundationSuite
         ("S04.accepted-city-art", AcceptedCityArt),
         ("S04.accepted-ground-art", AcceptedGroundArt),
         ("S04.accepted-overlay-art", AcceptedOverlayArt),
+        ("P03.classic-map-icons", ClassicMapIconArt),
+        ("S04.accepted-map-icons", AcceptedMapIconArt),
         ("S04.asset-import-paths", ClassicAssetImportPaths),
         ("S04.asset-import-ownership", ClassicAssetImportOwnership),
         ("S04.asset-import-single", ClassicAssetImportSingle),

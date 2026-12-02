@@ -151,6 +151,16 @@ public sealed partial class MapArtSelection
                     primary: role.Primary, secondary: role.Secondary));
             }
         }
+        if (Resolve("ICONS") is { } icons)
+        {
+            // P03 §5: map-facing interface sprites; unrelated dialog icons stay separate.
+            Add(icons, catalog.Overlays["selection"], 199, 256);
+            Add(icons, catalog.Overlays["grid"], 199, 289);
+            Add(icons, catalog.Overlays["cityRadius"], 248, 430);
+            Add(icons, catalog.Disorder, 166, 223);
+            for (int i = 0; i < catalog.Explosion.Count; i++)
+            { Add(icons, catalog.Explosion[i], 1 + 33 * i, 356); }
+        }
         return new(images, colors, sources, diagnostics);
 
         void Add(IndexedMapSheet sheet, string key, int x, int y, ArtPoint? marker = null, ArtPoint? flag = null)

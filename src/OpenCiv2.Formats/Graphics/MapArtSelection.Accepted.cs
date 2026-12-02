@@ -8,7 +8,9 @@ public sealed partial class MapArtSelection
     /// selection: removing a family restores its initial images and annotations.</summary>
     public static MapArtSelection? ApplyAccepted(MapArtSelection? baseline, ClassicAssetArchive archive)
     {
-        var selected = ApplyAcceptedTerrain(ApplyAcceptedUnits(baseline, archive), archive);
+        var selected = ApplyAcceptedUnits(baseline, archive);
+        selected = ApplyAcceptedTerrain(selected, archive);
+        selected = ApplyAcceptedMapIcons(selected, archive);
         if (archive.Family("CITIES") is not { } snapshot)
         { return selected; }
         var images = selected is null ? new Dictionary<string, MapImageOverride>(StringComparer.Ordinal) : new(selected.images);
