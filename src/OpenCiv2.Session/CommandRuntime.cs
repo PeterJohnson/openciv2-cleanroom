@@ -220,7 +220,7 @@ public sealed partial class SessionRuntime
         Lease? lease,
         (ConnectionId, CommandCorrelation)? replyTo = null)
     {
-        if (state.EventEditing)
+        if (state.ContentEditing)
         { return EmptyUpdate(id, code: "editor_busy"); }
         if (!state.Definitions.TryGetValue(request.Name, out var definition)
             || !Permitted(actor.Access, definition.Descriptor.Access))
@@ -429,7 +429,7 @@ public sealed partial class SessionRuntime
     public bool AdvanceOne()
     {
         state.RequireActive();
-        if (state.EventEditing)
+        if (state.ContentEditing)
         { return false; }
         if (state.Advancing)
         {

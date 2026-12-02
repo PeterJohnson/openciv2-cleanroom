@@ -371,7 +371,7 @@ public static class ClassicGameFiles
         ArgumentNullException.ThrowIfNull(retained);
         ArgumentNullException.ThrowIfNull(storage);
         ArgumentNullException.ThrowIfNull(path);
-        if (!runtime.Active || runtime.HasPendingCommands || runtime.EventEditing)
+        if (!runtime.Active || runtime.HasPendingCommands || runtime.ContentEditing)
         {
             throw new InvalidOperationException("Core save requires an active runtime with settled commands");
         }

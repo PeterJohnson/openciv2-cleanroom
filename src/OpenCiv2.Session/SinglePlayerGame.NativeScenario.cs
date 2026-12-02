@@ -20,7 +20,7 @@ public sealed partial class SinglePlayerGame
     public bool ScenarioScriptsEnabled => nativeScenario?.Profile.EnableScripts == true;
     public OwnedList<ScenarioScript> DeclaredScenarioScripts => nativeScenario?.Profile.Pack.Scenarios
         .Single(s => s.Id == nativeScenario.Profile.Id).Scripts ?? OwnedList<ScenarioScript>.Empty;
-    public bool CanSaveContinuation => Ready && !Busy && !runtime.EventEditing && !runtime.ScenarioAuthorityUsed && !ScenarioScriptsEnabled;
+    public bool CanSaveContinuation => Ready && !Busy && !runtime.ContentEditing && !runtime.ScenarioAuthorityUsed && !ScenarioScriptsEnabled;
 
     /// <summary>Bind one explicitly enabled declared task once. Recipients are intersected with
     /// this owner's registered human seat; no civilization number impersonates another participant.</summary>

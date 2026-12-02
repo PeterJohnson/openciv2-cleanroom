@@ -105,7 +105,8 @@ internal sealed class RuntimeState(ProcessContext process, RuntimeId identity)
     public ProcessContext Process { get; } = process;
     public GameState World = new(process);
     public RuntimeId Identity { get; } = identity;
-    public bool Active, Advancing, Disposed, Checkpointing, EventEditing;
+    public bool Active, Advancing, Disposed, Checkpointing, EventEditing, RuleEditing;
+    public bool ContentEditing => EventEditing || RuleEditing;
     public int Activities;
     public bool LocalPlay;
     public bool AuthoredLocalProjection;

@@ -6004,3 +6004,49 @@ passes 2,761 tests with two existing platform skips. Graph/coverage checks pass
 for 44 projects, 361 families and 2701 shared groups. Receipts use
 `build/test-results/m5-rule-files-*`. No Lua machinery or graphical controls
 changed, and existing rendering work remains outside this commit.
+
+## S04 technology-rule host, native restoration and replay
+
+`SinglePlayerGame.AdvanceRuleEditor` now issues a trusted host port over the S04
+staged editor. Begin requires enabled editing mode and settled single-player
+input; later inputs require the active session and latest revision. All handles
+share that session and its captured file services. Open drafts hold player and
+scenario commands, pumping, stopping, other editors and saves. Cancel and owner
+disposal discard drafts and release the hold. This does not register a player,
+developer-console or scenario command.
+
+Inspection returns owned draft rows and captured output context. Usage keeps the
+specified live-rule semantics. Raw field domains reject before enum conversion;
+signed AI corrections produce one acknowledgment before Finish can proceed.
+Disabled prerequisite cycles reject before mutation and remain repairable.
+Successful Apply preserves Enabled, publishes all definitions and then attempts
+RULES/BAK output. Read, encoding and publication failures close the editor while
+retaining accepted rules. The home-backup notice remains available on failure.
+No research, acquisition, treasury or RNG work is introduced by these edits.
+
+Existing native owner envelopes already retain both initial and live rule tables.
+Ordinary and native scenario restoration now has direct tests after these edits,
+including a live Enabled flag intentionally unlike F03's recomputed result.
+Replay v22 records requests, results, bounded source reads, output outcomes and
+world/draft hashes. Playback drives the actual host port from recorded bytes and
+never opens recorded paths. Both ordinary and native scenario recordings retain
+accepted edits and reject altered outcomes, reads or hashes.
+
+The initial `RuleIdentity` remains the replay admission identity. Native owner
+restoration is exact, but this does not qualify external-rule F06 capsules or
+autosaves after editing. Those paths still need live identity/resource rebinding
+that respects the distinction between S04's retained Enabled and F03 reimport.
+Home BAK output and failed output also cannot silently replace the original rule
+selection. Desktop controls and warning/error presentation are the next separate
+integration, alongside that save boundary; other S04 domains and independent
+original-game interchange remain open. M5 stays active; browser delivery remains
+deferred.
+
+Root formatting and verification pass, and the Release build has zero warnings
+and errors. All eleven focused rule/event host groups pass. The full native
+suite passes 2,767 tests with two existing platform skips; graph and coverage
+checks pass for 44 projects, 362 families and 2707 shared groups. Receipts use
+`build/test-results/m5-advance-host-*`. One initial test incorrectly accessed a
+disposed runtime; retaining the definitions before disposal corrected the test.
+No Lua automation or graphical controls changed. Existing rendering work is
+unchanged and excluded from this commit.

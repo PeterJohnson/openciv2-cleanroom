@@ -23,6 +23,12 @@ and byte-preserving section replacement. `Formats/Classic/RuleFile` prepares the
 S04 home/scenario output and publishes through `IExportFileStorage`;
 `IO.Native/ClassicStorage` stages complete output before publication. These
 components do not grant editor authority or refresh a running owner's rule identity.
+`Session/AdvanceRuleEditorHost` supplies a separately issued trusted owner port,
+revision/session checks, shared content-editing holds, clamp acknowledgment and
+accepted output-failure outcomes. `AdvanceRuleEditorStorage` records bounded
+source bytes and publication outcomes; replay uses them without filesystem access.
+Native owners retain initial and live rule snapshots separately. F06 capsule
+identity and external rule rebinding after editing remain an integration boundary.
 
 ## Project map
 

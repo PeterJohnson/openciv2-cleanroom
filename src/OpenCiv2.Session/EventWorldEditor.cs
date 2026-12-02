@@ -16,7 +16,7 @@ public sealed record EventEditorServices(Func<string, bool> KnownCityName, IBack
 
 public sealed partial class SessionRuntime
 {
-    internal bool EventEditing => state.EventEditing;
+    internal bool ContentEditing => state.ContentEditing;
     internal SessionActivity BeginEventEditing()
     {
         if (!EditorStatus.Available || !EditorStatus.Enabled)

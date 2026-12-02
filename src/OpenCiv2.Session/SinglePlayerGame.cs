@@ -171,8 +171,8 @@ public sealed partial class SinglePlayerGame : IDisposable
     public void RequestStop()
     {
         CheckAlive();
-        if (runtime.EventEditing)
-        { throw new InvalidOperationException("Close the event editor before stopping play"); }
+        if (runtime.ContentEditing)
+        { throw new InvalidOperationException("Close content editing before stopping play"); }
         ownerWorkStarted = true;
         var replayView = runtime.SinglePlayerRecorder?.CaptureView();
         session.RequestStop();
@@ -240,6 +240,7 @@ public sealed partial class SinglePlayerGame : IDisposable
     {
         if (disposed)
         { return; }
+        advanceRuleEditorPort?.CancelForDisposal();
         eventEditorPort?.CancelForDisposal();
         disposed = true;
         try

@@ -1,4 +1,4 @@
-# Full-session replay files, versions 1–21
+# Full-session replay files, versions 1–22
 
 `SinglePlayerReplayCodec` stores one generated/loaded owner's input journal and
 an initialization manifest. This is a native project format, separate from the
@@ -32,7 +32,7 @@ i32 count followed by its ordered elements. Negative lengths/counts are invalid.
 The envelope consists of:
 
 1. Eight ASCII bytes `OC2REPLY`.
-2. u32 version, 1 through 21. Versions 7–21 then store a bool
+2. u32 version, 1 through 22. Versions 7–22 then store a bool
    indicating whether boundaries include the scenario authority audit.
 3. i32 manifest byte length, followed by the manifest bytes.
 4. Tape bytes.
@@ -933,3 +933,41 @@ Replay supplies recorded CITY answers and file outcomes, never opens a recorded
 path, and compares receipts, both hashes and the execution boundary. The media
 hash includes the original bindings and draft choices while editing, or the
 accepted bindings after closure. Frame budgets account for drafts and old bytes.
+
+## Version 22: trusted technology-rule editing
+
+Version 22 retains version 21's layout and adds owner-input tag 23. Earlier
+versions reject this tag. The rule identity binds the initial selection; edits
+are subsequent audited inputs. Fields appear in this order:
+
+- Edit: kind:i32, revision:u64, session:u64, row:i32, optional fields record,
+  optional name:text, optional language:text.
+- Result: receipt:(bool,text), session:u64, open:bool, clamp-notice:bool,
+  optional exported:bool, home-backup:bool.
+- External outcomes: read count:i32 (maximum two), each path:text,
+  succeeded:bool, optional bytes:(i32 count, bytes; maximum 16 MiB).
+  Then optional write-succeeded:bool, optional destination:text, optional
+  backup:text and optional attempted-output:hash.
+- World hash and draft hash.
+
+Optional fields use a presence bool. Kind values 0–4 are Begin, Fields, Rename,
+Cancel and Finish. A fields record contains six i32 values: first prerequisite,
+second prerequisite, epoch, category, AI value and civilized AI modifier.
+Raw enum and integer values remain representable to replay rejected requests.
+A successful read with absent bytes denotes a missing file; failed reads remain
+separate. Paths are audit values and never grant filesystem authority.
+
+The draft hash covers an i32 row count followed by each row's identity:text,
+name:text, Enabled:bool and six-field record. While open it hashes the draft;
+after closure it hashes live definitions. The world hash includes live rules.
+Begin holds other editors, gameplay and saves. Cancel discards the draft. Finish
+first acknowledges any numeric clamp, then a subsequent Finish publishes rules
+and attempts file output. Output failure retains accepted rules and closes the
+session; the home-backup notice survives failure. Disabled prerequisite cycles
+reject before publication and leave the draft available for repair.
+
+Replay supplies recorded reads and publication results through the actual host
+port, without opening any recorded path. It compares receipts, external outcomes,
+world/draft hashes and the execution boundary. Retained-memory budgets account
+for both request text and source bytes. Exact native owner saves preserve edited
+live tables; F06 external-rule rebinding is a separate integration boundary.

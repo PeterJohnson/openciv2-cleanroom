@@ -11,8 +11,12 @@ AI-value correction, nominal reference domains, retained Enabled flags, disabled
 prerequisite relinking and live dependency usage. Exact CIVILIZE records reimport
 through F03; section replacement preserves unrelated bytes and rejects missing
 separators or unrepresentable names. This is rule-definition editing, separate
-from S03 civilization technology grants. Session authority,
-save/replay and desktop controls remain integration work.
+from S03 civilization technology grants. `AdvanceRuleHostCases` adds trusted
+ordinary/native-scenario admission, shared editor/gameplay/save holds, correction
+acknowledgment and repairable cycles. It verifies accepted read/write/encoding
+failures, exact native restoration of live tables and v22 replay without external
+files, including tamper rejection. Desktop controls and F06 capsule rule
+identity/rebinding remain integration work.
 
 `ClassicRuleFileCases` and `NativeRuleFileTests` qualify S04 RULES/BAK source and
 destination selection, owned preparation, home-only backup output, new-scenario

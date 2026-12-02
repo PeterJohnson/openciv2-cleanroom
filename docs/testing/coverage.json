@@ -10931,7 +10931,7 @@
       "id": "advance-rule-editor",
       "contract": "S04 \u00a7\u00a72\u20133,8; F03 CIVILIZE vocabulary; X01 staged validation and excluded nontermination",
       "publicSurface": "AdvanceRuleEditor staged names/fields, numeric correction, live usage, Apply/Cancel and disabled-chain relinking; ClassicRuleWriter CIVILIZE records and section replacement",
-      "review": "Authored vectors cover all 100 rows, retained Enabled and identities, no unrelated rule normalization, Unicode drafts, rejected domains, disabled-chain cycles and correction, enabled cycles, live dependency names, invariant exact output and actual F03 reimport. Replacement preserves outer bytes and CRLF text-mode chunk boundaries; missing headers/separators and unrepresentable names reject before output publication. RULES/BAK publication has separate component evidence. Host authority, native saving of edited rules, desktop controls and independent original-game interoperability remain open.",
+      "review": "Authored vectors cover all 100 rows, retained Enabled and identities, no unrelated rule normalization, Unicode drafts, rejected domains, disabled-chain cycles and correction, enabled cycles, live dependency names, invariant exact output and actual F03 reimport. Replacement preserves outer bytes and CRLF text-mode chunk boundaries; missing headers/separators and unrepresentable names reject before output publication. RULES/BAK publication has separate component evidence. Trusted host admission, exact native saving and isolated replay are covered separately by advance-rule-editor-host. Desktop controls, F06 capsule rule rebinding and independent original-game interoperability remain open.",
       "sharedGroups": [
         "S04.advance-rule-classic-output",
         "S04.advance-rule-draft-publication",
@@ -10954,7 +10954,7 @@
       "id": "classic-rule-file-export",
       "contract": "S04 \u00a78 RULES/BAK source selection; X01 safe prepared publication",
       "publicSurface": "ClassicRuleFile.PrepareAdvances/Publish; owned ClassicRuleFileWrite destination metadata; IExportFileStorage.ReplaceAll; ClassicStorage prepared file publication",
-      "review": "Shared cases distinguish home backup, absent scenario and existing scenario paths, case-sensitive directory choice, language extensions, read/encoding/output errors, immutable preparation and retained accepted rules. Real native files check home preservation, stale-backup retention on first scenario output, subsequent exact rotation, old readers, ASCII case aliases, missing parents, directory collisions and no working-directory changes or staging leaks. Session admission, desktop warning/error controls, rule identity/resource rebinding and save/replay remain open. No independent original-game interoperability is claimed.",
+      "review": "Shared cases distinguish home backup, absent scenario and existing scenario paths, case-sensitive directory choice, language extensions, read/encoding/output errors, immutable preparation and retained accepted rules. Real native files check home preservation, stale-backup retention on first scenario output, subsequent exact rotation, old readers, ASCII case aliases, missing parents, directory collisions and no working-directory changes or staging leaks. Session admission, exact native restoration and isolated replay are covered by advance-rule-editor-host. Desktop warning/error controls and F06 rule identity/resource rebinding remain open. No independent original-game interoperability is claimed.",
       "sharedGroups": [
         "S04.rule-file-destinations",
         "S04.rule-file-preparation-failures",
@@ -10969,6 +10969,35 @@
       "tests": [
         "tests/OpenCiv2.Base.Tests/NativeRuleFileTests.cs",
         "tests/OpenCiv2.FoundationCases/ClassicRuleFileCases.cs"
+      ]
+    },
+    {
+      "id": "advance-rule-editor-host",
+      "contract": "S04 \u00a7\u00a72\u20133,8; X01 staged validation; native owner and isolated replay contracts",
+      "publicSurface": "SinglePlayerGame.AdvanceRuleEditor trusted drafts and file outcomes; shared content-editing holds; replay v22",
+      "review": "Ordinary and native scenario owners enforce mode, settled input, session/revision and raw field domains. Shared holds block gameplay, event/world editors and saving until Cancel or Finish; multiple handles share the active session. Numeric correction requires acknowledgment; disabled prerequisite cycles remain repairable. Accepted rules survive read/write/encoding failures without research, treasury or RNG effects. Native owners restore exact live tables including Enabled flags that differ from F03 reimport. Replay consumes recorded source bytes and outcomes without external files, audits world/draft/output hashes and rejects tampering. Desktop controls, live rule identity/resource rebinding for F06 capsules, and independent original-game interchange remain open; browser delivery is deferred.",
+      "sharedGroups": [
+        "S04.advance-host-admission",
+        "S04.advance-host-codec",
+        "S04.advance-host-cycle-repair",
+        "S04.advance-host-native-replay",
+        "S04.advance-host-publication",
+        "S04.advance-host-replay"
+      ],
+      "status": "partial",
+      "sources": [
+        "src/OpenCiv2.Contracts/AdvanceRuleEditing.cs",
+        "src/OpenCiv2.Contracts/SinglePlayerReplay.cs",
+        "src/OpenCiv2.Formats/SinglePlayerReplayCodec.AdvanceRules.cs",
+        "src/OpenCiv2.Formats/SinglePlayerReplayCodec.cs",
+        "src/OpenCiv2.Session/AdvanceRuleEditorHost.cs",
+        "src/OpenCiv2.Session/AdvanceRuleEditorStorage.cs",
+        "src/OpenCiv2.Session/RuntimeState.cs",
+        "src/OpenCiv2.Session/SinglePlayerReplay.cs",
+        "src/OpenCiv2.Session/SinglePlayerReplayRecorder.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.FoundationCases/AdvanceRuleHostCases.cs"
       ]
     }
   ]
