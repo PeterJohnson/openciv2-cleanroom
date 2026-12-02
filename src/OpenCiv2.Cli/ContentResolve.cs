@@ -125,7 +125,7 @@ internal static partial class ContentCli
         return report;
     }
 
-    private enum ContentValidation { Selection, Rules, Names, Preferences }
+    private enum ContentValidation { Selection, Rules, Names, Preferences, Encyclopedia }
 
     private static int Resolve(string[] args, ContentValidation validation = ContentValidation.Selection)
     {
@@ -133,7 +133,7 @@ internal static partial class ContentCli
         if (args.Length == 0)
         {
             throw new ArgumentException(
-                "Usage: oc2 content resolve|validate-rules|validate-names|validate-preferences CONTENT_MANIFEST [--parent MANIFEST]... [--locale LOCALE] [--require-classic] [--json]");
+                "Usage: oc2 content resolve|validate-rules|validate-names|validate-preferences|validate-encyclopedia CONTENT_MANIFEST [--parent MANIFEST]... [--locale LOCALE] [--require-classic] [--json]");
         }
 
         bool json = false, classic = false;
@@ -171,6 +171,7 @@ internal static partial class ContentCli
             ContentValidation.Rules => "openciv2-rules-validation/1",
             ContentValidation.Names => "openciv2-city-names-validation/1",
             ContentValidation.Preferences => "openciv2-city-preferences-validation/1",
+            ContentValidation.Encyclopedia => "openciv2-encyclopedia-validation/1",
             _ => ContentPacks.ResolverVersion
         };
         var report = new JsonObject { ["format"] = format };
@@ -183,6 +184,7 @@ internal static partial class ContentCli
             JsonObject? rulesReport = null;
             CityPreferenceContent? preferences = null;
             CityNameContent? names = null;
+            NativeEncyclopediaCatalog? encyclopedia = null;
             if (validateRules)
             {
                 var rules = NativeRules.Load(pack);
@@ -203,6 +205,10 @@ internal static partial class ContentCli
 
                 new RuleInstaller(rules.Input, state).Load(true);
                 var definitions = state.Definitions;
+                if (validation == ContentValidation.Encyclopedia)
+                {
+                    encyclopedia = NativeEncyclopediaContent.Load(pack, definitions.Snapshot());
+                }
                 rulesReport = new JsonObject
                 {
                     ["enabledAdvances"] = definitions.EnabledAdvanceCount,
@@ -278,11 +284,31 @@ internal static partial class ContentCli
                         "Unestablished non-ASCII comparisons reject. Starting-list coverage is required for base packs and reported for overlays. Full classic export representability, preferences, text/events, world/media bytes, session and original-peer admission are not validated."
                     ]);
             }
+            if (encyclopedia is not null)
+            {
+                report["scope"] = "rules-gameplay-and-encyclopedia";
+                report["encyclopedia"] = new JsonObject
+                {
+                    ["locale"] = encyclopedia.Locale,
+                    ["owner"] = Identity(encyclopedia.Source.Owner),
+                    ["path"] = encyclopedia.Source.Receipt.Path,
+                    ["sha256"] = encyclopedia.Source.Receipt.Sha256,
+                    ["topicCount"] = encyclopedia.Topics.Count,
+                    ["eligibleCount"] = encyclopedia.Entries.Count,
+                    ["unavailableDescriptionCount"] = encyclopedia.Entries.Count(e => e.Topic.Body is null),
+                    ["scenarioPolicyCount"] = encyclopedia.ScenarioPolicies.Count
+                };
+                report["limitations"] = Strings(
+                    [
+                        "Only the selected encyclopedia locale is admitted. Fact text/calculation, classic DESCRIBE/PEDIA conversion, observer disclosure, desktop navigation, other localized bodies and session/original-peer admission are not validated."
+                    ]);
+            }
             string summary = validation switch
             {
                 ContentValidation.Names => "Validated city names and rules for",
                 ContentValidation.Preferences => "Validated city preferences and rules for",
                 ContentValidation.Rules => "Validated rule definitions for",
+                ContentValidation.Encyclopedia => "Validated encyclopedia and rules for",
                 _ => "Resolved content pack"
             };
             if (!json)

@@ -12020,6 +12020,29 @@
         "tests/OpenCiv2.FoundationCases/RuleIconArtCases.cs",
         "tests/OpenCiv2.MapProbe/DesktopRuleIconChecks.cs"
       ]
+    },
+    {
+      "id": "native-encyclopedia-catalog",
+      "contract": "P08 \u00a7\u00a71\u20132 semantic identities and list eligibility; content/data-format \u00a77 native encyclopedia catalog",
+      "publicSurface": "NativeEncyclopediaContent.Load; NativeEncyclopediaCatalog topics/eligible entries, rule and topic lookup, scenario policies; oc2 content validate-encyclopedia",
+      "review": "Complete eligible subject coverage, unavailable bodies, literal Unicode prose, concept identity despite duplicate titles, ordered cyclic/repeated links, disabled-rule admission and filtered lookup, remapped rules/topic order, missing/duplicate/wrong-kind references, scenario policy defaults and validation, locale selection/overlay provenance and captured source-free loading. No simulation access. Classic DESCRIBE/PEDIA, fact assembly, observer-specific knowledge and desktop browsing remain open. Browser execution deferred.",
+      "sharedGroups": [
+        "P08.native-encyclopedia-admission",
+        "P08.native-encyclopedia-eligibility",
+        "P08.native-encyclopedia-identities",
+        "P08.native-encyclopedia-locale-archive",
+        "P08.native-encyclopedia-policies"
+      ],
+      "status": "partial",
+      "sources": [
+        "src/OpenCiv2.Cli/ContentCli.cs",
+        "src/OpenCiv2.Cli/ContentResolve.cs",
+        "src/OpenCiv2.Formats/Content/EncyclopediaContent.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.FoundationCases/NativeEncyclopediaCases.cs",
+        "tests/rules_cli.py"
+      ]
     }
   ]
 }

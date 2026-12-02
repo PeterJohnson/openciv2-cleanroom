@@ -6,6 +6,15 @@ and the browser host. Native I/O/API boundary tests are in `OpenCiv2.Base.Tests`
 Optional Lua/SQLite and the X02 adapter have separate test hosts. See
 [implementation coverage](coverage.md) for admitted APIs and exclusions.
 
+`NativeEncyclopediaCases` checks P08/native §7 topic/subject identity, complete
+eligible coverage, unavailable descriptions, literal Unicode, distinct same-title
+concepts, ordered cyclic/repeated links, rule eligibility changes, scenario policy
+validation/defaults, reordered inputs, locale overlay receipts and captured
+source-free loading. `tests/rules_cli.py` exercises `content validate-encyclopedia`
+through real files, JSON and human reports, unchanged inputs and rejection paths.
+This is content-admission evidence; it does not exercise classic DESCRIBE/PEDIA,
+computed facts, observer knowledge or desktop browsing.
+
 `DesktopReplayWaveChecks` runs with the desktop editor probe. It verifies that
 captured media publications retain the first bytes and absences for replay,
 add new paths without rereading source files, isolate exported arrays, and

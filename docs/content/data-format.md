@@ -725,7 +725,13 @@ not silent substitution of a different ruleset.
 
 `oc2 content resolve` inspects the selected pack chain, files and gameplay operands;
 `oc2 content validate-rules` additionally admits the selected native rule definitions
-and government advance bindings. Neither command installs a session;
+and government advance bindings.
+`oc2 content validate-encyclopedia` also validates the selected locale's §7
+catalog against installed rules, requiring complete eligible subject coverage
+and resolving topic links and scenario policies. Its report includes the selected
+source receipt and topic/eligible/unavailable-description counts. It does not
+validate other locales, PEDIA fact text, observer knowledge or desktop navigation.
+These commands do not install a session;
 complete pack validation and explicit import/export of supported classic resources
 remain implementation work. Conversion reads user-selected input and writes
 only a separate requested destination. Retain source hashes, selected language,

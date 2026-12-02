@@ -7774,3 +7774,36 @@ match current source bytes. Graph/coverage checks pass for 44 projects, 400
 families and 2,884 shared groups. Receipts use `build/test-results/m5-rule-icon-ui-*`.
 All 49 protected unrelated files remain unchanged and excluded. No Lua code or
 replay behavior changed; ordinary replay was not rerun for this presentation work.
+
+## Native encyclopedia catalog admission
+
+`NativeEncyclopediaContent` now reads the selected native §7 catalog against
+installed rules. It preserves literal titles/prose, ordered links and distinct
+concept identities, validates scenario policies and requires one topic for every
+P08 list-eligible rule, including explicit unavailable descriptions. Authored
+topics for disabled rules may remain in the data, but eligible lookup never
+exposes them. Current rule names and slots remain separate from authored titles
+and topic order. A failed reload cannot mutate an earlier catalog.
+
+`content validate-encyclopedia` is the real authoring caller: it installs rules in
+an isolated validation state, admits the selected locale and reports source
+ownership/hash plus topic, eligible and unavailable-description counts. It does
+not create a game session. Tests cover all seven topic kinds, reordered source
+rows, missing/wrong-kind/duplicate subjects, cyclic and repeated links, literal
+Unicode, policy combinations/defaults, newly eligible rules and locale overlays
+loaded from an archive after source deletion. CLI checks use real files and
+verify both reports and unchanged inputs.
+
+This completes a bounded native-content boundary, not P08 or M5. Classic
+DESCRIBE/PEDIA, fact assembly, observer-specific knowledge, desktop browsing and
+technology navigation remain open. Browser delivery remains deferred.
+
+Validation: 2,961 native tests pass with the two existing platform/audio skips;
+all 19 rule/content CLI tests pass. Root/App formatting and verification pass,
+and both Release builds finish with zero warnings/errors. Six project receipts
+(1,391 source entries) match the final files. Coverage/graph checks pass for
+401 families, 2,889 shared groups and 44 projects. Evidence uses
+`build/test-results/m5-encyclopedia-*`; the initial build's missing namespace
+import was corrected before successful builds/tests. All 49 protected unrelated
+files remain unchanged. No UI/replay/Lua behavior changed in this slice, so the
+desktop compositor and replay matrices were not rerun.

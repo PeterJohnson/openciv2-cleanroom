@@ -90,6 +90,21 @@ city reports show production/facilities without acquiring new query authority.
 City views invalidate on art revision while retaining names and command targets.
 Broader research/encyclopedia presentation and city import authority remain separate.
 
+`Formats/Content/NativeEncyclopediaContent.Load` admits the selected locale's
+native encyclopedia against an installed `RuleDefinitions` snapshot. Authored
+topic IDs, titles and literal prose remain separate from rule IDs, slots and
+current names. `NativeEncyclopediaCatalog.Topics` retains authored entries;
+`Entries` and both `Find` overloads expose only P08 list-eligible identities.
+Every eligible rule requires one topic, including null-body unavailable prose.
+Disabled-rule topics may be retained, but cannot become an eligible link target.
+Concepts have null subjects and distinct IDs even when their titles match.
+Scenario policies are inert content metadata, not disclosure permissions; their
+application belongs to the reader. Reload the catalog against changed rules;
+failed admission publishes no replacement or retained stale bindings.
+`oc2 content validate-encyclopedia` validates this boundary and reports selected
+source ownership/hash and counts. Classic DESCRIBE/PEDIA adaptation, fact assembly,
+observer knowledge and desktop navigation remain separate work.
+
 `ClassicAssetImport` owns an S04 image picker: classic filename/type admission,
 source identity and palette, cell preview, single draft import and confirmed
 bulk publication. Invoke the pixel draft's `BeginImport` before opening a chooser

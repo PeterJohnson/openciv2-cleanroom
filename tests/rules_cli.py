@@ -118,6 +118,68 @@ class RulesCliTests(unittest.TestCase):
                 "civilizations": [{"pluralName": row["pluralName"], "cityNames": ["First", "First"]}
                                   for row in self.rules["tribes"]], "fallbackNames": None}
 
+    def encyclopedia(self):
+        topics = []
+        for kind, collection, start, end in (
+                ("advance", "advances", 0, 100), ("improvement", "improvements", 1, 39),
+                ("wonder", "improvements", 39, 67), ("unit", "units", 0, 62),
+                ("terrain", "terrain", 0, 33), ("government", "governments", 0, 7)):
+            for index in range(start, end):
+                if kind == "terrain" and index == 24:
+                    continue
+                topics.append(dict(id=f"topic.{kind}.{index}", kind=kind,
+                                   subject=self.rules[collection][index]["id"],
+                                   title="Authored title", body=None, links=[]))
+        topics += [dict(id=f"concept.{index}", kind="concept", subject=None,
+                        title="Same title", body="Literal ^* %STRING0 世界", links=["concept.0"])
+                   for index in range(2)]
+        return dict(format="openciv2-encyclopedia/1", locale="en", scenarioPolicies=[], topics=topics)
+
+    def test_validate_encyclopedia_reports_selected_catalog(self):
+        descriptor = write(self.root / "encyclopedia.en.json", self.encyclopedia())
+        self.manifest["files"]["encyclopedia"]["en"] = descriptor
+        self.publish()
+        before = {path: path.read_bytes() for path in self.root.rglob("*") if path.is_file()}
+        report = self.invoke(operation="validate-encyclopedia")
+        self.assertEqual(report["format"], "openciv2-encyclopedia-validation/1")
+        self.assertEqual(report["status"], "validated")
+        self.assertEqual(report["scope"], "rules-gameplay-and-encyclopedia")
+        catalog = report["encyclopedia"]
+        self.assertEqual((catalog["topicCount"], catalog["eligibleCount"],
+                          catalog["unavailableDescriptionCount"]), (269, 269, 267))
+        self.assertEqual(catalog["locale"], "en")
+        self.assertEqual(catalog["sha256"], descriptor["sha256"])
+        self.assertEqual(catalog["owner"]["id"], self.manifest["id"])
+        self.assertTrue(any("desktop navigation" in item for item in report["limitations"]))
+        result = subprocess.run([str(DRIVER), "content", "validate-encyclopedia", str(self.path)],
+                                capture_output=True, text=True, timeout=10)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("Validated encyclopedia and rules for", result.stdout)
+        self.assertEqual(before, {path: path.read_bytes() for path in self.root.rglob("*") if path.is_file()})
+
+    def test_validate_encyclopedia_rejects_broken_associations(self):
+        for fault in ("missing", "duplicate", "wrong-kind", "dangling", "null-concept", "wrong-locale"):
+            with self.subTest(fault=fault):
+                catalog = self.encyclopedia()
+                if fault == "missing":
+                    catalog["topics"].pop(0)
+                elif fault == "duplicate":
+                    catalog["topics"][1]["subject"] = catalog["topics"][0]["subject"]
+                elif fault == "wrong-kind":
+                    catalog["topics"][0]["kind"] = "unit"
+                elif fault == "dangling":
+                    catalog["topics"][0]["links"] = ["absent"]
+                elif fault == "null-concept":
+                    catalog["topics"][-1]["body"] = None
+                else:
+                    catalog["locale"] = "fr"
+                self.manifest["files"]["encyclopedia"]["en"] = write(self.root / "encyclopedia.en.json", catalog)
+                self.publish()
+                report = self.invoke(operation="validate-encyclopedia", code=1)
+                self.assertEqual(report["status"], "rejected")
+                self.assertEqual(report["format"], "openciv2-encyclopedia-validation/1")
+                self.assertEqual(report["code"], "invalid-content")
+
     def convert_rules(self, source, rules, mapping, code=0):
         result = subprocess.run([str(DRIVER), "content", "convert-rules", str(source),
                                  str(rules), str(mapping)], capture_output=True, text=True,

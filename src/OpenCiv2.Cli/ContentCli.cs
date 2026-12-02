@@ -36,6 +36,11 @@ internal static partial class ContentCli
             return Resolve(args[1..], ContentValidation.Preferences);
         }
 
+        if (args.Length != 0 && args[0] == "validate-encyclopedia")
+        {
+            return Resolve(args[1..], ContentValidation.Encyclopedia);
+        }
+
         if (args.Length < 2 || args[0] != "validate")
         {
             throw new ArgumentException("Usage: oc2 content validate GAMEPLAY_MANIFEST [--require-classic] [--json]");

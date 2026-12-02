@@ -770,6 +770,14 @@ native/classic and accepted-art precedence and source-free restoration. Broader
 research/encyclopedia presentation, pixel editing, single-image acceptance and
 city asset controls remain open.
 
+Native encyclopedia admission now validates the selected locale, all eligible
+rule/topic associations, literal prose, links and scenario policies. The catalog
+keeps authored identities separate from active rule slots/names and filters
+ineligible lookup targets. `content validate-encyclopedia` exposes that authoring
+check with source receipts. Classic DESCRIBE/PEDIA, calculated facts and actual
+desktop browsing/technology navigation remain open; this content boundary does
+not satisfy the complete Civilopedia gate.
+
 - Implement the scenario Lua profile as a separate host-issued Contracts client
   with scenario/session identity, provisionally `IScenarioClient`. Keep read
   scope, mutation authority and permitted dialog recipients separate. Provide
