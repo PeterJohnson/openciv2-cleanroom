@@ -34,6 +34,7 @@ internal sealed class WorldEditorView : Border
     private readonly DestructionEditorPanel destruction;
     private readonly ControlEditorPanel control;
     private readonly ScenarioModePanel? scenarioMode;
+    private readonly EventEditorPanel? events;
     private readonly StackPanel confirmation = new() { Spacing = 8, IsVisible = false };
     private readonly TextBlock confirmationText = new() { TextWrapping = TextWrapping.Wrap };
     private readonly Button toggle, apply, reload;
@@ -43,10 +44,22 @@ internal sealed class WorldEditorView : Border
     private WorldEditKind[] operations = [];
     private EditorCityOption?[] sources = [];
     private bool updating;
-    public Dictionary<string, Control> Controls { get; } = [];
+    private readonly Dictionary<string, Control> controls = [];
+    public Dictionary<string, Control> Controls
+    {
+        get
+        {
+            foreach (string key in controls.Keys.Where(k => k.StartsWith("events.", StringComparison.Ordinal)).ToArray())
+            { controls.Remove(key); }
+            if (events is not null)
+            { foreach (var item in events.Controls) { controls.Add("events." + item.Key, item.Value); } }
+            return controls;
+        }
+    }
     internal WorldEditorTile? Inspection => tile;
+    internal bool EventSessionOpen => events?.Open == true;
 
-    public WorldEditorView(IWorldEditor editor, Action changed, Action closed, Action<CommandId> follow, Action? export = null, IScenarioModeEditor? scenarioModeEditor = null)
+    public WorldEditorView(IWorldEditor editor, Action changed, Action closed, Action<CommandId> follow, Action? export = null, IScenarioModeEditor? scenarioModeEditor = null, IEventWorldEditor? eventEditor = null)
     {
         this.editor = editor;
         this.changed = changed;
@@ -69,6 +82,11 @@ internal sealed class WorldEditorView : Border
             Controls.Add("terrain." + control.Key, control.Value);
         }
 
+        if (eventEditor is not null)
+        {
+            scope.ItemsSource = new[] { "Tile objects", "Civilizations and turn", "Technologies and research", "Scenario parameters", "Terrain and features", "Create units", "Destroy units or civilization", "Human control and map view", "Events" };
+            events = new(eventEditor, () => { Refresh(); changed(); });
+        }
         if (scenarioModeEditor is not null)
         {
             scenarioMode = new(scenarioModeEditor, finished => { if (finished) { Load(); } else { Refresh(); } changed(); });
@@ -136,6 +154,8 @@ internal sealed class WorldEditorView : Border
             { header, state, toggle, confirmation, scope, fields, civilizations, technologies, scenario, terrain, creation, destruction, control, feedback }
             }
         };
+        if (events is not null)
+        { ((StackPanel)((ScrollViewer)Child).Content!).Children.Add(events); }
         if (scenarioMode is not null)
         {
             ((StackPanel)((ScrollViewer)Child).Content!).Children.Insert(3, scenarioMode);
@@ -194,6 +214,8 @@ internal sealed class WorldEditorView : Border
     }
     private void Close()
     {
+        if (events?.Open == true)
+        { events.Cancel(); }
         IsVisible = false;
         tile = null;
         civilizations.Clear();
@@ -220,6 +242,9 @@ internal sealed class WorldEditorView : Border
         creation.Refresh(command);
         destruction.Refresh(command);
         var status = editor.Status;
+        events?.Refresh(status.Available && status.Enabled);
+        if (events is not null)
+        { events.IsVisible = status.Enabled && scope.SelectedIndex == 8; }
         scenarioMode?.Refresh();
         if (scenarioMode is not null)
         {
@@ -232,7 +257,7 @@ internal sealed class WorldEditorView : Border
             : "Editing is disabled. Enable it to inspect and edit the world.";
         if (!status.Available && status.ControlAvailable)
         { state.Text += " Play is paused between rounds. Human control and map view can be changed here."; }
-        else if (!status.Available)
+        else if (!status.Available && events?.Open != true)
         {
             state.Text += " Wait for the current game operation to finish.";
         }
@@ -281,6 +306,10 @@ internal sealed class WorldEditorView : Border
     private void Load()
     {
         feedback.Text = "";
+        if (scope.SelectedIndex == 8)
+        { events?.Load(); }
+        else if (events?.Open == true)
+        { events.Cancel(); }
         if (scope.SelectedIndex == 1)
         { civilizations.Load(); }
         else

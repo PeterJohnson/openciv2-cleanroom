@@ -9671,7 +9671,7 @@
       "status": "partial",
       "contract": "S03 section 3; V03 retained grants; native-owner-state-format OC2OWN06; native-single-player-owner-format OC2ONE03",
       "publicSurface": "TechnologyEditorOperationState; TechnologyEditorOperation.Capture/Restore; NativeScenarioOwnerState/NativeSinglePlayerOwnerState.PendingPlayerCommand; trusted editor native capture",
-      "review": "Versioned extensions retain unexecuted/cancelled edits, cooperative bulk cursors, real grant children, prepared prompts and accepted replies with exact frontend cursor and delivery state. Validation binds request operands, owner authority, call path, child phase and private interaction. Restore neither repeats grants nor switches bulk branch after Future Technology. Ordinary and scenario owner fixtures include automation bindings, existing scenario authority, real foreign Barracks effects, corruption rejection and native replay starting at each pending boundary. Prepared intelligence is tested at the retained adapter boundary. Desktop controls and independent original-game interchange remain open.",
+      "review": "Versioned extensions retain unexecuted/cancelled edits, cooperative bulk cursors, real grant children, prepared prompts and accepted replies with exact frontend cursor and delivery state. Validation binds request operands, owner authority, call path, child phase and private interaction. Restore neither repeats grants nor switches bulk branch after Future Technology. Ordinary and scenario owner fixtures include automation bindings, existing scenario authority, real foreign Barracks effects, corruption rejection and native replay starting at each pending boundary. Prepared intelligence is tested at the retained adapter boundary. Desktop controls have a separate coverage family; independent original-game interchange remains open.",
       "sources": [
         "src/OpenCiv2.Session/NativeScenarioOwnerState.cs",
         "src/OpenCiv2.Session/NativeScenarioOwnerStateCodec.Players.cs",
@@ -10800,7 +10800,7 @@
       "status": "partial",
       "contract": "S03 sections 8\u201311 accepted drafts and live event editing; S02 section 2 logical copying",
       "publicSurface": "ScenarioEventEditor; EventTriggerEdit; EventActionEdit; EventEditorLimits",
-      "review": "Grouped accepted drafts cover all nine triggers and thirteen recognized action flags, nominal picker domains, live names, confirmed unknown city names, clamping, stored indirection, sparse text, creation count and retained unrelated payload. Session cancellation restores S02 copies and original event identities without reusing cancelled IDs or changing Loaded. Explicit logical limits reject oversized drafts before publication. Finish acknowledges clamping, exports through the classic adapter and closes on reported output failure without undoing accepted edits. Real S02 dispatch consumes an edited one-shot money event. This is an exclusive-owner Core service; trusted host/replay admission and native media bindings have separate coverage families. Desktop controls and independent original-game interchange remain open. Browser delivery is deferred.",
+      "review": "Grouped accepted drafts cover all nine triggers and thirteen recognized action flags, nominal picker domains, live names, confirmed unknown city names, clamping, stored indirection, sparse text, creation count and retained unrelated payload. Session cancellation restores S02 copies and original event identities without reusing cancelled IDs or changing Loaded. Explicit logical limits reject oversized drafts before publication. Finish acknowledges clamping, exports through the classic adapter and closes on reported output failure without undoing accepted edits. Real S02 dispatch consumes an edited one-shot money event. This is an exclusive-owner Core service; trusted host/replay admission and native media bindings have separate coverage families. Desktop controls have a separate coverage family; independent original-game interchange remains open. Browser delivery is deferred.",
       "sources": [
         "src/OpenCiv2.Core/ScenarioEventEditor.Fields.cs",
         "src/OpenCiv2.Core/ScenarioEventEditor.cs",
@@ -10825,7 +10825,7 @@
       "status": "partial",
       "contract": "S03 accepted editor effects; native event snapshot and owner persistence/resource contracts",
       "publicSurface": "NativeScenarioEvents.AcceptEditorChanges/InspectBindings; NativeEventSnapshot.EditedSounds; NativeEventBindingState.EditedSounds; OC2EVT02/OC2OWN14/OC2HOT09",
-      "review": "Explicit accepted edits retain surviving native identities, assign collision-free new IDs and bind every ordered event to a declared audio resource or explicit classic wave fallback. Validates complete bindings before publication; cancellation retains old handles, and output errors retain accepted graph/media. Native logical music and exact source receipts persist. Legacy snapshots retain original catalog matching. Edited snapshot, sparse-alias rebind and real one-shot dispatch are tested; authored native owner envelopes cold-restore and resave edited graphs through single-player/hotseat owners. Trusted host editor admission and replay have a separate coverage family. Desktop integration remains open; browser delivery is deferred.",
+      "review": "Explicit accepted edits retain surviving native identities, assign collision-free new IDs and bind every ordered event to a declared audio resource or explicit classic wave fallback. Validates complete bindings before publication; cancellation retains old handles, and output errors retain accepted graph/media. Native logical music and exact source receipts persist. Legacy snapshots retain original catalog matching. Edited snapshot, sparse-alias rebind and real one-shot dispatch are tested; authored native owner envelopes cold-restore and resave edited graphs through single-player/hotseat owners. Trusted host editor admission and replay have a separate coverage family. Desktop integration has separate coverage; browser delivery is deferred.",
       "sources": [
         "src/OpenCiv2.Formats/Content/NativeEventSnapshot.cs",
         "src/OpenCiv2.Formats/NativeEventSnapshotCodec.cs",
@@ -10852,7 +10852,7 @@
       "status": "partial",
       "contract": "S03 sections 8-12 trusted event editing, native persistence and deterministic replay",
       "publicSurface": "SinglePlayerGame.EventEditor; IEventWorldEditor; EventWorldEdit; replay version 21",
-      "review": "Trusted settled-human-input sessions hold gameplay, other editors and saves. Revision/session checks reject stale requests; host handles share the active session and its services. Cancellation restores original handles without reusing retired identities; native binding preflight and publication precede export. Output failure retains accepted edits and closes. Inspections expose stored names and all ten creation locations separately from the count. Native resource choices retain exact paths. Ordinary and native owner restore and isolated replay cover live accepted edits, CITY answers, prior file bytes, output failures and audit tampering. Desktop controls and independent original-game interoperability remain open; browser delivery is deferred.",
+      "review": "Trusted settled-human-input sessions hold gameplay, other editors and saves. Revision/session checks reject stale requests; host handles share the active session and its services. Cancellation restores original handles without reusing retired identities; native binding preflight and publication precede export. Output failure retains accepted edits and closes. Inspections expose stored names and all ten creation locations separately from the count. Native resource choices retain exact paths. Ordinary and native owner restore and isolated replay cover live accepted edits, CITY answers, prior file bytes, output failures and audit tampering. Desktop controls have separate coverage; independent original-game interoperability remains open and browser delivery is deferred.",
       "sources": [
         "src/OpenCiv2.Contracts/EventWorldEditor.cs",
         "src/OpenCiv2.Contracts/ScenarioEventEdits.cs",
@@ -10881,6 +10881,30 @@
         "S03.event-host-native-replay",
         "S03.event-host-replay"
       ]
+    },
+    {
+      "id": "desktop-event-editor",
+      "status": "partial",
+      "contract": "S03 sections 8-12 desktop accepted event drafts and classic file output; F03 whole-file CITY lookup",
+      "publicSurface": "EventEditorPanel; DesktopEventEditor; EventFileContext; ConfigureEventEditor",
+      "review": "Single-player desktop controls cover all nine trigger forms and action pickers, unknown city confirmation, discarded/stale/deletion drafts, creation count/backing, clamping, whole-session cancellation, native audio and classic EVENTS/BAK output. Immutable file context binds the destination at Begin; no process directory change or player/scenario authority is introduced. Closing the editor cancels open events. F03 no-section opening is distinguished from an empty section request. Desktop media-archive closure for new classic wave paths, custom ordinary event saves, independent original-game interchange and other M5 editor/content gates remain; browser delivery is deferred.",
+      "sources": [
+        "src/OpenCiv2.App/EventEditorPanel.Fields.cs",
+        "src/OpenCiv2.App/EventEditorPanel.cs",
+        "src/OpenCiv2.App/SeamApp.SinglePlayer.cs",
+        "src/OpenCiv2.App/SinglePlayerView.cs",
+        "src/OpenCiv2.App/WorldEditorView.cs",
+        "src/OpenCiv2.Contracts/EventWorldEditor.cs",
+        "src/OpenCiv2.Desktop/DesktopEventEditor.cs",
+        "src/OpenCiv2.Desktop/Program.cs",
+        "src/OpenCiv2.Formats/Classic/TextReader.cs",
+        "src/OpenCiv2.Session/EventWorldEditor.Inspection.cs",
+        "src/OpenCiv2.Session/SinglePlayerGame.NativeScenario.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.MapProbe/DesktopEventEditorChecks.cs"
+      ],
+      "sharedGroups": []
     }
   ]
 }

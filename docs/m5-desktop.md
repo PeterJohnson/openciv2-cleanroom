@@ -19,7 +19,7 @@ an isolated passing test do not close an integrated gate.
 | Private choices and effects | A real authored scenario observes hidden state, performs effects and suspends for a private branch; remaining effects resume once | Actual Lua branches now exercise granted effects, private choices, accepted replies, timeouts and failure prefixes; native step branches and declared values now survive desktop save/resume/replay; hotseat private step choices now join desktop save/resume; event stages and nesting/cursors remain |
 | Scenario setup/content | Complete S01 setup, authored resources and final-alternative briefing association, safe candidate failure and ordinary saved event-state restoration | Classic and hybrid native desktop launch, briefing and quiescent continuation are integrated. Declared step-task and turn-entry text continuation is integrated; nested technology and creation engine continuation has save/replay coverage, including desktop Library government and creation contact/intelligence/audience choices. Other nested callers, standalone catalogs and full media remain |
 | Standalone native content | Redistributable rules/names and every required runtime text family, provenance, semantic message/input/default registry, five-component locale selection, dynamic advice, credits and briefings | Format contracts and per-file inventory exist; full catalogs, executable consumers and original-file-free startup remain |
-| Editors/interchange | World/scenario/rules/asset operations, apply/cancel and classic exports; exported maps/scenarios/assets load in the original game | S03 unit/city mutations now join explicit single-player host authority, desktop Apply/Cancel, native continuation and audited replay; direct civilization/turn and name edits also join owned host inspections, desktop drafts and world/process replay audits; technology edits now have desktop single/bulk controls, actual private grant dialogs and native restoration; forced research choices and normal completion also have desktop controls, retained private Help/goal/grant/government dialogs and native restoration; force-government selection now has desktop controls, actual government/rate dialogs, trusted host/replay integration and native continuation with shared holds; scenario parameters now join trusted revision checks, desktop Apply/Cancel, direct map actions, native retention and replay v14; classic scenario export now has a desktop picker, F06 writer effects, truthful failure outcomes and replay v15; scenario-mode confirmation, retained preparation and folder/initial SCN creation now join desktop controls and isolated replay v16; terrain/features now join trusted Apply, desktop drafts/repeat, imported terrain metadata and replay v17; unit creation now joins trusted replay v18, desktop owner/type/filter preferences, retained contact decisions and native owner/file resume; destruction now joins trusted commands, real private lifecycle choices, queued/pending native restoration and replay v19, with desktop confirmation drafts and restored private controls; human-control and reveal commands now join trusted revisions, client revocation, retained rounds, authorized map projection, replay v20 and native-owner continuation; desktop control drafts now rebind frontend/tasks, retain the cursor and restore authorized native map display; completed-round pauses permit returning from No Human; classic EVENTS content encoding now covers all trigger/action forms and retained preambles/trailers, and atomic native replacement retains EVENTS.BAK; Core live event editing now covers accepted drafts, S02 cancellation, limits and export acknowledgement, and explicit native media reconciliation persists edited graphs through snapshots and native owners, with trusted session admission, gameplay/save holds, native resource inspection and isolated replay v21 now integrated; desktop event controls remain; other S03/S04 editors and multiplayer mode toggling remain; obtain independent original-game interchange evidence, not cleanroom self-round-trips |
+| Editors/interchange | World/scenario/rules/asset operations, apply/cancel and classic exports; exported maps/scenarios/assets load in the original game | S03 unit/city mutations now join explicit single-player host authority, desktop Apply/Cancel, native continuation and audited replay; direct civilization/turn and name edits also join owned host inspections, desktop drafts and world/process replay audits; technology edits now have desktop single/bulk controls, actual private grant dialogs and native restoration; forced research choices and normal completion also have desktop controls, retained private Help/goal/grant/government dialogs and native restoration; force-government selection now has desktop controls, actual government/rate dialogs, trusted host/replay integration and native continuation with shared holds; scenario parameters now join trusted revision checks, desktop Apply/Cancel, direct map actions, native retention and replay v14; classic scenario export now has a desktop picker, F06 writer effects, truthful failure outcomes and replay v15; scenario-mode confirmation, retained preparation and folder/initial SCN creation now join desktop controls and isolated replay v16; terrain/features now join trusted Apply, desktop drafts/repeat, imported terrain metadata and replay v17; unit creation now joins trusted replay v18, desktop owner/type/filter preferences, retained contact decisions and native owner/file resume; destruction now joins trusted commands, real private lifecycle choices, queued/pending native restoration and replay v19, with desktop confirmation drafts and restored private controls; human-control and reveal commands now join trusted revisions, client revocation, retained rounds, authorized map projection, replay v20 and native-owner continuation; desktop control drafts now rebind frontend/tasks, retain the cursor and restore authorized native map display; completed-round pauses permit returning from No Human; classic EVENTS content encoding now covers all trigger/action forms and retained preambles/trailers, and atomic native replacement retains EVENTS.BAK; Core live event editing now covers accepted drafts, S02 cancellation, limits and export acknowledgement, and explicit native media reconciliation persists edited graphs through snapshots and native owners, with trusted session admission, gameplay/save holds, native resource inspection and isolated replay v21 now integrated; desktop event forms now join all trigger/action choices, draft and whole-session cancellation, declared native audio and classic EVENTS/BAK output; desktop archive closure for newly edited classic media and custom ordinary event saves remain; other S03/S04 editors and multiplayer mode toggling remain; obtain independent original-game interchange evidence, not cleanroom self-round-trips |
 | Reports and presentation | Complete advisors/history, diplomacy/chat, Civilopedia/technology links, council/throne and meaningful media; explicit preparation, read-only drawing and layout-independent outcomes | M4 ordinary-game presentations are a starting point; audit all P01–P10 contracts and integrate missing consumers |
 | Council/media | Accepted-state/same-line/seen-category/opinion/three-chapter semantics; supported authored media decoding, fallback, completion, skip/cancel and incoming events during playback | Presentation foundations exist; content/media adapters and integrated tests remain; stock audio availability is separate |
 | Hotseat | N04 roster/password/setup, one world, correct humans/participants/actor/resume transitions, per-seat views, save/resume and two concealed handoffs | Signed introduction state, retained password/view handoff, shared gameplay commands, Quit/Retire, local options/roster selection and actual Session round scheduling are implemented with an outgoing-seat authority barrier; desktop generated/classic scenario setup, protected handoffs, timers, HOT save/resume and settled native save/resume with captured resources are integrated; ordinary custom rules and their autosaves/native manual continuation are integrated; explicit player-task native continuation is integrated; Classic scenario custom rules now share native manual continuation and rule-bound autosaves; native package setup and exact continuation are integrated; desktop scenario step hosting/files are integrated; joint player/scenario cold restore and private task status across two normal handoffs are graphically qualified; shared rate holds and queued/waiting/accepted rate-dialog continuation now persist with private authentication; other suspended mechanics, hotseat replay and original-game interchange remain |
@@ -5737,3 +5737,65 @@ skips. Graph checks cover 44 projects; coverage accounts for 358 families and
 was stopped before rerunning outside that sandbox. A test-fixture compile error
 and the missing classic-encoding failure handler were corrected before the final
 run. Unrelated map/rendering edits were preserved and are outside this commit.
+
+
+## Desktop event controls and file adapter
+
+The single-player world editor now offers an Events section through the explicitly
+configured trusted port. Begin holds gameplay, saving, section changes and other
+editing. All nine trigger forms and action parameter forms submit revision-bound
+drafts; unknown CITY names need explicit acceptance. Selection changes, Cancel
+draft and Reload discard unsubmitted input. Deletion has an Apply confirmation.
+Closing the editor cancels the whole event session; Finish retains accepted edits
+and reports classic export success/failure. A clamp notice requires another
+Finish. Save availability now reflects the open event session in both owner and UI.
+
+Installed picker choices retain the full S03 nominal domain. Creation exposes the
+tenth stored location while retaining count nine. Text forms retain lines after
+holes for native saving; classic output keeps S03's first-hole stop. Native audio
+selection uses declared resources and exact paths, while classic filename drafts
+keep their ten-character input/uppercase/extension behavior. Received-technology
+actions select the correct stored trigger-receiver value.
+
+The desktop adapter captures immutable working/search/home/scenario/language
+context at Begin. CITY matching reads complete trimmed F03 lines with the
+established classic comparison profile, never live city records. EVENTS/BAK use
+the atomic native adapter without changing the process working directory. A
+new integration regression exposed `TextReader.Open` converting a null section
+into empty memory; the reader now preserves absence, with whole-file/fallback/
+reuse tests. Output failure retains accepted native event text and closes editing.
+
+The graphical editor probe drives all nine trigger forms, the action parameter
+forms, restricted action availability, unknown-name confirmation, stale drafts,
+clamping, ten-location backing, post-hole text, exact native audio, explicit
+creation receiver, deletion/discard and whole-session/close cancellation. Real
+native output preserves preamble/trailer and exact backup bytes. Screenshots
+cover the event list, clamp notice, creation form at desktop/compact sizes and
+encoding failure. These are cleanroom UI/storage/owner integrations, not
+independent original-game interchange. The remaining M5 acceptance gates stay open.
+The user workflow is documented in [the event-editor guide](event-editor.md).
+
+
+The existing custom-rule ordinary-owner restriction is still an M5 follow-up:
+`NativeSinglePlayerOwnerState` excludes scenario/event-bearing custom ordinary
+worlds at capture and restore. Native scenario owners and non-custom ordinary
+owners have edited-event persistence coverage; this UI work does not remove that
+restriction or claim save support for the excluded combination.
+
+A second follow-up is desktop media-archive closure after editing classic wave
+filenames. `DesktopClassicGameplayContent` retains the resource set selected at
+load; ordinary cold restore calls `ValidateEvents`, which rejects newly referenced
+wave paths absent from that set. The new UI probe qualifies file export and native
+resource selection, not recapture/publication of newly edited classic media or a
+full desktop-file cold restore after such edits. Complete that live/save/restore
+join before closing the event-editor acceptance gate.
+
+Root and App formatting/verification pass, and both Release builds report zero
+warnings and errors. The native suite passes 2,746 tests with two existing skips;
+the final desktop editor probe passes all 549 checks. The compact creation check
+now arranges the resized view before scrolling and proves Apply is reachable;
+its final screenshot was visually inspected. Graph and coverage checks account
+for 44 projects, 359 families and 2,693 shared groups. The validation receipt is
+`build/test-results/m5-event-ui-validation.json`, with logs under `m5-event-ui-`.
+These checks do not qualify the remaining media/save integrations above.
+Unrelated map/rendering edits are preserved outside this commit.

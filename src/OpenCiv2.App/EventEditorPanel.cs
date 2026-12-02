@@ -1,0 +1,259 @@
+using System.Globalization;
+using Avalonia.Automation;
+using Avalonia.Controls;
+using Avalonia.Media;
+using OpenCiv2.Base;
+using OpenCiv2.Contracts;
+
+namespace OpenCiv2.App;
+
+/// <summary>S03 accepted desktop drafts over an exclusive trusted event session.</summary>
+internal sealed partial class EventEditorPanel : StackPanel
+{
+    private readonly IEventWorldEditor port;
+    private readonly Action changed;
+    private readonly ComboBox events = new() { MinWidth = 320 };
+    private readonly ComboBox actions = new() { MinWidth = 320 };
+    private readonly ComboBox triggers = new() { ItemsSource = TriggerNames, SelectedIndex = 0 };
+    private readonly ComboBox kinds = new() { ItemsSource = ActionNames, SelectedIndex = 0 };
+    private readonly TextBlock state = new() { TextWrapping = TextWrapping.Wrap };
+    private readonly TextBlock feedback = new() { TextWrapping = TextWrapping.Wrap };
+    private readonly TextBlock help = new() { TextWrapping = TextWrapping.Wrap };
+    private readonly StackPanel form = new() { Spacing = 8 };
+    private readonly StackPanel editing = new() { Spacing = 10 };
+    private readonly Button begin, finish, cancel, addTrigger, editTrigger, deleteTrigger, addAction, editAction, deleteAction, apply;
+    private EventWorldInspection? inspection, draft;
+    private Func<EventTriggerEdit>? triggerDraft;
+    private Func<EventActionEdit>? actionDraft;
+    private EventWorldEditKind draftKind;
+    private ulong target;
+    private bool updating;
+    private readonly List<string> fieldKeys = [];
+    internal Dictionary<string, Control> Controls { get; } = [];
+    internal bool Open => inspection?.Open == true;
+    private EventWorldRow? Row => inspection is not null && events.SelectedIndex >= 0 && events.SelectedIndex < inspection.Events.Count ? inspection.Events[events.SelectedIndex] : null;
+    private EventWorldAction? ActionRow => Row is { } row && actions.SelectedIndex >= 0 && actions.SelectedIndex < row.Actions.Count ? row.Actions[actions.SelectedIndex] : null;
+    private static readonly string[] TriggerNames = ["Unit killed", "City taken", "Turn", "Turn interval", "Negotiation", "Scenario loaded", "Random turn", "No schism", "Received technology"];
+    private static readonly string[] ActionNames = ["Text", "Move units", "Create units", "Change money", "Classic sound file", "Make aggression", "Just once", "CD / music track", "Suppress wonder movies", "Change terrain", "Destroy civilization", "Give technology", "Consumed", "Native sound resource"];
+
+    internal EventEditorPanel(IEventWorldEditor port, Action changed)
+    {
+        this.port = port;
+        this.changed = changed;
+        Spacing = 10;
+        Add("state", state);
+        Add("feedback", feedback);
+        Add("events", events);
+        Add("actions", actions);
+        Add("trigger-kind", triggers);
+        Add("action-kind", kinds);
+        Add("help", help);
+        begin = Button("begin", "Begin editing events", Begin);
+        addTrigger = Button("add-trigger", "New trigger…", () => TriggerForm(null));
+        editTrigger = Button("edit-trigger", "Edit trigger…", () => TriggerForm(Row));
+        deleteTrigger = Button("delete-trigger", "Delete trigger…", () => Delete(false));
+        addAction = Button("add-action", "New action…", () => ActionForm(null));
+        editAction = Button("edit-action", "Edit action…", () => ActionForm(ActionRow));
+        deleteAction = Button("delete-action", "Delete action…", () => Delete(true));
+        apply = Button("apply", "Apply draft", Apply);
+        finish = Button("finish", "Finish and export EVENTS", Finish);
+        cancel = Button("cancel", "Cancel all event changes", Cancel);
+        editing.Children.Add(new TextBlock { Text = "Triggers" });
+        editing.Children.Add(events);
+        editing.Children.Add(triggers);
+        editing.Children.Add(new WrapPanel { Children = { addTrigger, editTrigger, deleteTrigger } });
+        editing.Children.Add(new TextBlock { Text = "Actions for the selected trigger" });
+        editing.Children.Add(actions);
+        editing.Children.Add(kinds);
+        editing.Children.Add(new WrapPanel { Children = { addAction, editAction, deleteAction } });
+        editing.Children.Add(form);
+        editing.Children.Add(help);
+        editing.Children.Add(new WrapPanel { Children = { apply, Button("discard", "Cancel draft", Load) } });
+        editing.Children.Add(new WrapPanel { Children = { finish, cancel, Button("reload", "Reload events", Load) } });
+        Children.Add(state);
+        Children.Add(begin);
+        Children.Add(editing);
+        Children.Add(feedback);
+        events.SelectionChanged += (_, _) => { if (!updating) { ClearDraft(); LoadActions(); Refresh(); } };
+        actions.SelectionChanged += (_, _) => { if (!updating) { ClearDraft(); Refresh(); } };
+        kinds.SelectionChanged += (_, _) => { if (!updating) { ClearDraft(); Refresh(); } };
+        triggers.SelectionChanged += (_, _) => { if (!updating) { ClearDraft(); Refresh(); } };
+        editing.IsVisible = false;
+    }
+    private void Add(string id, Control control) { Controls.Add(id, control); AutomationProperties.SetAutomationId(control, "world-editor.events." + id); }
+    private Button Button(string id, string label, Action action)
+    {
+        var button = new Button { Content = label, Margin = new(0, 0, 8, 0) };
+        Add(id, button);
+        button.Click += (_, _) => action();
+        return button;
+    }
+    internal void Load()
+    {
+        ulong? selected = Row?.Identity;
+        EventActionKind? selectedAction = ActionRow?.Kind;
+        inspection = port.Inspect();
+        ClearDraft();
+        updating = true;
+        events.ItemsSource = inspection?.Events.Select((e, i) => $"{i + 1}. {e.Kind} · {Describe(e.Trigger)}").ToArray() ?? [];
+        events.SelectedIndex = inspection is null || inspection.Events.Count == 0 ? -1
+            : Math.Max(0, Enumerable.Range(0, inspection.Events.Count).FirstOrDefault(i => inspection.Events[i].Identity == selected, -1));
+        updating = false;
+        LoadActions(selectedAction);
+        Refresh();
+    }
+    private void LoadActions(EventActionKind? selected = null)
+    {
+        updating = true;
+        actions.ItemsSource = Row?.Actions.Select(a => Describe(a.Draft)).ToArray() ?? [];
+        actions.SelectedIndex = Row is { Actions.Count: > 0 } row ? Math.Max(0, Enumerable.Range(0, row.Actions.Count).FirstOrDefault(i => row.Actions[i].Kind == selected, -1)) : -1;
+        updating = false;
+    }
+    internal void Refresh(bool available = true)
+    {
+        var current = inspection;
+        bool open = current?.Open == true;
+        begin.IsVisible = !open;
+        begin.IsEnabled = current is not null && available;
+        editing.IsVisible = open;
+        string directory = current?.Files is { } files ? (string.IsNullOrEmpty(files.Directory) ? files.Working : files.Directory) : "the scenario directory";
+        state.Text = open ? $"Editing {current!.Events.Count} events. Gameplay and saving are paused.\nFinish writes EVENTS.{current.Files?.Language ?? "TXT"} in {directory}, keeping EVENTS.BAK. Cancel all restores the starting events."
+            : "Begin an event-editing session. Drafts change nothing until Apply.";
+        bool canEdit = open && draft is null;
+        addTrigger.IsEnabled = canEdit && triggers.SelectedIndex >= 0;
+        editTrigger.IsEnabled = canEdit && Row?.Trigger is not (null or EventTriggerEdit.ScenarioLoaded);
+        deleteTrigger.IsEnabled = canEdit && Row is not null;
+        var kind = SelectedActionKind;
+        addAction.IsEnabled = canEdit && kinds.SelectedIndex >= 0 && Row is { } row && kind != EventActionKind.Consumed
+            && row.Actions.All(a => a.Kind != kind) && row.Trigger is not (null or EventTriggerEdit.Negotiation or EventTriggerEdit.NoSchism)
+            && (row.Trigger is not EventTriggerEdit.ScenarioLoaded || kind is EventActionKind.PlayWaveFile or EventActionKind.PlayCdTrack or EventActionKind.SuppressWonderMovies)
+            && (kinds.SelectedIndex != 13 || current!.Audio.Count != 0);
+        editAction.IsEnabled = canEdit && ActionRow is { Kind: not (EventActionKind.JustOnce or EventActionKind.SuppressWonderMovies or EventActionKind.Consumed) };
+        deleteAction.IsEnabled = canEdit && ActionRow is not null;
+        apply.IsVisible = draft is not null;
+        finish.IsEnabled = open && draft is null;
+        cancel.IsEnabled = open;
+    }
+    private EventActionKind SelectedActionKind => kinds.SelectedIndex == 13 ? EventActionKind.PlayWaveFile : (EventActionKind)kinds.SelectedIndex;
+    private void Begin()
+    {
+        var view = port.Inspect();
+        if (view is null)
+        { return; }
+        var result = port.Apply(new(EventWorldEditKind.Begin, view.Revision, Language: view.Files?.Language));
+        Load();
+        changed();
+        feedback.Text = result.Receipt.Accepted ? "Event session opened." : Message(result.Receipt.Code);
+    }
+    internal void Cancel()
+    {
+        if (port.Inspect() is { Open: true } view)
+        {
+            var result = port.Apply(new(EventWorldEditKind.Cancel, view.Revision, view.Session));
+            if (!result.Receipt.Accepted)
+            { feedback.Text = Message(result.Receipt.Code); return; }
+        }
+        Load();
+        changed();
+        feedback.Text = "Event changes cancelled.";
+    }
+    private void Finish()
+    {
+        if (port.Inspect() is not { Open: true } view)
+        { return; }
+        var result = port.Apply(new(EventWorldEditKind.Finish, view.Revision, view.Session));
+        Load();
+        changed();
+        feedback.Text = !result.Receipt.Accepted ? Message(result.Receipt.Code)
+            : result.ClampNotice ? "Some values were limited to the supported range. Review them, then choose Finish again to export."
+            : result.Exported == true ? "Events accepted and EVENTS exported."
+            : "Events accepted, but EVENTS could not be written. Check the destination and classic text encoding. The accepted changes remain in the game.";
+    }
+    private void ClearDraft()
+    {
+        draft = null;
+        triggerDraft = null;
+        actionDraft = null;
+        form.Children.Clear();
+        help.Text = "";
+        foreach (string key in fieldKeys)
+        { Controls.Remove(key); }
+        fieldKeys.Clear();
+    }
+    private void StartDraft(EventWorldEditKind kind, ulong id, string description)
+    {
+        ClearDraft();
+        draft = inspection;
+        draftKind = kind;
+        target = id;
+        feedback.Text = "";
+        help.Text = description + " Cancel draft leaves all previously applied edits unchanged.";
+    }
+    private void Delete(bool action)
+    {
+        if (Row is not { } row || action && ActionRow is null)
+        { return; }
+        StartDraft(action ? EventWorldEditKind.DeleteAction : EventWorldEditKind.DeleteTrigger, row.Identity,
+            action ? "Delete the selected action?" : "Delete this trigger and all its actions?");
+        Refresh();
+    }
+    private void Apply()
+    {
+        if (draft is null)
+        { return; }
+        try
+        {
+            var result = port.Apply(new(draftKind, draft.Revision, draft.Session, target,
+                triggerDraft?.Invoke(), actionDraft?.Invoke(), draftKind == EventWorldEditKind.DeleteAction ? ActionRow?.Kind : null));
+            if (!result.Receipt.Accepted)
+            { feedback.Text = Message(result.Receipt.Code); return; }
+            Load();
+            if (result.AddedEvent != 0 && inspection is not null)
+            { events.SelectedIndex = Enumerable.Range(0, inspection.Events.Count).First(i => inspection.Events[i].Identity == result.AddedEvent); }
+            changed();
+            feedback.Text = "Event change applied. Finish keeps it; Cancel all restores the starting events.";
+        }
+        catch (FormatException error) { feedback.Text = error.Message; }
+    }
+    private static string Message(string code) => code switch
+    {
+        "stale_target" or "stale_editor" => "The event session changed. Cancel this draft and select the event again.",
+        "event_capacity" => "The event or text storage limit was reached. Remove entries or shorten the text.",
+        "invalid_choice" => "Check the selected values and confirm any city name absent from CITY text.",
+        "invalid_event_media" => "An event media binding is invalid. Choose an available sound resource or classic filename.",
+        _ => "This event edit is unavailable. Complete the current operation and try again."
+    };
+    private string CivLabel(int value) => value is >= 1 and <= 7 ? inspection!.Civilizations[value]
+        : value == -2 ? "Anybody" : Row?.Trigger is EventTriggerEdit.ReceivedTechnology ? "Trigger receiver"
+        : value == -3 ? "Trigger attacker" : "Trigger defender";
+    private string UnitLabel(int value) => value is >= 0 and < 62 ? inspection!.Units[value] : "Any unit";
+    private string TechLabel(int value) => value >= 0 && value < inspection!.Technologies.Count ? inspection.Technologies[value] : value.ToString(CultureInfo.InvariantCulture);
+    private string Describe(object? value) => value switch
+    {
+        EventTriggerEdit.UnitKilled t => $"{UnitLabel(t.Unit)} · {CivLabel(t.Attacker)} / {CivLabel(t.Defender)}",
+        EventTriggerEdit.Negotiation t => $"{CivLabel(t.Talker)} / {CivLabel(t.Listener)}",
+        EventTriggerEdit.NoSchism t => CivLabel(t.Defender),
+        EventTriggerEdit.ReceivedTechnology t => $"{CivLabel(t.Receiver)} · {TechLabel(t.Technology)}",
+        EventTriggerEdit.ScenarioLoaded => "On scenario load",
+        EventTriggerEdit.Turn t => t.Value == -1 ? "Every turn" : "Turn " + t.Value,
+        EventTriggerEdit.TurnInterval t => "Every " + t.Value + " turns",
+        EventTriggerEdit.CityTaken t => t.City.Value,
+        EventTriggerEdit.RandomTurn t => "1 in " + t.Denominator,
+        EventActionEdit.Text t => "Text · " + t.Lines.FirstOrDefault(s => s is not null),
+        EventActionEdit.MoveUnit m => $"Move units · {UnitLabel(m.Unit)}, {CivLabel(m.Owner)}",
+        EventActionEdit.CreateUnit c => $"Create units · {UnitLabel(c.Unit)}, {CivLabel(c.Owner)}, home {c.Home.Value}",
+        EventActionEdit.ChangeMoney m => $"Change money · {CivLabel(m.Receiver)}, {m.Amount}",
+        EventActionEdit.MakeAggression a => $"Make aggression · {CivLabel(a.Who)} / {CivLabel(a.Whom)}",
+        EventActionEdit.JustOnce => "Just once",
+        EventActionEdit.SuppressWonderMovies => "Suppress wonder movies",
+        EventActionEdit.ChangeTerrain t => "Change terrain · " + (t.Terrain >= 0 && t.Terrain < inspection!.Terrain.Count ? inspection.Terrain[t.Terrain] : "Unknown"),
+        EventActionEdit.DestroyCivilization d => "Destroy civilization · " + CivLabel(d.Whom),
+        EventActionEdit.GiveTechnology t => $"Give technology · {CivLabel(t.Receiver)}, {TechLabel(t.Technology)}",
+        EventActionEdit.Consumed => "Already triggered",
+        EventActionEdit.PlayWaveFile w => "Sound · " + w.Filename,
+        EventActionEdit.NativeSound s => "Native sound · " + s.Resource,
+        EventActionEdit.PlayCdTrack t => "Music track · " + t.Track,
+        null => "Unsupported stored trigger",
+        _ => value.GetType().Name
+    };
+}

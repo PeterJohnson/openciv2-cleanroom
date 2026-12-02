@@ -1,0 +1,57 @@
+using OpenCiv2.Contracts;
+using OpenCiv2.Formats;
+using OpenCiv2.Formats.Classic;
+using OpenCiv2.Formats.Content;
+using OpenCiv2.IO;
+using OpenCiv2.IO.Native;
+using OpenCiv2.Platform.Native;
+using OpenCiv2.Session;
+
+/// <summary>Explicit desktop CITY lookup and scenario-directory EVENTS output; never changes process cwd.</summary>
+internal sealed class DesktopEventEditor : IEventWorldEditor, IBackupFileStorage
+{
+    private readonly IEventWorldEditor port;
+    private EventFileContext? files;
+    private DesktopEventEditor(SinglePlayerGame game) => port = game.EventEditor(new(KnownCityName, this));
+    internal static IEventWorldEditor Bind(SinglePlayerGame game) => new DesktopEventEditor(game);
+    public EventWorldInspection? Inspect() => port.Inspect();
+    public EventWorldResult Apply(EventWorldEdit edit)
+    {
+        if (edit.Kind == EventWorldEditKind.Begin && port.Inspect() is { Open: false, Files: { } context })
+        { files = context; }
+        var result = port.Apply(edit);
+        if (!result.Open)
+        { files = null; }
+        return result;
+    }
+    private EventFileContext Context => files ?? port.Inspect()?.Files ?? throw new InvalidOperationException("Event file context is unavailable");
+    private ClassicStorage Storage => new(Path.GetFullPath(string.IsNullOrEmpty(Context.Working) ? "." : Context.Working.Replace('\\', Path.DirectorySeparatorChar)));
+    private string Output(string filename) => string.IsNullOrEmpty(Context.Directory) ? filename : Context.Directory + "\\" + filename;
+    public byte[]? ReadAll(string path) => Storage.ReadAll(Output(path));
+    public void ReplaceWithBackup(string path, string backupPath, ReadOnlySpan<byte> bytes) => Storage.ReplaceWithBackup(Output(path), Output(backupPath), bytes);
+    public bool KnownCityName(string name)
+    {
+        try
+        {
+            var context = Context;
+            byte[] sought = ClassicText.EncodeWindows1252(name, "CITY lookup");
+            var native = new ClassicTextFiles(Storage);
+            using var reader = new OpenCiv2.Formats.Classic.TextReader(new(),
+                new(context.Working, context.Search, context.Home, context.Language), new(native.Open), TextCase.Ascii);
+            if (!reader.Open("CITY", null))
+            { return false; }
+            long length = 0;
+            while (reader.NextLine())
+            {
+                length += reader.Line.Length + 1;
+                if (length > 16 * 1024 * 1024)
+                { throw new InvalidDataException("CITY text exceeds 16 MiB"); }
+                if (TextCase.Ascii.Equal(sought, reader.Line))
+                { return true; }
+            }
+            return false;
+        }
+        catch (Exception error) when (error is IOException or InvalidDataException or UnauthorizedAccessException or ContentException or TextException or ArgumentException)
+        { return false; }
+    }
+}

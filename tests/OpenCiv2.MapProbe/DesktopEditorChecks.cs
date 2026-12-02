@@ -28,6 +28,7 @@ internal static partial class DesktopEditorChecks
         Application.Current!.Styles.Add(new FluentTheme());
         Directory.CreateDirectory(output);
         List<string> checks = [];
+        EventEditing(atlas, fonts, output, checks);
         FoundationSuite.WithOrdinaryOwner((game, runtime) =>
         {
             var settler = game.Player.OwnUnits().Records.First(u => u.Type.Value == 0);

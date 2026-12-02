@@ -3719,3 +3719,12 @@ previous EVENTS bytes, failed output and tampered world/media/result audits with
 opening external paths. Codec cases retain all trigger/action draft variants and
 malformed rejected inputs. These are contract-derived headless integrations;
 desktop event controls and original-game interoperability remain unqualified.
+
+Desktop event controls now have separate `DesktopEventEditorChecks` coverage in
+the existing `--editor-checks` probe. It exercises the real trusted owner, all
+trigger/action forms, unknown CITY-name confirmation, stale and discarded drafts,
+S03 count-nine/tenth-location retention, native sound selection, whole-session
+cancellation, save-button gating, and actual EVENTS/BAK output. Encoding failure
+is visible while accepted native text remains. Creation forms are rendered at
+1100×950 and 800×600; the latter uses the editor scroll view. These checks and the
+[workflow guide](../event-editor.md) do not claim original-game interoperability.

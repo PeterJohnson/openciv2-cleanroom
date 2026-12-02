@@ -3523,4 +3523,14 @@ EVENTS; output failure closes the session while retaining accepted changes.
 answers, previous file bytes and publication outcomes. `EventEditorReplay` feeds
 those observations through the same trusted port without file access. Each input
 audits the world and native media bindings, including the active session's draft
-choices. Desktop event controls remain separate work.
+choices. Desktop event controls are described below.
+
+`App/EventEditorPanel` supplies S03 trigger/action forms, explicit deletion drafts,
+Cancel/Finish and output feedback inside `WorldEditorView`. `SeamApp` accepts the
+host factory only for single-player desktop owners. `DesktopEventEditor` captures
+the trusted inspection's immutable file context on Begin, uses the F03 reader for
+CITY membership and roots atomic EVENTS/BAK writes in the scenario directory.
+No shared process working directory or player/scenario capability is changed.
+See [the desktop event workflow](event-editor.md). The shared F03 reader keeps a
+null section distinct from empty memory, so whole-file CITY reads do not scan for
+an empty header. `ClassicSourceFallback` covers that distinction and reuse.

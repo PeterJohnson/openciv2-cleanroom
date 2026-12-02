@@ -94,6 +94,16 @@ public static partial class FoundationSuite
     }
     private static void ClassicSourceFallback()
     {
+        // F03: an absent section opens the whole file without scanning for an empty header.
+        foreach (string directory in new[] { "scenario", "home" })
+        {
+            var whole = new ClassicTextInput(); whole.Files[directory + "/CITY.TXT"] = "Rome\nAntium\n";
+            using var source = whole.Reader();
+            Equal(true, source.Open("CITY", null)); Equal(0, whole.Traces[directory + "/CITY.TXT"].Reads);
+            Equal(true, source.NextLine()); Equal("Rome", Encoding.Latin1.GetString(source.Line));
+            Equal(true, source.Open(null, null)); Equal(true, source.NextLine()); Equal("Antium", Encoding.Latin1.GetString(source.Line));
+            Equal("caller", whole.Directories.Working); Equal("scenario", whole.Directories.Search);
+        }
         var f = new ClassicTextInput(); f.Files["home/RULES.TXT"] = "@UNITS\nrow"; using var reader = f.Reader();
         Equal(true, reader.OpenLow("rules", ByteText("units"))); Equal(new OwnedList<string>(["scenario/RULES.TXT", "home/RULES.TXT"]), new(f.Opens));
         Equal("caller", f.Directories.Working); Equal("home/RULES.TXT", reader.SourcePath); Equal("@UNITS", Encoding.Latin1.GetString(reader.Line)); Equal(6, f.Workspace.Cursor!.Value); Equal(0, reader.NextToken().Length);

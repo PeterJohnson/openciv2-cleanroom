@@ -39,6 +39,7 @@ public static partial class FoundationSuite
             Equal("editor_busy", port.Apply(new(EventWorldEditKind.Begin, view.Revision)).Receipt.Code);
             Equal(true, game.Player.Cancel(pending.Correlation.Command).Accepted); game.AdvanceOne();
             Equal(true, EventHostApply(port, EventWorldEditKind.Begin).Receipt.Accepted);
+            Equal(false, game.CanSaveContinuation);
             Equal(false, game.Editor.Status.Available); Equal(false, game.Editor.Status.ControlAvailable);
             Equal("editor_busy", game.Editor.Apply(new(WorldEditKind.ToggleMode)).Code);
             Equal("editor_busy", game.Player.Submit(new(SinglePlayerSession.EndTurn, new([]))).Code);

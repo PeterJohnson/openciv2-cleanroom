@@ -81,7 +81,8 @@ public sealed partial class SinglePlayerGame
                 new(Enumerable.Range(0, 62).Select(UnitName)), new(rules.Advances.Select(a => RuleText.Display(a.Identity.Name))),
                 new(rules.Terrain.Select(t => RuleText.Display(t.Identity.Name))),
                 new(game.nativeScenario?.Profile.Pack.Resources.Where(r => r.Kind == ResourceKind.Audio)
-                    .Select(r => new EventAudioResource(r.Id, r.File.Receipt.Path)) ?? []));
+                    .Select(r => new EventAudioResource(r.Id, r.File.Receipt.Path)) ?? []))
+            { Files = new(game.files.ScenarioDirectory, game.files.Text.Working, game.files.Text.Search, game.files.Text.Home, game.files.Text.Extension) };
         }
     }
 }

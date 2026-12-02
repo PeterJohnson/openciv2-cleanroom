@@ -371,8 +371,9 @@ public sealed class TextReader : IDisposable
 
     public bool Open(string? filename, ReadOnlyMemory<byte>? section)
     {
+        // Keep null distinct from the implicit null-array conversion to empty memory.
         ReadOnlyMemory<byte>? retainedSection = section is null
-            ? null
+            ? (ReadOnlyMemory<byte>?)null
             : new ReadOnlyMemory<byte>(section.Value.ToArray());
         if (OpenLow(filename, retainedSection))
         {

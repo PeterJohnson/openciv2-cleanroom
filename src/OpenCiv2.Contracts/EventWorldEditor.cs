@@ -17,9 +17,13 @@ public sealed record EventWorldAction(EventActionKind Kind, EventActionEdit Draf
 public sealed record EventWorldRow(ulong Identity, string Kind, EventTriggerEdit? Trigger, OwnedList<EventWorldAction> Actions,
     OwnedList<string?> SavedNames);
 public sealed record EventAudioResource(string Id, string Path);
+public sealed record EventFileContext(string Directory, string Working, string Search, string Home, string Language);
 public sealed record EventWorldInspection(ulong Revision, ulong Session, bool Open, bool ClampOccurred,
     OwnedList<EventWorldRow> Events, OwnedList<string> Civilizations, OwnedList<string> Units,
-    OwnedList<string> Technologies, OwnedList<string> Terrain, OwnedList<EventAudioResource> Audio);
+    OwnedList<string> Technologies, OwnedList<string> Terrain, OwnedList<EventAudioResource> Audio)
+{
+    public EventFileContext? Files { get; init; }
+}
 public interface IEventWorldEditor
 {
     EventWorldInspection? Inspect();
