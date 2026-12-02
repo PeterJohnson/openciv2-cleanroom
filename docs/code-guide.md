@@ -90,6 +90,15 @@ editing authority. The trusted bulk UNITS port below supplies parent-session
 admission and resource publication. Its desktop bulk picker is described below;
 single-image pixel imports and other family controls remain open.
 
+`Session/RuleAssetImportHost` adds `IRuleAssetImporter` for current staged advance,
+unit, improvement and terrain parents. The request resolves through `RuleAssets`;
+its confirmed bulk import preserves other sheet kinds and publishes an owned
+archive independently of parent Cancel. Shared callback guards prevent editor
+reentry. Replay v30 captures the resolved target, source and parent draft and
+provides an isolated `AssetArchivePublication` consumer. Cursor acceptance and
+generic desktop resource journals/controls remain separate; desktop replay rejects
+these inputs until that integration is available.
+
 `Session/UnitAssetImportHost` supplies a trusted bulk-import command under the
 current unit-rule parent and exact revision. Its host services read an immutable
 archive containing current UNITS state and publish a fully prepared replacement.

@@ -56,6 +56,14 @@ chooser capture preserves full paths and owns returned bytes. The full game
 view also checks that the child is wired through the world editor. Pixel editing
 and single-image acceptance remain separate.
 
+`RuleAssetImportHostCases` checks ordinary/native admission for all four rule
+parents, staged technology routing, supported bulk kinds, shared-sheet preservation,
+Cancel retention, unavailable cursor and connected Hills/Mountains selection,
+callback exclusion, read/publication failures, isolated ordinary/native replay,
+tampered targets/results/hashes, v30 codec/version bounds and cumulative budgets.
+These shared checks do not qualify generic desktop controls or original-game
+interchange; desktop resource journals reject generic imports pending integration.
+
 `ClassicAssetCases` covers S04 source-sheet cell boundaries, family selection,
 bulk omissions/order, authored BMP/GIF import, palette range/ownership, color-key
 normalization, live sprite extents, keyed backdrop clipping, shield markers and

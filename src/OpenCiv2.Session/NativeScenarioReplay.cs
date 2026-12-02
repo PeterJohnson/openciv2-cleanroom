@@ -82,7 +82,7 @@ public static class NativeScenarioReplay
         OwnedList<ScenarioAuthorization> authorized,
         OwnedList<SinglePlayerReplayInput.ScenarioBind> authorizedBindings,
         SinglePlayerReplayViewHost? viewHost = null, RuleHookBindings? hooks = null, RuleCalculationBindings? calculations = null,
-        Func<string, IFileStorage>? saveStorage = null, Action<UnitSoundPublication>? unitSoundPublished = null, Action<UnitAssetPublication>? unitAssetPublished = null)
+        Func<string, IFileStorage>? saveStorage = null, Action<UnitSoundPublication>? unitSoundPublished = null, Action<UnitAssetPublication>? unitAssetPublished = null, Action<AssetArchivePublication>? ruleAssetPublished = null)
     {
         ArgumentNullException.ThrowIfNull(document);
         ArgumentNullException.ThrowIfNull(authorized);
@@ -103,7 +103,7 @@ public static class NativeScenarioReplay
         {
             SinglePlayerReplay.RunCore(document.Replay.Tape, restored.Game,
                 SinglePlayerReplayCodec.InitializationSha256(document.Replay.Initialization),
-                saveStorage ?? (_ => throw new NotSupportedException("Native replay has no external save destination")), viewHost, restored.Scenarios, unitSoundPublished, unitAssetPublished);
+                saveStorage ?? (_ => throw new NotSupportedException("Native replay has no external save destination")), viewHost, restored.Scenarios, unitSoundPublished, unitAssetPublished, ruleAssetPublished);
             restored.Game.EndNativeReplayJournal();
             return restored.Game;
         }

@@ -329,8 +329,8 @@ internal sealed class DesktopReplaySegment(string scriptSha256, IRuleHookCompile
             throw new InvalidDataException("Replay profile or engine identity does not match this desktop build.");
         }
         bool hasMedia = declaredProfile is GeneratedMediaProfile or LoadedMediaProfile or SetupMediaProfile;
-        if (!hasMedia && document.Tape.Frames.Any(f => f.Input is SinglePlayerReplayInput.UnitAssetImport))
-        { throw new InvalidDataException("Unit asset replay requires captured desktop resources"); }
+        if (!hasMedia && document.Tape.Frames.Any(f => f.Input is SinglePlayerReplayInput.UnitAssetImport or SinglePlayerReplayInput.RuleAssetImport))
+        { throw new InvalidDataException("Asset replay requires captured desktop resources"); }
         string profile = declaredProfile switch
         {
             GeneratedRulesProfile or GeneratedMediaProfile => GeneratedProfile,

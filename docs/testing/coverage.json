@@ -11916,6 +11916,29 @@
       "tests": [
         "tests/OpenCiv2.FoundationCases/UnitAssetImportHostCases.cs"
       ]
+    },
+    {
+      "id": "rule-asset-import-host",
+      "contract": "S04 \u00a711 independent bulk imports under staged rule parents; X01 prepared publication and audited replay",
+      "publicSurface": "IRuleAssetImporter; RuleAssetImportServices; replay v30 tag31 and AssetArchivePublication",
+      "review": "All four staged parents, supported kinds, shared-sheet preservation, parent Cancel retention, callback exclusion, read/publication failures, source-free ordinary/native replay and tampering, codec and cumulative budgets. Cursor single acceptance and connected Hills/Mountains targets remain deferred. Generic desktop journals and controls remain open; desktop replay explicitly rejects these frames pending integration. No independent original-game claim.",
+      "sharedGroups": [
+        "S04.rule-asset-host-admission",
+        "S04.rule-asset-host-budget",
+        "S04.rule-asset-host-codec",
+        "S04.rule-asset-host-failures",
+        "S04.rule-asset-host-native-replay",
+        "S04.rule-asset-host-replay"
+      ],
+      "status": "partial",
+      "sources": [
+        "src/OpenCiv2.Contracts/RuleAssetImporting.cs",
+        "src/OpenCiv2.Formats/SinglePlayerReplayCodec.RuleAssets.cs",
+        "src/OpenCiv2.Session/RuleAssetImportHost.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.FoundationCases/RuleAssetImportHostCases.cs"
+      ]
     }
   ]
 }

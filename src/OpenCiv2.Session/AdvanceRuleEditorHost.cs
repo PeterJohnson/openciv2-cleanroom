@@ -32,7 +32,9 @@ public sealed partial class SinglePlayerGame
         private bool applying, clamped;
         private bool Open => core is { IsOpen: true };
         private bool Admitted => Open && ReferenceEquals(game.advanceRuleEditorPort, this);
-        internal bool AssetReady => Admitted && !applying;
+        internal bool AssetReady => Admitted && !applying && !game.assetApplying;
+        internal bool AssetApplying => applying;
+        internal string AssetDraftHash() => SinglePlayerReplayCodec.AdvanceRuleDraftSha256(Rows());
         private SessionRuntime Runtime => game.runtime;
         private RuleTables Rules => Runtime.Process.Rules.Definitions;
         private AdvanceRuleEditorPort? Other => game.advanceRuleEditorPort is { } active && !ReferenceEquals(active, this) ? active : null;
@@ -70,7 +72,7 @@ public sealed partial class SinglePlayerGame
             ArgumentNullException.ThrowIfNull(edit);
             if (Other is { } other)
             { return other.Apply(edit); }
-            if (applying)
+            if (applying || game.assetApplying)
             { throw new InvalidOperationException("Rule editor callbacks cannot reenter Apply"); }
             applying = true;
             game.ownerWorkStarted = true;

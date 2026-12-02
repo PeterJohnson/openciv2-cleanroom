@@ -7539,3 +7539,41 @@ checks account for 396 families, 2,871 shared groups and 44 projects. All 49
 protected unrelated file hashes remain unchanged. Logs use
 `build/test-results/m5-city-graphics-*`. These results do not establish
 original-game interchange or qualify city editing authority.
+
+## Shared rule-linked bulk import authority
+
+`IRuleAssetImporter` now admits confirmed S04 §11 bulk imports under current
+advance, improvement, terrain and unit rule-editor sessions. It uses the existing
+staged target queries, so a technology's category/epoch chooses its image and
+parent rows cannot be substituted for source cells. Accepted imports replace
+only the selected kind's bulk sprites, preserve other kinds sharing the sheet,
+other families, markers and backdrops, and survive parent Cancel. No source path
+is opened and no sheet file is written. The command checks bounded image input,
+complete captured archive state and aggregate pixel capacity before publication.
+
+Shared guards exclude reentry from asset callbacks and the four parent commands.
+Source failures return a truthful rejection; unexpected publication failures
+invalidate recording. Recorder budget exhaustion leaves accepted effects intact
+and refuses capture. Ordinary and native replay v30 capture the resolved target,
+source read, result, output identity, world/process and parent draft. Replay can
+deliver complete owned replacement archives to an isolated in-memory consumer.
+The unit-only v29 command and wire format remain available unchanged.
+
+Cursor single-image acceptance and connected Hills/Mountains target selection
+retain their explicit contract deferrals. Generic desktop resource journals,
+controls, remaining sheet presentation and independent original-game interchange
+are still open. Desktop capsules explicitly reject generic import frames until
+their publication journal is integrated, so these frames cannot silently lose
+resource effects. Existing desktop unit imports continue through v29. M5 remains
+in progress; browser and cross-platform delivery remain deferred.
+
+Validation: root/App formatting and verification pass; root, App and
+Desktop.Automation Release builds report zero warnings/errors. Six focused
+shared groups pass, and the final full native suite passes 2,949 tests with the
+two existing platform/audio skips. The desktop editor probe passes 784 checks.
+Seven affected project receipts match 1,857 compiled entries; desktop receipts
+match 3,475 entries across 1,715 distinct source paths. Coverage/graph checks
+account for 397 families, 2,877 shared groups and 44 projects. All 49 protected
+unrelated file hashes remain unchanged. Logs and receipts use
+`build/test-results/m5-rule-asset-host-*`. These results do not establish
+generic desktop editor availability or independent original-game interchange.

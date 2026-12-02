@@ -147,6 +147,13 @@ internal static partial class DesktopEditorChecks
         // An already initialized source cannot silently replace earlier accepted graphics.
         var later = imports[^1];
         Changed(later with { Source = first.Source }, later);
+        // Until the generic desktop journal is wired, even a rejected generic frame
+        // must not be silently ignored in an otherwise valid unit-only capsule.
+        var generic = new SinglePlayerReplayInput.RuleAssetImport(
+            new(new(RuleAssetParent.Unit, first.Edit.Revision, first.Edit.Session, first.Edit.Row), first.Edit.Path, first.Edit.Image, false),
+            new(ClassicAssetKind.Unit, first.Edit.Row), new(new(false, "cancelled")), null, null, first.WorldSha256, first.DraftSha256);
+        var unsupported = tape with { Frames = new(tape.Frames.Append(tape.Frames[0] with { Input = generic })) };
+        Reject(() => DesktopGraphicsJournal.Validate(initial, hashes, final.Identity, unsupported));
         checks.Add("graphics journal admits audited initialization and rejects missing, extra, unannounced, restored and forged publications");
         void Changed(SinglePlayerReplayInput.UnitAssetImport changed, SinglePlayerReplayInput.UnitAssetImport? target = null)
         {

@@ -13,7 +13,7 @@ public sealed record UnitAssetImportServices(Func<RuleAssetInspection, ClassicAs
 
 public sealed partial class SinglePlayerGame
 {
-    private bool unitAssetApplying;
+    private bool assetApplying;
     public IUnitAssetImporter UnitAssetImporter(UnitAssetImportServices services)
     {
         CheckAlive();
@@ -28,7 +28,7 @@ public sealed partial class SinglePlayerGame
         public RuleAssetInspection? Inspect(int row)
         {
             game.CheckAlive();
-            if (game.unitAssetApplying || game.unitRuleEditorPort?.AssetReady != true)
+            if (game.assetApplying || game.unitRuleEditorPort?.AssetReady != true)
             { return null; }
             var parent = game.unitRuleEditorPort.Inspect()!;
             return game.RuleAssets().Inspect(new(RuleAssetParent.Unit, parent.Revision, parent.Session, row));
@@ -38,11 +38,11 @@ public sealed partial class SinglePlayerGame
         {
             game.CheckAlive();
             ArgumentNullException.ThrowIfNull(edit);
-            if (game.unitAssetApplying || game.unitSoundApplying || game.unitRuleEditorPort?.SoundApplying == true)
+            if (game.AssetCallbacksActive)
             { throw new InvalidOperationException("Asset callbacks cannot reenter editor commands"); }
             // Capture admission before taking the callback guard: guarded queries are unavailable.
             var selected = Inspect(edit.Row);
-            game.unitAssetApplying = true;
+            game.assetApplying = true;
             game.ownerWorkStarted = true;
             var recorder = game.runtime.SinglePlayerRecorder;
             UnitAssetRead? source = null;
@@ -57,7 +57,7 @@ public sealed partial class SinglePlayerGame
                 return result;
             }
             catch { recorder?.Invalidate(); throw; }
-            finally { game.unitAssetApplying = false; }
+            finally { game.assetApplying = false; }
 
             UnitAssetImportResult Execute()
             {

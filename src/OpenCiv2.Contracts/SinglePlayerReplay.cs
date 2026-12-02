@@ -28,6 +28,8 @@ public abstract record SinglePlayerReplayInput
         string WorldSha256, string DraftSha256) : SinglePlayerReplayInput;
     public sealed record UnitAssetImport(UnitAssetImportEdit Edit, UnitAssetImportResult Result, UnitAssetRead? Source,
         string? PublishedSha256, string WorldSha256, string DraftSha256) : SinglePlayerReplayInput;
+    public sealed record RuleAssetImport(RuleAssetImportEdit Edit, ClassicAssetTarget? Target, RuleAssetImportResult Result, AssetArchiveRead? Source,
+        string? PublishedSha256, string WorldSha256, string DraftSha256) : SinglePlayerReplayInput;
     public sealed record CosmicRules(CosmicRuleEdit Edit, CosmicRuleResult Result, RuleFileOutput Output,
         string WorldSha256, string DraftSha256) : SinglePlayerReplayInput;
     public sealed record TribeRules(TribeRuleEdit Edit, TribeRuleResult Result, RuleFileOutput Output, RuleFileOutput CityOutput,

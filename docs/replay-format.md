@@ -1235,3 +1235,36 @@ then home GIF fallback; subsequent reads use accepted archives. Publications
 update map-facing resources and native saves without writing a source sheet.
 The desktop journals above admit only audited publications; untracked graphics
 changes still reject capture. Interactive import controls remain separate.
+
+
+## Version 30: trusted rule-linked bulk image imports
+
+Version 30 adds owner-input tag31 while retaining the v29 unit-only input unchanged.
+It stores parent:i32, revision:u64, session:u64, row:i32, action:i32, choice:i32,
+path:text, confirmed:bool and optional image bytes (presence bool, i32 length,
+at most4 MiB). Request enum values are retained even when invalid, so rejected
+commands remain auditable. The resolved target follows: presence bool, kind:i32,
+cell:i32. A present target must name a valid classic source cell. The result is
+receipt followed by imported:i32.
+
+Source capture uses presence bool, succeeded:bool and, on success only, i32 length
+plus the complete OC2GFX01 archive. Success requires the target's sheet; failure
+has no archive. Optional published SHA-256 (presence bool and hash), world/process
+hash and the selected parent draft hash follow. Unknown parents use SHA-256 of
+empty bytes; a missing recognized parent uses that parent's empty-row draft hash.
+Source archives satisfy the existing byte/pixel bounds before publication. Codec
+and recorder budgets charge twice the serialized input size plus frame overhead.
+
+The command requires an active advance, unit, improvement or terrain rule-editor
+parent and its current session/revision. It resolves staged fields, preserves
+other kinds in the selected sheet, markers, backdrops and other sheet families,
+and publishes the confirmed bulk import independently of parent Cancel. It
+opens no paths and writes no sheet files. Cursor bulk imports are unavailable;
+connected Hills/Mountains target selection retains its existing contract deferral.
+
+Ordinary and native-scenario replay execute the same operation with captured
+source bytes, audit the resolved target, source read, receipt, count, publication,
+world and parent draft, and optionally deliver an owned complete replacement
+archive to an isolated in-memory consumer. No source path or output file is used.
+Desktop resource journals explicitly reject tag31 until their generic import
+integration is implemented; the existing desktop unit-only path remains v29.

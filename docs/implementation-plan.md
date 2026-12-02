@@ -753,7 +753,9 @@ pixel acceptance and original-game export evidence remain open. Trusted all-unit
 imports now have shared ordinary/native owner replay audits and cumulative
 archive preflight. Desktop ports publish accepted archives to map-facing
 resources and native saves, with ordered graphics journals and source-free
-replay. Desktop unit rules now offer cell preview and confirmed all-unit image
+replay. Rule-linked bulk imports now have a shared trusted command and audited
+v30 replay for staged advance, improvement, terrain and unit parents; generic
+desktop resource integration and controls remain. Desktop unit rules now offer cell preview and confirmed all-unit image
 import; pixel editing, single-image acceptance and other family controls remain
 open.
 

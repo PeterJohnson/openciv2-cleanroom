@@ -39,6 +39,8 @@ internal sealed class DesktopGraphicsJournal(ClassicAssetArchive initial)
     internal static void Validate(ClassicAssetArchive initial, IReadOnlyList<string> publications,
         string current, SinglePlayerReplayTape tape)
     {
+        if (tape.Frames.Any(f => f.Input is SinglePlayerReplayInput.RuleAssetImport))
+        { throw new InvalidDataException("Rule asset imports require desktop resource journal integration"); }
         string expected = initial.Identity;
         bool units = initial.Family("UNITS") is not null;
         int position = 0;
