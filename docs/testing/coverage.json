@@ -11833,6 +11833,29 @@
         "tests/OpenCiv2.FoundationCases/ClassicAssetArchiveCases.cs",
         "tests/OpenCiv2.MapProbe/DesktopAssetArchiveChecks.cs"
       ]
+    },
+    {
+      "id": "classic-asset-import-picker",
+      "contract": "S04 \u00a711 import filename/type rules, picker source cells, single draft and independent bulk import; P03 indexed input; X01 prepared reads",
+      "publicSurface": "ClassicAssetImport admission/preview/ApplySingle/ImportAll/Cancel; ClassicAssetImportFile bounded native capture",
+      "review": "Actual decoded BMP/GIF inputs, case and terrain parity, whole-path BMP precedence, offered cells without live targets, fixed draft extent and old undo, confirmed bulk import with current live target, marker retention, outer cancellation, closed/mismatched draft rejection and source-free graphics resource restoration. Trusted host/session publication, editor UI and original-game interoperability remain open.",
+      "sharedGroups": [
+        "S04.asset-import-admission",
+        "S04.asset-import-bulk",
+        "S04.asset-import-ownership",
+        "S04.asset-import-paths",
+        "S04.asset-import-single"
+      ],
+      "status": "partial",
+      "sources": [
+        "src/OpenCiv2.Formats/Graphics/ClassicAssetImport.cs",
+        "src/OpenCiv2.Formats/Graphics/ClassicPixelEditor.cs",
+        "src/OpenCiv2.Platform.Native/ClassicAssetImportFile.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.Base.Tests/ClassicAssetImportFileTests.cs",
+        "tests/OpenCiv2.FoundationCases/ClassicAssetImportCases.cs"
+      ]
     }
   ]
 }

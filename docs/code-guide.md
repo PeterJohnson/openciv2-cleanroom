@@ -52,6 +52,17 @@ through OC2GRC02. New graphics mutations invalidate recording until their ordere
 command audit is integrated. Rendering refresh and trusted editing ports remain
 separate from this persistence component.
 
+`ClassicAssetImport` owns an S04 image picker: classic filename/type admission,
+source identity and palette, cell preview, single draft import and confirmed
+bulk publication. Invoke the pixel draft's `BeginImport` before opening a chooser
+to restore its remembered paint tool even on cancellation or load failure. The
+selected source cell never substitutes for the owner's current live target. Bulk refresh preserves draft dimensions/markers and survives
+outer cancellation; it does not write sheets. `ClassicAssetImportFile` captures
+an explicit native path within the 4 MiB input bound, translates separators and
+releases the file before returning. These are data/workflow helpers, not host
+editing authority. Parent-session admission, resource publication and desktop
+picker controls still need their trusted port integration.
+
 S04 technology-rule drafting lives in `Core/AdvanceRuleEditor`; it stages names
 and fields, preserves Enabled on Apply and uses `RuleNormalization` for disabled
 prerequisite chains. `Formats/Classic/RuleWriter` owns CIVILIZE vocabulary/output

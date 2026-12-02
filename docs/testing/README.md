@@ -71,6 +71,14 @@ probe's `DesktopAssetArchiveChecks` exercises ordinary/native cold resaves,
 ordinary media, initial native replay capture/playback and legacy environment
 selection. It does not claim live renderer refresh or graphics-edit replay.
 
+`ClassicAssetImportCases` exercises filename prefix/parity and whole-path format
+precedence, owned preview/palette inputs, unused single-pick cells, fixed-extent
+single imports, retained undo, explicit bulk confirmation, current-target refresh,
+marker retention and cancellation. Native `ClassicAssetImportFileTests` joins
+actual bounded path reads to bulk import and graphics-resource restoration after
+source deletion, with no implicit sheet output. Invalid and closed drafts reject
+before live changes. These checks do not qualify trusted host ports or UI controls.
+
 `AdvanceRuleEditorCases` checks S04 technology-rule drafts, Apply/Cancel, signed
 AI-value correction, nominal reference domains, retained Enabled flags, disabled
 prerequisite relinking and live dependency usage. Exact CIVILIZE records reimport

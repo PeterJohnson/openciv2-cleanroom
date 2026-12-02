@@ -207,6 +207,10 @@ public sealed class ClassicPixelEditor
         Replace(1, Colors.Right);
     }
 
+    /// <summary>S04 §10 tool8: invoke before opening a file chooser, even when the chooser
+    /// cancels or decoding fails. Entering import restores the remembered paint tool.</summary>
+    public void BeginImport() { RequireOpen(); Tool = paintTool; }
+
     /// <summary>S04 §11: single import changes the working pixels/key, but preserves
     /// the initial editor extent and existing undo. It does not publish a live sprite.</summary>
     public void ImportCell(ClassicAssetSheet source, int cell)
