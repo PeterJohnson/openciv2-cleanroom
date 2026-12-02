@@ -778,6 +778,14 @@ check with source receipts. Classic DESCRIBE/PEDIA, calculated facts and actual
 desktop browsing/technology navigation remain open; this content boundary does
 not satisfy the complete Civilopedia gate.
 
+The classic reader now decodes DESCRIBE indices/concepts/descriptions and PEDIA
+improvement/unit/advance fact text through F03 per-section fallback. It keeps
+rule IDs separate from description ordinals and preserves each text family's
+marker rules, mandatory reads and unavailable results. Desktop resource capture,
+scenario presence gates, numeric fact assembly and navigation remain open.
+The terrain/resource `Gls` abbreviation mapping is awaiting contract clarification;
+the reader accepts an explicit profile and does not guess that mapping.
+
 - Implement the scenario Lua profile as a separate host-issued Contracts client
   with scenario/session identity, provisionally `IScenarioClient`. Keep read
   scope, mutation authority and permitted dialog recipients separate. Provide

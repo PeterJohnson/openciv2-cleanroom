@@ -207,7 +207,9 @@ public sealed class TextReader : IDisposable
         return bytes;
     }
 
-    private TextReadStatus ReadBuffer()
+    // P08 descriptions read the stream without F03's edge trimming/token cursor.
+    // Keep provider validation shared; the caller owns EOF and stream lifetime.
+    internal TextRead ReadUntrimmed()
     {
         if (stream is null)
         {
@@ -229,8 +231,7 @@ public sealed class TextReader : IDisposable
                     "Failed classic text read supplied unspecified partial buffer bytes");
             }
 
-            workspace.Buffer[0] = 0;
-            return read.Status;
+            return read;
         }
         ReadOnlySpan<byte> line = read.Characters.ToArray();
         int newline = line.IndexOf((byte)10);
@@ -243,6 +244,19 @@ public sealed class TextReader : IDisposable
         {
             throw new TextException(TextFault.UnsupportedControl, "Embedded NUL needs explicit buffer semantics");
         }
+
+        return read;
+    }
+
+    private TextReadStatus ReadBuffer()
+    {
+        var read = ReadUntrimmed();
+        if (read.Status != TextReadStatus.Line)
+        {
+            workspace.Buffer[0] = 0;
+            return read.Status;
+        }
+        ReadOnlySpan<byte> line = read.Characters.ToArray();
 
         if (line[^1] == 10)
         {

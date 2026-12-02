@@ -15,6 +15,15 @@ through real files, JSON and human reports, unchanged inputs and rejection paths
 This is content-admission evidence; it does not exercise classic DESCRIBE/PEDIA,
 computed facts, observer knowledge or desktop browsing.
 
+`ClassicEncyclopediaCases` exercises P08's distinct DESCRIBE/PEDIA grammars through
+the real F03 reader: index domains and predicates, unavailable descriptions,
+same-name concepts, section/language fallback, fresh missing categories, raw
+description whitespace/comments/markers, long provider windows and cutoff, malformed
+content/read failure, ordered unit facts and all advance fact-selection identities.
+It checks suppressed standard facts still require the complete table and retain
+the expiration prefix. Terrain abbreviations are explicit fixture inputs; the
+stock `Gls` mapping, host presence gates, desktop capture and UI remain separate.
+
 `DesktopReplayWaveChecks` runs with the desktop editor probe. It verifies that
 captured media publications retain the first bytes and absences for replay,
 add new paths without rereading source files, isolate exported arrays, and

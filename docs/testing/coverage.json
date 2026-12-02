@@ -12043,6 +12043,29 @@
         "tests/OpenCiv2.FoundationCases/NativeEncyclopediaCases.cs",
         "tests/rules_cli.py"
       ]
+    },
+    {
+      "id": "classic-encyclopedia-content",
+      "contract": "P08 \u00a7\u00a72, 11, 12, 14; F03 section fallback, integer/line parsing and CP1252 data boundaries",
+      "publicSurface": "ClassicEncyclopediaContent.Load/Description/ImprovementFacts/UnitFacts/AdvanceFacts; shared TextReader untrimmed provider validation",
+      "review": "Seven category identity domains, improvement-zero skip, disabled-rule and terrain24 exclusions, explicit abbreviation input and label704, same-name concepts, per-section language/home fallback, fresh missing categories, description index/header association, raw whitespace/comment/marker preservation, provider-window assembly and 4095-character cutoff. Malformed indices, terminators, selected empty unit facts and read failures reject. Tests cover all fifteen capability rows and all hundred advance IDs, suppressed standard-fact reads and exact expiration-prefix spacing. Host scenario presence gates, captured desktop content selection, numeric rule fact assembly and UI navigation remain open. The nominal Gls resource mapping is a pending contract question; browser execution deferred.",
+      "sharedGroups": [
+        "P08.classic-encyclopedia-admission",
+        "P08.classic-encyclopedia-advance-facts",
+        "P08.classic-encyclopedia-descriptions",
+        "P08.classic-encyclopedia-fallback",
+        "P08.classic-encyclopedia-improvement-facts",
+        "P08.classic-encyclopedia-indices",
+        "P08.classic-encyclopedia-unit-facts"
+      ],
+      "status": "partial",
+      "sources": [
+        "src/OpenCiv2.Formats/Classic/EncyclopediaContent.cs",
+        "src/OpenCiv2.Formats/Classic/TextReader.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.FoundationCases/ClassicEncyclopediaCases.cs"
+      ]
     }
   ]
 }

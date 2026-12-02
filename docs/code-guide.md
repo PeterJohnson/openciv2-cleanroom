@@ -102,8 +102,24 @@ Scenario policies are inert content metadata, not disclosure permissions; their
 application belongs to the reader. Reload the catalog against changed rules;
 failed admission publishes no replacement or retained stale bindings.
 `oc2 content validate-encyclopedia` validates this boundary and reports selected
-source ownership/hash and counts. Classic DESCRIBE/PEDIA adaptation, fact assembly,
-observer knowledge and desktop navigation remain separate work.
+source ownership/hash and counts. Classic input uses the adapter below; content
+selection, fact assembly, observer knowledge and desktop navigation remain separate work.
+
+`Formats/Classic/ClassicEncyclopediaContent` reads P08 indices and authored prose/
+facts through the existing F03 resolver. Category entries carry rule item and
+description IDs separately; section receipts identify selected home/scenario
+sources, with null for absent sections. Repeated names retain distinct identities.
+`Description` counts headers after the selected index section, then preserves
+untrimmed prose and the 4,095-character limit while omitting leading-semicolon
+comments. `TextReader.ReadUntrimmed`
+shares provider validation without changing the normal token/edge-trimming path.
+Improvement, unit and advance fact readers retain their different marker rules,
+all mandatory reads and the expiration-prefix spacing. Malformed indices, missing
+required terminators/rows and selected empty unit facts reject safely; scans have
+a 16 MiB budget. Results own their text and every used stream is closed.
+The caller supplies current rules, label 704 and the terrain abbreviation profile;
+the nominal `Gls` mapping remains a contract question. Scenario presence gates,
+captured content selection, numeric facts and desktop navigation remain host work.
 
 `ClassicAssetImport` owns an S04 image picker: classic filename/type admission,
 source identity and palette, cell preview, single draft import and confirmed

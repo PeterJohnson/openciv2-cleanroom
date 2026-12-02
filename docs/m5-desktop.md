@@ -7807,3 +7807,49 @@ and both Release builds finish with zero warnings/errors. Six project receipts
 import was corrected before successful builds/tests. All 49 protected unrelated
 files remain unchanged. No UI/replay/Lua behavior changed in this slice, so the
 desktop compositor and replay matrices were not rerun.
+
+## Classic encyclopedia input readers
+
+`ClassicEncyclopediaContent` adds DESCRIBE index/concept population and description
+lookup, plus PEDIA improvement, unit and advance fact readers. It uses the real
+F03 section resolver, preserving language and per-section home fallback. Entries
+keep actual rule items and description ordinals separate; repeated concept titles
+stay distinct. Missing sections produce fresh empty categories and explicit absent
+source receipts. Malformed indices, unterminated lists, missing mandatory fact
+rows and selected empty unit facts reject before publishing a replacement.
+
+Descriptions count `@@` headers after their index section, preserve raw whitespace
+and literal caret/asterisk/token text, omit leading-semicolon comments and retain
+the 4,095-character cutoff. Raw reads share F03 provider validation while bypassing
+token/edge trimming. Improvement facts retain marker stripping and ordered spacing;
+unit facts perform all fifteen reads and discard character zero unconditionally
+for selected capabilities. Advance facts perform all thirteen reads, retain the
+two facts for advance 15, distinguish suppression from input availability, and
+preserve the expiration-prefix spacing. Streams are closed after use, and no
+world state or RNG is available to these readers.
+
+Seven shared groups cover all category domains, fallback/missing reloads, literal
+prose and chunk boundaries, malformed content/read failure, all capability rows
+and all 100 advance fact identities. Terrain abbreviations and label 704 are
+explicit inputs; the nominal `Gls` resource mapping is a pending contract question.
+Desktop source capture/restore, scenario presence gates, numeric rule facts,
+observer knowledge and actual Civilopedia/technology navigation remain open.
+M5 stays active; browser delivery remains deferred.
+
+Validation for this reader slice: 2,968 native tests pass with the two existing
+platform/audio skips; all 19 rule/content CLI tests pass after the shared F03
+refactor. Root/App formatting and verification and both Release builds pass with
+zero warnings/errors. Six project receipts (1,393 source entries) match current
+files. Coverage/graph checks pass for 402 families, 2,896 shared groups and 44
+projects. All 49 protected unrelated files remain unchanged.
+
+A separate read-only harness admits only `Describe.txt` and `PEDIA.TXT` from the
+user's original installation. With authored all-enabled rules it reads 292
+entries (including 25 concepts), obtains 270 descriptions and 22 unavailable
+results, reads 66 improvement blocks, exercises all 15 capability rows and 200
+advance selections including suppression. The receipt records exact input
+hashes and the authored rule/profile scope; no original prose is copied into the
+repository. This is original-file input evidence, not an original-executable
+observation or proof of the `Gls` mapping. Logs, harness and receipts use
+`build/test-results/m5-classic-encyclopedia-*`. Desktop rendering, replay and Lua
+behavior did not change and their UI/runtime matrices were not rerun.
