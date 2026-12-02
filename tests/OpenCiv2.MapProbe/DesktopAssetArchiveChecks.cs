@@ -1,13 +1,17 @@
+using Avalonia.LogicalTree;
 using OpenCiv2.App;
+using OpenCiv2.App.Map;
 using OpenCiv2.Base;
 using OpenCiv2.Contracts;
 using OpenCiv2.Formats.Graphics;
 using OpenCiv2.FoundationCases;
+using OpenCiv2.MapRendering;
 using OpenCiv2.Platform.Native;
+using SkiaSharp;
 
 internal static partial class DesktopEditorChecks
 {
-    private static void AssetArchivePersistence(string output, List<string> checks)
+    private static void AssetArchivePersistence(AssetAtlas atlas, PinnedFonts fonts, string output, List<string> checks)
     {
         string root = Path.GetFullPath(Path.Combine(output, "asset-archives"));
         string home = Path.Combine(root, "home"), saves = Path.Combine(root, "saves");
@@ -16,7 +20,8 @@ internal static partial class DesktopEditorChecks
         var family = ClassicAssetFamily.Load(ClassicAssetKind.Unit, sheet);
         family.Replace(ClassicAssetKind.Unit, 62, new(100, 70, 9, Enumerable.Repeat((byte)254, 7000).ToArray()));
         family.ReplaceUnitMarker(63, new(47, 14));
-        var archive = new ClassicAssetArchive([new(family, new uint[256], new(1, 1, 7, [9]))]);
+        uint[] palette = new uint[256]; palette[13] = 0xa125d7;
+        var archive = new ClassicAssetArchive([new(family, palette, new(1, 1, 7, [9]))]);
         var resources = ClassicGameplayResources.Capture(new(home), new(home, home, home), "GAME", new(), home, home).WithGraphics(archive);
         Directory.Delete(home, true);
         var media = DesktopOrdinaryMediaCodec.Decode(DesktopOrdinaryMediaCodec.Encode(new(resources, [])));
@@ -28,9 +33,44 @@ internal static partial class DesktopEditorChecks
             var saved = new DesktopSinglePlayerSave(game.CaptureNativeOwner(), presentation.Capture(), resources, false, OwnedList<byte>.Empty);
             byte[] image = DesktopSinglePlayerSaveCodec.Encode(saved);
             using var owner = DesktopSinglePlayerPersistence.Load(image, saves, presentation, null, null, CancellationToken.None, null, null)!;
+            Require(owner.Graphics?.Identity == archive.Identity, "ordinary desktop restore exposes captured graphics to presentation");
             Require(owner.Ready && owner.Save() == OpenCiv2.Session.CoreSaveStatus.Success, "ordinary desktop owner cold-loads and resaves archived graphics");
             var again = DesktopSinglePlayerSaveCodec.Decode(File.ReadAllBytes(owner.SavePath));
             Require(again.Resources.Graphics.Identity == archive.Identity, "ordinary desktop resave preserves live dimensions, keys and marker63");
+            using var painter = new MapPainter(atlas, fonts);
+            var view = new SinglePlayerView(owner, presentation, painter, false);
+            var map = view.GetLogicalDescendants().OfType<MapControl>().Single();
+            Require(CountColor(painter, map, new(0xa1, 0x25, 0xd7)) > 100,
+                "restored archived unit pixels reach the actual playable map after source deletion");
+        });
+
+        FoundationSuite.WithOrdinaryOwner((game, _) =>
+        {
+            using var content = new DesktopClassicGameplayContent(resources);
+            using var owner = new SinglePlayerDesktopGame(game, () => throw new InvalidOperationException(), "", new());
+            owner.ConfigureGraphics(() => content.Resources.Graphics);
+            var baseline = MapArtSelection.Load();
+            using var painter = new MapPainter(atlas, fonts);
+            var view = new SinglePlayerView(owner, new(), painter, false, baselineArt: baseline);
+            var map = view.GetLogicalDescendants().OfType<MapControl>().Single();
+            int refreshes = 0; map.MapResourcesChanged += (_, _) => refreshes++;
+            view.Activate(); view.Activate();
+            Require(refreshes == 0, "unchanged immutable graphics reuse their renderer selection");
+            palette[13] = 0x21d759;
+            var replacement = new ClassicAssetArchive([new(family, palette)]);
+            content.PublishResources(content.Resources.WithGraphics(replacement));
+            view.Tick(resume: false);
+            Require(refreshes == 1 && CountColor(painter, map, new(0x21, 0xd7, 0x59)) > 100,
+                "accepted resource publication replaces cached unit pixels on the next desktop tick");
+            // Model a pending candidate using the shared renderer, then cancel back to this view.
+            painter.SelectArt(baseline);
+            view.Activate();
+            Require(CountColor(painter, map, new(0x21, 0xd7, 0x59)) > 100,
+                "returning from a canceled candidate restores the previous owner's unit art");
+            content.PublishResources(content.Resources.WithGraphics(ClassicAssetArchive.Empty));
+            view.Tick(resume: false);
+            Require(CountColor(painter, map, new(0x21, 0xd7, 0x59)) == 0,
+                "removing accepted unit art restores the baseline without stale cached pixels");
         });
 
         Directory.CreateDirectory(home);
@@ -47,6 +87,7 @@ internal static partial class DesktopEditorChecks
             var owner = DesktopScenarioResources.Load(image, saves, new(), null, null, CancellationToken.None, persistence,
                 _ => throw new InvalidOperationException("No script approval in this fixture"), recording)!;
             owner.NotifyExecutionBoundary();
+            Require(owner.Graphics?.Identity == archive.Identity, "native scenario restore exposes captured graphics to presentation");
             var again = DesktopScenarioResourcesCodec.Decode(persistence.Save(), persistence.MaximumBytes);
             Require(again.Resources.Graphics.Identity == archive.Identity, "native scenario/task wrapper resaves accepted graphics after source removal");
             owner.Dispose();
@@ -67,5 +108,18 @@ internal static partial class DesktopEditorChecks
 
         void Require(bool value, string message)
         { if (!value) { throw new InvalidOperationException(message); } checks.Add(message); }
+
+        static int CountColor(MapPainter painter, MapControl map, SKColor color)
+        {
+            var scene = map.Scene ?? throw new InvalidOperationException("Missing playable map");
+            var unit = scene.Map.Units[0];
+            var camera = new MapCamera(160 - unit.Position.X * 64, 120 - unit.Position.Y * 32, 2);
+            using var surface = SKSurface.Create(new SKImageInfo(320, 240));
+            var draw = painter.Draw(surface.Canvas, painter.SetScene(scene), camera, 320, 240, 1, null);
+            if (draw.Error is not null) { throw new InvalidOperationException(draw.Error); }
+            using var image = surface.Snapshot();
+            using var bitmap = SKBitmap.FromImage(image);
+            return bitmap.Pixels.Count(pixel => pixel == color);
+        }
     }
 }

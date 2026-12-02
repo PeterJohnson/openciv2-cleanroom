@@ -2009,6 +2009,7 @@ public static partial class FoundationSuite
         ("S04.pixel-imports", ClassicPixelImports),
         ("S04.pixel-admission-ownership", ClassicPixelAdmissionAndOwnership),
         ("S04.asset-archive-roundtrip", ClassicAssetArchiveRoundTrip),
+        ("S04.accepted-unit-art", AcceptedUnitArt),
         ("S04.asset-archive-ownership", ClassicAssetArchiveOwnership),
         ("S04.asset-archive-malformed", ClassicAssetArchiveMalformed),
         ("S04.asset-archive-budgets", ClassicAssetArchiveBudgets),

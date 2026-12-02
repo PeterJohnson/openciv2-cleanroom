@@ -11809,9 +11809,10 @@
     {
       "id": "classic-asset-archives",
       "contract": "S04 accepted assets/cancellation and P03 source pixels; architecture native continuation and explicit replay input identity",
-      "publicSurface": "ClassicAssetSnapshot/ClassicAssetArchive immutable accepted family state; OC2GFX01 bounded codec; OC2GRC02 captured graphics; OC2ENV03 initial native replay graphics; ordinary replay media preservation",
-      "review": "Lossless all-family pixels, dimensions, keys, palettes, backdrops and marker63; stable identity and independent copies; canonical ordering/shape/checksum and cumulative pixel limits; source-free resource updates, ordinary/native desktop resave and initial replay envelopes. New graphics command recording is explicitly rejected until ordered audits exist. UI resource refresh, host editing ports and live graphics replay mutations remain open.",
+      "publicSurface": "ClassicAssetSnapshot/ClassicAssetArchive immutable accepted family state; OC2GFX01 bounded codec; OC2GRC02 captured graphics; OC2ENV03 initial native replay graphics; ordinary replay media preservation; MapArtSelection.ApplyAcceptedUnits and desktop owner/view refresh",
+      "review": "Lossless all-family pixels, dimensions, keys, palettes, backdrops and marker63; stable identity and independent copies; canonical ordering/shape/checksum and cumulative pixel limits; source-free resource updates, ordinary/native desktop resave and initial replay envelopes. New graphics command recording is explicitly rejected until ordered audits exist. Source-free desktop UNITS rendering preserves keys, dimensions and markers, invalidates cached art on resource publication and restores baseline/canceled-candidate selections. Other sheet presentation, host editing ports and live graphics replay mutations remain open.",
       "sharedGroups": [
+        "S04.accepted-unit-art",
         "S04.asset-archive-budgets",
         "S04.asset-archive-malformed",
         "S04.asset-archive-ownership",
@@ -11819,19 +11820,24 @@
       ],
       "status": "partial",
       "sources": [
+        "src/OpenCiv2.App/IDesktopGame.cs",
+        "src/OpenCiv2.App/SinglePlayerView.cs",
         "src/OpenCiv2.Desktop/DesktopNativeReplay.cs",
         "src/OpenCiv2.Desktop/DesktopNativeReplayCodec.cs",
         "src/OpenCiv2.Desktop/DesktopReplayStartup.cs",
         "src/OpenCiv2.Formats/Graphics/ClassicAssetArchive.cs",
         "src/OpenCiv2.Formats/Graphics/ClassicAssetArchiveCodec.cs",
         "src/OpenCiv2.Formats/Graphics/ClassicAssetFamily.cs",
+        "src/OpenCiv2.Formats/Graphics/MapArtSelection.Accepted.cs",
         "src/OpenCiv2.Platform.Native/ClassicGameplayResources.cs",
         "src/OpenCiv2.Platform.Native/ClassicGameplayResourcesCodec.cs"
       ],
       "tests": [
         "tests/OpenCiv2.Base.Tests/ClassicGameplayResourcesTests.cs",
+        "tests/OpenCiv2.FoundationCases/AcceptedUnitArtCases.cs",
         "tests/OpenCiv2.FoundationCases/ClassicAssetArchiveCases.cs",
-        "tests/OpenCiv2.MapProbe/DesktopAssetArchiveChecks.cs"
+        "tests/OpenCiv2.MapProbe/DesktopAssetArchiveChecks.cs",
+        "tests/OpenCiv2.MapProbe/DesktopHotseatFileChecks.cs"
       ]
     },
     {

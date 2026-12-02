@@ -202,7 +202,7 @@ public sealed partial class SeamApp : Application
         {
             var startGame = startSinglePlayer;
             startSinglePlayer = null;
-            StartSinglePlayerDesktop(gameDesktop, painter, selected is not null, startGame);
+            StartSinglePlayerDesktop(gameDesktop, painter, selected is not null, startGame, selected?.Selected);
             base.OnFrameworkInitializationCompleted();
             return;
         }

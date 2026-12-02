@@ -9,6 +9,7 @@ using Avalonia.Media.Imaging;
 using Avalonia.Themes.Fluent;
 using Avalonia.Threading;
 using OpenCiv2.App;
+using OpenCiv2.Base;
 using OpenCiv2.Formats.Graphics;
 using OpenCiv2.FoundationCases;
 using OpenCiv2.IO;
@@ -31,6 +32,10 @@ internal static class DesktopHotseatFileChecks
         {
             using var fixture = new FoundationSuite.DesktopHotseatOwnerFixture(customRules);
             var resources = ClassicGameplayResources.Capture(new(source), new(source, source, source), "GAME", new(), source, source);
+            var family = ClassicAssetFamily.Load(ClassicAssetKind.Unit,
+                new ClassicAssetSheet(Enumerable.Repeat((byte)13, 640 * 480).ToArray(), new uint[256]));
+            var graphics = new ClassicAssetArchive([new(family, new uint[256])]);
+            resources = resources.WithGraphics(graphics);
             var selected = fixture.SourcePlayer.OwnUnits().Records[0];
             var view = new SinglePlayerDesktopState(fixture.Saved.View.Cursor, null, null, null, 3, true,
                 new(selected.Slot, selected.Token), false, true);
@@ -101,6 +106,7 @@ internal static class DesktopHotseatFileChecks
             Directory.Delete(source, true);
             var presentation = new SinglePlayerDesktopPresentation();
             using var owner = DesktopHotseatPersistence.Load(path, storage, presentation, null, null, CancellationToken.None) ?? throw new Exception("Expected native hotseat candidate");
+            Require(owner.Graphics?.Identity == graphics.Identity, "hotseat restore supplies accepted graphics without source files");
             using var painter = new MapPainter(atlas, fonts);
             var screen = new SinglePlayerView(owner, presentation, painter, pinnedFonts: false, cancelLoad: () => { });
             var window = new Window { Width = 1200, Height = 850, Content = screen };
@@ -119,6 +125,7 @@ internal static class DesktopHotseatFileChecks
             owner.MarkInstalled();
             Require(owner.Save() == CoreSaveStatus.Success && owner.SavePath.EndsWith("Loaded.oc2save", StringComparison.Ordinal), "restored primary save remains native");
             var resaved = DesktopHotseatSaveCodec.Decode(File.ReadAllBytes(owner.SavePath));
+            Require(resaved.Resources.Graphics.Identity == graphics.Identity, "hotseat resave retains presented accepted graphics");
             Require(resaved.State.View == view, "native resave retains private inputs");
             Require(World(state.Engine).AsSpan().SequenceEqual(World(resaved.State.Engine)), "saving has no world effects");
             Require(Directory.GetFiles(storage).All(p => Path.GetExtension(p) == ".oc2save"), "native save does not emit an F06 intermediary");

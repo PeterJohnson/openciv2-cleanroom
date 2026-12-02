@@ -10,6 +10,7 @@ internal static class DesktopHotseatPersistence
     internal static DesktopHotseatTaskSave Attach(HotseatDesktopGame owner, ClassicGameplayResources resources, bool prepareScenarioText,
         string path, IFileStorage storage, bool primary = false, IDesktopHotseatPersistence? persistence = null)
     {
+        owner.ConfigureGraphics(() => resources.Graphics);
         CoreSaveStatus Save(HotseatDesktopState state, byte[] tasks)
             => Write(new(state, resources, prepareScenarioText) { Tasks = new(tasks) }, path, storage);
         owner.ConfigureNativeSave(path, state => Save(state, []), primary);

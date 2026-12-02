@@ -11,7 +11,7 @@ public sealed record MapArtReceipt(string Source, string Sha256);
 
 /// <summary>F03/P03 map service selection. The selected classic scenario has precedence
 /// over selected native art and stock. Sheet failures are reported before consulting the next candidate.</summary>
-public sealed class MapArtSelection
+public sealed partial class MapArtSelection
 {
     private readonly FrozenDictionary<string, MapImageOverride> images;
     private readonly FrozenDictionary<int, FactionColors> colors;

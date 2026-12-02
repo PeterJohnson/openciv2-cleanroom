@@ -3,6 +3,7 @@ using OpenCiv2.Contracts;
 using OpenCiv2.Core;
 using OpenCiv2.Formats;
 using OpenCiv2.Formats.Content;
+using OpenCiv2.Formats.Graphics;
 using OpenCiv2.Session;
 using OpenCiv2.ViewModels;
 
@@ -12,6 +13,16 @@ namespace OpenCiv2.App;
 /// No frontend receives the runtime or another seat's player capability.</summary>
 public sealed class HotseatDesktopGame : IDesktopGame
 {
+    private Func<ClassicAssetArchive>? graphics;
+    public ClassicAssetArchive? Graphics => disposed ? null : graphics?.Invoke();
+    public void ConfigureGraphics(Func<ClassicAssetArchive> read)
+    {
+        ObjectDisposedException.ThrowIf(disposed, this);
+        ArgumentNullException.ThrowIfNull(read);
+        if (graphics is not null)
+        { throw new InvalidOperationException("Desktop graphics already attached"); }
+        graphics = read;
+    }
     private readonly SessionRuntime runtime;
     private readonly SinglePlayerDesktopPresentation presentation;
     private readonly Func<HotseatGame, CoreSaveStatus> save;

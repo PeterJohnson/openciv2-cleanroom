@@ -1,5 +1,6 @@
 using OpenCiv2.Base;
 using OpenCiv2.Contracts;
+using OpenCiv2.Formats.Graphics;
 using OpenCiv2.Session;
 using OpenCiv2.ViewModels;
 
@@ -10,6 +11,16 @@ public sealed class SinglePlayerDesktopGame(SinglePlayerGame game, Func<CoreSave
     SinglePlayerDesktopPresentation presentation, Action? release = null) : IDesktopGame
 {
     private bool disposed;
+    private Func<ClassicAssetArchive>? graphics;
+    public ClassicAssetArchive? Graphics => disposed ? null : graphics?.Invoke();
+    public void ConfigureGraphics(Func<ClassicAssetArchive> read)
+    {
+        ObjectDisposedException.ThrowIf(disposed, this);
+        ArgumentNullException.ThrowIfNull(read);
+        if (graphics is not null)
+        { throw new InvalidOperationException("Desktop graphics already attached"); }
+        graphics = read;
+    }
     internal bool IsDisposed => disposed;
     private IDesktopGameContinuation? continuation;
     private Func<NativeSinglePlayerOwnerState, CoreSaveStatus>? nativeSave;

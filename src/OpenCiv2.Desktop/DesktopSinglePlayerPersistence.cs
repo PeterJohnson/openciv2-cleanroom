@@ -11,6 +11,7 @@ internal static class DesktopSinglePlayerPersistence
     internal static DesktopPlayerSave Attach(SinglePlayerDesktopGame owner, SinglePlayerDesktopPresentation presentation,
         DesktopClassicGameplayContent content, bool prepareScenarioText, string path, IFileStorage storage, bool primary = false)
     {
+        owner.ConfigureGraphics(() => content.Resources.Graphics);
         CoreSaveStatus Save(NativeSinglePlayerOwnerState engine, byte[] task)
             => Write(new(engine, presentation.Capture(), content.Resources, prepareScenarioText, new(task)), path, storage);
         owner.ConfigureNativeSave(path, engine => Save(engine, []), primary);

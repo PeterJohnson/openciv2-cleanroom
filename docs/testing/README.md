@@ -47,6 +47,19 @@ normalization, live sprite extents, keyed backdrop clipping, shield markers and
 exact P03 BMP headers/palette/pixel bytes. These are shared specification-derived
 codec tests; they do not establish desktop editor or original-game acceptance.
 
+`AcceptedUnitArtCases` checks accepted UNITS conversion to owned RGBA, exact keys,
+full extents, unit/leader markers and baseline preservation. `DesktopAssetArchiveChecks`
+restores ordinary/scenario archives without source files, draws their unit pixels
+through the playable view, and checks resource publication, removal and return
+from a canceled candidate against the renderer cache. `DesktopHotseatFileChecks`
+also verifies source-free accepted-graphics restoration and resaving through the
+hotseat owner. Other sheet families and interactive pixel acceptance remain open.
+The Linux `m5-unit-graphics-*` run passed 2,936 native tests (two platform/sink
+skips), 653 desktop editor checks, 15 ordinary replay checks and the hotseat file
+probe. Root/App formatting verification and root/App/Desktop.Automation Release
+builds passed. Compiled source receipts matched the checkout; these are
+implementation regressions, not independent original-game observations.
+
 `ClassicAssetFamilyCases` adds all-family bulk publication, snapshot isolation,
 marker retention, unnormalized editor backdrops, scoped ICONS output, real
 pixel-overlap traversal assertions, palette/source-region preservation, file
@@ -69,7 +82,8 @@ canonical shape/order, malformed payloads and cumulative pixel budgets.
 preservation across wave/folder updates without source files. The desktop editor
 probe's `DesktopAssetArchiveChecks` exercises ordinary/native cold resaves,
 ordinary media, initial native replay capture/playback and legacy environment
-selection. It does not claim live renderer refresh or graphics-edit replay.
+selection. Its unit renderer checks are described above; graphics-edit replay
+remains separate.
 
 `ClassicAssetImportCases` exercises filename prefix/parity and whole-path format
 precedence, owned preview/palette inputs, unused single-pick cells, fixed-extent

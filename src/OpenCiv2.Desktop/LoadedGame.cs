@@ -229,6 +229,8 @@ internal static class LoadedGame
                     persistence?.PreparePlayer(owner, save);
                 }
                 recording?.Attach(owner, presentation);
+                if (captured is not null && (!captureOrdinary || replayStartup is not null))
+                { owner.ConfigureGraphics(() => captured.Resources.Graphics); }
                 return owner;
             }
             catch

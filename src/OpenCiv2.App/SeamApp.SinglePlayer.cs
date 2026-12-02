@@ -2,6 +2,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Threading;
 using OpenCiv2.Contracts;
+using OpenCiv2.Formats.Graphics;
 using OpenCiv2.MapRendering;
 using OpenCiv2.Session;
 using OpenCiv2.ViewModels;
@@ -27,8 +28,9 @@ public sealed partial class SeamApp
     { newGameFactory = factory; showNewGame = initially; allowReplacement = replacements; initialRequest = initial; }
 
     private void StartSinglePlayerDesktop(IClassicDesktopStyleApplicationLifetime desktop, MapPainter renderer,
-        bool pinnedFonts, Func<SinglePlayerDesktopPresentation, SinglePlayerDesktopGame>? start)
+        bool pinnedFonts, Func<SinglePlayerDesktopPresentation, SinglePlayerDesktopGame>? start, MapArtSelection? baselineArt)
     {
+        baselineArt ??= MapArtSelection.Load();
         SinglePlayerView? gameView = null;
         SinglePlayerView? pendingView = null;
         var window = new Window { Title = "OpenCiv2", Width = 1200, Height = 850, MinWidth = 800, MinHeight = 600 };
@@ -76,7 +78,7 @@ public sealed partial class SeamApp
                 candidate is SinglePlayerDesktopGame unitRuleOwner ? unitRuleOwner.UnitRuleEditor : null,
                 candidate is SinglePlayerDesktopGame terrainRuleOwner ? terrainRuleOwner.TerrainRuleEditor : null,
                 candidate is SinglePlayerDesktopGame tribeRuleOwner ? tribeRuleOwner.TribeRuleEditor : null,
-                candidate is SinglePlayerDesktopGame cosmicRuleOwner ? cosmicRuleOwner.CosmicRuleEditor : null);
+                candidate is SinglePlayerDesktopGame cosmicRuleOwner ? cosmicRuleOwner.CosmicRuleEditor : null, baselineArt);
             if (candidate.Ready)
             { Finish(candidate, next); }
             else

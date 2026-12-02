@@ -10,6 +10,7 @@ using OpenCiv2.App.Map;
 using OpenCiv2.Base;
 using OpenCiv2.Console;
 using OpenCiv2.Contracts;
+using OpenCiv2.Formats.Graphics;
 using OpenCiv2.MapRendering;
 using OpenCiv2.Session;
 using OpenCiv2.ViewModels;
@@ -31,6 +32,9 @@ internal sealed class SinglePlayerView : UserControl
     private readonly SinglePlayerDesktopPresentation presentation;
     private readonly SessionPanel panel = new(observeMap: true);
     private readonly MapControl map;
+    private readonly MapArtSelection? baselineArt;
+    private ClassicAssetArchive? appliedGraphics;
+    private MapArtSelection? selectedArt;
     private readonly InteractionDialogView dialog;
     private readonly HotseatGate? hotseatGate;
     private readonly WorldEditorView? editor;
@@ -68,9 +72,11 @@ internal sealed class SinglePlayerView : UserControl
         MapPainter painter, bool pinnedFonts, Action? newGame = null, Action? cancelLoad = null,
         Func<Task<string?>>? chooseScenarioPath = null, Func<string, CoreSaveStatus>? exportScenario = null,
         IScenarioModeEditor? scenarioMode = null, IEventWorldEditor? eventEditor = null, IAdvanceRuleEditor? ruleEditor = null,
-        IImprovementRuleEditor? improvementEditor = null, IUnitRuleEditor? unitRuleEditor = null, ITerrainRuleEditor? terrainRuleEditor = null, ITribeRuleEditor? tribeRuleEditor = null, ICosmicRuleEditor? cosmicRuleEditor = null)
+        IImprovementRuleEditor? improvementEditor = null, IUnitRuleEditor? unitRuleEditor = null, ITerrainRuleEditor? terrainRuleEditor = null, ITribeRuleEditor? tribeRuleEditor = null, ICosmicRuleEditor? cosmicRuleEditor = null,
+        MapArtSelection? baselineArt = null)
     {
         this.owner = owner;
+        this.baselineArt = baselineArt;
         this.chooseScenarioPath = chooseScenarioPath;
         this.exportScenario = exportScenario;
         this.presentation = presentation;
@@ -321,7 +327,25 @@ internal sealed class SinglePlayerView : UserControl
     }
     internal void CloseCityForTimer()
     { cityOpen = false; presentation.PendingCity = null; cityManagement.Close(); }
-    internal void Activate() { map.Activate(); Refresh(); }
+    internal void Activate() { RefreshGraphics(force: true); map.Activate(); Refresh(); }
+
+    private void RefreshGraphics(bool force = false)
+    {
+        var archive = owner.Graphics;
+        if (archive is null && baselineArt is null)
+        { return; }
+        archive ??= ClassicAssetArchive.Empty;
+        if (!ReferenceEquals(appliedGraphics, archive))
+        {
+            selectedArt = MapArtSelection.ApplyAcceptedUnits(baselineArt, archive);
+            appliedGraphics = archive;
+            force = true;
+        }
+        // A canceled candidate may have used the shared painter. Re-activation restores
+        // this owner's selection even when its immutable archive has not changed.
+        if (force)
+        { map.SelectArt(selectedArt); }
+    }
 
     private Button Button(string id, string label, Action action)
     {
@@ -544,6 +568,7 @@ internal sealed class SinglePlayerView : UserControl
     }
     private void Refresh()
     {
+        RefreshGraphics();
         RebindEditorPlayer();
         hotseatGate?.Refresh();
         if (controls.TryGetValue("cancel-load", out var cancelLoad))

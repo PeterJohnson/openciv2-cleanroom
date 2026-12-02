@@ -1,5 +1,6 @@
 using OpenCiv2.Base;
 using OpenCiv2.Contracts;
+using OpenCiv2.Formats.Graphics;
 using OpenCiv2.Session;
 using OpenCiv2.ViewModels;
 
@@ -15,6 +16,7 @@ public interface IDesktopGame : IDisposable
     bool Stopped { get; }
     bool CanSave { get; }
     IWorldEditor? Editor => null;
+    ClassicAssetArchive? Graphics => null;
     GameRuleIdentity RuleIdentity { get; }
     string ModeName { get; }
     string SavePath { get; }

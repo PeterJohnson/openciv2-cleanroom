@@ -744,6 +744,13 @@ the existing rule bindings.
 
 Owners: S01–S04, N04, P01–P10; F03/F06 and the actual mutation owners.
 
+Accepted UNITS archives now supply owned pixels and shield markers to desktop
+map presentation, including source-free restoration, subsequent resource refresh
+and baseline restoration on removal or candidate cancellation. This closes only
+the unit-archive presentation join; other sheet families, interactive asset
+acceptance, ordered graphics mutation replay and original-game export evidence
+remain open.
+
 - Implement the scenario Lua profile as a separate host-issued Contracts client
   with scenario/session identity, provisionally `IScenarioClient`. Keep read
   scope, mutation authority and permitted dialog recipients separate. Provide
