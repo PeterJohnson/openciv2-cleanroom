@@ -1,11 +1,6 @@
-namespace OpenCiv2.Formats.Graphics;
+using OpenCiv2.Base;
 
-/// <summary>S04 §9: semantic selections in the original source sheets.</summary>
-public enum ClassicAssetKind
-{
-    Technology, City, CityMiscellaneous, Flag, Building, Cursor, Explosion,
-    Terrain, TerrainOverlay, Coast, TerrainMiscellaneous, Unit
-}
+namespace OpenCiv2.Formats.Graphics;
 
 public readonly record struct ClassicAssetRectangle(int X, int Y, int Width, int Height);
 

@@ -79,6 +79,15 @@ actual bounded path reads to bulk import and graphics-resource restoration after
 source deletion, with no implicit sheet output. Invalid and closed drafts reject
 before live changes. These checks do not qualify trusted host ports or UI controls.
 
+`RuleAssetSourceCases` checks the S04 routing tables and the actual trusted
+selection query against ordinary and native scenario rule-editor parents.
+Selections retain staged technology category/epoch and names, captured paths,
+source cells and the separate current marker row. Tests cover resolved routing
+choices, explicit Hills/Mountains deferral, omitted/noneditable rows, disabled improvement zero, stale revisions,
+closed/replaced sessions, disposal, parent holds and callback rejection. Repeated
+queries preserve world/RNG and perform no file calls. These are selection and
+admission checks; they do not establish an asset mutation port or desktop controls.
+
 `AdvanceRuleEditorCases` checks S04 technology-rule drafts, Apply/Cancel, signed
 AI-value correction, nominal reference domains, retained Enabled flags, disabled
 prerequisite relinking and live dependency usage. Exact CIVILIZE records reimport

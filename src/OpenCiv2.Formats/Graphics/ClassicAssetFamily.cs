@@ -1,3 +1,4 @@
+using OpenCiv2.Base;
 namespace OpenCiv2.Formats.Graphics;
 
 /// <summary>S04 §§9–11. Accepted live sprites in one original sheet family.

@@ -16,6 +16,19 @@ Whole-calculation extension ownership is described in [rule-calculations](rule-c
 content and C04 happiness; Formats binds/archives sources, while the optional Lua
 adapter implements the guarded calculation profile. C# remains the default.
 
+`Base/ClassicAssetKind` and `ClassicAssetTarget` are the shared semantic source
+selections; moving the kind from Formats does not change OC2GFX01's numeric
+encoding. `Formats/Graphics/ClassicAssetRouting` maps S04 rule/city/miscellaneous
+choices to those targets. Connected Hills/Mountains targets remain unavailable
+until the conflicting P03/S04 bank mappings are resolved. `Contracts/IRuleAssetSource` is a trusted read-only
+child query issued by `SinglePlayerGame.RuleAssets`. It requires the active
+advance/unit/improvement/terrain parent session and exact revision, uses staged
+names/category/epoch and captured rule-file context, and rejects publication
+callbacks. It returns the parent marker row separately from the source cell;
+that is metadata, not permission to read an out-of-range marker array. Queries
+do not publish world revisions, read files, record commands or grant editing
+capabilities. Graphics mutation, resource capture and UI binding remain separate.
+
 `Formats/Graphics/ClassicAssetLayout` owns S04's twelve source-sheet layouts,
 family filenames and bulk-import cell order, including unused picker cells.
 `ClassicIndexedSprite` retains owned logical palette slots and transparency.

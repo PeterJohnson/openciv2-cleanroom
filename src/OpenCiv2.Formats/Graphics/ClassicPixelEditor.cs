@@ -1,3 +1,4 @@
+using OpenCiv2.Base;
 namespace OpenCiv2.Formats.Graphics;
 
 [Flags]

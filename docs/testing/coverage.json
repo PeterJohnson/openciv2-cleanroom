@@ -11856,6 +11856,34 @@
         "tests/OpenCiv2.Base.Tests/ClassicAssetImportFileTests.cs",
         "tests/OpenCiv2.FoundationCases/ClassicAssetImportCases.cs"
       ]
+    },
+    {
+      "id": "rule-asset-source-routing",
+      "contract": "S04 \u00a79 asset routing and staged parent selections; X01 explicit trusted commands and read-only queries",
+      "publicSurface": "ClassicAssetKind/ClassicAssetTarget shared values; ClassicAssetRouting; SinglePlayerGame.RuleAssets and IRuleAssetSource.Inspect",
+      "review": "Resolved rule/city/miscellaneous source routing with explicit Hills/Mountains bank deferral, actual ordinary/native parent admission, staged fields/names, exact session/revision and file context, preserved marker-row metadata, parent gameplay/save holds, invalid choices, disposal and sound callback exclusion. No mutation, file I/O, world/RNG publication or new script/player authority. Pixel acceptance, live publication and UI integration remain open.",
+      "sharedGroups": [
+        "S04.asset-routing-miscellaneous",
+        "S04.asset-routing-rules",
+        "S04.asset-source-advance",
+        "S04.asset-source-callback-admission",
+        "S04.asset-source-terrain",
+        "S04.asset-source-unit-improvement"
+      ],
+      "status": "partial",
+      "sources": [
+        "src/OpenCiv2.Base/ClassicAssetKind.cs",
+        "src/OpenCiv2.Contracts/RuleAssetSelection.cs",
+        "src/OpenCiv2.Formats/Graphics/ClassicAssetRouting.cs",
+        "src/OpenCiv2.Session/AdvanceRuleEditorHost.cs",
+        "src/OpenCiv2.Session/ImprovementRuleEditorHost.cs",
+        "src/OpenCiv2.Session/RuleAssetSource.cs",
+        "src/OpenCiv2.Session/TerrainRuleEditorHost.cs",
+        "src/OpenCiv2.Session/UnitRuleEditorHost.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.FoundationCases/RuleAssetSourceCases.cs"
+      ]
     }
   ]
 }

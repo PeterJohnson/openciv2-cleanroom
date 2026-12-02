@@ -1,4 +1,5 @@
 using System.Security.Cryptography;
+using OpenCiv2.Base;
 using OpenCiv2.IO;
 
 namespace OpenCiv2.Formats.Graphics;

@@ -32,6 +32,7 @@ public sealed partial class SinglePlayerGame
         private bool applying, clamped;
         private bool Open => core is { IsOpen: true };
         private bool Admitted => Open && ReferenceEquals(game.improvementRuleEditorPort, this);
+        internal bool AssetReady => Admitted && !applying;
         private SessionRuntime Runtime => game.runtime;
         private RuleTables Rules => Runtime.Process.Rules.Definitions;
         private ImprovementRuleEditorPort? Other => game.improvementRuleEditorPort is { } active && !ReferenceEquals(active, this) ? active : null;

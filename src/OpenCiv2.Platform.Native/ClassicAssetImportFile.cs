@@ -1,3 +1,4 @@
+using OpenCiv2.Base;
 using OpenCiv2.Formats.Graphics;
 using OpenCiv2.IO.Native;
 
