@@ -137,6 +137,16 @@ CITY results alongside successful/failed RULES output. Encoding failures retain
 accepted edits and prior files. These are authored contract/regression cases;
 independent original-game interchange and browser delivery remain separate.
 
+`CosmicRuleOutputCases` checks exact staged COSMIC values and right-padding,
+first-semicolon suffixes, missing-comment `(null)` without a newline, raw comment
+bytes, text-mode newlines and 127-character chunk boundaries. EOF repeats the
+last successful chunk; first-read EOF and unsupported NUL/control-Z stop. Shared
+replacement observes the consumed source cursor and requires a later separator.
+F03 re-import applies normalization independently, including odd food-box rows;
+export itself leaves live rules and the draft unchanged. Prepared home/new/existing
+scenario outputs retain source/backup policy and prior files on failure. Cosmic
+loading, draft controls and trusted host/replay integration remain open.
+
 `ClassicRuleFileCases` and `NativeRuleFileTests` qualify S04 RULES/BAK source and
 destination selection, owned preparation, home-only backup output, new-scenario
 fallback and existing-scenario rotation. They cover retained accepted rule edits

@@ -11505,6 +11505,30 @@
       "tests": [
         "tests/OpenCiv2.MapProbe/DesktopTribeRuleEditorChecks.cs"
       ]
+    },
+    {
+      "id": "cosmic-rule-output",
+      "contract": "S04 \u00a7\u00a77\u20138; F03 text-mode input; X01 prepared file replacement",
+      "publicSurface": "ClassicRuleWriter.EncodeCosmic/ReplaceCosmic; ClassicRuleFile.PrepareCosmic",
+      "review": "Staged named cosmic parameters export without publishing live values or applying loader normalization. Exact output preserves first-semicolon suffixes, right-padding, raw comment bytes, text-mode newline conversion and the 127-character source window. Missing comments emit literal (null) without a newline; EOF repeats the last successful chunk, while first-read EOF stops without invented backing. Section replacement consumes the writer cursor before its separator scan and preserves unrelated bytes. F03 re-import separately applies its clamp/even-food-box rules. Prepared home/new/existing scenario outputs own their bytes and preserve prior files on failure. Cosmic draft loading, resource descriptions, host/replay and desktop controls remain open. These are authored contract/regression cases; independent original-game interchange and browser delivery remain separate.",
+      "sharedGroups": [
+        "S04.cosmic-output-chunks",
+        "S04.cosmic-output-comments",
+        "S04.cosmic-output-eof-admission",
+        "S04.cosmic-output-files",
+        "S04.cosmic-output-reimport",
+        "S04.cosmic-output-text"
+      ],
+      "status": "partial",
+      "sources": [
+        "src/OpenCiv2.Formats/Classic/RuleFile.cs",
+        "src/OpenCiv2.Formats/Classic/RuleWriter.Cosmic.cs",
+        "src/OpenCiv2.Formats/Classic/RuleWriter.cs",
+        "src/OpenCiv2.Formats/CosmicConversion.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.FoundationCases/CosmicRuleOutputCases.cs"
+      ]
     }
   ]
 }

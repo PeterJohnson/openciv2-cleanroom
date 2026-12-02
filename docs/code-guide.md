@@ -152,6 +152,15 @@ before whole-session Apply. Imported choices stay visible and survive unstaged.
 scenario and restored owners. The panel reports each file outcome independently;
 closing/cancelling discards the session. Nested assets remain open.
 
+`ClassicRuleWriter.EncodeCosmic` consumes twenty-two 127-character text-mode
+source chunks and writes staged named parameters with retained comment suffixes.
+It preserves missing-comment `(null)` output and repeats the last successful
+chunk at EOF; first-read EOF requires source backing and is rejected here.
+`ReplaceCosmic` passes the consumed source offset to the shared separator scan.
+`ClassicRuleFile.PrepareCosmic` owns the completed image under existing RULES/BAK
+selection. Neither API publishes cosmic values or runs loader normalization.
+Draft/resource loading, trusted host/replay and desktop controls remain open.
+
 ## Project map
 
 Projects live in `src/`; case libraries and executable hosts live in `tests/`.

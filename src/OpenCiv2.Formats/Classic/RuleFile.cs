@@ -20,7 +20,8 @@ public sealed class ClassicRuleFileWrite
 }
 
 /// <summary>S04 §8/X01. Explicit directories replace process-wide chdir. Accepted rule
-/// edits precede this export; preparation/publication failures never change live rules.</summary>
+/// edits precede this export for live-table editors. Cosmic exports only its draft;
+/// preparation/publication failures never change live rules.</summary>
 public static class ClassicRuleFile
 {
     public static ClassicRuleFileWrite PrepareAdvances(IBackupFileStorage storage, RuleTables rules,
@@ -47,11 +48,25 @@ public static class ClassicRuleFile
             (source, _) => ClassicRuleWriter.ReplaceTribes(source, rules));
     }
 
+    public static ClassicRuleFileWrite PrepareCosmic(IBackupFileStorage storage, CosmicRules staged,
+        string scenarioDirectory, string homeDirectory, string languageExtension = "TXT")
+    {
+        ArgumentNullException.ThrowIfNull(staged);
+        return Prepare(storage, scenarioDirectory, homeDirectory, languageExtension,
+            source => ClassicRuleWriter.ReplaceCosmic(source, staged));
+    }
+
     private static ClassicRuleFileWrite Prepare(IBackupFileStorage storage, RuleTables rules,
         string scenarioDirectory, string homeDirectory, string languageExtension, Func<byte[], RuleTables, byte[]> replace)
     {
-        ArgumentNullException.ThrowIfNull(storage);
         ArgumentNullException.ThrowIfNull(rules);
+        return Prepare(storage, scenarioDirectory, homeDirectory, languageExtension, source => replace(source, rules));
+    }
+
+    private static ClassicRuleFileWrite Prepare(IBackupFileStorage storage, string scenarioDirectory,
+        string homeDirectory, string languageExtension, Func<byte[], byte[]> replace)
+    {
+        ArgumentNullException.ThrowIfNull(storage);
         Directory(scenarioDirectory);
         Directory(homeDirectory);
         ArgumentException.ThrowIfNullOrEmpty(languageExtension);
@@ -74,7 +89,7 @@ public static class ClassicRuleFile
         { throw new FileNotFoundException("No source RULES file is available", source); }
         string destination = same ? Join(homeDirectory, "RULES.BAK") : scenario;
         string? backup = kind == ClassicRuleFileKind.ReplaceScenario ? Join(scenarioDirectory, "RULES.BAK") : null;
-        return new(kind, source, destination, backup, replace(previous, rules));
+        return new(kind, source, destination, backup, replace(previous));
     }
 
     public static void Publish(IExportFileStorage storage, ClassicRuleFileWrite prepared)
