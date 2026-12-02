@@ -74,7 +74,8 @@ public sealed partial class SeamApp
                 candidate is SinglePlayerDesktopGame ruleOwner ? ruleOwner.RuleEditor : null,
                 candidate is SinglePlayerDesktopGame improvementOwner ? improvementOwner.ImprovementEditor : null,
                 candidate is SinglePlayerDesktopGame unitRuleOwner ? unitRuleOwner.UnitRuleEditor : null,
-                candidate is SinglePlayerDesktopGame terrainRuleOwner ? terrainRuleOwner.TerrainRuleEditor : null);
+                candidate is SinglePlayerDesktopGame terrainRuleOwner ? terrainRuleOwner.TerrainRuleEditor : null,
+                candidate is SinglePlayerDesktopGame tribeRuleOwner ? tribeRuleOwner.TribeRuleEditor : null);
             if (candidate.Ready)
             { Finish(candidate, next); }
             else

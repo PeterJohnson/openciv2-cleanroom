@@ -25,6 +25,7 @@ public sealed class SinglePlayerDesktopGame(SinglePlayerGame game, Func<CoreSave
     public IAdvanceRuleEditor? RuleEditor { get; init; }
     public IImprovementRuleEditor? ImprovementEditor { get; init; }
     public ITerrainRuleEditor? TerrainRuleEditor { get; init; }
+    public ITribeRuleEditor? TribeRuleEditor { get; init; }
     public IUnitRuleEditor? UnitRuleEditor { get; init; }
     public bool Ready => Game.Ready;
     public bool Busy => Game.Busy;

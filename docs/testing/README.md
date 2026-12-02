@@ -91,7 +91,7 @@ minimum padding, signed values and invariant formatting. Empty/repeated/commente
 suffixes and raw suffix bytes survive. Cases exercise F03's 254-character reader
 window, ordered section search, preserved outer bytes, surplus-row consumption,
 short-source rejection, classic encoding failures, full re-import and prepared
-home/new/existing scenario output. Host/desktop integration remains open;
+home/new/existing scenario output. Host/desktop integration is covered below;
 these are authored contract cases, not independent original-game interchange
 observations.
 Shared token admission also covers blank names, semicolons, @ and surrounding
@@ -104,7 +104,7 @@ survives native process round trips and reaches RULES output. CITY cases cover
 ordered prefix matching, STOP and empty-name behavior, chunk boundaries, preserved
 outer bytes, case-sensitive home selection, absence and failed publication. A
 composed CITY/Apply/RULES failure check retains accepted edits; session/replay is
-covered below and desktop controls remain open. X01 uses bounded title text and atomic CITY
+covered below alongside desktop controls. X01 uses bounded title text and atomic CITY
 publication instead of unterminated scratch and destructive temporary-file cleanup.
 
 `TribeRuleContinuationCases` qualifies all signed personality bytes, extreme
@@ -114,8 +114,8 @@ native/capsule saves retain installed parameters, unit metadata and tribe titles
 after generic-title renames. Corrupt digests, wrong block lengths, version
 downgrades and metadata without definitions reject before content installation.
 Earlier capsule versions retain their layouts. These are contract/regression
-checks; tribe command/replay joins are covered below, while desktop controls and
-original-game evidence remain.
+checks; tribe command/replay and desktop joins are covered below, while
+independent original-game evidence remains.
 
 `TribeRuleHostCases` checks trusted ordinary/native admission, mutual editor and
 gameplay/save holds, raw choices, stale drafts, cancellation and disposal. It
@@ -125,7 +125,17 @@ survive native and F06 continuation. Mixed ordinary and native replay uses
 captured file outcomes and rejects altered CITY/RULES hashes, reads, receipts,
 world/draft hashes and oversized retained payloads. Native CITY checks resume
 from a distinct scenario directory; the fresh native entry's home-directory skip
-remains a separate case. Desktop controls and nested assets remain open.
+remains a separate case. Nested assets remain open.
+
+`DesktopTribeRuleEditorChecks` drives actual Linux Avalonia controls on ordinary
+and native scenario owners. It checks all row/value selectors, independent staged
+names and fields, hidden pending inputs, name limits, retained signed imports,
+row discard, cancellation/close, stale reload, mutual holds and small-window
+Apply access. Actual native RULES output preserves home files and source leader
+tails. Scenario-folder changes exercise home-skipped, absent, written and failed
+CITY results alongside successful/failed RULES output. Encoding failures retain
+accepted edits and prior files. These are authored contract/regression cases;
+independent original-game interchange and browser delivery remain separate.
 
 `ClassicRuleFileCases` and `NativeRuleFileTests` qualify S04 RULES/BAK source and
 destination selection, owned preparation, home-only backup output, new-scenario

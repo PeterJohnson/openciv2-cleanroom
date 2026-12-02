@@ -37,6 +37,8 @@ internal sealed class WorldEditorView : Border
     private readonly EventEditorPanel? events;
     private readonly AdvanceRuleEditorPanel? rules;
     private readonly int ruleScope = -1;
+    private readonly TribeRuleEditorPanel? tribeRules;
+    private readonly int tribeRuleScope = -1;
     private readonly TerrainRuleEditorPanel? terrainRules;
     private readonly int terrainRuleScope = -1;
     private readonly UnitRuleEditorPanel? unitRules;
@@ -65,9 +67,9 @@ internal sealed class WorldEditorView : Border
         }
     }
     internal WorldEditorTile? Inspection => tile;
-    internal bool ContentSessionOpen => events?.Open == true || rules?.Open == true || improvements?.Open == true || unitRules?.Open == true || terrainRules?.Open == true;
+    internal bool ContentSessionOpen => events?.Open == true || rules?.Open == true || improvements?.Open == true || unitRules?.Open == true || terrainRules?.Open == true || tribeRules?.Open == true;
 
-    public WorldEditorView(IWorldEditor editor, Action changed, Action closed, Action<CommandId> follow, Action? export = null, IScenarioModeEditor? scenarioModeEditor = null, IEventWorldEditor? eventEditor = null, IAdvanceRuleEditor? ruleEditor = null, IImprovementRuleEditor? improvementEditor = null, IUnitRuleEditor? unitRuleEditor = null, ITerrainRuleEditor? terrainRuleEditor = null)
+    public WorldEditorView(IWorldEditor editor, Action changed, Action closed, Action<CommandId> follow, Action? export = null, IScenarioModeEditor? scenarioModeEditor = null, IEventWorldEditor? eventEditor = null, IAdvanceRuleEditor? ruleEditor = null, IImprovementRuleEditor? improvementEditor = null, IUnitRuleEditor? unitRuleEditor = null, ITerrainRuleEditor? terrainRuleEditor = null, ITribeRuleEditor? tribeRuleEditor = null)
     {
         this.editor = editor;
         this.changed = changed;
@@ -130,6 +132,15 @@ internal sealed class WorldEditorView : Border
             terrainRules = new(terrainRuleEditor, () => { Refresh(); changed(); });
             foreach (var item in terrainRules.Controls)
             { controls.Add("rule-terrain." + item.Key, item.Value); }
+        }
+        if (tribeRuleEditor is not null)
+        {
+            var choices = ((IEnumerable<string>)scope.ItemsSource!).ToArray();
+            tribeRuleScope = choices.Length;
+            scope.ItemsSource = choices.Append("Tribe rules").ToArray();
+            tribeRules = new(tribeRuleEditor, () => { Refresh(); changed(); });
+            foreach (var item in tribeRules.Controls)
+            { controls.Add("rule-tribe." + item.Key, item.Value); }
         }
         if (scenarioModeEditor is not null)
         {
@@ -208,6 +219,8 @@ internal sealed class WorldEditorView : Border
         { ((StackPanel)((ScrollViewer)Child).Content!).Children.Add(unitRules); }
         if (terrainRules is not null)
         { ((StackPanel)((ScrollViewer)Child).Content!).Children.Add(terrainRules); }
+        if (tribeRules is not null)
+        { ((StackPanel)((ScrollViewer)Child).Content!).Children.Add(tribeRules); }
         if (scenarioMode is not null)
         {
             ((StackPanel)((ScrollViewer)Child).Content!).Children.Insert(3, scenarioMode);
@@ -276,6 +289,8 @@ internal sealed class WorldEditorView : Border
         { unitRules.Cancel(); }
         if (terrainRules?.Open == true)
         { terrainRules.Cancel(); }
+        if (tribeRules?.Open == true)
+        { tribeRules.Cancel(); }
         IsVisible = false;
         tile = null;
         civilizations.Clear();
@@ -317,6 +332,9 @@ internal sealed class WorldEditorView : Border
         terrainRules?.Refresh(status.Available && status.Enabled);
         if (terrainRules is not null)
         { terrainRules.IsVisible = status.Enabled && scope.SelectedIndex == terrainRuleScope; }
+        tribeRules?.Refresh(status.Available && status.Enabled);
+        if (tribeRules is not null)
+        { tribeRules.IsVisible = status.Enabled && scope.SelectedIndex == tribeRuleScope; }
         scenarioMode?.Refresh();
         if (scenarioMode is not null)
         {
@@ -386,6 +404,10 @@ internal sealed class WorldEditorView : Border
         { terrainRules.Load(); }
         else if (terrainRules?.Open == true)
         { terrainRules.Cancel(); }
+        if (tribeRules is not null && scope.SelectedIndex == tribeRuleScope)
+        { tribeRules.Load(); }
+        else if (tribeRules?.Open == true)
+        { tribeRules.Cancel(); }
         if (improvements is not null && scope.SelectedIndex == improvementScope)
         { improvements.Load(); }
         else if (improvements?.Open == true)

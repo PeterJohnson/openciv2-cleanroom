@@ -144,8 +144,13 @@ commodities; failed output closes the accepted session. CITY uses the establishe
 ASCII comparison profile and reports unavailable comparisons as output failures.
 `SinglePlayerReplayCodec.TribeRules` adds version26/tag27 with independent CITY and
 RULES outcomes, world/process and draft hashes, and retention budgets for both
-file images. Recorded inputs drive the real port without external files. Desktop
-controls and nested assets remain open.
+file images. Recorded inputs drive the real port without external files.
+`App/TribeRuleEditorPanel` groups tribe fields, governments/titles and commodities,
+retains independent pending inputs across groups, and requires explicit staging
+before whole-session Apply. Imported choices stay visible and survive unstaged.
+`DesktopTribeRuleEditor` supplies native CITY/RULES storage for generated, loaded,
+scenario and restored owners. The panel reports each file outcome independently;
+closing/cancelling discards the session. Nested assets remain open.
 
 ## Project map
 
