@@ -11782,6 +11782,29 @@
         "tests/OpenCiv2.Base.Tests/ClassicAssetFileTests.cs",
         "tests/OpenCiv2.FoundationCases/ClassicAssetFamilyCases.cs"
       ]
+    },
+    {
+      "id": "classic-pixel-drafts",
+      "contract": "S04 \u00a7\u00a710\u201311 and Appendix A/C; P03 keyed source drawing; X01 nominal input admission",
+      "publicSurface": "ClassicPixelEditor source-pixel drafts, fixed-point strokes, brushes, keyed undo, color tools, marker editing and import refresh; explicit owner-scoped ClassicPixelColors",
+      "review": "Specification-derived positive/reverse/descending stroke pixels and endpoint omission, outside/reentry and held-color behavior, brush clipping, raw replacement/three-pass swaps, key254 undo, ordered swatches, marker/backdrop separation, fixed import extents and independent bulk publication/cancel. Buttonless strokes are excluded. Snapshot is preview-only; OK encoded-color conversion, acceptance, desktop controls and session/save/replay joins remain open.",
+      "sharedGroups": [
+        "S04.pixel-admission-ownership",
+        "S04.pixel-brushes",
+        "S04.pixel-color-tools",
+        "S04.pixel-imports",
+        "S04.pixel-lines",
+        "S04.pixel-markers-backdrop",
+        "S04.pixel-stroke-transitions",
+        "S04.pixel-swatches"
+      ],
+      "status": "partial",
+      "sources": [
+        "src/OpenCiv2.Formats/Graphics/ClassicPixelEditor.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.FoundationCases/ClassicPixelEditorCases.cs"
+      ]
     }
   ]
 }

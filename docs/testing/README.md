@@ -55,6 +55,13 @@ uses native storage to replace a case-alias BMP without backup or cwd changes,
 and verifies missing destinations preserve accepted sprites and archived inputs.
 These qualify the portable asset/file layer; live desktop integration is separate.
 
+`ClassicPixelEditorCases` verifies source-pixel line paths and endpoint omission,
+dots/reentry, captured stroke colors, clipped brush shapes, raw replace and
+three-pass swap, keyed undo/redo, shared swatch order, marker/backdrop separation,
+fixed-size single/bulk import and cancellation of an independent draft. It uses
+explicit expected pixels, not screenshots of the implementation. Buttonless
+strokes are rejected; OK conversion and desktop controls are still separate.
+
 `AdvanceRuleEditorCases` checks S04 technology-rule drafts, Apply/Cancel, signed
 AI-value correction, nominal reference domains, retained Enabled flags, disabled
 prerequisite relinking and live dependency usage. Exact CIVILIZE records reimport

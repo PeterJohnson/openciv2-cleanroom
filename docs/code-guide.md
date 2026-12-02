@@ -32,6 +32,15 @@ The future trusted host must supply the exclusive asset context and publish
 resources even when file output fails. Pixel controls, asset-owner integration
 and independent original-game interchange remain open.
 
+`ClassicPixelEditor` owns the source-pixel working draft: fixed-point line/dot
+strokes, clipped brushes, keyed undo swaps, palette/swatch operations, marker
+overlays and fixed-extent import refresh. `ClassicPixelColors` is shared explicitly
+within an editor owner; there is no process-global mutable palette selection.
+Single import remains staged, while refresh after a separate family bulk import
+cannot undo accepted sprites when the pixel draft is cancelled. `Snapshot` is
+for preview only. The S04 encoded-color conversion on OK remains a contract
+question; acceptance/publication is intentionally not exposed by this draft yet.
+
 S04 technology-rule drafting lives in `Core/AdvanceRuleEditor`; it stages names
 and fields, preserves Enabled on Apply and uses `RuleNormalization` for disabled
 prerequisite chains. `Formats/Classic/RuleWriter` owns CIVILIZE vocabulary/output
