@@ -62,6 +62,15 @@ fixed-size single/bulk import and cancellation of an independent draft. It uses
 explicit expected pixels, not screenshots of the implementation. Buttonless
 strokes are rejected; OK conversion and desktop controls are still separate.
 
+`ClassicAssetArchiveCases` covers exact all-family native round trips, oversized
+live sprites, marker63, palette/backdrop retention, immutable ownership,
+canonical shape/order, malformed payloads and cumulative pixel budgets.
+`ClassicGameplayResourcesTests` adds graphics-aware resource restoration and
+preservation across wave/folder updates without source files. The desktop editor
+probe's `DesktopAssetArchiveChecks` exercises ordinary/native cold resaves,
+ordinary media, initial native replay capture/playback and legacy environment
+selection. It does not claim live renderer refresh or graphics-edit replay.
+
 `AdvanceRuleEditorCases` checks S04 technology-rule drafts, Apply/Cancel, signed
 AI-value correction, nominal reference domains, retained Enabled flags, disabled
 prerequisite relinking and live dependency usage. Exact CIVILIZE records reimport

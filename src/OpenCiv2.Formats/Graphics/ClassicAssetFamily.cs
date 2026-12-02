@@ -34,6 +34,32 @@ public sealed class ClassicAssetFamily
 
     public ClassicAssetFamily Copy() => new(SheetName, new(sprites), markers.ToArray());
 
+    internal IEnumerable<(ClassicAssetKind Kind, int Cell, ClassicIndexedSprite Sprite)> Entries =>
+        sprites.OrderBy(p => p.Key.Kind).ThenBy(p => p.Key.Cell).Select(p => (p.Key.Kind, p.Key.Cell, p.Value));
+    internal ReadOnlySpan<ArtPoint> Markers => markers;
+
+    internal static ClassicAssetFamily Restore(string name,
+        IReadOnlyList<(ClassicAssetKind Kind, int Cell, ClassicIndexedSprite Sprite)> entries, ReadOnlySpan<ArtPoint> markers)
+    {
+        var expected = Enum.GetValues<ClassicAssetKind>().Where(k => ClassicAssetLayout.SheetName(k) == name)
+            .SelectMany(k => LiveCells(k).Select(cell => (k, cell))).ToHashSet();
+        if (expected.Count == 0 || expected.Count != entries.Count || markers.Length != (name == "UNITS" ? 64 : 0))
+        { throw new InvalidDataException("Invalid saved asset family shape"); }
+        var sprites = new Dictionary<(ClassicAssetKind, int), ClassicIndexedSprite>();
+        foreach (var entry in entries)
+        {
+            if (entry.Sprite is null || !expected.Remove((entry.Kind, entry.Cell)))
+            { throw new InvalidDataException("Duplicate or invalid saved asset selection"); }
+            sprites.Add((entry.Kind, entry.Cell), entry.Sprite);
+        }
+        foreach (var point in markers)
+        {
+            if (point.X is < 0 or >= 64 || point.Y is < 0 or >= 48)
+            { throw new InvalidDataException("Invalid saved asset marker"); }
+        }
+        return new(name, sprites, markers.ToArray());
+    }
+
     public ClassicIndexedSprite Sprite(ClassicAssetKind kind, int cell)
         => sprites.TryGetValue((kind, cell), out var sprite) ? sprite
             : throw new ArgumentOutOfRangeException(nameof(cell), "Selection has no live sprite in this family");

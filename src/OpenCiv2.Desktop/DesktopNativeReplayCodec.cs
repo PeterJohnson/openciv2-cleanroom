@@ -2,6 +2,7 @@ using System.Security.Cryptography;
 using OpenCiv2.Base;
 using OpenCiv2.Contracts;
 using OpenCiv2.Formats;
+using OpenCiv2.Formats.Graphics;
 using OpenCiv2.IO;
 using OpenCiv2.Platform.Native;
 using OpenCiv2.Session;
@@ -51,13 +52,15 @@ internal static class DesktopNativeReplayCodec
         { throw new InvalidDataException("Native replay environment exceeds its limits"); }
         long size = environment.Text.Length + environment.Storage.Sum(p => (long)p.Value.Length)
             + environment.Waves.Sum(w => (long)(w.Bytes?.Length ?? 0));
+        byte[]? graphics = environment.Graphics.Families.Count == 0 ? null : ClassicAssetArchiveCodec.Encode(environment.Graphics);
+        size += graphics?.Length ?? 0;
         size += DesktopSoundPublicationCodec.Validate(environment.SoundPublications,
             environment.Waves.Where(w => w.Working == environment.Working).Select(w => w.Path));
         if (size > MaximumEnvironmentBytes)
         { throw new InvalidDataException("Native replay input byte limit exceeded"); }
         _ = ClassicTextSnapshotCodec.Decode(environment.Text);
         var w = new ByteWriter();
-        w.Append(environment.SoundPublications.Length == 0 ? "OC2ENV01"u8 : "OC2ENV02"u8);
+        w.Append(graphics is not null ? "OC2ENV03"u8 : environment.SoundPublications.Length == 0 ? "OC2ENV01"u8 : "OC2ENV02"u8);
         Text(w, environment.Home);
         Text(w, environment.Working);
         Text(w, environment.StorageRoot);
@@ -93,8 +96,10 @@ internal static class DesktopNativeReplayCodec
             w.U16(city.Slot.Value);
             w.U32(city.Token.Value);
         }
-        if (environment.SoundPublications.Length != 0)
+        if (environment.SoundPublications.Length != 0 || graphics is not null)
         { DesktopSoundPublicationCodec.Write(w, environment.SoundPublications); }
+        if (graphics is not null)
+        { WriteBlob(w, graphics); }
         byte[] result = w.ToArray();
         if (result.Length > MaximumEnvironmentBytes)
         { throw new InvalidDataException("Native replay environment byte limit exceeded"); }
@@ -102,7 +107,8 @@ internal static class DesktopNativeReplayCodec
     }
     internal static DesktopNativeEnvironment DecodeEnvironment(ReadOnlySpan<byte> bytes)
     {
-        bool sounds = bytes.StartsWith("OC2ENV02"u8);
+        bool graphics = bytes.StartsWith("OC2ENV03"u8);
+        bool sounds = graphics || bytes.StartsWith("OC2ENV02"u8);
         if (bytes.Length is < 8 or > MaximumEnvironmentBytes || !sounds && !bytes.StartsWith("OC2ENV01"u8))
         { throw new InvalidDataException("Invalid native replay environment"); }
         try
@@ -133,10 +139,11 @@ internal static class DesktopNativeReplayCodec
             { throw new InvalidDataException("Invalid replay view flag"); }
             CityTarget? city = present == 0 ? null : new(new(r.U16()), new(r.U32()));
             var publications = sounds ? DesktopSoundPublicationCodec.Read(ref r) : [];
+            var art = graphics ? ClassicAssetArchiveCodec.Decode(Blob(ref r, ClassicAssetArchiveCodec.MaximumBytes)) : ClassicAssetArchive.Empty;
             if (!r.Remaining.IsEmpty)
             { throw new InvalidDataException("Trailing replay environment bytes"); }
             var environment = new DesktopNativeEnvironment(home, working, root, text, files, waves, new(cursor, city))
-            { SoundPublications = publications };
+            { SoundPublications = publications, Graphics = art };
             if (!EncodeEnvironment(environment).AsSpan().SequenceEqual(bytes))
             { throw new InvalidDataException("Noncanonical replay environment"); }
             return environment;

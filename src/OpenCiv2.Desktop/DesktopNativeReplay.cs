@@ -7,6 +7,7 @@ using OpenCiv2.Core.State;
 using OpenCiv2.Formats;
 using OpenCiv2.Formats.Classic;
 using OpenCiv2.Formats.Content;
+using OpenCiv2.Formats.Graphics;
 using OpenCiv2.IO.Native;
 using OpenCiv2.Platform.Native;
 using OpenCiv2.Session;
@@ -16,6 +17,7 @@ internal sealed record DesktopNativeEnvironment(string Home, string Working, str
     byte[] Text, Dictionary<string, byte[]> Storage, DesktopReplayWave[] Waves, SinglePlayerReplayView View)
 {
     public DesktopSoundPublication[] SoundPublications { get; init; } = [];
+    public ClassicAssetArchive Graphics { get; init; } = ClassicAssetArchive.Empty;
 }
 
 /// <summary>Desktop resource closure around an owned engine checkpoint. Producer tasks never run during replay.</summary>
@@ -34,6 +36,7 @@ internal sealed class DesktopNativeReplay(string engine, string script) : IDispo
     private string? failure;
     private readonly List<DesktopSoundPublication> soundPublications = [];
     private long soundMetadataBytes;
+    private ClassicAssetArchive initialGraphics = ClassicAssetArchive.Empty;
     public DesktopReplayWaves? Waves { get; private set; }
     public DesktopGameStorage Initialize(ClassicStorage data, string saveDirectory)
     {
@@ -54,7 +57,12 @@ internal sealed class DesktopNativeReplay(string engine, string script) : IDispo
     public void UseResources(ClassicGameplayResources captured)
     {
         if (journal is not null)
-        { Waves!.RetainInputs(captured); }
+        {
+            Waves!.RetainInputs(captured);
+            // Asset commands need their own ordered audit before they can join recording.
+            if (captured.Graphics.Identity != initialGraphics.Identity)
+            { failure = "Graphics publication recording is not integrated yet"; }
+        }
         resources = captured;
         home = captured.Context.Home;
         working = captured.Working;
@@ -113,6 +121,7 @@ internal sealed class DesktopNativeReplay(string engine, string script) : IDispo
                     // starts, preserve them independently of later live replacements.
                     Waves = new();
                     Waves.RetainInputs(resources);
+                    initialGraphics = resources.Graphics;
                 }
                 // The external lookup closure is complete only at final capture. Finalization
                 // replaces this provisional identity; no command or execution boundary changes.
@@ -132,7 +141,7 @@ internal sealed class DesktopNativeReplay(string engine, string script) : IDispo
                 var environment = new DesktopNativeEnvironment(home!, working!, storage.Root,
                     ClassicTextSnapshotCodec.Encode(resources?.Text ?? text!.Capture()), initialStorage!,
                     Waves!.Capture(), initialView!)
-                { SoundPublications = soundPublications.ToArray() };
+                { SoundPublications = soundPublications.ToArray(), Graphics = initialGraphics };
                 byte[] external = DesktopNativeReplayCodec.EncodeEnvironment(environment);
                 var document = journal.Capture();
                 var soundOutputs = document.Replay.Tape.Frames.Select(f => f.Input).OfType<SinglePlayerReplayInput.UnitSound>()

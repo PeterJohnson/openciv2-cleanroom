@@ -1,14 +1,16 @@
 using System.Security.Cryptography;
 using OpenCiv2.Base;
+using OpenCiv2.Formats.Graphics;
 using OpenCiv2.IO;
 
 namespace OpenCiv2.Platform.Native;
 
-/// <summary>OC2GRC01 local classic gameplay resource closure. Decode is inert and bounded.</summary>
+/// <summary>OC2GRC01/02 local classic gameplay resource closure. Version2 retains accepted graphics.
+/// Empty graphics keep the original encoding. Decode is inert and bounded.</summary>
 public static class ClassicGameplayResourcesCodec
 {
     public const int MaximumWaves = 128, MaximumWaveBytes = 64 * 1024 * 1024;
-    public const int MaximumBytes = 144 * 1024 * 1024;
+    public const int MaximumBytes = 144 * 1024 * 1024 + ClassicAssetArchiveCodec.MaximumBytes + 4;
     internal static void Validate(ClassicGameplayResources saved)
     {
         ArgumentNullException.ThrowIfNull(saved.Context);
@@ -39,7 +41,8 @@ public static class ClassicGameplayResourcesCodec
         ArgumentNullException.ThrowIfNull(saved);
         Validate(saved);
         var output = new ByteWriter();
-        output.Append("OC2GRC01"u8);
+        bool graphics = saved.Graphics.Families.Count != 0;
+        output.Append(graphics ? "OC2GRC02"u8 : "OC2GRC01"u8);
         foreach (string value in new[] { saved.Working, saved.Context.Working, saved.Context.Search, saved.Context.Home,
             saved.Context.Extension, saved.Context.MissionFilename, saved.ScenarioDirectory, saved.MediaHome })
         { Text(output, value); }
@@ -54,6 +57,12 @@ public static class ClassicGameplayResourcesCodec
             if (wave.Bytes is { } data)
             { output.Append(data.ToArray()); }
         }
+        if (graphics)
+        {
+            byte[] image = ClassicAssetArchiveCodec.Encode(saved.Graphics);
+            output.I32(image.Length);
+            output.Append(image);
+        }
         output.Append(SHA256.HashData(output.ToArray()));
         byte[] bytes = output.ToArray();
         if (bytes.Length > MaximumBytes)
@@ -62,7 +71,8 @@ public static class ClassicGameplayResourcesCodec
     }
     public static ClassicGameplayResources Decode(ReadOnlySpan<byte> bytes)
     {
-        if (bytes.Length is < 80 or > MaximumBytes || !bytes.StartsWith("OC2GRC01"u8)
+        bool graphics = bytes.StartsWith("OC2GRC02"u8);
+        if (bytes.Length is < 80 or > MaximumBytes || !graphics && !bytes.StartsWith("OC2GRC01"u8)
             || !SHA256.HashData(bytes[..^32]).AsSpan().SequenceEqual(bytes[^32..]))
         { throw new InvalidDataException("Invalid classic gameplay resource envelope"); }
         try
@@ -90,9 +100,19 @@ public static class ClassicGameplayResourcesCodec
                 waves[i] = new(path, length < 0 ? null : new(input.Take(length).ToArray()));
                 total += Math.Max(0, length);
             }
+            var art = ClassicAssetArchive.Empty;
+            if (graphics)
+            {
+                length = input.I32();
+                if (length < 0 || length > ClassicAssetArchiveCodec.MaximumBytes)
+                { throw new InvalidDataException("Invalid classic gameplay graphics length"); }
+                art = ClassicAssetArchiveCodec.Decode(input.Take(length));
+                if (art.Families.Count == 0)
+                { throw new InvalidDataException("Empty graphics must use the original resource envelope"); }
+            }
             if (!input.Remaining.IsEmpty)
             { throw new InvalidDataException("Trailing classic gameplay resource bytes"); }
-            return new(working, context, scenario, home, text, new(waves));
+            return new(working, context, scenario, home, text, new(waves), art);
         }
         catch (DecodeException error) { throw new InvalidDataException("Truncated classic gameplay resources", error); }
     }

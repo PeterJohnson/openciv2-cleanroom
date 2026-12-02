@@ -6,6 +6,7 @@ using OpenCiv2.Core;
 using OpenCiv2.Core.State;
 using OpenCiv2.Formats.Classic;
 using OpenCiv2.Formats.Content;
+using OpenCiv2.Formats.Graphics;
 using OpenCiv2.IO.Native;
 using OpenCiv2.Platform.Native;
 using OpenCiv2.Session;
@@ -295,5 +296,49 @@ public sealed class ClassicGameplayResourcesTests : IDisposable
             SHA256.HashData(bad.AsSpan(0, bad.Length - 32)).CopyTo(bad, bad.Length - 32);
             Assert.Throws<InvalidDataException>(() => ClassicGameplayResourcesCodec.Decode(bad));
         }
+    }
+
+    [Fact]
+    public void Accepted_graphics_survive_resource_updates_and_source_free_restoration()
+    {
+        var before = Capture(); byte[] legacy = ClassicGameplayResourcesCodec.Encode(before);
+        Assert.True(legacy.AsSpan().StartsWith("OC2GRC01"u8));
+        var sheet = new ClassicAssetSheet(Enumerable.Repeat((byte)13, 640 * 480).ToArray(), new uint[256]);
+        var family = ClassicAssetFamily.Load(ClassicAssetKind.Unit, sheet);
+        family.ReplaceUnitMarker(63, new(47, 14)); family.Replace(ClassicAssetKind.Unit, 62, new(2, 1, 9, [254, 0]));
+        var graphics = new ClassicAssetArchive([new(family, new uint[256], new(1, 1, 7, [9]))]);
+        var captured = before.WithGraphics(graphics); byte[] bytes = ClassicGameplayResourcesCodec.Encode(captured);
+        Assert.True(bytes.AsSpan().StartsWith("OC2GRC02"u8));
+        Directory.Delete(Home, true); Directory.Delete(Scenario, true);
+        var restored = ClassicGameplayResourcesCodec.Decode(bytes);
+        Assert.Equal(bytes, ClassicGameplayResourcesCodec.Encode(restored));
+        Assert.Equal(graphics.Identity, restored.Graphics.Identity);
+        Assert.Equal(new ArtPoint(47, 14), restored.Graphics.Family("UNITS")!.OpenFamily().UnitMarker(63));
+        Assert.Equal((byte)254, restored.Graphics.Family("UNITS")!.OpenFamily().Sprite(ClassicAssetKind.Unit, 62).Pixel(0, 0));
+        Assert.Empty(ClassicGameplayResourcesCodec.Decode(legacy).Graphics.Families);
+        var shifted = restored.CaptureAdditionalWaves([], Path.Combine(root, "other"));
+        Assert.Same(restored.Graphics, shifted.Graphics);
+        Assert.Equal(graphics.Identity, shifted.Graphics.Identity);
+        var additional = shifted.CaptureAdditionalWaves(["missing"]);
+        Assert.Equal(graphics.Identity, additional.Graphics.Identity);
+        var replaced = additional.PrepareWaveReplacement(new(root), Path.Combine(root, "new.wav"), new([1, 2]));
+        Assert.Equal(graphics.Identity, replaced.Resources.Graphics.Identity);
+        Assert.Equal(legacy, ClassicGameplayResourcesCodec.Encode(before));
+    }
+
+    [Fact]
+    public void Resource_envelope_rejects_noncanonical_empty_and_corrupt_graphics()
+    {
+        byte[] legacy = ClassicGameplayResourcesCodec.Encode(Capture());
+        byte[] art = ClassicAssetArchiveCodec.Encode(ClassicAssetArchive.Empty);
+        byte[] bytes = new byte[legacy.Length + 4 + art.Length];
+        legacy.AsSpan(0, legacy.Length - 32).CopyTo(bytes); "OC2GRC02"u8.CopyTo(bytes);
+        BinaryPrimitives.WriteInt32LittleEndian(bytes.AsSpan(legacy.Length - 32), art.Length);
+        art.CopyTo(bytes, legacy.Length - 28);
+        SHA256.HashData(bytes.AsSpan(0, bytes.Length - 32)).CopyTo(bytes, bytes.Length - 32);
+        Assert.Throws<InvalidDataException>(() => ClassicGameplayResourcesCodec.Decode(bytes));
+        bytes[legacy.Length - 28] ^= 1;
+        SHA256.HashData(bytes.AsSpan(0, bytes.Length - 32)).CopyTo(bytes, bytes.Length - 32);
+        Assert.Throws<InvalidDataException>(() => ClassicGameplayResourcesCodec.Decode(bytes));
     }
 }

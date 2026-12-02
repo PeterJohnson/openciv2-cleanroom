@@ -4,7 +4,7 @@ This profile persists an authenticated hotseat input phase or supported host eve
 Owners carrying player authority require a complete task envelope and
 are rejected by this game-only profile on both encode and decode. It combines
 the [OC2HOT01/02/04/06 engine](native-hotseat-owner-format.md),
-[OC2GRC01 gameplay resources](classic-gameplay-resource-format.md), private
+[OC2GRC01/02 gameplay resources](classic-gameplay-resource-format.md), private
 desktop inputs and paused N03 countdown. It contains no Lua VM, unsupported suspended
 mechanic, pending handoff or scenario/player task. Explicit custom rules are
 supported in ordinary games and Classic scenarios. The task-bearing version 2
@@ -24,7 +24,7 @@ optional value has a presence flag followed by its payload when present.
 
 1. Eight ASCII bytes `OC2DHT01`.
 2. i32 engine byte count, followed by OC2HOT01/02/04/06 bytes without enabled task authority.
-3. i32 resource byte count, followed by OC2GRC01 bytes.
+3. i32 resource byte count, followed by OC2GRC01/02 bytes.
 4. Flag: prepare scenario text using the saved process's classic substitution
    state. Generated ordinary games retain their identity text preparation.
 5. Cursor X and Y as i32 values.
@@ -44,7 +44,7 @@ checksum failures and trailing bytes reject. Cursor and selected-city slot must
 agree with the engine's saved input. Timer state requires registration when a
 callback is pending; remaining delay is 0–500 ms and must be zero without a
 pending callback. Decode has no filesystem, playback, interpreter or player
-authority. Paths in OC2GRC01 are lookup identities, not permission to reopen files.
+authority. Paths in OC2GRC01/02 are lookup identities, not permission to reopen files.
 
 ## Installation and resources
 
@@ -110,7 +110,7 @@ mechanic continuation is implied by this profile.
 ## Native package owners
 
 OC2DHT01 also admits OC2HOT04 owners. The inner owner archives the native package,
-scenario identity and native event bindings; OC2GRC01 captures the remaining
+scenario identity and native event bindings; OC2GRC01/02 captures the remaining
 Classic gameplay text/names. Native event waves are excluded from Classic capture
 and validation, because the package supplies their exact resources. Native event
 text is literal and does not use Classic substitutions. The enclosing layout

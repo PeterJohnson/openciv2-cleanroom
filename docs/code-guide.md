@@ -41,6 +41,17 @@ cannot undo accepted sprites when the pixel draft is cancelled. `Snapshot` is
 for preview only. The S04 encoded-color conversion on OK remains a contract
 question; acceptance/publication is intentionally not exposed by this draft yet.
 
+`ClassicAssetSnapshot`/`ClassicAssetArchive` retain accepted families as immutable
+native data. `ClassicAssetArchiveCodec` writes OC2GFX01 with exact live dimensions,
+keys, palettes, editor backdrops and all 64 unit offsets; opening a family gives
+a mutable copy. Its cumulative pixel budget counts every encoded occurrence.
+`ClassicGameplayResources` now carries this archive through wave/folder updates;
+OC2GRC02 adds it to desktop saves while empty graphics preserve OC2GRC01 bytes.
+Native replay freezes initial graphics in OC2ENV03; ordinary media retains them
+through OC2GRC02. New graphics mutations invalidate recording until their ordered
+command audit is integrated. Rendering refresh and trusted editing ports remain
+separate from this persistence component.
+
 S04 technology-rule drafting lives in `Core/AdvanceRuleEditor`; it stages names
 and fields, preserves Enabled on Apply and uses `RuleNormalization` for disabled
 prerequisite chains. `Formats/Classic/RuleWriter` owns CIVILIZE vocabulary/output

@@ -114,7 +114,7 @@ little endian; ordered fields are:
 
 1. Eight ASCII bytes `OC2DSK03`.
 2. An i32 length and complete OC2DSK01 or OC2DSK02 checkpoint.
-3. An i32 length and complete OC2GRC01 classic gameplay resource collection.
+3. An i32 length and complete OC2GRC01/02 classic gameplay resource collection.
 4. SHA-256 of all preceding bytes.
 
 The inner checkpoint keeps its original layout and limits. The resource component

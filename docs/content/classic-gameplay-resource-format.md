@@ -1,4 +1,4 @@
-# Classic gameplay continuation resources: OC2GRC01
+# Classic gameplay continuation resources: OC2GRC01/02
 
 This native desktop component owns the external inputs consumed by
 `ClassicGameplayContent`, `ClassicRansomText` and classic S02 wave actions.
@@ -35,9 +35,9 @@ which asks for a wave outside the captured set.
 
 All integer fields are little endian. A string is an i32 UTF-16 code-unit count
 followed by that many u16 values, without a terminator. Strings cannot contain NUL
-and are limited to 32,768 code units. The complete image is limited to 144 MiB.
+and are limited to 32,768 code units. The complete image is limited to 144 MiB plus the OC2GFX01 maximum and its four-byte length. Version 1 retains its previous component limits.
 
-1. Eight ASCII bytes `OC2GRC01`.
+1. Eight ASCII bytes `OC2GRC01`, or `OC2GRC02` when accepted graphics are present.
 2. Eight strings, in order: native resolver working context; text working
    directory; text search directory; text home directory; text extension; mission
    filename; scenario media directory; home media directory.
@@ -49,7 +49,8 @@ and are limited to 32,768 code units. The complete image is limited to 144 MiB.
    ordinal path order. Each record contains a path string and an i32 byte count;
    -1 means absent, otherwise exactly that many bytes follow. A present wave may
    be empty. Combined wave bytes cannot exceed 64 MiB.
-5. SHA-256 of all preceding bytes, as 32 raw bytes.
+5. Version 2 only: i32 byte length and a nonempty [OC2GFX01 graphics archive](classic-asset-archive-format.md). Version 1 has no graphics field.
+6. SHA-256 of all preceding bytes, as 32 raw bytes.
 
 Duplicate paths, noncanonical order, invalid lengths, incomplete text coverage,
 unknown versions, checksum failures and trailing data are rejected. Decode is
@@ -82,3 +83,16 @@ archive preparation rejects the folder mutation before filesystem output. Once
 S03 publishes its directory, the desktop publishes the prepared archive even when
 mkdir or the initial SCN fails. No wire-format change or filesystem read is added
 to restoring the resulting archive.
+
+
+## Accepted graphics
+
+Version 2 retains immutable accepted S04 family snapshots, including pixels,
+live dimensions, keys, palettes, editor backdrops and all 64 unit-marker rows.
+`WithGraphics` prepares a new resource value without changing the previous one.
+Scenario-folder changes, additional wave capture and sound replacement preserve
+this component. Restoring it performs no filesystem access or script execution.
+Pending pixel drafts are not serialized. Empty graphics continue to encode as
+OC2GRC01; a version 2 envelope containing an empty graphics archive is rejected.
+Desktop editor authority, resource refresh and ordered graphics-edit replay are
+separate integrations. This component alone does not enable those operations.

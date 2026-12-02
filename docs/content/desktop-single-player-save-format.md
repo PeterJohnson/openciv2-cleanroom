@@ -11,7 +11,7 @@ interpreter, UI control or active device is serialized.
 All integers are little endian. Eight ASCII bytes `OC2DSP01` precede:
 
 1. i32 byte count and [OC2ONE](native-single-player-owner-format.md) engine.
-2. i32 byte count and [OC2GRC01](classic-gameplay-resource-format.md) resources.
+2. i32 byte count and [OC2GRC01/02](classic-gameplay-resource-format.md) resources.
 3. i32 byte count and optional OC2PLY01 player-task metadata (zero bytes means no
    selected task, at most 128 KiB). Engine player authority without metadata rejects.
 4. Boolean: apply classic scenario-text expansion during gameplay.

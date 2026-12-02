@@ -2,6 +2,7 @@ using OpenCiv2.Base;
 using OpenCiv2.Core;
 using OpenCiv2.Core.State;
 using OpenCiv2.Formats.Classic;
+using OpenCiv2.Formats.Graphics;
 using OpenCiv2.IO.Native;
 using ClassicReader = OpenCiv2.Formats.Classic.TextReader;
 
@@ -26,10 +27,12 @@ public sealed class ClassicGameplayResources
     public string MediaHome { get; }
     public ClassicTextSnapshot Text { get; }
     public OwnedList<ClassicGameplayWave> Waves { get; }
+    public ClassicAssetArchive Graphics { get; }
     private readonly Dictionary<string, OwnedList<byte>?> waves;
 
     public ClassicGameplayResources(string working, ClassicGameplayTextContext context,
-        string scenarioDirectory, string mediaHome, ClassicTextSnapshot text, OwnedList<ClassicGameplayWave> waves)
+        string scenarioDirectory, string mediaHome, ClassicTextSnapshot text, OwnedList<ClassicGameplayWave> waves,
+        ClassicAssetArchive? graphics = null)
     {
         Working = working;
         Context = context;
@@ -37,6 +40,7 @@ public sealed class ClassicGameplayResources
         MediaHome = mediaHome;
         Text = text;
         Waves = waves;
+        Graphics = graphics ?? ClassicAssetArchive.Empty;
         ClassicGameplayResourcesCodec.Validate(this);
         this.waves = waves.ToDictionary(w => w.Path, w => w.Bytes, StringComparer.Ordinal);
         // All text alternatives are required, including home sections never yet read
@@ -45,6 +49,11 @@ public sealed class ClassicGameplayResources
     }
 
     public OpenedText Open(string directory, string name) => Text.Open(Working, directory, name);
+    public ClassicGameplayResources WithGraphics(ClassicAssetArchive graphics)
+    {
+        ArgumentNullException.ThrowIfNull(graphics);
+        return new(Working, Context, ScenarioDirectory, MediaHome, Text, Waves, graphics);
+    }
     public bool WaveExists(string path) => ReadWave(path) is not null;
     public OwnedList<byte>? ReadWave(string path) => waves.TryGetValue(path, out var bytes) ? bytes
         : throw new InvalidDataException("Continuation requested an undeclared classic wave");
@@ -80,12 +89,12 @@ public sealed class ClassicGameplayResources
         ClassicTextSnapshotCodec.Path(scenario);
         var paths = WavePaths(names, scenario, MediaHome).Where(path => !waves.ContainsKey(path)).ToArray();
         if (paths.Length == 0)
-        { return scenario == ScenarioDirectory ? this : new(Working, Context, scenario, MediaHome, Text, Waves); }
+        { return scenario == ScenarioDirectory ? this : new(Working, Context, scenario, MediaHome, Text, Waves, Graphics); }
         // Missing source directories remain missing observations. The explicit working
         // argument preserves relative resolution without changing process cwd.
         var storage = new ClassicStorage(Directory.Exists(Working) ? Working : Path.GetPathRoot(Path.GetFullPath(Working))!);
         var captured = CaptureWaves(storage, Working, paths, Waves);
-        return new(Working, Context, scenario, MediaHome, Text, new(captured));
+        return new(Working, Context, scenario, MediaHome, Text, new(captured), Graphics);
     }
 
     /// <summary>Preflight an explicit native WAV replacement. Resolve affected captured lookup
@@ -106,7 +115,7 @@ public sealed class ClassicGameplayResources
         var replacement = Waves.Select(w => paths.Contains(w.Path) ? w with { Bytes = bytes } : w).ToList();
         if (!waves.ContainsKey(destination))
         { replacement.Add(new(destination, bytes)); }
-        return new(new(Working, Context, ScenarioDirectory, MediaHome, Text, new(replacement)), new(paths.Order(StringComparer.Ordinal)));
+        return new(new(Working, Context, ScenarioDirectory, MediaHome, Text, new(replacement), Graphics), new(paths.Order(StringComparer.Ordinal)));
     }
 
     private static List<ClassicGameplayWave> CaptureWaves(ClassicStorage storage, string working, IEnumerable<string> paths,

@@ -110,7 +110,12 @@ internal sealed class DesktopReplayStartup : IFileStorage
         }
         waves.RetainInputs(initial);
         var content = new DesktopClassicGameplayContent(initial);
-        content.ResourcesChanged += waves.RetainInputs;
+        content.ResourcesChanged += replacement =>
+        {
+            waves.RetainInputs(replacement);
+            if (replacement.Graphics.Identity != initial.Graphics.Identity)
+            { valid = false; }
+        };
         content.SoundPublished += publication =>
         {
             long cost = 8L + 2L * publication.Destination.Length + publication.Paths.Sum(p => 4L + 2L * p.Length);
@@ -131,7 +136,7 @@ internal sealed class DesktopReplayStartup : IFileStorage
         if (!outputs.SequenceEqual(sounds.Select(p => p.Destination)))
         { throw new InvalidDataException("Incomplete sound publication capture"); }
         var resources = new ClassicGameplayResources(initial.Working, initial.Context, initial.ScenarioDirectory, initial.MediaHome,
-            initial.Text, new(waves.Capture().Select(w => new ClassicGameplayWave(w.Path, w.Bytes is null ? null : new(w.Bytes)))));
+            initial.Text, new(waves.Capture().Select(w => new ClassicGameplayWave(w.Path, w.Bytes is null ? null : new(w.Bytes)))), initial.Graphics);
         return DesktopOrdinaryMediaCodec.Encode(new(resources, sounds.ToArray()));
     }
     internal void PublishSound(UnitSoundPublication publication) => replaySounds!.Apply(replayMedia!, publication);

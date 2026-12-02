@@ -304,7 +304,7 @@ fixed private temporary file; game outputs remain in memory during replay.
 
 `media/ordinary` is bounded to 64 MiB, within the unchanged aggregate 64 MiB input
 budget. Its little-endian layout is eight ASCII bytes `OC2OMD01`, i32 resource
-image length, an `OC2GRC01` classic gameplay-resource image, then the sound
+image length, an `OC2GRC01/02` classic gameplay-resource image, then the sound
 publication list defined for OC2ENV02 below. The list's i32 count can be zero;
 otherwise the same sorted, unique, captured-path and destination-membership
 rules apply. The resource image retains the initial text context and the first
@@ -595,7 +595,7 @@ owned content archive. The host has no CD provider or logical music library;
 replay preserves those policies and validates wave decoding without audio output.
 
 The envelope contains eight ASCII bytes `OC2DNR01`, i32 OC2NRP01 byte length and
-image, i32 OC2ENV01/OC2ENV02 byte length and image, the 32-byte SHA-256 of the final native world
+image, i32 OC2ENV01/OC2ENV02/OC2ENV03 byte length and image, the 32-byte SHA-256 of the final native world
 world/process image, then SHA-256 of all preceding bytes. The complete limit is
 144 MiB. Component codecs retain their own limits. No trailing bytes are allowed.
 
@@ -1170,3 +1170,20 @@ closes on either success or failure. Home output uses RULES.BAK. Cancel/disposal
 discards the open draft. Ordinary and native scenario replay audit receipt,
 resource reads, output outcomes/hashes, world/process hash and draft hash.
 Tapes with cosmic commands select version27; older tapes retain prior selection.
+
+
+### Initial accepted graphics in desktop replay
+
+OC2ENV03 uses the OC2ENV02 fields and sound-publication count (which may be zero),
+then an i32 length and a nonempty [OC2GFX01](content/classic-asset-archive-format.md)
+archive. It stays within the aggregate 64 MiB environment limit. Graphics are
+frozen when the initial native checkpoint starts and are bound by the services
+hash. Without graphics the encoder retains OC2ENV01/02 exactly. Decode rejects
+an empty version3 graphics archive through canonical re-encoding.
+
+Ordinary OC2OMD01 media likewise retains initial graphics through OC2GRC02.
+These extensions retain initial accepted source assets; they do not implement
+renderer refresh or graphics-edit command replay. A graphics resource mutation
+after recording starts currently makes capture fail explicitly, preventing an
+apparently valid replay from silently dropping that mutation. Ordered graphics
+inputs must be implemented before enabling those editor publications in recording.
