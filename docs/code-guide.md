@@ -39,6 +39,13 @@ binds native storage to generated, loaded and restored owners. Closing cancels t
 exclusive draft. Icon/asset editing and standalone native rule/text resources
 remain open.
 
+`Core/ImprovementRuleEditor` stages all 67 improvement/wonder names and fields.
+Apply preserves the first wonder's live expiry and does not run C08 effects or
+F03 normalization. `ClassicRuleWriter` emits IMPROVE and ENDWONDER, replacing
+them in source order; `ClassicRuleFile.PrepareImprovements` uses the same owned
+RULES/BAK publication as technologies. These components still need their trusted
+session/replay and desktop bindings; they are not an additional exposed editor.
+
 ## Project map
 
 Projects live in `src/`; case libraries and executable hosts live in `tests/`.

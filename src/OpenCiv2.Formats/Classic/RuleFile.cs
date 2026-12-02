@@ -25,6 +25,14 @@ public static class ClassicRuleFile
 {
     public static ClassicRuleFileWrite PrepareAdvances(IBackupFileStorage storage, RuleTables rules,
         string scenarioDirectory, string homeDirectory, string languageExtension = "TXT")
+        => Prepare(storage, rules, scenarioDirectory, homeDirectory, languageExtension, ClassicRuleWriter.ReplaceAdvances);
+
+    public static ClassicRuleFileWrite PrepareImprovements(IBackupFileStorage storage, RuleTables rules,
+        string scenarioDirectory, string homeDirectory, string languageExtension = "TXT")
+        => Prepare(storage, rules, scenarioDirectory, homeDirectory, languageExtension, ClassicRuleWriter.ReplaceImprovements);
+
+    private static ClassicRuleFileWrite Prepare(IBackupFileStorage storage, RuleTables rules,
+        string scenarioDirectory, string homeDirectory, string languageExtension, Func<byte[], RuleTables, byte[]> replace)
     {
         ArgumentNullException.ThrowIfNull(storage);
         ArgumentNullException.ThrowIfNull(rules);
@@ -50,7 +58,7 @@ public static class ClassicRuleFile
         { throw new FileNotFoundException("No source RULES file is available", source); }
         string destination = same ? Join(homeDirectory, "RULES.BAK") : scenario;
         string? backup = kind == ClassicRuleFileKind.ReplaceScenario ? Join(scenarioDirectory, "RULES.BAK") : null;
-        return new(kind, source, destination, backup, ClassicRuleWriter.ReplaceAdvances(previous, rules));
+        return new(kind, source, destination, backup, replace(previous, rules));
     }
 
     public static void Publish(IExportFileStorage storage, ClassicRuleFileWrite prepared)

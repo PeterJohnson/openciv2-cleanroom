@@ -24,6 +24,14 @@ checks correction notices and small-window access. Real native output preserves
 home RULES and writes BAK; encoding failure retains accepted rules and both
 failure/backup notices. Nested asset editing remains open.
 
+`ImprovementRuleEditorCases` checks all 67 improvement/wonder rows, cost/upkeep
+correction, name limits, unchanged first-wonder expiry and live C08 queries with
+no immediate world effects. Exact IMPROVE and ENDWONDER output reimports through
+F03; ordered replacement preserves surrounding bytes and fails safely on
+missing/out-of-order sections. Prepared RULES/BAK outputs retain accepted edits
+on failure. Trusted host, desktop and independent original-game acceptance for
+this editor remain open.
+
 `ClassicRuleFileCases` and `NativeRuleFileTests` qualify S04 RULES/BAK source and
 destination selection, owned preparation, home-only backup output, new-scenario
 fallback and existing-scenario rotation. They cover retained accepted rule edits

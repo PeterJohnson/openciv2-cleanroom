@@ -5,7 +5,7 @@ using OpenCiv2.Core.Rules;
 
 namespace OpenCiv2.Formats.Classic;
 
-/// <summary>S04 §§3,8 CIVILIZE rows and sequential section replacement. Produces an
+/// <summary>S04 §§3–4,8 rule rows and sequential section replacement. Produces an
 /// unpublished image; the host owns RULES/BAK selection, replacement and failure reporting.</summary>
 public static class ClassicRuleWriter
 {
@@ -17,8 +17,7 @@ public static class ClassicRuleWriter
         {
             var row = rules.Advances[i];
             string name = row.Identity.Name;
-            if (name.IndexOfAny(['\0', '\r', '\n', ',', ';', '@']) >= 0 || name != name.Trim())
-            { throw new InvalidDataException("Technology name cannot be represented as a classic rule token"); }
+            ValidateName(name);
             output.Append(name).Append(',').Append(' ', Math.Max(0, 19 - name.Length));
             output.Append(Number(row.AiValue)).Append(',').Append(Number(row.CivilizedAiModifier).PadLeft(2)).Append(",  ");
             output.Append(Advance(row.Prerequisites[0], true)).Append(' ').Append(Advance(row.Prerequisites[1], true)).Append(' ');
@@ -29,31 +28,83 @@ public static class ClassicRuleWriter
     }
 
     public static byte[] ReplaceAdvances(byte[] source, RuleTables rules)
+        => ReplaceSections(source, [("CIVILIZE", EncodeAdvances(rules))]);
+
+    public static byte[] EncodeImprovements(RuleTables rules)
+    {
+        ArgumentNullException.ThrowIfNull(rules);
+        var output = new StringBuilder();
+        foreach (var row in rules.Improvements)
+        {
+            string name = row.Identity.Name;
+            ValidateName(name);
+            output.Append(name).Append(',').Append(' ', Math.Max(0, 25 - name.Length));
+            output.Append(Number(row.CostRows).PadLeft(2)).Append(',').Append(Number(row.Upkeep).PadLeft(2)).Append(",    ");
+            output.Append(Advance(row.Prerequisite, true)).Append("\r\n");
+        }
+        return ClassicText.EncodeWindows1252(output.ToString(), "IMPROVE");
+    }
+
+    public static byte[] EncodeWonderExpiry(RuleTables rules)
+    {
+        ArgumentNullException.ThrowIfNull(rules);
+        var output = new StringBuilder();
+        for (int i = 0; i < RuleLimits.Wonders; ++i)
+        {
+            string name = rules.Improvements[i + 39].Identity.Name;
+            if (name.IndexOfAny(['\0', '\r', '\n']) >= 0)
+            { throw new InvalidDataException("Wonder name cannot be represented in a classic rule comment"); }
+            output.Append(Advance(rules.WonderObsolescence[i], true)).Append("        ; ").Append(name).Append("\r\n");
+        }
+        return ClassicText.EncodeWindows1252(output.ToString(), "ENDWONDER");
+    }
+
+    public static byte[] ReplaceImprovements(byte[] source, RuleTables rules)
+        => ReplaceSections(source, [("IMPROVE", EncodeImprovements(rules)), ("ENDWONDER", EncodeWonderExpiry(rules))]);
+
+    private static byte[] ReplaceSections(byte[] source, (string Header, byte[] Rows)[] sections)
     {
         ArgumentNullException.ThrowIfNull(source);
-        byte[] rows = EncodeAdvances(rules);
-        int offset = 0, headerEnd = -1;
-        while (offset < source.Length)
+        using var output = new MemoryStream();
+        int offset = 0;
+        foreach (var section in sections)
         {
-            int start = offset;
-            ReadChunk(source, ref offset);
-            var chunk = source.AsSpan(start, offset - start);
-            if (!chunk.IsEmpty && chunk[^1] == '\n')
-            { chunk = chunk[..^1]; }
-            if (!chunk.IsEmpty && chunk[^1] == '\r')
-            { chunk = chunk[..^1]; }
-            if (TextCase.Ascii.Equal(TextReader.Trim(chunk), "@CIVILIZE"u8))
-            { headerEnd = offset; break; }
+            bool found = false;
+            byte[] header = Encoding.ASCII.GetBytes("@" + section.Header);
+            while (offset < source.Length)
+            {
+                int start = offset;
+                ReadChunk(source, ref offset);
+                var chunk = source.AsSpan(start, offset - start);
+                output.Write(chunk);
+                if (!chunk.IsEmpty && chunk[^1] == '\n')
+                { chunk = chunk[..^1]; }
+                if (!chunk.IsEmpty && chunk[^1] == '\r')
+                { chunk = chunk[..^1]; }
+                if (TextCase.Ascii.Equal(TextReader.Trim(chunk), header))
+                { found = true; break; }
+            }
+            if (!found)
+            { throw new InvalidDataException("RULES has no subsequent " + section.Header + " section"); }
+            output.Write(section.Rows);
+            found = false;
+            while (offset < source.Length)
+            {
+                int start = offset;
+                if (ReadChunk(source, ref offset) <= 1)
+                { output.Write(source.AsSpan(start, offset - start)); found = true; break; }
+            }
+            if (!found)
+            { throw new InvalidDataException(section.Header + " section has no terminating separator"); }
         }
-        if (headerEnd < 0)
-        { throw new InvalidDataException("RULES has no CIVILIZE section"); }
-        while (offset < source.Length)
-        {
-            int start = offset;
-            if (ReadChunk(source, ref offset) <= 1)
-            { return [.. source.AsSpan(0, headerEnd), .. rows, .. source.AsSpan(start)]; }
-        }
-        throw new InvalidDataException("CIVILIZE section has no terminating separator");
+        output.Write(source.AsSpan(offset));
+        return output.ToArray();
+    }
+
+    private static void ValidateName(string name)
+    {
+        if (name.IndexOfAny(['\0', '\r', '\n', ',', ';', '@']) >= 0 || name != name.Trim())
+        { throw new InvalidDataException("Name cannot be represented as a classic rule token"); }
     }
 
     private static string Number(int value) => value.ToString(CultureInfo.InvariantCulture);

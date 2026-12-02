@@ -11063,6 +11063,29 @@
       "tests": [
         "tests/OpenCiv2.MapProbe/DesktopAdvanceRuleEditorChecks.cs"
       ]
+    },
+    {
+      "id": "improvement-rule-editor",
+      "contract": "S04 \u00a7\u00a72,4,8; F03 IMPROVE/ENDWONDER grammar; X01 staged publication",
+      "publicSurface": "ImprovementRuleEditor names/scalars/expiry drafts and Apply/Cancel; ClassicRuleWriter improvement and wonder rows; ordered two-section replacement; ClassicRuleFile.PrepareImprovements",
+      "review": "Authored cases cover all 67 rows, stable name identities, 24-character publication, independent owned drafts, unsigned cost/upkeep correction, nominal references, preserved first-wonder expiry, no disabled-advance normalization and live maintenance/expiry consumers without immediate world effects. Exact invariant IMPROVE and all 28 ENDWONDER rows reimport through F03. Sequential replacement retains unrelated bytes and rejects missing, unterminated or out-of-order sections before publication. Prepared home/new/existing scenario outputs preserve BAK semantics and accepted rule changes on write or encoding failures. Trusted session admission, native continuation/replay integration, desktop controls, nested assets and independent original-game interoperability remain open; browser delivery is deferred.",
+      "sharedGroups": [
+        "S04.improvement-rule-admission",
+        "S04.improvement-rule-classic-output",
+        "S04.improvement-rule-consumers",
+        "S04.improvement-rule-file-publication",
+        "S04.improvement-rule-publication",
+        "S04.improvement-rule-section-replacement"
+      ],
+      "status": "partial",
+      "sources": [
+        "src/OpenCiv2.Core/ImprovementRuleEditor.cs",
+        "src/OpenCiv2.Formats/Classic/RuleFile.cs",
+        "src/OpenCiv2.Formats/Classic/RuleWriter.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.FoundationCases/ImprovementRuleEditorCases.cs"
+      ]
     }
   ]
 }
