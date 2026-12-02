@@ -9,10 +9,10 @@ using OpenCiv2.Session;
 internal static class DesktopSinglePlayerPersistence
 {
     internal static DesktopPlayerSave Attach(SinglePlayerDesktopGame owner, SinglePlayerDesktopPresentation presentation,
-        ClassicGameplayResources resources, bool prepareScenarioText, string path, IFileStorage storage, bool primary = false)
+        DesktopClassicGameplayContent content, bool prepareScenarioText, string path, IFileStorage storage, bool primary = false)
     {
         CoreSaveStatus Save(NativeSinglePlayerOwnerState engine, byte[] task)
-            => Write(new(engine, presentation.Capture(), resources, prepareScenarioText, new(task)), path, storage);
+            => Write(new(engine, presentation.Capture(), content.Resources, prepareScenarioText, new(task)), path, storage);
         owner.ConfigureNativeSave(path, engine => Save(engine, []), primary);
         return Save;
     }
@@ -58,8 +58,9 @@ internal static class DesktopSinglePlayerPersistence
             game = restored.Game;
             presentation.Restore(saved.View);
             string path = Path.Combine(storage.Working, "Loaded.oc2save");
-            owner = new(game, () => throw new InvalidOperationException("Native save binding is not installed"), path, presentation, content.Dispose);
-            var save = Attach(owner, presentation, saved.Resources, saved.PrepareScenarioText, path, storage.Files, primary: true);
+            owner = new(game, () => throw new InvalidOperationException("Native save binding is not installed"), path, presentation, content.Dispose)
+            { EventEditor = DesktopEventEditor.Bind(game, content) };
+            var save = Attach(owner, presentation, content, saved.PrepareScenarioText, path, storage.Files, primary: true);
             if (tasks is not null)
             { tasks.Attach(owner, restored, save); }
             else

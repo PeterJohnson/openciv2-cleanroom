@@ -12,7 +12,8 @@ Both search and home layers are captured for `CITY`, explicit `CITYPREF.TXT` and
 the selected mission filename. This retains city naming, preferences, ransom,
 spy choices and revolt choices, including file/section fallback. Missing files
 are explicit entries. The capture does not parse or execute gameplay text.
-For every present event wave name, it captures the exact S02 scenario and home
+For every present wave name on an enabled sound action, it captures the exact S02
+scenario and home
 `directory + "\\SOUND\\" + name` lookups, deduplicating identical paths. Missing
 waves are explicit; empty files differ from absence. No wave is decoded or played
 by capture or decode. Native event resource bindings remain in their own package.
@@ -55,3 +56,21 @@ unknown versions, checksum failures and trailing data are rejected. Decode is
 inert: it performs no filesystem access, playback, rule execution or player
 authentication. Capture failures reject the new resource set rather than
 publishing a partial archive.
+
+## Accepted desktop event edits
+
+An explicit desktop event-editor Finish can prepare additional classic wave
+lookups before closing the editing session. It captures only new identities and
+keeps all previous text, wave bytes and missing-file observations unchanged. Old
+wave identities remain available for earlier replay frames. The existing count
+and combined-byte limits apply to the complete replacement archive. Preparation
+is atomic; failed reads or exceeded limits leave editing open for correction or
+cancellation. The clamp-acknowledgement Finish performs no capture.
+
+Successful Finish publishes the replacement to live media, save callbacks and
+the native recording environment, even if subsequent EVENTS text output fails.
+Native sound resource choices keep their package bindings and are not treated as
+classic filenames. A deleted action's retained filename creates no active media
+requirement. Reopening a save remains inert; it never recaptures resources. A
+later explicit edit may capture a newly selected classic path, while finishing
+without new identities works even after the original source directory is gone.

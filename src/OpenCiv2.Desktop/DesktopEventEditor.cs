@@ -12,14 +12,34 @@ internal sealed class DesktopEventEditor : IEventWorldEditor, IBackupFileStorage
 {
     private readonly IEventWorldEditor port;
     private EventFileContext? files;
-    private DesktopEventEditor(SinglePlayerGame game) => port = game.EventEditor(new(KnownCityName, this));
-    internal static IEventWorldEditor Bind(SinglePlayerGame game) => new DesktopEventEditor(game);
+    private readonly DesktopClassicGameplayContent? content;
+    private DesktopEventEditor(SinglePlayerGame game, DesktopClassicGameplayContent? content)
+    { this.content = content; port = game.EventEditor(new(KnownCityName, this)); }
+    internal static IEventWorldEditor Bind(SinglePlayerGame game, DesktopClassicGameplayContent? content = null) => new DesktopEventEditor(game, content);
     public EventWorldInspection? Inspect() => port.Inspect();
     public EventWorldResult Apply(EventWorldEdit edit)
     {
         if (edit.Kind == EventWorldEditKind.Begin && port.Inspect() is { Open: false, Files: { } context })
         { files = context; }
+        ClassicGameplayResources? prepared = null;
+        // Prepare before closing the exclusive session. Rejected/stale requests and the first
+        // clamp acknowledgement must not perform external media reads or publish new resources.
+        if (content is not null && edit.Kind == EventWorldEditKind.Finish
+            && edit.Event == 0 && edit.Trigger is null && edit.Action is null && edit.ActionKind is null && edit.Language is null
+            && port.Inspect() is { Open: true, ClampOccurred: false } view
+            && edit.Revision == view.Revision && edit.Session == view.Session)
+        {
+            try
+            {
+                prepared = content.Resources.CaptureAdditionalWaves(view.Events.SelectMany(e => e.Actions)
+                    .Select(a => a.Draft).OfType<EventActionEdit.PlayWaveFile>().Select(a => a.Filename));
+            }
+            catch (Exception error) when (error is IOException or InvalidDataException or UnauthorizedAccessException or ArgumentException)
+            { return new(new(false, "event_media_capture_failed"), view.Session, 0, true, false, null); }
+        }
         var result = port.Apply(edit);
+        if (prepared is not null && result.Receipt.Accepted && !result.Open)
+        { content!.PublishResources(prepared); }
         if (!result.Open)
         { files = null; }
         return result;

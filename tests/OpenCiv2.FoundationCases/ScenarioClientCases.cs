@@ -7,9 +7,10 @@ namespace OpenCiv2.FoundationCases;
 public static partial class FoundationSuite
 {
     // Shared native/WASM Lua integration uses the actual packaged scenario owner.
-    public static void WithNativeScenarioOwner(Action<SinglePlayerGame, SessionRuntime> run)
+    public static void WithNativeScenarioOwner(Action<SinglePlayerGame, SessionRuntime> run, string? home = null)
     {
         using var fixture = new LoadedOwnerFixture();
+        if (home is not null) { fixture.Services = fixture.Services with { HomeDirectory = home }; }
         using var game = StartNativeOwner(fixture, NativeOwnerSelection(fixture, []));
         run(game, fixture.Candidate!);
     }

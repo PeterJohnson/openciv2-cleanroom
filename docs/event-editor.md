@@ -51,7 +51,14 @@ Native saving of events in custom-rule ordinary games is still an open M5
 integration; the current ordinary custom-rule owner rejects event-bearing
 checkpoints. Classic EVENTS export remains available.
 
-Classic sound filenames added during editing are exported, but updating the live
-and saved desktop media archive for newly referenced files remains an M5 follow-up.
-Declared native audio resources already have archived bindings. The current
-controls do not establish that a new classic sound file can play or cold-restore.
+At Finish, newly selected classic sound files are captured for live playback and
+native saving, including both scenario and home fallback paths. Missing files are
+recorded as absent. Existing captured bytes and missing-file results stay fixed;
+editing does not reload earlier resources. Declared native audio continues to use
+its package bindings. The archive retains up to 128 wave paths and 64 MiB of wave
+bytes, including earlier accepted paths needed by replay. A capture failure keeps
+the session open with feedback so you can correct the files or edit, retry Finish,
+or Cancel all. A later EVENTS output failure retains the accepted media archive.
+
+Changing the scenario folder still needs media-directory integration. The current
+archive workflow uses the media directories selected when the game was loaded.

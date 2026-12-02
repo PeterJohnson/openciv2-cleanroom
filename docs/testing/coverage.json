@@ -9200,7 +9200,7 @@
       "status": "partial",
       "contract": "F03/C01/V06/W06 text consumers; S02 wave alternatives; OC2GRC01 native continuation resource component",
       "publicSurface": "ClassicGameplayResources; ClassicGameplayTextContext; ClassicGameplayWave; ClassicGameplayResourcesCodec",
-      "review": "Owned future text and wave lookups, including missing scenario/home alternatives and unvisited sections. Native resolver capture and existing F03 reader conversion; inert bounded codec and event-coverage admission. Actual gameplay content, ransom and S02 consumers survive removed sources. Tests cover selected language, explicit mission filename, altered files, absence, limits and malformed recomputed-checksum envelopes. Bind before live composition and reuse on restoration; enclosing desktop native hotseat file, storage/task state and physical playback remain separate gates.",
+      "review": "Owned future text and wave lookups, including missing scenario/home alternatives and unvisited sections. Native resolver capture and existing F03 reader conversion; inert bounded codec and event-coverage admission. Actual gameplay content, ransom and S02 consumers survive removed sources. Tests cover selected language, explicit mission filename, altered files, absence, limits and malformed recomputed-checksum envelopes. Bind before live composition and reuse on restoration; enclosing desktop native hotseat file, storage/task state and physical playback remain separate gates. Explicit editor additions preserve prior bytes/absence, reject oversized replacements atomically, and exclude disabled sound actions from required lookups.",
       "sources": [
         "docs/content/classic-gameplay-resource-format.md",
         "src/OpenCiv2.Platform.Native/ClassicGameplayResources.cs",
@@ -10886,23 +10886,31 @@
       "id": "desktop-event-editor",
       "status": "partial",
       "contract": "S03 sections 8-12 desktop accepted event drafts and classic file output; F03 whole-file CITY lookup",
-      "publicSurface": "EventEditorPanel; DesktopEventEditor; EventFileContext; ConfigureEventEditor",
-      "review": "Single-player desktop controls cover all nine trigger forms and action pickers, unknown city confirmation, discarded/stale/deletion drafts, creation count/backing, clamping, whole-session cancellation, native audio and classic EVENTS/BAK output. Immutable file context binds the destination at Begin; no process directory change or player/scenario authority is introduced. Closing the editor cancels open events. F03 no-section opening is distinguished from an empty section request. Desktop media-archive closure for new classic wave paths, custom ordinary event saves, independent original-game interchange and other M5 editor/content gates remain; browser delivery is deferred.",
+      "publicSurface": "EventEditorPanel; DesktopEventEditor; EventFileContext; SinglePlayerDesktopGame.EventEditor",
+      "review": "Single-player desktop controls cover all nine trigger forms and action pickers, unknown city confirmation, discarded/stale/deletion drafts, creation count/backing, clamping, whole-session cancellation, native audio and classic EVENTS/BAK output. Immutable file context binds the destination at Begin; no process directory change or player/scenario authority is introduced. Closing the editor cancels open events. F03 no-section opening is distinguished from an empty section request. Desktop media additions now join live lookup, pre-attached save callbacks, source-free ordinary/native-scenario restore and native replay. Failed capture stays open; output failure retains published media. Scenario-folder media-directory rebinding, custom ordinary event saves, independent original-game interchange and other M5 editor/content gates remain; browser delivery is deferred.",
       "sources": [
         "src/OpenCiv2.App/EventEditorPanel.Fields.cs",
         "src/OpenCiv2.App/EventEditorPanel.cs",
         "src/OpenCiv2.App/SeamApp.SinglePlayer.cs",
+        "src/OpenCiv2.App/SinglePlayerDesktopGame.cs",
         "src/OpenCiv2.App/SinglePlayerView.cs",
         "src/OpenCiv2.App/WorldEditorView.cs",
         "src/OpenCiv2.Contracts/EventWorldEditor.cs",
+        "src/OpenCiv2.Desktop/DesktopClassicGameplayContent.cs",
         "src/OpenCiv2.Desktop/DesktopEventEditor.cs",
+        "src/OpenCiv2.Desktop/DesktopScenarioResources.cs",
+        "src/OpenCiv2.Desktop/DesktopSinglePlayerPersistence.cs",
+        "src/OpenCiv2.Desktop/GeneratedGame.cs",
+        "src/OpenCiv2.Desktop/LoadedGame.cs",
         "src/OpenCiv2.Desktop/Program.cs",
         "src/OpenCiv2.Formats/Classic/TextReader.cs",
+        "src/OpenCiv2.Platform.Native/ClassicGameplayResources.cs",
         "src/OpenCiv2.Session/EventWorldEditor.Inspection.cs",
         "src/OpenCiv2.Session/SinglePlayerGame.NativeScenario.cs"
       ],
       "tests": [
-        "tests/OpenCiv2.MapProbe/DesktopEventEditorChecks.cs"
+        "tests/OpenCiv2.MapProbe/DesktopEventEditorChecks.cs",
+        "tests/OpenCiv2.MapProbe/DesktopEventMediaChecks.cs"
       ],
       "sharedGroups": []
     }

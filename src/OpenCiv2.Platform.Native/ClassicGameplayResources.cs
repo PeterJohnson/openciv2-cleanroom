@@ -65,14 +65,40 @@ public sealed class ClassicGameplayResources
         var capture = new ClassicTextCapture(storage);
         VisitText(context, capture.Open);
         var text = capture.Capture(); // Failed capture never silently becomes a native continuation.
-        var waves = new List<ClassicGameplayWave>();
-        long total = 0;
-        foreach (string path in WavePaths(events, scenarioDirectory, mediaHome))
+        var waves = CaptureWaves(storage, storage.Working, WavePaths(events, scenarioDirectory, mediaHome), []);
+        return new(storage.Working, context, scenarioDirectory, mediaHome, text, new(waves));
+    }
+
+    /// <summary>Explicit editor capture of new classic wave identities. Retain all prior bytes and
+    /// missing-file observations, including paths needed by earlier replay frames. No text is reread.
+    /// Preparing this replacement does not publish it or authorize filesystem reads during restore.</summary>
+    public ClassicGameplayResources CaptureAdditionalWaves(IEnumerable<string> names)
+    {
+        ArgumentNullException.ThrowIfNull(names);
+        var paths = WavePaths(names, ScenarioDirectory, MediaHome).Where(path => !waves.ContainsKey(path)).ToArray();
+        if (paths.Length == 0)
+        { return this; }
+        // Missing source directories remain missing observations. The explicit working
+        // argument preserves relative resolution without changing process cwd.
+        var storage = new ClassicStorage(Directory.Exists(Working) ? Working : Path.GetPathRoot(Path.GetFullPath(Working))!);
+        var captured = CaptureWaves(storage, Working, paths, Waves);
+        return new(Working, Context, ScenarioDirectory, MediaHome, Text, new(captured));
+    }
+
+    private static List<ClassicGameplayWave> CaptureWaves(ClassicStorage storage, string working, IEnumerable<string> paths,
+        IEnumerable<ClassicGameplayWave> retained)
+    {
+        var waves = retained.ToList();
+        var known = waves.Select(w => w.Path).ToHashSet(StringComparer.Ordinal);
+        long total = waves.Sum(w => (long)(w.Bytes?.Count ?? 0));
+        foreach (string path in paths)
         {
+            if (!known.Add(path))
+            { continue; }
             ClassicTextSnapshotCodec.Path(path);
             if (waves.Count == ClassicGameplayResourcesCodec.MaximumWaves)
             { throw new InvalidDataException("Classic gameplay wave count exceeds its limit"); }
-            using var input = storage.OpenReadStream(storage.Working, path, out _);
+            using var input = storage.OpenReadStream(working, path, out _);
             byte[]? bytes = null;
             if (input is not null)
             {
@@ -87,7 +113,7 @@ public sealed class ClassicGameplayResources
             }
             waves.Add(new(path, bytes is null ? null : new(bytes)));
         }
-        return new(storage.Working, context, scenarioDirectory, mediaHome, text, new(waves));
+        return waves;
     }
 
     private static void VisitText(ClassicGameplayTextContext context, Func<string, string, OpenedText> open)
@@ -104,15 +130,18 @@ public sealed class ClassicGameplayResources
     private static IEnumerable<string> WavePaths(EventCollection events, string scenario, string home)
     {
         ArgumentNullException.ThrowIfNull(events);
+        return WavePaths(Enumerable.Range(0, events.Count).Select(events.At).Where(e => e.Values.Actions.PlayWaveFile)
+            .Select(e => e.Strings[ScenarioPresentationActions.WaveNameField])
+            .Where(name => name.Present).Select(name => name.Value), scenario, home);
+    }
+    private static IEnumerable<string> WavePaths(IEnumerable<string> names, string scenario, string home)
+    {
         var paths = new HashSet<string>(StringComparer.Ordinal);
-        for (int i = 0; i < events.Count; ++i)
+        foreach (string name in names)
         {
-            var name = events.At(i).Strings[ScenarioPresentationActions.WaveNameField];
-            if (!name.Present)
-            { continue; }
             foreach (string directory in new[] { scenario, home })
             {
-                string path = directory + "\\SOUND\\" + name.Value;
+                string path = directory + "\\SOUND\\" + name;
                 if (paths.Add(path))
                 { yield return path; }
             }

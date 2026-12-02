@@ -109,10 +109,11 @@ internal sealed record GeneratedGameOptions(ulong Seed, int Size = 1, int Diffic
             { media.Dispose(); captured?.Dispose(); return null; }
             string path = Path.Combine(storage.Working, bundle.CustomMode ? "Generated.oc2save" : "Generated.SAV");
             owner = new SinglePlayerDesktopGame(game, () => bundle.CustomMode ? game.SaveContinuation(path, storage.Files) : game.SaveClassic(path, storage.Files),
-                path, presentation, () => { media.Dispose(); captured?.Dispose(); });
+                path, presentation, () => { media.Dispose(); captured?.Dispose(); })
+            { EventEditor = DesktopEventEditor.Bind(game, captured) };
             if (captured is not null)
             {
-                var save = DesktopSinglePlayerPersistence.Attach(owner, presentation, captured.Resources, false,
+                var save = DesktopSinglePlayerPersistence.Attach(owner, presentation, captured, false,
                     Path.Combine(storage.Working, "Generated.oc2save"), storage.Files, primary: bundle.CustomMode);
                 Persistence?.PreparePlayer(owner, save);
             }

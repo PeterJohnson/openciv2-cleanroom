@@ -137,6 +137,8 @@ internal static class LoadedGame
                     if (resume is null)
                     { presentation.Cursor = selected.Cursor; }
                     recording?.UseResources(captured.Resources);
+                    if (recording is not null)
+                    { captured.ResourcesChanged += recording.UseResources; }
                     var loaded = captured.Load(runtime, selected.Starts, bundle, selected.RecordBytes!.Map!, true,
                         nativeEvents: !captureOrdinary);
                     if (captureOrdinary)
@@ -205,7 +207,8 @@ internal static class LoadedGame
             string path = Path.Combine(storage.Working, native is not null ? "Scenario.oc2save" : scenario is not null ? "Scenario.SAV" : continuation ? "Loaded.oc2save" : "Loaded.SAV");
             var candidate = game;
             var owner = new SinglePlayerDesktopGame(candidate, () => continuation ? candidate.SaveContinuation(path, storage.Files)
-                : candidate.SaveClassic(path, storage.Files), path, presentation, () => { media?.Dispose(); captured?.Dispose(); });
+                : candidate.SaveClassic(path, storage.Files), path, presentation, () => { media?.Dispose(); captured?.Dispose(); })
+            { EventEditor = DesktopEventEditor.Bind(candidate, captured) };
             try
             {
                 if (resume is not null)
@@ -214,7 +217,7 @@ internal static class LoadedGame
                 { persistence?.Prepare(owner, presentation, Archive); }
                 if (captured is not null && captureOrdinary)
                 {
-                    var save = DesktopSinglePlayerPersistence.Attach(owner, presentation, captured.Resources, true,
+                    var save = DesktopSinglePlayerPersistence.Attach(owner, presentation, captured, true,
                         Path.ChangeExtension(path, ".oc2save"), storage.Files, primary: bundle.CustomMode || capsule is not null);
                     persistence?.PreparePlayer(owner, save);
                 }

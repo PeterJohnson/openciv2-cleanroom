@@ -8,10 +8,18 @@ using OpenCiv2.Session;
 using ClassicReader = OpenCiv2.Formats.Classic.TextReader;
 
 /// <summary>One owned resource set for live and restored local gameplay graphs.</summary>
-internal sealed class DesktopClassicGameplayContent(ClassicGameplayResources resources) : IBarbarianRansomText, IScenarioMedia, IDisposable
+internal sealed class DesktopClassicGameplayContent(ClassicGameplayResources initialResources) : IBarbarianRansomText, IScenarioMedia, IDisposable
 {
+    private ClassicGameplayResources resources = initialResources;
+    internal event Action<ClassicGameplayResources>? ResourcesChanged;
+    internal void PublishResources(ClassicGameplayResources replacement)
+    {
+        ObjectDisposedException.ThrowIf(disposed, this);
+        resources = replacement;
+        ResourcesChanged?.Invoke(replacement);
+    }
     private readonly TextWorkspace workspace = new();
-    private readonly TextDirectories directories = resources.Context.Directories();
+    private readonly TextDirectories directories = initialResources.Context.Directories();
     private readonly NativeAudio audio = new();
     private readonly CancellationTokenSource cancellation = new();
     private bool disposed;

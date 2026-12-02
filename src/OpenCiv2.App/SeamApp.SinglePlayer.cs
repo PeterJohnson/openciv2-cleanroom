@@ -20,8 +20,6 @@ public sealed partial class SeamApp
     public static void ConfigureScenarioExport(Func<SinglePlayerGame, string, CoreSaveStatus>? write) => scenarioExport = write;
     private static Func<SinglePlayerGame, IScenarioModeEditor>? scenarioMode;
     public static void ConfigureScenarioMode(Func<SinglePlayerGame, IScenarioModeEditor>? factory) => scenarioMode = factory;
-    private static Func<SinglePlayerGame, IEventWorldEditor>? eventEditor;
-    public static void ConfigureEventEditor(Func<SinglePlayerGame, IEventWorldEditor>? factory) => eventEditor = factory;
     private static NewGameFactory? newGameFactory;
     private static bool showNewGame, allowReplacement = true;
     private static NewGameRequest? initialRequest;
@@ -74,7 +72,7 @@ public sealed partial class SeamApp
                 candidate is SinglePlayerDesktopGame && scenarioExport is not null ? () => AvaloniaScenarioExport.ChoosePath(window) : null,
                 candidate is SinglePlayerDesktopGame single && scenarioExport is { } write ? path => write(single.Game, path) : null,
                 candidate is SinglePlayerDesktopGame modeOwner ? scenarioMode?.Invoke(modeOwner.Game) : null,
-                candidate is SinglePlayerDesktopGame eventOwner ? eventEditor?.Invoke(eventOwner.Game) : null);
+                candidate is SinglePlayerDesktopGame eventOwner ? eventOwner.EventEditor : null);
             if (candidate.Ready)
             { Finish(candidate, next); }
             else

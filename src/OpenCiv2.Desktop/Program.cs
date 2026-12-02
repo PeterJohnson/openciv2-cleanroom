@@ -230,7 +230,6 @@ public static class DesktopHost
             }
 
             SeamApp.ConfigureScenarioMode(DesktopScenarioFolders.Bind);
-            SeamApp.ConfigureEventEditor(DesktopEventEditor.Bind);
             SeamApp.ConfigureScenarioExport((game, path) => game.ExportScenario(path,
                 new ClassicStorage(Path.GetDirectoryName(Path.GetFullPath(path))!)));
 

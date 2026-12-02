@@ -220,6 +220,7 @@ internal sealed partial class EventEditorPanel : StackPanel
         "stale_target" or "stale_editor" => "The event session changed. Cancel this draft and select the event again.",
         "event_capacity" => "The event or text storage limit was reached. Remove entries or shorten the text.",
         "invalid_choice" => "Check the selected values and confirm any city name absent from CITY text.",
+        "event_media_capture_failed" => "Sound files could not be captured within the supported archive limits. Check the files or change the sound action, then Finish again; Cancel all is still available.",
         "invalid_event_media" => "An event media binding is invalid. Choose an available sound resource or classic filename.",
         _ => "This event edit is unavailable. Complete the current operation and try again."
     };

@@ -15,7 +15,7 @@ namespace OpenCiv2.FoundationCases;
 public static partial class FoundationSuite
 {
     // S02 §9 / U01 §5 / W03: use the real local gameplay graph and recorded native commands.
-    public static void WithScenarioCreationOwner(Action<SinglePlayerGame, SessionRuntime, MapPoint> run, bool contact = false)
+    public static void WithScenarioCreationOwner(Action<SinglePlayerGame, SessionRuntime, MapPoint> run, bool contact = false, string? home = null)
         => WithNativeScenarioOwner((game, runtime) =>
         {
             Equal(CommandStatus.Completed, OwnedCommand(game, SinglePlayerSession.Advance).Status);
@@ -34,7 +34,7 @@ public static partial class FoundationSuite
                 PrepareScenarioCreationContact(world, human, point);
             }
             run(game, runtime, point);
-        });
+        }, home);
 
     private static void PrepareScenarioCreationContact(GameState world, int human, MapPoint point, bool aiNeighbor = false)
     {

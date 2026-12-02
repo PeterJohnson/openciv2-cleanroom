@@ -3728,3 +3728,11 @@ cancellation, save-button gating, and actual EVENTS/BAK output. Encoding failure
 is visible while accepted native text remains. Creation forms are rendered at
 1100×950 and 800×600; the latter uses the editor scroll view. These checks and the
 [workflow guide](../event-editor.md) do not claim original-game interoperability.
+
+`DesktopEventMediaChecks`, in that same probe, joins the real event port to live
+media archives and pre-attached ordinary/scenario save callbacks. Oversized-file
+rejection stays open; Cancel and clamp notices do not publish; output failure
+retains accepted media. Source directories are removed before ordinary/native
+scenario restore, resave and isolated native replay. A minimal no-task scenario
+provider exercises the production resource wrapper without claiming Lua task
+qualification. Authored PCM is decoded; physical audio output remains separate.

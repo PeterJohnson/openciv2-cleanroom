@@ -23,6 +23,8 @@ internal static class DesktopScenarioResources
         cancellation.ThrowIfCancellationRequested();
         var storage = recording?.Initialize(resources, saveDirectory) ?? DesktopGameStorage.Native(saveDirectory);
         var content = new DesktopClassicGameplayContent(resources);
+        if (recording is not null)
+        { content.ResourcesChanged += recording.UseResources; }
         SinglePlayerGame? game = null;
         SinglePlayerDesktopGame? owner = null;
         try
@@ -42,8 +44,9 @@ internal static class DesktopScenarioResources
                 new SystemPlatformClock(), authorizedPlayers: resume.PlayerAuthorizations);
             game = restored.Game;
             string path = Path.Combine(storage.Working, "Loaded.oc2save");
-            owner = new(game, () => throw new InvalidOperationException("Scenario save binding is not installed"), path, presentation, content.Dispose);
-            resume.Attach(owner, restored, presentation, bytes => DesktopScenarioResourcesCodec.Encode(bytes, resources, persistence.MaximumBytes));
+            owner = new(game, () => throw new InvalidOperationException("Scenario save binding is not installed"), path, presentation, content.Dispose)
+            { EventEditor = DesktopEventEditor.Bind(game, content) };
+            resume.Attach(owner, restored, presentation, bytes => DesktopScenarioResourcesCodec.Encode(bytes, content.Resources, persistence.MaximumBytes));
             recording?.Attach(owner, presentation);
             cancellation.ThrowIfCancellationRequested();
             return owner;

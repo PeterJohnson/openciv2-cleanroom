@@ -120,6 +120,43 @@ public sealed class ClassicGameplayResourcesTests : IDisposable
         Assert.Throws<InvalidDataException>(() => saved.WaveExists("undeclared.wav"));
     }
     [Fact]
+    public void Editor_capture_adds_future_waves_without_rereading_prior_resources()
+    {
+        Directory.CreateDirectory(Path.Combine(Home, "SOUND"));
+        Directory.CreateDirectory(Path.Combine(Scenario, "SOUND"));
+        File.WriteAllBytes(Path.Combine(Home, "SOUND", "OLD.WAV"), [1, 2]);
+        var before = Capture(Events("OLD.WAV", "MISSING.WAV"));
+        File.WriteAllBytes(Path.Combine(Home, "SOUND", "OLD.WAV"), [9]);
+        File.WriteAllBytes(Path.Combine(Home, "SOUND", "MISSING.WAV"), [9]);
+        File.WriteAllBytes(Path.Combine(Home, "SOUND", "NEW.WAV"), [3, 4]);
+        File.WriteAllBytes(Path.Combine(Scenario, "SOUND", "NEW.WAV"), [5, 6]);
+        var after = before.CaptureAdditionalWaves(["NEW.WAV", "NEW.WAV", "OLD.WAV"]);
+        Assert.Same(before.Text, after.Text);
+        Assert.Equal(before.Waves.Count + 2, after.Waves.Count);
+        Assert.Throws<InvalidDataException>(() => before.ReadWave(Home + "\\SOUND\\NEW.WAV"));
+        Assert.Equal(new byte[] { 1, 2 }, after.ReadWave(Home + "\\SOUND\\OLD.WAV")!.ToArray());
+        Assert.Null(after.ReadWave(Home + "\\SOUND\\MISSING.WAV"));
+        Directory.Delete(Home, true); Directory.Delete(Scenario, true);
+        var saved = ClassicGameplayResourcesCodec.Decode(ClassicGameplayResourcesCodec.Encode(after));
+        Assert.Equal(new byte[] { 5, 6 }, saved.ReadWave(Scenario + "\\SOUND\\NEW.WAV")!.ToArray());
+        Assert.Equal(new byte[] { 3, 4 }, saved.ReadWave(Home + "\\SOUND\\NEW.WAV")!.ToArray());
+        // S03 deletion retains the filename but disables its consumer. No missing archive
+        // declaration is needed when a new action is added and deleted before Finish.
+        var dormant = Events("NEVER.WAV"); dormant.At(0).Values.Actions.PlayWaveFile = false;
+        saved.ValidateEvents(dormant);
+    }
+    [Fact]
+    public void Rejected_editor_capture_preserves_the_original_archive()
+    {
+        var before = Capture(); byte[] bytes = ClassicGameplayResourcesCodec.Encode(before);
+        Directory.CreateDirectory(Path.Combine(Home, "SOUND"));
+        using (var file = File.Create(Path.Combine(Home, "SOUND", "HUGE.WAV")))
+        { file.SetLength(ClassicGameplayResourcesCodec.MaximumWaveBytes + 1L); }
+        Assert.Throws<InvalidDataException>(() => before.CaptureAdditionalWaves(["FIRST.WAV", "HUGE.WAV"]));
+        Assert.Throws<InvalidDataException>(() => before.CaptureAdditionalWaves(Enumerable.Range(0, 65).Select(i => "W" + i)));
+        Assert.Equal(bytes, ClassicGameplayResourcesCodec.Encode(before));
+    }
+    [Fact]
     public void Resource_limits_fail_before_a_continuation_can_be_exported()
     {
         Assert.Throws<InvalidDataException>(() => Capture(Events(Enumerable.Range(0, 65).Select(i => "wave" + i).ToArray())));
