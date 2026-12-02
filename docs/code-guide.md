@@ -117,8 +117,21 @@ The shared section engine supports writers that consume source rows before the
 separator scan. `ClassicRuleFile.PrepareTribes` owns the completed output through
 the existing home/new/existing scenario publication path. Shared name validation
 preserves F03 blank markers and literal punctuation/spacing while rejecting field
-and line delimiters, NUL and control-Z. Tribe drafts, CITY
-rewriting and session/desktop integration remain open.
+and line delimiters, NUL and control-Z.
+
+`TribeRuleEditor` stages tribe styles/personalities, government names/generic
+titles and commodities. It selects the first matching civilization without an
+Alive filter and resolves visible names separately from raw local CITY headers.
+`CityNames` and Apply repeat the lookup; Apply changes installed leader fields
+without narrowing retained signed16 styles into separate byte-valued definition
+defaults. Names and custom titles on installed leaders remain retained. Generic
+title scratch uses owned bounded text under X01. `ClassicCityNameFile` performs
+ordered, case-insensitive prefix rewriting with STOP exemptions and 255-character
+chunks. Prepared publication distinguishes home/absent cases and atomically
+replaces an existing scenario CITY; it does not delete unrelated CITY.TMP files.
+The caller performs CITY output before Apply and RULES afterward, retaining
+accepted rule edits on output failure. Session/replay/desktop integration remains
+open.
 
 ## Project map
 

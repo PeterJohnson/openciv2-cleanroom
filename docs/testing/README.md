@@ -91,11 +91,21 @@ minimum padding, signed values and invariant formatting. Empty/repeated/commente
 suffixes and raw suffix bytes survive. Cases exercise F03's 254-character reader
 window, ordered section search, preserved outer bytes, surplus-row consumption,
 short-source rejection, classic encoding failures, full re-import and prepared
-home/new/existing scenario output. Tribe drafts, CITY rewriting and host/desktop
-integration remain open; these are authored contract cases, not independent
-original-game interchange observations.
+home/new/existing scenario output. Host/desktop integration remains open;
+these are authored contract cases, not independent original-game interchange
+observations.
 Shared token admission also covers blank names, semicolons, @ and surrounding
 spaces, with F03 read-back and rejection of structural delimiters/control bytes.
+
+`TribeRuleEditorCases` covers dead/duplicate first-owner lookup, displayed versus
+raw-local names, relookup at Apply, owned drafts, name limits, all-row publication,
+untouched signed imports and nominal choices. Accepted installed leader state
+survives native process round trips and reaches RULES output. CITY cases cover
+ordered prefix matching, STOP and empty-name behavior, chunk boundaries, preserved
+outer bytes, case-sensitive home selection, absence and failed publication. A
+composed CITY/Apply/RULES failure check retains accepted edits; session/replay and
+desktop controls remain separate. X01 uses bounded title text and atomic CITY
+publication instead of unterminated scratch and destructive temporary-file cleanup.
 
 `ClassicRuleFileCases` and `NativeRuleFileTests` qualify S04 RULES/BAK source and
 destination selection, owned preparation, home-only backup output, new-scenario
