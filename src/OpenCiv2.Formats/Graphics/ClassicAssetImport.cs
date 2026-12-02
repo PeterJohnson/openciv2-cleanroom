@@ -98,6 +98,21 @@ public sealed class ClassicAssetImport
         return changed;
     }
 
+    /// <summary>S04's accepted bulk operation for a host with no open pixel draft.
+    /// A separate draft, when present, must use the overload that also refreshes it.</summary>
+    public int ImportAll(ClassicAssetFamily live, bool confirmed)
+    {
+        RequireOpen();
+        ArgumentNullException.ThrowIfNull(live);
+        if (live.SheetName != ClassicAssetLayout.SheetName(Kind))
+        { throw new ArgumentException("Import belongs to a different asset family", nameof(live)); }
+        if (!confirmed)
+        { return 0; }
+        int changed = live.ImportAll(Kind, sheet);
+        IsOpen = false;
+        return changed;
+    }
+
     public void Cancel() { RequireOpen(); IsOpen = false; }
     private void RequireOpen()
     { if (!IsOpen) { throw new InvalidOperationException("Asset import picker is closed"); } }

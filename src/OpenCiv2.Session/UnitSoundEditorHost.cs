@@ -32,7 +32,7 @@ public sealed partial class SinglePlayerGame
         {
             game.CheckAlive();
             ArgumentNullException.ThrowIfNull(edit);
-            if (game.unitSoundApplying || game.unitRuleEditorPort?.SoundApplying == true)
+            if (game.unitSoundApplying || game.unitAssetApplying || game.unitRuleEditorPort?.SoundApplying == true)
             { throw new InvalidOperationException("Unit sound callbacks cannot reenter editor commands"); }
             game.unitSoundApplying = true;
             game.ownerWorkStarted = true;

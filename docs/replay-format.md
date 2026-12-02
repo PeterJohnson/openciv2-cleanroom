@@ -1183,7 +1183,46 @@ an empty version3 graphics archive through canonical re-encoding.
 
 Ordinary OC2OMD01 media likewise retains initial graphics through OC2GRC02.
 These extensions retain initial accepted source assets; they do not implement
-renderer refresh or graphics-edit command replay. A graphics resource mutation
+graphics-edit command replay by themselves. Desktop presentation now consumes
+accepted UNITS archives. A graphics resource mutation
 after recording starts currently makes capture fail explicitly, preventing an
 apparently valid replay from silently dropping that mutation. Ordered graphics
-inputs must be implemented before enabling those editor publications in recording.
+resource tracking must join the command below before enabling those desktop
+editor publications in recording.
+
+## Version 29: trusted unit-sheet bulk import
+
+Version 29 adds owner-input tag30; earlier versions reject that tag. The request
+stores revision:u64, session:u64, row:i32, path:text, confirmed:bool, then optional
+image bytes (presence bool, i32 length and bytes, at most4 MiB). The path is a
+classic filename/type admission input, not permission to open an external file.
+The result stores its receipt and imported:i32. Unknown rows and rejected
+requests retain their original values.
+
+A source-read presence bool follows. When present, succeeded:bool is followed
+only on success by i32 length and an OC2GFX01 archive. This is the complete
+captured archive, including current UNITS state and any other accepted families.
+It must contain UNITS and satisfy OC2GFX01's byte/pixel limits. Failure has no
+archive bytes. An optional published-archive hash follows (presence bool and
+hash), then world/process and unit-rule draft hashes. The publication identity
+is SHA-256 of the canonical complete replacement OC2GFX01 image.
+
+The actual trusted host validates the current unit-rule parent/session/revision
+and explicit confirmation before using the captured source. It imports all63
+unit sprites, retains all64 markers and optional editor backdrops, preserves
+other families and preflights the aggregate archive limit before publication.
+It writes no sheet file. The parent draft remains open; parent Cancel cannot
+undo an accepted import. Rejected imports do not publish resources or revisions.
+
+Replay supplies the recorded source through the same host operation, decodes
+the recorded image, and audits receipt, count, source read, output identity,
+world/process and draft state. A successful operation may deliver its complete
+owned replacement archive to an isolated in-memory consumer; that callback
+must not write external files. Codec and recorder budgets charge twice the
+serialized input size plus the normal frame allowance. Budget exhaustion makes
+capture unavailable without undoing accepted resource changes. Tapes without
+this input keep their prior version selection.
+
+This is the shared ordinary/native owner command boundary. Desktop environment
+publication tracking and import controls are still required; their existing
+untracked-graphics rejection remains in force.

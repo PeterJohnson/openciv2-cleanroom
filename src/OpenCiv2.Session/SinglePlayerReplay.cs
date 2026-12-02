@@ -18,11 +18,11 @@ public static class SinglePlayerReplay
     /// <param name="unitSoundPublished">Updates isolated in-memory media at each successful
     /// recorded sound replacement. This callback must not write external files.</param>
     public static void Run(SinglePlayerReplayTape tape, SinglePlayerGame game, string initializationSha256,
-        Func<string, IFileStorage> saveStorage, SinglePlayerReplayViewHost? viewHost = null, Action<UnitSoundPublication>? unitSoundPublished = null)
-        => RunCore(tape, game, initializationSha256, saveStorage, viewHost, null, unitSoundPublished);
+        Func<string, IFileStorage> saveStorage, SinglePlayerReplayViewHost? viewHost = null, Action<UnitSoundPublication>? unitSoundPublished = null, Action<UnitAssetPublication>? unitAssetPublished = null)
+        => RunCore(tape, game, initializationSha256, saveStorage, viewHost, null, unitSoundPublished, unitAssetPublished);
 
     internal static void RunCore(SinglePlayerReplayTape tape, SinglePlayerGame game, string initializationSha256,
-        Func<string, IFileStorage> saveStorage, SinglePlayerReplayViewHost? viewHost, OwnedList<IScenarioClient>? initialScenarios, Action<UnitSoundPublication>? unitSoundPublished = null)
+        Func<string, IFileStorage> saveStorage, SinglePlayerReplayViewHost? viewHost, OwnedList<IScenarioClient>? initialScenarios, Action<UnitSoundPublication>? unitSoundPublished = null, Action<UnitAssetPublication>? unitAssetPublished = null)
     {
         ArgumentNullException.ThrowIfNull(tape);
         if ((tape.Initial.ScenarioSha256 is not null) != (initialScenarios is not null))
@@ -79,6 +79,7 @@ public static class SinglePlayerReplay
         var tribeRules = new TribeRuleEditorReplay(game);
         var cosmicRules = new CosmicRuleEditorReplay(game);
         var unitSounds = new UnitSoundEditorReplay(game, unitSoundPublished);
+        var unitAssets = new UnitAssetImportReplay(game, unitAssetPublished);
         var clients = new Dictionary<ControllerId, IPlayerClient> { [game.Player.Identity.Controller] = game.Player };
         IPlayerClient Client(ControllerId? id) => id is { } controller && clients.TryGetValue(controller, out var client)
             ? client : throw new InvalidDataException("Replay controller is unavailable.");
@@ -171,6 +172,9 @@ public static class SinglePlayerReplay
                     break;
                 case SinglePlayerReplayInput.ImprovementRules improvements:
                     improvementRules.Apply(improvements);
+                    break;
+                case SinglePlayerReplayInput.UnitAssetImport asset:
+                    unitAssets.Apply(asset);
                     break;
                 case SinglePlayerReplayInput.UnitSound sound:
                     unitSounds.Apply(sound);

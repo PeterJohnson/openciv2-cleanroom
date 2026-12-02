@@ -76,6 +76,18 @@ releases the file before returning. These are data/workflow helpers, not host
 editing authority. Parent-session admission, resource publication and desktop
 picker controls still need their trusted port integration.
 
+`Session/UnitAssetImportHost` supplies a trusted bulk-import command under the
+current unit-rule parent and exact revision. Its host services read an immutable
+archive containing current UNITS state and publish a fully prepared replacement.
+All 63 sprites change; markers, optional editor backdrops and other families
+remain. Archive limits are checked before publication, and parent Cancel retains
+accepted imports. The command opens no paths and writes no sheet files. Ordinary
+and native owner replay v29 capture the source archive, input bytes, result,
+output identity and unchanged rule/world audits; replay publishes owned archives
+through an isolated callback. Desktop resource-envelope tracking and picker
+controls still need to bind this port. The desktop wrappers continue rejecting
+untracked graphics changes until that integration is complete.
+
 S04 technology-rule drafting lives in `Core/AdvanceRuleEditor`; it stages names
 and fields, preserves Enabled on Apply and uses `RuleNormalization` for disabled
 prerequisite chains. `Formats/Classic/RuleWriter` owns CIVILIZE vocabulary/output

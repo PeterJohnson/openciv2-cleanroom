@@ -11890,6 +11890,29 @@
       "tests": [
         "tests/OpenCiv2.FoundationCases/RuleAssetSourceCases.cs"
       ]
+    },
+    {
+      "id": "unit-asset-import-host",
+      "contract": "S04 \u00a711 confirmed all-unit import; X01 prepared publication; explicit ordinary/native replay inputs",
+      "publicSurface": "IUnitAssetImporter; UnitAssetImportServices; SinglePlayerReplayInput.UnitAssetImport; replay v29 and isolated archive publication callback",
+      "review": "Trusted current unit-rule parent/revision admission; immutable full-archive source capture, all63 sprites and retained markers/backdrops/other families; preflight cumulative pixel limit; parent Cancel retention; reentry rejection and source/publication failures; ordinary/native replay audits, tampering and budgets. Native resource envelope mutation tracking, desktop picker controls, pixel OK and original export interoperability remain open.",
+      "sharedGroups": [
+        "S04.unit-asset-host-admission",
+        "S04.unit-asset-host-budget",
+        "S04.unit-asset-host-codec",
+        "S04.unit-asset-host-failures",
+        "S04.unit-asset-host-native-replay",
+        "S04.unit-asset-host-replay"
+      ],
+      "status": "partial",
+      "sources": [
+        "src/OpenCiv2.Contracts/UnitAssetImporting.cs",
+        "src/OpenCiv2.Formats/SinglePlayerReplayCodec.UnitAssets.cs",
+        "src/OpenCiv2.Session/UnitAssetImportHost.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.FoundationCases/UnitAssetImportHostCases.cs"
+      ]
     }
   ]
 }

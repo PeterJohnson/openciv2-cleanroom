@@ -37,7 +37,7 @@ public sealed partial class SinglePlayerGame
         private bool applying, clamped;
         private bool Open => core is { IsOpen: true };
         private bool Admitted => Open && ReferenceEquals(game.unitRuleEditorPort, this);
-        internal bool AssetReady => Admitted && !applying && !game.unitSoundApplying;
+        internal bool AssetReady => Admitted && !applying && !game.unitSoundApplying && !game.unitAssetApplying;
         private SessionRuntime Runtime => game.runtime;
         private RuleTables Rules => Runtime.Process.Rules.Definitions;
         private UnitRuleEditorPort? Other => game.unitRuleEditorPort is { } active && !ReferenceEquals(active, this) ? active : null;
@@ -103,7 +103,7 @@ public sealed partial class SinglePlayerGame
             ArgumentNullException.ThrowIfNull(edit);
             if (Other is { } other)
             { return other.Apply(edit); }
-            if (applying || game.unitSoundApplying)
+            if (applying || game.unitSoundApplying || game.unitAssetApplying)
             { throw new InvalidOperationException("Rule editor callbacks cannot reenter Apply"); }
             applying = true;
             game.ownerWorkStarted = true;

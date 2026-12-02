@@ -93,6 +93,21 @@ actual bounded path reads to bulk import and graphics-resource restoration after
 source deletion, with no implicit sheet output. Invalid and closed drafts reject
 before live changes. These checks do not qualify trusted host ports or UI controls.
 
+`UnitAssetImportHostCases` exercises the actual trusted import command on
+ordinary and native scenario owners: current-parent/revision admission, explicit
+confirmation, malformed inputs, source failures, callback reentry, all63 sprite
+replacement, retained markers/backdrops/other families, cancellation and archive
+limits. Ordinary/native replay checks source-free ordered publication and
+tampered results/inputs/identities; codec and recorder budgets preserve accepted
+effects while refusing an incomplete recording. This qualifies the command and
+shared replay path; desktop resource journals and controls remain separate.
+The Linux `m5-unit-asset-host-*` run passed 11 focused groups, 2,942 native
+tests (two platform/sink skips), and 653 existing desktop editor regression
+checks. Root/App formatting verification and root/App/Desktop.Automation Release
+builds passed; compiled source receipts matched all 1,774 portable entries and
+the desktop probe's 1,701 distinct paths. This is implementation evidence,
+not original-game interoperability or a completed desktop import control.
+
 `RuleAssetSourceCases` checks the S04 routing tables and the actual trusted
 selection query against ordinary and native scenario rule-editor parents.
 Selections retain staged technology category/epoch and names, captured paths,
