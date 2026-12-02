@@ -19,6 +19,12 @@ public static partial class FoundationSuite
 {
     private static readonly (string Name, Action Run)[] Cases =
     [
+        ("S04.unit-metadata-lifetime", UnitRuleMetadataLifetime),
+        ("S04.unit-metadata-native-codec", UnitRuleMetadataNativeCodec),
+        ("S04.unit-metadata-ordinary", UnitRuleMetadataOrdinaryContinuation),
+        ("S04.unit-metadata-scenario", UnitRuleMetadataScenarioContinuation),
+        ("S04.unit-metadata-hotseat", UnitRuleMetadataHotseatContinuation),
+        ("S04.unit-metadata-replay", UnitRuleMetadataReplay),
         ("S04.unit-rule-draft-loading", UnitRuleDraftLoading),
         ("S04.unit-rule-draft-capture", UnitRuleDraftCapture),
         ("S04.unit-rule-draft-admission", UnitRuleDraftAdmission),

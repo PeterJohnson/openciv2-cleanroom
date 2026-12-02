@@ -5,6 +5,7 @@ using OpenCiv2.Contracts;
 using OpenCiv2.Core;
 using OpenCiv2.Core.Rules;
 using OpenCiv2.Core.State;
+using OpenCiv2.Formats;
 
 namespace OpenCiv2.Session;
 
@@ -106,6 +107,7 @@ public sealed class HotseatWorldEntry : IDisposable
             content.Labels?.Install(runtime.Process.Rules.Labels);
             var installer = new RuleInstaller(content.Rules, runtime.Process.Rules);
             installer.Load(true);
+            RuleCompatibility.InstallUnitFlags(runtime.Process.Rules.Definitions, content.Rules);
             runtime.World.Events.Loaded = false;
             var source = WorldSource.Generated;
             bool selected;

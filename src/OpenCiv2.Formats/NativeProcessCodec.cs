@@ -26,7 +26,8 @@ public static partial class NativeProcessCodec
         ArgumentNullException.ThrowIfNull(process);
         var output = new ByteWriter();
         var scenario = process.Rules.Definitions.Behaviors?.Scenario;
-        output.Append(scenario is null ? Magic : "OC2PRC02"u8);
+        var unitFlags = RuleCompatibility.CaptureUnitFlags(process.Rules.Definitions);
+        output.Append(unitFlags is null ? scenario is null ? Magic : "OC2PRC02"u8 : scenario is null ? "OC2PRC03"u8 : "OC2PRC04"u8);
         Binding(output, HookFingerprint(process.Rules.Definitions.Hooks));
         Binding(output, CalculationFingerprint(process.Rules.Definitions.Calculations));
         output.U32(process.Tokens.NextUnit);
@@ -83,6 +84,8 @@ public static partial class NativeProcessCodec
             output.I32(declaration.Length);
             output.Append(declaration);
         }
+        if (unitFlags is not null)
+        { foreach (uint value in unitFlags) { output.U32(value); } }
         Budget(output, 32);
         output.Append(SHA256.HashData(output.ToArray()));
         return output.ToArray();
@@ -93,8 +96,9 @@ public static partial class NativeProcessCodec
     {
         if (bind is not null && (hooks is not null || calculations is not null))
         { throw new ArgumentException("Supply either existing bindings or a binding factory"); }
-        bool extended = bytes.StartsWith("OC2PRC02"u8);
-        if (bytes.Length is < 42 or > MaximumBytes || !(bytes.StartsWith(Magic) || extended))
+        bool compatibility = bytes.StartsWith("OC2PRC03"u8) || bytes.StartsWith("OC2PRC04"u8);
+        bool extended = bytes.StartsWith("OC2PRC02"u8) || bytes.StartsWith("OC2PRC04"u8);
+        if (bytes.Length is < 42 or > MaximumBytes || !(bytes.StartsWith(Magic) || extended || compatibility))
         { throw new InvalidDataException("Unsupported native process component"); }
         if (!SHA256.HashData(bytes[..^32]).AsSpan().SequenceEqual(bytes[^32..]))
         { throw new InvalidDataException("Native process integrity failure"); }
@@ -164,6 +168,17 @@ public static partial class NativeProcessCodec
                 if (declaration.Revision != 0 || !declaration.Values.SequenceEqual(declaration.Schema.Definitions.Select(d => d.Initial)) || tables.Behaviors is null)
                 { throw new InvalidDataException("Native process declarations contain mutable scenario values"); }
                 tables.Behaviors = tables.Behaviors with { Scenario = declaration.Schema };
+            }
+            if (compatibility)
+            {
+                var flags = new uint[RuleLimits.UnitTypes];
+                for (int i = 0; i < flags.Length; ++i)
+                {
+                    flags[i] = input.U32();
+                    if ((flags[i] & StateConversion.UnitAbilitiesMask) != 0)
+                    { throw new InvalidDataException("Native unit metadata overlaps named abilities"); }
+                }
+                RuleCompatibility.RestoreUnitFlags(tables, new(flags));
             }
             if (!input.Remaining.IsEmpty)
             { throw new InvalidDataException("Trailing native process bytes"); }

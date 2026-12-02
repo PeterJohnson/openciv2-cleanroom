@@ -11,7 +11,7 @@ namespace OpenCiv2.Formats;
 /// <summary>Ordinary classic-world continuation with exact selected rule sources.
 /// This is not a VM/full-engine checkpoint; F06 loading still uses the host's selected RNG seeds.</summary>
 public sealed record RuleContinuation(GameRuleIdentity Identity, GameplayBundle Bundle, OwnedList<byte> ClassicSave)
-{ public RuleDefinitions? Definitions { get; init; } public GameRuleIdentity? LiveIdentity { get; init; } }
+{ public RuleDefinitions? Definitions { get; init; } public GameRuleIdentity? LiveIdentity { get; init; } public OwnedList<uint>? UnitFlags { get; init; } }
 
 /// <summary>Bounded version-1/2 rule capsule. No paths are opened, no code executes, and the
 /// installed-rule fingerprint must additionally match at the candidate installation boundary.</summary>
@@ -35,7 +35,7 @@ public static class RuleContinuationCodec
         }
     }
 
-    public static byte[] Encode(GameRuleIdentity identity, GameplayBundle bundle, ReadOnlySpan<byte> classicSave, RuleDefinitions? definitions = null, GameRuleIdentity? liveIdentity = null)
+    public static byte[] Encode(GameRuleIdentity identity, GameplayBundle bundle, ReadOnlySpan<byte> classicSave, RuleDefinitions? definitions = null, GameRuleIdentity? liveIdentity = null, OwnedList<uint>? unitFlags = null)
     {
         var archive = bundle.Archive ?? throw new InvalidDataException("Continuation requires the exact selected gameplay sources.");
         if (archive.Load() != bundle)
@@ -44,7 +44,7 @@ public static class RuleContinuationCodec
         }
 
         Match(identity, bundle);
-        if ((definitions is null) != (liveIdentity is null))
+        if ((definitions is null) != (liveIdentity is null) || definitions is null && unitFlags is not null)
         { throw new InvalidDataException("Live definitions and their identity must be supplied together"); }
         var output = new ByteWriter();
         output.Append(definitions is null ? Magic : DefinitionMagic);
@@ -73,7 +73,7 @@ public static class RuleContinuationCodec
             RuleContinuationCodec.Match(liveIdentity!, bundle);
             GameRuleIdentityContent.ValidateDefinitions(liveIdentity!, definitions);
             Block(GameRuleIdentityContent.Encode(liveIdentity!), 64 * 1024);
-            Block(NativeProcessCodec.EncodeDefinitions(definitions), NativeProcessCodec.MaximumBytes);
+            Block(NativeProcessCodec.EncodeDefinitions(definitions, unitFlags), NativeProcessCodec.MaximumBytes);
         }
         Block(classicSave, MaximumSaveBytes);
         output.Append(SHA256.HashData(output.ToArray()));
@@ -132,8 +132,9 @@ public static class RuleContinuationCodec
                 resources.Add(new(path, source, new(data)));
             }
             var liveIdentity = bytes.StartsWith(DefinitionMagic) ? GameRuleIdentityContent.Decode(Block(ref input, 64 * 1024)) : null;
-            var definitions = bytes.StartsWith(DefinitionMagic)
-                ? NativeProcessCodec.DecodeDefinitions(Block(ref input, NativeProcessCodec.MaximumBytes)) : null;
+            var definitionState = bytes.StartsWith(DefinitionMagic)
+                ? NativeProcessCodec.DecodeDefinitionState(Block(ref input, NativeProcessCodec.MaximumBytes)) : null;
+            var definitions = definitionState?.Definitions;
             if (definitions is not null)
             { GameRuleIdentityContent.ValidateDefinitions(liveIdentity!, definitions); }
             var save = Block(ref input, MaximumSaveBytes);
@@ -146,7 +147,7 @@ public static class RuleContinuationCodec
             Match(identity, bundle);
             if (liveIdentity is not null)
             { Match(liveIdentity, bundle); }
-            return new(identity, bundle, new(save)) { Definitions = definitions, LiveIdentity = liveIdentity };
+            return new(identity, bundle, new(save)) { Definitions = definitions, LiveIdentity = liveIdentity, UnitFlags = definitionState?.UnitFlags };
         }
         catch (DecodeException error) { throw new InvalidDataException("Truncated rule continuation.", error); }
         catch (DecoderFallbackException error) { throw new InvalidDataException("Invalid continuation text.", error); }

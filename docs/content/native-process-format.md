@@ -364,4 +364,25 @@ independent compatibility observation.
 [OC2PRC02](scenario-variables.md#oc2var01-component) appends immutable declarations
 and encodes the compared scalars of scenario condition nodes. Binding factories
 receive the restored schema before hooks/calculations are bound. Processes without
-declarations continue to use unchanged OC2PRC01 encoding.
+declarations or unit metadata continue to use unchanged OC2PRC01 encoding.
+
+
+## Unit compatibility metadata (versions 3 and 4)
+
+`OC2PRC03` extends version 1 and `OC2PRC04` extends version 2. After all rule
+values and any version-2 scenario declaration block, append exactly 62 little-endian
+u32 words, before the component SHA-256. Each word carries only unassigned unit
+ability positions15–31; any lower bit rejects decoding. No count or presence byte
+is added. The magic distinguishes this fixed metadata block from older components.
+
+Metadata belongs to Formats and follows the installed RuleTables lifetime, not the
+Core gameplay definition records. Its presence is meaningful even when every word
+is zero: that explicit override records cleared imported bits and must not be
+replaced by nearby rule content. Processes without metadata retain byte-identical
+version1/2 output. Decode produces a fresh owned metadata record before exposing
+the process. Full native world/owner snapshots and their replay hashes include it.
+
+Canonical rule-definition carriers may use these versions too. Use
+`DecodeDefinitionState` to retain both definitions and metadata; the older
+`DecodeDefinitions` API rejects a carrier containing metadata rather than silently
+dropping it. The carrier still rejects unrelated process state by re-encoding.

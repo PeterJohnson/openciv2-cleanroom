@@ -117,6 +117,6 @@ public sealed partial class HotseatGame
             }
         };
         return Load(identity, seeds, preferences, path, services with { Common = configured }, call, saved.LiveIdentity ?? saved.Identity,
-            new(saved.Content, saved.Pack, saved.ScenarioId, playWave, playMusic), saved.Events, saved.Definitions, saved.Identity);
+            new(saved.Content, saved.Pack, saved.ScenarioId, playWave, playMusic), saved.Events, saved.Definitions, saved.Identity, saved.UnitFlags);
     }
 }

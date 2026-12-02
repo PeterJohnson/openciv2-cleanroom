@@ -33,8 +33,11 @@ modes and output failure. `UnitRuleEditorCases` adds signed draft loading, numer
 correction, captured/live multiplier behavior, hidden-field retention, abilities
 acceptance/cancellation, full flag metadata and all-row publication. Event export
 sees changed names before live rules; failure retains edits, with no Loaded gate
-or unit damage/movement rescaling. Trusted session/replay, metadata persistence
-and desktop controls remain open.
+or unit damage/movement rescaling. `UnitRuleMetadataCases` covers input rebinding,
+fresh table lifetimes, native process versions3/4, canonical definition carriers,
+explicit zero overrides, ordinary/scenario/hotseat continuation, native owners,
+builtin autosaves and existing save/gameplay replay. Trusted unit-edit commands,
+their replay inputs and desktop controls remain open.
 
 `ImprovementRuleEditorCases` checks all 67 improvement/wonder rows, cost/upkeep
 correction, name limits, unchanged first-wonder expiry and live C08 queries with

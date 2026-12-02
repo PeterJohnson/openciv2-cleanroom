@@ -1,3 +1,4 @@
+using OpenCiv2.Base;
 using OpenCiv2.Contracts;
 using OpenCiv2.Core.Rules;
 using OpenCiv2.Formats;
@@ -23,10 +24,10 @@ internal sealed class RuleContinuationStorage(IFileStorage inner, GameRuleIdenti
         if (!Capsule)
         { return inner.Replace(path); }
         var selected = SinglePlayerRules.Capture(bundle, identity, rules?.Invoke());
-        return new Output(inner, Path(path), identity, bundle, selected.Definitions, selected.Definitions is null ? null : selected.Identity);
+        return new Output(inner, Path(path), identity, bundle, selected.Definitions, selected.Definitions is null ? null : selected.Identity, selected.UnitFlags);
     }
 
-    private sealed class Output(IFileStorage storage, string path, GameRuleIdentity identity, GameplayBundle bundle, RuleDefinitions? definitions, GameRuleIdentity? liveIdentity) : CoreOutput
+    private sealed class Output(IFileStorage storage, string path, GameRuleIdentity identity, GameplayBundle bundle, RuleDefinitions? definitions, GameRuleIdentity? liveIdentity, OwnedList<uint>? unitFlags) : CoreOutput
     {
         private readonly ByteWriter buffer = new();
         private bool failed;
@@ -44,7 +45,7 @@ internal sealed class RuleContinuationStorage(IFileStorage inner, GameRuleIdenti
                 return false;
             }
 
-            byte[] capsule = RuleContinuationCodec.Encode(identity, bundle, buffer.ToArray(), definitions, liveIdentity);
+            byte[] capsule = RuleContinuationCodec.Encode(identity, bundle, buffer.ToArray(), definitions, liveIdentity, unitFlags);
             using var output = storage.Replace(path);
             if (output is null)
             {

@@ -109,11 +109,13 @@ scenarios and scenario event catalogs require their own package profile.
 
 ## Live definitions in version 2
 
-When live tables differ from the initial rule selection, the capsule carries both
+When live tables differ from the initial rule selection or unit metadata is present,
+the capsule carries both
 identities and the exact live definitions. The original identity remains the
 owner/replay admission identity after loading, so subsequent saves and autosaves
 continue to retain the edits. Native owner restoration preserves the same pair.
-Unchanged owners retain the version 1 envelope and its installed-rule check.
+Owners without table changes or unit metadata retain the version 1 envelope and
+its installed-rule check.
 
 The definition carrier is `NativeProcessCodec.EncodeDefinitions`: a canonical
 native process with only definitions populated, no executable providers and no
@@ -133,3 +135,13 @@ N01 does not apply it twice. The archive retains source provenance, while the
 live table records accepted edits even if RULES/BAK output failed or wrote only a
 home backup. This does not make classic exports self-contained or remove the
 host's remaining classic text/content dependency.
+
+
+Unit compatibility metadata uses the definition carrier's explicit OC2PRC03/04
+versions. No new outer capsule version is needed. Version2 is selected when either
+live definitions changed or live unit metadata is present; in a metadata-only
+change, initial/live semantic identities may be equal. The component and envelope
+hashes still cover every metadata word. Decode exposes `UnitFlags` alongside
+`Definitions`, and F06 loading installs the captured metadata instead of imported
+input flags. A present all-zero block survives repeated saves and builtin autosaves,
+which use `.oc2save`; an explicit classic export remains ordinary F06 output.

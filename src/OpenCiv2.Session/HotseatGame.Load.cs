@@ -43,11 +43,11 @@ public sealed partial class HotseatGame
                     return input with { Input = input.Input with { Storage = storage } };
                 }
             }
-        }, call, selected.LiveIdentity ?? selected.Identity, definitions: selected.Definitions, initialIdentity: selected.Identity);
+        }, call, selected.LiveIdentity ?? selected.Identity, definitions: selected.Definitions, initialIdentity: selected.Identity, unitFlags: selected.UnitFlags);
     }
 
     private static (CoreLoadStatus Status, HotseatGame? Game) Load(RuntimeId identity, Seeds seeds,
-        PreferenceSnapshot preferences, string path, LoadedHotseatServices services, string call, GameRuleIdentity? requiredIdentity, NativeScenarioProfile? native = null, NativeEventSnapshot? savedEvents = null, OpenCiv2.Core.Rules.RuleDefinitions? definitions = null, GameRuleIdentity? initialIdentity = null)
+        PreferenceSnapshot preferences, string path, LoadedHotseatServices services, string call, GameRuleIdentity? requiredIdentity, NativeScenarioProfile? native = null, NativeEventSnapshot? savedEvents = null, OpenCiv2.Core.Rules.RuleDefinitions? definitions = null, GameRuleIdentity? initialIdentity = null, OwnedList<uint>? unitFlags = null)
     {
         ArgumentNullException.ThrowIfNull(services);
         ArgumentNullException.ThrowIfNull(services.Common);
@@ -79,7 +79,7 @@ public sealed partial class HotseatGame
             { throw new NotSupportedException("Native hotseat events require packaged source/media continuation"); }
             NativeScenarioBinding? binding = native is null ? null : new(native, new(native.Pack, native.PlayWave, native.PlayMusic));
             var original = input.Input;
-            input = input with { Input = original with { InstalledDefinitions = definitions, LoadContent = () => SinglePlayerRules.Bind(common.Bundle, original.LoadContent(), common.RuleHooks, definitions) } };
+            input = input with { Input = original with { InstalledDefinitions = definitions, InstalledUnitFlags = unitFlags, LoadContent = () => SinglePlayerRules.Bind(common.Bundle, original.LoadContent(), common.RuleHooks, definitions) } };
             input.Validate(selected: true, showTitle: false, retained: true);
             if (requiredIdentity is null)
             { path = ClassicLoadDialog.SelectPath(runtime, path, input, call + "/selection"); }

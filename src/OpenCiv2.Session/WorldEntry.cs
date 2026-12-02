@@ -4,6 +4,7 @@ using OpenCiv2.Contracts;
 using OpenCiv2.Core;
 using OpenCiv2.Core.Rules;
 using OpenCiv2.Core.State;
+using OpenCiv2.Formats;
 
 namespace OpenCiv2.Session;
 
@@ -135,6 +136,7 @@ public static class WorldEntry
             content.Labels?.Install(rules.Labels);
             var installer = new RuleInstaller(content.Rules, rules);
             installer.Load(true);
+            RuleCompatibility.InstallUnitFlags(runtime.Process.Rules.Definitions, content.Rules);
             var source = WorldSource.Generated;
             bool selected;
             if (choice == NewWorldChoice.Premade)

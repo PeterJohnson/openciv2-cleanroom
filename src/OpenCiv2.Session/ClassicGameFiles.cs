@@ -48,6 +48,7 @@ public sealed record CoreLoadServices(
 {
     /// <summary>Native continuation definitions already installed by the saved owner; bypass F03 normalization.</summary>
     public RuleDefinitions? InstalledDefinitions { get; init; }
+    public OpenCiv2.Base.OwnedList<uint>? InstalledUnitFlags { get; init; }
     public void Validate()
     {
         ArgumentNullException.ThrowIfNull(Storage);
@@ -56,6 +57,9 @@ public sealed record CoreLoadServices(
         ArgumentNullException.ThrowIfNull(Exists);
         ArgumentNullException.ThrowIfNull(PathEqual);
         ArgumentNullException.ThrowIfNull(LoadContent);
+        if (InstalledUnitFlags is not null && (InstalledDefinitions is null || InstalledUnitFlags.Count != RuleLimits.UnitTypes
+            || InstalledUnitFlags.Any(value => (value & StateConversion.UnitAbilitiesMask) != 0)))
+        { throw new ArgumentException("Installed unit metadata requires captured definitions and 62 unassigned flag words"); }
     }
 }
 /// <summary>One synchronous guarded load. Byte parsing and explicit close precede live content or world
@@ -239,9 +243,10 @@ public sealed class ClassicLoadOperation : IDisposable
                 new RuleInstaller(content.Rules with { Definitions = definitions, TitleOverrides = titles }, rules).Leaders(true);
                 rules.Definitions.Restore(definitions);
                 rules.IsLoaded = true;
+                RuleCompatibility.RestoreUnitFlags(rules.Definitions, services.InstalledUnitFlags);
             }
             else
-            { new RuleInstaller(content.Rules, rules).Load(true); }
+            { new RuleInstaller(content.Rules, rules).Load(true); RuleCompatibility.InstallUnitFlags(rules.Definitions, content.Rules); }
             services.ContentInstalled?.Invoke();
             GameInstallation.Install(loaded, runtime, content.Rules, retained.CurrentScreen, passwordResetCall, normalizeRules: services.InstalledDefinitions is null);
             var world = runtime.World;

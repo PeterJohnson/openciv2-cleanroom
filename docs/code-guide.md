@@ -45,13 +45,17 @@ shared S02 string identities, without changing selectors or compacting the pool.
 exports changed events before publishing rules and reports expected export failure
 while continuing. Its owned drafts keep full 32-bit flags in Formats; only named
 abilities enter gameplay tables. `RuleCompatibility.CaptureUnitFlags` supplies
-initial metadata, and `ClassicUnitRuleApply.RetainedFlags` returns the replacement
-metadata the session must retain. Numeric bounds belong to setup, while Apply uses
+initial metadata, and Apply publishes its replacement on the live table lifetime;
+`ClassicUnitRuleApply.RetainedFlags` also returns an owned snapshot. Metadata survives
+rule-input rebinding, native process versions3/4 and definition carriers in ordinary
+and scenario F06 capsules. An explicit zero override prevents reimporting cleared
+bits. Fresh-game replacement drops the old table association. Numeric bounds belong to setup, while Apply uses
 the live road multiplier; no existing unit damage or movement is rescaled.
 `ClassicRuleWriter.EncodeUnits/ReplaceUnits` emits signed-byte UNITS values and
 lower-15 ability positions; `ClassicRuleFile.PrepareUnits` uses the shared staged
-RULES/BAK path. Session/desktop binding, persistence/replay of edited compatibility
-metadata and nested assets remain open.
+RULES/BAK path. Metadata-only drift selects continuation autosaves; full native
+owners and existing replay audits retain it. The unit-edit session port, its replay
+input, desktop controls and nested assets remain open.
 
 `Core/ImprovementRuleEditor` stages all 67 improvement/wonder names and fields.
 Apply preserves the first wonder's live expiry and does not run C08 effects or

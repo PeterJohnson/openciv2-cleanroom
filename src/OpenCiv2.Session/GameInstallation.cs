@@ -293,6 +293,7 @@ public static class GameInstallation
             installer.Advances(true);
             installer.Improvements(true);
             installer.Units(true);
+            RuleCompatibility.InstallUnitFlags(process.Rules.Definitions, rulesInput);
         }
         var savedScreen = world.Layout.Rectangles[0];
         world.Layout.Valid = !scenario

@@ -32,7 +32,7 @@ internal sealed class ScenarioContinuationStorage(IFileStorage inner, GameRuleId
             if (failed)
             { return false; }
             var selected = SinglePlayerRules.Capture(content.Load().Gameplay.Bundle, identity, rules?.Invoke());
-            byte[] capsule = ScenarioContinuationCodec.Encode(identity, content, scenario, capture(), bytes.ToArray(), selected.Definitions, selected.Definitions is null ? null : selected.Identity);
+            byte[] capsule = ScenarioContinuationCodec.Encode(identity, content, scenario, capture(), bytes.ToArray(), selected.Definitions, selected.Definitions is null ? null : selected.Identity, selected.UnitFlags);
             using var output = storage.Replace(path);
             if (output is null)
             { return false; }

@@ -93,3 +93,11 @@ identity for later saves, and verifies provider bindings before gameplay. Events
 and media still come from the archived package and saved event snapshot. Desktop
 selection and captured replay recognize the version 3 envelope. Old unchanged
 capsules retain their prior layout and matching-rule requirement.
+
+
+Version3 also carries present unit compatibility metadata through the definition
+carrier's OC2PRC03/04 profile, including explicit zero overrides. Its `UnitFlags`
+result is installed with the captured definitions before scenario gameplay. The
+outer version and event/media provenance rules are unchanged; metadata-only
+changes may retain equal initial/live semantic rule identities. See the ordinary
+capsule's metadata description for byte ownership and validation.

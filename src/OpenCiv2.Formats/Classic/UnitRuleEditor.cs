@@ -15,18 +15,22 @@ public sealed record ClassicUnitRuleDraft(string Name, ClassicUnitRuleFields Fie
 public sealed record ClassicUnitRuleApply(int RenamedReferences, bool? EventsExported, OwnedList<uint> RetainedFlags);
 
 /// <summary>S04 §§2,5. Exclusive unit-rule draft including unassigned classic flags.
-/// The owner supplies retained flag metadata paired with these live tables and must
-/// keep the returned metadata on Apply. Event output precedes rule publication;
+/// Retained flag metadata is paired with these live tables and published on Apply.
+/// The result also owns a metadata snapshot. Event output precedes rule publication;
 /// subsequent RULES output belongs to the host and cannot undo accepted changes.</summary>
 public sealed class ClassicUnitRuleEditor
 {
     private readonly RuleTables rules;
     private readonly EventState events;
     private readonly ClassicUnitRuleDraft[] rows;
+    private readonly bool retainMetadata;
     private bool applying;
     public int MaximumMovement { get; }
     public bool IsOpen { get; private set; } = true;
     public OwnedList<ClassicUnitRuleDraft> Rows => new(rows);
+
+    public ClassicUnitRuleEditor(RuleTables rules, EventState events)
+        : this(rules, events, RuleCompatibility.CaptureUnitFlags(rules) ?? new(new uint[RuleLimits.UnitTypes])) { }
 
     public ClassicUnitRuleEditor(RuleTables rules, EventState events, OwnedList<uint> retainedFlags)
     {
@@ -40,6 +44,7 @@ public sealed class ClassicUnitRuleEditor
         { throw new ArgumentException("Unit editing requires a nonzero road movement multiplier", nameof(rules)); }
         this.rules = rules;
         this.events = events;
+        retainMetadata = retainedFlags.Any(value => value != 0) || RuleCompatibility.CaptureUnitFlags(rules) is not null;
         MaximumMovement = 127 / road;
         rows = rules.Units.Select((row, i) => new ClassicUnitRuleDraft(Prefix(row.Identity.Name, 39),
             new(row.Prerequisite, row.ObsoleteBy, row.Role, row.Domain,
@@ -139,6 +144,7 @@ public sealed class ClassicUnitRuleEditor
                     Abilities = StateConversion.DecodeUnitAbilities(draft.Flags)
                 };
             }
+            RuleCompatibility.RestoreUnitFlags(rules, retainMetadata || retained.Any(value => value != 0) ? retained : null);
             IsOpen = false;
             return new(renamed, exported, retained);
         }
