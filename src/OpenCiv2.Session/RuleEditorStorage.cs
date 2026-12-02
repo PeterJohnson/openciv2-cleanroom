@@ -111,3 +111,12 @@ internal sealed class TerrainRuleEditorReplay
     internal TerrainRuleEditorReplay(SinglePlayerGame game) => editor = game.TerrainRuleEditor(new(storage));
     internal void Apply(SinglePlayerReplayInput.TerrainRules input) => storage.Apply(input.Output, () => editor.Apply(input.Edit));
 }
+
+internal sealed class TribeRuleEditorReplay
+{
+    private readonly RuleEditorReplayStorage rules = new(), city = new();
+    private readonly ITribeRuleEditor editor;
+    internal TribeRuleEditorReplay(SinglePlayerGame game) => editor = game.TribeRuleEditor(new(rules, city));
+    internal void Apply(SinglePlayerReplayInput.TribeRules input) => city.Apply(input.CityOutput,
+        () => rules.Apply(input.Output, () => editor.Apply(input.Edit)));
+}

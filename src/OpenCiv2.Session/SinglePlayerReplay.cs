@@ -74,6 +74,7 @@ public static class SinglePlayerReplay
         var improvementRules = new ImprovementRuleEditorReplay(game);
         var unitRules = new UnitRuleEditorReplay(game);
         var terrainRules = new TerrainRuleEditorReplay(game);
+        var tribeRules = new TribeRuleEditorReplay(game);
         var clients = new Dictionary<ControllerId, IPlayerClient> { [game.Player.Identity.Controller] = game.Player };
         IPlayerClient Client(ControllerId? id) => id is { } controller && clients.TryGetValue(controller, out var client)
             ? client : throw new InvalidDataException("Replay controller is unavailable.");
@@ -166,6 +167,9 @@ public static class SinglePlayerReplay
                     break;
                 case SinglePlayerReplayInput.ImprovementRules improvements:
                     improvementRules.Apply(improvements);
+                    break;
+                case SinglePlayerReplayInput.TribeRules tribeRulesEdit:
+                    tribeRules.Apply(tribeRulesEdit);
                     break;
                 case SinglePlayerReplayInput.TerrainRules terrainRulesEdit:
                     terrainRules.Apply(terrainRulesEdit);

@@ -136,9 +136,16 @@ title scratch uses owned bounded text under X01. `ClassicCityNameFile` performs
 ordered, case-insensitive prefix rewriting with STOP exemptions and 255-character
 chunks. Prepared publication distinguishes home/absent cases and atomically
 replaces an existing scenario CITY; it does not delete unrelated CITY.TMP files.
-The caller performs CITY output before Apply and RULES afterward, retaining
-accepted rule edits on output failure. Session/replay/desktop integration remains
-open.
+`Session/TribeRuleEditorHost` performs CITY output before Apply and RULES afterward,
+retaining accepted rule edits on either failure. Its separately issued port checks
+revision/session/shape, admits nominal raw choices and shares the exclusive
+editor/gameplay/save hold. Inspections include all tribes, governments, titles and
+commodities; failed output closes the accepted session. CITY uses the established
+ASCII comparison profile and reports unavailable comparisons as output failures.
+`SinglePlayerReplayCodec.TribeRules` adds version26/tag27 with independent CITY and
+RULES outcomes, world/process and draft hashes, and retention budgets for both
+file images. Recorded inputs drive the real port without external files. Desktop
+controls and nested assets remain open.
 
 ## Project map
 

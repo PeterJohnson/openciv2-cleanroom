@@ -1,4 +1,4 @@
-# Full-session replay files, versions 1–25
+# Full-session replay files, versions 1–26
 
 `SinglePlayerReplayCodec` stores one generated/loaded owner's input journal and
 an initialization manifest. This is a native project format, separate from the
@@ -32,7 +32,7 @@ i32 count followed by its ordered elements. Negative lengths/counts are invalid.
 The envelope consists of:
 
 1. Eight ASCII bytes `OC2REPLY`.
-2. u32 version, 1 through 25. Versions 7–25 then store a bool
+2. u32 version, 1 through 26. Versions 7–26 then store a bool
    indicating whether boundaries include the scenario authority audit.
 3. i32 manifest byte length, followed by the manifest bytes.
 4. Tape bytes.
@@ -1050,3 +1050,39 @@ without opening recorded paths, and compares the receipt, file outcome, world
 hash, draft hash and execution boundary. Both codec and live-recorder retention
 budgets include the terrain request and file bytes. Tapes containing terrain-rule
 inputs select version 25; older input-only tapes retain their existing versions.
+
+## Version 26: trusted tribe-rule editing
+
+Version 26 adds owner-input tag 27; earlier versions reject that tag. The request
+contains kind:i32, revision:u64, session:u64, row:i32, optional fields, optional
+name text and optional language text. Kinds 0–6 are Begin, Fields,
+RenameGovernment, RenameTitle, RenameCommodity, Cancel and Finish. The fields
+record contains four raw i32 values: city style, attack, expansion, civilization.
+Title rows are government order then male/female. Invalid raw requests remain
+representable so their rejection can be replayed.
+
+The result stores the receipt, session:u64, open:bool, CITY outcome:i32,
+optional RULES-exported:bool and home-backup:bool. CITY outcomes 0–4 are
+NotAttempted, HomeSkipped, Absent, Written and Failed. Next come two version 22
+file-output records, RULES then CITY, followed by world/process and draft hashes.
+The independent records include captured source bytes, read outcomes, attempted
+publication hashes and write outcomes. Replay opens neither external path.
+
+The draft hash contains a tribe count (at most 21), then each row's stable ID,
+plural, adjective and four fields; a government count (at most 7), then each ID,
+name, male title and female title; and a commodity count (at most 16), then each
+ID and name. Counts are i32 and strings use the ordinary text encoding. Open
+inspections hash staged values; closed inspections hash current live values.
+
+Begin holds gameplay, saving and other editors. Finish captures CITY mappings,
+attempts CITY output, applies the accepted live tables regardless of that output,
+then attempts RULES output. Both failures retain accepted edits and release the
+hold. The host uses F03's established ASCII comparison profile for CITY; an
+unavailable case comparison reports CITY failure rather than inventing a mapping.
+Home skips and absent files are distinct outcomes. Session disposal cancels an
+open draft. There is no numeric clamp/acknowledgment step for nominal combos.
+
+Both codec and recorder budgets account for both file images and the complete
+request/result payload. Ordinary and native scenario replay compare the receipt,
+file outcomes, world/process hash, draft hash and execution boundary. Tapes with
+tribe commands select version 26; older tapes retain their existing selection.

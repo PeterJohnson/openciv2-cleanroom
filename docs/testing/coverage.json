@@ -11373,7 +11373,7 @@
       "id": "tribe-rule-output",
       "contract": "S04 \u00a7\u00a77\u20138; F03 leader tokens and read windows; X01 staged file replacement",
       "publicSurface": "ClassicRuleWriter.EncodeGovernments/EncodeCommodities/ReplaceTribes; ClassicRuleFile.PrepareTribes",
-      "review": "Specification-derived cases cover all seven government rows, sixteen commodities and twenty-one installed leaders. Exact output uses minimum name widths, invariant signed values, source-clamped gender and retained old custom-title tails, including repeated triples, comments, empty tails and raw bytes. Live names and traits come from installed leader state without mutating it or resolving custom markers through a civilization. Sequential registration preserves outer bytes, consumes the F03 254-character leader read window, discards surplus rows and rejects missing/out-of-order sections, separators, short sources and unrepresentable names. F03 re-import recovers named rules and source-owned title overrides. Prepared home/new/existing scenario output owns its bytes and retains prior files on publication failure. Tribe drafts and CITY rewriting are covered separately; session/replay/desktop controls and independent original-game interchange remain open; browser delivery is deferred. Shared name admission preserves F03 blank markers, punctuation and surrounding spaces while rejecting commas, NUL, control-Z and line breaks; actual F03 read-back verifies its trimming.",
+      "review": "Specification-derived cases cover all seven government rows, sixteen commodities and twenty-one installed leaders. Exact output uses minimum name widths, invariant signed values, source-clamped gender and retained old custom-title tails, including repeated triples, comments, empty tails and raw bytes. Live names and traits come from installed leader state without mutating it or resolving custom markers through a civilization. Sequential registration preserves outer bytes, consumes the F03 254-character leader read window, discards surplus rows and rejects missing/out-of-order sections, separators, short sources and unrepresentable names. F03 re-import recovers named rules and source-owned title overrides. Prepared home/new/existing scenario output owns its bytes and retains prior files on publication failure. Tribe drafts and CITY rewriting are covered separately; session/replay is covered separately; desktop controls and independent original-game interchange remain open; browser delivery is deferred. Shared name admission preserves F03 blank markers, punctuation and surrounding spaces while rejecting commas, NUL, control-Z and line breaks; actual F03 read-back verifies its trimming.",
       "sharedGroups": [
         "S04.tribe-output-admission",
         "S04.tribe-output-files",
@@ -11397,7 +11397,7 @@
       "id": "tribe-rule-editor",
       "contract": "S04 \u00a77; F03 installed leader names; X01 owned text and staged file publication",
       "publicSurface": "TribeRuleEditor drafts, nominal choices, names, CityNames, Apply/Cancel; ClassicCityNameFile.Rewrite/Prepare/Publish",
-      "review": "Specification-derived cases cover first matching civilization slots without Alive filtering, current name-query versus raw-local CITY names, lookup again at publication, owned snapshots, bounded names and cancellation. All installed leader styles and traits publish with signed widths; untouched imported values survive and new field choices require nominal domains without a clamp notice. Government names/generic titles and commodities publish while installed leader names, custom titles and separate tribe definition defaults remain retained. Native process round trips preserve accepted values. CITY rewrite uses ordered case-insensitive prefix matching, STOP exemption, empty-name matching, 255-character chunks and owned atomic output. Home and absent cases are distinct, directory comparison is case-sensitive, source/write failures propagate, and unrelated scratch files remain untouched. Composed CITY-before-Apply-before-RULES failure checks retain accepted edits. Trusted session/replay/desktop integration and independent original-game interchange remain open; browser delivery stays deferred.",
+      "review": "Specification-derived cases cover first matching civilization slots without Alive filtering, current name-query versus raw-local CITY names, lookup again at publication, owned snapshots, bounded names and cancellation. All installed leader styles and traits publish with signed widths; untouched imported values survive and new field choices require nominal domains without a clamp notice. Government names/generic titles and commodities publish while installed leader names, custom titles and separate tribe definition defaults remain retained. Native process round trips preserve accepted values. CITY rewrite uses ordered case-insensitive prefix matching, STOP exemption, empty-name matching, 255-character chunks and owned atomic output. Home and absent cases are distinct, directory comparison is case-sensitive, source/write failures propagate, and unrelated scratch files remain untouched. Composed CITY-before-Apply-before-RULES failure checks retain accepted edits. Trusted session/replay integration is covered separately; desktop controls and independent original-game interchange remain open; browser delivery stays deferred.",
       "sharedGroups": [
         "S04.tribe-city-files",
         "S04.tribe-city-rewrite",
@@ -11419,7 +11419,7 @@
       "id": "tribe-rule-continuation",
       "contract": "S04 installed tribe parameters; F06 owned local continuation; native capsule v3/v4 and X01 retained definitions",
       "publicSurface": "TribeRuleState.Capture/CaptureChanges/Restore; rule and scenario capsule Tribes; ordinary/native-scenario/hotseat save/load and autosaves",
-      "review": "All signed personality bytes and signed16 style extremes preserve installed fields independently of default definitions. Versioned fixed-size 21-row capsule metadata survives ordinary/custom/scenario owners, repeated saves, exact native owner restoration, builtin scalar-only autosaves, doubled hotseat and native scenario hotseat. Definitions and unit metadata compose with parameters, while F06 retains its naming/gender/cursor restoration. Captured government0 titles bypass classic override triples after generic-title renames. Malformed lengths, checksums, version downgrades and missing definition carriers reject before content installation. Prior capsule versions remain readable. Trusted tribe command/replay/desktop integration and independent original-game interchange remain separate; browser delivery is deferred.",
+      "review": "All signed personality bytes and signed16 style extremes preserve installed fields independently of default definitions. Versioned fixed-size 21-row capsule metadata survives ordinary/custom/scenario owners, repeated saves, exact native owner restoration, builtin scalar-only autosaves, doubled hotseat and native scenario hotseat. Definitions and unit metadata compose with parameters, while F06 retains its naming/gender/cursor restoration. Captured government0 titles bypass classic override triples after generic-title renames. Malformed lengths, checksums, version downgrades and missing definition carriers reject before content installation. Prior capsule versions remain readable. Trusted tribe command/replay integration is covered separately; desktop controls and independent original-game interchange remain open; browser delivery is deferred.",
       "sharedGroups": [
         "S04.tribe-continuation-admission",
         "S04.tribe-continuation-hotseat",
@@ -11448,6 +11448,37 @@
       ],
       "tests": [
         "tests/OpenCiv2.FoundationCases/TribeRuleContinuationCases.cs"
+      ]
+    },
+    {
+      "id": "tribe-rule-editor-host",
+      "contract": "S04 \u00a77; X01 ordered accepted effects; trusted session holds; replay v26/tag27",
+      "publicSurface": "SinglePlayerGame.TribeRuleEditor; ITribeRuleEditor; TribeRuleEdit/Inspection/Result; TribeRules replay and codec",
+      "review": "Ordinary and native scenario owners admit separately issued tribe/government/title/commodity drafts under revision/session validation and exclusive editor/gameplay/save holds. Raw combos reject before narrowing, names remain staged, and cancel/disposal discard drafts. CITY reads/publication precede accepted live tables, then RULES output; independent read/write/encoding failures preserve accepted edits and close the session. Home/absent CITY outcomes remain distinct. The host uses the established ASCII comparison profile. Accepted parameters and definitions survive native/F06 continuation. Captured language, signed imports, stale input, mixed ordinary/native replay, tamper rejection and both-file retention budgets are tested. Desktop controls, nested assets and independent original-game interchange remain separate; browser delivery is deferred.",
+      "sharedGroups": [
+        "S04.tribe-host-admission",
+        "S04.tribe-host-codec",
+        "S04.tribe-host-continuation",
+        "S04.tribe-host-language-imported",
+        "S04.tribe-host-native-replay",
+        "S04.tribe-host-ordering",
+        "S04.tribe-host-publication",
+        "S04.tribe-host-replay"
+      ],
+      "status": "partial",
+      "sources": [
+        "src/OpenCiv2.Contracts/SinglePlayerReplay.cs",
+        "src/OpenCiv2.Contracts/TribeRuleEditing.cs",
+        "src/OpenCiv2.Formats/SinglePlayerReplayCodec.TribeRules.cs",
+        "src/OpenCiv2.Formats/SinglePlayerReplayCodec.cs",
+        "src/OpenCiv2.Session/RuleEditorStorage.cs",
+        "src/OpenCiv2.Session/SinglePlayerGame.cs",
+        "src/OpenCiv2.Session/SinglePlayerReplay.cs",
+        "src/OpenCiv2.Session/SinglePlayerReplayRecorder.cs",
+        "src/OpenCiv2.Session/TribeRuleEditorHost.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.FoundationCases/TribeRuleHostCases.cs"
       ]
     }
   ]

@@ -103,8 +103,8 @@ untouched signed imports and nominal choices. Accepted installed leader state
 survives native process round trips and reaches RULES output. CITY cases cover
 ordered prefix matching, STOP and empty-name behavior, chunk boundaries, preserved
 outer bytes, case-sensitive home selection, absence and failed publication. A
-composed CITY/Apply/RULES failure check retains accepted edits; session/replay and
-desktop controls remain separate. X01 uses bounded title text and atomic CITY
+composed CITY/Apply/RULES failure check retains accepted edits; session/replay is
+covered below and desktop controls remain open. X01 uses bounded title text and atomic CITY
 publication instead of unterminated scratch and destructive temporary-file cleanup.
 
 `TribeRuleContinuationCases` qualifies all signed personality bytes, extreme
@@ -114,7 +114,18 @@ native/capsule saves retain installed parameters, unit metadata and tribe titles
 after generic-title renames. Corrupt digests, wrong block lengths, version
 downgrades and metadata without definitions reject before content installation.
 Earlier capsule versions retain their layouts. These are contract/regression
-checks; tribe command/replay/desktop joins and original-game evidence remain.
+checks; tribe command/replay joins are covered below, while desktop controls and
+original-game evidence remain.
+
+`TribeRuleHostCases` checks trusted ordinary/native admission, mutual editor and
+gameplay/save holds, raw choices, stale drafts, cancellation and disposal. It
+checks ordered CITY/Apply/RULES effects, separate output failures, home/absent
+outcomes, Unicode export failure and captured language. Accepted signed imports
+survive native and F06 continuation. Mixed ordinary and native replay uses
+captured file outcomes and rejects altered CITY/RULES hashes, reads, receipts,
+world/draft hashes and oversized retained payloads. Native CITY checks resume
+from a distinct scenario directory; the fresh native entry's home-directory skip
+remains a separate case. Desktop controls and nested assets remain open.
 
 `ClassicRuleFileCases` and `NativeRuleFileTests` qualify S04 RULES/BAK source and
 destination selection, owned preparation, home-only backup output, new-scenario
