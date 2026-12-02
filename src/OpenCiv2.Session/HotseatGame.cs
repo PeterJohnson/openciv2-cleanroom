@@ -203,7 +203,7 @@ public sealed partial class HotseatGame : IDisposable
         PresentationRandom presentationRandom, SinglePlayerGameplayContent content, PlayServices services,
         OwnedList<StartingNotice> notices, string call, Func<SinglePlayerGameplay, IContinuation>? initialize = null,
         bool initializeOnly = false, HotseatInputState? restoredInput = null, HotseatRuntimeState? restoredOwner = null,
-        NativeScenarioBinding? native = null, HotseatSessionEventState? restoredEvent = null)
+        NativeScenarioBinding? native = null, HotseatSessionEventState? restoredEvent = null, GameRuleIdentity? initialRules = null)
     {
         HotseatSession? session = null;
         try
@@ -221,7 +221,7 @@ public sealed partial class HotseatGame : IDisposable
             if (native is not null)
             { content = content with { Media = native.Events.WithClassicFallback(content.Media), PrepareScenarioText = static lines => lines }; }
             LocalAutosaveTarget Autosave(GameRuleIdentity identity) => native is null
-                ? SinglePlayerRules.Autosave(services.Bundle, identity, services.Autosave)
+                ? SinglePlayerRules.Autosave(services.Bundle, identity, services.Autosave, runtime)
                 : native.Autosave(services.Autosave, identity, runtime);
             var humans = runtime.World.Globals.HumanPlayers;
             var seats = new Dictionary<int, ParticipantId>();
@@ -253,8 +253,8 @@ public sealed partial class HotseatGame : IDisposable
                 Recipient, services.Preferences, new(), services.Hall, call + "/play", initialize: initialize, initialized: () =>
                 {
                     var installed = GameRuleIdentityContent.Create(services.Bundle, runtime.Process.Rules.Definitions);
-                    owner!.RuleIdentity = installed;
-                    autosave = Autosave(installed);
+                    owner!.RuleIdentity = initialRules ?? installed;
+                    autosave = Autosave(initialRules ?? installed);
                 }, initializeOnly: initializeOnly, restoredInput: restoredInput, restoredEvent: restoredEvent);
             if (restoredOwner is not null)
             {
@@ -267,7 +267,7 @@ public sealed partial class HotseatGame : IDisposable
                 for (int civ = 0; civ < EntityLimits.Civilizations; ++civ)
                 { if (initializeOnly || humans.Contains(civ)) { seats.Add(civ, runtime.AddParticipant(new((byte)civ))); } }
             }
-            var ruleIdentity = GameRuleIdentityContent.Create(services.Bundle, runtime.Process.Rules.Definitions);
+            var ruleIdentity = initialRules ?? GameRuleIdentityContent.Create(services.Bundle, runtime.Process.Rules.Definitions);
             autosave = Autosave(ruleIdentity);
             owner = new(runtime, session, files, seats, services.Handoff, view!, ruleIdentity, notices, services.Bundle, call, native);
             return owner;

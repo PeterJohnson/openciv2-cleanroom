@@ -175,7 +175,7 @@ public static class GameInstallation
         SessionRuntime runtime,
         RuleInput rulesInput,
         Rectangle screen,
-        string passwordResetCall)
+        string passwordResetCall, bool normalizeRules = true)
     {
         Validate(input);
         ArgumentNullException.ThrowIfNull(runtime);
@@ -287,10 +287,13 @@ public static class GameInstallation
         RestoreLeaderNames(input, world, process.Rules);
         CivilizationCensus.RebuildLoadedUnits(world.Civilizations, world.Entities);
         world.Mood.City = null;
-        var installer = new RuleInstaller(rulesInput, process.Rules);
-        installer.Advances(true);
-        installer.Improvements(true);
-        installer.Units(true);
+        if (normalizeRules)
+        {
+            var installer = new RuleInstaller(rulesInput, process.Rules);
+            installer.Advances(true);
+            installer.Improvements(true);
+            installer.Units(true);
+        }
         var savedScreen = world.Layout.Rectangles[0];
         world.Layout.Valid = !scenario
             && unchecked(savedScreen.Right - savedScreen.Left) == unchecked(screen.Right - screen.Left)

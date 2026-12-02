@@ -46,6 +46,8 @@ public sealed record CoreLoadServices(
     Func<LoadedContent> LoadContent,
     Action? ContentInstalled = null)
 {
+    /// <summary>Native continuation definitions already installed by the saved owner; bypass F03 normalization.</summary>
+    public RuleDefinitions? InstalledDefinitions { get; init; }
     public void Validate()
     {
         ArgumentNullException.ThrowIfNull(Storage);
@@ -224,9 +226,24 @@ public sealed class ClassicLoadOperation : IDisposable
             ArgumentNullException.ThrowIfNull(content.Rules);
             var rules = runtime.Process.Rules;
             content.Labels?.Install(rules.Labels);
-            new RuleInstaller(content.Rules, rules).Load(true);
+            if (services.InstalledDefinitions is { } definitions)
+            {
+                rules.Definitions.Restore(definitions);
+                rules.Definitions.Hooks = content.Rules.Hooks;
+                rules.Definitions.Calculations = content.Rules.Calculations;
+                // Initialize F06's leader text references from the saved definitions, then let
+                // GameInstallation restore saved per-civilization customizations normally.
+                var titles = new OpenCiv2.Base.OwnedList<OpenCiv2.Base.OwnedList<LeaderTitleOverride>>(definitions.Tribes.Select(tribe =>
+                    new OpenCiv2.Base.OwnedList<LeaderTitleOverride>(Enumerable.Range(1, RuleLimits.Governments - 1)
+                        .Select(g => new LeaderTitleOverride((Government)g, tribe.Titles[g])))));
+                new RuleInstaller(content.Rules with { Definitions = definitions, TitleOverrides = titles }, rules).Leaders(true);
+                rules.Definitions.Restore(definitions);
+                rules.IsLoaded = true;
+            }
+            else
+            { new RuleInstaller(content.Rules, rules).Load(true); }
             services.ContentInstalled?.Invoke();
-            GameInstallation.Install(loaded, runtime, content.Rules, retained.CurrentScreen, passwordResetCall);
+            GameInstallation.Install(loaded, runtime, content.Rules, retained.CurrentScreen, passwordResetCall, normalizeRules: services.InstalledDefinitions is null);
             var world = runtime.World;
             var opaque = new RecordCompatibility(
                 world.Lifetime)

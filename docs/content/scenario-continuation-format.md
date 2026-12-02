@@ -4,7 +4,7 @@
 content archive and logical native S02 event snapshot. Session exposes
 `StartNativeScenario`, `LoadScenarioContinuation` and the existing
 `SaveContinuation`; native owners also use `.oc2save` for F04 autosave rotation.
-The distinct magic separates these capsules from ordinary `OC2RULE1` capsules.
+The distinct magic separates these capsules from ordinary `OC2RULE1`/`OC2RULE2` capsules.
 No reserved classic bytes are repurposed.
 
 ## Current owner profile
@@ -41,35 +41,40 @@ failures retain their actual status. Current and backup autosave names map from
 `.SAV` to `.oc2save`; F04 rotation and directory selection remain unchanged.
 `SaveClassic` is a separate explicit export and can reject unrepresentable Unicode.
 
-Pending decisions/tasks, VM state, grants, RNG continuation and deterministic
-native scenario replay are not stored. Save during pending work and native replay
-recording currently reject. Activating the initial host-issued
-[scenario client](../scenario-client.md) rejects subsequent continuation saves,
-even after revocation, and skips autosaves before directory changes or backup
-rotation. This prevents a capsule from implying complete continuation while
-omitting authority/task history. Durable private-choice/task resume, scenario Lua
-binding and standalone content remain required M5 work.
+Pending decisions/tasks, VM state, grants and RNG continuation are not stored in
+these F06 capsules. Saving during pending work rejects. Save inputs during an
+admitted replay recording are audited separately; the capsule itself is not a
+replay journal. Activating the host-issued [scenario client](../scenario-client.md)
+rejects subsequent capsule saves, even after revocation, and skips capsule
+autosaves before directory changes or backup rotation. This prevents a capsule
+from omitting authority/task history while implying full continuation. The
+separate [native owner](native-owner-state-format.md) and
+[desktop checkpoint](desktop-scenario-checkpoint-format.md) profiles retain
+supported pending work and authority. Standalone native content remains M5 work.
 
 ## Binary envelope
 
 Integers are little-endian signed i32. Each block is a positive byte count followed
 by that many bytes. Fields in order:
 
-1. Eight ASCII bytes `OC2SCN01` for single-player or `OC2SCN02` for hotseat.
-   Both versions have the same remaining field layout.
-2. Effective identity JSON, at most 64 KiB; same identity schema as
+1. Eight ASCII bytes `OC2SCN01` for single-player, `OC2SCN02` for hotseat,
+   or `OC2SCN03` for either local mode with captured live rule definitions.
+2. Initial rule-selection identity JSON, at most 64 KiB; same identity schema as
    [ordinary rule capsules](rule-continuation-format.md).
 3. [Exact content archive](content-archive-format.md), at most 320 MiB.
 4. Selected scenario ID as strict UTF-8, at most 4,096 bytes.
 5. [Native event snapshot](native-event-snapshot-format.md), at most 64 MiB.
-6. Current classic world image, at most 32 MiB, without a classic event block.
-7. SHA-256 of all preceding bytes, as 32 raw bytes.
+6. Version 3 only: live rule identity JSON (64 KiB maximum), then a canonical
+   native definition carrier (64 MiB maximum).
+7. Current classic world image, at most 32 MiB, without a classic event block.
+8. SHA-256 of all preceding bytes, as 32 raw bytes.
 
-The complete envelope is at most 416 MiB + 128 KiB. Lengths, remaining input,
+The complete envelope is at most 480 MiB + 128 KiB. Lengths, remaining input,
 UTF-8, nested envelopes, integrity and trailing bytes are checked. The archive's
 gameplay identity must match the capsule identity. The selected scenario must
 exist, and the snapshot source owner/receipt must match the selected events
-component. The world must be a scenario with the mode named by its envelope.
+component. The world must be a local scenario; versions 1–2 also require the mode named by
+their envelope.
 Each owner rejects the other mode before loading; hotseat also checks the
 projected N01 double-movement rule identity without applying it early. Session additionally checks
 installed rule identity, event IDs/order and media bindings before effects.
@@ -80,3 +85,11 @@ actual S01/F06 owner setup, retry/cancel, source-independent manual save/resume,
 Unicode/literal text, consumed effects, custom rule identity, autosave rotation,
 storage failures and rejection during pending decisions. These are implementation
 integration tests, not independent original-game interoperability evidence.
+
+Version 3 uses the same live-definition admission as
+[ordinary rule capsule version 2](rule-continuation-format.md#live-definitions-in-version-2).
+It restores accepted rule edits without F03 normalization, retains the original
+identity for later saves, and verifies provider bindings before gameplay. Events
+and media still come from the archived package and saved event snapshot. Desktop
+selection and captured replay recognize the version 3 envelope. Old unchanged
+capsules retain their prior layout and matching-rule requirement.

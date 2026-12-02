@@ -1,4 +1,5 @@
 using OpenCiv2.Contracts;
+using OpenCiv2.Core.Rules;
 using OpenCiv2.Formats;
 using OpenCiv2.Formats.Content;
 using OpenCiv2.IO;
@@ -8,17 +9,24 @@ namespace OpenCiv2.Session;
 /// <summary>Preserves F06 preparation/failure effects while wrapping its complete ordinary
 /// save image. The external output is opened only after the capsule is encoded.</summary>
 internal sealed class RuleContinuationStorage(IFileStorage inner, GameRuleIdentity identity, GameplayBundle bundle,
-    bool autosave = false) : IFileStorage
+    bool autosave = false, Func<RuleTables>? rules = null) : IFileStorage
 {
     internal static string AutosavePath(string path) => path.EndsWith(".SAV", StringComparison.OrdinalIgnoreCase)
         || path.EndsWith(".HOT", StringComparison.OrdinalIgnoreCase)
         ? path[..^4] + ".oc2save" : throw new InvalidOperationException("Custom autosave requires a local classic save name");
-    private string Path(string path) => autosave ? AutosavePath(path) : path;
+    private bool Capsule => !autosave || bundle.CustomMode || SinglePlayerRules.Capture(bundle, identity, rules?.Invoke()).Definitions is not null;
+    private string Path(string path) => autosave && Capsule ? AutosavePath(path) : path;
     public CoreInput? Read(string path) => inner.Read(Path(path));
     public bool Remove(string path) => inner.Remove(Path(path));
-    public CoreOutput Replace(string path) => new Output(inner, Path(path), identity, bundle);
+    public CoreOutput? Replace(string path)
+    {
+        if (!Capsule)
+        { return inner.Replace(path); }
+        var selected = SinglePlayerRules.Capture(bundle, identity, rules?.Invoke());
+        return new Output(inner, Path(path), identity, bundle, selected.Definitions, selected.Definitions is null ? null : selected.Identity);
+    }
 
-    private sealed class Output(IFileStorage storage, string path, GameRuleIdentity identity, GameplayBundle bundle) : CoreOutput
+    private sealed class Output(IFileStorage storage, string path, GameRuleIdentity identity, GameplayBundle bundle, RuleDefinitions? definitions, GameRuleIdentity? liveIdentity) : CoreOutput
     {
         private readonly ByteWriter buffer = new();
         private bool failed;
@@ -36,7 +44,7 @@ internal sealed class RuleContinuationStorage(IFileStorage inner, GameRuleIdenti
                 return false;
             }
 
-            byte[] capsule = RuleContinuationCodec.Encode(identity, bundle, buffer.ToArray());
+            byte[] capsule = RuleContinuationCodec.Encode(identity, bundle, buffer.ToArray(), definitions, liveIdentity);
             using var output = storage.Replace(path);
             if (output is null)
             {

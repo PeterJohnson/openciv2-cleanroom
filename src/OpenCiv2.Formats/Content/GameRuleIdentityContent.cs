@@ -39,6 +39,14 @@ public static class GameRuleIdentityContent
         };
     }
 
+    /// <summary>Check the data-only portion without compiling or executing selected providers.</summary>
+    public static void ValidateDefinitions(GameRuleIdentity identity, RuleDefinitions definitions)
+    {
+        if (identity.RulesSha256 != Digest("openciv2-installed-rules/1", definitions, GameRuleIdentityJson.Default.RuleDefinitions)
+            || identity.BindingSha256 != Digest("openciv2-rule-bindings/1", definitions.Behaviors, GameRuleIdentityJson.Default.BoundRuleBehaviors))
+        { throw new InvalidDataException("Saved rule definitions do not match their identity"); }
+    }
+
     public static string Fingerprint(GameRuleIdentity identity) => Digest("openciv2-game-rule-identity/1", identity, GameRuleIdentityJson.Default.GameRuleIdentity);
 
     public static byte[] Encode(GameRuleIdentity identity)

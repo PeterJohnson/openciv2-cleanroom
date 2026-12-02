@@ -27,8 +27,12 @@ components do not grant editor authority or refresh a running owner's rule ident
 revision/session checks, shared content-editing holds, clamp acknowledgment and
 accepted output-failure outcomes. `AdvanceRuleEditorStorage` records bounded
 source bytes and publication outcomes; replay uses them without filesystem access.
-Native owners retain initial and live rule snapshots separately. F06 capsule
-identity and external rule rebinding after editing remain an integration boundary.
+Native owners retain initial and live rule snapshots separately. `RuleContinuationCodec` v2 and `ScenarioContinuationCodec` v3 carry initial/live
+identities and exact definition carriers when tables change. The native load
+profile restores these tables without F03 normalization, then checks rebound
+providers before gameplay. Dynamic autosave storage retains edits in `.oc2save`,
+including builtin-mode edits and owners restored from capsules or native saves.
+Desktop controls and standalone native rule/text resource loading remain open.
 
 ## Project map
 

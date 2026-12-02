@@ -125,7 +125,7 @@ public sealed partial class SinglePlayerGame : IDisposable
             { throw new InvalidOperationException("Generated single-player play requires exactly one human civilization"); }
             var content = services.LoadGameplay(runtime, files.Starts) with { Values = services.Values, Starts = files.Starts };
             var ruleIdentity = GameRuleIdentityContent.Create(services.Bundle, runtime.Process.Rules.Definitions);
-            var autosave = SinglePlayerRules.Autosave(services.Bundle, ruleIdentity, services.Autosave);
+            var autosave = SinglePlayerRules.Autosave(services.Bundle, ruleIdentity, services.Autosave, runtime);
             files.ScenarioDirectory = services.Autosave.Directory;
             ParticipantId? participant = null;
             ParticipantId Recipient(int civilization) => participant is { } seat && civilization == runtime.Participant(seat).Civilization.Value
@@ -211,9 +211,9 @@ public sealed partial class SinglePlayerGame : IDisposable
         if (continuation && (runtime.ScenarioAuthorityUsed || ScenarioScriptsEnabled))
         { throw new NotSupportedException("Scenario task/grant continuation is not yet encoded; use explicit classic recovery export or restart"); }
         CoreSaveStatus Write(IFileStorage target) => continuation && nativeScenario is not null
-            ? ClassicGameFiles.SaveWithoutEvents(runtime, files, path, nativeScenario.Storage(target, RuleIdentity, runtime.World))
+            ? ClassicGameFiles.SaveWithoutEvents(runtime, files, path, nativeScenario.Storage(target, RuleIdentity, runtime))
             : ClassicGameFiles.Save(runtime, files, path, scenarioExport,
-                continuation ? new RuleContinuationStorage(target, RuleIdentity, bundle) : target);
+                continuation ? new RuleContinuationStorage(target, RuleIdentity, bundle, rules: () => runtime.Process.Rules.Definitions) : target);
         ownerWorkStarted = true;
         if (runtime.SinglePlayerRecorder is not { } recorder)
         {

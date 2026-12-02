@@ -122,7 +122,7 @@ public sealed partial class SinglePlayerGame
                 return input with { Input = input.Input with { Storage = new RuleContinuationInput(path, selected.ClassicWorld.ToArray()) } };
             }
         };
-        return Load(identity, seeds, preferences, path, configured, call, selected.Identity,
-            new(selected.Content, selected.Pack, selected.ScenarioId, playWave, playMusic), selected.Events);
+        return Load(identity, seeds, preferences, path, configured, call, selected.LiveIdentity ?? selected.Identity,
+            new(selected.Content, selected.Pack, selected.ScenarioId, playWave, playMusic), selected.Events, selected.Definitions, selected.Identity);
     }
 }

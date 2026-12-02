@@ -24,31 +24,43 @@ public static class SinglePlayerRules
         }
     }
 
-    public static LoadedContent Bind(GameplayBundle bundle, LoadedContent content, IRuleHookCompiler? hooks = null)
+    public static LoadedContent Bind(GameplayBundle bundle, LoadedContent content, IRuleHookCompiler? hooks = null, RuleDefinitions? installed = null)
     {
         ArgumentNullException.ThrowIfNull(bundle);
         ArgumentNullException.ThrowIfNull(content);
+        if (installed is not null)
+        { content = content with { Rules = content.Rules with { Definitions = installed } }; }
         var bound = RuleBehaviorContent.Bind(bundle.Behaviors, content.Rules.Definitions);
+        if (installed is not null && installed.Behaviors != bound)
+        { throw new InvalidDataException("Saved rule behavior bindings differ from the selected sources"); }
         var definitions = content.Rules.Definitions with { Behaviors = bound };
         var executable = RuleHookContent.Bind(bundle.Hooks, definitions, hooks);
         var calculations = RuleCalculationContent.Bind(bundle.Calculations, definitions, hooks as IRuleCalculationCompiler);
         return content with { Rules = content.Rules with { Definitions = definitions, Hooks = executable, Calculations = calculations } };
     }
 
-    internal static LocalAutosaveTarget Autosave(GameplayBundle bundle, GameRuleIdentity identity, LocalAutosaveTarget target)
+    internal static (GameRuleIdentity Identity, RuleDefinitions? Definitions) Capture(GameplayBundle bundle,
+        GameRuleIdentity initial, RuleTables? live)
     {
-        if (!bundle.CustomMode)
-        {
-            return target;
-        }
+        if (live is null)
+        { return (initial, null); }
+        var identity = GameRuleIdentityContent.Create(bundle, live);
+        return (identity, identity == initial ? null : live.Snapshot());
+    }
 
+    internal static LocalAutosaveTarget Autosave(GameplayBundle bundle, GameRuleIdentity identity, LocalAutosaveTarget target,
+        SessionRuntime runtime)
+    {
+        bool Capsule() => bundle.CustomMode || Capture(bundle, identity, runtime.Process.Rules.Definitions).Definitions is not null;
+        string Path(string path) => Capsule() ? RuleContinuationStorage.AutosavePath(path) : path;
         var services = target.Services;
         return target with
         {
             Services = services with
             {
-                Storage = new RuleContinuationStorage(services.Storage, identity, bundle, autosave: true),
-                Rename = (from, to) => services.Rename(RuleContinuationStorage.AutosavePath(from), RuleContinuationStorage.AutosavePath(to))
+                Storage = new RuleContinuationStorage(services.Storage, identity, bundle, autosave: true,
+                    rules: () => runtime.Process.Rules.Definitions),
+                Rename = (from, to) => services.Rename(Path(from), Path(to))
             }
         };
     }

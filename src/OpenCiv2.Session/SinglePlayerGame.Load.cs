@@ -55,12 +55,12 @@ public sealed partial class SinglePlayerGame
                 return load with { Input = load.Input with { Storage = input } };
             }
         };
-        return Load(identity, seeds, preferences, path, configured, call, selected.Identity);
+        return Load(identity, seeds, preferences, path, configured, call, selected.LiveIdentity ?? selected.Identity, definitions: selected.Definitions, initialIdentity: selected.Identity);
     }
 
     private static (CoreLoadStatus Status, SinglePlayerGame? Game) Load(RuntimeId identity, Seeds seeds,
         PreferenceSnapshot preferences, string path, LoadedSinglePlayerServices services, string call, GameRuleIdentity? requiredIdentity,
-        NativeScenarioProfile? native = null, NativeEventSnapshot? savedEvents = null)
+        NativeScenarioProfile? native = null, NativeEventSnapshot? savedEvents = null, OpenCiv2.Core.Rules.RuleDefinitions? definitions = null, GameRuleIdentity? initialIdentity = null)
     {
         ArgumentNullException.ThrowIfNull(services);
         SinglePlayerRules.Validate(services.Bundle, services.Values, native is not null);
@@ -82,7 +82,7 @@ public sealed partial class SinglePlayerGame
             if (input.NativeEvents is not null)
             { throw new NotSupportedException("Native scenario event sources require packaged source/media continuation"); }
             var selectedInput = input.Input;
-            input = input with { Input = selectedInput with { LoadContent = () => SinglePlayerRules.Bind(services.Bundle, selectedInput.LoadContent(), services.RuleHooks) } };
+            input = input with { Input = selectedInput with { InstalledDefinitions = definitions, LoadContent = () => SinglePlayerRules.Bind(services.Bundle, selectedInput.LoadContent(), services.RuleHooks, definitions) } };
             input.Validate(selected: true, showTitle: false, retained: true);
             if (requiredIdentity is null)
             {
@@ -118,7 +118,7 @@ public sealed partial class SinglePlayerGame
             runtime.EndClientSession();
             var content = services.LoadGameplay(runtime, files) with { Values = services.Values, Starts = files.Starts };
             return (status, ComposeLoaded(runtime, files, random, presentationRandom, content, services,
-                ruleIdentity, call, path, input, native: binding));
+                initialIdentity ?? ruleIdentity, call, path, input, native: binding));
         }
         catch
         {
@@ -145,7 +145,7 @@ public sealed partial class SinglePlayerGame
                 else if (runtime.World.ScenarioVariables.Schema != schema)
                 { throw new InvalidDataException("Scenario variable schema changed"); }
             }
-            var autosave = native is null ? SinglePlayerRules.Autosave(services.Bundle, ruleIdentity, services.Autosave)
+            var autosave = native is null ? SinglePlayerRules.Autosave(services.Bundle, ruleIdentity, services.Autosave, runtime)
                 : native.Autosave(services.Autosave, ruleIdentity, runtime);
             if (native is not null)
             { content = content with { Media = native.Events.WithClassicFallback(content.Media), PrepareScenarioText = static lines => lines }; }

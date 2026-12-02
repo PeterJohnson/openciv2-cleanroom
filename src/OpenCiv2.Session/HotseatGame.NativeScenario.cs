@@ -116,7 +116,7 @@ public sealed partial class HotseatGame
                 return input with { Input = input.Input with { Storage = new RuleContinuationInput(path, saved.ClassicWorld.ToArray()) } };
             }
         };
-        return Load(identity, seeds, preferences, path, services with { Common = configured }, call, saved.Identity,
-            new(saved.Content, saved.Pack, saved.ScenarioId, playWave, playMusic), saved.Events);
+        return Load(identity, seeds, preferences, path, services with { Common = configured }, call, saved.LiveIdentity ?? saved.Identity,
+            new(saved.Content, saved.Pack, saved.ScenarioId, playWave, playMusic), saved.Events, saved.Definitions, saved.Identity);
     }
 }

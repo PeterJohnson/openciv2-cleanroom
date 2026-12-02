@@ -673,7 +673,7 @@ internal sealed class DesktopReplaySegment(string scriptSha256, IRuleHookCompile
         { return false; }
         using var file = File.OpenRead(path);
         Span<byte> magic = stackalloc byte[8];
-        return file.Read(magic) == 8 && (magic.SequenceEqual("OC2SCN01"u8) || magic.SequenceEqual("OC2DSK01"u8) || magic.SequenceEqual("OC2DSK02"u8)
+        return file.Read(magic) == 8 && (ScenarioContinuationCodec.Recognizes(magic) || magic.SequenceEqual("OC2DSK01"u8) || magic.SequenceEqual("OC2DSK02"u8)
             || DesktopScenarioResourcesCodec.Recognizes(magic) || magic.SequenceEqual("OC2DSP01"u8));
     }
 }

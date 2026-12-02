@@ -2,6 +2,7 @@ using System.Security.Cryptography;
 using System.Text;
 using OpenCiv2.Base;
 using OpenCiv2.Contracts;
+using OpenCiv2.Core.Rules;
 using OpenCiv2.Formats.Content;
 using OpenCiv2.IO;
 
@@ -9,16 +10,18 @@ namespace OpenCiv2.Formats;
 
 /// <summary>Ordinary classic-world continuation with exact selected rule sources.
 /// This is not a VM/full-engine checkpoint; F06 loading still uses the host's selected RNG seeds.</summary>
-public sealed record RuleContinuation(GameRuleIdentity Identity, GameplayBundle Bundle, OwnedList<byte> ClassicSave);
+public sealed record RuleContinuation(GameRuleIdentity Identity, GameplayBundle Bundle, OwnedList<byte> ClassicSave)
+{ public RuleDefinitions? Definitions { get; init; } public GameRuleIdentity? LiveIdentity { get; init; } }
 
-/// <summary>Bounded version-1 rule capsule. No paths are opened, no code executes, and the
+/// <summary>Bounded version-1/2 rule capsule. No paths are opened, no code executes, and the
 /// installed-rule fingerprint must additionally match at the candidate installation boundary.</summary>
 public static class RuleContinuationCodec
 {
     public const int MaximumSaveBytes = 32 * 1024 * 1024;
-    public const int MaximumBytes = MaximumSaveBytes + GameplayArchive.MaximumBytes + 512 * 1024;
+    public const int MaximumBytes = MaximumSaveBytes + GameplayArchive.MaximumBytes + 512 * 1024 + NativeProcessCodec.MaximumBytes;
     private const int MaximumIdentityBytes = 64 * 1024, MaximumTextBytes = 4096;
     private static ReadOnlySpan<byte> Magic => "OC2RULE1"u8;
+    private static ReadOnlySpan<byte> DefinitionMagic => "OC2RULE2"u8;
     private static readonly UTF8Encoding Utf8 = new(false, true);
 
     internal static void Match(GameRuleIdentity identity, GameplayBundle bundle)
@@ -32,7 +35,7 @@ public static class RuleContinuationCodec
         }
     }
 
-    public static byte[] Encode(GameRuleIdentity identity, GameplayBundle bundle, ReadOnlySpan<byte> classicSave)
+    public static byte[] Encode(GameRuleIdentity identity, GameplayBundle bundle, ReadOnlySpan<byte> classicSave, RuleDefinitions? definitions = null, GameRuleIdentity? liveIdentity = null)
     {
         var archive = bundle.Archive ?? throw new InvalidDataException("Continuation requires the exact selected gameplay sources.");
         if (archive.Load() != bundle)
@@ -41,8 +44,10 @@ public static class RuleContinuationCodec
         }
 
         Match(identity, bundle);
+        if ((definitions is null) != (liveIdentity is null))
+        { throw new InvalidDataException("Live definitions and their identity must be supplied together"); }
         var output = new ByteWriter();
-        output.Append(Magic);
+        output.Append(definitions is null ? Magic : DefinitionMagic);
         void Block(ReadOnlySpan<byte> value, int maximum)
         {
             if (value.Length == 0 || value.Length > maximum || (long)output.Count + value.Length + 4 + 32 > MaximumBytes)
@@ -63,6 +68,13 @@ public static class RuleContinuationCodec
             Text(resource.Identity);
             Block(resource.Bytes.ToArray(), GameplayArchive.MaximumBytes);
         }
+        if (definitions is not null)
+        {
+            RuleContinuationCodec.Match(liveIdentity!, bundle);
+            GameRuleIdentityContent.ValidateDefinitions(liveIdentity!, definitions);
+            Block(GameRuleIdentityContent.Encode(liveIdentity!), 64 * 1024);
+            Block(NativeProcessCodec.EncodeDefinitions(definitions), NativeProcessCodec.MaximumBytes);
+        }
         Block(classicSave, MaximumSaveBytes);
         output.Append(SHA256.HashData(output.ToArray()));
         return output.ToArray();
@@ -70,7 +82,7 @@ public static class RuleContinuationCodec
 
     public static RuleContinuation Decode(ReadOnlySpan<byte> bytes)
     {
-        if (bytes.Length is < 60 or > MaximumBytes || !bytes.StartsWith(Magic))
+        if (bytes.Length is < 60 or > MaximumBytes || !(bytes.StartsWith(Magic) || bytes.StartsWith(DefinitionMagic)))
         {
             throw new InvalidDataException("Unsupported rule continuation capsule.");
         }
@@ -119,6 +131,11 @@ public static class RuleContinuationCodec
                 total += data.Length;
                 resources.Add(new(path, source, new(data)));
             }
+            var liveIdentity = bytes.StartsWith(DefinitionMagic) ? GameRuleIdentityContent.Decode(Block(ref input, 64 * 1024)) : null;
+            var definitions = bytes.StartsWith(DefinitionMagic)
+                ? NativeProcessCodec.DecodeDefinitions(Block(ref input, NativeProcessCodec.MaximumBytes)) : null;
+            if (definitions is not null)
+            { GameRuleIdentityContent.ValidateDefinitions(liveIdentity!, definitions); }
             var save = Block(ref input, MaximumSaveBytes);
             if (!input.Remaining.IsEmpty)
             {
@@ -127,7 +144,9 @@ public static class RuleContinuationCodec
 
             var bundle = new GameplayArchive(new(manifest), new(resources)).Load();
             Match(identity, bundle);
-            return new(identity, bundle, new(save));
+            if (liveIdentity is not null)
+            { Match(liveIdentity, bundle); }
+            return new(identity, bundle, new(save)) { Definitions = definitions, LiveIdentity = liveIdentity };
         }
         catch (DecodeException error) { throw new InvalidDataException("Truncated rule continuation.", error); }
         catch (DecoderFallbackException error) { throw new InvalidDataException("Invalid continuation text.", error); }

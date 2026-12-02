@@ -1,6 +1,6 @@
 # Ordinary rule continuation capsules
 
-`RuleContinuationCodec` version 1 stores an ordinary classic-world save together
+`RuleContinuationCodec` versions 1–2 store an ordinary classic-world save together
 with its explicit gameplay selection. Ordinary single-player and hotseat owners
 load these capsules through `LoadContinuation`; custom owners write them through
 F04 autosave rotation. Single-player also exposes `SaveContinuation`; desktop
@@ -25,16 +25,18 @@ identities are retained source receipts.
 
 Fields, in order:
 
-1. Eight ASCII bytes `OC2RULE1`.
-2. Effective identity JSON block, at most 64 KiB.
+1. Eight ASCII bytes `OC2RULE1` or `OC2RULE2`.
+2. Initial rule-selection identity JSON block, at most 64 KiB.
 3. Exact gameplay manifest block.
 4. Resource count, 1–64.
 5. Each resource: path text, backing-identity text, exact byte block. Records
    have unique ascending ordinal path order.
-6. Classic save byte block, at most 32 MiB.
-7. SHA-256 of all preceding bytes, 32 raw bytes.
+6. Version 2 only: live rule identity JSON block (64 KiB maximum), then a
+   canonical native definition carrier block (64 MiB maximum).
+7. Classic save byte block, at most 32 MiB.
+8. SHA-256 of all preceding bytes, 32 raw bytes.
 
-The complete capsule is at most 48 MiB + 512 KiB. Manifest plus selected source
+The complete capsule is at most 112 MiB + 512 KiB. Manifest plus selected source
 bytes are at most 16 MiB in both `GameplayContent` admission and `GameplayArchive`.
 Lengths and remaining input are checked before allocation; duplicate/unsorted
 resources, trailing bytes, malformed UTF-8 and damaged digests reject. The digest
@@ -67,7 +69,8 @@ separately. No adjacent behavior or script file is discovered. Resource receipts
 and provenance survive re-encoding independently of semantic identity.
 
 The capsule's bundle ID/revision/mode and gameplay/behavior fingerprints must match
-the reloaded archive. The host still supplies the selected classic rules and text.
+the reloaded archive. The host still supplies classic content/text services. In version 1 it supplies
+the selected classic rules as well.
 Session then binds and installs those rules into a fresh candidate, compares the
 complete effective identity (including resolved bindings and normalized installed
 tables), and only then constructs gameplay/presentation. A changed installed rule
@@ -83,8 +86,9 @@ F06 still owns preparation effects and coherent classic encoding. The wrapper
 encodes the complete capsule before opening the external output; open, write and
 close failures retain their truthful status. Storage owns atomic replacement.
 Custom autosaves map the local current/backup `.SAV` or `.HOT` names to `.oc2save`, while
-retaining F04's rotation and output-directory behavior. Classic-mode autosaves
-remain classic files. Explicit classic exports do not claim custom continuation.
+retaining F04's rotation and output-directory behavior. Classic-mode autosaves remain classic files while the installed identity matches
+the initial selection. After rule edits they also use capsules and `.oc2save`
+rotation. Explicit classic exports do not claim custom continuation.
 
 Replay version 5 distinguishes capsule saves from classic exports and hashes the
 actual attempted outer bytes. The producer source archive is therefore part of
@@ -102,3 +106,30 @@ capsule does not contain future classic text/media or the engine RNG checkpoint:
 hotseat autosave loading still requires selected classic content and explicit fresh
 seeds. The separate full native manual-save route requires neither. Custom hotseat
 scenarios and scenario event catalogs require their own package profile.
+
+## Live definitions in version 2
+
+When live tables differ from the initial rule selection, the capsule carries both
+identities and the exact live definitions. The original identity remains the
+owner/replay admission identity after loading, so subsequent saves and autosaves
+continue to retain the edits. Native owner restoration preserves the same pair.
+Unchanged owners retain the version 1 envelope and its installed-rule check.
+
+The definition carrier is `NativeProcessCodec.EncodeDefinitions`: a canonical
+native process with only definitions populated, no executable providers and no
+live process preferences, labels, counters or leader customizations. Decode
+re-encodes the carrier to reject unrelated state. Definition and behavior hashes
+must match the live identity; both identities must match the selected source
+bundle. Admitted hook/calculation providers are rebound against saved definitions
+and the complete live identity is checked before gameplay construction. No code
+runs merely because the capsule contains a provider identity.
+
+Version 2 bypasses F03 table normalization. In particular, S04's retained Enabled
+flags, relinked prerequisites and names survive even when a fresh RULES import
+would derive different Enabled flags. F06 still restores world records and its
+per-civilization leader text normally. A hotseat snapshot already contains the
+saved double-movement transform; its applied flag is restored before startup so
+N01 does not apply it twice. The archive retains source provenance, while the
+live table records accepted edits even if RULES/BAK output failed or wrote only a
+home backup. This does not make classic exports self-contained or remove the
+host's remaining classic text/content dependency.

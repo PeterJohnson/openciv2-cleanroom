@@ -261,7 +261,7 @@ public sealed partial class HotseatGame
             candidate = Compose(runtime, files, random, presentation, content,
                 new(common.Movement, common.Ransom, common.Present, services.Handoff, common.Preferences, common.Hall, common.Autosave, bundle),
                 saved.Notices, saved.Call, restoredInput: saved.Input, restoredOwner: saved.Owner, native: native,
-                restoredEvent: saved.Round?.Command.Session);
+                restoredEvent: saved.Round?.Command.Session, initialRules: saved.InitialRules);
             if (commands is not null)
             {
                 foreach (var client in runtime.RestoreScenarioCommands(commands, authorizedScenarios!, clock))

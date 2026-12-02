@@ -184,6 +184,40 @@ public sealed class RuleTables
     public RuleName[] Difficulties { get; } = Enumerable.Repeat(RuleName.Empty, RuleLimits.Difficulties).ToArray();
     public RuleName[] DiplomaticAttitudes { get; } = Enumerable.Repeat(RuleName.Empty, RuleLimits.DiplomaticAttitudes).ToArray();
 
+    /// <summary>Restore admitted native definitions exactly, without F03 normalization or executable rebinding.</summary>
+    public void Restore(RuleDefinitions source)
+    {
+        ArgumentNullException.ThrowIfNull(source);
+        // Validate every backing before publishing any table.
+        void Check<T>(OwnedList<T> values, T[] target)
+        { if (values.Count != target.Length) { throw new ArgumentException("Incomplete rule snapshot", nameof(source)); } }
+        Check(source.Advances, Advances);
+        Check(source.Improvements, Improvements);
+        Check(source.WonderObsolescence, WonderObsolescence);
+        Check(source.Units, Units);
+        Check(source.Terrain, Terrain);
+        Check(source.Governments, Governments);
+        Check(source.Tribes, Tribes);
+        Check(source.Commodities, Commodities);
+        Check(source.Orders, Orders);
+        Check(source.Difficulties, Difficulties);
+        Check(source.DiplomaticAttitudes, DiplomaticAttitudes);
+        Behaviors = source.Behaviors;
+        Cosmic = source.Cosmic;
+        EnabledAdvanceCount = source.EnabledAdvanceCount;
+        source.Advances.ToArray().CopyTo(Advances, 0);
+        source.Improvements.ToArray().CopyTo(Improvements, 0);
+        source.WonderObsolescence.ToArray().CopyTo(WonderObsolescence, 0);
+        source.Units.ToArray().CopyTo(Units, 0);
+        source.Terrain.ToArray().CopyTo(Terrain, 0);
+        source.Governments.ToArray().CopyTo(Governments, 0);
+        source.Tribes.ToArray().CopyTo(Tribes, 0);
+        source.Commodities.ToArray().CopyTo(Commodities, 0);
+        source.Orders.ToArray().CopyTo(Orders, 0);
+        source.Difficulties.ToArray().CopyTo(Difficulties, 0);
+        source.DiplomaticAttitudes.ToArray().CopyTo(DiplomaticAttitudes, 0);
+    }
+
     public RuleDefinitions Snapshot() => new()
     {
         Behaviors = Behaviors,

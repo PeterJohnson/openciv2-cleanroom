@@ -43,11 +43,11 @@ public sealed partial class HotseatGame
                     return input with { Input = input.Input with { Storage = storage } };
                 }
             }
-        }, call, selected.Identity);
+        }, call, selected.LiveIdentity ?? selected.Identity, definitions: selected.Definitions, initialIdentity: selected.Identity);
     }
 
     private static (CoreLoadStatus Status, HotseatGame? Game) Load(RuntimeId identity, Seeds seeds,
-        PreferenceSnapshot preferences, string path, LoadedHotseatServices services, string call, GameRuleIdentity? requiredIdentity, NativeScenarioProfile? native = null, NativeEventSnapshot? savedEvents = null)
+        PreferenceSnapshot preferences, string path, LoadedHotseatServices services, string call, GameRuleIdentity? requiredIdentity, NativeScenarioProfile? native = null, NativeEventSnapshot? savedEvents = null, OpenCiv2.Core.Rules.RuleDefinitions? definitions = null, GameRuleIdentity? initialIdentity = null)
     {
         ArgumentNullException.ThrowIfNull(services);
         ArgumentNullException.ThrowIfNull(services.Common);
@@ -79,7 +79,7 @@ public sealed partial class HotseatGame
             { throw new NotSupportedException("Native hotseat events require packaged source/media continuation"); }
             NativeScenarioBinding? binding = native is null ? null : new(native, new(native.Pack, native.PlayWave, native.PlayMusic));
             var original = input.Input;
-            input = input with { Input = original with { LoadContent = () => SinglePlayerRules.Bind(common.Bundle, original.LoadContent(), common.RuleHooks) } };
+            input = input with { Input = original with { InstalledDefinitions = definitions, LoadContent = () => SinglePlayerRules.Bind(common.Bundle, original.LoadContent(), common.RuleHooks, definitions) } };
             input.Validate(selected: true, showTitle: false, retained: true);
             if (requiredIdentity is null)
             { path = ClassicLoadDialog.SelectPath(runtime, path, input, call + "/selection"); }
@@ -88,6 +88,8 @@ public sealed partial class HotseatGame
             var status = ClassicGameFiles.Load(runtime, files, path, input.Input, call + "/read");
             if (status != CoreLoadStatus.Success)
             { runtime.Dispose(); return (status, null); }
+            if (definitions is not null)
+            { runtime.Process.Rules.DoubleMovementApplied = runtime.World.Multiplayer.Saved.DoubleMovement; }
             var humans = runtime.World.Globals.HumanPlayers;
             if (runtime.World.Globals.Multiplayer != GameMode.Hotseat || humans.Contains(0) || humans.Count == 0)
             { throw new NotSupportedException("Loaded hotseat play requires ordinary human participants"); }
@@ -106,7 +108,7 @@ public sealed partial class HotseatGame
             }
             runtime.EndClientSession();
             var content = common.LoadGameplay(runtime, files) with { Values = common.Values, Starts = files.Starts };
-            var game = ComposeClassicLoad(runtime, files, random, presentationRandom, content, services, input, path, call, native: binding);
+            var game = ComposeClassicLoad(runtime, files, random, presentationRandom, content, services, input, path, call, native: binding, initialRules: initialIdentity);
             return (status, game);
         }
         catch { runtime.Dispose(); throw; }
@@ -115,7 +117,7 @@ public sealed partial class HotseatGame
     private static HotseatGame ComposeClassicLoad(SessionRuntime runtime, ClassicFileState files,
         GameplayRandom random, PresentationRandom presentationRandom, SinglePlayerGameplayContent content,
         LoadedHotseatServices services, LoadDialogServices input, string path, string call,
-        bool showTitle = false, bool initializeOnly = false, NativeScenarioBinding? native = null)
+        bool showTitle = false, bool initializeOnly = false, NativeScenarioBinding? native = null, GameRuleIdentity? initialRules = null)
     {
         var common = services.Common;
         // The shared composition supplies the actual gameplay graph. Its presentation
@@ -136,7 +138,7 @@ public sealed partial class HotseatGame
                 return new ClassicLoadCompletionOperation(ClassicLoadDialog.BeginInstalled(runtime, files, new(),
                     path, showTitle, input, new(1_000_000, 64), call + "/finish", () => new(life.Triggers,
                         new(runtime.World, gameplay.Stacks, life.Elimination, life.Incidents))), recipient!, intelligence!);
-            }, initializeOnly, native: native);
+            }, initializeOnly, native: native, initialRules: initialRules);
     }
 
 }
