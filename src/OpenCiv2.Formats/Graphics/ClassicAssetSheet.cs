@@ -57,16 +57,37 @@ public sealed class ClassicAssetSheet
     public ClassicIndexedSprite Extract(ClassicAssetKind kind, int cell)
     {
         var r = ClassicAssetLayout.Cell(kind, cell);
+        return Extract(r, normalizeTransparency: true);
+    }
+
+    /// <summary>P03 §5: editor backdrops keep color9 as authored.</summary>
+    public ClassicIndexedSprite EditorBackdrop(bool unit) => Extract(
+        unit ? new(575, 1, 64, 48) : new(575, 50, 64, 32), normalizeTransparency: false);
+
+    private ClassicIndexedSprite Extract(ClassicAssetRectangle r, bool normalizeTransparency)
+    {
         byte[] sprite = new byte[r.Width * r.Height];
         for (int y = 0; y < r.Height; y++)
         {
             for (int x = 0; x < r.Width; x++)
             {
                 byte color = Pixel(r.X + x, r.Y + y);
-                sprite[y * r.Width + x] = color == 9 ? (byte)7 : color;
+                sprite[y * r.Width + x] = normalizeTransparency && color == 9 ? (byte)7 : color;
             }
         }
         return new(r.Width, r.Height, 7, sprite);
+    }
+
+    /// <summary>P03 §5: last matching marker4 on each border wins; missing markers are zero.</summary>
+    public ArtPoint UnitMarker(int cell)
+    {
+        var r = ClassicAssetLayout.Cell(ClassicAssetKind.Unit, cell);
+        int x = 0, y = 0;
+        for (int column = 0; column < r.Width; column++)
+        { if (Pixel(r.X + column, r.Y - 1) == 4) { x = column; } }
+        for (int row = 0; row < r.Height; row++)
+        { if (Pixel(r.X - 1, r.Y + row) == 4) { y = row; } }
+        return new(x, y);
     }
 
     /// <summary>S04 §11: fill the live sprite's extent, then keyed backdrop and sprite.

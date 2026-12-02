@@ -47,6 +47,14 @@ normalization, live sprite extents, keyed backdrop clipping, shield markers and
 exact P03 BMP headers/palette/pixel bytes. These are shared specification-derived
 codec tests; they do not establish desktop editor or original-game acceptance.
 
+`ClassicAssetFamilyCases` adds all-family bulk publication, snapshot isolation,
+marker retention, unnormalized editor backdrops, scoped ICONS output, real
+pixel-overlap traversal assertions, palette/source-region preservation, file
+fallback and retained accepted edits after failed output. `ClassicAssetFileTests`
+uses native storage to replace a case-alias BMP without backup or cwd changes,
+and verifies missing destinations preserve accepted sprites and archived inputs.
+These qualify the portable asset/file layer; live desktop integration is separate.
+
 `AdvanceRuleEditorCases` checks S04 technology-rule drafts, Apply/Cancel, signed
 AI-value correction, nominal reference domains, retained Enabled flags, disabled
 prerequisite relinking and live dependency usage. Exact CIVILIZE records reimport

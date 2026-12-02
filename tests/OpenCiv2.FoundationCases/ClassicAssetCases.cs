@@ -143,6 +143,16 @@ public static partial class FoundationSuite
 
     private static void ClassicAssetSheetGif()
     {
+        byte[] bytes = AssetInputGif();
+        var sheet = ClassicAssetSheet.Decode(bytes, Enumerable.Repeat(0xabcdefu, 256).ToArray());
+        Equal((byte)11, sheet.Pixel(0, 0)); Equal((byte)11, sheet.Pixel(639, 479));
+        Equal(0x0a141eu, sheet.Color(10)); Equal(0x28323cu, sheet.Color(11));
+        Equal(0xabcdefu, sheet.Color(12));
+        Throws<InvalidDataException>(() => ClassicAssetSheet.Decode(bytes[..^2], new uint[256]));
+    }
+
+    private static byte[] AssetInputGif()
+    {
         // GIF89a: two colors, one complete constant-color frame. Clear before each literal
         // keeps all codes three bits wide, avoiding reliance on our decoder's dictionary builder.
         using var stream = new MemoryStream();
@@ -164,11 +174,7 @@ public static partial class FoundationSuite
             stream.WriteByte((byte)length); stream.Write(codes.GetRange(i, length).ToArray());
         }
         stream.Write([0, 59]);
-        var sheet = ClassicAssetSheet.Decode(stream.ToArray(), Enumerable.Repeat(0xabcdefu, 256).ToArray());
-        Equal((byte)11, sheet.Pixel(0, 0)); Equal((byte)11, sheet.Pixel(639, 479));
-        Equal(0x0a141eu, sheet.Color(10)); Equal(0x28323cu, sheet.Color(11));
-        Equal(0xabcdefu, sheet.Color(12));
-        Throws<InvalidDataException>(() => ClassicAssetSheet.Decode(stream.ToArray()[..^2], new uint[256]));
+        return stream.ToArray();
     }
 
     private static void ClassicAssetSheetPainting()

@@ -22,9 +22,15 @@ family filenames and bulk-import cell order, including unused picker cells.
 `ClassicAssetSheet` imports indexed BMP/GIF pixels through the bounded existing
 sheet decoder, applies the classic palette offset, preserves initialized colors
 outside the imported range, extracts normalized sprites, paints live extents and
-encodes shield markers and deterministic original-readable BMPs. Callers own
-family traversal, backdrop selection and live/disk publication. Pixel controls,
-asset-owner integration and independent original-game interchange remain open.
+encodes shield markers and deterministic original-readable BMPs. It also reads
+unit markers and the two unnormalized EDITORPT backdrops. `ClassicAssetFamily`
+retains accepted sprites/offsets, publishes independent bulk imports and composes
+the selected writer, including the separate technology/building ICONS scopes.
+`ClassicAssetFile` resolves scenario BMP/GIF then home GIF, diagnoses unavailable
+sources, and prepares owned BMP bytes for `IExportFileStorage.ReplaceAll`.
+The future trusted host must supply the exclusive asset context and publish
+resources even when file output fails. Pixel controls, asset-owner integration
+and independent original-game interchange remain open.
 
 S04 technology-rule drafting lives in `Core/AdvanceRuleEditor`; it stages names
 and fields, preserves Enabled on Apply and uses `RuleNormalization` for disabled
