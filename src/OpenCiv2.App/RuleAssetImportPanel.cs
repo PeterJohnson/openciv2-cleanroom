@@ -1,0 +1,186 @@
+using Avalonia;
+using Avalonia.Automation;
+using Avalonia.Controls;
+using Avalonia.Media;
+using OpenCiv2.Base;
+using OpenCiv2.Contracts;
+using OpenCiv2.Formats.Graphics;
+
+namespace OpenCiv2.App;
+
+/// <summary>S04 §11: selecting and previewing are inert; only confirmation publishes.
+/// Bulk publication is independent of the surrounding rule draft.</summary>
+internal sealed class RuleAssetImportPanel : StackPanel
+{
+    private readonly IRuleAssetImporter port;
+    private readonly IClassicAssetPicker picker;
+    private readonly Action changed, closed;
+    private readonly Func<RuleAssetRequest?> current;
+    private readonly ComboBox modes = new();
+    private readonly TextBlock question = new() { TextWrapping = TextWrapping.Wrap };
+    private RuleAssetRequest? request;
+    private sealed record Mode(string Caption, RuleAssetAction Action = RuleAssetAction.Icon, int Choice = 0)
+    { public override string ToString() => Caption; }
+    private string Caption => (modes.SelectedItem as Mode)?.Caption ?? "Images";
+    private int BulkCount => inspection is { } view ? ClassicAssetLayout.BulkCells(view.Target.Kind).Count() : 0;
+    private readonly TextBlock state = new() { TextWrapping = TextWrapping.Wrap }, feedback = new() { TextWrapping = TextWrapping.Wrap };
+    private readonly StackPanel draft = new() { Spacing = 8 }, confirmation = new() { Spacing = 8, IsVisible = false };
+    private readonly ComboBox cells = new();
+    private readonly AssetPreviewControl preview = new();
+    private RuleAssetInspection? inspection;
+    private ClassicAssetSelection? selected;
+    private ClassicAssetImport? import;
+    private CancellationTokenSource? picking;
+    private int generation;
+    private readonly string id;
+    internal Dictionary<string, Control> Controls { get; } = [];
+    internal bool Open => IsVisible;
+    internal RuleAssetImportPanel(IRuleAssetImporter port, IClassicAssetPicker picker, Func<RuleAssetRequest?> current, Action changed, Action closed, string id)
+    {
+        this.id = id;
+        this.current = current;
+        this.port = port;
+        this.picker = picker;
+        this.changed = changed;
+        this.closed = closed;
+        Spacing = 8;
+        IsVisible = false;
+        Register("state", state);
+        Register("feedback", feedback);
+        Register("draft", draft);
+        Register("confirmation", confirmation);
+        Register("cell", cells);
+        Register("preview", preview);
+        Register("mode", modes);
+        AutomationProperties.SetName(modes, "Image group");
+        AutomationProperties.SetName(cells, "Preview source image");
+        Children.Add(modes);
+        Children.Add(state);
+        Children.Add(Button("choose", "Choose image…", Choose));
+        draft.Children.Add(new TextBlock { Text = "Preview image", TextWrapping = TextWrapping.Wrap });
+        draft.Children.Add(cells);
+        draft.Children.Add(preview);
+        draft.Children.Add(Button("import-all", "Import all images…", () => { confirmation.IsVisible = true; Refresh(); return Task.CompletedTask; }));
+        draft.Children.Add(Button("discard", "Discard selected image", () => { ClearSelection(); Refresh(); return Task.CompletedTask; }));
+        confirmation.Children.Add(question);
+        confirmation.Children.Add(Button("confirm", "Replace these images now", () => { Apply(); return Task.CompletedTask; }));
+        confirmation.Children.Add(Button("decline", "Keep current images", () => { confirmation.IsVisible = false; Refresh(); return Task.CompletedTask; }));
+        Children.Add(draft);
+        Children.Add(confirmation);
+        Children.Add(Button("close", "Close image import", () => { Close(); return Task.CompletedTask; }));
+        Children.Add(feedback);
+        cells.SelectionChanged += (_, _) =>
+        {
+            if (import is null || cells.SelectedIndex < 0)
+            { return; }
+            import.Select(cells.SelectedIndex);
+            preview.Show(import, "source image");
+        };
+        modes.SelectionChanged += (_, _) =>
+        {
+            Reset();
+            inspection = Resolve();
+            feedback.Text = "";
+            Refresh();
+        };
+        DetachedFromVisualTree += (_, _) => { Reset(); inspection = null; IsVisible = false; };
+    }
+    private void Register(string id, Control control)
+    { Controls.Add(id, control); AutomationProperties.SetAutomationId(control, this.id + ".images." + id); }
+    private Button Button(string id, string caption, Func<Task> action)
+    {
+        var button = new Button { Content = caption };
+        Register(id, button);
+        button.Click += async (_, _) => await action();
+        return button;
+    }
+    internal void Load()
+    {
+        Reset();
+        request = current();
+        Mode[] choices = request?.Parent switch
+        {
+            RuleAssetParent.Advance => [new("Technology icons")],
+            RuleAssetParent.Improvement => [new("Improvement and wonder icons"), new("Explosions", RuleAssetAction.Miscellaneous, 1)],
+            RuleAssetParent.Terrain => [new("Terrain and resource textures"), new("Terrain details", RuleAssetAction.Miscellaneous),
+                new("Rivers, forests, mountains and hills", RuleAssetAction.River), new("Coastline", RuleAssetAction.Coast)],
+            _ => []
+        };
+        modes.ItemsSource = request is null ? [] : choices.Where(m => port.Inspect(request with { Action = m.Action, Choice = m.Choice }) is not null).ToArray();
+        modes.SelectedIndex = 0;
+        inspection = Resolve();
+        IsVisible = request is not null;
+        feedback.Text = "";
+        Refresh();
+    }
+    private RuleAssetInspection? Resolve() => request is not null && modes.SelectedItem is Mode mode
+        ? port.Inspect(request with { Action = mode.Action, Choice = mode.Choice }) : null;
+    internal void Close() { Reset(); request = null; inspection = null; IsVisible = false; closed(); }
+    private void Reset() { ++generation; picking?.Cancel(); picking = null; ClearSelection(); }
+    private void ClearSelection()
+    { selected = null; import?.Cancel(); import = null; cells.ItemsSource = null; preview.Show(null); confirmation.IsVisible = false; draft.IsVisible = false; }
+    private void Refresh()
+    {
+        Controls["choose"].IsEnabled = inspection is not null && port is IRuleAssetPreviewSource && picking is null && !confirmation.IsVisible;
+        draft.IsVisible = selected is not null;
+        draft.IsEnabled = picking is null && !confirmation.IsVisible;
+        modes.IsEnabled = picking is null && !confirmation.IsVisible;
+        string sheet = inspection is null ? "" : ClassicAssetLayout.SheetName(inspection.Target.Kind);
+        ((Button)Controls["choose"]).Content = inspection is null ? "Choose image…" : $"Choose {sheet} image…";
+        ((Button)Controls["import-all"]).Content = $"Import all {BulkCount} images…";
+        question.Text = $"Replace all {BulkCount} images in {Caption.ToLowerInvariant()} now? Cancel all rule changes will retain these images. Save in native format to keep them.";
+        state.Text = inspection is null ? "Image import is unavailable for this selection. Close and reopen after refreshing the rule draft."
+            : $"{Caption} — {inspection.Name}\nChoose a BMP or GIF for {sheet} to preview. Import all replaces the complete image group.";
+    }
+    private async Task Choose()
+    {
+        if (picking is not null || confirmation.IsVisible || inspection is not { } view || port is not IRuleAssetPreviewSource source)
+        { return; }
+        int epoch = generation;
+        using var cancel = new CancellationTokenSource();
+        picking = cancel;
+        Refresh();
+        try
+        {
+            var file = await picker.PickAsync(view.Target.Kind, cancel.Token);
+            if (cancel.IsCancellationRequested || epoch != generation || file is null)
+            { return; }
+            var result = source.Preview(view, file);
+            if (!result.Receipt.Accepted || result.Import is null)
+            { feedback.Text = Message(result.Receipt.Code); return; }
+            ClearSelection();
+            selected = file;
+            import = result.Import;
+            var bulk = ClassicAssetLayout.BulkCells(import.Kind).ToHashSet();
+            cells.ItemsSource = Enumerable.Range(0, import.Count).Select(i => "Source image " + (i + 1) + (bulk.Contains(i) ? "" : " (preview only)")).ToArray();
+            cells.SelectedIndex = 0;
+            preview.Show(import, "source image");
+            feedback.Text = "Selected " + file.Path + ". Previewing does not change the game.";
+        }
+        catch (OperationCanceledException) { }
+        catch (Exception error) when (error is IOException or InvalidDataException or UnauthorizedAccessException or ArgumentException)
+        { if (epoch == generation) { feedback.Text = "Cannot select this image: " + error.Message; } }
+        finally { if (epoch == generation) { picking = null; Refresh(); } }
+    }
+    private void Apply()
+    {
+        if (picking is not null || !confirmation.IsVisible || inspection is not { } view || selected is not { } file)
+        { return; }
+        var request = view.Request;
+        var result = port.Apply(new(request, file.Path, file.Bytes, true));
+        confirmation.IsVisible = false;
+        if (result.Receipt.Accepted)
+        { ClearSelection(); changed(); this.request = current(); inspection = Resolve(); }
+        Refresh();
+        feedback.Text = result.Receipt.Accepted ? $"All {result.Imported} images imported. Cancel all rule changes will retain them. Save in native format to keep them."
+            : Message(result.Receipt.Code);
+    }
+    private static string Message(string code) => code switch
+    {
+        "stale_editor" or "stale_target" => "The rule draft changed. Close and reopen image import before continuing.",
+        "asset_source_failed" => "The current source sheet could not be loaded. Check the scenario and home image files.",
+        "asset_resource_limit" => "These images exceed the game's graphics storage limit.",
+        "invalid_image" => "Select a supported indexed image for this group, at most 4 MiB.",
+        _ => "Image import is unavailable."
+    };
+}

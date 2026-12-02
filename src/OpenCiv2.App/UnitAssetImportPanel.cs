@@ -146,11 +146,11 @@ internal sealed class AssetPreviewControl : Control
     private ClassicIndexedSprite? sprite;
     private IBrush[] palette = [];
     internal AssetPreviewControl() { Width = 256; Height = 192; HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Left; }
-    internal void Show(ClassicAssetImport? import)
+    internal void Show(ClassicAssetImport? import, string label = "unit image")
     {
         sprite = import?.Preview;
         palette = import?.Palette.Select(rgb => (IBrush)new SolidColorBrush(Color.FromRgb((byte)(rgb >> 16), (byte)((rgb >> 8) & 255), (byte)(rgb & 255)))).ToArray() ?? [];
-        AutomationProperties.SetName(this, import is null ? "No image selected" : "Preview of unit image " + (import.SelectedCell + 1));
+        AutomationProperties.SetName(this, import is null ? "No image selected" : "Preview of " + label + " " + (import.SelectedCell + 1));
         InvalidateVisual();
     }
     public override void Render(DrawingContext context)

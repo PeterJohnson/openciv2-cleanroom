@@ -7618,3 +7618,47 @@ protected unrelated files retain their prior hashes. Logs and receipts use
 `build/test-results/m5-rule-assets-desktop-*`. The shared gameplay implementation
 was unchanged in this slice; its preceding native-suite result is not relabeled
 as a new run. No browser, physical audio or independent original-game claim.
+
+## Desktop rule-linked image controls
+
+Technology, improvement/wonder and terrain rule editors now offer **Import
+images…** after the current row changes have been staged or discarded. Choose
+the image group, select the corresponding indexed BMP/GIF and preview any of
+its source cells. The terrain picker labels the unused source cells as preview
+only. **Import all** names the actual number of images and requires a separate
+confirmation; it imports the complete group independently of the previewed cell.
+Improvement row zero offers explosions without inventing a building icon. Cursor
+bulk import is unavailable, and connected Hills/Mountains target selection is
+still deferred; the supported bulk overlay operation uses S04's defined traversal.
+
+The shared child captures the staged parent session/revision. Parent fields and
+rule export remain held while it is open; Close returns to them and Cancel all
+is still available. Accepted imports survive outer rule cancellation and require
+a native save for retention. Invalid files, stale confirmations, discarded
+selections and declined confirmation do not publish graphics. Closing, parent
+Cancel and detachment abandon outstanding picker work, and late completions
+cannot repopulate a reopened child. The existing native picker and exact indexed
+preview renderer are shared with unit imports. Full game views supply the port
+on both ordinary and native owners.
+
+Actual controls exercise all seven non-unit groups, staged entry, source-cell
+ranges, preview-only omissions, separate confirmation, malformed/wrong-family
+input, stale parent edits, independent retained imports, asynchronous cancellation
+and small-window access. Preview and confirmation captures at 680×600 are
+inspected. This joins the generic desktop resource/save/replay integration above;
+remaining sheet presentation, pixel and single-image acceptance, city controls
+and independent original-game interchange remain open. M5 continues; browser
+and cross-platform delivery remain deferred.
+
+Validation: root/App formatting and verification pass; the root formatter retry
+completed after an earlier exit143 without diagnostics. App and
+Desktop.Automation Release builds report zero warnings/errors. The final desktop
+probe passes 1,390 checks. Its receipt matches 3,480 compiled entries across
+1,720 distinct source paths; the two directly affected project receipts match
+353 entries. Coverage/graph checks account for 399 families, 2,877 shared groups
+and 44 projects. All 49 protected unrelated files retain their prior hashes.
+Final 680×600 preview/confirmation captures were inspected. Logs and receipts use
+`build/test-results/m5-rule-asset-controls-*`; initial failed fixture runs are
+retained separately and are not qualification evidence. Shared gameplay and the
+ordinary replay implementation were unchanged in this UI slice, so their prior
+results are not relabeled as new runs.

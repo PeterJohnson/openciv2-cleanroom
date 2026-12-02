@@ -13,6 +13,7 @@ using OpenCiv2.Formats;
 using OpenCiv2.Formats.Graphics;
 using OpenCiv2.FoundationCases;
 using OpenCiv2.MapRendering;
+using OpenCiv2.Platform.Native;
 using OpenCiv2.Session;
 
 internal static partial class DesktopEditorChecks
@@ -40,8 +41,9 @@ internal static partial class DesktopEditorChecks
                 };
                 var presentation = new SinglePlayerDesktopPresentation(); using var painter = new MapPainter(atlas, fonts);
                 var port = DesktopTerrainRuleEditor.Bind(game);
+                using var assetContent = new DesktopClassicGameplayContent(ClassicGameplayResources.Capture(new(home), new(home, home, home), "GAME", new(), home, home));
                 using var owner = new SinglePlayerDesktopGame(game, () => throw new InvalidOperationException("No ordinary save"), "", presentation)
-                { TerrainRuleEditor = port };
+                { TerrainRuleEditor = port, RuleAssetImporter = DesktopRuleAssetImporter.Bind(game, assetContent) };
                 var view = new SinglePlayerView(owner, presentation, painter, false,
                     unitRuleEditor: native ? DesktopUnitRuleEditor.Bind(game) : null, terrainRuleEditor: port)
                 { Background = Brushes.White };
@@ -52,6 +54,7 @@ internal static partial class DesktopEditorChecks
                 var panel = view.GetLogicalDescendants().OfType<TerrainRuleEditorPanel>().Single();
                 var before = rules.Snapshot(); var random = runtime.GameplayRandom.Capture(); var presentationRandom = runtime.PresentationRandom.Capture();
                 Click("begin");
+                Click("images"); Require(!panel.Controls["finish"].IsEnabled && panel.Controls["images.close"].IsEffectivelyVisible, "game view wires rule image import"); Click("images.close");
                 Require(!game.Editor.Status.Available && !scope.IsEnabled && editor.ContentSessionOpen, "terrain session holds other operations");
                 Require(!view.GetLogicalDescendants().OfType<Button>().Single(b => Equals(b.Content, "Save game")).IsEnabled, "terrain session disables saving");
                 Require(Combo("terrain").ItemCount == 31 && Combo("terrain").SelectedIndex == 0, "terrain picker offers 31 rows from row0");

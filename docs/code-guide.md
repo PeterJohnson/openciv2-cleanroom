@@ -100,8 +100,13 @@ binds the port and inert previews to all ordinary and native owner entry paths. 
 initialization with unit-only imports; accepted resources take precedence over
 files. Mixed v29/v30 journals track each accepted sheet and audit source archives
 against prior publications. Native saves and ordinary/native replay retain the
-complete archive. Generic interactive controls and cursor acceptance remain
-separate.
+complete archive. `RuleAssetImportPanel` exposes supported image groups in the
+technology, improvement and terrain rule panels. It captures the staged parent,
+marks source cells omitted from bulk import, requires explicit confirmation and
+cancels late chooser completions on close, parent Cancel or detachment. The
+parent fields/export stay held while the child is open. The existing native file
+picker and exact indexed preview are shared with units. Pixel/cursor acceptance
+and city editing controls remain separate.
 
 `Session/UnitAssetImportHost` supplies a trusted bulk-import command under the
 current unit-rule parent and exact revision. Its host services read an immutable

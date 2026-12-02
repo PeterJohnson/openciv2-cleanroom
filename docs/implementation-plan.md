@@ -756,10 +756,11 @@ resources and native saves, with ordered graphics journals and source-free
 replay. Rule-linked bulk imports now have a shared trusted command and audited
 v30 replay for staged advance, improvement, terrain and unit parents. Desktop
 bindings now join these imports to resources, cold native saves, inert previews
-and source-free ordinary/native replay with mixed-sheet journals; generic
-interactive controls remain. Desktop unit rules now offer cell preview and confirmed all-unit image
-import; pixel editing, single-image acceptance and other family controls remain
-open.
+and source-free ordinary/native replay with mixed-sheet journals. Desktop rule
+editors now offer cell previews and confirmed bulk imports for units, technology
+icons, buildings/wonders, explosions, terrain textures/details, overlays and coasts.
+Pixel editing, single-image acceptance, city controls and remaining sheet
+presentation remain open.
 
 - Implement the scenario Lua profile as a separate host-issued Contracts client
   with scenario/session identity, provisionally `IScenarioClient`. Keep read

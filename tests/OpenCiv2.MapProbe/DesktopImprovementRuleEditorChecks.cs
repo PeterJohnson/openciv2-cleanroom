@@ -12,6 +12,7 @@ using OpenCiv2.Formats;
 using OpenCiv2.Formats.Graphics;
 using OpenCiv2.FoundationCases;
 using OpenCiv2.MapRendering;
+using OpenCiv2.Platform.Native;
 using OpenCiv2.Session;
 
 internal static partial class DesktopEditorChecks
@@ -28,7 +29,8 @@ internal static partial class DesktopEditorChecks
             void Run(SinglePlayerGame game, SessionRuntime runtime)
             {
                 var presentation = new SinglePlayerDesktopPresentation(); using var painter = new MapPainter(atlas, fonts);
-                using var owner = new SinglePlayerDesktopGame(game, () => throw new InvalidOperationException("No ordinary save"), "", presentation);
+                using var assetContent = new DesktopClassicGameplayContent(ClassicGameplayResources.Capture(new(home), new(home, home, home), "GAME", new(), home, home));
+                using var owner = new SinglePlayerDesktopGame(game, () => throw new InvalidOperationException("No ordinary save"), "", presentation) { RuleAssetImporter = DesktopRuleAssetImporter.Bind(game, assetContent) };
                 var port = DesktopImprovementRuleEditor.Bind(game);
                 var view = new SinglePlayerView(owner, presentation, painter, false,
                     eventEditor: native ? DesktopEventEditor.Bind(game) : null,
@@ -42,6 +44,7 @@ internal static partial class DesktopEditorChecks
                 var rules = runtime.Process.Rules.Definitions;
                 var before = rules.Snapshot(); var random = runtime.GameplayRandom.Capture(); var presentationRandom = runtime.PresentationRandom.Capture();
                 Click("begin");
+                Click("images"); Require(!panel.Controls["finish"].IsEnabled && panel.Controls["images.close"].IsEffectivelyVisible, "game view wires rule image import"); Click("images.close");
                 Require(!game.Editor.Status.Available && !scope.IsEnabled, "improvement session holds other operations");
                 Require(!view.GetLogicalDescendants().OfType<Button>().Single(b => Equals(b.Content, "Save game")).IsEnabled, "improvement session disables saving");
                 Require(Combo("improvement").ItemCount == 67 && Combo("improvement").SelectedIndex == 1, "all rows offered with row1 initially selected");

@@ -67,7 +67,13 @@ bulk kind, missing/oversized first sources, inert/stale previews, shared-sheet
 retention, mixed v29/v30 journals, parent cancellation and source-free cold saves,
 resaves and native replay. `DesktopOrdinaryReplayChecks` also imports technology,
 improvement, unit and both terrain sheets across all startup modes and compares
-final graphics after source deletion. Interactive generic controls remain open.
+final graphics after source deletion. `DesktopRuleAssetControlChecks` drives
+all seven non-unit image groups in actual ordinary/native controls: staged
+entry, preview ranges and omitted cells, confirmation/decline, wrong-family and
+malformed files, stale parents, discarded drafts, late callbacks, parent Cancel,
+detachment and 680×600 access. The technology/improvement/terrain panel suites
+also verify the full game view supplies the child port. Pixel acceptance and
+city controls remain separate.
 
 `ClassicAssetCases` covers S04 source-sheet cell boundaries, family selection,
 bulk omissions/order, authored BMP/GIF import, palette range/ownership, color-key

@@ -11,6 +11,9 @@ internal sealed class ImprovementRuleEditorPanel : StackPanel
 {
     private readonly IImprovementRuleEditor port;
     private readonly Action changed;
+    private readonly RuleAssetImportPanel? images;
+    private readonly Button openImages;
+    private readonly WrapPanel sessionActions;
     private readonly TextBlock state = new() { TextWrapping = TextWrapping.Wrap };
     private readonly TextBlock feedback = new() { TextWrapping = TextWrapping.Wrap };
     private readonly TextBlock expiryNote = new() { Text = "Expiry is read-only for this wonder.", TextWrapping = TextWrapping.Wrap };
@@ -25,7 +28,7 @@ internal sealed class ImprovementRuleEditorPanel : StackPanel
     private bool updating, fieldsDirty, nameDirty, canBegin;
     internal Dictionary<string, Control> Controls { get; } = [];
     internal bool Open => inspection?.Open == true;
-    internal ImprovementRuleEditorPanel(IImprovementRuleEditor port, Action changed)
+    internal ImprovementRuleEditorPanel(IImprovementRuleEditor port, Action changed, IRuleAssetImporter? assetPort = null, IClassicAssetPicker? assetPicker = null)
     {
         this.port = port;
         this.changed = changed;
@@ -50,12 +53,26 @@ internal sealed class ImprovementRuleEditorPanel : StackPanel
         editing.Children.Add(expiryField);
         stageFields = Button("stage", "Stage fields", StageFields);
         editing.Children.Add(new WrapPanel { Children = { stageFields, Button("discard", "Discard row changes", Load) } });
+        openImages = Button("images", "Import images…", () => { images?.Load(); Refresh(); });
+        openImages.IsVisible = assetPort is IRuleAssetPreviewSource;
+        editing.Children.Add(openImages);
         finish = Button("finish", "Apply all and export rules", Finish);
-        editing.Children.Add(new WrapPanel { Children = { finish, Button("cancel", "Cancel all rule changes", Cancel) } });
+        sessionActions = new WrapPanel { Children = { finish, Button("cancel", "Cancel all rule changes", Cancel) } };
         editing.Children.Add(Button("reload", "Reload draft", Load));
         Children.Add(state);
         Children.Add(begin);
         Children.Add(editing);
+        if (assetPort is IRuleAssetPreviewSource)
+        {
+            images = new(assetPort, assetPicker ?? new AvaloniaAssetPicker(() => TopLevel.GetTopLevel(this)),
+                () => inspection is { Open: true } view ? new(RuleAssetParent.Improvement, view.Revision, view.Session, rows.SelectedIndex) : null,
+                () => { inspection = port.Inspect(); Refresh(); changed(); },
+                () => { inspection = port.Inspect(); RebuildNames(Math.Max(rows.SelectedIndex, 0)); ShowRow(); }, "world-editor.rule-improvement");
+            foreach (var item in images.Controls)
+            { Controls.Add("images." + item.Key, item.Value); }
+            Children.Add(images);
+        }
+        Children.Add(sessionActions);
         Children.Add(feedback);
         rows.SelectionChanged += (_, _) =>
         {
@@ -86,6 +103,8 @@ internal sealed class ImprovementRuleEditorPanel : StackPanel
     private void Dirty() { if (!updating) { Refresh(); } }
     internal void Load()
     {
+        if (images?.Open == true)
+        { images.Close(); }
         int selected = rows.SelectedIndex >= 0 ? rows.SelectedIndex : 1;
         inspection = port.Inspect();
         RebuildNames(selected);
@@ -148,11 +167,15 @@ internal sealed class ImprovementRuleEditorPanel : StackPanel
         { fieldsDirty = nameDirty = false; }
         begin.IsVisible = !Open;
         begin.IsEnabled = inspection is not null && canBegin;
-        editing.IsVisible = Open;
+        sessionActions.IsVisible = Open;
+        editing.IsVisible = Open && images?.Open != true;
+        editing.IsEnabled = images?.Open != true;
+        openImages.IsEnabled = Open && !fieldsDirty && !nameDirty;
         stageFields.IsEnabled = Open && fieldsDirty;
         rename.IsEnabled = Open && nameDirty;
-        finish.IsEnabled = Open && !fieldsDirty && !nameDirty;
-        state.Text = !Open ? "Edit improvement and wonder definitions for this game. Begin to stage changes."
+        finish.IsEnabled = Open && !fieldsDirty && !nameDirty && images?.Open != true;
+        state.Text = images?.Open == true ? "Rule changes remain staged. Close image import to return to the rule editor, or cancel all rule changes."
+            : !Open ? "Edit improvement and wonder definitions for this game. Begin to stage changes."
             : "Gameplay and saving are paused. Stage changes for any rows, then Apply all. Cancel all or closing the editor discards the session."
                 + (inspection!.Files is { } files ? files.Scenario == files.Home
                     ? $"\nApplying writes RULES.BAK in {files.Home}; the home RULES.{files.Language} stays unchanged."
@@ -199,7 +222,7 @@ internal sealed class ImprovementRuleEditorPanel : StackPanel
     }
     private void Finish()
     {
-        if (inspection is not { Open: true } view || fieldsDirty || nameDirty)
+        if (inspection is not { Open: true } view || fieldsDirty || nameDirty || images?.Open == true)
         { return; }
         var result = port.Apply(new(ImprovementRuleEditKind.Finish, view.Revision, view.Session));
         if (!result.Receipt.Accepted)
@@ -220,7 +243,7 @@ internal sealed class ImprovementRuleEditorPanel : StackPanel
         }
         Load();
         changed();
-        feedback.Text = "Rule changes cancelled.";
+        feedback.Text = "Rule changes cancelled." + (images is null ? "" : " Imported images remain.");
     }
     private static string Message(string code) => code switch
     {

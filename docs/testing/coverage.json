@@ -11921,7 +11921,7 @@
       "id": "rule-asset-import-host",
       "contract": "S04 \u00a711 independent bulk imports under staged rule parents; X01 prepared publication and audited replay",
       "publicSurface": "IRuleAssetImporter; RuleAssetImportServices; replay v30 tag31 and AssetArchivePublication",
-      "review": "All four staged parents, supported kinds, shared-sheet preservation, parent Cancel retention, callback exclusion, read/publication failures, source-free ordinary/native replay and tampering, codec and cumulative budgets. Cursor single acceptance and connected Hills/Mountains targets remain deferred. Desktop journal/resource integration has separate coverage; generic interactive controls remain open. No independent original-game claim.",
+      "review": "All four staged parents, supported kinds, shared-sheet preservation, parent Cancel retention, callback exclusion, read/publication failures, source-free ordinary/native replay and tampering, codec and cumulative budgets. Cursor single acceptance and connected Hills/Mountains targets remain deferred. Desktop journal/resource integration has separate coverage; interactive controls have separate coverage. No independent original-game claim.",
       "sharedGroups": [
         "S04.rule-asset-host-admission",
         "S04.rule-asset-host-budget",
@@ -11944,7 +11944,7 @@
       "id": "desktop-rule-asset-import",
       "contract": "S04 \u00a711 rule-linked independent bulk imports; native accepted-resource persistence and mixed v29/v30 replay journals",
       "publicSurface": "DesktopRuleAssetImporter; IRuleAssetPreviewSource; DesktopAssetArchiveSource; DesktopGraphicsJournal; ordinary/native owner bindings",
-      "review": "All four staged parents and admitted bulk kinds on ordinary/native desktop owners, initialized and missing source sheets, bounded native reads, inert/stale previews, source-file preservation, Cancel retention, mixed legacy/generic ordering, forged or stale source chains, cold saves and resaves, and source-free native/ordinary replay across all startup modes. Generic interactive controls, other sheet presentation, pixel acceptance and independent original-game evidence remain open. Browser delivery deferred.",
+      "review": "All four staged parents and admitted bulk kinds on ordinary/native desktop owners, initialized and missing source sheets, bounded native reads, inert/stale previews, source-file preservation, Cancel retention, mixed legacy/generic ordering, forged or stale source chains, cold saves and resaves, and source-free native/ordinary replay across all startup modes. Interactive controls have separate coverage; other sheet presentation, pixel acceptance and independent original-game evidence remain open. Browser delivery deferred.",
       "sharedGroups": [],
       "status": "partial",
       "sources": [
@@ -11955,6 +11955,28 @@
       "tests": [
         "tests/OpenCiv2.MapProbe/DesktopOrdinaryReplayChecks.cs",
         "tests/OpenCiv2.MapProbe/DesktopRuleAssetChecks.cs"
+      ]
+    },
+    {
+      "id": "desktop-rule-asset-controls",
+      "contract": "S04 \u00a711 confirmed independent bulk import through current parent sessions; X01 owned bounded chooser input and cancellation",
+      "publicSurface": "RuleAssetImportPanel; Advance/Improvement/TerrainRuleEditorPanel; WorldEditorView and SinglePlayerView; shared indexed preview",
+      "review": "Ordinary/native controls cover seven non-unit bulk groups, staged names and dirty entry gating, source cell domains and preview-only omissions, separate confirmation, invalid input, stale replies, independent retained imports, parent holds, discarded drafts, cancellation and late chooser/detach outcomes. Full game views bind all three child panels; small-window preview/confirmation captures are inspected. Pixel acceptance, city controls, other sheet presentation and independent original-game evidence remain open. Browser delivery deferred.",
+      "sharedGroups": [],
+      "status": "partial",
+      "sources": [
+        "src/OpenCiv2.App/AdvanceRuleEditorPanel.cs",
+        "src/OpenCiv2.App/ImprovementRuleEditorPanel.cs",
+        "src/OpenCiv2.App/RuleAssetImportPanel.cs",
+        "src/OpenCiv2.App/SinglePlayerView.cs",
+        "src/OpenCiv2.App/TerrainRuleEditorPanel.cs",
+        "src/OpenCiv2.App/WorldEditorView.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.MapProbe/DesktopAdvanceRuleEditorChecks.cs",
+        "tests/OpenCiv2.MapProbe/DesktopImprovementRuleEditorChecks.cs",
+        "tests/OpenCiv2.MapProbe/DesktopRuleAssetControlChecks.cs",
+        "tests/OpenCiv2.MapProbe/DesktopTerrainRuleEditorChecks.cs"
       ]
     }
   ]

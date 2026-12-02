@@ -71,7 +71,7 @@ internal sealed class WorldEditorView : Border
     internal WorldEditorTile? Inspection => tile;
     internal bool ContentSessionOpen => events?.Open == true || rules?.Open == true || improvements?.Open == true || unitRules?.Open == true || terrainRules?.Open == true || tribeRules?.Open == true || cosmicRules?.Open == true;
 
-    public WorldEditorView(IWorldEditor editor, Action changed, Action closed, Action<CommandId> follow, Action? export = null, IScenarioModeEditor? scenarioModeEditor = null, IEventWorldEditor? eventEditor = null, IAdvanceRuleEditor? ruleEditor = null, IImprovementRuleEditor? improvementEditor = null, IUnitRuleEditor? unitRuleEditor = null, ITerrainRuleEditor? terrainRuleEditor = null, ITribeRuleEditor? tribeRuleEditor = null, ICosmicRuleEditor? cosmicRuleEditor = null, IUnitSoundEditor? unitSoundEditor = null, IUnitAssetImporter? unitAssetImporter = null)
+    public WorldEditorView(IWorldEditor editor, Action changed, Action closed, Action<CommandId> follow, Action? export = null, IScenarioModeEditor? scenarioModeEditor = null, IEventWorldEditor? eventEditor = null, IAdvanceRuleEditor? ruleEditor = null, IImprovementRuleEditor? improvementEditor = null, IUnitRuleEditor? unitRuleEditor = null, ITerrainRuleEditor? terrainRuleEditor = null, ITribeRuleEditor? tribeRuleEditor = null, ICosmicRuleEditor? cosmicRuleEditor = null, IUnitSoundEditor? unitSoundEditor = null, IUnitAssetImporter? unitAssetImporter = null, IRuleAssetImporter? ruleAssetImporter = null)
     {
         this.editor = editor;
         this.changed = changed;
@@ -104,7 +104,7 @@ internal sealed class WorldEditorView : Border
             var choices = ((IEnumerable<string>)scope.ItemsSource!).ToArray();
             ruleScope = choices.Length;
             scope.ItemsSource = choices.Append("Technology rules").ToArray();
-            rules = new(ruleEditor, () => { Refresh(); changed(); });
+            rules = new(ruleEditor, () => { Refresh(); changed(); }, ruleAssetImporter);
             foreach (var item in rules.Controls)
             { controls.Add("rule-technology." + item.Key, item.Value); }
         }
@@ -113,7 +113,7 @@ internal sealed class WorldEditorView : Border
             var choices = ((IEnumerable<string>)scope.ItemsSource!).ToArray();
             improvementScope = choices.Length;
             scope.ItemsSource = choices.Append("Improvement and wonder rules").ToArray();
-            improvements = new(improvementEditor, () => { Refresh(); changed(); });
+            improvements = new(improvementEditor, () => { Refresh(); changed(); }, ruleAssetImporter);
             foreach (var item in improvements.Controls)
             { controls.Add("rule-improvement." + item.Key, item.Value); }
         }
@@ -131,7 +131,7 @@ internal sealed class WorldEditorView : Border
             var choices = ((IEnumerable<string>)scope.ItemsSource!).ToArray();
             terrainRuleScope = choices.Length;
             scope.ItemsSource = choices.Append("Terrain rules").ToArray();
-            terrainRules = new(terrainRuleEditor, () => { Refresh(); changed(); });
+            terrainRules = new(terrainRuleEditor, () => { Refresh(); changed(); }, ruleAssetImporter);
             foreach (var item in terrainRules.Controls)
             { controls.Add("rule-terrain." + item.Key, item.Value); }
         }
