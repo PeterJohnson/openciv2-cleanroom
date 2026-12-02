@@ -61,8 +61,14 @@ then reconciles native event media and exports renamed events before publishing
 rules. Both file outcomes remain independent. Native event names retain matching
 resource bindings; an aliased changed wave filename selects classic fallback.
 Replay v24 records both outputs and world/draft/media hashes without filesystem
-access. Earlier tapes retain their versions. Desktop controls and nested assets
-remain open.
+access. Earlier tapes retain their versions. `App/UnitRuleEditorPanel` stages
+all fields and names and hosts a cancellable abilities child. Domain changes
+only alter holds/range visibility. `DesktopUnitRuleEditor` binds qualified rules
+and scenario event storage on generated, loaded and restored owners. Its admitted
+read-only wave preview follows the same cascading aliases as Apply, excluding
+unchanged declared native sounds. It captures any new classic media before Apply
+and publishes resources even when text-file output fails. Nested assets and
+independent original-game interchange remain open.
 
 `Core/ImprovementRuleEditor` stages all 67 improvement/wonder names and fields.
 Apply preserves the first wonder's live expiry and does not run C08 effects or

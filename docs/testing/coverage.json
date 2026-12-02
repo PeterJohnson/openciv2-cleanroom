@@ -11170,7 +11170,7 @@
       "id": "unit-rule-editor",
       "contract": "S04 \u00a7\u00a72,5; S02 ordered aliased names; F01 byte reductions; X01 safe failures",
       "publicSurface": "ClassicUnitRuleEditor owned drafts, captured numeric bounds, abilities replies, Apply/Cancel; RuleCompatibility.CaptureUnitFlags; ClassicUnitRuleApply owned metadata and event output outcome",
-      "review": "Authored cases cover 62-row publication, signed loading versus capture correction, bounded names and stable identities, preserved hidden holds/range, captured movement bounds and live apply multiplication, HP byte conversion and nominal choice admission. Unknown imported role/domain bytes survive untouched drafts; a zero live multiplier at Apply produces zero movement while later UNITS export rejects division by zero. Full 32-bit flags remain in Formats drafts; exact-zero abilities replies clear upper bits, cancellation retains them, and owned Apply metadata supports reopening without changing the imported input. Event renames cascade by ascending type and preserve aliases; export observes renamed events and old rules, is not gated by Loaded, and expected failures report false while rule publication continues. A subsequent RULES failure retains both edits. Existing unit damage/movement stays unchanged while a U02 HP query reads the new rule. Unit-rule-metadata now covers persistence and existing gameplay/save replay of the live flag metadata. Trusted unit-edit session/replay now has separate unit-rule-editor-host coverage. Desktop integration, nested assets and independent original-game acceptance remain open. Browser delivery is deferred.",
+      "review": "Authored cases cover 62-row publication, signed loading versus capture correction, bounded names and stable identities, preserved hidden holds/range, captured movement bounds and live apply multiplication, HP byte conversion and nominal choice admission. Unknown imported role/domain bytes survive untouched drafts; a zero live multiplier at Apply produces zero movement while later UNITS export rejects division by zero. Full 32-bit flags remain in Formats drafts; exact-zero abilities replies clear upper bits, cancellation retains them, and owned Apply metadata supports reopening without changing the imported input. Event renames cascade by ascending type and preserve aliases; export observes renamed events and old rules, is not gated by Loaded, and expected failures report false while rule publication continues. A subsequent RULES failure retains both edits. Existing unit damage/movement stays unchanged while a U02 HP query reads the new rule. Unit-rule-metadata now covers persistence and existing gameplay/save replay of the live flag metadata. Trusted unit-edit session/replay now has separate unit-rule-editor-host coverage. Desktop controls have separate desktop-unit-rule-editor coverage. Nested assets and independent original-game acceptance remain open. Browser delivery is deferred.",
       "sharedGroups": [
         "S04.unit-rule-draft-abilities",
         "S04.unit-rule-draft-admission",
@@ -11192,7 +11192,7 @@
       "id": "unit-rule-metadata",
       "contract": "S04 full flag retention; X01 fresh lifetimes; native process OC2PRC03/04 and canonical definition carriers; F06 owner continuation",
       "publicSurface": "RuleCompatibility input-copy and table-lifetime metadata; ClassicUnitRuleEditor default metadata binding; NativeProcessCodec/DecodeDefinitionState; ordinary/scenario/hotseat loading and continuation/autosaves",
-      "review": "Authored cases exercise real F03 metadata inputs, input rebinding through generated setup, editor Apply/Cancel, explicit zero overrides, fresh-game and RuleState swap isolation, input immutability and malformed metadata rejection. Native process v3/v4 and canonical definition carriers retain all upper bits, reject lower-bit/truncated corruption and leave absent-metadata v1/v2 bytes unchanged. Ordinary/scenario/hotseat F06 continuation restores captured metadata without external-rule resurrection; metadata-only edits select builtin continuation autosaves while explicit classic export stays F06. Full native ordinary/scenario owners and existing gameplay/save replay retain metadata and detect mismatches. Unit-edit host commands/replay have separate unit-rule-editor-host coverage. Desktop controls, hotseat native scenario metadata qualification, nested assets and independent original-game interchange remain open; browser delivery is deferred.",
+      "review": "Authored cases exercise real F03 metadata inputs, input rebinding through generated setup, editor Apply/Cancel, explicit zero overrides, fresh-game and RuleState swap isolation, input immutability and malformed metadata rejection. Native process v3/v4 and canonical definition carriers retain all upper bits, reject lower-bit/truncated corruption and leave absent-metadata v1/v2 bytes unchanged. Ordinary/scenario/hotseat F06 continuation restores captured metadata without external-rule resurrection; metadata-only edits select builtin continuation autosaves while explicit classic export stays F06. Full native ordinary/scenario owners and existing gameplay/save replay retain metadata and detect mismatches. Unit-edit host commands/replay have separate unit-rule-editor-host coverage. Desktop controls have separate desktop-unit-rule-editor coverage. Hotseat native scenario metadata qualification, nested assets and independent original-game interchange remain open; browser delivery is deferred.",
       "sharedGroups": [
         "S04.unit-metadata-hotseat",
         "S04.unit-metadata-lifetime",
@@ -11229,7 +11229,7 @@
       "id": "unit-rule-editor-host",
       "contract": "S04 \u00a7\u00a75,8 trusted unit editing; S02 retained string aliases; native rule/event retention and replay v24",
       "publicSurface": "SinglePlayerGame.UnitRuleEditor; owned raw-field and full-flag drafts; captured rule/event file contexts; independent output results; native event media reconciliation; v24 replay",
-      "review": "Ordinary and native owners enforce mode, exclusive session/revision admission, raw choice domains, numeric correction acknowledgment, abilities acceptance/cancellation and cancellation/disposal. Unit changes and upper-bit metadata survive output failure, native owner restoration and F06 continuation. Event names cascade before rule publication without a Loaded gate or selector mutation. EVENTS and RULES failures are independent; unchanged native filenames retain declared resources, aliased filename changes use classic fallback and exact-world restoration retains aliases. Mixed technology/improvement/unit replay consumes captured outcomes without external file reads and rejects world/draft/media/output tampering; retained budgets count both outputs and improvement inputs. Zero road multipliers reject Begin without invented movement values. Desktop controls, nested assets and independent original-game acceptance remain open; browser delivery is deferred.",
+      "review": "Ordinary and native owners enforce mode, exclusive session/revision admission, raw choice domains, numeric correction acknowledgment, abilities acceptance/cancellation and cancellation/disposal. Unit changes and upper-bit metadata survive output failure, native owner restoration and F06 continuation. Event names cascade before rule publication without a Loaded gate or selector mutation. EVENTS and RULES failures are independent; unchanged native filenames retain declared resources, aliased filename changes use classic fallback and exact-world restoration retains aliases. Mixed technology/improvement/unit replay consumes captured outcomes without external file reads and rejects world/draft/media/output tampering; retained budgets count both outputs and improvement inputs. Zero road multipliers reject Begin without invented movement values. Desktop controls and renamed classic media have separate desktop-unit-rule-editor coverage. Nested assets and independent original-game acceptance remain open; browser delivery is deferred.",
       "sharedGroups": [
         "S04.unit-host-admission",
         "S04.unit-host-codec",
@@ -11257,6 +11257,32 @@
       ],
       "tests": [
         "tests/OpenCiv2.FoundationCases/UnitRuleHostCases.cs"
+      ]
+    },
+    {
+      "id": "desktop-unit-rule-editor",
+      "contract": "S04 \u00a7\u00a72,5,8; S02 event string aliases; desktop trusted editor and captured resource contracts",
+      "publicSurface": "UnitRuleEditorPanel; DesktopUnitRuleEditor; generated/loaded/restored owner attachments; admitted read-only classic wave preview and captured resource publication",
+      "review": "Actual ordinary/native controls cover all rows and reference choices, role/domain ordering, hidden holds/range retention, independent name/field drafts, cancellable abilities with full retained flags, numeric correction, stale reload, whole-session cancellation/close, save/scope holds, small-window access, native RULES.BAK publication and retained edits on encoding failure. Aliased unit/wave names preview without live effects; stale requests and capture failure publish nothing, while accepted changes capture sound bytes before event/rule output. Both successful and failed EVENTS output retain media for live/native save and cold resave after source removal. Native unchanged declared sounds are excluded from classic capture by shared host tests. Nested assets and independent original-game interchange remain open; browser delivery is deferred.",
+      "sharedGroups": [],
+      "status": "partial",
+      "sources": [
+        "src/OpenCiv2.App/SeamApp.SinglePlayer.cs",
+        "src/OpenCiv2.App/SinglePlayerDesktopGame.cs",
+        "src/OpenCiv2.App/SinglePlayerView.cs",
+        "src/OpenCiv2.App/UnitRuleEditorPanel.cs",
+        "src/OpenCiv2.App/WorldEditorView.cs",
+        "src/OpenCiv2.Contracts/UnitRuleEditing.cs",
+        "src/OpenCiv2.Desktop/DesktopScenarioResources.cs",
+        "src/OpenCiv2.Desktop/DesktopSinglePlayerPersistence.cs",
+        "src/OpenCiv2.Desktop/DesktopUnitRuleEditor.cs",
+        "src/OpenCiv2.Desktop/GeneratedGame.cs",
+        "src/OpenCiv2.Desktop/LoadedGame.cs",
+        "src/OpenCiv2.Session/NativeScenarioEvents.cs",
+        "src/OpenCiv2.Session/UnitRuleEditorHost.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.MapProbe/DesktopUnitRuleEditorChecks.cs"
       ]
     }
   ]

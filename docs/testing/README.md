@@ -42,8 +42,13 @@ full flag replies, disposal, language capture and zero-multiplier rejection.
 It checks ordered event/rule publication with independent failures, aliases,
 native media reconciliation, actual native/F06 restoration and mixed v24 replay.
 Replay uses captured files and rejects altered output/world/draft/media audits;
-retained-memory checks cover both unit outputs and improvement payloads. Desktop
-unit controls, nested assets and independent original-game acceptance remain open.
+retained-memory checks cover both unit outputs and improvement payloads.
+`DesktopUnitRuleEditorChecks` exercises ordinary/native controls, independent
+field/name drafts, hidden values, full flag replies, correction notices, stale
+reload, cancellation/close, small-window access and actual native rule output.
+It also captures a renamed aliased wave, rejects oversized media before Apply,
+reports independent event/rule failures and resaves captured bytes after source
+removal. Nested assets and independent original-game acceptance remain open.
 
 `ImprovementRuleEditorCases` checks all 67 improvement/wonder rows, cost/upkeep
 correction, name limits, unchanged first-wonder expiry and live C08 queries with

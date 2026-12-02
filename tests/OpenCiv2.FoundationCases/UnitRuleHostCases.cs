@@ -243,6 +243,7 @@ public static partial class FoundationSuite
             var name = alias ? entry.Strings[ScenarioPresentationActions.WaveNameField] : new EventString("Old unit");
             string original = name.Value; entry.SetString(0, name); var values = entry.Values;
             Equal(1, ScenarioEventUnitNames.Rename(fixture.World.Events.Collection, original, "RENAMED"));
+            Sequence(alias ? new[] { "RENAMED" } : Array.Empty<string>(), native.PreviewClassicWaves(fixture.World, fixture.World.Events.Collection));
             native.AcceptUnitRuleChanges(fixture.World);
             var accepted = native.CaptureBindings(fixture.World);
             Equal(old.Events, accepted.Events); Equal(old.Rules, accepted.Rules); Equal(values, entry.Values);

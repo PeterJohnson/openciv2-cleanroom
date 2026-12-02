@@ -83,6 +83,18 @@ public sealed class NativeScenarioEvents(ResolvedPack pack, Action<ResolvedResou
         AcceptEditorChanges(world, sounds);
     }
 
+    /// <summary>Classic wave names after an S04 string preview, excluding unchanged declared sounds.</summary>
+    public OwnedList<string> PreviewClassicWaves(GameState world, EventCollection preview)
+    {
+        _ = Capture(world);
+        if (preview.Count != collection!.Count)
+        { throw new ArgumentException("Unit preview must retain event order", nameof(preview)); }
+        return new(Enumerable.Range(0, preview.Count).Where(i => preview.At(i).Values.Actions.PlayWaveFile
+            && preview.At(i).Strings[ScenarioPresentationActions.WaveNameField].Present
+            && preview.At(i).Strings[ScenarioPresentationActions.WaveNameField].Value != entries[collection.At(i)].Sound?.File.Receipt.Path)
+            .Select(i => preview.At(i).Strings[ScenarioPresentationActions.WaveNameField].Value));
+    }
+
     private OwnedList<Binding> PrepareEditorChanges(GameState world, OwnedList<NativeEventSoundBinding> sounds)
     {
         if (!ReferenceEquals(collection, world.Events.Collection) || !world.Events.Loaded || Catalog is null)

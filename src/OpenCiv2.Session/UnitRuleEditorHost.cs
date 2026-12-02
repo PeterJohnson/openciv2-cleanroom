@@ -3,6 +3,7 @@ using OpenCiv2.Base;
 using OpenCiv2.Contracts;
 using OpenCiv2.Core;
 using OpenCiv2.Core.Rules;
+using OpenCiv2.Core.State;
 using OpenCiv2.Formats;
 using OpenCiv2.Formats.Classic;
 using OpenCiv2.Formats.Content;
@@ -71,6 +72,29 @@ public sealed partial class SinglePlayerGame
             return new(Runtime.EditorRevision, Open ? sessionId : 0, Open, clamped, Rows(), new(Rules.Advances.Select(a => a.Identity.Name)),
                 Open ? core!.MaximumMovement : road == 0 ? null : 127 / road, Open ? files : null,
                 eventFiles ?? EventFiles(game.files.Text.Extension));
+        }
+        public OwnedList<string>? PreviewClassicWaves(UnitRuleEdit edit)
+        {
+            game.CheckAlive();
+            ArgumentNullException.ThrowIfNull(edit);
+            if (Other is { } other)
+            { return other.PreviewClassicWaves(edit); }
+            if (applying || !Admitted || clamped || edit.Kind != UnitRuleEditKind.Finish || !Shape(edit)
+                || edit.Revision != Runtime.EditorRevision || edit.Session != sessionId || Runtime.EditorRevision == ulong.MaxValue)
+            { return null; }
+            var preview = new EventCollection();
+            preview.Restore(Runtime.World.Events.Collection.Capture());
+            var drafts = core!.Rows;
+            for (int i = 0; i < RuleLimits.UnitTypes; ++i)
+            {
+                string previous = Rules.Units[i].Identity.Name;
+                if (!string.Equals(previous, drafts[i].Name, StringComparison.Ordinal))
+                { ScenarioEventUnitNames.Rename(preview, previous, drafts[i].Name); }
+            }
+            return game.nativeScenario?.Events.PreviewClassicWaves(Runtime.World, preview) ?? new(
+                Enumerable.Range(0, preview.Count).Select(preview.At)
+                    .Where(e => e.Values.Actions.PlayWaveFile && e.Strings[ScenarioPresentationActions.WaveNameField].Present)
+                    .Select(e => e.Strings[ScenarioPresentationActions.WaveNameField].Value));
         }
         public UnitRuleResult Apply(UnitRuleEdit edit)
         {

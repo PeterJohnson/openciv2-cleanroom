@@ -19,4 +19,5 @@ public interface IUnitRuleEditor
 {
     UnitRuleInspection? Inspect();
     UnitRuleResult Apply(UnitRuleEdit edit);
+    OwnedList<string>? PreviewClassicWaves(UnitRuleEdit edit);
 }
