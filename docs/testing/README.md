@@ -6,6 +6,15 @@ and the browser host. Native I/O/API boundary tests are in `OpenCiv2.Base.Tests`
 Optional Lua/SQLite and the X02 adapter have separate test hosts. See
 [implementation coverage](coverage.md) for admitted APIs and exclusions.
 
+`DesktopReplayWaveChecks` runs with the desktop editor probe. It verifies that
+captured media publications retain the first bytes and absences for replay,
+add new paths without rereading source files, isolate exported arrays, and
+enforce cumulative count/byte limits across individually bounded publications.
+`DesktopEventMediaChecks` also publishes changed resources during an actual
+native recording and checks that its exported initial environment preserves
+earlier inputs and still replays after source removal. Ordered sound replacement
+inside desktop replay remains a separate integration step.
+
 `AdvanceRuleEditorCases` checks S04 technology-rule drafts, Apply/Cancel, signed
 AI-value correction, nominal reference domains, retained Enabled flags, disabled
 prerequisite relinking and live dependency usage. Exact CIVILIZE records reimport

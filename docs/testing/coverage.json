@@ -8552,7 +8552,7 @@
       "status": "partial",
       "contract": "M5 desktop native owner replay; replay-format.md OC2DNR01/OC2ENV01; S02 retained effects and private decisions",
       "publicSurface": "DesktopNativeReplay; DesktopNativeReplayCodec; DesktopReplayWaves; mixed DesktopReplayRecording; --human --record and --replay",
-      "review": "First supported owner checkpoint before task execution, captured classic text/wave lookup closure, initial storage/view and bound environment identity. Isolated replay uses actual gameplay services, no producer tasks or source filesystem, and exact final world digest. GUI flow covers native replacement, private decisions, coroutine cancellation, step checkpoints, pending turn events and cold resume. Bounded malformed admission, non-mutating checkpoint capture and native save journaling supplement the integration. Classic scenario setup recording, inferred task state, hotseat and full M5 acceptance remain open.",
+      "review": "First supported owner checkpoint before task execution, captured classic text/wave lookup closure, initial storage/view and bound environment identity. Isolated replay uses actual gameplay services, no producer tasks or source filesystem, and exact final world digest. GUI flow covers native replacement, private decisions, coroutine cancellation, step checkpoints, pending turn events and cold resume. Bounded malformed admission, non-mutating checkpoint capture and native save journaling supplement the integration. Classic scenario setup recording, inferred task state, hotseat and full M5 acceptance remain open. Captured resource publications retain first wave bytes and absences independently of later replacements; the cumulative union obeys replay count/byte limits. Source-free collector cases and an actual native recording cover this boundary; ordered desktop sound publication remains open.",
       "sources": [
         "docs/replay-format.md",
         "src/OpenCiv2.Desktop.Automation/Program.cs",
@@ -8564,6 +8564,8 @@
         "src/OpenCiv2.Desktop/LoadedGame.cs"
       ],
       "tests": [
+        "tests/OpenCiv2.MapProbe/DesktopEventMediaChecks.cs",
+        "tests/OpenCiv2.MapProbe/DesktopReplayWaveChecks.cs",
         "tests/desktop_replay_sequence.py",
         "tools/dotnet/run_native_scenario_desktop.py"
       ],

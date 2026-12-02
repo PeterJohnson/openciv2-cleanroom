@@ -163,6 +163,11 @@ internal static partial class DesktopEditorChecks
             string movedPath = folder.Directory + "\\SOUND\\MOVED.WAV";
             Require(moved.Resources.ScenarioDirectory == folder.Directory && moved.Resources.ReadWave(movedPath)!.SequenceEqual(wave),
                 "native scenario file keeps the accepted directory and its subsequently edited media");
+            // A later resource publication must not rewrite the initial replay inputs.
+            // Sound edit frames will apply their own bytes at their recorded position.
+            recording.UseResources(new(moved.Resources.Working, moved.Resources.Context, moved.Resources.ScenarioDirectory,
+                moved.Resources.MediaHome, moved.Resources.Text, new(moved.Resources.Waves.Select(w =>
+                    w with { Bytes = w.Bytes is null ? new([7]) : new([8]) }))));
             owner.Dispose();
             byte[] replay = recording.Capture();
             var tape = DesktopNativeReplayCodec.Decode(replay);
@@ -171,6 +176,9 @@ internal static partial class DesktopEditorChecks
                 "native replay environment follows accepted media publication");
             Require(environment.Waves.Single(w => w.Path == movedPath).Bytes!.SequenceEqual(wave),
                 "native replay retains media from the changed directory");
+            var missing = environment.Waves.Where(w => moved.Resources.ReadWave(w.Path) is null).ToArray();
+            Require(missing.Length != 0 && missing.All(w => w.Bytes is null),
+                "native replay retains captured absences after later resource publication");
             var media = new DesktopCapturedMedia(environment.Working, resources.ScenarioDirectory, resources.MediaHome,
                 environment.Waves, () => folder.Directory);
             Require(media.ScenarioDirectory == folder.Directory && media.WaveExists(movedPath), "replay media follows the current directory");

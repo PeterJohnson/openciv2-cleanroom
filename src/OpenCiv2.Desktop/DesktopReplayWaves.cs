@@ -3,11 +3,13 @@ using OpenCiv2.Core;
 using OpenCiv2.Formats;
 using OpenCiv2.Formats.Content;
 using OpenCiv2.IO.Native;
+using OpenCiv2.Platform.Native;
 
 internal sealed record DesktopReplayWave(string Working, string Path, byte[]? Bytes);
 
-/// <summary>First-lookup classic wave inputs. A capture failure preserves native behavior and invalidates export.</summary>
-internal sealed class DesktopReplayWaves(ClassicStorage storage)
+/// <summary>First-observed classic wave inputs, from native lookups or captured resource publications.
+/// A capture failure preserves live behavior and invalidates export.</summary>
+internal sealed class DesktopReplayWaves(ClassicStorage? storage = null)
 {
     internal const int MaximumBytes = 64 * 1024 * 1024;
     private readonly Dictionary<(string, string), DesktopReplayWave> waves = [];
@@ -15,6 +17,8 @@ internal sealed class DesktopReplayWaves(ClassicStorage storage)
     public bool Valid { get; private set; } = true;
     public bool Exists(string path)
     {
+        if (storage is null)
+        { throw new InvalidOperationException("This wave capture has no native lookup provider"); }
         var key = (storage.Working, path);
         if (waves.TryGetValue(key, out var existing))
         { return existing.Bytes is not null; }
@@ -43,7 +47,26 @@ internal sealed class DesktopReplayWaves(ClassicStorage storage)
         { Valid = false; }
         return exists;
     }
-    public byte[]? TryRead(string path) => waves.TryGetValue((storage.Working, path), out var wave) ? wave.Bytes : null;
+    /// <summary>Retain first bytes and first absences. Later successful sound edits belong to
+    /// their replay input, not to the initial media environment. Never consult the filesystem.</summary>
+    public void RetainInputs(ClassicGameplayResources resources)
+    {
+        ArgumentNullException.ThrowIfNull(resources);
+        if (!Valid)
+        { return; }
+        foreach (var wave in resources.Waves)
+        {
+            var key = (resources.Working, wave.Path);
+            if (waves.ContainsKey(key))
+            { continue; }
+            if (waves.Count == 128 || wave.Path.Length > 32768 || resources.Working.Length > 32768
+                || bytes + (wave.Bytes?.Count ?? 0) > MaximumBytes)
+            { Valid = false; return; }
+            waves.Add(key, new(key.Working, wave.Path, wave.Bytes?.ToArray()));
+            bytes += wave.Bytes?.Count ?? 0;
+        }
+    }
+    public byte[]? TryRead(string path) => storage is not null && waves.TryGetValue((storage.Working, path), out var wave) ? wave.Bytes : null;
     public DesktopReplayWave[] Capture()
     {
         if (!Valid)

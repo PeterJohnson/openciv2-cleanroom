@@ -28,6 +28,7 @@ internal static partial class DesktopEditorChecks
         Application.Current!.Styles.Add(new FluentTheme());
         Directory.CreateDirectory(output);
         List<string> checks = [];
+        ReplayWaveInputs(output, checks);
         ScenarioMediaDirectories(output, checks);
         EventMediaPersistence(output, checks);
         EventEditing(atlas, fonts, output, checks);

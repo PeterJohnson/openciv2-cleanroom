@@ -3721,6 +3721,11 @@ and publishes after the accepted session closes. `DesktopClassicGameplayContent`
 owns the replaceable archive used by live media, while ordinary and scenario
 save callbacks read its current value. Native recording observes each publication
 and retains the union of accepted lookup identities for earlier replay frames.
+`DesktopReplayWaves.RetainInputs` freezes each path's first bytes or absence at
+the first supported checkpoint, then adds new paths without overwriting earlier
+inputs. Later resource replacements cannot retroactively alter the initial replay
+environment. The retained union obeys the wave count/byte limits; overflow
+invalidates replay export without rejecting an already accepted live operation.
 No additional session replay wire format or browser editor is introduced.
 
 `IScenarioModeEditor.PreviewFolder` shares mutation admission and path validation,

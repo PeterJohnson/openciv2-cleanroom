@@ -48,6 +48,8 @@ internal sealed class DesktopNativeReplay(string engine, string script) : IDispo
     }
     public void UseResources(ClassicGameplayResources captured)
     {
+        if (journal is not null)
+        { Waves!.RetainInputs(captured); }
         resources = captured;
         home = captured.Context.Home;
         working = captured.Working;
@@ -89,6 +91,13 @@ internal sealed class DesktopNativeReplay(string engine, string script) : IDispo
             {
                 initialStorage = storage!.CaptureFiles();
                 initialView = presentation.CaptureReplayView();
+                if (resources is not null)
+                {
+                    // Changes before this checkpoint are initial inputs. Once recording
+                    // starts, preserve them independently of later live replacements.
+                    Waves = new();
+                    Waves.RetainInputs(resources);
+                }
                 // The external lookup closure is complete only at final capture. Finalization
                 // replaces this provisional identity; no command or execution boundary changes.
                 journal = owner.Game.BeginNativeReplayRecording(engine, new string('0', 64), script,
@@ -106,7 +115,7 @@ internal sealed class DesktopNativeReplay(string engine, string script) : IDispo
                 { throw new InvalidOperationException(failure ?? "Native recording has no supported checkpoint or its storage failed"); }
                 var environment = new DesktopNativeEnvironment(home!, working!, storage.Root,
                     ClassicTextSnapshotCodec.Encode(resources?.Text ?? text!.Capture()), initialStorage!,
-                    resources is null ? Waves!.Capture() : resources.Waves.Select(w => new DesktopReplayWave(resources.Working, w.Path, w.Bytes?.ToArray())).ToArray(), initialView!);
+                    Waves!.Capture(), initialView!);
                 byte[] external = DesktopNativeReplayCodec.EncodeEnvironment(environment);
                 var document = journal.Capture();
                 var initialization = document.Replay.Initialization with
