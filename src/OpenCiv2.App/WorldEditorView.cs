@@ -37,6 +37,8 @@ internal sealed class WorldEditorView : Border
     private readonly EventEditorPanel? events;
     private readonly AdvanceRuleEditorPanel? rules;
     private readonly int ruleScope = -1;
+    private readonly ImprovementRuleEditorPanel? improvements;
+    private readonly int improvementScope = -1;
     private readonly StackPanel confirmation = new() { Spacing = 8, IsVisible = false };
     private readonly TextBlock confirmationText = new() { TextWrapping = TextWrapping.Wrap };
     private readonly Button toggle, apply, reload;
@@ -59,9 +61,9 @@ internal sealed class WorldEditorView : Border
         }
     }
     internal WorldEditorTile? Inspection => tile;
-    internal bool ContentSessionOpen => events?.Open == true || rules?.Open == true;
+    internal bool ContentSessionOpen => events?.Open == true || rules?.Open == true || improvements?.Open == true;
 
-    public WorldEditorView(IWorldEditor editor, Action changed, Action closed, Action<CommandId> follow, Action? export = null, IScenarioModeEditor? scenarioModeEditor = null, IEventWorldEditor? eventEditor = null, IAdvanceRuleEditor? ruleEditor = null)
+    public WorldEditorView(IWorldEditor editor, Action changed, Action closed, Action<CommandId> follow, Action? export = null, IScenarioModeEditor? scenarioModeEditor = null, IEventWorldEditor? eventEditor = null, IAdvanceRuleEditor? ruleEditor = null, IImprovementRuleEditor? improvementEditor = null)
     {
         this.editor = editor;
         this.changed = changed;
@@ -97,6 +99,15 @@ internal sealed class WorldEditorView : Border
             rules = new(ruleEditor, () => { Refresh(); changed(); });
             foreach (var item in rules.Controls)
             { controls.Add("rule-technology." + item.Key, item.Value); }
+        }
+        if (improvementEditor is not null)
+        {
+            var choices = ((IEnumerable<string>)scope.ItemsSource!).ToArray();
+            improvementScope = choices.Length;
+            scope.ItemsSource = choices.Append("Improvement and wonder rules").ToArray();
+            improvements = new(improvementEditor, () => { Refresh(); changed(); });
+            foreach (var item in improvements.Controls)
+            { controls.Add("rule-improvement." + item.Key, item.Value); }
         }
         if (scenarioModeEditor is not null)
         {
@@ -169,6 +180,8 @@ internal sealed class WorldEditorView : Border
         { ((StackPanel)((ScrollViewer)Child).Content!).Children.Add(events); }
         if (rules is not null)
         { ((StackPanel)((ScrollViewer)Child).Content!).Children.Add(rules); }
+        if (improvements is not null)
+        { ((StackPanel)((ScrollViewer)Child).Content!).Children.Add(improvements); }
         if (scenarioMode is not null)
         {
             ((StackPanel)((ScrollViewer)Child).Content!).Children.Insert(3, scenarioMode);
@@ -231,6 +244,8 @@ internal sealed class WorldEditorView : Border
         { events.Cancel(); }
         if (rules?.Open == true)
         { rules.Cancel(); }
+        if (improvements?.Open == true)
+        { improvements.Cancel(); }
         IsVisible = false;
         tile = null;
         civilizations.Clear();
@@ -263,6 +278,9 @@ internal sealed class WorldEditorView : Border
         rules?.Refresh(status.Available && status.Enabled);
         if (rules is not null)
         { rules.IsVisible = status.Enabled && scope.SelectedIndex == ruleScope; }
+        improvements?.Refresh(status.Available && status.Enabled);
+        if (improvements is not null)
+        { improvements.IsVisible = status.Enabled && scope.SelectedIndex == improvementScope; }
         scenarioMode?.Refresh();
         if (scenarioMode is not null)
         {
@@ -324,6 +342,10 @@ internal sealed class WorldEditorView : Border
     private void Load()
     {
         feedback.Text = "";
+        if (improvements is not null && scope.SelectedIndex == improvementScope)
+        { improvements.Load(); }
+        else if (improvements?.Open == true)
+        { improvements.Cancel(); }
         if (rules is not null && scope.SelectedIndex == ruleScope)
         { rules.Load(); }
         else if (rules?.Open == true)

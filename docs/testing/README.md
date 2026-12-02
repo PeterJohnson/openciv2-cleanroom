@@ -33,8 +33,12 @@ on failure. `ImprovementRuleHostCases` adds ordinary/native admission, mutual
 editor/gameplay/save holds, raw reference rejection, correction acknowledgment,
 retained first-wonder expiry and exact native/F06 restoration after output failure.
 Mixed technology/improvement replay uses captured file outcomes and rejects
-tampered audits; v22 technology-only encoding remains supported. Desktop controls,
-nested assets and independent original-game acceptance remain open.
+tampered audits; v22 technology-only encoding remains supported.
+`DesktopImprovementRuleEditorChecks` drives actual ordinary/native controls,
+including hidden/read-only/editable expiry, stale drafts, cancellation, numerical
+correction, session holds, small-window access, two-section backup output and
+retained edits on encoding failure. Nested assets and independent original-game
+acceptance remain open.
 
 `ClassicRuleFileCases` and `NativeRuleFileTests` qualify S04 RULES/BAK source and
 destination selection, owned preparation, home-only backup output, new-scenario

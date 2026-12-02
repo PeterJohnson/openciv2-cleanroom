@@ -11070,7 +11070,7 @@
       "id": "improvement-rule-editor",
       "contract": "S04 \u00a7\u00a72,4,8; F03 IMPROVE/ENDWONDER grammar; X01 staged publication",
       "publicSurface": "ImprovementRuleEditor names/scalars/expiry drafts and Apply/Cancel; ClassicRuleWriter improvement and wonder rows; ordered two-section replacement; ClassicRuleFile.PrepareImprovements",
-      "review": "Authored cases cover all 67 rows, stable name identities, 24-character publication, independent owned drafts, unsigned cost/upkeep correction, nominal references, preserved first-wonder expiry, no disabled-advance normalization and live maintenance/expiry consumers without immediate world effects. Exact invariant IMPROVE and all 28 ENDWONDER rows reimport through F03. Sequential replacement retains unrelated bytes and rejects missing, unterminated or out-of-order sections before publication. Prepared home/new/existing scenario outputs preserve BAK semantics and accepted rule changes on write or encoding failures. Trusted admission, native continuation and replay are covered by improvement-rule-editor-host. Desktop controls, nested assets and independent original-game interoperability remain open; browser delivery is deferred.",
+      "review": "Authored cases cover all 67 rows, stable name identities, 24-character publication, independent owned drafts, unsigned cost/upkeep correction, nominal references, preserved first-wonder expiry, no disabled-advance normalization and live maintenance/expiry consumers without immediate world effects. Exact invariant IMPROVE and all 28 ENDWONDER rows reimport through F03. Sequential replacement retains unrelated bytes and rejects missing, unterminated or out-of-order sections before publication. Prepared home/new/existing scenario outputs preserve BAK semantics and accepted rule changes on write or encoding failures. Trusted admission, native continuation and replay are covered by improvement-rule-editor-host. Desktop controls have separate graphical coverage. Nested assets and independent original-game interoperability remain open; browser delivery is deferred.",
       "sharedGroups": [
         "S04.improvement-rule-admission",
         "S04.improvement-rule-classic-output",
@@ -11093,7 +11093,7 @@
       "id": "improvement-rule-editor-host",
       "contract": "S04 \u00a74 trusted improvement/wonder editing; native rule retention and replay v23; shared editor and gameplay holds",
       "publicSurface": "SinglePlayerGame.ImprovementRuleEditor; owned improvement and advance-name inspection; RuleFileContext/Read/Output shared with technology edits; exact native and F06 continuation; version 23 replay inputs and audit",
-      "review": "Ordinary and packaged scenario owners enforce editor mode, settled input, revisions/session IDs and raw field domains. Exclusive drafts block technology/events/world edits, gameplay, scenario commands and saves; cancellation/disposal retains live rules. Clamp acknowledgment precedes publication. First-wonder expiry remains unchanged, and accepted rules survive read/write/encoding failure. Native owners and repeated F06 capsules restore all edited definitions. Replay records file inputs/outcomes and world/draft/output hashes without filesystem access, supports mixed rule-editor tapes, rejects tampering and preserves prior v22 encoding for technology-only edits. Desktop controls, nested assets and independent original-game interchange remain open; browser delivery is deferred.",
+      "review": "Ordinary and packaged scenario owners enforce editor mode, settled input, revisions/session IDs and raw field domains. Exclusive drafts block technology/events/world edits, gameplay, scenario commands and saves; cancellation/disposal retains live rules. Clamp acknowledgment precedes publication. First-wonder expiry remains unchanged, and accepted rules survive read/write/encoding failure. Native owners and repeated F06 capsules restore all edited definitions. Replay records file inputs/outcomes and world/draft/output hashes without filesystem access, supports mixed rule-editor tapes, rejects tampering and preserves prior v22 encoding for technology-only edits. Desktop controls have separate graphical coverage. Nested assets and independent original-game interchange remain open; browser delivery is deferred.",
       "sharedGroups": [
         "S04.improvement-host-admission",
         "S04.improvement-host-codec",
@@ -11119,6 +11119,29 @@
       ],
       "tests": [
         "tests/OpenCiv2.FoundationCases/ImprovementRuleHostCases.cs"
+      ]
+    },
+    {
+      "id": "desktop-improvement-rule-editor",
+      "contract": "S04 \u00a7\u00a72,4,8; desktop trusted editor/session contracts",
+      "publicSurface": "Improvement and wonder rule panel; generated/load/native owner bindings; qualified RULES/BAK publication",
+      "review": "Graphical checks drive ordinary and native scenario owners, all 67 offered rows, independent staged names and cost/upkeep/prerequisite/expiry fields, hidden ordinary expiry, read-only first-wonder expiry and editable later-wonder expiry. They cover malformed input, correction acknowledgment, stale-draft reload, cancellation/close, coexisting event/technology panels, session save/scope holds and small-window scrolling. Actual native output includes IMPROVE and ENDWONDER and preserves home RULES; failed encoding retains accepted rules and prior BAK, with truthful feedback and no RNG draws. Native save/replay/F06 restoration has separate host evidence. Nested assets, other rule domains and independent original-game interchange remain open; browser product delivery is deferred.",
+      "sharedGroups": [],
+      "status": "partial",
+      "sources": [
+        "src/OpenCiv2.App/ImprovementRuleEditorPanel.cs",
+        "src/OpenCiv2.App/SeamApp.SinglePlayer.cs",
+        "src/OpenCiv2.App/SinglePlayerDesktopGame.cs",
+        "src/OpenCiv2.App/SinglePlayerView.cs",
+        "src/OpenCiv2.App/WorldEditorView.cs",
+        "src/OpenCiv2.Desktop/DesktopImprovementRuleEditor.cs",
+        "src/OpenCiv2.Desktop/DesktopScenarioResources.cs",
+        "src/OpenCiv2.Desktop/DesktopSinglePlayerPersistence.cs",
+        "src/OpenCiv2.Desktop/GeneratedGame.cs",
+        "src/OpenCiv2.Desktop/LoadedGame.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.MapProbe/DesktopImprovementRuleEditorChecks.cs"
       ]
     }
   ]

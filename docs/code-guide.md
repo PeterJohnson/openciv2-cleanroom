@@ -47,8 +47,11 @@ RULES/BAK publication as technologies. `Session/ImprovementRuleEditorHost` suppl
 owned advance-name choices and correction acknowledgment. Shared `RuleEditingSession`
 and `RuleEditorStorage` enforce holds and record file outcomes for both rule editors.
 Improvement edits use replay v23; technology-only tapes retain v22 encoding. Native
-owners and F06 capsules retain the full edited table. Desktop controls and nested
-asset editing remain open for improvements.
+owners and F06 capsules retain the full edited table.
+`App/ImprovementRuleEditorPanel` stages names and four fields, hides ordinary
+expiry and shows first-wonder expiry read-only. `DesktopImprovementRuleEditor`
+binds generated, loaded and restored owners to native output. Nested asset
+editing remains open.
 
 ## Project map
 
