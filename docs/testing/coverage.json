@@ -11414,6 +11414,41 @@
       "tests": [
         "tests/OpenCiv2.FoundationCases/TribeRuleEditorCases.cs"
       ]
+    },
+    {
+      "id": "tribe-rule-continuation",
+      "contract": "S04 installed tribe parameters; F06 owned local continuation; native capsule v3/v4 and X01 retained definitions",
+      "publicSurface": "TribeRuleState.Capture/CaptureChanges/Restore; rule and scenario capsule Tribes; ordinary/native-scenario/hotseat save/load and autosaves",
+      "review": "All signed personality bytes and signed16 style extremes preserve installed fields independently of default definitions. Versioned fixed-size 21-row capsule metadata survives ordinary/custom/scenario owners, repeated saves, exact native owner restoration, builtin scalar-only autosaves, doubled hotseat and native scenario hotseat. Definitions and unit metadata compose with parameters, while F06 retains its naming/gender/cursor restoration. Captured government0 titles bypass classic override triples after generic-title renames. Malformed lengths, checksums, version downgrades and missing definition carriers reject before content installation. Prior capsule versions remain readable. Trusted tribe command/replay/desktop integration and independent original-game interchange remain separate; browser delivery is deferred.",
+      "sharedGroups": [
+        "S04.tribe-continuation-admission",
+        "S04.tribe-continuation-hotseat",
+        "S04.tribe-continuation-native-hotseat",
+        "S04.tribe-continuation-ordinary",
+        "S04.tribe-continuation-parameters",
+        "S04.tribe-continuation-scalar-only",
+        "S04.tribe-continuation-scenario"
+      ],
+      "status": "partial",
+      "sources": [
+        "src/OpenCiv2.Core/Rules/TribeRuleState.cs",
+        "src/OpenCiv2.Formats/RuleContinuationCodec.cs",
+        "src/OpenCiv2.Formats/ScenarioContinuationCodec.cs",
+        "src/OpenCiv2.Formats/TribeRuleStateCodec.cs",
+        "src/OpenCiv2.Session/ClassicGameFiles.cs",
+        "src/OpenCiv2.Session/HotseatGame.Load.cs",
+        "src/OpenCiv2.Session/HotseatGame.NativeScenario.cs",
+        "src/OpenCiv2.Session/NativeScenarioBinding.cs",
+        "src/OpenCiv2.Session/RuleContinuationStorage.cs",
+        "src/OpenCiv2.Session/ScenarioContinuationStorage.cs",
+        "src/OpenCiv2.Session/SinglePlayerGame.Load.cs",
+        "src/OpenCiv2.Session/SinglePlayerGame.NativeScenario.cs",
+        "src/OpenCiv2.Session/SinglePlayerGame.cs",
+        "src/OpenCiv2.Session/SinglePlayerRules.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.FoundationCases/TribeRuleContinuationCases.cs"
+      ]
     }
   ]
 }

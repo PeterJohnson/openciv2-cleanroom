@@ -123,6 +123,6 @@ public sealed partial class SinglePlayerGame
             }
         };
         return Load(identity, seeds, preferences, path, configured, call, selected.LiveIdentity ?? selected.Identity,
-            new(selected.Content, selected.Pack, selected.ScenarioId, playWave, playMusic), selected.Events, selected.Definitions, selected.Identity, selected.UnitFlags);
+            new(selected.Content, selected.Pack, selected.ScenarioId, playWave, playMusic), selected.Events, selected.Definitions, selected.Identity, selected.UnitFlags, selected.Tribes);
     }
 }

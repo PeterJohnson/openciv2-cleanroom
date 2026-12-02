@@ -2,6 +2,7 @@ using OpenCiv2.Base;
 using OpenCiv2.Base.Randomness;
 using OpenCiv2.Contracts;
 using OpenCiv2.Core;
+using OpenCiv2.Core.Rules;
 using OpenCiv2.Core.State;
 using OpenCiv2.Core.Units;
 using OpenCiv2.Formats;
@@ -55,12 +56,12 @@ public sealed partial class SinglePlayerGame
                 return load with { Input = load.Input with { Storage = input } };
             }
         };
-        return Load(identity, seeds, preferences, path, configured, call, selected.LiveIdentity ?? selected.Identity, definitions: selected.Definitions, initialIdentity: selected.Identity, unitFlags: selected.UnitFlags);
+        return Load(identity, seeds, preferences, path, configured, call, selected.LiveIdentity ?? selected.Identity, definitions: selected.Definitions, initialIdentity: selected.Identity, unitFlags: selected.UnitFlags, tribes: selected.Tribes);
     }
 
     private static (CoreLoadStatus Status, SinglePlayerGame? Game) Load(RuntimeId identity, Seeds seeds,
         PreferenceSnapshot preferences, string path, LoadedSinglePlayerServices services, string call, GameRuleIdentity? requiredIdentity,
-        NativeScenarioProfile? native = null, NativeEventSnapshot? savedEvents = null, OpenCiv2.Core.Rules.RuleDefinitions? definitions = null, GameRuleIdentity? initialIdentity = null, OwnedList<uint>? unitFlags = null)
+        NativeScenarioProfile? native = null, NativeEventSnapshot? savedEvents = null, OpenCiv2.Core.Rules.RuleDefinitions? definitions = null, GameRuleIdentity? initialIdentity = null, OwnedList<uint>? unitFlags = null, OwnedList<TribeRuleParameters>? tribes = null)
     {
         ArgumentNullException.ThrowIfNull(services);
         SinglePlayerRules.Validate(services.Bundle, services.Values, native is not null);
@@ -82,7 +83,7 @@ public sealed partial class SinglePlayerGame
             if (input.NativeEvents is not null)
             { throw new NotSupportedException("Native scenario event sources require packaged source/media continuation"); }
             var selectedInput = input.Input;
-            input = input with { Input = selectedInput with { InstalledDefinitions = definitions, InstalledUnitFlags = unitFlags, LoadContent = () => SinglePlayerRules.Bind(services.Bundle, selectedInput.LoadContent(), services.RuleHooks, definitions) } };
+            input = input with { Input = selectedInput with { InstalledDefinitions = definitions, InstalledUnitFlags = unitFlags, InstalledTribes = tribes, LoadContent = () => SinglePlayerRules.Bind(services.Bundle, selectedInput.LoadContent(), services.RuleHooks, definitions) } };
             input.Validate(selected: true, showTitle: false, retained: true);
             if (requiredIdentity is null)
             {

@@ -213,7 +213,7 @@ public sealed partial class SinglePlayerGame : IDisposable
         CoreSaveStatus Write(IFileStorage target) => continuation && nativeScenario is not null
             ? ClassicGameFiles.SaveWithoutEvents(runtime, files, path, nativeScenario.Storage(target, RuleIdentity, runtime))
             : ClassicGameFiles.Save(runtime, files, path, scenarioExport,
-                continuation ? new RuleContinuationStorage(target, RuleIdentity, bundle, rules: () => runtime.Process.Rules.Definitions) : target);
+                continuation ? new RuleContinuationStorage(target, RuleIdentity, bundle, rules: () => runtime.Process.Rules) : target);
         ownerWorkStarted = true;
         if (runtime.SinglePlayerRecorder is not { } recorder)
         {

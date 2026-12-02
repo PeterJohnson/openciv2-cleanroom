@@ -49,6 +49,7 @@ public sealed record CoreLoadServices(
     /// <summary>Native continuation definitions already installed by the saved owner; bypass F03 normalization.</summary>
     public RuleDefinitions? InstalledDefinitions { get; init; }
     public OpenCiv2.Base.OwnedList<uint>? InstalledUnitFlags { get; init; }
+    public OpenCiv2.Base.OwnedList<TribeRuleParameters>? InstalledTribes { get; init; }
     public void Validate()
     {
         ArgumentNullException.ThrowIfNull(Storage);
@@ -57,6 +58,8 @@ public sealed record CoreLoadServices(
         ArgumentNullException.ThrowIfNull(Exists);
         ArgumentNullException.ThrowIfNull(PathEqual);
         ArgumentNullException.ThrowIfNull(LoadContent);
+        if (InstalledTribes is not null && (InstalledDefinitions is null || InstalledTribes.Count != RuleLimits.Tribes || InstalledTribes.Any(v => v is null)))
+        { throw new ArgumentException("Installed tribe parameters require captured definitions and all 21 rows"); }
         if (InstalledUnitFlags is not null && (InstalledDefinitions is null || InstalledUnitFlags.Count != RuleLimits.UnitTypes
             || InstalledUnitFlags.Any(value => (value & StateConversion.UnitAbilitiesMask) != 0)))
         { throw new ArgumentException("Installed unit metadata requires captured definitions and 62 unassigned flag words"); }
@@ -241,9 +244,19 @@ public sealed class ClassicLoadOperation : IDisposable
                     new OpenCiv2.Base.OwnedList<LeaderTitleOverride>(Enumerable.Range(1, RuleLimits.Governments - 1)
                         .Select(g => new LeaderTitleOverride((Government)g, tribe.Titles[g])))));
                 new RuleInstaller(content.Rules with { Definitions = definitions, TitleOverrides = titles }, rules).Leaders(true);
+                // Classic title triples cannot encode government0 (it terminates the list).
+                // Native definitions can: retain its per-tribe title after a generic rename.
+                for (int tribe = 0; tribe < RuleLimits.Tribes; ++tribe)
+                {
+                    var anarchy = definitions.Tribes[tribe].Titles[0];
+                    rules.Leaders[tribe].Titles[0][0] = new(RuleText.Display(anarchy.Male));
+                    rules.Leaders[tribe].Titles[0][1] = new(RuleText.Display(anarchy.Female));
+                }
                 rules.Definitions.Restore(definitions);
                 rules.IsLoaded = true;
                 RuleCompatibility.RestoreUnitFlags(rules.Definitions, services.InstalledUnitFlags);
+                if (services.InstalledTribes is { } tribes)
+                { TribeRuleState.Restore(rules, tribes); }
             }
             else
             { new RuleInstaller(content.Rules, rules).Load(true); RuleCompatibility.InstallUnitFlags(rules.Definitions, content.Rules); }

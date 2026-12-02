@@ -107,6 +107,15 @@ composed CITY/Apply/RULES failure check retains accepted edits; session/replay a
 desktop controls remain separate. X01 uses bounded title text and atomic CITY
 publication instead of unterminated scratch and destructive temporary-file cleanup.
 
+`TribeRuleContinuationCases` qualifies all signed personality bytes, extreme
+city styles, scalar-only drift, ordinary/custom/scenario capsules, hotseat
+movement and native scenario hotseat autosaves. Real F06 loading and repeated
+native/capsule saves retain installed parameters, unit metadata and tribe titles
+after generic-title renames. Corrupt digests, wrong block lengths, version
+downgrades and metadata without definitions reject before content installation.
+Earlier capsule versions retain their layouts. These are contract/regression
+checks; tribe command/replay/desktop joins and original-game evidence remain.
+
 `ClassicRuleFileCases` and `NativeRuleFileTests` qualify S04 RULES/BAK source and
 destination selection, owned preparation, home-only backup output, new-scenario
 fallback and existing-scenario rotation. They cover retained accepted rule edits

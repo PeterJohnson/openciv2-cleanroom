@@ -1,6 +1,6 @@
 # Ordinary rule continuation capsules
 
-`RuleContinuationCodec` versions 1–2 store an ordinary classic-world save together
+`RuleContinuationCodec` versions 1–3 store an ordinary classic-world save together
 with its explicit gameplay selection. Ordinary single-player and hotseat owners
 load these capsules through `LoadContinuation`; custom owners write them through
 F04 autosave rotation. Single-player also exposes `SaveContinuation`; desktop
@@ -18,23 +18,24 @@ Desktop selection/capture UI and executable hooks are not implied by this codec.
 
 ## Binary envelope
 
-Integers are little-endian signed i32. A block is a positive byte count followed
+Envelope integers are little-endian signed i32. A block is a positive byte count followed
 by those bytes. Text is a block of strict UTF-8, at most 4,096 bytes. No path is
 opened by the codec; resource names are contained resolver keys, and backing
 identities are retained source receipts.
 
 Fields, in order:
 
-1. Eight ASCII bytes `OC2RULE1` or `OC2RULE2`.
+1. Eight ASCII bytes `OC2RULE1`, `OC2RULE2` or `OC2RULE3`.
 2. Initial rule-selection identity JSON block, at most 64 KiB.
 3. Exact gameplay manifest block.
 4. Resource count, 1–64.
 5. Each resource: path text, backing-identity text, exact byte block. Records
    have unique ascending ordinal path order.
-6. Version 2 only: live rule identity JSON block (64 KiB maximum), then a
+6. Versions 2–3: live rule identity JSON block (64 KiB maximum), then a
    canonical native definition carrier block (64 MiB maximum).
-7. Classic save byte block, at most 32 MiB.
-8. SHA-256 of all preceding bytes, 32 raw bytes.
+7. Version 3 only: installed tribe parameter block, exactly 105 bytes (below).
+8. Classic save byte block, at most 32 MiB.
+9. SHA-256 of all preceding bytes, 32 raw bytes.
 
 The complete capsule is at most 112 MiB + 512 KiB. Manifest plus selected source
 bytes are at most 16 MiB in both `GameplayContent` admission and `GameplayArchive`.
@@ -87,7 +88,7 @@ encodes the complete capsule before opening the external output; open, write and
 close failures retain their truthful status. Storage owns atomic replacement.
 Custom autosaves map the local current/backup `.SAV` or `.HOT` names to `.oc2save`, while
 retaining F04's rotation and output-directory behavior. Classic-mode autosaves remain classic files while the installed identity matches
-the initial selection. After rule edits they also use capsules and `.oc2save`
+the initial selection and no unit/tribe metadata differs. After rule edits they also use capsules and `.oc2save`
 rotation. Explicit classic exports do not claim custom continuation.
 
 Replay version 5 distinguishes capsule saves from classic exports and hashes the
@@ -114,7 +115,7 @@ the capsule carries both
 identities and the exact live definitions. The original identity remains the
 owner/replay admission identity after loading, so subsequent saves and autosaves
 continue to retain the edits. Native owner restoration preserves the same pair.
-Owners without table changes or unit metadata retain the version 1 envelope and
+Owners without table changes or unit/tribe metadata retain the version 1 envelope and
 its installed-rule check.
 
 The definition carrier is `NativeProcessCodec.EncodeDefinitions`: a canonical
@@ -145,3 +146,31 @@ hashes still cover every metadata word. Decode exposes `UnitFlags` alongside
 `Definitions`, and F06 loading installs the captured metadata instead of imported
 input flags. A present all-zero block survives repeated saves and builtin autosaves,
 which use `.oc2save`; an explicit classic export remains ordinary F06 output.
+
+## Installed tribe parameters in version 3
+
+S04 changes installed leader city styles and personality traits independently of
+tribe definition defaults. Version 3 adds a block after the definition carrier:
+21 rows in tribe order, each a little-endian signed16 city style followed by three
+signed8 values (attack, expansion, civilization). The length must be exactly 105.
+No count, padding, text, pointers, naming cursors or additional process state is
+included. All signed values are retained without F03 clamping. The envelope
+checksum covers the block, and malformed sizes/version downgrades reject.
+
+Owners select version 3 whenever installed parameters differ from captured
+definition defaults. Scalar-only edits therefore trigger `.oc2save` autosaves
+even if the initial/live definition identities are equal. A complete definition
+carrier and live identity accompany this block. When these parameters match
+the defaults, owners use the older version selection; versions 1–2 remain readable.
+
+F06 candidate loading restores the parameters after installing captured rule
+text and before content-installed callbacks and world/load effects. The ordinary
+F06 restoration of gender, names, custom markers and naming cursors is unchanged.
+Repeated capsule/native-owner saves retain the parameters. Captured definitions
+also restore each tribe's government 0 title directly: classic title triples
+cannot represent that row because zero terminates their list. Renaming a generic
+title does not silently replace a retained tribe title during native reload.
+
+These additions do not make a plain classic export self-contained; its rule-file
+requirements remain. Trusted tribe editor commands, replay inputs and desktop
+controls are separate integration work.

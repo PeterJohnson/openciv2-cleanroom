@@ -32,6 +32,13 @@ identities and exact definition carriers when tables change. The native load
 profile restores these tables without F03 normalization, then checks rebound
 providers before gameplay. Dynamic autosave storage retains edits in `.oc2save`,
 including builtin-mode edits and owners restored from capsules or native saves.
+`TribeRuleState` captures signed installed styles/personality separately from
+tribe definition defaults. `RuleContinuationCodec` v3 and
+`ScenarioContinuationCodec` v4 carry those 21 rows when they differ, using the
+fixed-size `TribeRuleStateCodec`. Scalar-only edits trigger capsule autosaves;
+ordinary and hotseat loaders restore them before F06 effects. Native definition
+loading restores government0 titles directly because classic override triples
+cannot encode that row. Tribe command/replay/UI integration remains separate.
 `App/AdvanceRuleEditorPanel` owns desktop row inputs over that port; it stages
 names and six fields, preserves independent unsubmitted inputs, and exposes
 correction, cycle-repair, backup and output-failure results. `DesktopAdvanceRuleEditor`

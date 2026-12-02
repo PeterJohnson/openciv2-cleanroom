@@ -19,6 +19,13 @@ public static partial class FoundationSuite
 {
     private static readonly (string Name, Action Run)[] Cases =
     [
+        ("S04.tribe-continuation-parameters", TribeRuleContinuationParameters),
+        ("S04.tribe-continuation-ordinary", TribeRuleContinuationOrdinary),
+        ("S04.tribe-continuation-scalar-only", TribeRuleContinuationScalarOnly),
+        ("S04.tribe-continuation-scenario", TribeRuleContinuationScenario),
+        ("S04.tribe-continuation-hotseat", TribeRuleContinuationHotseat),
+        ("S04.tribe-continuation-native-hotseat", TribeRuleContinuationNativeHotseat),
+        ("S04.tribe-continuation-admission", TribeRuleContinuationAdmission),
         ("S04.tribe-draft-loading", TribeRuleDraftLoading),
         ("S04.tribe-draft-publication", TribeRuleDraftPublication),
         ("S04.tribe-draft-admission", TribeRuleDraftAdmission),

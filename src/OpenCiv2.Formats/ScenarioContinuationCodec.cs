@@ -11,7 +11,7 @@ namespace OpenCiv2.Formats;
 
 public sealed record ScenarioContinuation(GameRuleIdentity Identity, ContentArchive Content, ResolvedPack Pack,
     string ScenarioId, NativeEventSnapshot Events, OwnedList<byte> ClassicWorld)
-{ public RuleDefinitions? Definitions { get; init; } public GameRuleIdentity? LiveIdentity { get; init; } public OwnedList<uint>? UnitFlags { get; init; } }
+{ public RuleDefinitions? Definitions { get; init; } public GameRuleIdentity? LiveIdentity { get; init; } public OwnedList<uint>? UnitFlags { get; init; } public OwnedList<TribeRuleParameters>? Tribes { get; init; } }
 
 /// <summary>Quiescent native scenario continuation: bound world, exact sources and S02 runtime
 /// state. The owner additionally verifies installed rules before effects. No task/VM stack is stored.</summary>
@@ -22,7 +22,8 @@ public static class ScenarioContinuationCodec
     private static ReadOnlySpan<byte> Magic => "OC2SCN01"u8;
     private static ReadOnlySpan<byte> HotseatMagic => "OC2SCN02"u8;
     private static ReadOnlySpan<byte> DefinitionMagic => "OC2SCN03"u8;
-    public static bool Recognizes(ReadOnlySpan<byte> bytes) => bytes.StartsWith(Magic) || bytes.StartsWith(HotseatMagic) || bytes.StartsWith(DefinitionMagic);
+    private static ReadOnlySpan<byte> TribeMagic => "OC2SCN04"u8;
+    public static bool Recognizes(ReadOnlySpan<byte> bytes) => bytes.StartsWith(Magic) || bytes.StartsWith(HotseatMagic) || bytes.StartsWith(DefinitionMagic) || bytes.StartsWith(TribeMagic);
     private static readonly UTF8Encoding Utf8 = new(false, true);
 
     private static ResolvedPack Match(GameRuleIdentity identity, ContentArchive content, string scenario,
@@ -41,15 +42,15 @@ public static class ScenarioContinuationCodec
     }
 
     public static byte[] Encode(GameRuleIdentity identity, ContentArchive content, string scenario,
-        NativeEventSnapshot events, ReadOnlySpan<byte> world, RuleDefinitions? definitions = null, GameRuleIdentity? liveIdentity = null, OwnedList<uint>? unitFlags = null)
+        NativeEventSnapshot events, ReadOnlySpan<byte> world, RuleDefinitions? definitions = null, GameRuleIdentity? liveIdentity = null, OwnedList<uint>? unitFlags = null, OwnedList<TribeRuleParameters>? tribes = null)
     {
         if (world.Length is 0 or > RuleContinuationCodec.MaximumSaveBytes)
         { throw new InvalidDataException("Scenario continuation world exceeds its byte budget."); }
         Match(identity, content, scenario, events, world);
-        if ((definitions is null) != (liveIdentity is null) || definitions is null && unitFlags is not null)
+        if ((definitions is null) != (liveIdentity is null) || definitions is null && (unitFlags is not null || tribes is not null))
         { throw new InvalidDataException("Live definitions and their identity must be supplied together"); }
         var output = new ByteWriter();
-        output.Append(definitions is not null ? DefinitionMagic : ClassicFiles.DecodeStoredSave(world).Globals.Multiplayer == (short)GameMode.Hotseat ? HotseatMagic : Magic);
+        output.Append(tribes is not null ? TribeMagic : definitions is not null ? DefinitionMagic : ClassicFiles.DecodeStoredSave(world).Globals.Multiplayer == (short)GameMode.Hotseat ? HotseatMagic : Magic);
         void Block(ReadOnlySpan<byte> value, int maximum)
         {
             if (value.Length is 0 || value.Length > maximum || (long)output.Count + value.Length + 4 + 32 > MaximumBytes)
@@ -67,6 +68,8 @@ public static class ScenarioContinuationCodec
             GameRuleIdentityContent.ValidateDefinitions(liveIdentity!, definitions);
             Block(GameRuleIdentityContent.Encode(liveIdentity!), 64 * 1024);
             Block(NativeProcessCodec.EncodeDefinitions(definitions, unitFlags), NativeProcessCodec.MaximumBytes);
+            if (tribes is not null)
+            { Block(TribeRuleStateCodec.Encode(tribes), TribeRuleStateCodec.Size); }
         }
         Block(world, RuleContinuationCodec.MaximumSaveBytes);
         output.Append(SHA256.HashData(output.ToArray()));
@@ -94,10 +97,12 @@ public static class ScenarioContinuationCodec
             var content = ContentArchiveCodec.Decode(Block(ref input, ContentArchiveCodec.MaximumBytes));
             string scenario = Utf8.GetString(Block(ref input, 4096));
             var events = NativeEventSnapshotCodec.Decode(Block(ref input, NativeEventSnapshotCodec.MaximumBytes));
-            var liveIdentity = bytes.StartsWith(DefinitionMagic) ? GameRuleIdentityContent.Decode(Block(ref input, 64 * 1024)) : null;
-            var definitionState = bytes.StartsWith(DefinitionMagic)
+            bool hasDefinitions = bytes.StartsWith(DefinitionMagic) || bytes.StartsWith(TribeMagic);
+            var liveIdentity = hasDefinitions ? GameRuleIdentityContent.Decode(Block(ref input, 64 * 1024)) : null;
+            var definitionState = hasDefinitions
                 ? NativeProcessCodec.DecodeDefinitionState(Block(ref input, NativeProcessCodec.MaximumBytes)) : null;
             var definitions = definitionState?.Definitions;
+            var tribes = bytes.StartsWith(TribeMagic) ? TribeRuleStateCodec.Decode(Block(ref input, TribeRuleStateCodec.Size)) : null;
             if (definitions is not null)
             { GameRuleIdentityContent.ValidateDefinitions(liveIdentity!, definitions); }
             byte[] world = Block(ref input, RuleContinuationCodec.MaximumSaveBytes);
@@ -109,7 +114,7 @@ public static class ScenarioContinuationCodec
             bool hotseat = ClassicFiles.DecodeStoredSave(world).Globals.Multiplayer == (short)GameMode.Hotseat;
             if (definitions is null && hotseat != bytes.StartsWith(HotseatMagic))
             { throw new InvalidDataException("Scenario continuation mode does not match its envelope"); }
-            return new(identity, content, pack, scenario, events, new(world)) { Definitions = definitions, LiveIdentity = liveIdentity, UnitFlags = definitionState?.UnitFlags };
+            return new(identity, content, pack, scenario, events, new(world)) { Definitions = definitions, LiveIdentity = liveIdentity, UnitFlags = definitionState?.UnitFlags, Tribes = tribes };
         }
         catch (DecodeException error) { throw new InvalidDataException("Truncated scenario continuation.", error); }
         catch (DecoderFallbackException error) { throw new InvalidDataException("Invalid scenario continuation text.", error); }

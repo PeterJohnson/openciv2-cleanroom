@@ -10,7 +10,7 @@ namespace OpenCiv2.Session;
 /// <summary>Preserves F06 preparation/failure effects while wrapping its complete ordinary
 /// save image. The external output is opened only after the capsule is encoded.</summary>
 internal sealed class RuleContinuationStorage(IFileStorage inner, GameRuleIdentity identity, GameplayBundle bundle,
-    bool autosave = false, Func<RuleTables>? rules = null) : IFileStorage
+    bool autosave = false, Func<RuleState>? rules = null) : IFileStorage
 {
     internal static string AutosavePath(string path) => path.EndsWith(".SAV", StringComparison.OrdinalIgnoreCase)
         || path.EndsWith(".HOT", StringComparison.OrdinalIgnoreCase)
@@ -24,10 +24,10 @@ internal sealed class RuleContinuationStorage(IFileStorage inner, GameRuleIdenti
         if (!Capsule)
         { return inner.Replace(path); }
         var selected = SinglePlayerRules.Capture(bundle, identity, rules?.Invoke());
-        return new Output(inner, Path(path), identity, bundle, selected.Definitions, selected.Definitions is null ? null : selected.Identity, selected.UnitFlags);
+        return new Output(inner, Path(path), identity, bundle, selected.Definitions, selected.Definitions is null ? null : selected.Identity, selected.UnitFlags, selected.Tribes);
     }
 
-    private sealed class Output(IFileStorage storage, string path, GameRuleIdentity identity, GameplayBundle bundle, RuleDefinitions? definitions, GameRuleIdentity? liveIdentity, OwnedList<uint>? unitFlags) : CoreOutput
+    private sealed class Output(IFileStorage storage, string path, GameRuleIdentity identity, GameplayBundle bundle, RuleDefinitions? definitions, GameRuleIdentity? liveIdentity, OwnedList<uint>? unitFlags, OwnedList<TribeRuleParameters>? tribes) : CoreOutput
     {
         private readonly ByteWriter buffer = new();
         private bool failed;
@@ -45,7 +45,7 @@ internal sealed class RuleContinuationStorage(IFileStorage inner, GameRuleIdenti
                 return false;
             }
 
-            byte[] capsule = RuleContinuationCodec.Encode(identity, bundle, buffer.ToArray(), definitions, liveIdentity, unitFlags);
+            byte[] capsule = RuleContinuationCodec.Encode(identity, bundle, buffer.ToArray(), definitions, liveIdentity, unitFlags, tribes);
             using var output = storage.Replace(path);
             if (output is null)
             {

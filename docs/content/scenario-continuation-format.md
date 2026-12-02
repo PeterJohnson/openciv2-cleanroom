@@ -4,7 +4,7 @@
 content archive and logical native S02 event snapshot. Session exposes
 `StartNativeScenario`, `LoadScenarioContinuation` and the existing
 `SaveContinuation`; native owners also use `.oc2save` for F04 autosave rotation.
-The distinct magic separates these capsules from ordinary `OC2RULE1`/`OC2RULE2` capsules.
+The distinct magic separates these capsules from ordinary `OC2RULE1`/`OC2RULE2`/`OC2RULE3` capsules.
 No reserved classic bytes are repurposed.
 
 ## Current owner profile
@@ -54,20 +54,22 @@ supported pending work and authority. Standalone native content remains M5 work.
 
 ## Binary envelope
 
-Integers are little-endian signed i32. Each block is a positive byte count followed
+Envelope integers are little-endian signed i32. Each block is a positive byte count followed
 by that many bytes. Fields in order:
 
 1. Eight ASCII bytes `OC2SCN01` for single-player, `OC2SCN02` for hotseat,
-   or `OC2SCN03` for either local mode with captured live rule definitions.
+   `OC2SCN03` for either local mode with captured live rule definitions,
+   or `OC2SCN04` with definitions and installed tribe parameters.
 2. Initial rule-selection identity JSON, at most 64 KiB; same identity schema as
    [ordinary rule capsules](rule-continuation-format.md).
 3. [Exact content archive](content-archive-format.md), at most 320 MiB.
 4. Selected scenario ID as strict UTF-8, at most 4,096 bytes.
 5. [Native event snapshot](native-event-snapshot-format.md), at most 64 MiB.
-6. Version 3 only: live rule identity JSON (64 KiB maximum), then a canonical
+6. Versions 3–4: live rule identity JSON (64 KiB maximum), then a canonical
    native definition carrier (64 MiB maximum).
-7. Current classic world image, at most 32 MiB, without a classic event block.
-8. SHA-256 of all preceding bytes, as 32 raw bytes.
+7. Version 4 only: installed tribe parameter block, exactly 105 bytes.
+8. Current classic world image, at most 32 MiB, without a classic event block.
+9. SHA-256 of all preceding bytes, as 32 raw bytes.
 
 The complete envelope is at most 480 MiB + 128 KiB. Lengths, remaining input,
 UTF-8, nested envelopes, integrity and trailing bytes are checked. The archive's
@@ -101,3 +103,10 @@ result is installed with the captured definitions before scenario gameplay. The
 outer version and event/media provenance rules are unchanged; metadata-only
 changes may retain equal initial/live semantic rule identities. See the ordinary
 capsule's metadata description for byte ownership and validation.
+
+Version 4 carries the same 21 signed city-style/personality rows as
+[ordinary version 3](rule-continuation-format.md#installed-tribe-parameters-in-version-3).
+It uses the same definition and identity admission, restores parameters before
+F06 completion, and supports both single-player and hotseat scenario owners.
+Scenario/event/media provenance and mode checks remain unchanged. Older
+capsules retain their prior layouts when no installed tribe drift is present.

@@ -10,7 +10,7 @@ internal sealed record NativeScenarioProfile(ContentArchive Content, ResolvedPac
 internal sealed record NativeScenarioBinding(NativeScenarioProfile Profile, NativeScenarioEvents Events)
 {
     public IFileStorage Storage(IFileStorage target, GameRuleIdentity identity, SessionRuntime runtime, bool autosave = false)
-        => new ScenarioContinuationStorage(target, identity, Profile.Content, Profile.Id, () => Events.Capture(runtime.World), autosave, () => runtime.Process.Rules.Definitions);
+        => new ScenarioContinuationStorage(target, identity, Profile.Content, Profile.Id, () => Events.Capture(runtime.World), autosave, () => runtime.Process.Rules);
     public LocalAutosaveTarget Autosave(LocalAutosaveTarget target, GameRuleIdentity identity, SessionRuntime runtime)
     {
         var services = target.Services;

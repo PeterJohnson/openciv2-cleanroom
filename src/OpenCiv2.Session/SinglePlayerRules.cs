@@ -41,20 +41,21 @@ public static class SinglePlayerRules
         return content with { Rules = RuleCompatibility.PreserveUnitFlags(content.Rules, content.Rules with { Definitions = definitions, Hooks = executable, Calculations = calculations }) };
     }
 
-    internal static (GameRuleIdentity Identity, RuleDefinitions? Definitions, OwnedList<uint>? UnitFlags) Capture(GameplayBundle bundle,
-        GameRuleIdentity initial, RuleTables? live)
+    internal static (GameRuleIdentity Identity, RuleDefinitions? Definitions, OwnedList<uint>? UnitFlags, OwnedList<TribeRuleParameters>? Tribes) Capture(GameplayBundle bundle,
+        GameRuleIdentity initial, RuleState? live)
     {
         if (live is null)
-        { return (initial, null, null); }
-        var identity = GameRuleIdentityContent.Create(bundle, live);
-        var unitFlags = RuleCompatibility.CaptureUnitFlags(live);
-        return (identity, identity == initial && unitFlags is null ? null : live.Snapshot(), unitFlags);
+        { return (initial, null, null, null); }
+        var identity = GameRuleIdentityContent.Create(bundle, live.Definitions);
+        var unitFlags = RuleCompatibility.CaptureUnitFlags(live.Definitions);
+        var tribes = TribeRuleState.CaptureChanges(live);
+        return (identity, identity == initial && unitFlags is null && tribes is null ? null : live.Definitions.Snapshot(), unitFlags, tribes);
     }
 
     internal static LocalAutosaveTarget Autosave(GameplayBundle bundle, GameRuleIdentity identity, LocalAutosaveTarget target,
         SessionRuntime runtime)
     {
-        bool Capsule() => bundle.CustomMode || Capture(bundle, identity, runtime.Process.Rules.Definitions).Definitions is not null;
+        bool Capsule() => bundle.CustomMode || Capture(bundle, identity, runtime.Process.Rules).Definitions is not null;
         string Path(string path) => Capsule() ? RuleContinuationStorage.AutosavePath(path) : path;
         var services = target.Services;
         return target with
@@ -62,7 +63,7 @@ public static class SinglePlayerRules
             Services = services with
             {
                 Storage = new RuleContinuationStorage(services.Storage, identity, bundle, autosave: true,
-                    rules: () => runtime.Process.Rules.Definitions),
+                    rules: () => runtime.Process.Rules),
                 Rename = (from, to) => services.Rename(Path(from), Path(to))
             }
         };

@@ -11,9 +11,9 @@ namespace OpenCiv2.Formats;
 /// <summary>Ordinary classic-world continuation with exact selected rule sources.
 /// This is not a VM/full-engine checkpoint; F06 loading still uses the host's selected RNG seeds.</summary>
 public sealed record RuleContinuation(GameRuleIdentity Identity, GameplayBundle Bundle, OwnedList<byte> ClassicSave)
-{ public RuleDefinitions? Definitions { get; init; } public GameRuleIdentity? LiveIdentity { get; init; } public OwnedList<uint>? UnitFlags { get; init; } }
+{ public RuleDefinitions? Definitions { get; init; } public GameRuleIdentity? LiveIdentity { get; init; } public OwnedList<uint>? UnitFlags { get; init; } public OwnedList<TribeRuleParameters>? Tribes { get; init; } }
 
-/// <summary>Bounded version-1/2 rule capsule. No paths are opened, no code executes, and the
+/// <summary>Bounded version-1/2/3 rule capsule. No paths are opened, no code executes, and the
 /// installed-rule fingerprint must additionally match at the candidate installation boundary.</summary>
 public static class RuleContinuationCodec
 {
@@ -22,6 +22,7 @@ public static class RuleContinuationCodec
     private const int MaximumIdentityBytes = 64 * 1024, MaximumTextBytes = 4096;
     private static ReadOnlySpan<byte> Magic => "OC2RULE1"u8;
     private static ReadOnlySpan<byte> DefinitionMagic => "OC2RULE2"u8;
+    private static ReadOnlySpan<byte> TribeMagic => "OC2RULE3"u8;
     private static readonly UTF8Encoding Utf8 = new(false, true);
 
     internal static void Match(GameRuleIdentity identity, GameplayBundle bundle)
@@ -35,7 +36,7 @@ public static class RuleContinuationCodec
         }
     }
 
-    public static byte[] Encode(GameRuleIdentity identity, GameplayBundle bundle, ReadOnlySpan<byte> classicSave, RuleDefinitions? definitions = null, GameRuleIdentity? liveIdentity = null, OwnedList<uint>? unitFlags = null)
+    public static byte[] Encode(GameRuleIdentity identity, GameplayBundle bundle, ReadOnlySpan<byte> classicSave, RuleDefinitions? definitions = null, GameRuleIdentity? liveIdentity = null, OwnedList<uint>? unitFlags = null, OwnedList<TribeRuleParameters>? tribes = null)
     {
         var archive = bundle.Archive ?? throw new InvalidDataException("Continuation requires the exact selected gameplay sources.");
         if (archive.Load() != bundle)
@@ -44,10 +45,10 @@ public static class RuleContinuationCodec
         }
 
         Match(identity, bundle);
-        if ((definitions is null) != (liveIdentity is null) || definitions is null && unitFlags is not null)
+        if ((definitions is null) != (liveIdentity is null) || definitions is null && (unitFlags is not null || tribes is not null))
         { throw new InvalidDataException("Live definitions and their identity must be supplied together"); }
         var output = new ByteWriter();
-        output.Append(definitions is null ? Magic : DefinitionMagic);
+        output.Append(tribes is not null ? TribeMagic : definitions is null ? Magic : DefinitionMagic);
         void Block(ReadOnlySpan<byte> value, int maximum)
         {
             if (value.Length == 0 || value.Length > maximum || (long)output.Count + value.Length + 4 + 32 > MaximumBytes)
@@ -74,6 +75,8 @@ public static class RuleContinuationCodec
             GameRuleIdentityContent.ValidateDefinitions(liveIdentity!, definitions);
             Block(GameRuleIdentityContent.Encode(liveIdentity!), 64 * 1024);
             Block(NativeProcessCodec.EncodeDefinitions(definitions, unitFlags), NativeProcessCodec.MaximumBytes);
+            if (tribes is not null)
+            { Block(TribeRuleStateCodec.Encode(tribes), TribeRuleStateCodec.Size); }
         }
         Block(classicSave, MaximumSaveBytes);
         output.Append(SHA256.HashData(output.ToArray()));
@@ -82,7 +85,7 @@ public static class RuleContinuationCodec
 
     public static RuleContinuation Decode(ReadOnlySpan<byte> bytes)
     {
-        if (bytes.Length is < 60 or > MaximumBytes || !(bytes.StartsWith(Magic) || bytes.StartsWith(DefinitionMagic)))
+        if (bytes.Length is < 60 or > MaximumBytes || !(bytes.StartsWith(Magic) || bytes.StartsWith(DefinitionMagic) || bytes.StartsWith(TribeMagic)))
         {
             throw new InvalidDataException("Unsupported rule continuation capsule.");
         }
@@ -131,10 +134,12 @@ public static class RuleContinuationCodec
                 total += data.Length;
                 resources.Add(new(path, source, new(data)));
             }
-            var liveIdentity = bytes.StartsWith(DefinitionMagic) ? GameRuleIdentityContent.Decode(Block(ref input, 64 * 1024)) : null;
-            var definitionState = bytes.StartsWith(DefinitionMagic)
+            bool hasDefinitions = bytes.StartsWith(DefinitionMagic) || bytes.StartsWith(TribeMagic);
+            var liveIdentity = hasDefinitions ? GameRuleIdentityContent.Decode(Block(ref input, 64 * 1024)) : null;
+            var definitionState = hasDefinitions
                 ? NativeProcessCodec.DecodeDefinitionState(Block(ref input, NativeProcessCodec.MaximumBytes)) : null;
             var definitions = definitionState?.Definitions;
+            var tribes = bytes.StartsWith(TribeMagic) ? TribeRuleStateCodec.Decode(Block(ref input, TribeRuleStateCodec.Size)) : null;
             if (definitions is not null)
             { GameRuleIdentityContent.ValidateDefinitions(liveIdentity!, definitions); }
             var save = Block(ref input, MaximumSaveBytes);
@@ -147,7 +152,7 @@ public static class RuleContinuationCodec
             Match(identity, bundle);
             if (liveIdentity is not null)
             { Match(liveIdentity, bundle); }
-            return new(identity, bundle, new(save)) { Definitions = definitions, LiveIdentity = liveIdentity, UnitFlags = definitionState?.UnitFlags };
+            return new(identity, bundle, new(save)) { Definitions = definitions, LiveIdentity = liveIdentity, UnitFlags = definitionState?.UnitFlags, Tribes = tribes };
         }
         catch (DecodeException error) { throw new InvalidDataException("Truncated rule continuation.", error); }
         catch (DecoderFallbackException error) { throw new InvalidDataException("Invalid continuation text.", error); }
