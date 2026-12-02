@@ -24,6 +24,14 @@ checks correction notices and small-window access. Real native output preserves
 home RULES and writes BAK; encoding failure retains accepted rules and both
 failure/backup notices. Nested asset editing remains open.
 
+`UnitRuleOutputCases` checks S04's ordered event unit-name references, exact case,
+shared aliases and cascading renames without numeric-selector or action changes.
+Real S03 output reads the changed stored names. Exact UNITS rows cover signed-byte
+values, truncating movement/HP division and descending ability positions; all 62
+nominal rows reimport through F03. Prepared RULES/BAK tests cover all destination
+modes and output failure. Unit drafts, retained-flag editing, Apply ordering,
+trusted session/replay and desktop controls remain open.
+
 `ImprovementRuleEditorCases` checks all 67 improvement/wonder rows, cost/upkeep
 correction, name limits, unchanged first-wonder expiry and live C08 queries with
 no immediate world effects. Exact IMPROVE and ENDWONDER output reimports through

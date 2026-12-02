@@ -39,6 +39,15 @@ binds native storage to generated, loaded and restored owners. Closing cancels t
 exclusive draft. Icon/asset editing and standalone native rule/text resources
 remain open.
 
+`Core/ScenarioEventUnitNames` owns S04's four-field unit-name propagation over
+shared S02 string identities, without changing selectors or compacting the pool.
+The future unit editor must call it for changed types in ascending order, export
+changed events before publishing rules, and report export failure while continuing.
+`ClassicRuleWriter.EncodeUnits/ReplaceUnits` emits signed-byte UNITS values and
+lower-15 ability positions; `ClassicRuleFile.PrepareUnits` uses the shared staged
+RULES/BAK path. Unit drafts, retained compatibility flags, session/desktop binding
+and nested assets remain open.
+
 `Core/ImprovementRuleEditor` stages all 67 improvement/wonder names and fields.
 Apply preserves the first wonder's live expiry and does not run C08 effects or
 F03 normalization. `ClassicRuleWriter` emits IMPROVE and ENDWONDER, replacing

@@ -11143,6 +11143,28 @@
       "tests": [
         "tests/OpenCiv2.MapProbe/DesktopImprovementRuleEditorChecks.cs"
       ]
+    },
+    {
+      "id": "unit-rule-output",
+      "contract": "S04 \u00a7\u00a75,8; S02 \u00a72 shared event strings; F03 UNITS grammar; X01 staged publication",
+      "publicSurface": "ScenarioEventUnitNames.Rename; ClassicRuleWriter.EncodeUnits/ReplaceUnits; ClassicRuleFile.PrepareUnits",
+      "review": "Authored cases cover four ordered event unit-name fields, exact case, shared aliases, cascading calls, bounded safe replacement, retained disabled fields, unchanged numeric selectors and real S03 output. Exact UNITS rows exercise invariant signed-byte values, truncating movement/HP division and descending lower-15 ability positions; all 62 nominal rows reimport through F03. Byte-preserving section replacement and prepared home/new/existing scenario RULES/BAK publication reuse the shared safe output path. Unit drafts, full retained-flag editing, Apply event/rule publication ordering, trusted host, native continuation/replay, desktop controls and nested assets remain open. Browser delivery is deferred; these are specification-derived tests, not independent original-game evidence.",
+      "sharedGroups": [
+        "S04.unit-rule-classic-output",
+        "S04.unit-rule-classic-reimport",
+        "S04.unit-rule-event-name-output",
+        "S04.unit-rule-event-names",
+        "S04.unit-rule-file-publication"
+      ],
+      "status": "partial",
+      "sources": [
+        "src/OpenCiv2.Core/ScenarioEventUnitNames.cs",
+        "src/OpenCiv2.Formats/Classic/RuleFile.cs",
+        "src/OpenCiv2.Formats/Classic/RuleWriter.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.FoundationCases/UnitRuleOutputCases.cs"
+      ]
     }
   ]
 }

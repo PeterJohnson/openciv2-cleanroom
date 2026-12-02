@@ -19,6 +19,11 @@ public static partial class FoundationSuite
 {
     private static readonly (string Name, Action Run)[] Cases =
     [
+        ("S04.unit-rule-event-names", UnitRuleEventNames),
+        ("S04.unit-rule-event-name-output", UnitRuleEventNameOutput),
+        ("S04.unit-rule-classic-output", UnitRuleClassicOutput),
+        ("S04.unit-rule-classic-reimport", UnitRuleClassicReimport),
+        ("S04.unit-rule-file-publication", UnitRuleFilePublication),
         ("S04.improvement-host-admission", ImprovementRuleHostAdmission),
         ("S04.improvement-host-publication", ImprovementRuleHostPublication),
         ("S04.improvement-host-continuation", ImprovementRuleHostContinuation),

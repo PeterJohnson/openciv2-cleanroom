@@ -5,7 +5,7 @@ using OpenCiv2.Core.Rules;
 
 namespace OpenCiv2.Formats.Classic;
 
-/// <summary>S04 §§3–4,8 rule rows and sequential section replacement. Produces an
+/// <summary>S04 §§3–5,8 rule rows and sequential section replacement. Produces an
 /// unpublished image; the host owns RULES/BAK selection, replacement and failure reporting.</summary>
 public static class ClassicRuleWriter
 {
@@ -62,6 +62,37 @@ public static class ClassicRuleWriter
     public static byte[] ReplaceImprovements(byte[] source, RuleTables rules)
         => ReplaceSections(source, [("IMPROVE", EncodeImprovements(rules)), ("ENDWONDER", EncodeWonderExpiry(rules))]);
 
+    public static byte[] EncodeUnits(RuleTables rules)
+    {
+        ArgumentNullException.ThrowIfNull(rules);
+        int road = rules.Cosmic.RoadMovementMultiplier;
+        if (road == 0)
+        { throw new InvalidDataException("UNITS output requires a nonzero road movement multiplier"); }
+        var output = new StringBuilder();
+        foreach (var row in rules.Units)
+        {
+            string name = row.Identity.Name;
+            ValidateName(name);
+            output.Append(name).Append(',').Append(' ', Math.Max(0, 13 - name.Length));
+            output.Append(Advance(row.ObsoleteBy, true)).Append(Signed((byte)row.Domain).PadLeft(2)).Append(", ");
+            output.Append(Number(unchecked((sbyte)row.Movement) / road).PadLeft(2)).Append(".,").Append(Signed(row.Range)).Append(", ");
+            output.Append(Signed(row.Attack).PadLeft(2)).Append("a,").Append(Signed(row.Defense)).Append("d,");
+            if (unchecked((sbyte)row.Defense) < 10)
+            { output.Append(' '); }
+            output.Append(Number(unchecked((sbyte)row.HitPoints) / 10).PadLeft(2)).Append("h,").Append(Signed(row.Firepower)).Append("f, ");
+            output.Append(Signed(row.CostRows).PadLeft(2)).Append(',').Append(Signed(row.Capacity)).Append(", ");
+            output.Append(Signed((byte)row.Role).PadLeft(2)).Append(", ").Append(Advance(row.Prerequisite, true)).Append(' ');
+            uint flags = StateConversion.EncodeUnitAbilities(row.Abilities);
+            for (int bit = 14; bit >= 0; --bit)
+            { output.Append((flags & (1U << bit)) != 0 ? '1' : '0'); }
+            output.Append("\r\n");
+        }
+        return ClassicText.EncodeWindows1252(output.ToString(), "UNITS");
+    }
+
+    public static byte[] ReplaceUnits(byte[] source, RuleTables rules)
+        => ReplaceSections(source, [("UNITS", EncodeUnits(rules))]);
+
     private static byte[] ReplaceSections(byte[] source, (string Header, byte[] Rows)[] sections)
     {
         ArgumentNullException.ThrowIfNull(source);
@@ -108,6 +139,7 @@ public static class ClassicRuleWriter
     }
 
     private static string Number(int value) => value.ToString(CultureInfo.InvariantCulture);
+    private static string Signed(byte value) => Number(unchecked((sbyte)value));
     private static string Advance(AdvanceReference reference, bool comma)
     {
         string code = RuleLoader.AdvanceCode(reference);
