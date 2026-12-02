@@ -752,7 +752,9 @@ acceptance and original-game export evidence remain open. Trusted all-unit
 imports now have shared ordinary/native owner replay audits and cumulative
 archive preflight. Desktop ports publish accepted archives to map-facing
 resources and native saves, with ordered graphics journals and source-free
-replay; interactive import controls still need to bind that operation.
+replay. Desktop unit rules now offer cell preview and confirmed all-unit image
+import; pixel editing, single-image acceptance and other family controls remain
+open.
 
 - Implement the scenario Lua profile as a separate host-issued Contracts client
   with scenario/session identity, provisionally `IScenarioClient`. Keep read

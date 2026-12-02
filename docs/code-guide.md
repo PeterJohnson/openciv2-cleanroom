@@ -76,7 +76,8 @@ outer cancellation; it does not write sheets. `ClassicAssetImportFile` captures
 an explicit native path within the 4 MiB input bound, translates separators and
 releases the file before returning. These are data/workflow helpers, not host
 editing authority. The trusted bulk UNITS port below supplies parent-session
-admission and resource publication. Desktop picker controls remain open.
+admission and resource publication. Its desktop bulk picker is described below;
+single-image pixel imports and other family controls remain open.
 
 `Session/UnitAssetImportHost` supplies a trusted bulk-import command under the
 current unit-rule parent and exact revision. Its host services read an immutable
@@ -92,7 +93,14 @@ first, initializes missing UNITS through bounded classic fallback and publishes
 to gameplay resources without sheet output. `ClassicAssetPalette` supplies
 P03's initialized mode-0 colors. The resource journal verifies source continuity
 and ordered publication; native saves and map refresh consume the accepted
-archive. Interactive picker controls still need to bind this port.
+archive. `UnitAssetImportPanel` binds this operation in desktop unit rules,
+with inert cell previews and a separate all-63 confirmation. `AvaloniaAssetPicker`
+captures at most 4 MiB and preserves the full classic path used by filename/type
+admission. `IUnitAssetPreviewSource` rechecks the parent's captured revision before
+reading source data and retains the current initialized palette. Previewing does
+not publish, record a command or grant sheet-output authority. Closing, parent
+cancellation and detachment discard pending picker completions. Single-image
+pixel acceptance and other asset families remain separate work.
 
 S04 technology-rule drafting lives in `Core/AdvanceRuleEditor`; it stages names
 and fields, preserves Enabled on Apply and uses `RuleNormalization` for disabled

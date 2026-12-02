@@ -48,7 +48,13 @@ It checks bounded native source reads, failures, repeated identical publication,
 malformed imports, all63 sprites, retained markers/backdrops/reserved colors and
 other families, parent cancellation, cold saves and source-free native replay.
 The journal checks reject missing, extra, unannounced, restored and forged
-publications. These tests do not qualify interactive import or pixel controls.
+publications. `DesktopUnitAssetControlChecks` adds the ordinary/native image
+controls: staged-name entry, all 63 cell choices, exact rendered palette/key
+pixels, confirmation/decline, stale revisions, cancellation, late chooser
+completion, detachment and small-window access. Bounded seekable/nonseekable
+chooser capture preserves full paths and owns returned bytes. The full game
+view also checks that the child is wired through the world editor. Pixel editing
+and single-image acceptance remain separate.
 
 `ClassicAssetCases` covers S04 source-sheet cell boundaries, family selection,
 bulk omissions/order, authored BMP/GIF import, palette range/ownership, color-key

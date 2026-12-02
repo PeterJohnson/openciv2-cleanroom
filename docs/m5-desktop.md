@@ -7464,3 +7464,41 @@ ordinary replay matrix passes all15 checks. Compiled inputs match the checkout:
 1,705 distinct paths in each desktop probe. Coverage and graph checks retain
 396 families, 2,870 shared groups and 44 projects. All49 protected unrelated
 file hashes remain unchanged. Logs use `build/test-results/m5-unit-asset-desktop-*`.
+
+## Desktop all-unit image controls
+
+Unit rules now offer an image-import child. It captures a chosen local UNITS
+BMP/GIF within 4 MiB, preserving the full classic path used for filename/type
+admission. The preview service checks the captured parent/revision and uses the
+current accepted palette, or a bounded initial UNITS source read. Previewing
+does not initialize accepted resources or issue a recorded command. All 63 cells
+are offered, including the extra unit sprite, and the indexed preview preserves
+initialized colors outside the imported range and the normalized transparency key.
+
+Import all requires a separate confirmation, then submits the existing audited
+command. The selected preview cell does not replace the current live target or
+reduce the bulk operation. Declining, discarding or closing retains accepted
+images. Parent cancellation also retains accepted imports while releasing the
+gameplay/save hold. Closing, parent cancellation and visual detachment cancel
+pending chooser work and prevent late completions from changing a reopened view.
+The confirmation explains that native saves retain these images; classic save
+files alone do not carry the archive.
+
+Ordinary and native scenario controls are exercised with authored picker input,
+including full-game-view wiring, staged names, exact preview pixels, confirmation,
+stale revisions, repeated selection and cancellation, pending completions and
+small-window access. Seekable and nonseekable input checks bound file capture
+and verify ownership. Screenshots are implementation checks. This delivers the
+all-unit import child; single-image pixel acceptance, remaining pixel tools,
+other asset-family controls and independent original-game interchange remain
+open. Browser delivery remains deferred.
+
+Validation: root/App formatting and verification pass. App and
+Desktop.Automation Release builds report zero warnings/errors. The desktop
+editor probe passes 775 checks and the ordinary source-free replay matrix
+passes all 15 checks. Both probe receipts match the current checkout across
+3,469 compiled entries and 1,709 distinct source paths. The preview/confirmation
+screens were inspected at 680×600. Coverage and graph checks retain 396 families,
+2,870 shared groups and 44 projects; all 49 protected unrelated file hashes are
+unchanged. Logs use `build/test-results/m5-unit-asset-controls-*`. No portable
+gameplay or Lua interpreter implementation changed at this boundary.

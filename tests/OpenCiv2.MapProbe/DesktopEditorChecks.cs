@@ -31,6 +31,7 @@ internal static partial class DesktopEditorChecks
         ReplayWaveInputs(output, checks);
         AssetArchivePersistence(atlas, fonts, output, checks);
         UnitAssetPersistence(output, checks);
+        UnitAssetControls(output, checks);
         UnitSoundPersistence(output, checks);
         UnitSoundControls(output, checks);
         ScenarioMediaDirectories(output, checks);
