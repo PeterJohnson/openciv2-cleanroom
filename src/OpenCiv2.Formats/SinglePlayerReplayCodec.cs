@@ -31,7 +31,8 @@ public static partial class SinglePlayerReplayCodec
         }
 
         bool scenarios = document.Tape.Initial.ScenarioSha256 is not null;
-        bool unitEditors = document.Tape.Frames.Any(frame => frame.Input is SinglePlayerReplayInput.UnitRules);
+        bool terrainRules = document.Tape.Frames.Any(frame => frame.Input is SinglePlayerReplayInput.TerrainRules);
+        bool unitEditors = terrainRules || document.Tape.Frames.Any(frame => frame.Input is SinglePlayerReplayInput.UnitRules);
         bool improvementEditors = unitEditors || document.Tape.Frames.Any(frame => frame.Input is SinglePlayerReplayInput.ImprovementRules);
         bool ruleEditors = improvementEditors || document.Tape.Frames.Any(frame => frame.Input is SinglePlayerReplayInput.AdvanceRules);
         bool eventEditors = ruleEditors || document.Tape.Frames.Any(frame => frame.Input is SinglePlayerReplayInput.EventEditor);
@@ -63,7 +64,7 @@ public static partial class SinglePlayerReplayCodec
         WriteTape(tape, document.Tape, views, continuations || scenarios || editors, scenarios, names, scenarioExport);
         var output = new Writer(MaximumBytes);
         output.Raw(Magic);
-        output.U32(unitEditors ? 24u : improvementEditors ? 23u : ruleEditors ? 22u : eventEditors ? 21u : controls ? 20u : destruction ? 19u : unitCreation ? 18u : terrainEditor ? 17u : scenarioMode ? 16u : scenarioExport ? 15u : scenarioEditor ? 14u : governmentSelection ? 13u : researchCompletion ? 12u : researchChoice ? 11u : technology ? 10u : names ? 9u : civilizations ? 8u : editors ? 7u : scenarios ? 6u : continuations ? 5u : rules ? 4u : runs ? 3u : views ? 2u : 1u);
+        output.U32(terrainRules ? 25u : unitEditors ? 24u : improvementEditors ? 23u : ruleEditors ? 22u : eventEditors ? 21u : controls ? 20u : destruction ? 19u : unitCreation ? 18u : terrainEditor ? 17u : scenarioMode ? 16u : scenarioExport ? 15u : scenarioEditor ? 14u : governmentSelection ? 13u : researchCompletion ? 12u : researchChoice ? 11u : technology ? 10u : names ? 9u : civilizations ? 8u : editors ? 7u : scenarios ? 6u : continuations ? 5u : rules ? 4u : runs ? 3u : views ? 2u : 1u);
         if (editors)
         {
             output.Bool(scenarios);
@@ -98,7 +99,7 @@ public static partial class SinglePlayerReplayCodec
         var reader = new Reader(payload);
         bool magic = reader.Raw(8).SequenceEqual(Magic);
         uint version = reader.U32();
-        if (!magic || version is not (1 or 2 or 3 or 4 or 5 or 6 or 7 or 8 or 9 or 10 or 11 or 12 or 13 or 14 or 15 or 16 or 17 or 18 or 19 or 20 or 21 or 22 or 23 or 24))
+        if (!magic || version is not (1 or 2 or 3 or 4 or 5 or 6 or 7 or 8 or 9 or 10 or 11 or 12 or 13 or 14 or 15 or 16 or 17 or 18 or 19 or 20 or 21 or 22 or 23 or 24 or 25))
         {
             throw new ArgumentException("Unsupported full-session replay format.");
         }
@@ -120,7 +121,7 @@ public static partial class SinglePlayerReplayCodec
             throw new ArgumentException("Replay tape exceeds limit.");
         }
 
-        var tape = ReadTape(ref reader, version >= 2, version >= 3, version >= 4, version >= 5, scenarios, version >= 7, version >= 8, version >= 9, version >= 10, version >= 11, version >= 12, version >= 13, version >= 14, version >= 15, version >= 16, version >= 17, version >= 18, version >= 19, version >= 20, version >= 21, version >= 22, version >= 23, version >= 24);
+        var tape = ReadTape(ref reader, version >= 2, version >= 3, version >= 4, version >= 5, scenarios, version >= 7, version >= 8, version >= 9, version >= 10, version >= 11, version >= 12, version >= 13, version >= 14, version >= 15, version >= 16, version >= 17, version >= 18, version >= 19, version >= 20, version >= 21, version >= 22, version >= 23, version >= 24, version >= 25);
         reader.End();
         if (tape.InitializationSha256 != Convert.ToHexStringLower(SHA256.HashData(manifest)))
         {
@@ -356,6 +357,10 @@ public static partial class SinglePlayerReplayCodec
                     writer.Enum(edit.Status);
                     writer.Text(edit.Code);
                     break;
+                case SinglePlayerReplayInput.TerrainRules edit:
+                    writer.U8(26);
+                    WriteTerrainRules(writer, edit);
+                    break;
                 case SinglePlayerReplayInput.UnitRules edit:
                     writer.U8(25);
                     WriteUnitRules(writer, edit);
@@ -439,7 +444,7 @@ public static partial class SinglePlayerReplayCodec
         }
     }
 
-    private static SinglePlayerReplayTape ReadTape(ref Reader reader, bool views, bool runs, bool rules, bool continuations, bool scenarios, bool editors, bool civilizations, bool names, bool technology, bool researchChoice, bool researchCompletion, bool governmentSelection, bool scenarioEditor, bool scenarioExport, bool scenarioMode, bool terrainEditor, bool unitCreation, bool destruction, bool controls, bool eventEditors, bool ruleEditors, bool improvementEditors, bool unitEditors)
+    private static SinglePlayerReplayTape ReadTape(ref Reader reader, bool views, bool runs, bool rules, bool continuations, bool scenarios, bool editors, bool civilizations, bool names, bool technology, bool researchChoice, bool researchCompletion, bool governmentSelection, bool scenarioEditor, bool scenarioExport, bool scenarioMode, bool terrainEditor, bool unitCreation, bool destruction, bool controls, bool eventEditors, bool ruleEditors, bool improvementEditors, bool unitEditors, bool terrainRules)
     {
         string initialization = reader.Hash(), script = reader.Hash();
         string? ruleIdentity = rules ? reader.Hash() : null;
@@ -492,6 +497,9 @@ public static partial class SinglePlayerReplayCodec
                     break;
                 case 4:
                     input = new SinglePlayerReplayInput.Stop();
+                    break;
+                case 26 when terrainRules:
+                    input = ReadTerrainRules(ref reader);
                     break;
                 case 25 when unitEditors:
                     input = ReadUnitRules(ref reader);
@@ -826,7 +834,7 @@ public static partial class SinglePlayerReplayCodec
         public void Spend(SinglePlayerReplayInput input)
         {
             long bytes = 1024 + ScenarioInputCost(input) + EventEditorInputCost(input) + AdvanceRuleInputCost(input)
-                + ImprovementRuleInputCost(input) + UnitRuleInputCost(input);
+                + ImprovementRuleInputCost(input) + UnitRuleInputCost(input) + TerrainRuleInputCost(input);
             void Text(string value)
             {
                 if (value is null || value.Length > MaximumText)

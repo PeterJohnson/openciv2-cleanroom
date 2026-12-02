@@ -243,6 +243,7 @@ public sealed partial class SinglePlayerGame : IDisposable
         advanceRuleEditorPort?.CancelForDisposal();
         improvementRuleEditorPort?.CancelForDisposal();
         unitRuleEditorPort?.CancelForDisposal();
+        terrainRuleEditorPort?.CancelForDisposal();
         eventEditorPort?.CancelForDisposal();
         disposed = true;
         try

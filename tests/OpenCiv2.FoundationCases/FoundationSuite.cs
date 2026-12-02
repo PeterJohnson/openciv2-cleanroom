@@ -19,6 +19,14 @@ public static partial class FoundationSuite
 {
     private static readonly (string Name, Action Run)[] Cases =
     [
+        ("S04.terrain-host-admission", TerrainRuleHostAdmission),
+        ("S04.terrain-host-publication", TerrainRuleHostPublication),
+        ("S04.terrain-host-continuation", TerrainRuleHostContinuation),
+        ("S04.terrain-host-replay", TerrainRuleHostReplay),
+        ("S04.terrain-host-native-replay", TerrainRuleHostNativeReplay),
+        ("S04.terrain-host-codec", TerrainRuleHostCodec),
+        ("S04.terrain-host-language", TerrainRuleHostLanguage),
+        ("S04.terrain-host-imported", TerrainRuleHostImported),
         ("S04.terrain-rule-mapping", TerrainRuleDraftMapping),
         ("S04.terrain-rule-signed-loading", TerrainRuleDraftSignedLoading),
         ("S04.terrain-rule-publication", TerrainRuleDraftPublication),

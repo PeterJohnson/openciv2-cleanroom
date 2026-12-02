@@ -1,4 +1,4 @@
-# Full-session replay files, versions 1–22
+# Full-session replay files, versions 1–25
 
 `SinglePlayerReplayCodec` stores one generated/loaded owner's input journal and
 an initialization manifest. This is a native project format, separate from the
@@ -32,7 +32,7 @@ i32 count followed by its ordered elements. Negative lengths/counts are invalid.
 The envelope consists of:
 
 1. Eight ASCII bytes `OC2REPLY`.
-2. u32 version, 1 through 22. Versions 7–22 then store a bool
+2. u32 version, 1 through 25. Versions 7–25 then store a bool
    indicating whether boundaries include the scenario authority audit.
 3. i32 manifest byte length, followed by the manifest bytes.
 4. Tape bytes.
@@ -1018,4 +1018,35 @@ accepted native bindings with no separate event-editor sound-choice draft.
 Replay supplies both recorded output streams to the actual trusted port. It opens
 no recorded path and compares receipts, file outcomes and all three hashes. Its
 retained-memory budget includes both source streams. Improvement-only tapes remain
-version 23; unit edits select version 24 even in mixed editor recordings.
+version 23; unit edits select version 24 when no later input kind is present.
+
+## Version 25: trusted terrain-rule editing
+
+Version 25 retains version 24's layout and adds owner-input tag 26. Earlier
+versions reject it. The input uses version 22's edit/result/output order and one
+external-output record. Kind values 0–4 are Begin, Fields, Rename, Cancel and
+Finish. The optional fields record contains fourteen i32 values in this order:
+movement, defense, food, shields, trade, irrigation result, irrigation bonus,
+irrigation time, irrigation government, mining result, mining bonus, mining time,
+mining government and transformation. Raw values and invalid request shapes remain
+representable for replaying rejected requests.
+
+The draft hash stores count:i32 (at most 33), then each row's identity:text,
+name:text, base-terrain:bool, selectable:bool and fourteen-field record. All 33
+stored rows are included; rows13 and24 are not selectable. Open inspections hash
+staged values; closed inspections hash live signed values. Resource-row auxiliary
+fields load inert NoResult/zero values. Edits to those drafts are hashed while
+open but never publish over live resource work.
+
+Begin holds gameplay, other editors and saving. Raw work-result, transformation
+and government choices are validated before narrowing; untouched imported bytes
+and transformation=ImproveInPlace remain intact. Finish first acknowledges any
+numeric correction, then a subsequent Finish publishes accepted rule definitions
+and attempts RULES output. Read, encoding and write failures retain accepted
+rules and close the session. No map transformation or city recalculation occurs.
+
+Replay feeds captured reads and publication outcomes to the real trusted port
+without opening recorded paths, and compares the receipt, file outcome, world
+hash, draft hash and execution boundary. Both codec and live-recorder retention
+budgets include the terrain request and file bytes. Tapes containing terrain-rule
+inputs select version 25; older input-only tapes retain their existing versions.

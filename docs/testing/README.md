@@ -72,7 +72,13 @@ fields, nine numeric bounds and nominal choices. Existing W04 work admission
 reads accepted rules without immediate world effects. Exact TERRAIN rows cover
 base/resource differences, sentinel abbreviations, signed values, invariant text,
 all-row F03 re-import, section boundaries and prepared file destinations/failures.
-Terrain-rule session/replay and desktop controls remain open.
+`TerrainRuleHostCases` adds ordinary/native trusted admission, omitted-row and
+raw-choice validation, exclusive holds, stale/cancel/disposal handling, correction
+acknowledgment and retained read/write/encoding failures. Untouched imported bytes
+and transformation=ImproveInPlace survive, while invalid base work rejects before
+acquiring a hold. Exact native and repeated F06 restoration, captured language,
+mixed v25 replay, audit tampering and retained-file budgets are covered.
+Terrain-rule desktop controls and nested assets remain open.
 
 `ClassicRuleFileCases` and `NativeRuleFileTests` qualify S04 RULES/BAK source and
 destination selection, owned preparation, home-only backup output, new-scenario

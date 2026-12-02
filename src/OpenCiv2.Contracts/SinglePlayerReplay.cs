@@ -24,6 +24,8 @@ public abstract record SinglePlayerReplayInput
         string WorldSha256, string DraftSha256) : SinglePlayerReplayInput;
     public sealed record ImprovementRules(ImprovementRuleEdit Edit, ImprovementRuleResult Result, RuleFileOutput Output,
         string WorldSha256, string DraftSha256) : SinglePlayerReplayInput;
+    public sealed record TerrainRules(TerrainRuleEdit Edit, TerrainRuleResult Result, RuleFileOutput Output,
+        string WorldSha256, string DraftSha256) : SinglePlayerReplayInput;
     public sealed record UnitRules(UnitRuleEdit Edit, UnitRuleResult Result, RuleFileOutput Output, RuleFileOutput EventsOutput,
         string WorldSha256, string DraftSha256, string MediaSha256) : SinglePlayerReplayInput;
     public sealed record EventEditor(EventWorldEdit Edit, EventWorldResult Result, EventEditorOutput Output,

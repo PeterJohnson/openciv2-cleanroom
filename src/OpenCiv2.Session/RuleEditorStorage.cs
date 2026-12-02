@@ -104,3 +104,10 @@ internal sealed class UnitRuleEditorReplay
     internal void Apply(SinglePlayerReplayInput.UnitRules input) => events.Apply(input.EventsOutput,
         () => rules.Apply(input.Output, () => editor.Apply(input.Edit)));
 }
+internal sealed class TerrainRuleEditorReplay
+{
+    private readonly RuleEditorReplayStorage storage = new();
+    private readonly ITerrainRuleEditor editor;
+    internal TerrainRuleEditorReplay(SinglePlayerGame game) => editor = game.TerrainRuleEditor(new(storage));
+    internal void Apply(SinglePlayerReplayInput.TerrainRules input) => storage.Apply(input.Output, () => editor.Apply(input.Edit));
+}

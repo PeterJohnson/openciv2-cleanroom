@@ -76,7 +76,7 @@ F03 normalization. `ClassicRuleWriter` emits IMPROVE and ENDWONDER, replacing
 them in source order; `ClassicRuleFile.PrepareImprovements` uses the same owned
 RULES/BAK publication as technologies. `Session/ImprovementRuleEditorHost` supplies the trusted revision/session port,
 owned advance-name choices and correction acknowledgment. Shared `RuleEditingSession`
-and `RuleEditorStorage` enforce holds and record file outcomes for all three rule editors.
+and `RuleEditorStorage` enforce holds and record file outcomes for the technology, improvement, unit and terrain rule editors.
 Improvement edits use replay v23; technology-only tapes retain v22 encoding. Native
 owners and F06 capsules retain the full edited table.
 `App/ImprovementRuleEditorPanel` stages names and four fields, hides ordinary
@@ -93,7 +93,14 @@ choices use the nominal picker domains. Apply changes no tiles, regions or city
 workspace. `ClassicRuleWriter.EncodeTerrain/ReplaceTerrain` writes all 33 rows,
 including the omitted picker rows, using F03 terrain abbreviations and signed-byte
 values. `ClassicRuleFile.PrepareTerrain` shares owned RULES/BAK publication.
-Trusted terrain-rule sessions, replay, desktop controls and nested assets remain.
+`Session/TerrainRuleEditorHost` issues the trusted terrain port, enforces the
+31 selectable rows and validates raw integer choices before narrowing. It owns
+revision/session drafts, correction acknowledgment and the shared editing hold.
+Imported signed bytes remain unchanged unless edited; accepted definitions survive
+RULES output failure. Replay v25 records the raw requests, results, file inputs and
+world/draft hashes; older tapes retain their existing versions. Native owners and
+F06 capsules preserve all edited definitions. Desktop controls and nested assets
+remain open.
 
 ## Project map
 
