@@ -159,7 +159,14 @@ chunk at EOF; first-read EOF requires source backing and is rejected here.
 `ReplaceCosmic` passes the consumed source offset to the shared separator scan.
 `ClassicRuleFile.PrepareCosmic` owns the completed image under existing RULES/BAK
 selection. Neither API publishes cosmic values or runs loader normalization.
-Draft/resource loading, trusted host/replay and desktop controls remain open.
+`Core/CosmicRuleEditor` stores named, immutable live/default snapshots and clamps
+edits at S04 bounds without F03's food-box correction. Finish returns an export
+snapshot and closes; Cancel only closes. Neither can write to live tables.
+`CosmicConversion.Parameters` owns classic parameter ordering. `ClassicCosmicDraft`
+loads defaults with F03 and pairs DEBUG/EDITCOSMIC descriptions with named keys,
+retaining resource fallback, workspace, line-window and close behavior. Description
+reading stops below three bytes or after twenty-two rows. Trusted host/replay
+and desktop controls remain open.
 
 ## Project map
 

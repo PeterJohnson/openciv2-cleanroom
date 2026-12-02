@@ -145,7 +145,17 @@ replacement observes the consumed source cursor and requires a later separator.
 F03 re-import applies normalization independently, including odd food-box rows;
 export itself leaves live rules and the draft unchanged. Prepared home/new/existing
 scenario outputs retain source/backup policy and prior files on failure. Cosmic
-loading, draft controls and trusted host/replay integration remain open.
+loading and draft behavior are covered separately below; trusted host/replay
+and desktop controls remain open.
+
+`CosmicRuleDraftCases` tests separately retained live/default values, all named
+parameter bounds, immutable snapshots, odd food-box drafts, finish/cancel and
+closed-draft admission. Real F03 loading covers language/search/home fallback,
+normalization, shared reader workspace and closure. DEBUG descriptions exercise
+trimming, short-line/EOF/read-failure stops, twenty-two-row limits and long-line
+splits. Missing resources and early numeric EOF reject; the final missing row
+uses the existing backed cursor boundary. Composed export succeeds/fails without
+publishing any cosmic values to the running game's tables.
 
 `ClassicRuleFileCases` and `NativeRuleFileTests` qualify S04 RULES/BAK source and
 destination selection, owned preparation, home-only backup output, new-scenario

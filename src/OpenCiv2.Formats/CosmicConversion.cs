@@ -1,3 +1,5 @@
+using OpenCiv2.Base;
+using OpenCiv2.Contracts;
 using OpenCiv2.Core.Rules;
 
 namespace OpenCiv2.Formats;
@@ -6,6 +8,30 @@ namespace OpenCiv2.Formats;
 public static class CosmicConversion
 {
     public const int Count = 22;
+    public static OwnedList<CosmicRuleParameter> Parameters { get; } = new([
+        CosmicRuleParameter.RoadMovementMultiplier,
+        CosmicRuleParameter.TriremeLossDenominator,
+        CosmicRuleParameter.FoodPerCitizen,
+        CosmicRuleParameter.FoodBoxRows,
+        CosmicRuleParameter.ShieldBoxRows,
+        CosmicRuleParameter.SettlerFoodLowGovernment,
+        CosmicRuleParameter.SettlerFoodHighGovernment,
+        CosmicRuleParameter.UnhappinessCitySize,
+        CosmicRuleParameter.UnhappinessEmpireSize,
+        CosmicRuleParameter.AqueductSize,
+        CosmicRuleParameter.SewerSize,
+        CosmicRuleParameter.TechnologyCostParadigm,
+        CosmicRuleParameter.TransformationWork,
+        CosmicRuleParameter.MonarchyFreeSupport,
+        CosmicRuleParameter.CommunismFreeSupport,
+        CosmicRuleParameter.FundamentalismFreeSupport,
+        CosmicRuleParameter.CommunismPalaceDistance,
+        CosmicRuleParameter.FundamentalismScienceLossPercent,
+        CosmicRuleParameter.ProductionSwitchLossPercent,
+        CosmicRuleParameter.ParadropRange,
+        CosmicRuleParameter.SpaceshipMassThrustParadigm,
+        CosmicRuleParameter.FundamentalismScienceCapTenths,
+    ]);
     public static CosmicRules Decode(IReadOnlyList<int> values)
     {
         if (values.Count != Count)

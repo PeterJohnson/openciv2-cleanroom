@@ -11510,7 +11510,7 @@
       "id": "cosmic-rule-output",
       "contract": "S04 \u00a7\u00a77\u20138; F03 text-mode input; X01 prepared file replacement",
       "publicSurface": "ClassicRuleWriter.EncodeCosmic/ReplaceCosmic; ClassicRuleFile.PrepareCosmic",
-      "review": "Staged named cosmic parameters export without publishing live values or applying loader normalization. Exact output preserves first-semicolon suffixes, right-padding, raw comment bytes, text-mode newline conversion and the 127-character source window. Missing comments emit literal (null) without a newline; EOF repeats the last successful chunk, while first-read EOF stops without invented backing. Section replacement consumes the writer cursor before its separator scan and preserves unrelated bytes. F03 re-import separately applies its clamp/even-food-box rules. Prepared home/new/existing scenario outputs own their bytes and preserve prior files on failure. Cosmic draft loading, resource descriptions, host/replay and desktop controls remain open. These are authored contract/regression cases; independent original-game interchange and browser delivery remain separate.",
+      "review": "Staged named cosmic parameters export without publishing live values or applying loader normalization. Exact output preserves first-semicolon suffixes, right-padding, raw comment bytes, text-mode newline conversion and the 127-character source window. Missing comments emit literal (null) without a newline; EOF repeats the last successful chunk, while first-read EOF stops without invented backing. Section replacement consumes the writer cursor before its separator scan and preserves unrelated bytes. F03 re-import separately applies its clamp/even-food-box rules. Prepared home/new/existing scenario outputs own their bytes and preserve prior files on failure. Cosmic draft loading and resource descriptions are covered separately; host/replay and desktop controls remain open. These are authored contract/regression cases; independent original-game interchange and browser delivery remain separate.",
       "sharedGroups": [
         "S04.cosmic-output-chunks",
         "S04.cosmic-output-comments",
@@ -11528,6 +11528,30 @@
       ],
       "tests": [
         "tests/OpenCiv2.FoundationCases/CosmicRuleOutputCases.cs"
+      ]
+    },
+    {
+      "id": "cosmic-rule-drafts",
+      "contract": "S04 \u00a77; F03 resource selection, normalization and retained reader boundaries; X01 owned drafts",
+      "publicSurface": "CosmicRuleParameter; Core.CosmicRuleEditor; CosmicConversion.Parameters; ClassicCosmicDraft.Load",
+      "review": "Named edits preserve saved live parameters separately from resource-loaded defaults, clamp all twenty-two controls at their S04 bounds and retain odd food-box edits until later reload. Finish returns an export draft without live publication; cancel and closed-draft admission are tested. Actual F03 selection/fallback/language, loading normalization and shared workspace/close effects are exercised. DEBUG descriptions trim, stop below three bytes or at twenty-two rows, split at F03 read windows and keep EOF/read failure behavior. Missing resources and early numeric EOF stop; a final missing numeric row follows the actual backed cursor boundary. Composed draft/output tests retain live tables through successful/failed publication. Trusted host/replay and desktop controls remain open, alongside independent original-game interchange; browser delivery is deferred.",
+      "sharedGroups": [
+        "S04.cosmic-draft-admission",
+        "S04.cosmic-draft-bounds",
+        "S04.cosmic-draft-descriptions",
+        "S04.cosmic-draft-export",
+        "S04.cosmic-draft-lifecycle",
+        "S04.cosmic-draft-loading"
+      ],
+      "status": "partial",
+      "sources": [
+        "src/OpenCiv2.Contracts/CosmicRuleEditing.cs",
+        "src/OpenCiv2.Core/CosmicRuleEditor.cs",
+        "src/OpenCiv2.Formats/Classic/CosmicDraft.cs",
+        "src/OpenCiv2.Formats/CosmicConversion.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.FoundationCases/CosmicRuleDraftCases.cs"
       ]
     }
   ]
