@@ -93,10 +93,17 @@ public static partial class FoundationSuite
             w.Globals.ActiveUnit = branch == 4 ? new UnitSlot(1) : new UnitSlot(0);
             if (branch == 2) w.Entities.Units.Storage[0].Token = default;
             if (branch == 3) w.Entities.Units.Storage[0].Owner = new(3);
-            f.Services = f.Services with { LoadBriefing = (_, _) => branch != 1, ShowBriefing = b => { f.Briefing = b; return -1; } };
+            ScenarioBriefingArguments? prepared = null;
+            f.Services = f.Services with
+            {
+                LoadBriefing = (_, arguments) => { prepared = arguments; return branch != 1; },
+                ShowBriefing = b => { f.Briefing = b; return -1; }
+            };
             Equal(false, f.Run("C:\\scenario.folder\\without-extension"));
             Equal("C:\\scenario.folder\\without-extension.GER", f.Briefing!.Resource);
             Equal(branch != 1, f.Briefing.Authored); Equal(branch == 0 ? (int?)23 : null, f.Briefing.UnitType);
+            Equal(new ScenarioBriefingArguments("Authored scenario", 17, "date:19", "date:259"), prepared);
+            Equal(true, ReferenceEquals(prepared, f.Briefing.Arguments)); // S01 §3: fallback reuses all prepared arguments.
             Sequence(new[] { 19, 259 }, f.Calendar); Equal(3, w.Multiplayer.LocalHuman); Equal(0, f.Calls.Count);
         }
     }
