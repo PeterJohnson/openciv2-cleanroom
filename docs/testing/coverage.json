@@ -11148,7 +11148,7 @@
       "id": "unit-rule-output",
       "contract": "S04 \u00a7\u00a75,8; S02 \u00a72 shared event strings; F03 UNITS grammar; X01 staged publication",
       "publicSurface": "ScenarioEventUnitNames.Rename; ClassicRuleWriter.EncodeUnits/ReplaceUnits; ClassicRuleFile.PrepareUnits",
-      "review": "Authored cases cover four ordered event unit-name fields, exact case, shared aliases, cascading calls, bounded safe replacement, retained disabled fields, unchanged numeric selectors and real S03 output. Exact UNITS rows exercise invariant signed-byte values, truncating movement/HP division and descending lower-15 ability positions; all 62 nominal rows reimport through F03. Byte-preserving section replacement and prepared home/new/existing scenario RULES/BAK publication reuse the shared safe output path. Unit drafts, full retained-flag editing, Apply event/rule publication ordering, trusted host, native continuation/replay, desktop controls and nested assets remain open. Browser delivery is deferred; these are specification-derived tests, not independent original-game evidence.",
+      "review": "Authored cases cover four ordered event unit-name fields, exact case, shared aliases, cascading calls, bounded safe replacement, retained disabled fields, unchanged numeric selectors and real S03 output. Exact UNITS rows exercise invariant signed-byte values, truncating movement/HP division and descending lower-15 ability positions; all 62 nominal rows reimport through F03. Byte-preserving section replacement and prepared home/new/existing scenario RULES/BAK publication reuse the shared safe output path. Unit drafts, flag editing and Apply ordering are covered by unit-rule-editor. Trusted host, native continuation/replay, desktop controls and nested assets remain open. Browser delivery is deferred; these are specification-derived tests, not independent original-game evidence.",
       "sharedGroups": [
         "S04.unit-rule-classic-output",
         "S04.unit-rule-classic-reimport",
@@ -11164,6 +11164,28 @@
       ],
       "tests": [
         "tests/OpenCiv2.FoundationCases/UnitRuleOutputCases.cs"
+      ]
+    },
+    {
+      "id": "unit-rule-editor",
+      "contract": "S04 \u00a7\u00a72,5; S02 ordered aliased names; F01 byte reductions; X01 safe failures",
+      "publicSurface": "ClassicUnitRuleEditor owned drafts, captured numeric bounds, abilities replies, Apply/Cancel; RuleCompatibility.CaptureUnitFlags; ClassicUnitRuleApply owned metadata and event output outcome",
+      "review": "Authored cases cover 62-row publication, signed loading versus capture correction, bounded names and stable identities, preserved hidden holds/range, captured movement bounds and live apply multiplication, HP byte conversion and nominal choice admission. Unknown imported role/domain bytes survive untouched drafts; a zero live multiplier at Apply produces zero movement while later UNITS export rejects division by zero. Full 32-bit flags remain in Formats drafts; exact-zero abilities replies clear upper bits, cancellation retains them, and owned Apply metadata supports reopening without changing the imported input. Event renames cascade by ascending type and preserve aliases; export observes renamed events and old rules, is not gated by Loaded, and expected failures report false while rule publication continues. A subsequent RULES failure retains both edits. Existing unit damage/movement stays unchanged while a U02 HP query reads the new rule. Trusted session/desktop integration, persistence/replay of edited compatibility metadata, nested assets and independent original-game acceptance remain open. Browser delivery is deferred.",
+      "sharedGroups": [
+        "S04.unit-rule-draft-abilities",
+        "S04.unit-rule-draft-admission",
+        "S04.unit-rule-draft-capture",
+        "S04.unit-rule-draft-loading",
+        "S04.unit-rule-draft-output-failures",
+        "S04.unit-rule-draft-publication"
+      ],
+      "status": "partial",
+      "sources": [
+        "src/OpenCiv2.Formats/Classic/UnitRuleEditor.cs",
+        "src/OpenCiv2.Formats/RuleCompatibility.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.FoundationCases/UnitRuleEditorCases.cs"
       ]
     }
   ]

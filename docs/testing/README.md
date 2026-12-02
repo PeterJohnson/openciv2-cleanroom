@@ -29,8 +29,12 @@ shared aliases and cascading renames without numeric-selector or action changes.
 Real S03 output reads the changed stored names. Exact UNITS rows cover signed-byte
 values, truncating movement/HP division and descending ability positions; all 62
 nominal rows reimport through F03. Prepared RULES/BAK tests cover all destination
-modes and output failure. Unit drafts, retained-flag editing, Apply ordering,
-trusted session/replay and desktop controls remain open.
+modes and output failure. `UnitRuleEditorCases` adds signed draft loading, numeric
+correction, captured/live multiplier behavior, hidden-field retention, abilities
+acceptance/cancellation, full flag metadata and all-row publication. Event export
+sees changed names before live rules; failure retains edits, with no Loaded gate
+or unit damage/movement rescaling. Trusted session/replay, metadata persistence
+and desktop controls remain open.
 
 `ImprovementRuleEditorCases` checks all 67 improvement/wonder rows, cost/upkeep
 correction, name limits, unchanged first-wonder expiry and live C08 queries with

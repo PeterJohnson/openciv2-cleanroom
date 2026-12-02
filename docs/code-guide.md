@@ -41,12 +41,17 @@ remain open.
 
 `Core/ScenarioEventUnitNames` owns S04's four-field unit-name propagation over
 shared S02 string identities, without changing selectors or compacting the pool.
-The future unit editor must call it for changed types in ascending order, export
-changed events before publishing rules, and report export failure while continuing.
+`Formats/Classic/UnitRuleEditor` calls it for changed types in ascending order,
+exports changed events before publishing rules and reports expected export failure
+while continuing. Its owned drafts keep full 32-bit flags in Formats; only named
+abilities enter gameplay tables. `RuleCompatibility.CaptureUnitFlags` supplies
+initial metadata, and `ClassicUnitRuleApply.RetainedFlags` returns the replacement
+metadata the session must retain. Numeric bounds belong to setup, while Apply uses
+the live road multiplier; no existing unit damage or movement is rescaled.
 `ClassicRuleWriter.EncodeUnits/ReplaceUnits` emits signed-byte UNITS values and
 lower-15 ability positions; `ClassicRuleFile.PrepareUnits` uses the shared staged
-RULES/BAK path. Unit drafts, retained compatibility flags, session/desktop binding
-and nested assets remain open.
+RULES/BAK path. Session/desktop binding, persistence/replay of edited compatibility
+metadata and nested assets remain open.
 
 `Core/ImprovementRuleEditor` stages all 67 improvement/wonder names and fields.
 Apply preserves the first wonder's live expiry and does not run C08 effects or

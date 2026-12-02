@@ -12,4 +12,12 @@ public static class RuleCompatibility
         return input;
     }
     public static uint RetainedUnitFlags(RuleInput input, int slot) => retained.TryGetValue(input, out var bits) ? bits[slot] : 0;
+
+    /// <summary>Owned starting metadata for an editor/session, independent of later
+    /// ability changes. The editor returns replacement metadata on successful Apply.</summary>
+    public static OwnedList<uint> CaptureUnitFlags(RuleInput input)
+    {
+        ArgumentNullException.ThrowIfNull(input);
+        return new(Enumerable.Range(0, OpenCiv2.Contracts.RuleLimits.UnitTypes).Select(i => RetainedUnitFlags(input, i)));
+    }
 }
