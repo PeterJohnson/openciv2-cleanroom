@@ -95,3 +95,10 @@ public interface IBackupFileStorage
     byte[]? ReadAll(string path);
     void ReplaceWithBackup(string path, string backupPath, ReadOnlySpan<byte> bytes);
 }
+
+/// <summary>Prepared export publication with optional backup rotation. ReplaceAll changes
+/// only its destination; on failure an existing destination must remain complete.</summary>
+public interface IExportFileStorage : IBackupFileStorage
+{
+    void ReplaceAll(string path, ReadOnlySpan<byte> bytes);
+}

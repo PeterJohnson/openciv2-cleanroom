@@ -10931,7 +10931,7 @@
       "id": "advance-rule-editor",
       "contract": "S04 \u00a7\u00a72\u20133,8; F03 CIVILIZE vocabulary; X01 staged validation and excluded nontermination",
       "publicSurface": "AdvanceRuleEditor staged names/fields, numeric correction, live usage, Apply/Cancel and disabled-chain relinking; ClassicRuleWriter CIVILIZE records and section replacement",
-      "review": "Authored vectors cover all 100 rows, retained Enabled and identities, no unrelated rule normalization, Unicode drafts, rejected domains, disabled-chain cycles and correction, enabled cycles, live dependency names, invariant exact output and actual F03 reimport. Replacement preserves outer bytes and CRLF text-mode chunk boundaries; missing headers/separators and unrepresentable names reject before output publication. Host authority, native saving of edited rules, RULES/BAK storage, desktop controls and independent original-game interoperability remain open.",
+      "review": "Authored vectors cover all 100 rows, retained Enabled and identities, no unrelated rule normalization, Unicode drafts, rejected domains, disabled-chain cycles and correction, enabled cycles, live dependency names, invariant exact output and actual F03 reimport. Replacement preserves outer bytes and CRLF text-mode chunk boundaries; missing headers/separators and unrepresentable names reject before output publication. RULES/BAK publication has separate component evidence. Host authority, native saving of edited rules, desktop controls and independent original-game interoperability remain open.",
       "sharedGroups": [
         "S04.advance-rule-classic-output",
         "S04.advance-rule-draft-publication",
@@ -10948,6 +10948,27 @@
       ],
       "tests": [
         "tests/OpenCiv2.FoundationCases/AdvanceRuleEditorCases.cs"
+      ]
+    },
+    {
+      "id": "classic-rule-file-export",
+      "contract": "S04 \u00a78 RULES/BAK source selection; X01 safe prepared publication",
+      "publicSurface": "ClassicRuleFile.PrepareAdvances/Publish; owned ClassicRuleFileWrite destination metadata; IExportFileStorage.ReplaceAll; ClassicStorage prepared file publication",
+      "review": "Shared cases distinguish home backup, absent scenario and existing scenario paths, case-sensitive directory choice, language extensions, read/encoding/output errors, immutable preparation and retained accepted rules. Real native files check home preservation, stale-backup retention on first scenario output, subsequent exact rotation, old readers, ASCII case aliases, missing parents, directory collisions and no working-directory changes or staging leaks. Session admission, desktop warning/error controls, rule identity/resource rebinding and save/replay remain open. No independent original-game interoperability is claimed.",
+      "sharedGroups": [
+        "S04.rule-file-destinations",
+        "S04.rule-file-preparation-failures",
+        "S04.rule-file-publication-failures"
+      ],
+      "status": "partial",
+      "sources": [
+        "src/OpenCiv2.Formats/Classic/RuleFile.cs",
+        "src/OpenCiv2.IO.Native/ClassicStorage.Backups.cs",
+        "src/OpenCiv2.IO/Storage.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.Base.Tests/NativeRuleFileTests.cs",
+        "tests/OpenCiv2.FoundationCases/ClassicRuleFileCases.cs"
       ]
     }
   ]

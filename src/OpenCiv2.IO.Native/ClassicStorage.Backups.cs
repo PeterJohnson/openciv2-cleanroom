@@ -1,7 +1,15 @@
 namespace OpenCiv2.IO.Native;
 
-public sealed partial class ClassicStorage : IBackupFileStorage
+public sealed partial class ClassicStorage : IExportFileStorage
 {
+    public void ReplaceAll(string path, ReadOnlySpan<byte> bytes)
+    {
+        string target = Resolve("", path, true) ?? throw new IOException("Cannot resolve export destination");
+        if ((File.Exists(target) || Directory.Exists(target)) && !Regular(target))
+        { throw new IOException("Export destination must be a regular file"); }
+        PublishPrepared(target, bytes, staging => File.Move(staging, target, overwrite: true));
+    }
+
     public byte[]? ReadAll(string path)
     {
         string selected = Resolve("", path, true) ?? throw new IOException("Cannot resolve export input");
@@ -35,6 +43,11 @@ public sealed partial class ClassicStorage : IBackupFileStorage
             return;
         }
 
+        PublishPrepared(target, bytes, staging => File.Replace(staging, target, backup));
+    }
+
+    private static void PublishPrepared(string target, ReadOnlySpan<byte> bytes, Action<string> publish)
+    {
         string staging = target + ".oc2-tmp-" + Guid.NewGuid().ToString("N");
         try
         {
@@ -46,9 +59,9 @@ public sealed partial class ClassicStorage : IBackupFileStorage
                 output.Write(bytes);
                 output.Flush(flushToDisk: true);
             }
-            // One filesystem publication retains the former target as BAK. Existing
-            // readers keep the old complete file; a failed replace cannot truncate it.
-            File.Replace(staging, target, backup);
+            // Existing readers retain the old complete file. Publication never exposes
+            // an unfinished target, with or without a caller-selected backup.
+            publish(staging);
         }
         finally
         {

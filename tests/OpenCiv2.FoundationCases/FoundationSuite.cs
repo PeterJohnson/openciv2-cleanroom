@@ -19,6 +19,9 @@ public static partial class FoundationSuite
 {
     private static readonly (string Name, Action Run)[] Cases =
     [
+        ("S04.rule-file-destinations", ClassicRuleFileDestinations),
+        ("S04.rule-file-preparation-failures", ClassicRuleFilePreparationFailures),
+        ("S04.rule-file-publication-failures", ClassicRuleFilePublicationFailures),
         ("S04.advance-rule-draft-publication", AdvanceRuleDraftPublication),
         ("S04.advance-rule-relink-admission", AdvanceRuleRelinkAndAdmission),
         ("S04.advance-rule-live-usage", AdvanceRuleLiveUsage),

@@ -11,8 +11,16 @@ AI-value correction, nominal reference domains, retained Enabled flags, disabled
 prerequisite relinking and live dependency usage. Exact CIVILIZE records reimport
 through F03; section replacement preserves unrelated bytes and rejects missing
 separators or unrepresentable names. This is rule-definition editing, separate
-from S03 civilization technology grants. Session authority, RULES/BAK storage,
+from S03 civilization technology grants. Session authority,
 save/replay and desktop controls remain integration work.
+
+`ClassicRuleFileCases` and `NativeRuleFileTests` qualify S04 RULES/BAK source and
+destination selection, owned preparation, home-only backup output, new-scenario
+fallback and existing-scenario rotation. They cover retained accepted rule edits
+on failures, missing/invalid sources, language extensions, exact old bytes, open
+readers, filename aliases, missing parents, directory collisions, and unchanged
+working directories. Native prepared replacement keeps the previous complete
+file on failure. Session/editor warning and error controls remain separate.
 
 `ClassicEventWriterCases` checks S03 §12 exact authored output for every trigger
 and action, invariant signed values, wide coordinates, name sources, null/empty
