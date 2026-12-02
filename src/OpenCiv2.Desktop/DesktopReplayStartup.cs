@@ -151,6 +151,11 @@ internal sealed class DesktopReplayStartup : IFileStorage
         replayGraphics!.Apply(publication);
         replayContent!.PublishGraphics(replayGraphics.Current);
     }
+    internal void PublishGraphics(AssetArchivePublication publication)
+    {
+        replayGraphics!.Apply(publication);
+        replayContent!.PublishGraphics(replayGraphics.Current);
+    }
     internal void CompleteReplay(SinglePlayerReplayTape tape)
     {
         replaySounds!.Complete();

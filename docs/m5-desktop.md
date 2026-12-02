@@ -7577,3 +7577,44 @@ account for 397 families, 2,877 shared groups and 44 projects. All 49 protected
 unrelated file hashes remain unchanged. Logs and receipts use
 `build/test-results/m5-rule-asset-host-*`. These results do not establish
 generic desktop editor availability or independent original-game interchange.
+
+## Desktop rule-linked resource integration
+
+`DesktopRuleAssetImporter` now binds the shared S04 bulk-import command and inert
+previews on generated, loaded, scenario and restored ordinary/native desktop
+owners. The selected parent supplies captured paths and staged target identity.
+The shared native source adapter initializes only a missing selected sheet,
+uses the bounded classic fallback order, and prefers already accepted graphics.
+Preview selection does not publish resources or revisions. Confirmed imports
+join the owner's resource notifications and native save envelope without writing
+an image file; parent Cancel retains the accepted family.
+
+The desktop graphics journal now handles mixed unit-only v29 and generic v30
+inputs in exact order. For a first read, removing the newly initialized sheet
+must recover the previous accepted archive. Subsequent reads must match that
+archive directly. Failed/rejected imports cannot advance this state, and every
+accepted replacement needs a matching announcement, including identical imports.
+This prevents unrelated source changes, missing sheets, stale archives, omitted
+or reordered publications and unannounced resource replacement from being hidden
+by a later valid import. Both replay paths consume owned complete archives.
+
+Desktop fixtures cover all four parents and every admitted bulk kind, initialized
+and missing source sheets, oversized native inputs, inert/stale previews, source
+preservation, mixed legacy/generic imports, cancellation, cold native save/resave
+and replay after source deletion. The ordinary startup matrix now imports ICONS,
+UNITS, TERRAIN1 and TERRAIN2 across generated, loaded and wizard owners, including
+custom rule profiles, and checks final graphics alongside exact saved outputs.
+These are authored regression cases. Generic interactive controls, remaining
+sheet presentation, pixel acceptance and independent original-game interchange
+remain open. M5 continues with browser and cross-platform delivery deferred.
+
+Validation: root/App formatting and verification pass. Root, App and
+Desktop.Automation Release builds report zero warnings/errors. The final desktop
+editor probe passes 1,174 checks; all 15 ordinary replay matrix cases pass.
+Both probe receipts match 3,478 compiled entries across 1,718 distinct paths;
+the three directly affected project receipts match 507 entries. Coverage/graph
+checks account for 398 families, 2,877 shared groups and 44 projects. All 49
+protected unrelated files retain their prior hashes. Logs and receipts use
+`build/test-results/m5-rule-assets-desktop-*`. The shared gameplay implementation
+was unchanged in this slice; its preceding native-suite result is not relabeled
+as a new run. No browser, physical audio or independent original-game claim.

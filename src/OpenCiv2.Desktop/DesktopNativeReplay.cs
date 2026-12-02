@@ -210,7 +210,7 @@ internal sealed class DesktopNativeReplay(string engine, string script) : IDispo
             DesktopCapturedMedia.PlayNativeWave, _ => { }, owner.Authorizations,
             new(document.Replay.Tape.Frames.Select(f => f.Input).OfType<SinglePlayerReplayInput.ScenarioBind>()),
             presentation.ReplayViewHost, saveStorage: new DesktopReplaySaves(document.Replay.Tape, storage).Next,
-            unitSoundPublished: publication => sounds.Apply(media!, publication), unitAssetPublished: graphics.Apply);
+            unitSoundPublished: publication => sounds.Apply(media!, publication), unitAssetPublished: graphics.Apply, ruleAssetPublished: graphics.Apply);
         sounds.Complete();
         graphics.Complete(document.Replay.Tape);
         byte[] world = NativeWorldCodec.Encode(runtime!.World, runtime.Process);

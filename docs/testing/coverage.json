@@ -11921,7 +11921,7 @@
       "id": "rule-asset-import-host",
       "contract": "S04 \u00a711 independent bulk imports under staged rule parents; X01 prepared publication and audited replay",
       "publicSurface": "IRuleAssetImporter; RuleAssetImportServices; replay v30 tag31 and AssetArchivePublication",
-      "review": "All four staged parents, supported kinds, shared-sheet preservation, parent Cancel retention, callback exclusion, read/publication failures, source-free ordinary/native replay and tampering, codec and cumulative budgets. Cursor single acceptance and connected Hills/Mountains targets remain deferred. Generic desktop journals and controls remain open; desktop replay explicitly rejects these frames pending integration. No independent original-game claim.",
+      "review": "All four staged parents, supported kinds, shared-sheet preservation, parent Cancel retention, callback exclusion, read/publication failures, source-free ordinary/native replay and tampering, codec and cumulative budgets. Cursor single acceptance and connected Hills/Mountains targets remain deferred. Desktop journal/resource integration has separate coverage; generic interactive controls remain open. No independent original-game claim.",
       "sharedGroups": [
         "S04.rule-asset-host-admission",
         "S04.rule-asset-host-budget",
@@ -11938,6 +11938,23 @@
       ],
       "tests": [
         "tests/OpenCiv2.FoundationCases/RuleAssetImportHostCases.cs"
+      ]
+    },
+    {
+      "id": "desktop-rule-asset-import",
+      "contract": "S04 \u00a711 rule-linked independent bulk imports; native accepted-resource persistence and mixed v29/v30 replay journals",
+      "publicSurface": "DesktopRuleAssetImporter; IRuleAssetPreviewSource; DesktopAssetArchiveSource; DesktopGraphicsJournal; ordinary/native owner bindings",
+      "review": "All four staged parents and admitted bulk kinds on ordinary/native desktop owners, initialized and missing source sheets, bounded native reads, inert/stale previews, source-file preservation, Cancel retention, mixed legacy/generic ordering, forged or stale source chains, cold saves and resaves, and source-free native/ordinary replay across all startup modes. Generic interactive controls, other sheet presentation, pixel acceptance and independent original-game evidence remain open. Browser delivery deferred.",
+      "sharedGroups": [],
+      "status": "partial",
+      "sources": [
+        "src/OpenCiv2.Desktop/DesktopAssetArchiveSource.cs",
+        "src/OpenCiv2.Desktop/DesktopGraphicsJournal.cs",
+        "src/OpenCiv2.Desktop/DesktopRuleAssetImporter.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.MapProbe/DesktopOrdinaryReplayChecks.cs",
+        "tests/OpenCiv2.MapProbe/DesktopRuleAssetChecks.cs"
       ]
     }
   ]

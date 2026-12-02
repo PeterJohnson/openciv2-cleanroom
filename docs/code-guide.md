@@ -95,9 +95,13 @@ unit, improvement and terrain parents. The request resolves through `RuleAssets`
 its confirmed bulk import preserves other sheet kinds and publishes an owned
 archive independently of parent Cancel. Shared callback guards prevent editor
 reentry. Replay v30 captures the resolved target, source and parent draft and
-provides an isolated `AssetArchivePublication` consumer. Cursor acceptance and
-generic desktop resource journals/controls remain separate; desktop replay rejects
-these inputs until that integration is available.
+provides an isolated `AssetArchivePublication` consumer. `DesktopRuleAssetImporter`
+binds the port and inert previews to all ordinary and native owner entry paths. `DesktopAssetArchiveSource` shares bounded first-sheet
+initialization with unit-only imports; accepted resources take precedence over
+files. Mixed v29/v30 journals track each accepted sheet and audit source archives
+against prior publications. Native saves and ordinary/native replay retain the
+complete archive. Generic interactive controls and cursor acceptance remain
+separate.
 
 `Session/UnitAssetImportHost` supplies a trusted bulk-import command under the
 current unit-rule parent and exact revision. Its host services read an immutable

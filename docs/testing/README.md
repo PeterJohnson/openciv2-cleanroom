@@ -62,7 +62,12 @@ Cancel retention, unavailable cursor and connected Hills/Mountains selection,
 callback exclusion, read/publication failures, isolated ordinary/native replay,
 tampered targets/results/hashes, v30 codec/version bounds and cumulative budgets.
 These shared checks do not qualify generic desktop controls or original-game
-interchange; desktop resource journals reject generic imports pending integration.
+interchange. `DesktopRuleAssetChecks` covers ordinary/native ports, every admitted
+bulk kind, missing/oversized first sources, inert/stale previews, shared-sheet
+retention, mixed v29/v30 journals, parent cancellation and source-free cold saves,
+resaves and native replay. `DesktopOrdinaryReplayChecks` also imports technology,
+improvement, unit and both terrain sheets across all startup modes and compares
+final graphics after source deletion. Interactive generic controls remain open.
 
 `ClassicAssetCases` covers S04 source-sheet cell boundaries, family selection,
 bulk omissions/order, authored BMP/GIF import, palette range/ownership, color-key

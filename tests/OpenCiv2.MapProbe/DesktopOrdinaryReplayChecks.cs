@@ -114,7 +114,11 @@ internal static class DesktopOrdinaryReplayChecks
                 Replace(first);
                 byte[] unitSheet = new ClassicAssetSheet(Enumerable.Repeat((byte)13, 640 * 480).ToArray(), ClassicAssetPalette.Create()).EncodeBmp();
                 File.WriteAllBytes(Path.Combine(scenario, "UNITS.BMP"), unitSheet);
-                Import(42); Replace(second); Import(55); Apply(UnitRuleEditKind.Cancel);
+                Import(42); Replace(second); Import(55);
+                var genericUnit = unit.Inspect()!;
+                ImportRule(new(RuleAssetParent.Unit, genericUnit.Revision, genericUnit.Session, 29), "UNITS", 55);
+                Apply(UnitRuleEditKind.Cancel);
+                ImportRules();
                 string graphics = owner.Graphics!.Identity;
                 Require(owner.Graphics.Family("UNITS")!.OpenFamily().Sprite(OpenCiv2.Base.ClassicAssetKind.Unit, 62).Pixel(0, 0) == 55,
                     "ordinary owners expose accepted graphics to presentation");
@@ -159,6 +163,41 @@ internal static class DesktopOrdinaryReplayChecks
                 {
                     var current = sound.Inspect(29)!;
                     Require(sound.Apply(new(current.Revision, current.Session, 29, UnitSoundSlot.Attack, new(wave))).Exported == true, "ordinary sound replacement");
+                }
+                void ImportRules()
+                {
+                    File.WriteAllBytes(Path.Combine(scenario, "ICONS.BMP"), unitSheet);
+                    File.WriteAllBytes(Path.Combine(scenario, "TERRAIN1.BMP"), unitSheet);
+                    File.WriteAllBytes(Path.Combine(scenario, "TERRAIN2.BMP"), unitSheet);
+                    var advances = owner.RuleEditor!; var advance = advances.Inspect()!;
+                    Require(advances.Apply(new(AdvanceRuleEditKind.Begin, advance.Revision)).Receipt.Accepted, "open replay technology assets");
+                    advance = advances.Inspect()!;
+                    ImportRule(new(RuleAssetParent.Advance, advance.Revision, advance.Session, 0), "ICONS", 42);
+                    advance = advances.Inspect()!;
+                    Require(advances.Apply(new(AdvanceRuleEditKind.Cancel, advance.Revision, advance.Session)).Receipt.Accepted, "retain technology assets after Cancel");
+                    var improvements = owner.ImprovementEditor!; var improvement = improvements.Inspect()!;
+                    Require(improvements.Apply(new(ImprovementRuleEditKind.Begin, improvement.Revision)).Receipt.Accepted, "open replay improvement assets");
+                    improvement = improvements.Inspect()!;
+                    ImportRule(new(RuleAssetParent.Improvement, improvement.Revision, improvement.Session, 1), "ICONS", 55);
+                    improvement = improvements.Inspect()!;
+                    Require(improvements.Apply(new(ImprovementRuleEditKind.Cancel, improvement.Revision, improvement.Session)).Receipt.Accepted, "retain improvement assets after Cancel");
+                    var terrains = owner.TerrainRuleEditor!; var terrain = terrains.Inspect()!;
+                    Require(terrains.Apply(new(TerrainRuleEditKind.Begin, terrain.Revision)).Receipt.Accepted, "open replay terrain assets");
+                    terrain = terrains.Inspect()!;
+                    ImportRule(new(RuleAssetParent.Terrain, terrain.Revision, terrain.Session, 0), "TERRAIN1", 42);
+                    terrain = terrains.Inspect()!;
+                    ImportRule(new(RuleAssetParent.Terrain, terrain.Revision, terrain.Session, 0, RuleAssetAction.River), "TERRAIN2", 55);
+                    terrain = terrains.Inspect()!;
+                    Require(terrains.Apply(new(TerrainRuleEditKind.Cancel, terrain.Revision, terrain.Session)).Receipt.Accepted, "retain terrain assets after Cancel");
+                    Require(owner.Graphics!.Family("ICONS")!.OpenFamily().Sprite(OpenCiv2.Base.ClassicAssetKind.Building, 0).Pixel(0, 0) == 55
+                        && owner.Graphics.Family("TERRAIN1")!.OpenFamily().Sprite(OpenCiv2.Base.ClassicAssetKind.Terrain, 0).Pixel(0, 0) == 42
+                        && owner.Graphics.Family("TERRAIN2")!.OpenFamily().Sprite(OpenCiv2.Base.ClassicAssetKind.TerrainOverlay, 0).Pixel(0, 0) == 55,
+                        "ordinary startup owners publish multiple rule-linked sheets");
+                }
+                void ImportRule(RuleAssetRequest request, string sheet, byte color)
+                {
+                    byte[] image = new ClassicAssetSheet(Enumerable.Repeat(color, 640 * 480).ToArray(), ClassicAssetPalette.Create()).EncodeBmp();
+                    Require(owner.RuleAssetImporter!.Apply(new(request, "chosen\\" + sheet + ".BMP", new(image), true)).Receipt.Accepted, "ordinary generic asset import");
                 }
                 void Import(byte color)
                 {

@@ -1266,5 +1266,13 @@ Ordinary and native-scenario replay execute the same operation with captured
 source bytes, audit the resolved target, source read, receipt, count, publication,
 world and parent draft, and optionally deliver an owned complete replacement
 archive to an isolated in-memory consumer. No source path or output file is used.
-Desktop resource journals explicitly reject tag31 until their generic import
-integration is implemented; the existing desktop unit-only path remains v29.
+Desktop resource journals consume mixed v29/v30 imports in tape order. They
+track which sheets have been accepted. A read for an existing sheet must match
+the last accepted complete archive. A first read for a missing sheet may add
+only that sheet: removing it must recover the last accepted archive exactly.
+Rejected reads/imports do not advance this state; a rejection cannot declare a
+publication. Each accepted input requires its next ordered announcement, including
+identical replacements. Missing, extra, reordered or unannounced publications
+reject capture/replay. Owned generic publication callbacks update the same live
+resources as unit-only imports. Native saves and source-free ordinary/native
+replay retain all accepted families; the existing unit-only wire path remains v29.

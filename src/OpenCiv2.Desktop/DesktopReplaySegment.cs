@@ -479,7 +479,7 @@ internal sealed class DesktopReplaySegment(string scriptSha256, IRuleHookCompile
             setup?.Complete();
             SinglePlayerReplay.Run(document.Tape, owner.Game, SinglePlayerReplayCodec.InitializationSha256(document.Initialization),
                 new DesktopReplaySaves(document.Tape, storage).Next, owner.ReplayViewHost, startup is null ? null : startup.PublishSound,
-                startup is null ? null : startup.PublishGraphics);
+                startup is null ? null : startup.PublishGraphics, startup is null ? null : startup.PublishGraphics);
             startup?.CompleteReplay(document.Tape);
             var export = new ReplayGameStorage(root, new Dictionary<string, byte[]>());
             bool continuation = DesktopRuleSelection.IsContinuation(owner.SavePath);

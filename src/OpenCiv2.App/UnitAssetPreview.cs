@@ -16,3 +16,9 @@ public interface IUnitAssetPreviewSource
 {
     UnitAssetPreview Preview(RuleAssetInspection selection, ClassicAssetSelection image);
 }
+
+public sealed record RuleAssetPreview(InputReceipt Receipt, ClassicAssetImport? Import = null);
+public interface IRuleAssetPreviewSource
+{
+    RuleAssetPreview Preview(RuleAssetInspection selection, ClassicAssetSelection image);
+}
