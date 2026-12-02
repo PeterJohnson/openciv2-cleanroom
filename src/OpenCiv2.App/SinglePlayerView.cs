@@ -68,7 +68,7 @@ internal sealed class SinglePlayerView : UserControl
         MapPainter painter, bool pinnedFonts, Action? newGame = null, Action? cancelLoad = null,
         Func<Task<string?>>? chooseScenarioPath = null, Func<string, CoreSaveStatus>? exportScenario = null,
         IScenarioModeEditor? scenarioMode = null, IEventWorldEditor? eventEditor = null, IAdvanceRuleEditor? ruleEditor = null,
-        IImprovementRuleEditor? improvementEditor = null, IUnitRuleEditor? unitRuleEditor = null, ITerrainRuleEditor? terrainRuleEditor = null, ITribeRuleEditor? tribeRuleEditor = null)
+        IImprovementRuleEditor? improvementEditor = null, IUnitRuleEditor? unitRuleEditor = null, ITerrainRuleEditor? terrainRuleEditor = null, ITribeRuleEditor? tribeRuleEditor = null, ICosmicRuleEditor? cosmicRuleEditor = null)
     {
         this.owner = owner;
         this.chooseScenarioPath = chooseScenarioPath;
@@ -175,7 +175,7 @@ internal sealed class SinglePlayerView : UserControl
                 cityDirty = true;
                 Refresh();
             }, Refresh, id => { panel.Follow(id); Refresh(); },
-                owner is SinglePlayerDesktopGame && chooseScenarioPath is not null && exportScenario is not null ? ExportScenario : null, scenarioMode, eventEditor, ruleEditor, improvementEditor, unitRuleEditor, terrainRuleEditor, tribeRuleEditor);
+                owner is SinglePlayerDesktopGame && chooseScenarioPath is not null && exportScenario is not null ? ExportScenario : null, scenarioMode, eventEditor, ruleEditor, improvementEditor, unitRuleEditor, terrainRuleEditor, tribeRuleEditor, cosmicRuleEditor);
             body.Children.Insert(2, editor);
             fileActions.Children.Add(Button("editor", "Edit world…", OpenEditor));
             fileActions.Children.Add(Button("cancel-control-pause", "Cancel pause", () => { pauseForControl = false; feedback = ""; Refresh(); }));

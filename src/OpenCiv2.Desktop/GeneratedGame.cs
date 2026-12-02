@@ -103,7 +103,7 @@ internal sealed record GeneratedGameOptions(ulong Seed, int Size = 1, int Diffic
             },
                 new(new(false), 0, 0, "", "Diplomat", ""), new GeneratedRansom(() => captured is null ? new ClassicRansomText(Reader()) : captured), presentation.Create,
                 new(storage.Files), new(storage.Working, new(storage.Files, storage.Rename, storage.ChangeDirectory, () => "Auto")))
-            { Bundle = bundle, RuleHooks = RuleHooks };
+            { Bundle = bundle, RuleHooks = RuleHooks, HomeDirectory = data.Working };
             var game = SinglePlayerGame.StartNew(NextRuntime(), new(Seed, Seed ^ 0x9e3779b97f4a7c15UL),
                 PreferenceFiles.Capture(preferenceState), choice, services);
             if (game is null)
@@ -112,7 +112,7 @@ internal sealed record GeneratedGameOptions(ulong Seed, int Size = 1, int Diffic
             string path = Path.Combine(storage.Working, bundle.CustomMode ? "Generated.oc2save" : "Generated.SAV");
             owner = new SinglePlayerDesktopGame(game, () => bundle.CustomMode ? game.SaveContinuation(path, storage.Files) : game.SaveClassic(path, storage.Files),
                 path, presentation, () => { media.Dispose(); captured?.Dispose(); })
-            { TribeRuleEditor = DesktopTribeRuleEditor.Bind(game), TerrainRuleEditor = DesktopTerrainRuleEditor.Bind(game), UnitRuleEditor = DesktopUnitRuleEditor.Bind(game, captured), ImprovementEditor = DesktopImprovementRuleEditor.Bind(game), RuleEditor = DesktopAdvanceRuleEditor.Bind(game), EventEditor = DesktopEventEditor.Bind(game, captured), ScenarioModeEditor = DesktopScenarioFolders.Bind(game, captured) };
+            { CosmicRuleEditor = DesktopCosmicRuleEditor.Bind(game), TribeRuleEditor = DesktopTribeRuleEditor.Bind(game), TerrainRuleEditor = DesktopTerrainRuleEditor.Bind(game), UnitRuleEditor = DesktopUnitRuleEditor.Bind(game, captured), ImprovementEditor = DesktopImprovementRuleEditor.Bind(game), RuleEditor = DesktopAdvanceRuleEditor.Bind(game), EventEditor = DesktopEventEditor.Bind(game, captured), ScenarioModeEditor = DesktopScenarioFolders.Bind(game, captured) };
             if (captured is not null)
             {
                 var save = DesktopSinglePlayerPersistence.Attach(owner, presentation, captured, false,

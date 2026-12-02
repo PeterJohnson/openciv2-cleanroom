@@ -37,6 +37,8 @@ internal sealed class WorldEditorView : Border
     private readonly EventEditorPanel? events;
     private readonly AdvanceRuleEditorPanel? rules;
     private readonly int ruleScope = -1;
+    private readonly CosmicRuleEditorPanel? cosmicRules;
+    private readonly int cosmicRuleScope = -1;
     private readonly TribeRuleEditorPanel? tribeRules;
     private readonly int tribeRuleScope = -1;
     private readonly TerrainRuleEditorPanel? terrainRules;
@@ -67,9 +69,9 @@ internal sealed class WorldEditorView : Border
         }
     }
     internal WorldEditorTile? Inspection => tile;
-    internal bool ContentSessionOpen => events?.Open == true || rules?.Open == true || improvements?.Open == true || unitRules?.Open == true || terrainRules?.Open == true || tribeRules?.Open == true;
+    internal bool ContentSessionOpen => events?.Open == true || rules?.Open == true || improvements?.Open == true || unitRules?.Open == true || terrainRules?.Open == true || tribeRules?.Open == true || cosmicRules?.Open == true;
 
-    public WorldEditorView(IWorldEditor editor, Action changed, Action closed, Action<CommandId> follow, Action? export = null, IScenarioModeEditor? scenarioModeEditor = null, IEventWorldEditor? eventEditor = null, IAdvanceRuleEditor? ruleEditor = null, IImprovementRuleEditor? improvementEditor = null, IUnitRuleEditor? unitRuleEditor = null, ITerrainRuleEditor? terrainRuleEditor = null, ITribeRuleEditor? tribeRuleEditor = null)
+    public WorldEditorView(IWorldEditor editor, Action changed, Action closed, Action<CommandId> follow, Action? export = null, IScenarioModeEditor? scenarioModeEditor = null, IEventWorldEditor? eventEditor = null, IAdvanceRuleEditor? ruleEditor = null, IImprovementRuleEditor? improvementEditor = null, IUnitRuleEditor? unitRuleEditor = null, ITerrainRuleEditor? terrainRuleEditor = null, ITribeRuleEditor? tribeRuleEditor = null, ICosmicRuleEditor? cosmicRuleEditor = null)
     {
         this.editor = editor;
         this.changed = changed;
@@ -141,6 +143,15 @@ internal sealed class WorldEditorView : Border
             tribeRules = new(tribeRuleEditor, () => { Refresh(); changed(); });
             foreach (var item in tribeRules.Controls)
             { controls.Add("rule-tribe." + item.Key, item.Value); }
+        }
+        if (cosmicRuleEditor is not null)
+        {
+            var choices = ((IEnumerable<string>)scope.ItemsSource!).ToArray();
+            cosmicRuleScope = choices.Length;
+            scope.ItemsSource = choices.Append("Cosmic rules").ToArray();
+            cosmicRules = new(cosmicRuleEditor, () => { Refresh(); changed(); });
+            foreach (var item in cosmicRules.Controls)
+            { controls.Add("rule-cosmic." + item.Key, item.Value); }
         }
         if (scenarioModeEditor is not null)
         {
@@ -221,6 +232,8 @@ internal sealed class WorldEditorView : Border
         { ((StackPanel)((ScrollViewer)Child).Content!).Children.Add(terrainRules); }
         if (tribeRules is not null)
         { ((StackPanel)((ScrollViewer)Child).Content!).Children.Add(tribeRules); }
+        if (cosmicRules is not null)
+        { ((StackPanel)((ScrollViewer)Child).Content!).Children.Add(cosmicRules); }
         if (scenarioMode is not null)
         {
             ((StackPanel)((ScrollViewer)Child).Content!).Children.Insert(3, scenarioMode);
@@ -291,6 +304,8 @@ internal sealed class WorldEditorView : Border
         { terrainRules.Cancel(); }
         if (tribeRules?.Open == true)
         { tribeRules.Cancel(); }
+        if (cosmicRules?.Open == true)
+        { cosmicRules.Cancel(); }
         IsVisible = false;
         tile = null;
         civilizations.Clear();
@@ -335,6 +350,9 @@ internal sealed class WorldEditorView : Border
         tribeRules?.Refresh(status.Available && status.Enabled);
         if (tribeRules is not null)
         { tribeRules.IsVisible = status.Enabled && scope.SelectedIndex == tribeRuleScope; }
+        cosmicRules?.Refresh(status.Available && status.Enabled);
+        if (cosmicRules is not null)
+        { cosmicRules.IsVisible = status.Enabled && scope.SelectedIndex == cosmicRuleScope; }
         scenarioMode?.Refresh();
         if (scenarioMode is not null)
         {
@@ -408,6 +426,10 @@ internal sealed class WorldEditorView : Border
         { tribeRules.Load(); }
         else if (tribeRules?.Open == true)
         { tribeRules.Cancel(); }
+        if (cosmicRules is not null && scope.SelectedIndex == cosmicRuleScope)
+        { cosmicRules.Load(); }
+        else if (cosmicRules?.Open == true)
+        { cosmicRules.Cancel(); }
         if (improvements is not null && scope.SelectedIndex == improvementScope)
         { improvements.Load(); }
         else if (improvements?.Open == true)

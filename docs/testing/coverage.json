@@ -11510,7 +11510,7 @@
       "id": "cosmic-rule-output",
       "contract": "S04 \u00a7\u00a77\u20138; F03 text-mode input; X01 prepared file replacement",
       "publicSurface": "ClassicRuleWriter.EncodeCosmic/ReplaceCosmic; ClassicRuleFile.PrepareCosmic",
-      "review": "Staged named cosmic parameters export without publishing live values or applying loader normalization. Exact output preserves first-semicolon suffixes, right-padding, raw comment bytes, text-mode newline conversion and the 127-character source window. Missing comments emit literal (null) without a newline; EOF repeats the last successful chunk, while first-read EOF stops without invented backing. Section replacement consumes the writer cursor before its separator scan and preserves unrelated bytes. F03 re-import separately applies its clamp/even-food-box rules. Prepared home/new/existing scenario outputs own their bytes and preserve prior files on failure. Cosmic draft loading and resource descriptions are covered separately; host/replay is covered separately; desktop controls remain open. These are authored contract/regression cases; independent original-game interchange and browser delivery remain separate.",
+      "review": "Staged named cosmic parameters export without publishing live values or applying loader normalization. Exact output preserves first-semicolon suffixes, right-padding, raw comment bytes, text-mode newline conversion and the 127-character source window. Missing comments emit literal (null) without a newline; EOF repeats the last successful chunk, while first-read EOF stops without invented backing. Section replacement consumes the writer cursor before its separator scan and preserves unrelated bytes. F03 re-import separately applies its clamp/even-food-box rules. Prepared home/new/existing scenario outputs own their bytes and preserve prior files on failure. Cosmic draft loading and resource descriptions are covered separately; host/replay is covered separately; desktop controls are covered separately. These are authored contract/regression cases; independent original-game interchange and browser delivery remain separate.",
       "sharedGroups": [
         "S04.cosmic-output-chunks",
         "S04.cosmic-output-comments",
@@ -11583,6 +11583,46 @@
       ],
       "tests": [
         "tests/OpenCiv2.FoundationCases/CosmicRuleHostCases.cs"
+      ]
+    },
+    {
+      "id": "generated-content-home",
+      "contract": "F03 resource context; F05 new-game entry; S03 scenario home; native continuation and replay",
+      "publicSurface": "GeneratedSinglePlayerServices.HomeDirectory; generated content home independent of autosave destination",
+      "review": "Explicit content home controls RULES and scenario resource directories while autosave retains its own destination. Null preserves existing host fallback. Empty and NUL paths reject before setup. Native restore retains the context and replay with the same initialization reproduces it. Desktop generated composition supplies the selected content directory; actual native resource reads are covered by desktop cosmic editor checks.",
+      "sharedGroups": [
+        "F05.generated-content-home"
+      ],
+      "status": "implemented",
+      "sources": [
+        "src/OpenCiv2.Desktop/GeneratedGame.cs",
+        "src/OpenCiv2.Session/SinglePlayerGame.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.FoundationCases/GeneratedContentHomeCases.cs"
+      ]
+    },
+    {
+      "id": "desktop-cosmic-rule-editor",
+      "contract": "S04 \u00a7\u00a77\u20138; F03 resource defaults; X01 desktop presentation and prepared output",
+      "publicSurface": "Desktop cosmic defaults, descriptions, saved values, bounds, staging, cancellation and native export feedback",
+      "review": "Actual Linux Avalonia controls exercise ordinary and native scenario owners, all twenty-two resource descriptions, saved/default separation, loader normalization, invalid and clamped input, navigation, stale reload, cancellation/close, mutual holds, small-window export, home BAK success and native output failure. Short and empty description resources retain unoffered defaults. Generated games use a content directory distinct from autosaves. Complete world/process images and RNG remain unchanged. All desktop owner entry paths attach the trusted port. These are authored regression cases; independent original-game interchange and remaining M5 assets remain open. Browser and cross-platform delivery are deferred.",
+      "sharedGroups": [],
+      "status": "partial",
+      "sources": [
+        "src/OpenCiv2.App/CosmicRuleEditorPanel.cs",
+        "src/OpenCiv2.App/SeamApp.SinglePlayer.cs",
+        "src/OpenCiv2.App/SinglePlayerDesktopGame.cs",
+        "src/OpenCiv2.App/SinglePlayerView.cs",
+        "src/OpenCiv2.App/WorldEditorView.cs",
+        "src/OpenCiv2.Desktop/DesktopCosmicRuleEditor.cs",
+        "src/OpenCiv2.Desktop/DesktopScenarioResources.cs",
+        "src/OpenCiv2.Desktop/DesktopSinglePlayerPersistence.cs",
+        "src/OpenCiv2.Desktop/GeneratedGame.cs",
+        "src/OpenCiv2.Desktop/LoadedGame.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.MapProbe/DesktopCosmicRuleEditorChecks.cs"
       ]
     }
   ]

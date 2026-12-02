@@ -20,6 +20,8 @@ public sealed record GeneratedSinglePlayerServices(WorldEntryServices Setup, Gam
     Func<SessionRuntime, Func<OperationContext>, Func<int, ParticipantId>, Func<SinglePlayerGameplay>, SinglePlayerSessionPresentation> Present,
     HallOfFame Hall, LocalAutosaveTarget Autosave)
 {
+    /// <summary>Selected classic content home; defaults to the autosave directory for existing hosts.</summary>
+    public string? HomeDirectory { get; init; }
     public GameplayBundle Bundle { get; init; } = GameplayContent.Builtin;
     public IRuleHookCompiler? RuleHooks { get; init; }
 }
@@ -107,6 +109,10 @@ public sealed partial class SinglePlayerGame : IDisposable
         ArgumentNullException.ThrowIfNull(services.Autosave.Services.ChangeDirectory);
         ArgumentNullException.ThrowIfNull(services.Autosave.Services.Label);
         ArgumentException.ThrowIfNullOrEmpty(services.Autosave.Directory);
+        string home = services.HomeDirectory ?? services.Autosave.Directory;
+        ArgumentException.ThrowIfNullOrEmpty(home);
+        if (home.Contains('\0'))
+        { throw new ArgumentException("Content home cannot contain NUL", nameof(services)); }
         var process = new ProcessContext
         { OrdinaryPreferences = preferences.Ordinary, MultiplayerPreferences = preferences.Multiplayer };
         PreferenceFiles.ReplaceImported(process, preferences.ImportedOrdinary);
@@ -115,7 +121,7 @@ public sealed partial class SinglePlayerGame : IDisposable
         try
         {
             var files = new ClassicFileState();
-            files.Text.Home = files.Text.Working = files.Text.Search = services.Autosave.Directory;
+            files.Text.Home = files.Text.Working = files.Text.Search = home;
             var random = new GameplayRandom(seeds.Gameplay, call);
             var selectedSetup = services.Setup with { LoadContent = () => SinglePlayerRules.Bind(services.Bundle, services.Setup.LoadContent(), services.RuleHooks) };
             if (!ClassicWorldEntry.Enter(runtime, files, random, call + "/setup", choice, services.Values.Calendar, selectedSetup))
@@ -126,7 +132,7 @@ public sealed partial class SinglePlayerGame : IDisposable
             var content = services.LoadGameplay(runtime, files.Starts) with { Values = services.Values, Starts = files.Starts };
             var ruleIdentity = GameRuleIdentityContent.Create(services.Bundle, runtime.Process.Rules.Definitions);
             var autosave = SinglePlayerRules.Autosave(services.Bundle, ruleIdentity, services.Autosave, runtime);
-            files.ScenarioDirectory = services.Autosave.Directory;
+            files.ScenarioDirectory = home;
             ParticipantId? participant = null;
             ParticipantId Recipient(int civilization) => participant is { } seat && civilization == runtime.Participant(seat).Civilization.Value
                 ? seat : throw new InvalidOperationException("No human participant owns this recipient");

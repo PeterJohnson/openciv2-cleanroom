@@ -7,10 +7,10 @@ namespace OpenCiv2.FoundationCases;
 
 public static partial class FoundationSuite
 {
-    public static void WithScenarioModeOwner(string home, Action<SinglePlayerGame, SessionRuntime> run, bool customRules = false)
+    public static void WithScenarioModeOwner(string home, Action<SinglePlayerGame, SessionRuntime> run, bool customRules = false, string? saveDirectory = null)
     {
         using var fixture = new GeneratedOwnerFixture();
-        fixture.Services = fixture.Services with { Autosave = fixture.Services.Autosave with { Directory = home } };
+        fixture.Services = fixture.Services with { HomeDirectory = home, Autosave = fixture.Services.Autosave with { Directory = saveDirectory ?? home } };
         if (customRules) { fixture.Services = fixture.Services with { Bundle = CustomFortressBundle() }; }
         using var game = fixture.Start()!;
         Equal(CommandStatus.Completed, OwnedCommand(game, SinglePlayerSession.Advance).Status);

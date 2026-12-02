@@ -145,8 +145,7 @@ replacement observes the consumed source cursor and requires a later separator.
 F03 re-import applies normalization independently, including odd food-box rows;
 export itself leaves live rules and the draft unchanged. Prepared home/new/existing
 scenario outputs retain source/backup policy and prior files on failure. Cosmic
-loading, drafts and trusted host/replay behavior are covered below; desktop
-controls remain open.
+loading, drafts, trusted host/replay behavior and desktop controls are covered below.
 
 `CosmicRuleDraftCases` tests separately retained live/default values, all named
 parameter bounds, immutable snapshots, odd food-box drafts, finish/cancel and
@@ -165,7 +164,16 @@ the complete world/process image. Reopening reloads resources. Tests cover sourc
 size limits, actual language inheritance, imported live values, mixed ordinary
 and native scenario replay, altered read/output/hash rejection, version gating
 and resource-byte budgets. Replay consumes captured RULES/DEBUG bytes and file
-outcomes without external files. Desktop controls remain separate.
+outcomes without external files.
+
+`DesktopCosmicRuleEditorChecks` exercises actual ordinary/native scenario controls
+and RULES/DEBUG resources. It checks saved/default separation, all offered rows,
+normalization, validation/clamping, navigation, stale reload, mutual holds,
+cancellation, small-window access, native BAK output and output failure without
+live world/rule/RNG effects. Missing, short and empty descriptions retain their
+resource-defined behavior. `GeneratedContentHomeCases` verifies separate content
+and autosave destinations, early path validation, native restore and replay;
+the desktop case reads native content from a directory distinct from saves.
 
 `ClassicRuleFileCases` and `NativeRuleFileTests` qualify S04 RULES/BAK source and
 destination selection, owned preparation, home-only backup output, new-scenario

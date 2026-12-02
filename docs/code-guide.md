@@ -172,7 +172,13 @@ Failed preparation releases the hold; Finish exports without publishing live
 parameters and closes even after output failure. `SinglePlayerReplayCodec.CosmicRules`
 adds version27/tag28, allowing up to eight captured reads for RULES/DEBUG fallback
 while preserving older tags' two-read limit. Replay and retention budgets include
-resource reads as well as export outcomes. Desktop controls remain open.
+resource reads as well as export outcomes. `App/CosmicRuleEditorPanel` offers only
+resource-described rows, displays saved/default values and bounds, and stages
+whole-number edits before export. Export never installs live cosmic values.
+`DesktopCosmicRuleEditor` binds native storage on all desktop owner entry paths.
+Generated desktop games set `GeneratedSinglePlayerServices.HomeDirectory` from
+the selected content directory, independently of their autosave destination.
+Native restoration preserves the recorded resource home.
 
 ## Project map
 

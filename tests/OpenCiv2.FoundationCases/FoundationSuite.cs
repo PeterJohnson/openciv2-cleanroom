@@ -1240,6 +1240,7 @@ public static partial class FoundationSuite
         ("G04.generated-play-recorded-commands", GeneratedPlayRecordedCommands),
         ("G04.generated-play-failure-prefix", GeneratedPlayFailurePrefix),
         ("F05.generated-owner-play-files", GeneratedOwnerPlayAndFiles),
+        ("F05.generated-content-home", GeneratedContentHome),
         ("G04.generated-owner-input-replay", GeneratedOwnerInputReplay),
         ("G04.loaded-owner-input-replay", LoadedOwnerInputReplay),
         ("G04.owner-replay-rejections-bounds", SinglePlayerReplayRejectionsAndBounds),
