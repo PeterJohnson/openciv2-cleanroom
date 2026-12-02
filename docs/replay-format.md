@@ -1182,13 +1182,19 @@ hash. Without graphics the encoder retains OC2ENV01/02 exactly. Decode rejects
 an empty version3 graphics archive through canonical re-encoding.
 
 Ordinary OC2OMD01 media likewise retains initial graphics through OC2GRC02.
-These extensions retain initial accepted source assets; they do not implement
-graphics-edit command replay by themselves. Desktop presentation now consumes
-accepted UNITS archives. A graphics resource mutation
-after recording starts currently makes capture fail explicitly, preventing an
-apparently valid replay from silently dropping that mutation. Ordered graphics
-resource tracking must join the command below before enabling those desktop
-editor publications in recording.
+These envelopes retain initial accepted source assets; v29's command frames
+below retain subsequent unit imports. Desktop publication journals require each
+explicit graphics publication, including an accepted identical import, to match
+an accepted frame's output identity in order. General resource refreshes may
+retain the current graphics identity but cannot change it; changing it and later
+restoring it still invalidates capture. A source archive must match the preceding
+accepted graphics. Before the first accepted UNITS import only, source loading
+may add UNITS to the initial archive without publishing that read; it cannot
+replace or introduce other families. Failed imports do not advance accepted
+state. Replay applies owned archives at their command boundaries, verifies the
+same source/publication chain and exposes the final accepted graphics after
+successful completion. No additional envelope version or duplicate archive
+payload is needed. Desktop presentation consumes accepted UNITS archives.
 
 ## Version 29: trusted unit-sheet bulk import
 
@@ -1223,6 +1229,9 @@ serialized input size plus the normal frame allowance. Budget exhaustion makes
 capture unavailable without undoing accepted resource changes. Tapes without
 this input keep their prior version selection.
 
-This is the shared ordinary/native owner command boundary. Desktop environment
-publication tracking and import controls are still required; their existing
-untracked-graphics rejection remains in force.
+The desktop ordinary/native owners bind this command to captured gameplay
+resources. A first native source read uses bounded scenario BMP, scenario GIF,
+then home GIF fallback; subsequent reads use accepted archives. Publications
+update map-facing resources and native saves without writing a source sheet.
+The desktop journals above admit only audited publications; untracked graphics
+changes still reject capture. Interactive import controls remain separate.

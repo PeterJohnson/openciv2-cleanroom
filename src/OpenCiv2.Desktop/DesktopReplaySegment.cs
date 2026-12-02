@@ -9,6 +9,7 @@ using OpenCiv2.Contracts;
 using OpenCiv2.Core;
 using OpenCiv2.Formats;
 using OpenCiv2.Formats.Content;
+using OpenCiv2.Formats.Graphics;
 using OpenCiv2.IO;
 using OpenCiv2.IO.Native;
 using OpenCiv2.Session;
@@ -314,10 +315,11 @@ internal sealed class DesktopReplaySegment(string scriptSha256, IRuleHookCompile
         return Encode(completed, inputs);
     }
 
-    public static byte[] Replay(ReadOnlySpan<byte> bytes, IRuleHookCompiler? ruleHooks = null)
+    public static byte[] Replay(ReadOnlySpan<byte> bytes, IRuleHookCompiler? ruleHooks = null,
+        Action<ClassicAssetArchive>? graphicsCompleted = null)
     {
         if (DesktopNativeReplayCodec.Recognizes(bytes))
-        { return DesktopNativeReplay.Replay(bytes, EngineIdentity(DesktopNativeReplay.Profile), ruleHooks); }
+        { return DesktopNativeReplay.Replay(bytes, EngineIdentity(DesktopNativeReplay.Profile), ruleHooks, graphicsCompleted); }
         var (document, inputs) = Decode(bytes);
         string declaredProfile = document.Initialization.Profile;
         if (declaredProfile is not (GeneratedProfile or LoadedProfile or SetupProfile or GeneratedRulesProfile or LoadedRulesProfile or SetupRulesProfile
@@ -327,6 +329,8 @@ internal sealed class DesktopReplaySegment(string scriptSha256, IRuleHookCompile
             throw new InvalidDataException("Replay profile or engine identity does not match this desktop build.");
         }
         bool hasMedia = declaredProfile is GeneratedMediaProfile or LoadedMediaProfile or SetupMediaProfile;
+        if (!hasMedia && document.Tape.Frames.Any(f => f.Input is SinglePlayerReplayInput.UnitAssetImport))
+        { throw new InvalidDataException("Unit asset replay requires captured desktop resources"); }
         string profile = declaredProfile switch
         {
             GeneratedRulesProfile or GeneratedMediaProfile => GeneratedProfile,
@@ -474,8 +478,9 @@ internal sealed class DesktopReplaySegment(string scriptSha256, IRuleHookCompile
                     storage.Ports, ordinaryReplay: true, selectedRules: selectedRules, ruleHooks: ruleHooks, replayStartup: startup);
             setup?.Complete();
             SinglePlayerReplay.Run(document.Tape, owner.Game, SinglePlayerReplayCodec.InitializationSha256(document.Initialization),
-                new DesktopReplaySaves(document.Tape, storage).Next, owner.ReplayViewHost, startup is null ? null : startup.PublishSound);
-            startup?.CompleteReplay();
+                new DesktopReplaySaves(document.Tape, storage).Next, owner.ReplayViewHost, startup is null ? null : startup.PublishSound,
+                startup is null ? null : startup.PublishGraphics);
+            startup?.CompleteReplay(document.Tape);
             var export = new ReplayGameStorage(root, new Dictionary<string, byte[]>());
             bool continuation = DesktopRuleSelection.IsContinuation(owner.SavePath);
             string output = continuation ? "Replay.oc2save" : "Replay.SAV";
@@ -484,6 +489,7 @@ internal sealed class DesktopReplaySegment(string scriptSha256, IRuleHookCompile
                 throw new InvalidDataException("Replay output could not be produced within its storage bounds.");
             }
 
+            graphicsCompleted?.Invoke(owner.Graphics ?? ClassicAssetArchive.Empty);
             return export.Get(output);
         }
         finally { Directory.Delete(temporary, recursive: true); }

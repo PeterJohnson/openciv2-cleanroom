@@ -3,6 +3,7 @@ using OpenCiv2.Core.State;
 using OpenCiv2.Formats;
 using OpenCiv2.Formats.Classic;
 using OpenCiv2.Formats.Content;
+using OpenCiv2.Formats.Graphics;
 using OpenCiv2.Platform.Native;
 using OpenCiv2.Session;
 using ClassicReader = OpenCiv2.Formats.Classic.TextReader;
@@ -13,6 +14,14 @@ internal sealed class DesktopClassicGameplayContent(ClassicGameplayResources ini
     private ClassicGameplayResources resources = initialResources;
     internal event Action<ClassicGameplayResources>? ResourcesChanged;
     internal event Action<DesktopSoundPublication>? SoundPublished;
+    internal event Action<ClassicAssetArchive>? GraphicsPublished;
+    internal void PublishGraphics(ClassicAssetArchive graphics)
+    {
+        ObjectDisposedException.ThrowIf(disposed, this);
+        var replacement = resources.WithGraphics(graphics);
+        GraphicsPublished?.Invoke(graphics);
+        PublishResources(replacement);
+    }
     internal void PublishSound(DesktopSoundPublication publication) => SoundPublished?.Invoke(publication);
     internal void PublishResources(ClassicGameplayResources replacement)
     {

@@ -7424,3 +7424,43 @@ groups; project/lock checks cover 44 projects. All 49 protected unrelated file
 hashes remain unchanged. Logs use `build/test-results/m5-asset-routing-*`.
 This validates trusted selection and compilation of its consumers, not graphical
 asset editing or original-game interchange. Browser delivery remains deferred.
+
+## Desktop unit import resources and replay
+
+The trusted all-unit import command now binds to generated, loaded and restored
+single-player desktop owners. It uses accepted UNITS data when available;
+otherwise it reads the first usable scenario BMP, scenario GIF or home GIF
+within the input byte limit, using P03's mode-0 initial palette. Merely reading
+the source does not publish it. Accepted imports replace the owned resource
+archive, reach map presentation and native saves, retain other families and
+survive parent cancellation. No source sheet is written. Generated replay
+owners now expose the same current graphics provider as ordinary owners.
+
+Desktop ordinary/native journals match explicit publications to v29 import
+frames, including successful identical imports. General resource refreshes
+must retain the current graphics. Untracked changes invalidate capture even
+if later restored. Captured source archives must match the preceding accepted
+state; before the first accepted import, only missing UNITS may be initialized.
+Replay applies owned archives in command order and verifies this chain without
+opening source paths. Existing initial-resource envelope versions remain valid;
+the frames already own the required import data. Legacy ordinary profiles
+without captured media cannot carry these new commands.
+
+Regression coverage includes ordinary/native cold saves, missing and oversized
+sources, failed and identical imports, resource retention after cancellation,
+and source-free playback. The ordinary matrix interleaves sound and graphics
+publications across generated, loaded and wizard paths with builtin/custom
+rules. Direct journal checks reject missing, extra, mismatched, unannounced,
+restored and forged publications. Interactive import controls, pixel acceptance,
+other asset families and independent original-game interchange remain open;
+this boundary does not complete M5. Browser delivery remains deferred.
+
+Validation: root/App formatting and verification pass. The root, App and
+Desktop.Automation Release builds pass with zero
+warnings/errors. The native suite passes 2,942 tests with two existing
+platform/audio skips. The desktop editor probe passes 726 checks and the
+ordinary replay matrix passes all15 checks. Compiled inputs match the checkout:
+1,874 entries across seven affected project receipts, and 3,465 entries covering
+1,705 distinct paths in each desktop probe. Coverage and graph checks retain
+396 families, 2,870 shared groups and 44 projects. All49 protected unrelated
+file hashes remain unchanged. Logs use `build/test-results/m5-unit-asset-desktop-*`.

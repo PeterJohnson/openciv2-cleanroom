@@ -143,7 +143,7 @@ internal static class LoadedGame
                     { presentation.Cursor = selected.Cursor; }
                     recording?.UseResources(captured.Resources);
                     if (recording is not null)
-                    { captured.ResourcesChanged += recording.UseResources; captured.SoundPublished += recording.SoundPublished; }
+                    { captured.ResourcesChanged += recording.UseResources; captured.SoundPublished += recording.SoundPublished; captured.GraphicsPublished += recording.GraphicsPublished; }
                     var loaded = captured.Load(runtime, selected.Starts, bundle, selected.RecordBytes!.Map!, true,
                         nativeEvents: !captureOrdinary);
                     if (captureOrdinary)
@@ -215,7 +215,7 @@ internal static class LoadedGame
             var candidate = game;
             var owner = new SinglePlayerDesktopGame(candidate, () => continuation ? candidate.SaveContinuation(path, storage.Files)
                 : candidate.SaveClassic(path, storage.Files), path, presentation, () => { media?.Dispose(); captured?.Dispose(); })
-            { CosmicRuleEditor = DesktopCosmicRuleEditor.Bind(candidate), TribeRuleEditor = DesktopTribeRuleEditor.Bind(candidate), TerrainRuleEditor = DesktopTerrainRuleEditor.Bind(candidate), UnitRuleEditor = DesktopUnitRuleEditor.Bind(candidate, captured), UnitSoundEditor = DesktopUnitSoundEditor.Bind(candidate, captured), ImprovementEditor = DesktopImprovementRuleEditor.Bind(candidate), RuleEditor = DesktopAdvanceRuleEditor.Bind(candidate), EventEditor = DesktopEventEditor.Bind(candidate, captured), ScenarioModeEditor = DesktopScenarioFolders.Bind(candidate, captured) };
+            { CosmicRuleEditor = DesktopCosmicRuleEditor.Bind(candidate), TribeRuleEditor = DesktopTribeRuleEditor.Bind(candidate), TerrainRuleEditor = DesktopTerrainRuleEditor.Bind(candidate), UnitRuleEditor = DesktopUnitRuleEditor.Bind(candidate, captured), UnitSoundEditor = DesktopUnitSoundEditor.Bind(candidate, captured), UnitAssetImporter = DesktopUnitAssetImporter.Bind(candidate, captured), ImprovementEditor = DesktopImprovementRuleEditor.Bind(candidate), RuleEditor = DesktopAdvanceRuleEditor.Bind(candidate), EventEditor = DesktopEventEditor.Bind(candidate, captured), ScenarioModeEditor = DesktopScenarioFolders.Bind(candidate, captured) };
             try
             {
                 if (resume is not null)

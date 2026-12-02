@@ -115,13 +115,15 @@ internal sealed record GeneratedGameOptions(ulong Seed, int Size = 1, int Diffic
             string path = Path.Combine(storage.Working, bundle.CustomMode ? "Generated.oc2save" : "Generated.SAV");
             owner = new SinglePlayerDesktopGame(game, () => bundle.CustomMode ? game.SaveContinuation(path, storage.Files) : game.SaveClassic(path, storage.Files),
                 path, presentation, () => { media.Dispose(); captured?.Dispose(); })
-            { CosmicRuleEditor = DesktopCosmicRuleEditor.Bind(game), TribeRuleEditor = DesktopTribeRuleEditor.Bind(game), TerrainRuleEditor = DesktopTerrainRuleEditor.Bind(game), UnitRuleEditor = DesktopUnitRuleEditor.Bind(game, captured), UnitSoundEditor = DesktopUnitSoundEditor.Bind(game, captured), ImprovementEditor = DesktopImprovementRuleEditor.Bind(game), RuleEditor = DesktopAdvanceRuleEditor.Bind(game), EventEditor = DesktopEventEditor.Bind(game, captured), ScenarioModeEditor = DesktopScenarioFolders.Bind(game, captured) };
+            { CosmicRuleEditor = DesktopCosmicRuleEditor.Bind(game), TribeRuleEditor = DesktopTribeRuleEditor.Bind(game), TerrainRuleEditor = DesktopTerrainRuleEditor.Bind(game), UnitRuleEditor = DesktopUnitRuleEditor.Bind(game, captured), UnitSoundEditor = DesktopUnitSoundEditor.Bind(game, captured), UnitAssetImporter = DesktopUnitAssetImporter.Bind(game, captured), ImprovementEditor = DesktopImprovementRuleEditor.Bind(game), RuleEditor = DesktopAdvanceRuleEditor.Bind(game), EventEditor = DesktopEventEditor.Bind(game, captured), ScenarioModeEditor = DesktopScenarioFolders.Bind(game, captured) };
             if (captured is not null && suppliedStorage is null)
             {
                 var save = DesktopSinglePlayerPersistence.Attach(owner, presentation, captured, false,
                     Path.Combine(storage.Working, "Generated.oc2save"), storage.Files, primary: bundle.CustomMode);
                 Persistence?.PreparePlayer(owner, save);
             }
+            else if (captured is not null)
+            { owner.ConfigureGraphics(() => captured.Resources.Graphics); }
             return owner;
         }
         catch

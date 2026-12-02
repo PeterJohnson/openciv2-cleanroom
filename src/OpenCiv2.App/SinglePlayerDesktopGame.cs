@@ -40,6 +40,7 @@ public sealed class SinglePlayerDesktopGame(SinglePlayerGame game, Func<CoreSave
     public ICosmicRuleEditor? CosmicRuleEditor { get; init; }
     public IUnitRuleEditor? UnitRuleEditor { get; init; }
     public IUnitSoundEditor? UnitSoundEditor { get; init; }
+    public IUnitAssetImporter? UnitAssetImporter { get; init; }
     public bool Ready => Game.Ready;
     public bool Busy => Game.Busy;
     public bool Stopped => Game.Stopped;

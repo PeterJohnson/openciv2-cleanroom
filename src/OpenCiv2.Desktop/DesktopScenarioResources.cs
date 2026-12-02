@@ -24,7 +24,7 @@ internal static class DesktopScenarioResources
         var storage = recording?.Initialize(resources, saveDirectory) ?? DesktopGameStorage.Native(saveDirectory);
         var content = new DesktopClassicGameplayContent(resources);
         if (recording is not null)
-        { content.ResourcesChanged += recording.UseResources; content.SoundPublished += recording.SoundPublished; }
+        { content.ResourcesChanged += recording.UseResources; content.SoundPublished += recording.SoundPublished; content.GraphicsPublished += recording.GraphicsPublished; }
         SinglePlayerGame? game = null;
         SinglePlayerDesktopGame? owner = null;
         try
@@ -45,7 +45,7 @@ internal static class DesktopScenarioResources
             game = restored.Game;
             string path = Path.Combine(storage.Working, "Loaded.oc2save");
             owner = new(game, () => throw new InvalidOperationException("Scenario save binding is not installed"), path, presentation, content.Dispose)
-            { CosmicRuleEditor = DesktopCosmicRuleEditor.Bind(game), TribeRuleEditor = DesktopTribeRuleEditor.Bind(game), TerrainRuleEditor = DesktopTerrainRuleEditor.Bind(game), UnitRuleEditor = DesktopUnitRuleEditor.Bind(game, content), UnitSoundEditor = DesktopUnitSoundEditor.Bind(game, content), ImprovementEditor = DesktopImprovementRuleEditor.Bind(game), RuleEditor = DesktopAdvanceRuleEditor.Bind(game), EventEditor = DesktopEventEditor.Bind(game, content), ScenarioModeEditor = DesktopScenarioFolders.Bind(game, content) };
+            { CosmicRuleEditor = DesktopCosmicRuleEditor.Bind(game), TribeRuleEditor = DesktopTribeRuleEditor.Bind(game), TerrainRuleEditor = DesktopTerrainRuleEditor.Bind(game), UnitRuleEditor = DesktopUnitRuleEditor.Bind(game, content), UnitSoundEditor = DesktopUnitSoundEditor.Bind(game, content), UnitAssetImporter = DesktopUnitAssetImporter.Bind(game, content), ImprovementEditor = DesktopImprovementRuleEditor.Bind(game), RuleEditor = DesktopAdvanceRuleEditor.Bind(game), EventEditor = DesktopEventEditor.Bind(game, content), ScenarioModeEditor = DesktopScenarioFolders.Bind(game, content) };
             owner.ConfigureGraphics(() => content.Resources.Graphics);
             resume.Attach(owner, restored, presentation, bytes => DesktopScenarioResourcesCodec.Encode(bytes, content.Resources, persistence.MaximumBytes));
             recording?.Attach(owner, presentation);

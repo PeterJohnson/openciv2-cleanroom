@@ -23,6 +23,9 @@ internal sealed class DesktopReplayStartup : IFileStorage
     private ClassicGameplayResources? initial;
     private DesktopCapturedMedia? replayMedia;
     private DesktopSoundReplay? replaySounds;
+    private DesktopGraphicsJournal? graphics;
+    private DesktopGraphicsReplay? replayGraphics;
+    private DesktopClassicGameplayContent? replayContent;
     private long soundBytes;
     private bool valid = true;
 
@@ -106,15 +109,17 @@ internal sealed class DesktopReplayStartup : IFileStorage
             { throw new InvalidDataException("Ordinary replay media context differs from startup"); }
             replayMedia = new(initial.Working, scenario, home, initial.Waves.Select(w => new DesktopReplayWave(initial.Working, w.Path, w.Bytes?.ToArray())).ToArray(), scenarioDirectory);
             replaySounds = new(replay.Publications);
-            return new(initial, replayMedia);
+            replayGraphics = new(initial.Graphics);
+            return replayContent = new(initial, replayMedia);
         }
         waves.RetainInputs(initial);
         var content = new DesktopClassicGameplayContent(initial);
+        graphics = new(initial.Graphics);
+        content.GraphicsPublished += graphics.Announce;
         content.ResourcesChanged += replacement =>
         {
             waves.RetainInputs(replacement);
-            if (replacement.Graphics.Identity != initial.Graphics.Identity)
-            { valid = false; }
+            graphics.Observe(replacement.Graphics);
         };
         content.SoundPublished += publication =>
         {
@@ -131,6 +136,7 @@ internal sealed class DesktopReplayStartup : IFileStorage
     {
         if (!valid || initial is null || replay is not null)
         { throw new InvalidOperationException("Incomplete ordinary replay media"); }
+        graphics!.Complete(tape);
         var outputs = tape.Frames.Select(f => f.Input).OfType<SinglePlayerReplayInput.UnitSound>()
             .Where(s => s.Result.Exported == true).Select(s => s.Output.Destination);
         if (!outputs.SequenceEqual(sounds.Select(p => p.Destination)))
@@ -140,5 +146,14 @@ internal sealed class DesktopReplayStartup : IFileStorage
         return DesktopOrdinaryMediaCodec.Encode(new(resources, sounds.ToArray()));
     }
     internal void PublishSound(UnitSoundPublication publication) => replaySounds!.Apply(replayMedia!, publication);
-    internal void CompleteReplay() => replaySounds!.Complete();
+    internal void PublishGraphics(UnitAssetPublication publication)
+    {
+        replayGraphics!.Apply(publication);
+        replayContent!.PublishGraphics(replayGraphics.Current);
+    }
+    internal void CompleteReplay(SinglePlayerReplayTape tape)
+    {
+        replaySounds!.Complete();
+        replayGraphics!.Complete(tape);
+    }
 }

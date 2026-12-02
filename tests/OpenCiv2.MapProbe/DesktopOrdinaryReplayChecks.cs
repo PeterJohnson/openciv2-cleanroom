@@ -9,6 +9,7 @@ using OpenCiv2.Contracts;
 using OpenCiv2.Formats;
 using OpenCiv2.Formats.Classic;
 using OpenCiv2.Formats.Content;
+using OpenCiv2.Formats.Graphics;
 using OpenCiv2.FoundationCases;
 using OpenCiv2.IO;
 using OpenCiv2.IO.Native;
@@ -110,7 +111,14 @@ internal static class DesktopOrdinaryReplayChecks
                 Apply(UnitRuleEditKind.Abilities, abilities: new(0, 0));
                 Require(ClassicStorage.PathEqual(sound.Inspect(29)!.ScenarioDirectory.Replace('\\', '/'), scenario.Replace('\\', '/')),
                     "recording retains the real content directory");
-                Replace(first); Replace(second); Apply(UnitRuleEditKind.Cancel);
+                Replace(first);
+                byte[] unitSheet = new ClassicAssetSheet(Enumerable.Repeat((byte)13, 640 * 480).ToArray(), ClassicAssetPalette.Create()).EncodeBmp();
+                File.WriteAllBytes(Path.Combine(scenario, "UNITS.BMP"), unitSheet);
+                Import(42); Replace(second); Import(55); Apply(UnitRuleEditKind.Cancel);
+                string graphics = owner.Graphics!.Identity;
+                Require(owner.Graphics.Family("UNITS")!.OpenFamily().Sprite(OpenCiv2.Base.ClassicAssetKind.Unit, 62).Pixel(0, 0) == 55,
+                    "ordinary owners expose accepted graphics to presentation");
+                Require(File.ReadAllBytes(Path.Combine(scenario, "UNITS.BMP")).SequenceEqual(unitSheet), "bulk import does not write a sheet");
                 Require(File.ReadAllBytes(physical).SequenceEqual(second), "accepted sound replaces the real selected content file");
                 Require(owner.Save() == CoreSaveStatus.Success, "ordinary recording saves its result");
                 byte[] expected = File.ReadAllBytes(owner.SavePath);
@@ -120,6 +128,7 @@ internal static class DesktopOrdinaryReplayChecks
                 Require(document.Initialization.Profile == (kind == "generated" ? "desktop-generated/3"
                     : kind.StartsWith("setup-", StringComparison.Ordinal) ? "desktop-setup/3" : "desktop-loaded/3"), "media profile binds startup and resources");
                 Require(media.Publications.Length == 2, "ordinary capsule retains ordered sound publications");
+                Require(media.Resources.Graphics.Families.Count == 0, "ordinary capsule keeps pre-import graphics separate from recorded publications");
                 foreach (string path in media.Publications[0].Paths)
                 { Require(media.Resources.ReadWave(path)!.SequenceEqual(before), "earlier audio inputs survive later replacements"); }
                 Require(DesktopOrdinaryMediaCodec.Encode(DesktopOrdinaryMediaCodec.Decode(DesktopOrdinaryMediaCodec.Encode(media)))
@@ -132,8 +141,10 @@ internal static class DesktopOrdinaryReplayChecks
                 Invalid(() => DesktopOrdinaryMediaCodec.Encode(media with
                 { Publications = [publication with { Paths = new([]) }] }));
                 Directory.Delete(Path.Combine(root, "source"), true);
-                byte[] actual = DesktopReplaySegment.Replay(capsule);
+                string? replayedGraphics = null;
+                byte[] actual = DesktopReplaySegment.Replay(capsule, graphicsCompleted: archive => replayedGraphics = archive.Identity);
                 Require(expected.SequenceEqual(actual), "source-free replay reproduces exact saved output");
+                Require(graphics == replayedGraphics, "source-free ordinary replay reproduces final accepted graphics");
                 Require(!Directory.Exists(Path.Combine(root, "source")), "replay does not recreate recorded content paths");
                 checks.Add(tag);
 
@@ -148,6 +159,13 @@ internal static class DesktopOrdinaryReplayChecks
                 {
                     var current = sound.Inspect(29)!;
                     Require(sound.Apply(new(current.Revision, current.Session, 29, UnitSoundSlot.Attack, new(wave))).Exported == true, "ordinary sound replacement");
+                }
+                void Import(byte color)
+                {
+                    var assets = owner.UnitAssetImporter!;
+                    var current = assets.Inspect(29)!.Request;
+                    byte[] image = new ClassicAssetSheet(Enumerable.Repeat(color, 640 * 480).ToArray(), ClassicAssetPalette.Create()).EncodeBmp();
+                    Require(assets.Apply(new(current.Revision, current.Session, 29, "chosen\\UNITS.BMP", new(image), true)).Imported == 63, "ordinary graphics import");
                 }
             }
         File.WriteAllText(Path.Combine(output, "ordinary-replay.json"), JsonSerializer.Serialize(new { passed = true, checks, provenance }));

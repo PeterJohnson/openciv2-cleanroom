@@ -106,6 +106,15 @@ public static partial class FoundationSuite
 
     private static void ClassicAssetSheetImport()
     {
+        // P03 Appendix B's true-color-host palette, before a source sheet is read.
+        var fallback = ClassicAssetPalette.Create();
+        Sequence(new uint[] { 0, 0x800000, 0x008000, 0x808000, 0x000080, 0x800080, 0x008080, 0xc0c0c0, 0xc0dcc0, 0xa4c8f0 }, fallback.Take(10));
+        Sequence(new uint[] { 0xfffbf0, 0xa0a0a4, 0x808080, 0xff0000, 0x00ff00, 0xffff00, 0x0000ff, 0xff00ff, 0x00ffff, 0xffffff }, fallback.Skip(246));
+        Equal(true, fallback.Skip(10).Take(236).All(c => c == 0));
+        fallback[0] = 1; Equal(0u, ClassicAssetPalette.Create()[0]);
+        var initialized = ClassicAssetSheet.Decode(AssetInputBmp(), fallback);
+        foreach (int i in Enumerable.Range(0, 10).Concat(Enumerable.Range(202, 54)))
+        { Equal(fallback[i], initialized.Color((byte)i)); }
         uint[] palette = Enumerable.Repeat(0x123456u, 256).ToArray();
         byte[] bytes = AssetInputBmp();
         var sheet = ClassicAssetSheet.Decode(bytes, palette);

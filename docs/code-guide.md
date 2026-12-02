@@ -41,9 +41,10 @@ retains accepted sprites/offsets, publishes independent bulk imports and compose
 the selected writer, including the separate technology/building ICONS scopes.
 `ClassicAssetFile` resolves scenario BMP/GIF then home GIF, diagnoses unavailable
 sources, and prepares owned BMP bytes for `IExportFileStorage.ReplaceAll`.
-The future trusted host must supply the exclusive asset context and publish
-resources even when file output fails. Pixel controls, asset-owner integration
-and independent original-game interchange remain open.
+The sheet-export host must supply the exclusive asset context and retain
+accepted resources even when file output fails. Bulk UNITS import is bound below;
+sheet-output authority, pixel controls, other asset-owner integration and
+independent original-game interchange remain open.
 
 `ClassicPixelEditor` owns the source-pixel working draft: fixed-point line/dot
 strokes, clipped brushes, keyed undo swaps, palette/swatch operations, marker
@@ -61,9 +62,10 @@ a mutable copy. Its cumulative pixel budget counts every encoded occurrence.
 `ClassicGameplayResources` now carries this archive through wave/folder updates;
 OC2GRC02 adds it to desktop saves while empty graphics preserve OC2GRC01 bytes.
 Native replay freezes initial graphics in OC2ENV03; ordinary media retains them
-through OC2GRC02. New graphics mutations invalidate recording until their ordered
-command audit is integrated. Rendering refresh and trusted editing ports remain
-separate from this persistence component.
+through OC2GRC02. `DesktopGraphicsJournal` matches explicit publications to v29
+unit-import frames and rejects untracked changes, even if subsequently restored.
+`DesktopGraphicsReplay` applies and verifies the same owned resource chain without
+source access. Rendering refresh remains separate from persistence.
 
 `ClassicAssetImport` owns an S04 image picker: classic filename/type admission,
 source identity and palette, cell preview, single draft import and confirmed
@@ -73,8 +75,8 @@ selected source cell never substitutes for the owner's current live target. Bulk
 outer cancellation; it does not write sheets. `ClassicAssetImportFile` captures
 an explicit native path within the 4 MiB input bound, translates separators and
 releases the file before returning. These are data/workflow helpers, not host
-editing authority. Parent-session admission, resource publication and desktop
-picker controls still need their trusted port integration.
+editing authority. The trusted bulk UNITS port below supplies parent-session
+admission and resource publication. Desktop picker controls remain open.
 
 `Session/UnitAssetImportHost` supplies a trusted bulk-import command under the
 current unit-rule parent and exact revision. Its host services read an immutable
@@ -84,9 +86,13 @@ remain. Archive limits are checked before publication, and parent Cancel retains
 accepted imports. The command opens no paths and writes no sheet files. Ordinary
 and native owner replay v29 capture the source archive, input bytes, result,
 output identity and unchanged rule/world audits; replay publishes owned archives
-through an isolated callback. Desktop resource-envelope tracking and picker
-controls still need to bind this port. The desktop wrappers continue rejecting
-untracked graphics changes until that integration is complete.
+through an isolated callback. `DesktopUnitAssetImporter` binds this port on
+generated, loaded and restored single-player owners. It reads accepted graphics
+first, initializes missing UNITS through bounded classic fallback and publishes
+to gameplay resources without sheet output. `ClassicAssetPalette` supplies
+P03's initialized mode-0 colors. The resource journal verifies source continuity
+and ordered publication; native saves and map refresh consume the accepted
+archive. Interactive picker controls still need to bind this port.
 
 S04 technology-rule drafting lives in `Core/AdvanceRuleEditor`; it stages names
 and fields, preserves Enabled on Apply and uses `RuleNormalization` for disabled

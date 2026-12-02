@@ -31,8 +31,9 @@ These checks make no physical audio or original-game evidence claim.
 
 `DesktopOrdinaryReplayChecks` drives generated, home/child/outside-loaded and
 random/custom/premade wizard owners with built-in and custom rules. Each records
-an event-media declaration and repeated sound replacements, checks first-input
-retention, then deletes source folders before exact saved-output replay. Additional
+an event-media declaration and interleaved sound replacements and unit imports,
+checks first-input retention, then deletes source folders before exact saved-output
+and final-graphics replay. Additional
 checks cover frozen startup ownership, path aliases and malformed publications.
 It reads only five allowlisted text filenames from the supplied classic content
 folder and records their hashes; WAVs and maps are authored fixtures. Run with the
@@ -40,6 +41,14 @@ virtual compositor and `OpenCiv2.MapProbe ASSET_ROOT FONT_ROOT OUTPUT
 --ordinary-replay-checks CLASSIC_CONTENT`. `tests/desktop_replay.py` checks these
 capsules through the launcher, including missing/malformed media and startup paths.
 These are implementation regressions, not independent original-game observations.
+
+`DesktopUnitAssetChecks` drives the trusted bulk-import port on ordinary and
+native owners, starting both from accepted archives and from missing UNITS.
+It checks bounded native source reads, failures, repeated identical publication,
+malformed imports, all63 sprites, retained markers/backdrops/reserved colors and
+other families, parent cancellation, cold saves and source-free native replay.
+The journal checks reject missing, extra, unannounced, restored and forged
+publications. These tests do not qualify interactive import or pixel controls.
 
 `ClassicAssetCases` covers S04 source-sheet cell boundaries, family selection,
 bulk omissions/order, authored BMP/GIF import, palette range/ownership, color-key

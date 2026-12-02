@@ -37,6 +37,7 @@ internal sealed class DesktopNativeReplay(string engine, string script) : IDispo
     private readonly List<DesktopSoundPublication> soundPublications = [];
     private long soundMetadataBytes;
     private ClassicAssetArchive initialGraphics = ClassicAssetArchive.Empty;
+    private DesktopGraphicsJournal? graphics;
     public DesktopReplayWaves? Waves { get; private set; }
     public DesktopGameStorage Initialize(ClassicStorage data, string saveDirectory)
     {
@@ -59,14 +60,13 @@ internal sealed class DesktopNativeReplay(string engine, string script) : IDispo
         if (journal is not null)
         {
             Waves!.RetainInputs(captured);
-            // Asset commands need their own ordered audit before they can join recording.
-            if (captured.Graphics.Identity != initialGraphics.Identity)
-            { failure = "Graphics publication recording is not integrated yet"; }
+            graphics!.Observe(captured.Graphics);
         }
         resources = captured;
         home = captured.Context.Home;
         working = captured.Working;
     }
+    public void GraphicsPublished(ClassicAssetArchive archive) => graphics?.Announce(archive);
     public void SoundPublished(DesktopSoundPublication publication)
     {
         if (journal is null || failure is not null)
@@ -125,6 +125,7 @@ internal sealed class DesktopNativeReplay(string engine, string script) : IDispo
                 }
                 // The external lookup closure is complete only at final capture. Finalization
                 // replaces this provisional identity; no command or execution boundary changes.
+                graphics = new(initialGraphics);
                 journal = owner.Game.BeginNativeReplayRecording(engine, new string('0', 64), script,
                     presentation.CaptureReplayView, compactAdvances: true);
             }
@@ -144,6 +145,7 @@ internal sealed class DesktopNativeReplay(string engine, string script) : IDispo
                 { SoundPublications = soundPublications.ToArray(), Graphics = initialGraphics };
                 byte[] external = DesktopNativeReplayCodec.EncodeEnvironment(environment);
                 var document = journal.Capture();
+                graphics!.Complete(document.Replay.Tape);
                 var soundOutputs = document.Replay.Tape.Frames.Select(f => f.Input).OfType<SinglePlayerReplayInput.UnitSound>()
                     .Where(s => s.Result.Exported == true).Select(s => s.Output.Destination);
                 if (!soundOutputs.SequenceEqual(soundPublications.Select(p => p.Destination)))
@@ -167,7 +169,8 @@ internal sealed class DesktopNativeReplay(string engine, string script) : IDispo
     public byte[] Capture() => completed ?? throw new InvalidOperationException("Native replay recording was not completed: " + failure);
     public void Dispose() { journal?.Dispose(); completed = null; }
 
-    public static byte[] Replay(ReadOnlySpan<byte> bytes, string engine, IRuleHookCompiler? hooks)
+    public static byte[] Replay(ReadOnlySpan<byte> bytes, string engine, IRuleHookCompiler? hooks,
+        Action<ClassicAssetArchive>? graphicsCompleted = null)
     {
         var (document, external, expectedWorld) = DesktopNativeReplayCodec.Decode(bytes);
         var environment = DesktopNativeReplayCodec.DecodeEnvironment(external);
@@ -183,6 +186,7 @@ internal sealed class DesktopNativeReplay(string engine, string script) : IDispo
         SessionRuntime? runtime = null;
         DesktopCapturedMedia? media = null;
         var sounds = new DesktopSoundReplay(environment);
+        var graphics = new DesktopGraphicsReplay(environment.Graphics);
         ClassicReader Reader() => new(workspace, files!.Text, text, TextCase.Ascii);
         var services = new LoadedSinglePlayerServices(environment.Home,
             (_, _) => throw new InvalidOperationException("Owned replay must not invoke F06 loading"), bundle.Values,
@@ -206,11 +210,13 @@ internal sealed class DesktopNativeReplay(string engine, string script) : IDispo
             DesktopCapturedMedia.PlayNativeWave, _ => { }, owner.Authorizations,
             new(document.Replay.Tape.Frames.Select(f => f.Input).OfType<SinglePlayerReplayInput.ScenarioBind>()),
             presentation.ReplayViewHost, saveStorage: new DesktopReplaySaves(document.Replay.Tape, storage).Next,
-            unitSoundPublished: publication => sounds.Apply(media!, publication));
+            unitSoundPublished: publication => sounds.Apply(media!, publication), unitAssetPublished: graphics.Apply);
         sounds.Complete();
+        graphics.Complete(document.Replay.Tape);
         byte[] world = NativeWorldCodec.Encode(runtime!.World, runtime.Process);
         if (!storage.Valid || !SHA256.HashData(world).AsSpan().SequenceEqual(expectedWorld))
         { throw new InvalidDataException("Native replay final world or storage diverged"); }
+        graphicsCompleted?.Invoke(graphics.Current);
         return world;
     }
     private sealed class Ransom(Func<ClassicReader> reader) : IBarbarianRansomText
