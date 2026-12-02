@@ -99,8 +99,14 @@ revision/session drafts, correction acknowledgment and the shared editing hold.
 Imported signed bytes remain unchanged unless edited; accepted definitions survive
 RULES output failure. Replay v25 records the raw requests, results, file inputs and
 world/draft hashes; older tapes retain their existing versions. Native owners and
-F06 capsules preserve all edited definitions. Desktop controls and nested assets
-remain open.
+F06 capsules preserve all edited definitions.
+`App/TerrainRuleEditorPanel` offers the 31 terrain/resource rows, stages names and
+all fields, and changes auxiliary visibility without clearing values. Renaming
+rebuilds all three result selectors while retaining their choices. Imported values
+outside nominal selectors remain visibly retained until an explicit replacement;
+Apply without field staging preserves them. `DesktopTerrainRuleEditor` binds
+qualified RULES/BAK output for generated, loaded and restored owners. Nested asset
+editing remains open.
 
 ## Project map
 

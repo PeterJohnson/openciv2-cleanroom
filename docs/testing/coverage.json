@@ -11289,7 +11289,7 @@
       "id": "terrain-rule-editor",
       "contract": "S04 \u00a7\u00a72,6,8; F03 TERRAIN grammar; X01 staged publication",
       "publicSurface": "TerrainRuleEditor owned drafts, correction, picker mapping, Apply/Cancel; ClassicRuleWriter TERRAIN rows/replacement; ClassicRuleFile.PrepareTerrain",
-      "review": "Specification-derived cases cover all 33 stored rows and the 31 offered choices, all 256 signed-byte loads, 39-character draft and 14-character publication names, stable identities, nine numeric bounds, nominal result/government choices, untouched imported government bytes and transformation=ImproveInPlace. Resource-row auxiliary drafts never publish and existing resource Work survives. Apply has no current-map/unit effects while W04 admission sees new rules. Exact base/resource TERRAIN output covers sentinel codes, signed numbers, invariant formatting, F03 re-import, preserved outer bytes and prepared home/new/existing scenario RULES/BAK outcomes. Trusted host/replay has separate coverage; desktop controls, nested assets and independent original-game interchange remain open; browser delivery is deferred.",
+      "review": "Specification-derived cases cover all 33 stored rows and the 31 offered choices, all 256 signed-byte loads, 39-character draft and 14-character publication names, stable identities, nine numeric bounds, nominal result/government choices, untouched imported government bytes and transformation=ImproveInPlace. Resource-row auxiliary drafts never publish and existing resource Work survives. Apply has no current-map/unit effects while W04 admission sees new rules. Exact base/resource TERRAIN output covers sentinel codes, signed numbers, invariant formatting, F03 re-import, preserved outer bytes and prepared home/new/existing scenario RULES/BAK outcomes. Trusted host/replay and desktop controls have separate coverage; nested assets and independent original-game interchange remain open; browser delivery is deferred.",
       "sharedGroups": [
         "S04.terrain-rule-admission",
         "S04.terrain-rule-classic-output",
@@ -11315,7 +11315,7 @@
       "id": "terrain-rule-editor-host",
       "contract": "S04 \u00a7\u00a72,6,8; X01 staged publication; native owner and isolated replay contracts",
       "publicSurface": "SinglePlayerGame.TerrainRuleEditor trusted signed drafts, correction acknowledgment, exclusive holds and file outcomes; replay v25",
-      "review": "Ordinary and native scenario owners enforce mode, settled input, session/revision, the 31 selectable rows and raw choices before narrowing. Shared holds block gameplay, other editors and saves; cancellation/disposal releases them. Nine numeric controls require correction acknowledgment. Base work publishes while resource work remains unchanged; untouched imported signed bytes and transformation=ImproveInPlace survive. Accepted changes survive read/write/encoding failures without tile, unit, city, event or RNG effects. Native owners and F06 capsules retain exact definitions. Mixed rule replay consumes captured file inputs/outcomes and audits world/draft hashes; tampered inputs and old-version terrain tags reject. Codec retention budgets include terrain file reads. Active-language export and invalid imported base-work admission have shared cases. Desktop controls, nested assets and independent original-game interchange remain open; browser delivery is deferred.",
+      "review": "Ordinary and native scenario owners enforce mode, settled input, session/revision, the 31 selectable rows and raw choices before narrowing. Shared holds block gameplay, other editors and saves; cancellation/disposal releases them. Nine numeric controls require correction acknowledgment. Base work publishes while resource work remains unchanged; untouched imported signed bytes and transformation=ImproveInPlace survive. Accepted changes survive read/write/encoding failures without tile, unit, city, event or RNG effects. Native owners and F06 capsules retain exact definitions. Mixed rule replay consumes captured file inputs/outcomes and audits world/draft hashes; tampered inputs and old-version terrain tags reject. Codec retention budgets include terrain file reads. Active-language export and invalid imported base-work admission have shared cases. Desktop controls have separate coverage; nested assets and independent original-game interchange remain open; browser delivery is deferred.",
       "sharedGroups": [
         "S04.terrain-host-admission",
         "S04.terrain-host-codec",
@@ -11342,6 +11342,31 @@
       ],
       "tests": [
         "tests/OpenCiv2.FoundationCases/TerrainRuleHostCases.cs"
+      ]
+    },
+    {
+      "id": "desktop-terrain-rule-editor",
+      "contract": "S04 \u00a7\u00a72,6,8; X01 desktop presentation and staged publication",
+      "publicSurface": "Desktop terrain-rule fields/names, base/resource visibility, retained imported values, trusted session holds and native RULES/BAK output",
+      "review": "Actual Linux Avalonia controls run on ordinary and native scenario owners. Cases qualify the exact 31-choice row mapping, all nine numeric fields and five selectors, result-dependent visibility without clearing hidden values, renamed result lists with retained selections, independent pending names/fields, stale drafts, cancellation/close, correction acknowledgment and small-window Apply access. Imported signed bytes and non-nominal choices are displayed and retained until explicit replacement; untouched imports survive Apply. Native output preserves home RULES and reports BAK; encoding failure retains accepted rules and the previous backup. Shared holds disable gameplay, saving and other editors. Generated, loaded and restored desktop owners attach the trusted port. Core/session/save/replay have separate coverage. Nested assets and independent original-game interchange remain open; browser/cross-platform delivery remains deferred.",
+      "sharedGroups": [],
+      "status": "partial",
+      "sources": [
+        "src/OpenCiv2.App/SeamApp.SinglePlayer.cs",
+        "src/OpenCiv2.App/SinglePlayerDesktopGame.cs",
+        "src/OpenCiv2.App/SinglePlayerView.cs",
+        "src/OpenCiv2.App/TerrainRuleEditorPanel.cs",
+        "src/OpenCiv2.App/WorldEditorView.cs",
+        "src/OpenCiv2.Contracts/TerrainRuleEditing.cs",
+        "src/OpenCiv2.Desktop/DesktopScenarioResources.cs",
+        "src/OpenCiv2.Desktop/DesktopSinglePlayerPersistence.cs",
+        "src/OpenCiv2.Desktop/DesktopTerrainRuleEditor.cs",
+        "src/OpenCiv2.Desktop/GeneratedGame.cs",
+        "src/OpenCiv2.Desktop/LoadedGame.cs",
+        "src/OpenCiv2.Session/TerrainRuleEditorHost.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.MapProbe/DesktopTerrainRuleEditorChecks.cs"
       ]
     }
   ]

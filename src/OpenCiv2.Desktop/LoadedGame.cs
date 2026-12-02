@@ -208,7 +208,7 @@ internal static class LoadedGame
             var candidate = game;
             var owner = new SinglePlayerDesktopGame(candidate, () => continuation ? candidate.SaveContinuation(path, storage.Files)
                 : candidate.SaveClassic(path, storage.Files), path, presentation, () => { media?.Dispose(); captured?.Dispose(); })
-            { UnitRuleEditor = DesktopUnitRuleEditor.Bind(candidate, captured), ImprovementEditor = DesktopImprovementRuleEditor.Bind(candidate), RuleEditor = DesktopAdvanceRuleEditor.Bind(candidate), EventEditor = DesktopEventEditor.Bind(candidate, captured), ScenarioModeEditor = DesktopScenarioFolders.Bind(candidate, captured) };
+            { TerrainRuleEditor = DesktopTerrainRuleEditor.Bind(candidate), UnitRuleEditor = DesktopUnitRuleEditor.Bind(candidate, captured), ImprovementEditor = DesktopImprovementRuleEditor.Bind(candidate), RuleEditor = DesktopAdvanceRuleEditor.Bind(candidate), EventEditor = DesktopEventEditor.Bind(candidate, captured), ScenarioModeEditor = DesktopScenarioFolders.Bind(candidate, captured) };
             try
             {
                 if (resume is not null)

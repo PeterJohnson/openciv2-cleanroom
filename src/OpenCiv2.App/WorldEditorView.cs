@@ -37,6 +37,8 @@ internal sealed class WorldEditorView : Border
     private readonly EventEditorPanel? events;
     private readonly AdvanceRuleEditorPanel? rules;
     private readonly int ruleScope = -1;
+    private readonly TerrainRuleEditorPanel? terrainRules;
+    private readonly int terrainRuleScope = -1;
     private readonly UnitRuleEditorPanel? unitRules;
     private readonly int unitRuleScope = -1;
     private readonly ImprovementRuleEditorPanel? improvements;
@@ -63,9 +65,9 @@ internal sealed class WorldEditorView : Border
         }
     }
     internal WorldEditorTile? Inspection => tile;
-    internal bool ContentSessionOpen => events?.Open == true || rules?.Open == true || improvements?.Open == true || unitRules?.Open == true;
+    internal bool ContentSessionOpen => events?.Open == true || rules?.Open == true || improvements?.Open == true || unitRules?.Open == true || terrainRules?.Open == true;
 
-    public WorldEditorView(IWorldEditor editor, Action changed, Action closed, Action<CommandId> follow, Action? export = null, IScenarioModeEditor? scenarioModeEditor = null, IEventWorldEditor? eventEditor = null, IAdvanceRuleEditor? ruleEditor = null, IImprovementRuleEditor? improvementEditor = null, IUnitRuleEditor? unitRuleEditor = null)
+    public WorldEditorView(IWorldEditor editor, Action changed, Action closed, Action<CommandId> follow, Action? export = null, IScenarioModeEditor? scenarioModeEditor = null, IEventWorldEditor? eventEditor = null, IAdvanceRuleEditor? ruleEditor = null, IImprovementRuleEditor? improvementEditor = null, IUnitRuleEditor? unitRuleEditor = null, ITerrainRuleEditor? terrainRuleEditor = null)
     {
         this.editor = editor;
         this.changed = changed;
@@ -119,6 +121,15 @@ internal sealed class WorldEditorView : Border
             unitRules = new(unitRuleEditor, () => { Refresh(); changed(); });
             foreach (var item in unitRules.Controls)
             { controls.Add("rule-unit." + item.Key, item.Value); }
+        }
+        if (terrainRuleEditor is not null)
+        {
+            var choices = ((IEnumerable<string>)scope.ItemsSource!).ToArray();
+            terrainRuleScope = choices.Length;
+            scope.ItemsSource = choices.Append("Terrain rules").ToArray();
+            terrainRules = new(terrainRuleEditor, () => { Refresh(); changed(); });
+            foreach (var item in terrainRules.Controls)
+            { controls.Add("rule-terrain." + item.Key, item.Value); }
         }
         if (scenarioModeEditor is not null)
         {
@@ -195,6 +206,8 @@ internal sealed class WorldEditorView : Border
         { ((StackPanel)((ScrollViewer)Child).Content!).Children.Add(improvements); }
         if (unitRules is not null)
         { ((StackPanel)((ScrollViewer)Child).Content!).Children.Add(unitRules); }
+        if (terrainRules is not null)
+        { ((StackPanel)((ScrollViewer)Child).Content!).Children.Add(terrainRules); }
         if (scenarioMode is not null)
         {
             ((StackPanel)((ScrollViewer)Child).Content!).Children.Insert(3, scenarioMode);
@@ -261,6 +274,8 @@ internal sealed class WorldEditorView : Border
         { improvements.Cancel(); }
         if (unitRules?.Open == true)
         { unitRules.Cancel(); }
+        if (terrainRules?.Open == true)
+        { terrainRules.Cancel(); }
         IsVisible = false;
         tile = null;
         civilizations.Clear();
@@ -299,6 +314,9 @@ internal sealed class WorldEditorView : Border
         unitRules?.Refresh(status.Available && status.Enabled);
         if (unitRules is not null)
         { unitRules.IsVisible = status.Enabled && scope.SelectedIndex == unitRuleScope; }
+        terrainRules?.Refresh(status.Available && status.Enabled);
+        if (terrainRules is not null)
+        { terrainRules.IsVisible = status.Enabled && scope.SelectedIndex == terrainRuleScope; }
         scenarioMode?.Refresh();
         if (scenarioMode is not null)
         {
@@ -364,6 +382,10 @@ internal sealed class WorldEditorView : Border
         { unitRules.Load(); }
         else if (unitRules?.Open == true)
         { unitRules.Cancel(); }
+        if (terrainRules is not null && scope.SelectedIndex == terrainRuleScope)
+        { terrainRules.Load(); }
+        else if (terrainRules?.Open == true)
+        { terrainRules.Cancel(); }
         if (improvements is not null && scope.SelectedIndex == improvementScope)
         { improvements.Load(); }
         else if (improvements?.Open == true)

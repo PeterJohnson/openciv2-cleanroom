@@ -34,6 +34,7 @@ internal static partial class DesktopEditorChecks
         AdvanceRuleEditing(atlas, fonts, output, checks);
         ImprovementRuleEditing(atlas, fonts, output, checks);
         UnitRuleEditing(atlas, fonts, output, checks);
+        TerrainRuleEditing(atlas, fonts, output, checks);
         FoundationSuite.WithOrdinaryOwner((game, runtime) =>
         {
             var settler = game.Player.OwnUnits().Records.First(u => u.Type.Value == 0);

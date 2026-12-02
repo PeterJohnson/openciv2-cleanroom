@@ -78,7 +78,12 @@ acknowledgment and retained read/write/encoding failures. Untouched imported byt
 and transformation=ImproveInPlace survive, while invalid base work rejects before
 acquiring a hold. Exact native and repeated F06 restoration, captured language,
 mixed v25 replay, audit tampering and retained-file budgets are covered.
-Terrain-rule desktop controls and nested assets remain open.
+`DesktopTerrainRuleEditorChecks` drives actual ordinary/native controls through
+all nine numeric fields, five selectors, both omitted row boundaries, resource and
+work-result visibility, retained hidden values, rebuilt names and imported signed
+values. It verifies stale/reload/cancel/close behavior, correction notices, shared
+holds, small-window access, real native output and retained encoding failure.
+Nested asset editing and independent original-game acceptance remain open.
 
 `ClassicRuleFileCases` and `NativeRuleFileTests` qualify S04 RULES/BAK source and
 destination selection, owned preparation, home-only backup output, new-scenario
