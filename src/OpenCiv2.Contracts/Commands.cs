@@ -122,7 +122,10 @@ public static class CommandStatuses
         CommandStatus.Completed or CommandStatus.Cancelled or CommandStatus.Failed;
 }
 public sealed record Effect(ulong Index, string Name, OwnedList<NamedValue> Values);
-public sealed record InteractionOption(int Value, string Label, string Detail = "");
+public sealed record InteractionOption(int Value, string Label, string Detail = "")
+{
+    public RuleIllustration? Illustration { get; init; }
+}
 /// <summary>One text field submitted with the indicated choice. Length is measured in Unicode scalars.</summary>
 public sealed record InteractionTextInput(string Label, string InitialText, int MaximumLength, int SubmitChoice);
 public sealed record InteractionSpec(string Prompt, ParticipantId? Recipient, CommandValue? Target,

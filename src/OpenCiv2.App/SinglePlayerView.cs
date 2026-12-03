@@ -91,7 +91,7 @@ internal sealed class SinglePlayerView : UserControl
         panel.Bind(boundPlayer = owner.Player);
         map = new(painter, clock: () => checked((long)SeamApp.Clock.Milliseconds));
         map.Display = new(FollowActive: true);
-        dialog = new(panel, pinnedFonts, consoleReplies: true);
+        dialog = new(panel, pinnedFonts, consoleReplies: true, icons: icons);
         cityManagement = new((name, city, arguments) => Submit(name, [new("city", new CommandValue.City(city)), .. arguments]),
             () => { cityOpen = false; cityManagement!.Close(); Refresh(); });
         encyclopedia = new(RefreshEncyclopedia, CloseEncyclopedia, icons);
@@ -352,6 +352,7 @@ internal sealed class SinglePlayerView : UserControl
             selectedArt = MapArtSelection.ApplyAccepted(baselineArt, archive);
             icons.Select(selectedArt);
             encyclopedia.RefreshArt();
+            dialog.RefreshArt();
             appliedGraphics = archive;
             force = true;
         }

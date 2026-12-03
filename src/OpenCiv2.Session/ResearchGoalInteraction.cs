@@ -53,10 +53,10 @@ internal static class ResearchGoalInteraction
         switch (decision)
         {
             case ResearchGoalNotice list:
-                var options = list.Options.Select(o => new InteractionOption(o.Identity, Label(o))).ToList();
+                var options = list.Options.Select(o => new InteractionOption(o.Identity, Label(o)) { Illustration = ResearchIllustrations.For(context.Process.Rules.Definitions, list.Category, o.Identity) }).ToList();
                 if (list.Icons)
                 {
-                    options.AddRange(list.Options.Select(o => new InteractionOption(HelpBase + o.Identity, $"Help: {Label(o)}")));
+                    options.AddRange(list.Options.Select(o => new InteractionOption(HelpBase + o.Identity, $"Help: {Label(o)}") { Illustration = ResearchIllustrations.For(context.Process.Rules.Definitions, list.Category, o.Identity) }));
                 }
 
                 options.AddRange(list.OtherCategories.Select((category, i) => new InteractionOption(CategoryBase + i, category switch
@@ -65,7 +65,7 @@ internal static class ResearchGoalInteraction
                 { Options = new(options) };
             case ResearchGoalHelp help:
                 return new("Which subject would you like help with?", recipient(help.Civilization), null, new([0, 1]))
-                { Options = new([new(0, help.Name), new(1, help.PrerequisiteName)]) };
+                { Options = new([new(0, help.Name) { Illustration = ResearchIllustrations.For(context.Process.Rules.Definitions, help.Category, help.Identity) }, new(1, help.PrerequisiteName) { Illustration = ResearchIllustrations.For(context.Process.Rules.Definitions, ResearchTopic.Advance, help.Prerequisite) }]) };
             case ResearchEncyclopediaNotice page:
                 return new(ResearchReference.Text(context.Process.Rules.Definitions, page.Topic, page.Identity), recipient(page.Civilization), ResearchReference.Target(page), new([0]))
                 { Options = new([new(0, "Back")]) };

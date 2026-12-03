@@ -92,3 +92,10 @@ Session, local-codec and RNG-codec cases execute in the native and browser
 foundation suites. The [coverage inventory](testing/coverage.md) maps their current
 registrations. Complete platform acceptance and whole-game persistence remain
 separate milestones.
+
+Interaction option objects may additionally contain `illustration`, an object with
+`kind` and `index` encoded using the checkpoint's invariant integer strings. Kind
+0 admits technology indices 0–19 (category × 4 + epoch), kind 1 unit slots 0–61,
+and kind 2 building/wonder slots 1–66. Invalid kinds/indices and unknown fields
+reject. Absence retains null and produces the original option object on re-encode.
+These public presentation values add no command or observation capability.

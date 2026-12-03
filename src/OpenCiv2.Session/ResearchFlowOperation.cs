@@ -75,9 +75,9 @@ internal static class ResearchFlowInteraction
             intelligence ?? ResearchGrantInteraction.RequiredIntelligence, ref intelligenceWindow);
         }
         var choice = (ResearchChoiceNotice)pending;
-        var options = choice.Options.Select(o => new InteractionOption(o.Identity, ResearchGoalInteraction.Label(o))).ToList();
+        var options = choice.Options.Select(o => new InteractionOption(o.Identity, ResearchGoalInteraction.Label(o)) { Illustration = ResearchIllustrations.For(context.Process.Rules.Definitions, ResearchTopic.Advance, o.Identity) }).ToList();
         options.Add(new(100, "Research goal"));
-        options.AddRange(choice.Options.Select(o => new InteractionOption(ResearchGoalInteraction.HelpBase + o.Identity, $"Help: {ResearchGoalInteraction.Label(o)}")));
+        options.AddRange(choice.Options.Select(o => new InteractionOption(ResearchGoalInteraction.HelpBase + o.Identity, $"Help: {ResearchGoalInteraction.Label(o)}") { Illustration = ResearchIllustrations.For(context.Process.Rules.Definitions, ResearchTopic.Advance, o.Identity) }));
         return new("Choose the next advance.", recipient(choice.Civilization), null,
             new(options.Select(o => o.Value)), Cancellable: false)
         { Options = new(options) };

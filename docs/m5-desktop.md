@@ -8221,3 +8221,54 @@ technology, government, accepted-unit and restored research screenshots were
 inspected. Evidence is under `build/test-results/m5-encyclopedia-art-final-*`,
 with matching format/build logs. No Lua machinery changed; browser execution
 remains deferred. M5 remains active.
+
+
+## Retained research-choice illustrations
+
+V03 next-advance choices, research-goal lists and Help submenus now carry optional
+public illustration metadata. Advance classification is captured when the question
+is prepared; unit/building slots retain their offered identities. Help prerequisites
+use the retained operand. Future technology uses its rule classification; control
+choices and improvement zero have no invented illustration. Labels, choice values,
+reply identity and gameplay behavior are unchanged.
+
+Native owner options now have an explicit local version discriminator: legacy
+text-only records retain their exact encoding, while illustrated records append
+validated kind/index fields. This shared codec covers ordinary/scenario/hotseat
+owners and nested questions. Local JSON checkpoints retain an optional typed object.
+Old questions remain text-only; restoring never fabricates metadata or reruns rules.
+Unknown versions/kinds and invalid indices reject. Execution receipts deliberately
+exclude cosmetic artwork metadata, preserving earlier audit meaning; native owner
+bytes retain it under their integrity hash.
+
+Desktop choice templates resolve metadata through the existing selected-art source.
+Art-only refresh walks template visuals and replaces image controls without replacing
+buttons or their captured handlers. Absent artwork preserves text and input. Shared
+cases cover domain boundaries, classification retention, goal/Help subjects and
+legacy restoration. The native matrix round trips exact metadata, rejects malformed
+records and restores downgraded legacy records through a real answered question.
+Graphical checks cover advance/unit goal lists, Help operands, accepted-art refresh
+with unchanged world/RNG and exact metadata after native owner restoration.
+The broader reports/media/editor inventory remains open; browser delivery is deferred.
+
+
+Validation: the final native suite passes 3,000 tests with the two existing
+platform/audio skips. The final editor/load probe passes 1,603 checks, Civilopedia
+UI passes 222, and isolated hotseat passes authentication, actual timer expiry,
+next-seat isolation and candidate cancellation. Root/App formatting and verification
+pass; the final App correction was formatted and verified again. Root, App and
+Desktop.Automation Release builds pass with zero warnings/errors. Coverage/graph
+checks pass for 412 families, 2,919 shared groups and 44 projects. Final UI/hotseat
+receipts each verify 3,124 source entries; the editor receipt verifies 3,522. Core,
+Base.Tests and FoundationCases build inputs also match the final checkout. All 49
+protected unrelated files remain unchanged. Stock and restored selected-art
+screenshots were inspected.
+
+Evidence is under `build/test-results/m5-research-art-current-editor`,
+`m5-research-art-final-ui` and `m5-research-art-final-hotseat`, with matching native,
+format and build logs. Earlier graphical runs exposed a template reparenting error:
+the label now detaches before entering the illustration grid. The probe finishes
+queued layout before inspecting template visuals, and art refresh walks the visual
+tree. Those failed logs remain retained. A later format-document clarification was
+included in refreshed source receipts and a repeated native/editor run. No Lua
+machinery changed; browser execution remains deferred. M5 remains active.

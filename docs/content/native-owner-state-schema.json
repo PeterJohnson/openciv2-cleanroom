@@ -1690,6 +1690,11 @@
     },
     "OpenCiv2.Contracts.InteractionOption": {
       "kind": "record", "valueType": false,
+      "recordVersion": {"discriminator": "System.Byte", "absent": 0, "legacy": 1, "illustrated": 2},
+      "version2Suffix": [
+        {"name": "Illustration.Kind", "type": "System.Int32", "values": {"Technology": 0, "Unit": 1, "Building": 2}},
+        {"name": "Illustration.Index", "type": "System.Int32", "rangesByKind": [[0, 19], [0, 61], [1, 66]]}
+      ],
       "members": [
         {"name": "Value", "type": "System.Int32", "optional": false},
         {"name": "Label", "type": "System.String", "optional": false},

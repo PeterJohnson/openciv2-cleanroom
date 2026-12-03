@@ -61,6 +61,31 @@ public static partial class FoundationSuite
             }
         };
         Equal(labelled, LocalCheckpointCodec.Decode(LocalCheckpointCodec.Encode(labelled)));
+        foreach (var art in new[] { new RuleIllustration(RuleIllustrationKind.Technology, 19),
+            new(RuleIllustrationKind.Unit, 61), new(RuleIllustrationKind.Building, 66) })
+        {
+            var illustrated = labelled with
+            {
+                Command = labelled.Command! with
+                {
+                    Update = labelled.Command.Update with
+                    {
+                        Interaction = labelled.Command.Update.Interaction! with
+                        {
+                            Spec = labelled.Command.Update.Interaction.Spec with
+                            { Options = new(labelled.Command.Update.Interaction.Spec.Options.Select(o => o with { Illustration = art })) }
+                        }
+                    }
+                }
+            };
+            Equal(illustrated, LocalCheckpointCodec.Decode(LocalCheckpointCodec.Encode(illustrated)));
+            var invalidArt = LocalCodecPayload(LocalCheckpointCodec.Encode(illustrated));
+            invalidArt["command"]!["interaction"]!["options"]![0]!["illustration"]!["index"] = "-1";
+            LocalCodecReject(LocalCodecEnvelope(invalidArt));
+            invalidArt = LocalCodecPayload(LocalCheckpointCodec.Encode(illustrated));
+            invalidArt["command"]!["interaction"]!["options"]![0]!["illustration"]!["kind"] = "999";
+            LocalCodecReject(LocalCodecEnvelope(invalidArt));
+        }
         var history = original with
         {
             Command = command with

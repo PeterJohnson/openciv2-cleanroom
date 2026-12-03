@@ -112,6 +112,8 @@ internal static partial class ReplayAudit
                 Scalar(choice);
             }
 
+            // Illustration metadata is cosmetic and excluded from execution receipts.
+            // Native owner records retain it exactly; legacy command audits stay stable.
             Scalar(spec.Options.Count);
             foreach (var option in spec.Options)
             { Scalar(option.Value); Text(option.Label); Text(option.Detail); }

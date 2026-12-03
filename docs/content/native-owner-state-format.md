@@ -68,8 +68,10 @@ The version 1 root sequence is:
 The closed [v1 field schema](native-owner-state-schema.json) lists every admitted
 type and member in wire order. The checked-in codec uses explicit reads/writes;
 CLR layout, reflection, assembly names and arbitrary type activation do not
-participate in decoding. Adding or changing a field/tag requires a format version
-change, not a silent reinterpretation of this schema.
+participate in decoding. Adding or changing a field/tag requires an explicit format version
+discriminator, not a silent reinterpretation of this schema. The option-record
+version below is local to that record; outer owner/mechanic discriminators keep
+their existing meaning.
 
 - Primitive integers use their stated System width. Signed integers preserve
   two's-complement bits. Boolean values and nullable-value presence use u8 0/1.
@@ -97,6 +99,27 @@ change, not a silent reinterpretation of this schema.
   all other process fields have default values and executable bindings are
   absent. Decode requires exact re-encoding of this carrier, rejecting unrelated
   process data. This shares the bounded rule-tree codec with live process state.
+
+## Versioned interaction options
+
+`InteractionOption` uses a local u8 version discriminator: 0 is absent, 1 is the
+original text-only record, and 2 is an illustrated record. Version 1 retains its
+exact `Value` i32, `Label` string and `Detail` string encoding. Version 2 writes
+those same three members, then `RuleIllustrationKind` i32 and illustration index
+i32. Kind 0 is a technology category/epoch index (0–19, category × 4 + epoch),
+kind 1 is a unit slot (0–61), and kind 2 is a building/wonder slot (1–66).
+Unknown record versions, kinds and out-of-range indices reject. The illustration
+is required in version 2; version 1 retains null rather than recomputing metadata.
+Writers use version 1 when metadata is absent, so legacy records round trip exactly.
+Older readers reject version 2 at the former boolean discriminator.
+
+The shared codec applies this local version to scenario, ordinary single-player
+and hotseat owner metadata, including nested contact/research questions and
+retained updates, and the OC2CMD02/03 nested mechanic records that share this codec.
+World/content payloads and the outer command/save/owner layouts do not change. An illustration identifies public artwork only; it never changes
+an offered value, command authority or reply admission. Research preparation
+captures classification once, and native restoration retains it without rerunning
+rules or looking up the displayed name.
 
 ## Version 2 pending round extension
 

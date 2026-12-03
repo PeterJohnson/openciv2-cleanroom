@@ -1,3 +1,4 @@
+using OpenCiv2.Contracts;
 using OpenCiv2.IO;
 namespace OpenCiv2.Session;
 // Explicit OC2OWN01 v1 field order; see native-owner-state-schema.json.
@@ -3372,22 +3373,34 @@ public static partial class NativeScenarioOwnerStateCodec
     }
     private static void Write(ByteWriter output, global::OpenCiv2.Contracts.InteractionOption? value)
     {
-        Flag(output, value is not null);
+        // Local record tags: absent, legacy text-only, illustrated. Older readers
+        // reject tag 2 instead of silently dropping retained presentation metadata.
+        output.U8(value is null ? (byte)0 : value.Illustration is null ? (byte)1 : (byte)2);
         if (value is null)
         { return; }
         Write(output, value.Value);
         Write(output, Required(value.Label));
         Write(output, Required(value.Detail));
+        if (value.Illustration is { } art)
+        {
+            Require(art.IsValid, "invalid rule illustration");
+            output.I32((int)art.Kind);
+            output.I32(art.Index);
+        }
         Budget(output);
     }
     private static global::OpenCiv2.Contracts.InteractionOption ReadInteractionOption(ref ByteReader input)
     {
-        if (!Flag(ref input))
+        byte tag = input.U8();
+        Require(tag <= 2, "invalid interaction option tag");
+        if (tag == 0)
         { return null!; }
         var field0 = ReadInt32(ref input);
         var field1 = Required(ReadString(ref input));
         var field2 = Required(ReadString(ref input));
-        return new global::OpenCiv2.Contracts.InteractionOption(field0, field1, field2);
+        RuleIllustration? art = tag == 2 ? new((RuleIllustrationKind)input.I32(), input.I32()) : null;
+        Require(art is null || art.IsValid, "invalid rule illustration");
+        return new global::OpenCiv2.Contracts.InteractionOption(field0, field1, field2) { Illustration = art };
     }
     private static void Write(ByteWriter output, global::OpenCiv2.Base.OwnedList<OpenCiv2.Contracts.PowerHistoryDate>? value)
     {

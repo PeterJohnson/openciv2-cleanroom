@@ -7,6 +7,7 @@ using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 using OpenCiv2.Console;
 using OpenCiv2.Contracts;
 using OpenCiv2.ViewModels;
@@ -17,6 +18,7 @@ namespace OpenCiv2.App;
 internal sealed class InteractionDialogView : UserControl
 {
     private readonly SessionPanel session;
+    private readonly RuleIconSource? icons;
     private readonly InteractionDialogModel model = new();
     private readonly StackPanel choices = new() { Spacing = 8 };
     private readonly TextBlock prompt = new() { TextWrapping = TextWrapping.Wrap, FontSize = 17 };
@@ -41,9 +43,10 @@ internal sealed class InteractionDialogView : UserControl
     public event Action<DialogIdentity, EncyclopediaSubject>? ReferenceRequested;
     public Button? Reference { get; private set; }
 
-    public InteractionDialogView(SessionPanel session, bool pinnedFonts, bool consoleReplies = false)
+    public InteractionDialogView(SessionPanel session, bool pinnedFonts, bool consoleReplies = false, RuleIconSource? icons = null)
     {
         this.session = session;
+        this.icons = icons;
         IsVisible = false;
         AutomationProperties.SetAutomationId(this, "interaction-dialog");
         AutomationProperties.SetName(this, "Command decision");
@@ -125,6 +128,12 @@ internal sealed class InteractionDialogView : UserControl
         Refresh(fallback);
     }
 
+    internal void RefreshArt()
+    {
+        foreach (var image in choices.GetVisualDescendants().OfType<RuleIllustrationView>())
+        { image.Refresh(); }
+    }
+
     public void Refresh(Control fallback)
     {
         model.Refresh(session.View);
@@ -187,6 +196,7 @@ internal sealed class InteractionDialogView : UserControl
                 ? view.Spec.Choices.OrderBy(value => value == 1 ? 0 : 1) : view.Spec.Choices;
             foreach (int value in ordered)
             {
+                RuleIllustration? illustration = null;
                 string label = value switch { 1 => "Confirm", 0 => "Decline", _ => $"Choice {value}" };
                 string detail = value switch
                 {
@@ -198,6 +208,7 @@ internal sealed class InteractionDialogView : UserControl
                 {
                     label = option.Label;
                     detail = option.Detail;
+                    illustration = option.Illustration;
                 }
                 else if (!view.Spec.Cancellable && session.View.Play?.Research.FirstOrDefault(a => a.Id == value) is { } advance)
                 {
@@ -209,7 +220,7 @@ internal sealed class InteractionDialogView : UserControl
                     detail = "Keep playing the current turn";
                 }
 
-                var button = new DialogChoiceButton(label, detail);
+                var button = new DialogChoiceButton(label, detail, icons, illustration);
                 AutomationProperties.SetAutomationId(button, $"dialog.choice.{value}");
                 button.Click += (_, _) => Respond(identity, value);
                 buttons.Add(value, button);
@@ -306,20 +317,20 @@ internal sealed class DialogChoiceButton : Button
 {
     protected override Type StyleKeyOverride => typeof(Button);
 
-    public DialogChoiceButton(string label, string detail)
+    public DialogChoiceButton(string label, string detail, RuleIconSource? icons = null, RuleIllustration? illustration = null)
     {
         HorizontalAlignment = HorizontalAlignment.Stretch;
         HorizontalContentAlignment = HorizontalAlignment.Stretch;
         AutomationProperties.SetName(this, label);
         AutomationProperties.SetHelpText(this, detail);
-        Template = new FuncControlTemplate<DialogChoiceButton>((owner, _) => new ChoiceSurface(owner, label, detail));
+        Template = new FuncControlTemplate<DialogChoiceButton>((owner, _) => new ChoiceSurface(owner, label, detail, icons, illustration));
     }
 
     private sealed class ChoiceSurface : Decorator
     {
         private readonly DialogChoiceButton owner;
 
-        public ChoiceSurface(DialogChoiceButton owner, string label, string detail)
+        public ChoiceSurface(DialogChoiceButton owner, string label, string detail, RuleIconSource? icons, RuleIllustration? illustration)
         {
             this.owner = owner;
             MinHeight = detail.Length == 0 ? 40 : 70;
@@ -336,6 +347,20 @@ internal sealed class DialogChoiceButton : Button
                     new TextBlock { Text = detail, FontSize = 12, TextWrapping = TextWrapping.Wrap, IsVisible = detail.Length != 0 }
                 }
             };
+            if (icons is not null && illustration is not null)
+            {
+                var text = Child;
+                Child = null;
+                text.Margin = new(0);
+                Grid.SetColumn(text, 1);
+                Child = new Grid
+                {
+                    Margin = new(18, 12),
+                    ColumnDefinitions = new("Auto,*"),
+                    ColumnSpacing = 10,
+                    Children = { new RuleIllustrationView(icons, illustration, label), text }
+                };
+            }
             owner.PropertyChanged += (_, _) => InvalidateVisual();
         }
 

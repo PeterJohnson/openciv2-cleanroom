@@ -203,6 +203,18 @@ mappings for the hybrid host. Runtime rules are unchanged. Native text and mappi
 receipts survive the existing content archive; no new save format is introduced.
 Desktop browsing uses `EncyclopediaView` below.
 
+`InteractionOption.Illustration` is optional public `RuleIllustration` metadata.
+`Session/ResearchIllustrations` captures technology category/epoch or unit/building
+slots while preparing V03 questions. It neither changes offered values nor looks
+up pictures. Native owner options use a local record-version discriminator, and
+local JSON checkpoints use an optional typed object. Absent metadata stays absent
+on legacy restore. Execution audit hashes deliberately exclude cosmetic illustration
+metadata; native owner bytes and their integrity hash retain it exactly.
+`App/RuleIllustrationView` resolves the selected art without owner queries.
+`InteractionDialogView.RefreshArt` walks the visual tree because choice images live
+inside button templates; it replaces pixels without rebuilding buttons, their
+captured reply identities or current question. Missing images leave labels usable.
+
 `EncyclopediaPages.AdvanceClassification` exposes category/epoch metadata from the
 book's owned rule snapshot, without rereading content or current world state.
 `App/EncyclopediaIllustrationView` captures only public topic/classification values;

@@ -52,3 +52,8 @@ the selected locale's topic catalog and [Civilopedia text profile](content/encyc
 including the scenario's description and fact policies. Saved games with captured
 inputs remain browsable after removing the original content directories. Older
 saves that did not retain those inputs report that they are unavailable.
+
+Research choices and goal/Help lists also show their offered advance, unit or
+building illustrations. Graphics changes refresh those pictures while leaving the
+question unanswered. Saved questions retain their illustration identities; older
+saved questions without this metadata continue to display their original text.

@@ -4,6 +4,7 @@ using OpenCiv2.Base;
 using OpenCiv2.Contracts;
 using OpenCiv2.Core;
 using OpenCiv2.Core.Rules;
+using OpenCiv2.IO;
 using OpenCiv2.Session;
 
 namespace OpenCiv2.FoundationCases;
@@ -213,6 +214,70 @@ public static partial class FoundationSuite
                 var command = SubmitResearch(game, selected); Equal(true, game.AdvanceOne());
                 byte[] image = ordinary ? NativeSinglePlayerOwnerStateCodec.Encode(game.CaptureNativeOwner())
                     : NativeScenarioOwnerStateCodec.Encode(game.CaptureNativeScenarioOwner());
+                var illustratedOptions = game.Player.Result(command)!.Interaction!.Spec.Options.Where(o => o.Illustration is not null).ToArray();
+                Equal(true, illustratedOptions.Length > 0);
+                int metadataOffset = 8;
+                for (int i = 0; i < (ordinary ? 4 : 5); ++i)
+                { metadataOffset += 4 + BinaryPrimitives.ReadInt32LittleEndian(image.AsSpan(metadataOffset)); }
+                byte[] metadata = image[(metadataOffset + 4)..^32];
+                foreach (var option in illustratedOptions)
+                {
+                    // Independently encode the v2 option record to locate only this
+                    // authored fixture's option copies, not arbitrary game bytes.
+                    var record = new ByteWriter(); record.U8(2); record.I32(option.Value);
+                    record.I32(option.Label.Length); record.Append(Encoding.Unicode.GetBytes(option.Label));
+                    record.I32(option.Detail.Length); record.Append(Encoding.Unicode.GetBytes(option.Detail));
+                    record.I32((int)option.Illustration!.Kind); record.I32(option.Illustration.Index);
+                    byte[] signature = record.ToArray();
+                    int index = metadata.AsSpan().IndexOf(signature); Equal(true, index >= 0);
+                    foreach (int field in new[] { 0, signature.Length - 8, signature.Length - 4 })
+                    {
+                        byte[] bad = image[..^32].ToArray(); int offset = metadataOffset + 4 + index + field;
+                        if (field == 0) bad[offset] = 3;
+                        else BinaryPrimitives.WriteInt32LittleEndian(bad.AsSpan(offset), -1);
+                        var sealedBad = NativeRecordSeal(bad);
+                        if (ordinary) Throws<InvalidDataException>(() => NativeSinglePlayerOwnerStateCodec.Decode(sealedBad));
+                        else Throws<InvalidDataException>(() => NativeScenarioOwnerStateCodec.Decode(sealedBad));
+                    }
+                }
+                // Downgrade every exact option copy to the legacy v1 record. The
+                // reader must retain absent metadata, not recompute it from rules.
+                foreach (var option in illustratedOptions)
+                {
+                    var record = new ByteWriter(); record.U8(2); record.I32(option.Value);
+                    record.I32(option.Label.Length); record.Append(Encoding.Unicode.GetBytes(option.Label));
+                    record.I32(option.Detail.Length); record.Append(Encoding.Unicode.GetBytes(option.Detail));
+                    record.I32((int)option.Illustration!.Kind); record.I32(option.Illustration.Index);
+                    byte[] signature = record.ToArray(), legacy = signature[..^8]; legacy[0] = 1;
+                    int count = 0, index;
+                    while ((index = metadata.AsSpan().IndexOf(signature)) >= 0)
+                    { metadata = [.. metadata.AsSpan(0, index), .. legacy, .. metadata.AsSpan(index + signature.Length)]; ++count; }
+                    Equal(true, count >= 2);
+                }
+                var oldBody = new ByteWriter(); oldBody.Append(image.AsSpan(0, metadataOffset)); oldBody.I32(metadata.Length); oldBody.Append(metadata);
+                byte[] oldImage = NativeRecordSeal(oldBody.ToArray());
+                if (ordinary)
+                {
+                    var old = NativeSinglePlayerOwnerStateCodec.Decode(oldImage);
+                    WithRestoredOrdinaryOwner(old, (restored, _) =>
+                    {
+                        Equal(true, restored.Game.Player.Result(command)!.Interaction!.Spec.Options.All(o => o.Illustration is null));
+                        ResearchReply(restored.Game, command, -1);
+                        Equal(CommandStatus.Completed, restored.Game.Player.Result(command)!.Status);
+                    });
+                    BytesEqual(oldImage, NativeSinglePlayerOwnerStateCodec.Encode(old));
+                }
+                else
+                {
+                    var old = NativeScenarioOwnerStateCodec.Decode(oldImage);
+                    WithRestoredNativeOwnerState(old, (restored, _) =>
+                    {
+                        Equal(true, restored.Game.Player.Result(command)!.Interaction!.Spec.Options.All(o => o.Illustration is null));
+                        ResearchReply(restored.Game, command, -1);
+                        Equal(CommandStatus.Completed, restored.Game.Player.Result(command)!.Status);
+                    });
+                    BytesEqual(oldImage, NativeScenarioOwnerStateCodec.Encode(old));
+                }
                 string call = $"editor-research/{game.Player.Identity.Session.Value}/{command.Value}";
                 int text = image.AsSpan().IndexOf(Encoding.Unicode.GetBytes(call)); Equal(true, text > 13);
                 int phase = text + call.Length * 2;

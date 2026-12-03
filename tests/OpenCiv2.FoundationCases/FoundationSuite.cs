@@ -2060,6 +2060,8 @@ public static partial class FoundationSuite
         ("P08.classic-encyclopedia-improvement-facts", ClassicEncyclopediaImprovementFacts),
         ("P08.classic-encyclopedia-unit-facts", ClassicEncyclopediaUnitFacts),
         ("P08.classic-encyclopedia-advance-facts", ClassicEncyclopediaAdvanceFacts),
+        ("V03.research-illustration-domains", ResearchIllustrationDomains),
+        ("V03.research-illustration-prepared", ResearchIllustrationPreparedChoices),
         ("P08.research-reference-targets", ResearchReferenceTargets),
         ("P08.research-reference-prepared-pages", ResearchReferencePreparedPages),
         ("P08.encyclopedia-unit-statistics", EncyclopediaUnitStatistics),

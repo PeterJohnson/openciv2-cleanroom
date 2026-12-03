@@ -766,9 +766,10 @@ Classic ICONS now supplies map cursors, grids, disorder markers and explosions;
 accepted archives refresh cursor/explosion sprites and retain the other baseline
 images. Technology and improvement rule editors now show selected icons, and
 city reports/management display building production and facilities with stock,
-native/classic and accepted-art precedence and source-free restoration. Broader
-research-choice artwork, pixel editing, single-image acceptance and city asset
-controls remain open. Civilopedia pages, links and research Help references now show
+native/classic and accepted-art precedence and source-free restoration. Research
+choices, goal lists and Help submenus now use retained public illustration metadata
+and selected artwork, including native restore and legacy text-only questions.
+Pixel editing, single-image acceptance and city asset controls remain open. Civilopedia pages, links and research Help references now show
 selected advance/building/unit/terrain/government artwork. Graphics refresh retains
 page text/history; native government portraits use validated resource-86 bindings.
 

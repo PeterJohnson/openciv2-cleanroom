@@ -260,11 +260,20 @@ public static class LocalCheckpointCodec
         if (spec.Options.Count != 0)
         {
             budget.Items(spec.Options.Count);
-            result["options"] = new JsonArray(spec.Options.Select(option => (JsonNode?)new JsonObject
+            result["options"] = new JsonArray(spec.Options.Select(option =>
             {
-                ["value"] = Number(option.Value),
-                ["label"] = budget.Text(option.Label),
-                ["detail"] = budget.Text(option.Detail)
+                var item = new JsonObject
+                {
+                    ["value"] = Number(option.Value),
+                    ["label"] = budget.Text(option.Label),
+                    ["detail"] = budget.Text(option.Detail)
+                };
+                if (option.Illustration is { } art)
+                {
+                    Require(art.IsValid, "Invalid checkpoint illustration");
+                    item["illustration"] = new JsonObject { ["kind"] = Number((int)art.Kind), ["index"] = Number(art.Index) };
+                }
+                return (JsonNode?)item;
             }).ToArray());
         }
         return result;
@@ -318,12 +327,20 @@ public static class LocalCheckpointCodec
             for (int i = 0, count = Count(storedOptions); i < count; ++i)
             {
                 var option = storedOptions.Element(i);
-                option.Fields(["value", "label", "detail"]);
+                option.Members(["value", "label", "detail"], ["illustration"]);
                 int value = Number<int>(option.At("value"));
                 string label = Text(option.At("label"));
                 Require(unique.Contains(value) && optionValues.Add(value) && label.Length != 0,
                     "Invalid checkpoint option");
-                options.Add(new(value, label, Text(option.At("detail"))));
+                RuleIllustration? art = null;
+                if (option.Has("illustration"))
+                {
+                    var image = option.At("illustration");
+                    image.Fields(["kind", "index"]);
+                    art = new((RuleIllustrationKind)Number<int>(image.At("kind")), Number<int>(image.At("index")));
+                    Require(art.IsValid, "Invalid checkpoint illustration");
+                }
+                options.Add(new(value, label, Text(option.At("detail"))) { Illustration = art });
             }
         }
         return new(

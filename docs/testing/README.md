@@ -85,6 +85,17 @@ both RNGs stay unchanged. Research editor checks also render artwork before/afte
 actual native owner restoration. Shared rule-icon cases verify every government
 sheet coordinate and admit 1×/2× native portraits while rejecting wrong extents.
 
+`ResearchIllustrationCases` checks artwork domains, exact advance classification,
+unit/building and Help operands, control choices without pictures, classification
+changes after preparation and legacy prompts that retain absent metadata. Local
+checkpoint tests round trip optional illustration objects and reject invalid
+fields. The native research corruption matrix checks option record versions and
+invalid kinds/indices, then constructs legacy option records, restores them and
+answers the original decision. The desktop editor probe renders selected artwork,
+refreshes it while preserving buttons/decision/world/RNG, and restores exact option
+metadata through ordinary/scenario owners. Replay audits continue to exclude this
+cosmetic metadata; the native owner integrity hash covers it.
+
 `ResearchReferenceCases` checks canonical target domains, all Help categories,
 captured prerequisites, mismatched saved targets, legacy prompts and improvement
 zero's unavailable entry. The native research owner matrix preserves exact targets

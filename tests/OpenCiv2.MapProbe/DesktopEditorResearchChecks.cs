@@ -5,9 +5,11 @@ using Avalonia.LogicalTree;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 using OpenCiv2.App;
 using OpenCiv2.Base;
 using OpenCiv2.Contracts;
+using OpenCiv2.Core.Rules;
 using OpenCiv2.Formats;
 using OpenCiv2.Formats.Content;
 using OpenCiv2.Formats.Graphics;
@@ -44,6 +46,7 @@ internal static partial class DesktopEditorChecks
                 FoundationSuite.WithResearchOwner(ordinary, !ordinary, (game, runtime, selected) =>
                 {
                     var rules = runtime.Process.Rules.Definitions;
+                    rules.Advances[1] = rules.Advances[1] with { Category = (AdvanceCategory)4, Epoch = (AdvanceEpoch)3 };
                     rules.Units[2] = rules.Units[2] with
                     {
                         Attack = 7,
@@ -67,6 +70,8 @@ internal static partial class DesktopEditorChecks
                     using var painter = new MapPainter(atlas, fonts);
                     using var owner = new SinglePlayerDesktopGame(game, () => throw new InvalidOperationException("No file save"), "", presentation);
                     owner.ConfigureEncyclopedia(Prepare);
+                    ClassicAssetArchive currentArt = ClassicAssetArchive.Empty;
+                    owner.ConfigureGraphics(() => currentArt);
                     var view = new SinglePlayerView(owner, presentation, painter, false, iconAtlas: atlas) { Background = Brushes.White };
                     var window = new Window { Width = 1000, Height = 750, Content = view };
                     window.Show(); Dispatcher.UIThread.RunJobs(); view.Activate(); Layout(view);
@@ -98,12 +103,41 @@ internal static partial class DesktopEditorChecks
                         && dialog.Choices.ContainsKey(-1) && !dialog.Cancel.IsVisible && !panel.IsEffectivelyEnabled
                         && !editor.Controls["scope"].IsEffectivelyEnabled,
                         "research action opens the actual private chooser and blocks repeat editor actions");
+                    var firstChoice = dialog.Choices[1]; var firstModel = dialog.Model;
+                    Snapshot(view, $"research-initial-art-{ordinary}-{nested}.png");
+                    var firstImages = firstChoice.GetVisualDescendants().OfType<RuleIconControl>().ToArray();
+                    Require(firstImages.Length == 1,
+                        $"research choice image materializes: metadata={dialog.Model!.Spec.Options.Single(o => o.Value == 1).Illustration}, visuals={string.Join(',', firstChoice.GetVisualDescendants().Select(c => c.GetType().Name))}");
+                    var firstImage = firstImages.Single();
+                    Require(firstImage.Pixels!.Pixels.SequenceEqual(atlas.Decode(RuleIconBindings.Technology(4, 3)!).Pixels)
+                        && !dialog.Choices[100].GetVisualDescendants().OfType<RuleIconControl>().Any()
+                        && !dialog.Choices[-1].GetVisualDescendants().OfType<RuleIconControl>().Any(),
+                        "research choices use retained classification, while goal/None controls have no invented illustration");
+                    var unchanged = NativeWorldCodec.Encode(runtime.World, runtime.Process);
+                    var unchangedRandom = runtime.GameplayRandom.Capture(); var unchangedCosmetic = runtime.PresentationRandom.Capture();
+                    uint[] palette = Enumerable.Range(0, 256).Select(i => 0x204000u + (uint)i).ToArray();
+                    var family = ClassicAssetFamily.Load(ClassicAssetKind.Technology,
+                        new ClassicAssetSheet(Enumerable.Repeat((byte)7, 640 * 480).ToArray(), palette));
+                    family.Replace(ClassicAssetKind.Technology, 19, new(36, 20, 7, Enumerable.Repeat((byte)77, 720).ToArray()));
+                    currentArt = new([new(family, palette)]);
+                    view.Activate(); Layout(view);
+                    Require(ReferenceEquals(firstChoice, dialog.Choices[1]) && dialog.Model == firstModel
+                        && dialog.Choices[1].GetVisualDescendants().OfType<RuleIconControl>().Single().Pixels!.Pixels[2] == 77
+                        && unchanged.SequenceEqual(NativeWorldCodec.Encode(runtime.World, runtime.Process))
+                        && unchangedRandom == runtime.GameplayRandom.Capture() && unchangedCosmetic == runtime.PresentationRandom.Capture(),
+                        "graphics refresh replaces research artwork without rebuilding buttons, changing the decision or touching world/RNG");
                     ulong draws = runtime.GameplayRandom.Draws;
                     if (nested)
-                        foreach (int choice in new[] { 100, 200, 1002 }) { Answer(view, dialog, choice); }
+                        foreach (int choice in new[] { 100, 200, 1002 })
+                        {
+                            Answer(view, dialog, choice);
+                            Require(dialog.GetVisualDescendants().OfType<RuleIconControl>().Any(i => i.Pixels is not null),
+                                "advance goals, unit goals and captured Help operands have illustrations");
+                        }
                     if (nested) Require(dialog.Prompt == "Which subject would you like help with?", "research goal navigation reaches captured unit Help");
                     if (nested) Answer(view, dialog, 0);
                     var decision = dialog.Model!.Identity; string prompt = dialog.Prompt;
+                    var retainedOptions = dialog.Model.Spec.Options;
                     Snapshot(view, $"research-{(ordinary ? "ordinary" : "scenario")}-{(nested ? "help" : "choice")}.png");
                     if (ordinary)
                     {
@@ -124,6 +158,8 @@ internal static partial class DesktopEditorChecks
                         using var restoredOwner = new SinglePlayerDesktopGame(restored, () => throw new InvalidOperationException("No file save"), "", restoredPresentation)
                         { FollowOnAttach = command };
                         restoredOwner.ConfigureEncyclopedia(Prepare);
+                        currentArt = ClassicAssetArchiveCodec.Decode(ClassicAssetArchiveCodec.Encode(currentArt));
+                        restoredOwner.ConfigureGraphics(() => currentArt);
                         var restoredView = new SinglePlayerView(restoredOwner, restoredPresentation, restoredPainter, false, iconAtlas: atlas) { Background = Brushes.White };
                         var restoredWindow = new Window { Width = 1000, Height = 750, Content = restoredView };
                         var before = NativeWorldCodec.Encode(target.World, target.Process);
@@ -133,6 +169,13 @@ internal static partial class DesktopEditorChecks
                         Require(restoredDialog.IsVisible && restoredDialog.Prompt == prompt && restoredDialog.Model!.Identity == decision
                             && before.AsSpan().SequenceEqual(NativeWorldCodec.Encode(target.World, target.Process))
                             && target.GameplayRandom.Draws == draws, "native desktop attachment preserves the research decision, world and recommendation");
+                        Require(restoredDialog.Model!.Spec.Options.Equals(retainedOptions), "native owner restoration retains exact option illustration metadata");
+                        if (!nested)
+                        {
+                            Require(restoredDialog.Choices[1].GetVisualDescendants().OfType<RuleIconControl>().Single().Pixels!.Pixels[2] == 77,
+                                "restored research choices resolve retained metadata through source-free selected art");
+                            Snapshot(restoredView, $"research-restored-art-{ordinary}.png");
+                        }
                         if (nested)
                         {
                             Require(dialog.Prompt == restoredDialog.Prompt
@@ -229,7 +272,12 @@ internal static partial class DesktopEditorChecks
         }
         static void Answer(SinglePlayerView view, InteractionDialogView dialog, int choice)
         { Click(dialog.Choices[choice]); view.Tick(); Layout(view); }
-        static void Layout(Control view) { view.Measure(new(1000, 750)); view.Arrange(new(0, 0, 1000, 750)); }
+        static void Layout(Control view)
+        {
+            Dispatcher.UIThread.RunJobs();
+            view.Measure(new(1000, 750)); view.Arrange(new(0, 0, 1000, 750));
+            Dispatcher.UIThread.RunJobs();
+        }
         void Snapshot(Control view, string name)
         {
             Layout(view); Dispatcher.UIThread.RunJobs();
