@@ -44,8 +44,11 @@ internal static class ResearchFlowInteraction
     internal static IEnumerable<int> ChoiceValues(ResearchChoiceNotice choice) => choice.Options.Select(o => o.Identity).Append(100)
         .Concat(choice.Options.Select(o => ResearchGoalInteraction.HelpBase + o.Identity));
     internal static void ValidatePrepared(InteractionSpec prompt, ParticipantId recipient, IEnumerable<int> choices,
-        bool cancellable, bool allowEmptyOptions = false) =>
-        RetainedInteraction.Validate(prompt, recipient, choices, cancellable, allowEmptyOptions);
+        bool cancellable, bool allowEmptyOptions = false, ResearchGoalDecision? reference = null) =>
+        // Older retained pages have no navigation target. Preserve that exact prompt;
+        // a supplied target must match the actual saved decision, never its display text.
+        RetainedInteraction.Validate(prompt, recipient, choices, cancellable, allowEmptyOptions,
+            prompt.Target is null ? null : ResearchReference.Target(reference));
 
     internal static ResearchReply? Reply(ResearchDecision? pending, OperationInput input) => pending switch
     {

@@ -8131,3 +8131,54 @@ Evidence is in `build/test-results/m5-encyclopedia-ui-ui`, `-hotseat` and `-edit
 with matching build/format logs. Large and 800×600 screenshots were inspected.
 Portable gameplay and its shared tests did not change; their full native suite and
 the browser/Lua matrices were not rerun for this UI change. M5 remains active.
+
+## Research Help to Civilopedia
+
+V03 Help pages now carry an explicit rule subject through the existing interaction
+text-value codec. Advances, units, buildings and wonders retain their exact slot;
+a prerequisite Help choice uses the operand captured by its preceding submenu.
+No prompt/name parsing or displayed-list position determines navigation. V03 can
+also offer improvement zero, which P08 excludes; its inline Help now reports the
+unavailable entry without attempting invalid P08 facts or exposing a link.
+
+Selection/completion and nested contact/creation checkpoint validation accept only
+the actual retained subject. Older prepared prompts with null targets remain
+unchanged on restoration. This adds no native file schema or gameplay command.
+The ordinary/scenario owner matrix preserves the target through saved private
+questions, and nested creation/contact coverage rejects a mismatched target.
+
+The desktop link rechecks the current dialog identity, recipient, observer and
+subject, then prepares the book through existing owner admission. It opens the
+exact topic over the disabled question. Close restores the question without a
+reply or cancellation. External replies, new questions and revoked observers
+clear the book; stale captured links cannot reopen it. Missing topics report
+absence and explicit Refresh retries the same subject. Native policies and classic
+authored text keep their existing meaning. Private hotseat interjections still
+cannot acquire a normal observer book.
+
+The rendered editor checks now use complete native encyclopedia resources and
+captured classic resources, including actual native owner restoration during Help.
+They check unchanged pending decisions, world bytes and both RNGs after browsing,
+missing-target recovery and stale callbacks. The general Civilopedia UI checks
+add duplicate-name research targets and external replies for both content sources.
+This closes the research navigation join; artwork, broader reports/media and the
+remaining M5 inventory stay open. Browser/cross-platform delivery remains deferred.
+
+Validation: final native suite 2,998 passed with the two existing platform/audio
+skips; Civilopedia content 151 checks, UI 97 checks and editor/load 1,571 checks
+pass. The isolated hotseat probe passes authentication, actual timer expiry with
+an open book, next-seat isolation and disposal. Root/App formatting and verification
+pass, including reformatting/rechecking the sole final fixture correction; all
+three Release solution builds have zero warnings/errors. Coverage/graph checks
+pass for 410 families, 2,917 shared groups and 44 projects. Final UI/content/hotseat
+receipts each verify 3,118 source entries, the editor receipt verifies 3,516, and
+all 49 protected unrelated files remain unchanged. Classic/native research-page
+screenshots were inspected. Evidence is under
+`build/test-results/m5-research-encyclopedia-final-*` with matching format/build logs.
+
+The initial full run exposed a candidate-budget mismatch in the newly constructed
+nested-contact test wrapper; the corrected final full run passes. A concurrent
+hotseat run missed its fixed 1.8-second timer assertion while formatters and other
+probes were active; the unchanged probe passes in isolation. Both logs are retained,
+and the isolated pass does not establish timer performance under heavy load. No Lua
+machinery changed, and browser execution remains deferred. M5 remains active.

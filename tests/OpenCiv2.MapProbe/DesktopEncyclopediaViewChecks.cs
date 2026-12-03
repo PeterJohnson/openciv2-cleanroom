@@ -134,6 +134,39 @@ internal static class DesktopEncyclopediaViewChecks
             var editorButton = view.GetLogicalDescendants().OfType<Button>().Single(b => AutomationProperties.GetAutomationId(b) == "single-player.editor");
             Click(editorButton); Require(!browser.IsVisible && !browser.HasBook, "opening trusted editor discards encyclopedia data");
             Click((Button)view.GetLogicalDescendants().OfType<WorldEditorView>().Single().Controls["close"]);
+            // Use a real private Help continuation with both native and classic content providers.
+            var observer = game.Player.Identity.Observer;
+            runtime.World.Globals.Turn = 0;
+            runtime.World.Civilizations[observer.Value].Advances = default;
+            runtime.World.Civilizations[observer.Value].Researching = -1;
+            for (int i = 0; i < 2; ++i)
+            { rules.Advances[i] = rules.Advances[i] with { Prerequisites = new([AdvanceReference.None, AdvanceReference.None]) }; }
+            var submitted = game.Editor.SubmitResearchChoice(new(game.Editor.InspectCivilizations()!.Revision, observer));
+            Require(submitted.Status == CommandStatus.Pending && game.AdvanceOne(), "research command starts through trusted editor admission");
+            var command = submitted.Correlation.Command;
+            Require(game.Player.Reply(game.Player.Result(command)!.Interaction!.Id, 1001).Accepted && game.AdvanceOne(),
+                "research Help retains advance 1");
+            owner.FollowOnAttach = command; view.AttachAutomation(null); view.Activate();
+            var dialog = view.GetLogicalDescendants().OfType<InteractionDialogView>().Single();
+            var reference = dialog.Reference!;
+            Require(reference is not null, "pending research Help exposes a semantic reference");
+            var question = game.Player.Result(command); var researchRng = runtime.GameplayRandom.Capture();
+            Click(reference!);
+            Require(browser.Page?.Topic.Kind == EncyclopediaKind.Advance && browser.Page.Topic.RuleSlot == 1
+                && browser.Page.Topic.Name == "Same technology" && !dialog.IsEffectivelyEnabled,
+                "research link resolves the second same-name advance through the selected content provider");
+            Require(game.Player.Result(command) == question && researchRng == runtime.GameplayRandom.Capture(),
+                "opening the reference leaves the actual question and RNG unchanged");
+            Require(game.Player.Reply(question!.Interaction!.Id, 0).Accepted && game.AdvanceOne(),
+                "another admitted controller can answer while the reference is open");
+            view.Activate();
+            Require(!browser.IsVisible && !browser.HasBook && browser.Page is null && dialog.IsEffectivelyEnabled,
+                "an advanced research decision clears the linked book before exposing its replacement");
+            reference!.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            Require(!browser.IsVisible, "captured reference callback rejects after a different question arrives");
+            Require(game.Player.Reply(game.Player.Result(command)!.Interaction!.Id, -1).Accepted && game.AdvanceOne(),
+                "research selector can finish normally after reference dismissal");
+            view.Activate();
             Click(open); Require(browser.HasBook, "detach test starts with an open private book");
             window.Close(); Require(!browser.HasBook && browser.Page is null && browser.VisibleTopics.Count == 0, "detached view retains no book or private history");
 

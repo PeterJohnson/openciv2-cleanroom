@@ -54,7 +54,8 @@ public sealed class ResearchSelectionOperation : IContinuation
         var selection = saved.Selection;
         var choices = selection.Choice is { } choice ? ResearchFlowInteraction.ChoiceValues(choice).Append(-1)
             : ResearchGoalInteraction.Choices(selection.Goal?.Pending ?? selection.Encyclopedia!);
-        ResearchFlowInteraction.ValidatePrepared(prompt, saved.Recipient, choices, selection.Choice is null);
+        ResearchFlowInteraction.ValidatePrepared(prompt, saved.Recipient, choices, selection.Choice is null,
+            reference: selection.Choice is null ? selection.Goal?.Pending ?? selection.Encyclopedia : null);
     }
     public OperationStep Resume(OperationContext context, OperationInput input)
     {

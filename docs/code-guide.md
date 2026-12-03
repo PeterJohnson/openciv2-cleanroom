@@ -213,6 +213,18 @@ private decisions and hotseat concealment. Native timer expiry also clears it be
 the next game pump. Detaching the control releases its book and history. This view
 does not pause gameplay clocks or grant any new observation authority.
 
+`Contracts/EncyclopediaSubject` encodes an informational rule reference as a canonical
+`CommandValue.Text` target (`oc2:encyclopedia:{advance|unit|improvement}:<slot>`).
+`ResearchGoalInteraction` supplies it for real Help pages; improvement zero remains
+unlinked because P08 excludes it. Research selection/completion and nested contact
+checkpoint validation accept only the retained subject, while preserving legacy
+null targets exactly. Existing interaction codecs retain the text without a schema
+change. `InteractionDialogView` captures the dialog identity and subject in its link;
+`SinglePlayerView` rechecks the current pending interaction and uses normal owner
+admission. It overlays the book above the disabled question, restores focus on Close,
+and discards the book on a different decision or observer. A target is not an
+observation capability and cannot bypass hotseat gates.
+
 `ClassicAssetImport` owns an S04 image picker: classic filename/type admission,
 source identity and palette, cell preview, single draft import and confirmed
 bulk publication. Invoke the pixel draft's `BeginImport` before opening a chooser

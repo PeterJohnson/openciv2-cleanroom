@@ -9,9 +9,11 @@ using OpenCiv2.App;
 using OpenCiv2.Base;
 using OpenCiv2.Contracts;
 using OpenCiv2.Formats;
+using OpenCiv2.Formats.Content;
 using OpenCiv2.Formats.Graphics;
 using OpenCiv2.FoundationCases;
 using OpenCiv2.MapRendering;
+using OpenCiv2.Platform.Native;
 using OpenCiv2.Session;
 
 internal static partial class DesktopEditorChecks
@@ -19,6 +21,24 @@ internal static partial class DesktopEditorChecks
     // S03 §6 / V03 §§5–6: actual desktop forced choices and native attachment.
     private static void ResearchDecisions(AssetAtlas atlas, PinnedFonts fonts, string output, List<string> checks)
     {
+        string resourceRoot = Path.Combine(Path.GetTempPath(), "oc2-research-book-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(resourceRoot);
+        ClassicGameplayResources resources;
+        try
+        {
+            File.WriteAllText(Path.Combine(resourceRoot, "DESCRIBE.TXT"),
+                string.Concat(new[] { ("ADVANCE", 100), ("UNIT", 62), ("IMPROVEMENT", 38), ("WONDER", 28) }
+                    .Select(c => "@@" + c.Item1 + "_INDEX\n" + string.Concat(Enumerable.Repeat("0\n", c.Item2))
+                        + "-2\n@@Entry\nResearch authored " + c.Item1 + "\n@END\n")));
+            File.WriteAllText(Path.Combine(resourceRoot, "PEDIA.TXT"), DesktopEncyclopediaFixture.Pedia);
+            resources = ClassicGameplayResources.Capture(new(resourceRoot), new(resourceRoot, resourceRoot, resourceRoot),
+                "GAME", new(), resourceRoot, resourceRoot);
+        }
+        finally { Directory.Delete(resourceRoot, true); }
+        bool missingTopic = false;
+        EncyclopediaPages Prepare(EncyclopediaContext context) => missingTopic
+            ? new(context, [], _ => throw new InvalidOperationException("Missing topic must not prepare text"))
+            : context.NativeCatalog is null ? DesktopEncyclopedia.Classic(context, resources.Encyclopedia) : NativeEncyclopediaPages.Create(context);
         foreach (bool ordinary in new[] { false, true })
             foreach (bool nested in new[] { false, true })
                 FoundationSuite.WithResearchOwner(ordinary, !ordinary, (game, runtime, selected) =>
@@ -46,6 +66,7 @@ internal static partial class DesktopEditorChecks
                     var presentation = new SinglePlayerDesktopPresentation();
                     using var painter = new MapPainter(atlas, fonts);
                     using var owner = new SinglePlayerDesktopGame(game, () => throw new InvalidOperationException("No file save"), "", presentation);
+                    owner.ConfigureEncyclopedia(Prepare);
                     var view = new SinglePlayerView(owner, presentation, painter, false) { Background = Brushes.White };
                     var window = new Window { Width = 1000, Height = 750, Content = view };
                     window.Show(); Dispatcher.UIThread.RunJobs(); view.Activate(); Layout(view);
@@ -81,6 +102,7 @@ internal static partial class DesktopEditorChecks
                     if (nested)
                         foreach (int choice in new[] { 100, 200, 1002 }) { Answer(view, dialog, choice); }
                     if (nested) Require(dialog.Prompt == "Which subject would you like help with?", "research goal navigation reaches captured unit Help");
+                    if (nested) Answer(view, dialog, 0);
                     var decision = dialog.Model!.Identity; string prompt = dialog.Prompt;
                     Snapshot(view, $"research-{(ordinary ? "ordinary" : "scenario")}-{(nested ? "help" : "choice")}.png");
                     if (ordinary)
@@ -101,6 +123,7 @@ internal static partial class DesktopEditorChecks
                         using var restoredPainter = new MapPainter(atlas, fonts);
                         using var restoredOwner = new SinglePlayerDesktopGame(restored, () => throw new InvalidOperationException("No file save"), "", restoredPresentation)
                         { FollowOnAttach = command };
+                        restoredOwner.ConfigureEncyclopedia(Prepare);
                         var restoredView = new SinglePlayerView(restoredOwner, restoredPresentation, restoredPainter, false) { Background = Brushes.White };
                         var restoredWindow = new Window { Width = 1000, Height = 750, Content = restoredView };
                         var before = NativeWorldCodec.Encode(target.World, target.Process);
@@ -112,15 +135,21 @@ internal static partial class DesktopEditorChecks
                             && target.GameplayRandom.Draws == draws, "native desktop attachment preserves the research decision, world and recommendation");
                         if (nested)
                         {
-                            Answer(view, dialog, 0); Answer(restoredView, restoredDialog, 0);
                             Require(dialog.Prompt == restoredDialog.Prompt
                                 && dialog.Prompt.Contains("Cost: 120 shields.", StringComparison.Ordinal)
                                 && dialog.Prompt.Contains("Attack: 7 · Defense: 4 · Hit points: 3 · Firepower: 2.", StringComparison.Ordinal)
                                 && dialog.Prompt.Contains("Movement: 2.", StringComparison.Ordinal)
                                 && draws == runtime.GameplayRandom.Draws && draws == target.GameplayRandom.Draws,
                                 "original and restored research Help shows P08 unit statistics without consuming RNG");
+                            var oldReference = Browse(view, dialog, owner, game, runtime, EncyclopediaKind.Unit, 2);
+                            var oldRestoredReference = Browse(restoredView, restoredDialog, restoredOwner, restored, target, EncyclopediaKind.Unit, 2);
                             Snapshot(view, $"research-{(ordinary ? "ordinary" : "scenario")}-facts.png");
                             Answer(view, dialog, 0); Answer(restoredView, restoredDialog, 0);
+                            oldReference.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                            oldRestoredReference.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                            Require(!view.GetLogicalDescendants().OfType<EncyclopediaView>().Single().IsVisible
+                                && !restoredView.GetLogicalDescendants().OfType<EncyclopediaView>().Single().IsVisible,
+                                "stale Help buttons cannot reopen the previous research subject");
                             Answer(view, dialog, 1002); Answer(restoredView, restoredDialog, 1002);
                             Click((Button)editor.Controls["close"]);
                             Require(!editor.IsVisible && panel.Inspection is null && dialog.IsVisible,
@@ -130,6 +159,10 @@ internal static partial class DesktopEditorChecks
                         }
                         else
                         {
+                            Answer(view, dialog, 1001); Answer(restoredView, restoredDialog, 1001);
+                            Browse(view, dialog, owner, game, runtime, EncyclopediaKind.Advance, 1);
+                            Browse(restoredView, restoredDialog, restoredOwner, restored, target, EncyclopediaKind.Advance, 1);
+                            Answer(view, dialog, 0); Answer(restoredView, restoredDialog, 0);
                             Answer(view, dialog, 100); Answer(restoredView, restoredDialog, 100);
                             Click(dialog.Cancel); view.Tick(); Layout(view);
                             Click(restoredDialog.Cancel); restoredView.Tick(); Layout(restoredView);
@@ -149,7 +182,39 @@ internal static partial class DesktopEditorChecks
                             "original and restored desktop research replies preserve knowledge, beakers and RNG and produce identical worlds");
                         restoredWindow.Close();
                     }
-                });
+                }, encyclopedia: true);
+        Button Browse(SinglePlayerView view, InteractionDialogView dialog, SinglePlayerDesktopGame owner,
+            SinglePlayerGame game, SessionRuntime runtime, EncyclopediaKind kind, int slot)
+        {
+            var reference = dialog.Reference ?? throw new InvalidOperationException("Missing research reference");
+            var model = dialog.Model!; var command = game.Player.Result(model.Identity.Command.Command);
+            var world = NativeWorldCodec.Encode(runtime.World, runtime.Process);
+            var random = runtime.GameplayRandom.Capture(); var cosmetic = runtime.PresentationRandom.Capture();
+            var browser = view.GetLogicalDescendants().OfType<EncyclopediaView>().Single();
+            Click(reference); Layout(view);
+            Require(browser.IsVisible && browser.Page?.Topic.Kind == kind && browser.Page.Topic.RuleSlot == slot
+                && browser.Page.Description == (owner.PrepareEncyclopedia()!.NativeCatalog is null
+                    ? "Research authored " + (kind == EncyclopediaKind.Unit ? "UNIT" : "ADVANCE") + "\r\n" : null)
+                && !dialog.IsEffectivelyEnabled, $"research Help opens its exact authored page above the disabled question: visible={browser.IsVisible}, page={browser.Page?.Topic}, prose={browser.Page?.Description}, enabled={dialog.IsEffectivelyEnabled}, error={((TextBlock)browser.Controls["error"]).Text}");
+            Snapshot(view, $"research-reference-{kind}-{checks.Count}.png");
+            Click((Button)browser.Controls["close"]);
+            Require(dialog.IsVisible && dialog.IsEffectivelyEnabled && dialog.Model == model && !browser.HasBook
+                && game.Player.Result(model.Identity.Command.Command) == command
+                && world.AsSpan().SequenceEqual(NativeWorldCodec.Encode(runtime.World, runtime.Process))
+                && random == runtime.GameplayRandom.Capture() && cosmetic == runtime.PresentationRandom.Capture(),
+                "closing research Civilopedia preserves the pending decision, world and both RNGs");
+            missingTopic = true;
+            Click(reference);
+            Require(browser.IsVisible && !browser.HasBook && browser.Page is null
+                && ((TextBlock)browser.Controls["error"]).Text!.Contains("No Civilopedia entry", StringComparison.Ordinal),
+                "an unavailable research subject reports absence without selecting a different topic");
+            missingTopic = false;
+            Click((Button)browser.Controls["refresh"]);
+            Require(browser.Page?.Topic.Kind == kind && browser.Page.Topic.RuleSlot == slot,
+                "reference refresh retains the captured subject identity");
+            Click((Button)browser.Controls["close"]);
+            return reference;
+        }
         void Require(bool condition, string label)
         {
             if (!condition) { throw new InvalidOperationException(label); }

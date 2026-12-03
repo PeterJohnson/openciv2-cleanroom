@@ -76,6 +76,15 @@ Run after building the desktop automation probe:
 python3 tools/dotnet/run_xwayland_virtual.py --compositor-log build/test-results/encyclopedia-ui-compositor.log dotnet tests/OpenCiv2.MapProbe/bin/Release/net11.0/OpenCiv2.MapProbe.dll build/m2-browser-content/runtime build/local/_deps/dejavu-src build/test-results/encyclopedia-ui --encyclopedia-ui-checks
 ```
 
+`ResearchReferenceCases` checks canonical target domains, all Help categories,
+captured prerequisites, mismatched saved targets, legacy prompts and improvement
+zero's unavailable entry. The native research owner matrix preserves exact targets
+through ordinary/scenario codecs. Nested creation/contact Help also validates its
+retained subject. The Civilopedia UI probe tests same-name research targets and
+external replies with native/classic sources. The editor probe opens actual Help
+pages before/after native owner restoration, returns to the unchanged question,
+rejects stale callbacks and refreshes an unavailable target without redirecting.
+
 `EncyclopediaRuleFactsCases` covers P08 signed/unsigned numeric boundaries,
 truncation, terrain work/road/resource semantics, all comparison branches and
 ordered format arguments, repeated prerequisite slots, unfiltered dependents,

@@ -99,7 +99,8 @@ public static partial class FoundationSuite
         var f = new PlacementContactFixture(exchange: true); var life = f.Contact.F.T.T.Damage.Lifecycle;
         life.Recreate = _ => f.Create();
         var context = new OperationContext(f.World, f.Data.Process, f.Random, new PresentationRandom(1, "help"), new(default, new(1)), default, (_, _) => { }, () => { });
-        using var op = new CivilizationEliminationOperation(life.Elimination.Begin(2, -1, "restart", f.Contact.F.T.T.Damage.Incidents.Incidents), c => new((ulong)c));
+        var child = life.Elimination.Begin(2, -1, "restart/civilization", f.Contact.F.T.T.Damage.Incidents.Incidents);
+        using var op = new CivilizationEliminationOperation(child, c => new((ulong)c));
         Equal(CommandStatus.AwaitingInteraction, op.Resume(context, new()).Status);
         f.Contact.F.T.Pair(); f.World.Civilizations[2].Treaties[1].Peace = true;
         f.World.Diplomacy.Fear = 3; f.World.Diplomacy.Aggressive = false;
@@ -110,6 +111,16 @@ public static partial class FoundationSuite
         var help = op.Resume(context, new(OperationInputKind.Choice, 100)); Equal(CommandStatus.AwaitingInteraction, help.Status);
         Equal(0, f.Contact.F.T.T.GoalNotices.Count); Equal(false, f.World.Civilizations[1].Advances.Contains(0));
         Equal((short)77, f.World.Civilizations[2].CapitalX); Equal(1, f.World.UnitTotals[2]);
+        var page = op.Resume(context, new(OperationInputKind.Choice, 1090));
+        Equal(new EncyclopediaSubject(EncyclopediaSubjectKind.Advance, 90), EncyclopediaSubject.FromTarget(page.Interaction!.Target));
+        var captured = child.Capture();
+        var saved = new WorldDestructionEditorOperationState(new(new(2), default, "restart", captured.CandidateBudget,
+            WorldDestructionPhase.Civilization, Child: captured), page.Interaction);
+        WorldDestructionEditorOperation.ValidateState(saved);
+        WorldDestructionEditorOperation.ValidateState(saved with { Prepared = page.Interaction with { Target = null } });
+        Throws<ArgumentException>(() => WorldDestructionEditorOperation.ValidateState(saved with
+        { Prepared = page.Interaction with { Target = new EncyclopediaSubject(EncyclopediaSubjectKind.Advance, 91).Target() } }));
+        Equal(CommandStatus.AwaitingInteraction, op.Resume(context, new(OperationInputKind.Choice, 0)).Status); // Rebuilt goal list.
         Equal(CommandStatus.AwaitingInteraction, op.Resume(context, new(OperationInputKind.Choice, 90)).Status); // Path page.
         Equal(CommandStatus.AwaitingInteraction, op.Resume(context, new(OperationInputKind.Choice, 0)).Status); // Rebuilt capture list.
         Equal(CommandStatus.AwaitingInteraction, op.Resume(context, new(OperationInputKind.Choice, 90)).Status);

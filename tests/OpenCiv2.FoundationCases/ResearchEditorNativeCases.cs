@@ -11,9 +11,22 @@ namespace OpenCiv2.FoundationCases;
 public static partial class FoundationSuite
 {
     // S03 §6 / V03 §§5–6: retain the actual forced selector in ordinary/scenario owners.
-    public static void WithResearchOwner(bool ordinary, bool foreign, Action<SinglePlayerGame, SessionRuntime, CivilizationSlot> run)
+    public static void WithResearchOwner(bool ordinary, bool foreign, Action<SinglePlayerGame, SessionRuntime, CivilizationSlot> run,
+        bool encyclopedia = false)
     {
-        WithTechnologyOwner(ordinary, false, (game, runtime, other) =>
+        if (!ordinary && encyclopedia)
+        {
+            WithNativeEncyclopediaOwner((game, runtime) =>
+            {
+                if (!game.NeedsInput) Equal(CommandStatus.Completed, OwnedCommand(game, SinglePlayerSession.Advance).Status);
+                int other = PrepareNativeGrant(runtime, game.Player, false);
+                Equal(true, game.Editor.Apply(new(WorldEditKind.ToggleMode, 1)).Accepted);
+                _ = TechnologyClient(game);
+                Prepare(game, runtime, other);
+            });
+        }
+        else WithTechnologyOwner(ordinary, false, Prepare);
+        void Prepare(SinglePlayerGame game, SessionRuntime runtime, int other)
         {
             var selected = foreign ? new CivilizationSlot((byte)other) : game.Player.Identity.Observer;
             PrepareResearchEditor(runtime, selected);
@@ -25,7 +38,7 @@ public static partial class FoundationSuite
             rules.Units[2] = rules.Units[2] with { Prerequisite = (AdvanceReference)1 };
             rules.Improvements[1] = rules.Improvements[1] with { Prerequisite = (AdvanceReference)2 };
             run(game, runtime, selected);
-        });
+        }
     }
     private static CommandId SubmitResearch(SinglePlayerGame game, CivilizationSlot selected)
     {
@@ -124,6 +137,8 @@ public static partial class FoundationSuite
                         ulong draws = runtime.GameplayRandom.Draws;
                         foreach (int answer in ResearchNavigation.Take(boundary)) ResearchReply(game, command, answer);
                         var prompt = game.Player.Result(command)!.Interaction!;
+                        Equal(boundary is 4 or 8 ? new EncyclopediaSubject(EncyclopediaSubjectKind.Advance, 1) : null,
+                            EncyclopediaSubject.FromTarget(prompt.Spec.Target));
                         // An already offered help operand and already prepared page survive live rule edits.
                         if (boundary == 3)
                         {

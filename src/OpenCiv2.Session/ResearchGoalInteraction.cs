@@ -67,7 +67,7 @@ internal static class ResearchGoalInteraction
                 return new("Which subject would you like help with?", recipient(help.Civilization), null, new([0, 1]))
                 { Options = new([new(0, help.Name), new(1, help.PrerequisiteName)]) };
             case ResearchEncyclopediaNotice page:
-                return new(ResearchReference.Text(context.Process.Rules.Definitions, page.Topic, page.Identity), recipient(page.Civilization), null, new([0]))
+                return new(ResearchReference.Text(context.Process.Rules.Definitions, page.Topic, page.Identity), recipient(page.Civilization), ResearchReference.Target(page), new([0]))
                 { Options = new([new(0, "Back")]) };
             case ResearchPathNotice path:
                 string action = path.Stealing ? "steal" : "research";

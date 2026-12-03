@@ -94,9 +94,9 @@ internal sealed class EncyclopediaView : UserControl
         button.Click += (_, _) => action();
         return button;
     }
-    internal void Open(EncyclopediaPages pages)
+    internal void Open(EncyclopediaPages pages, string? topicId = null)
     {
-        string? previous = Page?.Topic.Id;
+        string? previous = topicId ?? Page?.Topic.Id;
         Conceal();
         book = pages;
         IsVisible = true;

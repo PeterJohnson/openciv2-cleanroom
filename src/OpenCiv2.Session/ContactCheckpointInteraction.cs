@@ -11,7 +11,7 @@ namespace OpenCiv2.Session;
 /// world, evaluating rules or preparing a report. Text and labels remain the captured presentation.</summary>
 internal static class ContactCheckpointInteraction
 {
-    internal sealed record Choice(int Observer, OwnedList<int> Values, bool? Cancellable = true);
+    internal sealed record Choice(int Observer, OwnedList<int> Values, bool? Cancellable = true, CommandValue? Target = null);
     private static object? First(params object?[] values) => values.FirstOrDefault(value => value is not null);
     internal static Choice? Describe(ScenarioUnitCreationState saved) => DescribeCore(saved);
     internal static Choice? Describe(UnitCreationState saved) => DescribeCore(saved);
@@ -134,7 +134,7 @@ internal static class ContactCheckpointInteraction
                 case ResearchGoalHelp v:
                     return new(v.Civilization, new([0, 1]));
                 case ResearchEncyclopediaNotice v:
-                    return new(v.Civilization, new([0]));
+                    return new(v.Civilization, new([0]), Target: ResearchReference.Target(v));
                 case ResearchPathNotice v:
                     return new(v.Civilization, new([0]));
                 case OpeningTreatyOffer v:
@@ -193,7 +193,8 @@ internal static class ContactCheckpointInteraction
         var choice = described ?? throw new ArgumentException("No saved contact decision");
         if (spec.Prompt is null || spec.Recipient is not { Value: > 0 } || spec.Choices is null || !spec.Choices.Equals(choice.Values)
             || choice.Cancellable is { } cancel && spec.Cancellable != cancel || spec.Deadline is not null || spec.DefaultChoice is not null
-            || spec.Target is not null || spec.TextInput is not null || spec.CityReport is not null || spec.PowerHistory is not null
+            || spec.Target is not null && spec.Target != choice.Target
+            || spec.TextInput is not null || spec.CityReport is not null || spec.PowerHistory is not null
             || spec.Options is null || spec.Options.Any(option => option is null || option.Label is null || option.Detail is null)
             || spec.Options.Count != 0 && !spec.Options.Select(option => option.Value).SequenceEqual(choice.Values))
         { throw new ArgumentException("Invalid saved contact prompt"); }

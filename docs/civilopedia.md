@@ -26,6 +26,15 @@ A failed individual link keeps the previous page and reports the problem.
 focuses search. The topic list and details scroll independently; the panel also
 supports an 800×600 window.
 
+Research **Help** pages also offer **Open in Civilopedia…** when their subject has
+an encyclopedia entry. The link opens the exact advance, unit, improvement or
+wonder, including a prerequisite captured by the preceding Help choice. The
+question remains pending underneath. Close returns to that question without
+answering or cancelling it. If another controller answers, the linked book closes.
+A missing entry reports its absence; Refresh retries the same subject. Normal
+owner admission still applies, including hotseat authentication and temporary-seat
+restrictions. Older saved Help pages without links retain their inline facts.
+
 Hotseat timers continue while the Civilopedia is open. Timer expiry, a private
 question, handoff, changed human control, opening the editor or removing the game
 view clears its private pages. Each new book contains only the current authenticated

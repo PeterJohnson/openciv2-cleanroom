@@ -12231,7 +12231,7 @@
       "id": "desktop-encyclopedia-controls",
       "contract": "P08 semantic browsing, current rule facts and stable topic identity; N04 private views and actual deadlines",
       "publicSurface": "App.EncyclopediaView; SinglePlayerView Civilopedia entry, explicit refresh and concealment joins",
-      "review": "Actual classic/native owners, all seven categories, filtering, duplicate names, history, cyclic prerequisite links, catalog/detail failure recovery, world-revision invalidation, editor exclusion and detach. Rendered large/narrow layouts and unchanged world/RNG. Real hotseat timer expires with the book open and clears private data before the next game pump. Broader reports/media and research-entry integration remain separate M5 gates.",
+      "review": "Actual classic/native owners, all seven categories, filtering, duplicate names, history, cyclic prerequisite links, catalog/detail failure recovery, world-revision invalidation, editor exclusion and detach. Rendered large/narrow layouts and unchanged world/RNG. Real hotseat timer expires with the book open and clears private data before the next game pump. Research-entry integration is covered by research-encyclopedia-navigation; broader reports/media remain separate M5 gates.",
       "status": "partial",
       "sources": [
         "src/OpenCiv2.App/EncyclopediaView.cs",
@@ -12243,6 +12243,46 @@
         "tests/OpenCiv2.MapProbe/Program.cs"
       ],
       "sharedGroups": []
+    },
+    {
+      "id": "research-encyclopedia-navigation",
+      "contract": "V03 \u00a7\u00a75\u20136, P08 semantic topic identity, F06 native continuation and N04 owner admission",
+      "publicSurface": "EncyclopediaSubject; research and nested-contact retained prompts; desktop research Help reference",
+      "review": "Exact subject and captured prerequisite identity, canonical target bounds, improvement-zero absence, legacy null prompts, rejection of mismatched targets, ordinary/native save restoration, authored policies, stale callbacks and external replies. Opening and closing preserves the pending decision, world and RNG; normal owner admission remains in force. Artwork and broader M5 presentation remain open.",
+      "status": "partial",
+      "sources": [
+        "src/OpenCiv2.App/EncyclopediaView.cs",
+        "src/OpenCiv2.App/InteractionDialogView.cs",
+        "src/OpenCiv2.App/SinglePlayerView.cs",
+        "src/OpenCiv2.Contracts/EncyclopediaSubject.cs",
+        "src/OpenCiv2.Session/ContactCheckpointInteraction.cs",
+        "src/OpenCiv2.Session/ResearchCompletionOperation.cs",
+        "src/OpenCiv2.Session/ResearchFlowOperation.cs",
+        "src/OpenCiv2.Session/ResearchGoalInteraction.cs",
+        "src/OpenCiv2.Session/ResearchReference.cs",
+        "src/OpenCiv2.Session/ResearchSelectionOperation.cs",
+        "src/OpenCiv2.Session/RetainedInteraction.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.FoundationCases/CreationContactCases.cs",
+        "tests/OpenCiv2.FoundationCases/ResearchEditorNativeCases.cs",
+        "tests/OpenCiv2.FoundationCases/ResearchReferenceCases.cs",
+        "tests/OpenCiv2.MapProbe/DesktopEditorResearchChecks.cs",
+        "tests/OpenCiv2.MapProbe/DesktopEncyclopediaViewChecks.cs"
+      ],
+      "sharedGroups": [
+        "P08.research-reference-prepared-pages",
+        "P08.research-reference-targets",
+        "S03.research-editor-native-cancellation",
+        "S03.research-editor-native-corruption",
+        "S03.research-editor-native-decisions",
+        "S03.research-editor-native-queued",
+        "S03.research-editor-native-replay",
+        "V01.creation-placement-contact-failure",
+        "V01.creation-placement-contact-order",
+        "V01.creation-placement-nested-research-help",
+        "V01.creation-placement-private-restart"
+      ]
     }
   ]
 }

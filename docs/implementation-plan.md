@@ -806,8 +806,11 @@ scenario policies, and retain source-free restoration and hybrid rule identities
 Desktop Civilopedia now provides category/search filtering, literal descriptions,
 rule rows, stable links, Back/Forward history and a bounded prerequisite view.
 World-revision changes require explicit refresh; handoff, timer expiry, private
-decisions, editor/control changes and detach discard the private book. Wider report,
-media and research-entry integration retains the remaining M5 inventory.
+decisions, editor/control changes and detach discard the private book. Research Help
+now opens its exact subject through the same owner/content gates while preserving
+the underlying private question. Saved research subjects, captured prerequisites,
+legacy prompts and stale/external replies retain their continuation semantics.
+Wider reports, artwork and media retain the remaining M5 inventory.
 
 - Implement the scenario Lua profile as a separate host-issued Contracts client
   with scenario/session identity, provisionally `IScenarioClient`. Keep read

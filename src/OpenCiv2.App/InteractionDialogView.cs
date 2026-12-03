@@ -38,6 +38,8 @@ internal sealed class InteractionDialogView : UserControl
     public TextBox TextEditor => textInput;
     public Button Cancel { get; private set; } = new() { Content = "Cancel command", IsEnabled = false };
     public event Action? Responded;
+    public event Action<DialogIdentity, EncyclopediaSubject>? ReferenceRequested;
+    public Button? Reference { get; private set; }
 
     public InteractionDialogView(SessionPanel session, bool pinnedFonts, bool consoleReplies = false)
     {
@@ -111,7 +113,7 @@ internal sealed class InteractionDialogView : UserControl
 
     internal void RestoreFocus()
     {
-        if (IsVisible && !IsKeyboardFocusWithin && Model?.Submitted == false)
+        if (IsVisible && IsEffectivelyEnabled && !IsKeyboardFocusWithin && Model?.Submitted == false)
         {
             (textInput.IsVisible ? textInput : buttons.GetValueOrDefault(1) ?? buttons.Values.FirstOrDefault() as Control ?? Cancel).Focus();
         }
@@ -131,6 +133,8 @@ internal sealed class InteractionDialogView : UserControl
         IsVisible = view is not null;
         if (view is null)
         {
+            if (Reference is not null)
+            { body.Children.Remove(Reference); Reference = null; }
             displayed = null;
             prompt.Text = target.Text = "";
             history.Show(null);
@@ -161,6 +165,15 @@ internal sealed class InteractionDialogView : UserControl
         if (opening)
         {
             var identity = view.Identity;
+            if (Reference is not null)
+            { body.Children.Remove(Reference); Reference = null; }
+            if (ReferenceRequested is not null && EncyclopediaSubject.FromTarget(view.Spec.Target) is { } subject)
+            {
+                Reference = new Button { Content = "Open in Civilopedia…", HorizontalAlignment = HorizontalAlignment.Left };
+                AutomationProperties.SetAutomationId(Reference, "dialog.encyclopedia");
+                Reference.Click += (_, _) => ReferenceRequested?.Invoke(identity, subject);
+                body.Children.Insert(2, Reference);
+            }
             displayed = view.Identity;
             replyInput?.Clear();
             textInput.IsVisible = textLabel.IsVisible = view.Spec.TextInput is not null;
@@ -216,6 +229,8 @@ internal sealed class InteractionDialogView : UserControl
         target.Text = view.Submitted ? "Waiting for the command to finish…" : session.View.Message == "text_too_long"
             && view.Spec.TextInput is { } field ? $"Use at most {field.MaximumLength} characters." : DescribeTarget(view.Spec.Target);
         textInput.IsEnabled = !view.Submitted;
+        if (Reference is not null)
+        { Reference.IsEnabled = !view.Submitted; }
         foreach (var button in buttons.Values)
         {
             button.IsEnabled = !view.Submitted;
