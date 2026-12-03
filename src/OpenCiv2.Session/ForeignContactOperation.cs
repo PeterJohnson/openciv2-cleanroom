@@ -6,7 +6,7 @@ namespace OpenCiv2.Session;
 
 /// <summary>P07 §10 local Contact action. Its S02 veto precedes contact publication;
 /// the subsequent V05 audience retains its own independently required entry check.</summary>
-public sealed class ForeignContactOperation(int actor, int target, ScenarioPermissionActions permissions,
+public sealed partial class ForeignContactOperation(int actor, int target, ScenarioPermissionActions permissions,
     DiplomaticAudience audiences, Func<int, ParticipantId> recipient,
     Func<EmissaryIntelligence, InteractionSpec> intelligence, string call) : IContinuation
 {
@@ -14,12 +14,12 @@ public sealed class ForeignContactOperation(int actor, int target, ScenarioPermi
     private DiplomaticAudienceOperation? audience;
     private InteractionSpec? window, denied;
     private OperationStep? completed;
-    private bool started, permissionFailed, disposed, faulted;
+    private bool started, permissionFailed, disposed, faulted, advancing;
 
     public OperationStep Resume(OperationContext context, OperationInput input)
     {
         ObjectDisposedException.ThrowIf(disposed, this);
-        if (faulted)
+        if (faulted || advancing)
         {
             throw new InvalidOperationException("A failed foreign contact cannot resume");
         }
@@ -29,6 +29,7 @@ public sealed class ForeignContactOperation(int actor, int target, ScenarioPermi
             return completed;
         }
 
+        advancing = true;
         try
         {
             if (denied is not null)
@@ -88,7 +89,7 @@ public sealed class ForeignContactOperation(int actor, int target, ScenarioPermi
                     }
 
                     return new(CommandStatus.AwaitingInteraction, Interaction:
-                        LifecycleInteraction.Prompt(context, pending, recipient, ref window, intelligence));
+                        window ??= LifecycleInteraction.Prompt(context, pending, recipient, ref window, intelligence));
                 }
                 bool allowed = permission.Allowed.Value;
                 permissionFailed = permission.PresentationFailures.Count != 0;
@@ -121,6 +122,7 @@ public sealed class ForeignContactOperation(int actor, int target, ScenarioPermi
             return ResumeAudience(context, new());
         }
         catch { faulted = true; permission?.Dispose(); audience?.Dispose(); context.Publish(); throw; }
+        finally { advancing = false; }
     }
 
     private bool Available(OperationContext context) => actor is > 0 and < EntityLimits.Civilizations

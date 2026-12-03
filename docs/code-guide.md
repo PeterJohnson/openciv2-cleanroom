@@ -1427,6 +1427,16 @@ retained conversation, gifts, research and intelligence decisions. Hotseat uses
 this local branch without reversed Negotiation matching or RecentContact writes.
 Participant survival is checked before the initial event and again after its
 actions. Persistence of an open foreign-report command remains an M5 follow-up.
+The operation now has owned capture/restore state for every report view and the
+actual Contact child. `ForeignMinisterOperationState` retains the prepared chooser,
+embassy facts, advance links, attitude draft and preparation counter.
+`ForeignContactOperationState` retains captured permission, event text, denial or
+the actual audience; `DiplomaticAudienceOperationState` retains its private prompt.
+Restoration validates the selected identities and child decision, rebinds recipients
+and does not appraise or repeat effects. `NativeScenarioOwnerStateCodec` exposes
+the inert [OC2FOR01 component](content/native-foreign-minister-state-format.md),
+using additive OC2CON01 roots 6/7 for audience/permission state. Desktop owner
+admission, accepted-input serialization and save UI integration remain to be joined.
 `SinglePlayerDiplomacyPresentation.Effects` binds the complete V04/V05 diplomacy
 graph's informational ports. Explicit recipients take precedence over command
 ownership; Core-gated observer announcements use the host's current viewer.

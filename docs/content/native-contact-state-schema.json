@@ -20,6 +20,14 @@
     "destruction": {
       "tag": 5,
       "type": "OpenCiv2.Core.WorldDestructionEditState"
+    },
+    "audience": {
+      "tag": 6,
+      "type": "OpenCiv2.Core.DiplomaticAudienceState"
+    },
+    "permission": {
+      "tag": 7,
+      "type": "OpenCiv2.Core.ScenarioPermissionState"
     }
   },
   "types": {

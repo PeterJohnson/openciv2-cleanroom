@@ -74,6 +74,10 @@ public static partial class NativeContactStateCodec
         (output, limits) => Write(output, Required(saved), limits, 0), () => CivilizationElimination.ValidateState(saved));
     public static byte[] Encode(WorldDestructionEditState saved) => Encode(5,
         (output, limits) => Write(output, Required(saved), limits, 0), () => WorldDestructionEditor.ValidateState(saved));
+    public static byte[] Encode(DiplomaticAudienceState saved) => Encode(6,
+        (output, limits) => Write(output, Required(saved), limits, 0), () => DiplomaticAudience.ValidateState(saved));
+    public static byte[] Encode(ScenarioPermissionState saved) => Encode(7,
+        (output, limits) => Write(output, Required(saved), limits, 0), () => ScenarioPermissionActions.ValidateState(saved));
     private static byte[] Encode(byte kind, Action<ByteWriter, Limits> write, Action validate)
     {
         var output = new ByteWriter();
@@ -97,6 +101,10 @@ public static partial class NativeContactStateCodec
         (ref ByteReader input, Limits limits) => Required(ReadCoreCivilizationEliminationState(ref input, limits, 0)), CivilizationElimination.ValidateState);
     public static WorldDestructionEditState DecodeDestruction(ReadOnlySpan<byte> bytes) => Decode(bytes, 5,
         (ref ByteReader input, Limits limits) => Required(ReadCoreWorldDestructionEditState(ref input, limits, 0)), WorldDestructionEditor.ValidateState);
+    public static DiplomaticAudienceState DecodeAudience(ReadOnlySpan<byte> bytes) => Decode(bytes, 6,
+        (ref ByteReader input, Limits limits) => Required(ReadCoreDiplomaticAudienceState(ref input, limits, 0)), DiplomaticAudience.ValidateState);
+    public static ScenarioPermissionState DecodePermission(ReadOnlySpan<byte> bytes) => Decode(bytes, 7,
+        (ref ByteReader input, Limits limits) => Required(ReadCoreScenarioPermissionState(ref input, limits, 0)), ScenarioPermissionActions.ValidateState);
     private static T Decode<T>(ReadOnlySpan<byte> bytes, byte kind, ReadRoot<T> read, Action<T> validate)
     {
         if (bytes.Length is < 42 or > MaximumBytes || !bytes.StartsWith(Magic) || bytes[8] != kind

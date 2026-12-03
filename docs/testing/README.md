@@ -109,6 +109,12 @@ audience entry check, unloaded-event bypass, vanished participants and a real
 gold gift. The desktop probe follows scenario text through denial, completes a
 conversation and gift, and checks that two-human hotseat Contact never reverses
 Negotiation selectors. Pending-command persistence remains an M5 follow-up.
+`ForeignMinisterCheckpointCases` round-trips the inert OC2FOR01 component at every
+report view, unavailable/empty contacts, event text, veto, audience entry, gift
+menu and accepted transfer. It checks unchanged world/RNG on restoration, retained
+text and identities, consumed/captured permission, separate entry checks,
+presentation-failure retention and malformed component rejection. These component
+tests do not establish full desktop owner save/resume; that join remains pending.
 Run after building the desktop automation probe:
 
 ```sh

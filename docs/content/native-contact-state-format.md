@@ -2,7 +2,9 @@
 
 This component stores a supported `DiplomaticContactState`, `UnitCreationState`
 or `ScenarioUnitCreationState`, and now `CivilizationEliminationState` or
-`WorldDestructionEditState`. It includes actual revelation, permission/event,
+`WorldDestructionEditState`. Standalone `DiplomaticAudienceState` and
+`ScenarioPermissionState` roots retain the same children for Foreign Minister
+continuations. It includes actual revelation, permission/event,
 audience, exchange, research, treaty, conversation, gift, favor, proposal and
 ally-help children. The owning world, process, RNG and Session authority are
 separate. Decoding never executes gameplay or authorizes a reply. A caller must
@@ -20,8 +22,9 @@ authority, exact prepared prompt and accepted input.
 
 Eight ASCII bytes `OC2CON01` are followed by one root-kind byte, the root value,
 and a 32-byte SHA-256 covering all preceding bytes. Kind 1 is contact, 2 is unit
-creation, 3 is scenario creation, 4 is civilization elimination, and 5 is the
-destruction editor. Tags 4–5 are additive; the layouts and bytes of roots 1–3
+creation, 3 is scenario creation, 4 is civilization elimination, 5 is the
+destruction editor, 6 is an audience and 7 is a scenario permission check.
+Tags 4–7 are additive; the layouts and bytes of roots 1–3
 are unchanged. Each decode entry point requires its own
 kind. Trailing payload bytes, unknown kinds and checksum mismatches reject.
 

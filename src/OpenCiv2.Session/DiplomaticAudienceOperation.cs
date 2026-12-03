@@ -5,19 +5,21 @@ using OpenCiv2.Core;
 namespace OpenCiv2.Session;
 
 /// <summary>V05 local audience with private routing through actual nested gameplay decisions.</summary>
-public sealed class DiplomaticAudienceOperation(DiplomaticAudience.Operation operation, Func<int, ParticipantId> recipient,
+public sealed partial class DiplomaticAudienceOperation(DiplomaticAudience.Operation operation, Func<int, ParticipantId> recipient,
     Func<EmissaryIntelligence, InteractionSpec> intelligence) : IContinuation
 {
     private DiplomaticAudienceDecision? pending;
     private InteractionSpec? window;
     private OperationStep? completed;
-    private bool faulted;
+    private bool faulted, disposed, advancing;
     public OperationStep Resume(OperationContext context, OperationInput input)
     {
-        if (faulted)
+        ObjectDisposedException.ThrowIf(disposed, this);
+        if (faulted || advancing)
         { throw new InvalidOperationException("A failed audience cannot resume"); }
         if (completed is not null)
         { return completed; }
+        advancing = true;
         try
         {
             var previous = pending;
@@ -25,7 +27,7 @@ public sealed class DiplomaticAudienceOperation(DiplomaticAudience.Operation ope
             if (!ReferenceEquals(previous, pending))
             { window = null; }
             if (pending is not null)
-            { context.Publish(); return new(CommandStatus.AwaitingInteraction, Interaction: DiplomaticAudienceInteraction.Prompt(context, pending, recipient, intelligence, ref window)); }
+            { context.Publish(); return new(CommandStatus.AwaitingInteraction, Interaction: window ??= DiplomaticAudienceInteraction.Prompt(context, pending, recipient, intelligence, ref window)); }
             if (!operation.Completed)
             { context.Publish(); return new(CommandStatus.Pending) { ReadyToContinue = true }; }
             var result = new OwnedList<NamedValue>([new("scenarioDenied", new CommandValue.Boolean(operation.ScenarioDenied))]);
@@ -34,8 +36,9 @@ public sealed class DiplomaticAudienceOperation(DiplomaticAudience.Operation ope
                 : new(CommandStatus.Failed, result, "audience_presentation_failed");
         }
         catch { faulted = true; operation.Dispose(); context.Publish(); throw; }
+        finally { advancing = false; }
     }
-    public void Dispose() => operation.Dispose();
+    public void Dispose() { disposed = true; operation.Dispose(); }
 }
 
 internal static class DiplomaticAudienceInteraction

@@ -16,6 +16,8 @@ internal static class ContactCheckpointInteraction
     internal static Choice? Describe(ScenarioUnitCreationState saved) => DescribeCore(saved);
     internal static Choice? Describe(UnitCreationState saved) => DescribeCore(saved);
     internal static Choice? Describe(CivilizationEliminationState saved) => DescribeCore(saved);
+    internal static Choice? Describe(DiplomaticAudienceState saved) => DescribeCore(saved);
+    internal static Choice? Describe(ScenarioPermissionState saved) => DescribeCore(saved);
     private static Choice? DescribeCore(object saved)
     {
         object? value = saved;
@@ -188,7 +190,7 @@ internal static class ContactCheckpointInteraction
         CivilizationElimination.ValidateState(saved);
         return Validate(Describe(saved), spec);
     }
-    private static Choice Validate(Choice? described, InteractionSpec spec)
+    internal static Choice Validate(Choice? described, InteractionSpec spec)
     {
         var choice = described ?? throw new ArgumentException("No saved contact decision");
         if (spec.Prompt is null || spec.Recipient is not { Value: > 0 } || spec.Choices is null || !spec.Choices.Equals(choice.Values)

@@ -8486,3 +8486,54 @@ identities match 451/127/590 inputs. Graph/lock checks cover 44 projects and cov
 maps 414 families and all 2,929 shared groups. All 49 unrelated file hashes are
 unchanged. No Lua implementation changed. M5 remains active; browser and
 cross-platform delivery remain deferred.
+
+## Foreign Minister checkpoint component (2026-12-03)
+
+Foreign-report navigation and Contact now expose owned, validated capture/restore
+state. The report retains its chooser, embassy facts and text, advance identities
+and help target, attitude draft, selected civilization and preparation counter.
+Restoring does not prepare another appraisal or look up replacement report text.
+Returning from the advance list now releases its unused list reference, keeping
+the retained intelligence state unambiguous.
+
+Contact retains the actual S02 permission child, its captured decision and private
+text, the denial window or the shared V05 audience. The audience adapter retains
+its exact prepared prompt and reconnects its actual pending core decision. Child
+participant/call/focus bindings and offered choices are validated; restoration
+checks recipient routing. Advancing, disposed, failed and completed adapters do
+not offer a checkpoint. Prior permission diagnostics and accepted effects remain.
+
+The inert OC2FOR01 component stores these values with an 8 MiB envelope, bounded
+text and report collections, exact UTF-16 code units and a checksum. It reuses
+native-owner interaction encoding and additive OC2CON01 audience/permission roots
+6/7, preserving existing root layouts. Unknown views, invalid selections,
+mismatched prompts/children, bad envelopes and oversized inputs reject. Raw
+byte-valued advance classifications remain valid inputs with no invented artwork.
+The new format contract and contact schema are included in build receipts.
+
+Five authored component cases replace the actual continuation at each report
+view, absent/empty contacts, event text, veto, audience entry and gift choices.
+They verify unchanged world/RNG during restoration, no duplicate appraisal or
+transfer, captured permission after event changes, and distinct report/audience
+entry checks. A real terrain action supplies retained redraw diagnostics; they
+survive both permission boundaries. Incorrect recipient rebinding and malformed
+states reject. These are component and implementation regressions, not original
+executable evidence or full owner save/resume acceptance. Integrating this state
+into ordinary/native/hotseat owner admission, accepted replies, native save
+versions and desktop save controls remains the next M5 work.
+
+Validation: root/App formatting and verification pass, including the final
+failure-fixture correction. Root, App and Desktop.Automation Release builds have
+zero warnings/errors. All five focused checkpoint cases pass; the full native
+suite passes 3,015 tests with the two existing audio/Windows skips. The existing
+desktop advisor probe passes 229 checks, including real ordinary/native gifts and
+two-human hotseat Contact. Its conversation render was inspected. These UI checks
+verify the shared adapter regression, not restoration through a desktop save.
+
+Evidence uses `build/test-results/m5-foreign-state-*`, with the final focused run
+in `m5-foreign-state-focused-verified.log`. The UI receipt matches 3,183 inputs;
+Session/Base.Tests/FoundationCases identities match 458/130/594 inputs. Graph/lock
+checks cover 44 projects; coverage maps 415 families and all 2,934 shared groups.
+The contact codec generator matches its declared schema. All 49 unrelated file
+hashes remain unchanged. No Lua machinery changed. M5 stays active, with browser
+and cross-platform delivery deferred.

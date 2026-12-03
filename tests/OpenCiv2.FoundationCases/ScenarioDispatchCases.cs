@@ -44,7 +44,7 @@ public static partial class FoundationSuite
         public List<OwnedList<string>> Texts { get; } = [];
         public int Suppressed, Created, MapRedraws;
         public Func<int, CivilizationCreation>? Recreate;
-        public bool FailMap;
+        public bool FailMap, FailTile;
         public EventFixture(RevelationFixture? data = null, List<Choice>? choices = null,
             Func<OwnedList<string>, OwnedList<string>>? prepareText = null)
         {
@@ -67,7 +67,8 @@ public static partial class FoundationSuite
             var incidents = Contact.F.T.T.Damage.Incidents.Incidents;
             var removal = new CivilizationRemoval(World, Data.Rules, Data.Stacks, Life.Elimination, incidents, Create, RedrawMaps);
             var terrain = new ScenarioTerrain(World, Data.Stacks, new(World, Data.Rules, Data.Stacks, Life.Loss, _ => { }),
-                Life.Elimination, incidents, Create, new ScenarioTerrainEncoding(World.Map, new(World.Map)), _ => { }, (_, _) => RedrawMaps());
+                Life.Elimination, incidents, Create, new ScenarioTerrainEncoding(World.Map, new(World.Map)),
+                _ => { if (FailTile) { throw new IOException("Tile view unavailable"); } }, (_, _) => RedrawMaps());
             var creation = contact is null ? RetainedCreation(Contact)
                 : new UnitCreation(World, Data.Process, Data.Stacks,
                     new UnitRevelation(World, Data.Rules, Data.Stacks, contact, Data), Data);

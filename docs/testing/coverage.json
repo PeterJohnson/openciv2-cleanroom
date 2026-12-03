@@ -7117,6 +7117,35 @@
       ]
     },
     {
+      "id": "foreign-minister-checkpoint",
+      "contract": "P07 \u00a7\u00a79\u201310 prepared report navigation; S02 Negotiation permission; V05 retained audience; OC2FOR01 and OC2CON01 roots 6\u20137",
+      "publicSurface": "ForeignMinisterOperation.Capture/Restore/ValidateState; ForeignContactOperation.Capture/Restore/ValidateState; DiplomaticAudienceOperation.Capture/Restore/ValidateState; NativeScenarioOwnerStateCodec.EncodeForeignMinister/DecodeForeignMinister; NativeContactStateCodec.Encode/DecodeAudience/DecodePermission",
+      "review": "Owned presentation state retains all report views, identities, captured facts, event permission and actual audience children. Restore never appraises, publishes Contact again, executes consumed event prefixes or repeats gifts. Prepared nested decisions validate their choices and restore against current recipient routing. The inert bounded binary component uses existing owner prompt encoding and additive contact roots without changing prior root layouts. Authored component tests cover navigation, absent targets, empty contacts, vetoes, distinct audience entry checks, failures, gifts, malformed state and unchanged world/RNG. Integration into ordinary/native/hotseat owner saves, accepted reply persistence and desktop save controls remains open. Browser/cross-platform execution deferred.",
+      "status": "partial",
+      "sources": [
+        "src/OpenCiv2.Formats/NativeContactStateCodec.cs",
+        "src/OpenCiv2.Session/ContactCheckpointInteraction.cs",
+        "src/OpenCiv2.Session/DiplomaticAudienceOperation.State.cs",
+        "src/OpenCiv2.Session/DiplomaticAudienceOperation.cs",
+        "src/OpenCiv2.Session/ForeignContactOperation.State.cs",
+        "src/OpenCiv2.Session/ForeignContactOperation.cs",
+        "src/OpenCiv2.Session/ForeignMinisterOperation.Actions.cs",
+        "src/OpenCiv2.Session/ForeignMinisterOperation.State.cs",
+        "src/OpenCiv2.Session/ForeignMinisterOperation.cs",
+        "src/OpenCiv2.Session/NativeScenarioOwnerStateCodec.Foreign.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.FoundationCases/ForeignMinisterCheckpointCases.cs"
+      ],
+      "sharedGroups": [
+        "P07.foreign-checkpoint-admission",
+        "P07.foreign-checkpoint-audience",
+        "P07.foreign-checkpoint-audience-entry",
+        "P07.foreign-checkpoint-navigation",
+        "P07.foreign-checkpoint-veto"
+      ]
+    },
+    {
       "id": "civilization-upkeep-composition",
       "contract": "F04 \u00a76 complete civilization upkeep; U04 recovery, V04/A08 diplomacy, A01 assessment, V02 finances and V07 ship presentation",
       "publicSurface": "SinglePlayerCivilizationTurns.Begin; SinglePlayerCityTurns.Spaceship",

@@ -6,24 +6,23 @@ namespace OpenCiv2.Session;
 
 /// <summary>P07 private foreign-report and embassy navigation. Only opening or explicit
 /// refresh prepares a report; returning to its captured contact list does not appraise again.</summary>
-public sealed partial class ForeignMinisterOperation(DiplomaticReports reports, Func<int, string, IContinuation> contact) : IContinuation
+public sealed partial class ForeignMinisterOperation(DiplomaticReports reports, Func<int, string, ForeignContactOperation> contact) : IContinuation
 {
-    private enum View { Contacts, Intelligence, Attitude, Advances, Advance }
     private ForeignMinisterReport? foreign;
     private InteractionSpec? chooser, prompt;
     private InteractionSpec? embassyPrompt, advancesPrompt;
     private EmbassyReport? embassy;
-    private View view;
+    private ForeignMinisterView view;
     private int? target;
     private int preparation;
     private OperationStep? completed;
-    private IContinuation? meeting;
-    private bool disposed, faulted;
+    private ForeignContactOperation? meeting;
+    private bool disposed, faulted, advancing;
 
     public OperationStep Resume(OperationContext context, OperationInput input)
     {
         ObjectDisposedException.ThrowIf(disposed, this);
-        if (faulted)
+        if (faulted || advancing)
         {
             throw new InvalidOperationException("A failed foreign report cannot resume");
         }
@@ -33,6 +32,7 @@ public sealed partial class ForeignMinisterOperation(DiplomaticReports reports, 
             return completed;
         }
 
+        advancing = true;
         try
         {
             if (meeting is not null)
@@ -57,7 +57,7 @@ public sealed partial class ForeignMinisterOperation(DiplomaticReports reports, 
                     throw new ArgumentException("The foreign report did not offer that choice");
                 }
 
-                if (view == View.Attitude)
+                if (view == ForeignMinisterView.Attitude)
                 {
                     if (choice == -2)
                     {
@@ -68,18 +68,18 @@ public sealed partial class ForeignMinisterOperation(DiplomaticReports reports, 
                         SetAttitude(context, choice);
                     }
                 }
-                else if (view == View.Advances)
+                else if (view == ForeignMinisterView.Advances)
                 {
                     if (choice == 0)
-                    { view = View.Intelligence; prompt = embassyPrompt; }
+                    { view = ForeignMinisterView.Intelligence; prompt = embassyPrompt; advancesPrompt = null; }
                     else
                     {
                         OpenAdvance(context, choice - 100);
                     }
                 }
-                else if (view == View.Advance)
-                { view = View.Advances; prompt = advancesPrompt; }
-                else if (view == View.Intelligence)
+                else if (view == ForeignMinisterView.Advance)
+                { view = ForeignMinisterView.Advances; prompt = advancesPrompt; }
+                else if (view == ForeignMinisterView.Intelligence)
                 {
                     if (choice == -2)
                     {
@@ -118,6 +118,7 @@ public sealed partial class ForeignMinisterOperation(DiplomaticReports reports, 
             return new(CommandStatus.AwaitingInteraction, Interaction: prompt);
         }
         catch { faulted = true; meeting?.Dispose(); context.Publish(); throw; }
+        finally { advancing = false; }
     }
 
     private string Call(OperationContext context) => FormattableString.Invariant(
@@ -126,7 +127,7 @@ public sealed partial class ForeignMinisterOperation(DiplomaticReports reports, 
     private void PrepareForeign(OperationContext context)
     {
         foreign = reports.PrepareForeignMinister(context.Actor.Civilization.Value, Call(context));
-        view = View.Contacts;
+        view = ForeignMinisterView.Contacts;
         target = null;
         embassy = null;
         embassyPrompt = advancesPrompt = null;
@@ -161,7 +162,7 @@ public sealed partial class ForeignMinisterOperation(DiplomaticReports reports, 
     private void PrepareEmbassy(OperationContext context, int civilization)
     {
         RequireContact(civilization);
-        view = View.Intelligence;
+        view = ForeignMinisterView.Intelligence;
         target = civilization;
         embassy = null;
         embassyPrompt = advancesPrompt = null;
@@ -194,7 +195,7 @@ public sealed partial class ForeignMinisterOperation(DiplomaticReports reports, 
 
     private void BackToForeign()
     {
-        view = View.Contacts;
+        view = ForeignMinisterView.Contacts;
         target = null;
         prompt = chooser;
         embassy = null;

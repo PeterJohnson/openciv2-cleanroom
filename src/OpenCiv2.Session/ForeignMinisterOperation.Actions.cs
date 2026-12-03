@@ -16,7 +16,7 @@ public sealed partial class ForeignMinisterOperation
         target = civilization;
         if (!context.World.Globals.CivsAlive.Contains(civilization))
         { Unavailable(context); return; }
-        view = View.Attitude;
+        view = ForeignMinisterView.Attitude;
         int stored = context.World.Civilizations[foreign!.Actor].Attitude[civilization];
         int current = stored == 0 ? 0 : DiplomaticAttitudes.Category(stored);
         List<InteractionOption> options = Enumerable.Range(0, AttitudeValues.Length).Select(category =>
@@ -42,7 +42,7 @@ public sealed partial class ForeignMinisterOperation
 
     private void Unavailable(OperationContext context)
     {
-        view = View.Intelligence;
+        view = ForeignMinisterView.Intelligence;
         embassy = null;
         embassyPrompt = advancesPrompt = null;
         prompt = Prompt(context, "This civilization is no longer available.", [new(0, "Back to foreign report"), new(-1, "Close")]);
@@ -58,7 +58,7 @@ public sealed partial class ForeignMinisterOperation
         }).ToList();
         options.Add(new(0, "Back to intelligence"));
         options.Add(new(-1, "Close"));
-        view = View.Advances;
+        view = ForeignMinisterView.Advances;
         advancesPrompt = prompt = Prompt(context, "Known advances of the " + report.Contact.Name, options);
     }
 
@@ -69,7 +69,7 @@ public sealed partial class ForeignMinisterOperation
             throw new InvalidOperationException("The advance was not in this intelligence report");
         }
 
-        view = View.Advance;
+        view = ForeignMinisterView.Advance;
         prompt = Prompt(context, ResearchReference.Text(context.Process.Rules.Definitions, ResearchTopic.Advance, advance),
             [new(0, "Back to advances"), new(-1, "Close")]) with
         { Target = new EncyclopediaSubject(EncyclopediaSubjectKind.Advance, advance).Target() };
