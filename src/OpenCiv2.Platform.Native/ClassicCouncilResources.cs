@@ -1,5 +1,6 @@
 using OpenCiv2.Core;
 using OpenCiv2.Formats.Classic;
+using OpenCiv2.Formats.Content;
 using Reader = OpenCiv2.Formats.Classic.TextReader;
 
 namespace OpenCiv2.Platform.Native;
@@ -28,6 +29,27 @@ public sealed class ClassicCouncilResources
         if (!IsCaptured)
         { throw new InvalidOperationException("Council text inputs were not captured in this resource archive"); }
         return new(new(), resources.Context.Directories(), new(resources.Open), TextCase.Ascii);
+    }
+
+
+    /// <summary>Legacy uncaptured inputs and captured absence use stock advice. Present
+    /// authored text must compile completely; malformed/partial content is not absence.</summary>
+    public NativeCouncilCatalog? Prepare()
+    {
+        if (!IsCaptured)
+        { return null; }
+        using var reader = Reader();
+        bool present = false;
+        foreach (var directory in new[] { resources.Context.Search, resources.Context.Home }.Distinct(StringComparer.Ordinal))
+        {
+            for (int era = 0; era < 3; ++era)
+            {
+                string name = TextCase.Ascii.UppercasePath($"COUNCIL{era}.{resources.Context.Extension}");
+                present |= resources.Text.Resources.Any(r => r.Working == resources.Working && r.Directory == directory && r.Name == name && r.Bytes is not null);
+            }
+        }
+
+        return present ? ClassicCouncilContent.Prepare(reader, resources.Context.Extension) : null;
     }
 
     public ClassicCouncilDefinition? Read(CouncilEra era, CouncilAdvisor advisor, int opinion, string videoResource)

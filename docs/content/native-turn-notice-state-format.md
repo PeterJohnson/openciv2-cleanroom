@@ -77,5 +77,5 @@ the notice reaches the original human-movement entry, including hotseat timer
 startup there. Other live player/round/scenario work cannot compete.
 
 These engine components do not replace the desktop resource, presentation, timer
-or task archives in the enclosing save transaction. Classic authored council
-binding and video playback remain separate integrations.
+or task archives in the enclosing save transaction. Video playback remains a
+separate integration.

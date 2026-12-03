@@ -8946,3 +8946,48 @@ Coverage maps 419 families and all 2,991 shared groups; the 44-project graph che
 passes. All 49 protected unrelated hashes remain unchanged. Evidence uses
 `build/test-results/m5-invited-council-*`. No Lua machinery changed, so its shared
 execution matrices were not repeated.
+
+### Classic authored council binding
+
+The desktop classic gameplay adapter now supplies its captured council text to
+P09's shared interaction. It compiles all three selected-language era files using
+F03's existing scenario/home section fallback, admits the resulting graph and
+caches it for the current resource set. Ordinary, classic-scenario and hotseat
+owners use this adapter; native scenarios retain their declared native catalog.
+Legacy uncaptured text and captured absence retain stock advice. Present malformed
+or incomplete authored text reports preparation failure rather than silently
+substituting stock content.
+
+The catalog uses a deterministic compiled-document hash for pending-council
+identity. Chapters retain classic era/start/end-frame operands separately from
+admitted native video resources. This does not manufacture video resources or
+load media. The existing council checkpoint preserves opinions, selected response
+nodes and category cache, and restoration recompiles only retained text. It runs
+no gameplay preparation or presentation draws. Existing desktop resource/save
+layouts already retain the required text, so no new save version is needed.
+
+The resource tests check full session admission, all eras, response frame ranges,
+selection restoration, stable identity after source removal, captured absence,
+legacy input and partial-content failure. The display-backed probe now loads real
+ordinary and hotseat desktop files, opens all council categories, verifies literal
+selected-language captions and section fallback, saves a selected category through
+the actual transaction and restores its private view without the original files.
+These remain authored contract and implementation regression checks. Video binding
+and playback, dedicated native timer-expiry cases and broader M5 acceptance remain
+open; browser/cross-platform work remains deferred.
+
+Validation: all 50 focused council tests passed. The final full native suite
+passed 3,080 tests with the two existing isolated-audio/Windows-sharing skips
+(3,082 total). The desktop advisor suite passed all 417 checks; the rendered
+classic hotseat council was visually inspected. Initial hotseat probe failures
+were fixture setup errors (saved cursor and view/authentication/attachment order);
+matching the real load sequence resolved them without a production UI change.
+Root/App Release builds completed with zero warnings or errors. An earlier full
+suite and formatting verification ended with termination code 143 and no failure
+diagnostics; final checks were rerun sequentially. Evidence uses
+`build/test-results/m5-classic-council-binding-*`, with the completed full suite
+in `m5-classic-council-binding-native-final.log`. No Lua machinery changed.
+Both solution formatting and final verification passes completed successfully,
+including formatting the final UI fixture adjustment. Coverage maps 419 families
+and all 2,991 shared groups; the 44-project graph check passes. All 49 protected
+unrelated hashes remain unchanged.

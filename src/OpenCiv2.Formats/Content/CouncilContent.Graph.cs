@@ -1,8 +1,10 @@
+using OpenCiv2.Core;
+
 namespace OpenCiv2.Formats.Content;
 
 public static partial class NativeCouncilContent
 {
-    private static Dictionary<string, CouncilStep> ReadSteps(ContentReader field, Dictionary<string, ResolvedResource> resources)
+    private static Dictionary<string, CouncilStep> ReadSteps(ContentReader field, Func<ContentReader, CouncilAdvisor?, bool, CouncilChapter> chapter)
     {
         Dictionary<string, CouncilStep> steps = new(StringComparer.Ordinal);
         foreach (string name in field.Object().Select(p => p.Key).ToArray())
@@ -15,7 +17,7 @@ public static partial class NativeCouncilContent
                     step.Members(["kind", "advisor", "opinion", "caption", "whenIncluded", "whenSkipped"], ["clip"]);
                     var advisor = Advisor(step.At("advisor"));
                     steps.Add(name, new CouncilStep.Response(advisor, step.At("opinion").Value is null ? null : Opinion(step.At("opinion"), advisor),
-                        new(advisor, Caption(step.At("caption"), true), Clip(step, resources)), step.At("whenIncluded").Id(), step.At("whenSkipped").Id()));
+                        chapter(step, advisor, true), step.At("whenIncluded").Id(), step.At("whenSkipped").Id()));
                     break;
                 case "chance":
                     step.Fields(["kind", "probability", "onSuccess", "onFailure"]);

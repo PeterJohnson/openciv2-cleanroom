@@ -6561,7 +6561,7 @@
       "status": "partial",
       "contract": "F04 section 8 council/tutorial scheduling and last-city writes; P09 stock advice presentation freedom",
       "publicSurface": "HumanTurnNotices.Begin; CouncilSummary.Prepare; HumanTurnNoticesOperation; LocalPlayCommands turn.end",
-      "review": "Council cadence, signed size/Palace scoring, primary draw order and first ties; post-council live tutorial options and ordered hints; one-city nearest selection versus expansion fallback and retained last-city updates. Stock council reports own current facts without unrelated gameplay or additional random draws. Private interactions, failure/disposal, desktop turn integration after autosave, direct/console save/replay and native turn-51 report plus reload continuation are covered. The council-session family covers the native authored child in single-player/hotseat round hosts. Classic authored binding remains open; browser/cross-platform execution deferred.",
+      "review": "Council cadence, signed size/Palace scoring, primary draw order and first ties; post-council live tutorial options and ordered hints; one-city nearest selection versus expansion fallback and retained last-city updates. Stock council reports own current facts without unrelated gameplay or additional random draws. Private interactions, failure/disposal, desktop turn integration after autosave, direct/console save/replay and native turn-51 report plus reload continuation are covered. The council-session family covers the native authored child in single-player/hotseat round hosts. Classic authored binding is covered by council-session; browser/cross-platform execution deferred.",
       "sources": [
         "src/OpenCiv2.Core/HumanTurnNotices.cs",
         "src/OpenCiv2.Session/HumanTurnNoticesOperation.cs",
@@ -6587,7 +6587,7 @@
       "status": "partial",
       "contract": "P09 section 2 authored opinion predicates; P06 technology era; C03 trade/mood preparation and C08 upkeep",
       "publicSurface": "CouncilOpinions.Era/Evaluate/Prepare; CouncilAdvice",
-      "review": "All five opinion selectors with ordered preparation, no hidden draws, inactive peer and signed-field predicates, last Palace, local-human intelligence, real trade distribution and upkeep, custom city-aware upkeep and failure retention. Domestic consumes the mood request before refresh. The council-session family covers native session/UI composition; classic binding and playback remain open; browser execution deferred.",
+      "review": "All five opinion selectors with ordered preparation, no hidden draws, inactive peer and signed-field predicates, last Palace, local-human intelligence, real trade distribution and upkeep, custom city-aware upkeep and failure retention. Domestic consumes the mood request before refresh. The council-session family covers native session/UI composition; playback remains open; browser execution deferred.",
       "sources": [
         "src/OpenCiv2.Core/CouncilOpinions.Cities.cs",
         "src/OpenCiv2.Core/CouncilOpinions.cs"
@@ -6645,12 +6645,14 @@
       "id": "classic-council",
       "status": "partial",
       "contract": "P09 section 4; F03 section/cursor/frame parsing; native content Appendix C control-flow conversion",
-      "publicSurface": "ClassicCouncilContent.Read/ReadCatalog; ContentConversions.Council; content convert-council",
-      "review": "Same-line #/R continuations preserve acceptance and exact random gates; symbolic opinion/heard constraints avoid decoding impossible paths and content beyond the chapter cap. Preserves Windows-1252 captions, frame wrapping/ranges, suppressed responses, decimal suffixes, F03 windows/fallback and stream lifetime. Complete native re-admission with source/dependency receipts and separate-new-output CLI publication/rejection. Unknown retained-category syntax, unsuccessful reachable paths and resource exhaustion reject. Classic gameplay captures now retain all three selected-language search/home text layers and absences; preparation after source removal uses only those bytes. Legacy or partial capture is reported distinctly. Video resource binding, session/UI composition and playback remain open; browser execution deferred.",
+      "publicSurface": "ClassicCouncilContent.Read/ReadCatalog; ContentConversions.Council; content convert-council; ClassicCouncilResources.Prepare; desktop classic council binding",
+      "review": "Same-line #/R continuations preserve acceptance and exact random gates; symbolic opinion/heard constraints avoid decoding impossible paths and content beyond the chapter cap. Preserves Windows-1252 captions, frame wrapping/ranges, suppressed responses, decimal suffixes, F03 windows/fallback and stream lifetime. Complete native re-admission with source/dependency receipts and separate-new-output CLI publication/rejection. Unknown retained-category syntax, unsuccessful reachable paths and resource exhaustion reject. Classic gameplay captures now retain all three selected-language search/home text layers and absences; preparation after source removal uses only those bytes. Legacy or partial capture is reported distinctly. The desktop now prepares the captured catalog for the shared council session and retains era/frame operands separately from native video resources. Actual ordinary/hotseat desktop files restore selected categories without source files, appraisal or new draws; authentication remains required. Video resource binding and playback remain open; browser execution deferred.",
       "sources": [
         "src/OpenCiv2.Cli/ContentCli.cs",
         "src/OpenCiv2.Cli/ContentCouncilConvert.cs",
         "src/OpenCiv2.Cli/Program.cs",
+        "src/OpenCiv2.Desktop/DesktopClassicGameplayContent.cs",
+        "src/OpenCiv2.Formats/Classic/CouncilContent.Catalog.cs",
         "src/OpenCiv2.Formats/Classic/CouncilContent.cs",
         "src/OpenCiv2.Formats/Content/CouncilConversion.cs",
         "src/OpenCiv2.Platform.Native/ClassicCouncilResources.cs",
@@ -6659,6 +6661,7 @@
       "tests": [
         "tests/OpenCiv2.Base.Tests/ClassicCouncilResourceTests.cs",
         "tests/OpenCiv2.FoundationCases/ClassicCouncilCases.cs",
+        "tests/OpenCiv2.MapProbe/DesktopAdvisorChecks.ClassicCouncil.cs",
         "tests/rules_cli.py"
       ],
       "sharedGroups": [
@@ -6676,10 +6679,11 @@
       "status": "partial",
       "contract": "P09 private authored council preparation, category availability and retained choices; F04 invitation join; F01 presentation RNG",
       "publicSurface": "CouncilOperation; SinglePlayerGameplay.BeginCouncil; LocalGameplaySession.Council; desktop High Council",
-      "review": "One-time real opinion preparation and cached category selection, private command/reply ownership, actor revalidation, anarchy and cancel/timeout, retained effects on failure. Native scenario owners bind archived council catalogs, including after source-free restoration; hosts without authored providers retain stock summaries. Single-player/hotseat F04 invitations use the same child. Desktop button/caption navigation and cold-restored explicit-command views are integrated. Explicit player-command checkpoints retain prepared advice, selected graph nodes, cached categories, queued/accepted replies, effects and delivery identities through ordinary, native scenario and hotseat owners; restoration consumes no draws or opinion calculations and retains hotseat password concealment. Classic authored binding, media playback and dedicated native timer expiry coverage remain open; browser execution deferred. F04 invitation/council/tutorial checkpoints now retain the surrounding round, accepted replies, live tutorial boundaries and deferred last-city updates; ordinary/native/hotseat restores repeat no city selection, centering, upkeep or appraisal. Hotseat timer startup occurs once after the restored notices finish.",
+      "review": "One-time real opinion preparation and cached category selection, private command/reply ownership, actor revalidation, anarchy and cancel/timeout, retained effects on failure. Native scenario owners bind archived council catalogs, including after source-free restoration; hosts without authored providers retain stock summaries. Single-player/hotseat F04 invitations use the same child. Desktop button/caption navigation and cold-restored explicit-command views are integrated. Explicit player-command checkpoints retain prepared advice, selected graph nodes, cached categories, queued/accepted replies, effects and delivery identities through ordinary, native scenario and hotseat owners; restoration consumes no draws or opinion calculations and retains hotseat password concealment. Classic captured text now supplies the same authored interaction, with real desktop single-player/hotseat save transactions and source-free private restoration. Media playback and dedicated native timer expiry coverage remain open; browser execution deferred. F04 invitation/council/tutorial checkpoints now retain the surrounding round, accepted replies, live tutorial boundaries and deferred last-city updates; ordinary/native/hotseat restores repeat no city selection, centering, upkeep or appraisal. Hotseat timer startup occurs once after the restored notices finish.",
       "sources": [
         "src/OpenCiv2.App/SinglePlayerView.cs",
         "src/OpenCiv2.Core/HumanTurnNotices.cs",
+        "src/OpenCiv2.Desktop/DesktopClassicGameplayContent.cs",
         "src/OpenCiv2.Session/CouncilOperation.State.cs",
         "src/OpenCiv2.Session/CouncilOperation.cs",
         "src/OpenCiv2.Session/HotseatGame.cs",
@@ -6703,6 +6707,7 @@
         "tests/OpenCiv2.FoundationCases/CouncilOperationCases.cs",
         "tests/OpenCiv2.FoundationCases/TurnNoticeCheckpointCases.cs",
         "tests/OpenCiv2.FoundationCases/TurnNoticeHotseatCheckpointCases.cs",
+        "tests/OpenCiv2.MapProbe/DesktopAdvisorChecks.ClassicCouncil.cs",
         "tests/OpenCiv2.MapProbe/DesktopAdvisorChecks.Council.cs",
         "tests/OpenCiv2.MapProbe/DesktopAdvisorChecks.InvitedCouncil.cs",
         "tests/OpenCiv2.MapProbe/DesktopAdvisorChecks.cs"

@@ -1193,8 +1193,13 @@ and F03 frame arithmetic, trimmed captions, suppressed responses and constant
 random gates. `ContentConversions.Council` admits a complete three-file output
 against declared video identities and returns source/dependency hashes.
 `content convert-council` writes a separate new component only after admission.
-It does not infer an ANARCHY text file or media dependency. Automatic classic
-dialogue/media binding and playback remain open.
+It does not infer an ANARCHY text file or media dependency.
+`ClassicCouncilResources.Prepare` admits a complete captured catalog for sessions,
+with a hash of the compiled document and separate `ClassicCouncilFrames` operands.
+`DesktopClassicGameplayContent` lazily caches this catalog for both live and restored
+owners. Legacy uncaptured input or observed absence retains stock advice; present
+malformed/incomplete authored input reports failure. No live text reads, video bytes
+or placeholder media resources are introduced. Video binding/playback remain open.
 
 `Session/CouncilOperation` owns the private `council.open` interaction and the F04
 invitation child. Native scenario composition supplies its archived catalog;
@@ -1209,8 +1214,7 @@ node identities; `LocalCouncilState` joins explicit-command checkpoints to ordin
 native scenario and hotseat owners. `NativeScenarioOwnerStateCodec.Council` stores
 the bounded inert component; restore validates its graph paths against archived
 content without draws or preparation. See the [format](content/native-council-state-format.md).
-Classic authored binding, video playback and
-the broader M5 gates remain open.
+Video playback and the broader M5 gates remain open.
 
 `Units/UnitDisband` joins accepted shield credit, the actual C06 build snapshot,
 U01 cargo-aware deletion and retained V01/V06 decisions. Its local cheat branch

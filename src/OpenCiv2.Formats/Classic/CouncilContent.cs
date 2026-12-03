@@ -16,7 +16,7 @@ public sealed record ClassicCouncilCatalog(JsonElement Document, OwnedList<Class
 /// <summary>P09 §4 and native content Appendix C. Resolve F03 sections and compile
 /// classic cursor/acceptance paths to an acyclic native graph without drawing choices.
 /// Unknown retained-category syntax and excessive resources reject before publication.</summary>
-public static class ClassicCouncilContent
+public static partial class ClassicCouncilContent
 {
     public static ClassicCouncilDefinition? Read(TextReader reader, CouncilEra era, CouncilAdvisor advisor, int opinion, string videoResource)
     {

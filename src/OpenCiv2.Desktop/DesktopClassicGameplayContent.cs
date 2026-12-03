@@ -47,7 +47,21 @@ internal sealed class DesktopClassicGameplayContent(ClassicGameplayResources ini
         return new ClassicGameplayContent(workspace, directories, new(resources.Open), TextCase.Ascii).Load(runtime.Process.Rules,
             new(), starts, bundle.Values, map, this,
             prepareScenarioText ? new ClassicScenarioText(runtime.Process).Prepare : lines => lines,
-            "Food", " (Spy)", resources.Context.MissionFilename);
+            "Food", " (Spy)", resources.Context.MissionFilename) with
+        { Council = PrepareCouncil };
+    }
+    private ClassicCouncilResources? councilSource;
+    private NativeCouncilCatalog? council;
+    private NativeCouncilCatalog? PrepareCouncil()
+    {
+        ObjectDisposedException.ThrowIf(disposed, this);
+        if (!ReferenceEquals(councilSource, resources.Council))
+        {
+            var prepared = resources.Council.Prepare();
+            council = prepared;
+            councilSource = resources.Council;
+        }
+        return council;
     }
     public BarbarianRansomText Read(OpenCiv2.Contracts.MapPoint city) => new ClassicRansomText(Reader()).Read(city);
     public bool WaveExists(string path) => replayMedia?.WaveExists(path) ?? resources.WaveExists(path);

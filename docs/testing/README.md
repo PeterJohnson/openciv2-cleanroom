@@ -108,8 +108,10 @@ council files, all 102 opinions, section fallback, selected-language and native
 case resolution, relative paths, explicit absences and deleted source directories.
 It distinguishes legacy/partial capture from absent files, preserves text through
 wave/folder/graphics replacement, and rejects oversized capture or malformed
-preparation without changing retained resources. These authored tests cover text
-ownership, not video admission/playback or desktop council interaction.
+preparation without changing retained resources. These authored tests also check
+complete session catalog admission, stable compiled identity, preserved era/frame
+operands and source-free preparation. Video
+admission/playback remains separate.
 
 `CouncilOperationCases` covers the private P09 session interaction: one-time
 opinion preparation, category selection retention, no draws on polling/revisiting,
@@ -136,8 +138,13 @@ It also opens a cold-restored pending council and replies through the actual UI.
 It runs with the advisor UI command below.
 `DesktopAdvisorChecks.InvitedCouncil` restores invitation and selected-council
 boundaries into the actual view and follows them through acceptance/category
-navigation to human input. Classic authored dialogue binding, video playback and
-dedicated native timer expiry cases remain separate gates.
+navigation to human input. `DesktopAdvisorChecks.ClassicCouncil` loads actual
+ordinary/hotseat desktop save files containing captured classic text, opens the
+council, navigates all categories, saves through the real transaction and restores
+the selected category with every original source directory removed. It checks
+scenario/home fallback, selected-language literal captions, retained world/RNG,
+private authentication and cached navigation. Video playback and dedicated native
+timer expiry cases remain separate gates.
 
 `DesktopAdvisorChecks` drives all nine report categories through actual classic and
 native desktop owners. It verifies one command per opening/refresh, unchanged

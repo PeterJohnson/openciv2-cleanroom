@@ -6,7 +6,12 @@ using OpenCiv2.Core;
 namespace OpenCiv2.Formats.Content;
 
 public sealed record CouncilClip(ResolvedResource Resource, int StartFrame, int EndFrame);
-public sealed record CouncilChapter(CouncilAdvisor? Advisor, string? Caption, CouncilClip? Clip);
+public sealed record ClassicCouncilFrames(CouncilEra Era, int StartFrame, int EndFrame);
+public sealed record CouncilChapter(CouncilAdvisor? Advisor, string? Caption, CouncilClip? Clip)
+{
+    // Original frame operands remain distinct from admitted native video bytes.
+    public ClassicCouncilFrames? ClassicFrames { get; init; }
+}
 public sealed record CouncilSelection(OwnedList<CouncilChapter> Chapters, OwnedList<string> Responses);
 
 /// <summary>Native content Appendix C names for P09's existing opinion identities.</summary>
@@ -198,12 +203,18 @@ public static partial class NativeCouncilContent
     public static NativeCouncilCatalog Load(ResolvedPack pack)
     {
         var document = pack.Localized["council"][pack.SelectedLocale];
+        var resources = pack.Resources.ToDictionary(r => r.Id, StringComparer.Ordinal);
+        return Load(document, pack.SelectedLocale, (field, advisor, nullable) => new(advisor, Caption(field.At("caption"), nullable), Clip(field, resources)));
+    }
+    internal static NativeCouncilCatalog Load(ResolvedDocument document, string locale,
+        Func<ContentReader, CouncilAdvisor?, bool, CouncilChapter> chapter)
+    {
         var root = new ContentReader(document.Read(), document.File.Receipt.Path);
         root.Fields(["format", "locale", "eras", "anarchy"], extensions: true);
         root.At("format").Constant("openciv2-council/1");
-        root.At("locale").Constant(pack.SelectedLocale);
-        var resources = pack.Resources.ToDictionary(r => r.Id, StringComparer.Ordinal);
-        var anarchy = Chapter(root.At("anarchy"), null, resources, nullable: true);
+        root.At("locale").Constant(locale);
+        root.At("anarchy").Members(["caption"], ["clip"]);
+        var anarchy = chapter(root.At("anarchy"), null, true);
         List<CouncilDialogue> dialogues = [];
         HashSet<CouncilEra> eras = [];
         var rows = root.At("eras");
@@ -230,9 +241,10 @@ public static partial class NativeCouncilContent
                     opinion.Error("duplicate advisor opinion");
                 }
 
-                var opening = Chapter(opinion.At("opening"), advisor, resources, nullable: false);
+                opinion.At("opening").Members(["caption"], ["clip"]);
+                var opening = chapter(opinion.At("opening"), advisor, false);
                 string start = opinion.At("start").Id();
-                var steps = ReadSteps(opinion.At("dialogue"), resources);
+                var steps = ReadSteps(opinion.At("dialogue"), chapter);
                 ValidateGraph(opinion.At("dialogue"), start, steps);
                 dialogues.Add(new(era, advisor, index, opening, start, steps));
             }
@@ -252,7 +264,7 @@ public static partial class NativeCouncilContent
             rows.Error("council requires early, middle and late eras");
         }
 
-        return new(pack.SelectedLocale, document.File, anarchy, dialogues);
+        return new(locale, document.File, anarchy, dialogues);
     }
     private static CouncilEra Era(ContentReader field) => field.Text() switch
     { "early" => CouncilEra.Early, "middle" => CouncilEra.Middle, "late" => CouncilEra.Late, _ => throw new ContentException("invalid-content", field.Path, "unknown council era") };
@@ -274,11 +286,6 @@ public static partial class NativeCouncilContent
         }
 
         return opinion;
-    }
-    private static CouncilChapter Chapter(ContentReader field, CouncilAdvisor? advisor, Dictionary<string, ResolvedResource> resources, bool nullable)
-    {
-        field.Members(["caption"], ["clip"]);
-        return new(advisor, Caption(field.At("caption"), nullable), Clip(field, resources));
     }
     private static string? Caption(ContentReader field, bool nullable) => nullable && field.Value is null ? null : field.Text(false);
     private static CouncilClip? Clip(ContentReader parent, Dictionary<string, ResolvedResource> resources)

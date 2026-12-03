@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text;
+using OpenCiv2.Base.Randomness;
 using OpenCiv2.Core;
 using OpenCiv2.Formats.Classic;
 using OpenCiv2.Formats.Content;
@@ -15,6 +16,36 @@ public sealed partial class ClassicGameplayResourcesTests
         Enumerable.Range(1, CouncilContentNames.OpinionCount(advisor)).Select(opinion =>
             $"@{"MSTFA"[(int)advisor]}{opinion.ToString(CultureInfo.InvariantCulture)}\n"
             + $"9,-2,Era {era} {advisor} {opinion}: Caf\xe9 ^ %STRING0\nR5,S,10,11,response\nE\n")));
+
+    [Fact]
+    public void Prepared_classic_catalog_retains_frames_and_identity_after_resource_restore()
+    {
+        for (int era = 0; era < 3; ++era) Put($"home/COUNCIL{era}.FRE", CouncilFile(era).Replace("R5,", "R0,", StringComparison.Ordinal));
+        var captured = Capture();
+        var catalog = captured.Council.Prepare()!;
+        Assert.Equal(102, catalog.Dialogues.Count);
+        Assert.Equal("FRE", catalog.Locale);
+        foreach (var era in Enum.GetValues<CouncilEra>())
+        {
+            var advice = new CouncilAdvice(1, era, 1, 1, 1, 1, 1);
+            var dialogue = catalog.Find(era, CouncilAdvisor.Military, 1);
+            var selected = dialogue.SelectRetained(advice, new PresentationRandom(17, "classic"), "test");
+            Assert.Equal(2, selected.Chapters.Count);
+            Assert.Equal(new ClassicCouncilFrames(era, 10, 11), selected.Chapters[1].ClassicFrames);
+            Assert.Null(selected.Chapters[1].Clip);
+            Assert.Equal(selected, dialogue.RestoreSelection(advice, selected.Responses));
+        }
+        foreach (var dialogue in catalog.Dialogues)
+        {
+            Assert.Null(dialogue.Opening.Clip);
+            Assert.Equal(new ClassicCouncilFrames(dialogue.Era, 9, -2), dialogue.Opening.ClassicFrames);
+        }
+        var restored = ClassicGameplayResourcesCodec.Decode(ClassicGameplayResourcesCodec.Encode(captured));
+        Directory.Delete(Home, true); Directory.Delete(Scenario, true);
+        var later = restored.Council.Prepare()!;
+        Assert.Equal(catalog.Source, later.Source);
+        Assert.Equal(catalog.Dialogues.Select(d => d.Opening), later.Dialogues.Select(d => d.Opening));
+    }
 
     [Fact]
     public void Council_capture_preserves_all_future_eras_and_section_fallback_without_source_files()
@@ -50,10 +81,12 @@ public sealed partial class ClassicGameplayResourcesTests
     {
         var absent = Capture();
         Assert.True(absent.Council.IsCaptured);
+        Assert.Null(absent.Council.Prepare());
         Put("home/COUNCIL0.FRE", CouncilFile(0));
         Assert.Null(absent.Council.Read(CouncilEra.Early, CouncilAdvisor.Military, 1, "video.early"));
         Assert.Throws<ContentException>(() => absent.Council.Load("fr", ["video.early", "video.middle", "video.late"]));
         var fresh = Capture();
+        Assert.Throws<ContentException>(() => fresh.Council.Prepare());
         Assert.NotNull(fresh.Council.Read(CouncilEra.Early, CouncilAdvisor.Military, 1, "video.early"));
         Assert.Null(fresh.Council.Read(CouncilEra.Middle, CouncilAdvisor.Military, 1, "video.middle"));
         Assert.Throws<ContentException>(() => fresh.Council.Load("fr", ["video.early", "video.middle", "video.late"]));
@@ -74,6 +107,7 @@ public sealed partial class ClassicGameplayResourcesTests
         var restored = ClassicGameplayResourcesCodec.Decode(image);
         Assert.Equal(image, ClassicGameplayResourcesCodec.Encode(restored));
         Assert.False(restored.Council.IsCaptured);
+        Assert.Null(restored.Council.Prepare());
         Assert.Throws<InvalidOperationException>(() => restored.Council.Read(CouncilEra.Early, CouncilAdvisor.Military, 1, "video.early"));
         Assert.Throws<InvalidOperationException>(() => restored.Council.Load("fr", ["video.early", "video.middle", "video.late"]));
     }

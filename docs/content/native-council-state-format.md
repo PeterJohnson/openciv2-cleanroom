@@ -32,8 +32,12 @@ selection and its active category. Anarchy retains prepared advice but has no
 active advisor or cached normal categories. Stock summaries have no advice,
 source identity, locale, anarchy or selections and retain their original prompt.
 
-An authored restore requires the same source-document SHA-256 and locale. It
-rebinds the opening and selected response nodes to the archived catalog, retaining
+An authored restore requires the same source-document SHA-256 and locale.
+For classic text, these identify the deterministic compiled dialogue document
+and captured filename extension. Recompilation uses only archived text; classic
+era/frame operands remain distinct from native video resources.
+
+Restoration rebinds the opening and selected response nodes to the archived catalog, retaining
 caption text, resource bytes and frame ranges there rather than duplicating media
 in the continuation. It validates that a possible path emits exactly the saved
 response sequence under the prepared opinions, repeated-speaker rules and
@@ -69,5 +73,5 @@ archives remain the enclosing save transaction's responsibility.
 
 This profile covers the explicit player command. Councils opened inside F04 use
 the [OC2TNT01 enclosing notice/round checkpoint](native-turn-notice-state-format.md).
-OC2CNL01 alone does not retain their surrounding turn. Classic authored binding
-and video playback remain separate integrations.
+OC2CNL01 alone does not retain their surrounding turn. Video playback remains a
+separate integration.
