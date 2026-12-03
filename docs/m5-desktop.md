@@ -8444,3 +8444,45 @@ match 3,134 source inputs; Session/Base.Tests/FoundationCases identities match
 and all 2,925 shared groups. Rendered attitude choosers were inspected. All 49
 unrelated file hashes remain unchanged. No Lua implementation changed. M5 remains
 active, with browser/cross-platform delivery deferred.
+
+## Foreign Minister Contact and scenario veto (2026-12-03)
+
+The Foreign Minister's Contact action now uses P07's clarified S02 gate. Loaded
+Negotiation events select and capture permission before executing their actual
+retained actions. Private event decisions stay inside the accepted command.
+A veto shows the semantic PEACENOBETRAY explanation and exits the report before
+Contact publication or a meeting. Earlier appraisal and event effects remain;
+consumed JustOnce actions do not remove the event's continuing veto.
+
+Allowed local human actors publish bilateral Contact and enter the shared V05
+audience with its own independent entry check. Those checks are intentionally
+separate: an allowed non-JustOnce event can run twice, and the second entry can
+observe a changed permission after the first captured its result. The actual
+conversation owns gifts, treaties, research and intelligence decisions. Ending
+or cancelling a conversation retains accepted transfers. Two-human hotseat uses
+the local branch without reversed Negotiation matching or RecentContact writes.
+A vanished participant stops before initial event execution or, if it vanishes
+during an event decision, before Contact and the meeting; accepted effects remain.
+
+Four authored shared cases exercise real ordinary/native owners, selector control
+classification, first-match permission, consumed actions, unloaded-event bypass,
+private recipient rejection, idle purity, cancellation, separate audience entry,
+vanished participants and an actual gold gift. The desktop probe follows scenario
+text through denial and performs a real gift on both owner modes. Its restored
+hotseat case rejects reversed event matching and enters the local audience.
+These are implementation regressions, not independent original-game observations.
+The user-provided behavioral clarification was used through P07/S02; no external
+reconstructed game implementation was consulted. Saving an open foreign command
+still uses the ordinary busy/save gate and remains a separate M5 follow-up.
+
+Validation: root/App formatting and verification pass. Root, App and
+Desktop.Automation Release builds have zero warnings/errors. The full native
+suite passes 3,010 tests with the two existing audio/Windows skips. The final
+advisor UI probe passes 229 checks and the existing hotseat owner suite passes.
+The denial and conversation renders were inspected after layout; buttons and
+complete text are visible. Evidence uses `build/test-results/m5-foreign-contact-*`.
+Both final UI receipts match 3,136 source inputs; Session/Base.Tests/FoundationCases
+identities match 451/127/590 inputs. Graph/lock checks cover 44 projects and coverage
+maps 414 families and all 2,929 shared groups. All 49 unrelated file hashes are
+unchanged. No Lua implementation changed. M5 remains active; browser and
+cross-platform delivery remain deferred.

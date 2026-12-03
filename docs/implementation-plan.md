@@ -819,6 +819,11 @@ the report at its command boundary while native timer expiry continues independe
 revision changes, handoffs and private-view transitions clear retained facts.
 Prepared report text now includes current civilization/wonder names and annual or
 scenario-monthly dates, retained through native saves with exact legacy decoding.
+The Foreign Minister now offers prepared embassy intelligence and identified
+advance links, directed attitude choices and actual local Contact audiences.
+Contact retains the S02 veto before publication and V05's separate audience check,
+including event decisions and committed effects. Ordinary/native and two-human
+hotseat controls are covered; saving an open foreign command remains a follow-up.
 Remaining report interactions, artwork and media retain the wider M5 inventory.
 
 - Implement the scenario Lua profile as a separate host-issued Contracts client

@@ -102,8 +102,13 @@ use the ordinary busy/save gate. `ForeignReportActionCases` covers all nine
 directed attitude values, draft cancellation, vanished targets, same-title advance
 identity and unchanged simulation/RNG during help navigation. Desktop checks
 follow the actual Civilopedia link and commit attitude changes on ordinary,
-native-scenario and authenticated hotseat owners. Pending-command persistence
-and further diplomacy actions remain M5 follow-ups.
+native-scenario and authenticated hotseat owners. `ForeignContactCases` exercises
+the actual command's initial S02 veto, stored-selector classification, captured
+permission, consumed JustOnce veto, preserved report/action effects, independent
+audience entry check, unloaded-event bypass, vanished participants and a real
+gold gift. The desktop probe follows scenario text through denial, completes a
+conversation and gift, and checks that two-human hotseat Contact never reverses
+Negotiation selectors. Pending-command persistence remains an M5 follow-up.
 Run after building the desktop automation probe:
 
 ```sh

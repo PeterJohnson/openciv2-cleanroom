@@ -11,6 +11,7 @@ using Avalonia.Threading;
 using OpenCiv2.App;
 using OpenCiv2.Base;
 using OpenCiv2.Contracts;
+using OpenCiv2.Core.State;
 using OpenCiv2.Formats;
 using OpenCiv2.Formats.Graphics;
 using OpenCiv2.FoundationCases;
@@ -203,8 +204,61 @@ internal static class DesktopAdvisorChecks
             Click(foreign.Choices[6]); view.Tick(false);
             Require(runtime.World.Civilizations[actor].Attitude[counterpart] == 82 && foreign.Prompt.StartsWith("Foreign Minister"),
                 "accepted attitude uses the specified mapped value and refreshes the report");
-            Click(foreign.Choices[-1]); view.Tick(false);
-            Require(!foreign.IsVisible, "closing the foreign report releases its private decision");
+            runtime.World.Events.Collection.Reset(); runtime.World.Events.Loaded = true;
+            var veto = runtime.World.Events.Collection.Append();
+            veto.Values = new()
+            {
+                Trigger = EventTrigger.Negotiation,
+                WhoCiv = actor,
+                WhomCiv = counterpart,
+                TalkerType = 4,
+                ListenerType = 4,
+                DenyNegotiation = true,
+                Actions = new() { Text = true, ChangeMoney = true },
+                MoneyReceiverCiv = actor,
+                MoneyAmount = 11
+            };
+            veto.SetString(4, new("The scenario bars this audience."));
+            runtime.World.Civilizations[actor].Treaties[counterpart].Contact = false;
+            runtime.World.Civilizations[counterpart].Treaties[actor].Contact = false;
+            int gold = runtime.World.Civilizations[actor].Gold;
+            Click(foreign.Choices[16 + counterpart]); view.Tick(false);
+            Require(foreign.Prompt == "The scenario bars this audience." && runtime.World.Civilizations[actor].Gold == gold + 11
+                && !runtime.World.Civilizations[actor].Treaties[counterpart].Contact,
+                mode + " Contact runs retained scenario effects before publishing Contact");
+            Click(foreign.Choices[0]); view.Tick(false);
+            Require(foreign.Prompt == "Scenario rules prohibit this negotiation.", "denied Contact displays its private explanation");
+            Layout(1100, 850);
+            Require(foreign.Choices[0].Bounds.Height > 0 && foreign.Choices[0].Bounds.Width > 0, "veto dismissal has a visible hit region");
+            using (var bitmap = new RenderTargetBitmap(new(1100, 850), new(96, 96)))
+            { bitmap.Render(view); bitmap.Save(Path.Combine(output, mode + "-contact-veto.png"), PngBitmapEncoderOptions.Default); }
+            Click(foreign.Choices[0]); view.Tick(false);
+            Require(!foreign.IsVisible && !runtime.World.Civilizations[actor].Treaties[counterpart].Contact
+                && !runtime.World.Diplomacy.AiMeetingActive, "veto exits the report without starting a meeting");
+            runtime.World.Events.Loaded = false;
+            runtime.World.Civilizations[actor].Treaties[counterpart] = runtime.World.Civilizations[counterpart].Treaties[actor] =
+                new() { Contact = true, Alliance = true, Peace = true };
+            runtime.World.Civilizations[counterpart].Attitude[actor] = 0;
+            runtime.World.Civilizations[counterpart].DiploRequestCount = 0;
+            runtime.World.Civilizations[actor].Gold = 200; runtime.World.Civilizations[counterpart].Gold = 300;
+            runtime.World.Multiplayer.Saved.AutoplayActive = false;
+            Click(Find(view, "single-player." + SinglePlayerSession.Foreign)); view.Tick(false);
+            Click(foreign.Choices[16 + counterpart]); view.Tick(false);
+            for (int i = 0; i < 100 && foreign.IsVisible && !foreign.Prompt.StartsWith("Speak with"); ++i)
+            { Click(foreign.Choices.TryGetValue(0, out var dismiss) ? dismiss : foreign.Choices.First().Value); view.Tick(false); }
+            Require(foreign.IsVisible && foreign.Prompt.StartsWith("Speak with"), mode + " Contact opens the actual diplomacy conversation");
+            Layout(1100, 850);
+            Require(foreign.Choices[8].Bounds.Height > 0 && foreign.Choices[8].Bounds.Width > 0, "gift action has a laid-out hit region");
+            using (var bitmap = new RenderTargetBitmap(new(1100, 850), new(96, 96)))
+            { bitmap.Render(view); bitmap.Save(Path.Combine(output, mode + "-contact-conversation.png"), PngBitmapEncoderOptions.Default); }
+            Click(foreign.Choices[8]); view.Tick(false); Click(foreign.Choices[2]); view.Tick(false);
+            int amount = foreign.Choices.Keys.First(value => value > 0);
+            gold = runtime.World.Civilizations[actor].Gold; int recipientGold = runtime.World.Civilizations[counterpart].Gold;
+            Click(foreign.Choices[amount]); view.Tick(false);
+            Require(foreign.Prompt.StartsWith("Speak with") && runtime.World.Civilizations[actor].Gold == gold - amount
+                && runtime.World.Civilizations[counterpart].Gold == recipientGold + amount, "desktop gift commits the actual treasury transfer");
+            Click(foreign.Choices[0]); view.Tick(false);
+            Require(!foreign.IsVisible && !runtime.World.Diplomacy.AiMeetingActive, "ending Contact releases the private conversation");
             Click(open); Complete(); window.Close();
             Require(report.Report is null && report.VisibleRows.Count == 0 && !report.IsVisible, "detaching discards private rows");
 
@@ -302,6 +356,34 @@ internal static class DesktopAdvisorChecks
             Click(foreign.Choices[9]); view.Tick(false); Click(foreign.Choices[7]); view.Tick(false);
             Require(fixture.TargetRuntime.World.Civilizations[2].Attitude[1] == 95 && fixture.TargetRuntime.World.Civilizations[1].Attitude[2] == 17,
                 "hotseat attitude acceptance changes only the authenticated seat's directed value");
+            var world = fixture.TargetRuntime.World;
+            world.Events.Collection.Reset(); world.Events.Loaded = true;
+            var reverse = world.Events.Collection.Append();
+            reverse.Values = new()
+            {
+                Trigger = EventTrigger.Negotiation,
+                WhoCiv = 1,
+                WhomCiv = 2,
+                TalkerType = 1,
+                ListenerType = 1,
+                DenyNegotiation = true,
+                Actions = new() { ChangeMoney = true },
+                MoneyReceiverCiv = 2,
+                MoneyAmount = 999
+            };
+            world.Civilizations[2].Treaties[1] = world.Civilizations[1].Treaties[2] = new() { Alliance = true, Peace = true };
+            world.Civilizations[1].Attitude[2] = 0; world.Civilizations[1].DiploRequestCount = 0;
+            world.Multiplayer.Saved.AutoplayActive = false;
+            int gold = world.Civilizations[2].Gold;
+            Click(foreign.Choices[17]); view.Tick(false);
+            Require(world.Civilizations[2].Treaties[1].Contact && world.Civilizations[1].Treaties[2].Contact
+                && world.Civilizations[2].Gold == gold, "two-human hotseat contact follows the local branch without reversing Negotiation selectors");
+            for (int i = 0; i < 100 && foreign.IsVisible && !foreign.Prompt.StartsWith("Speak with"); ++i)
+            { Click(foreign.Choices.TryGetValue(0, out var dismiss) ? dismiss : foreign.Choices.First().Value); view.Tick(false); }
+            Require(foreign.IsVisible && foreign.Prompt.StartsWith("Speak with"), "hotseat Contact retains the actual local audience");
+            Click(foreign.Choices[0]); view.Tick(false);
+            Require(!foreign.IsVisible && !world.Diplomacy.AiMeetingActive, "hotseat audience completion closes the report");
+            Click(Find(view, "single-player." + SinglePlayerSession.Foreign)); view.Tick(false);
             owner.Dispose(); Require(report.Report is null && !report.IsVisible && !foreign.IsVisible, "disposal clears active private reports"); window.Close();
         }
     }

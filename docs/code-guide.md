@@ -1418,8 +1418,15 @@ civilization and current category, commit P07's nine exact directed values, then
 prepare a fresh report. Cancelling a draft does not store an attitude. Embassy
 advance navigation retains its prepared identities/classification and exposes
 the existing identified Civilopedia link; help/back navigation never appraises.
-Contact negotiation and persistence of an open foreign-report command remain
-M5 follow-ups; P07 now explicitly defines the initial S02 negotiation veto.
+`ForeignContactOperation` runs P07's loaded-event S02 Negotiation check before
+publishing bilateral Contact. It retains actual event decisions, captures the
+permission before actions and preserves accepted effects when contact is denied.
+A veto shows its private explanation and exits the report. Allowed local human
+actors enter the shared V05 audience, including its separate entry check and
+retained conversation, gifts, research and intelligence decisions. Hotseat uses
+this local branch without reversed Negotiation matching or RecentContact writes.
+Participant survival is checked before the initial event and again after its
+actions. Persistence of an open foreign-report command remains an M5 follow-up.
 `SinglePlayerDiplomacyPresentation.Effects` binds the complete V04/V05 diplomacy
 graph's informational ports. Explicit recipients take precedence over command
 ownership; Core-gated observer announcements use the host's current viewer.
@@ -2918,8 +2925,9 @@ dispatcher. `ScenarioTriggerOperation` routes its private choices. Capture and
 casualty constructors use these triggers at their specified ownership/deletion
 boundaries; their Session adapters report retained child presentation failures
 after semantic completion. Broader enclosing diagnostic propagation remains open.
-F06 post-load uses the retained workflow below. The F04 turn passes, V05 cession
-and foreign-minister caller hooks still need integration; direct trigger calls do not add those callers' gates.
+F06 post-load uses the retained workflow below. The F04 turn passes and V05 cession
+still need integration; the Foreign Minister now runs the retained permission
+child before contact publication. Direct trigger calls do not add other callers' gates.
 
 `Session/ClassicLoadDialog.Begin` retains the accepted-file workflow around the
 actual core loader. Its typed child factory runs after content/world installation

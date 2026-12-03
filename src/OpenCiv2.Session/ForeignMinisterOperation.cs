@@ -6,7 +6,7 @@ namespace OpenCiv2.Session;
 
 /// <summary>P07 private foreign-report and embassy navigation. Only opening or explicit
 /// refresh prepares a report; returning to its captured contact list does not appraise again.</summary>
-public sealed partial class ForeignMinisterOperation(DiplomaticReports reports) : IContinuation
+public sealed partial class ForeignMinisterOperation(DiplomaticReports reports, Func<int, string, IContinuation> contact) : IContinuation
 {
     private enum View { Contacts, Intelligence, Attitude, Advances, Advance }
     private ForeignMinisterReport? foreign;
@@ -17,6 +17,7 @@ public sealed partial class ForeignMinisterOperation(DiplomaticReports reports) 
     private int? target;
     private int preparation;
     private OperationStep? completed;
+    private IContinuation? meeting;
     private bool disposed, faulted;
 
     public OperationStep Resume(OperationContext context, OperationInput input)
@@ -34,6 +35,11 @@ public sealed partial class ForeignMinisterOperation(DiplomaticReports reports) 
 
         try
         {
+            if (meeting is not null)
+            {
+                return ResumeMeeting(context, input);
+            }
+
             if (input.Kind is OperationInputKind.Cancel or OperationInputKind.Timeout
                 || input.Kind == OperationInputKind.Choice && input.Choice == -1)
             {
@@ -92,7 +98,14 @@ public sealed partial class ForeignMinisterOperation(DiplomaticReports reports) 
                 }
                 else
                 {
-                    if (choice >= EntityLimits.Civilizations)
+                    if (choice >= 2 * EntityLimits.Civilizations)
+                    {
+                        int civilization = choice - 2 * EntityLimits.Civilizations;
+                        RequireContact(civilization);
+                        meeting = contact(civilization, Call(context));
+                        return ResumeMeeting(context, new());
+                    }
+                    else if (choice >= EntityLimits.Civilizations)
                     {
                         OpenAttitude(context, choice - EntityLimits.Civilizations);
                     }
@@ -104,7 +117,7 @@ public sealed partial class ForeignMinisterOperation(DiplomaticReports reports) 
             }
             return new(CommandStatus.AwaitingInteraction, Interaction: prompt);
         }
-        catch { faulted = true; context.Publish(); throw; }
+        catch { faulted = true; meeting?.Dispose(); context.Publish(); throw; }
     }
 
     private string Call(OperationContext context) => FormattableString.Invariant(
@@ -121,6 +134,8 @@ public sealed partial class ForeignMinisterOperation(DiplomaticReports reports) 
             new InteractionOption(row.Contact.Civilization, "Intelligence: " + row.Contact.Name)).ToList();
         options.AddRange(foreign.Contacts.Select(row => new InteractionOption(row.Contact.Civilization + EntityLimits.Civilizations,
             "Set attitude toward " + row.Contact.Name)));
+        options.AddRange(foreign.Contacts.Select(row => new InteractionOption(row.Contact.Civilization + 2 * EntityLimits.Civilizations,
+            "Contact " + row.Contact.Name)));
         options.Add(new(0, "Refresh foreign report"));
         options.Add(new(-1, "Close"));
         string text = "Foreign Minister\n";
@@ -197,5 +212,18 @@ public sealed partial class ForeignMinisterOperation(DiplomaticReports reports) 
             + (row.MilitaryCount is { } military ? $" Military units: {military}." : "");
     }
 
-    public void Dispose() => disposed = true;
+    private OperationStep ResumeMeeting(OperationContext context, OperationInput input)
+    {
+        var step = meeting!.Resume(context, input);
+        if (!step.Status.Terminal())
+        {
+            return step;
+        }
+
+        meeting.Dispose();
+        meeting = null;
+        return completed = step with { Result = OwnedList<NamedValue>.Empty };
+    }
+
+    public void Dispose() { disposed = true; meeting?.Dispose(); }
 }
