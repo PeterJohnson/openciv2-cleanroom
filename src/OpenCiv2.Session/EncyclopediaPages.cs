@@ -31,6 +31,7 @@ public sealed class EncyclopediaPages
 {
     private readonly EncyclopediaContext context;
     private readonly Func<EncyclopediaPageTopic, EncyclopediaPageText> read;
+    private readonly Func<EncyclopediaResourceComparison, string>? comparison;
     private readonly FrozenDictionary<string, EncyclopediaPageTopic> byId;
     private readonly FrozenDictionary<(EncyclopediaKind, int), EncyclopediaPageTopic> byRule;
     private readonly FrozenSet<int> known;
@@ -38,13 +39,14 @@ public sealed class EncyclopediaPages
     public ClientIdentity Observer => context.Observer;
 
     public EncyclopediaPages(EncyclopediaContext context, IEnumerable<EncyclopediaPageTopic> topics,
-        Func<EncyclopediaPageTopic, EncyclopediaPageText> read)
+        Func<EncyclopediaPageTopic, EncyclopediaPageText> read, Func<EncyclopediaResourceComparison, string>? comparison = null)
     {
         ArgumentNullException.ThrowIfNull(context);
         ArgumentNullException.ThrowIfNull(topics);
         ArgumentNullException.ThrowIfNull(read);
         this.context = context;
         this.read = read;
+        this.comparison = comparison;
         List<EncyclopediaPageTopic> entries = [];
         foreach (var topic in topics)
         {
@@ -174,7 +176,8 @@ public sealed class EncyclopediaPages
                             712 or 714 => "Trade is not increased.",
                             _ => "Shields are not increased."
                         };
-                        rows.Add(new("", FormatComparison(Label(comparison.Label, fallback), comparison.Arguments), new([])));
+                        rows.Add(new("", this.comparison?.Invoke(comparison)
+                            ?? FormatComparison(Label(comparison.Label, fallback), comparison.Arguments), new([])));
                     }
                 }
                 break;

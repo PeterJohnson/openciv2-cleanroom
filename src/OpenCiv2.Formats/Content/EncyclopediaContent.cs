@@ -21,6 +21,7 @@ public sealed record EncyclopediaScenarioPolicy(bool DescriptionsAvailable, bool
 public sealed class NativeEncyclopediaCatalog
 {
     private readonly FrozenDictionary<string, EncyclopediaEntry> byId;
+    private readonly FrozenDictionary<string, EncyclopediaEntry> authored;
     private readonly FrozenDictionary<(EncyclopediaKind, int), EncyclopediaEntry> byRule;
     public string Locale { get; }
     public ResolvedFile Source { get; }
@@ -29,7 +30,7 @@ public sealed class NativeEncyclopediaCatalog
     public FrozenDictionary<string, EncyclopediaScenarioPolicy> ScenarioPolicies { get; }
 
     internal NativeEncyclopediaCatalog(string locale, ResolvedFile source, IEnumerable<EncyclopediaTopic> topics,
-        IEnumerable<EncyclopediaEntry> entries, Dictionary<string, EncyclopediaScenarioPolicy> policies)
+        IEnumerable<EncyclopediaEntry> entries, IEnumerable<EncyclopediaEntry> allEntries, Dictionary<string, EncyclopediaScenarioPolicy> policies)
     {
         Locale = locale;
         Source = source;
@@ -37,10 +38,14 @@ public sealed class NativeEncyclopediaCatalog
         Entries = new(entries);
         ScenarioPolicies = policies.ToFrozenDictionary(StringComparer.Ordinal);
         byId = Entries.ToFrozenDictionary(e => e.Topic.Id, StringComparer.Ordinal);
+        authored = allEntries.ToFrozenDictionary(e => e.Topic.Id, StringComparer.Ordinal);
         byRule = Entries.Where(e => e.RuleSlot is not null).ToFrozenDictionary(e => (e.Topic.Kind, e.RuleSlot!.Value));
     }
 
     public EncyclopediaEntry? Find(string id) => byId.GetValueOrDefault(id);
+    /// <summary>Authored identity/current name, including an ineligible rule. This does
+    /// not make it a navigation target; Find retains the separate eligibility predicate.</summary>
+    public EncyclopediaEntry? FindAuthored(string id) => authored.GetValueOrDefault(id);
     public EncyclopediaEntry? Find(EncyclopediaKind kind, int ruleSlot) => byRule.GetValueOrDefault((kind, ruleSlot));
     public EncyclopediaScenarioPolicy Policy(string? scenario) => scenario is null
         ? EncyclopediaScenarioPolicy.Default
@@ -52,6 +57,25 @@ public sealed class NativeEncyclopediaCatalog
 public static class NativeEncyclopediaContent
 {
     private sealed record Subject(EncyclopediaKind Kind, RuleName Identity, int Slot, bool Eligible);
+
+    /// <summary>Hybrid classic rules retain their current names/operands. Resolve missing
+    /// semantic IDs through the selected native profile's validated slot mappings only;
+    /// never infer identity from names or JSON order, and never replace an installed ID.</summary>
+    public static RuleDefinitions BindMissingSubjects(ResolvedPack pack, RuleDefinitions current)
+    {
+        if (Subjects(current).All(subject => subject.Identity.Id.Length != 0))
+        { return current; }
+        var selected = NativeRules.Load(pack).Input.Definitions;
+        static RuleName Name(RuleName installed, RuleName declared) => installed.Id.Length == 0 ? installed with { Id = declared.Id } : installed;
+        return current with
+        {
+            Advances = new(current.Advances.Select((r, i) => r with { Identity = Name(r.Identity, selected.Advances[i].Identity) })),
+            Improvements = new(current.Improvements.Select((r, i) => r with { Identity = Name(r.Identity, selected.Improvements[i].Identity) })),
+            Units = new(current.Units.Select((r, i) => r with { Identity = Name(r.Identity, selected.Units[i].Identity) })),
+            Terrain = new(current.Terrain.Select((r, i) => r with { Identity = Name(r.Identity, selected.Terrain[i].Identity) })),
+            Governments = new(current.Governments.Select((r, i) => r with { Identity = Name(r.Identity, selected.Governments[i].Identity) }))
+        };
+    }
 
     // Slots are the installed F03 identity order, never the order of translated topic rows.
     private static IEnumerable<Subject> Subjects(RuleDefinitions rules)
@@ -100,6 +124,7 @@ public static class NativeEncyclopediaContent
         }
         List<EncyclopediaTopic> topics = [];
         List<EncyclopediaEntry> entries = [];
+        List<EncyclopediaEntry> allEntries = [];
         HashSet<string> ids = new(StringComparer.Ordinal);
         HashSet<(EncyclopediaKind, string)> associations = [];
         rows = root.At("topics");
@@ -132,8 +157,10 @@ public static class NativeEncyclopediaContent
             var topic = new EncyclopediaTopic(id, kind, subject, row.At("title").Text(false), body,
                 new(Enumerable.Range(0, links.ArraySize()).Select(n => links.Element(n).Id())));
             topics.Add(topic);
+            var entry = new EncyclopediaEntry(topic, bound?.Slot, bound is null ? topic.Title : RuleText.Display(bound.Identity.Name));
+            allEntries.Add(entry);
             if (bound is null || bound.Eligible)
-            { entries.Add(new(topic, bound?.Slot, bound is null ? topic.Title : RuleText.Display(bound.Identity.Name))); }
+            { entries.Add(entry); }
         }
         foreach (var subject in subjects.Values)
         {
@@ -148,7 +175,7 @@ public static class NativeEncyclopediaContent
                 { rows.Element(i).At("links").Element(j).Error("unresolved topic link"); }
             }
         }
-        return new(pack.SelectedLocale, document.File, topics, entries, policies);
+        return new(pack.SelectedLocale, document.File, topics, entries, allEntries, policies);
     }
 
     private static EncyclopediaKind Kind(ContentReader field) => field.Text() switch

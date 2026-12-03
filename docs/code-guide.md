@@ -103,7 +103,8 @@ application belongs to the reader. Reload the catalog against changed rules;
 failed admission publishes no replacement or retained stale bindings.
 `oc2 content validate-encyclopedia` validates this boundary and reports selected
 source ownership/hash and counts. Classic input uses the adapter below; content
-selection, authored page composition, observer knowledge and desktop navigation remain separate work.
+selection and desktop navigation retain their separate host boundaries. The page and
+observer adapters below compose this catalog with current facts and private knowledge.
 
 `Formats/Classic/ClassicEncyclopediaContent` reads P08 indices and authored prose/
 facts through the existing F03 resolver. Category entries carry rule item and
@@ -119,7 +120,7 @@ required terminators/rows and selected empty unit facts reject safely; scans hav
 a 16 MiB budget. Results own their text and every used stream is closed.
 The caller supplies current rules, label 704 and the terrain abbreviation profile;
 the nominal `Gls` mapping remains a contract question. Desktop authored-page
-composition and navigation remain host work.
+composition uses the host adapter below; browsing controls remain host work.
 
 `Platform.Native/ClassicEncyclopediaResources` binds these readers to owned text
 inputs. `ClassicGameplayResources.Capture` freezes DESCRIBE/PEDIA in the selected
@@ -140,7 +141,8 @@ inputs. Ordinary/native recordings retain those unions independently of later
 resource publications. This adds text rows within existing OC2TXT01/OC2GRC01/02
 envelopes; it does not change their formats or require old saves to invent inputs.
 `DesktopClassicGameplayContent.Encyclopedia` exposes the current captured source
-for page preparation. Civilopedia UI and active observer knowledge remain open.
+for page preparation. The owner context below supplies active observer knowledge;
+Civilopedia controls remain open.
 
 `Query/EncyclopediaRuleFacts` prepares immutable P08 numeric facts and relationships
 from installed `RuleDefinitions`. It takes no world, player or RNG, never loads text,
@@ -156,7 +158,7 @@ edge, including repeats and cycles; it does not assert observer possession.
 `Session/ResearchReference` now consumes these facts for existing private research
 Help, including costs, scaled unit statistics, building/wonder facts and advance
 dependents. It prepares one rule snapshot; later requests see changed custom names.
-Native source adapters and Civilopedia controls remain open.
+Native page adapters are described below; Civilopedia controls remain open.
 
 `Session/EncyclopediaContext` is the trusted host's explicit preparation boundary.
 `SinglePlayerGame.PrepareEncyclopedia` and `HotseatGame.PrepareEncyclopedia` copy
@@ -172,7 +174,7 @@ password changes and temporary access to a different seat's private interaction.
 when disposed, and hotseat also respects its concealment/restoration/suspension
 barriers. An old context is historical data, not a capability. The Civilopedia screen
 must clear private snapshots/history on revocation and refresh against a new binding.
-Civilopedia controls and native source-policy adapters remain open.
+Civilopedia controls remain open; the native source-policy adapter is described below.
 
 `Session/EncyclopediaPages` composes immutable detail pages and technology graphs
 from that context and an explicit reader of already decoded authored text. It
@@ -191,8 +193,15 @@ DESCRIBE associations/prose, ordered PEDIA facts and expiration text retain the 
 scenario gates. It uses active rule names and does not guess the optional Gls suffix.
 The desktop owner invokes this provider only after context admission; each book keeps
 its selected immutable resources. New books see accepted resource replacements. Native
-catalogs are excluded from the classic path. Native source composition and desktop
-controls remain open.
+catalogs are excluded from the classic path and use `Session/NativeEncyclopediaPages`.
+That adapter loads the selected locale through `Formats/Content/EncyclopediaTextContent`
+and the [semantic text registry](content/encyclopedia-text-profile.md). It applies
+native scenario policies, typed resource facts and current names for disabled authored
+links. `FindAuthored` exposes those names without changing `Find` eligibility.
+`BindMissingSubjects` fills only absent snapshot IDs from validated native slot
+mappings for the hybrid host. Runtime rules are unchanged. Native text and mapping
+receipts survive the existing content archive; no new save format is introduced.
+Desktop Civilopedia controls remain open.
 
 `ClassicAssetImport` owns an S04 image picker: classic filename/type admission,
 source identity and palette, cell preview, single draft import and confirmed

@@ -774,15 +774,15 @@ Native encyclopedia admission now validates the selected locale, all eligible
 rule/topic associations, literal prose, links and scenario policies. The catalog
 keeps authored identities separate from active rule slots/names and filters
 ineligible lookup targets. `content validate-encyclopedia` exposes that authoring
-check with source receipts. Authored page composition and desktop browsing/technology
-navigation remain open; this content boundary does not satisfy the complete
-Civilopedia gate.
+check with source receipts. The page adapters below compose these inputs; desktop
+browsing/technology navigation remains open, so the complete Civilopedia gate
+is not yet satisfied.
 
 The classic reader now decodes DESCRIBE indices/concepts/descriptions and PEDIA
 improvement/unit/advance fact text through F03 per-section fallback. It keeps
 rule IDs separate from description ordinals and preserves each text family's
-marker rules, mandatory reads and unavailable results. Authored page composition
-and navigation remain open.
+marker rules, mandatory reads and unavailable results. The desktop page adapter
+below composes those inputs; browsing controls remain open.
 The terrain/resource `Gls` abbreviation mapping is awaiting contract clarification;
 the reader accepts an explicit profile and does not guess that mapping.
 
@@ -800,9 +800,11 @@ selected native catalogs and only the authenticated observer's own advances, wit
 hotseat handoff/password/private-interjection gates. A page composer now combines
 prepared authored text with rule rows, stable links and observer-specific technology
 graphs. Desktop classic adapters now bind captured DESCRIBE/PEDIA with their distinct
-scenario gates and current resource selection through owner admission. Native source
-composition, complete native fact selection and actual desktop Civilopedia/technology
-navigation still require implementation.
+scenario gates and current resource selection through owner admission. Native pages
+now bind selected-locale captions and typed facts through the documented
+[encyclopedia text registry](content/encyclopedia-text-profile.md), apply native
+scenario policies, and retain source-free restoration and hybrid rule identities.
+Actual desktop Civilopedia/technology navigation still requires implementation.
 
 - Implement the scenario Lua profile as a separate host-issued Contracts client
   with scenario/session identity, provisionally `IScenarioClient`. Keep read

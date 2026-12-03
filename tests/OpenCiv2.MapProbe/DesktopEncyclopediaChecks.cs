@@ -104,8 +104,25 @@ internal static class DesktopEncyclopediaChecks
                 }
                 finally { if (Directory.Exists(root)) { Directory.Delete(root, true); } }
             }
-        File.WriteAllText(Path.Combine(output, "desktop-encyclopedia.json"), JsonSerializer.Serialize(new { passed = true, checks, sourceFree = true, classicOnly = true }));
+        FoundationSuite.WithNativeEncyclopediaOwner((game, runtime) =>
+        {
+            using var owner = new SinglePlayerDesktopGame(game, () => CoreSaveStatus.Success, "unused", new());
+            DesktopEncyclopedia.Attach(owner, () => throw new InvalidOperationException("Native pages requested classic text"));
+            var building = runtime.Process.Rules.Definitions.Improvements[1];
+            runtime.Process.Rules.Definitions.Improvements[1] = building with { Prerequisite = AdvanceReference.None };
+            byte[] before = OpenCiv2.Formats.NativeWorldCodec.Encode(runtime.World, runtime.Process);
+            var random = runtime.GameplayRandom.Capture(); var presentation = runtime.PresentationRandom.Capture();
+            var pages = owner.PrepareEncyclopediaPages()!;
+            Require(pages.Observer == game.Player.Identity, "native desktop pages retain the current observer");
+            Require(pages.Prepare("concept.0").Description == "Concept prose", "native desktop selects authored concepts");
+            Require(pages.Prepare("topic.unit.0").Description is null, "native scenario description policy is applied");
+            Require(pages.Prepare("topic.improvement.1").AuthoredFacts.Single() == "improvement.effect.improvements.authored.1", "native facts use semantic identities");
+            Require(before.SequenceEqual(OpenCiv2.Formats.NativeWorldCodec.Encode(runtime.World, runtime.Process)), "native pages preserve world bytes");
+            Require(random == runtime.GameplayRandom.Capture() && presentation == runtime.PresentationRandom.Capture(), "native pages preserve both RNGs");
+            owner.Dispose(); Require(owner.PrepareEncyclopediaPages() is null, "disposed native desktop publishes no pages");
+        });
+        File.WriteAllText(Path.Combine(output, "desktop-encyclopedia.json"), JsonSerializer.Serialize(new { passed = true, checks, sourceFree = true, classicAndNative = true }));
         File.WriteAllText(Path.Combine(output, "desktop-encyclopedia.identity.json"), ApplicationIdentity.Read(typeof(DesktopEncyclopediaChecks).Assembly, typeof(FoundationSuite).Assembly));
-        Console.WriteLine("Classic encyclopedia content checks passed: " + checks.ToString(CultureInfo.InvariantCulture));
+        Console.WriteLine("Encyclopedia content checks passed: " + checks.ToString(CultureInfo.InvariantCulture));
     }
 }

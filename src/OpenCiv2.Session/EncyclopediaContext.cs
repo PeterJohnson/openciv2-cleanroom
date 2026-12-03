@@ -10,7 +10,10 @@ namespace OpenCiv2.Session;
 /// snapshot when its player binding is revoked; it is not a continuing read capability.</summary>
 public sealed record EncyclopediaContext(ClientIdentity Observer, RuleDefinitions Rules,
     OwnedList<string?> Labels, bool ScenarioMode, string? NativeScenarioId,
-    NativeEncyclopediaCatalog? NativeCatalog, OwnedList<int> KnownAdvances);
+    NativeEncyclopediaCatalog? NativeCatalog, OwnedList<int> KnownAdvances)
+{
+    public NativeEncyclopediaTextSource? NativeText { get; init; }
+}
 
 internal static class EncyclopediaPreparation
 {
@@ -19,9 +22,12 @@ internal static class EncyclopediaPreparation
         // Reading Identity validates the binding before any private data is copied.
         var observer = player.Identity;
         var rules = runtime.Process.Rules.Definitions.Snapshot();
+        if (native is not null)
+        { rules = NativeEncyclopediaContent.BindMissingSubjects(native.Profile.Pack, rules); }
         var catalog = native is null ? null : NativeEncyclopediaContent.Load(native.Profile.Pack, rules);
         var advances = runtime.World.Civilizations[observer.Observer.Value].Advances;
         return new(observer, rules, new(runtime.Process.Rules.Labels.Entries), runtime.World.Globals.Status.Scenario,
-            native?.Profile.Id, catalog, new(Enumerable.Range(0, RuleLimits.Advances).Where(advances.Contains)));
+            native?.Profile.Id, catalog, new(Enumerable.Range(0, RuleLimits.Advances).Where(advances.Contains)))
+        { NativeText = native is null ? null : new(native.Profile.Pack) };
     }
 }

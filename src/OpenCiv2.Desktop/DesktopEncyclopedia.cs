@@ -11,9 +11,9 @@ using OpenCiv2.Session;
 internal static class DesktopEncyclopedia
 {
     internal static void Attach(SinglePlayerDesktopGame owner, Func<ClassicGameplayResources> resources) =>
-        owner.ConfigureEncyclopedia(context => context.NativeCatalog is null ? Classic(context, resources().Encyclopedia) : null);
+        owner.ConfigureEncyclopedia(context => context.NativeCatalog is null ? Classic(context, resources().Encyclopedia) : NativeEncyclopediaPages.Create(context));
     internal static void Attach(HotseatDesktopGame owner, Func<ClassicGameplayResources> resources) =>
-        owner.ConfigureEncyclopedia(context => context.NativeCatalog is null ? Classic(context, resources().Encyclopedia) : null);
+        owner.ConfigureEncyclopedia(context => context.NativeCatalog is null ? Classic(context, resources().Encyclopedia) : NativeEncyclopediaPages.Create(context));
 
     internal static EncyclopediaPages Classic(EncyclopediaContext context, ClassicEncyclopediaResources source)
     {

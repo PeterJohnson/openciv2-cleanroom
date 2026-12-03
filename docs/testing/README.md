@@ -38,14 +38,24 @@ rows, stable links through reordered and duplicate-name topics, unavailable targ
 repeated/cyclic technology edges and own-only knowledge. Failed content/format
 preparation preserves earlier pages. Repeated preparation against a real generated
 owner leaves world bytes and both RNGs unchanged. These tests use an explicit text
-provider; native source-policy adapters and desktop controls remain open.
+provider; native source-policy coverage follows below, while desktop controls remain open.
+
+`NativeEncyclopediaTextCases` checks complete P08 caption/fact admission, semantic
+selection, typed resource arguments, literal/empty text, compatibility aliases,
+missing/duplicate/wrong-kind targets and malformed runs. It covers all scenario
+policy combinations, disabled authored links, selected native rules binding for
+unnamed classic subjects, and archive loading after source removal. The native
+owner case additionally prepares pages before and after actual owner restoration.
+These are specification-derived content and composition checks, not rendered UI
+or independent original-game evidence.
 
 `DesktopEncyclopediaChecks` joins the captured classic source to pages for all seven
 categories after original-file removal and a resource codec round trip. It checks
 all scenario presence/mode combinations, ordered fact selection and expiration,
 duplicate names, current rules and source replacement/failure isolation. It also
-uses a real single-player desktop owner. The hotseat owner probe verifies that the
-page provider is never invoked behind authentication gates or after disposal and
+uses real classic and native single-player desktop owners; the native route forbids
+classic-text access and checks unchanged world/RNG. The hotseat owner probe verifies
+that the page provider is never invoked behind authentication gates or after disposal and
 receives the incoming player binding. Run the content-only check after building
 `solutions/OpenCiv2.Desktop.Automation.slnx`:
 

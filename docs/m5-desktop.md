@@ -8048,3 +8048,44 @@ families, 2,910 shared groups and 44 projects, with all 49 protected files uncha
 Evidence uses `build/test-results/m5-encyclopedia-classic-*`. Portable implementation
 and its shared tests did not change; the full native suite, browser and Lua matrices
 were not rerun for this desktop join. M5 remains active.
+
+## Native Civilopedia facts and page policies
+
+The selected native text catalog now supplies 28 captions and 101 fact roles through
+`EncyclopediaTextProfile`, documented in the [authoring profile](content/encyclopedia-text-profile.md).
+`NativeEncyclopediaTextSource.Load` validates complete P08 coverage, selected-locale
+compatibility aliases, parameter types and literal runs. Resource comparisons use
+named text/integer values rather than classic printf parsing. Native facts retain
+authored empty text, whitespace, Unicode and token-like strings without another
+classic marker or template pass. Missing required facts reject explicitly.
+
+`NativeEncyclopediaPages` joins that text with the selected encyclopedia catalog,
+current rule facts and observer knowledge. It preserves the separate description,
+standard-advance-fact and expiration gates. Authored links retain order and repeated
+targets; disabled rules retain their current names without becoming navigable.
+Native desktop owners choose this adapter without accessing classic text sources.
+For the hybrid host, missing classic subject IDs are resolved through the selected
+native rules' validated compatibility slots into the owned snapshot. Current names,
+operands and existing IDs remain unchanged; runtime rules are not modified.
+
+Five shared groups cover registry admission, capability/advance selection, typed
+resource facts, compatibility alias errors, all scenario policy combinations,
+disabled links and hybrid subject binding. Existing owner cases now prepare native
+pages before and after source-free native restoration. The desktop content probe
+adds a real native owner, rejects any classic source access and verifies that page
+preparation changes neither world bytes nor either RNG. These are contract-derived
+content/owner checks; rendered browsing, technology navigation and full standalone
+native startup remain open. No Lua implementation or save format changed. Browser
+and cross-platform delivery remain deferred, and M5 remains active.
+
+Validation: 2,996 native tests pass with the two existing platform/audio skips.
+The classic/native content probe passes 151 checks, and the actual hotseat owner
+probe passes its authentication, timer-expiry, seat-change and cancelled-candidate
+checks. Root/App formatting and verification pass; root/App/Desktop.Automation
+Release builds pass with zero warnings/errors. Eight core receipts verify 2,284 source entries; content/hotseat probe receipts each
+verify 3,114. Coverage/graph checks pass for 408 families, 2,915 shared groups and
+44 projects, with all 49 protected unrelated files unchanged. Evidence uses
+`build/test-results/m5-encyclopedia-native-text-*`. The initial probe selected a
+disabled fixture improvement and correctly rejected it; the final fixture explicitly
+admits that improvement before checking its native facts. No production behavior
+changed for that test correction. Browser and Lua matrices were not rerun.

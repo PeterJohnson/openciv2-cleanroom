@@ -39,7 +39,7 @@ public static partial class FoundationSuite
         game.Dispose(); Throws<ObjectDisposedException>(() => game.PrepareEncyclopedia());
     }
 
-    private static void EncyclopediaNativeOwnerContext()
+    public static void WithNativeEncyclopediaOwner(Action<SinglePlayerGame, SessionRuntime> action)
     {
         using var f = new LoadedOwnerFixture(); var input = new EncyclopediaInput(); var names = input.Definitions();
         var original = f.Source.Entry.Input.Definitions;
@@ -56,9 +56,17 @@ public static partial class FoundationSuite
         };
         input.Document["scenarioPolicies"] = JsonNode.Parse("""[{"scenario":"scenario.authored","descriptionsAvailable":false,"showStandardAdvanceFacts":false}]""");
         var selection = NativeOwnerSelection(f, [], configure: pack =>
-            pack.Manifest["files"]!["encyclopedia"]!["en"] = pack.Source("encyclopedia.en.json", input.Document.ToJsonString()));
+        {
+            pack.Manifest["files"]!["encyclopedia"]!["en"] = pack.Source("encyclopedia.en.json", input.Document.ToJsonString());
+            pack.Manifest["files"]!["text"]!["en"] = pack.Source("text.en.json", EncyclopediaTextDocument(names).ToJsonString());
+        });
         using var game = StartNativeOwner(f, selection); var runtime = f.Candidate!;
         Equal(CommandStatus.Completed, OwnedCommand(game, SinglePlayerSession.Advance).Status);
+        action(game, runtime);
+    }
+
+    private static void EncyclopediaNativeOwnerContext() => WithNativeEncyclopediaOwner((game, runtime) =>
+    {
         int observer = game.Player.Identity.Observer.Value;
         runtime.World.Civilizations[observer].Advances = new AdvanceSet().With(3);
         var context = game.PrepareEncyclopedia()!;
@@ -66,11 +74,13 @@ public static partial class FoundationSuite
         Equal(new EncyclopediaScenarioPolicy(false, false), context.NativeCatalog!.Policy(context.NativeScenarioId));
         Equal("Concept prose", context.NativeCatalog.Find("concept.0")!.Topic.Body);
         Sequence(new[] { 3 }, context.KnownAdvances);
+        Equal("Concept prose", NativeEncyclopediaPages.Create(context).Prepare("concept.0").Description);
         // The selected native source is already archived; no original fixture files remain.
         var saved = RoundTripNativeOwner(game.CaptureNativeScenarioOwner());
         WithRestoredNativeOwnerState(saved, (restored, target) =>
         {
             var next = restored.Game.PrepareEncyclopedia()!;
+            Equal("Concept prose", NativeEncyclopediaPages.Create(next).Prepare("concept.0").Description);
             Equal(context.Observer, next.Observer); Sequence(context.KnownAdvances, next.KnownAdvances);
             Equal(context.NativeCatalog.Source.Receipt.Sha256, next.NativeCatalog!.Source.Receipt.Sha256);
             Sequence(context.NativeCatalog.Topics, next.NativeCatalog.Topics);
@@ -84,7 +94,7 @@ public static partial class FoundationSuite
             Sequence(before, NativeWorldCodec.Encode(target.World, target.Process)); Equal(random, target.GameplayRandom.Capture());
             Equal("Concept prose", next.NativeCatalog.Find("concept.0")!.Topic.Body);
         });
-    }
+    });
 
     private static void EncyclopediaHotseatContext()
     {
