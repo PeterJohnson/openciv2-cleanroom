@@ -26,6 +26,17 @@ public sealed class ClassicTextSnapshot
         { throw new InvalidDataException("Replay requested an uncaptured classic text resource"); }
         return Open(resource);
     }
+    /// <summary>Extend a replay/input closure without rereading or replacing first bytes or
+    /// first absences. The new immutable snapshot enforces the aggregate codec budget.</summary>
+    public ClassicTextSnapshot RetainFirst(ClassicTextSnapshot additional)
+    {
+        ArgumentNullException.ThrowIfNull(additional);
+        var combined = new Dictionary<(string Working, string Directory, string Name), ClassicTextResource>(resources);
+        foreach (var resource in additional.Resources)
+        { combined.TryAdd((resource.Working, resource.Directory, resource.Name), resource); }
+        return new(new(combined.Values.OrderBy(r => r.Working, StringComparer.Ordinal)
+            .ThenBy(r => r.Directory, StringComparer.Ordinal).ThenBy(r => r.Name, StringComparer.Ordinal)));
+    }
     internal static OpenedText Open(ClassicTextResource resource) => resource.Bytes is { } bytes
         ? ClassicTextFiles.Captured(resource.ResolvedPath, bytes.ToArray()) : new();
 }

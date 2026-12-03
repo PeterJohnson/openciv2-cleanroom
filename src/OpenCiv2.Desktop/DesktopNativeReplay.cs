@@ -26,6 +26,7 @@ internal sealed class DesktopNativeReplay(string engine, string script) : IDispo
     internal const string Profile = "desktop-native-owner/1";
     private ClassicTextCapture? text;
     private ClassicGameplayResources? resources;
+    private ClassicTextSnapshot? textInputs;
     private ReplayGameStorage? storage;
     private string? home, working;
     private SessionRuntime? runtime;
@@ -59,6 +60,9 @@ internal sealed class DesktopNativeReplay(string engine, string script) : IDispo
     {
         if (journal is not null)
         {
+            try
+            { textInputs = textInputs is null ? captured.Text : textInputs.RetainFirst(captured.Text); }
+            catch (InvalidDataException error) { failure = error.Message; }
             Waves!.RetainInputs(captured);
             graphics!.Observe(captured.Graphics);
         }
@@ -121,6 +125,7 @@ internal sealed class DesktopNativeReplay(string engine, string script) : IDispo
                     // starts, preserve them independently of later live replacements.
                     Waves = new();
                     Waves.RetainInputs(resources);
+                    textInputs = resources.Text;
                     initialGraphics = resources.Graphics;
                 }
                 // The external lookup closure is complete only at final capture. Finalization
@@ -140,7 +145,7 @@ internal sealed class DesktopNativeReplay(string engine, string script) : IDispo
                 if (failure is not null || journal is null || !storage!.Valid)
                 { throw new InvalidOperationException(failure ?? "Native recording has no supported checkpoint or its storage failed"); }
                 var environment = new DesktopNativeEnvironment(home!, working!, storage.Root,
-                    ClassicTextSnapshotCodec.Encode(resources?.Text ?? text!.Capture()), initialStorage!,
+                    ClassicTextSnapshotCodec.Encode(textInputs ?? resources?.Text ?? text!.Capture()), initialStorage!,
                     Waves!.Capture(), initialView!)
                 { SoundPublications = soundPublications.ToArray(), Graphics = initialGraphics };
                 byte[] external = DesktopNativeReplayCodec.EncodeEnvironment(environment);

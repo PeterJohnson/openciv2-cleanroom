@@ -28,6 +28,7 @@ internal static class DesktopOrdinaryReplayChecks
         Directory.CreateDirectory(output);
         var checks = new List<string>(); var provenance = new Dictionary<string, string>();
         StartupInputs(Path.GetFullPath(output)); checks.Add("frozen-startup-inputs");
+        EncyclopediaInputs(Path.GetFullPath(output)); checks.Add("frozen-encyclopedia-inputs");
         var text = new Dictionary<string, byte[]>(); var sourceStorage = new ClassicStorage(content);
         foreach (string leaf in new[] { "RULES.TXT", "LABELS.TXT", "CITY.TXT", "CITYPREF.TXT", "GAME.TXT" })
         {
@@ -49,6 +50,8 @@ internal static class DesktopOrdinaryReplayChecks
                 {
                     Directory.CreateDirectory(Path.Combine(directory, "SOUND"));
                     foreach (var (leaf, bytes) in text) { File.WriteAllBytes(Path.Combine(directory, leaf), bytes); }
+                    File.WriteAllText(Path.Combine(directory, "DESCRIBE.TXT"), DesktopEncyclopediaFixture.Describe);
+                    File.WriteAllText(Path.Combine(directory, "PEDIA.TXT"), DesktopEncyclopediaFixture.Pedia);
                 }
                 Directory.CreateDirectory(saves);
                 string selected = Path.Combine(scenario, "initial.SAV");
@@ -125,6 +128,7 @@ internal static class DesktopOrdinaryReplayChecks
                 Require(File.ReadAllBytes(Path.Combine(scenario, "UNITS.BMP")).SequenceEqual(unitSheet), "bulk import does not write a sheet");
                 Require(File.ReadAllBytes(physical).SequenceEqual(second), "accepted sound replaces the real selected content file");
                 Require(owner.Save() == CoreSaveStatus.Success, "ordinary recording saves its result");
+                File.WriteAllText(Path.Combine(scenario, "DESCRIBE.TXT"), "changed after capture");
                 byte[] expected = File.ReadAllBytes(owner.SavePath);
                 owner.Dispose(); byte[] capsule = recording.Capture();
                 File.WriteAllBytes(Path.Combine(root, "recording.oc2replay"), capsule);
@@ -133,6 +137,10 @@ internal static class DesktopOrdinaryReplayChecks
                     : kind.StartsWith("setup-", StringComparison.Ordinal) ? "desktop-setup/3" : "desktop-loaded/3"), "media profile binds startup and resources");
                 Require(media.Publications.Length == 2, "ordinary capsule retains ordered sound publications");
                 Require(media.Resources.Graphics.Families.Count == 0, "ordinary capsule keeps pre-import graphics separate from recorded publications");
+                Require(media.Resources.Encyclopedia.IsCaptured
+                    && media.Resources.Encyclopedia.Description(EncyclopediaKind.Advance, 0, true).Text == "Captured description\r\n"
+                    && media.Resources.Encyclopedia.ImprovementFacts(1).Text == "Facility",
+                    "ordinary startup modes retain first authored Civilopedia inputs independently of source changes");
                 foreach (string path in media.Publications[0].Paths)
                 { Require(media.Resources.ReadWave(path)!.SequenceEqual(before), "earlier audio inputs survive later replacements"); }
                 Require(DesktopOrdinaryMediaCodec.Encode(DesktopOrdinaryMediaCodec.Decode(DesktopOrdinaryMediaCodec.Encode(media)))
@@ -229,6 +237,28 @@ internal static class DesktopOrdinaryReplayChecks
         Invalid(() => startup.ChangeDirectory(output));
         Invalid(() => new DesktopReplayStartup("relative", source, null, bytes));
         Require(!Directory.Exists(home), "frozen startup does not materialize semantic directories");
+    }
+    private static void EncyclopediaInputs(string output)
+    {
+        string home = Path.Combine(output, "encyclopedia-inputs");
+        Directory.CreateDirectory(home);
+        File.WriteAllText(Path.Combine(home, "DESCRIBE.TXT"), DesktopEncyclopediaFixture.Describe);
+        File.WriteAllText(Path.Combine(home, "PEDIA.TXT"), DesktopEncyclopediaFixture.Pedia);
+        var startup = new DesktopReplayStartup(home, home, null, new Dictionary<string, byte[]>());
+        using var content = startup.CreateContent(new(home), new(home, home, home), "GAME", new(), home, home, () => home);
+        var extended = content.Resources.CaptureAdditionalWaves([], Path.Combine(home, "future"));
+        content.PublishResources(extended);
+        var rewritten = new ClassicTextSnapshot(new(extended.Text.Resources.Select(r => r with
+        { Bytes = new([99]), ResolvedPath = r.ResolvedPath.Length == 0 ? "late/present" : r.ResolvedPath })));
+        content.PublishResources(new(extended.Working, extended.Context, extended.ScenarioDirectory, extended.MediaHome, rewritten, extended.Waves));
+        string hash = new('0', 64);
+        var tape = new SinglePlayerReplayTape(hash, hash, new(1, 1, 1, 1, 1, 1, hash, hash, hash, true, true, false, 0), new([]));
+        var saved = DesktopOrdinaryMediaCodec.Decode(startup.CaptureMedia(tape));
+        Require(ClassicTextSnapshotCodec.Encode(saved.Resources.Text).SequenceEqual(ClassicTextSnapshotCodec.Encode(extended.Text)),
+            "ordinary recording retains first text bytes/absences and newly selected scenario inputs");
+        Directory.Delete(home, true);
+        Require(saved.Resources.Encyclopedia.Description(EncyclopediaKind.Advance, 0, false).Text == "Captured description\r\n",
+            "ordinary recorded Civilopedia inputs remain readable after source removal");
     }
     private static void Invalid(Action action)
     {

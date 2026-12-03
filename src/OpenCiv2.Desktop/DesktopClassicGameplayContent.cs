@@ -35,6 +35,7 @@ internal sealed class DesktopClassicGameplayContent(ClassicGameplayResources ini
     private readonly CancellationTokenSource cancellation = new();
     private bool disposed;
     public ClassicGameplayResources Resources => resources;
+    public ClassicEncyclopediaResources Encyclopedia => resources.Encyclopedia;
     public string ScenarioDirectory => replayMedia?.ScenarioDirectory ?? resources.ScenarioDirectory;
     public string HomeDirectory => resources.MediaHome;
     private ClassicReader Reader() => new(workspace, directories, new(resources.Open), TextCase.Ascii);

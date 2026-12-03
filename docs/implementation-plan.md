@@ -774,17 +774,25 @@ Native encyclopedia admission now validates the selected locale, all eligible
 rule/topic associations, literal prose, links and scenario policies. The catalog
 keeps authored identities separate from active rule slots/names and filters
 ineligible lookup targets. `content validate-encyclopedia` exposes that authoring
-check with source receipts. Classic DESCRIBE/PEDIA, calculated facts and actual
-desktop browsing/technology navigation remain open; this content boundary does
-not satisfy the complete Civilopedia gate.
+check with source receipts. Calculated facts and actual desktop browsing/technology
+navigation remain open; this content boundary does not satisfy the complete
+Civilopedia gate.
 
 The classic reader now decodes DESCRIBE indices/concepts/descriptions and PEDIA
 improvement/unit/advance fact text through F03 per-section fallback. It keeps
 rule IDs separate from description ordinals and preserves each text family's
-marker rules, mandatory reads and unavailable results. Desktop resource capture,
-scenario presence gates, numeric fact assembly and navigation remain open.
+marker rules, mandatory reads and unavailable results. Numeric fact assembly and
+navigation remain open.
 The terrain/resource `Gls` abbreviation mapping is awaiting contract clarification;
 the reader accepts an explicit profile and does not guess that mapping.
+
+Desktop gameplay-resource capture now includes DESCRIBE/PEDIA and explicit
+absences. A captured Civilopedia source applies the separate P08 description and
+advance-fact gates, preserving section fallback. New scenario folders extend the
+closure; saves and ordinary/native replay retain first text inputs after source
+removal. Older envelopes remain loadable and report uncaptured presentation input
+instead of inventing absence. Numeric page facts, observer knowledge and actual
+desktop browsing/technology navigation still require implementation.
 
 - Implement the scenario Lua profile as a separate host-issued Contracts client
   with scenario/session identity, provisionally `IScenarioClient`. Keep read

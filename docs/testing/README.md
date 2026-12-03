@@ -22,7 +22,18 @@ description whitespace/comments/markers, long provider windows and cutoff, malfo
 content/read failure, ordered unit facts and all advance fact-selection identities.
 It checks suppressed standard facts still require the complete table and retain
 the expiration prefix. Terrain abbreviations are explicit fixture inputs; the
-stock `Gls` mapping, host presence gates, desktop capture and UI remain separate.
+stock `Gls` mapping remains a contract question. Native capture and presence gates
+are covered separately below; browsing UI remains open.
+
+`ClassicEncyclopediaResourceTests` adds native capture/codec checks for P08 presence
+gates, empty-file overrides and home-section fallback, unvisited source-free text,
+legacy uncaptured inputs, scenario-directory preflight, first-byte/absence retention,
+relative paths after working-directory removal and aggregate replay limits.
+`DesktopEventMediaChecks` exercises these text inputs through the real native owner,
+accepted folder changes, save/resave and isolated replay. `DesktopOrdinaryReplayChecks`
+adds authored DESCRIBE/PEDIA fixtures to every startup mode and checks immutable
+capture and text unions. Its original-installation allowlist remains the same five
+text files; the encyclopedia fixtures are independently authored here.
 
 `DesktopReplayWaveChecks` runs with the desktop editor probe. It verifies that
 captured media publications retain the first bytes and absences for replay,

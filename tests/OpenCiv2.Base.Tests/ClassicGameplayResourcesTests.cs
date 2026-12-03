@@ -17,7 +17,7 @@ namespace OpenCiv2.Base.Tests;
 
 /// <summary>F03/C01/V06/W06/S02 future resource consumers through inert native captures.
 /// All content is authored here; no original-game observation or playback claim.</summary>
-public sealed class ClassicGameplayResourcesTests : IDisposable
+public sealed partial class ClassicGameplayResourcesTests : IDisposable
 {
     private readonly string root = Path.Combine(Path.GetTempPath(), "oc2-gameplay-resources-" + Guid.NewGuid().ToString("N"));
     private string Home => Path.Combine(root, "home");
@@ -46,7 +46,7 @@ public sealed class ClassicGameplayResourcesTests : IDisposable
         var directories = Directories;
         var captured = ClassicGameplayResources.Capture(new(root), directories, "OPTIONS", new(), Scenario, Home);
         Assert.Equal((root, Scenario, Home, "FRE"), (directories.Working, directories.Search, directories.Home, directories.Extension));
-        Assert.Equal(6, captured.Text.Resources.Count);
+        Assert.Equal(10, captured.Text.Resources.Count);
         Assert.Contains(captured.Text.Resources, r => r.Directory == Scenario && r.Name == "CITYPREF.TXT" && r.Bytes is null);
         byte[] bytes = ClassicGameplayResourcesCodec.Encode(captured);
         var saved = ClassicGameplayResourcesCodec.Decode(bytes);
@@ -155,7 +155,10 @@ public sealed class ClassicGameplayResourcesTests : IDisposable
         string next = Home + "\\SCENARIO\\NEW";
         var after = before.CaptureAdditionalWaves(["HOME.WAV"], next);
         Assert.Equal(next, after.ScenarioDirectory); Assert.Equal(Home, after.MediaHome);
-        Assert.Equal(Scenario, before.ScenarioDirectory); Assert.Same(before.Text, after.Text);
+        Assert.Equal(Scenario, before.ScenarioDirectory);
+        Assert.Equal(before.Text.Resources, after.Text.Resources.Where(r => r.Directory != next));
+        Assert.Equal(before.Text.Resources.Count + 2, after.Text.Resources.Count);
+        Assert.False(after.Encyclopedia.ScenarioDescribePresent); Assert.False(after.Encyclopedia.ScenarioPediaPresent);
         Assert.Equal(before.Waves.Count + 1, after.Waves.Count);
         Assert.Null(after.ReadWave(next + "\\SOUND\\HOME.WAV"));
         Assert.Equal(new byte[] { 1, 2 }, after.ReadWave(Home + "\\SOUND\\HOME.WAV")!.ToArray());

@@ -125,7 +125,10 @@ internal static partial class DesktopEditorChecks
         {
             Require(game.Editor.Apply(new(WorldEditKind.ToggleMode, 1)).Accepted, "native fixture enables file-context inspection");
             var files = game.EventEditor(new(_ => true, new EventUiStorage())).Inspect()!.Files!;
+            File.WriteAllText(Path.Combine(home, "DESCRIBE." + files.Language), DesktopEncyclopediaFixture.Describe);
+            File.WriteAllText(Path.Combine(home, "PEDIA." + files.Language), DesktopEncyclopediaFixture.Pedia);
             var resources = ClassicGameplayResources.Capture(new(home), new(files.Working, files.Search, files.Home, files.Language), "GAME", new(), files.Directory, files.Home);
+            Require(resources.Encyclopedia.IsCaptured, "native source captures future Civilopedia text");
             var provider = new EventMediaScenarioPersistence();
             byte[] image = DesktopScenarioResourcesCodec.Encode(EventMediaScenarioPersistence.Encode(game.CaptureNativeScenarioOwner()), resources, provider.MaximumBytes);
             using var recording = new DesktopNativeReplay(new string('a', 64), new string('b', 64));
@@ -163,15 +166,22 @@ internal static partial class DesktopEditorChecks
             string movedPath = folder.Directory + "\\SOUND\\MOVED.WAV";
             Require(moved.Resources.ScenarioDirectory == folder.Directory && moved.Resources.ReadWave(movedPath)!.SequenceEqual(wave),
                 "native scenario file keeps the accepted directory and its subsequently edited media");
+            Require(moved.Resources.Encyclopedia.IsCaptured && moved.Resources.Encyclopedia.ScenarioDescribePresent == false
+                && moved.Resources.Encyclopedia.ScenarioPediaPresent == false, "accepted folder captures Civilopedia absences before creation");
+            Require(moved.Resources.Encyclopedia.Description(OpenCiv2.Formats.Content.EncyclopediaKind.Concept, 0, true).Text == "Captured concept\r\n",
+                "concept fallback remains captured after a scenario folder transition");
             // A later resource publication must not rewrite the initial replay inputs.
             // Sound edit frames will apply their own bytes at their recorded position.
             recording.UseResources(new(moved.Resources.Working, moved.Resources.Context, moved.Resources.ScenarioDirectory,
-                moved.Resources.MediaHome, moved.Resources.Text, new(moved.Resources.Waves.Select(w =>
+                moved.Resources.MediaHome, new(new(moved.Resources.Text.Resources.Select(r => r with
+                { Bytes = new([99]), ResolvedPath = r.ResolvedPath.Length == 0 ? "late/present" : r.ResolvedPath }))), new(moved.Resources.Waves.Select(w =>
                     w with { Bytes = w.Bytes is null ? new([7]) : new([8]) }))));
             owner.Dispose();
             byte[] replay = recording.Capture();
             var tape = DesktopNativeReplayCodec.Decode(replay);
             var environment = DesktopNativeReplayCodec.DecodeEnvironment(tape.Environment);
+            Require(ClassicTextSnapshotCodec.Encode(moved.Resources.Text).SequenceEqual(environment.Text),
+                "native replay keeps first text bytes and absences and adds accepted folder inputs");
             Require(environment.Waves.Single(w => w.Path == path).Bytes!.SequenceEqual(wave),
                 "native replay environment follows accepted media publication");
             Require(environment.Waves.Single(w => w.Path == movedPath).Bytes!.SequenceEqual(wave),
@@ -188,6 +198,8 @@ internal static partial class DesktopEditorChecks
             using var restored = DesktopScenarioResources.Load(image, saves, new(), null, null, CancellationToken.None, provider,
                 _ => throw new InvalidOperationException(), null)!;
             var roundTrip = DesktopScenarioResourcesCodec.Decode(provider.Save(), provider.MaximumBytes);
+            Require(ClassicTextSnapshotCodec.Encode(roundTrip.Resources.Text).SequenceEqual(ClassicTextSnapshotCodec.Encode(moved.Resources.Text)),
+                "native source-free restore and resave retains the complete Civilopedia input closure");
             Require(roundTrip.Resources.ScenarioDirectory == folder.Directory && roundTrip.Resources.ReadWave(movedPath)!.SequenceEqual(wave), "native scenario media survives source-free restore and resave");
             EventWorldResult Apply(EventWorldEditKind kind, ulong target = 0, EventTriggerEdit? trigger = null, EventActionEdit? action = null)
             {

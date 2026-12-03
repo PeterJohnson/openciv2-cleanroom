@@ -12066,6 +12066,29 @@
       "tests": [
         "tests/OpenCiv2.FoundationCases/ClassicEncyclopediaCases.cs"
       ]
+    },
+    {
+      "id": "desktop-encyclopedia-resource-capture",
+      "contract": "P08 \u00a7\u00a78/12 description and advance-fact presence gates; F03 section/language fallback; F06/native save and replay resource ownership; S03 accepted directory transitions",
+      "publicSurface": "ClassicEncyclopediaResources; ClassicGameplayResources startup/additional-layer capture; ClassicTextSnapshot.RetainFirst; ordinary/native replay text closure",
+      "review": "Captured DESCRIBE/PEDIA bytes and absences across search/home/scenario inputs, inert source-free queries, scenario-flag and directory gates, empty override files with home-section fallback, legacy uncaptured versus absent distinction, preserved first inputs and aggregate limits, new directory preflight and relative working identities, actual desktop save/resave and ordinary/native replay. No format version change; old envelopes still decode. Numeric facts, active observer knowledge, desktop browsing and the Gls label mapping remain open; browser delivery deferred.",
+      "sharedGroups": [],
+      "status": "partial",
+      "sources": [
+        "src/OpenCiv2.Desktop/DesktopClassicGameplayContent.cs",
+        "src/OpenCiv2.Desktop/DesktopNativeReplay.cs",
+        "src/OpenCiv2.Desktop/DesktopReplayStartup.cs",
+        "src/OpenCiv2.Platform.Native/ClassicEncyclopediaResources.cs",
+        "src/OpenCiv2.Platform.Native/ClassicGameplayResources.cs",
+        "src/OpenCiv2.Platform.Native/ClassicTextCapture.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.Base.Tests/ClassicEncyclopediaResourceTests.cs",
+        "tests/OpenCiv2.Base.Tests/ClassicGameplayResourcesTests.cs",
+        "tests/OpenCiv2.MapProbe/DesktopEncyclopediaFixture.cs",
+        "tests/OpenCiv2.MapProbe/DesktopEventMediaChecks.cs",
+        "tests/OpenCiv2.MapProbe/DesktopOrdinaryReplayChecks.cs"
+      ]
     }
   ]
 }

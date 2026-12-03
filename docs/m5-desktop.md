@@ -7853,3 +7853,38 @@ repository. This is original-file input evidence, not an original-executable
 observation or proof of the `Gls` mapping. Logs, harness and receipts use
 `build/test-results/m5-classic-encyclopedia-*`. Desktop rendering, replay and Lua
 behavior did not change and their UI/runtime matrices were not rerun.
+
+## Captured Civilopedia text and presence inputs
+
+Desktop gameplay-resource capture now includes DESCRIBE/PEDIA in the selected
+language and records absences for every search/home/scenario lookup. The immutable
+`ClassicEncyclopediaResources` source applies the separate P08 description and
+advance-fact presence gates, including empty scenario files with home-section
+fallback. It performs no filesystem reads or simulation/RNG changes. Older native
+envelopes still load, with uncaptured inputs distinguished from known absence.
+
+Accepted S03 folder preflight adds newly selected text inputs before creation;
+existing bytes and absences remain frozen. Relative lookups retain their original
+working directory even after that directory disappears. Ordinary/native recordings
+retain the union of first text inputs independently of subsequent resource
+publications. Saves, restores and replay use the existing text/resource formats.
+
+Authored native tests cover presence combinations, source removal, legacy input,
+folder transitions, saved working identities and aggregate limits. Desktop probes
+exercise actual scenario-folder edits, save/restore/resave and native replay, plus
+all fourteen ordinary startup/custom-content replay combinations. They mutate or
+remove source files and attempt later input replacement. Encyclopedia fixtures
+are authored here; the ordinary replay installation allowlist remains its five
+previous text files. Numeric rule facts, observer knowledge, Civilopedia UI and
+technology navigation remain open; M5 is active and browser delivery is deferred.
+
+
+Validation: 2,977 native tests pass with the two existing platform/audio skips.
+The actual desktop editor probe passes all 1,535 checks, ordinary replay passes
+all 16 checks, and the automation launcher passes 24 replay rejection/output
+checks. Root/App formatting and verification and root/App/Desktop.Automation
+Release builds pass with zero warnings/errors. Eight project receipts (1,716
+source entries) and both probe identities match current source. Coverage/graph
+checks pass for 403 families, 2,896 shared groups and 44 projects. All 49 protected
+unrelated files remain unchanged. Evidence uses
+`build/test-results/m5-encyclopedia-capture-*`; browser delivery was not tested.

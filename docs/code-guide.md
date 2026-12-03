@@ -118,8 +118,29 @@ all mandatory reads and the expiration-prefix spacing. Malformed indices, missin
 required terminators/rows and selected empty unit facts reject safely; scans have
 a 16 MiB budget. Results own their text and every used stream is closed.
 The caller supplies current rules, label 704 and the terrain abbreviation profile;
-the nominal `Gls` mapping remains a contract question. Scenario presence gates,
-captured content selection, numeric facts and desktop navigation remain host work.
+the nominal `Gls` mapping remains a contract question. Numeric facts and desktop
+navigation remain host work.
+
+`Platform.Native/ClassicEncyclopediaResources` binds these readers to owned text
+inputs. `ClassicGameplayResources.Capture` freezes DESCRIBE/PEDIA in the selected
+language, including absences in search/home/scenario directories. Its constructor
+still accepts older envelopes: `IsCaptured == false` and nullable presence values
+distinguish unknown input from a file known to be absent. Such archives remain
+loadable, but Civilopedia reads report the uncaptured-input condition. No restored
+path authorizes a filesystem read. `Policy` applies P08's distinct Scenario-flag,
+directory and resource-presence gates; ordinary facts and concept descriptions
+keep their separate behavior. Empty scenario files count as present, while the
+existing F03 resolver may still obtain a missing section from home.
+
+Accepted scenario-directory preflight extends the text closure with new inputs
+before folder creation. Existing bytes and absences stay frozen; resolving a new
+relative path retains the saved working identity even if that directory vanished.
+`ClassicTextSnapshot.RetainFirst` bounds replay unions without replacing earlier
+inputs. Ordinary/native recordings retain those unions independently of later
+resource publications. This adds text rows within existing OC2TXT01/OC2GRC01/02
+envelopes; it does not change their formats or require old saves to invent inputs.
+`DesktopClassicGameplayContent.Encyclopedia` exposes the current captured source
+for page preparation. Civilopedia UI and active observer knowledge remain open.
 
 `ClassicAssetImport` owns an S04 image picker: classic filename/type admission,
 source identity and palette, cell preview, single draft import and confirmed

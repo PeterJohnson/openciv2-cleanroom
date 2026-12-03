@@ -17,7 +17,7 @@ public sealed record ClassicGameplayWave(string Path, OwnedList<byte>? Bytes);
 public sealed record ClassicGameplayWaveReplacement(ClassicGameplayResources Resources, OwnedList<string> Paths);
 
 /// <summary>Complete external inputs for the classic local gameplay content adapter:
-/// city names/preferences, future mission/revolt/ransom text, and declared S02 waves.
+/// city names/preferences, future mission/revolt/ransom and Civilopedia text, and declared S02 waves.
 /// This is a continuation resource set, not a record of lookups already executed.</summary>
 public sealed class ClassicGameplayResources
 {
@@ -28,6 +28,7 @@ public sealed class ClassicGameplayResources
     public ClassicTextSnapshot Text { get; }
     public OwnedList<ClassicGameplayWave> Waves { get; }
     public ClassicAssetArchive Graphics { get; }
+    public ClassicEncyclopediaResources Encyclopedia { get; }
     private readonly Dictionary<string, OwnedList<byte>?> waves;
 
     public ClassicGameplayResources(string working, ClassicGameplayTextContext context,
@@ -46,6 +47,8 @@ public sealed class ClassicGameplayResources
         // All text alternatives are required, including home sections never yet read
         // and missing scenario files. This checks coverage without parsing content.
         VisitText(Context, Open);
+        // Older envelopes remain loadable; uncaptured P08 input is distinct from absence.
+        Encyclopedia = new(this);
     }
 
     public OpenedText Open(string directory, string name) => Text.Open(Working, directory, name);
@@ -74,13 +77,15 @@ public sealed class ClassicGameplayResources
             directories.Home, directories.Extension, missionFilename);
         var capture = new ClassicTextCapture(storage);
         VisitText(context, capture.Open);
+        VisitEncyclopediaText(context, scenarioDirectory, capture.Open);
         var text = capture.Capture(); // Failed capture never silently becomes a native continuation.
         var waves = CaptureWaves(storage, storage.Working, WavePaths(events, scenarioDirectory, mediaHome), []);
         return new(storage.Working, context, scenarioDirectory, mediaHome, text, new(waves));
     }
 
     /// <summary>Explicit editor capture of new classic wave identities. Retain all prior bytes and
-    /// missing-file observations, including paths needed by earlier replay frames. No text is reread.
+    /// missing-file observations, including paths needed by earlier replay frames. An explicit scenario
+    /// directory also captures its new Civilopedia lookups; existing text is never reread.
     /// Preparing this replacement does not publish it or authorize filesystem reads during restore.</summary>
     public ClassicGameplayResources CaptureAdditionalWaves(IEnumerable<string> names, string? scenarioDirectory = null)
     {
@@ -88,13 +93,53 @@ public sealed class ClassicGameplayResources
         string scenario = scenarioDirectory ?? ScenarioDirectory;
         ClassicTextSnapshotCodec.Path(scenario);
         var paths = WavePaths(names, scenario, MediaHome).Where(path => !waves.ContainsKey(path)).ToArray();
-        if (paths.Length == 0)
+        var text = scenarioDirectory is null ? Text : CaptureEncyclopediaText(scenario);
+        if (paths.Length == 0 && ReferenceEquals(text, Text))
         { return scenario == ScenarioDirectory ? this : new(Working, Context, scenario, MediaHome, Text, Waves, Graphics); }
         // Missing source directories remain missing observations. The explicit working
         // argument preserves relative resolution without changing process cwd.
         var storage = new ClassicStorage(Directory.Exists(Working) ? Working : Path.GetPathRoot(Path.GetFullPath(Working))!);
         var captured = CaptureWaves(storage, Working, paths, Waves);
-        return new(Working, Context, scenario, MediaHome, Text, new(captured), Graphics);
+        return new(Working, Context, scenario, MediaHome, text, new(captured), Graphics);
+    }
+
+    private ClassicTextSnapshot CaptureEncyclopediaText(string scenario)
+    {
+        var captured = Text.Resources.ToDictionary(r => (r.Working, r.Directory, r.Name));
+        long bytes = Text.Resources.Sum(r => 20L + 2L * (r.Working.Length + r.Directory.Length + r.Name.Length + r.ResolvedPath.Length)
+            + (r.Bytes?.Count ?? 0));
+        var storage = new ClassicStorage(Directory.Exists(Working) ? Working : Path.GetPathRoot(Path.GetFullPath(Working))!);
+        OpenedText Open(string directory, string name)
+        {
+            var key = (Working, Directory: directory, Name: name);
+            if (captured.TryGetValue(key, out var previous))
+            { return ClassicTextSnapshot.Open(previous); }
+            if (captured.Count == ClassicTextSnapshotCodec.MaximumFiles)
+            { throw new InvalidDataException("Civilopedia capture file limit exceeded"); }
+            // Resolve against the saved working identity even when its native directory
+            // no longer exists. Captured relative paths never move to the fallback root.
+            string requested = directory.Length == 0 ? name : directory.TrimEnd('/', '\\') + "\\" + name;
+            using var input = storage.OpenReadStream(Working, requested, out string path);
+            string resolved = input is null ? "" : ClassicStorage.ClassicPath(path);
+            ClassicTextSnapshotCodec.Path(resolved);
+            long cost = 20L + 2L * (Working.Length + directory.Length + name.Length + resolved.Length) + (input?.Length ?? 0);
+            if (input?.Length > ClassicTextSnapshotCodec.MaximumFileBytes || bytes + cost > ClassicTextSnapshotCodec.MaximumPayloadBytes)
+            { throw new InvalidDataException("Civilopedia capture byte limit exceeded"); }
+            byte[]? data = input is null ? null : new byte[checked((int)input.Length)];
+            if (data is not null)
+            {
+                input!.ReadExactly(data);
+                if (input.ReadByte() != -1)
+                { throw new IOException("Civilopedia text changed during capture"); }
+            }
+            var resource = new ClassicTextResource(Working, directory, name, resolved, data is null ? null : new(data));
+            captured.Add(key, resource);
+            bytes += cost;
+            return ClassicTextSnapshot.Open(resource);
+        }
+        VisitEncyclopediaText(Context, scenario, Open);
+        return captured.Count == Text.Resources.Count ? Text : new(new(captured.Values.OrderBy(r => r.Working, StringComparer.Ordinal)
+            .ThenBy(r => r.Directory, StringComparer.Ordinal).ThenBy(r => r.Name, StringComparer.Ordinal)));
     }
 
     /// <summary>Preflight an explicit native WAV replacement. Resolve affected captured lookup
@@ -157,6 +202,15 @@ public sealed class ClassicGameplayResources
         foreach (string directory in new[] { context.Search, context.Home }.Distinct(StringComparer.Ordinal))
         {
             foreach (string name in new[] { "CITY", "CITYPREF.TXT", context.MissionFilename }.Distinct(StringComparer.Ordinal))
+            { reader.OpenSource(directory, name); reader.Close(); }
+        }
+    }
+    private static void VisitEncyclopediaText(ClassicGameplayTextContext context, string scenario, Func<string, string, OpenedText> open)
+    {
+        using var reader = new ClassicReader(new(), context.Directories(), new(open), TextCase.Ascii);
+        foreach (string directory in new[] { context.Search, context.Home, scenario }.Distinct(StringComparer.Ordinal))
+        {
+            foreach (string name in new[] { "DESCRIBE", "PEDIA" })
             { reader.OpenSource(directory, name); reader.Close(); }
         }
     }
