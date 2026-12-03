@@ -12152,6 +12152,25 @@
         "P08.encyclopedia-native-owner-context",
         "P08.encyclopedia-single-player-context"
       ]
+    },
+    {
+      "id": "encyclopedia-page-composition",
+      "contract": "P08 adopted facts, authored prose, relationships and resource label arguments; W03/V03 observer possession",
+      "publicSurface": "EncyclopediaPages, EncyclopediaPage, EncyclopediaPageText, EncyclopediaTreeNode",
+      "review": "Explicit preparation combines owned rules/labels and observer knowledge with decoded authored content. Stable topic IDs survive reorder and duplicate names; unavailable links remain named. Typed resource labels use literal text, %% and sequential %s/%d, rejecting unsupported formats. Source selection/policy adapters and desktop controls remain open.",
+      "status": "partial",
+      "sources": [
+        "src/OpenCiv2.Session/EncyclopediaPages.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.FoundationCases/EncyclopediaPageCases.cs"
+      ],
+      "sharedGroups": [
+        "P08.encyclopedia-page-composition",
+        "P08.encyclopedia-page-isolation",
+        "P08.encyclopedia-page-links",
+        "P08.encyclopedia-page-terrain"
+      ]
     }
   ]
 }

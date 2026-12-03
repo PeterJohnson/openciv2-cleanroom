@@ -156,7 +156,7 @@ edge, including repeats and cycles; it does not assert observer possession.
 `Session/ResearchReference` now consumes these facts for existing private research
 Help, including costs, scaled unit statistics, building/wonder facts and advance
 dependents. It prepares one rule snapshot; later requests see changed custom names.
-Full authored Civilopedia composition and browsing remain open.
+Source adapters and Civilopedia controls remain open.
 
 `Session/EncyclopediaContext` is the trusted host's explicit preparation boundary.
 `SinglePlayerGame.PrepareEncyclopedia` and `HotseatGame.PrepareEncyclopedia` copy
@@ -172,7 +172,21 @@ password changes and temporary access to a different seat's private interaction.
 when disposed, and hotseat also respects its concealment/restoration/suspension
 barriers. An old context is historical data, not a capability. The Civilopedia screen
 must clear private snapshots/history on revocation and refresh against a new binding.
-Civilopedia controls and full authored page composition remain open.
+Civilopedia controls and source-policy adapters remain open.
+
+`Session/EncyclopediaPages` composes immutable detail pages and technology graphs
+from that context and an explicit reader of already decoded authored text. It
+uses current rule names, stable topic IDs, label null/empty distinctions and the
+observer's own known-advance set. Prerequisites, other requirements, expiration,
+terrain work and resource links retain rule identity even when a target is absent
+from the eligible catalog; absent targets remain named but non-navigable. Authored
+paragraphs and selected fact fragments stay literal and ordered. Resource comparison
+labels accept literal text, `%%`, sequential `%s` and `%d` with typed arguments;
+unsupported printf forms produce a diagnostic.
+Prepare pages explicitly before display. A failed preparation publishes no page and
+does not invalidate an earlier owned page. Drawing/navigation need no live query.
+Source adapters must apply classic/native policy and fact selection before supplying
+text; their composition and desktop controls remain open.
 
 `ClassicAssetImport` owns an S04 image picker: classic filename/type admission,
 source identity and palette, cell preview, single draft import and confirmed

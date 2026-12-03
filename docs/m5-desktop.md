@@ -7966,3 +7966,43 @@ probe's 3,107 source entries match current files. Coverage/graph checks pass for
 405 families, 2,906 shared groups and 44 projects. All 49 protected unrelated files
 remain unchanged. Evidence uses `build/test-results/m5-encyclopedia-context-*`.
 Browser and Lua runtime matrices were not rerun; no Lua implementation changed.
+
+
+## Civilopedia page composition
+
+`EncyclopediaPages` prepares owned pages for all seven categories from an
+`EncyclopediaContext` and explicitly supplied, already decoded authored text.
+Rule names and numeric facts come from the current snapshot. Descriptions retain
+null versus intentionally empty text; fact fragments remain literal and ordered.
+Custom labels preserve empty strings. Prerequisites, dependent rules and their
+other requirements, wonder expiration, terrain work/roads/resources and resource
+comparisons compose into rows with stable topic IDs. Missing eligible link targets
+remain named, without a navigation ID. Authored links preserve order/repetition;
+unknown non-null IDs reject the page rather than retargeting it by display order.
+
+The technology view is a bounded graph with repeated/cyclic edges and only the
+observer's own possession flags. Changing catalog order or using duplicate names
+does not change targets. Repeated page preparation is read-only; failed text reads
+or unsupported label formats publish no replacement and preserve earlier pages.
+Resource comparison labels support literal text, `%%` and sequential typed `%s`/
+`%d`; other printf forms currently produce a safe diagnostic. Inserted text is
+never expanded again. Fallback captions are project-authored; original text data
+is not copied into this implementation or its tests.
+
+Four shared groups cover all categories, authored text and label distinctions,
+statistics, terrain rows and typed resource formatting, reordered/duplicate-name
+links, unavailable targets, cyclic graphs, failure isolation and unchanged world
+bytes/gameplay/presentation RNGs in a real generated owner. These are composition
+checks, not rendered-screen or original-game comparison evidence. Classic/native
+source adapters, complete native fact selection, desktop controls and the full M5
+acceptance inventory remain open. Browser-platform delivery remains deferred.
+
+
+Validation: 2,991 native tests pass with the two existing platform/audio skips.
+Root/App formatting and verification and root/App/Desktop.Automation Release builds
+pass with zero warnings/errors. Eight project receipts (2,280 source entries)
+match current files. Coverage/graph checks pass for 406 families, 2,910 shared groups
+and 44 projects; all 49 protected unrelated files remain unchanged. Evidence uses
+`build/test-results/m5-encyclopedia-pages-*`. No desktop controls changed, so rendered
+UI probes were not rerun. Browser and Lua runtime matrices were not rerun; no Lua
+implementation changed. M5 stays active.

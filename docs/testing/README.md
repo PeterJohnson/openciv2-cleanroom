@@ -32,6 +32,14 @@ and password gates. The N04 private-decision case verifies that authenticating a
 interjection does not grant a Civilopedia context. The desktop hotseat owner probe
 checks the actual password gate, restored binding, next seat and disposal.
 
+`EncyclopediaPageCases` checks all seven page categories, current custom names and
+labels, literal authored fragments, signed/scaled statistics, terrain/resource
+rows, stable links through reordered and duplicate-name topics, unavailable targets,
+repeated/cyclic technology edges and own-only knowledge. Failed content/format
+preparation preserves earlier pages. Repeated preparation against a real generated
+owner leaves world bytes and both RNGs unchanged. These tests use an explicit text
+provider; complete source-policy adapters and desktop controls remain open.
+
 `EncyclopediaRuleFactsCases` covers P08 signed/unsigned numeric boundaries,
 truncation, terrain work/road/resource semantics, all comparison branches and
 ordered format arguments, repeated prerequisite slots, unfiltered dependents,

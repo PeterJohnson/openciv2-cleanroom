@@ -797,8 +797,10 @@ bounded technology graph that preserves repeated/cyclic prerequisites. Existing
 private research Help consumes its costs, scaled unit statistics and dependent
 relationships. Explicit owner preparation now supplies immutable rules/labels,
 selected native catalogs and only the authenticated observer's own advances, with
-hotseat handoff/password/private-interjection gates. Combining these with authored
-prose and actual desktop Civilopedia/technology navigation still requires implementation.
+hotseat handoff/password/private-interjection gates. A page composer now combines
+prepared authored text with rule rows, stable links and observer-specific technology
+graphs. Classic/native source adapters, complete native fact selection and actual
+desktop Civilopedia/technology navigation still require implementation.
 
 - Implement the scenario Lua profile as a separate host-issued Contracts client
   with scenario/session identity, provisionally `IScenarioClient`. Keep read
