@@ -76,6 +76,22 @@ Run after building the desktop automation probe:
 python3 tools/dotnet/run_xwayland_virtual.py --compositor-log build/test-results/encyclopedia-ui-compositor.log dotnet tests/OpenCiv2.MapProbe/bin/Release/net11.0/OpenCiv2.MapProbe.dll build/m2-browser-content/runtime build/local/_deps/dejavu-src build/test-results/encyclopedia-ui --encyclopedia-ui-checks
 ```
 
+`DesktopAdvisorChecks` drives all nine report categories through actual classic and
+native desktop owners. It verifies one command per opening/refresh, unchanged
+world/RNG/submission cursors during search/sort/layout, current and stale city links,
+cancelled preparations, closing pending commands, editor exclusion and detach.
+Authored presentation vectors cover same-name identities, signed values, unavailable
+disorder income, technology classification, demographic scaling and absent leader
+details. The real restored hotseat probe checks authentication, the input-tail hold,
+native timer expiry without a game pump, next-seat preparation and disposal. It
+renders 1100×850 reports and an 800×600 demographic panel. These are implementation
+regression checks; wider P07 acceptance and original-game comparisons remain open.
+Run after building the desktop automation probe:
+
+```sh
+python3 tools/dotnet/run_xwayland_virtual.py --compositor-log build/test-results/advisor-ui-compositor.log dotnet tests/OpenCiv2.MapProbe/bin/Release/net11.0/OpenCiv2.MapProbe.dll build/m2-browser-content/runtime build/local/_deps/dejavu-src build/test-results/advisor-ui --advisor-ui-checks
+```
+
 `DesktopEncyclopediaArtChecks`, included in the Civilopedia UI probe, verifies every
 stock unit/terrain/government binding, exact advance classification, accepted ICONS
 and UNITS precedence/transparency, layered resources/forest/shield grassland, native

@@ -1027,8 +1027,19 @@ Views may sort, page or repaint retained models without repeating gameplay work.
 thirteen metrics, applies their ordered health/pollution effects and publishes
 only the actor's values/ranks and permitted leader details. P05/P07 unrestricted
 report access is a trusted presentation-mode input, not a player argument or an
-inference from saved Scored state. Remaining report interactions and desktop view
-binding remain open.
+inference from saved Scored state.
+
+`App/AdvisorView` presents these nine owned report types with search, stable name
+sorting, selected rule artwork and exact owned-city links. `SinglePlayerView.Advisors`
+submits one `advisor.prepare` command for each explicit opening/refresh. It captures
+the published result before retirement and holds the desktop pump at that input
+boundary while the panel is open; pending commands still run and native timer expiry
+releases the hold. Drawing and filtering never call gameplay or resource providers.
+World changes clear the report with an explicit refresh action. Handoff, private
+decisions, editor/control entry, timer expiry and detach discard private content;
+city links recheck both the retained report and current observer/revision/target.
+Remaining P07 interactions, richer owner/date labels and broader P01–P10 presentation
+acceptance stay open.
 
 `SinglePlayerProjection` supplies general `SinglePlayerObservation` facts from the
 attached real session host, separately from the authored `ObserveLocalPlay` model.

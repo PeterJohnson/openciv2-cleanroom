@@ -813,7 +813,12 @@ decisions, editor/control changes and detach discard the private book. Research 
 now opens its exact subject through the same owner/content gates while preserving
 the underlying private question. Saved research subjects, captured prerequisites,
 legacy prompts and stale/external replies retain their continuation semantics.
-Wider reports, artwork and media retain the remaining M5 inventory.
+Desktop advisors now present nine prepared report types with explicit opening and
+refresh, read-only search/sort, rule artwork and owned-city navigation. Hotseat keeps
+the report at its command boundary while native timer expiry continues independently;
+revision changes, handoffs and private-view transitions clear retained facts.
+Richer owner/calendar labels, remaining report interactions, artwork and media retain
+the wider M5 inventory.
 
 - Implement the scenario Lua profile as a separate host-issued Contracts client
   with scenario/session identity, provisionally `IScenarioClient`. Keep read

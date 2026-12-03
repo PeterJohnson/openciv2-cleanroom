@@ -12356,6 +12356,23 @@
         "V03.research-illustration-domains",
         "V03.research-illustration-prepared"
       ]
+    },
+    {
+      "id": "desktop-advisor-panels",
+      "contract": "P07 explicit preparation and read-only presentation; N04 private lifecycle and native turn deadlines",
+      "publicSurface": "AdvisorView and SinglePlayerView.Advisors: nine prepared reports, filtering/sorting, rule artwork and exact owned-city links",
+      "review": "Actual classic/native owners and restored hotseat cover command boundaries, cancellation, stale callbacks, timer expiry and handoff. Richer owner/calendar labels and broader P07 presentation remain open.",
+      "status": "partial",
+      "sources": [
+        "src/OpenCiv2.App/AdvisorView.Reports.cs",
+        "src/OpenCiv2.App/AdvisorView.cs",
+        "src/OpenCiv2.App/SinglePlayerView.Advisors.cs",
+        "src/OpenCiv2.App/SinglePlayerView.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.MapProbe/DesktopAdvisorChecks.cs"
+      ],
+      "sharedGroups": []
     }
   ]
 }

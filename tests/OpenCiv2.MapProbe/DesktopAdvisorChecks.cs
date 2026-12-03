@@ -1,0 +1,218 @@
+using System.Text.Json;
+using Avalonia;
+using Avalonia.Automation;
+using Avalonia.Controls;
+using Avalonia.Interactivity;
+using Avalonia.LogicalTree;
+using Avalonia.Media;
+using Avalonia.Media.Imaging;
+using Avalonia.Themes.Fluent;
+using Avalonia.Threading;
+using OpenCiv2.App;
+using OpenCiv2.Base;
+using OpenCiv2.Contracts;
+using OpenCiv2.Formats;
+using OpenCiv2.Formats.Graphics;
+using OpenCiv2.FoundationCases;
+using OpenCiv2.MapRendering;
+using OpenCiv2.Session;
+
+/// <summary>P07 actual command preparation, read-only presentation and private lifecycle.
+/// Authored regression fixtures, not original-game observations.</summary>
+internal static class DesktopAdvisorChecks
+{
+    internal static void Run(AssetAtlas atlas, PinnedFonts fonts, string output)
+    {
+        AppBuilder.Configure<Application>().UsePlatformDetect().SetupWithoutStarting();
+        Application.Current!.Styles.Add(new FluentTheme());
+        Directory.CreateDirectory(output); int checks = 0;
+        void Require(bool condition, string message) { ++checks; if (!condition) throw new InvalidOperationException(message); }
+        FoundationSuite.WithOrdinaryOwner((game, runtime) => Check(game, runtime, "classic"));
+        FoundationSuite.WithNativeEncyclopediaOwner((game, runtime) => Check(game, runtime, "native"));
+        Presentation();
+        Hotseat();
+        File.WriteAllText(Path.Combine(output, "desktop-advisors.json"), JsonSerializer.Serialize(new { passed = true, checks }));
+        File.WriteAllText(Path.Combine(output, "desktop-advisors.identity.json"), ApplicationIdentity.Read(typeof(DesktopAdvisorChecks).Assembly, typeof(FoundationSuite).Assembly));
+        Console.WriteLine("Desktop advisor checks passed: " + checks);
+
+        void Check(SinglePlayerGame game, SessionRuntime runtime, string mode)
+        {
+            if (game.Player.OwnCities().Records.Count == 0)
+            {
+                var settler = game.Player.OwnUnits().Records.First(u => u.Type.Value == 0);
+                RunCommand(new(SinglePlayerSession.Found, new([new("unit", new CommandValue.Unit(new(settler.Slot, settler.Token)))])));
+            }
+            var city = game.Player.OwnCities().Records.First();
+            runtime.World.Entities.Cities.At(city.Slot).Name = "Harbor";
+            var presentation = new SinglePlayerDesktopPresentation();
+            using var painter = new MapPainter(atlas, fonts);
+            using var owner = new SinglePlayerDesktopGame(game, () => CoreSaveStatus.Success, "unused", presentation);
+            var view = new SinglePlayerView(owner, presentation, painter, false, iconAtlas: atlas) { Background = Brushes.White };
+            var window = new Window { Width = 1100, Height = 850, Content = view };
+            window.Show(); Dispatcher.UIThread.RunJobs(); view.Activate();
+            var report = view.GetLogicalDescendants().OfType<AdvisorView>().Single();
+            var category = (ComboBox)report.Controls["category"];
+            var search = (TextBox)report.Controls["search"];
+            var sort = (ComboBox)report.Controls["sort"];
+            var open = Find(view, "single-player.advisors");
+            ulong cursor = game.Player.SubmissionCursor;
+            Click(open);
+            Require(report.IsVisible && report.Report is null && game.Player.SubmissionCursor == cursor + 1,
+                mode + " opens exactly one preparation before showing data");
+            category.SelectedIndex = (int)AdvisorKind.Military;
+            Require(category.SelectedIndex == (int)AdvisorKind.CityStatus && game.Player.SubmissionCursor == cursor + 1,
+                "queued category callback cannot replace a pending report or its displayed category");
+            Complete();
+            foreach (var kind in Enum.GetValues<AdvisorKind>())
+            {
+                if (kind != AdvisorKind.CityStatus)
+                {
+                    cursor = game.Player.SubmissionCursor; category.SelectedIndex = (int)kind; Complete();
+                    Require(game.Player.SubmissionCursor == cursor + 1, "category selection prepares exactly once");
+                }
+                Require(report.Report?.Kind == kind && ReferenceEquals(report.Report, game.Player.ObserveAdvisor(kind)?.Report),
+                    mode + " displays the actual owned " + kind + " report");
+                byte[] before = NativeWorldCodec.Encode(runtime.World, runtime.Process);
+                var rng = runtime.GameplayRandom.Capture(); var cosmetic = runtime.PresentationRandom.Capture();
+                cursor = game.Player.SubmissionCursor; var prepared = report.Report;
+                search.Text = "nothing matches this phrase"; sort.SelectedIndex = 2; Layout(800, 600); view.Activate();
+                Require(report.VisibleRows.Count == 0 && ReferenceEquals(prepared, report.Report), "filter retains owned snapshot");
+                search.Clear(); sort.SelectedIndex = 1; Layout(1100, 850); view.Activate();
+                Require(before.SequenceEqual(NativeWorldCodec.Encode(runtime.World, runtime.Process))
+                    && rng == runtime.GameplayRandom.Capture() && cosmetic == runtime.PresentationRandom.Capture()
+                    && game.Player.SubmissionCursor == cursor, "layout/filter/sort/art refresh never calculates or submits");
+                Capture(mode + "-" + kind + ".png", kind == AdvisorKind.Demographics ? 800 : 1100, kind == AdvisorKind.Demographics ? 600 : 850);
+            }
+            category.SelectedIndex = (int)AdvisorKind.CityStatus; Complete();
+            var cityButton = report.GetLogicalDescendants().OfType<Button>().First(b => AutomationProperties.GetAutomationId(b)?.StartsWith("advisors.city.", StringComparison.Ordinal) == true);
+            var previous = report.Report; cursor = game.Player.SubmissionCursor;
+            Click((Button)report.Controls["refresh"]); Complete();
+            Require(!ReferenceEquals(previous, report.Report) && game.Player.SubmissionCursor == cursor + 1, "explicit refresh replaces snapshot once");
+            Click(cityButton); Require(report.IsVisible && !presentation.CityOpen, "captured old report button cannot open a city after refresh");
+            cityButton = report.GetLogicalDescendants().OfType<Button>().First(b => AutomationProperties.GetAutomationId(b)?.StartsWith("advisors.city.", StringComparison.Ordinal) == true);
+            RunCommand(new(SinglePlayerSession.PrepareCity, new([new("city", new CommandValue.City(new(city.Slot, city.Token)))])));
+            cursor = game.Player.SubmissionCursor;
+            Click(cityButton); Require(report.Report is null && report.VisibleRows.Count == 0 && !presentation.CityOpen
+                && game.Player.SubmissionCursor == cursor, "stale callback checks live revision before city navigation");
+            view.Activate(); view.Tick(false); Require(report.Report is null && game.Player.SubmissionCursor == cursor, "invalidated report does not retry automatically");
+            Click((Button)report.Controls["refresh"]); Complete();
+            cityButton = report.GetLogicalDescendants().OfType<Button>().First(b => AutomationProperties.GetAutomationId(b)?.StartsWith("advisors.city.", StringComparison.Ordinal) == true);
+            Click(cityButton); view.Tick(false);
+            Require(!report.IsVisible && report.Report is null && presentation.SelectedCity == new CityTarget(city.Slot, city.Token)
+                && presentation.CityOpen, "current city button prepares exact owned city and conceals report");
+            view.CloseCityForTimer(); view.Activate();
+            Click(open); Click((Button)report.Controls["close"]); view.Tick(false);
+            Require(!report.IsVisible && report.Report is null, "closing pending preparation does not reopen on completion");
+            Click(open);
+            using (var snapshot = JsonDocument.Parse(view.Snapshot()))
+            {
+                var command = new CommandId(snapshot.RootElement.GetProperty("command").GetProperty("Correlation").GetProperty("Command").GetProperty("Value").GetUInt64());
+                Require(game.Player.Cancel(command).Accepted, "another controller cancels pending preparation");
+            }
+            view.Tick(false); cursor = game.Player.SubmissionCursor; view.Tick(false);
+            Require(report.IsVisible && report.Report is null && report.VisibleRows.Count == 0 && game.Player.SubmissionCursor == cursor
+                && ((TextBlock)report.Controls["status"]).Text!.StartsWith("Unable to prepare report:", StringComparison.Ordinal), "cancelled preparation clears fields and never retries");
+            Click((Button)report.Controls["refresh"]); Complete();
+            var external = game.Player.Submit(new(SinglePlayerSession.PrepareCity, new([new("city", new CommandValue.City(new(city.Slot, city.Token)))])));
+            view.Tick(false);
+            Require(game.Player.Result(external.Correlation.Command)?.Status == CommandStatus.Completed && report.Report is null,
+                "presentation hold permits another controller's pending command and clears the stale report");
+            game.RetireCommand(external.Correlation.Command);
+            Click((Button)report.Controls["close"]);
+            Click(open); Complete();
+            Click(Find(view, "single-player.editor")); Require(!report.IsVisible && report.Report is null, "editor entry clears private report");
+            var editor = view.GetLogicalDescendants().OfType<WorldEditorView>().Single(); Click((Button)editor.Controls["close"]);
+            Click(open); Complete(); window.Close();
+            Require(report.Report is null && report.VisibleRows.Count == 0 && !report.IsVisible, "detaching discards private rows");
+
+            void Complete()
+            {
+                for (int i = 0; i < 1000 && report.Report is null; i++) { view.Tick(false); Dispatcher.UIThread.RunJobs(); }
+                Require(report.Report is not null, mode + " preparation completes: " + ((TextBlock)report.Controls["status"]).Text);
+            }
+            void Layout(int width, int height)
+            { window.Width = view.Width = width; window.Height = view.Height = height; view.Measure(new(width, height)); view.Arrange(new(0, 0, width, height)); view.UpdateLayout(); Dispatcher.UIThread.RunJobs(); }
+            void Capture(string name, int width, int height)
+            {
+                Layout(width, height);
+                var close = report.Controls["close"]; var point = close.TranslatePoint(new(0, 0), view)!.Value;
+                Require(point.X >= 0 && point.X + close.Bounds.Width <= width && point.Y >= 0 && point.Y + close.Bounds.Height <= height
+                    && report.Controls["scroll"].Bounds.Height > 0, "report actions and rows remain accessible in viewport");
+                using var bitmap = new RenderTargetBitmap(new(width, height), new(96, 96)); bitmap.Render(view); bitmap.Save(Path.Combine(output, name), PngBitmapEncoderOptions.Default);
+            }
+            void RunCommand(CommandRequest request)
+            {
+                var result = game.Player.Submit(request);
+                for (int i = 0; i < 100000 && !result.Status.Terminal(); i++)
+                {
+                    if (result.Interaction is { } ask)
+                    {
+                        int reply = ask.Spec.TextInput?.SubmitChoice ?? ask.Spec.DefaultChoice ?? ask.Spec.Choices[0];
+                        if (ask.Spec.TextInput is { } text) game.Player.Reply(ask.Id, reply, text.InitialText); else game.Player.Reply(ask.Id, reply);
+                    }
+                    game.AdvanceOne(); result = game.Player.Result(result.Correlation.Command)!;
+                }
+                Require(result.Status == CommandStatus.Completed, "fixture command: " + result.Code); game.RetireCommand(result.Correlation.Command);
+            }
+        }
+        void Presentation()
+        {
+            var heading = new AdvisorHeading(new(1), "Test nation", "Ruler", "Test", "Republic", -4000);
+            var first = new CityTarget(new(1), new(11)); var second = new CityTarget(new(2), new(22));
+            CityTarget? opened = null; int requests = 0;
+            var report = new AdvisorView(new(atlas), _ => ++requests, target => opened = target, () => { });
+            var window = new Window { Width = 800, Height = 600, Content = report }; window.Show();
+            report.Show(new CityStatusReport(heading, new([new(first, "Same city", -1, -2, -3, 4, "Guard", 27, -7),
+                new(second, "Same city", 1, 2, 3, -39, "Custom wonder", 9, 120)])), []); Dispatcher.UIThread.RunJobs();
+            Require(report.VisibleRows[0].Detail.Contains("-1") && report.VisibleRows[0].Detail.Contains("27/-7")
+                && report.VisibleRows[1].Art == new RuleIllustration(RuleIllustrationKind.Building, 39), "signed yields/costs and custom production retain exact values");
+            ((ComboBox)report.Controls["sort"]).SelectedIndex = 2;
+            Click(Find(report, "advisors.city.city.2.22")); Require(opened == second && requests == 0, "same-name sorted city uses slot and token");
+            report.Show(new TradeAdvisorReport(heading, new([new(first, "Disorder", true, null, null)]), new([new(1, "Palace", 2, 6)]), -3, 4, 6, 20), []);
+            Require(report.VisibleRows.Single(r => r.City is not null).Detail.Contains("Tax: Unavailable · Science: Unavailable"), "disorder never invents zero income");
+            report.Show(new ScienceAdvisorReport(heading, 2, "Custom research", 50, 10, 0, null,
+                new([new(1, "Same advance", 4, 3, true), new(2, "Same advance", 1, 2, false)])), []);
+            Require(report.VisibleRows.Select(r => r.Art!.Index).Order().SequenceEqual(new[] { 6, 19 }), "known advances retain distinct classification art");
+            report.Show(new DemographicsReport(heading, new(Enum.GetValues<DemographicMetric>().Select(metric => new DemographicRow(metric,
+                metric == DemographicMetric.FamilySize ? 27 : 12, 2, metric == DemographicMetric.FamilySize ? new(new(2), "Other nation", 3) : null)))), []);
+            Require(report.VisibleRows.Count == 13 && report.VisibleRows.Single(r => r.Key == "metric.9").Detail == "2.7 · Rank 2\nLeader: Other nation · 3.0", "family size distinguishes actor tenths and leader whole units");
+            Require(report.VisibleRows.Single(r => r.Key == "metric.1").Detail == "120,000 people · Rank 2"
+                && report.VisibleRows.Single(r => r.Key == "metric.4").Detail == "12,000 · Rank 2"
+                && report.VisibleRows.Single(r => r.Key == "metric.7").Detail == "120 · Rank 2", "demographic units expand once");
+            Require(report.VisibleRows.Where(r => r.Key != "metric.9").All(r => !r.Detail.Contains("Leader")), "absent leader fields remain absent");
+            report.Unavailable("Preparation failed"); Require(report.Report is null && report.VisibleRows.Count == 0, "failure clears old private fields");
+            window.Close();
+        }
+        void Hotseat()
+        {
+            using var fixture = new FoundationSuite.DesktopHotseatOwnerFixture();
+            using var painter = new MapPainter(atlas, fonts); var presentation = new SinglePlayerDesktopPresentation();
+            var state = new HotseatDesktopState(fixture.Saved, new(fixture.Saved.View.Cursor, null, null, null, null, false, null, false, false),
+                new(2, 0, 30, true, true, true, 100));
+            using var owner = HotseatDesktopGame.RestoreNative(state, fixture.Services with { Present = presentation.Create }, presentation,
+                "unused", _ => throw new InvalidOperationException("No file transaction"), () => { });
+            var view = new SinglePlayerView(owner, presentation, painter, false);
+            var window = new Window { Width = 1100, Height = 850, Content = view }; window.Show(); Dispatcher.UIThread.RunJobs();
+            var report = view.GetLogicalDescendants().OfType<AdvisorView>().Single(); var open = Find(view, "single-player.advisors");
+            Click(open); Require(!report.IsVisible && report.Report is null, "authentication gate cannot open advisor content");
+            owner.Answer(owner.Access!, true, "Secret"); view.Activate(); owner.MarkInstalled();
+            Click(open); for (int i = 0; i < 1000 && report.Report is null; ++i) view.Tick(false);
+            Require(report.Report?.Heading.Actor.Value == 1, "authenticated report belongs to restored seat: " + ((TextBlock)report.Controls["status"]).Text);
+            var retained = report.Report; ulong cursor = owner.Player!.SubmissionCursor;
+            for (int i = 0; i < 5; ++i) view.Tick(false);
+            Require(ReferenceEquals(retained, report.Report) && owner.Player.SubmissionCursor == cursor, "open hotseat report holds input tail without recalculation");
+            using (var stop = new CancellationTokenSource(1800)) Dispatcher.UIThread.MainLoop(stop.Token);
+            Require(!report.IsVisible && report.Report is null && report.VisibleRows.Count == 0, "native deadline clears report without game pump");
+            for (int i = 0; i < 100000 && !(owner.CanSave && owner.Player!.Identity.Observer.Value == 2); ++i)
+            {
+                if (owner.Handoff is { ReadyForReply: true } handoff) owner.Answer(handoff, true, "");
+                else if (owner.Access is { } access) owner.Answer(access, true, ""); else Require(owner.AdvanceOne(), "hotseat round advances");
+            }
+            view.Activate(); Click(open); for (int i = 0; i < 1000 && report.Report is null; ++i) view.Tick(false);
+            Require(report.Report?.Heading.Actor.Value == 2, "incoming seat prepares its own report");
+            owner.Dispose(); Require(report.Report is null && !report.IsVisible, "disposal clears active private report"); window.Close();
+        }
+    }
+    private static Button Find(Control root, string id) => root.GetLogicalDescendants().OfType<Button>().Single(b => AutomationProperties.GetAutomationId(b) == id);
+    private static void Click(Button button) { button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); Dispatcher.UIThread.RunJobs(); }
+}
