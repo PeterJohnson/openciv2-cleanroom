@@ -31,6 +31,7 @@ internal sealed record SinglePlayerOwnerState(ClientIdentity Frontend, Checkpoin
     internal ulong FrontendSubmissionCursor { get; init; }
     internal OwnedList<PlayerAutomationState> Automations { get; init; } = OwnedList<PlayerAutomationState>.Empty;
     internal PendingPlayerDialog? Dialog { get; init; }
+    internal PendingCouncilCommand? Council { get; init; }
     internal PendingForeignCommand? Foreign { get; init; }
     internal PendingRateEditCommand? RateEdit { get; init; }
     internal PendingUnitCreationCommand? UnitCreation { get; init; }
@@ -63,6 +64,7 @@ public sealed partial class SessionRuntime
         var completion = PendingResearchCompletionRecord();
         var government = PendingGovernmentSelectionRecord();
         var rates = PendingRateEditRecord();
+        var council = PendingCouncilRecord();
         var foreign = PendingForeignRecord();
         if (!CanCaptureAutomations(identity, automations) || automations.Count > 0 && state.SingleReplay is not null)
         { return false; }
@@ -76,11 +78,19 @@ public sealed partial class SessionRuntime
             || identity.Kind != ControllerKind.Frontend || identity.Access != AccessClass.Player
             || state.Participants.Values.Single().Id != identity.Participant
             || state.Commands.Values.Any(c => c.Scenario is null && ((!c.Update.Status.Terminal() || c.Continuation is not null)
-                && !ReferenceEquals(c, round) && !ReferenceEquals(c, dialog) && !ReferenceEquals(c, technology) && !ReferenceEquals(c, research) && !ReferenceEquals(c, completion) && !ReferenceEquals(c, government) && !ReferenceEquals(c, foreign) && !ReferenceEquals(c, rates) && !ReferenceEquals(c, unitCreation) && !ReferenceEquals(c, destruction) || c.Actor.Source is not null || c.Executor is not null
+                && !ReferenceEquals(c, round) && !ReferenceEquals(c, dialog) && !ReferenceEquals(c, technology) && !ReferenceEquals(c, research) && !ReferenceEquals(c, completion) && !ReferenceEquals(c, government) && !ReferenceEquals(c, council) && !ReferenceEquals(c, foreign) && !ReferenceEquals(c, rates) && !ReferenceEquals(c, unitCreation) && !ReferenceEquals(c, destruction) || c.Actor.Source is not null || c.Executor is not null
                 || c.ReplyTo is not null || c.ResultApplication || c.Resolved.Count != 0))
             || state.Ready.Any(w => state.Commands[w.Command.Value].Scenario is null && w.Command != round?.Update.Correlation.Command
-                && w.Command != dialog?.Update.Correlation.Command && w.Command != technology?.Update.Correlation.Command && w.Command != research?.Update.Correlation.Command && w.Command != completion?.Update.Correlation.Command && w.Command != government?.Update.Correlation.Command && w.Command != foreign?.Update.Correlation.Command && w.Command != rates?.Update.Correlation.Command && w.Command != unitCreation?.Update.Correlation.Command && w.Command != destruction?.Update.Correlation.Command))
+                && w.Command != dialog?.Update.Correlation.Command && w.Command != technology?.Update.Correlation.Command && w.Command != research?.Update.Correlation.Command && w.Command != completion?.Update.Correlation.Command && w.Command != government?.Update.Correlation.Command && w.Command != council?.Update.Correlation.Command && w.Command != foreign?.Update.Correlation.Command && w.Command != rates?.Update.Correlation.Command && w.Command != unitCreation?.Update.Correlation.Command && w.Command != destruction?.Update.Correlation.Command))
         { return false; }
+        if (council is not null)
+        {
+            return foreign is null && round is null && dialog is null && technology is null && research is null && completion is null && government is null && rates is null && unitCreation is null && destruction is null
+                && (council.Actor.Controller == identity.Controller || automations.Any(a => a.Controller == council.Actor.Controller))
+                && council.Actor.Participant == identity.Participant && council.Actor.Civilization == identity.Observer
+                && state.Commands.Values.All(c => c.Scenario is null || c.Update.Status.Terminal())
+                && CanCaptureCouncilCommand(council);
+        }
         if (foreign is not null)
         {
             return round is null && dialog is null && technology is null && research is null && completion is null && government is null && rates is null && unitCreation is null && destruction is null
@@ -177,7 +187,7 @@ public sealed partial class SessionRuntime
             new(lease.Updates), new(lease.DeliveredEffects), new(state.Notices.Select(p => new KeyValuePair<CivilizationSlot, PlayerNoticeState>(p.Key, p.Value.Capture()))),
             new(state.CityReports), new(state.AdvisorReports))
         {
-            FrontendSubmissionCursor = exactFrontendCursor || automations is { Count: > 0 } || (PendingDestructionRecord() is not null || PendingUnitCreationRecord() is not null || PendingTechnologyRecord() is not null || PendingResearchChoiceRecord() is not null || PendingResearchCompletionRecord() is not null || PendingGovernmentSelectionRecord() is not null || PendingForeignRecord() is not null || PendingRateEditRecord() is not null || state.SinglePlayer!.RateHolds != default) ? lease.SubmissionCursor : 0,
+            FrontendSubmissionCursor = exactFrontendCursor || automations is { Count: > 0 } || (PendingDestructionRecord() is not null || PendingUnitCreationRecord() is not null || PendingTechnologyRecord() is not null || PendingResearchChoiceRecord() is not null || PendingResearchCompletionRecord() is not null || PendingGovernmentSelectionRecord() is not null || PendingCouncilRecord() is not null || PendingForeignRecord() is not null || PendingRateEditRecord() is not null || state.SinglePlayer!.RateHolds != default) ? lease.SubmissionCursor : 0,
             Automations = new((automations ?? OwnedList<ClientIdentity>.Empty).OrderBy(a => a.Controller.Value).Select(a =>
             {
                 var automation = state.Leases[a.Controller.Value];
@@ -185,6 +195,7 @@ public sealed partial class SessionRuntime
                     new(automation.DeliveredEffects), automation.CaptureProductionEvents());
             })),
             Dialog = CapturePlayerDialog(),
+            Council = CaptureCouncilCommand(),
             Foreign = CaptureForeignCommand(),
             RateEdit = CaptureRateEditCommand(),
             UnitCreation = CaptureUnitCreationCommand(),
@@ -249,6 +260,8 @@ public sealed partial class SessionRuntime
         { throw new InvalidDataException("Saved player controller collides with existing authority"); }
         if (saved.Dialog is { } dialog)
         { commands.Add(RestorePlayerDialog(dialog, clock)); }
+        if (saved.Council is { } council)
+        { commands.Add(RestoreCouncilCommand(council)); }
         if (saved.Foreign is { } foreign)
         { commands.Add(RestoreForeignCommand(foreign)); }
         if (saved.RateEdit is { } rates)
@@ -302,6 +315,8 @@ public sealed partial class SessionRuntime
         { state.Ready.Enqueue(new(pending.Update.Correlation.Command, input)); }
         if (saved.Dialog?.Input is { } dialogInput)
         { state.Ready.Enqueue(new(saved.Dialog.Update.Correlation.Command, dialogInput)); }
+        if (saved.Council?.Input is { } councilInput)
+        { state.Ready.Enqueue(new(saved.Council.Update.Correlation.Command, councilInput)); }
         if (saved.Foreign?.Input is { } foreignInput)
         { state.Ready.Enqueue(new(saved.Foreign.Update.Correlation.Command, foreignInput)); }
         if (saved.RateEdit?.Input is { } rateInput)
@@ -330,7 +345,7 @@ public sealed partial class SessionRuntime
         // Versions 1–3 predate lease cursors. Recover the retained frontend lower bound
         // so starting a new player task after an older save can emit a valid v4 image.
         // Version 4 keeps its exact persisted cursor, including retired submissions.
-        lease.SubmissionCursor = exactFrontendCursor || saved.Automations.Count > 0 || (saved.Destruction is not null || saved.UnitCreation is not null || saved.Technology is not null || saved.ResearchChoice is not null || saved.ResearchCompletion is not null || saved.GovernmentSelection is not null || saved.Foreign is not null || saved.RateEdit is not null || saved.RateHolds != default) ? saved.FrontendSubmissionCursor
+        lease.SubmissionCursor = exactFrontendCursor || saved.Automations.Count > 0 || (saved.Destruction is not null || saved.UnitCreation is not null || saved.Technology is not null || saved.ResearchChoice is not null || saved.ResearchCompletion is not null || saved.GovernmentSelection is not null || saved.Council is not null || saved.Foreign is not null || saved.RateEdit is not null || saved.RateHolds != default) ? saved.FrontendSubmissionCursor
             : saved.PlayerCommands.Where(c => c.Actor.Controller == saved.Frontend.Controller)
                 .Select(c => c.Update.Correlation.Command.Value).Append(pending?.Update.Correlation.Command.Value ?? 0).Max();
         RestorePlayerDelivery(lease, saved.Updates, saved.DeliveredEffects);

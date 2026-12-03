@@ -8865,3 +8865,46 @@ and MapProbe (195). All 49 protected unrelated hashes remain unchanged. Artifact
 use `build/test-results/m5-council-session-*`. No Lua machinery changed; its shared
 execution matrices were not repeated. Browser/cross-platform execution remains
 deferred.
+
+### Pending High Council command persistence
+
+Explicit `council.open` commands now survive native save/resume in ordinary
+single-player, native scenarios and hotseat. The new OC2CNL01 component retains
+prepared opinions, source identity, selected response-node IDs, cached categories
+and the current private prompt. OC2ONE12/OC2OWN16/OC2HOT11 embed it alongside the
+actual pending command, accepted input, effects, exact cursors and delivery state.
+All older mechanic layouts remain unchanged.
+
+Restoration rebinds the selected chapters to the archived catalog and validates
+possible paths under opinion, repeated-speaker, probability and chapter-limit
+rules. It neither recalculates gameplay advice nor samples new content choices.
+Queued commands, unanswered prompts and accepted replies resume through the
+existing player action tail. Hotseat restores the original password gate before
+exposing the council or advancing a saved reply; player-task and scenario grants
+remain explicit and independently validated.
+
+Six shared groups cover graph-path validation, operation snapshots and malformed
+inputs, ordinary/native command navigation, queued cancellation, hotseat password
+concealment and automation/scenario ownership. The desktop advisor probe also
+opens a cold-restored pending council, changes its category and closes it through
+the actual view. These are specification-derived and implementation regression
+checks, not independent original-game observations.
+
+This closes pending-save support for the explicit player command. Council work
+nested in the F04 turn-notice continuation still needs its enclosing round state
+persisted. Classic authored binding, video playback, dedicated native timer cases
+and the broader M5 inventory remain open. Browser/cross-platform work is deferred.
+
+Validation: all six focused checkpoint groups passed. The full native suite
+passed 3,074 tests with the two existing isolated-audio/Windows-sharing skips
+(3,076 total). The final display-backed advisor suite passed all 360 checks.
+The initial UI fixture omitted the desktop owner's pending-command follow and
+panel-attachment calls; after matching the actual load path, cold restoration
+passed without a production UI change. Root/App Release builds completed with
+zero warnings/errors. Both solution formatting/verification passes completed;
+the final UI-fixture-only adjustment was also formatted and verified in the App
+solution. Coverage maps 419 families and all 2,986 shared groups; the 44-project
+graph check passes. All 49 protected unrelated hashes remain unchanged. Evidence
+uses `build/test-results/m5-council-checkpoint-*`, with the final UI result under
+`m5-council-checkpoint-ui-final2`. No Lua machinery changed, so its execution
+matrices were not repeated.

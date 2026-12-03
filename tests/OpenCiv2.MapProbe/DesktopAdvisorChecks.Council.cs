@@ -55,6 +55,31 @@ internal static partial class DesktopAdvisorChecks
             Require(gameplay == runtime.GameplayRandom.Capture() && random == runtime.PresentationRandom.Capture(), "navigation and painting retain random states");
             using (var bitmap = new RenderTargetBitmap(new(1100, 850), new(96, 96)))
             { bitmap.Render(view); bitmap.Save(Path.Combine(output, native ? "native-council.png" : "stock-council.png"), PngBitmapEncoderOptions.Default); }
+            var pendingCommand = native ? game.CaptureNativeScenarioOwner().PendingPlayerCommand : game.CaptureNativeOwner().PendingPlayerCommand;
+            FoundationSuite.RestoreCouncilOwner(game, !native, new([]), (restored, target, _) =>
+            {
+                var restoredPresentation = new SinglePlayerDesktopPresentation();
+                // DesktopSinglePlayerPersistence attaches this saved command to the new panel.
+                using var restoredOwner = new SinglePlayerDesktopGame(restored, () => CoreSaveStatus.Success, "unused", restoredPresentation)
+                { FollowOnAttach = pendingCommand };
+                var restoredView = new SinglePlayerView(restoredOwner, restoredPresentation, painter, false);
+                var restoredWindow = new Window { Width = 1100, Height = 850, Content = restoredView };
+                restoredWindow.Show(); Dispatcher.UIThread.RunJobs(); restoredView.AttachAutomation(null); restoredView.Activate();
+                var restoredDialog = restoredView.GetLogicalDescendants().OfType<InteractionDialogView>().Single();
+                for (int i = 0; i < 100 && !restoredDialog.IsVisible; ++i) restoredView.Tick(false);
+                Require(restoredDialog.IsVisible && restoredDialog.Prompt == dialog.Prompt, "cold restore presents the same pending council");
+                Require(restored.Player.SubmissionCursor == game.Player.SubmissionCursor, "restoring the view submits no new council");
+                if (native)
+                {
+                    Click(restoredDialog.Choices[1]); restoredView.Tick(false);
+                    Require(restoredDialog.Prompt.Contains("Science", StringComparison.Ordinal), "restored council category replies work");
+                }
+                Click(restoredDialog.Choices[native ? 5 : 0]); restoredView.Tick(false);
+                Require(!restoredDialog.IsVisible, "restored council closes normally");
+                Require(state.SequenceEqual(NativeWorldCodec.Encode(target.World, target.Process)), "restored council retains prepared gameplay effects");
+                Require(gameplay == target.GameplayRandom.Capture() && random == target.PresentationRandom.Capture(), "restored council view consumes no extra randomness");
+                restoredWindow.Close();
+            });
             Click(dialog.Choices[native ? 5 : 0]); view.Tick(false);
             Require(!dialog.IsVisible, "council closes through its normal reply");
             Require(game.Player.SubmissionCursor == cursor + 1, "category replies do not submit competing commands");

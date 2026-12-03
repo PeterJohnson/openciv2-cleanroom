@@ -99,6 +99,7 @@ public static partial class NativeScenarioOwnerStateCodec
                 || owner.Destruction is { } destruction && destruction.Update.Correlation.Command.Value == value && destruction.Actor.Controller == controller
                 || owner.UnitCreation is { } creation && creation.Update.Correlation.Command.Value == value && creation.Actor.Controller == controller
                 || owner.Technology is { } technology && technology.Update.Correlation.Command.Value == value && technology.Actor.Controller == controller
+                || owner.Council is { } council && council.Update.Correlation.Command.Value == value && council.Actor.Controller == controller
                 || owner.Foreign is { } foreign && foreign.Update.Correlation.Command.Value == value && foreign.Actor.Controller == controller
                 || owner.RateEdit is { } rates && rates.Update.Correlation.Command.Value == value && rates.Actor.Controller == controller
                 || owner.GovernmentSelection is { } government && government.Update.Correlation.Command.Value == value && government.Actor.Controller == controller

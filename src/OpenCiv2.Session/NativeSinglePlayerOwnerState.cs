@@ -25,7 +25,7 @@ public sealed class NativeSinglePlayerOwnerState
     public GameplayBundle ReadGameplay() => Gameplay.Load();
     public GameRuleIdentity RuleIdentity => InitialRules;
     public CommandId? PendingPlayerCommand => RoundCommand?.Update.Correlation.Command ?? Owner.Dialog?.Update.Correlation.Command
-        ?? Owner.Destruction?.Update.Correlation.Command ?? Owner.UnitCreation?.Update.Correlation.Command ?? Owner.Technology?.Update.Correlation.Command ?? Owner.ResearchChoice?.Update.Correlation.Command ?? Owner.ResearchCompletion?.Update.Correlation.Command ?? Owner.GovernmentSelection?.Update.Correlation.Command ?? Owner.RateEdit?.Update.Correlation.Command ?? Owner.Foreign?.Update.Correlation.Command;
+        ?? Owner.Destruction?.Update.Correlation.Command ?? Owner.UnitCreation?.Update.Correlation.Command ?? Owner.Technology?.Update.Correlation.Command ?? Owner.ResearchChoice?.Update.Correlation.Command ?? Owner.ResearchCompletion?.Update.Correlation.Command ?? Owner.GovernmentSelection?.Update.Correlation.Command ?? Owner.RateEdit?.Update.Correlation.Command ?? Owner.Council?.Update.Correlation.Command ?? Owner.Foreign?.Update.Correlation.Command;
     public OwnedList<ClientIdentity> PlayerAuthorizations => new(Owner.Automations.Select(a => a.Identity));
 
     internal NativeSinglePlayerOwnerState(OwnedList<byte> world, OwnedList<byte> gameplayRandom,

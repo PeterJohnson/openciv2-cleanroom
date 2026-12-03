@@ -1030,6 +1030,13 @@ public static partial class FoundationSuite
         ("P09.council-session-hotseat-privacy", CouncilHotseatCommandPrivacy),
         ("P09.council-session-turn-invitation", CouncilTurnInvitationComposition),
         ("P09.council-session-native-owner-restore", CouncilNativeOwnerRestoration),
+        ("P09.council-checkpoint-selection", CouncilSelectionCheckpoint),
+        ("P09.council-checkpoint-hotseat", CouncilHotseatCheckpoint),
+        ("P09.council-checkpoint-hotseat-queued-cancel", CouncilHotseatQueuedCancel),
+        ("P09.council-checkpoint-operation", CouncilOperationCheckpoint),
+        ("P09.council-checkpoint-navigation", CouncilOwnerNavigation),
+        ("P09.council-checkpoint-queued-cancel", CouncilOwnerQueuedCancel),
+
         ("P09.native-council-names-coverage", NativeCouncilNamesAndCoverage),
         ("P09.native-council-schema-admission", NativeCouncilSchemaAdmission),
         ("P09.native-council-graph-admission", NativeCouncilGraphAdmission),

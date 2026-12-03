@@ -7,6 +7,7 @@ namespace OpenCiv2.Formats.Content;
 
 public sealed record CouncilClip(ResolvedResource Resource, int StartFrame, int EndFrame);
 public sealed record CouncilChapter(CouncilAdvisor? Advisor, string? Caption, CouncilClip? Clip);
+public sealed record CouncilSelection(OwnedList<CouncilChapter> Chapters, OwnedList<string> Responses);
 
 /// <summary>Native content Appendix C names for P09's existing opinion identities.</summary>
 public static class CouncilContentNames
@@ -69,6 +70,9 @@ public sealed class CouncilDialogue
     { Era = era; Advisor = advisor; Opinion = opinion; Opening = opening; this.start = start; this.steps = steps.ToFrozenDictionary(StringComparer.Ordinal); }
 
     public OwnedList<CouncilChapter> Select(CouncilAdvice advice, PresentationRandom random, string call)
+        => SelectRetained(advice, random, call).Chapters;
+
+    public CouncilSelection SelectRetained(CouncilAdvice advice, PresentationRandom random, string call)
     {
         ArgumentNullException.ThrowIfNull(advice);
         ArgumentNullException.ThrowIfNull(random);
@@ -84,6 +88,7 @@ public sealed class CouncilDialogue
         }
 
         List<CouncilChapter> chapters = [Opening];
+        List<string> responses = [];
         HashSet<CouncilAdvisor> heard = [];
         string next = start;
         while (chapters.Count < 3)
@@ -91,12 +96,12 @@ public sealed class CouncilDialogue
             switch (steps[next])
             {
                 case CouncilStep.End:
-                    return new(chapters);
+                    return new(new(chapters), new(responses));
                 case CouncilStep.Response response:
                     if (heard.Contains(response.Advisor) || response.Opinion is { } opinion && advice[response.Advisor] != opinion)
                     { next = response.Skipped; }
                     else
-                    { chapters.Add(response.Chapter); heard.Add(response.Advisor); next = response.Included; }
+                    { chapters.Add(response.Chapter); responses.Add(next); heard.Add(response.Advisor); next = response.Included; }
                     break;
                 case CouncilStep.Chance chance:
                     string identity = call + "/" + CouncilContentNames.Era(Era) + "/" + CouncilContentNames.Advisor(Advisor)
@@ -106,7 +111,60 @@ public sealed class CouncilDialogue
                     break;
             }
         }
-        return new(chapters);
+        return new(new(chapters), new(responses));
+    }
+
+    /// <summary>Rebind retained response identities without sampling. Validate that at
+    /// least one possible path emits exactly this sequence under the prepared opinions.
+    /// Chance gates permit only outcomes with nonzero probability.</summary>
+    public CouncilSelection RestoreSelection(CouncilAdvice advice, OwnedList<string> responses)
+    {
+        ArgumentNullException.ThrowIfNull(advice);
+        ArgumentNullException.ThrowIfNull(responses);
+        if (advice.Era != Era || advice[Advisor] != Opinion || responses.Count > 2)
+        { throw new InvalidDataException("Council selection differs from its prepared opening"); }
+        foreach (var advisor in Enum.GetValues<CouncilAdvisor>())
+        { _ = CouncilContentNames.Opinion(advisor, advice[advisor]); }
+        List<CouncilChapter> chapters = [Opening];
+        int[] heard = new int[3];
+        for (int i = 0; i < responses.Count; ++i)
+        {
+            if (responses[i] is null || !steps.TryGetValue(responses[i], out var step) || step is not CouncilStep.Response response)
+            { throw new InvalidDataException("Unknown retained council response"); }
+            chapters.Add(response.Chapter);
+            heard[i + 1] = heard[i] | 1 << (int)response.Advisor;
+        }
+        var pending = new Queue<(string Step, int Count)>();
+        var visited = new HashSet<(string Step, int Count)>();
+        pending.Enqueue((start, 0));
+        while (pending.TryDequeue(out var current))
+        {
+            if (!visited.Add(current))
+            { continue; }
+            if (current.Count == 2 || steps[current.Step] is CouncilStep.End)
+            {
+                if (current.Count == responses.Count)
+                { return new(new(chapters), responses); }
+                continue;
+            }
+            switch (steps[current.Step])
+            {
+                case CouncilStep.Chance chance:
+                    if (chance.Tenths > 0)
+                    { pending.Enqueue((chance.Success, current.Count)); }
+                    if (chance.Tenths < 10)
+                    { pending.Enqueue((chance.Failure, current.Count)); }
+                    break;
+                case CouncilStep.Response response:
+                    if ((heard[current.Count] & 1 << (int)response.Advisor) != 0
+                        || response.Opinion is { } opinion && advice[response.Advisor] != opinion)
+                    { pending.Enqueue((response.Skipped, current.Count)); }
+                    else if (current.Count < responses.Count && current.Step == responses[current.Count])
+                    { pending.Enqueue((response.Included, current.Count + 1)); }
+                    break;
+            }
+        }
+        throw new InvalidDataException("Retained council responses have no permitted content path");
     }
 }
 

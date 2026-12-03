@@ -59,6 +59,7 @@ public sealed class SinglePlayerGameplay
     public UnitFocus Focus { get; }
     private readonly CouncilOpinions council;
     private readonly Func<NativeCouncilCatalog?> councilContent;
+    internal CouncilOperation RestoreCouncil(GameState world, CouncilOperationState saved) => CouncilOperation.Restore(world, council, councilContent, saved);
     public CouncilOperation BeginCouncil(int actor, ParticipantId recipient) => new(actor, recipient, council, councilContent);
 
     public SinglePlayerGameplay(GameState world, ProcessContext process, GameplayRandom random,

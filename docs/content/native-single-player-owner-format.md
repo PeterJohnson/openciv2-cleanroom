@@ -1,4 +1,4 @@
-# Native ordinary single-player owner: OC2ONE01–OC2ONE11
+# Native ordinary single-player owner: OC2ONE01–OC2ONE12
 
 Version 1 persists an ordinary generated, loaded or admitted classic-scenario
 single-player owner at human input, a supported turn-entry event text/technology
@@ -199,7 +199,7 @@ with the scenario owner. Earlier versions retain their existing layouts.
 
 ## Version 10: changed human/control identity
 
-OC2ONE10 precedes the existing eight-byte layout discriminator (OC2ONE01–09 or OC2ONE11).
+OC2ONE10 precedes the existing eight-byte layout discriminator (OC2ONE01–09 or OC2ONE11–12).
 The five blocks and metadata follow that embedded layout unchanged. There is
 one final SHA-256 over all preceding bytes, including both discriminators;
 there is no nested checksum. This adds eight bytes to the envelope.
@@ -228,3 +228,9 @@ effects and exact frontend/automation cursors. See the
 [command layout and admission rules](native-foreign-minister-state-format.md#single-player-command-owners-oc2one11--oc2own15).
 It requires human input and excludes competing pending work. The optional
 OC2ONE10 control prefix continues to precede this mechanic discriminator.
+
+## Pending High Council command
+
+OC2ONE12 retains the explicit `council.open` command, including its prepared opinions,
+selected dialogue and accepted reply. See the [council continuation format](native-council-state-format.md)
+for its extension layout, validation and scope. Prior versions remain unchanged.

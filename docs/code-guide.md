@@ -1198,8 +1198,13 @@ disables category selection in anarchy. Cancellation preserves completed opinion
 effects. Current actor checks, ordinary private replies and stale-reply rejection
 remain on the session lane. The desktop High Council button uses this command.
 Chapters preserve media references/ranges, but this interaction currently shows
-captions only. Pending-council save/resume, classic authored binding, video playback
-and the broader M5 gates remain open.
+captions only. `CouncilOperation.State` retains prepared advice and selected graph
+node identities; `LocalCouncilState` joins explicit-command checkpoints to ordinary,
+native scenario and hotseat owners. `NativeScenarioOwnerStateCodec.Council` stores
+the bounded inert component; restore validates its graph paths against archived
+content without draws or preparation. See the [format](content/native-council-state-format.md).
+Pending F04 invitation checkpoints, classic authored binding, video playback and
+the broader M5 gates remain open.
 
 `Units/UnitDisband` joins accepted shield credit, the actual C06 build snapshot,
 U01 cargo-aware deletion and retained V01/V06 decisions. Its local cheat branch

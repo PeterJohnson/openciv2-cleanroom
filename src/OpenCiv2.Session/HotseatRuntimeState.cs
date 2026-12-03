@@ -23,6 +23,7 @@ internal sealed record HotseatRuntimeState(ClientIdentity Frontend, CheckpointCo
     internal OwnedList<PlayerAutomationState> Automations { get; init; } = OwnedList<PlayerAutomationState>.Empty;
     internal PendingPlayerDialog? Dialog { get; init; }
     internal RateHolds RateHolds { get; init; }
+    internal PendingCouncilCommand? Council { get; init; }
     internal PendingForeignCommand? Foreign { get; init; }
     internal PendingRateEditCommand? RateEdit { get; init; }
 }
@@ -80,13 +81,20 @@ public sealed partial class SessionRuntime
         var identity = frontend.Identity;
         var dialog = PendingPlayerDialogRecord();
         var rates = PendingRateEditRecord();
+        var council = PendingCouncilRecord();
         var foreign = PendingForeignRecord();
         var round = PendingHotseatRoundRecord();
         return Active && !state.Advancing && !state.Checkpointing && state.Activities == (round is null ? 2 : 1)
             && state.LocalGameplay is HotseatSession && (scenario || !state.ScenarioAuthorityUsed)
             && state.Replay is null && state.SingleReplay is null
             && CanCaptureAutomations(identity, automations)
-            && (foreign is not null ? round is null && dialog is null && rates is null && CanCaptureForeignCommand(foreign)
+            && (council is not null ? foreign is null && round is null && dialog is null && rates is null && CanCaptureCouncilCommand(council)
+                    && council.Actor.Participant == identity.Participant && council.Actor.Civilization == identity.Observer
+                    && (council.Actor.Controller == identity.Controller || automations.Any(a => a.Controller == council.Actor.Controller))
+                    && (council.Update.Interaction is null || council.Update.Interaction.Recipient == identity.Participant)
+                    && state.Commands.Values.All(c => c.Scenario is null || c.Update.Status.Terminal())
+
+                : foreign is not null ? round is null && dialog is null && rates is null && CanCaptureForeignCommand(foreign)
                     && foreign.Actor.Participant == identity.Participant && foreign.Actor.Civilization == identity.Observer
                     && (foreign.Actor.Controller == identity.Controller || automations.Any(a => a.Controller == foreign.Actor.Controller))
                     && (foreign.Update.Interaction is null || foreign.Update.Interaction.Recipient == identity.Participant)
@@ -105,7 +113,7 @@ public sealed partial class SessionRuntime
             && state.Participants.Count == seats.Count && state.Participants.Values.All(p => p.Connection is null
                 && seats.TryGetValue(p.Civilization.Value, out var seat) && seat == p.Id)
             && state.Commands.Values.All(c => c.Scenario is not null ? scenario && SupportedScenarioContinuation(c)
-                : (c.Update.Status.Terminal() && c.Continuation is null || ReferenceEquals(c, dialog) || ReferenceEquals(c, round) || ReferenceEquals(c, rates) || ReferenceEquals(c, foreign))
+                : (c.Update.Status.Terminal() && c.Continuation is null || ReferenceEquals(c, dialog) || ReferenceEquals(c, round) || ReferenceEquals(c, rates) || ReferenceEquals(c, council) || ReferenceEquals(c, foreign))
                     && c.PlayerActor?.Source is null && (c.PlayerActor is not null || c.HotseatRound is not null)
                     && c.Executor is null && c.ReplyTo is null && !c.ResultApplication && c.Resolved.Count == 0);
     }
@@ -136,6 +144,7 @@ public sealed partial class SessionRuntime
                     new(automation.DeliveredEffects), automation.CaptureProductionEvents());
             })),
             Dialog = CapturePlayerDialog(),
+            Council = CaptureCouncilCommand(),
             Foreign = CaptureForeignCommand(),
             RateEdit = CaptureRateEditCommand()
         };
@@ -208,6 +217,13 @@ public sealed partial class SessionRuntime
             state.Commands.Add(pending.Update.Correlation.Command.Value, record);
             if (pending.Input is { } accepted)
             { state.Ready.Enqueue(new(pending.Update.Correlation.Command, accepted)); }
+        }
+        if (saved.Council is { } council)
+        {
+            var record = RestoreCouncilCommand(council);
+            state.Commands.Add(council.Update.Correlation.Command.Value, record);
+            if (council.Input is { } input)
+            { state.Ready.Enqueue(new(council.Update.Correlation.Command, input)); }
         }
         if (saved.Foreign is { } foreign)
         {

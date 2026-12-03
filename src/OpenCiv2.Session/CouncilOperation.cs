@@ -10,15 +10,16 @@ namespace OpenCiv2.Session;
 /// <summary>P09 private council preparation and category selection. Advice and selected
 /// chapters belong to this interaction; navigation, polling and rendering cannot reroll them.
 /// A host without authored content retains the existing stock informational summary.</summary>
-public sealed class CouncilOperation(int actor, ParticipantId recipient, CouncilOpinions opinions,
+public sealed partial class CouncilOperation(int actor, ParticipantId recipient, CouncilOpinions opinions,
     Func<NativeCouncilCatalog?> content) : IContinuation
 {
-    private readonly Dictionary<CouncilAdvisor, OwnedList<CouncilChapter>> selected = [];
+    private readonly Dictionary<CouncilAdvisor, CouncilSelection> selected = [];
     private NativeCouncilCatalog? catalog;
     private GameState? world;
     private InteractionSpec? window;
     private OperationStep? completed;
-    private bool started, anarchy, faulted, disposed;
+    private bool started, anarchy, faulted, disposed, advancing;
+    private CouncilAdvisor? active;
     public CouncilAdvice? Advice { get; private set; }
     public OwnedList<CouncilChapter> Chapters { get; private set; } = new([]);
 
@@ -29,6 +30,9 @@ public sealed class CouncilOperation(int actor, ParticipantId recipient, Council
         { throw new InvalidOperationException("Failed council cannot resume"); }
         if (completed is not null)
         { return completed; }
+        if (advancing)
+        { throw new InvalidOperationException("Council is already advancing"); }
+        advancing = true;
         try
         {
             if (actor != context.World.Multiplayer.LocalHuman || !context.World.Globals.HumanPlayers.Contains(actor)
@@ -64,6 +68,7 @@ public sealed class CouncilOperation(int actor, ParticipantId recipient, Council
             return new(CommandStatus.AwaitingInteraction, Interaction: window);
         }
         catch { faulted = true; context.Publish(); throw; }
+        finally { advancing = false; }
     }
 
     private void Select(OperationContext context, CouncilAdvisor advisor)
@@ -71,15 +76,16 @@ public sealed class CouncilOperation(int actor, ParticipantId recipient, Council
         if (!selected.TryGetValue(advisor, out var chapters))
         {
             string call = FormattableString.Invariant($"council/{context.Correlation.Session.Value}/{context.Correlation.Command.Value}/{actor}");
-            chapters = catalog!.Find(Advice!.Era, advisor, Advice[advisor]).Select(Advice, context.Presentation, call);
+            chapters = catalog!.Find(Advice!.Era, advisor, Advice[advisor]).SelectRetained(Advice, context.Presentation, call);
             selected.Add(advisor, chapters);
         }
-        Chapters = chapters;
+        Chapters = chapters.Chapters;
         Show(advisor);
     }
 
     private void Show(CouncilAdvisor? advisor)
     {
+        active = advisor;
         string body = string.Join("\n\n", Chapters.Where(chapter => chapter.Caption is not null).Select(chapter =>
             chapter.Advisor is { } speaker ? Name(speaker) + ": " + chapter.Caption : chapter.Caption));
         string title = advisor is { } category ? "High Council — " + Name(category) : "High Council — Anarchy";

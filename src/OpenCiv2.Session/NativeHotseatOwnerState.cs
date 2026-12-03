@@ -43,9 +43,9 @@ public sealed class NativeHotseatOwnerState
     public HumanMovementView View { get; }
     public GameplayBundle ReadGameplay() => Gameplay.Load();
     public OwnedList<ClientIdentity> PlayerAuthorizations => new(Owner.Automations.Select(a => a.Identity));
-    public CommandId? PendingPlayerCommand => Owner.Dialog?.Update.Correlation.Command ?? Owner.RateEdit?.Update.Correlation.Command ?? Owner.Foreign?.Update.Correlation.Command;
+    public CommandId? PendingPlayerCommand => Owner.Dialog?.Update.Correlation.Command ?? Owner.RateEdit?.Update.Correlation.Command ?? Owner.Council?.Update.Correlation.Command ?? Owner.Foreign?.Update.Correlation.Command;
     public bool HasPendingAutomationCommand => Owner.Dialog is not null || Owner.RateEdit is { } rate
-        && rate.Actor.Controller != Owner.Frontend.Controller || Owner.Foreign is { } foreign && foreign.Actor.Controller != Owner.Frontend.Controller;
+        && rate.Actor.Controller != Owner.Frontend.Controller || Owner.Council is { } council && council.Actor.Controller != Owner.Frontend.Controller || Owner.Foreign is { } foreign && foreign.Actor.Controller != Owner.Frontend.Controller;
     public OwnedList<Participant> Participants => new(Owner.Participants);
 
     /// <summary>Reconcile a declared task's inert checkpoint before approving or restoring it.</summary>
@@ -90,6 +90,8 @@ public sealed class NativeHotseatOwnerState
         { records = records.Append(new(dialog.Actor, dialog.Request, dialog.Descriptor, dialog.Update)); }
         if (Owner.RateEdit is { } rate)
         { records = records.Append(new(rate.Actor, rate.Request, rate.Descriptor, rate.Update)); }
+        if (Owner.Council is { } council)
+        { records = records.Append(new(council.Actor, council.Request, council.Descriptor, council.Update)); }
         if (Owner.Foreign is { } foreign)
         { records = records.Append(new(foreign.Actor, foreign.Request, foreign.Descriptor, foreign.Update)); }
         var history = records.ToDictionary(c => c.Update.Correlation.Command);

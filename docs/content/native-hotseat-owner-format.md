@@ -1,4 +1,4 @@
-# Native hotseat engine owner: OC2HOT01–10
+# Native hotseat engine owner: OC2HOT01–11
 
 This format persists `NativeHotseatOwnerState` at supported input and event boundaries. It retains
 the complete local roster independently of N04's temporary single-actor human
@@ -420,3 +420,13 @@ includes this command; `HasPendingAutomationCommand` and `ValidatePlayerTask`
 require its retained automation binding when applicable. Desktop resource, timer
 and task archives remain the enclosing save's responsibility. Hotseat replay and
 other suspended mechanics are separate profiles.
+
+## High Council decisions: OC2HOT11
+
+Version 11 retains the explicit `council.open` command through the
+[council continuation format](native-council-state-format.md). It uses version 7
+flags with no pending host event, includes exact player cursors and rate holds,
+and requires the normal authenticated seat. Restoration conceals the saved prompt
+and queued reply until that seat authenticates; approved automation and scenario
+bindings retain their existing admission checks. The edited-event prefix remains
+available. Earlier layouts are unchanged.
