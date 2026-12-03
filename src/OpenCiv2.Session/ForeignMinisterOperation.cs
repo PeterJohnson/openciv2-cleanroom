@@ -6,10 +6,14 @@ namespace OpenCiv2.Session;
 
 /// <summary>P07 private foreign-report and embassy navigation. Only opening or explicit
 /// refresh prepares a report; returning to its captured contact list does not appraise again.</summary>
-public sealed class ForeignMinisterOperation(DiplomaticReports reports) : IContinuation
+public sealed partial class ForeignMinisterOperation(DiplomaticReports reports) : IContinuation
 {
+    private enum View { Contacts, Intelligence, Attitude, Advances, Advance }
     private ForeignMinisterReport? foreign;
     private InteractionSpec? chooser, prompt;
+    private InteractionSpec? embassyPrompt, advancesPrompt;
+    private EmbassyReport? embassy;
+    private View view;
     private int? target;
     private int preparation;
     private OperationStep? completed;
@@ -47,14 +51,40 @@ public sealed class ForeignMinisterOperation(DiplomaticReports reports) : IConti
                     throw new ArgumentException("The foreign report did not offer that choice");
                 }
 
-                if (target is not null)
+                if (view == View.Attitude)
                 {
                     if (choice == -2)
                     {
-                        PrepareEmbassy(context, target.Value);
+                        BackToForeign();
                     }
                     else
-                    { target = null; prompt = chooser; }
+                    {
+                        SetAttitude(context, choice);
+                    }
+                }
+                else if (view == View.Advances)
+                {
+                    if (choice == 0)
+                    { view = View.Intelligence; prompt = embassyPrompt; }
+                    else
+                    {
+                        OpenAdvance(context, choice - 100);
+                    }
+                }
+                else if (view == View.Advance)
+                { view = View.Advances; prompt = advancesPrompt; }
+                else if (view == View.Intelligence)
+                {
+                    if (choice == -2)
+                    {
+                        PrepareEmbassy(context, target!.Value);
+                    }
+                    else if (choice == 3)
+                    {
+                        OpenAdvances(context);
+                    }
+                    else
+                    { BackToForeign(); }
                 }
                 else if (choice == 0)
                 {
@@ -62,7 +92,14 @@ public sealed class ForeignMinisterOperation(DiplomaticReports reports) : IConti
                 }
                 else
                 {
-                    PrepareEmbassy(context, choice);
+                    if (choice >= EntityLimits.Civilizations)
+                    {
+                        OpenAttitude(context, choice - EntityLimits.Civilizations);
+                    }
+                    else
+                    {
+                        PrepareEmbassy(context, choice);
+                    }
                 }
             }
             return new(CommandStatus.AwaitingInteraction, Interaction: prompt);
@@ -76,9 +113,14 @@ public sealed class ForeignMinisterOperation(DiplomaticReports reports) : IConti
     private void PrepareForeign(OperationContext context)
     {
         foreign = reports.PrepareForeignMinister(context.Actor.Civilization.Value, Call(context));
+        view = View.Contacts;
         target = null;
+        embassy = null;
+        embassyPrompt = advancesPrompt = null;
         List<InteractionOption> options = foreign.Contacts.Select(row =>
             new InteractionOption(row.Contact.Civilization, "Intelligence: " + row.Contact.Name)).ToList();
+        options.AddRange(foreign.Contacts.Select(row => new InteractionOption(row.Contact.Civilization + EntityLimits.Civilizations,
+            "Set attitude toward " + row.Contact.Name)));
         options.Add(new(0, "Refresh foreign report"));
         options.Add(new(-1, "Close"));
         string text = "Foreign Minister\n";
@@ -103,14 +145,13 @@ public sealed class ForeignMinisterOperation(DiplomaticReports reports) : IConti
 
     private void PrepareEmbassy(OperationContext context, int civilization)
     {
-        if (foreign is null || !foreign.Contacts.Any(row => row.Contact.Civilization == civilization))
-        {
-            throw new InvalidOperationException("The civilization was not in this foreign report");
-        }
-
+        RequireContact(civilization);
+        view = View.Intelligence;
         target = civilization;
+        embassy = null;
+        embassyPrompt = advancesPrompt = null;
         string? unavailable = !context.World.Globals.CivsAlive.Contains(civilization) ? "This civilization is no longer available."
-            : !context.World.Civilizations[foreign.Actor].Treaties[civilization].Embassy
+            : !context.World.Civilizations[foreign!.Actor].Treaties[civilization].Embassy
                 && !foreign.HasIntelligence && !context.World.Globals.Status.Scored ? "No intelligence is available for this civilization." : null;
         List<InteractionOption> options = [new(0, "Back to foreign report"), new(-1, "Close")];
         string text;
@@ -120,12 +161,29 @@ public sealed class ForeignMinisterOperation(DiplomaticReports reports) : IConti
         }
         else
         {
-            var embassy = reports.PrepareEmbassy(foreign.Actor, civilization, Call(context));
+            embassy = reports.PrepareEmbassy(foreign!.Actor, civilization, Call(context));
             text = SinglePlayerIntelligence.Text(embassy);
             options.Insert(0, new(-2, "Refresh intelligence"));
+            if (embassy.Advances.Count != 0)
+            {
+                options.Insert(1, new(3, "Browse known advances"));
+            }
+
             context.Publish();
         }
-        prompt = Prompt(context, text, options);
+        embassyPrompt = prompt = Prompt(context, text, options);
+    }
+
+    private ForeignMinisterContact RequireContact(int civilization) => foreign?.Contacts.SingleOrDefault(row => row.Contact.Civilization == civilization)
+        ?? throw new InvalidOperationException("The civilization was not in this foreign report");
+
+    private void BackToForeign()
+    {
+        view = View.Contacts;
+        target = null;
+        prompt = chooser;
+        embassy = null;
+        embassyPrompt = advancesPrompt = null;
     }
 
     private static InteractionSpec Prompt(OperationContext context, string text, List<InteractionOption> options) =>

@@ -98,8 +98,12 @@ navigation, and closes/disposes private decisions. `ForeignReportSessionCases`
 checks actual session admission, other-recipient rejection, captured facts,
 explicit refresh, revoked embassy access, vanished targets, empty lists and
 cancellation before/after appraisal. Pending foreign-report commands currently
-use the ordinary busy/save gate; their persistence and further diplomacy actions
-remain M5 follow-ups.
+use the ordinary busy/save gate. `ForeignReportActionCases` covers all nine
+directed attitude values, draft cancellation, vanished targets, same-title advance
+identity and unchanged simulation/RNG during help navigation. Desktop checks
+follow the actual Civilopedia link and commit attitude changes on ordinary,
+native-scenario and authenticated hotseat owners. Pending-command persistence
+and further diplomacy actions remain M5 follow-ups.
 Run after building the desktop automation probe:
 
 ```sh

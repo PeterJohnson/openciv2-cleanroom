@@ -622,9 +622,28 @@ action2; otherwise use its action field. Action0 exits. Actions:
   directed attitude toward selection, then sends N02 attitude notification to
   all peers. Repeat chooser. Out-of-domain choices require recovered read
   backing; an out-of-range destination write is excluded.
-- **2 Contact:** scenario prohibition may show `PEACENOBETRAY`. Otherwise use
+- **2 Contact:** the S02 negotiation veto below may show `PEACENOBETRAY`. Otherwise use
   the ordered handshake below. Destroy Prompt and exit after this action,
   including branches that perform no dialogue.
+
+For report actor A and selected civilization B, the Contact gate is exactly
+`blocked = eventsLoaded AND checkNegotiation(A,B) == 0`. A veto shows
+`PEACENOBETRAY` and exits before publishing Contact/RecentContact or starting a
+meeting. There is no additional treaty, attitude or S01 scenario-option test.
+Earlier report-appraisal effects remain committed.
+
+Use [S02's Negotiation checker](S02-event-language-and-execution.md#negotiation):
+scan exact Negotiation triggers in list order, select the first matching record,
+capture its Deny permission, execute its actions and return the captured result.
+Both sides admit their exact civilization or Anybody, with control classification
+based on the stored selector. Anybody therefore counts as computer, including
+when the supplied participant is human. Reversed matching is admitted only in
+network modes greater than 2 with both actual participants human; hotseat never
+enables it. No match permits contact. Parsed Negotiation triggers initialize
+permission to Deny. A consumed JustOnce record still vetoes subsequent matching
+contacts; suppressed or unsuccessful actions do not remove its veto. This
+caller contract was clarified on 2026-12-03; S02 continues to own matching and
+retained action execution.
 
 The exact outer condition for the human
 handshake branch is `(!human(actor) OR human(target)) AND

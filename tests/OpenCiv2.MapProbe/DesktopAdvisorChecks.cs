@@ -15,6 +15,7 @@ using OpenCiv2.Formats;
 using OpenCiv2.Formats.Graphics;
 using OpenCiv2.FoundationCases;
 using OpenCiv2.MapRendering;
+using OpenCiv2.Platform.Native;
 using OpenCiv2.Session;
 
 /// <summary>P07 actual command preparation, read-only presentation and private lifecycle.
@@ -27,6 +28,18 @@ internal static class DesktopAdvisorChecks
         Application.Current!.Styles.Add(new FluentTheme());
         Directory.CreateDirectory(output); int checks = 0;
         void Require(bool condition, string message) { ++checks; if (!condition) throw new InvalidOperationException(message); }
+        string referenceRoot = Path.Combine(Path.GetTempPath(), "oc2-foreign-reference-" + Guid.NewGuid().ToString("N"));
+        ClassicGameplayResources referenceResources;
+        Directory.CreateDirectory(referenceRoot);
+        try
+        {
+            File.WriteAllText(Path.Combine(referenceRoot, "DESCRIBE.TXT"), DesktopEncyclopediaFixture.Describe.Replace(
+                "@@ADVANCE_INDEX\n0\n-2\n", "@@ADVANCE_INDEX\n0\n-1\n-2\n", StringComparison.Ordinal));
+            File.WriteAllText(Path.Combine(referenceRoot, "PEDIA.TXT"), DesktopEncyclopediaFixture.Pedia);
+            referenceResources = ClassicGameplayResources.Capture(new(referenceRoot), new(referenceRoot, referenceRoot, referenceRoot),
+                "GAME", new(), referenceRoot, referenceRoot);
+        }
+        finally { Directory.Delete(referenceRoot, true); }
         FoundationSuite.WithOrdinaryOwner((game, runtime) => Check(game, runtime, "classic"));
         FoundationSuite.WithNativeEncyclopediaOwner((game, runtime) => Check(game, runtime, "native"));
         Presentation();
@@ -66,6 +79,8 @@ internal static class DesktopAdvisorChecks
             var presentation = new SinglePlayerDesktopPresentation();
             using var painter = new MapPainter(atlas, fonts);
             using var owner = new SinglePlayerDesktopGame(game, () => CoreSaveStatus.Success, "unused", presentation);
+            DesktopEncyclopedia.Attach(owner, () => mode == "native"
+                ? throw new InvalidOperationException("Native intelligence requested classic content") : referenceResources);
             var view = new SinglePlayerView(owner, presentation, painter, false, iconAtlas: atlas) { Background = Brushes.White };
             var window = new Window { Width = 1100, Height = 850, Content = view };
             window.Show(); Dispatcher.UIThread.RunJobs(); view.Activate();
@@ -149,6 +164,9 @@ internal static class DesktopAdvisorChecks
             int counterpart = Enumerable.Range(1, 7).First(c => c != actor && runtime.World.Globals.CivsAlive.Contains(c));
             runtime.World.Civilizations[actor].Treaties[counterpart].Contact = true;
             runtime.World.Civilizations[actor].Treaties[counterpart].Embassy = true;
+            runtime.World.Civilizations[counterpart].Advances = runtime.World.Civilizations[counterpart].Advances.With(1);
+            var referenceAdvance = runtime.Process.Rules.Definitions.Advances[1];
+            runtime.Process.Rules.Definitions.Advances[1] = referenceAdvance with { Enabled = true };
             Click(Find(view, "single-player." + SinglePlayerSession.Foreign)); view.Tick(false); Dispatcher.UIThread.RunJobs();
             var foreign = view.GetLogicalDescendants().OfType<InteractionDialogView>().Single();
             Require(foreign.IsVisible && foreign.Prompt.StartsWith("Foreign Minister"), mode + " opens the scoped foreign report from its toolbar");
@@ -164,8 +182,27 @@ internal static class DesktopAdvisorChecks
             Require(foreign.IsVisible && foreign.Prompt.StartsWith("Intelligence:"), mode + " opens permitted embassy facts for the selected civilization");
             using (var bitmap = new RenderTargetBitmap(new(1100, 850), new(96, 96)))
             { bitmap.Render(view); bitmap.Save(Path.Combine(output, mode + "-intelligence.png"), PngBitmapEncoderOptions.Default); }
+            var intelligenceText = foreign.Prompt;
+            foreignWorld = NativeWorldCodec.Encode(runtime.World, runtime.Process); foreignRandom = runtime.GameplayRandom.Capture();
+            Click(foreign.Choices[3]); view.Tick(false); Click(foreign.Choices[101]); view.Tick(false);
+            Require(foreign.Reference is { IsVisible: true }, "known advance exposes its identified Civilopedia reference");
+            Click(foreign.Reference!);
+            var book = view.GetLogicalDescendants().OfType<EncyclopediaView>().Single();
+            Require(book.IsVisible && book.Page?.Topic.RuleSlot == 1,
+                $"intelligence reference opens the selected advance page: visible={book.IsVisible}, page={book.Page?.Topic.Id}, error={((TextBlock)book.Controls["error"]).Text}");
+            Click((Button)book.Controls["close"]);
+            Click(foreign.Choices[0]); view.Tick(false); Click(foreign.Choices[0]); view.Tick(false);
+            Require(foreign.Prompt == intelligenceText && foreignWorld.SequenceEqual(NativeWorldCodec.Encode(runtime.World, runtime.Process))
+                && foreignRandom == runtime.GameplayRandom.Capture(), "advance help and return preserve the captured embassy and simulation");
             Click(foreign.Choices[0]); view.Tick(false);
             Require(foreign.Prompt == foreignText, "back navigation reuses the captured contact report");
+            Click(foreign.Choices[counterpart + 8]); view.Tick(false); Dispatcher.UIThread.RunJobs();
+            Require(foreign.Prompt.StartsWith("Your attitude toward") && foreign.Choices.ContainsKey(8), "foreign report offers all nine attitude categories");
+            using (var bitmap = new RenderTargetBitmap(new(1100, 850), new(96, 96)))
+            { bitmap.Render(view); bitmap.Save(Path.Combine(output, mode + "-attitude.png"), PngBitmapEncoderOptions.Default); }
+            Click(foreign.Choices[6]); view.Tick(false);
+            Require(runtime.World.Civilizations[actor].Attitude[counterpart] == 82 && foreign.Prompt.StartsWith("Foreign Minister"),
+                "accepted attitude uses the specified mapped value and refreshes the report");
             Click(foreign.Choices[-1]); view.Tick(false);
             Require(!foreign.IsVisible, "closing the foreign report releases its private decision");
             Click(open); Complete(); window.Close();
@@ -257,9 +294,14 @@ internal static class DesktopAdvisorChecks
             view.Activate(); Click(open); for (int i = 0; i < 1000 && report.Report is null; ++i) view.Tick(false);
             Require(report.Report?.Heading.Actor.Value == 2, "incoming seat prepares its own report");
             Click((Button)report.Controls["close"]);
+            fixture.TargetRuntime.World.Civilizations[2].Treaties[1].Contact = true;
+            fixture.TargetRuntime.World.Civilizations[1].Attitude[2] = 17;
             Click(Find(view, "single-player." + SinglePlayerSession.Foreign)); view.Tick(false);
             var foreign = view.GetLogicalDescendants().OfType<InteractionDialogView>().Single();
             Require(foreign.IsVisible && foreign.Prompt.StartsWith("Foreign Minister"), "incoming hotseat player can open the private foreign report");
+            Click(foreign.Choices[9]); view.Tick(false); Click(foreign.Choices[7]); view.Tick(false);
+            Require(fixture.TargetRuntime.World.Civilizations[2].Attitude[1] == 95 && fixture.TargetRuntime.World.Civilizations[1].Attitude[2] == 17,
+                "hotseat attitude acceptance changes only the authenticated seat's directed value");
             owner.Dispose(); Require(report.Report is null && !report.IsVisible && !foreign.IsVisible, "disposal clears active private reports"); window.Close();
         }
     }

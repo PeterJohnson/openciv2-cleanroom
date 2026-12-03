@@ -7077,12 +7077,13 @@
       "id": "diplomatic-report-preparation",
       "contract": "P07 report preparation and \u00a79 Embassy Intelligence; V04 contact appraisal through full A08 \u00a74 evaluation",
       "publicSurface": "DiplomaticReports.PrepareContact/PrepareEmbassy; SinglePlayerResearch.Reports; SinglePlayerIntelligence.Emissary/Embassy/Text; DiplomaticReports.ForeignContactCandidates/PrepareForeignMinister; ForeignMinisterOperation; LocalGameplaySession.Foreign",
-      "review": "Actual A08 evaluation runs once per admitted preparation, before treaty and remaining report facts. Captures category without overwriting stored attitude or restoring evaluation scratch. Full nuclear threat, incident/mercenary clearing, aggression-counter repair, retained declaration and restricted government choice remain effective. Immutable reports retain identity, traits, government, first capital, treasury, difficulty-gated military count, research, directed relationships, possessed advances and cities. Rendering has no live simulation dependency. Shared gameplay composition exposes the service; actual V05 reception and V06 embassy Session interactions retain private report windows, reject other recipients and preserve preparation effects on cancellation. Foreign Minister admission reads live signed ShowHumanStarts, both Human memberships, Chieftain and directed Contact/allContacts alternatives; appraisal runs only for admitted targets, with treasury/military disclosure gates. The desktop Foreign Minister command now retains contact rows and permitted embassy reports; explicit refresh alone repeats appraisal, back navigation reuses the captured list, and live embassy/alive checks guard entry and refresh. Private replies, cancellation, missing contacts and real ordinary/native owners are tested. Negotiation, attitude editing, technology links and pending-command persistence remain M5 follow-ups. Browser/cross-platform execution deferred.",
+      "review": "Actual A08 evaluation runs once per admitted preparation, before treaty and remaining report facts. Captures category without overwriting stored attitude or restoring evaluation scratch. Full nuclear threat, incident/mercenary clearing, aggression-counter repair, retained declaration and restricted government choice remain effective. Immutable reports retain identity, traits, government, first capital, treasury, difficulty-gated military count, research, directed relationships, possessed advances and cities. Rendering has no live simulation dependency. Shared gameplay composition exposes the service; actual V05 reception and V06 embassy Session interactions retain private report windows, reject other recipients and preserve preparation effects on cancellation. Foreign Minister admission reads live signed ShowHumanStarts, both Human memberships, Chieftain and directed Contact/allContacts alternatives; appraisal runs only for admitted targets, with treasury/military disclosure gates. The desktop Foreign Minister command now retains contact rows and permitted embassy reports; opening or explicit refresh prepares appraisal, back navigation reuses the captured list, and live embassy/alive checks guard entry and refresh. Private replies, cancellation, missing contacts and real ordinary/native owners are tested. The chooser now commits all nine specified directed attitude values and refreshes after acceptance. Embassy advances retain identity and classification through reference navigation and the desktop Civilopedia; back/help navigation does not reappraise. P07 now defines the initial S02 negotiation veto; contact negotiation and pending-command persistence remain M5 follow-ups. Browser/cross-platform execution deferred.",
       "status": "partial",
       "sources": [
         "src/OpenCiv2.Core/DiplomaticReports.cs",
         "src/OpenCiv2.Core/State/Multiplayer.cs",
         "src/OpenCiv2.Formats/StateAuxConversion.cs",
+        "src/OpenCiv2.Session/ForeignMinisterOperation.Actions.cs",
         "src/OpenCiv2.Session/ForeignMinisterOperation.cs",
         "src/OpenCiv2.Session/LocalGameplaySession.Civilizations.cs",
         "src/OpenCiv2.Session/SinglePlayerIntelligence.cs",
@@ -7091,6 +7092,7 @@
       "tests": [
         "tests/OpenCiv2.FoundationCases/DiplomaticReportCases.cs",
         "tests/OpenCiv2.FoundationCases/ForeignMinisterCases.cs",
+        "tests/OpenCiv2.FoundationCases/ForeignReportActionCases.cs",
         "tests/OpenCiv2.FoundationCases/ForeignReportSessionCases.cs",
         "tests/OpenCiv2.MapProbe/DesktopAdvisorChecks.cs"
       ],
@@ -7102,6 +7104,8 @@
         "P07.diplomatic-report-snapshot",
         "P07.foreign-minister-contacts-disclosure",
         "P07.foreign-minister-human-admission",
+        "P07.foreign-report-advance-links",
+        "P07.foreign-report-attitudes",
         "P07.foreign-report-empty-cancel",
         "P07.foreign-report-session"
       ]

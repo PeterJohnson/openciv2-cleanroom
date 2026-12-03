@@ -1413,8 +1413,13 @@ and only repeats appraisal on opening or explicit refresh. Back navigation reads
 the retained chooser. Embassy entry/refresh rechecks live embassy, score-lock and
 target survival with the chooser's captured wonder permission. Unavailable
 intelligence produces a private explanation without appraisal. Pending commands
-use the ordinary busy/save gate; negotiation, attitude editing, technology links
-and persistence of an open foreign-report command remain M5 follow-ups.
+use the ordinary busy/save gate. The chooser's attitude actions retain the selected
+civilization and current category, commit P07's nine exact directed values, then
+prepare a fresh report. Cancelling a draft does not store an attitude. Embassy
+advance navigation retains its prepared identities/classification and exposes
+the existing identified Civilopedia link; help/back navigation never appraises.
+Contact negotiation and persistence of an open foreign-report command remain
+M5 follow-ups; P07 now explicitly defines the initial S02 negotiation veto.
 `SinglePlayerDiplomacyPresentation.Effects` binds the complete V04/V05 diplomacy
 graph's informational ports. Explicit recipients take precedence over command
 ownership; Core-gated observer announcements use the host's current viewer.

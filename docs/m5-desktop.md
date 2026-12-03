@@ -8398,3 +8398,49 @@ coverage maps 414 families and all 2,923 shared groups. Evidence and screenshots
 are under `build/test-results/m5-foreign-*`; contact and embassy renders were
 inspected. All 49 unrelated file hashes are preserved. No Lua machinery changed;
 browser/cross-platform delivery remains deferred and M5 remains active.
+
+## Foreign-report attitude actions and advance links (2026-12-03)
+
+The Foreign Minister now offers the nine P07 attitude categories for each
+admitted civilization. Opening a draft captures its current category without
+appraisal or mutation. Accepted choices store the specified directed values
+`0,5,17,31,50,68,82,95,100`, publish the accepted effect and prepare a fresh
+contact report. Back/cancel leaves the draft unapplied; a vanished civilization
+cannot receive a stale choice. Local owners have no network peers to notify.
+
+Embassy reports now expose their captured known advances, retaining stable rule
+IDs and category/epoch illustrations even when names repeat. Selecting an
+advance opens rule-derived help with the existing identified Civilopedia link.
+Returning through help/list/embassy reuses captured reports without another
+appraisal, gameplay mutation or RNG draw. Desktop tests traverse the actual
+content provider and Civilopedia control, then return to the same intelligence
+facts. The classic fixture captures both advance entries and removes the source
+files; native content rejects any attempt to request classic resources.
+
+P07 §10 now records the user's clarified Contact gate: loaded S02 Negotiation
+events may veto before Contact/RecentContact publication or a meeting, with no
+extra treaty, attitude or scenario-option test. Its first-match permission,
+stored-selector control classification, network-only reversed matching and
+consumed JustOnce veto are explicit and refer to S02's existing checker. No
+external reconstructed implementation was consulted. Contact negotiation and
+pending foreign-command persistence remain implementation follow-ups; the
+previous entry's attitude and technology-navigation follow-ups are implemented.
+
+Validation: root/App formatting and verification pass, including the final probe
+correction. Root, App and Desktop.Automation Release builds have zero
+warnings/errors. The final native run passes 3,006 tests with the two existing
+audio/Windows skips. The expanded advisor probe passes 212 checks and the
+existing hotseat owner suite passes. Real ordinary/native session cases cover
+all mapped values, direction, draft cancellation, dead targets, duplicate advance
+names and pure help navigation; the graphical probe also commits the
+authenticated hotseat seat's attitude without altering the reverse value.
+
+Evidence uses `build/test-results/m5-foreign-actions-*`, with final UI results in
+`m5-foreign-actions-ui-verified` and `m5-foreign-actions-hotseat`. Earlier failed
+graphical logs exposed missing fixture content binding and a one-entry classic
+index; those were corrected and the full probe rerun. Both final UI receipts
+match 3,134 source inputs; Session/Base.Tests/FoundationCases identities match
+450/127/589 inputs. Graph/lock checks cover 44 projects; coverage maps 414 families
+and all 2,925 shared groups. Rendered attitude choosers were inspected. All 49
+unrelated file hashes remain unchanged. No Lua implementation changed. M5 remains
+active, with browser/cross-platform delivery deferred.
