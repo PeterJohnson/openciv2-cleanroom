@@ -146,6 +146,28 @@ internal static class DesktopAdvisorChecks
             Click(open); Complete();
             Click(Find(view, "single-player.editor")); Require(!report.IsVisible && report.Report is null, "editor entry clears private report");
             var editor = view.GetLogicalDescendants().OfType<WorldEditorView>().Single(); Click((Button)editor.Controls["close"]);
+            int counterpart = Enumerable.Range(1, 7).First(c => c != actor && runtime.World.Globals.CivsAlive.Contains(c));
+            runtime.World.Civilizations[actor].Treaties[counterpart].Contact = true;
+            runtime.World.Civilizations[actor].Treaties[counterpart].Embassy = true;
+            Click(Find(view, "single-player." + SinglePlayerSession.Foreign)); view.Tick(false); Dispatcher.UIThread.RunJobs();
+            var foreign = view.GetLogicalDescendants().OfType<InteractionDialogView>().Single();
+            Require(foreign.IsVisible && foreign.Prompt.StartsWith("Foreign Minister"), mode + " opens the scoped foreign report from its toolbar");
+            byte[] foreignWorld = NativeWorldCodec.Encode(runtime.World, runtime.Process);
+            var foreignRandom = runtime.GameplayRandom.Capture();
+            string foreignText = foreign.Prompt;
+            Layout(800, 600); Layout(1100, 850); view.Tick(false);
+            Require(foreign.Prompt == foreignText && foreignWorld.SequenceEqual(NativeWorldCodec.Encode(runtime.World, runtime.Process))
+                && foreignRandom == runtime.GameplayRandom.Capture(), "foreign report layout and idle preserve prepared facts and random state");
+            using (var bitmap = new RenderTargetBitmap(new(1100, 850), new(96, 96)))
+            { bitmap.Render(view); bitmap.Save(Path.Combine(output, mode + "-foreign.png"), PngBitmapEncoderOptions.Default); }
+            Click(foreign.Choices[counterpart]); view.Tick(false); Dispatcher.UIThread.RunJobs();
+            Require(foreign.IsVisible && foreign.Prompt.StartsWith("Intelligence:"), mode + " opens permitted embassy facts for the selected civilization");
+            using (var bitmap = new RenderTargetBitmap(new(1100, 850), new(96, 96)))
+            { bitmap.Render(view); bitmap.Save(Path.Combine(output, mode + "-intelligence.png"), PngBitmapEncoderOptions.Default); }
+            Click(foreign.Choices[0]); view.Tick(false);
+            Require(foreign.Prompt == foreignText, "back navigation reuses the captured contact report");
+            Click(foreign.Choices[-1]); view.Tick(false);
+            Require(!foreign.IsVisible, "closing the foreign report releases its private decision");
             Click(open); Complete(); window.Close();
             Require(report.Report is null && report.VisibleRows.Count == 0 && !report.IsVisible, "detaching discards private rows");
 
@@ -234,7 +256,11 @@ internal static class DesktopAdvisorChecks
             }
             view.Activate(); Click(open); for (int i = 0; i < 1000 && report.Report is null; ++i) view.Tick(false);
             Require(report.Report?.Heading.Actor.Value == 2, "incoming seat prepares its own report");
-            owner.Dispose(); Require(report.Report is null && !report.IsVisible, "disposal clears active private report"); window.Close();
+            Click((Button)report.Controls["close"]);
+            Click(Find(view, "single-player." + SinglePlayerSession.Foreign)); view.Tick(false);
+            var foreign = view.GetLogicalDescendants().OfType<InteractionDialogView>().Single();
+            Require(foreign.IsVisible && foreign.Prompt.StartsWith("Foreign Minister"), "incoming hotseat player can open the private foreign report");
+            owner.Dispose(); Require(report.Report is null && !report.IsVisible && !foreign.IsVisible, "disposal clears active private reports"); window.Close();
         }
     }
     private static Button Find(Control root, string id) => root.GetLogicalDescendants().OfType<Button>().Single(b => AutomationProperties.GetAutomationId(b) == id);

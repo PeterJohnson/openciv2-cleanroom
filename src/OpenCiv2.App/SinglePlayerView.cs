@@ -135,6 +135,7 @@ internal sealed partial class SinglePlayerView : UserControl
         foreach (var (name, title) in new[] { (SinglePlayerSession.EditRates, "Tax rates"), (SinglePlayerSession.Revolution, "Revolution"),
             (SinglePlayerSession.ResearchGoal, "Research goal"), (SinglePlayerSession.ViewScore, "Score"),
             (SinglePlayerSession.History, "History"), (SinglePlayerSession.Hall, "Hall of Fame"),
+            (SinglePlayerSession.Foreign, "Foreign Minister"),
             (SinglePlayerSession.Spaceship, "Spaceship"), (SinglePlayerSession.Commodities, "Commodities"),
             (SinglePlayerSession.Retire, "Retire"), (SinglePlayerSession.Quit, "Quit game") })
         { reports.Children.Add(Button(name, title, () => Submit(name))); }

@@ -1406,7 +1406,15 @@ its text renderer reads only the prepared model. Explicit refresh prepares anew.
 live signed `ShowHumanStarts` word, both Human bits, Chieftain, directed Contact
 and the captured all-contacts gate. `PrepareForeignMinister` appraises admitted
 slots in order and captures treasury/military disclosure. F06 preserves the
-full signed word on import/export. Full graphical chooser/actions remain M5.
+full signed word on import/export. `ForeignMinisterOperation` binds
+`civilization.foreign` to the desktop Foreign Minister button. It retains the
+prepared chooser and private embassy text, including exact civilization choices,
+and only repeats appraisal on opening or explicit refresh. Back navigation reads
+the retained chooser. Embassy entry/refresh rechecks live embassy, score-lock and
+target survival with the chooser's captured wonder permission. Unavailable
+intelligence produces a private explanation without appraisal. Pending commands
+use the ordinary busy/save gate; negotiation, attitude editing, technology links
+and persistence of an open foreign-report command remain M5 follow-ups.
 `SinglePlayerDiplomacyPresentation.Effects` binds the complete V04/V05 diplomacy
 graph's informational ports. Explicit recipients take precedence over command
 ownership; Core-gated observer announcements use the host's current viewer.

@@ -92,6 +92,14 @@ absent versus empty labels and pure formatting. `AdvisorTextNativeCodec` exercis
 real ordinary/scenario owners, complete retained text, unknown record versions,
 missing strings, mismatched name counts, independently composed legacy records and
 exact legacy re-encoding without restoring text from rules.
+The probe also opens the Foreign Minister toolbar command on ordinary, native and
+restored hotseat owners, renders contact/embassy text, checks pure layout and back
+navigation, and closes/disposes private decisions. `ForeignReportSessionCases`
+checks actual session admission, other-recipient rejection, captured facts,
+explicit refresh, revoked embassy access, vanished targets, empty lists and
+cancellation before/after appraisal. Pending foreign-report commands currently
+use the ordinary busy/save gate; their persistence and further diplomacy actions
+remain M5 follow-ups.
 Run after building the desktop automation probe:
 
 ```sh

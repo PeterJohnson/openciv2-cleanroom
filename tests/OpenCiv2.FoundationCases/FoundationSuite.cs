@@ -1164,6 +1164,8 @@ public static partial class FoundationSuite
         ("P07.diplomatic-report-effects", DiplomaticReportRetainedEffects),
         ("P07.diplomatic-report-government", DiplomaticReportGovernmentChoice),
         ("P07.diplomatic-report-session", DiplomaticReportRetainedSession),
+        ("P07.foreign-report-session", ForeignReportSession),
+        ("P07.foreign-report-empty-cancel", ForeignReportEmptyAndCancellation),
         ("P07.diplomatic-report-embassy", DiplomaticReportEmbassyMission),
         ("F04.shared-upkeep-private-finance", SinglePlayerCivilizationUpkeepPrivateFinance),
         ("F04.shared-upkeep-order", SinglePlayerCivilizationUpkeepOrder),

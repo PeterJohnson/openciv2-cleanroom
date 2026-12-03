@@ -8359,3 +8359,42 @@ Graph/lock checks cover 44 projects; coverage maps 414 families and all 2,921 sh
 groups. Logs and rendered receipts use `build/test-results/m5-advisor-text-*`.
 All 49 protected unrelated hashes are unchanged. No Lua automation implementation
 or JSON surface changed; browser execution remains deferred. M5 remains active.
+
+## Desktop Foreign Minister and embassy entry (2026-12-03)
+
+The desktop Foreign Minister button now submits `civilization.foreign` through
+the ordinary player admission and action tail. Its private chooser captures P07
+contact names, appraised attitudes, treaties and permitted treasury/military facts,
+plus installed power/reputation labels. Selecting a civilization opens the
+existing embassy report with government, traits, capital, treasury, research,
+relationships, cities and advances. Civilization choices retain their slot IDs.
+Entry and refresh recheck target survival, live embassy and score-lock access,
+using the chooser's captured intelligence-wonder permission. Unavailable access
+produces a private explanation without appraising the target.
+
+Only a report opening or explicit refresh performs A08 preparation. Returning to
+the contact list reuses its owned text; layout and idle do not touch simulation or
+random state. Closing or cancelling preserves accepted appraisal effects. The
+existing private interaction host handles hotseat visibility and disposal.
+Pending foreign-report commands use the ordinary busy/save gate. Contact
+negotiation, attitude editing, technology links and persistence of an open report
+remain separate M5 follow-ups; this entry does not close P07 or M5.
+
+Authored regressions exercise real ordinary/native command owners, recipient and
+choice rejection, retained text, explicit refresh, revoked embassy access,
+vanished targets, empty lists and cancellation before/after appraisal. The desktop
+probe opens and renders contact/embassy views on both owner modes and checks the
+restored hotseat entry/disposal path. These are implementation checks, not
+independent original-executable observations. S01's SCENARIO/SCENARIOLOADED slot
+mapping was also checked against the existing specification, implementation and
+scenario setup regression cases; it already matches the clarified contract.
+
+Validation: root/App formatting and verification pass. Root, App and
+Desktop.Automation Release builds have zero warnings/errors. Native tests pass
+3,004 cases with the two existing audio/Windows skips. The expanded advisor probe
+passes 201 checks and the existing hotseat owner suite passes. Source receipts
+for both UI suites match 3,132 inputs. Graph/lock checks cover 44 projects and
+coverage maps 414 families and all 2,923 shared groups. Evidence and screenshots
+are under `build/test-results/m5-foreign-*`; contact and embassy renders were
+inspected. All 49 unrelated file hashes are preserved. No Lua machinery changed;
+browser/cross-platform delivery remains deferred and M5 remains active.
