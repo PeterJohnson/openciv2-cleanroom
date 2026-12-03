@@ -103,6 +103,14 @@ receipts. The CLI suite checks native re-admission, unchanged sources, rejection
 before publication, and preservation of existing destinations. These are authored
 specification vectors, not independent original-game observations or UI evidence.
 
+`ClassicCouncilResourceTests` exercises native capture and restore of all three
+council files, all 102 opinions, section fallback, selected-language and native
+case resolution, relative paths, explicit absences and deleted source directories.
+It distinguishes legacy/partial capture from absent files, preserves text through
+wave/folder/graphics replacement, and rejects oversized capture or malformed
+preparation without changing retained resources. These authored tests cover text
+ownership, not video admission/playback or desktop council interaction.
+
 `DesktopAdvisorChecks` drives all nine report categories through actual classic and
 native desktop owners. It verifies one command per opening/refresh, unchanged
 world/RNG/submission cursors during search/sort/layout, current and stale city links,

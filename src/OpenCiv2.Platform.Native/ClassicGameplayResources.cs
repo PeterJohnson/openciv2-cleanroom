@@ -17,7 +17,7 @@ public sealed record ClassicGameplayWave(string Path, OwnedList<byte>? Bytes);
 public sealed record ClassicGameplayWaveReplacement(ClassicGameplayResources Resources, OwnedList<string> Paths);
 
 /// <summary>Complete external inputs for the classic local gameplay content adapter:
-/// city names/preferences, future mission/revolt/ransom and Civilopedia text, and declared S02 waves.
+/// city names/preferences, future mission/revolt/ransom, Civilopedia and council text, and declared S02 waves.
 /// This is a continuation resource set, not a record of lookups already executed.</summary>
 public sealed class ClassicGameplayResources
 {
@@ -29,6 +29,7 @@ public sealed class ClassicGameplayResources
     public OwnedList<ClassicGameplayWave> Waves { get; }
     public ClassicAssetArchive Graphics { get; }
     public ClassicEncyclopediaResources Encyclopedia { get; }
+    public ClassicCouncilResources Council { get; }
     private readonly Dictionary<string, OwnedList<byte>?> waves;
 
     public ClassicGameplayResources(string working, ClassicGameplayTextContext context,
@@ -47,8 +48,9 @@ public sealed class ClassicGameplayResources
         // All text alternatives are required, including home sections never yet read
         // and missing scenario files. This checks coverage without parsing content.
         VisitText(Context, Open);
-        // Older envelopes remain loadable; uncaptured P08 input is distinct from absence.
+        // Older envelopes remain loadable; uncaptured P08/P09 input is distinct from absence.
         Encyclopedia = new(this);
+        Council = new(this);
     }
 
     public OpenedText Open(string directory, string name) => Text.Open(Working, directory, name);
@@ -78,6 +80,7 @@ public sealed class ClassicGameplayResources
         var capture = new ClassicTextCapture(storage);
         VisitText(context, capture.Open);
         VisitEncyclopediaText(context, scenarioDirectory, capture.Open);
+        VisitCouncilText(context, capture.Open);
         var text = capture.Capture(); // Failed capture never silently becomes a native continuation.
         var waves = CaptureWaves(storage, storage.Working, WavePaths(events, scenarioDirectory, mediaHome), []);
         return new(storage.Working, context, scenarioDirectory, mediaHome, text, new(waves));
@@ -211,6 +214,15 @@ public sealed class ClassicGameplayResources
         foreach (string directory in new[] { context.Search, context.Home, scenario }.Distinct(StringComparer.Ordinal))
         {
             foreach (string name in new[] { "DESCRIBE", "PEDIA" })
+            { reader.OpenSource(directory, name); reader.Close(); }
+        }
+    }
+    private static void VisitCouncilText(ClassicGameplayTextContext context, Func<string, string, OpenedText> open)
+    {
+        using var reader = new ClassicReader(new(), context.Directories(), new(open), TextCase.Ascii);
+        foreach (string directory in new[] { context.Search, context.Home }.Distinct(StringComparer.Ordinal))
+        {
+            foreach (string name in new[] { "COUNCIL0", "COUNCIL1", "COUNCIL2" })
             { reader.OpenSource(directory, name); reader.Close(); }
         }
     }

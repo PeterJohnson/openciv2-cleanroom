@@ -6646,15 +6646,18 @@
       "status": "partial",
       "contract": "P09 section 4; F03 section/cursor/frame parsing; native content Appendix C control-flow conversion",
       "publicSurface": "ClassicCouncilContent.Read/ReadCatalog; ContentConversions.Council; content convert-council",
-      "review": "Same-line #/R continuations preserve acceptance and exact random gates; symbolic opinion/heard constraints avoid decoding impossible paths and content beyond the chapter cap. Preserves Windows-1252 captions, frame wrapping/ranges, suppressed responses, decimal suffixes, F03 windows/fallback and stream lifetime. Complete native re-admission with source/dependency receipts and separate-new-output CLI publication/rejection. Unknown retained-category syntax, unsuccessful reachable paths and resource exhaustion reject. Automatic desktop resource binding, session/UI composition and playback remain open; browser execution deferred.",
+      "review": "Same-line #/R continuations preserve acceptance and exact random gates; symbolic opinion/heard constraints avoid decoding impossible paths and content beyond the chapter cap. Preserves Windows-1252 captions, frame wrapping/ranges, suppressed responses, decimal suffixes, F03 windows/fallback and stream lifetime. Complete native re-admission with source/dependency receipts and separate-new-output CLI publication/rejection. Unknown retained-category syntax, unsuccessful reachable paths and resource exhaustion reject. Classic gameplay captures now retain all three selected-language search/home text layers and absences; preparation after source removal uses only those bytes. Legacy or partial capture is reported distinctly. Video resource binding, session/UI composition and playback remain open; browser execution deferred.",
       "sources": [
         "src/OpenCiv2.Cli/ContentCli.cs",
         "src/OpenCiv2.Cli/ContentCouncilConvert.cs",
         "src/OpenCiv2.Cli/Program.cs",
         "src/OpenCiv2.Formats/Classic/CouncilContent.cs",
-        "src/OpenCiv2.Formats/Content/CouncilConversion.cs"
+        "src/OpenCiv2.Formats/Content/CouncilConversion.cs",
+        "src/OpenCiv2.Platform.Native/ClassicCouncilResources.cs",
+        "src/OpenCiv2.Platform.Native/ClassicGameplayResources.cs"
       ],
       "tests": [
+        "tests/OpenCiv2.Base.Tests/ClassicCouncilResourceTests.cs",
         "tests/OpenCiv2.FoundationCases/ClassicCouncilCases.cs",
         "tests/rules_cli.py"
       ],

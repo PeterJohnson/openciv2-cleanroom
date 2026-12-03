@@ -8794,3 +8794,35 @@ The check used a declared placeholder video resource and did not decode media,
 execute the original game, inspect reconstructed code or establish independent
 original-game behavioral observations. It is stock configuration compatibility
 evidence, separate from the specification-derived grammar expectations.
+
+### Captured classic council text
+
+Classic gameplay resource capture now freezes all three selected-language council
+files in both F03 search/home layers before local gameplay composition. Future
+eras, unvisited opinions, section fallback and absent alternatives survive the
+existing OC2GRC01/02 save envelopes. `ClassicCouncilResources` compiles those owned
+bytes with explicit video identities and a fresh parser workspace per preparation;
+restoration and preparation never consult the filesystem. No ANARCHY text file is
+inferred. Existing limits and wire encoding remain unchanged.
+
+Legacy or partial archives remain loadable and report uncaptured council inputs
+separately from observed missing files. Resource replacements retain the same
+text context and prior bytes/absences. Capture is inert; malformed sections fail
+only when prepared, while oversized capture rejects the candidate archive.
+The native-file tests cover all 102 opinions, source removal, language/case/relative
+resolution, replacement, legacy/partial capture and failure isolation. Video
+resource admission, council session/UI integration and playback remain open;
+this closes the text ownership step, not the wider M5 goal.
+
+Validation: the full native suite passed 3,061 tests with the two existing
+environment skips (isolated audio sink and Windows delete-sharing), including
+the seven new council resource cases. The initial focused run exposed only a
+test expectation for oversized capture's exception type; it was corrected to
+the existing incomplete-recording API before the final build/run. Root/App
+Release builds completed with zero warnings/errors; formatting and verification
+passed for both solutions. Coverage remains 418 families and 2,973 shared groups,
+and the dependency check passes for 44 projects. Compiled inputs match
+Platform.Native (126), Base.Tests (131) and App (182); all 49 protected unrelated
+hashes remain unchanged. Evidence uses `build/test-results/m5-council-resources-*`.
+No Lua machinery or graphical flow changed, so their execution matrices were not
+repeated. M5 stays active with browser/cross-platform execution deferred.

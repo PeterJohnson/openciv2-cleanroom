@@ -12,6 +12,15 @@ Both search and home layers are captured for `CITY`, explicit `CITYPREF.TXT` and
 the selected mission filename. This retains city naming, preferences, ransom,
 spy choices and revolt choices, including file/section fallback. Missing files
 are explicit entries. The capture does not parse or execute gameplay text.
+It also captures all three `COUNCIL0`/`COUNCIL1`/`COUNCIL2` files in the selected
+language from both search and home, including unvisited opinions, future eras
+and missing alternatives. `ClassicCouncilResources` compiles those retained
+inputs through the actual F03/P09 reader; it accepts explicit video identities
+but does not capture, admit or play video. There is no `ANARCHY` text lookup.
+Older envelopes without these entries remain loadable, but council preparation
+reports uncaptured inputs instead of inventing missing-file observations or
+reopening the filesystem. Partially captured council sets also remain unavailable.
+This adds text entries within the existing encoding and limits, not a new version.
 For every present wave name on an enabled sound action, it captures the exact S02
 scenario and home
 `directory + "\\SOUND\\" + name` lookups, deduplicating identical paths. Missing

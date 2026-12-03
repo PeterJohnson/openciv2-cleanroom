@@ -3679,7 +3679,11 @@ semantics remain unchanged. All calls stay on the serialized desktop owner lane.
 needed by the classic local gameplay adapter: both F03 city/preference/mission
 text layers and S02 scenario/home wave alternatives. It records absence as well
 as bytes, delegates filename conversion to the actual reader, and validates
-event lookup coverage without playing media. `ClassicGameplayResourcesCodec`
+event lookup coverage without playing media. `ClassicCouncilResources` additionally
+binds all three captured council text files to the F03/P09 compiler. Both text
+layers and missing files are retained for future opinions and eras; older or
+partial archives report unavailable capture. Video identities remain explicit
+operands, with media admission and playback owned separately. `ClassicGameplayResourcesCodec`
 stores this bounded inert component as [OC2GRC01](content/classic-gameplay-resource-format.md).
 It must be selected before composing live gameplay and reused by the restored
 graph; capturing only historical replay lookups is insufficient. Tests bind the

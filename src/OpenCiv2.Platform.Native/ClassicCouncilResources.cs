@@ -1,0 +1,44 @@
+using OpenCiv2.Core;
+using OpenCiv2.Formats.Classic;
+using Reader = OpenCiv2.Formats.Classic.TextReader;
+
+namespace OpenCiv2.Platform.Native;
+
+/// <summary>P09 text preparation from the selected F03 search/home inputs. Future
+/// opinions and eras use retained bytes and absences, never live filesystem reads.
+/// Video identities are explicit conversion operands; this object does not load media.</summary>
+public sealed class ClassicCouncilResources
+{
+    private readonly ClassicGameplayResources resources;
+    public bool IsCaptured { get; }
+
+    internal ClassicCouncilResources(ClassicGameplayResources resources)
+    {
+        this.resources = resources;
+        var names = new[] { "COUNCIL0", "COUNCIL1", "COUNCIL2" }
+            .Select(name => TextCase.Ascii.UppercasePath(name + "." + resources.Context.Extension)).ToArray();
+        IsCaptured = new[] { resources.Context.Search, resources.Context.Home }.Distinct(StringComparer.Ordinal)
+            .All(directory => names.All(name => resources.Text.Resources.Any(r => r.Working == resources.Working
+                && r.Directory == directory && r.Name == name)));
+    }
+
+    private Reader Reader()
+    {
+        // A legacy archive's missing capture is not an observed missing source file.
+        if (!IsCaptured)
+        { throw new InvalidOperationException("Council text inputs were not captured in this resource archive"); }
+        return new(new(), resources.Context.Directories(), new(resources.Open), TextCase.Ascii);
+    }
+
+    public ClassicCouncilDefinition? Read(CouncilEra era, CouncilAdvisor advisor, int opinion, string videoResource)
+    {
+        using var reader = Reader();
+        return ClassicCouncilContent.Read(reader, era, advisor, opinion, videoResource);
+    }
+
+    public ClassicCouncilCatalog Load(string locale, IReadOnlyList<string> videoResources)
+    {
+        using var reader = Reader();
+        return ClassicCouncilContent.ReadCatalog(reader, locale, videoResources);
+    }
+}
