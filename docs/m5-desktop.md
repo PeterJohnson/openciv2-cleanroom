@@ -8740,3 +8740,57 @@ Formats (248), CLI (120) and FoundationCases (600); all 49 protected unrelated
 file hashes remain unchanged. Evidence is `build/test-results/m5-native-council-*`.
 No Lua machinery or graphical flow changed; those execution matrices were not
 repeated. M5 remains active, with browser execution deferred.
+
+### Classic council conversion and explicit publication
+
+`ClassicCouncilContent` now reads P09's M/S/T/F/A opinion sections through the
+actual F03 reader, including scenario/home and selected-extension fallback. It
+compiles same-line `#` and R continuations into native response/chance edges,
+retaining acceptance across successful R gates and clearing it on rejected
+responses or failed gates. Conversion tracks possible opinions and heard
+responders, so impossible branches and content after the third chapter are not
+decoded. The resulting graph contains no runtime parser cursor/acceptance flag.
+
+The adapter preserves F03 integer/radix/wrap behavior for frames, decimal-only
+opinion/R suffixes, trimmed Windows-1252 captions with remaining commas, literal
+opening `*`, suppressed response captions, empty captions and reversed ranges.
+Constant random gates still produce native chance steps. Unknown retained-
+category syntax, unsuccessful reachable paths and explicit resource-budget
+exhaustion reject before publication; reading closes on every exit.
+
+`ContentConversions.Council` converts three explicitly supplied era files into
+all 102 native opinions, resolves declared video dependencies and runs the native
+catalog admission before returning output. It reports source/dependency hashes,
+selected locale and conversion limitations. `content convert-council` exposes
+this operation through real files and publishes only to a new separate output;
+existing sources/destinations remain unchanged. Anarchy performs no fabricated
+text lookup: the native caption is null and optional media is not inferred.
+
+Seven shared groups cover grammar/control flow, branch constraints, constant and
+nested choices, captions/frame arithmetic, read windows/fallback/failure, complete
+catalog conversion and deterministic receipts. Real CLI cases also re-admit the
+output, verify source hashes and reject without publication or overwriting.
+Automatic desktop resource binding, council session/UI composition and video
+playback remain open, along with the wider M5 gates. Browser/cross-platform
+execution remains deferred.
+
+Validation: all seven targeted classic council groups and all 23 real-file CLI
+tests passed. The full native suite passed 3,054 tests with two existing skips
+(isolated audio and Windows delete-sharing). Root/App Release builds completed
+with zero warnings/errors. Root/App formatting passed; verification exposed one
+CLI whitespace block, which was corrected, rebuilt and checked through all 23
+CLI tests again. Final root/App verification passed. Coverage maps 418 families
+and 2,973 shared groups; the dependency check passes for 44 projects. Compiled
+inputs match Formats (250), CLI (121) and FoundationCases (601), and all 49
+protected unrelated hashes remain unchanged. Logs use
+`build/test-results/m5-classic-council-*`. No Lua machinery or graphical flow
+changed; their execution matrices were not repeated. M5 remains active.
+
+An additional read-only input check converted the supplied original installation's
+`COUNCIL0.TXT`, `COUNCIL1.TXT` and `COUNCIL2.TXT`; all 102 opinions passed native
+admission. `build/test-results/m5-classic-council-stock.json` records source hashes,
+output identity and explicit scope. Output stayed in a temporary directory.
+The check used a declared placeholder video resource and did not decode media,
+execute the original game, inspect reconstructed code or establish independent
+original-game behavioral observations. It is stock configuration compatibility
+evidence, separate from the specification-derived grammar expectations.

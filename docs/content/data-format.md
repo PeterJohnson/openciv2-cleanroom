@@ -736,6 +736,16 @@ catalog: all three eras and 34 opinions per era, reachable acyclic continuations
 exact tenths probabilities and declared video references. Its report includes
 source receipt and era/opinion/step counts. It does not decode media, convert
 classic chapters or exercise live opinions and desktop council composition.
+`oc2 content convert-council EARLY_SOURCE MIDDLE_SOURCE LATE_SOURCE CONTENT_MANIFEST NEW_OUTPUT VIDEO_EARLY VIDEO_MIDDLE VIDEO_LATE`
+converts explicitly supplied P09 files into a complete native council component,
+using declared video IDs. Optional `--parent` and `--locale` select dependencies
+and output language. The JSON receipt records all source and video dependency
+hashes. It requires a new destination and publishes only after native admission;
+original sources and the manifest stay unchanged. This conversion preserves
+same-line `#`/R control flow, opinion/seen predicates, captions and frame ranges.
+It rejects reachable unsuccessful/malformed paths under the documented safe
+profile and preserves zero/one chance draws. No ANARCHY text lookup is invented;
+its output caption is null, and optional anarchy media remains an author choice.
 These commands do not install a session;
 complete pack validation and explicit import/export of supported classic resources
 remain implementation work. Conversion reads user-selected input and writes

@@ -16,6 +16,11 @@ internal static partial class ContentCli
             return ConvertCity(args[1..], args[0] == "convert-names");
         }
 
+        if (args.Length != 0 && args[0] == "convert-council")
+        {
+            return ConvertCouncil(args[1..]);
+        }
+
         if (args.Length != 0 && args[0] == "resolve")
         {
             return Resolve(args[1..]);

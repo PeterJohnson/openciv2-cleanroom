@@ -6561,7 +6561,7 @@
       "status": "partial",
       "contract": "F04 section 8 council/tutorial scheduling and last-city writes; P09 stock advice presentation freedom",
       "publicSurface": "HumanTurnNotices.Begin; CouncilSummary.Prepare; HumanTurnNoticesOperation; LocalPlayCommands turn.end",
-      "review": "Council cadence, signed size/Palace scoring, primary draw order and first ties; post-council live tutorial options and ordered hints; one-city nearest selection versus expansion fallback and retained last-city updates. Stock council reports own current facts without unrelated gameplay or additional random draws. Private interactions, failure/disposal, desktop turn integration after autosave, direct/console save/replay and native turn-51 report plus reload continuation are covered. Original opinion-keyed chapter/content admission and general generated F04 scheduling remain open; browser/cross-platform execution deferred.",
+      "review": "Council cadence, signed size/Palace scoring, primary draw order and first ties; post-council live tutorial options and ordered hints; one-city nearest selection versus expansion fallback and retained last-city updates. Stock council reports own current facts without unrelated gameplay or additional random draws. Private interactions, failure/disposal, desktop turn integration after autosave, direct/console save/replay and native turn-51 report plus reload continuation are covered. Authored council report integration and general generated F04 scheduling remain open; browser/cross-platform execution deferred.",
       "sources": [
         "src/OpenCiv2.Core/HumanTurnNotices.cs",
         "src/OpenCiv2.Session/HumanTurnNoticesOperation.cs",
@@ -6587,7 +6587,7 @@
       "status": "partial",
       "contract": "P09 section 2 authored opinion predicates; P06 technology era; C03 trade/mood preparation and C08 upkeep",
       "publicSurface": "CouncilOpinions.Era/Evaluate/Prepare; CouncilAdvice",
-      "review": "All five opinion selectors with ordered preparation, no hidden draws, inactive peer and signed-field predicates, last Palace, local-human intelligence, real trade distribution and upkeep, custom city-aware upkeep and failure retention. Domestic consumes the mood request before refresh. Classic chapter parsing and session/UI composition remain open; browser execution deferred.",
+      "review": "All five opinion selectors with ordered preparation, no hidden draws, inactive peer and signed-field predicates, last Palace, local-human intelligence, real trade distribution and upkeep, custom city-aware upkeep and failure retention. Domestic consumes the mood request before refresh. Session/UI composition remains open; browser execution deferred.",
       "sources": [
         "src/OpenCiv2.Core/CouncilOpinions.Cities.cs",
         "src/OpenCiv2.Core/CouncilOpinions.cs"
@@ -6616,7 +6616,7 @@
       "status": "partial",
       "contract": "Native content sections 2/6.5 and Appendix C; P09 authored response semantics; F01 ten-outcome selection",
       "publicSurface": "NativeCouncilContent.Load; NativeCouncilCatalog.Find/Anarchy; CouncilDialogue.Select; CouncilContentNames; content validate-council",
-      "review": "Complete era/opinion coverage, strict graph and media-reference admission, reachable acyclic continuations, immutable chapters, heard-response predicates and three-chapter cap. Exact tenths probabilities retain 1..10 draws even at zero/one; graph ordering preserves semantic choice identities and checkpoint/replay. Selected locale receipts and source-free archives retain captions and media ranges. Actual CLI report/rejection/read-only tests. Classic chapter conversion, media decoding/playback and session/UI composition remain open; browser execution deferred.",
+      "review": "Complete era/opinion coverage, strict graph and media-reference admission, reachable acyclic continuations, immutable chapters, heard-response predicates and three-chapter cap. Exact tenths probabilities retain 1..10 draws even at zero/one; graph ordering preserves semantic choice identities and checkpoint/replay. Selected locale receipts and source-free archives retain captions and media ranges. Actual CLI report/rejection/read-only tests. Automatic desktop resource binding, media decoding/playback and session/UI composition remain open; browser execution deferred.",
       "sources": [
         "src/OpenCiv2.Cli/ContentCli.cs",
         "src/OpenCiv2.Cli/ContentResolve.cs",
@@ -6639,6 +6639,33 @@
         "P09.native-council-probability-admission",
         "P09.native-council-responses-limit",
         "P09.native-council-schema-admission"
+      ]
+    },
+    {
+      "id": "classic-council",
+      "status": "partial",
+      "contract": "P09 section 4; F03 section/cursor/frame parsing; native content Appendix C control-flow conversion",
+      "publicSurface": "ClassicCouncilContent.Read/ReadCatalog; ContentConversions.Council; content convert-council",
+      "review": "Same-line #/R continuations preserve acceptance and exact random gates; symbolic opinion/heard constraints avoid decoding impossible paths and content beyond the chapter cap. Preserves Windows-1252 captions, frame wrapping/ranges, suppressed responses, decimal suffixes, F03 windows/fallback and stream lifetime. Complete native re-admission with source/dependency receipts and separate-new-output CLI publication/rejection. Unknown retained-category syntax, unsuccessful reachable paths and resource exhaustion reject. Automatic desktop resource binding, session/UI composition and playback remain open; browser execution deferred.",
+      "sources": [
+        "src/OpenCiv2.Cli/ContentCli.cs",
+        "src/OpenCiv2.Cli/ContentCouncilConvert.cs",
+        "src/OpenCiv2.Cli/Program.cs",
+        "src/OpenCiv2.Formats/Classic/CouncilContent.cs",
+        "src/OpenCiv2.Formats/Content/CouncilConversion.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.FoundationCases/ClassicCouncilCases.cs",
+        "tests/rules_cli.py"
+      ],
+      "sharedGroups": [
+        "P09.classic-council-accepted-continuation",
+        "P09.classic-council-captions-frames",
+        "P09.classic-council-catalog-conversion",
+        "P09.classic-council-fallback-windows",
+        "P09.classic-council-malformed-lifetime",
+        "P09.classic-council-random-decimal",
+        "P09.classic-council-seen-constraints"
       ]
     },
     {

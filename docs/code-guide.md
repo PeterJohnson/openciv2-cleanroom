@@ -1161,15 +1161,15 @@ pure owned snapshot for P09-permitted stock advice; it does not implement the
 original opinion-keyed chapter parser. `HumanTurnNoticesOperation` routes private
 invitation/report/tutorial interactions. The authored desktop turn invokes it
 after upkeep/autosave and before unit activation. General generated scheduling
-and original council content admission remain open.
+and authored council integration remain open.
 
 `Core/CouncilOpinions` prepares P09 §2 opinion identities for all five advisors
 and captures the P06 technology era. Military, Science and Foreign inspect live
 facts; Economic retains ordered C03 trade distribution and C08 upkeep quotes,
 including city-aware calculation replacements. Domestic consumes the shared mood
 refresh request and performs the required C03 calculations. These are explicit
-preparation operations, never painting queries. Classic chapter parsing and
-session/UI composition remain open.
+preparation operations, never painting queries. Council session/UI composition
+remains open.
 
 `Formats/Content/NativeCouncilContent` admits all 102 era/advisor opinions, the
 anarchy chapter, acyclic reachable dialogue graphs and declared video references.
@@ -1179,6 +1179,17 @@ limit. Its owned chapter list is suitable for rendering or media skipping withou
 rerunning choices. `NativeCouncilCatalog` retains selected locale/source receipts;
 content archives retain its source and media bytes. `content validate-council`
 reports admission without installing a session or claiming media playback support.
+
+`Formats/Classic/ClassicCouncilContent` reads P09 sections through F03 fallback
+and compiles cursor/acceptance paths into native response/chance edges. It tracks
+possible opinions and heard responders during conversion so unreachable branches
+and content after the third chapter are not decoded. It preserves decimal suffix
+and F03 frame arithmetic, trimmed captions, suppressed responses and constant
+random gates. `ContentConversions.Council` admits a complete three-file output
+against declared video identities and returns source/dependency hashes.
+`content convert-council` writes a separate new component only after admission.
+It does not infer an ANARCHY text file or media dependency. Automatic desktop
+source selection, council session/UI composition and playback remain open.
 
 `Units/UnitDisband` joins accepted shield credit, the actual C06 build snapshot,
 U01 cargo-aware deletion and retained V01/V06 decisions. Its local cheat branch

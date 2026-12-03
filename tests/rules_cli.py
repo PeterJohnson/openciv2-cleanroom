@@ -242,6 +242,74 @@ class RulesCliTests(unittest.TestCase):
                 self.assertEqual(report["status"], "rejected")
                 self.assertEqual(report["code"], "invalid-content")
 
+    def classic_council_sources(self):
+        sources = []
+        for era in range(3):
+            text = ""
+            for category, prefix in enumerate("MSTFA"):
+                for opinion in range(1, 7 if category == 4 else 8):
+                    text += f"@{prefix}{opinion}\n9,1,* Café {era}/{category}/{opinion}\n"
+                    text += "R0,S,5,3,Science response\nE\n" if (category, opinion) == (0, 1) else "E\n"
+            path = self.root / f"source café {era}.txt"
+            path.write_bytes(text.encode("cp1252"))
+            sources.append(path)
+        raw = bytes([9, 8, 7])
+        (self.root / "council.bin").write_bytes(raw)
+        self.manifest["resources"].append(dict(id="video.council", kind="video", path="council.bin",
+                                               sha256=hashlib.sha256(raw).hexdigest()))
+        self.publish()
+        return sources
+
+    def convert_council(self, sources, output, video="video.council", code=0):
+        result = subprocess.run([str(DRIVER), "content", "convert-council", *map(str, sources), str(self.path), str(output),
+                                 video, "video.council", "video.council"], capture_output=True, text=True, timeout=10)
+        self.assertEqual(result.returncode, code, result.stdout + result.stderr)
+        return json.loads(result.stdout)
+
+    def test_convert_council_preserves_captions_frames_and_provenance(self):
+        sources = self.classic_council_sources()
+        output = self.root / "converted council.json"
+        before = {path: path.read_bytes() for path in self.root.rglob("*") if path.is_file()}
+        report = self.convert_council(sources, output)
+        self.assertEqual(report["status"], "converted")
+        self.assertEqual(report["conversion"], "classic-council-to-native")
+        self.assertEqual(report["opinionCount"], 102)
+        self.assertEqual(report["output"]["published"], True)
+        self.assertEqual(report["output"]["sha256"], hashlib.sha256(output.read_bytes()).hexdigest())
+        self.assertEqual([s["sha256"] for s in report["sources"]], [hashlib.sha256(s.read_bytes()).hexdigest() for s in sources])
+        self.assertEqual([d["era"] for d in report["dependencies"]], ["early", "middle", "late"])
+        self.assertEqual(report["lossyFields"], [])
+        component = json.loads(output.read_bytes())
+        first = component["eras"][0]["opinions"][0]
+        self.assertEqual(first["opening"]["caption"], "* Café 0/0/1")
+        self.assertEqual(first["opening"]["clip"], dict(resource="video.council", startFrame=9, endFrame=1))
+        self.assertTrue(any(n["kind"] == "chance" for n in first["dialogue"].values()))
+        self.assertEqual(before, {p: p.read_bytes() for p in before})
+        self.assertEqual(set(before) | {output}, {p for p in self.root.rglob("*") if p.is_file()})
+        self.manifest["files"]["council"]["en"] = dict(path=output.name, sha256=report["output"]["sha256"])
+        self.publish()
+        self.assertEqual(self.invoke(operation="validate-council")["council"]["opinionCount"], 102)
+
+    def test_convert_council_rejection_does_not_publish_or_overwrite(self):
+        sources = self.classic_council_sources()
+        output = self.root / "must not publish.json"
+        report = self.convert_council(sources, output, video="missing", code=1)
+        self.assertEqual(report["code"], "invalid-content")
+        self.assertFalse(output.exists())
+        saved = sources[2].read_bytes()
+        sources[2].write_bytes(b"@M1\n1,2,opening\nR0,UNKNOWN\n")
+        report = self.convert_council(sources, output, code=1)
+        self.assertEqual(report["status"], "rejected")
+        self.assertFalse(output.exists())
+        sources[2].write_bytes(saved)
+        output.write_bytes(b"keep existing")
+        report = self.convert_council(sources, output, code=2)
+        self.assertEqual(report["code"], "input-output-error")
+        self.assertEqual(output.read_bytes(), b"keep existing")
+        original = sources[0].read_bytes()
+        self.convert_council(sources, sources[0], code=2)
+        self.assertEqual(sources[0].read_bytes(), original)
+
     def convert_rules(self, source, rules, mapping, code=0):
         result = subprocess.run([str(DRIVER), "content", "convert-rules", str(source),
                                  str(rules), str(mapping)], capture_output=True, text=True,

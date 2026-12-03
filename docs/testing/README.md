@@ -81,7 +81,7 @@ opinion selectors: era mapping, priority boundaries, inactive/equal rivals,
 capability counts, signed city fields, local-human intelligence, real C03/C08
 calculations, custom city-aware upkeep, retained effects and consumed refresh
 requests on failure. These specification-derived checks cover Core preparation;
-classic chapter decoding and desktop council composition remain open.
+desktop council composition remains open.
 
 `NativeCouncilCases` and `NativeCouncilChoiceCases` cover complete selected-locale
 admission, named opinion identities, malformed/reachable/acyclic graphs, deep
@@ -92,6 +92,16 @@ locale overlays and captured archives survive source removal with video referenc
 and reversed frame ranges intact. `tests/rules_cli.py` also exercises council
 validation reports, unchanged files and rejection through the real CLI. These
 specification-derived checks do not establish classic conversion or video playback.
+
+`ClassicCouncilCases` runs actual F03 sections through P09-to-native conversion
+and the admitted native selector. It checks accepted-state retention across R/#,
+conditional paths, nested/constant random gates, decimal suffixes and wrapped
+frame integers, heard responders, source windows, suppressed versus empty/literal
+captions, three-chapter stops, failed/missing streams and scenario/language
+fallback. Complete three-file conversion covers all 102 opinions and source/media
+receipts. The CLI suite checks native re-admission, unchanged sources, rejection
+before publication, and preservation of existing destinations. These are authored
+specification vectors, not independent original-game observations or UI evidence.
 
 `DesktopAdvisorChecks` drives all nine report categories through actual classic and
 native desktop owners. It verifies one command per opening/refresh, unchanged
