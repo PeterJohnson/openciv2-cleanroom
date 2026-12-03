@@ -16,6 +16,7 @@ public static partial class NativeScenarioOwnerStateCodec
         FrontendSubmissionCursor = owner.FrontendSubmissionCursor ?? 0,
         Automations = owner.Automations,
         Dialog = owner.Dialog,
+        Foreign = owner.Foreign,
         RateEdit = owner.RateEdit
     };
     internal static byte[] EncodeGameplayArchive(GameplayArchive archive)
@@ -103,7 +104,7 @@ public static partial class NativeScenarioOwnerStateCodec
         { Write(output, command); }
         Write(output, saved.Call);
         Write(output, saved.View);
-        if (owner.Automations.Count > 0 || saved.NativeScenario is not null || saved.Round is not null || owner.RateHolds != default || owner.RateEdit is not null)
+        if (owner.Automations.Count > 0 || saved.NativeScenario is not null || saved.Round is not null || owner.RateHolds != default || owner.RateEdit is not null || owner.Foreign is not null)
         { WritePlayers(output, HotseatPlayerState(owner)); }
         else if (owner.FrontendSubmissionCursor is { } cursor)
         { output.U64(cursor); }
@@ -111,17 +112,19 @@ public static partial class NativeScenarioOwnerStateCodec
         { Write(output, native.Id); Write(output, native.Events, native.Events.EditedSounds is not null); }
         if (saved.NativeScenario?.Authority is { } authority)
         { WriteHotseatAuthority(output, authority); }
-        if (owner.RateHolds != default || owner.RateEdit is not null)
+        if (owner.RateHolds != default || owner.RateEdit is not null || owner.Foreign is not null)
         { WriteHolds(output, owner.RateHolds); }
         if (owner.RateEdit is { } rates)
         { WriteRateEditCommand(output, rates); }
+        if (owner.Foreign is { } foreign)
+        { WriteForeignCommand(output, foreign); }
         Budget(output);
         return output.ToArray();
     }
 
     internal static NativeHotseatOwnerState DecodeHotseatMetadata(ReadOnlySpan<byte> bytes,
         OwnedList<byte> world, OwnedList<byte> gameplay, OwnedList<byte> presentation, GameplayArchive archive, bool exactCursor, bool players,
-        OwnedList<byte>? nativeContent = null, OwnedList<byte>? scenarioCommands = null, bool eventRound = false, bool holds = false, bool rates = false, bool editedEvents = false)
+        OwnedList<byte>? nativeContent = null, OwnedList<byte>? scenarioCommands = null, bool eventRound = false, bool holds = false, bool rates = false, bool editedEvents = false, bool foreign = false)
     {
         var input = new ByteReader(bytes);
         var common = Required(ReadSinglePlayerOwnerState(ref input));
@@ -191,10 +194,12 @@ public static partial class NativeScenarioOwnerStateCodec
         if (holds)
         {
             owner = owner with { RateHolds = new(input.I32(), input.I32(), input.I32()) };
-            Require(rates || owner.RateHolds != default, "empty hotseat holds profile");
+            Require(foreign || rates || owner.RateHolds != default, "empty hotseat holds profile");
         }
         if (rates)
         { owner = owner with { RateEdit = ReadRateEditCommand(ref input) }; }
+        if (foreign)
+        { owner = owner with { Foreign = ReadForeignCommand(ref input) }; }
         Require(input.Remaining.IsEmpty, "trailing hotseat metadata bytes");
         return new(world, gameplay, presentation, archive, owner, human, files,
             initial, live, preferences, new(notices), new(retired), call, view, native, pending);

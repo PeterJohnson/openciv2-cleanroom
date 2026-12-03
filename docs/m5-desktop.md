@@ -8582,3 +8582,47 @@ groups; the 44-project graph and contact-codec schema checks pass. Final Session
 FoundationCases, Base.Tests and MapProbe compiled inputs match the checkout, as do
 all 3,186 inputs in the UI receipt. All 49 protected unrelated file hashes remain
 unchanged. Evidence: `build/test-results/m5-foreign-owner-*`.
+
+
+## Foreign Minister hotseat owner saves (2026-12-03)
+
+OC2HOT10 embeds the existing validated foreign command record in the hotseat
+normal-input owner. Generated and native scenario owners retain the prepared
+report/Contact graph, accepted input, command/effect identities, delivery cursors,
+shared rate holds and approved player automation. Retained scenario authority
+can coexist only with settled scenario commands. Older encodings stay unchanged.
+
+The cold owner remains concealed and inert until the original seat authenticates.
+Report actors, nested mechanic observers and accepted reply authority must belong
+to that normal seat. Actual local diplomacy routes audiences to the current local
+human, and this profile introduces no other-seat interjection. The original
+player-input tail remains attached, so completion permits normal N04 handoff.
+
+`HotseatForeignOwnerCases` covers frontend/automation ownership, generated/native
+content, enabled scenario authority, report navigation, queued Begin/Cancel,
+accepted replies, scenario text/veto, real audience/gold gifts, password failure,
+malformed records and later handoffs. Byte recapture precedes draining deliveries.
+World and both RNG streams are compared while commands are pending; the separate
+settled-input capture API is not used during live commands. Desktop checks restore
+unanswered and accepted attitude input, authenticate, follow the pending command,
+resave through the native port and complete through actual private controls.
+
+Browser execution, hotseat replay and other retained mechanics remain separate.
+This closes this report's normal-seat owner persistence, not M5 as a whole.
+
+Validation: root and App formatting/verification passed, with targeted App passes
+after final graphical fixture corrections. Release root, App and
+Desktop.Automation builds passed with no warnings/errors. All 3,026 native tests
+passed, with the two existing isolated-audio/Windows-sharing skips. All five new
+shared hotseat groups passed. The desktop advisor probe passed 272 checks; the
+separate owner-file probe passed authentication, timer expiry, next-seat and
+cancelled-candidate checks. The view retires terminal commands, so the graphical
+completion assertion checks the savable owner and absent pending-command metadata.
+Native scenario fixtures supply explicit silent media ports.
+
+The 44-project graph, contact-codec schema and coverage check pass (415 families,
+2,945 shared groups). Session/FoundationCases/Base.Tests/MapProbe compiled inputs
+match the checkout (460/596/130/193 inputs); both graphical receipts match all
+3,187 inputs. All 49 protected unrelated hashes remain unchanged. Evidence uses
+`build/test-results/m5-hotseat-foreign-*`. No Lua machinery changed. M5 remains
+active, with browser and cross-platform delivery deferred.

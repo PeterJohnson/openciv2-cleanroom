@@ -823,7 +823,10 @@ The Foreign Minister now offers prepared embassy intelligence and identified
 advance links, directed attitude choices and actual local Contact audiences.
 Contact retains the S02 veto before publication and V05's separate audience check,
 including event decisions and committed effects. Ordinary/native and two-human
-hotseat controls are covered; saving an open foreign command remains a follow-up.
+hotseat controls are covered. Ordinary/native single-player and hotseat native
+owners now retain the open report/Contact command and accepted replies. Hotseat
+restoration gates the retained private report behind the normal seat's password;
+actual desktop controls follow and resave the command.
 Remaining report interactions, artwork and media retain the wider M5 inventory.
 
 - Implement the scenario Lua profile as a separate host-issued Contracts client

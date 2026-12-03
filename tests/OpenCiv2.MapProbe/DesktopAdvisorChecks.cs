@@ -45,11 +45,55 @@ internal static class DesktopAdvisorChecks
         FoundationSuite.WithNativeEncyclopediaOwner((game, runtime) => Check(game, runtime, "native"));
         RestoredForeign(true);
         RestoredForeign(false);
+        foreach (int profile in new[] { 0, 1 })
+            foreach (bool accepted in new[] { false, true }) RestoredHotseatForeign(profile, accepted);
         Presentation();
         Hotseat();
         File.WriteAllText(Path.Combine(output, "desktop-advisors.json"), JsonSerializer.Serialize(new { passed = true, checks }));
         File.WriteAllText(Path.Combine(output, "desktop-advisors.identity.json"), ApplicationIdentity.Read(typeof(DesktopAdvisorChecks).Assembly, typeof(FoundationSuite).Assembly));
         Console.WriteLine("Desktop advisor checks passed: " + checks);
+
+        void RestoredHotseatForeign(int profile, bool accepted) => FoundationSuite.WithHotseatForeignOwner(profile, accepted, saved =>
+        {
+            using var fixture = new FoundationSuite.DesktopHotseatOwnerFixture();
+            using var painter = new MapPainter(atlas, fonts); var presentation = new SinglePlayerDesktopPresentation();
+            var state = new HotseatDesktopState(saved, new(saved.View.Cursor, null, null, null, null, false, null, false, false),
+                new(0, 0, 0, false, false, false, 0));
+            using var owner = HotseatDesktopGame.RestoreNative(state, fixture.Services with { Present = presentation.Create }, presentation,
+                "unused", _ => throw new InvalidOperationException("No classic save"), () => { }, playWave: _ => { }, playMusic: _ => { });
+            int saves = 0;
+            owner.ConfigureNativeSave("retained-hotseat.oc2", captured =>
+            {
+                byte[] bytes = NativeHotseatOwnerStateCodec.Encode(captured.Engine);
+                Require(bytes.AsSpan().StartsWith("OC2HOT10"u8)
+                    && NativeHotseatOwnerStateCodec.Decode(bytes).PendingPlayerCommand == saved.PendingPlayerCommand,
+                    "hotseat desktop native saving retains the same foreign command");
+                ++saves; return CoreSaveStatus.Success;
+            });
+            var view = new SinglePlayerView(owner, presentation, painter, false);
+            var window = new Window { Width = 1100, Height = 850, Content = view }; window.Show(); Dispatcher.UIThread.RunJobs();
+            var foreign = view.GetLogicalDescendants().OfType<InteractionDialogView>().Single();
+            Require(!foreign.IsVisible && owner.Player is null && !owner.CanSaveNative, "restored foreign report stays concealed before authentication");
+            owner.Answer(owner.Access!, true, "wrong");
+            Require(!foreign.IsVisible && owner.Player is null, "wrong password cannot expose the retained foreign decision");
+            owner.Answer(owner.Access!, true, "Secret"); view.Activate(); owner.MarkInstalled();
+            for (int i = 0; i < 100 && !foreign.IsVisible; ++i) view.Tick(false);
+            Require(foreign.IsVisible && owner.Player!.Result(saved.PendingPlayerCommand!.Value)!.Interaction is not null,
+                "authenticated hotseat restore follows the retained command");
+            Require(accepted ? foreign.Prompt.StartsWith("Foreign Minister") : foreign.Choices.ContainsKey(6),
+                "accepted attitude input advances once; unanswered input retains the original choice");
+            var world = NativeWorldCodec.Encode(fixture.TargetRuntime.World, fixture.TargetRuntime.Process);
+            var random = fixture.TargetRuntime.GameplayRandom.Capture();
+            Require(owner.SaveNative() == CoreSaveStatus.Success && saves == 1, "restored hotseat report saves through the desktop port");
+            for (int i = 0; i < 3; ++i) view.Tick(false);
+            Require(world.AsSpan().SequenceEqual(NativeWorldCodec.Encode(fixture.TargetRuntime.World, fixture.TargetRuntime.Process))
+                && random == fixture.TargetRuntime.GameplayRandom.Capture(), "hotseat save and repaint preserve world and RNG");
+            if (!accepted) { Click(foreign.Choices[6]); view.Tick(false); }
+            Click(foreign.Choices[-1]); view.Tick(false);
+            Require(!foreign.IsVisible && owner.CanCaptureNative && owner.CaptureNative().Engine.PendingPlayerCommand is null,
+                "desktop retires the completed foreign command and retains a savable hotseat owner");
+            window.Close();
+        });
 
         void RestoredForeign(bool ordinary) => FoundationSuite.WithRestoredForeignOwner(ordinary, (game, runtime, command) =>
         {

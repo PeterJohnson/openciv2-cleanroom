@@ -107,3 +107,11 @@ order, interaction identities and delivery cursors join the enclosing owner
 validation. Restoration reattaches the actual Scoped command and PlayerActionTail,
 so completing it releases the original player-input boundary. An outcome tail
 that begins after the report finishes remains outside this profile.
+
+
+OC2HOT10 embeds the same command record after shared rate holds. Its enclosing
+[hotseat owner](native-hotseat-owner-format.md#foreign-minister-decisions-oc2hot10)
+adds the retained roster, current-seat authentication and normal-input boundary.
+The report actor and actual nested observer must belong to that normal seat;
+this profile cannot authorize a temporary other-seat recipient. Pending player
+metadata distinguishes frontend work from an explicitly archived automation.

@@ -50,6 +50,7 @@ public static partial class NativeScenarioOwnerStateCodec
         {
             HotseatRoundHost.ValidateInput(input.Round);
             var normal = saved.NativeScenario?.Authority?.NormalSeat ?? front.Participant;
+            Require(seats.ContainsKey(normal), "missing hotseat return seat");
             var round = input.Round;
             Require(!round.Fallback && round.Failure.Length == 0 && round.Civilization == seats[normal].Civilization.Value
                 && round.Human.Observer == round.Civilization && input.AdmittedCivilization == round.Civilization
@@ -60,7 +61,7 @@ public static partial class NativeScenarioOwnerStateCodec
         {
             foreach (var command in scenario.Commands)
             { Require(commands.TryAdd(command.Update.Correlation.Command, command.Update), "duplicate hotseat scenario command"); }
-            Require(owner.Dialog is null && owner.RateEdit is null && saved.Round is null || scenario.Ready.Count == 0 && scenario.Commands.All(c => c.Update.Status.Terminal()),
+            Require(owner.Dialog is null && owner.Foreign is null && owner.RateEdit is null && saved.Round is null || scenario.Ready.Count == 0 && scenario.Commands.All(c => c.Update.Status.Terminal()),
                 "competing hotseat player/scenario continuations");
         }
         var authorizations = scenario?.Authorizations ?? OwnedList<ScenarioAuthorization>.Empty;
@@ -95,7 +96,7 @@ public static partial class NativeScenarioOwnerStateCodec
         {
             var command = pending.Command;
             HotseatSession.ValidateEvent(command.Session);
-            Require(owner.Dialog is null && owner.RateEdit is null && owner.FrontendSubmissionCursor.HasValue
+            Require(owner.Dialog is null && owner.Foreign is null && owner.RateEdit is null && owner.FrontendSubmissionCursor.HasValue
                 && SessionRuntime.IsHotseatRoundDescriptor(command.Descriptor)
                 && command.Request.Name == command.Descriptor.Name && command.Request.Arguments.Count == 0
                 && seats.ContainsKey(command.NoticeRecipient) && command.Update.Code.Length == 0 && command.Update.Result.Count == 0
@@ -116,6 +117,17 @@ public static partial class NativeScenarioOwnerStateCodec
             }
             Update(command.Update);
             Require(commands.TryAdd(command.Update.Correlation.Command, command.Update), "duplicate pending hotseat round");
+        }
+        if (owner.Foreign is { } foreign)
+        {
+            Require(saved.Input is not null && saved.Round is null && owner.Dialog is null && owner.RateEdit is null,
+                "competing hotseat foreign report boundary");
+            Require(saved.NativeScenario?.Authority?.TemporaryAccess != true, "foreign report requires the normal seat");
+            ValidateForeignOwner(HotseatPlayerState(owner), foreign, authorizations);
+            var command = foreign;
+            Update(command.Update);
+            Require(commands.TryAdd(command.Update.Correlation.Command, command.Update), "duplicate hotseat foreign command");
+            playerCommands.Add(command.Update.Correlation.Command, new(command.Actor, command.Request, command.Descriptor, command.Update));
         }
         if (owner.RateEdit is { } rate)
         {
@@ -155,7 +167,7 @@ public static partial class NativeScenarioOwnerStateCodec
                 }
             }
         }
-        Require(owner.FrontendSubmissionCursor.HasValue || owner.Automations.Count == 0 && owner.Dialog is null && owner.RateEdit is null && owner.RateHolds == default,
+        Require(owner.FrontendSubmissionCursor.HasValue || owner.Automations.Count == 0 && owner.Dialog is null && owner.Foreign is null && owner.RateEdit is null && owner.RateHolds == default,
             "hotseat tasks and rate holds require exact cursors");
         if (owner.FrontendSubmissionCursor.HasValue)
         {

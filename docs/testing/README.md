@@ -97,8 +97,7 @@ restored hotseat owners, renders contact/embassy text, checks pure layout and ba
 navigation, and closes/disposes private decisions. `ForeignReportSessionCases`
 checks actual session admission, other-recipient rejection, captured facts,
 explicit refresh, revoked embassy access, vanished targets, empty lists and
-cancellation before/after appraisal. Pending foreign-report commands currently
-use the ordinary busy/save gate. `ForeignReportActionCases` covers all nine
+cancellation before/after appraisal. `ForeignReportActionCases` covers all nine
 directed attitude values, draft cancellation, vanished targets, same-title advance
 identity and unchanged simulation/RNG during help navigation. Desktop checks
 follow the actual Civilopedia link and commit attitude changes on ordinary,
@@ -108,7 +107,7 @@ permission, consumed JustOnce veto, preserved report/action effects, independent
 audience entry check, unloaded-event bypass, vanished participants and a real
 gold gift. The desktop probe follows scenario text through denial, completes a
 conversation and gift, and checks that two-human hotseat Contact never reverses
-Negotiation selectors. Hotseat pending-command persistence remains an M5 follow-up.
+Negotiation selectors.
 `ForeignMinisterCheckpointCases` round-trips the inert OC2FOR01 component at every
 report view, unavailable/empty contacts, event text, veto, audience entry, gift
 menu and accepted transfer. It checks unchanged world/RNG on restoration, retained
@@ -121,7 +120,14 @@ It compares full world/RNG, command/effect state and controller deliveries, reje
 mismatched actor/recipient/presentation envelopes, and replays from a pending veto.
 The desktop advisor probe attaches a restored attitude decision, saves through the
 ordinary native-save port, accepts its reply and closes through actual controls.
-Hotseat save/resume for this command remains separate.
+`HotseatForeignOwnerCases` joins generated/native hotseat owners, retained scenario
+authority and frontend/automation commands. It compares world/RNG and deliveries
+at navigation, accepted choices, queued cancellation, veto and actual gift
+boundaries, checks malformed envelopes and verifies later handoffs. Restore stays
+inert behind the original seat's password gate. Desktop checks authenticate,
+follow unanswered/accepted attitude input, resave the retained command and close
+it through the actual controls. Temporary other-seat interjections and hotseat
+replay are not part of this profile.
 Run after building the desktop automation probe:
 
 ```sh

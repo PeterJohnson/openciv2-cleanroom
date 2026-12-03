@@ -1426,7 +1426,7 @@ actors enter the shared V05 audience, including its separate entry check and
 retained conversation, gifts, research and intelligence decisions. Hotseat uses
 this local branch without reversed Negotiation matching or RecentContact writes.
 Participant survival is checked before the initial event and again after its
-actions. Persistence of an open foreign-report command remains an M5 follow-up.
+actions.
 The operation now has owned capture/restore state for every report view and the
 actual Contact child. `ForeignMinisterOperationState` retains the prepared chooser,
 embassy facts, advance links, attitude draft and preparation counter.
@@ -1439,8 +1439,13 @@ using additive OC2CON01 roots 6/7 for audience/permission state. `LocalForeignSt
 joins ordinary and native-scenario single-player owner saves through OC2ONE11 and
 OC2OWN15, retaining command identity, accepted input, player automation and the
 actual action tail. Restoration binds the report actor and nested observer to the
-owner and resumes queued input once. Hotseat owner admission and its private
-interjection routing remain to be joined.
+owner and resumes queued input once. OC2HOT10 joins the same command to the
+hotseat normal-input owner, retained roster, player cursors and scenario authority.
+Restoration requires the original seat's authentication before exposing its
+retained report or consuming input; nested prompts remain bound to that seat.
+`HotseatForeignOwnerCases` covers navigation, accepted replies, queued cancellation,
+vetoes, actual gifts and later handoffs. The desktop advisor probe authenticates,
+follows and resaves retained hotseat decisions through the native save port.
 `SinglePlayerDiplomacyPresentation.Effects` binds the complete V04/V05 diplomacy
 graph's informational ports. Explicit recipients take precedence over command
 ownership; Core-gated observer announcements use the host's current viewer.

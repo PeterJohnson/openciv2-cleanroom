@@ -1,4 +1,4 @@
-# Native hotseat engine owner: OC2HOT01–09
+# Native hotseat engine owner: OC2HOT01–10
 
 This format persists `NativeHotseatOwnerState` at supported input and event boundaries. It retains
 the complete local roster independently of N04's temporary single-actor human
@@ -392,3 +392,31 @@ mandatory, while edited event IDs may differ from the original catalog. Restorin
 validates the selected resources and current event payload before attaching media.
 Unedited owners retain their existing layouts. This permits restoring an edited
 graph into hotseat; it does not grant editor authority during hotseat play.
+
+
+## Foreign Minister decisions: OC2HOT10
+
+Version 10 retains the ordinary `civilization.foreign` command owned by the
+current authenticated frontend or an approved player automation. It uses the
+version 7 envelope flags with the pending host-event flag zero. The normal
+human-input metadata, exact player cursors, optional native scenario content and
+scenario authority precede the three signed rate holds (zero is permitted).
+One required [foreign command record](native-foreign-minister-state-format.md#single-player-command-owners-oc2one11--oc2own15)
+follows the holds, using the same encoding as OC2ONE11/OC2OWN15. The OC2HOT09
+edited-event prefix may enclose this version without changing those bindings.
+
+Actor, participant, nested mechanic observer and reply authority must agree with
+the current normal seat. Competing live player, round and scenario continuations
+are rejected. The retained N04 roster is independent of the current human mask;
+this profile does not create a temporary other-seat interjection. Concealed
+handoffs cannot save. Restoring first presents the saved seat's password gate;
+no report, decision or queued input is exposed or advanced before authentication.
+
+Queued Begin/Cancel, unanswered report/meeting prompts and accepted inputs retain
+their original identities and effects. Native restoration does not appraise,
+repeat permission actions or replay gifts. Completion uses the actual player
+input tail, allowing the subsequent normal handoff. `PendingPlayerCommand`
+includes this command; `HasPendingAutomationCommand` and `ValidatePlayerTask`
+require its retained automation binding when applicable. Desktop resource, timer
+and task archives remain the enclosing save's responsibility. Hotseat replay and
+other suspended mechanics are separate profiles.
