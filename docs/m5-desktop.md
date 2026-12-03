@@ -7930,3 +7930,39 @@ the desktop probe's 3,500 source entries match current files. Coverage/graph che
 pass for 404 families, 2,903 shared groups and 44 projects. All 49 protected unrelated
 files remain unchanged. Evidence uses `build/test-results/m5-encyclopedia-facts-*`.
 Browser and Lua runtime matrices were not rerun; no Lua implementation changed.
+
+
+## Scoped Civilopedia preparation for desktop owners
+
+The single-player and hotseat owners now provide an explicit, read-only
+`EncyclopediaContext` through the desktop lifetime interface. It contains an owned
+current rule snapshot, labels with null/empty distinctions, Scenario mode, selected
+native scenario/catalog and only the authenticated observer's own technologies.
+Native catalogs come from retained content and rebind to current custom rule names;
+invalid replacement associations fail without publishing another context or mutating
+world/RNG. Old contexts remain immutable historical data and confer no live authority.
+
+Uninitialized/stopped owners and staged content edits do not expose a context.
+Hotseat also rejects unauthenticated handoff, password changes and temporary access
+to a different player's private interaction. Desktop preparation honors concealment,
+restoration, suspension and disposal. The renderer still needs to clear any private
+context/history on revocation and request a fresh context for the incoming seat.
+
+Three shared groups cover own-versus-foreign knowledge, label distinctions,
+immutability, native source-free restore/current names, malformed catalog isolation,
+password changes and an actual two-seat handoff. Existing private-interjection tests
+assert unavailable preparation while the recipient is temporarily authenticated.
+The desktop hotseat owner probe covers the password gate, native restored binding,
+next seat and disposal. Civilopedia controls and authored page composition remain open;
+this preparation boundary does not satisfy the complete Civilopedia gate. M5 remains
+active, with browser-platform delivery deferred.
+
+Validation: 2,987 native tests pass with the two existing platform/audio skips.
+The actual desktop hotseat owner probe passes authentication, restored binding,
+timer expiry, next-seat handoff and candidate cancellation. Root/App formatting
+and verification and root/App/Desktop.Automation Release builds pass with zero
+warnings/errors. Eight project receipts (2,278 source entries) and the desktop
+probe's 3,107 source entries match current files. Coverage/graph checks pass for
+405 families, 2,906 shared groups and 44 projects. All 49 protected unrelated files
+remain unchanged. Evidence uses `build/test-results/m5-encyclopedia-context-*`.
+Browser and Lua runtime matrices were not rerun; no Lua implementation changed.

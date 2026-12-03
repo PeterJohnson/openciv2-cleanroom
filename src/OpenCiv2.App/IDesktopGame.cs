@@ -17,6 +17,7 @@ public interface IDesktopGame : IDisposable
     bool CanSave { get; }
     IWorldEditor? Editor => null;
     ClassicAssetArchive? Graphics => null;
+    EncyclopediaContext? PrepareEncyclopedia() => null;
     GameRuleIdentity RuleIdentity { get; }
     string ModeName { get; }
     string SavePath { get; }

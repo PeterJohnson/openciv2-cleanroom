@@ -12120,6 +12120,38 @@
         "tests/OpenCiv2.FoundationCases/ResearchGoalContinuationCases.cs",
         "tests/OpenCiv2.MapProbe/DesktopEditorResearchChecks.cs"
       ]
+    },
+    {
+      "id": "encyclopedia-owner-context",
+      "contract": "P08 static content and local knowledge; W03/V03 own-civilization disclosure; N04 normal-seat authentication, private interjections and handoff",
+      "publicSurface": "EncyclopediaContext; SinglePlayerGame.PrepareEncyclopedia; HotseatGame.PrepareEncyclopedia; IDesktopGame preparation port",
+      "review": "Immutable current rules, nullable/empty labels, scenario identity/policy and own advances only. Native authored catalogs load from retained sources and rebind current custom names; source-free native restore and invalid catalog failures preserve world/RNG. Initial/stopped/editing gates and hotseat handoff/password/private-interjection gates with actual desktop authentication/restoration. These are owned preparation snapshots, not continuing read capabilities; rendered browser must clear them on revocation. Browser UI and full authored page composition remain open.",
+      "status": "partial",
+      "sources": [
+        "src/OpenCiv2.App/HotseatDesktopGame.cs",
+        "src/OpenCiv2.App/IDesktopGame.cs",
+        "src/OpenCiv2.App/SinglePlayerDesktopGame.cs",
+        "src/OpenCiv2.Session/EncyclopediaContext.cs",
+        "src/OpenCiv2.Session/HotseatGame.Encyclopedia.cs",
+        "src/OpenCiv2.Session/SinglePlayerGame.Encyclopedia.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.FoundationCases/EncyclopediaContextCases.cs",
+        "tests/OpenCiv2.FoundationCases/HotseatGameCases.cs",
+        "tests/OpenCiv2.MapProbe/DesktopHotseatOwnerChecks.cs"
+      ],
+      "sharedGroups": [
+        "N04.owner-candidate-failures",
+        "N04.owner-conceal-failure",
+        "N04.owner-host-decision",
+        "N04.owner-password-handoff",
+        "N04.owner-play-files",
+        "N04.owner-private-decision",
+        "N04.owner-stop-withdrawal",
+        "P08.encyclopedia-hotseat-context",
+        "P08.encyclopedia-native-owner-context",
+        "P08.encyclopedia-single-player-context"
+      ]
     }
   ]
 }

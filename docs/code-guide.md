@@ -156,7 +156,23 @@ edge, including repeats and cycles; it does not assert observer possession.
 `Session/ResearchReference` now consumes these facts for existing private research
 Help, including costs, scaled unit statistics, building/wonder facts and advance
 dependents. It prepares one rule snapshot; later requests see changed custom names.
-Full authored Civilopedia composition, observer knowledge and browsing remain open.
+Full authored Civilopedia composition and browsing remain open.
+
+`Session/EncyclopediaContext` is the trusted host's explicit preparation boundary.
+`SinglePlayerGame.PrepareEncyclopedia` and `HotseatGame.PrepareEncyclopedia` copy
+current rules, labels (including null versus empty), Scenario mode and only the
+active observer's own advance membership. Native scenarios rebuild the catalog
+from retained bytes against the current rule snapshot, preserving selected source
+receipts, authored topic IDs and policies. Invalid replacement content fails
+without changing the world, RNG or an earlier owned snapshot. No file access or
+editor capability is required. Uninitialized/stopped owners and in-progress content
+edits have no context. Hotseat additionally rejects unauthenticated handoff,
+password changes and temporary access to a different seat's private interaction.
+`IDesktopGame` exposes this preparation port; desktop owners return no context
+when disposed, and hotseat also respects its concealment/restoration/suspension
+barriers. An old context is historical data, not a capability. The Civilopedia screen
+must clear private snapshots/history on revocation and refresh against a new binding.
+Civilopedia controls and full authored page composition remain open.
 
 `ClassicAssetImport` owns an S04 image picker: classic filename/type admission,
 source identity and palette, cell preview, single draft import and confirmed

@@ -15,6 +15,8 @@ public sealed class HotseatDesktopGame : IDesktopGame
 {
     private Func<ClassicAssetArchive>? graphics;
     public ClassicAssetArchive? Graphics => disposed ? null : graphics?.Invoke();
+    public EncyclopediaContext? PrepareEncyclopedia() => disposed || concealed || restoring || suspendedTimer
+        ? null : Game.PrepareEncyclopedia();
     public void ConfigureGraphics(Func<ClassicAssetArchive> read)
     {
         ObjectDisposedException.ThrowIf(disposed, this);

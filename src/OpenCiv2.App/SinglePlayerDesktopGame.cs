@@ -13,6 +13,7 @@ public sealed class SinglePlayerDesktopGame(SinglePlayerGame game, Func<CoreSave
     private bool disposed;
     private Func<ClassicAssetArchive>? graphics;
     public ClassicAssetArchive? Graphics => disposed ? null : graphics?.Invoke();
+    public EncyclopediaContext? PrepareEncyclopedia() => disposed ? null : Game.PrepareEncyclopedia();
     public void ConfigureGraphics(Func<ClassicAssetArchive> read)
     {
         ObjectDisposedException.ThrowIf(disposed, this);

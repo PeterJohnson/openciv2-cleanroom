@@ -25,6 +25,13 @@ the expiration prefix. Terrain abbreviations are explicit fixture inputs; the
 stock `Gls` mapping remains a contract question. Native capture and presence gates
 are covered separately below; browsing UI remains open.
 
+`EncyclopediaContextCases` tests the owner preparation boundary: immutable current
+rules/labels, own-only technology membership, source-free native catalog restoration,
+custom-name refresh and malformed replacement isolation, plus real hotseat handoff
+and password gates. The N04 private-decision case verifies that authenticating an
+interjection does not grant a Civilopedia context. The desktop hotseat owner probe
+checks the actual password gate, restored binding, next seat and disposal.
+
 `EncyclopediaRuleFactsCases` covers P08 signed/unsigned numeric boundaries,
 truncation, terrain work/road/resource semantics, all comparison branches and
 ordered format arguments, repeated prerequisite slots, unfiltered dependents,

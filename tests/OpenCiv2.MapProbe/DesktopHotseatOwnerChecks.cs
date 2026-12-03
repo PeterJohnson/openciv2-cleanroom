@@ -41,6 +41,7 @@ internal static class DesktopHotseatOwnerChecks
         var gate = view.GetLogicalDescendants().OfType<HotseatGate>().Single();
         var map = view.GetLogicalDescendants().OfType<MapControl>().Single();
         Require(!owner.Ready && owner.Player is null && !owner.CanCaptureNative, "candidate waits for authentication before installation");
+        Require(owner.PrepareEncyclopedia() is null, "Civilopedia preparation is unavailable behind the saved-player gate");
         try { owner.MarkInstalled(); throw new Exception("Unauthenticated candidate was installed"); }
         catch (InvalidOperationException) { }
         Require(map.Scene is null && presentation.SelectedUnit is null && presentation.PendingShip is null
@@ -50,6 +51,7 @@ internal static class DesktopHotseatOwnerChecks
         ((TextBox)gate.Controls["password"]).Text = "secret";
         Click((Button)gate.Controls["continue"]);
         Require(owner.Access!.IncorrectPassword && !owner.Ready && owner.Player is null, "wrong password preserves the gate");
+        Require(owner.PrepareEncyclopedia() is null, "incorrect authentication reveals no Civilopedia knowledge");
         try { owner.Answer(stale, true, "Secret"); throw new Exception("Stale access was accepted"); }
         catch (InvalidOperationException) { }
         Require(!owner.Stopped && owner.Player is null, "stale access cannot terminate or authenticate the candidate");
@@ -60,6 +62,8 @@ internal static class DesktopHotseatOwnerChecks
         Require(owner.Ready && owner.Player is not null && !gate.IsVisible && map.Scene is not null, "authenticated saved player receives the view");
         Require(presentation.Capture() == state.View, "all retained presentation inputs survive concealment");
         Require(owner.Player!.Identity == fixture.SourcePlayer.Identity, "frontend identity survives native restoration");
+        Require(owner.PrepareEncyclopedia()?.Observer == owner.Player.Identity,
+            "authenticated desktop Civilopedia preparation uses the restored player binding");
         fixture.CheckWorld();
         var captured = owner.CaptureNative();
         Require(captured.Timer.Seconds == 2 && captured.Timer.Blink == 0 && captured.Timer.Registered
@@ -87,12 +91,15 @@ internal static class DesktopHotseatOwnerChecks
             else { Require(owner.AdvanceOne(), "restored round advances"); }
         }
         Require(owner.CanSave && owner.Player!.Identity.Observer.Value == 2, "actual next human handoff completes");
+        Require(owner.PrepareEncyclopedia()?.Observer == owner.Player.Identity,
+            "desktop Civilopedia preparation follows the newly authenticated seat");
         fixture.ExpireAndAdvanceSource(); fixture.CheckWorld();
         Require(owner.Player!.Identity == fixture.SourcePlayer.Identity, "future frontend allocation remains exact");
         Require(presentation.ParadropUnit is null && presentation.PendingShip is null && !presentation.CityDirty,
             "subsequent handoff clears the restored player's pending private actions");
         Snapshot("next-player.png");
         owner.Dispose(); Require(released == 1 && !fixture.TargetRuntime.Active, "desktop owner releases the candidate once");
+        Require(owner.PrepareEncyclopedia() is null, "disposed desktop owner publishes no Civilopedia context");
         Require(fixture.SourceRuntime.Active, "source owner remains live");
         window.Close();
         var beforeCancel = fixture.SourcePlayer.ObserveSinglePlayer();

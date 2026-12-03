@@ -795,8 +795,10 @@ instead of inventing absence. Static numeric facts and relationships now have a
 pure query over the active rule snapshot, including resource comparisons and a
 bounded technology graph that preserves repeated/cyclic prerequisites. Existing
 private research Help consumes its costs, scaled unit statistics and dependent
-relationships. Combining these with authored prose, observer knowledge and actual
-desktop Civilopedia/technology navigation still requires implementation.
+relationships. Explicit owner preparation now supplies immutable rules/labels,
+selected native catalogs and only the authenticated observer's own advances, with
+hotseat handoff/password/private-interjection gates. Combining these with authored
+prose and actual desktop Civilopedia/technology navigation still requires implementation.
 
 - Implement the scenario Lua profile as a separate host-issued Contracts client
   with scenario/session identity, provisionally `IScenarioClient`. Keep read

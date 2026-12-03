@@ -134,6 +134,7 @@ public static partial class FoundationSuite
         using var f = new HotseatOwnerFixture(); InstallHotseatOwnerDecision(f);
         var game = f.Start()!; PumpHotseatOwner(game, () => game.CanSave);
         var original = game.Player!; var originalIdentity = original.Identity; var automation = game.Bind(ControllerKind.Automation);
+        Equal(originalIdentity, game.PrepareEncyclopedia()!.Observer);
         var w = f.Runtime.World;
         w.Multiplayer.Saved.Passwords = new(Enumerable.Range(0, 8).Select(c => c == 2 ? "Secret" : ""));
         w.Multiplayer.Passwords.Pending[2] = true;
@@ -144,6 +145,7 @@ public static partial class FoundationSuite
         Equal(CommandStatus.Rejected, queued.Status); Equal("decision_or_command_pending", queued.Code);
         PumpHotseatOwner(game, () => game.PendingAccess is not null);
         Equal(null, game.Player); Equal(null, game.Decision); Equal(false, game.CanSave);
+        Equal(null, game.PrepareEncyclopedia());
         CheckRevoked(original, AccessFailure.Revoked); CheckRevoked(automation, AccessFailure.Revoked);
         var access = game.PendingAccess!;
         Equal(2, access.Civilization.Value); Equal(true, access.PasswordRequired);
@@ -156,6 +158,7 @@ public static partial class FoundationSuite
         Equal(actors, (w.Globals.PlayerCiv, w.Globals.TurnCiv, w.Multiplayer.LocalHuman, w.Globals.HumanPlayers, w.TurnLoopActive));
         Equal(false, w.Multiplayer.Passwords.Pending[2]);
         var recipient = game.Player!; var pending = game.Decision!;
+        Equal(null, game.PrepareEncyclopedia()); // Authenticated interjection is not normal-seat browsing authority.
         Equal(2, recipient.Identity.Observer.Value); Equal(0, pending.Committed.Count);
         Equal(command, pending.Correlation.Command);
         Throws<InvalidOperationException>(() => game.Bind(ControllerKind.Automation));
@@ -167,6 +170,7 @@ public static partial class FoundationSuite
         Equal(null, game.Decision); Equal(gold - 1, w.Civilizations[1].Gold);
         Equal(true, game.AnswerAccess(game.PendingAccess, true));
         Equal(1, game.Player!.Identity.Observer.Value); Equal(true, game.CanSave);
+        Equal(game.Player.Identity, game.PrepareEncyclopedia()!.Observer);
         Equal(false, originalIdentity.Controller == game.Player.Identity.Controller);
         Equal(CommandStatus.Completed, RequiredResult(game.Player, command).Status);
         Equal(null, game.Player.Result(queued.Correlation.Command));
