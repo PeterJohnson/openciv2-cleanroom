@@ -8991,3 +8991,41 @@ Both solution formatting and final verification passes completed successfully,
 including formatting the final UI fixture adjustment. Coverage maps 419 families
 and all 2,991 shared groups; the 44-project graph check passes. All 49 protected
 unrelated hashes remain unchanged.
+
+### Council dismissal at hotseat turn expiry
+
+This joins P09's required presentation contract to N03 §10's actual deadline.
+An explicit High Council interaction previously remained pending after the native
+turn timer cleared the human phase. It could keep the next hotseat round waiting
+for a cosmetic council reply. The trusted desktop owner now withdraws an
+unanswered council through normal cancellation as soon as the phase ends and
+refreshes its private dialog without pumping gameplay.
+
+Already accepted replies keep their queue position. The host checks again after
+the accepted reply resumes: an accepted Close finishes normally, while a newly
+selected category closes before the next view refresh. Earlier
+opinion effects and presentation draws are retained, with no repeated appraisal.
+Only the current human's explicit council is affected; F04 invitation/council
+notices remain on their separate round path before timer startup. Authentication
+is required, and the resulting queued cancellation uses the existing native
+checkpoint format.
+
+The shared `P09.council-turn-expiry` group covers stock, native and scenario-authorized
+owners; unanswered/accepted input; repeated expiry checks; stale replies; retained
+world/RNG/effects; and cold restoration of the queued cancellation behind the seat
+password. The desktop advisor probe covers actual Avalonia timer expiry with stock
+and authored councils, no gameplay pump during the wait, accepted-reply ordering,
+a saveable expired boundary and the next normal human handoff. This is semantic
+presentation/deadline integration, not a claim about original modal callbacks.
+Video playback and broader M5 acceptance remain open. Browser/cross-platform
+work remains deferred.
+
+Validation: the focused expiry group passed, followed by 3,081 passing native
+tests and the two existing isolated-audio/Windows-sharing skips (3,083 total).
+All 494 desktop advisor checks passed, including the actual timer/council matrix.
+Root/App Release builds completed with zero warnings or errors. Coverage maps
+419 families and all 2,992 shared groups; the 44-project graph check passes.
+Evidence uses `build/test-results/m5-council-timer-*`. No Lua machinery changed,
+so its execution matrices were not repeated.
+Both solution formatting and final verification passes completed successfully.
+All 49 protected unrelated hashes remain unchanged.

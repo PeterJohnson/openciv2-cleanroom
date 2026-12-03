@@ -1029,6 +1029,7 @@ public static partial class FoundationSuite
         ("P09.council-session-command-privacy", CouncilSessionCommandPrivacy),
         ("P09.council-session-hotseat-privacy", CouncilHotseatCommandPrivacy),
         ("P09.council-session-turn-invitation", CouncilTurnInvitationComposition),
+        ("P09.council-turn-expiry", CouncilTurnExpiry),
         ("P09.council-session-native-owner-restore", CouncilNativeOwnerRestoration),
         ("P09.council-checkpoint-selection", CouncilSelectionCheckpoint),
         ("F04.turn-notice-checkpoint-core", TurnNoticeCheckpointCore),

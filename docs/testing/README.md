@@ -143,8 +143,12 @@ ordinary/hotseat desktop save files containing captured classic text, opens the
 council, navigates all categories, saves through the real transaction and restores
 the selected category with every original source directory removed. It checks
 scenario/home fallback, selected-language literal captions, retained world/RNG,
-private authentication and cached navigation. Video playback and dedicated native
-timer expiry cases remain separate gates.
+private authentication and cached navigation. `CouncilTimerCases` covers expired
+phase cancellation, accepted-reply ordering, source-free cancellation restoration
+and scenario authority. `DesktopAdvisorChecks.CouncilTimer` exercises actual
+Avalonia timer expiry with stock/authored councils, no gameplay pump during the
+wait, stale controls, retained world/RNG and effects, a valid pending checkpoint
+and the next human handoff. Video playback remains a separate gate.
 
 `DesktopAdvisorChecks` drives all nine report categories through actual classic and
 native desktop owners. It verifies one command per opening/refresh, unchanged

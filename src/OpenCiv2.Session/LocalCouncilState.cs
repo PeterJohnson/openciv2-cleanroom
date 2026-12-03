@@ -25,6 +25,17 @@ public abstract partial class LocalGameplaySession
 
 public sealed partial class SessionRuntime
 {
+    internal bool CloseExpiredCouncil()
+    {
+        state.RequireActive();
+        if (World.PlayerPhaseActive || PendingCouncilRecord() is not { Update.Interaction: not null, Continuation: { } continuation } record
+            || record.Actor.Civilization.Value != World.Multiplayer.LocalHuman
+            || state.LocalGameplay?.CanCaptureCouncil(continuation) != true)
+        { return false; }
+        // Only withdraw an unanswered explicit council. An accepted reply keeps its
+        // queue position; the host checks again after that reply has resumed.
+        return CancelCommand(record.Update.Correlation.Command).Accepted;
+    }
     private CommandRecord? PendingCouncilRecord()
     {
         var pending = state.Commands.Values.Where(c => c.Scenario is null && !c.Update.Status.Terminal()).ToArray();

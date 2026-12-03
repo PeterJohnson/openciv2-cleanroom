@@ -1209,7 +1209,12 @@ disables category selection in anarchy. Cancellation preserves completed opinion
 effects. Current actor checks, ordinary private replies and stale-reply rejection
 remain on the session lane. The desktop High Council button uses this command.
 Chapters preserve media references/ranges, but this interaction currently shows
-captions only. `CouncilOperation.State` retains prepared advice and selected graph
+captions only. `HotseatGame.CloseExpiredCouncil` withdraws an unanswered explicit
+council after the human phase ends. The desktop timer calls it immediately and
+after pumping an already accepted reply; it preserves queue order and prepared
+effects, refreshes the private dialog without advancing gameplay, and leaves a
+normal saveable cancellation. F04 invitations remain outside this player-command
+path and precede timer startup. `CouncilOperation.State` retains prepared advice and selected graph
 node identities; `LocalCouncilState` joins explicit-command checkpoints to ordinary,
 native scenario and hotseat owners. `NativeScenarioOwnerStateCodec.Council` stores
 the bounded inert component; restore validates its graph paths against archived

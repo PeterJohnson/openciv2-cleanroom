@@ -344,6 +344,8 @@ internal sealed partial class SinglePlayerView : UserControl
     }
     internal void CloseCityForTimer()
     { cityOpen = false; presentation.PendingCity = null; cityManagement.Close(); ConcealEncyclopedia(); ConcealAdvisors(); }
+    internal void RefreshTimerDecision()
+    { panel.Refresh(); dialog.Refresh(map); }
     internal void Activate() { RefreshGraphics(force: true); map.Activate(); Refresh(); }
 
     private void RefreshGraphics(bool force = false)

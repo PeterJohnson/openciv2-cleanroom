@@ -100,7 +100,7 @@ public sealed class HotseatDesktopGame : IDesktopGame
                 return DesktopTurnTimer.Schedule(delay, () =>
                 {
                     try
-                    { callback(); if (!stopped) { runtime.Publish(); } }
+                    { callback(); if (!stopped) { CloseExpiredCouncil(); runtime.Publish(); } }
                     catch (Exception error) { Stop(error.Message); }
                 });
             }, CloseCity, CloseIntelligence,
@@ -309,6 +309,7 @@ public sealed class HotseatDesktopGame : IDesktopGame
             if (Game.Stopped)
             { Stop(Game.Failure); return false; }
             Synchronize();
+            changed |= CloseExpiredCouncil();
             return changed;
         }
         catch (Exception error) { Stop(error.Message); return false; }
@@ -338,6 +339,13 @@ public sealed class HotseatDesktopGame : IDesktopGame
         catch (Exception error) { Stop(error.Message); throw; }
     }
     internal void BeginPasswordChange() => Game.BeginPasswordChange();
+    private bool CloseExpiredCouncil()
+    {
+        if (!Game.CloseExpiredCouncil())
+        { return false; }
+        view?.RefreshTimerDecision();
+        return true;
+    }
     internal void Answer(HotseatPasswordChange expected, bool accepted, string? password) => Game.AnswerPasswordChange(expected, accepted, password);
     private void CloseCity()
     {

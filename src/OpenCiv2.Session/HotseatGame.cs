@@ -499,6 +499,13 @@ public sealed partial class HotseatGame : IDisposable
         RequireRunning();
         return restoredFrontend is null ? runtime.ExpireInteractions(now) : 0;
     }
+    /// <summary>Release an unanswered council after the human phase ends. Accepted
+    /// replies and their effects retain their queue order; authentication is required.</summary>
+    public bool CloseExpiredCouncil()
+    {
+        RequireRunning();
+        return restoredFrontend is null && Player is not null && runtime.CloseExpiredCouncil();
+    }
     public HotseatPasswordChange BeginPasswordChange()
     {
         RequireRunning();
