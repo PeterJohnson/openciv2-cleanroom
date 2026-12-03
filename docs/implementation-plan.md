@@ -799,8 +799,10 @@ relationships. Explicit owner preparation now supplies immutable rules/labels,
 selected native catalogs and only the authenticated observer's own advances, with
 hotseat handoff/password/private-interjection gates. A page composer now combines
 prepared authored text with rule rows, stable links and observer-specific technology
-graphs. Classic/native source adapters, complete native fact selection and actual
-desktop Civilopedia/technology navigation still require implementation.
+graphs. Desktop classic adapters now bind captured DESCRIBE/PEDIA with their distinct
+scenario gates and current resource selection through owner admission. Native source
+composition, complete native fact selection and actual desktop Civilopedia/technology
+navigation still require implementation.
 
 - Implement the scenario Lua profile as a separate host-issued Contracts client
   with scenario/session identity, provisionally `IScenarioClient`. Keep read

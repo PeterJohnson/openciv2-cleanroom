@@ -12171,6 +12171,30 @@
         "P08.encyclopedia-page-links",
         "P08.encyclopedia-page-terrain"
       ]
+    },
+    {
+      "id": "desktop-classic-encyclopedia-pages",
+      "contract": "P08/F03/F06 retained DESCRIBE/PEDIA, independent scenario gates and current rule names; N04 authenticated desktop preparation",
+      "publicSurface": "DesktopEncyclopedia.Classic/Attach; IDesktopGame.PrepareEncyclopediaPages; desktop ConfigureEncyclopedia ports",
+      "review": "Classic source-to-page adapter uses captured resources only; current rules, source-free archive restore, separate scenario description/fact gates, ordered decoded facts, duplicate names and prior-page failure isolation. Desktop callbacks respect authentication/disposal and capture current resource objects. Native catalogs explicitly require their own adapter; native fact registry and Civilopedia controls remain open.",
+      "status": "partial",
+      "sources": [
+        "src/OpenCiv2.App/HotseatDesktopGame.cs",
+        "src/OpenCiv2.App/IDesktopGame.cs",
+        "src/OpenCiv2.App/SinglePlayerDesktopGame.cs",
+        "src/OpenCiv2.Desktop/DesktopEncyclopedia.cs",
+        "src/OpenCiv2.Desktop/DesktopHotseatPersistence.cs",
+        "src/OpenCiv2.Desktop/DesktopScenarioResources.cs",
+        "src/OpenCiv2.Desktop/DesktopSinglePlayerPersistence.cs",
+        "src/OpenCiv2.Desktop/GeneratedGame.cs",
+        "src/OpenCiv2.Desktop/LoadedGame.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.MapProbe/DesktopEncyclopediaChecks.cs",
+        "tests/OpenCiv2.MapProbe/DesktopHotseatOwnerChecks.cs",
+        "tests/OpenCiv2.MapProbe/Program.cs"
+      ],
+      "sharedGroups": []
     }
   ]
 }

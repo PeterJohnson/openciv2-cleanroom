@@ -10,6 +10,12 @@ using OpenCiv2.Formats.Graphics;
 using OpenCiv2.MapRendering;
 using SkiaSharp;
 
+if (args is ["--encyclopedia-content-checks", string encyclopediaOutput])
+{
+    DesktopEncyclopediaChecks.Run(encyclopediaOutput);
+    return;
+}
+
 if (args is ["--single-player-save-identity", string savedFile])
 {
     var saved = DesktopSinglePlayerSaveCodec.Decode(File.ReadAllBytes(savedFile));

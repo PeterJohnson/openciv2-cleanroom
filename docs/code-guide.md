@@ -156,7 +156,7 @@ edge, including repeats and cycles; it does not assert observer possession.
 `Session/ResearchReference` now consumes these facts for existing private research
 Help, including costs, scaled unit statistics, building/wonder facts and advance
 dependents. It prepares one rule snapshot; later requests see changed custom names.
-Source adapters and Civilopedia controls remain open.
+Native source adapters and Civilopedia controls remain open.
 
 `Session/EncyclopediaContext` is the trusted host's explicit preparation boundary.
 `SinglePlayerGame.PrepareEncyclopedia` and `HotseatGame.PrepareEncyclopedia` copy
@@ -172,7 +172,7 @@ password changes and temporary access to a different seat's private interaction.
 when disposed, and hotseat also respects its concealment/restoration/suspension
 barriers. An old context is historical data, not a capability. The Civilopedia screen
 must clear private snapshots/history on revocation and refresh against a new binding.
-Civilopedia controls and source-policy adapters remain open.
+Civilopedia controls and native source-policy adapters remain open.
 
 `Session/EncyclopediaPages` composes immutable detail pages and technology graphs
 from that context and an explicit reader of already decoded authored text. It
@@ -186,7 +186,13 @@ unsupported printf forms produce a diagnostic.
 Prepare pages explicitly before display. A failed preparation publishes no page and
 does not invalidate an earlier owned page. Drawing/navigation need no live query.
 Source adapters must apply classic/native policy and fact selection before supplying
-text; their composition and desktop controls remain open.
+text. `DesktopEncyclopedia` now supplies the classic adapter from captured resources:
+DESCRIBE associations/prose, ordered PEDIA facts and expiration text retain the distinct
+scenario gates. It uses active rule names and does not guess the optional Gls suffix.
+The desktop owner invokes this provider only after context admission; each book keeps
+its selected immutable resources. New books see accepted resource replacements. Native
+catalogs are excluded from the classic path. Native source composition and desktop
+controls remain open.
 
 `ClassicAssetImport` owns an S04 image picker: classic filename/type admission,
 source identity and palette, cell preview, single draft import and confirmed

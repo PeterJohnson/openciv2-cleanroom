@@ -35,6 +35,13 @@ internal static class DesktopHotseatOwnerChecks
         using var owner = HotseatDesktopGame.RestoreNative(state, fixture.Services with { Present = presentation.Create },
             presentation, "test.oc2save", _ => throw new InvalidOperationException("No file transaction in the owner probe"), () => ++released);
         owner.ConfigureNativeSave("test.oc2save", _ => throw new InvalidOperationException("No file transaction in the owner probe"), primary: true);
+        int encyclopediaReads = 0;
+        owner.ConfigureEncyclopedia(context =>
+        {
+            ++encyclopediaReads;
+            return new(context, [new("topic", OpenCiv2.Formats.Content.EncyclopediaKind.Concept, null, "Reference")],
+                _ => new(null, new([]), null, new([])));
+        });
         var view = new SinglePlayerView(owner, presentation, painter, pinnedFonts: false, cancelLoad: () => { }) { Background = Brushes.White };
         var window = new Window { Width = 1200, Height = 850, Content = view };
         window.Show(); Dispatcher.UIThread.RunJobs(); Layout();
@@ -42,6 +49,7 @@ internal static class DesktopHotseatOwnerChecks
         var map = view.GetLogicalDescendants().OfType<MapControl>().Single();
         Require(!owner.Ready && owner.Player is null && !owner.CanCaptureNative, "candidate waits for authentication before installation");
         Require(owner.PrepareEncyclopedia() is null, "Civilopedia preparation is unavailable behind the saved-player gate");
+        Require(owner.PrepareEncyclopediaPages() is null && encyclopediaReads == 0, "private gate never invokes the content provider");
         try { owner.MarkInstalled(); throw new Exception("Unauthenticated candidate was installed"); }
         catch (InvalidOperationException) { }
         Require(map.Scene is null && presentation.SelectedUnit is null && presentation.PendingShip is null
@@ -52,6 +60,7 @@ internal static class DesktopHotseatOwnerChecks
         Click((Button)gate.Controls["continue"]);
         Require(owner.Access!.IncorrectPassword && !owner.Ready && owner.Player is null, "wrong password preserves the gate");
         Require(owner.PrepareEncyclopedia() is null, "incorrect authentication reveals no Civilopedia knowledge");
+        Require(owner.PrepareEncyclopediaPages() is null && encyclopediaReads == 0, "wrong password cannot prepare pages");
         try { owner.Answer(stale, true, "Secret"); throw new Exception("Stale access was accepted"); }
         catch (InvalidOperationException) { }
         Require(!owner.Stopped && owner.Player is null, "stale access cannot terminate or authenticate the candidate");
@@ -64,6 +73,8 @@ internal static class DesktopHotseatOwnerChecks
         Require(owner.Player!.Identity == fixture.SourcePlayer.Identity, "frontend identity survives native restoration");
         Require(owner.PrepareEncyclopedia()?.Observer == owner.Player.Identity,
             "authenticated desktop Civilopedia preparation uses the restored player binding");
+        var encyclopedia = owner.PrepareEncyclopediaPages()!;
+        Require(encyclopedia.Observer == owner.Player.Identity && encyclopediaReads == 1, "page provider receives the authenticated context");
         fixture.CheckWorld();
         var captured = owner.CaptureNative();
         Require(captured.Timer.Seconds == 2 && captured.Timer.Blink == 0 && captured.Timer.Registered
@@ -93,6 +104,9 @@ internal static class DesktopHotseatOwnerChecks
         Require(owner.CanSave && owner.Player!.Identity.Observer.Value == 2, "actual next human handoff completes");
         Require(owner.PrepareEncyclopedia()?.Observer == owner.Player.Identity,
             "desktop Civilopedia preparation follows the newly authenticated seat");
+        Require(owner.PrepareEncyclopediaPages()?.Observer == owner.Player.Identity && encyclopediaReads == 2,
+            "new page preparation uses the incoming seat");
+        Require(encyclopedia.Observer.Observer.Value == 1, "old owned pages are historical and never silently rebound");
         fixture.ExpireAndAdvanceSource(); fixture.CheckWorld();
         Require(owner.Player!.Identity == fixture.SourcePlayer.Identity, "future frontend allocation remains exact");
         Require(presentation.ParadropUnit is null && presentation.PendingShip is null && !presentation.CityDirty,
@@ -100,6 +114,7 @@ internal static class DesktopHotseatOwnerChecks
         Snapshot("next-player.png");
         owner.Dispose(); Require(released == 1 && !fixture.TargetRuntime.Active, "desktop owner releases the candidate once");
         Require(owner.PrepareEncyclopedia() is null, "disposed desktop owner publishes no Civilopedia context");
+        Require(owner.PrepareEncyclopediaPages() is null && encyclopediaReads == 2, "disposal never invokes page content");
         Require(fixture.SourceRuntime.Active, "source owner remains live");
         window.Close();
         var beforeCancel = fixture.SourcePlayer.ObserveSinglePlayer();
@@ -107,6 +122,10 @@ internal static class DesktopHotseatOwnerChecks
         using var cancelled = HotseatDesktopGame.RestoreNative(state, fixture.Services with { Present = cancelledPresentation.Create },
             cancelledPresentation, "cancelled.oc2save", _ => throw new InvalidOperationException(), () => ++released);
         Require(!cancelled.Ready && cancelled.Player is null, "cancelled candidate never became installable");
+        cancelled.ConfigureEncyclopedia(_ => throw new InvalidOperationException("Stopped owner invoked content"));
+        cancelled.Answer(cancelled.Access!, false, null);
+        Require(!cancelled.Stopped && cancelled.Access is not null && cancelled.PrepareEncyclopedia() is null && cancelled.PrepareEncyclopediaPages() is null,
+            "declining authentication keeps the gate closed without stopping the candidate");
         cancelled.Dispose();
         Require(released == 2 && fixture.SourcePlayer.ObserveSinglePlayer() == beforeCancel && !fixture.TargetRuntime.Active,
             "cancelling authentication preserves the running source and releases candidate resources");

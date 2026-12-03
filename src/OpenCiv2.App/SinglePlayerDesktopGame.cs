@@ -14,6 +14,17 @@ public sealed class SinglePlayerDesktopGame(SinglePlayerGame game, Func<CoreSave
     private Func<ClassicAssetArchive>? graphics;
     public ClassicAssetArchive? Graphics => disposed ? null : graphics?.Invoke();
     public EncyclopediaContext? PrepareEncyclopedia() => disposed ? null : Game.PrepareEncyclopedia();
+    private Func<EncyclopediaContext, EncyclopediaPages?>? encyclopedia;
+    public EncyclopediaPages? PrepareEncyclopediaPages() => encyclopedia is not null && PrepareEncyclopedia() is { } context
+        ? encyclopedia(context) : null;
+    public void ConfigureEncyclopedia(Func<EncyclopediaContext, EncyclopediaPages?> prepare)
+    {
+        ObjectDisposedException.ThrowIf(disposed, this);
+        ArgumentNullException.ThrowIfNull(prepare);
+        if (encyclopedia is not null)
+        { throw new InvalidOperationException("Desktop encyclopedia already attached"); }
+        encyclopedia = prepare;
+    }
     public void ConfigureGraphics(Func<ClassicAssetArchive> read)
     {
         ObjectDisposedException.ThrowIf(disposed, this);

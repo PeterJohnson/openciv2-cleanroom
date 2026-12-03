@@ -47,6 +47,7 @@ internal static class DesktopScenarioResources
             owner = new(game, () => throw new InvalidOperationException("Scenario save binding is not installed"), path, presentation, content.Dispose)
             { CosmicRuleEditor = DesktopCosmicRuleEditor.Bind(game), TribeRuleEditor = DesktopTribeRuleEditor.Bind(game), TerrainRuleEditor = DesktopTerrainRuleEditor.Bind(game), UnitRuleEditor = DesktopUnitRuleEditor.Bind(game, content), UnitSoundEditor = DesktopUnitSoundEditor.Bind(game, content), UnitAssetImporter = DesktopUnitAssetImporter.Bind(game, content), RuleAssetImporter = DesktopRuleAssetImporter.Bind(game, content), ImprovementEditor = DesktopImprovementRuleEditor.Bind(game), RuleEditor = DesktopAdvanceRuleEditor.Bind(game), EventEditor = DesktopEventEditor.Bind(game, content), ScenarioModeEditor = DesktopScenarioFolders.Bind(game, content) };
             owner.ConfigureGraphics(() => content.Resources.Graphics);
+            DesktopEncyclopedia.Attach(owner, () => content.Resources);
             resume.Attach(owner, restored, presentation, bytes => DesktopScenarioResourcesCodec.Encode(bytes, content.Resources, persistence.MaximumBytes));
             recording?.Attach(owner, presentation);
             cancellation.ThrowIfCancellationRequested();

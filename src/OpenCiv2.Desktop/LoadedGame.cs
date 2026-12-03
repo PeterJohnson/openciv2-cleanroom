@@ -230,7 +230,10 @@ internal static class LoadedGame
                 }
                 recording?.Attach(owner, presentation);
                 if (captured is not null && (!captureOrdinary || replayStartup is not null))
-                { owner.ConfigureGraphics(() => captured.Resources.Graphics); }
+                {
+                    owner.ConfigureGraphics(() => captured.Resources.Graphics);
+                    DesktopEncyclopedia.Attach(owner, () => captured.Resources);
+                }
                 return owner;
             }
             catch

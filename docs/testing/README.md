@@ -38,7 +38,20 @@ rows, stable links through reordered and duplicate-name topics, unavailable targ
 repeated/cyclic technology edges and own-only knowledge. Failed content/format
 preparation preserves earlier pages. Repeated preparation against a real generated
 owner leaves world bytes and both RNGs unchanged. These tests use an explicit text
-provider; complete source-policy adapters and desktop controls remain open.
+provider; native source-policy adapters and desktop controls remain open.
+
+`DesktopEncyclopediaChecks` joins the captured classic source to pages for all seven
+categories after original-file removal and a resource codec round trip. It checks
+all scenario presence/mode combinations, ordered fact selection and expiration,
+duplicate names, current rules and source replacement/failure isolation. It also
+uses a real single-player desktop owner. The hotseat owner probe verifies that the
+page provider is never invoked behind authentication gates or after disposal and
+receives the incoming player binding. Run the content-only check after building
+`solutions/OpenCiv2.Desktop.Automation.slnx`:
+
+```sh
+dotnet tests/OpenCiv2.MapProbe/bin/Release/net11.0/OpenCiv2.MapProbe.dll --encyclopedia-content-checks build/test-results/desktop-encyclopedia
+```
 
 `EncyclopediaRuleFactsCases` covers P08 signed/unsigned numeric boundaries,
 truncation, terrain work/road/resource semantics, all comparison branches and

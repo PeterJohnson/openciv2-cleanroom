@@ -123,7 +123,10 @@ internal sealed record GeneratedGameOptions(ulong Seed, int Size = 1, int Diffic
                 Persistence?.PreparePlayer(owner, save);
             }
             else if (captured is not null)
-            { owner.ConfigureGraphics(() => captured.Resources.Graphics); }
+            {
+                owner.ConfigureGraphics(() => captured.Resources.Graphics);
+                DesktopEncyclopedia.Attach(owner, () => captured.Resources);
+            }
             return owner;
         }
         catch

@@ -8006,3 +8006,45 @@ and 44 projects; all 49 protected unrelated files remain unchanged. Evidence use
 `build/test-results/m5-encyclopedia-pages-*`. No desktop controls changed, so rendered
 UI probes were not rerun. Browser and Lua runtime matrices were not rerun; no Lua
 implementation changed. M5 stays active.
+
+
+## Captured classic content joined to desktop pages
+
+`DesktopEncyclopedia` joins the classic DESCRIBE catalog and source-specific PEDIA
+readers to `EncyclopediaPages`. It preserves current rule names, kind/slot identities,
+concept ordinals, literal descriptions, unit ability rows, improvement/wonder facts,
+advance fact order and the expiration prefix. It applies the existing captured
+presence policies, including advance-fact suppression independently of Scenario mode
+and expiration text retained through a PEDIA override. The desktop chooses active
+rule names rather than the reference Gls suffix; no abbreviation mapping is guessed.
+The classic reader's optional suffix profile remains separately unresolved.
+
+Desktop owners expose a trusted page preparation callback after their context gate.
+Unauthenticated, concealed, suspended, stopped and disposed owners do not invoke the
+content provider. Ordinary generated/load, save restoration and hotseat attachment
+sites select current captured resources; accepted single-player resource replacement
+is visible to a new book. An earlier book keeps its own immutable source. Native
+catalogs are explicitly excluded from the classic adapter; native text/fact registry
+and source composition remain implementation work.
+
+The dedicated content probe captures and codec-restores authored resources, removes
+all original files, and prepares seven categories across all combinations of scenario
+DESCRIBE/PEDIA presence and Scenario mode. It checks duplicate names, own knowledge,
+custom-name refresh, failed replacement isolation and an actual single-player desktop
+owner's resource/disposal boundary. The actual hotseat owner probe now asserts that
+content callbacks are not invoked behind a password gate or after disposal and that
+new books use the incoming seat. These are captured-content and owner integration
+checks; desktop Civilopedia controls, complete native content and the full M5
+acceptance inventory remain open. Browser-platform delivery stays deferred.
+
+
+Validation: the source-free classic content probe passes 144 checks, the actual
+hotseat owner probe passes authentication/declined-access/disposal, timer expiry and
+next-seat checks, and the existing desktop editor/load matrix passes 1,537 checks.
+Root/App formatting and verification and root/App/Desktop.Automation Release builds
+pass with zero warnings/errors. Content/hotseat receipts each verify 3,110 source
+entries; the editor receipt verifies 3,508. Coverage/graph checks pass for 407
+families, 2,910 shared groups and 44 projects, with all 49 protected files unchanged.
+Evidence uses `build/test-results/m5-encyclopedia-classic-*`. Portable implementation
+and its shared tests did not change; the full native suite, browser and Lua matrices
+were not rerun for this desktop join. M5 remains active.
