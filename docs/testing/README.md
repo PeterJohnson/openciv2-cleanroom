@@ -25,6 +25,15 @@ the expiration prefix. Terrain abbreviations are explicit fixture inputs; the
 stock `Gls` mapping remains a contract question. Native capture and presence gates
 are covered separately below; browsing UI remains open.
 
+`EncyclopediaRuleFactsCases` covers P08 signed/unsigned numeric boundaries,
+truncation, terrain work/road/resource semantics, all comparison branches and
+ordered format arguments, repeated prerequisite slots, unfiltered dependents,
+expiration direction, custom-name refresh, bounded cyclic graphs and invalid
+references. Existing V03 private Help tests now assert actual scaled unit stats,
+costs, unchanged RNG, and continued privacy/timeout behavior. The desktop editor
+probe additionally opens the unit page in ordinary/scenario owners and their native
+restores, checks the same facts and RNG, and captures both rendered pages.
+
 `ClassicEncyclopediaResourceTests` adds native capture/codec checks for P08 presence
 gates, empty-file overrides and home-section fallback, unvisited source-free text,
 legacy uncaptured inputs, scenario-directory preflight, first-byte/absence retention,

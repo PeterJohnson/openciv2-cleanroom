@@ -7888,3 +7888,45 @@ source entries) and both probe identities match current source. Coverage/graph
 checks pass for 403 families, 2,896 shared groups and 44 projects. All 49 protected
 unrelated files remain unchanged. Evidence uses
 `build/test-results/m5-encyclopedia-capture-*`; browser delivery was not tested.
+
+
+## Rule-derived Civilopedia facts and research Help
+
+`Query.EncyclopediaRuleFacts` now prepares immutable P08 facts from active installed
+rules. Building costs and upkeep keep their unsigned interpretation; unit cost,
+combat values, hit points and movement use the specified signed values and integer
+scales. Terrain facts include work-result precedence, positive work/time values,
+transformation targets, road claims, both resource banks and the grassland shield
+exception. Resource comparisons carry exact label identities and ordered typed
+arguments, keeping prose formatting at the content/presentation boundary.
+
+Advance facts preserve repeated prerequisites and ordered unfiltered dependents,
+including a dependent advance's other prerequisite. Wonder expiration retains the
+strict-positive detail test and the separate advance-zero expiration relationship.
+A reachable technology graph visits at most 100 nodes and preserves repeated edges
+and cycles. The query receives no world, participant, RNG or gameplay-calculation
+provider; it cannot infer possession or mutate the simulation. Catalog eligibility
+and observer knowledge remain separate from static rule relationships.
+
+Existing private research Help now uses these queries for costs, scaled unit
+statistics, movement, building/wonder facts and advance dependents. Each request
+uses a current immutable rule snapshot. Seven new shared groups cover numeric and
+identity boundaries, resource comparison branches, dependency order, cyclic graphs
+and invalid references. Existing V03 interaction tests assert actual private Help
+text, unchanged RNG and continued cancellation/timeout behavior. The actual desktop
+editor probe opens the unit facts in ordinary/scenario owners and native restores,
+checks identical values/RNG and captures both rendered pages. Full authored
+Civilopedia page composition, observer knowledge and desktop browsing/technology
+navigation remain open; M5 stays active and browser delivery is deferred.
+
+
+Validation: 2,984 native tests pass with the two existing platform/audio skips.
+The actual desktop editor probe passes 1,537 checks, including identical unit facts
+before/after native restore for ordinary and scenario owners. Both rendered fact
+pages were visually reviewed; the text and navigation controls are readable.
+Root/App formatting and verification and root/App/Desktop.Automation Release builds
+pass with zero warnings/errors. Eight project receipts (1,917 source entries) and
+the desktop probe's 3,500 source entries match current files. Coverage/graph checks
+pass for 404 families, 2,903 shared groups and 44 projects. All 49 protected unrelated
+files remain unchanged. Evidence uses `build/test-results/m5-encyclopedia-facts-*`.
+Browser and Lua runtime matrices were not rerun; no Lua implementation changed.

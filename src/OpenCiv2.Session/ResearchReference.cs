@@ -1,5 +1,8 @@
+using System.Globalization;
 using OpenCiv2.Core;
 using OpenCiv2.Core.Rules;
+using OpenCiv2.Formats.Content;
+using OpenCiv2.Query;
 
 namespace OpenCiv2.Session;
 
@@ -9,29 +12,39 @@ internal static class ResearchReference
 {
     internal static string Text(RuleTables rules, ResearchTopic topic, int identity)
     {
-        string Prerequisite(AdvanceReference advance) => advance switch
+        var snapshot = rules.Snapshot();
+        string Prerequisite(int? advance) => advance is { } value ? RuleText.Display(snapshot.Advances[value].Identity.Name) : "None";
+        static string Number(int value) => value.ToString(CultureInfo.InvariantCulture);
+        string Dependent(EncyclopediaDependent dependent)
         {
-            AdvanceReference.None => "None",
-            AdvanceReference.Never => "Unavailable",
-            _ => RuleText.Display(rules.Advances[(int)advance].Identity.Name)
-        };
+            var target = dependent.Target;
+            string name = RuleText.Display(target.Kind switch
+            {
+                EncyclopediaKind.Advance => snapshot.Advances[target.Slot].Identity.Name,
+                EncyclopediaKind.Unit => snapshot.Units[target.Slot].Identity.Name,
+                _ => snapshot.Improvements[target.Slot].Identity.Name
+            });
+            return name + (dependent.OtherPrerequisite is { } other ? $" (also requires {Prerequisite(other)})" : "");
+        }
         switch (topic)
         {
             case ResearchTopic.Advance:
-                var advance = rules.Advances[identity];
-                var prerequisites = advance.Prerequisites.Where(p => p != AdvanceReference.None).Select(Prerequisite).ToArray();
-                var unlocks = rules.Units.Where(u => (int)u.Prerequisite == identity).Select(u => RuleText.Display(u.Identity.Name))
-                    .Concat(rules.Improvements.Skip(1).Where(i => (int)i.Prerequisite == identity).Select(i => RuleText.Display(i.Identity.Name))).ToArray();
-                return $"{RuleText.Display(advance.Identity.Name)}\nRequires: {(prerequisites.Length == 0 ? "None" : string.Join(", ", prerequisites))}."
-                    + (unlocks.Length == 0 ? "" : $"\nUnlocks: {string.Join(", ", unlocks)}.");
+                var advance = EncyclopediaRuleFacts.Advance(snapshot, identity);
+                return $"{RuleText.Display(advance.Name.Name)}\nRequires: {(advance.Prerequisites.Count == 0 ? "None" : string.Join(", ", advance.Prerequisites.Select(p => Prerequisite(p))))}."
+                    + (advance.Allows.Count == 0 ? "" : $"\nUnlocks: {string.Join(", ", advance.Allows.Select(Dependent))}.");
             case ResearchTopic.Unit:
-                var unit = rules.Units[identity];
-                return $"{RuleText.Display(unit.Identity.Name)}\nRequires: {Prerequisite(unit.Prerequisite)}."
-                    + $"\nAttack: {unit.Attack} · Defense: {unit.Defense} · Hit points: {unit.HitPoints} · Firepower: {unit.Firepower}."
-                    + (unit.ObsoleteBy == AdvanceReference.Never ? "" : $"\nObsolete with: {Prerequisite(unit.ObsoleteBy)}.");
+                var unit = EncyclopediaRuleFacts.Unit(snapshot, identity);
+                var obsolete = snapshot.Units[identity].ObsoleteBy;
+                return $"{RuleText.Display(unit.Name.Name)}\nRequires: {Prerequisite(unit.Prerequisite)}."
+                    + $"\nCost: {(unit.Cost is { } cost ? Number(cost) + " shields" : "None")}."
+                    + $"\nAttack: {Number(unit.Attack)} · Defense: {Number(unit.Defense)} · Hit points: {Number(unit.HitPoints)} · Firepower: {Number(unit.Firepower)}."
+                    + $"\nMovement: {Number(unit.Movement)}."
+                    + (obsolete == AdvanceReference.Never ? "" : $"\nObsolete with: {Prerequisite(obsolete < 0 ? null : (int)obsolete)}.");
             case ResearchTopic.Improvement:
-                var building = rules.Improvements[identity];
-                return $"{RuleText.Display(building.Identity.Name)}\nRequires: {Prerequisite(building.Prerequisite)}.\nMaintenance: {building.Upkeep} gold per turn.";
+                var building = EncyclopediaRuleFacts.Improvement(snapshot, identity);
+                return $"{RuleText.Display(building.Name.Name)}\nRequires: {Prerequisite(building.Prerequisite)}.\nCost: {Number(building.Cost)} shields."
+                    + (identity < 39 ? $"\nMaintenance: {Number(building.Upkeep)} gold per turn."
+                        : $"\nExpires: {Prerequisite(building.Expiration)}.");
             default:
                 throw new ArgumentOutOfRangeException(nameof(topic));
         }

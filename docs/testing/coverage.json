@@ -12089,6 +12089,37 @@
         "tests/OpenCiv2.MapProbe/DesktopEventMediaChecks.cs",
         "tests/OpenCiv2.MapProbe/DesktopOrdinaryReplayChecks.cs"
       ]
+    },
+    {
+      "id": "encyclopedia-rule-facts",
+      "contract": "P08 \u00a7\u00a79\u201313 rule facts, numeric conversions, terrain/resource comparisons, prerequisite/dependent and expiration relationships; V03 research Help",
+      "publicSurface": "Query.EncyclopediaRuleFacts and immutable fact/technology graph records; Session.ResearchReference",
+      "review": "Unsigned building costs/upkeep versus signed unit values and truncated HP/movement, terrain work/roads/yields and exact resource comparison label arguments, repeated prerequisites, ordered unfiltered dependents and other prerequisites, zero-expiration asymmetry, bounded reachable cyclic graphs, immutable custom-name refresh and malformed-reference rejection. Actual private research Help consumes the query with RNG and input-continuation checks. Authored prose composition, observer knowledge and standalone desktop browsing remain open; browser delivery deferred. The actual desktop research dialog and its native restored owner show the scaled unit facts without additional RNG.",
+      "sharedGroups": [
+        "P08.encyclopedia-advance-relationships",
+        "P08.encyclopedia-building-statistics",
+        "P08.encyclopedia-facts-admission",
+        "P08.encyclopedia-resource-comparisons",
+        "P08.encyclopedia-technology-graph",
+        "P08.encyclopedia-terrain-statistics",
+        "P08.encyclopedia-unit-statistics",
+        "V03.goal-cancel-failure-disposal",
+        "V03.goal-reference-timeout",
+        "V03.goal-retained-help-live-list",
+        "V03.goal-retained-selection",
+        "V03.goal-session-privacy-help"
+      ],
+      "status": "partial",
+      "sources": [
+        "src/OpenCiv2.Query/EncyclopediaFacts.cs",
+        "src/OpenCiv2.Query/EncyclopediaRuleFacts.cs",
+        "src/OpenCiv2.Session/ResearchReference.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.FoundationCases/EncyclopediaRuleFactsCases.cs",
+        "tests/OpenCiv2.FoundationCases/ResearchGoalContinuationCases.cs",
+        "tests/OpenCiv2.MapProbe/DesktopEditorResearchChecks.cs"
+      ]
     }
   ]
 }

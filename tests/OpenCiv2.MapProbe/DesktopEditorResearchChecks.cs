@@ -23,6 +23,17 @@ internal static partial class DesktopEditorChecks
             foreach (bool nested in new[] { false, true })
                 FoundationSuite.WithResearchOwner(ordinary, !ordinary, (game, runtime, selected) =>
                 {
+                    var rules = runtime.Process.Rules.Definitions;
+                    rules.Units[2] = rules.Units[2] with
+                    {
+                        Attack = 7,
+                        Defense = 4,
+                        HitPoints = 30,
+                        Firepower = 2,
+                        Movement = 7,
+                        CostRows = 12
+                    };
+                    rules.Cosmic = rules.Cosmic with { RoadMovementMultiplier = 9 };
                     if (!ordinary)
                     {
                         if (!game.Editor.ApplyCivilization(new(CivilizationWorldEditKind.PrepareNames,
@@ -101,6 +112,16 @@ internal static partial class DesktopEditorChecks
                             && target.GameplayRandom.Draws == draws, "native desktop attachment preserves the research decision, world and recommendation");
                         if (nested)
                         {
+                            Answer(view, dialog, 0); Answer(restoredView, restoredDialog, 0);
+                            Require(dialog.Prompt == restoredDialog.Prompt
+                                && dialog.Prompt.Contains("Cost: 120 shields.", StringComparison.Ordinal)
+                                && dialog.Prompt.Contains("Attack: 7 · Defense: 4 · Hit points: 3 · Firepower: 2.", StringComparison.Ordinal)
+                                && dialog.Prompt.Contains("Movement: 2.", StringComparison.Ordinal)
+                                && draws == runtime.GameplayRandom.Draws && draws == target.GameplayRandom.Draws,
+                                "original and restored research Help shows P08 unit statistics without consuming RNG");
+                            Snapshot(view, $"research-{(ordinary ? "ordinary" : "scenario")}-facts.png");
+                            Answer(view, dialog, 0); Answer(restoredView, restoredDialog, 0);
+                            Answer(view, dialog, 1002); Answer(restoredView, restoredDialog, 1002);
                             Click((Button)editor.Controls["close"]);
                             Require(!editor.IsVisible && panel.Inspection is null && dialog.IsVisible,
                                 "closing the editor discards its draft but preserves the admitted research dialog");

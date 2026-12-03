@@ -89,7 +89,17 @@ public static partial class FoundationSuite
         using var runtime = new SessionRuntime(new(), new(279));
         var f = new ResearchFlowFixture(new GrantFixture(new RevelationFixture(runtime.Process, runtime.World)), retainGrants: true);
         f.Enable(0, 1); f.World.Civilizations[1].Researching = -1;
-        f.Rules.Definitions.Units[2] = f.Rules.Definitions.Units[2] with { Prerequisite = (AdvanceReference)1 };
+        f.Rules.Definitions.Units[2] = f.Rules.Definitions.Units[2] with
+        {
+            Prerequisite = (AdvanceReference)1,
+            Attack = 255,
+            Defense = 128,
+            HitPoints = 30,
+            Firepower = 2,
+            Movement = 7,
+            CostRows = 12
+        };
+        f.Rules.Definitions.Cosmic = f.Rules.Definitions.Cosmic with { RoadMovementMultiplier = 9 };
         ParticipantId seat = default;
         runtime.RegisterCommand(new(new(1, "test.goal-flow", "Authored research", AccessClass.Player, new([]), new([new("advance")])),
             (_, _, _) => new(), _ => new ResearchFlowOperation(f.Flow.AddPoints(1, 1, "goal"), _ => seat)));
@@ -99,9 +109,13 @@ public static partial class FoundationSuite
         var list = RequiredInteraction(actor, command); Equal(false, other.Reply(list, 0).Accepted);
         Equal(false, actor.Reply(choice, 0).Accepted); Equal(true, actor.Reply(list, 200).Accepted); runtime.AdvanceOne();
         var units = RequiredInteraction(actor, command); Equal(true, actor.Reply(units, 1002).Accepted); runtime.AdvanceOne();
-        var help = RequiredInteraction(actor, command); Equal(true, actor.Reply(help, 0).Accepted); runtime.AdvanceOne();
+        var help = RequiredInteraction(actor, command); var draws = f.Random.Draws;
+        Equal(true, actor.Reply(help, 0).Accepted); runtime.AdvanceOne();
         var page = RequiredInteraction(actor, command); var text = RequiredResult(actor, command).Interaction!.Spec.Prompt;
         Equal(true, text.Contains("Unit 2", StringComparison.Ordinal)); Equal(true, text.Contains("Advance 1", StringComparison.Ordinal));
+        Equal(true, text.Contains("Attack: -1 · Defense: -128 · Hit points: 3 · Firepower: 2.", StringComparison.Ordinal));
+        Equal(true, text.Contains("Cost: 120 shields.", StringComparison.Ordinal)); Equal(true, text.Contains("Movement: 2.", StringComparison.Ordinal));
+        Equal(draws, f.Random.Draws);
         Equal(true, actor.Reply(page, 0).Accepted); runtime.AdvanceOne();
         Equal(true, actor.Cancel(command).Accepted); runtime.AdvanceOne(); // Leave only the informational goal browser.
         choice = RequiredInteraction(actor, command); Equal(false, actor.Cancel(command).Accepted);
@@ -113,7 +127,7 @@ public static partial class FoundationSuite
     private static void ResearchGoalReferenceAndTimeout()
     {
         var f = new ResearchFlowFixture(); f.Enable(0, 1); f.World.Civilizations[1].Researching = -1;
-        f.Rules.Definitions.Improvements[1] = new() { Identity = new("custom", "Authored workshop"), Prerequisite = (AdvanceReference)1, Upkeep = 3 };
+        f.Rules.Definitions.Improvements[1] = new() { Identity = new("custom", "Authored workshop"), Prerequisite = (AdvanceReference)1, Upkeep = 3, CostRows = 128 };
         var context = new OperationContext(f.World, f.Grant.Data.Process, f.Random, new PresentationRandom(1, "reference"),
             new(new(1), new(1)), default, (_, _) => { }, () => { });
         using var op = new ResearchFlowOperation(f.Flow.AddPoints(1, 1, "reference"), c => new((ulong)c));
@@ -122,6 +136,7 @@ public static partial class FoundationSuite
         var page = op.Resume(context, new(OperationInputKind.Choice, 0));
         Equal(true, page.Interaction!.Prompt.Contains("Authored workshop", StringComparison.Ordinal));
         Equal(true, page.Interaction.Prompt.Contains("Maintenance: 3 gold", StringComparison.Ordinal));
+        Equal(true, page.Interaction.Prompt.Contains("Cost: 1280 shields.", StringComparison.Ordinal));
         var list = op.Resume(context, new(OperationInputKind.Timeout));
         Equal(true, list.Interaction!.Prompt.StartsWith("Choose a research goal", StringComparison.Ordinal));
         var choice = op.Resume(context, new(OperationInputKind.Timeout)); Equal("Choose the next advance.", choice.Interaction!.Prompt);

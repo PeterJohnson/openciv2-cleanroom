@@ -103,7 +103,7 @@ application belongs to the reader. Reload the catalog against changed rules;
 failed admission publishes no replacement or retained stale bindings.
 `oc2 content validate-encyclopedia` validates this boundary and reports selected
 source ownership/hash and counts. Classic input uses the adapter below; content
-selection, fact assembly, observer knowledge and desktop navigation remain separate work.
+selection, authored page composition, observer knowledge and desktop navigation remain separate work.
 
 `Formats/Classic/ClassicEncyclopediaContent` reads P08 indices and authored prose/
 facts through the existing F03 resolver. Category entries carry rule item and
@@ -118,8 +118,8 @@ all mandatory reads and the expiration-prefix spacing. Malformed indices, missin
 required terminators/rows and selected empty unit facts reject safely; scans have
 a 16 MiB budget. Results own their text and every used stream is closed.
 The caller supplies current rules, label 704 and the terrain abbreviation profile;
-the nominal `Gls` mapping remains a contract question. Numeric facts and desktop
-navigation remain host work.
+the nominal `Gls` mapping remains a contract question. Desktop authored-page
+composition and navigation remain host work.
 
 `Platform.Native/ClassicEncyclopediaResources` binds these readers to owned text
 inputs. `ClassicGameplayResources.Capture` freezes DESCRIBE/PEDIA in the selected
@@ -141,6 +141,22 @@ resource publications. This adds text rows within existing OC2TXT01/OC2GRC01/02
 envelopes; it does not change their formats or require old saves to invent inputs.
 `DesktopClassicGameplayContent.Encyclopedia` exposes the current captured source
 for page preparation. Civilopedia UI and active observer knowledge remain open.
+
+`Query/EncyclopediaRuleFacts` prepares immutable P08 numeric facts and relationships
+from installed `RuleDefinitions`. It takes no world, player or RNG, never loads text,
+and never invokes gameplay calculations. Unit values use signed bytes with HP/10
+and movement/3; building costs/upkeep remain unsigned. Terrain facts retain the
+base grassland shield exception, work-result precedence, road claims, resource
+links and comparison label IDs with exact ordered typed format arguments.
+Advance facts retain repeated prerequisite slots, unfiltered ordered dependents,
+their other prerequisite, and wonder expiration identities. These relationships
+are independent of whether the content catalog admits a navigation target.
+The technology graph visits at most 100 nodes while retaining every nonnegative
+edge, including repeats and cycles; it does not assert observer possession.
+`Session/ResearchReference` now consumes these facts for existing private research
+Help, including costs, scaled unit statistics, building/wonder facts and advance
+dependents. It prepares one rule snapshot; later requests see changed custom names.
+Full authored Civilopedia composition, observer knowledge and browsing remain open.
 
 `ClassicAssetImport` owns an S04 image picker: classic filename/type admission,
 source identity and palette, cell preview, single draft import and confirmed
@@ -406,7 +422,7 @@ Projects live in `src/`; case libraries and executable hosts live in `tests/`.
 | `OpenCiv2.Formats` | Classic codecs, content decoding/conversion, portable graphics readers and versioned checkpoints | `ClassicFiles.cs`, `Content/ContentPack.cs`, `LocalCheckpointCodec.cs` |
 | `OpenCiv2.Session` | Authority, clients, continuations, setup/load/save and checkpoint ownership | `SessionRuntime.cs`, `CommandRuntime.cs`, `Checkpoint.cs` |
 | `OpenCiv2.Network` | Messages, framing, queues, compression and state images | `Stream.cs`, `SendQueue.cs`, `Sections.cs` |
-| `OpenCiv2.Query` | Stored inspection/diffs and observer-filtered live entity/map values | `StoredInspection.cs`, `LiveProjection.cs` |
+| `OpenCiv2.Query` | Stored inspection/diffs, observer-filtered live values and static rule facts | `StoredInspection.cs`, `LiveProjection.cs`, `EncyclopediaRuleFacts.cs` |
 | `OpenCiv2.IO.Native`, `OpenCiv2.Platform.Native` | Native filesystem, classic text and audio output adapters | `NativeFiles.cs`, `ClassicStorage.cs`, `NativeByteStore.cs`, `ClassicTextFiles.cs`, `NativeAudio.cs` |
 | `OpenCiv2.Cli`, `OpenCiv2.Export.Sqlite`, `OpenCiv2.Cli.Sqlite` | CLI composition and optional native export | `Program.cs`, `SqliteSnapshot.cs` |
 | `OpenCiv2.Automation` | Optional managed Lua-CSharp interpreter, scoped player API and resource budgets | `LuaMachine.cs`, `ScriptTask.cs` |
