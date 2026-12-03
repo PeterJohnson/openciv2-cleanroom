@@ -100,10 +100,22 @@ public static partial class FoundationSuite
         f.World.Entities.Cities.Storage[7].Happy = 255; // Signed -1 yields 9, below every size-ten tie.
         f.World.Entities.Cities.Storage[3].SpecialistCount = 17;
         f.World.Globals.WonderCity[2] = 1; f.World.Globals.WonderCity[5] = 1;
+        var names = f.Runtime.Process.Rules;
+        names.Definitions.Improvements[41] = names.Definitions.Improvements[41] with { Identity = new("wonder.test", "Custom monument") };
+        names.Definitions.Improvements[44] = names.Definitions.Improvements[44] with { Identity = new("wonder.other", "Other monument") };
+        var tribe = f.World.Civilizations[2].Tribe;
+        names.Leaders[tribe].Plural = new("unused", Custom: true); f.World.Names[2].Tribe = "Custom nation";
+        names.Labels.Entries.Clear(); names.Labels.Entries.AddRange(Enumerable.Repeat<string?>(null, 432));
+        names.Labels.Entries[421] = "Authored month";
+        f.World.Globals.Status.Scenario = true; f.World.Scenario.YearIncrement = -1; f.World.Globals.Year = 1201;
         f.World.Globals.CivsAlive = CivilizationSet.Only(1);
         var report = PrepareAdvisor<TopCitiesReport>(f, AdvisorKind.TopCities);
         Sequence(new ushort[] { 1, 0, 2, 3, 4 }, report.Cities.Select(c => c.City.City.Slot.Value));
         Equal(30, report.Cities[0].Score); Sequence(new[] { 2, 5 }, report.Cities[0].Wonders);
+        Equal("Custom nation", report.Cities[0].Names!.Civilization); Sequence(new[] { "Custom monument", "Other monument" }, report.Cities[0].Names!.Wonders);
+        Equal("Authored month 100", report.Heading.DateText);
+        f.World.Names[2].Tribe = "Later nation"; names.Labels.Entries[421] = "Later month";
+        Equal("Custom nation", report.Cities[0].Names!.Civilization); Equal("Authored month 100", report.Heading.DateText);
         Equal(17, report.Cities[3].City.Specialists.Count); Equal((int)SpecialistKind.Entertainer, report.Cities[3].City.Specialists[16]);
         Equal((CitySlot?)null, f.World.Mood.City); f.Done();
     }

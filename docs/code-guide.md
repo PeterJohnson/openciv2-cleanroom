@@ -1038,8 +1038,13 @@ releases the hold. Drawing and filtering never call gameplay or resource provide
 World changes clear the report with an explicit refresh action. Handoff, private
 decisions, editor/control entry, timer expiry and detach discard private content;
 city links recheck both the retained report and current observer/revision/target.
-Remaining P07 interactions, richer owner/date labels and broader P01–P10 presentation
-acceptance stay open.
+`AdvisorHeading.DateText` captures P04 annual/monthly formatting from the already
+converted current year and installed labels; missing labels remain unavailable.
+`TopCityRow.Names` captures current civilization and ordered wonder names during
+the same preparation, so the desktop no longer consults Civilopedia rules to name
+the report. Native local record versions retain this text; legacy records preserve
+absent metadata and exact original bytes. Remaining P07 interactions and broader
+P01–P10 presentation acceptance stay open.
 
 `SinglePlayerProjection` supplies general `SinglePlayerObservation` facts from the
 attached real session host, separately from the authored `ObserveLocalPlay` model.

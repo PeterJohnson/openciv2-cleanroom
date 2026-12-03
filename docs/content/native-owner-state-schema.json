@@ -1781,6 +1781,10 @@
     },
     "OpenCiv2.Contracts.AdvisorHeading": {
       "kind": "record", "valueType": false,
+      "recordVersion": {"discriminator": "System.Byte", "absent": 0, "legacy": 1, "dated": 2},
+      "version2Suffix": [
+        {"name": "DateText", "type": "System.String", "optional": false}
+      ],
       "members": [
         {"name": "Actor", "type": "OpenCiv2.Contracts.CivilizationSlot", "optional": false},
         {"name": "Civilization", "type": "System.String", "optional": false},
@@ -1986,6 +1990,11 @@
     },
     "OpenCiv2.Contracts.TopCityRow": {
       "kind": "record", "valueType": false,
+      "recordVersion": {"discriminator": "System.Byte", "absent": 0, "legacy": 1, "named": 2},
+      "version2Suffix": [
+        {"name": "Names.Civilization", "type": "System.String", "optional": false},
+        {"name": "Names.Wonders", "type": "OpenCiv2.Base.OwnedList<System.String>", "optional": false}
+      ],
       "members": [
         {"name": "City", "type": "OpenCiv2.Contracts.CityAttitudeRow", "optional": false},
         {"name": "Score", "type": "System.Int32", "optional": false},

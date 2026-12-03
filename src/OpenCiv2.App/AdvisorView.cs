@@ -83,7 +83,7 @@ internal sealed partial class AdvisorView : UserControl
         status.Text = "Preparing report…";
         Controls["refresh"].IsEnabled = category.IsEnabled = false;
     }
-    internal void Show(AdvisorReport report, IReadOnlyList<string> wonderNames)
+    internal void Show(AdvisorReport report)
     {
         Clear();
         Report = report;
@@ -93,8 +93,8 @@ internal sealed partial class AdvisorView : UserControl
         category.SelectedIndex = (int)Kind;
         updating = false;
         var h = report.Heading;
-        heading.Text = $"{h.RulerTitle} {h.Ruler} · {h.Civilization} · {h.Government} · Year {Number(h.Year)}";
-        (summary.Text, preparedRows) = Describe(report, wonderNames);
+        heading.Text = $"{h.RulerTitle} {h.Ruler} · {h.Civilization} · {h.Government} · {h.DateText ?? Number(h.Year)}";
+        (summary.Text, preparedRows) = Describe(report);
         Controls["refresh"].IsEnabled = category.IsEnabled = true;
         Filter();
     }

@@ -6,14 +6,13 @@ namespace OpenCiv2.App;
 
 internal sealed partial class AdvisorView
 {
-    private static (string Summary, IReadOnlyList<Row> Rows) Describe(AdvisorReport report, IReadOnlyList<string> wonderNames)
+    private static (string Summary, IReadOnlyList<Row> Rows) Describe(AdvisorReport report)
     {
         static string CityKey(CityTarget city) => $"city.{city.Slot.Value}.{city.Token.Value}";
         static RuleIllustration? Production(int item) => item is >= 0 and < RuleLimits.UnitTypes ? new(RuleIllustrationKind.Unit, item)
             : item is >= -66 and < 0 ? new(RuleIllustrationKind.Building, -item) : null;
         static string Mood(CityAttitudeRow c) => $"{c.Attitude} · Size {Number(c.Size)} · {Number(c.Happy)} happy, {Number(c.Ordinary)} ordinary, {Number(c.Unhappy)} unhappy. "
             + "Specialists: " + string.Join(", ", c.Specialists.GroupBy(x => x).Select(g => $"{g.Count()} {g.Key switch { 1 => "entertainers", 2 => "tax collectors", 3 => "scientists", _ => "specialists" }}").DefaultIfEmpty("None"));
-        string Wonder(int w) => w >= 0 && w < wonderNames.Count ? wonderNames[w] : $"Wonder {w + 1}";
         switch (report)
         {
             case CityStatusReport r:
@@ -25,7 +24,7 @@ internal sealed partial class AdvisorView
                     City: c.Owner == r.Heading.Actor ? c.City : null)).ToArray());
             case TopCitiesReport r:
                 return ("Leading cities in report rank order.", r.Cities.Select((c, i) => new Row(CityKey(c.City.City), c.City.Name,
-                    $"Rank {i + 1} · Score {Number(c.Score)} · Civilization {c.City.Owner.Value}\n{Mood(c.City)}\nWonders: {string.Join(", ", c.Wonders.Select(Wonder).DefaultIfEmpty("None"))}",
+                    $"Rank {i + 1} · Score {Number(c.Score)} · {c.Names?.Civilization ?? $"Civilization {c.City.Owner.Value}"}\n{Mood(c.City)}\nWonders: {string.Join(", ", (c.Names?.Wonders ?? new(c.Wonders.Select(w => $"Wonder {w + 1}"))).DefaultIfEmpty("None"))}",
                     City: c.City.Owner == r.Heading.Actor ? c.City.City : null)).ToArray());
             case MilitaryReport r:
                 return ("Active and planned units.", r.Units.Select(u => new Row("unit." + u.Type, u.Name,

@@ -3572,7 +3572,7 @@ public static partial class NativeScenarioOwnerStateCodec
     }
     private static void Write(ByteWriter output, global::OpenCiv2.Contracts.AdvisorHeading? value)
     {
-        Flag(output, value is not null);
+        output.U8(value is null ? (byte)0 : value.DateText is null ? (byte)1 : (byte)2);
         if (value is null)
         { return; }
         Write(output, value.Actor);
@@ -3581,11 +3581,15 @@ public static partial class NativeScenarioOwnerStateCodec
         Write(output, Required(value.Ruler));
         Write(output, Required(value.Government));
         Write(output, value.Year);
+        if (value.DateText is { } date)
+        { Write(output, date); }
         Budget(output);
     }
     private static global::OpenCiv2.Contracts.AdvisorHeading ReadAdvisorHeading(ref ByteReader input)
     {
-        if (!Flag(ref input))
+        byte tag = input.U8();
+        Require(tag <= 2, "invalid advisor heading tag");
+        if (tag == 0)
         { return null!; }
         var field0 = ReadCivilizationSlot(ref input);
         var field1 = Required(ReadString(ref input));
@@ -3593,7 +3597,8 @@ public static partial class NativeScenarioOwnerStateCodec
         var field3 = Required(ReadString(ref input));
         var field4 = Required(ReadString(ref input));
         var field5 = ReadInt32(ref input);
-        return new global::OpenCiv2.Contracts.AdvisorHeading(field0, field1, field2, field3, field4, field5);
+        return new global::OpenCiv2.Contracts.AdvisorHeading(field0, field1, field2, field3, field4, field5)
+        { DateText = tag == 2 ? Required(ReadString(ref input)) : null };
     }
     private static void Write(ByteWriter output, global::OpenCiv2.Base.OwnedList<OpenCiv2.Contracts.CityStatusRow>? value)
     {
@@ -4009,22 +4014,32 @@ public static partial class NativeScenarioOwnerStateCodec
     }
     private static void Write(ByteWriter output, global::OpenCiv2.Contracts.TopCityRow? value)
     {
-        Flag(output, value is not null);
+        output.U8(value is null ? (byte)0 : value.Names is null ? (byte)1 : (byte)2);
         if (value is null)
         { return; }
         Write(output, Required(value.City));
         Write(output, value.Score);
         Write(output, Required(value.Wonders));
+        if (value.Names is { } names)
+        {
+            Require(names.Wonders is not null && names.Wonders.Count == value.Wonders.Count, "invalid top city names");
+            Write(output, Required(names.Civilization));
+            Write(output, Required(names.Wonders));
+        }
         Budget(output);
     }
     private static global::OpenCiv2.Contracts.TopCityRow ReadTopCityRow(ref ByteReader input)
     {
-        if (!Flag(ref input))
+        byte tag = input.U8();
+        Require(tag <= 2, "invalid top city tag");
+        if (tag == 0)
         { return null!; }
         var field0 = Required(ReadCityAttitudeRow(ref input));
         var field1 = ReadInt32(ref input);
         var field2 = Required(ReadOwnedListInt32(ref input));
-        return new global::OpenCiv2.Contracts.TopCityRow(field0, field1, field2);
+        TopCityNames? names = tag == 2 ? new(Required(ReadString(ref input)), Required(ReadOwnedListString(ref input))) : null;
+        Require(names is null || names.Wonders.Count == field2.Count, "invalid top city names");
+        return new global::OpenCiv2.Contracts.TopCityRow(field0, field1, field2) { Names = names };
     }
     private static void Write(ByteWriter output, global::OpenCiv2.Contracts.TradeCityRow? value)
     {

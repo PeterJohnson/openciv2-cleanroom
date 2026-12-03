@@ -28,7 +28,8 @@ public sealed partial class AdvisorReports(GameState world, RuleState names, Cit
         }
         int government = (int)world.Civilizations[actor].Government;
         var heading = new AdvisorHeading(new((byte)actor), CivilizationText.Plural(world, names, actor), CivilizationText.Title(world, names, actor), CivilizationText.Leader(world, names, actor),
-            RuleText.Display(rules.Governments[government].Identity.Name), world.Globals.Year);
+            RuleText.Display(rules.Governments[government].Identity.Name), world.Globals.Year)
+        { DateText = CalendarText.Format(world.Globals.Year, world.Globals.Status.Scenario && world.Scenario.YearIncrement < 0, names.Labels) };
         return kind switch
         {
             AdvisorKind.CityStatus => Status(heading),
@@ -107,8 +108,15 @@ public sealed partial class AdvisorReports(GameState world, RuleState names, Cit
             if (top.Count > 5)
             { top.RemoveAt(5); }
         }
-        return new(heading, new(top.Select(row => new TopCityRow(Mood(row.City), row.Score,
-            new(Enumerable.Range(0, RuleLimits.Wonders).Where(w => world.Globals.WonderCity[w] == row.City.Value))))));
+        return new(heading, new(top.Select(row =>
+        {
+            var wonders = new OwnedList<int>(Enumerable.Range(0, RuleLimits.Wonders).Where(w => world.Globals.WonderCity[w] == row.City.Value));
+            return new TopCityRow(Mood(row.City), row.Score, wonders)
+            {
+                Names = new(CivilizationText.Plural(world, names, world.Entities.Cities.At(row.City).Owner.Value),
+                    new(wonders.Select(w => RuleText.Display(rules.Improvements[w + 39].Identity.Name))))
+            };
+        })));
     }
     private TradeAdvisorReport Trade(AdvisorHeading heading)
     {

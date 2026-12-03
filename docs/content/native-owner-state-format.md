@@ -121,6 +121,30 @@ an offered value, command authority or reply admission. Research preparation
 captures classification once, and native restoration retains it without rerunning
 rules or looking up the displayed name.
 
+## Versioned advisor text
+
+`AdvisorHeading` and `TopCityRow` each use a local u8 discriminator: 0 absent,
+1 the original record, and 2 the record with captured presentation text. Version 1
+retains its exact original members, including the raw heading year and top-city
+wonder IDs. Version 2 appends the following required fields:
+
+- `AdvisorHeading`: `DateText`, a string formatted when the report was prepared.
+- `TopCityRow`: civilization name string, then a counted list of wonder-name
+  strings in the same order as `Wonders`. The two lists must have equal counts.
+
+Unknown versions, absent required text/lists, and unequal wonder/name counts
+reject. Writers choose version 1 when the corresponding metadata is absent;
+old records re-encode exactly and never acquire names or dates from live rules
+during restoration. Date text may be absent when the installed date labels were
+unavailable. Present empty strings remain present content. The same codec serves
+scenario, ordinary and hotseat owners. No outer envelope or command format changes.
+Old readers reject version 2 at the former boolean discriminator.
+
+These fields describe existing public identities and calendar values. They add
+no game operation, disclosure authority, RNG draw or new gameplay audit input.
+The owner integrity hash covers the retained text. Existing automation JSON keeps
+its numerical year, civilization slots and wonder IDs unchanged.
+
 ## Version 2 pending round extension
 
 Version 2 preserves every base field encoding. Root field 3, `SinglePlayerInputState`,

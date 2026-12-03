@@ -86,6 +86,12 @@ details. The real restored hotseat probe checks authentication, the input-tail h
 native timer expiry without a game pump, next-seat preparation and disposal. It
 renders 1100×850 reports and an 800×600 demographic panel. These are implementation
 regression checks; wider P07 acceptance and original-game comparisons remain open.
+The probe also renders prepared annual/monthly dates and custom civilization/wonder
+names. `CalendarDateText` covers signed monthly boundaries, zero, minimum integers,
+absent versus empty labels and pure formatting. `AdvisorTextNativeCodec` exercises
+real ordinary/scenario owners, complete retained text, unknown record versions,
+missing strings, mismatched name counts, independently composed legacy records and
+exact legacy re-encoding without restoring text from rules.
 Run after building the desktop automation probe:
 
 ```sh

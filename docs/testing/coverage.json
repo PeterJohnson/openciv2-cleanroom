@@ -231,6 +231,7 @@
         "F06.loaded-units-live-tail-and-failure",
         "F06.loaded-units-scan-and-repair",
         "F06.unit-live-conversion",
+        "P04.calendar-date-text",
         "V03.knowledge-sentinels"
       ],
       "status": "implemented",
@@ -576,6 +577,7 @@
         "F04.calendar-profiles",
         "F04.calendar-scenario",
         "F04.calendar-signed-turns",
+        "P04.calendar-date-text",
         "V03.knowledge-sentinels"
       ],
       "status": "implemented",
@@ -1285,6 +1287,7 @@
         "F06.live-persistent-writers",
         "F06.live-save-composition",
         "F06.live-scenario-multiplayer-writers",
+        "P04.calendar-date-text",
         "V03.knowledge-sentinels"
       ],
       "status": "implemented",
@@ -12361,7 +12364,7 @@
       "id": "desktop-advisor-panels",
       "contract": "P07 explicit preparation and read-only presentation; N04 private lifecycle and native turn deadlines",
       "publicSurface": "AdvisorView and SinglePlayerView.Advisors: nine prepared reports, filtering/sorting, rule artwork and exact owned-city links",
-      "review": "Actual classic/native owners and restored hotseat cover command boundaries, cancellation, stale callbacks, timer expiry and handoff. Richer owner/calendar labels and broader P07 presentation remain open.",
+      "review": "Actual classic/native owners and restored hotseat cover command boundaries, cancellation, stale callbacks, timer expiry and handoff. Prepared names/calendar text are retained separately; broader P07 presentation remains open.",
       "status": "partial",
       "sources": [
         "src/OpenCiv2.App/AdvisorView.Reports.cs",
@@ -12373,6 +12376,48 @@
         "tests/OpenCiv2.MapProbe/DesktopAdvisorChecks.cs"
       ],
       "sharedGroups": []
+    },
+    {
+      "id": "retained-advisor-text",
+      "contract": "P04 date meaning and P07 prepared identity text; versioned native owner report records",
+      "publicSurface": "CalendarText.Format, AdvisorHeading.DateText, TopCityRow.Names and native local record versions",
+      "review": "Current annual/monthly date and civilization/wonder names are captured once. Native ordinary/scenario checks retain them, reject malformed records and preserve exact legacy bytes without recalculation. Broader P07 interactions remain open.",
+      "status": "implemented",
+      "sources": [
+        "src/OpenCiv2.App/AdvisorView.Reports.cs",
+        "src/OpenCiv2.App/AdvisorView.cs",
+        "src/OpenCiv2.App/SinglePlayerView.Advisors.cs",
+        "src/OpenCiv2.Contracts/AdvisorReports.cs",
+        "src/OpenCiv2.Core/AdvisorReports.cs",
+        "src/OpenCiv2.Core/CalendarText.cs",
+        "src/OpenCiv2.Session/NativeScenarioOwnerStateCodec.Values.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.FoundationCases/AdvisorReportCases.cs",
+        "tests/OpenCiv2.FoundationCases/AdvisorTextCodecCases.cs",
+        "tests/OpenCiv2.FoundationCases/CalendarCases.cs",
+        "tests/OpenCiv2.MapProbe/DesktopAdvisorChecks.cs"
+      ],
+      "sharedGroups": [
+        "F04.calendar-custom",
+        "F04.calendar-launch",
+        "F04.calendar-observation",
+        "F04.calendar-periods",
+        "F04.calendar-profiles",
+        "F04.calendar-scenario",
+        "F04.calendar-signed-turns",
+        "P04.calendar-date-text",
+        "P07.advisor-admission-failure-lifetime",
+        "P07.advisor-attitude-preparation",
+        "P07.advisor-city-status",
+        "P07.advisor-military",
+        "P07.advisor-science",
+        "P07.advisor-text-native-codec",
+        "P07.advisor-top-cities",
+        "P07.advisor-trade",
+        "P07.advisor-wonders",
+        "V03.knowledge-sentinels"
+      ]
     }
   ]
 }

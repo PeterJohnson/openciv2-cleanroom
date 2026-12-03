@@ -1,6 +1,7 @@
 using OpenCiv2.Base;
 using OpenCiv2.Contracts;
 using OpenCiv2.Core;
+using OpenCiv2.Core.Rules;
 using OpenCiv2.Core.State;
 using OpenCiv2.Formats.Content;
 using GameCalendar = OpenCiv2.Core.Calendar;
@@ -80,6 +81,21 @@ public static partial class FoundationSuite
         var globals = CalendarGlobals(3, 0xfffc); globals.Turn = 123; globals.Year = 456; globals.FirstLaunchTurn = 21;
         var scenario = new ScenarioParameters { Flags = StateConversion.DecodeScenarioOptions(0xffff), StartYear = -400, YearIncrement = -12, MaximumTurns = 90 }; var before = globals; var beforeScenario = scenario; var calendar = ClassicCalendar;
         Equal(-129, GameCalendar.Year(41, globals, scenario, calendar)); Equal(before, globals); Equal(beforeScenario, scenario); Equal(calendar, ClassicCalendar);
+    }
+    private static void CalendarDateText()
+    {
+        var labels = new Labels();
+        Equal(null, CalendarText.Format(-4000, false, labels));
+        labels.Entries.AddRange(Enumerable.Repeat<string?>(null, 432));
+        labels.Entries[0] = "Before"; labels.Entries[1] = "After";
+        for (int m = 0; m < 12; ++m) labels.Entries[420 + m] = "Month " + m;
+        foreach (var (year, text) in new[] { (-4000, "4000 Before"), (0, "0 After"), (1234, "1234 After"), (int.MinValue, "2147483648 Before") })
+            Equal(text, CalendarText.Format(year, false, labels));
+        foreach (var (year, text) in new[] { (0, "Month 11 0"), (1, "Month 1 0"), (12, "Month 0 1"), (13, "Month 1 1"), (-1, "Month 10 0"), (-11, "Month 0 0"), (-12, "Month 11 1"), (-13, "Month 10 1"), (int.MinValue, "Month 3 178956970") })
+            Equal(text, CalendarText.Format(year, true, labels));
+        var before = labels.Entries.ToArray(); CalendarText.Format(7, true, labels); Sequence(before, labels.Entries);
+        labels.Entries[427] = null; Equal(null, CalendarText.Format(7, true, labels));
+        labels.Entries[427] = ""; Equal(" 0", CalendarText.Format(7, true, labels));
     }
     private static void KnowledgeSentinels()
     {

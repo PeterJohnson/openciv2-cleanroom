@@ -817,8 +817,9 @@ Desktop advisors now present nine prepared report types with explicit opening an
 refresh, read-only search/sort, rule artwork and owned-city navigation. Hotseat keeps
 the report at its command boundary while native timer expiry continues independently;
 revision changes, handoffs and private-view transitions clear retained facts.
-Richer owner/calendar labels, remaining report interactions, artwork and media retain
-the wider M5 inventory.
+Prepared report text now includes current civilization/wonder names and annual or
+scenario-monthly dates, retained through native saves with exact legacy decoding.
+Remaining report interactions, artwork and media retain the wider M5 inventory.
 
 - Implement the scenario Lua profile as a separate host-issued Contracts client
   with scenario/session identity, provisionally `IScenarioClient`. Keep read

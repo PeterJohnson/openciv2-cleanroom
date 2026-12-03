@@ -1,6 +1,5 @@
 using OpenCiv2.Base;
 using OpenCiv2.Contracts;
-using OpenCiv2.Core.Rules;
 using OpenCiv2.Session;
 
 namespace OpenCiv2.App;
@@ -70,11 +69,7 @@ internal sealed partial class SinglePlayerView
             var prepared = boundPlayer!.ObserveAdvisor(advisors.Kind);
             if (prepared is null)
             { advisors.Unavailable("The game has changed. Refresh to prepare a current report."); return; }
-            // Names are current owned rule data. No authored text or calculation is read while drawing.
-            var rules = prepared.Report is TopCitiesReport ? owner.PrepareEncyclopedia()?.Rules : null;
-            var wonderNames = rules is null ? Array.Empty<string>()
-                : Enumerable.Range(39, 28).Select(i => RuleText.Display(rules.Improvements[i].Identity.Name)).ToArray();
-            advisors.Show(prepared.Report, wonderNames);
+            advisors.Show(prepared.Report);
             advisorRevision = CurrentAdvisorRevision;
         }
         catch (Exception error)

@@ -44,6 +44,25 @@ internal static class DesktopAdvisorChecks
             }
             var city = game.Player.OwnCities().Records.First();
             runtime.World.Entities.Cities.At(city.Slot).Name = "Harbor";
+            var labels = runtime.Process.Rules.Labels.Entries;
+            while (labels.Count < 432) labels.Add(null);
+            labels[0] = "BC"; labels[1] = "AD"; labels[421] = "Springtide";
+            runtime.World.Globals.Year = (short)(mode == "native" ? 1201 : -4000);
+            if (mode == "native") runtime.World.Scenario.YearIncrement = -1;
+            var actor = game.Player.Identity.Observer.Value;
+            runtime.Process.Rules.Leaders[runtime.World.Civilizations[actor].Tribe].Plural = new("unused", Custom: true);
+            runtime.World.Names[actor].Tribe = "Mariners";
+            foreach (ref var rival in runtime.World.Entities.Cities.Scanned)
+            {
+                if (!rival.Token.Occupied || rival.Owner.Value == actor)
+                { continue; }
+                rival.Name = "Inland";
+                runtime.Process.Rules.Leaders[runtime.World.Civilizations[rival.Owner.Value].Tribe].Plural = new("unused", Custom: true);
+                runtime.World.Names[rival.Owner.Value].Tribe = "Highlanders";
+            }
+            runtime.World.Globals.WonderCity[0] = (short)city.Slot.Value;
+            var wonder = runtime.Process.Rules.Definitions.Improvements[39];
+            runtime.Process.Rules.Definitions.Improvements[39] = wonder with { Identity = wonder.Identity with { Name = "Harbor monument" } };
             var presentation = new SinglePlayerDesktopPresentation();
             using var painter = new MapPainter(atlas, fonts);
             using var owner = new SinglePlayerDesktopGame(game, () => CoreSaveStatus.Success, "unused", presentation);
@@ -72,6 +91,11 @@ internal static class DesktopAdvisorChecks
                 }
                 Require(report.Report?.Kind == kind && ReferenceEquals(report.Report, game.Player.ObserveAdvisor(kind)?.Report),
                     mode + " displays the actual owned " + kind + " report");
+                Require(report.GetLogicalDescendants().OfType<TextBlock>().Any(t => t.Text?.Contains(mode == "native" ? "Springtide 100" : "4000 BC", StringComparison.Ordinal) == true),
+                    "report heading displays the captured annual or scenario-monthly date");
+                if (kind == AdvisorKind.TopCities)
+                    Require(report.VisibleRows.Any(r => r.Name == "Harbor" && r.Detail.Contains("Mariners") && r.Detail.Contains("Harbor monument")),
+                        "top cities display prepared civilization and custom wonder names");
                 byte[] before = NativeWorldCodec.Encode(runtime.World, runtime.Process);
                 var rng = runtime.GameplayRandom.Capture(); var cosmetic = runtime.PresentationRandom.Capture();
                 cursor = game.Player.SubmissionCursor; var prepared = report.Report;
@@ -163,18 +187,18 @@ internal static class DesktopAdvisorChecks
             var report = new AdvisorView(new(atlas), _ => ++requests, target => opened = target, () => { });
             var window = new Window { Width = 800, Height = 600, Content = report }; window.Show();
             report.Show(new CityStatusReport(heading, new([new(first, "Same city", -1, -2, -3, 4, "Guard", 27, -7),
-                new(second, "Same city", 1, 2, 3, -39, "Custom wonder", 9, 120)])), []); Dispatcher.UIThread.RunJobs();
+                new(second, "Same city", 1, 2, 3, -39, "Custom wonder", 9, 120)]))); Dispatcher.UIThread.RunJobs();
             Require(report.VisibleRows[0].Detail.Contains("-1") && report.VisibleRows[0].Detail.Contains("27/-7")
                 && report.VisibleRows[1].Art == new RuleIllustration(RuleIllustrationKind.Building, 39), "signed yields/costs and custom production retain exact values");
             ((ComboBox)report.Controls["sort"]).SelectedIndex = 2;
             Click(Find(report, "advisors.city.city.2.22")); Require(opened == second && requests == 0, "same-name sorted city uses slot and token");
-            report.Show(new TradeAdvisorReport(heading, new([new(first, "Disorder", true, null, null)]), new([new(1, "Palace", 2, 6)]), -3, 4, 6, 20), []);
+            report.Show(new TradeAdvisorReport(heading, new([new(first, "Disorder", true, null, null)]), new([new(1, "Palace", 2, 6)]), -3, 4, 6, 20));
             Require(report.VisibleRows.Single(r => r.City is not null).Detail.Contains("Tax: Unavailable · Science: Unavailable"), "disorder never invents zero income");
             report.Show(new ScienceAdvisorReport(heading, 2, "Custom research", 50, 10, 0, null,
-                new([new(1, "Same advance", 4, 3, true), new(2, "Same advance", 1, 2, false)])), []);
+                new([new(1, "Same advance", 4, 3, true), new(2, "Same advance", 1, 2, false)])));
             Require(report.VisibleRows.Select(r => r.Art!.Index).Order().SequenceEqual(new[] { 6, 19 }), "known advances retain distinct classification art");
             report.Show(new DemographicsReport(heading, new(Enum.GetValues<DemographicMetric>().Select(metric => new DemographicRow(metric,
-                metric == DemographicMetric.FamilySize ? 27 : 12, 2, metric == DemographicMetric.FamilySize ? new(new(2), "Other nation", 3) : null)))), []);
+                metric == DemographicMetric.FamilySize ? 27 : 12, 2, metric == DemographicMetric.FamilySize ? new(new(2), "Other nation", 3) : null)))));
             Require(report.VisibleRows.Count == 13 && report.VisibleRows.Single(r => r.Key == "metric.9").Detail == "2.7 · Rank 2\nLeader: Other nation · 3.0", "family size distinguishes actor tenths and leader whole units");
             Require(report.VisibleRows.Single(r => r.Key == "metric.1").Detail == "120,000 people · Rank 2"
                 && report.VisibleRows.Single(r => r.Key == "metric.4").Detail == "12,000 · Rank 2"
