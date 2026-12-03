@@ -187,7 +187,7 @@ public sealed partial class SessionRuntime
             new(lease.Updates), new(lease.DeliveredEffects), new(state.Notices.Select(p => new KeyValuePair<CivilizationSlot, PlayerNoticeState>(p.Key, p.Value.Capture()))),
             new(state.CityReports), new(state.AdvisorReports))
         {
-            FrontendSubmissionCursor = exactFrontendCursor || automations is { Count: > 0 } || (PendingDestructionRecord() is not null || PendingUnitCreationRecord() is not null || PendingTechnologyRecord() is not null || PendingResearchChoiceRecord() is not null || PendingResearchCompletionRecord() is not null || PendingGovernmentSelectionRecord() is not null || PendingCouncilRecord() is not null || PendingForeignRecord() is not null || PendingRateEditRecord() is not null || state.SinglePlayer!.RateHolds != default) ? lease.SubmissionCursor : 0,
+            FrontendSubmissionCursor = exactFrontendCursor || PendingRoundRecord() is { } pendingRound && state.SinglePlayer!.CaptureRound(pendingRound.Continuation!).Notices is not null || automations is { Count: > 0 } || (PendingDestructionRecord() is not null || PendingUnitCreationRecord() is not null || PendingTechnologyRecord() is not null || PendingResearchChoiceRecord() is not null || PendingResearchCompletionRecord() is not null || PendingGovernmentSelectionRecord() is not null || PendingCouncilRecord() is not null || PendingForeignRecord() is not null || PendingRateEditRecord() is not null || state.SinglePlayer!.RateHolds != default) ? lease.SubmissionCursor : 0,
             Automations = new((automations ?? OwnedList<ClientIdentity>.Empty).OrderBy(a => a.Controller.Value).Select(a =>
             {
                 var automation = state.Leases[a.Controller.Value];
@@ -345,7 +345,7 @@ public sealed partial class SessionRuntime
         // Versions 1–3 predate lease cursors. Recover the retained frontend lower bound
         // so starting a new player task after an older save can emit a valid v4 image.
         // Version 4 keeps its exact persisted cursor, including retired submissions.
-        lease.SubmissionCursor = exactFrontendCursor || saved.Automations.Count > 0 || (saved.Destruction is not null || saved.UnitCreation is not null || saved.Technology is not null || saved.ResearchChoice is not null || saved.ResearchCompletion is not null || saved.GovernmentSelection is not null || saved.Council is not null || saved.Foreign is not null || saved.RateEdit is not null || saved.RateHolds != default) ? saved.FrontendSubmissionCursor
+        lease.SubmissionCursor = exactFrontendCursor || pending?.Round.Notices is not null || saved.Automations.Count > 0 || (saved.Destruction is not null || saved.UnitCreation is not null || saved.Technology is not null || saved.ResearchChoice is not null || saved.ResearchCompletion is not null || saved.GovernmentSelection is not null || saved.Council is not null || saved.Foreign is not null || saved.RateEdit is not null || saved.RateHolds != default) ? saved.FrontendSubmissionCursor
             : saved.PlayerCommands.Where(c => c.Actor.Controller == saved.Frontend.Controller)
                 .Select(c => c.Update.Correlation.Command.Value).Append(pending?.Update.Correlation.Command.Value ?? 0).Max();
         RestorePlayerDelivery(lease, saved.Updates, saved.DeliveredEffects);

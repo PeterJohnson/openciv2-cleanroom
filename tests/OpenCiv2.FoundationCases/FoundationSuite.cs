@@ -1031,6 +1031,12 @@ public static partial class FoundationSuite
         ("P09.council-session-turn-invitation", CouncilTurnInvitationComposition),
         ("P09.council-session-native-owner-restore", CouncilNativeOwnerRestoration),
         ("P09.council-checkpoint-selection", CouncilSelectionCheckpoint),
+        ("F04.turn-notice-checkpoint-core", TurnNoticeCheckpointCore),
+        ("F04.turn-notice-checkpoint-cancel", TurnNoticeCheckpointCancel),
+        ("F04.turn-notice-checkpoint-hotseat", TurnNoticeCheckpointHotseat),
+        ("F04.turn-notice-checkpoint-session", TurnNoticeCheckpointSession),
+        ("F04.turn-notice-checkpoint-owners", TurnNoticeCheckpointOwners),
+
         ("P09.council-checkpoint-hotseat", CouncilHotseatCheckpoint),
         ("P09.council-checkpoint-hotseat-queued-cancel", CouncilHotseatQueuedCancel),
         ("P09.council-checkpoint-operation", CouncilOperationCheckpoint),

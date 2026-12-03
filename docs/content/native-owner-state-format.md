@@ -1,4 +1,4 @@
-# Native scenario engine owner: OC2OWN01–OC2OWN16
+# Native scenario engine owner: OC2OWN01–OC2OWN17
 
 Version 1 persists `NativeScenarioOwnerState` at settled F04 human input,
 including pending S02 scenario commands. It joins the independently specified
@@ -18,7 +18,7 @@ turn stages and arbitrary name callbacks remain outside this checkpoint profile.
 
 ## Envelope
 
-All integers are little endian. An eight-byte ASCII OC2OWN01–12 or OC2OWN15–16 mechanic
+All integers are little endian. An eight-byte ASCII OC2OWN01–12 or OC2OWN15–17 mechanic
 discriminator, optionally preceded by OC2OWN14 and then OC2OWN13, is followed by
 six blocks in this order. Each block is an i32 byte length followed
 by exactly that many bytes. A final SHA-256 covers everything preceding it.
@@ -658,7 +658,7 @@ bounds/checksums reject. Unchanged owners retain their existing encodings.
 
 OC2OWN14 is an outer prefix for an owner whose native events have accepted editor
 bindings. It precedes the optional OC2OWN13 control prefix and then the existing
-OC2OWN01–12 or OC2OWN15–16 mechanic discriminator. The six blocks and final integrity hash remain;
+OC2OWN01–12 or OC2OWN15–17 mechanic discriminator. The six blocks and final integrity hash remain;
 the hash covers every prefix. In the metadata's NativeEventBindingState, append
 a nonnegative i32 count immediately after CivilizationNames, followed by that
 many nullable UTF-16 strings using the existing text encoding. The count must
@@ -685,3 +685,9 @@ actions, Contact publication or gifts; an accepted reply remains queued once.
 OC2OWN16 retains the explicit `council.open` command, including its prepared opinions,
 selected dialogue and accepted reply. See the [council continuation format](native-council-state-format.md)
 for its extension layout, validation and scope. Prior versions remain unchanged.
+
+## Human start notices
+
+[OC2TNT01](native-turn-notice-state-format.md) retains F04 invitation, nested council
+and tutorial continuations through OC2ONE13/OC2OWN17/OC2HOT12. These versions
+resume the existing round before human movement; older layouts are unchanged.

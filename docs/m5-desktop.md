@@ -8908,3 +8908,41 @@ graph check passes. All 49 protected unrelated hashes remain unchanged. Evidence
 uses `build/test-results/m5-council-checkpoint-*`, with the final UI result under
 `m5-council-checkpoint-ui-final2`. No Lua machinery changed, so its execution
 matrices were not repeated.
+
+### Pending turn-start invitations, councils and tutorials
+
+F04's yielded turn-start notices now have an explicit continuation state. A save
+retains the selected council city, invitation or prepared council, current private
+prompt and tutorial phase. Restore does not repeat city draws, centering, turn
+entry, upkeep or opinion preparation. Tutorial conditions still read live state at
+their original boundaries; acknowledging one-city and expansion notices applies
+the deferred last-city-turn update exactly once.
+
+The OC2TNT01 component embeds an optional OC2CNL01 council. Ordinary, scenario and
+hotseat round owners use OC2ONE13, OC2OWN17 and OC2HOT12 respectively to preserve
+the surrounding round command, accepted reply, effects, delivery identities and
+exact frontend cursor. Existing layouts are unchanged. A restored stock summary
+stays stock even if a provider is available for future councils. Hotseat restores
+the normal seat's authentication barrier and starts the human timer only after
+its retained notices finish.
+
+Five shared groups cover all tutorial phases, centering failures, live deferred
+updates, stock/authored councils, category retention, accepted/unanswered replies,
+cancellation and ordinary/native/hotseat restoration. The desktop advisor probe
+also cold-restores invitations and selected councils into the actual view, then
+accepts, navigates and closes them to human input. These are specification-derived
+and implementation regression checks, not independent original-game observations.
+
+This closes the enclosing F04 checkpoint gap. Classic authored council binding,
+video playback, dedicated native timer-expiry cases and the broader M5 acceptance
+inventory remain open. Browser and cross-platform qualification remain deferred.
+
+Validation: all five focused checkpoint groups and seven existing notice/replay
+groups passed. The final full native suite passed 3,079 tests with the two existing
+isolated-audio/Windows-sharing skips (3,081 total). The display-backed advisor
+suite passed all 391 checks. Root/App Release builds completed with zero warnings
+or errors, and both solution formatting and verification passes completed.
+Coverage maps 419 families and all 2,991 shared groups; the 44-project graph check
+passes. All 49 protected unrelated hashes remain unchanged. Evidence uses
+`build/test-results/m5-invited-council-*`. No Lua machinery changed, so its shared
+execution matrices were not repeated.

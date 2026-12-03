@@ -26,14 +26,15 @@ public static partial class NativeScenarioOwnerStateCodec
     private static ReadOnlySpan<byte> TechnologyMagic => "OC2OWN06"u8;
     private static ReadOnlySpan<byte> DestructionMagic => "OC2OWN12"u8;
     private static ReadOnlySpan<byte> UnitEditorMagic => "OC2OWN11"u8;
+    private static ReadOnlySpan<byte> NoticeMagic => "OC2OWN17"u8;
     private static ReadOnlySpan<byte> CouncilMagic => "OC2OWN16"u8;
     private static ReadOnlySpan<byte> ForeignMagic => "OC2OWN15"u8;
     private static ReadOnlySpan<byte> RateMagic => "OC2OWN10"u8;
     private static ReadOnlySpan<byte> GovernmentMagic => "OC2OWN09"u8;
     private static ReadOnlySpan<byte> CompletionMagic => "OC2OWN08"u8;
     private static ReadOnlySpan<byte> ResearchMagic => "OC2OWN07"u8;
-    private static bool HasGrant(PendingRoundCommand? pending) => pending?.Round.Entry.Trigger?.Trigger.Dispatch?.Phase == ScenarioDispatchPhase.Technology;
-    private static bool HasCreation(PendingRoundCommand? pending) => pending?.Round.Entry.Trigger?.Trigger.Dispatch?.Phase == ScenarioDispatchPhase.Creation;
+    private static bool HasGrant(PendingRoundCommand? pending) => pending?.Round.Entry?.Trigger?.Trigger.Dispatch?.Phase == ScenarioDispatchPhase.Technology;
+    private static bool HasCreation(PendingRoundCommand? pending) => pending?.Round.Entry?.Trigger?.Trigger.Dispatch?.Phase == ScenarioDispatchPhase.Creation;
     private static T Required<T>(T? value) where T : class => value ?? throw new InvalidDataException("Missing native owner field");
     private static void Require(bool valid, string message)
     { if (!valid) { throw new InvalidDataException("Native owner: " + message); } }
@@ -105,12 +106,19 @@ public static partial class NativeScenarioOwnerStateCodec
         bool research = saved.Owner.ResearchChoice is not null;
         bool completion = saved.Owner.ResearchCompletion is not null;
         bool government = HasGovernmentState(saved.Owner);
+        bool notices = saved.RoundCommand?.Round.Notices is not null;
         bool council = saved.Owner.Council is not null;
         bool foreign = saved.Owner.Foreign is not null;
         bool rates = saved.Owner.RateEdit is not null;
         bool unitEditor = saved.Owner.UnitCreation is not null;
         bool destruction = saved.Owner.Destruction is not null;
-        if (council)
+        if (notices)
+        {
+            WriteNoticeRound(metadata, saved.RoundCommand);
+            WritePlayers(metadata, saved.Owner);
+            WriteHolds(metadata, saved.Owner.RateHolds);
+        }
+        else if (council)
         {
             WritePlayers(metadata, saved.Owner);
             WriteCouncilExtension(metadata, saved.Owner);
@@ -176,7 +184,7 @@ public static partial class NativeScenarioOwnerStateCodec
         { output.Append(EditedEventsMagic); }
         if (HasControlState(saved.Owner, saved.Input))
         { output.Append(ControlMagic); }
-        output.Append(council ? CouncilMagic : foreign ? ForeignMagic : destruction ? DestructionMagic : unitEditor ? UnitEditorMagic : rates ? RateMagic : government ? GovernmentMagic : completion ? CompletionMagic : research ? ResearchMagic : technology ? TechnologyMagic : creation ? CreationMagic : players ? PlayerMagic : saved.RoundCommand is null ? Magic : HasGrant(saved.RoundCommand) ? GrantMagic : EventMagic);
+        output.Append(notices ? NoticeMagic : council ? CouncilMagic : foreign ? ForeignMagic : destruction ? DestructionMagic : unitEditor ? UnitEditorMagic : rates ? RateMagic : government ? GovernmentMagic : completion ? CompletionMagic : research ? ResearchMagic : technology ? TechnologyMagic : creation ? CreationMagic : players ? PlayerMagic : saved.RoundCommand is null ? Magic : HasGrant(saved.RoundCommand) ? GrantMagic : EventMagic);
         Block(output, saved.World.ToArray(), NativeWorldCodec.MaximumBytes);
         Block(output, saved.GameplayRandom.ToArray(), ContentJson.MaximumBytes);
         Block(output, saved.PresentationRandom.ToArray(), ContentJson.MaximumBytes);
@@ -195,8 +203,9 @@ public static partial class NativeScenarioOwnerStateCodec
         if (control)
         { layout = layout[8..]; }
         Require(layout.StartsWith(Magic) || layout.StartsWith(EventMagic)
-            || layout.StartsWith(GrantMagic) || layout.StartsWith(PlayerMagic) || layout.StartsWith(CreationMagic) || layout.StartsWith(TechnologyMagic) || layout.StartsWith(ResearchMagic) || layout.StartsWith(CompletionMagic) || layout.StartsWith(GovernmentMagic) || layout.StartsWith(RateMagic) || layout.StartsWith(UnitEditorMagic) || layout.StartsWith(DestructionMagic) || layout.StartsWith(ForeignMagic) || layout.StartsWith(CouncilMagic), "unsupported envelope");
+            || layout.StartsWith(GrantMagic) || layout.StartsWith(PlayerMagic) || layout.StartsWith(CreationMagic) || layout.StartsWith(TechnologyMagic) || layout.StartsWith(ResearchMagic) || layout.StartsWith(CompletionMagic) || layout.StartsWith(GovernmentMagic) || layout.StartsWith(RateMagic) || layout.StartsWith(UnitEditorMagic) || layout.StartsWith(DestructionMagic) || layout.StartsWith(ForeignMagic) || layout.StartsWith(CouncilMagic) || layout.StartsWith(NoticeMagic), "unsupported envelope");
         Require(SHA256.HashData(bytes[..^32]).AsSpan().SequenceEqual(bytes[^32..]), "integrity failure");
+        bool noticeCheckpoint = layout.StartsWith(NoticeMagic);
         bool councilCheckpoint = layout.StartsWith(CouncilMagic);
         bool foreignCheckpoint = layout.StartsWith(ForeignMagic);
         bool destructionCheckpoint = layout.StartsWith(DestructionMagic);
@@ -209,7 +218,7 @@ public static partial class NativeScenarioOwnerStateCodec
         bool technologyCheckpoint = layout.StartsWith(TechnologyMagic);
         bool researchCheckpoint = layout.StartsWith(ResearchMagic);
         bool completionCheckpoint = layout.StartsWith(CompletionMagic);
-        bool eventCheckpoint = layout.StartsWith(EventMagic) || grantCheckpoint || creationCheckpoint;
+        bool eventCheckpoint = noticeCheckpoint || layout.StartsWith(EventMagic) || grantCheckpoint || creationCheckpoint;
         try
         {
             var input = new ByteReader(bytes[..^32]);
@@ -232,7 +241,12 @@ public static partial class NativeScenarioOwnerStateCodec
             string scenario = Required(ReadString(ref metadata)), call = Required(ReadString(ref metadata));
             bool scriptsEnabled = Flag(ref metadata);
             var activated = Required(ReadOwnedListString(ref metadata));
-            var pending = governmentCheckpoint || playerCheckpoint ? ReadPendingRoundCommand(ref metadata) : eventCheckpoint ? Required(ReadPendingRoundCommand(ref metadata)) : null;
+            var pending = noticeCheckpoint ? Required(ReadNoticeRound(ref metadata)) : governmentCheckpoint || playerCheckpoint ? ReadPendingRoundCommand(ref metadata) : eventCheckpoint ? Required(ReadPendingRoundCommand(ref metadata)) : null;
+            if (noticeCheckpoint)
+            {
+                owner = ReadPlayers(ref metadata, owner, allowEmpty: true);
+                owner = owner with { RateHolds = ReadHolds(ref metadata) };
+            }
             if (councilCheckpoint)
             {
                 owner = ReadPlayers(ref metadata, owner, allowEmpty: true);

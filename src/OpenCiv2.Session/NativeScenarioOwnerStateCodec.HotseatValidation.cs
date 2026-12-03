@@ -100,7 +100,7 @@ public static partial class NativeScenarioOwnerStateCodec
                 && SessionRuntime.IsHotseatRoundDescriptor(command.Descriptor)
                 && command.Request.Name == command.Descriptor.Name && command.Request.Arguments.Count == 0
                 && seats.ContainsKey(command.NoticeRecipient) && command.Update.Code.Length == 0 && command.Update.Result.Count == 0
-                && command.Session.Round.Entry.Call == saved.Call + "/play/round/" + command.Session.Round.CompletedRounds,
+                && (command.Session.Round.Notices is not null || command.Session.Round.Entry!.Call == saved.Call + "/play/round/" + command.Session.Round.CompletedRounds),
                 "invalid pending hotseat round command");
             Require((pending.NormalSeat is { } normal ? seats.ContainsKey(normal) : pending.TemporaryAccess)
                 && (pending.TemporaryAccess || pending.NormalSeat == front.Participant)
@@ -108,7 +108,15 @@ public static partial class NativeScenarioOwnerStateCodec
                 && (command.Session.AdmittedCivilization is not { } admitted
                     || pending.NormalSeat is { } admittedSeat && seats[admittedSeat].Civilization.Value == admitted),
                 "invalid hotseat event access");
-            ValidateRoundDecision(command.Session.Round.Entry.Trigger!, command.Update, command.Input, HotseatPlayerState(owner), authorizations);
+            if (command.Session.Round.Notices is { } notice)
+            {
+                Require(!pending.TemporaryAccess && command.Session.AdmittedCivilization == command.Session.Round.Civilization,
+                    "turn notices require the normal admitted seat");
+                ValidateNoticeDecision(notice.Operation, command.Session.Round.Civilization, command.Session.Round.CompletedRounds,
+                    saved.Call, command.Update, command.Input, HotseatPlayerState(owner), authorizations);
+            }
+            else
+            { ValidateRoundDecision(command.Session.Round.Entry!.Trigger!, command.Update, command.Input, HotseatPlayerState(owner), authorizations); }
             if (command.Input?.Source is { } source)
             {
                 Require(source.Access == AccessClass.Player

@@ -25,10 +25,13 @@ public sealed record HotseatRoundEffects(SinglePlayerRoundEffects Common, Action
 public sealed record HotseatRoundInputState(long CompletedRounds, int NextCivilization, int Civilization,
     byte? SavedActor, bool HumanMoved, bool Fallback, bool TimedHuman, string Failure, HumanMovementInputState Human);
 
-/// <summary>A retained N04 turn-entry event before the next civilization handoff.
+/// <summary>A retained N04 turn-entry event or notice before human movement.
 /// Host command authority, addressed interaction and queued input belong to the enclosing owner.</summary>
 public sealed record HotseatRoundEventState(long CompletedRounds, int Civilization, byte? SavedActor,
-    string Failure, bool InputHandled, HotseatTurnEntryState Entry);
+    string Failure, bool InputHandled, HotseatTurnEntryState? Entry)
+{
+    public HumanTurnRoundNoticeState? Notices { get; init; }
+}
 
 /// <summary>N04 §4 over the actual global, upkeep, start-notice and movement services.
 /// A segment ends before each hotseat handoff so the trusted host can revoke the
@@ -125,9 +128,9 @@ public sealed class HotseatRoundHost : IDisposable
     }
 
     public bool CanCaptureEvent => !disposed && !advancing && !Stopped && entered && segmentActive
-        && !handoffActive && PendingHandoff is null && handoff is null && stage == Stage.Scan
-        && human is null && !humanSegment && !humanMoved && !fallback && !timedHuman && !timerStopped
-        && child is HotseatTurnEntryOperation { CanCaptureEvent: true };
+        && !handoffActive && PendingHandoff is null && handoff is null && human is null && !humanSegment && !fallback && !timedHuman && !timerStopped
+        && (stage == Stage.Scan && !humanMoved && child is HotseatTurnEntryOperation { CanCaptureEvent: true }
+            || stage == Stage.StartHuman && nextCivilization == civilization + 1 && child is HumanTurnNoticesOperation { CanCapture: true });
 
     internal bool OwnsEventSegment(IContinuation? value) => CanCaptureEvent && value is Segment segment && segment.BelongsTo(this);
 
@@ -135,17 +138,25 @@ public sealed class HotseatRoundHost : IDisposable
     {
         ObjectDisposedException.ThrowIf(disposed, this);
         if (!CanCaptureEvent)
-        { throw new InvalidOperationException("Hotseat round capture requires a suspended turn-entry event"); }
-        return new(CompletedRounds, civilization, savedActor, failure, segmentInputHandled,
-            ((HotseatTurnEntryOperation)child!).Capture());
+        { throw new InvalidOperationException("Hotseat round capture requires a suspended turn event or human notice"); }
+        return child is HumanTurnNoticesOperation notice
+            ? new(CompletedRounds, civilization, savedActor, failure, segmentInputHandled, null) { Notices = new(humanMoved, notice.Capture()) }
+            : new(CompletedRounds, civilization, savedActor, failure, segmentInputHandled, ((HotseatTurnEntryOperation)child!).Capture());
     }
 
     public static void ValidateEventState(HotseatRoundEventState saved)
     {
         ArgumentNullException.ThrowIfNull(saved);
-        HotseatTurnEntryOperation.ValidateState(saved.Entry);
+        if (saved.Notices is { } notices)
+        {
+            HumanTurnNoticesOperation.ValidateState(notices.Operation);
+            if (saved.Entry is not null || notices.Operation.Notice.Owner != saved.Civilization)
+            { throw new ArgumentException("Invalid hotseat round notice owner"); }
+        }
+        else
+        { HotseatTurnEntryOperation.ValidateState(saved.Entry!); }
         if (saved.CompletedRounds < 0 || saved.Civilization is < 0 or >= EntityLimits.Civilizations
-            || saved.Failure is null || saved.Entry.Trigger is null)
+            || saved.Failure is null || saved.Notices is null && saved.Entry?.Trigger is null)
         { throw new ArgumentException("Invalid hotseat round event checkpoint"); }
     }
 
@@ -157,16 +168,29 @@ public sealed class HotseatRoundHost : IDisposable
         if (segmentActive || child is not null || human is not null || entered || stage != Stage.Entry)
         { throw new InvalidOperationException("Only an unused hotseat round host can restore an event"); }
         ValidateEventState(saved);
-        if (saved.Entry.Call != call + "/" + saved.CompletedRounds)
-        { throw new ArgumentException("Hotseat round event belongs to a different invocation"); }
-        child = HotseatTurnEntryOperation.Restore(global, () => gameplay.Lifecycle.Triggers,
-            hall, recipient, saved.Entry, intelligence, reports);
+        if (saved.Notices is { } retained)
+        {
+            if (retained.Operation.Notice.Call != call + "/" + saved.CompletedRounds + "/civilization/" + saved.Civilization + "/notices")
+            { throw new ArgumentException("Hotseat notice belongs to a different invocation"); }
+            child = HumanTurnNoticesOperation.Restore(notices, recipient, c => gameplay.BeginCouncil(c, recipient(c)),
+                state => gameplay.RestoreCouncil(world, state), retained.Operation);
+            nextCivilization = saved.Civilization + 1;
+            humanMoved = retained.HumanMoved;
+        }
+        else
+        {
+            var entry = saved.Entry!;
+            if (entry.Call != call + "/" + saved.CompletedRounds)
+            { throw new ArgumentException("Hotseat round event belongs to a different invocation"); }
+            child = HotseatTurnEntryOperation.Restore(global, () => gameplay.Lifecycle.Triggers,
+                hall, recipient, entry, intelligence, reports);
+        }
         CompletedRounds = saved.CompletedRounds;
         civilization = saved.Civilization;
         savedActor = saved.SavedActor;
         failure = saved.Failure;
         entered = true;
-        stage = Stage.Scan;
+        stage = saved.Notices is null ? Stage.Scan : Stage.StartHuman;
         return BeginSegment(saved.InputHandled);
     }
 

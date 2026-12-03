@@ -56,8 +56,8 @@ public sealed partial class SessionRuntime
             || state.Commands.Values.Any(c => c.Scenario is not null && !c.Update.Status.Terminal()))
         { return false; }
         var saved = ((HotseatSession)state.LocalGameplay!).CaptureRound(record.Continuation!);
-        var dispatch = saved.Round.Entry.Trigger!.Trigger.Dispatch!;
-        int observer = dispatch.Phase == ScenarioDispatchPhase.Text ? dispatch.Text!.Recipient : ScenarioCheckpointInteraction.Observer(dispatch);
+        var dispatch = saved.Round.Entry?.Trigger?.Trigger.Dispatch;
+        int observer = saved.Round.Notices?.Operation.Notice.Owner ?? (dispatch!.Phase == ScenarioDispatchPhase.Text ? dispatch.Text!.Recipient : ScenarioCheckpointInteraction.Observer(dispatch));
         if (observer != frontend.Observer.Value)
         { return false; }
         return record.Update.Status == CommandStatus.AwaitingInteraction

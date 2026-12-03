@@ -115,7 +115,7 @@ public static partial class FoundationSuite
             {
                 saved with { CompletedRounds = -1 }, saved with { CompletedRounds = 1 },
                 saved with { Civilization = 8 }, saved with { Failure = null! },
-                saved with { Entry = saved.Entry with { Call = "different" } }
+                saved with { Entry = saved.Entry! with { Call = "different" } }
             }) { Throws<ArgumentException>(() => unused.RestoreEvent(bad)); }
             using var restored = f.RestoreEvent(saved);
             Sequence(before, NativeWorldCodec.Encode(w, f.Shared.Runtime.Process));

@@ -30,13 +30,18 @@ public static partial class NativeScenarioOwnerStateCodec
         Write(output, saved.Owner);
         Write(output, saved.Files);
         Write(output, saved.Input);
-        Write(output, saved.RoundCommand);
+        if (saved.RoundCommand?.Round.Notices is not null)
+        { WriteNoticeRound(output, saved.RoundCommand); }
+        else
+        { Write(output, saved.RoundCommand); }
         WritePlayers(output, saved.Owner);
         Write(output, saved.InitialRules);
         Write(output, saved.LiveRules);
         Write(output, saved.Preferences);
         Write(output, saved.Call);
-        if (saved.Owner.Council is not null)
+        if (saved.RoundCommand?.Round.Notices is not null)
+        { WriteHolds(output, saved.Owner.RateHolds); }
+        else if (saved.Owner.Council is not null)
         { WriteCouncilExtension(output, saved.Owner); }
         else if (saved.Owner.Foreign is not null)
         { WriteForeignExtension(output, saved.Owner); }
@@ -62,18 +67,20 @@ public static partial class NativeScenarioOwnerStateCodec
     }
 
     internal static NativeSinglePlayerOwnerState DecodeSinglePlayerMetadata(ReadOnlySpan<byte> bytes,
-        OwnedList<byte> world, OwnedList<byte> gameplay, OwnedList<byte> presentation, GameplayArchive archive, bool technology = false, bool research = false, bool completion = false, bool government = false, bool rates = false, bool unitCreation = false, bool destruction = false, bool foreign = false, bool council = false)
+        OwnedList<byte> world, OwnedList<byte> gameplay, OwnedList<byte> presentation, GameplayArchive archive, bool technology = false, bool research = false, bool completion = false, bool government = false, bool rates = false, bool unitCreation = false, bool destruction = false, bool foreign = false, bool council = false, bool notices = false)
     {
         var input = new ByteReader(bytes);
         var owner = Required(ReadSinglePlayerOwnerState(ref input));
         var files = Required(ReadClassicFileSnapshot(ref input));
         var human = ReadSinglePlayerInputState(ref input);
-        var round = ReadPendingRoundCommand(ref input);
+        var round = notices ? Required(ReadNoticeRound(ref input)) : ReadPendingRoundCommand(ref input);
         owner = ReadPlayers(ref input, owner, allowEmpty: true);
         var initial = Required(ReadGameRuleIdentity(ref input));
         var live = Required(ReadGameRuleIdentity(ref input));
         var preferences = ReadPreferenceSnapshot(ref input);
         string call = Required(ReadString(ref input));
+        if (notices)
+        { owner = owner with { RateHolds = ReadHolds(ref input) }; }
         if (council)
         { owner = ReadCouncilExtension(ref input, owner); }
         if (foreign)

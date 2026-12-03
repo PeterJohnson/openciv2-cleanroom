@@ -113,7 +113,7 @@ public static partial class NativeScenarioOwnerStateCodec
         { Write(output, native.Id); Write(output, native.Events, native.Events.EditedSounds is not null); }
         if (saved.NativeScenario?.Authority is { } authority)
         { WriteHotseatAuthority(output, authority); }
-        if (owner.RateHolds != default || owner.RateEdit is not null || owner.Council is not null || owner.Foreign is not null)
+        if (saved.Round?.Command.Session.Round.Notices is not null || owner.RateHolds != default || owner.RateEdit is not null || owner.Council is not null || owner.Foreign is not null)
         { WriteHolds(output, owner.RateHolds); }
         if (owner.RateEdit is { } rates)
         { WriteRateEditCommand(output, rates); }
@@ -127,7 +127,7 @@ public static partial class NativeScenarioOwnerStateCodec
 
     internal static NativeHotseatOwnerState DecodeHotseatMetadata(ReadOnlySpan<byte> bytes,
         OwnedList<byte> world, OwnedList<byte> gameplay, OwnedList<byte> presentation, GameplayArchive archive, bool exactCursor, bool players,
-        OwnedList<byte>? nativeContent = null, OwnedList<byte>? scenarioCommands = null, bool eventRound = false, bool holds = false, bool rates = false, bool editedEvents = false, bool foreign = false, bool council = false)
+        OwnedList<byte>? nativeContent = null, OwnedList<byte>? scenarioCommands = null, bool eventRound = false, bool holds = false, bool rates = false, bool editedEvents = false, bool foreign = false, bool council = false, bool noticeRound = false)
     {
         var input = new ByteReader(bytes);
         var common = Required(ReadSinglePlayerOwnerState(ref input));
@@ -150,7 +150,7 @@ public static partial class NativeScenarioOwnerStateCodec
         NativeHotseatRoundState? pending = null;
         HotseatInputState? human = null;
         if (eventRound)
-        { pending = ReadHotseatRound(ref input); }
+        { pending = ReadHotseatRound(ref input, noticeRound); }
         else
         {
             bool handled = Flag(ref input), advance = Flag(ref input);
@@ -197,7 +197,7 @@ public static partial class NativeScenarioOwnerStateCodec
         if (holds)
         {
             owner = owner with { RateHolds = new(input.I32(), input.I32(), input.I32()) };
-            Require(council || foreign || rates || owner.RateHolds != default, "empty hotseat holds profile");
+            Require(noticeRound || council || foreign || rates || owner.RateHolds != default, "empty hotseat holds profile");
         }
         if (rates)
         { owner = owner with { RateEdit = ReadRateEditCommand(ref input) }; }

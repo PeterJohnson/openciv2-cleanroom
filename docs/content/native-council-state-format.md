@@ -67,7 +67,7 @@ Hotseat requires the normal seat and conceals both prompt and queued work until
 that seat authenticates. Task, timer, external media and desktop presentation
 archives remain the enclosing save transaction's responsibility.
 
-This profile covers the explicit player command. A council opened inside the F04
-turn-notice continuation still needs a separate enclosing round checkpoint;
-OC2CNL01 alone does not make that boundary saveable. Classic authored binding and
-video playback remain separate integrations.
+This profile covers the explicit player command. Councils opened inside F04 use
+the [OC2TNT01 enclosing notice/round checkpoint](native-turn-notice-state-format.md).
+OC2CNL01 alone does not retain their surrounding turn. Classic authored binding
+and video playback remain separate integrations.

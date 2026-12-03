@@ -17,10 +17,14 @@ public sealed record LocalCasualtyNotice(int Civilization, int NewCasualties, Ow
 public sealed record SinglePlayerRoundInputState(long CompletedRounds, int NextCivilization, int Civilization,
     bool HumanMoved, bool Fallback, string Failure, HumanMovementInputState Human);
 
-/// <summary>One suspended round segment during an ordinary turn-entry event. The engine owner
+/// <summary>One suspended round segment at a turn-entry event or human start notice. The engine owner
 /// separately retains the matching command, private interaction and accepted-input queue.</summary>
 public sealed record SinglePlayerRoundEventState(long CompletedRounds, int Civilization, string Failure,
-    bool InputHandled, SinglePlayerTurnEntryState Entry);
+    bool InputHandled, SinglePlayerTurnEntryState? Entry)
+{
+    public HumanTurnRoundNoticeState? Notices { get; init; }
+}
+public sealed record HumanTurnRoundNoticeState(bool HumanMoved, HumanTurnNoticesOperationState Operation);
 
 /// <summary>F04 local view ports. PrepareHumanView draws status/color and, when requested,
 /// restores the timer and refreshes local views. StopTimer uses non-finalizing semantics;
@@ -145,23 +149,32 @@ public sealed class SinglePlayerRoundHost : IDisposable
         stage = Stage.Human;
     }
 
-    public bool CanCaptureEvent => !disposed && !advancing && !Stopped && segmentActive && stage == Stage.Scan
-        && human is null && !humanSegment && child is SinglePlayerTurnEntryOperation { CanCapture: true };
+    public bool CanCaptureEvent => !disposed && !advancing && !Stopped && segmentActive && human is null && !humanSegment
+        && (stage == Stage.Scan && child is SinglePlayerTurnEntryOperation { CanCapture: true }
+            || stage == Stage.StartHuman && !fallback && nextCivilization == civilization + 1 && child is HumanTurnNoticesOperation { CanCapture: true });
     internal bool OwnsEventSegment(IContinuation? value) => CanCaptureEvent && value is Segment segment && segment.BelongsTo(this);
     public SinglePlayerRoundEventState CaptureEvent()
     {
         ObjectDisposedException.ThrowIf(disposed, this);
         if (!CanCaptureEvent)
-        { throw new InvalidOperationException("Round capture requires a suspended turn-entry event"); }
-        return new(CompletedRounds, civilization, failure, segmentInputHandled,
-            ((SinglePlayerTurnEntryOperation)child!).Capture());
+        { throw new InvalidOperationException("Round capture requires a suspended turn event or human notice"); }
+        return child is HumanTurnNoticesOperation notice
+            ? new(CompletedRounds, civilization, failure, segmentInputHandled, null) { Notices = new(humanMoved, notice.Capture()) }
+            : new(CompletedRounds, civilization, failure, segmentInputHandled, ((SinglePlayerTurnEntryOperation)child!).Capture());
     }
     public static void ValidateEventState(SinglePlayerRoundEventState saved)
     {
         ArgumentNullException.ThrowIfNull(saved);
-        SinglePlayerTurnEntryOperation.ValidateState(saved.Entry);
+        if (saved.Notices is { } notices)
+        {
+            HumanTurnNoticesOperation.ValidateState(notices.Operation);
+            if (saved.Entry is not null || notices.Operation.Notice.Owner != saved.Civilization)
+            { throw new ArgumentException("Invalid round notice owner"); }
+        }
+        else
+        { SinglePlayerTurnEntryOperation.ValidateState(saved.Entry!); }
         if (saved.CompletedRounds < 0 || saved.Civilization is < 0 or >= EntityLimits.Civilizations
-            || saved.Failure is null || saved.Entry.Trigger is null)
+            || saved.Failure is null || saved.Notices is null && saved.Entry?.Trigger is null)
         { throw new ArgumentException("Invalid round event checkpoint"); }
     }
     /// <summary>Restores an unused host and returns its original pending segment. Construction
@@ -172,16 +185,28 @@ public sealed class SinglePlayerRoundHost : IDisposable
         if (segmentActive || child is not null || human is not null || entered || stage != Stage.Entry)
         { throw new InvalidOperationException("Only an unused round host can restore an event"); }
         ValidateEventState(saved);
-        if (saved.Entry.Call != call + "/" + saved.CompletedRounds || saved.Entry.AccelerationSelection != accelerationSelection)
-        { throw new ArgumentException("Round event belongs to a different invocation"); }
-        var restored = SinglePlayerTurnEntryOperation.Restore(global, () => gameplay.Lifecycle.Triggers,
-            hall, recipient, saved.Entry, intelligence, reports);
-        child = restored;
+        if (saved.Notices is { } retained)
+        {
+            if (retained.Operation.Notice.Call != call + "/" + saved.CompletedRounds + "/civilization/" + saved.Civilization + "/notices")
+            { throw new ArgumentException("Round notice belongs to a different invocation"); }
+            child = HumanTurnNoticesOperation.Restore(notices, recipient, c => gameplay.BeginCouncil(c, recipient(c)),
+                state => gameplay.RestoreCouncil(world, state), retained.Operation);
+            nextCivilization = saved.Civilization + 1;
+            humanMoved = retained.HumanMoved;
+        }
+        else
+        {
+            var entry = saved.Entry!;
+            if (entry.Call != call + "/" + saved.CompletedRounds || entry.AccelerationSelection != accelerationSelection)
+            { throw new ArgumentException("Round event belongs to a different invocation"); }
+            child = SinglePlayerTurnEntryOperation.Restore(global, () => gameplay.Lifecycle.Triggers,
+                hall, recipient, entry, intelligence, reports);
+        }
         CompletedRounds = round = saved.CompletedRounds;
         civilization = saved.Civilization;
         failure = saved.Failure;
         entered = true;
-        stage = Stage.Scan;
+        stage = saved.Notices is null ? Stage.Scan : Stage.StartHuman;
         return BeginSegment(saved.InputHandled);
     }
 

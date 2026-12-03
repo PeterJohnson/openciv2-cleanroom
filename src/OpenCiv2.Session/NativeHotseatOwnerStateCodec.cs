@@ -6,7 +6,7 @@ using OpenCiv2.IO;
 
 namespace OpenCiv2.Session;
 
-/// <summary>OC2HOT01–11: inert, bounded native hotseat engine owner. External resources,
+/// <summary>OC2HOT01–12: inert, bounded native hotseat engine owner. External resources,
 /// timer deadlines and tasks belong to the enclosing desktop save transaction.</summary>
 public static class NativeHotseatOwnerStateCodec
 {
@@ -25,6 +25,7 @@ public static class NativeHotseatOwnerStateCodec
 
     private static ReadOnlySpan<byte> HoldsMagic => "OC2HOT07"u8;
 
+    private static ReadOnlySpan<byte> NoticeMagic => "OC2HOT12"u8;
     private static ReadOnlySpan<byte> CouncilMagic => "OC2HOT11"u8;
     private static ReadOnlySpan<byte> ForeignMagic => "OC2HOT10"u8;
     private static ReadOnlySpan<byte> RateMagic => "OC2HOT08"u8;
@@ -36,8 +37,8 @@ public static class NativeHotseatOwnerStateCodec
         var output = new ByteWriter();
         if (saved.NativeScenario?.Events.EditedSounds is not null)
         { output.Append(EditedEventsMagic); }
-        bool council = saved.Owner.Council is not null, foreign = saved.Owner.Foreign is not null, rates = saved.Owner.RateEdit is not null, holds = council || foreign || rates || saved.Owner.RateHolds != default;
-        output.Append(council ? CouncilMagic : foreign ? ForeignMagic : rates ? RateMagic : holds ? HoldsMagic : saved.Round is not null ? RoundMagic : saved.ScenarioScriptsEnabled ? AuthorityMagic : saved.NativeScenario is not null ? ScenarioMagic : saved.Owner.Automations.Count > 0 ? PlayerMagic : saved.Owner.FrontendSubmissionCursor.HasValue ? CursorMagic : Magic);
+        bool notices = saved.Round?.Command.Session.Round.Notices is not null, council = saved.Owner.Council is not null, foreign = saved.Owner.Foreign is not null, rates = saved.Owner.RateEdit is not null, holds = notices || council || foreign || rates || saved.Owner.RateHolds != default;
+        output.Append(notices ? NoticeMagic : council ? CouncilMagic : foreign ? ForeignMagic : rates ? RateMagic : holds ? HoldsMagic : saved.Round is not null ? RoundMagic : saved.ScenarioScriptsEnabled ? AuthorityMagic : saved.NativeScenario is not null ? ScenarioMagic : saved.Owner.Automations.Count > 0 ? PlayerMagic : saved.Owner.FrontendSubmissionCursor.HasValue ? CursorMagic : Magic);
         if (holds || saved.Round is not null)
         {
             output.U8(saved.NativeScenario is not null ? (byte)1 : (byte)0);
@@ -63,7 +64,7 @@ public static class NativeHotseatOwnerStateCodec
     {
         bool editedEvents = bytes.StartsWith(EditedEventsMagic);
         var layout = editedEvents ? bytes[8..] : bytes;
-        bool council = layout.StartsWith(CouncilMagic), foreign = layout.StartsWith(ForeignMagic), rates = layout.StartsWith(RateMagic), holds = council || foreign || rates || layout.StartsWith(HoldsMagic), round = layout.StartsWith(RoundMagic), authority = layout.StartsWith(AuthorityMagic), native = authority || layout.StartsWith(ScenarioMagic),
+        bool notices = layout.StartsWith(NoticeMagic), council = layout.StartsWith(CouncilMagic), foreign = layout.StartsWith(ForeignMagic), rates = layout.StartsWith(RateMagic), holds = notices || council || foreign || rates || layout.StartsWith(HoldsMagic), round = layout.StartsWith(RoundMagic), authority = layout.StartsWith(AuthorityMagic), native = authority || layout.StartsWith(ScenarioMagic),
             players = holds || round || native || layout.StartsWith(PlayerMagic), exactCursor = players || layout.StartsWith(CursorMagic);
         Require(bytes.Length is >= 60 and <= MaximumBytes && (exactCursor || layout.StartsWith(Magic)), "unsupported envelope");
         Require(SHA256.HashData(bytes[..^32]).AsSpan().SequenceEqual(bytes[^32..]), "integrity failure");
@@ -80,7 +81,7 @@ public static class NativeHotseatOwnerStateCodec
                 if (holds)
                 {
                     byte hasRound = input.U8();
-                    Require(hasRound <= 1 && (!(rates || foreign || council) || hasRound == 0), "invalid round flag");
+                    Require(hasRound <= 1 && (!notices || hasRound == 1) && (!(rates || foreign || council) || hasRound == 0), "invalid round flag");
                     round = hasRound != 0;
                 }
             }
@@ -92,7 +93,7 @@ public static class NativeHotseatOwnerStateCodec
             var content = native ? new OwnedList<byte>(Block(ref input, ContentArchiveCodec.MaximumBytes).ToArray()) : null;
             var commands = authority ? new OwnedList<byte>(Block(ref input, ScenarioCommandStateCodec.MaximumBytes).ToArray()) : null;
             var saved = NativeScenarioOwnerStateCodec.DecodeHotseatMetadata(
-                metadata, world, gameplay, presentation, archive, exactCursor, players, content, commands, round, holds, rates, editedEvents, foreign, council);
+                metadata, world, gameplay, presentation, archive, exactCursor, players, content, commands, round, holds, rates, editedEvents, foreign, council, notices);
             Require(editedEvents == (saved.NativeScenario?.Events.EditedSounds is not null), "event binding version mismatch");
             Require(input.Remaining.IsEmpty, "trailing envelope bytes");
             byte[] worldBytes = world.ToArray();

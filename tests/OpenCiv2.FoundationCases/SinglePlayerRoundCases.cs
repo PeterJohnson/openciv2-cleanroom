@@ -254,7 +254,7 @@ public static partial class FoundationSuite
             {
                 saved with { CompletedRounds = -1 }, saved with { CompletedRounds = 1 },
                 saved with { Civilization = 8 }, saved with { Failure = null! },
-                saved with { Entry = saved.Entry with { AccelerationSelection = 1 } }
+                saved with { Entry = saved.Entry! with { AccelerationSelection = 1 } }
             }) { Throws<ArgumentException>(() => unused.RestoreEvent(bad)); }
             using var restored = f.RestoreEvent(saved);
             Equal(1, f.Entered); Equal(0, f.Indicators.Count); Equal(gold + 7, w.Civilizations[1].Gold);

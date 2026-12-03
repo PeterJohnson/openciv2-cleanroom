@@ -1161,7 +1161,13 @@ pure owned snapshot for P09-permitted stock advice; it does not implement the
 original opinion-keyed chapter parser. `HumanTurnNoticesOperation` routes private
 invitation/report/tutorial interactions. The authored desktop turn invokes it
 after upkeep/autosave and before unit activation. Single-player and hotseat round
-hosts supply the shared council child after an accepted invitation.
+hosts supply the shared council child after an accepted invitation. Its explicit
+notice phases and `HumanTurnNoticesOperation.State` retain invitation, council and
+tutorial boundaries. `NativeScenarioOwnerStateCodec.TurnNotices` embeds this state
+in the ordinary/native/hotseat round owner. Restore resumes before movement and
+timer startup, without repeating upkeep, selection or centering; deferred tutorial
+last-city updates remain attached to their acknowledgement. See the
+[turn-notice format](content/native-turn-notice-state-format.md).
 
 `Core/CouncilOpinions` prepares P09 §2 opinion identities for all five advisors
 and captures the P06 technology era. Military, Science and Foreign inspect live
@@ -1203,7 +1209,7 @@ node identities; `LocalCouncilState` joins explicit-command checkpoints to ordin
 native scenario and hotseat owners. `NativeScenarioOwnerStateCodec.Council` stores
 the bounded inert component; restore validates its graph paths against archived
 content without draws or preparation. See the [format](content/native-council-state-format.md).
-Pending F04 invitation checkpoints, classic authored binding, video playback and
+Classic authored binding, video playback and
 the broader M5 gates remain open.
 
 `Units/UnitDisband` joins accepted shield credit, the actual C06 build snapshot,

@@ -1,4 +1,4 @@
-# Native hotseat engine owner: OC2HOT01–11
+# Native hotseat engine owner: OC2HOT01–12
 
 This format persists `NativeHotseatOwnerState` at supported input and event boundaries. It retains
 the complete local roster independently of N04's temporary single-actor human
@@ -430,3 +430,9 @@ and requires the normal authenticated seat. Restoration conceals the saved promp
 and queued reply until that seat authenticates; approved automation and scenario
 bindings retain their existing admission checks. The edited-event prefix remains
 available. Earlier layouts are unchanged.
+
+## Human start notices
+
+[OC2TNT01](native-turn-notice-state-format.md) retains F04 invitation, nested council
+and tutorial continuations through OC2ONE13/OC2OWN17/OC2HOT12. These versions
+resume the existing round before human movement; older layouts are unchanged.

@@ -20,7 +20,7 @@ public static partial class NativeScenarioOwnerStateCodec
         Require(saved.Events.CivilizationNames.Count == EntityLimits.Civilizations
             && saved.Events.Events.Distinct(StringComparer.Ordinal).Count() == saved.Events.Events.Count, "invalid event binding identities");
         ValidateOwner(new(saved.Owner, saved.Files, saved.Input, saved.RoundCommand, saved.Commands, saved.Authorizations, saved.Call,
-            ExactFrontendCursor: saved.Owner.Destruction is not null || saved.Owner.UnitCreation is not null || saved.Owner.Technology is not null || saved.Owner.ResearchChoice is not null || saved.Owner.ResearchCompletion is not null || HasGovernmentState(saved.Owner) || saved.Owner.RateEdit is not null || saved.Owner.Council is not null || saved.Owner.Foreign is not null));
+            ExactFrontendCursor: saved.RoundCommand?.Round.Notices is not null || saved.Owner.Destruction is not null || saved.Owner.UnitCreation is not null || saved.Owner.Technology is not null || saved.Owner.ResearchChoice is not null || saved.Owner.ResearchCompletion is not null || HasGovernmentState(saved.Owner) || saved.Owner.RateEdit is not null || saved.Owner.Council is not null || saved.Owner.Foreign is not null));
     }
 
     private sealed record OwnerValidation(SinglePlayerOwnerState Owner, ClassicFileSnapshot Files,
@@ -219,9 +219,23 @@ public static partial class NativeScenarioOwnerStateCodec
             && pending.Actor.Controller == front.Controller && pending.Actor.Access == AccessClass.Player && pending.Actor.Source is null
             && pending.Update.Code.Length == 0 && pending.Update.Result.Count == 0, "invalid pending round command");
         // ComposeLoaded uses the retained owner call for the round graph.
-        Require(pending.Round.Entry.Call == saved.Call + "/play/round/" + pending.Round.CompletedRounds,
-            "pending round call does not match its owner");
-        ValidateRoundDecision(pending.Round.Entry.Trigger!, pending.Update, pending.Input, saved.Owner, saved.Authorizations);
+        if (pending.Round.Notices is { } notice)
+        { ValidateNoticeDecision(notice.Operation, pending.Round.Civilization, pending.Round.CompletedRounds, saved.Call, pending.Update, pending.Input, saved.Owner, saved.Authorizations); }
+        else
+        {
+            Require(pending.Round.Entry!.Call == saved.Call + "/play/round/" + pending.Round.CompletedRounds,
+                "pending round call does not match its owner");
+            ValidateRoundDecision(pending.Round.Entry.Trigger!, pending.Update, pending.Input, saved.Owner, saved.Authorizations);
+        }
+    }
+    private static void ValidateNoticeDecision(HumanTurnNoticesOperationState notice, int civilization, long rounds, string call,
+        CommandUpdate update, OperationInput? accepted, SinglePlayerOwnerState owner, OwnedList<ScenarioAuthorization> authorizations)
+    {
+        HumanTurnNoticesOperation.ValidateState(notice);
+        Require(notice.Notice.Call == call + "/play/round/" + rounds + "/civilization/" + civilization + "/notices"
+            && notice.Notice.Owner == civilization && civilization == owner.Frontend.Observer.Value
+            && notice.Prompt.Recipient == owner.Frontend.Participant, "turn notice invocation or private owner mismatch");
+        ValidateRoundReply(notice.Prompt, update, accepted, owner, authorizations);
     }
     private static void ValidateRoundDecision(ScenarioTriggerOperationState trigger, CommandUpdate update, OperationInput? accepted,
         SinglePlayerOwnerState owner, OwnedList<ScenarioAuthorization> authorizations)
@@ -244,6 +258,12 @@ public static partial class NativeScenarioOwnerStateCodec
             spec = new InteractionSpec(string.Join("\n", text.Lines), front.Participant, null, new([0]))
             { Options = new([new(0, "Continue")]) };
         }
+        ValidateRoundReply(spec, update, accepted, owner, authorizations);
+    }
+    private static void ValidateRoundReply(InteractionSpec spec, CommandUpdate update, OperationInput? accepted,
+        SinglePlayerOwnerState owner, OwnedList<ScenarioAuthorization> authorizations)
+    {
+        var front = owner.Frontend;
         if (accepted is null)
         {
             var interaction = update.Interaction;

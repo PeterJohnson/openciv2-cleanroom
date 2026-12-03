@@ -6,21 +6,25 @@ namespace OpenCiv2.Session;
 
 /// <summary>Private F04 council invitation/advice and tutorial notices. Closing a tutorial
 /// acknowledges it; declining or cancelling the invitation never opens the council.</summary>
-public sealed class HumanTurnNoticesOperation(HumanTurnNotices.Operation operation, Func<int, ParticipantId> recipient,
+public sealed partial class HumanTurnNoticesOperation(HumanTurnNotices.Operation operation, Func<int, ParticipantId> recipient,
     Func<int, IContinuation>? council = null) : IContinuation
 {
     private HumanTurnNotice? pending;
     private InteractionSpec? window;
     private OperationStep? completed;
-    private bool faulted;
+    private bool faulted, disposed, advancing, councilEntered;
     private IContinuation? councilOperation;
     private string councilFailure = "";
     public OperationStep Resume(OperationContext context, OperationInput input)
     {
+        ObjectDisposedException.ThrowIf(disposed, this);
+        if (advancing)
+        { throw new InvalidOperationException("Turn notices are already advancing"); }
         if (faulted)
         { throw new InvalidOperationException("Failed turn notices cannot resume"); }
         if (completed is not null)
         { return completed; }
+        advancing = true;
         try
         {
             while (true)
@@ -44,10 +48,11 @@ public sealed class HumanTurnNoticesOperation(HumanTurnNotices.Operation operati
                 };
                 var next = operation.Resume(answer);
                 if (!ReferenceEquals(next, pending))
-                { window = null; }
+                { window = null; councilEntered = false; }
                 pending = next;
-                if (pending is HumanTurnNotice.Council advice && council is not null)
+                if (pending is HumanTurnNotice.Council advice && council is not null && !councilEntered)
                 {
+                    councilEntered = true;
                     councilOperation = council(advice.Summary.Civilization);
                     input = new();
                     continue;
@@ -65,6 +70,7 @@ public sealed class HumanTurnNoticesOperation(HumanTurnNotices.Operation operati
             }
         }
         catch { faulted = true; Dispose(); context.Publish(); throw; }
+        finally { advancing = false; }
     }
     private InteractionSpec Prompt(OperationContext context, HumanTurnNotice notice)
     {
@@ -109,5 +115,5 @@ public sealed class HumanTurnNoticesOperation(HumanTurnNotices.Operation operati
             + (s.Disorder > 0 ? "Review workers and happiness in cities with disorder." : "Review food and production before expanding.");
         return new(text, recipient, null, new([0])) { Options = new([new(0, "Continue")]) };
     }
-    public void Dispose() { councilOperation?.Dispose(); councilOperation = null; operation.Dispose(); }
+    public void Dispose() { disposed = true; councilOperation?.Dispose(); councilOperation = null; operation.Dispose(); }
 }

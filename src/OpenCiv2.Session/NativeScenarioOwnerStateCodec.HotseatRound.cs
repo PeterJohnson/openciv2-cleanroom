@@ -25,7 +25,9 @@ public static partial class NativeScenarioOwnerStateCodec
         Write(output, round.SavedActor);
         Write(output, round.Failure);
         Flag(output, round.InputHandled);
-        var entry = round.Entry;
+        if (round.Notices is { } notices)
+        { WriteRoundNotices(output, notices); return; }
+        var entry = Required(round.Entry);
         Write(output, entry.Call);
         Write(output, entry.Stage);
         Write(output, entry.Failure);
@@ -36,7 +38,7 @@ public static partial class NativeScenarioOwnerStateCodec
         Budget(output);
     }
 
-    private static NativeHotseatRoundState ReadHotseatRound(ref ByteReader input)
+    private static NativeHotseatRoundState ReadHotseatRound(ref ByteReader input, bool notices = false)
     {
         ParticipantId? seat = Flag(ref input) ? ReadParticipantId(ref input) : null;
         bool temporary = Flag(ref input);
@@ -51,6 +53,11 @@ public static partial class NativeScenarioOwnerStateCodec
         byte? actor = ReadNullableByte(ref input);
         string failure = Required(ReadString(ref input));
         bool handled = Flag(ref input);
+        if (notices)
+        {
+            var noticeRound = new HotseatRoundEventState(rounds, civilization, actor, failure, handled, null) { Notices = ReadRoundNotices(ref input) };
+            return new(new(recipient, request, descriptor, update, accepted, new(admitted, noticeRound)), seat, temporary);
+        }
         var entry = new HotseatTurnEntryState(Required(ReadString(ref input)), input.I32(), Required(ReadString(ref input)),
             Flag(ref input), Flag(ref input), ReadScenarioTriggerOperationState(ref input), ReadInteractionSpec(ref input));
         return new(new(recipient, request, descriptor, update, accepted,

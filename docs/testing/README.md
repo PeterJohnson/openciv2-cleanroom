@@ -122,15 +122,22 @@ category cache, malformed snapshots, source/prompt mismatch, stock/anarchy,
 queued/cancelled commands, accepted/unanswered replies and approved automation.
 Ordinary, native scenario and hotseat owners round-trip through their actual
 codecs; password concealment and native scenario authority remain enforced.
-These checks do not cover a council nested inside a pending F04 turn notice.
+`TurnNoticeCheckpointCases` and `TurnNoticeHotseatCheckpointCases` cover the enclosing
+F04 path: invitation/stock/authored council boundaries, every tutorial phase,
+centering failures, deferred live-turn updates, accepted replies, cancellation,
+ordinary/native/hotseat codecs, authentication and delayed hotseat timer startup.
+The existing notice/replay cases continue to test uninterrupted scheduling.
 
 `DesktopAdvisorChecks.Council` uses the actual High Council button and private
 dialog on ordinary and native owners. It checks authored Unicode/literal captions,
 all five categories, stale reply controls, one command per opening and unchanged
 world/RNG during navigation/repainting, and renders stock/native council views.
 It also opens a cold-restored pending council and replies through the actual UI.
-It runs with the advisor UI command below. Classic authored dialogue binding,
-video playback and dedicated native timer/invited-council save cases remain separate gates.
+It runs with the advisor UI command below.
+`DesktopAdvisorChecks.InvitedCouncil` restores invitation and selected-council
+boundaries into the actual view and follows them through acceptance/category
+navigation to human input. Classic authored dialogue binding, video playback and
+dedicated native timer expiry cases remain separate gates.
 
 `DesktopAdvisorChecks` drives all nine report categories through actual classic and
 native desktop owners. It verifies one command per opening/refresh, unchanged
