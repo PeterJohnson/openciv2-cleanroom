@@ -8089,3 +8089,45 @@ verify 3,114. Coverage/graph checks pass for 408 families, 2,915 shared groups a
 disabled fixture improvement and correctly rejected it; the final fixture explicitly
 admits that improvement before checking its native facts. No production behavior
 changed for that test correction. Browser and Lua matrices were not rerun.
+
+## Desktop Civilopedia browsing and private-view cleanup
+
+`EncyclopediaView` now displays all seven P08 categories through the prepared
+classic/native page adapters. It provides category filtering, name search, stable
+links, Back/Forward history, unavailable descriptions, literal authored facts and
+a bounded technology prerequisite view. Duplicate names retain distinct IDs;
+repeated and cyclic edges retain their meaning without recursive control creation.
+The [desktop guide](civilopedia.md) describes navigation and refresh behavior.
+
+`SinglePlayerView` prepares a book only on explicit open/refresh. Filtering and
+layout use owned data; navigation prepares a detail before replacing the visible
+page/history. A failed detail retains the earlier page and restores selection;
+a failed whole-book refresh removes old topics/history. World revision changes
+invalidate the snapshot and request refresh. Editor entry, human-control rebinding,
+private decisions, hotseat concealment and visual detach discard it. Actual native
+timer expiry clears the panel without requiring another gameplay pump. Opening the
+panel does not stop clocks or introduce a game command.
+
+The dedicated graphical probe uses real classic and native single-player owners,
+removes original classic text files, visits every category, follows duplicate-name
+and cyclic prerequisite links, tests history and failure recovery, and compares
+world bytes and both RNGs around browsing. It renders technology and concept pages
+at 1100×850 and 800×600 with actual viewport-size assertions. The hotseat owner
+probe opens the real panel during a retained native deadline and checks private
+book/history removal before the subsequent seat receives access. These are desktop
+presentation regressions, not original-game observations or cross-platform evidence.
+Wider reports/media, research-entry integration and the full M5 inventory remain
+open. Browser delivery remains deferred.
+
+Validation: the final classic/native Civilopedia UI probe passes 79 checks. The
+hotseat owner probe passes authentication, real timer expiry with an open book,
+incoming-seat isolation, disposal with an open book and candidate cancellation.
+The existing desktop editor/load matrix passes 1,537 checks. Root/App formatting
+and verification and root/App/Desktop.Automation Release builds pass with zero
+warnings/errors. Final UI/hotseat receipts each verify 3,116 source entries; the
+editor receipt verifies 3,514. Coverage/graph checks pass for 409 families, 2,915
+shared groups and 44 projects. All 49 protected unrelated files remain unchanged.
+Evidence is in `build/test-results/m5-encyclopedia-ui-ui`, `-hotseat` and `-editor`
+with matching build/format logs. Large and 800×600 screenshots were inspected.
+Portable gameplay and its shared tests did not change; their full native suite and
+the browser/Lua matrices were not rerun for this UI change. M5 remains active.

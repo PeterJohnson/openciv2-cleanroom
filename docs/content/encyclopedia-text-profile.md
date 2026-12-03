@@ -138,4 +138,5 @@ locale and compatibility bytes. Owner restoration needs no original directories.
 A book holds immutable content and observer knowledge; a new book uses current
 rules. Invalid preparation publishes no replacement and cannot mutate world/RNG.
 The host must discard private books/history when the observer binding is revoked.
-Desktop browsing controls and full native startup remain separate M5 gates.
+[Desktop browsing controls](../civilopedia.md) consume these prepared pages. Full
+standalone native startup remains a separate M5 gate.

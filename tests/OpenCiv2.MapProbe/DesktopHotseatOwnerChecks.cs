@@ -47,6 +47,7 @@ internal static class DesktopHotseatOwnerChecks
         window.Show(); Dispatcher.UIThread.RunJobs(); Layout();
         var gate = view.GetLogicalDescendants().OfType<HotseatGate>().Single();
         var map = view.GetLogicalDescendants().OfType<MapControl>().Single();
+        var encyclopediaView = view.GetLogicalDescendants().OfType<EncyclopediaView>().Single();
         Require(!owner.Ready && owner.Player is null && !owner.CanCaptureNative, "candidate waits for authentication before installation");
         Require(owner.PrepareEncyclopedia() is null, "Civilopedia preparation is unavailable behind the saved-player gate");
         Require(owner.PrepareEncyclopediaPages() is null && encyclopediaReads == 0, "private gate never invokes the content provider");
@@ -82,8 +83,13 @@ internal static class DesktopHotseatOwnerChecks
         Snapshot("restored-player.png");
         Require(map.LastDraw is not null, "authenticated map is actually rendered");
         owner.MarkInstalled();
+        Click(view.GetLogicalDescendants().OfType<Button>().Single(b => Avalonia.Automation.AutomationProperties.GetAutomationId(b) == "single-player.encyclopedia"));
+        Require(encyclopediaView.IsVisible && encyclopediaView.HasBook && encyclopediaReads == 2,
+            "authenticated hotseat opens Civilopedia while the native timer continues");
         // No game pump during this wait: only the actual native timer may end input.
         RunFor(1800);
+        Require(!encyclopediaView.IsVisible && !encyclopediaView.HasBook && encyclopediaView.Page is null && encyclopediaView.VisibleTopics.Count == 0,
+            "timer expiry discards displayed Civilopedia and navigation history without a game pump");
         Require(!fixture.TargetRuntime.World.PlayerPhaseActive && fixture.SourceRuntime.World.PlayerPhaseActive,
             "restored native timer expires independently of the source game");
         var expired = owner.CaptureNative();
@@ -104,7 +110,7 @@ internal static class DesktopHotseatOwnerChecks
         Require(owner.CanSave && owner.Player!.Identity.Observer.Value == 2, "actual next human handoff completes");
         Require(owner.PrepareEncyclopedia()?.Observer == owner.Player.Identity,
             "desktop Civilopedia preparation follows the newly authenticated seat");
-        Require(owner.PrepareEncyclopediaPages()?.Observer == owner.Player.Identity && encyclopediaReads == 2,
+        Require(owner.PrepareEncyclopediaPages()?.Observer == owner.Player.Identity && encyclopediaReads == 3,
             "new page preparation uses the incoming seat");
         Require(encyclopedia.Observer.Observer.Value == 1, "old owned pages are historical and never silently rebound");
         fixture.ExpireAndAdvanceSource(); fixture.CheckWorld();
@@ -112,9 +118,14 @@ internal static class DesktopHotseatOwnerChecks
         Require(presentation.ParadropUnit is null && presentation.PendingShip is null && !presentation.CityDirty,
             "subsequent handoff clears the restored player's pending private actions");
         Snapshot("next-player.png");
+        Click(view.GetLogicalDescendants().OfType<Button>().Single(b => Avalonia.Automation.AutomationProperties.GetAutomationId(b) == "single-player.encyclopedia"));
+        Require(encyclopediaView.HasBook && encyclopediaReads == 4 && !encyclopediaView.Controls["back"].IsEnabled,
+            "incoming seat opens its own book without outgoing history");
         owner.Dispose(); Require(released == 1 && !fixture.TargetRuntime.Active, "desktop owner releases the candidate once");
+        Require(!encyclopediaView.HasBook && encyclopediaView.Page is null && !encyclopediaView.IsVisible,
+            "disposing an owner with an open book clears private content");
         Require(owner.PrepareEncyclopedia() is null, "disposed desktop owner publishes no Civilopedia context");
-        Require(owner.PrepareEncyclopediaPages() is null && encyclopediaReads == 2, "disposal never invokes page content");
+        Require(owner.PrepareEncyclopediaPages() is null && encyclopediaReads == 4, "disposal never invokes page content");
         Require(fixture.SourceRuntime.Active, "source owner remains live");
         window.Close();
         var beforeCancel = fixture.SourcePlayer.ObserveSinglePlayer();

@@ -142,7 +142,7 @@ resource publications. This adds text rows within existing OC2TXT01/OC2GRC01/02
 envelopes; it does not change their formats or require old saves to invent inputs.
 `DesktopClassicGameplayContent.Encyclopedia` exposes the current captured source
 for page preparation. The owner context below supplies active observer knowledge;
-Civilopedia controls remain open.
+Desktop browsing uses `EncyclopediaView` below.
 
 `Query/EncyclopediaRuleFacts` prepares immutable P08 numeric facts and relationships
 from installed `RuleDefinitions`. It takes no world, player or RNG, never loads text,
@@ -158,7 +158,7 @@ edge, including repeats and cycles; it does not assert observer possession.
 `Session/ResearchReference` now consumes these facts for existing private research
 Help, including costs, scaled unit statistics, building/wonder facts and advance
 dependents. It prepares one rule snapshot; later requests see changed custom names.
-Native page adapters are described below; Civilopedia controls remain open.
+Native page adapters and desktop browsing are described below.
 
 `Session/EncyclopediaContext` is the trusted host's explicit preparation boundary.
 `SinglePlayerGame.PrepareEncyclopedia` and `HotseatGame.PrepareEncyclopedia` copy
@@ -174,7 +174,7 @@ password changes and temporary access to a different seat's private interaction.
 when disposed, and hotseat also respects its concealment/restoration/suspension
 barriers. An old context is historical data, not a capability. The Civilopedia screen
 must clear private snapshots/history on revocation and refresh against a new binding.
-Civilopedia controls remain open; the native source-policy adapter is described below.
+The native source-policy adapter and desktop controls are described below.
 
 `Session/EncyclopediaPages` composes immutable detail pages and technology graphs
 from that context and an explicit reader of already decoded authored text. It
@@ -201,7 +201,17 @@ links. `FindAuthored` exposes those names without changing `Find` eligibility.
 `BindMissingSubjects` fills only absent snapshot IDs from validated native slot
 mappings for the hybrid host. Runtime rules are unchanged. Native text and mapping
 receipts survive the existing content archive; no new save format is introduced.
-Desktop Civilopedia controls remain open.
+Desktop browsing uses `EncyclopediaView` below.
+
+`App/EncyclopediaView` displays prepared topics, literal descriptions, fact rows and
+technology prerequisites. Category/search filtering and Back/Forward history retain
+stable IDs; layout does not query the owner or recapture text. Preparation failures
+leave a previous detail page visible, while a failed whole-book refresh clears the
+old catalog/history. `SinglePlayerView` opens the book explicitly, invalidates it when
+the observed world revision changes, and discards it on editor/control changes,
+private decisions and hotseat concealment. Native timer expiry also clears it before
+the next game pump. Detaching the control releases its book and history. This view
+does not pause gameplay clocks or grant any new observation authority.
 
 `ClassicAssetImport` owns an S04 image picker: classic filename/type admission,
 source identity and palette, cell preview, single draft import and confirmed

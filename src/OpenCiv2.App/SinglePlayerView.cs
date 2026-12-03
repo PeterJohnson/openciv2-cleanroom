@@ -52,6 +52,9 @@ internal sealed class SinglePlayerView : UserControl
     private readonly ComboBox cities = new() { HorizontalAlignment = HorizontalAlignment.Stretch };
     private readonly CityReportView cityReport = new();
     private readonly CityManagementView cityManagement;
+    private readonly EncyclopediaView encyclopedia;
+    private ulong? encyclopediaRevision;
+    private ClientIdentity? encyclopediaObserver;
     private bool cityOpen { get => presentation.CityOpen; set => presentation.CityOpen = value; }
     private bool cityDirty { get => presentation.CityDirty; set => presentation.CityDirty = value; }
     private CommandId? displayedHookFailure;
@@ -89,6 +92,7 @@ internal sealed class SinglePlayerView : UserControl
         dialog = new(panel, pinnedFonts, consoleReplies: true);
         cityManagement = new((name, city, arguments) => Submit(name, [new("city", new CommandValue.City(city)), .. arguments]),
             () => { cityOpen = false; cityManagement!.Close(); Refresh(); });
+        encyclopedia = new(OpenEncyclopedia, () => { Refresh(); controls["encyclopedia"].Focus(); });
         AutomationProperties.SetAutomationId(this, "single-player");
         AutomationProperties.SetAutomationId(input, "single-player.command");
         AutomationProperties.SetAutomationId(units, "single-player.units");
@@ -129,6 +133,7 @@ internal sealed class SinglePlayerView : UserControl
             (SinglePlayerSession.Spaceship, "Spaceship"), (SinglePlayerSession.Commodities, "Commodities"),
             (SinglePlayerSession.Retire, "Retire"), (SinglePlayerSession.Quit, "Quit game") })
         { reports.Children.Add(Button(name, title, () => Submit(name))); }
+        reports.Children.Add(Button("encyclopedia", "Civilopedia…", OpenEncyclopedia));
         actions.Children.Add(reports);
         actions.Children.Add(Button("city.prepare", "Refresh selected city", PrepareCity));
         var production = new WrapPanel();
@@ -176,7 +181,7 @@ internal sealed class SinglePlayerView : UserControl
         scenarioAutomationBar.Children.Add(Button("scenario-script.pause", "Pause scenario scripts", () => { (automation as IDesktopCombinedAutomation)?.ToggleScenarioPause(); Refresh(); }));
         scenarioAutomationBar.Children.Add(Button("scenario-script.cancel", "Cancel scenario scripts", () => { (automation as IDesktopCombinedAutomation)?.CancelScenarios(); Refresh(); }));
         scenarioAutomationBar.Children.Add(scenarioAutomationStatus);
-        var body = new Grid { Children = { main, cityManagement, dialog } };
+        var body = new Grid { Children = { main, cityManagement, encyclopedia, dialog } };
         if (owner.Editor is { } editorPort)
         {
             editor = new(editorPort, () =>
@@ -305,6 +310,9 @@ internal sealed class SinglePlayerView : UserControl
             positioned = false;
             cityReport.Show(null);
             cityManagement.Conceal();
+            encyclopedia.Conceal();
+            encyclopediaObserver = null;
+            encyclopediaRevision = null;
             main.IsVisible = false;
             map.Conceal();
             dialog.Conceal(map);
@@ -329,7 +337,7 @@ internal sealed class SinglePlayerView : UserControl
         Refresh();
     }
     internal void CloseCityForTimer()
-    { cityOpen = false; presentation.PendingCity = null; cityManagement.Close(); }
+    { cityOpen = false; presentation.PendingCity = null; cityManagement.Close(); encyclopedia.Conceal(); }
     internal void Activate() { RefreshGraphics(force: true); map.Activate(); Refresh(); }
 
     private void RefreshGraphics(bool force = false)
@@ -459,10 +467,33 @@ internal sealed class SinglePlayerView : UserControl
         { return; }
         cityOpen = false;
         cityManagement.Close();
+        encyclopedia.Conceal();
         if (port.Status.ControlAvailable)
         { editor.Open(presentation.Cursor, controlOnly: !port.Status.Available); }
         else
         { pauseForControl = true; feedback = "Finishing the current operation before changing control. Any open question still needs an answer."; }
+        Refresh();
+    }
+    private void OpenEncyclopedia()
+    {
+        if (boundPlayer is null || !owner.Ready || owner.Stopped || editor?.IsVisible == true
+            || pauseForControl || panel.View.Command?.Interaction is not null)
+        { encyclopedia.Conceal(); return; }
+        cityOpen = false;
+        cityManagement.Close();
+        try
+        {
+            var pages = owner.PrepareEncyclopediaPages();
+            if (pages is null)
+            { encyclopedia.Reset("Civilopedia content is unavailable for this game."); }
+            else
+            {
+                encyclopediaObserver = pages.Observer;
+                encyclopediaRevision = panel.View.Map?.Revision ?? panel.View.Units?.Observation.Revision;
+                encyclopedia.Open(pages);
+            }
+        }
+        catch (Exception problem) { encyclopedia.Reset("Unable to load Civilopedia: " + problem.Message); }
         Refresh();
     }
     private async void ExportScenario()
@@ -583,6 +614,14 @@ internal sealed class SinglePlayerView : UserControl
         { return; }
         panel.Refresh();
         var view = panel.View;
+        if (encyclopedia.IsVisible)
+        {
+            if (!owner.Ready || owner.Stopped || view.Command?.Interaction is not null || editor?.IsVisible == true
+                || encyclopedia.HasBook && encyclopediaObserver != boundPlayer.Identity)
+            { encyclopedia.Conceal(); }
+            else if (encyclopedia.HasBook && encyclopediaRevision != (view.Map?.Revision ?? view.Units?.Observation.Revision))
+            { encyclopedia.Reset("The game has changed. Refresh to view current Civilopedia content."); }
+        }
         editor?.Refresh(view.Command);
         string? observationError = view.ObservationError;
         T? Observe<T>(Func<T?> read) where T : class
@@ -669,7 +708,8 @@ internal sealed class SinglePlayerView : UserControl
         { message.Text = observationError; }
         cityManagement.Show(report, cityOpen, play?.CanAct == true && !cityDirty, message.Text ?? "", productionChoices, icons);
         controls["city.manage"].IsEnabled = play?.CanAct == true && presentation.SelectedCity is not null;
-        main.IsEnabled = !cityManagement.IsVisible && view.Command?.Interaction is null && editor?.IsVisible != true;
+        main.IsEnabled = !cityManagement.IsVisible && !encyclopedia.IsVisible && view.Command?.Interaction is null && editor?.IsVisible != true;
+        controls["encyclopedia"].IsEnabled = owner.Ready && !owner.Stopped && !pauseForControl;
         if (controls.TryGetValue("editor", out var editorButton))
         {
             editorButton.IsEnabled = owner.Ready && !owner.Stopped && editor?.IsVisible != true && !pauseForControl;
@@ -721,6 +761,9 @@ internal sealed class SinglePlayerView : UserControl
             displayedHookFailure = null;
             cityReport.Show(null);
             cityManagement.Conceal();
+            encyclopedia.Conceal();
+            encyclopediaObserver = null;
+            encyclopediaRevision = null;
             cityOpen = false;
             cityDirty = true;
             dialog.Conceal(map);
@@ -760,6 +803,9 @@ internal sealed class SinglePlayerView : UserControl
         city = presentation.SelectedCity is { } city ? owner.Player?.ObserveCity(city) : null,
         mapDrawn = map.LastDraw is not null,
         cityOpen = cityManagement.IsVisible,
+        encyclopediaOpen = encyclopedia.IsVisible,
+        encyclopediaTopic = encyclopedia.Page?.Topic.Id,
+        encyclopediaTree = encyclopedia.TreeVisible,
         editorOpen = editor?.IsVisible == true,
         editorTile = editor?.IsVisible == true ? editor.Inspection : null,
         editorControls = editor?.Controls.ToDictionary(item => item.Key, item => Box(item.Value)),

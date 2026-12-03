@@ -12226,6 +12226,23 @@
         "P08.native-encyclopedia-text-mappings",
         "P08.native-encyclopedia-text-registry"
       ]
+    },
+    {
+      "id": "desktop-encyclopedia-controls",
+      "contract": "P08 semantic browsing, current rule facts and stable topic identity; N04 private views and actual deadlines",
+      "publicSurface": "App.EncyclopediaView; SinglePlayerView Civilopedia entry, explicit refresh and concealment joins",
+      "review": "Actual classic/native owners, all seven categories, filtering, duplicate names, history, cyclic prerequisite links, catalog/detail failure recovery, world-revision invalidation, editor exclusion and detach. Rendered large/narrow layouts and unchanged world/RNG. Real hotseat timer expires with the book open and clears private data before the next game pump. Broader reports/media and research-entry integration remain separate M5 gates.",
+      "status": "partial",
+      "sources": [
+        "src/OpenCiv2.App/EncyclopediaView.cs",
+        "src/OpenCiv2.App/SinglePlayerView.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.MapProbe/DesktopEncyclopediaViewChecks.cs",
+        "tests/OpenCiv2.MapProbe/DesktopHotseatOwnerChecks.cs",
+        "tests/OpenCiv2.MapProbe/Program.cs"
+      ],
+      "sharedGroups": []
     }
   ]
 }

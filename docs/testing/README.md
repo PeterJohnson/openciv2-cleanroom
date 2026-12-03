@@ -23,7 +23,7 @@ content/read failure, ordered unit facts and all advance fact-selection identiti
 It checks suppressed standard facts still require the complete table and retain
 the expiration prefix. Terrain abbreviations are explicit fixture inputs; the
 stock `Gls` mapping remains a contract question. Native capture and presence gates
-are covered separately below; browsing UI remains open.
+and graphical browsing are covered separately below.
 
 `EncyclopediaContextCases` tests the owner preparation boundary: immutable current
 rules/labels, own-only technology membership, source-free native catalog restoration,
@@ -38,7 +38,7 @@ rows, stable links through reordered and duplicate-name topics, unavailable targ
 repeated/cyclic technology edges and own-only knowledge. Failed content/format
 preparation preserves earlier pages. Repeated preparation against a real generated
 owner leaves world bytes and both RNGs unchanged. These tests use an explicit text
-provider; native source-policy coverage follows below, while desktop controls remain open.
+provider; native source-policy and graphical browsing coverage follow below.
 
 `NativeEncyclopediaTextCases` checks complete P08 caption/fact admission, semantic
 selection, typed resource arguments, literal/empty text, compatibility aliases,
@@ -61,6 +61,19 @@ receives the incoming player binding. Run the content-only check after building
 
 ```sh
 dotnet tests/OpenCiv2.MapProbe/bin/Release/net11.0/OpenCiv2.MapProbe.dll --encyclopedia-content-checks build/test-results/desktop-encyclopedia
+```
+
+`DesktopEncyclopediaViewChecks` exercises the actual game-view Civilopedia for
+classic and native owners: all seven categories, search, duplicate names, history,
+cyclic/repeated prerequisite links, explicit refresh, malformed catalog/detail
+recovery, revision invalidation, editor exclusion and detached cleanup. It renders
+1100×850 technology pages and 800×600 concept pages, and compares world/RNG before
+and after browsing. The hotseat owner probe opens the actual control during a live
+native deadline and checks that expiry clears its book/history without a game pump.
+Run after building the desktop automation probe:
+
+```sh
+python3 tools/dotnet/run_xwayland_virtual.py --compositor-log build/test-results/encyclopedia-ui-compositor.log dotnet tests/OpenCiv2.MapProbe/bin/Release/net11.0/OpenCiv2.MapProbe.dll build/m2-browser-content/runtime build/local/_deps/dejavu-src build/test-results/encyclopedia-ui --encyclopedia-ui-checks
 ```
 
 `EncyclopediaRuleFactsCases` covers P08 signed/unsigned numeric boundaries,

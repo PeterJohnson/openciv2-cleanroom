@@ -767,7 +767,7 @@ accepted archives refresh cursor/explosion sprites and retain the other baseline
 images. Technology and improvement rule editors now show selected icons, and
 city reports/management display building production and facilities with stock,
 native/classic and accepted-art precedence and source-free restoration. Broader
-research/encyclopedia presentation, pixel editing, single-image acceptance and
+research/Civilopedia artwork, pixel editing, single-image acceptance and
 city asset controls remain open.
 
 Native encyclopedia admission now validates the selected locale, all eligible
@@ -775,14 +775,13 @@ rule/topic associations, literal prose, links and scenario policies. The catalog
 keeps authored identities separate from active rule slots/names and filters
 ineligible lookup targets. `content validate-encyclopedia` exposes that authoring
 check with source receipts. The page adapters below compose these inputs; desktop
-browsing/technology navigation remains open, so the complete Civilopedia gate
-is not yet satisfied.
+browsing/technology navigation now uses the desktop controls described below.
 
 The classic reader now decodes DESCRIBE indices/concepts/descriptions and PEDIA
 improvement/unit/advance fact text through F03 per-section fallback. It keeps
 rule IDs separate from description ordinals and preserves each text family's
 marker rules, mandatory reads and unavailable results. The desktop page adapter
-below composes those inputs; browsing controls remain open.
+below composes those inputs for desktop browsing.
 The terrain/resource `Gls` abbreviation mapping is awaiting contract clarification;
 the reader accepts an explicit profile and does not guess that mapping.
 
@@ -804,7 +803,11 @@ scenario gates and current resource selection through owner admission. Native pa
 now bind selected-locale captions and typed facts through the documented
 [encyclopedia text registry](content/encyclopedia-text-profile.md), apply native
 scenario policies, and retain source-free restoration and hybrid rule identities.
-Actual desktop Civilopedia/technology navigation still requires implementation.
+Desktop Civilopedia now provides category/search filtering, literal descriptions,
+rule rows, stable links, Back/Forward history and a bounded prerequisite view.
+World-revision changes require explicit refresh; handoff, timer expiry, private
+decisions, editor/control changes and detach discard the private book. Wider report,
+media and research-entry integration retains the remaining M5 inventory.
 
 - Implement the scenario Lua profile as a separate host-issued Contracts client
   with scenario/session identity, provisionally `IScenarioClient`. Keep read
