@@ -81,7 +81,17 @@ opinion selectors: era mapping, priority boundaries, inactive/equal rivals,
 capability counts, signed city fields, local-human intelligence, real C03/C08
 calculations, custom city-aware upkeep, retained effects and consumed refresh
 requests on failure. These specification-derived checks cover Core preparation;
-authored chapter decoding and desktop council composition remain open.
+classic chapter decoding and desktop council composition remain open.
+
+`NativeCouncilCases` and `NativeCouncilChoiceCases` cover complete selected-locale
+admission, named opinion identities, malformed/reachable/acyclic graphs, deep
+iterative traversal, repeated speakers, skipped responses, suppressed captions,
+the three-chapter limit and every ten-outcome chance boundary, including zero/one
+probabilities. Reordered graphs retain choice identities and checkpoint replay;
+locale overlays and captured archives survive source removal with video references
+and reversed frame ranges intact. `tests/rules_cli.py` also exercises council
+validation reports, unchanged files and rejection through the real CLI. These
+specification-derived checks do not establish classic conversion or video playback.
 
 `DesktopAdvisorChecks` drives all nine report categories through actual classic and
 native desktop owners. It verifies one command per opening/refresh, unchanged

@@ -1168,8 +1168,17 @@ and captures the P06 technology era. Military, Science and Foreign inspect live
 facts; Economic retains ordered C03 trade distribution and C08 upkeep quotes,
 including city-aware calculation replacements. Domestic consumes the shared mood
 refresh request and performs the required C03 calculations. These are explicit
-preparation operations, never painting queries. Authored chapter parsing, native
-council admission and session/UI composition remain open.
+preparation operations, never painting queries. Classic chapter parsing and
+session/UI composition remain open.
+
+`Formats/Content/NativeCouncilContent` admits all 102 era/advisor opinions, the
+anarchy chapter, acyclic reachable dialogue graphs and declared video references.
+`CouncilDialogue.Select` consumes an explicit presentation-random context and
+operation identity, retaining exact ten-outcome choices and the three-chapter
+limit. Its owned chapter list is suitable for rendering or media skipping without
+rerunning choices. `NativeCouncilCatalog` retains selected locale/source receipts;
+content archives retain its source and media bytes. `content validate-council`
+reports admission without installing a session or claiming media playback support.
 
 `Units/UnitDisband` joins accepted shield credit, the actual C06 build snapshot,
 U01 cargo-aware deletion and retained V01/V06 decisions. Its local cheat branch

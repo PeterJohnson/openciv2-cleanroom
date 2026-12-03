@@ -180,6 +180,68 @@ class RulesCliTests(unittest.TestCase):
                 self.assertEqual(report["format"], "openciv2-encyclopedia-validation/1")
                 self.assertEqual(report["code"], "invalid-content")
 
+    def council(self):
+        names = {
+            "military": "unit-shortage land-capability-lag naval-capability-lag no-barracks undefended-capital ready peaceful-power",
+            "science": "science-lag low-science-rate research-building-shortage trade-shortage competitive-research reserved science-lead",
+            "economic": "treasury-deficit economic-technology-needed economic-building-shortage trade-technology-needed trade-capacity-shortage low-surplus healthy-surplus",
+            "foreign": "no-contact alliance-opportunity diplomatic-technology-needed poor-relations intelligence-needed seek-exchanges relations-established",
+            "domestic": "democratic-disorder luxury-spending-needed unhappiness balanced-without-luxuries content celebrating",
+        }
+        return dict(format="openciv2-council/1", locale="en", anarchy=dict(caption=None), eras=[
+            dict(era=era, opinions=[dict(advisor=advisor, opinion=opinion,
+                 opening=dict(caption="Literal ^ %STRING0 世界"), start="end",
+                 dialogue=dict(end=dict(kind="end")))
+                 for advisor, opinions in names.items() for opinion in opinions.split()])
+            for era in ("early", "middle", "late")])
+
+    def test_validate_council_reports_complete_selected_content(self):
+        descriptor = write(self.root / "council.en.json", self.council())
+        self.manifest["files"]["council"]["en"] = descriptor
+        self.publish()
+        before = {path: path.read_bytes() for path in self.root.rglob("*") if path.is_file()}
+        report = self.invoke(operation="validate-council")
+        self.assertEqual(report["format"], "openciv2-council-validation/1")
+        self.assertEqual(report["status"], "validated")
+        self.assertEqual(report["scope"], "rules-gameplay-and-council")
+        council = report["council"]
+        self.assertEqual((council["eraCount"], council["opinionCount"], council["dialogueStepCount"]), (3, 102, 102))
+        self.assertEqual(council["locale"], "en")
+        self.assertEqual(council["sha256"], descriptor["sha256"])
+        self.assertEqual(council["owner"]["id"], self.manifest["id"])
+        self.assertTrue(any("media decoding" in text for text in report["limitations"]))
+        result = subprocess.run([str(DRIVER), "content", "validate-council", str(self.path)],
+                                capture_output=True, text=True, timeout=10)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("Validated council and rules for", result.stdout)
+        self.assertEqual(before, {path: path.read_bytes() for path in self.root.rglob("*") if path.is_file()})
+
+    def test_validate_council_rejects_incomplete_or_broken_dialogue(self):
+        for fault in ("missing-era", "missing-opinion", "duplicate", "cycle", "unreachable", "video", "probability"):
+            with self.subTest(fault=fault):
+                council = self.council()
+                opinion = council["eras"][0]["opinions"][0]
+                if fault == "missing-era":
+                    council["eras"].pop()
+                elif fault == "missing-opinion":
+                    council["eras"][0]["opinions"].pop()
+                elif fault == "duplicate":
+                    council["eras"][0]["opinions"].append(copy.deepcopy(opinion))
+                elif fault == "unreachable":
+                    opinion["dialogue"]["unused"] = dict(kind="end")
+                elif fault == "video":
+                    opinion["opening"]["clip"] = dict(resource="undeclared", startFrame=9, endFrame=1)
+                else:
+                    opinion["start"] = "gate"
+                    opinion["dialogue"]["gate"] = dict(kind="chance", probability=dict(numerator=1, denominator=3 if fault == "probability" else 2),
+                                                        onSuccess="gate" if fault == "cycle" else "end", onFailure="end")
+                self.manifest["files"]["council"]["en"] = write(self.root / "council.en.json", council)
+                self.publish()
+                report = self.invoke(operation="validate-council", code=1)
+                self.assertEqual(report["format"], "openciv2-council-validation/1")
+                self.assertEqual(report["status"], "rejected")
+                self.assertEqual(report["code"], "invalid-content")
+
     def convert_rules(self, source, rules, mapping, code=0):
         result = subprocess.run([str(DRIVER), "content", "convert-rules", str(source),
                                  str(rules), str(mapping)], capture_output=True, text=True,

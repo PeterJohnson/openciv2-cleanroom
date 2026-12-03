@@ -16,7 +16,7 @@ Usage: oc2 inspect FILE [--json] [--cities|--units|--tiles|--civilizations|--sec
        oc2 export FILE --sqlite NEW_DATABASE [--json] (optional build feature)
        oc2 content validate GAMEPLAY_MANIFEST [--require-classic] [--json]
        oc2 content resolve CONTENT_MANIFEST [--parent MANIFEST]... [--locale LOCALE] [--require-classic] [--json]
-       oc2 content validate-rules|validate-names|validate-preferences|validate-encyclopedia CONTENT_MANIFEST [--parent MANIFEST]... [--locale LOCALE] [--require-classic] [--json]
+       oc2 content validate-rules|validate-names|validate-preferences|validate-encyclopedia|validate-council CONTENT_MANIFEST [--parent MANIFEST]... [--locale LOCALE] [--require-classic] [--json]
        oc2 content convert-rules RULES_SOURCE NEW_RULES NEW_COMPATIBILITY
        oc2 content convert-names|convert-preferences SOURCE CONTENT_MANIFEST NEW_OUTPUT [--parent MANIFEST]...
 Options: --format save|map (default: .mp means map; all others mean save)

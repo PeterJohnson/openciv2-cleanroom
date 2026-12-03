@@ -125,7 +125,7 @@ internal static partial class ContentCli
         return report;
     }
 
-    private enum ContentValidation { Selection, Rules, Names, Preferences, Encyclopedia }
+    private enum ContentValidation { Selection, Rules, Names, Preferences, Encyclopedia, Council }
 
     private static int Resolve(string[] args, ContentValidation validation = ContentValidation.Selection)
     {
@@ -133,7 +133,7 @@ internal static partial class ContentCli
         if (args.Length == 0)
         {
             throw new ArgumentException(
-                "Usage: oc2 content resolve|validate-rules|validate-names|validate-preferences|validate-encyclopedia CONTENT_MANIFEST [--parent MANIFEST]... [--locale LOCALE] [--require-classic] [--json]");
+                "Usage: oc2 content resolve|validate-rules|validate-names|validate-preferences|validate-encyclopedia|validate-council CONTENT_MANIFEST [--parent MANIFEST]... [--locale LOCALE] [--require-classic] [--json]");
         }
 
         bool json = false, classic = false;
@@ -172,6 +172,7 @@ internal static partial class ContentCli
             ContentValidation.Names => "openciv2-city-names-validation/1",
             ContentValidation.Preferences => "openciv2-city-preferences-validation/1",
             ContentValidation.Encyclopedia => "openciv2-encyclopedia-validation/1",
+            ContentValidation.Council => "openciv2-council-validation/1",
             _ => ContentPacks.ResolverVersion
         };
         var report = new JsonObject { ["format"] = format };
@@ -185,6 +186,7 @@ internal static partial class ContentCli
             CityPreferenceContent? preferences = null;
             CityNameContent? names = null;
             NativeEncyclopediaCatalog? encyclopedia = null;
+            NativeCouncilCatalog? council = null;
             if (validateRules)
             {
                 var rules = NativeRules.Load(pack);
@@ -208,6 +210,10 @@ internal static partial class ContentCli
                 if (validation == ContentValidation.Encyclopedia)
                 {
                     encyclopedia = NativeEncyclopediaContent.Load(pack, definitions.Snapshot());
+                }
+                if (validation == ContentValidation.Council)
+                {
+                    council = NativeCouncilContent.Load(pack);
                 }
                 rulesReport = new JsonObject
                 {
@@ -303,12 +309,31 @@ internal static partial class ContentCli
                         "Only the selected encyclopedia locale is admitted. Fact text/calculation, classic DESCRIBE/PEDIA conversion, observer disclosure, desktop navigation, other localized bodies and session/original-peer admission are not validated."
                     ]);
             }
+            if (council is not null)
+            {
+                report["scope"] = "rules-gameplay-and-council";
+                report["council"] = new JsonObject
+                {
+                    ["locale"] = council.Locale,
+                    ["owner"] = Identity(council.Source.Owner),
+                    ["path"] = council.Source.Receipt.Path,
+                    ["sha256"] = council.Source.Receipt.Sha256,
+                    ["eraCount"] = council.Dialogues.Select(d => d.Era).Distinct().Count(),
+                    ["opinionCount"] = council.Dialogues.Count,
+                    ["dialogueStepCount"] = council.Dialogues.Sum(d => d.StepCount)
+                };
+                report["limitations"] = Strings(
+                    [
+                        "Only the selected council locale and declared video references are admitted. Classic chapter conversion, media decoding/playback, live opinion calculation, desktop council composition, other localized bodies and session/original-peer admission are not validated."
+                    ]);
+            }
             string summary = validation switch
             {
                 ContentValidation.Names => "Validated city names and rules for",
                 ContentValidation.Preferences => "Validated city preferences and rules for",
                 ContentValidation.Rules => "Validated rule definitions for",
                 ContentValidation.Encyclopedia => "Validated encyclopedia and rules for",
+                ContentValidation.Council => "Validated council and rules for",
                 _ => "Resolved content pack"
             };
             if (!json)

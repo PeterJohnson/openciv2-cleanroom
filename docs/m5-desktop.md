@@ -8699,3 +8699,44 @@ and App (182) source hashes. All 49 protected unrelated hashes remain unchanged.
 Artifacts are `build/test-results/m5-council-opinions-*`. No Lua machinery or UI
 flow changed, so browser/Lua and graphical execution were not repeated for this
 Core foundation. M5 remains active.
+
+### Native authored council content and selection
+
+`NativeCouncilContent` now admits the selected `openciv2-council/1` locale:
+all three eras, all 34 named opinions per era (including reserved Science 6),
+literal opening/anarchy captions and complete reachable acyclic dialogue graphs.
+It rejects unknown/mismatched identities, dangling or unreachable steps, cycles,
+non-tenths probabilities and undeclared/non-video clip references. Integer
+probabilities use exact arithmetic; reversed and signed frame ranges remain
+preserved data for the later media owner.
+
+`CouncilDialogue.Select` produces an owned list of at most three chapters from
+prepared P09 opinions. Opening speakers may respond once; skipped responses do
+not mark speakers heard, while suppressed captions still count as chapters.
+Selection stops immediately at the third chapter. Chance steps use the separate
+presentation RNG's inclusive 1..10 law, selecting success above `10-k` and drawing
+even for zero/one probabilities. Explicit operation/era/advisor/opinion/step keys
+retain choice identity across graph object reordering and checkpoint replay.
+Painting and media skipping consume the selected result without rerunning choices.
+
+`content validate-council` exposes real pack admission with JSON/human reports,
+selected source receipts and era/opinion/step counts. It includes selected rules
+and gameplay validation, while stating that classic conversion, media decoding,
+real opinion preparation and desktop council composition are separate gates.
+Locale overlays and content archives retain selected captions and video bytes
+after source removal. This closes the native content/selection foundation;
+classic chapter conversion and council session/UI integration remain open, along
+with the wider M5 inventory. Browser/cross-platform execution remains deferred.
+
+Validation: nine targeted council groups passed, covering all 110 combinations
+of tenths probability and ten-outcome draw, zero/one draws, 4,001-step traversal,
+response/limit boundaries, strict admission, media ranges and archive/replay.
+All 21 real-file CLI tests passed. The full native suite passed 3,047 tests with
+two existing environment-specific skips (isolated audio and Windows delete-sharing).
+Root/App Release builds completed with zero warnings/errors, and root/App format
+and verify passes completed cleanly. Coverage maps 417 families and 2,966 shared
+groups; the dependency check passes for 44 projects. Compiled-input hashes match
+Formats (248), CLI (120) and FoundationCases (600); all 49 protected unrelated
+file hashes remain unchanged. Evidence is `build/test-results/m5-native-council-*`.
+No Lua machinery or graphical flow changed; those execution matrices were not
+repeated. M5 remains active, with browser execution deferred.

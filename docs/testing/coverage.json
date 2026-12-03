@@ -6587,7 +6587,7 @@
       "status": "partial",
       "contract": "P09 section 2 authored opinion predicates; P06 technology era; C03 trade/mood preparation and C08 upkeep",
       "publicSurface": "CouncilOpinions.Era/Evaluate/Prepare; CouncilAdvice",
-      "review": "All five opinion selectors with ordered preparation, no hidden draws, inactive peer and signed-field predicates, last Palace, local-human intelligence, real trade distribution and upkeep, custom city-aware upkeep and failure retention. Domestic consumes the mood request before refresh. Authored chapter parsing, native content admission and session/UI composition remain open; browser execution deferred.",
+      "review": "All five opinion selectors with ordered preparation, no hidden draws, inactive peer and signed-field predicates, last Palace, local-human intelligence, real trade distribution and upkeep, custom city-aware upkeep and failure retention. Domestic consumes the mood request before refresh. Classic chapter parsing and session/UI composition remain open; browser execution deferred.",
       "sources": [
         "src/OpenCiv2.Core/CouncilOpinions.Cities.cs",
         "src/OpenCiv2.Core/CouncilOpinions.cs"
@@ -6609,6 +6609,36 @@
         "P09.council-preparation-failure",
         "P09.council-science-buildings-trade",
         "P09.council-science-rates-peers"
+      ]
+    },
+    {
+      "id": "native-council",
+      "status": "partial",
+      "contract": "Native content sections 2/6.5 and Appendix C; P09 authored response semantics; F01 ten-outcome selection",
+      "publicSurface": "NativeCouncilContent.Load; NativeCouncilCatalog.Find/Anarchy; CouncilDialogue.Select; CouncilContentNames; content validate-council",
+      "review": "Complete era/opinion coverage, strict graph and media-reference admission, reachable acyclic continuations, immutable chapters, heard-response predicates and three-chapter cap. Exact tenths probabilities retain 1..10 draws even at zero/one; graph ordering preserves semantic choice identities and checkpoint/replay. Selected locale receipts and source-free archives retain captions and media ranges. Actual CLI report/rejection/read-only tests. Classic chapter conversion, media decoding/playback and session/UI composition remain open; browser execution deferred.",
+      "sources": [
+        "src/OpenCiv2.Cli/ContentCli.cs",
+        "src/OpenCiv2.Cli/ContentResolve.cs",
+        "src/OpenCiv2.Cli/Program.cs",
+        "src/OpenCiv2.Formats/Content/CouncilContent.Graph.cs",
+        "src/OpenCiv2.Formats/Content/CouncilContent.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.FoundationCases/NativeCouncilCases.cs",
+        "tests/OpenCiv2.FoundationCases/NativeCouncilChoiceCases.cs",
+        "tests/rules_cli.py"
+      ],
+      "sharedGroups": [
+        "P09.native-council-chance-law",
+        "P09.native-council-choice-replay-order",
+        "P09.native-council-graph-admission",
+        "P09.native-council-locale-archive",
+        "P09.native-council-media-admission",
+        "P09.native-council-names-coverage",
+        "P09.native-council-probability-admission",
+        "P09.native-council-responses-limit",
+        "P09.native-council-schema-admission"
       ]
     },
     {

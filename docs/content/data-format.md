@@ -731,6 +731,11 @@ catalog against installed rules, requiring complete eligible subject coverage
 and resolving topic links and scenario policies. Its report includes the selected
 source receipt and topic/eligible/unavailable-description counts. It does not
 validate other locales, PEDIA fact text, observer knowledge or desktop navigation.
+`oc2 content validate-council` additionally admits the selected locale's §6.5
+catalog: all three eras and 34 opinions per era, reachable acyclic continuations,
+exact tenths probabilities and declared video references. Its report includes
+source receipt and era/opinion/step counts. It does not decode media, convert
+classic chapters or exercise live opinions and desktop council composition.
 These commands do not install a session;
 complete pack validation and explicit import/export of supported classic resources
 remain implementation work. Conversion reads user-selected input and writes
