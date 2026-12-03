@@ -6583,6 +6583,35 @@
       ]
     },
     {
+      "id": "council-opinions",
+      "status": "partial",
+      "contract": "P09 section 2 authored opinion predicates; P06 technology era; C03 trade/mood preparation and C08 upkeep",
+      "publicSurface": "CouncilOpinions.Era/Evaluate/Prepare; CouncilAdvice",
+      "review": "All five opinion selectors with ordered preparation, no hidden draws, inactive peer and signed-field predicates, last Palace, local-human intelligence, real trade distribution and upkeep, custom city-aware upkeep and failure retention. Domestic consumes the mood request before refresh. Authored chapter parsing, native content admission and session/UI composition remain open; browser execution deferred.",
+      "sources": [
+        "src/OpenCiv2.Core/CouncilOpinions.Cities.cs",
+        "src/OpenCiv2.Core/CouncilOpinions.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.FoundationCases/CouncilOpinionCases.cs",
+        "tests/OpenCiv2.FoundationCases/CouncilOpinionCityCases.cs"
+      ],
+      "sharedGroups": [
+        "P09.council-domestic-predicates",
+        "P09.council-domestic-refresh",
+        "P09.council-economic-city-effects",
+        "P09.council-economic-custom-failure",
+        "P09.council-economic-priorities",
+        "P09.council-era-admission",
+        "P09.council-foreign-perspective",
+        "P09.council-military-capabilities",
+        "P09.council-military-priority",
+        "P09.council-preparation-failure",
+        "P09.council-science-buildings-trade",
+        "P09.council-science-rates-peers"
+      ]
+    },
+    {
       "id": "unit-player-order-commands",
       "status": "partial",
       "contract": "U04 shared/player order mutations; U01 section 8 explicit home affiliation",

@@ -76,6 +76,13 @@ Run after building the desktop automation probe:
 python3 tools/dotnet/run_xwayland_virtual.py --compositor-log build/test-results/encyclopedia-ui-compositor.log dotnet tests/OpenCiv2.MapProbe/bin/Release/net11.0/OpenCiv2.MapProbe.dll build/m2-browser-content/runtime build/local/_deps/dejavu-src build/test-results/encyclopedia-ui --encyclopedia-ui-checks
 ```
 
+`CouncilOpinionCases` and `CouncilOpinionCityCases` check P09's five authored
+opinion selectors: era mapping, priority boundaries, inactive/equal rivals,
+capability counts, signed city fields, local-human intelligence, real C03/C08
+calculations, custom city-aware upkeep, retained effects and consumed refresh
+requests on failure. These specification-derived checks cover Core preparation;
+authored chapter decoding and desktop council composition remain open.
+
 `DesktopAdvisorChecks` drives all nine report categories through actual classic and
 native desktop owners. It verifies one command per opening/refresh, unchanged
 world/RNG/submission cursors during search/sort/layout, current and stale city links,

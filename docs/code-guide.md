@@ -1163,6 +1163,14 @@ invitation/report/tutorial interactions. The authored desktop turn invokes it
 after upkeep/autosave and before unit activation. General generated scheduling
 and original council content admission remain open.
 
+`Core/CouncilOpinions` prepares P09 §2 opinion identities for all five advisors
+and captures the P06 technology era. Military, Science and Foreign inspect live
+facts; Economic retains ordered C03 trade distribution and C08 upkeep quotes,
+including city-aware calculation replacements. Domestic consumes the shared mood
+refresh request and performs the required C03 calculations. These are explicit
+preparation operations, never painting queries. Authored chapter parsing, native
+council admission and session/UI composition remain open.
+
 `Units/UnitDisband` joins accepted shield credit, the actual C06 build snapshot,
 U01 cargo-aware deletion and retained V01/V06 decisions. Its local cheat branch
 joins C01 city removal and the captured owner's elimination check.

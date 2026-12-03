@@ -8664,3 +8664,38 @@ coverage ledger accounts for 415 families and 2,945 shared groups. The prior
 native gameplay implementation is unchanged by this UI slice; no Lua machinery
 changed. All 49 protected unrelated hashes remain unchanged. Evidence uses
 `build/test-results/m5-advisor-actions-*`. M5 remains in progress.
+
+### P09 authored council opinion preparation
+
+`Core/CouncilOpinions` now supplies all five P09 §2 opinion selectors and the
+P06 technology-era selection needed by authored council content. Preparation
+captures the era and evaluates Military, Science, Economic, Foreign and Domestic
+in order. The selectors retain inactive-rival participation, unsigned technology
+and active-unit counts, signed route/mood fields, last-Palace selection, separate
+relationship counts and the live local human's intelligence perspective.
+
+Economic advice invokes actual C03 mode-1 trade distribution before reading
+income, excludes disorder income, and quotes actual C08 upkeep. Selected custom
+upkeep retains each city's context in building/city order. Domestic consumes the
+shared mood-refresh request before performing required C03 city calculations.
+Failures retain completed effects; advice never pays maintenance or credits
+income. Military, Science and Foreign remain read-only calculations.
+
+Twelve shared specification-derived groups cover all advice outcomes, era and
+priority boundaries, inactive/equal rivals, capability versus owned-unit counts,
+last Palace, signed fields, local-human intelligence, capitalization/disorder,
+wonder upkeep exemption, custom upkeep ordering and failure, and mood-refresh
+consumption. Authored chapter parsing, native council admission and session/UI
+composition remain open. This foundation does not close P09 or M5; browser and
+cross-platform delivery remain deferred.
+
+Validation: all 12 targeted council groups passed, followed by the complete
+native suite: 3,038 passed and two existing environment-specific skips (isolated
+audio output and Windows delete-sharing). Root and App Release builds completed
+with zero warnings/errors; root/App formatting and verification passed. Coverage
+maps 416 families and 2,957 shared groups; the 44-project dependency check passes.
+Compiled inputs match current Core (488), FoundationCases (598), Base.Tests (130)
+and App (182) source hashes. All 49 protected unrelated hashes remain unchanged.
+Artifacts are `build/test-results/m5-council-opinions-*`. No Lua machinery or UI
+flow changed, so browser/Lua and graphical execution were not repeated for this
+Core foundation. M5 remains active.
