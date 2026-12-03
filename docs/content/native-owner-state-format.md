@@ -1,4 +1,4 @@
-# Native scenario engine owner: OC2OWN01–OC2OWN14
+# Native scenario engine owner: OC2OWN01–OC2OWN15
 
 Version 1 persists `NativeScenarioOwnerState` at settled F04 human input,
 including pending S02 scenario commands. It joins the independently specified
@@ -18,7 +18,7 @@ turn stages and arbitrary name callbacks remain outside this checkpoint profile.
 
 ## Envelope
 
-All integers are little endian. An eight-byte ASCII OC2OWN01–12 mechanic
+All integers are little endian. An eight-byte ASCII OC2OWN01–12 or OC2OWN15 mechanic
 discriminator, optionally preceded by OC2OWN14 and then OC2OWN13, is followed by
 six blocks in this order. Each block is an i32 byte length followed
 by exactly that many bytes. A final SHA-256 covers everything preceding it.
@@ -658,7 +658,7 @@ bounds/checksums reject. Unchanged owners retain their existing encodings.
 
 OC2OWN14 is an outer prefix for an owner whose native events have accepted editor
 bindings. It precedes the optional OC2OWN13 control prefix and then the existing
-OC2OWN01–12 mechanic discriminator. The six blocks and final integrity hash remain;
+OC2OWN01–12 or OC2OWN15 mechanic discriminator. The six blocks and final integrity hash remain;
 the hash covers every prefix. In the metadata's NativeEventBindingState, append
 a nonnegative i32 count immediately after CivilizationNames, followed by that
 many nullable UTF-16 strings using the existing text encoding. The count must
@@ -668,3 +668,14 @@ again when staging the restored world. The source owner/receipt and captured
 rules/names stay intact. Removing the prefix cannot downgrade the extra metadata.
 Owners without edited bindings continue to use their historical encodings.
 This profile retains completed edits, not an open editor transaction.
+
+## Version 15: Foreign Minister command
+
+OC2OWN15 uses the base scenario owner metadata followed by the player extension,
+shared rate holds and one pending Foreign Minister command. The player extension
+is present even with no automation and retains the exact frontend cursor. Human
+input is required; competing pending work is rejected. See the
+[command layout and admission rules](native-foreign-minister-state-format.md#single-player-command-owners-oc2one11--oc2own15).
+OC2OWN14 edited-event and OC2OWN13 control prefixes retain their existing order.
+Captured reports and nested decisions resume without repeating appraisals, event
+actions, Contact publication or gifts; an accepted reply remains queued once.

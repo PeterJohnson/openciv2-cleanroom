@@ -8537,3 +8537,48 @@ checks cover 44 projects; coverage maps 415 families and all 2,934 shared groups
 The contact codec generator matches its declared schema. All 49 unrelated file
 hashes remain unchanged. No Lua machinery changed. M5 stays active, with browser
 and cross-platform delivery deferred.
+
+## Foreign Minister single-player owner saves (2026-12-03)
+
+`LocalForeignState` joins the retained report/Contact graph to the actual scoped
+player command and its input tail. Ordinary and native-scenario single-player
+owners admit queued submissions, captured report views, pending permission and
+audience children, and already accepted replies. Restoration preserves command,
+interaction and effect identities, frontend/automation cursors, deliveries and
+shared rate holds; it does not appraise or replay effects. The owner exposes the
+pending command through its public metadata so the desktop follows it on attach.
+
+OC2ONE11 and OC2OWN15 add the Foreign Minister command extension without changing
+older layouts. The extension owns an OC2FOR01 block, descriptor, request, actor,
+update and optional queued input. Admission binds the captured report and meeting
+call to the command, validates the current mechanic's private observer and reply
+authority, and excludes competing pending work. Scenario authority is retained
+separately; it cannot supply a player reply. Existing control and edited-event
+prefixes remain available. The full format is recorded in
+[the Foreign Minister contract](content/native-foreign-minister-state-format.md).
+
+`ForeignMinisterOwnerCases` compares source/restored worlds, both RNGs, commands,
+effects and controller deliveries across report navigation, queued Begin/Cancel,
+accepted choices, veto text/denial, the separate audience entry gate and actual
+conversation/gold gifts. It exercises frontend and player automation commands,
+retained scenario authority, malformed actor/recipient/presentation joins,
+downgraded/truncated/trailing envelopes and replay from a pending veto. Native
+fixtures retain their package's event handles/media bindings. The desktop advisor
+probe follows restored attitude decisions from owner metadata, saves through the
+ordinary native-save port, and completes through actual controls without drawing
+RNG or repeating report preparation.
+
+Hotseat Foreign Minister owner saving and authenticated interjection routing
+remain the next slice. Browser execution is deferred. Other M5 content, advisor,
+media and interchange gates remain open; this is not milestone completion.
+
+Validation: root and App formatting plus verification passed, including targeted
+passes after the final metadata/UI fixture corrections. Release root, App and
+Desktop.Automation builds passed without warnings/errors. All 3,021 native tests
+passed, with the two existing isolated-audio/Windows-sharing skips. The desktop
+advisor probe passed 240 checks, including restored ordinary/native decisions and
+the ordinary save port. Coverage checks account for 415 families and 2,940 shared
+groups; the 44-project graph and contact-codec schema checks pass. Final Session,
+FoundationCases, Base.Tests and MapProbe compiled inputs match the checkout, as do
+all 3,186 inputs in the UI receipt. All 49 protected unrelated file hashes remain
+unchanged. Evidence: `build/test-results/m5-foreign-owner-*`.

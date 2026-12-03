@@ -1,4 +1,4 @@
-# Native ordinary single-player owner: OC2ONE01–OC2ONE10
+# Native ordinary single-player owner: OC2ONE01–OC2ONE11
 
 Version 1 persists an ordinary generated, loaded or admitted classic-scenario
 single-player owner at human input, a supported turn-entry event text/technology
@@ -199,7 +199,7 @@ with the scenario owner. Earlier versions retain their existing layouts.
 
 ## Version 10: changed human/control identity
 
-OC2ONE10 precedes the existing eight-byte layout discriminator (OC2ONE01–09).
+OC2ONE10 precedes the existing eight-byte layout discriminator (OC2ONE01–09 or OC2ONE11).
 The five blocks and metadata follow that embedded layout unchanged. There is
 one final SHA-256 over all preceding bytes, including both discriminators;
 there is no nested checksum. This adds eight bytes to the envelope.
@@ -218,3 +218,13 @@ The decoder requires this envelope exactly for those extended states and rejects
 an old-layout reinterpretation, unknown embedded layouts, trailing data and
 invalid component bounds/checksums. Existing unchanged owners keep their older
 encodings. Desktop task/view rebinding is a separate host responsibility.
+
+## Version 11: Foreign Minister command
+
+OC2ONE11 appends shared rate holds and one pending Foreign Minister command after
+the base ordinary metadata. It retains queued submissions, prepared report
+navigation, event permission and actual audience continuations, accepted replies,
+effects and exact frontend/automation cursors. See the
+[command layout and admission rules](native-foreign-minister-state-format.md#single-player-command-owners-oc2one11--oc2own15).
+It requires human input and excludes competing pending work. The optional
+OC2ONE10 control prefix continues to precede this mechanic discriminator.

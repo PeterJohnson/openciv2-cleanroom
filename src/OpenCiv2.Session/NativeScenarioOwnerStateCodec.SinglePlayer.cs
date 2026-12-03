@@ -36,7 +36,9 @@ public static partial class NativeScenarioOwnerStateCodec
         Write(output, saved.LiveRules);
         Write(output, saved.Preferences);
         Write(output, saved.Call);
-        if (saved.Owner.Destruction is not null)
+        if (saved.Owner.Foreign is not null)
+        { WriteForeignExtension(output, saved.Owner); }
+        else if (saved.Owner.Destruction is not null)
         { WriteDestructionExtension(output, saved.Owner); }
         else if (saved.Owner.UnitCreation is not null)
         { WriteUnitCreationExtension(output, saved.Owner); }
@@ -58,7 +60,7 @@ public static partial class NativeScenarioOwnerStateCodec
     }
 
     internal static NativeSinglePlayerOwnerState DecodeSinglePlayerMetadata(ReadOnlySpan<byte> bytes,
-        OwnedList<byte> world, OwnedList<byte> gameplay, OwnedList<byte> presentation, GameplayArchive archive, bool technology = false, bool research = false, bool completion = false, bool government = false, bool rates = false, bool unitCreation = false, bool destruction = false)
+        OwnedList<byte> world, OwnedList<byte> gameplay, OwnedList<byte> presentation, GameplayArchive archive, bool technology = false, bool research = false, bool completion = false, bool government = false, bool rates = false, bool unitCreation = false, bool destruction = false, bool foreign = false)
     {
         var input = new ByteReader(bytes);
         var owner = Required(ReadSinglePlayerOwnerState(ref input));
@@ -70,6 +72,8 @@ public static partial class NativeScenarioOwnerStateCodec
         var live = Required(ReadGameRuleIdentity(ref input));
         var preferences = ReadPreferenceSnapshot(ref input);
         string call = Required(ReadString(ref input));
+        if (foreign)
+        { owner = ReadForeignExtension(ref input, owner); }
         if (destruction)
         { owner = ReadDestructionExtension(ref input, owner); }
         if (unitCreation)

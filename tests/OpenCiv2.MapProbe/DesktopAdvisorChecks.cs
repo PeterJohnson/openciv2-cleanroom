@@ -43,11 +43,51 @@ internal static class DesktopAdvisorChecks
         finally { Directory.Delete(referenceRoot, true); }
         FoundationSuite.WithOrdinaryOwner((game, runtime) => Check(game, runtime, "classic"));
         FoundationSuite.WithNativeEncyclopediaOwner((game, runtime) => Check(game, runtime, "native"));
+        RestoredForeign(true);
+        RestoredForeign(false);
         Presentation();
         Hotseat();
         File.WriteAllText(Path.Combine(output, "desktop-advisors.json"), JsonSerializer.Serialize(new { passed = true, checks }));
         File.WriteAllText(Path.Combine(output, "desktop-advisors.identity.json"), ApplicationIdentity.Read(typeof(DesktopAdvisorChecks).Assembly, typeof(FoundationSuite).Assembly));
         Console.WriteLine("Desktop advisor checks passed: " + checks);
+
+        void RestoredForeign(bool ordinary) => FoundationSuite.WithRestoredForeignOwner(ordinary, (game, runtime, command) =>
+        {
+            var presentation = new SinglePlayerDesktopPresentation();
+            using var painter = new MapPainter(atlas, fonts);
+            using var owner = new SinglePlayerDesktopGame(game, () => CoreSaveStatus.Success, "unused", presentation) { FollowOnAttach = command };
+            if (ordinary)
+            {
+                owner.ConfigureNativeSave("foreign.oc2save", saved =>
+                {
+                    var bytes = NativeSinglePlayerOwnerStateCodec.Encode(saved);
+                    Require(bytes.AsSpan().StartsWith("OC2ONE11"u8), "desktop save retains pending Foreign Minister command");
+                    _ = NativeSinglePlayerOwnerStateCodec.Decode(bytes);
+                    return CoreSaveStatus.Success;
+                }, primary: true);
+            }
+            var view = new SinglePlayerView(owner, presentation, painter, false, iconAtlas: atlas) { Background = Brushes.White };
+            var window = new Window { Width = 1100, Height = 850, Content = view };
+            view.AttachAutomation(null);
+            window.Show(); Dispatcher.UIThread.RunJobs(); view.Activate(); view.Tick(false);
+            var foreign = view.GetLogicalDescendants().OfType<InteractionDialogView>().Single();
+            Require(foreign.IsVisible && foreign.Choices.ContainsKey(6), "restored owner displays the retained attitude decision on attachment");
+            byte[] before = NativeWorldCodec.Encode(runtime.World, runtime.Process);
+            var random = runtime.GameplayRandom.Capture();
+            if (ordinary)
+            {
+                Require(owner.CanSave && owner.CanSaveNative, "desktop native saving is enabled during restored report");
+                Require(owner.SaveNative() == CoreSaveStatus.Success, "desktop native save encodes the pending command");
+            }
+            for (int i = 0; i < 3; ++i) { view.Tick(false); Dispatcher.UIThread.RunJobs(); }
+            Require(before.AsSpan().SequenceEqual(NativeWorldCodec.Encode(runtime.World, runtime.Process)) && random == runtime.GameplayRandom.Capture(),
+                "attaching, saving and repainting a retained report do not appraise or draw RNG");
+            Click(foreign.Choices[6]); view.Tick(false);
+            Require(foreign.IsVisible && foreign.Prompt.StartsWith("Foreign Minister"), "restored attitude reply returns to captured chooser");
+            Click(foreign.Choices[-1]); view.Tick(false);
+            Require(!foreign.IsVisible, "restored report completes through actual desktop controls");
+            window.Close();
+        });
 
         void Check(SinglePlayerGame game, SessionRuntime runtime, string mode)
         {

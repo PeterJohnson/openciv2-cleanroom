@@ -2,8 +2,8 @@
 
 This inert component retains P07 report navigation and its accepted Contact
 action. It grants no command or reply authority and contains no world, process,
-rules or RNG. The enclosing owner must restore those independently. Integrating
-this component into desktop owner saves is a separate delivery step.
+rules or RNG. The enclosing owner must restore those independently. Ordinary and native-scenario single-player owners embed it through OC2ONE11 and
+OC2OWN15 below. Hotseat owner integration remains separate.
 
 The envelope is eight ASCII bytes `OC2FOR01`, the fields below, then SHA-256 of
 all preceding bytes. Maximum complete size is 8 MiB. Integers are little endian;
@@ -66,3 +66,44 @@ against the supplied local owner. It reattaches the actual event/audience child
 without replaying report appraisal, Contact publication, completed event actions,
 gifts or other committed effects. Accepted replies and their authority remain
 the enclosing command owner's responsibility.
+
+## Single-player command owners: OC2ONE11 / OC2OWN15
+
+OC2ONE11 uses the existing ordinary owner metadata followed by shared rate holds
+and the required pending Foreign Minister command. OC2OWN15 uses the scenario
+owner base metadata, the player extension (including an exact frontend submission
+cursor even without automation), then shared rate holds and that same command.
+Both require a retained human input phase; no pending round, authored dialog,
+editor, rate, research or other scenario command may compete. Existing control
+and edited-event outer prefixes remain available. Earlier layouts are unchanged.
+
+The command fields reuse the native owner value encodings, in this order:
+
+1. Required command actor, request, descriptor and update.
+2. Nullable accepted operation input, including its source authority.
+3. Foreign continuation presence byte; when present, an i32 byte length followed
+   by one complete OC2FOR01 component (maximum 8 MiB).
+
+The exact registered `civilization.foreign` descriptor has no arguments or result
+fields. An unstarted queued command has no component, no committed effects or
+interaction, Pending status, and Begin or Cancel input. A started component has
+an actor and private report recipient matching the command. Its meeting call is
+`foreign/{session}/{command}/{preparation}`, using invariant decimal values.
+The current prompt is the report prompt unless a meeting exists; then it is the
+retained permission, denial or audience prompt. Its actual mechanic observer and
+participant must match the owner. AwaitingInteraction retains that exact prompt
+and no queued input. An accepted Choice or Cancel retains Pending status, no
+published interaction and the original prepared prompt inside the component;
+choices must have been offered and cancellation must be permitted. Timeout needs
+a deadline and no supplied source. A cooperative boundary has no prepared prompt
+and exactly one Proceed (or accepted Cancel). Restore does not execute that input;
+the scheduler consumes it once on the next advance.
+
+Command authority must belong to the frontend or an explicitly retained player
+automation, with a sufficient submission cursor. Accepted reply authority is
+validated independently against the same participant and civilization, known
+controller allocation and absence of scenario/peer delegation. Retained effect
+order, interaction identities and delivery cursors join the enclosing owner
+validation. Restoration reattaches the actual Scoped command and PlayerActionTail,
+so completing it releases the original player-input boundary. An outcome tail
+that begins after the report finishes remains outside this profile.

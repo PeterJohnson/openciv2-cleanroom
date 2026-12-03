@@ -32,14 +32,7 @@ public abstract partial class LocalGameplaySession
             (_, _) => new CivilizationScoreOperation(scoreService: Score));
         Register(History, "View retained civilization power history.", [], [], (_, _) => new PowerHistoryOperation(content.Values.Calendar));
         Register(Hall, "View recorded Hall of Fame games.", [], [new("rank")], (_, _) => new HallOfFameOperation(hall));
-        Register(Foreign, "View foreign reports, set attitudes and contact a known civilization.", [], [],
-            (context, _) =>
-            {
-                int actor = context.Actor.Civilization.Value;
-                return new ForeignMinisterOperation(Gameplay.Research.Reports, (target, call) => new ForeignContactOperation(
-                    actor, target, new(runtime.World, () => Gameplay.Lifecycle.Events), Gameplay.Diplomacy.Audience,
-                    recipient, presentation.Intelligence, call));
-            });
+        runtime.RegisterCommand(new(ForeignDescriptor, (actor, _, _) => new(PlayerAdmission(actor)), _ => ForeignCommand()));
         Register(Spaceship, "View existing spaceships and confirm an eligible launch.", [], [], (_, _) =>
             new SpaceshipSelectionOperation(_ => Cities.Spaceship, (_, _) => null, content.Values.Spaceship, content.Values.Calendar));
         Register(Commodities, "Search known commodity supply and demand after discovering Trade.", [], [],

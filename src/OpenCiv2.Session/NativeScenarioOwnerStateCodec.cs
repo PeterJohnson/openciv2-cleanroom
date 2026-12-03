@@ -26,6 +26,7 @@ public static partial class NativeScenarioOwnerStateCodec
     private static ReadOnlySpan<byte> TechnologyMagic => "OC2OWN06"u8;
     private static ReadOnlySpan<byte> DestructionMagic => "OC2OWN12"u8;
     private static ReadOnlySpan<byte> UnitEditorMagic => "OC2OWN11"u8;
+    private static ReadOnlySpan<byte> ForeignMagic => "OC2OWN15"u8;
     private static ReadOnlySpan<byte> RateMagic => "OC2OWN10"u8;
     private static ReadOnlySpan<byte> GovernmentMagic => "OC2OWN09"u8;
     private static ReadOnlySpan<byte> CompletionMagic => "OC2OWN08"u8;
@@ -103,10 +104,16 @@ public static partial class NativeScenarioOwnerStateCodec
         bool research = saved.Owner.ResearchChoice is not null;
         bool completion = saved.Owner.ResearchCompletion is not null;
         bool government = HasGovernmentState(saved.Owner);
+        bool foreign = saved.Owner.Foreign is not null;
         bool rates = saved.Owner.RateEdit is not null;
         bool unitEditor = saved.Owner.UnitCreation is not null;
         bool destruction = saved.Owner.Destruction is not null;
-        if (destruction)
+        if (foreign)
+        {
+            WritePlayers(metadata, saved.Owner);
+            WriteForeignExtension(metadata, saved.Owner);
+        }
+        else if (destruction)
         {
             WritePlayers(metadata, saved.Owner);
             WriteDestructionExtension(metadata, saved.Owner);
@@ -162,7 +169,7 @@ public static partial class NativeScenarioOwnerStateCodec
         { output.Append(EditedEventsMagic); }
         if (HasControlState(saved.Owner, saved.Input))
         { output.Append(ControlMagic); }
-        output.Append(destruction ? DestructionMagic : unitEditor ? UnitEditorMagic : rates ? RateMagic : government ? GovernmentMagic : completion ? CompletionMagic : research ? ResearchMagic : technology ? TechnologyMagic : creation ? CreationMagic : players ? PlayerMagic : saved.RoundCommand is null ? Magic : HasGrant(saved.RoundCommand) ? GrantMagic : EventMagic);
+        output.Append(foreign ? ForeignMagic : destruction ? DestructionMagic : unitEditor ? UnitEditorMagic : rates ? RateMagic : government ? GovernmentMagic : completion ? CompletionMagic : research ? ResearchMagic : technology ? TechnologyMagic : creation ? CreationMagic : players ? PlayerMagic : saved.RoundCommand is null ? Magic : HasGrant(saved.RoundCommand) ? GrantMagic : EventMagic);
         Block(output, saved.World.ToArray(), NativeWorldCodec.MaximumBytes);
         Block(output, saved.GameplayRandom.ToArray(), ContentJson.MaximumBytes);
         Block(output, saved.PresentationRandom.ToArray(), ContentJson.MaximumBytes);
@@ -181,8 +188,9 @@ public static partial class NativeScenarioOwnerStateCodec
         if (control)
         { layout = layout[8..]; }
         Require(layout.StartsWith(Magic) || layout.StartsWith(EventMagic)
-            || layout.StartsWith(GrantMagic) || layout.StartsWith(PlayerMagic) || layout.StartsWith(CreationMagic) || layout.StartsWith(TechnologyMagic) || layout.StartsWith(ResearchMagic) || layout.StartsWith(CompletionMagic) || layout.StartsWith(GovernmentMagic) || layout.StartsWith(RateMagic) || layout.StartsWith(UnitEditorMagic) || layout.StartsWith(DestructionMagic), "unsupported envelope");
+            || layout.StartsWith(GrantMagic) || layout.StartsWith(PlayerMagic) || layout.StartsWith(CreationMagic) || layout.StartsWith(TechnologyMagic) || layout.StartsWith(ResearchMagic) || layout.StartsWith(CompletionMagic) || layout.StartsWith(GovernmentMagic) || layout.StartsWith(RateMagic) || layout.StartsWith(UnitEditorMagic) || layout.StartsWith(DestructionMagic) || layout.StartsWith(ForeignMagic), "unsupported envelope");
         Require(SHA256.HashData(bytes[..^32]).AsSpan().SequenceEqual(bytes[^32..]), "integrity failure");
+        bool foreignCheckpoint = layout.StartsWith(ForeignMagic);
         bool destructionCheckpoint = layout.StartsWith(DestructionMagic);
         bool unitEditorCheckpoint = layout.StartsWith(UnitEditorMagic);
         bool rateCheckpoint = layout.StartsWith(RateMagic);
@@ -217,6 +225,11 @@ public static partial class NativeScenarioOwnerStateCodec
             bool scriptsEnabled = Flag(ref metadata);
             var activated = Required(ReadOwnedListString(ref metadata));
             var pending = governmentCheckpoint || playerCheckpoint ? ReadPendingRoundCommand(ref metadata) : eventCheckpoint ? Required(ReadPendingRoundCommand(ref metadata)) : null;
+            if (foreignCheckpoint)
+            {
+                owner = ReadPlayers(ref metadata, owner, allowEmpty: true);
+                owner = ReadForeignExtension(ref metadata, owner);
+            }
             if (destructionCheckpoint)
             {
                 owner = ReadPlayers(ref metadata, owner, allowEmpty: true);

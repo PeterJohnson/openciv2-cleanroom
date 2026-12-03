@@ -1435,8 +1435,12 @@ the actual audience; `DiplomaticAudienceOperationState` retains its private prom
 Restoration validates the selected identities and child decision, rebinds recipients
 and does not appraise or repeat effects. `NativeScenarioOwnerStateCodec` exposes
 the inert [OC2FOR01 component](content/native-foreign-minister-state-format.md),
-using additive OC2CON01 roots 6/7 for audience/permission state. Desktop owner
-admission, accepted-input serialization and save UI integration remain to be joined.
+using additive OC2CON01 roots 6/7 for audience/permission state. `LocalForeignState`
+joins ordinary and native-scenario single-player owner saves through OC2ONE11 and
+OC2OWN15, retaining command identity, accepted input, player automation and the
+actual action tail. Restoration binds the report actor and nested observer to the
+owner and resumes queued input once. Hotseat owner admission and its private
+interjection routing remain to be joined.
 `SinglePlayerDiplomacyPresentation.Effects` binds the complete V04/V05 diplomacy
 graph's informational ports. Explicit recipients take precedence over command
 ownership; Core-gated observer announcements use the host's current viewer.
