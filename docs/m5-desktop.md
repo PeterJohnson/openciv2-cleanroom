@@ -8626,3 +8626,41 @@ match the checkout (460/596/130/193 inputs); both graphical receipts match all
 3,187 inputs. All 49 protected unrelated hashes remain unchanged. Evidence uses
 `build/test-results/m5-hotseat-foreign-*`. No Lua machinery changed. M5 remains
 active, with browser and cross-platform delivery deferred.
+
+
+## Science and Trade report actions (2026-12-03)
+
+The Science panel now offers identified Civilopedia links for its captured known
+advances and the existing V03 Research Goals command. The Trade panel now offers
+the existing C07 Supply Search command, including its live Trade-discovery gate
+and retained private supply/demand report. These actions add no new research
+assignment, economy calculation or information-disclosure rule.
+
+Each callback retains its originating report and rechecks observer/revision/input
+admission. Sorting and duplicate display names never choose a different advance.
+Closing, refreshing or invalidating the report makes old callbacks inert. Current
+ordinary Civilopedia pages hold the input boundary while being read, including
+Help entered from a hotseat report. Pending commands run; revision changes release
+the hold for their accepted tails. Native timer expiry still clears private
+content independently of the game pump. Interaction-scoped Help retains its
+existing caller continuation and private-reply rules.
+
+`DesktopAdvisorChecks.Actions` uses actual ordinary, native-scenario and restored
+hotseat owners for these flows. It checks unchanged world and both RNGs while
+reading Help, stable duplicate-name IDs, detached and changed-revision callbacks,
+research cancellation without assignment, C07 chooser/report/back behavior and
+missing Trade. Hotseat checks cover an accepted End Turn while Help is open and
+a separate native deadline without game pumping. Broader P07 presentation, other
+M5 acceptance gates and deferred browser/cross-platform delivery remain open.
+
+Validation: root and App formatting and verification passed. Release root, App
+and Desktop.Automation builds passed with no warnings/errors. The final isolated
+advisor probe passed 329 checks, Civilopedia navigation passed 222 checks, and the
+hotseat owner probe passed authentication, timer expiry, next-seat and cancelled
+candidate checks. The rendered Science/Trade action bars were inspected. App and
+MapProbe compiled inputs match the checkout (182 and 194); all three graphical
+receipts match 3,188 inputs each. Graph/package checks cover 44 projects, and the
+coverage ledger accounts for 415 families and 2,945 shared groups. The prior
+native gameplay implementation is unchanged by this UI slice; no Lua machinery
+changed. All 49 protected unrelated hashes remain unchanged. Evidence uses
+`build/test-results/m5-advisor-actions-*`. M5 remains in progress.

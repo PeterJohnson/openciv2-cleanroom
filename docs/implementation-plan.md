@@ -827,6 +827,11 @@ hotseat controls are covered. Ordinary/native single-player and hotseat native
 owners now retain the open report/Contact command and accepted replies. Hotseat
 restoration gates the retained private report behind the normal seat's password;
 actual desktop controls follow and resave the command.
+Science now links each known advance to its identified Civilopedia entry and
+opens the existing Research Goals command. Trade opens the existing commodity
+supply/demand search, retaining its discovery and disclosure gates. Report actions
+reject stale snapshots; ordinary Help retains the current input boundary while
+native deadlines and accepted commands still proceed.
 Remaining report interactions, artwork and media retain the wider M5 inventory.
 
 - Implement the scenario Lua profile as a separate host-issued Contracts client

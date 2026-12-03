@@ -43,7 +43,8 @@ internal sealed partial class AdvisorView
             case ScienceAdvisorReport r:
                 return ($"Research: {r.ResearchName ?? "None"} · {Number(r.Progress)}/{Number(r.Cost)} science\nScience per turn: {Number(r.Science)} · Estimated turns: {Optional(r.ResearchTurns)}",
                     r.Advances.Select(a => new Row("advance." + a.Advance, a.Name, a.FirstDiscoverer ? "First discovered by your civilization." : "Known to your civilization.",
-                        a.Category is >= 0 and < 5 && a.Epoch is >= 0 and < 4 ? new(RuleIllustrationKind.Technology, a.Category * 4 + a.Epoch) : null)).ToArray());
+                        a.Category is >= 0 and < 5 && a.Epoch is >= 0 and < 4 ? new(RuleIllustrationKind.Technology, a.Category * 4 + a.Epoch) : null,
+                        Reference: new(EncyclopediaSubjectKind.Advance, a.Advance))).ToArray());
             case WondersReport r:
                 return ("Built and destroyed wonders.", r.Wonders.Select(w => new Row("wonder." + w.Wonder, w.Name,
                     $"{(w.Destroyed ? "Destroyed" : $"{w.CityName} · {w.OwnerAdjective}")} · Era {w.Era + 1}", new(RuleIllustrationKind.Building, w.Wonder + 39))).ToArray());

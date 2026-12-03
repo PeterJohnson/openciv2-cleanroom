@@ -21,7 +21,7 @@ using OpenCiv2.Session;
 
 /// <summary>P07 actual command preparation, read-only presentation and private lifecycle.
 /// Authored regression fixtures, not original-game observations.</summary>
-internal static class DesktopAdvisorChecks
+internal static partial class DesktopAdvisorChecks
 {
     internal static void Run(AssetAtlas atlas, PinnedFonts fonts, string output)
     {
@@ -45,6 +45,7 @@ internal static class DesktopAdvisorChecks
         FoundationSuite.WithNativeEncyclopediaOwner((game, runtime) => Check(game, runtime, "native"));
         RestoredForeign(true);
         RestoredForeign(false);
+        checks += ReportActions(atlas, fonts, referenceResources);
         foreach (int profile in new[] { 0, 1 })
             foreach (bool accepted in new[] { false, true }) RestoredHotseatForeign(profile, accepted);
         Presentation();
@@ -381,7 +382,7 @@ internal static class DesktopAdvisorChecks
             var heading = new AdvisorHeading(new(1), "Test nation", "Ruler", "Test", "Republic", -4000);
             var first = new CityTarget(new(1), new(11)); var second = new CityTarget(new(2), new(22));
             CityTarget? opened = null; int requests = 0;
-            var report = new AdvisorView(new(atlas), _ => ++requests, target => opened = target, () => { });
+            var report = new AdvisorView(new(atlas), _ => ++requests, target => opened = target, () => { }, _ => { }, _ => { });
             var window = new Window { Width = 800, Height = 600, Content = report }; window.Show();
             report.Show(new CityStatusReport(heading, new([new(first, "Same city", -1, -2, -3, 4, "Guard", 27, -7),
                 new(second, "Same city", 1, 2, 3, -39, "Custom wonder", 9, 120)]))); Dispatcher.UIThread.RunJobs();

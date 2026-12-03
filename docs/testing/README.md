@@ -86,6 +86,15 @@ details. The real restored hotseat probe checks authentication, the input-tail h
 native timer expiry without a game pump, next-seat preparation and disposal. It
 renders 1100×850 reports and an 800×600 demographic panel. These are implementation
 regression checks; wider P07 acceptance and original-game comparisons remain open.
+`DesktopAdvisorChecks.Actions` exercises the P07 Science and Trade actions through
+ordinary, native and authenticated hotseat owners. Same-name sorted advance links
+resolve the original ID through P08. Detached and changed-revision callbacks
+cannot open Help or submit a command. Research Goals cancellation preserves the
+selected research, progress and knowledge. Supply Search uses the actual C07
+chooser/report and missing-Trade exit. Hotseat Help retains unchanged world/RNG
+while idle, permits an accepted End Turn to reach handoff, and clears on native
+timer expiry without pumping gameplay. These checks join existing operations;
+they do not establish new gameplay formula or original-game comparison evidence.
 The probe also renders prepared annual/monthly dates and custom civilization/wonder
 names. `CalendarDateText` covers signed monthly boundaries, zero, minimum integers,
 absent versus empty labels and pure formatting. `AdvisorTextNativeCodec` exercises

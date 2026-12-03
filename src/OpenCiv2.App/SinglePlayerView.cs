@@ -95,7 +95,7 @@ internal sealed partial class SinglePlayerView : UserControl
         cityManagement = new((name, city, arguments) => Submit(name, [new("city", new CommandValue.City(city)), .. arguments]),
             () => { cityOpen = false; cityManagement!.Close(); Refresh(); });
         encyclopedia = new(RefreshEncyclopedia, CloseEncyclopedia, icons);
-        advisors = new(icons, OpenAdvisor, OpenAdvisorCity, CloseAdvisors);
+        advisors = new(icons, OpenAdvisor, OpenAdvisorCity, CloseAdvisors, OpenAdvisorReference, RunAdvisorAction);
         DetachedFromVisualTree += (_, _) => ConcealAdvisors();
         dialog.ReferenceRequested += OpenEncyclopediaReference;
         AutomationProperties.SetAutomationId(this, "single-player");
@@ -601,7 +601,7 @@ internal sealed partial class SinglePlayerView : UserControl
 
         owner.NotifyExecutionBoundary();
         long start = Stopwatch.GetTimestamp();
-        for (int i = 0; i < 64 && Stopwatch.GetElapsedTime(start).TotalMilliseconds < 8 && !HoldAdvisorPump() && owner.AdvanceOne(); ++i)
+        for (int i = 0; i < 64 && Stopwatch.GetElapsedTime(start).TotalMilliseconds < 8 && !HoldInformationPump() && owner.AdvanceOne(); ++i)
         { }
         owner.NotifyExecutionBoundary();
         if (owner is HotseatDesktopGame { Decision: { } decision })

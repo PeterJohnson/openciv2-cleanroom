@@ -1038,6 +1038,15 @@ releases the hold. Drawing and filtering never call gameplay or resource provide
 World changes clear the report with an explicit refresh action. Handoff, private
 decisions, editor/control entry, timer expiry and detach discard private content;
 city links recheck both the retained report and current observer/revision/target.
+Science rows carry an explicit advance subject into the existing Civilopedia
+content owner, independently of display order or duplicate names. Science's
+Research Goals and Trade's Supply Search submit the existing V03/C07 commands;
+they do not assign research or bypass the Trade-discovery check. Action and Help
+callbacks recheck the current report, observer and revision before closing the
+panel. `HoldInformationPump` also retains an ordinary Civilopedia snapshot at its
+input boundary while it is current; pending work, changed revisions, native timer
+expiry and handoff release that hold. Interaction-scoped Help keeps its existing
+caller continuation semantics.
 `AdvisorHeading.DateText` captures P04 annual/monthly formatting from the already
 converted current year and installed labels; missing labels remain unavailable.
 `TopCityRow.Names` captures current civilization and ordered wonder names during

@@ -12,8 +12,13 @@ internal sealed partial class SinglePlayerView
     private ulong? advisorRevision;
     private ulong? CurrentAdvisorRevision => panel.View.Map?.Revision ?? panel.View.Units?.Observation.Revision;
 
-    private bool HoldAdvisorPump()
+    private bool HoldInformationPump()
     {
+        // Ordinary Civilopedia navigation also retains the input boundary. A
+        // pending command or native timer can still dismiss the private book.
+        if (encyclopedia.IsVisible && encyclopediaInteraction is null && owner.Ready && !owner.Stopped && boundPlayer is not null
+            && encyclopediaObserver == panel.View.Identity && encyclopediaRevision == CurrentAdvisorRevision)
+        { return !owner.Busy; }
         if (!advisors.IsVisible)
         { return false; }
         // Keep the report at its command boundary instead of immediately advancing
@@ -94,5 +99,37 @@ internal sealed partial class SinglePlayerView
         { return; }
         presentation.SelectedCity = target;
         OpenCity();
+    }
+    private void OpenAdvisorReference(EncyclopediaSubject subject)
+    {
+        panel.Refresh();
+        RefreshAdvisors();
+        if (panel.View.SinglePlayer?.CanAct != true || subject.Kind != EncyclopediaSubjectKind.Advance
+            || advisors.Report is not ScienceAdvisorReport science || !science.Advances.Any(a => a.Advance == subject.Slot))
+        { return; }
+        OpenEncyclopedia(null, subject);
+    }
+    private void RunAdvisorAction(AdvisorView.ReportAction action)
+    {
+        panel.Refresh();
+        RefreshAdvisors();
+        if (panel.View.SinglePlayer?.CanAct != true)
+        {
+            return;
+        }
+
+        string? command = (action, advisors.Report) switch
+        {
+            (AdvisorView.ReportAction.ResearchGoals, ScienceAdvisorReport) => LocalGameplaySession.ResearchGoal,
+            (AdvisorView.ReportAction.CommoditySearch, TradeAdvisorReport) => LocalGameplaySession.Commodities,
+            _ => null
+        };
+        if (command is null)
+        {
+            return;
+        }
+
+        ConcealAdvisors();
+        Submit(command);
     }
 }

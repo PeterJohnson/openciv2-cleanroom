@@ -13,14 +13,19 @@ namespace OpenCiv2.App;
 /// player capability; only explicit opening/refresh requests preparation.</summary>
 internal sealed partial class AdvisorView : UserControl
 {
-    internal sealed record Row(string Key, string Name, string Detail, RuleIllustration? Art = null, CityTarget? City = null);
+    internal enum ReportAction { ResearchGoals, CommoditySearch }
+    internal sealed record Row(string Key, string Name, string Detail, RuleIllustration? Art = null, CityTarget? City = null,
+        EncyclopediaSubject? Reference = null);
     private readonly RuleIconSource icons;
     private readonly Action<AdvisorKind> prepare;
     private readonly Action<CityTarget> city;
+    private readonly Action<EncyclopediaSubject> reference;
+    private readonly Action<ReportAction> reportAction;
     private readonly ComboBox category = new(), sort = new();
     private readonly TextBox search = new() { PlaceholderText = "Find in this report" };
     private readonly TextBlock heading = Text(""), summary = Text(""), status = Text("");
     private readonly StackPanel rows = new() { Spacing = 8 };
+    private readonly WrapPanel actions = new() { IsVisible = false };
     private readonly ScrollViewer scroll;
     private IReadOnlyList<Row> preparedRows = [];
     private bool updating;
@@ -28,11 +33,14 @@ internal sealed partial class AdvisorView : UserControl
     internal AdvisorKind Kind { get; private set; }
     internal IReadOnlyList<Row> VisibleRows { get; private set; } = [];
     internal Dictionary<string, Control> Controls { get; } = [];
-    internal AdvisorView(RuleIconSource icons, Action<AdvisorKind> prepare, Action<CityTarget> city, Action close)
+    internal AdvisorView(RuleIconSource icons, Action<AdvisorKind> prepare, Action<CityTarget> city, Action close,
+        Action<EncyclopediaSubject> reference, Action<ReportAction> reportAction)
     {
         this.icons = icons;
         this.prepare = prepare;
         this.city = city;
+        this.reference = reference;
+        this.reportAction = reportAction;
         IsVisible = false;
         Background = Brushes.White;
         AutomationProperties.SetAutomationId(this, "advisors");
@@ -48,7 +56,7 @@ internal sealed partial class AdvisorView : UserControl
         var toolbar = new WrapPanel { Children = { category, refresh, Button("close", "Close", close) } };
         var filters = new Grid { ColumnDefinitions = new("*,Auto"), ColumnSpacing = 8, Children = { search, sort } };
         Grid.SetColumn(sort, 1);
-        var top = new StackPanel { Spacing = 10, Margin = new(12), Children = { Text("Advisors", 24), toolbar, heading, summary, status, filters } };
+        var top = new StackPanel { Spacing = 10, Margin = new(12), Children = { Text("Advisors", 24), toolbar, heading, summary, actions, status, filters } };
         scroll = new() { Content = rows, Margin = new(12), HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled };
         Register("scroll", scroll);
         Grid.SetRow(scroll, 1);
@@ -95,8 +103,26 @@ internal sealed partial class AdvisorView : UserControl
         var h = report.Heading;
         heading.Text = $"{h.RulerTitle} {h.Ruler} · {h.Civilization} · {h.Government} · {h.DateText ?? Number(h.Year)}";
         (summary.Text, preparedRows) = Describe(report);
+        if (report is ScienceAdvisorReport)
+        {
+            AddAction("research-goals", "Research goals…", ReportAction.ResearchGoals);
+        }
+
+        if (report is TradeAdvisorReport)
+        {
+            AddAction("supply-search", "Supply search…", ReportAction.CommoditySearch);
+        }
+
         Controls["refresh"].IsEnabled = category.IsEnabled = true;
         Filter();
+        void AddAction(string id, string caption, ReportAction action)
+        {
+            var button = new Button { Content = caption };
+            AutomationProperties.SetAutomationId(button, "advisors." + id);
+            button.Click += (_, _) => { if (ReferenceEquals(Report, report)) { reportAction(action); } };
+            actions.Children.Add(button);
+            actions.IsVisible = true;
+        }
     }
     internal void Unavailable(string message)
     { Clear(); status.Text = message; Controls["refresh"].IsEnabled = category.IsEnabled = true; }
@@ -122,6 +148,8 @@ internal sealed partial class AdvisorView : UserControl
         preparedRows = [];
         VisibleRows = [];
         rows.Children.Clear();
+        actions.Children.Clear();
+        actions.IsVisible = false;
         heading.Text = summary.Text = status.Text = "";
     }
     internal void RefreshArt()
@@ -159,6 +187,14 @@ internal sealed partial class AdvisorView : UserControl
                 var button = new Button { Content = "Open city…", HorizontalAlignment = HorizontalAlignment.Left };
                 AutomationProperties.SetAutomationId(button, "advisors.city." + row.Key);
                 button.Click += (_, _) => { if (ReferenceEquals(Report, report)) { city(target); } };
+                text.Children.Add(button);
+            }
+            if (row.Reference is { } subject)
+            {
+                var report = Report;
+                var button = new Button { Content = "Civilopedia…", HorizontalAlignment = HorizontalAlignment.Left };
+                AutomationProperties.SetAutomationId(button, "advisors.reference." + row.Key);
+                button.Click += (_, _) => { if (ReferenceEquals(Report, report)) { reference(subject); } };
                 text.Children.Add(button);
             }
             Grid.SetColumn(text, 1);
