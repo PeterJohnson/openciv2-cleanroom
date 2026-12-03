@@ -6561,7 +6561,7 @@
       "status": "partial",
       "contract": "F04 section 8 council/tutorial scheduling and last-city writes; P09 stock advice presentation freedom",
       "publicSurface": "HumanTurnNotices.Begin; CouncilSummary.Prepare; HumanTurnNoticesOperation; LocalPlayCommands turn.end",
-      "review": "Council cadence, signed size/Palace scoring, primary draw order and first ties; post-council live tutorial options and ordered hints; one-city nearest selection versus expansion fallback and retained last-city updates. Stock council reports own current facts without unrelated gameplay or additional random draws. Private interactions, failure/disposal, desktop turn integration after autosave, direct/console save/replay and native turn-51 report plus reload continuation are covered. Authored council report integration and general generated F04 scheduling remain open; browser/cross-platform execution deferred.",
+      "review": "Council cadence, signed size/Palace scoring, primary draw order and first ties; post-council live tutorial options and ordered hints; one-city nearest selection versus expansion fallback and retained last-city updates. Stock council reports own current facts without unrelated gameplay or additional random draws. Private interactions, failure/disposal, desktop turn integration after autosave, direct/console save/replay and native turn-51 report plus reload continuation are covered. The council-session family covers the native authored child in single-player/hotseat round hosts. Classic authored binding remains open; browser/cross-platform execution deferred.",
       "sources": [
         "src/OpenCiv2.Core/HumanTurnNotices.cs",
         "src/OpenCiv2.Session/HumanTurnNoticesOperation.cs",
@@ -6587,7 +6587,7 @@
       "status": "partial",
       "contract": "P09 section 2 authored opinion predicates; P06 technology era; C03 trade/mood preparation and C08 upkeep",
       "publicSurface": "CouncilOpinions.Era/Evaluate/Prepare; CouncilAdvice",
-      "review": "All five opinion selectors with ordered preparation, no hidden draws, inactive peer and signed-field predicates, last Palace, local-human intelligence, real trade distribution and upkeep, custom city-aware upkeep and failure retention. Domestic consumes the mood request before refresh. Session/UI composition remains open; browser execution deferred.",
+      "review": "All five opinion selectors with ordered preparation, no hidden draws, inactive peer and signed-field predicates, last Palace, local-human intelligence, real trade distribution and upkeep, custom city-aware upkeep and failure retention. Domestic consumes the mood request before refresh. The council-session family covers native session/UI composition; classic binding and playback remain open; browser execution deferred.",
       "sources": [
         "src/OpenCiv2.Core/CouncilOpinions.Cities.cs",
         "src/OpenCiv2.Core/CouncilOpinions.cs"
@@ -6616,7 +6616,7 @@
       "status": "partial",
       "contract": "Native content sections 2/6.5 and Appendix C; P09 authored response semantics; F01 ten-outcome selection",
       "publicSurface": "NativeCouncilContent.Load; NativeCouncilCatalog.Find/Anarchy; CouncilDialogue.Select; CouncilContentNames; content validate-council",
-      "review": "Complete era/opinion coverage, strict graph and media-reference admission, reachable acyclic continuations, immutable chapters, heard-response predicates and three-chapter cap. Exact tenths probabilities retain 1..10 draws even at zero/one; graph ordering preserves semantic choice identities and checkpoint/replay. Selected locale receipts and source-free archives retain captions and media ranges. Actual CLI report/rejection/read-only tests. Automatic desktop resource binding, media decoding/playback and session/UI composition remain open; browser execution deferred.",
+      "review": "Complete era/opinion coverage, strict graph and media-reference admission, reachable acyclic continuations, immutable chapters, heard-response predicates and three-chapter cap. Exact tenths probabilities retain 1..10 draws even at zero/one; graph ordering preserves semantic choice identities and checkpoint/replay. Selected locale receipts and source-free archives retain captions and media ranges. Actual CLI report/rejection/read-only tests. The council-session family covers native scenario command/UI composition. Media decoding/playback and pending council persistence remain open; browser execution deferred.",
       "sources": [
         "src/OpenCiv2.Cli/ContentCli.cs",
         "src/OpenCiv2.Cli/ContentResolve.cs",
@@ -6669,6 +6669,38 @@
         "P09.classic-council-malformed-lifetime",
         "P09.classic-council-random-decimal",
         "P09.classic-council-seen-constraints"
+      ]
+    },
+    {
+      "id": "council-session",
+      "status": "partial",
+      "contract": "P09 private authored council preparation, category availability and retained choices; F04 invitation join; F01 presentation RNG",
+      "publicSurface": "CouncilOperation; SinglePlayerGameplay.BeginCouncil; LocalGameplaySession.Council; desktop High Council",
+      "review": "One-time real opinion preparation and cached category selection, private command/reply ownership, actor revalidation, anarchy and cancel/timeout, retained effects on failure. Native scenario owners bind archived council catalogs, including after source-free restoration; hosts without authored providers retain stock summaries. Single-player/hotseat F04 invitations use the same child. Desktop button/caption navigation is integrated. Classic authored binding, media playback, pending-council save/restore and dedicated native timer coverage remain open; browser execution deferred.",
+      "sources": [
+        "src/OpenCiv2.App/SinglePlayerView.cs",
+        "src/OpenCiv2.Session/CouncilOperation.cs",
+        "src/OpenCiv2.Session/HotseatGame.cs",
+        "src/OpenCiv2.Session/HotseatRoundHost.cs",
+        "src/OpenCiv2.Session/HumanTurnNoticesOperation.cs",
+        "src/OpenCiv2.Session/LocalGameplaySession.Civilizations.cs",
+        "src/OpenCiv2.Session/SinglePlayerGame.Load.cs",
+        "src/OpenCiv2.Session/SinglePlayerGameplay.cs",
+        "src/OpenCiv2.Session/SinglePlayerRoundHost.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.FoundationCases/CouncilOperationCases.cs",
+        "tests/OpenCiv2.MapProbe/DesktopAdvisorChecks.Council.cs",
+        "tests/OpenCiv2.MapProbe/DesktopAdvisorChecks.cs"
+      ],
+      "sharedGroups": [
+        "P09.council-session-anarchy-cancellation",
+        "P09.council-session-command-privacy",
+        "P09.council-session-failure-stock",
+        "P09.council-session-hotseat-privacy",
+        "P09.council-session-native-owner-restore",
+        "P09.council-session-selection-retention",
+        "P09.council-session-turn-invitation"
       ]
     },
     {

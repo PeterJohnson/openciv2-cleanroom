@@ -4,14 +4,17 @@ using OpenCiv2.Core;
 
 namespace OpenCiv2.Session;
 
-/// <summary>Private F04 council invitation/stock advice and tutorial notices. Closing a tutorial
+/// <summary>Private F04 council invitation/advice and tutorial notices. Closing a tutorial
 /// acknowledges it; declining or cancelling the invitation never opens the council.</summary>
-public sealed class HumanTurnNoticesOperation(HumanTurnNotices.Operation operation, Func<int, ParticipantId> recipient) : IContinuation
+public sealed class HumanTurnNoticesOperation(HumanTurnNotices.Operation operation, Func<int, ParticipantId> recipient,
+    Func<int, IContinuation>? council = null) : IContinuation
 {
     private HumanTurnNotice? pending;
     private InteractionSpec? window;
     private OperationStep? completed;
     private bool faulted;
+    private IContinuation? councilOperation;
+    private string councilFailure = "";
     public OperationStep Resume(OperationContext context, OperationInput input)
     {
         if (faulted)
@@ -20,27 +23,48 @@ public sealed class HumanTurnNoticesOperation(HumanTurnNotices.Operation operati
         { return completed; }
         try
         {
-            int? answer = pending is null ? null : input.Kind switch
+            while (true)
             {
-                OperationInputKind.Choice => input.Choice,
-                OperationInputKind.Cancel or OperationInputKind.Timeout => 1,
-                _ => null
-            };
-            var next = operation.Resume(answer);
-            if (!ReferenceEquals(next, pending))
-            { window = null; }
-            pending = next;
-            if (pending is not null)
-            {
-                window ??= Prompt(context, pending);
-                context.Publish();
-                return new(CommandStatus.AwaitingInteraction, Interaction: window);
+                if (councilOperation is not null)
+                {
+                    var step = councilOperation.Resume(context, input);
+                    if (!step.Status.Terminal())
+                    { return step; }
+                    councilOperation.Dispose();
+                    councilOperation = null;
+                    if (step.Status == CommandStatus.Failed)
+                    { councilFailure = step.Code.Length == 0 ? "council_failed" : step.Code; }
+                    input = new(OperationInputKind.Choice, 0);
+                }
+                int? answer = pending is null ? null : input.Kind switch
+                {
+                    OperationInputKind.Choice => input.Choice,
+                    OperationInputKind.Cancel or OperationInputKind.Timeout => 1,
+                    _ => null
+                };
+                var next = operation.Resume(answer);
+                if (!ReferenceEquals(next, pending))
+                { window = null; }
+                pending = next;
+                if (pending is HumanTurnNotice.Council advice && council is not null)
+                {
+                    councilOperation = council(advice.Summary.Civilization);
+                    input = new();
+                    continue;
+                }
+                if (pending is not null)
+                {
+                    window ??= Prompt(context, pending);
+                    context.Publish();
+                    return new(CommandStatus.AwaitingInteraction, Interaction: window);
+                }
+                context.Effect("turn.human.notices.completed", new([]));
+                return completed = new(operation.PresentationFailures.Count == 0 && councilFailure.Length == 0
+                    ? CommandStatus.Completed : CommandStatus.Failed,
+                    Code: councilFailure.Length != 0 ? councilFailure : operation.PresentationFailures.Count == 0 ? "" : "human_turn_notices_presentation_failed");
             }
-            context.Effect("turn.human.notices.completed", new([]));
-            return completed = new(operation.PresentationFailures.Count == 0 ? CommandStatus.Completed : CommandStatus.Failed,
-                Code: operation.PresentationFailures.Count == 0 ? "" : "human_turn_notices_presentation_failed");
         }
-        catch { faulted = true; operation.Dispose(); context.Publish(); throw; }
+        catch { faulted = true; Dispose(); context.Publish(); throw; }
     }
     private InteractionSpec Prompt(OperationContext context, HumanTurnNotice notice)
     {
@@ -55,15 +79,7 @@ public sealed class HumanTurnNoticesOperation(HumanTurnNotices.Operation operati
         string text;
         if (notice is HumanTurnNotice.Council council)
         {
-            var s = council.Summary;
-            owner = s.Civilization;
-            var advances = context.Process.Rules.Definitions.Advances;
-            string research = s.Research >= 0 && s.Research < advances.Length ? advances[s.Research].Identity.Name : "No research selected";
-            text = $"High Council\nMilitary: {s.Units} units. Review city defenses before sending units abroad.\n"
-                + $"Science: {research}; {s.ScienceRate * 10}% allocated to science.\n"
-                + $"Treasury: {s.Gold} gold; {s.TaxRate * 10}% allocated to taxes.\n"
-                + $"Foreign affairs: {s.Wars} wars.\nDomestic affairs: {s.Cities} cities, {s.Population} citizens, {s.Disorder} cities in disorder.\n"
-                + (s.Disorder > 0 ? "Review workers and happiness in cities with disorder." : "Review food and production before expanding.");
+            return StockCouncil(context, council.Summary, recipient(council.Summary.Civilization));
         }
         else if (notice is HumanTurnNotice.Tutorial hint)
         {
@@ -82,5 +98,16 @@ public sealed class HumanTurnNoticesOperation(HumanTurnNotices.Operation operati
         { throw new InvalidOperationException("Unknown turn notice"); }
         return new(text, recipient(owner), null, new([0])) { Options = new([new(0, "Continue")]) };
     }
-    public void Dispose() => operation.Dispose();
+    internal static InteractionSpec StockCouncil(OperationContext context, CouncilSummary s, ParticipantId recipient)
+    {
+        var advances = context.Process.Rules.Definitions.Advances;
+        string research = s.Research >= 0 && s.Research < advances.Length ? advances[s.Research].Identity.Name : "No research selected";
+        string text = $"High Council\nMilitary: {s.Units} units. Review city defenses before sending units abroad.\n"
+            + $"Science: {research}; {s.ScienceRate * 10}% allocated to science.\n"
+            + $"Treasury: {s.Gold} gold; {s.TaxRate * 10}% allocated to taxes.\n"
+            + $"Foreign affairs: {s.Wars} wars.\nDomestic affairs: {s.Cities} cities, {s.Population} citizens, {s.Disorder} cities in disorder.\n"
+            + (s.Disorder > 0 ? "Review workers and happiness in cities with disorder." : "Review food and production before expanding.");
+        return new(text, recipient, null, new([0])) { Options = new([new(0, "Continue")]) };
+    }
+    public void Dispose() { councilOperation?.Dispose(); councilOperation = null; operation.Dispose(); }
 }

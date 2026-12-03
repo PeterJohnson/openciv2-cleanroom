@@ -219,7 +219,14 @@ public sealed partial class HotseatGame : IDisposable
                 { throw new InvalidDataException("Scenario variable schema changed"); }
             }
             if (native is not null)
-            { content = content with { Media = native.Events.WithClassicFallback(content.Media), PrepareScenarioText = static lines => lines }; }
+            {
+                content = content with
+                {
+                    Media = native.Events.WithClassicFallback(content.Media),
+                    PrepareScenarioText = static lines => lines,
+                    Council = () => NativeCouncilContent.Load(native.Profile.Pack)
+                };
+            }
             LocalAutosaveTarget Autosave(GameRuleIdentity identity) => native is null
                 ? SinglePlayerRules.Autosave(services.Bundle, identity, services.Autosave, runtime)
                 : native.Autosave(services.Autosave, identity, runtime);

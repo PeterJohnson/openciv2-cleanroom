@@ -9,7 +9,7 @@ public abstract partial class LocalGameplaySession
     public const string Rates = "civilization.rates", EditRates = "civilization.rates.edit",
         Revolution = "civilization.revolution", ResearchGoal = "research.goal",
         ViewScore = "civilization.score", History = "civilization.history", Hall = "civilization.hall", Foreign = "civilization.foreign",
-        Spaceship = "spaceship.view", Commodities = "trade.commodities", Retire = "game.retire", Quit = "game.quit";
+        Spaceship = "spaceship.view", Council = "council.open", Commodities = "trade.commodities", Retire = "game.retire", Quit = "game.quit";
 
     private void RegisterCivilizationCommands(IPreferenceWriter preferences, RateDecisionPreferences rateChoices,
         HallOfFame hall, Func<int, ParticipantId> recipient, SinglePlayerGameplayContent content)
@@ -32,6 +32,8 @@ public abstract partial class LocalGameplaySession
             (_, _) => new CivilizationScoreOperation(scoreService: Score));
         Register(History, "View retained civilization power history.", [], [], (_, _) => new PowerHistoryOperation(content.Values.Calendar));
         Register(Hall, "View recorded Hall of Fame games.", [], [new("rank")], (_, _) => new HallOfFameOperation(hall));
+        Register(Council, "Consult the High Council using the selected authored advice when available.", [], [],
+            (context, _) => Gameplay.BeginCouncil(context.Actor.Civilization.Value, context.Actor.Participant));
         runtime.RegisterCommand(new(ForeignDescriptor, (actor, _, _) => new(PlayerAdmission(actor)), _ => ForeignCommand()));
         Register(Spaceship, "View existing spaceships and confirm an eligible launch.", [], [], (_, _) =>
             new SpaceshipSelectionOperation(_ => Cities.Spaceship, (_, _) => null, content.Values.Spaceship, content.Values.Calendar));

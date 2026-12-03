@@ -1160,16 +1160,15 @@ tutorial reminders, including retained last-city updates. `CouncilSummary` is a
 pure owned snapshot for P09-permitted stock advice; it does not implement the
 original opinion-keyed chapter parser. `HumanTurnNoticesOperation` routes private
 invitation/report/tutorial interactions. The authored desktop turn invokes it
-after upkeep/autosave and before unit activation. General generated scheduling
-and authored council integration remain open.
+after upkeep/autosave and before unit activation. Single-player and hotseat round
+hosts supply the shared council child after an accepted invitation.
 
 `Core/CouncilOpinions` prepares P09 §2 opinion identities for all five advisors
 and captures the P06 technology era. Military, Science and Foreign inspect live
 facts; Economic retains ordered C03 trade distribution and C08 upkeep quotes,
 including city-aware calculation replacements. Domestic consumes the shared mood
 refresh request and performs the required C03 calculations. These are explicit
-preparation operations, never painting queries. Council session/UI composition
-remains open.
+preparation operations, never painting queries.
 
 `Formats/Content/NativeCouncilContent` admits all 102 era/advisor opinions, the
 anarchy chapter, acyclic reachable dialogue graphs and declared video references.
@@ -1188,8 +1187,19 @@ and F03 frame arithmetic, trimmed captions, suppressed responses and constant
 random gates. `ContentConversions.Council` admits a complete three-file output
 against declared video identities and returns source/dependency hashes.
 `content convert-council` writes a separate new component only after admission.
-It does not infer an ANARCHY text file or media dependency. Automatic desktop
-source selection, council session/UI composition and playback remain open.
+It does not infer an ANARCHY text file or media dependency. Automatic classic
+dialogue/media binding and playback remain open.
+
+`Session/CouncilOperation` owns the private `council.open` interaction and the F04
+invitation child. Native scenario composition supplies its archived catalog;
+without an authored provider it retains the stock summary. It prepares all five
+opinions once, retains category selections and their presentation draws, and
+disables category selection in anarchy. Cancellation preserves completed opinion
+effects. Current actor checks, ordinary private replies and stale-reply rejection
+remain on the session lane. The desktop High Council button uses this command.
+Chapters preserve media references/ranges, but this interaction currently shows
+captions only. Pending-council save/resume, classic authored binding, video playback
+and the broader M5 gates remain open.
 
 `Units/UnitDisband` joins accepted shield credit, the actual C06 build snapshot,
 U01 cargo-aware deletion and retained V01/V06 decisions. Its local cheat branch

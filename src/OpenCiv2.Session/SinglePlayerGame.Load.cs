@@ -149,7 +149,14 @@ public sealed partial class SinglePlayerGame
             var autosave = native is null ? SinglePlayerRules.Autosave(services.Bundle, ruleIdentity, services.Autosave, runtime)
                 : native.Autosave(services.Autosave, ruleIdentity, runtime);
             if (native is not null)
-            { content = content with { Media = native.Events.WithClassicFallback(content.Media), PrepareScenarioText = static lines => lines }; }
+            {
+                content = content with
+                {
+                    Media = native.Events.WithClassicFallback(content.Media),
+                    PrepareScenarioText = static lines => lines,
+                    Council = () => NativeCouncilContent.Load(native.Profile.Pack)
+                };
+            }
             int human = runtime.World.Multiplayer.LocalHuman;
             ParticipantId? participant = null;
             ParticipantId Recipient(int civilization) => participant is { } seat && civilization == runtime.Participant(seat).Civilization.Value

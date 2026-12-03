@@ -111,6 +111,20 @@ wave/folder/graphics replacement, and rejects oversized capture or malformed
 preparation without changing retained resources. These authored tests cover text
 ownership, not video admission/playback or desktop council interaction.
 
+`CouncilOperationCases` covers the private P09 session interaction: one-time
+opinion preparation, category selection retention, no draws on polling/revisiting,
+anarchy, cancellation/timeout, changed actor and retained effects after selection
+failure. It exercises actual local/hotseat command admission, private/stale replies,
+F04 invitation acceptance and native owner restoration before a new council opens.
+It does not establish saving during a pending council interaction.
+
+`DesktopAdvisorChecks.Council` uses the actual High Council button and private
+dialog on ordinary and native owners. It checks authored Unicode/literal captions,
+all five categories, stale reply controls, one command per opening and unchanged
+world/RNG during navigation/repainting, and renders stock/native council views.
+It runs with the advisor UI command below. Classic authored dialogue binding,
+video playback and native timer/pending-save council cases remain separate gates.
+
 `DesktopAdvisorChecks` drives all nine report categories through actual classic and
 native desktop owners. It verifies one command per opening/refresh, unchanged
 world/RNG/submission cursors during search/sort/layout, current and stale city links,

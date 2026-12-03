@@ -8,6 +8,7 @@ using OpenCiv2.Core.Rules;
 using OpenCiv2.Core.State;
 using OpenCiv2.Core.Units;
 using OpenCiv2.Formats;
+using OpenCiv2.Formats.Content;
 
 namespace OpenCiv2.Session;
 
@@ -16,7 +17,10 @@ public sealed record SinglePlayerGameplayContent(NameCatalog Names, CityPreferen
     IScenarioMedia Media, Func<OwnedList<string>, OwnedList<string>> PrepareScenarioText,
     Func<CityMissionText?> MissionOptions, Func<RevoltOptionText?> RevoltOptions, string FoodName,
     IReadOnlyDictionary<int, string>? ExtraCommodityNames = null,
-    IReadOnlyDictionary<int, CivilizationSet>? ExtraAdvancePresence = null);
+    IReadOnlyDictionary<int, CivilizationSet>? ExtraAdvancePresence = null)
+{
+    public Func<NativeCouncilCatalog?> Council { get; init; } = () => null;
+}
 
 /// <summary>Basic deletion's presentation only. Civilization checks belong to the actual
 /// lifecycle graph. AI production airlift uses the same deletion service.</summary>
@@ -53,6 +57,9 @@ public sealed class SinglePlayerGameplay
     public SinglePlayerMovement Movement { get; }
     public UnitSelection Selection { get; }
     public UnitFocus Focus { get; }
+    private readonly CouncilOpinions council;
+    private readonly Func<NativeCouncilCatalog?> councilContent;
+    public CouncilOperation BeginCouncil(int actor, ParticipantId recipient) => new(actor, recipient, council, councilContent);
 
     public SinglePlayerGameplay(GameState world, ProcessContext process, GameplayRandom random,
         SinglePlayerGameplayContent content, SinglePlayerGameplayEffects effects, string call,
@@ -70,6 +77,8 @@ public sealed class SinglePlayerGameplay
             (owner, killer) => (lifecycle ?? throw new InvalidOperationException("Gameplay construction is incomplete"))
                 .Elimination.Check(owner, killer, Next("deletion"))));
         Economy = new(world, process.Rules, Stacks);
+        council = new(world, rules, Economy);
+        councilContent = content.Council;
         Governments = new(world, process.Rules, Stacks,
             _ => throw new InvalidOperationException("Player government selection requires its retained command"),
             _ => throw new InvalidOperationException("Player rate selection requires its retained command"), effects.Government);

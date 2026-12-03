@@ -8826,3 +8826,42 @@ Platform.Native (126), Base.Tests (131) and App (182); all 49 protected unrelate
 hashes remain unchanged. Evidence uses `build/test-results/m5-council-resources-*`.
 No Lua machinery or graphical flow changed, so their execution matrices were not
 repeated. M5 stays active with browser/cross-platform execution deferred.
+
+### Council command and native authored interaction
+
+The desktop now offers High Council through the private `council.open` command.
+Single-player and hotseat F04 invitations open the same child after acceptance.
+Native scenario owners supply their archived selected council catalog, including
+after owner restoration; hosts without an authored provider retain the existing
+stock summary. Malformed declared native content fails instead of falling back
+to unrelated prose.
+
+`CouncilOperation` prepares all five P09 opinions once, retaining the actual
+C03/C08 effects, then selects the initial Military dialogue. Category selections
+are retained for the interaction. Revisiting a category, polling, repainting and
+stale replies cannot rerun opinion calculations or draw new content choices.
+Anarchy presents its authored chapter and disables ordinary categories. Closing,
+cancelling or timing out preserves completed preparation effects; changed actors
+cannot continue the private council. Selected chapters retain video references
+and frame ranges, but this presentation currently displays captions only.
+
+Seven shared groups cover preparation/selection retention, anarchy, cancellation,
+failure/stock behavior, local/hotseat command privacy, F04 invitations and native
+owner restoration before opening. The display-backed advisor suite now also
+drives the High Council button, all five categories, stale controls and repeated
+painting on ordinary/native owners, and captures both rendered council panels.
+Classic authored dialogue/media binding, saving during pending council work,
+dedicated native timer cases and video playback remain open. M5 remains active.
+
+Validation: all seven focused council session groups passed. The final full native
+suite passed 3,068 tests with the two existing environment skips (isolated audio
+sink and Windows delete-sharing). The final display-backed advisor suite passed
+349 checks, including the new council routes; native/stock panels were rendered
+and the authored panel was visually inspected. Root/App Release builds completed
+with zero warnings/errors, and formatting/verification passed for both solutions.
+Coverage maps 419 families and 2,980 shared groups; the graph check passes for 44
+projects. Compiled inputs match Session (461), FoundationCases (602), App (182)
+and MapProbe (195). All 49 protected unrelated hashes remain unchanged. Artifacts
+use `build/test-results/m5-council-session-*`. No Lua machinery changed; its shared
+execution matrices were not repeated. Browser/cross-platform execution remains
+deferred.

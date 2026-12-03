@@ -350,7 +350,7 @@ public sealed class SinglePlayerRoundHost : IDisposable
                     if (world.Globals.HumanPlayers.Contains(civilization))
                     {
                         child = new HumanTurnNoticesOperation(notices.Begin(world.Multiplayer.LocalHuman,
-                            CivilizationCall + "/notices"), recipient);
+                            CivilizationCall + "/notices"), recipient, c => gameplay.BeginCouncil(c, recipient(c)));
                         stage = Stage.StartHuman;
                     }
                     else

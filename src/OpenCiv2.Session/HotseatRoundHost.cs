@@ -460,7 +460,7 @@ public sealed class HotseatRoundHost : IDisposable
                     {
                         if (world.Globals.Multiplayer == GameMode.Hotseat)
                         { world.Globals.HumanPlayers = CivilizationSet.Only(civilization); }
-                        child = new HumanTurnNoticesOperation(notices.Begin(world.Multiplayer.LocalHuman, CivilizationCall + "/notices"), recipient);
+                        child = new HumanTurnNoticesOperation(notices.Begin(world.Multiplayer.LocalHuman, CivilizationCall + "/notices"), recipient, c => gameplay.BeginCouncil(c, recipient(c)));
                         stage = Stage.StartHuman;
                     }
                     else
