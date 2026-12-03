@@ -1,3 +1,4 @@
+using OpenCiv2.Contracts;
 using OpenCiv2.Formats.Graphics;
 
 namespace OpenCiv2.App;
@@ -17,6 +18,25 @@ internal sealed class RuleIconSource(AssetAtlas? stock = null)
     }
     internal RgbaImage? Technology(int category, int epoch) => Image(RuleIconBindings.Technology(category, epoch));
     internal RgbaImage? Building(int item) => Image(RuleIconBindings.Building(item));
+    internal RgbaImage? Government(int item) => Image(RuleIconBindings.Government(item));
+    internal RgbaImage? Unit(int item) => item is >= 0 and < RuleLimits.UnitTypes ? Image(MapArtCatalog.Stock.Units[item].Body) : null;
+    internal IReadOnlyList<RgbaImage> Terrain(int item)
+    {
+        if (item is < 0 or >= RuleLimits.Terrains or 24)
+        { return []; }
+        var catalog = MapArtCatalog.Stock;
+        int kind = item % 11;
+        var terrain = catalog.Terrain[kind];
+        List<RgbaImage> layers = [];
+        Add(terrain.Body);
+        if (catalog.Relief.TryGetValue(kind, out var relief))
+        { Add(relief[0]); }
+        if (item >= 11)
+        { Add(item == 13 ? catalog.GrasslandShield : item < 22 ? terrain.FirstResource : terrain.SecondResource); }
+        return layers;
+        void Add(string key)
+        { if (Image(key) is { } image) { layers.Add(image); } }
+    }
     private RgbaImage? Image(string? key)
     {
         if (key is null)

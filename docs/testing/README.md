@@ -76,6 +76,15 @@ Run after building the desktop automation probe:
 python3 tools/dotnet/run_xwayland_virtual.py --compositor-log build/test-results/encyclopedia-ui-compositor.log dotnet tests/OpenCiv2.MapProbe/bin/Release/net11.0/OpenCiv2.MapProbe.dll build/m2-browser-content/runtime build/local/_deps/dejavu-src build/test-results/encyclopedia-ui --encyclopedia-ui-checks
 ```
 
+`DesktopEncyclopediaArtChecks`, included in the Civilopedia UI probe, verifies every
+stock unit/terrain/government binding, exact advance classification, accepted ICONS
+and UNITS precedence/transparency, layered resources/forest/shield grassland, native
+government art and source-free archive restoration. Art-only refresh preserves the
+prepared page, selection, text-provider count and technology-tree history. World and
+both RNGs stay unchanged. Research editor checks also render artwork before/after
+actual native owner restoration. Shared rule-icon cases verify every government
+sheet coordinate and admit 1×/2× native portraits while rejecting wrong extents.
+
 `ResearchReferenceCases` checks canonical target domains, all Help categories,
 captured prerequisites, mismatched saved targets, legacy prompts and improvement
 zero's unavailable entry. The native research owner matrix preserves exact targets

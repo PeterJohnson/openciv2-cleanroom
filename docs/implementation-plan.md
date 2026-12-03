@@ -767,8 +767,10 @@ accepted archives refresh cursor/explosion sprites and retain the other baseline
 images. Technology and improvement rule editors now show selected icons, and
 city reports/management display building production and facilities with stock,
 native/classic and accepted-art precedence and source-free restoration. Broader
-research/Civilopedia artwork, pixel editing, single-image acceptance and
-city asset controls remain open.
+research-choice artwork, pixel editing, single-image acceptance and city asset
+controls remain open. Civilopedia pages, links and research Help references now show
+selected advance/building/unit/terrain/government artwork. Graphics refresh retains
+page text/history; native government portraits use validated resource-86 bindings.
 
 Native encyclopedia admission now validates the selected locale, all eligible
 rule/topic associations, literal prose, links and scenario policies. The catalog

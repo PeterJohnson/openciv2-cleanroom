@@ -46,6 +46,7 @@ internal static class DesktopEncyclopediaViewChecks
         finally { Directory.Delete(root, true); }
         FoundationSuite.WithOrdinaryOwner((game, runtime) => Check(game, runtime, false));
         FoundationSuite.WithNativeEncyclopediaOwner((game, runtime) => Check(game, runtime, true));
+        checks += DesktopEncyclopediaArtChecks.Run(atlas, fonts, output);
         File.WriteAllText(Path.Combine(output, "desktop-encyclopedia-ui.json"), JsonSerializer.Serialize(new { passed = true, checks, classicAndNative = true }));
         File.WriteAllText(Path.Combine(output, "desktop-encyclopedia-ui.identity.json"), ApplicationIdentity.Read(typeof(DesktopEncyclopediaViewChecks).Assembly, typeof(FoundationSuite).Assembly));
         Console.WriteLine("Desktop Civilopedia UI checks passed: " + checks);
@@ -64,7 +65,7 @@ internal static class DesktopEncyclopediaViewChecks
             using var owner = new SinglePlayerDesktopGame(game, () => CoreSaveStatus.Success, "unused", presentation);
             ClassicGameplayResources current = captured; int sourceReads = 0;
             DesktopEncyclopedia.Attach(owner, () => { ++sourceReads; if (native) { throw new InvalidOperationException("Native page requested classic text"); } return current; });
-            var view = new SinglePlayerView(owner, presentation, painter, false) { Background = Brushes.White };
+            var view = new SinglePlayerView(owner, presentation, painter, false, iconAtlas: atlas) { Background = Brushes.White };
             var window = new Window { Width = 1100, Height = 850, Content = view };
             window.Show(); Dispatcher.UIThread.RunJobs(); view.Activate();
             var browser = view.GetLogicalDescendants().OfType<EncyclopediaView>().Single();

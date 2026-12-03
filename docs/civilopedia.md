@@ -7,6 +7,12 @@ units, terrain/resources, governments and concepts. Names come from the active
 rules, including scenario custom names. An unavailable description is identified
 explicitly; an intentionally empty description stays empty.
 
+Page headings and topic links show the current rule artwork where available:
+technology category/epoch icons, buildings/wonders, units, terrain/resources and
+governments. Accepted editor artwork takes precedence over the selected content
+and stock fallback. Graphics refresh preserves the current page, text and history.
+An unavailable illustration leaves the text and navigation usable.
+
 Buttons in the detail page follow prerequisites, dependent rules, resources and
 other authored links. Entries with the same name remain distinct. **Back** and
 **Forward** restore the exact topic and whether its relationship view was open.

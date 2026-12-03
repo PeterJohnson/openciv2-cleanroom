@@ -67,7 +67,7 @@ internal static partial class DesktopEditorChecks
                     using var painter = new MapPainter(atlas, fonts);
                     using var owner = new SinglePlayerDesktopGame(game, () => throw new InvalidOperationException("No file save"), "", presentation);
                     owner.ConfigureEncyclopedia(Prepare);
-                    var view = new SinglePlayerView(owner, presentation, painter, false) { Background = Brushes.White };
+                    var view = new SinglePlayerView(owner, presentation, painter, false, iconAtlas: atlas) { Background = Brushes.White };
                     var window = new Window { Width = 1000, Height = 750, Content = view };
                     window.Show(); Dispatcher.UIThread.RunJobs(); view.Activate(); Layout(view);
                     var initial = NativeWorldCodec.Encode(runtime.World, runtime.Process); var initialRandom = runtime.GameplayRandom.Capture();
@@ -124,7 +124,7 @@ internal static partial class DesktopEditorChecks
                         using var restoredOwner = new SinglePlayerDesktopGame(restored, () => throw new InvalidOperationException("No file save"), "", restoredPresentation)
                         { FollowOnAttach = command };
                         restoredOwner.ConfigureEncyclopedia(Prepare);
-                        var restoredView = new SinglePlayerView(restoredOwner, restoredPresentation, restoredPainter, false) { Background = Brushes.White };
+                        var restoredView = new SinglePlayerView(restoredOwner, restoredPresentation, restoredPainter, false, iconAtlas: atlas) { Background = Brushes.White };
                         var restoredWindow = new Window { Width = 1000, Height = 750, Content = restoredView };
                         var before = NativeWorldCodec.Encode(target.World, target.Process);
                         restoredView.AttachAutomation(null);
@@ -196,6 +196,8 @@ internal static partial class DesktopEditorChecks
                 && browser.Page.Description == (owner.PrepareEncyclopedia()!.NativeCatalog is null
                     ? "Research authored " + (kind == EncyclopediaKind.Unit ? "UNIT" : "ADVANCE") + "\r\n" : null)
                 && !dialog.IsEffectivelyEnabled, $"research Help opens its exact authored page above the disabled question: visible={browser.IsVisible}, page={browser.Page?.Topic}, prose={browser.Page?.Description}, enabled={dialog.IsEffectivelyEnabled}, error={((TextBlock)browser.Controls["error"]).Text}");
+            Require(browser.GetLogicalDescendants().OfType<RuleIconControl>().Any(i => i.Pixels is not null),
+                "research reference prepares stock artwork before and after native owner restoration");
             Snapshot(view, $"research-reference-{kind}-{checks.Count}.png");
             Click((Button)browser.Controls["close"]);
             Require(dialog.IsVisible && dialog.IsEffectivelyEnabled && dialog.Model == model && !browser.HasBook

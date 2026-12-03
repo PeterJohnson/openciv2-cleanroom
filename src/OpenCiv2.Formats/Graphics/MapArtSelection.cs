@@ -247,7 +247,7 @@ public sealed partial class MapArtSelection
         foreach (var image in imageTable.EnumerateObject())
         {
             var logical = catalog.Images.TryGetValue(image.Name, out var definition) ? definition.Logical
-                : RuleIconBindings.Contains(image.Name) ? new ArtPoint(36, 20) : default;
+                : RuleIconBindings.LogicalSize(image.Name) ?? default;
             if (logical == default || !bindings.Add(image.Name))
             {
                 throw new InvalidDataException($"Unknown or duplicate map art binding '{image.Name}'");

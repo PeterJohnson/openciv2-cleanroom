@@ -12283,6 +12283,38 @@
         "V01.creation-placement-nested-research-help",
         "V01.creation-placement-private-restart"
       ]
+    },
+    {
+      "id": "desktop-encyclopedia-artwork",
+      "contract": "P03 \u00a75/P08 semantic topic artwork, retained public rule classification and pure presentation; S04 accepted graphic archives",
+      "publicSurface": "RuleIconBindings government keys and logical sizes; EncyclopediaPages.AdvanceClassification; RuleIconSource terrain/unit/government art; EncyclopediaIllustrationView and explicit desktop graphics refresh",
+      "review": "Stock, native and accepted artwork in real Civilopedia pages and research references; exact classification and topic slots, government coordinates/native extents, accepted sprite transparency, layered terrain resources, source-free archives, page/history retention, and unchanged world/RNG. Existing connected Hills/Mountains baseline deferral remains; inline research-choice artwork and broader M5 presentation remain open.",
+      "status": "partial",
+      "sources": [
+        "src/OpenCiv2.App/EncyclopediaIllustrationView.cs",
+        "src/OpenCiv2.App/EncyclopediaView.cs",
+        "src/OpenCiv2.App/RuleIconSource.cs",
+        "src/OpenCiv2.App/SinglePlayerView.cs",
+        "src/OpenCiv2.Formats/Graphics/MapArtSelection.cs",
+        "src/OpenCiv2.Formats/Graphics/RuleIconBindings.cs",
+        "src/OpenCiv2.Session/EncyclopediaPages.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.FoundationCases/EncyclopediaPageCases.cs",
+        "tests/OpenCiv2.FoundationCases/RuleIconArtCases.cs",
+        "tests/OpenCiv2.MapProbe/DesktopEditorResearchChecks.cs",
+        "tests/OpenCiv2.MapProbe/DesktopEncyclopediaArtChecks.cs",
+        "tests/OpenCiv2.MapProbe/DesktopEncyclopediaViewChecks.cs"
+      ],
+      "sharedGroups": [
+        "P03.native-rule-icons",
+        "P03.rule-icon-bindings",
+        "P08.encyclopedia-page-composition",
+        "P08.encyclopedia-page-isolation",
+        "P08.encyclopedia-page-links",
+        "P08.encyclopedia-page-terrain",
+        "S04.accepted-rule-icons"
+      ]
     }
   ]
 }

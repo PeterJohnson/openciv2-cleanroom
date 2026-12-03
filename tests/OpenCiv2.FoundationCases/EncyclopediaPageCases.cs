@@ -141,6 +141,13 @@ public static partial class FoundationSuite
         EncyclopediaPageTopic[] topics = [new("a", EncyclopediaKind.Advance, 0, ""), new("c", EncyclopediaKind.Concept, null, "Literal")];
         bool fail = false;
         var pages = new EncyclopediaPages(context, topics, _ => fail ? throw new IOException("Malformed source") : PageText("Body"));
+        var classification = ((int)context.Rules.Advances[0].Category, (int)context.Rules.Advances[0].Epoch);
+        Equal(classification, pages.AdvanceClassification("a"));
+        Equal(null, pages.AdvanceClassification("c")); Equal(null, pages.AdvanceClassification("missing"));
+        runtime.Process.Rules.Definitions.Advances[0] = runtime.Process.Rules.Definitions.Advances[0] with
+        { Category = AdvanceCategory.Applied, Epoch = AdvanceEpoch.Modern };
+        Equal(classification, pages.AdvanceClassification("a"));
+        runtime.Process.Rules.Definitions.Advances[0] = context.Rules.Advances[0];
         var page = pages.Prepare("a"); var tree = pages.PrepareTree("a");
         for (int i = 0; i < 4; ++i) { Equal(page, pages.Prepare("a")); Sequence(tree, pages.PrepareTree("a")); }
         fail = true; Throws<IOException>(() => pages.Prepare("a")); Equal("Body", page.Description);

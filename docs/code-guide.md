@@ -203,6 +203,17 @@ mappings for the hybrid host. Runtime rules are unchanged. Native text and mappi
 receipts survive the existing content archive; no new save format is introduced.
 Desktop browsing uses `EncyclopediaView` below.
 
+`EncyclopediaPages.AdvanceClassification` exposes category/epoch metadata from the
+book's owned rule snapshot, without rereading content or current world state.
+`App/EncyclopediaIllustrationView` captures only public topic/classification values;
+it resolves artwork through `RuleIconSource` and holds no private book. Page headings,
+related links and technology-tree nodes use it. Explicit graphics refresh replaces
+only image controls; prose, selection, scroll/history and retained research decisions
+remain intact. Illustrations do not perform owner queries or source reads during
+layout. Missing artwork does not erase the page. `RuleIconBindings.LogicalSize`
+distinguishes 36×20 ICONS bindings from the seven governments' 34×34 portrait bindings;
+native art admission uses those extents rather than a shared icon-size assumption.
+
 `App/EncyclopediaView` displays prepared topics, literal descriptions, fact rows and
 technology prerequisites. Category/search filtering and Back/Forward history retain
 stable IDs; layout does not query the owner or recapture text. Preparation failures

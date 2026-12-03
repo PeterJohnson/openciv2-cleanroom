@@ -8182,3 +8182,42 @@ hotseat run missed its fixed 1.8-second timer assertion while formatters and oth
 probes were active; the unchanged probe passes in isolation. Both logs are retained,
 and the isolated pass does not establish timer performance under heavy load. No Lua
 machinery changed, and browser execution remains deferred. M5 remains active.
+
+## Civilopedia illustrations from selected artwork
+
+Civilopedia headings, related topics and technology-tree links now show advance,
+building/wonder, unit, terrain/resource and government artwork. Research Help uses
+the same illustrations when it opens its retained subject. Advance category/epoch
+comes from the book's immutable rule snapshot; illustration controls retain only
+public topic data. Explicit graphics refresh updates the pictures without reading
+text again or replacing the page, selection, history or pending research question.
+Missing artwork leaves facts, authored prose and navigation available.
+
+The existing selected-art source supplies accepted editor pixels before native or
+classic content and the pinned stock fallback. Unit transparency remains intact;
+terrain previews layer the base, isolated relief and resource, including the
+dedicated shield-grassland sprite. The existing Hills/Mountains bank-order question
+still retains baseline art. Government portraits use the P03 resource-86 mapping
+and validated 34×34 logical extents, including uniform integer-scale native images.
+They are separate from the 86 classic ICONS bindings and introduce no editor slot.
+
+Shared cases check government mappings, native size validation and immutable
+advance classification. The graphical Civilopedia probe checks stock bindings,
+accepted/native precedence, exact pixels/transparency, terrain layers, image-only
+refresh, source-free archive restoration and private-book cleanup. Research checks
+also require artwork before and after actual native owner restoration. World bytes
+and both RNGs stay unchanged while browsing. Inline research-choice artwork and
+the broader reports/media/editor inventory remain open; browser delivery is deferred.
+
+Validation: final native suite 2,998 passed with the two existing platform/audio
+skips; Civilopedia content 151 checks, UI 222 checks and editor/load 1,579 checks
+pass. The isolated hotseat probe passes authentication, actual timer expiry with
+an open book, next-seat isolation and disposal. Root/App formatting and verification
+and root/App/Desktop.Automation Release builds pass with zero warnings/errors.
+Coverage/graph checks pass for 411 families, 2,917 shared groups and 44 projects.
+Final UI/content/hotseat receipts each verify 3,120 source entries; the editor
+receipt verifies 3,518. All 49 protected unrelated files remain unchanged. Final
+technology, government, accepted-unit and restored research screenshots were
+inspected. Evidence is under `build/test-results/m5-encyclopedia-art-final-*`,
+with matching format/build logs. No Lua machinery changed; browser execution
+remains deferred. M5 remains active.

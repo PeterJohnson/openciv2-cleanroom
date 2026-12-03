@@ -65,6 +65,10 @@ public sealed class EncyclopediaPages
     }
 
     public EncyclopediaPageTopic? Find(string id) => byId.GetValueOrDefault(id);
+    /// <summary>Public rule classification from this book's immutable snapshot. No image
+    /// loading or observation refresh occurs; unavailable/non-advance topics return null.</summary>
+    public (int Category, int Epoch)? AdvanceClassification(string id) => Find(id) is { Kind: EncyclopediaKind.Advance, RuleSlot: { } slot }
+        ? ((int)context.Rules.Advances[slot].Category, (int)context.Rules.Advances[slot].Epoch) : null;
     public EncyclopediaPageLink Link(EncyclopediaKind kind, int slot) =>
         new(RuleName(kind, slot), byRule.GetValueOrDefault((kind, slot))?.Id);
     private string RuleName(EncyclopediaKind kind, int slot)

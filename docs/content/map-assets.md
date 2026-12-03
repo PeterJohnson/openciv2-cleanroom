@@ -235,3 +235,19 @@ Desktop controls fit the complete image into their icon box without trimming it.
 Absent custom images use the pinned atlas. Invalid IDs display no icon and retain
 the accompanying text. Selecting an icon never loads an adjacent script or
 prepares gameplay state.
+
+Government portraits also use the interface image table, with logical size 34×34.
+`RuleIconBindings.Government` maps semantic slots Anarchy, Despotism, Monarchy,
+Communism, Fundamentalism, Republic and Democracy to the resource-86 x coordinates
+`2, 2, 200, 68, 134, 332, 266`, all at y=68. The opaque atlas keys are
+`crop/resource/tiles.dll/gifs/86/x,68,34,34`. Anarchy and Despotism share one image.
+Native overrides must use uniform integer multiples of 34×34; all normal path,
+hash and pixel-budget checks apply. These are separate from the 86 ICONS sheet
+bindings and do not add a classic ICONS extraction or editor sprite slot.
+
+Civilopedia illustrations use this same selected image source. Unit bodies retain
+accepted sprite pixels and transparency. Terrain/resource previews layer the base,
+an isolated forest/hills/mountains relief when applicable, then the actual resource;
+shield grassland uses its dedicated sprite. Connected Hills/Mountains still retain
+the baseline under the existing P03/S04 mapping deferral. Government portraits use
+selected native images or stock fallback. Concepts have no synthetic rule image.

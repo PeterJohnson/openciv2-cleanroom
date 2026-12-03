@@ -94,7 +94,7 @@ internal sealed class SinglePlayerView : UserControl
         dialog = new(panel, pinnedFonts, consoleReplies: true);
         cityManagement = new((name, city, arguments) => Submit(name, [new("city", new CommandValue.City(city)), .. arguments]),
             () => { cityOpen = false; cityManagement!.Close(); Refresh(); });
-        encyclopedia = new(RefreshEncyclopedia, CloseEncyclopedia);
+        encyclopedia = new(RefreshEncyclopedia, CloseEncyclopedia, icons);
         dialog.ReferenceRequested += OpenEncyclopediaReference;
         AutomationProperties.SetAutomationId(this, "single-player");
         AutomationProperties.SetAutomationId(input, "single-player.command");
@@ -351,6 +351,7 @@ internal sealed class SinglePlayerView : UserControl
         {
             selectedArt = MapArtSelection.ApplyAccepted(baselineArt, archive);
             icons.Select(selectedArt);
+            encyclopedia.RefreshArt();
             appliedGraphics = archive;
             force = true;
         }

@@ -19,6 +19,14 @@ public static partial class FoundationSuite
         Equal("crop/file/icons/565,169,36,20", RuleIconBindings.Building(66));
         foreach (int item in new[] { int.MinValue, -1, 0, 67, int.MaxValue }) { Equal(null, RuleIconBindings.Building(item)); }
         foreach (var pair in new[] { (-1, 0), (5, 0), (0, -1), (0, 4) }) { Equal(null, RuleIconBindings.Technology(pair.Item1, pair.Item2)); }
+        int[] governmentX = [2, 2, 200, 68, 134, 332, 266];
+        for (int i = 0; i < governmentX.Length; ++i)
+        {
+            string key = $"crop/resource/tiles.dll/gifs/86/{governmentX[i]},68,34,34";
+            Equal(key, RuleIconBindings.Government(i)); Equal(new ArtPoint(34, 34), RuleIconBindings.LogicalSize(key));
+        }
+        Equal(null, RuleIconBindings.Government(-1)); Equal(null, RuleIconBindings.Government(7));
+        Equal(new ArtPoint(36, 20), RuleIconBindings.LogicalSize(RuleIconBindings.Building(1)!));
         byte[] pixels = Enumerable.Repeat((byte)7, 640 * 480).ToArray();
         uint[] palette = Enumerable.Range(0, 256).Select(i => 0x100000u + (uint)i).ToArray();
         for (int i = 0; i < 86; i++)
@@ -79,6 +87,23 @@ public static partial class FoundationSuite
             { [RuleIconBindings.Building(1)!] = new { path = "small.png", sha256 = ContentIdentity.Sha256(invalidSize) } }
         }));
         Throws<InvalidDataException>(() => MapArtSelection.Load(path => new MemoryStream(path == "map-art.json" ? wrong : invalidSize)));
+        foreach (int scale in new[] { 1, 2 })
+        {
+            int size = 34 * scale;
+            byte[] government = TinyPng(new byte[size * (size * 4 + 1)], size, size);
+            string key = RuleIconBindings.Government(5)!;
+            byte[] Meta(byte[] image) => Encoding.UTF8.GetBytes(JsonSerializer.Serialize(new
+            {
+                format = "openciv2-map-art/1",
+                images = new Dictionary<string, object>
+                { [key] = new { path = "government.png", sha256 = ContentIdentity.Sha256(image) } }
+            }));
+            var metadata = Meta(government);
+            var selected = MapArtSelection.Load(path => new MemoryStream(path == "map-art.json" ? metadata : government));
+            Equal((size, size), (selected.Image(key)!.Pixels.Width, selected.Image(key)!.Pixels.Height));
+            var wrongGovernment = Meta(png); // A 36×20 technology icon is not a government portrait.
+            Throws<InvalidDataException>(() => MapArtSelection.Load(path => new MemoryStream(path == "map-art.json" ? wrongGovernment : png)));
+        }
         Equal(false, RuleIconBindings.Contains("crop/file/icons/343,190,36,20"));
     }
 }

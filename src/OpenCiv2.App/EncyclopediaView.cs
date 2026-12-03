@@ -3,6 +3,7 @@ using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Layout;
+using Avalonia.LogicalTree;
 using Avalonia.Media;
 using Avalonia.VisualTree;
 using OpenCiv2.Formats.Content;
@@ -28,6 +29,7 @@ internal sealed class EncyclopediaView : UserControl
     private readonly List<Location> history = [];
     private readonly Dictionary<string, Control> controls = [];
     private EncyclopediaPages? book;
+    private readonly RuleIconSource? icons;
     private int position = -1;
     private bool updating;
     internal EncyclopediaPage? Page { get; private set; }
@@ -36,8 +38,9 @@ internal sealed class EncyclopediaView : UserControl
     internal IReadOnlyDictionary<string, Control> Controls => controls;
     internal IReadOnlyList<EncyclopediaPageTopic> VisibleTopics => topics.ItemsSource is IEnumerable<TopicChoice> items ? items.Select(i => i.Topic).ToArray() : [];
 
-    internal EncyclopediaView(Action refresh, Action close)
+    internal EncyclopediaView(Action refresh, Action close, RuleIconSource? icons = null)
     {
+        this.icons = icons;
         IsVisible = false;
         Background = Brushes.White;
         AutomationProperties.SetAutomationId(this, "encyclopedia");
@@ -111,6 +114,11 @@ internal sealed class EncyclopediaView : UserControl
     }
     internal void Reset(string message)
     { Conceal(); IsVisible = true; error.Text = message; }
+    internal void RefreshArt()
+    {
+        foreach (var illustration in detail.GetLogicalDescendants().OfType<EncyclopediaIllustrationView>())
+        { illustration.Refresh(); }
+    }
     internal void Conceal()
     {
         updating = true;
@@ -178,6 +186,8 @@ internal sealed class EncyclopediaView : UserControl
             var page = book.Prepare(location.Id);
             var tree = location.Tree ? book.PrepareTree(location.Id) : null;
             var body = new List<Control> { Text(page.Topic.Name, 24, true), Text(page.Topic.Kind.ToString()) };
+            if (icons is not null)
+            { body.Insert(1, new EncyclopediaIllustrationView(icons, page.Topic, book.AdvanceClassification(page.Topic.Id))); }
             if (page.Known is { } known)
             { body.Add(Text(known ? "Known to your civilization" : "Not known to your civilization")); }
             if (tree is not null)
@@ -235,7 +245,18 @@ internal sealed class EncyclopediaView : UserControl
     {
         if (link.TopicId is not { } id)
         { return Text(link.Name); }
-        var button = new Button { Content = Text(link.Name), HorizontalAlignment = HorizontalAlignment.Left, MaxWidth = 480 };
+        Control content = Text(link.Name);
+        if (icons is not null && book?.Find(id) is { } topic)
+        {
+            Grid.SetColumn(content, 1);
+            content = new Grid
+            {
+                ColumnDefinitions = new("Auto,*"),
+                ColumnSpacing = 8,
+                Children = { new EncyclopediaIllustrationView(icons, topic, book.AdvanceClassification(id), compact: true), content }
+            };
+        }
+        var button = new Button { Content = content, HorizontalAlignment = HorizontalAlignment.Left, MaxWidth = 480 };
         AutomationProperties.SetAutomationId(button, "encyclopedia.link." + id);
         button.Click += (_, _) => Navigate(id);
         return button;
