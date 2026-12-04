@@ -14,6 +14,8 @@ internal sealed partial class SinglePlayerView
 
     private bool HoldInformationPump()
     {
+        if (credits.IsVisible && creditsRevision == CurrentAdvisorRevision && owner.Ready && !owner.Stopped)
+        { return !owner.Busy; }
         if (throne.IsVisible && throne.Presentation?.Observer == panel.View.Identity
             && throneRevision == CurrentAdvisorRevision && owner.Ready && !owner.Stopped)
         { return !owner.Busy; }
@@ -53,6 +55,7 @@ internal sealed partial class SinglePlayerView
         cityManagement.Close();
         ConcealEncyclopedia();
         ConcealThrone();
+        ConcealCredits();
         advisors.Pending(kind);
         advisorObserver = panel.View.Identity;
         advisorRevision = null;

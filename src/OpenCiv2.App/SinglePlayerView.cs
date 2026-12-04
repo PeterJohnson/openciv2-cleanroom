@@ -97,6 +97,7 @@ internal sealed partial class SinglePlayerView : UserControl
             () => { cityOpen = false; cityManagement!.Close(); Refresh(); });
         encyclopedia = new(RefreshEncyclopedia, CloseEncyclopedia, icons);
         throne = new(CloseThrone);
+        credits = new(CloseCredits);
         advisors = new(icons, OpenAdvisor, OpenAdvisorCity, CloseAdvisors, OpenAdvisorReference, RunAdvisorAction);
         DetachedFromVisualTree += (_, _) => ConcealAdvisors();
         dialog.ReferenceRequested += OpenEncyclopediaReference;
@@ -142,6 +143,7 @@ internal sealed partial class SinglePlayerView : UserControl
             (SinglePlayerSession.Retire, "Retire"), (SinglePlayerSession.Quit, "Quit game") })
         { reports.Children.Add(Button(name, title, () => Submit(name))); }
         reports.Children.Add(Button("throne", "Throne room…", OpenThrone));
+        reports.Children.Add(Button("credits", "About…", OpenCredits));
         reports.Children.Add(Button("encyclopedia", "Civilopedia…", OpenEncyclopedia));
         reports.Children.Add(Button("advisors", "Advisors…", () => OpenAdvisor(AdvisorKind.CityStatus)));
         actions.Children.Add(reports);
@@ -191,7 +193,7 @@ internal sealed partial class SinglePlayerView : UserControl
         scenarioAutomationBar.Children.Add(Button("scenario-script.pause", "Pause scenario scripts", () => { (automation as IDesktopCombinedAutomation)?.ToggleScenarioPause(); Refresh(); }));
         scenarioAutomationBar.Children.Add(Button("scenario-script.cancel", "Cancel scenario scripts", () => { (automation as IDesktopCombinedAutomation)?.CancelScenarios(); Refresh(); }));
         scenarioAutomationBar.Children.Add(scenarioAutomationStatus);
-        var body = new Grid { Children = { main, cityManagement, advisors, dialog, encyclopedia, throne } };
+        var body = new Grid { Children = { main, cityManagement, advisors, dialog, encyclopedia, throne, credits } };
         if (owner.Editor is { } editorPort)
         {
             editor = new(editorPort, () =>
@@ -322,6 +324,7 @@ internal sealed partial class SinglePlayerView : UserControl
             cityManagement.Conceal();
             ConcealEncyclopedia();
             ConcealThrone();
+            ConcealCredits();
             ConcealAdvisors();
             main.IsVisible = false;
             map.Conceal();
@@ -347,7 +350,7 @@ internal sealed partial class SinglePlayerView : UserControl
         Refresh();
     }
     internal void CloseCityForTimer()
-    { cityOpen = false; presentation.PendingCity = null; cityManagement.Close(); ConcealEncyclopedia(); ConcealThrone(); ConcealAdvisors(); }
+    { cityOpen = false; presentation.PendingCity = null; cityManagement.Close(); ConcealEncyclopedia(); ConcealThrone(); ConcealCredits(); ConcealAdvisors(); }
     internal void RefreshTimerDecision()
     { panel.Refresh(); dialog.Refresh(map); }
     internal void Activate() { RefreshGraphics(force: true); map.Activate(); Refresh(); }
@@ -485,6 +488,7 @@ internal sealed partial class SinglePlayerView : UserControl
         cityManagement.Close();
         ConcealEncyclopedia();
         ConcealThrone();
+        ConcealCredits();
         ConcealAdvisors();
         if (port.Status.ControlAvailable)
         { editor.Open(presentation.Cursor, controlOnly: !port.Status.Available); }
@@ -531,6 +535,7 @@ internal sealed partial class SinglePlayerView : UserControl
         cityManagement.Close();
         ConcealAdvisors();
         ConcealThrone();
+        ConcealCredits();
         encyclopediaInteraction = interaction;
         encyclopediaSubject = subject;
         try
@@ -628,7 +633,7 @@ internal sealed partial class SinglePlayerView : UserControl
         { automation?.Tick(); }
         panel.Refresh();
         var play = panel.View.SinglePlayer;
-        bool resumeView = resume && !pauseForControl && editor?.IsVisible != true && !advisors.IsVisible;
+        bool resumeView = resume && !credits.IsVisible && !pauseForControl && editor?.IsVisible != true && !advisors.IsVisible;
         if (panel.View.Command is { Status: CommandStatus.Failed or CommandStatus.Rejected } failed
             && failed.Code.StartsWith("rule_hook_", StringComparison.Ordinal)
             && displayedHookFailure != failed.Correlation.Command)
@@ -678,6 +683,7 @@ internal sealed partial class SinglePlayerView : UserControl
         var view = panel.View;
         RefreshAdvisors();
         RefreshThrone();
+        RefreshCredits();
         if (encyclopedia.IsVisible)
         {
             bool reference = encyclopediaInteraction is not null && encyclopediaSubject is not null
@@ -775,7 +781,8 @@ internal sealed partial class SinglePlayerView : UserControl
         { message.Text = observationError; }
         cityManagement.Show(report, cityOpen, play?.CanAct == true && !cityDirty, message.Text ?? "", productionChoices, icons);
         controls["city.manage"].IsEnabled = play?.CanAct == true && presentation.SelectedCity is not null;
-        main.IsEnabled = !cityManagement.IsVisible && !throne.IsVisible && !encyclopedia.IsVisible && !advisors.IsVisible && view.Command?.Interaction is null && editor?.IsVisible != true;
+        main.IsEnabled = !credits.IsVisible && !cityManagement.IsVisible && !throne.IsVisible && !encyclopedia.IsVisible && !advisors.IsVisible && view.Command?.Interaction is null && editor?.IsVisible != true;
+        controls["credits"].IsEnabled = owner.Ready && !owner.Stopped && !pauseForControl;
         controls["throne"].IsEnabled = owner.Ready && !owner.Stopped && !pauseForControl;
         controls["encyclopedia"].IsEnabled = owner.Ready && !owner.Stopped && !pauseForControl;
         controls["advisors"].IsEnabled = owner.Ready && !owner.Stopped && !pauseForControl && play?.CanAct == true;
@@ -833,6 +840,7 @@ internal sealed partial class SinglePlayerView : UserControl
             cityManagement.Conceal();
             ConcealEncyclopedia();
             ConcealThrone();
+            ConcealCredits();
             ConcealAdvisors();
             cityOpen = false;
             cityDirty = true;
@@ -873,6 +881,7 @@ internal sealed partial class SinglePlayerView : UserControl
         city = presentation.SelectedCity is { } city ? owner.Player?.ObserveCity(city) : null,
         mapDrawn = map.LastDraw is not null,
         cityOpen = cityManagement.IsVisible,
+        creditsOpen = credits.IsVisible,
         throneOpen = throne.IsVisible,
         encyclopediaOpen = encyclopedia.IsVisible,
         encyclopediaTopic = encyclopedia.Page?.Topic.Id,

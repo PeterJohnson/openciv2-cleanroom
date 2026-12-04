@@ -6,6 +6,19 @@ and the browser host. Native I/O/API boundary tests are in `OpenCiv2.Base.Tests`
 Optional Lua/SQLite and the X02 adapter have separate test hosts. See
 [implementation coverage](coverage.md) for admitted APIs and exclusions.
 
+`CreditsCases` checks P10/native documents literal blocks, duplicate/malformed
+admission, all four classic mappings, mode-1 trimming/windows, headings, blanks,
+EOF/@ termination and read failures, selected locale archives and source-free
+native owner restoration. It compares exact world/RNG state and checks hotseat
+handoff/password gates. `ClassicCreditsResourceTests` covers captured absences,
+resource envelope round trips and legacy uncaptured diagnostics after source
+removal. `DesktopAdvisorChecks.Credits` opens the actual About view for classic
+and native owners, switches every selection, checks Close/Escape and failure
+recovery, renders both sources, checks ordinary cold save/resave binding, and
+verifies that the native hotseat deadline closes the view without a game pump.
+These are specification-derived tests, not original-game observations. They run
+with the existing `--advisor-ui-checks` probe documented below.
+
 `NativeEncyclopediaCases` checks P08/native §7 topic/subject identity, complete
 eligible coverage, unavailable descriptions, literal Unicode, distinct same-title
 concepts, ordered cyclic/repeated links, rule eligibility changes, scenario policy

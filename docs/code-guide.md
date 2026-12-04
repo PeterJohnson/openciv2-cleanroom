@@ -90,6 +90,23 @@ city reports show production/facilities without acquiring new query authority.
 City views invalidate on art revision while retaining names and command targets.
 Broader research/encyclopedia presentation and city import authority remain separate.
 
+`Formats/Content/NativeCreditsContent` admits the selected documents locale's P10
+credits, preserving authored identities and ordered literal blocks. Missing records
+and empty blocks stay distinct. S01 retains separate briefing/message validation.
+`Formats/Classic/ClassicCreditsText` maps the four standard IDs through F03 mode-1
+lines; EOF and an @ line terminate, while read failure is a diagnostic. One leading
+caret selects heading emphasis. It closes each owned stream and bounds imported
+text to 65,536 lines / 1,048,576 characters; these are safety limits, not original
+buffer emulation. `Platform.Native/ClassicCreditsResources` uses frozen search/home
+bytes and explicit absences. Legacy archives diagnose uncaptured credits without
+filesystem fallback. The existing text envelope needs no format revision.
+`SinglePlayerGame` and `HotseatGame.PrepareCredits` apply owner readiness and
+normal-seat gates without game commands, rules queries or RNG draws. Desktop
+reference attachment selects native records before considering classic resources;
+an empty native catalog never borrows classic credit text. `CreditsView` presents
+standard and authored choices, releases content on close/detach/handoff and yields
+to the actual turn deadline. Repaint and navigation do not advance the game.
+
 `Formats/Content/NativeEncyclopediaContent.Load` admits the selected locale's
 native encyclopedia against an installed `RuleDefinitions` snapshot. Authored
 topic IDs, titles and literal prose remain separate from rule IDs, slots and

@@ -18,6 +18,7 @@ public interface IDesktopGame : IDisposable
     IWorldEditor? Editor => null;
     ClassicAssetArchive? Graphics => null;
     ThronePresentation? ReadThrone() => null;
+    CreditsPages? PrepareCreditsPages() => null;
     EncyclopediaContext? PrepareEncyclopedia() => null;
     EncyclopediaPages? PrepareEncyclopediaPages() => null;
     CouncilPresentation? ReadCouncil(CommandId command, InteractionId interaction) => null;

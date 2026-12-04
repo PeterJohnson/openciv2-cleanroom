@@ -19,6 +19,7 @@ internal sealed partial class SinglePlayerView
         cityManagement.Close();
         ConcealEncyclopedia();
         ConcealAdvisors();
+        ConcealCredits();
         throneRevision = CurrentAdvisorRevision;
         throne.Open(room);
         Refresh();

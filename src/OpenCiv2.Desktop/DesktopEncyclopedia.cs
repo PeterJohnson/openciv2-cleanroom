@@ -10,10 +10,24 @@ using OpenCiv2.Session;
 /// object; subsequent page reads use only its retained bytes, explicit absences and context.</summary>
 internal static class DesktopEncyclopedia
 {
-    internal static void Attach(SinglePlayerDesktopGame owner, Func<ClassicGameplayResources> resources) =>
+    internal static void Attach(SinglePlayerDesktopGame owner, Func<ClassicGameplayResources> resources)
+    {
         owner.ConfigureEncyclopedia(context => context.NativeCatalog is null ? Classic(context, resources().Encyclopedia) : NativeEncyclopediaPages.Create(context));
-    internal static void Attach(HotseatDesktopGame owner, Func<ClassicGameplayResources> resources) =>
+        owner.ConfigureCredits(context => Credits(context, resources));
+    }
+    internal static void Attach(HotseatDesktopGame owner, Func<ClassicGameplayResources> resources)
+    {
         owner.ConfigureEncyclopedia(context => context.NativeCatalog is null ? Classic(context, resources().Encyclopedia) : NativeEncyclopediaPages.Create(context));
+        owner.ConfigureCredits(context => Credits(context, resources));
+    }
+
+    private static CreditsPages Credits(CreditsContext context, Func<ClassicGameplayResources> resources)
+    {
+        if (context.Native is { } native)
+        { return new(context.Observer, new(NativeCreditsContent.StandardIds.Concat(native.Entries.Select(e => e.Id)).Distinct(StringComparer.Ordinal)), native.Find); }
+        var source = resources().Credits;
+        return new(context.Observer, NativeCreditsContent.StandardIds, source.Read);
+    }
 
     internal static EncyclopediaPages Classic(EncyclopediaContext context, ClassicEncyclopediaResources source)
     {

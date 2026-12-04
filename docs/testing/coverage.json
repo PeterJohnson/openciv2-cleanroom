@@ -12709,6 +12709,40 @@
       ],
       "sharedGroups": [],
       "review": "Bounded captured AVI input, closed frame ranges, ordered BGRA frames, trimmed PCM, malformed input, callback failure and cancellation with child cleanup. Linux builds and publication retain a source-pinned FFmpeg provider, unmodified source, recipe and verified notices; altered or omitted artifacts are rejected. Synthetic raw/Cinepak/PCM cases qualify the selected decoder; NativeVideoPlayer paces selected frames, owns audio cancellation and serializes replacements. Desktop native council delivery covers real rendering, completion, skip/replay and timeout privacy. Classic council resource binding is covered separately; physical audio alignment and broader original-media qualification remain open. No browser changes."
+    },
+    {
+      "id": "desktop-credits",
+      "contract": "P10 \u00a716; F03 mode-1 text; native documents \u00a76.4 and Appendix A; N04 authenticated presentation",
+      "publicSurface": "NativeCreditsContent; ClassicCreditsText; ClassicCreditsResources; local owner PrepareCredits; desktop About/CreditsPages",
+      "review": "Literal ordered credits, four classic file/section mappings and native extra identities, selected locale, bounded parsing and failures, captured resources and source-free owner restoration, desktop selection/close/Escape, unchanged world/RNG/commands, native timer and hotseat gates. No original credits reproduction, native full-catalog completeness, browser delivery or original-peer continuation claim.",
+      "sharedGroups": [
+        "P10.classic-credits-failures",
+        "P10.classic-credits-grammar",
+        "P10.credits-hotseat-context",
+        "P10.credits-owner-context",
+        "P10.native-credits-admission",
+        "P10.native-credits-archive"
+      ],
+      "status": "implemented",
+      "sources": [
+        "src/OpenCiv2.App/CreditsPages.cs",
+        "src/OpenCiv2.App/CreditsView.cs",
+        "src/OpenCiv2.App/SinglePlayerView.Credits.cs",
+        "src/OpenCiv2.Desktop/DesktopEncyclopedia.cs",
+        "src/OpenCiv2.Formats/Classic/CreditsText.cs",
+        "src/OpenCiv2.Formats/Classic/TextReader.cs",
+        "src/OpenCiv2.Formats/Content/CreditsContent.cs",
+        "src/OpenCiv2.Platform.Native/ClassicCreditsResources.cs",
+        "src/OpenCiv2.Platform.Native/ClassicGameplayResources.cs",
+        "src/OpenCiv2.Session/CreditsContext.cs",
+        "src/OpenCiv2.Session/HotseatGame.Credits.cs",
+        "src/OpenCiv2.Session/SinglePlayerGame.Credits.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.Base.Tests/ClassicCreditsResourceTests.cs",
+        "tests/OpenCiv2.FoundationCases/CreditsCases.cs",
+        "tests/OpenCiv2.MapProbe/DesktopAdvisorChecks.Credits.cs"
+      ]
     }
   ]
 }

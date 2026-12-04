@@ -273,13 +273,15 @@ public sealed class TextReader : IDisposable
 
     public bool NextLine()
     {
-        if (ReadBuffer() == TextReadStatus.Line)
-        {
-            return true;
-        }
+        return NextLineStatus() == TextReadStatus.Line;
+    }
 
-        Close();
-        return false;
+    internal TextReadStatus NextLineStatus()
+    {
+        var status = ReadBuffer();
+        if (status != TextReadStatus.Line)
+        { Close(); }
+        return status;
     }
 
     private bool FindSection(ReadOnlySpan<byte> section, bool rewindOnce)

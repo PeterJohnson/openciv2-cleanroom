@@ -50,6 +50,7 @@ internal static partial class DesktopAdvisorChecks
         checks += InvitedCouncilActions(atlas, fonts);
         checks += ClassicCouncilActions(atlas, fonts, output);
         checks += AuthoredThroneActions(atlas, fonts, output);
+        checks += CreditsActions(atlas, fonts, output);
         checks += TimedCouncilActions(atlas, fonts);
         checks += VideoCouncilActions(atlas, fonts, output);
         foreach (int profile in new[] { 0, 1 })

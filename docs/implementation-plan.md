@@ -744,6 +744,14 @@ the existing rule bindings.
 
 Owners: S01–S04, N04, P01–P10; F03/F06 and the actual mutation owners.
 
+Desktop About now displays selected native or captured classic credits. Native
+records retain ordered headings, blanks and literal text, including pack-specific
+identities; classic files use the four P10 mappings, selected language and F03
+section fallback. Native saves retain these inputs after source removal. The view
+closes without a game command, releases content on handoff and honors the native
+turn deadline. Missing or uncaptured input is diagnosed. This completes this
+credits consumer; complete redistributable catalogs and other P10 flows remain.
+
 Accepted UNITS and CITIES archives now supply owned pixels to desktop map
 presentation, including source-free restoration, subsequent resource refresh
 and baseline restoration on removal or candidate cancellation. Unit shield

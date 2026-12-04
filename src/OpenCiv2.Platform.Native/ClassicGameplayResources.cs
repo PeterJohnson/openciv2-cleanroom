@@ -2,6 +2,7 @@ using OpenCiv2.Base;
 using OpenCiv2.Core;
 using OpenCiv2.Core.State;
 using OpenCiv2.Formats.Classic;
+using OpenCiv2.Formats.Content;
 using OpenCiv2.Formats.Graphics;
 using OpenCiv2.IO.Native;
 using ClassicReader = OpenCiv2.Formats.Classic.TextReader;
@@ -30,6 +31,7 @@ public sealed class ClassicGameplayResources
     public ClassicAssetArchive Graphics { get; }
     public ClassicEncyclopediaResources Encyclopedia { get; }
     public ClassicCouncilResources Council { get; }
+    public ClassicCreditsResources Credits { get; }
     public ClassicCouncilVideos CouncilVideos { get; }
     private readonly Dictionary<string, OwnedList<byte>?> waves;
 
@@ -53,6 +55,7 @@ public sealed class ClassicGameplayResources
         // Older envelopes remain loadable; uncaptured P08/P09 input is distinct from absence.
         Encyclopedia = new(this);
         Council = new(this);
+        Credits = new(this);
     }
 
     public OpenedText Open(string directory, string name) => Text.Open(Working, directory, name);
@@ -83,6 +86,7 @@ public sealed class ClassicGameplayResources
         VisitText(context, capture.Open);
         VisitEncyclopediaText(context, scenarioDirectory, capture.Open);
         VisitCouncilText(context, capture.Open);
+        VisitCreditsText(context, capture.Open);
         var text = capture.Capture(); // Failed capture never silently becomes a native continuation.
         var waves = CaptureWaves(storage, storage.Working, WavePaths(events, scenarioDirectory, mediaHome), []);
         return new(storage.Working, context, scenarioDirectory, mediaHome, text, new(waves), councilVideos: ClassicCouncilVideos.Capture(storage, scenarioDirectory, mediaHome));
@@ -217,6 +221,15 @@ public sealed class ClassicGameplayResources
         {
             foreach (string name in new[] { "DESCRIBE", "PEDIA" })
             { reader.OpenSource(directory, name); reader.Close(); }
+        }
+    }
+    private static void VisitCreditsText(ClassicGameplayTextContext context, Func<string, string, OpenedText> open)
+    {
+        using var reader = new ClassicReader(new(), context.Directories(), new(open), TextCase.Ascii);
+        foreach (string directory in new[] { context.Search, context.Home }.Distinct(StringComparer.Ordinal))
+        {
+            foreach (string id in NativeCreditsContent.StandardIds)
+            { reader.OpenSource(directory, ClassicCreditsText.Filename(id)); reader.Close(); }
         }
     }
     private static void VisitCouncilText(ClassicGameplayTextContext context, Func<string, string, OpenedText> open)

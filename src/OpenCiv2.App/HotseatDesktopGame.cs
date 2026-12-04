@@ -20,6 +20,17 @@ public sealed class HotseatDesktopGame : IDesktopGame
         ? null : Game.PrepareEncyclopedia();
     public CouncilPresentation? ReadCouncil(CommandId command, InteractionId interaction) => disposed || stopped || concealed || restoring || suspendedTimer
         ? null : Game.ReadCouncil(command, interaction);
+    private Func<CreditsContext, CreditsPages>? credits;
+    public CreditsPages? PrepareCreditsPages() => disposed || stopped || concealed || restoring || suspendedTimer || credits is null ? null
+        : Game.PrepareCredits() is { } context ? credits(context) : null;
+    public void ConfigureCredits(Func<CreditsContext, CreditsPages> prepare)
+    {
+        ObjectDisposedException.ThrowIf(disposed, this);
+        ArgumentNullException.ThrowIfNull(prepare);
+        if (credits is not null)
+        { throw new InvalidOperationException("Desktop credits already attached"); }
+        credits = prepare;
+    }
     private Func<EncyclopediaContext, EncyclopediaPages?>? encyclopedia;
     public EncyclopediaPages? PrepareEncyclopediaPages() => encyclopedia is not null && PrepareEncyclopedia() is { } context
         ? encyclopedia(context) : null;

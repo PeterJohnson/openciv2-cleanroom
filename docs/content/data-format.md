@@ -539,6 +539,10 @@ files are not implicitly added to runtime credits.
 The implemented [S01 briefing interaction](scenario-briefing-profile.md) registers
 its parameter and choice IDs and records the current hybrid desktop selection.
 This consumer does not imply completeness of the other native text operations.
+The desktop P10 credits consumer validates the selected locale's credits records
+and presents the four registered IDs plus authored extra records. Missing records
+produce an unavailable result; empty records are valid. It does not require or
+validate S01 messages, and does not establish full standalone-catalog coverage.
 
 ### 6.5 Conditional council content
 
