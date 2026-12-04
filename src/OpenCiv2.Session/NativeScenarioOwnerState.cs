@@ -66,11 +66,11 @@ public sealed record NativeScenarioOwnerRestoration(SinglePlayerGame Game, Owned
 
 public sealed partial class SinglePlayerGame
 {
-    public bool CanCaptureNativeScenarioOwner => nativeScenario is not null && runtime.World.Globals.Status.HasScenario && Ready && runtime.SinglePlayerRecorder is not { NativeScenario: false } && runtime.CanCaptureSinglePlayerOwner(Player);
+    public bool CanCaptureNativeScenarioOwner => nativeScenario is not null && Ready && runtime.SinglePlayerRecorder is not { NativeScenario: false } && runtime.CanCaptureSinglePlayerOwner(Player);
     public bool CanCaptureNativeScenarioOwnerWithPlayers(OwnedList<ClientIdentity> players)
     {
         ArgumentNullException.ThrowIfNull(players);
-        return nativeScenario is not null && runtime.World.Globals.Status.HasScenario && Ready && runtime.SinglePlayerRecorder is not { NativeScenario: false }
+        return nativeScenario is not null && Ready && runtime.SinglePlayerRecorder is not { NativeScenario: false }
             && runtime.CanCaptureSinglePlayerOwner(Player, players);
     }
     /// <summary>Capture the complete local owner at human input or a suspended turn-entry event
@@ -86,7 +86,7 @@ public sealed partial class SinglePlayerGame
     {
         ArgumentNullException.ThrowIfNull(players);
         CheckAlive();
-        if (nativeScenario is null || !runtime.World.Globals.Status.HasScenario || continuationCall is null || !Ready)
+        if (nativeScenario is null || continuationCall is null || !Ready)
         { throw new InvalidOperationException("Native owner capture requires an initialized native scenario"); }
         var owner = runtime.CaptureSinglePlayerOwner(Player, players);
         var round = runtime.CapturePendingRound();

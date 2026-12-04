@@ -836,11 +836,11 @@ Pending global-turn throne upgrades now survive ordinary and native-package
 save/load, including authored text and already accepted choices. Restore resumes
 after the old-turn prefix without repeating scoring or progress. Source-free
 desktop controls exercise both selection and decline before and after saving.
-Scenario and exact hotseat admission exclusions remain in force. A separate
-native-package edge remains: with ScenarioExport set and Scenario clear, exact
-native owner saving works but legacy autosave clears ScenarioExport in its classic
-image and fails the scenario-continuation gate. Close that output/mode integration
-before claiming complete native-package mode-switch continuation.
+Scenario and exact hotseat admission exclusions remain in force. Native-package
+mode switching now retains manual/automatic F06 continuation through OC2SCN05
+when both scenario flags are clear. Exact single-player/hotseat owners also keep
+their package, native events and previously authorized queued choices across that
+change. Desktop controls qualify disabling mode, saving and source-free restore.
 Remaining report interactions, artwork and media retain the wider M5 inventory.
 
 - Implement the scenario Lua profile as a separate host-issued Contracts client

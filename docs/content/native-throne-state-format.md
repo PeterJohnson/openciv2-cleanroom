@@ -52,6 +52,6 @@ private deliveries and any accepted reply remain part of the enclosing owner.
 Earlier versions and their byte layouts are unchanged.
 
 Scenario mode and exact hotseat mode skip throne awards under P09. OC2OWN18
-supports a native package owner with ScenarioExport set and Scenario clear;
-it does not relax either throne admission or the native owner’s HasScenario gate. No hotseat format change is needed. Desktop
+supports a native package owner with Scenario clear. Package identity survives
+independently of the mutable scenario flags; throne admission is unchanged. No hotseat format change is needed. Desktop
 resource, presentation and task archives retain their existing envelope formats.

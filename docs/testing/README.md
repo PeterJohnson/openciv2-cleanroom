@@ -4457,10 +4457,19 @@ its persistent room state.
 captured overlay mode, earlier warming diagnostics, prompt integrity, immutable
 text and one-time selection/decline. Ordinary and native package owners retain
 unanswered and accepted replies, exact world/RNG and private deliveries through
-the resumed round. The native package case explicitly clears Scenario while retaining ScenarioExport
-for native-owner admission; Scenario itself excludes throne progress. That native
-fixture disables legacy autosave, whose classic writer clears ScenarioExport and
-therefore cannot currently produce this scenario continuation. Exact native owner
-saving is the boundary qualified here. Desktop advisor checks additionally
+the resumed round. The native package case clears Scenario, which excludes throne
+progress, and runs with ordinary autosaves enabled and no artificial ScenarioExport
+requirement. Both exact owner and F06 continuation save paths are exercised.
+Desktop advisor checks additionally
 save and cold-load those pending choices after deleting the original text source,
 follow the retained prompt on attachment and save the completed upgrade.
+
+`ScenarioModePersistenceCases` uses S03's actual mode editor, then exercises
+OC2SCN05 with unedited rules, live definitions/unit flags and installed tribes.
+It checks inert encoding, invalid option bytes, rejected downgrades, manual
+save/load, continued autosaves and exact native owners with both scenario flags
+clear. Existing scenario authority retains unanswered and accepted replies under
+explicit restore approval. Hotseat covers two handoffs, exact world/RNG, autosaves,
+capsule loading and rejection by the single-player loader. Desktop editor checks
+use the real mode controls and resource envelope, save after F06 flag clearing,
+remove the source directory, and cold-load/resave the disabled-mode package.

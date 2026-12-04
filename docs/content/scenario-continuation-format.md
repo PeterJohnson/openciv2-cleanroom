@@ -59,15 +59,18 @@ by that many bytes. Fields in order:
 
 1. Eight ASCII bytes `OC2SCN01` for single-player, `OC2SCN02` for hotseat,
    `OC2SCN03` for either local mode with captured live rule definitions,
-   or `OC2SCN04` with definitions and installed tribe parameters.
+   or `OC2SCN04` with definitions and installed tribe parameters. Version 5 uses
+   `OC2SCN05` for either local mode with both scenario status flags clear, followed
+   by one options byte: bit 0 includes live definitions; bit 1 includes tribes
+   and requires bit 0. Only values 0, 1 and 3 are valid.
 2. Initial rule-selection identity JSON, at most 64 KiB; same identity schema as
    [ordinary rule capsules](rule-continuation-format.md).
 3. [Exact content archive](content-archive-format.md), at most 320 MiB.
 4. Selected scenario ID as strict UTF-8, at most 4,096 bytes.
 5. [Native event snapshot](native-event-snapshot-format.md), at most 64 MiB.
-6. Versions 3–4: live rule identity JSON (64 KiB maximum), then a canonical
+6. Versions 3–4, or version 5 with option bit 0: live rule identity JSON (64 KiB maximum), then a canonical
    native definition carrier (64 MiB maximum).
-7. Version 4 only: installed tribe parameter block, exactly 105 bytes.
+7. Version 4, or version 5 with option bit 1: installed tribe parameter block, exactly 105 bytes.
 8. Current classic world image, at most 32 MiB, without a classic event block.
 9. SHA-256 of all preceding bytes, as 32 raw bytes.
 
@@ -75,8 +78,10 @@ The complete envelope is at most 480 MiB + 128 KiB. Lengths, remaining input,
 UTF-8, nested envelopes, integrity and trailing bytes are checked. The archive's
 gameplay identity must match the capsule identity. The selected scenario must
 exist, and the snapshot source owner/receipt must match the selected events
-component. The world must be a local scenario; versions 1–2 also require the mode named by
-their envelope.
+component. Versions 1–4 require a local scenario world; versions 1–2 also require the mode
+named by their envelope. Version 5 requires a local world with both Scenario and
+ScenarioExport clear. It retains the selected package identity independently of
+those mutable gameplay flags.
 Each owner rejects the other mode before loading; hotseat also checks the
 projected N01 double-movement rule identity without applying it early. Session additionally checks
 installed rule identity, event IDs/order and media bindings before effects.
@@ -110,3 +115,20 @@ It uses the same definition and identity admission, restores parameters before
 F06 completion, and supports both single-player and hotseat scenario owners.
 Scenario/event/media provenance and mode checks remain unchanged. Older
 capsules retain their prior layouts when no installed tribe drift is present.
+
+## Disabled scenario mode in version 5
+
+S03 can disable Scenario without removing the selected native package, event
+collection or accepted content. F06 ordinary saving then clears ScenarioExport.
+The wrapper uses version 5 for that resulting single-player or hotseat world;
+it does not re-enable scenario mode or change classic export bytes. Manual saves
+and F04 autosave rotation retain the same content, events, edited rules and tribe
+parameters. Loading retains the disabled mode and binds native events before
+normal F06 completion. Older envelopes keep their previous admission rules.
+
+Exact native owners also retain package identity independently of these flags.
+Existing explicitly authorized scenario leases and queued replies survive native
+owner restoration with the same authority checks. Changing the gameplay flags
+does not grant new authority or remove the existing capsule restrictions on
+script/task history. Initial native scenario selection still requires a declared
+scenario world; this extension applies to continuation after accepted edits.

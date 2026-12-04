@@ -359,6 +359,7 @@ internal static partial class DesktopEditorChecks
         ScenarioParameters(atlas, fonts, output, checks);
         ScenarioExport(atlas, fonts, output, checks);
         ScenarioMode(atlas, fonts, output, checks);
+        NativeScenarioModePersistence(atlas, fonts, output, checks);
         TerrainEditing(atlas, fonts, output, checks);
         UnitCreationChoices(atlas, fonts, output, checks);
         UnitCreationContact(atlas, fonts, output, checks);

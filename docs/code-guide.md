@@ -4217,3 +4217,10 @@ and the round host bind this continuation to its existing command. The shared
 `NativeScenarioOwnerStateCodec.Throne` component and OC2ONE14/OC2OWN18 owner
 versions preserve prepared text, exact delivery/cursors and queued input.
 Desktop attachment follows the pending command through its existing dialog path.
+
+`ScenarioContinuationCodec` selects OC2SCN05 after F06 produces a local world
+with both scenario flags clear. Its options byte retains optional live definitions
+and tribes; versions 1–4 keep their prior validation. Native package identity and
+event bindings live on the owner, independently of S03's mutable gameplay flags.
+Exact single-player/hotseat restoration and the authorized scenario-command
+component preserve this distinction without adding or revoking capabilities.

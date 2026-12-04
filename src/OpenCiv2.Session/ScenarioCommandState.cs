@@ -82,7 +82,7 @@ public sealed partial class SessionRuntime
         if (state.Advancing || state.Replay is not null || state.SingleReplay is not null && !(capture && state.SingleReplay.NativeScenario)
             || state.Requests.Count != 0 || state.Replies.Count != 0 || state.Received.Count != 0
             || state.Participants.Values.Any(p => p.Connection is not null)
-            || !state.World.Globals.Status.HasScenario || state.World.Globals.Multiplayer is not (GameMode.SinglePlayer or GameMode.Hotseat))
+            || state.World.Globals.Multiplayer is not (GameMode.SinglePlayer or GameMode.Hotseat))
         { throw new InvalidOperationException("Scenario command state requires a local scenario owner between steps without peer work or an incompatible replay"); }
     }
 

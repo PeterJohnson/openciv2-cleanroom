@@ -242,8 +242,8 @@ public sealed partial class HotseatGame
                 RuleCalculationContent.Bind(bundle.Calculations, rules, services.Common.RuleHooks as IRuleCalculationCompiler)) : null);
         if (native is not null)
         {
-            if (!world.World.Globals.Status.HasScenario || world.World.Globals.Multiplayer != GameMode.Hotseat)
-            { throw new InvalidDataException("Native hotseat scenario state requires a hotseat scenario world"); }
+            if (world.World.Globals.Multiplayer != GameMode.Hotseat)
+            { throw new InvalidDataException("Native hotseat scenario state requires a hotseat world"); }
             native.Events.Rebind(world.World, saved.NativeScenario!.Events);
         }
         if (GameRuleIdentityContent.Create(bundle, world.Process.Rules.Definitions) != saved.LiveRules)

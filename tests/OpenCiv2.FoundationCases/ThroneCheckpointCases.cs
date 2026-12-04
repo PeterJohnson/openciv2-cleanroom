@@ -90,12 +90,6 @@ public static partial class FoundationSuite
                     void Run(SinglePlayerGame game, SessionRuntime runtime)
                     {
                         PrepareThroneOwner(game, runtime); runtime.World.Globals.Status.Scenario = false;
-                        if (native)
-                        {
-                            runtime.World.Globals.Status.ScenarioExport = true;
-                            // Legacy classic autosaves clear ScenarioExport; this case exercises exact native owner saves.
-                            runtime.World.Globals.GameOptions.Autosave = false;
-                        }
                         int actor = game.Player.Identity.Observer.Value; byte piece = runtime.World.Civilizations[actor].ThroneRoom[0];
                         var id = OpenThroneUpgrade(game); var prompt = game.Player.Result(id)!.Interaction!;
                         if (accepted) Equal(true, game.Player.Reply(prompt.Id, choice).Accepted);

@@ -189,3 +189,9 @@ reply and continues the grant; it does not undo the stored advance. Revoking the
 issuer likewise retains accepted work; a later prompt outside its active grant
 fails with earlier effects intact. Invalid negative advance identities reject at
 submission. Future-technology selectors and duplicate grants keep V03 behavior.
+
+Changing S03's Scenario flag does not revoke already issued scenario authority.
+Native owner persistence retains those leases, task identities and queued replies
+when both scenario flags are clear; restoration still requires the exact saved
+authorizations. Initial binding keeps its existing local-scenario admission.
+Capsule saving still rejects activated authority history even after mode changes.

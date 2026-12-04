@@ -23,11 +23,12 @@ public static class ScenarioContinuationCodec
     private static ReadOnlySpan<byte> HotseatMagic => "OC2SCN02"u8;
     private static ReadOnlySpan<byte> DefinitionMagic => "OC2SCN03"u8;
     private static ReadOnlySpan<byte> TribeMagic => "OC2SCN04"u8;
-    public static bool Recognizes(ReadOnlySpan<byte> bytes) => bytes.StartsWith(Magic) || bytes.StartsWith(HotseatMagic) || bytes.StartsWith(DefinitionMagic) || bytes.StartsWith(TribeMagic);
+    private static ReadOnlySpan<byte> ModeDisabledMagic => "OC2SCN05"u8;
+    public static bool Recognizes(ReadOnlySpan<byte> bytes) => bytes.StartsWith(Magic) || bytes.StartsWith(HotseatMagic) || bytes.StartsWith(DefinitionMagic) || bytes.StartsWith(TribeMagic) || bytes.StartsWith(ModeDisabledMagic);
     private static readonly UTF8Encoding Utf8 = new(false, true);
 
     private static ResolvedPack Match(GameRuleIdentity identity, ContentArchive content, string scenario,
-        NativeEventSnapshot events, ReadOnlySpan<byte> world)
+        NativeEventSnapshot events, ReadOnlySpan<byte> world, bool requireScenario = true)
     {
         var pack = content.Load();
         RuleContinuationCodec.Match(identity, pack.Gameplay.Bundle);
@@ -36,8 +37,8 @@ public static class ScenarioContinuationCodec
         { throw new InvalidDataException("Scenario continuation sources do not match the selected scenario/events."); }
         var stored = ClassicFiles.DecodeStoredSave(world);
         var globals = StateConversion.ToLive(stored.Globals);
-        if (!globals.Status.HasScenario || globals.Multiplayer is not (GameMode.SinglePlayer or GameMode.Hotseat) || stored.Events is not null)
-        { throw new InvalidDataException("Scenario continuation requires a local scenario world without a classic event block."); }
+        if (requireScenario && !globals.Status.HasScenario || globals.Multiplayer is not (GameMode.SinglePlayer or GameMode.Hotseat) || stored.Events is not null)
+        { throw new InvalidDataException("Scenario continuation requires an admitted local world without a classic event block."); }
         return pack;
     }
 
@@ -46,11 +47,14 @@ public static class ScenarioContinuationCodec
     {
         if (world.Length is 0 or > RuleContinuationCodec.MaximumSaveBytes)
         { throw new InvalidDataException("Scenario continuation world exceeds its byte budget."); }
-        Match(identity, content, scenario, events, world);
+        Match(identity, content, scenario, events, world, requireScenario: false);
+        bool modeDisabled = !StateConversion.ToLive(ClassicFiles.DecodeStoredSave(world).Globals).Status.HasScenario;
         if ((definitions is null) != (liveIdentity is null) || definitions is null && (unitFlags is not null || tribes is not null))
         { throw new InvalidDataException("Live definitions and their identity must be supplied together"); }
         var output = new ByteWriter();
-        output.Append(tribes is not null ? TribeMagic : definitions is not null ? DefinitionMagic : ClassicFiles.DecodeStoredSave(world).Globals.Multiplayer == (short)GameMode.Hotseat ? HotseatMagic : Magic);
+        output.Append(modeDisabled ? ModeDisabledMagic : tribes is not null ? TribeMagic : definitions is not null ? DefinitionMagic : ClassicFiles.DecodeStoredSave(world).Globals.Multiplayer == (short)GameMode.Hotseat ? HotseatMagic : Magic);
+        if (modeDisabled)
+        { output.U8((byte)((definitions is not null ? 1 : 0) | (tribes is not null ? 2 : 0))); }
         void Block(ReadOnlySpan<byte> value, int maximum)
         {
             if (value.Length is 0 || value.Length > maximum || (long)output.Count + value.Length + 4 + 32 > MaximumBytes)
@@ -86,6 +90,10 @@ public static class ScenarioContinuationCodec
         {
             var input = new ByteReader(bytes[..^32]);
             input.Take(8);
+            bool modeDisabled = bytes.StartsWith(ModeDisabledMagic);
+            byte options = modeDisabled ? input.U8() : (byte)0;
+            if (options is not (0 or 1 or 3))
+            { throw new InvalidDataException("Invalid mode-disabled continuation options"); }
             static byte[] Block(ref ByteReader input, int maximum)
             {
                 int length = input.I32();
@@ -97,22 +105,24 @@ public static class ScenarioContinuationCodec
             var content = ContentArchiveCodec.Decode(Block(ref input, ContentArchiveCodec.MaximumBytes));
             string scenario = Utf8.GetString(Block(ref input, 4096));
             var events = NativeEventSnapshotCodec.Decode(Block(ref input, NativeEventSnapshotCodec.MaximumBytes));
-            bool hasDefinitions = bytes.StartsWith(DefinitionMagic) || bytes.StartsWith(TribeMagic);
+            bool hasDefinitions = bytes.StartsWith(DefinitionMagic) || bytes.StartsWith(TribeMagic) || (options & 1) != 0;
             var liveIdentity = hasDefinitions ? GameRuleIdentityContent.Decode(Block(ref input, 64 * 1024)) : null;
             var definitionState = hasDefinitions
                 ? NativeProcessCodec.DecodeDefinitionState(Block(ref input, NativeProcessCodec.MaximumBytes)) : null;
             var definitions = definitionState?.Definitions;
-            var tribes = bytes.StartsWith(TribeMagic) ? TribeRuleStateCodec.Decode(Block(ref input, TribeRuleStateCodec.Size)) : null;
+            var tribes = bytes.StartsWith(TribeMagic) || (options & 2) != 0 ? TribeRuleStateCodec.Decode(Block(ref input, TribeRuleStateCodec.Size)) : null;
             if (definitions is not null)
             { GameRuleIdentityContent.ValidateDefinitions(liveIdentity!, definitions); }
             byte[] world = Block(ref input, RuleContinuationCodec.MaximumSaveBytes);
             if (!input.Remaining.IsEmpty)
             { throw new InvalidDataException("Trailing scenario continuation bytes."); }
-            var pack = Match(identity, content, scenario, events, world);
+            var pack = Match(identity, content, scenario, events, world, requireScenario: !modeDisabled);
+            if (modeDisabled && StateConversion.ToLive(ClassicFiles.DecodeStoredSave(world).Globals).Status.HasScenario)
+            { throw new InvalidDataException("Mode-disabled continuation contains an active scenario flag"); }
             if (liveIdentity is not null)
             { RuleContinuationCodec.Match(liveIdentity, pack.Gameplay.Bundle); }
             bool hotseat = ClassicFiles.DecodeStoredSave(world).Globals.Multiplayer == (short)GameMode.Hotseat;
-            if (definitions is null && hotseat != bytes.StartsWith(HotseatMagic))
+            if (!modeDisabled && definitions is null && hotseat != bytes.StartsWith(HotseatMagic))
             { throw new InvalidDataException("Scenario continuation mode does not match its envelope"); }
             return new(identity, content, pack, scenario, events, new(world)) { Definitions = definitions, LiveIdentity = liveIdentity, UnitFlags = definitionState?.UnitFlags, Tribes = tribes };
         }
