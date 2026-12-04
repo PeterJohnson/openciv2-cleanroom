@@ -97,9 +97,11 @@ advice or draw random values. Skip clears video while leaving the decision open;
 category changes, accepted replies, detach and actual hotseat expiry cancel it.
 Each queued frame checks its presentation generation, so late delivery cannot
 cross a concealment boundary. Cold restoration uses captured clip bytes and waits
-for seat authentication. Classic chapters without bound AVI bytes show an explicit
-unavailable status. Classic AVI binding, other media flows, physical audio/video
-alignment and browser delivery remain open.
+for seat authentication. Classic chapter ranges now bind the scenario/install VIDEO files captured by
+`ClassicCouncilVideos`; saved owners and replay resources retain those bytes or
+observed absence. Missing AVI bytes show an explicit unavailable status. Stock
+anarchy/flavor selection, other media flows, physical audio/video alignment,
+original council movie qualification and browser delivery remain open.
 
 Run actual provider tests without a display, sound device or original media:
 

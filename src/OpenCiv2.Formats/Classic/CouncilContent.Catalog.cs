@@ -9,8 +9,8 @@ namespace OpenCiv2.Formats.Classic;
 public static partial class ClassicCouncilContent
 {
     /// <summary>Admit captured classic dialogue for the shared session selector. This
-    /// retains original era/frame operands without inventing a native video resource.</summary>
-    public static NativeCouncilCatalog Prepare(TextReader reader, string locale)
+    /// retains original era/frame operands and optionally binds captured era movies.</summary>
+    public static NativeCouncilCatalog Prepare(TextReader reader, string locale, Func<CouncilEra, ResolvedResource?>? video = null)
     {
         string[] videos = ["classic.council.early", "classic.council.middle", "classic.council.late"];
         var compiled = ReadCatalog(reader, locale, videos);
@@ -31,7 +31,8 @@ public static partial class ClassicCouncilContent
                 { clip.Error("Unknown classic council era"); }
                 frames = new((CouncilEra)era, clip.At("startFrame").Integer(), clip.At("endFrame").Integer());
             }
-            return new(advisor, caption, null) { ClassicFrames = frames };
+            var movie = frames is null ? null : video?.Invoke(frames.Era);
+            return new(advisor, caption, movie is null ? null : new(movie, frames!.StartFrame, frames.EndFrame)) { ClassicFrames = frames };
         });
     }
 }

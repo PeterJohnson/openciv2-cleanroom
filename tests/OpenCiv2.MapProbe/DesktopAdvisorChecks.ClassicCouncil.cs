@@ -20,6 +20,7 @@ internal static partial class DesktopAdvisorChecks
 {
     private static int ClassicCouncilActions(AssetAtlas atlas, PinnedFonts fonts, string output)
     {
+        byte[]? movie = Environment.GetEnvironmentVariable("OC2_TEST_COUNCIL_VIDEO") is { } videoPath ? File.ReadAllBytes(videoPath) : null;
         int checks = 0;
         void Require(bool value, string message) { ++checks; if (!value) throw new InvalidOperationException(message); }
         string root = Path.Combine(Path.GetTempPath(), "oc2-classic-council-" + Guid.NewGuid().ToString("N"));
@@ -32,7 +33,10 @@ internal static partial class DesktopAdvisorChecks
                 string text = string.Concat(Enum.GetValues<CouncilAdvisor>().SelectMany(advisor =>
                     Enumerable.Range(1, CouncilContentNames.OpinionCount(advisor)).Select(opinion =>
                         $"@{"MSTFA"[(int)advisor]}{opinion.ToString(CultureInfo.InvariantCulture)}\n9,-2,Home {era} {advisor}: Caf\xe9 ^ %STRING0\nR5,S,10,11,Science response\nE\n")));
+                if (movie is not null) text = text.Replace("9,-2,", "0,3,", StringComparison.Ordinal).Replace("10,11,", "0,3,", StringComparison.Ordinal);
                 File.WriteAllText(Path.Combine(home, $"COUNCIL{era}.FRE"), text, Encoding.Latin1);
+                if (movie is not null)
+                { Directory.CreateDirectory(Path.Combine(home, "VIDEO")); File.WriteAllBytes(Path.Combine(home, "VIDEO", $"COUNCIL{era}.AVI"), movie); }
                 string custom = string.Concat(Enumerable.Range(1, 7).Select(opinion =>
                     $"@M{opinion.ToString(CultureInfo.InvariantCulture)}\n1,2,Scenario military {era}\nE\n"));
                 File.WriteAllText(Path.Combine(scenario, $"COUNCIL{era}.FRE"), custom, Encoding.Latin1);
@@ -71,13 +75,18 @@ internal static partial class DesktopAdvisorChecks
             var presentation = new SinglePlayerDesktopPresentation();
             using var owner = Load(image, hotseat, presentation);
             using var painter = new MapPainter(atlas, fonts);
-            var view = new SinglePlayerView(owner, presentation, painter, false);
+            var view = new SinglePlayerView(owner, presentation, painter, false, videoPlayer: movie is null ? null : new TrackedVideo());
             var window = new Window { Width = 1100, Height = 850, Content = view }; window.Show();
             Dispatcher.UIThread.RunJobs(); Authenticate(owner); if (!hotseat) view.AttachAutomation(null); view.Activate();
             var dialog = view.GetLogicalDescendants().OfType<InteractionDialogView>().Single();
             Click(Find(view, "single-player." + LocalGameplaySession.Council));
             for (int i = 0; i < 100 && !dialog.IsVisible; ++i) view.Tick(false);
             Require(dialog.IsVisible && dialog.Prompt.Contains("Scenario military", StringComparison.Ordinal), "actual desktop owner binds captured scenario council text");
+            if (movie is not null)
+            {
+                var video = view.GetLogicalDescendants().OfType<CouncilVideoView>().Single(); WaitVideo(() => video.Frames > 0);
+                Require(video.HasImage, "captured classic AVI renders after original directories were removed"); Click(video.Skip);
+            }
             foreach (int advisor in new[] { 1, 2, 3, 4 })
             {
                 Click(dialog.Choices[advisor]); view.Tick(false);
@@ -86,6 +95,7 @@ internal static partial class DesktopAdvisorChecks
             var before = Snapshot(owner);
             Click(dialog.Choices[1]); view.Tick(false);
             Require(Same(before, Snapshot(owner)), "cached category navigation repeats neither appraisal nor random draws");
+            if (movie is not null) WaitVideo(() => view.GetLogicalDescendants().OfType<CouncilVideoView>().Single().Frames > 0);
             Dispatcher.UIThread.RunJobs();
             using (var bitmap = new RenderTargetBitmap(new(1100, 850), new(96, 96)))
             { bitmap.Render(view); bitmap.Save(Path.Combine(output, hotseat ? "classic-hotseat-council.png" : "classic-authored-council.png"), PngBitmapEncoderOptions.Default); }
@@ -93,13 +103,18 @@ internal static partial class DesktopAdvisorChecks
                 "pending classic council saves through the real desktop transaction");
             var resumedPresentation = new SinglePlayerDesktopPresentation();
             using var resumed = Load(File.ReadAllBytes(Path.Combine(saves, "Loaded.oc2save")), hotseat, resumedPresentation);
-            var resumedView = new SinglePlayerView(resumed, resumedPresentation, painter, false);
+            var resumedView = new SinglePlayerView(resumed, resumedPresentation, painter, false, videoPlayer: movie is null ? null : new TrackedVideo());
             var resumedWindow = new Window { Width = 1100, Height = 850, Content = resumedView }; resumedWindow.Show();
             Dispatcher.UIThread.RunJobs(); Authenticate(resumed); if (!hotseat) resumedView.AttachAutomation(null); resumedView.Activate();
             Require(Same(before, Snapshot(resumed)), "cold desktop restore retains world and both RNGs without the source directory");
             var restoredDialog = resumedView.GetLogicalDescendants().OfType<InteractionDialogView>().Single();
             for (int i = 0; i < 100 && !restoredDialog.IsVisible; ++i) resumedView.Tick(false);
             Require(restoredDialog.IsVisible && restoredDialog.Prompt == dialog.Prompt, "cold desktop restore follows the retained classic council prompt");
+            if (movie is not null)
+            {
+                var video = resumedView.GetLogicalDescendants().OfType<CouncilVideoView>().Single(); WaitVideo(() => video.Frames > 0);
+                Require(video.HasImage, "cold-restored private classic council plays its retained AVI bytes"); Click(video.Skip);
+            }
             Click(restoredDialog.Choices[0]); resumedView.Tick(false);
             Require(restoredDialog.Prompt.Contains("Scenario military", StringComparison.Ordinal) && Same(before, Snapshot(resumed)), "restored category cache preserves authored choices and prior effects");
             Click(restoredDialog.Choices[5]); resumedView.Tick(false);

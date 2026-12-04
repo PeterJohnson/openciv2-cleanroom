@@ -304,7 +304,9 @@ public sealed partial class ClassicGameplayResourcesTests : IDisposable
     [Fact]
     public void Accepted_graphics_survive_resource_updates_and_source_free_restoration()
     {
-        var before = Capture(); byte[] legacy = ClassicGameplayResourcesCodec.Encode(before);
+        var capturedInputs = Capture();
+        var before = new ClassicGameplayResources(capturedInputs.Working, capturedInputs.Context, Scenario, Home, capturedInputs.Text, capturedInputs.Waves);
+        byte[] legacy = ClassicGameplayResourcesCodec.Encode(before);
         Assert.True(legacy.AsSpan().StartsWith("OC2GRC01"u8));
         var sheet = new ClassicAssetSheet(Enumerable.Repeat((byte)13, 640 * 480).ToArray(), new uint[256]);
         var family = ClassicAssetFamily.Load(ClassicAssetKind.Unit, sheet);
@@ -332,7 +334,8 @@ public sealed partial class ClassicGameplayResourcesTests : IDisposable
     [Fact]
     public void Resource_envelope_rejects_noncanonical_empty_and_corrupt_graphics()
     {
-        byte[] legacy = ClassicGameplayResourcesCodec.Encode(Capture());
+        var capturedInputs = Capture();
+        byte[] legacy = ClassicGameplayResourcesCodec.Encode(new(capturedInputs.Working, capturedInputs.Context, Scenario, Home, capturedInputs.Text, capturedInputs.Waves));
         byte[] art = ClassicAssetArchiveCodec.Encode(ClassicAssetArchive.Empty);
         byte[] bytes = new byte[legacy.Length + 4 + art.Length];
         legacy.AsSpan(0, legacy.Length - 32).CopyTo(bytes); "OC2GRC02"u8.CopyTo(bytes);

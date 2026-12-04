@@ -49,6 +49,8 @@ internal static class DesktopOrdinaryReplayChecks
                 foreach (string directory in new[] { home, scenario }.Distinct())
                 {
                     Directory.CreateDirectory(Path.Combine(directory, "SOUND"));
+                    Directory.CreateDirectory(Path.Combine(directory, "VIDEO"));
+                    File.WriteAllBytes(Path.Combine(directory, "VIDEO", "COUNCIL0.AVI"), [1, 2, 3]);
                     foreach (var (leaf, bytes) in text) { File.WriteAllBytes(Path.Combine(directory, leaf), bytes); }
                     File.WriteAllText(Path.Combine(directory, "DESCRIBE.TXT"), DesktopEncyclopediaFixture.Describe);
                     File.WriteAllText(Path.Combine(directory, "PEDIA.TXT"), DesktopEncyclopediaFixture.Pedia);
@@ -135,6 +137,7 @@ internal static class DesktopOrdinaryReplayChecks
                 var (document, media) = ReadMedia(capsule);
                 Require(document.Initialization.Profile == (kind == "generated" ? "desktop-generated/3"
                     : kind.StartsWith("setup-", StringComparison.Ordinal) ? "desktop-setup/3" : "desktop-loaded/3"), "media profile binds startup and resources");
+                Require(media.Resources.CouncilVideos.Read(OpenCiv2.Core.CouncilEra.Early)!.File.Bytes.SequenceEqual(new byte[] { 1, 2, 3 }), "ordinary replay startup retains captured council movie bytes");
                 Require(media.Publications.Length == 2, "ordinary capsule retains ordered sound publications");
                 Require(media.Resources.Graphics.Families.Count == 0, "ordinary capsule keeps pre-import graphics separate from recorded publications");
                 Require(media.Resources.Encyclopedia.IsCaptured

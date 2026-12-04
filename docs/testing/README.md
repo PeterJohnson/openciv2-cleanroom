@@ -4416,3 +4416,21 @@ skip/replay/completion, same captured resource after restore, category replaceme
 reply cancellation, authentication, live timer expiry and deliberately late
 callbacks. Audio uses `SilentMedia`; these checks do not qualify speakers or A/V
 synchronization. Original media is not required or copied into the test tree.
+
+
+`ClassicCouncilVideoTests` covers the independent archive for all three era
+movies: scenario/install precedence, case resolution, empty override versus
+absence, malformed/partial/corrupt components, bounded sparse-file rejection,
+unchanged earlier resources, and exact source-free clip binding. Reversed authored
+ranges remain unchanged for playback to diagnose. Older GRC01/02 images retain
+uncaptured movies and never reopen saved paths. Graphics/wave/folder publications
+preserve the original council set.
+
+With `OC2_TEST_COUNCIL_VIDEO` enabled, the advisor probe additionally captures
+classic era files, deletes their source directories, then verifies actual decoding
+in ordinary and authenticated hotseat councils and in their cold-restored pending
+saves. The editor archive checks exercise movie retention alongside accepted
+graphics in ordinary/native saves and native replay environments. Ordinary replay
+checks retain authored movie bytes through generated/loaded/setup recording and
+source-free replay. This is synthetic content evidence, not an original council
+movie or physical A/V qualification.

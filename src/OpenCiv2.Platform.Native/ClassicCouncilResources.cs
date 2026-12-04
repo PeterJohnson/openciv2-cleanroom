@@ -7,7 +7,7 @@ namespace OpenCiv2.Platform.Native;
 
 /// <summary>P09 text preparation from the selected F03 search/home inputs. Future
 /// opinions and eras use retained bytes and absences, never live filesystem reads.
-/// Video identities are explicit conversion operands; this object does not load media.</summary>
+/// Captured era movies bind to their exact chapter ranges without filesystem reads.</summary>
 public sealed class ClassicCouncilResources
 {
     private readonly ClassicGameplayResources resources;
@@ -49,7 +49,7 @@ public sealed class ClassicCouncilResources
             }
         }
 
-        return present ? ClassicCouncilContent.Prepare(reader, resources.Context.Extension) : null;
+        return present ? ClassicCouncilContent.Prepare(reader, resources.Context.Extension, resources.CouncilVideos.Read) : null;
     }
 
     public ClassicCouncilDefinition? Read(CouncilEra era, CouncilAdvisor advisor, int opinion, string videoResource)

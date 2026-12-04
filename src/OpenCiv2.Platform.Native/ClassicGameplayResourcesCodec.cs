@@ -5,12 +5,12 @@ using OpenCiv2.IO;
 
 namespace OpenCiv2.Platform.Native;
 
-/// <summary>OC2GRC01/02 local classic gameplay resource closure. Version2 retains accepted graphics.
-/// Empty graphics keep the original encoding. Decode is inert and bounded.</summary>
+/// <summary>OC2GRC01/02/03 local classic gameplay resource closure. Version2 retains graphics;
+/// version3 also retains captured council movies. Decode is inert and bounded.</summary>
 public static class ClassicGameplayResourcesCodec
 {
     public const int MaximumWaves = 128, MaximumWaveBytes = 64 * 1024 * 1024;
-    public const int MaximumBytes = 144 * 1024 * 1024 + ClassicAssetArchiveCodec.MaximumBytes + 4;
+    public const int MaximumBytes = 144 * 1024 * 1024 + ClassicAssetArchiveCodec.MaximumBytes + 8 + ClassicCouncilVideos.MaximumBytes;
     internal static void Validate(ClassicGameplayResources saved)
     {
         ArgumentNullException.ThrowIfNull(saved.Context);
@@ -42,7 +42,8 @@ public static class ClassicGameplayResourcesCodec
         Validate(saved);
         var output = new ByteWriter();
         bool graphics = saved.Graphics.Families.Count != 0;
-        output.Append(graphics ? "OC2GRC02"u8 : "OC2GRC01"u8);
+        bool videos = saved.CouncilVideos.IsCaptured;
+        output.Append(videos ? "OC2GRC03"u8 : graphics ? "OC2GRC02"u8 : "OC2GRC01"u8);
         foreach (string value in new[] { saved.Working, saved.Context.Working, saved.Context.Search, saved.Context.Home,
             saved.Context.Extension, saved.Context.MissionFilename, saved.ScenarioDirectory, saved.MediaHome })
         { Text(output, value); }
@@ -57,9 +58,15 @@ public static class ClassicGameplayResourcesCodec
             if (wave.Bytes is { } data)
             { output.Append(data.ToArray()); }
         }
-        if (graphics)
+        if (graphics || videos)
         {
             byte[] image = ClassicAssetArchiveCodec.Encode(saved.Graphics);
+            output.I32(image.Length);
+            output.Append(image);
+        }
+        if (videos)
+        {
+            byte[] image = saved.CouncilVideos.Encode();
             output.I32(image.Length);
             output.Append(image);
         }
@@ -71,7 +78,8 @@ public static class ClassicGameplayResourcesCodec
     }
     public static ClassicGameplayResources Decode(ReadOnlySpan<byte> bytes)
     {
-        bool graphics = bytes.StartsWith("OC2GRC02"u8);
+        bool videos = bytes.StartsWith("OC2GRC03"u8);
+        bool graphics = videos || bytes.StartsWith("OC2GRC02"u8);
         if (bytes.Length is < 80 or > MaximumBytes || !graphics && !bytes.StartsWith("OC2GRC01"u8)
             || !SHA256.HashData(bytes[..^32]).AsSpan().SequenceEqual(bytes[^32..]))
         { throw new InvalidDataException("Invalid classic gameplay resource envelope"); }
@@ -107,12 +115,27 @@ public static class ClassicGameplayResourcesCodec
                 if (length < 0 || length > ClassicAssetArchiveCodec.MaximumBytes)
                 { throw new InvalidDataException("Invalid classic gameplay graphics length"); }
                 art = ClassicAssetArchiveCodec.Decode(input.Take(length));
-                if (art.Families.Count == 0)
+                if (!videos && art.Families.Count == 0)
                 { throw new InvalidDataException("Empty graphics must use the original resource envelope"); }
+            }
+            var movies = ClassicCouncilVideos.Empty;
+            if (videos)
+            {
+                length = input.I32();
+                if (length < 0 || length > ClassicCouncilVideos.MaximumBytes)
+                {
+                    throw new InvalidDataException("Invalid council video archive length");
+                }
+
+                movies = ClassicCouncilVideos.Decode(input.Take(length));
+                if (!movies.IsCaptured)
+                {
+                    throw new InvalidDataException("Uncaptured videos must use an older resource envelope");
+                }
             }
             if (!input.Remaining.IsEmpty)
             { throw new InvalidDataException("Trailing classic gameplay resource bytes"); }
-            return new(working, context, scenario, home, text, new(waves), art);
+            return new(working, context, scenario, home, text, new(waves), art, movies);
         }
         catch (DecodeException error) { throw new InvalidDataException("Truncated classic gameplay resources", error); }
     }

@@ -1,4 +1,4 @@
-# Classic gameplay continuation resources: OC2GRC01/02
+# Classic gameplay continuation resources: OC2GRC01/02/03
 
 This native desktop component owns the external inputs consumed by
 `ClassicGameplayContent`, `ClassicRansomText` and classic S02 wave actions.
@@ -15,8 +15,8 @@ are explicit entries. The capture does not parse or execute gameplay text.
 It also captures all three `COUNCIL0`/`COUNCIL1`/`COUNCIL2` files in the selected
 language from both search and home, including unvisited opinions, future eras
 and missing alternatives. `ClassicCouncilResources` compiles those retained
-inputs through the actual F03/P09 reader; it accepts explicit video identities
-but does not capture, admit or play video. There is no `ANARCHY` text lookup.
+inputs through the actual F03/P09 reader. Captured era movies now bind to the
+exact selected chapter ranges; capture and decoding do not play media. There is no `ANARCHY` text lookup.
 Older envelopes without these entries remain loadable, but council preparation
 reports uncaptured inputs instead of inventing missing-file observations or
 reopening the filesystem. Partially captured council sets also remain unavailable.
@@ -44,9 +44,11 @@ which asks for a wave outside the captured set.
 
 All integer fields are little endian. A string is an i32 UTF-16 code-unit count
 followed by that many u16 values, without a terminator. Strings cannot contain NUL
-and are limited to 32,768 code units. The complete image is limited to 144 MiB plus the OC2GFX01 maximum and its four-byte length. Version 1 retains its previous component limits.
+and are limited to 32,768 code units. The complete image is limited to 144 MiB plus the OC2GFX01 maximum, the
+OC2CVD01 maximum and two four-byte component lengths. Version 1 retains its previous component limits.
 
-1. Eight ASCII bytes `OC2GRC01`, or `OC2GRC02` when accepted graphics are present.
+1. Eight ASCII bytes `OC2GRC01`, `OC2GRC02` when only accepted graphics are
+   present, or `OC2GRC03` when council movie inputs are captured.
 2. Eight strings, in order: native resolver working context; text working
    directory; text search directory; text home directory; text extension; mission
    filename; scenario media directory; home media directory.
@@ -58,8 +60,9 @@ and are limited to 32,768 code units. The complete image is limited to 144 MiB p
    ordinal path order. Each record contains a path string and an i32 byte count;
    -1 means absent, otherwise exactly that many bytes follow. A present wave may
    be empty. Combined wave bytes cannot exceed 64 MiB.
-5. Version 2 only: i32 byte length and a nonempty [OC2GFX01 graphics archive](classic-asset-archive-format.md). Version 1 has no graphics field.
-6. SHA-256 of all preceding bytes, as 32 raw bytes.
+5. Versions 2–3: i32 byte length and an [OC2GFX01 graphics archive](classic-asset-archive-format.md). Version 2 requires nonempty graphics; version 3 permits an empty archive. Version 1 has no graphics field.
+6. Version 3 only: i32 byte length and a captured OC2CVD01 archive as defined below.
+7. SHA-256 of all preceding bytes, as 32 raw bytes.
 
 Duplicate paths, noncanonical order, invalid lengths, incomplete text coverage,
 unknown versions, checksum failures and trailing data are rejected. Decode is
@@ -105,3 +108,40 @@ Pending pixel drafts are not serialized. Empty graphics continue to encode as
 OC2GRC01; a version 2 envelope containing an empty graphics archive is rejected.
 Desktop editor authority, resource refresh and ordered graphics-edit replay are
 separate integrations. This component alone does not enable those operations.
+
+
+## Captured classic council movies
+
+P09 §3 supplies the normal `council0.avi`, `council1.avi` and `council2.avi`
+identities. Under P03's user-selected content-location policy, the desktop maps
+these into `VIDEO` beneath the scenario and installation media directories,
+with scenario before installation and the normal native case/relative resolver.
+Original drive/CD discovery is not emulated. Stock anarchy movies have no authored
+chapter ranges in the admitted council catalog and are not selected by this path.
+
+Capture selects each era independently. A present scenario file, including an
+empty or malformed one, prevents fallback; playback diagnoses unsupported media.
+Absent files remain explicit entries and never authorize later filesystem reads.
+All three selected files together are bounded to 128 MiB. Capture reads exact
+bytes and rejects growth, read errors and exceeded limits before publication.
+This bound is independent of decoding's dimensions, duration and codec profile.
+Future commands and cold restores use the same immutable source bytes. Editor
+wave/graphics publications and scenario-folder changes preserve this initial
+council set, just as they preserve its original council text context.
+
+`OC2CVD01` contains eight ASCII magic bytes, an i32 count (zero for legacy
+uncaptured input or three for captured eras), then era-ordered records. Each record
+contains the standard i32/u16 path string and an i32 byte length (`-1` absent,
+otherwise including zero), followed by its bytes. SHA-256 of all preceding bytes
+closes the component. The maximum is 128 MiB plus three maximum path/length
+records and 44 bytes. Partial counts, invalid lengths/paths, over-budget payloads,
+checksums and trailing data reject. Decode is inert. OC2GRC03 requires three
+entries; older GRC versions retain an uncaptured empty movie set and remain
+canonically writable in their original format.
+
+`ClassicCouncilResources.Prepare` resolves each declared era to a captured video
+resource, retaining its exact start/end operands even when they are reversed.
+Caption, condition, response identity and random interpretation are unchanged.
+No media bytes means no clip; the desktop reports unavailable video while
+preserving the advice and choices. Pending council saves keep the same resource
+closure. Ordinary replay media and native replay environments retain it too.

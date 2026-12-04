@@ -18,11 +18,11 @@ using OpenCiv2.Session;
 /// replay uses isolated content and memory storage, never recorded filesystem paths.</summary>
 internal sealed class DesktopReplaySegment(string scriptSha256, IRuleHookCompiler? ruleHooks = null) : IDisposable
 {
-    public const int MaximumBytes = 144 * 1024 * 1024;
+    public const int MaximumBytes = 144 * 1024 * 1024 + OpenCiv2.Platform.Native.ClassicCouncilVideos.MaximumBytes + 4;
     private const string GeneratedProfile = "desktop-generated/1", LoadedProfile = "desktop-loaded/1", SetupProfile = "desktop-setup/1";
     private const string GeneratedRulesProfile = "desktop-generated/2", LoadedRulesProfile = "desktop-loaded/2", SetupRulesProfile = "desktop-setup/2";
     private const string GeneratedMediaProfile = "desktop-generated/3", LoadedMediaProfile = "desktop-loaded/3", SetupMediaProfile = "desktop-setup/3";
-    private const int MaximumInputBytes = 64 * 1024 * 1024;
+    private const int MaximumInputBytes = 64 * 1024 * 1024 + OpenCiv2.Platform.Native.ClassicCouncilVideos.MaximumBytes + 4;
     private static readonly string[] ContentNames = ["RULES.TXT", "LABELS.TXT", "CITY.TXT", "CITYPREF.TXT", "GAME.TXT"];
     private readonly Dictionary<string, byte[]> inputs = new(StringComparer.Ordinal);
     private SinglePlayerReplayDocument? completed;

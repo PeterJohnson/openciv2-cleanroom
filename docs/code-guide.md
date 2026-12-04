@@ -1942,8 +1942,8 @@ The P10 WAV service boundary uses `Base/PcmAudio`, `Formats/WaveAudio`,
 BGRA output with optional range-trimmed PCM. Its trusted caller supplies absolute
 FFmpeg/ffprobe executable paths and awaited preparation/frame callbacks. It does
 not own clocks, devices, simulation or resource selection. See the
-[video profile](content/video-profile.md) for limits, tool provenance and the still
-open classic resource binding work. `tools/dotnet/build_video.py` owns the pinned
+[video profile](content/video-profile.md) for limits, tool provenance and remaining
+media qualification. `tools/dotnet/build_video.py` owns the pinned
 Linux FFmpeg build and receipt. Desktop build/publish copies its verified tools,
 source and rebuild material; `publish_notices.py` includes and rechecks that
 dependency. Other platforms remain deferred.
@@ -1955,7 +1955,7 @@ private chapter selection through the ordinary/hotseat owners, including the F04
 invited child. `App/CouncilVideoView` renders owned BGRA frames and handles
 skip/replay without answering the council; generation checks reject late frames
 after reply, concealment or detach. The Linux executable binds the packaged
-provider. Classic AVI resource capture remains separate work.
+provider. Classic authored chapter clips use the captured era resources described below.
 
 
 `CivilizationRates` owns V02 rate preparation, balancing, city previews and
@@ -3731,9 +3731,15 @@ as bytes, delegates filename conversion to the actual reader, and validates
 event lookup coverage without playing media. `ClassicCouncilResources` additionally
 binds all three captured council text files to the F03/P09 compiler. Both text
 layers and missing files are retained for future opinions and eras; older or
-partial archives report unavailable capture. Video identities remain explicit
-operands, with media admission and playback owned separately. `ClassicGameplayResourcesCodec`
-stores this bounded inert component as [OC2GRC01](content/classic-gameplay-resource-format.md).
+partial archives report unavailable capture. `ClassicCouncilVideos` selects the
+three era files from the scenario/install VIDEO locations, retains bytes or
+absence and provides immutable video resources to those chapter ranges.
+`ClassicGameplayResourcesCodec` stores these bounded inert components as
+[OC2GRC01/02/03](content/classic-gameplay-resource-format.md); the separate OC2CVD01
+component distinguishes legacy uncaptured movies from observed missing files.
+Wave/graphics edits preserve this original council set. Ordinary/native replay
+archives retain it without reopening saved paths. Playback still belongs to the
+independent `NativeVideoPlayer` and private `CouncilVideoView`.
 It must be selected before composing live gameplay and reused by the restored
 graph; capturing only historical replay lookups is insufficient. Tests bind the
 actual gameplay text and S02 consumers after source deletion.

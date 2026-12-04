@@ -226,7 +226,8 @@ The optional desktop launcher uses a separate native `OC2CAPS1` envelope for the
 | Resources | raw blobs in the canonical manifest's ordinal file-name order, with its declared lengths |
 | Integrity | SHA-256 of all preceding capsule bytes |
 
-The capsule is at most 144 MiB. There are at most 128 resources totaling 64 MiB;
+The capsule is at most 144 MiB plus `ClassicCouncilVideos.MaximumBytes + 4`.
+There are at most 128 resources totaling 64 MiB plus that same movie allowance;
 each text input is at most 4 MiB and each storage input at most 32 MiB. The reader
 checks the outer digest, bounded document, canonical manifest, all resource lengths
 and the aggregate payload length before allocating resource arrays. It verifies
@@ -302,9 +303,9 @@ or recreates them. The source/home relationship must agree with `load-location`
 (or be identical for generated/setup profiles). Premade map bytes still use a
 fixed private temporary file; game outputs remain in memory during replay.
 
-`media/ordinary` is bounded to 64 MiB, within the unchanged aggregate 64 MiB input
-budget. Its little-endian layout is eight ASCII bytes `OC2OMD01`, i32 resource
-image length, an `OC2GRC01/02` classic gameplay-resource image, then the sound
+`media/ordinary` is bounded to 64 MiB plus `ClassicCouncilVideos.MaximumBytes + 4`,
+within the same expanded aggregate input budget. Its little-endian layout is eight ASCII bytes `OC2OMD01`, i32 resource
+image length, an `OC2GRC01/02/03` classic gameplay-resource image, then the sound
 publication list defined for OC2ENV02 below. The list's i32 count can be zero;
 otherwise the same sorted, unique, captured-path and destination-membership
 rules apply. The resource image retains the initial text context and the first
@@ -595,9 +596,9 @@ owned content archive. The host has no CD provider or logical music library;
 replay preserves those policies and validates wave decoding without audio output.
 
 The envelope contains eight ASCII bytes `OC2DNR01`, i32 OC2NRP01 byte length and
-image, i32 OC2ENV01/OC2ENV02/OC2ENV03 byte length and image, the 32-byte SHA-256 of the final native world
+image, i32 OC2ENV01/OC2ENV02/OC2ENV03/OC2ENV04 byte length and image, the 32-byte SHA-256 of the final native world
 world/process image, then SHA-256 of all preceding bytes. The complete limit is
-144 MiB. Component codecs retain their own limits. No trailing bytes are allowed.
+144 MiB plus `ClassicCouncilVideos.MaximumBytes + 4`. Component codecs retain their own limits. No trailing bytes are allowed.
 
 OC2ENV01 contains these fields in order, with a maximum complete size of 64 MiB:
 
@@ -1276,3 +1277,20 @@ identical replacements. Missing, extra, reordered or unannounced publications
 reject capture/replay. Owned generic publication callbacks update the same live
 resources as unit-only imports. Native saves and source-free ordinary/native
 replay retain all accepted families; the existing unit-only wire path remains v29.
+
+
+### Captured council video inputs
+
+OC2ENV04 contains the OC2ENV03 fields, allowing an empty graphics archive, then
+an i32 length and captured OC2CVD01 component. The movie component must contain
+all three era entries, including observed absences; an uncaptured empty set uses
+the previous canonical environment versions. It retains the initial checkpoint's
+movies independently of later sound/graphics publications. Paths are inert
+identities during replay. Source-free playback never probes them.
+
+The current environment bound is 64 MiB plus
+`ClassicCouncilVideos.MaximumBytes + 4`; the component independently limits all
+encoded movie bytes to 128 MiB. Ordinary media uses OC2GRC03 to retain the same
+set. Its enclosing capsule/input budgets include the same movie allowance.
+Other individual text, wave, storage, graphics and gameplay-tape limits are
+unchanged. Earlier 64/144 MiB receipts above retain their historical scope.
