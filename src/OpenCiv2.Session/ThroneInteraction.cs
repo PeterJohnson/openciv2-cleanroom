@@ -6,17 +6,19 @@ namespace OpenCiv2.Session;
 
 internal static class ThroneInteraction
 {
-    public static ThroneSelection Selection(int choice) => new(choice >= 100 ? ThroneUpgradeKind.Overlay : ThroneUpgradeKind.Piece,
+    public const int Decline = -1;
+    public static ThroneSelection? Selection(int choice) => choice == Decline ? null : new(choice >= 100 ? ThroneUpgradeKind.Overlay : ThroneUpgradeKind.Piece,
         choice >= 100 ? choice - 100 : choice);
     public static void Accepted(OperationContext context, ThroneUpgrade upgrade, ThroneSelection selected) =>
         context.Effect("throne.upgraded", new([new("civilization", new CommandValue.Integer(upgrade.Civilization)),
             new("kind", new CommandValue.Text(selected.Kind.ToString())), new("index", new CommandValue.Integer(selected.Index))]));
-    public static InteractionSpec Prompt(OperationContext context, ThroneUpgrade upgrade, Func<int, ParticipantId> recipient)
+    public static InteractionSpec Prompt(OperationContext context, ThroneUpgrade upgrade, Func<int, ParticipantId> recipient, ThroneUpgradeText? text = null)
     {
         var options = upgrade.Choices().Select(c => new InteractionOption(c.Kind == ThroneUpgradeKind.Overlay ? c.Index + 100 : c.Index,
             c.Kind == ThroneUpgradeKind.Overlay ? $"Add decoration {c.Index + 1}"
-                : $"Improve feature {c.Index + 1}: level {context.World.Civilizations[upgrade.Civilization].ThroneRoom[c.Index]} → {context.World.Civilizations[upgrade.Civilization].ThroneRoom[c.Index] + 1}")).ToArray();
-        return new("Throne room\nChoose an upgrade.", recipient(upgrade.Civilization),
+                : $"Improve feature {c.Index + 1}: level {context.World.Civilizations[upgrade.Civilization].ThroneRoom[c.Index]} → {context.World.Civilizations[upgrade.Civilization].ThroneRoom[c.Index] + 1}")).Append(new InteractionOption(Decline, "Leave room unchanged")).ToArray();
+        string body = (text?.Introduction is { } intro ? intro + "\n\n" : "") + (text?.Selection ?? "Choose an upgrade.");
+        return new("Throne room\n" + body, recipient(upgrade.Civilization),
             new CommandValue.Integer(upgrade.Civilization), new(options.Select(o => o.Value)))
         { Options = new(options) };
     }

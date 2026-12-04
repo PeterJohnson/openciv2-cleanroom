@@ -7,10 +7,12 @@ namespace OpenCiv2.Session;
 /// <summary>F04 private decisions and report acknowledgements around a retained real
 /// global advance. Game-over presentation belongs to the subsequent turn-loop phase.</summary>
 public sealed class GlobalTurnOperation(GlobalTurn.Operation operation, Func<int, ParticipantId> recipient,
-    Func<EmissaryIntelligence, InteractionSpec>? intelligence = null) : IContinuation
+    Func<EmissaryIntelligence, InteractionSpec>? intelligence = null, Func<ThroneUpgradeText?>? throneContent = null) : IContinuation
 {
     private GlobalTurnDecision? pending;
     private InteractionSpec? window;
+    private ThroneUpgradeText? throneText;
+    private bool throneTextPrepared;
     private OperationStep? completed;
     private bool faulted, progressPublished, arrivalPublished;
     public OperationStep Resume(OperationContext context, OperationInput input)
@@ -44,6 +46,8 @@ public sealed class GlobalTurnOperation(GlobalTurn.Operation operation, Func<int
             if (!ReferenceEquals(next, pending))
             {
                 window = null;
+                throneText = null;
+                throneTextPrepared = false;
             }
 
             pending = next;
@@ -59,10 +63,12 @@ public sealed class GlobalTurnOperation(GlobalTurn.Operation operation, Func<int
             }
             if (pending is not null)
             {
+                if (pending is GlobalTurnDecision.Throne && !throneTextPrepared)
+                { throneText = throneContent?.Invoke(); throneTextPrepared = true; }
                 var prompt = pending switch
                 {
                     GlobalTurnDecision.Lifecycle choice => LifecycleInteraction.Prompt(context, choice.Choice, recipient, ref window, intelligence),
-                    GlobalTurnDecision.Throne choice => ThroneInteraction.Prompt(context, choice.Upgrade, recipient),
+                    GlobalTurnDecision.Throne choice => ThroneInteraction.Prompt(context, choice.Upgrade, recipient, throneText),
                     GlobalTurnDecision.History history => window ??= new("Historian report — wealth\n" + string.Join("\n",
                         history.Report.Ranks.Select(r => $"{r.Rank}. {OutcomeText.Plural(context, r.Civilization)}")),
                         recipient(context.World.Multiplayer.LocalHuman), null, new([0]), Cancellable: false)

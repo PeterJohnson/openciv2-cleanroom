@@ -4200,3 +4200,12 @@ score dependencies; it does not award progress. `App/ThroneView` paints those
 values, while `SinglePlayerView.Throne` owns revision/observer invalidation and
 joins the existing hotseat concealment, native timer and information-pump boundary.
 Upgrade choices and mutation remain in the existing throne operation.
+
+`Formats/Classic/ThroneText` owns P09's two mode-1 game-message sections.
+`SinglePlayerGameplayContent.Throne` supplies deferred immutable fragments;
+`GameReportServices` carries that provider to F04 entry. `GlobalTurnOperation`
+and `ThroneProgressOperation` read it once per upgrade and `ThroneInteraction`
+combines the fragments with live eligible choices. Its explicit decline choice
+maps to no selection, preserving progress and continuing normal turn execution.
+Classic gameplay captures already retain the selected file, so this adds no
+filesystem reads during restore and no save-envelope version.

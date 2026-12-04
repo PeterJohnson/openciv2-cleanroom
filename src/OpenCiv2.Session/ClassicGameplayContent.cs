@@ -42,7 +42,14 @@ public sealed class ClassicGameplayContent(TextWorkspace workspace, TextDirector
             return ClassicRevoltOptions.Read(reader, missionFilename);
         }
 
+        ThroneUpgradeText Throne()
+        {
+            using var reader = Reader();
+            return ClassicThroneText.Read(reader, missionFilename);
+        }
+
         return new(names, preferences, starts, values, mapCompatibility, media, prepareScenarioText,
-            Missions, Revolt, foodName, extraCommodityNames, extraAdvancePresence);
+            Missions, Revolt, foodName, extraCommodityNames, extraAdvancePresence)
+        { Throne = Throne };
     }
 }

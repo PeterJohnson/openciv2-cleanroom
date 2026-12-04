@@ -4442,3 +4442,13 @@ checks throne controls for classic/native owners, all piece/overlay identities,
 revision invalidation and unchanged world/RNG after rendering. The hotseat owner
 probe runs its original Civilopedia deadline case and a separate throne deadline
 case, verifying native timer cleanup without a gameplay pump.
+
+`ThroneTextCases` covers classic mode-1 assembly, selected-language scenario/home
+fallback, empty/absent sections, split provider windows, EOF/read failure and the
+message bound. It exercises retained authored text, rejected selections, accepted
+upgrades, explicit decline, cancellation and failure prefixes through both throne
+and global-turn operations. `ClassicThroneResourcesTests` binds the real captured
+source after deletion and a resource-codec round trip. The desktop advisor probe
+now drives actual global-turn upgrades from a source-free restored owner, renders
+the authored prompt, accepts or declines, saves the settled round and cold-loads
+its persistent room state.

@@ -9243,3 +9243,37 @@ handoff. The 800×600 classic/native throne captures were visually inspected.
 Root and desktop builds report no warnings or errors; the coverage ledger
 accounts for all 2,995 shared groups across 420 families. Protected unrelated
 files remain unchanged.
+
+## Authored throne upgrade text
+
+The selected classic game-message file now supplies `THRONE` and `ADDTOTHRONE`
+through the existing captured resources. The P09 reader follows F03 mode-1
+windows, preserves commas, literal markers, blanks/comments and one trailing
+space per line, and requires an explicit `@` terminator. Missing sections retain
+stock prose; present empty sections remain empty. Malformed input fails rather
+than falling back, and fragments over 65,536 characters are rejected explicitly.
+
+Actual F04 global-turn upgrades capture both fragments once before presenting
+choices. Polling and drawing cannot reread content or repeat progress. The same
+binding reaches generated and restored classic desktop owners without a save
+format change. A semantic “Leave room unchanged” choice declines the upgrade
+while continuing the turn and retaining earned progress; whole-command
+cancellation retains its separate scheduler meaning. Accepted selections keep
+the existing piece/overlay identities and one-time mutation.
+
+This closes the classic authored-text binding, not full pending-throne native
+continuation. Saving at a pending global-turn upgrade remains unsupported;
+settled accepted/declined state and its captured source files are retained.
+Native text-profile coverage and the broader M5 presentation gates remain open.
+Evidence uses `build/test-results/m5-throne-text-*` and authored cleanroom fixtures.
+
+The graphical advisor probe passes 512 checks, including both real desktop throne
+outcomes and cold save restoration. The 1000×800 authored upgrade capture was
+visually inspected with its introduction, selection text, all eight feature
+choices and the explicit decline action visible. Pending upgrade checkpointing
+is deliberately not claimed by this evidence.
+
+The final native suite passes 3,102 tests with two existing platform/opt-in skips.
+Root and desktop builds report zero warnings/errors. Coverage maps all 2,999
+shared groups across 420 families, and the 44-project dependency graph passes.
+All 49 protected unrelated files retain their original hashes.

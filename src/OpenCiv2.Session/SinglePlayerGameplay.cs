@@ -19,6 +19,7 @@ public sealed record SinglePlayerGameplayContent(NameCatalog Names, CityPreferen
     IReadOnlyDictionary<int, string>? ExtraCommodityNames = null,
     IReadOnlyDictionary<int, CivilizationSet>? ExtraAdvancePresence = null)
 {
+    public Func<ThroneUpgradeText?> Throne { get; init; } = () => null;
     public Func<NativeCouncilCatalog?> Council { get; init; } = () => null;
 }
 

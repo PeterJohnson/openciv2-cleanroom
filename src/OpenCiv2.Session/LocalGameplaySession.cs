@@ -82,7 +82,7 @@ public abstract partial class LocalGameplaySession : IDisposable
             presentation.Civilization, preferences, rateChoices);
         var performance = new SpaceshipPerformance(world, rules, content.Values.Spaceship, content.Values.Calendar);
         Score = new(world, content.Values.Scoring, performance, Gameplay.Economy);
-        Reports = new(Score, content.Values.Calendar);
+        Reports = new(Score, content.Values.Calendar) { Throne = content.Throne };
         var life = Gameplay.Lifecycle;
         var spawning = new BarbarianSpawning(world, rules, random, life.Units, Gameplay.Stacks,
             life.Loss, life.Elimination, life.Incidents, presentation.Gameplay.Turns, content.ExtraAdvancePresence);

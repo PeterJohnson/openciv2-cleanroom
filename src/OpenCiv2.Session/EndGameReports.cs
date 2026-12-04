@@ -8,6 +8,8 @@ namespace OpenCiv2.Session;
 /// <summary>The session's actual score service and selected calendar, shared by reports and outcomes.</summary>
 public sealed record GameReportServices(CivilizationScore Score, CalendarValues Calendar)
 {
+    public Func<ThroneUpgradeText?> Throne { get; init; } = () => null;
+
     internal static GameReportServices Classic(OperationContext context) =>
         new(CivilizationScoreOperation.CreateScore(context), GameplayContent.Builtin.Values.Calendar);
 }

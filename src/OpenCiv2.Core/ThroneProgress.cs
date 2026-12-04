@@ -7,6 +7,9 @@ using OpenCiv2.Core.Units;
 
 namespace OpenCiv2.Core;
 
+/// <summary>P09 authored upgrade fragments. Null means absent; empty means present and empty.</summary>
+public sealed record ThroneUpgradeText(string? Introduction, string? Selection);
+
 public enum ThroneUpgradeKind { Piece, Overlay }
 public readonly record struct ThroneSelection(ThroneUpgradeKind Kind, int Index);
 public sealed record ThroneRoomReport(int Civilization, short Progress, OwnedList<byte> Pieces, OwnedList<bool> Overlays);
