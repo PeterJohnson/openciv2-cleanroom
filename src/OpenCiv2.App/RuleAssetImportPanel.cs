@@ -14,6 +14,7 @@ internal sealed class RuleAssetImportPanel : StackPanel
 {
     private readonly IRuleAssetImporter port;
     private readonly IClassicAssetPicker picker;
+    private readonly AssetSheetExportPanel export;
     private readonly Action changed, closed;
     private readonly Func<RuleAssetRequest?> current;
     private readonly ComboBox modes = new();
@@ -69,6 +70,23 @@ internal sealed class RuleAssetImportPanel : StackPanel
         Children.Add(draft);
         Children.Add(confirmation);
         Children.Add(Button("close", "Close image import", () => { Close(); return Task.CompletedTask; }));
+        export = new(port, () => inspection, () =>
+        {
+            if (inspection is { } prior)
+            {
+                inspection = port.Inspect(prior.Request with { Revision = current()?.Revision ?? prior.Request.Revision });
+            }
+
+            changed();
+            request = current();
+            inspection = Resolve();
+        }, Refresh, id);
+        foreach (var item in export.Controls)
+        {
+            Controls.Add("export." + item.Key, item.Value);
+        }
+
+        Children.Add(export);
         Children.Add(feedback);
         cells.SelectionChanged += (_, _) =>
         {
@@ -119,15 +137,16 @@ internal sealed class RuleAssetImportPanel : StackPanel
         ? port.Inspect(request with { Action = mode.Action, Choice = mode.Choice }) : null;
     internal void Clear() { Reset(); request = null; inspection = null; IsVisible = false; }
     internal void Close() { Clear(); closed(); }
-    private void Reset() { ++generation; picking?.Cancel(); picking = null; ClearSelection(); }
+    private void Reset() { export.Clear(); ++generation; picking?.Cancel(); picking = null; ClearSelection(); }
     private void ClearSelection()
     { selected = null; import?.Cancel(); import = null; cells.ItemsSource = null; preview.Show(null); confirmation.IsVisible = false; draft.IsVisible = false; }
     private void Refresh()
     {
-        Controls["choose"].IsEnabled = inspection is not null && port is IRuleAssetPreviewSource && picking is null && !confirmation.IsVisible;
+        export.Refresh(picking is null && !confirmation.IsVisible);
+        Controls["choose"].IsEnabled = inspection is not null && port is IRuleAssetPreviewSource && picking is null && !confirmation.IsVisible && !export.Pending;
         draft.IsVisible = selected is not null;
-        draft.IsEnabled = picking is null && !confirmation.IsVisible;
-        modes.IsEnabled = picking is null && !confirmation.IsVisible;
+        draft.IsEnabled = picking is null && !confirmation.IsVisible && !export.Pending;
+        modes.IsEnabled = picking is null && !confirmation.IsVisible && !export.Pending;
         string sheet = inspection is null ? "" : ClassicAssetLayout.SheetName(inspection.Target.Kind);
         ((Button)Controls["choose"]).Content = inspection is null ? "Choose image…" : $"Choose {sheet} image…";
         ((Button)Controls["import-all"]).Content = $"Import all {BulkCount} images…";
@@ -137,7 +156,7 @@ internal sealed class RuleAssetImportPanel : StackPanel
     }
     private async Task Choose()
     {
-        if (picking is not null || confirmation.IsVisible || inspection is not { } view || port is not IRuleAssetPreviewSource source)
+        if (picking is not null || confirmation.IsVisible || export.Pending || inspection is not { } view || port is not IRuleAssetPreviewSource source)
         { return; }
         int epoch = generation;
         using var cancel = new CancellationTokenSource();

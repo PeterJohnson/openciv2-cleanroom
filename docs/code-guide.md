@@ -41,10 +41,9 @@ retains accepted sprites/offsets, publishes independent bulk imports and compose
 the selected writer, including the separate technology/building ICONS scopes.
 `ClassicAssetFile` resolves scenario BMP/GIF then home GIF, diagnoses unavailable
 sources, and prepares owned BMP bytes for `IExportFileStorage.ReplaceAll`.
-The sheet-export host must supply the exclusive asset context and retain
-accepted resources even when file output fails. Bulk UNITS import is bound below;
-sheet-output authority, pixel controls, other asset-owner integration and
-independent original-game interchange remain open.
+The sheet-export host below supplies the exclusive asset context and retains
+accepted resources even when file output fails. Pixel controls and independent
+original-game interchange remain open.
 
 `ClassicPixelEditor` owns the source-pixel working draft: fixed-point line/dot
 strokes, clipped brushes, keyed undo swaps, palette/swatch operations, marker
@@ -275,7 +274,7 @@ an explicit native path within the 4 MiB input bound, translates separators and
 releases the file before returning. These are data/workflow helpers, not host
 editing authority. The trusted bulk UNITS port below supplies parent-session
 admission and resource publication. Its desktop bulk picker is described below;
-single-image pixel imports and other family controls remain open.
+single-image pixel imports remain open.
 
 `Session/RuleAssetImportHost` adds `IRuleAssetImporter` for current staged advance,
 unit, improvement and terrain parents. The request resolves through `RuleAssets`;
@@ -305,6 +304,23 @@ controls offer the 48 cities, four fortification/airbase sprites and 16 live fla
 with all 18 flag source cells available for preview. Native cold saves and mixed
 ordinary/native graphics replay retain their accepted resources. No image export or
 pixel acceptance is implied by bulk publication.
+
+`Session/RuleAssetExportHost` separately authorizes classic sheet output from an
+admitted current asset selection. It freezes the accepted archive, keeps the
+parent draft intact and holds the standalone city owner during callbacks. Missing
+backdrops load only installation `EDITORPT.GIF`, preserving raw color9. A failed
+load or atomic file replacement reports failure without changing accepted images.
+`ClassicAssetFile` retains the existing source-sheet fallback and scoped writers;
+exports never use an unsubmitted preview or create a GIF/backup file.
+
+Replay v32 records the selection, archive, ordered file reads, write outcome and
+attempted output hash. Replay reruns composition against those inputs with isolated
+storage and never reopens recorded paths. `DesktopAssetExportStorage` bounds reads
+before allocation and uses native prepared replacement. The unit and generic asset
+ports expose `IRuleAssetExporter`; their shared `AssetSheetExportPanel` shows a
+separate destination confirmation and retains accepted images on cancellation or
+failure. Native saves still use the lossless graphics archive independently of BMP
+output. Pixel acceptance and independent original-game interchange remain open.
 
 `Session/UnitAssetImportHost` supplies a trusted bulk-import command under the
 current unit-rule parent and exact revision. Its host services read an immutable

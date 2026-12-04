@@ -12752,6 +12752,39 @@
         "tests/OpenCiv2.FoundationCases/CreditsCases.cs",
         "tests/OpenCiv2.MapProbe/DesktopAdvisorChecks.Credits.cs"
       ]
+    },
+    {
+      "id": "rule-asset-export",
+      "contract": "S04 \u00a711 sheet-family output; P03 \u00a75 editor backdrops; X01 prepared native replacement",
+      "publicSurface": "IRuleAssetExporter; trusted current editor selection, bounded native sheet output, replay v32 and desktop export confirmation",
+      "review": "All parent kinds, stale/cancelled admission, short callback holds, scoped ICONS writers, retained accepted images and old targets on failure, strict EDITORPT.GIF loading, captured source/write outcomes and source-free replay. Desktop ordinary/native controls preserve unsubmitted previews and resources while publishing actual BMP files. Independent original-game interoperability remains separate.",
+      "status": "implemented",
+      "sources": [
+        "src/OpenCiv2.App/AssetSheetExportPanel.cs",
+        "src/OpenCiv2.App/RuleAssetImportPanel.cs",
+        "src/OpenCiv2.App/UnitAssetImportPanel.cs",
+        "src/OpenCiv2.Contracts/RuleAssetExporting.cs",
+        "src/OpenCiv2.Desktop/DesktopAssetExportStorage.cs",
+        "src/OpenCiv2.Desktop/DesktopRuleAssetImporter.cs",
+        "src/OpenCiv2.Desktop/DesktopUnitAssetImporter.cs",
+        "src/OpenCiv2.Formats/Graphics/ClassicAssetFile.cs",
+        "src/OpenCiv2.Formats/SinglePlayerReplayCodec.AssetExport.cs",
+        "src/OpenCiv2.Session/RuleAssetExportHost.cs"
+      ],
+      "sharedGroups": [
+        "S04.asset-export-backdrops",
+        "S04.asset-export-failures",
+        "S04.asset-export-owners",
+        "S04.asset-export-replay"
+      ],
+      "tests": [
+        "tests/OpenCiv2.FoundationCases/RuleAssetExportCases.cs",
+        "tests/OpenCiv2.MapProbe/DesktopAssetExportChecks.cs",
+        "tests/OpenCiv2.MapProbe/DesktopCityAssetChecks.cs",
+        "tests/OpenCiv2.MapProbe/DesktopRuleAssetChecks.cs",
+        "tests/OpenCiv2.MapProbe/DesktopRuleAssetControlChecks.cs",
+        "tests/OpenCiv2.MapProbe/DesktopUnitAssetControlChecks.cs"
+      ]
     }
   ]
 }

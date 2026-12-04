@@ -161,7 +161,7 @@ public static partial class FoundationSuite
         Throws<InvalidDataException>(() => ClassicAssetSheet.Decode(bytes[..^2], new uint[256]));
     }
 
-    private static byte[] AssetInputGif()
+    public static byte[] AssetInputGif()
     {
         // GIF89a: two colors, one complete constant-color frame. Clear before each literal
         // keeps all codes three bits wide, avoiding reliance on our decoder's dictionary builder.

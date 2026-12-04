@@ -6,6 +6,14 @@ and the browser host. Native I/O/API boundary tests are in `OpenCiv2.Base.Tests`
 Optional Lua/SQLite and the X02 adapter have separate test hosts. See
 [implementation coverage](coverage.md) for admitted APIs and exclusions.
 
+`RuleAssetExportCases` checks S04 output under every admitted editor parent,
+scoped ICONS preservation, failure cleanup, immutable accepted resources, strict
+EDITORPT backdrop input and replay v32 after source removal. Desktop editor probes
+exercise real BMP replacement through ordinary/native owners, source-free replay,
+confirmation/cancel/failure controls and exclusion of unsubmitted previews.
+These are specification-derived exports and self-readbacks, not independent
+original-game interoperability evidence.
+
 `CityAssetImportCases` checks standalone S04 city authority, all city/miscellaneous
 selection mappings, exact revision gates, independent bulk groups, callback
 exclusion and failure cleanup, unchanged world/RNG and replay v31. The existing

@@ -94,6 +94,8 @@ internal static partial class DesktopEditorChecks
                 Click("images.decline"); panel.Controls["images.preview"].BringIntoView(); Dispatcher.UIThread.RunJobs();
                 using (var bitmap = new RenderTargetBitmap(new(680, 600), new(96, 96)))
                 { bitmap.Render(scroll); bitmap.Save(Path.Combine(root, "preview.png"), PngBitmapEncoderOptions.Default); }
+                Select(new("UNITS.BMP", new(AssetSheet(88).EncodeBmp())));
+                AssetExportControls(root, panel.Controls, "images.", Click, ClassicAssetKind.Unit, () => content.Resources.Graphics.Identity, checks, scroll);
                 Click("cancel"); Require(content.Resources.Graphics.Identity == imported.Identity && game.Editor.Status.Available, "parent Cancel retains accepted images and releases gameplay");
                 Click("begin"); Click("images");
                 pending = new(); picker.Next = pending.Task; Click("images.choose"); Click("cancel");

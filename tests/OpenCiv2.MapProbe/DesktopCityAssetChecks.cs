@@ -70,6 +70,7 @@ internal static partial class DesktopEditorChecks
                     File.WriteAllBytes(Path.Combine(root, "confirmation.png"), encoded.ToArray());
                 }
                 Click("city-images.decline");
+                AssetExportControls(root, controls, "city-images.", Click, ClassicAssetKind.Flag, () => content.Resources.Graphics.Identity, checks, scroll);
                 var pending = new TaskCompletionSource<ClassicAssetSelection?>(); picker.Next = pending.Task; Click("city-images.choose");
                 scope.SelectedIndex = 0; Dispatcher.UIThread.RunJobs(); pending.SetResult(RuleChosen(ClassicAssetKind.Flag)); Dispatcher.UIThread.RunJobs();
                 Require(picker.LastCancellation.IsCancellationRequested && !controls["city-images.draft"].IsVisible && accepted == content.Resources.Graphics.Identity,

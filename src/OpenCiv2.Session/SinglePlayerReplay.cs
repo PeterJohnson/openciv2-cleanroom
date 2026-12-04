@@ -81,6 +81,7 @@ public static class SinglePlayerReplay
         var unitSounds = new UnitSoundEditorReplay(game, unitSoundPublished);
         var unitAssets = new UnitAssetImportReplay(game, unitAssetPublished);
         var ruleAssets = new RuleAssetImportReplay(game, ruleAssetPublished);
+        var assetExports = new RuleAssetExportReplay(game);
         var clients = new Dictionary<ControllerId, IPlayerClient> { [game.Player.Identity.Controller] = game.Player };
         IPlayerClient Client(ControllerId? id) => id is { } controller && clients.TryGetValue(controller, out var client)
             ? client : throw new InvalidDataException("Replay controller is unavailable.");
@@ -173,6 +174,9 @@ public static class SinglePlayerReplay
                     break;
                 case SinglePlayerReplayInput.ImprovementRules improvements:
                     improvementRules.Apply(improvements);
+                    break;
+                case SinglePlayerReplayInput.RuleAssetExport export:
+                    assetExports.Apply(export);
                     break;
                 case SinglePlayerReplayInput.RuleAssetImport asset:
                     ruleAssets.Apply(asset);

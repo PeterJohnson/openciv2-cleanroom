@@ -14,6 +14,7 @@ internal sealed class UnitAssetImportPanel : StackPanel
 {
     private readonly IUnitAssetImporter port;
     private readonly IClassicAssetPicker picker;
+    private readonly AssetSheetExportPanel export;
     private readonly Action changed, closed;
     private readonly TextBlock state = new() { TextWrapping = TextWrapping.Wrap }, feedback = new() { TextWrapping = TextWrapping.Wrap };
     private readonly StackPanel draft = new() { Spacing = 8 }, confirmation = new() { Spacing = 8, IsVisible = false };
@@ -54,6 +55,21 @@ internal sealed class UnitAssetImportPanel : StackPanel
         Children.Add(draft);
         Children.Add(confirmation);
         Children.Add(Button("close", "Close image import", () => { Close(); return Task.CompletedTask; }));
+        export = new(port, () => inspection, () =>
+        {
+            if (inspection is { } prior)
+            {
+                inspection = port.Inspect(prior.Request.Row);
+            }
+
+            changed();
+        }, Refresh, "world-editor.rule-unit.images");
+        foreach (var item in export.Controls)
+        {
+            Controls.Add("export." + item.Key, item.Value);
+        }
+
+        Children.Add(export);
         Children.Add(feedback);
         cells.SelectionChanged += (_, _) =>
         {
@@ -76,20 +92,21 @@ internal sealed class UnitAssetImportPanel : StackPanel
     internal void Load(int row)
     { Reset(); inspection = port.Inspect(row); IsVisible = inspection is not null; feedback.Text = ""; Refresh(); }
     internal void Close() { Reset(); inspection = null; IsVisible = false; closed(); }
-    private void Reset() { ++generation; picking?.Cancel(); picking = null; ClearSelection(); }
+    private void Reset() { export.Clear(); ++generation; picking?.Cancel(); picking = null; ClearSelection(); }
     private void ClearSelection()
     { selected = null; import?.Cancel(); import = null; cells.ItemsSource = null; preview.Show(null); confirmation.IsVisible = false; draft.IsVisible = false; }
     private void Refresh()
     {
-        Controls["choose"].IsEnabled = inspection is not null && port is IUnitAssetPreviewSource && picking is null && !confirmation.IsVisible;
+        export.Refresh(picking is null && !confirmation.IsVisible);
+        Controls["choose"].IsEnabled = inspection is not null && port is IUnitAssetPreviewSource && picking is null && !confirmation.IsVisible && !export.Pending;
         draft.IsVisible = selected is not null;
-        draft.IsEnabled = picking is null && !confirmation.IsVisible;
+        draft.IsEnabled = picking is null && !confirmation.IsVisible && !export.Pending;
         state.Text = inspection is null ? "Unit image import is unavailable."
             : $"Unit images — {inspection.Name}\nChoose a UNITS BMP or GIF to preview. Import all replaces every unit image, including the extra unit sprite.";
     }
     private async Task Choose()
     {
-        if (picking is not null || confirmation.IsVisible || inspection is not { } view || port is not IUnitAssetPreviewSource source)
+        if (picking is not null || confirmation.IsVisible || export.Pending || inspection is not { } view || port is not IUnitAssetPreviewSource source)
         { return; }
         int epoch = generation;
         using var cancel = new CancellationTokenSource();

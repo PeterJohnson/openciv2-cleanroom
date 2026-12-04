@@ -50,6 +50,21 @@ public static class ClassicAssetFile
         throw new InvalidDataException("No usable " + name + " source sheet: " + string.Join("; ", diagnostics));
     }
 
+    /// <summary>P03 §5: installation EDITORPT.GIF only; no color9 normalization or
+    /// invented blank backdrop when the original source is unavailable.</summary>
+    public static (ClassicIndexedSprite Unit, ClassicIndexedSprite Tile) LoadEditorBackdrops(
+        IBackupFileStorage storage, string homeDirectory, ReadOnlySpan<uint> initializedPalette)
+    {
+        ArgumentNullException.ThrowIfNull(storage);
+        Directory(homeDirectory);
+        byte[] bytes = storage.ReadAll(Join(homeDirectory, "EDITORPT.GIF"))
+            ?? throw new InvalidDataException("Missing EDITORPT.GIF backdrop source");
+        if (!bytes.AsSpan().StartsWith("GIF87a"u8) && !bytes.AsSpan().StartsWith("GIF89a"u8))
+        { throw new InvalidDataException("EDITORPT.GIF is not a GIF image"); }
+        var sheet = ClassicAssetSheet.Decode(bytes, initializedPalette);
+        return (sheet.EditorBackdrop(true), sheet.EditorBackdrop(false));
+    }
+
     public static ClassicAssetWrite Prepare(IBackupFileStorage storage, ClassicAssetFamily family,
         ClassicAssetKind selected, string scenarioDirectory, string homeDirectory,
         ReadOnlySpan<uint> initializedPalette, ClassicIndexedSprite? unitBackdrop = null, ClassicIndexedSprite? tileBackdrop = null)

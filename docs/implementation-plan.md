@@ -780,7 +780,10 @@ and selected artwork, including native restore and legacy text-only questions.
 Desktop City graphics now exposes confirmed bulk imports for city sprites,
 fortifications/airbases and flags under standalone editor authority. Ordinary/native
 saves and replay retain accepted CITIES resources after source removal. Pixel
-editing, single-image acceptance and classic sheet output remain open.
+editing and single-image acceptance remain open. Accepted graphics now have a
+separate confirmed classic BMP export under current editor authority, with scoped
+writers, retained failure effects and isolated replay v32. Original-game export
+qualification remains open.
 Civilopedia pages, links and research Help references now show
 selected advance/building/unit/terrain/government artwork. Graphics refresh retains
 page text/history; native government portraits use validated resource-86 bindings.

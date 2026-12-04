@@ -6,16 +6,19 @@ using OpenCiv2.Session;
 
 /// <summary>Native S04 owner binding. Accepted state wins over source files. A first
 /// import initializes UNITS through bounded classic fallback, without publishing that read.</summary>
-internal sealed class DesktopUnitAssetImporter : IUnitAssetImporter, IUnitAssetPreviewSource
+internal sealed class DesktopUnitAssetImporter : IUnitAssetImporter, IUnitAssetPreviewSource, IRuleAssetExporter
 {
     private readonly DesktopAssetArchiveSource source;
+    private readonly IRuleAssetExporter exporter;
     private readonly IUnitAssetImporter port;
     private DesktopUnitAssetImporter(SinglePlayerGame game, DesktopClassicGameplayContent content)
-    { source = new(content); port = game.UnitAssetImporter(new(source.Read, content.PublishGraphics)); }
+    { source = new(content); port = game.UnitAssetImporter(new(source.Read, content.PublishGraphics)); exporter = game.RuleAssetExporter(new(source.Read, new DesktopAssetExportStorage())); }
     internal static IUnitAssetImporter? Bind(SinglePlayerGame game, DesktopClassicGameplayContent? content)
         => content is null ? null : new DesktopUnitAssetImporter(game, content);
     public RuleAssetInspection? Inspect(int row) => port.Inspect(row);
     public UnitAssetImportResult Apply(UnitAssetImportEdit edit) => port.Apply(edit);
+    public RuleAssetExportResult Export(RuleAssetExportEdit edit) => exporter.Export(edit);
+    RuleAssetInspection? IRuleAssetExporter.Inspect(RuleAssetRequest request) => exporter.Inspect(request);
     public UnitAssetPreview Preview(RuleAssetInspection selection, ClassicAssetSelection image)
     {
         if (port.Inspect(selection.Request.Row) is not { } current || current != selection)

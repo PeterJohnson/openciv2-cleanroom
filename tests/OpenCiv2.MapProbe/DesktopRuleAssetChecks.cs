@@ -52,6 +52,7 @@ internal static partial class DesktopEditorChecks
                 string root = Path.GetFullPath(Path.Combine(output, $"rule-assets-{native}-{initialized}"));
                 if (Directory.Exists(root)) { Directory.Delete(root, true); }
                 string home = Path.Combine(root, "home"), saves = Path.Combine(root, "saves"); Directory.CreateDirectory(home); Directory.CreateDirectory(saves);
+                File.WriteAllBytes(Path.Combine(home, "EDITORPT.GIF"), FoundationSuite.AssetInputGif());
                 var sheet = AssetSheet(13); uint[] palette = ClassicAssetPalette.Create(); palette[202] = 0x123456;
                 var kinds = new[] { ClassicAssetKind.City, ClassicAssetKind.Technology, ClassicAssetKind.Unit, ClassicAssetKind.Terrain, ClassicAssetKind.TerrainOverlay };
                 var initial = new ClassicAssetArchive(kinds.Where(k => initialized || k == ClassicAssetKind.City)
@@ -77,6 +78,7 @@ internal static partial class DesktopEditorChecks
                         };
                     if (!native) { DesktopSinglePlayerPersistence.Attach(owner, presentation, content, false, Path.Combine(saves, "assets.oc2save"), new ClassicStorage(saves), primary: true); }
                     owner.NotifyExecutionBoundary(); var assets = owner.RuleAssetImporter!;
+                    bool exportedSheet = false;
                     Require(assets is IRuleAssetPreviewSource, "desktop rule asset owner exposes inert preview");
                     foreach (var parent in Enum.GetValues<RuleAssetParent>().Where(parent => parent != RuleAssetParent.City))
                     {
@@ -115,6 +117,7 @@ internal static partial class DesktopEditorChecks
                     foreach (var (action, choice) in new[] { (RuleAssetAction.Icon, 0), (RuleAssetAction.Miscellaneous, 0), (RuleAssetAction.Miscellaneous, 2) })
                     { Import(new(RuleAssetParent.City, owner.Editor.InspectScenario()!.Revision, 0, 0, action, choice)); }
                     final = owner.Graphics!;
+                    Require(exportedSheet, "mixed graphics history includes a classic sheet export");
                     Directory.Delete(home, true);
                     byte[] image = Save(); Require(Resources(image).Graphics.Identity == final.Identity, "native save captures all accepted rule asset families"); owner.Dispose();
                     if (recording is not null)
@@ -160,6 +163,19 @@ internal static partial class DesktopEditorChecks
                         if (initialized) { Require(family.Palette[202] == 0x123456 && family.TileBackdrop!.Pixel(0, 0) == 9, "generic import retains reserved colors and backdrops"); }
                         string path = Path.Combine(home, name + ".BMP");
                         if (File.Exists(path)) { Require(File.ReadAllBytes(path).SequenceEqual(sheet.EncodeBmp()), "generic import does not overwrite the source sheet"); File.Delete(path); }
+                        // Keep this already large mixed-import tape within the production cap.
+                        // Per-family export/replay coverage lives in RuleAssetExportCases.
+                        if (exportedSheet || kind != (initialized ? ClassicAssetKind.City : ClassicAssetKind.Terrain)) return;
+                        exportedSheet = true;
+                        File.WriteAllBytes(path, sheet.EncodeBmp());
+                        string accepted = owner.Graphics.Identity;
+                        var exporter = (IRuleAssetExporter)assets;
+                        Require(exporter.Export(new(request with { Revision = request.Revision + 1 }, true)).Exported == true, "desktop asset export writes the selected classic sheet");
+                        var exported = ClassicAssetSheet.Decode(File.ReadAllBytes(path), ClassicAssetPalette.Create());
+                        var cell = ClassicAssetLayout.Cell(kind, view.Target.Cell);
+                        Require(exported.Pixel(cell.X, cell.Y) == 42 && exported.Pixel(0, 0) == 13, "export uses accepted pixels and retains unrelated sheet regions");
+                        Require(owner.Graphics.Identity == accepted, "classic export does not replace the accepted resource archive");
+                        File.Delete(path);
                     }
                     byte[] Save()
                     {

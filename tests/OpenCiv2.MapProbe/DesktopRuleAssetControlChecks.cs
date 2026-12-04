@@ -108,6 +108,8 @@ internal static partial class DesktopEditorChecks
                     Select(image); Click("images.import-all"); controls["images.confirm"].BringIntoView(); Dispatcher.UIThread.RunJobs();
                     Require(controls["images.confirm"].TranslatePoint(new(0, 0), scroll) is { Y: >= 0 and < 600 }, "small window reaches rule image confirmation");
                     Capture("confirmation"); Click("images.decline"); controls["images.preview"].BringIntoView(); Dispatcher.UIThread.RunJobs(); Capture("preview");
+                    Select(new(image.Path, new(AssetSheet(88).EncodeBmp())));
+                    AssetExportControls(root, controls, "images.", Click, kinds[0], () => content.Resources.Graphics.Identity, checks, scroll);
                     Click("cancel"); Require(content.Resources.Graphics.Identity == accepted && game.Editor.Status.Available, "parent Cancel retains imported rule graphics and releases the hold");
                     Click("begin"); Click("images"); pending = new(); picker.Next = pending.Task; Click("images.choose"); Click("cancel");
                     pending.SetResult(image); Dispatcher.UIThread.RunJobs();
