@@ -12649,6 +12649,21 @@
         "P07.advisor-wonders",
         "V03.knowledge-sentinels"
       ]
+    },
+    {
+      "id": "native-avi-decoding",
+      "status": "partial",
+      "contract": "P10 original-file input contract and sections 7,9\u201310; independent FFmpeg AVI demuxing/decoding",
+      "publicSurface": "NativeVideoDecoder.DecodeAsync; NativeVideoDescription; owned NativeVideoFrame",
+      "sources": [
+        "src/OpenCiv2.Platform.Native/NativeVideoDecoder.Process.cs",
+        "src/OpenCiv2.Platform.Native/NativeVideoDecoder.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.Base.Tests/NativeVideoTests.cs"
+      ],
+      "sharedGroups": [],
+      "review": "Bounded captured AVI input, closed frame ranges, ordered BGRA frames, trimmed PCM, malformed input, callback failure and cancellation with child cleanup. Synthetic raw/Cinepak and PCM fixtures qualify the explicitly supplied local FFmpeg tool build only. Desktop playback, council resource binding, pinned deployment and original-media qualification remain open; no browser changes."
     }
   ]
 }

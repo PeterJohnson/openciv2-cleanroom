@@ -1938,6 +1938,13 @@ The P10 WAV service boundary uses `Base/PcmAudio`, `Formats/WaveAudio`,
 `native/audio/oc2_audio.c` is the opaque miniaudio bridge;
 `tools/dotnet/build_audio.py` owns its pinned build and receipt.
 
+`Platform.Native/NativeVideoDecoder` owns independent AVI admission and streaming
+BGRA output with optional range-trimmed PCM. Its trusted caller supplies absolute
+FFmpeg/ffprobe executable paths and awaited preparation/frame callbacks. It does
+not own clocks, devices, simulation or resource selection. See the
+[video profile](content/video-profile.md) for limits, tool provenance and the still
+open desktop binding/deployment work.
+
 
 `CivilizationRates` owns V02 rate preparation, balancing, city previews and
 accepted effects. `RateDraft` holds an opening cap/preferences and staged choices;

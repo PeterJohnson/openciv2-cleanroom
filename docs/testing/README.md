@@ -4374,3 +4374,14 @@ The native event-media case now changes folders before its second sound edit and
 qualifies native scenario archive callbacks and isolated replay with both old and
 new lookup paths. Shared scenario-mode vectors verify preview is pure and retains
 the existing request validation and filesystem trace.
+
+### Native AVI decoder
+
+`NativeVideoTests` checks P10 media input and range obligations using synthetic
+raw/Cinepak AVI with silent and PCM-audio variants. Expected colors and samples
+are authored independently of decoding. The actual provider cases check closed
+range endpoints, source frame identity, relative timestamps, audio trimming,
+cancellation, failing host callbacks, malformed input and reuse after failure.
+These are decoder regressions, not original-game or graphical playback evidence.
+Default runs check pre-provider admission and skip the six provider cases. Run
+them explicitly with the tools documented in the [video profile](../content/video-profile.md).
