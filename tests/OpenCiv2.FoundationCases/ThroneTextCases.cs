@@ -85,6 +85,11 @@ public static partial class FoundationSuite
     public static void WithThroneReadyOwner(Action<SinglePlayerGame, SessionRuntime> action)
     {
         using var f = new LoadedOwnerFixture(); var game = f.Active; var runtime = f.Source.Loaded!;
+        PrepareThroneOwner(game, runtime); action(game, runtime);
+    }
+
+    private static void PrepareThroneOwner(SinglePlayerGame game, SessionRuntime runtime)
+    {
         var settler = game.Player.OwnUnits().Records.First(u => u.Type.Value == 0);
         Equal(CommandStatus.Completed, DriveOwnedGame(game, game.Player, new(SinglePlayerSession.Found,
             new([new("unit", new CommandValue.Unit(new(settler.Slot, settler.Token)))]))).Status);
@@ -93,6 +98,5 @@ public static partial class FoundationSuite
         runtime.World.Globals.NextHistoryTurn = short.MaxValue;
         runtime.World.Civilizations[actor].FutureTechs = 100;
         runtime.World.Civilizations[actor].ThroneRoomUpgrades = 0;
-        action(game, runtime);
     }
 }

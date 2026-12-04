@@ -4,6 +4,8 @@ using OpenCiv2.Core;
 
 namespace OpenCiv2.Session;
 
+public sealed record GlobalTurnOperationState(GlobalTurnThroneState Global, ThroneUpgradeText? Text, InteractionSpec Prompt);
+
 /// <summary>F04 private decisions and report acknowledgements around a retained real
 /// global advance. Game-over presentation belongs to the subsequent turn-loop phase.</summary>
 public sealed class GlobalTurnOperation(GlobalTurn.Operation operation, Func<int, ParticipantId> recipient,
@@ -14,9 +16,37 @@ public sealed class GlobalTurnOperation(GlobalTurn.Operation operation, Func<int
     private ThroneUpgradeText? throneText;
     private bool throneTextPrepared;
     private OperationStep? completed;
-    private bool faulted, progressPublished, arrivalPublished;
+    private bool faulted, disposed, advancing, progressPublished, arrivalPublished;
+    public bool CanCapture => !faulted && !disposed && !advancing && completed is null && throneTextPrepared
+        && window is not null && pending is GlobalTurnDecision.Throne && operation.CanCaptureThrone;
+    public GlobalTurnOperationState Capture()
+    {
+        if (!CanCapture)
+        { throw new InvalidOperationException("Global presentation has no pending throne checkpoint"); }
+        return new(operation.CaptureThrone(), throneText, window!);
+    }
+    public static void ValidateState(GlobalTurnOperationState saved)
+    {
+        ArgumentNullException.ThrowIfNull(saved);
+        GlobalTurn.ValidateThroneState(saved.Global);
+        if (saved.Prompt?.Recipient is not { } seat || saved.Prompt != ThroneInteraction.Prompt(saved.Global.Upgrade, _ => seat, saved.Text))
+        { throw new ArgumentException("Retained throne prompt does not match its selection"); }
+    }
+    public static GlobalTurnOperation Restore(GlobalTurn global, Func<int, ParticipantId> recipient, GlobalTurnOperationState saved,
+        Func<EmissaryIntelligence, InteractionSpec>? intelligence = null, Func<ThroneUpgradeText?>? throneContent = null)
+    {
+        ValidateState(saved);
+        if (recipient(saved.Global.Upgrade.Civilization) != saved.Prompt.Recipient)
+        { throw new InvalidDataException("Retained throne belongs to a different recipient"); }
+        var operation = global.RestoreThrone(saved.Global);
+        return new(operation, recipient, intelligence, throneContent)
+        { pending = operation.Pending, window = saved.Prompt, throneText = saved.Text, throneTextPrepared = true, progressPublished = true };
+    }
     public OperationStep Resume(OperationContext context, OperationInput input)
     {
+        ObjectDisposedException.ThrowIf(disposed, this);
+        if (advancing)
+        { throw new InvalidOperationException("Global presentation is already advancing"); }
         if (faulted)
         {
             throw new InvalidOperationException("Failed global turn presentation cannot resume");
@@ -29,6 +59,7 @@ public sealed class GlobalTurnOperation(GlobalTurn.Operation operation, Func<int
 
         try
         {
+            advancing = true;
             GlobalTurnReply? reply = pending switch
             {
                 GlobalTurnDecision.Lifecycle choice when LifecycleInteraction.ResearchReply(choice.Choice, input) is { } value => new GlobalTurnReply.Lifecycle(value),
@@ -68,7 +99,7 @@ public sealed class GlobalTurnOperation(GlobalTurn.Operation operation, Func<int
                 var prompt = pending switch
                 {
                     GlobalTurnDecision.Lifecycle choice => LifecycleInteraction.Prompt(context, choice.Choice, recipient, ref window, intelligence),
-                    GlobalTurnDecision.Throne choice => ThroneInteraction.Prompt(context, choice.Upgrade, recipient, throneText),
+                    GlobalTurnDecision.Throne choice => window = ThroneInteraction.Prompt(context, choice.Upgrade, recipient, throneText),
                     GlobalTurnDecision.History history => window ??= new("Historian report — wealth\n" + string.Join("\n",
                         history.Report.Ranks.Select(r => $"{r.Rank}. {OutcomeText.Plural(context, r.Civilization)}")),
                         recipient(context.World.Multiplayer.LocalHuman), null, new([0]), Cancellable: false)
@@ -90,6 +121,7 @@ public sealed class GlobalTurnOperation(GlobalTurn.Operation operation, Func<int
                 Code: operation.PresentationFailures.Count == 0 ? "" : "global_turn_presentation_failed");
         }
         catch { faulted = true; operation.Dispose(); context.Publish(); throw; }
+        finally { advancing = false; }
     }
-    public void Dispose() => operation.Dispose();
+    public void Dispose() { disposed = true; operation.Dispose(); }
 }

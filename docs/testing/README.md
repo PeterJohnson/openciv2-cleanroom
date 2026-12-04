@@ -4452,3 +4452,15 @@ source after deletion and a resource-codec round trip. The desktop advisor probe
 now drives actual global-turn upgrades from a source-free restored owner, renders
 the authored prompt, accepts or declines, saves the settled round and cold-loads
 its persistent room state.
+
+`ThroneCheckpointCases` checks inert restoration, mismatched-world rejection,
+captured overlay mode, earlier warming diagnostics, prompt integrity, immutable
+text and one-time selection/decline. Ordinary and native package owners retain
+unanswered and accepted replies, exact world/RNG and private deliveries through
+the resumed round. The native package case explicitly clears Scenario while retaining ScenarioExport
+for native-owner admission; Scenario itself excludes throne progress. That native
+fixture disables legacy autosave, whose classic writer clears ScenarioExport and
+therefore cannot currently produce this scenario continuation. Exact native owner
+saving is the boundary qualified here. Desktop advisor checks additionally
+save and cold-load those pending choices after deleting the original text source,
+follow the retained prompt on attachment and save the completed upgrade.

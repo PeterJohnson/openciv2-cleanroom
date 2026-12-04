@@ -832,6 +832,15 @@ opens the existing Research Goals command. Trade opens the existing commodity
 supply/demand search, retaining its discovery and disclosure gates. Report actions
 reject stale snapshots; ordinary Help retains the current input boundary while
 native deadlines and accepted commands still proceed.
+Pending global-turn throne upgrades now survive ordinary and native-package
+save/load, including authored text and already accepted choices. Restore resumes
+after the old-turn prefix without repeating scoring or progress. Source-free
+desktop controls exercise both selection and decline before and after saving.
+Scenario and exact hotseat admission exclusions remain in force. A separate
+native-package edge remains: with ScenarioExport set and Scenario clear, exact
+native owner saving works but legacy autosave clears ScenarioExport in its classic
+image and fails the scenario-continuation gate. Close that output/mode integration
+before claiming complete native-package mode-switch continuation.
 Remaining report interactions, artwork and media retain the wider M5 inventory.
 
 - Implement the scenario Lua profile as a separate host-issued Contracts client

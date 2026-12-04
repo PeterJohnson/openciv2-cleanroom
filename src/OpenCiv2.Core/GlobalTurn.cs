@@ -1,3 +1,4 @@
+using OpenCiv2.Base;
 using OpenCiv2.Base.Randomness;
 using OpenCiv2.Contracts;
 using OpenCiv2.Core.Ai;
@@ -6,6 +7,9 @@ using OpenCiv2.Core.State;
 using OpenCiv2.Core.Units;
 
 namespace OpenCiv2.Core;
+
+public sealed record GlobalTurnThroneState(short AccelerationSelection, string Call, short Turn, ThroneUpgradeState Upgrade,
+    OwnedList<string> PresentationFailures);
 
 public abstract record GlobalTurnDecision
 {
@@ -33,12 +37,31 @@ public sealed class GlobalTurn(GameState world, RuleTables rules, GameplayRandom
     private GameState World => world;
     public Operation Begin(short accelerationSelection, string call) => new(this, accelerationSelection, call);
 
+    public Operation RestoreThrone(GlobalTurnThroneState saved)
+    {
+        ValidateThroneState(saved);
+        if (world.Globals.Turn != saved.Turn)
+        { throw new InvalidDataException("Retained global turn does not match its world"); }
+        return new(this, saved, ThroneUpgrade.Restore(world, saved.Upgrade));
+    }
+    public static void ValidateThroneState(GlobalTurnThroneState saved)
+    {
+        ArgumentNullException.ThrowIfNull(saved);
+        ArgumentException.ThrowIfNullOrEmpty(saved.Call);
+        ThroneUpgrade.ValidateState(saved.Upgrade);
+        if (saved.PresentationFailures is null || saved.PresentationFailures.Any(message => message is null))
+        { throw new ArgumentException("Invalid global-turn presentation failures"); }
+    }
+
     public sealed class Operation : IDisposable
     {
         private readonly GlobalTurn parent;
         private readonly IEnumerator<GlobalTurnDecision?> steps;
         private readonly List<Exception> failures = [];
-        private bool disposed, faulted;
+        private bool disposed, faulted, advancing;
+        private readonly short accelerationSelection;
+        private readonly string call;
+        private ThroneUpgrade? restoredUpgrade;
         private ResearchReply? lifecycleReply;
         public bool Completed { get; private set; }
         public GlobalTurnDecision? Pending { get; private set; }
@@ -49,7 +72,28 @@ public sealed class GlobalTurn(GameState world, RuleTables rules, GameplayRandom
         {
             ArgumentException.ThrowIfNullOrEmpty(call);
             this.parent = parent;
+            this.accelerationSelection = accelerationSelection;
+            this.call = call;
             steps = parent.Execute(this, accelerationSelection, call).GetEnumerator();
+        }
+        internal Operation(GlobalTurn parent, GlobalTurnThroneState saved, ThroneUpgrade upgrade)
+        {
+            this.parent = parent;
+            accelerationSelection = saved.AccelerationSelection;
+            call = saved.Call;
+            restoredUpgrade = upgrade;
+            Pending = new GlobalTurnDecision.Throne(upgrade);
+            Progress = new(upgrade.Civilization, true, saved.Upgrade.Progress, upgrade);
+            failures.AddRange(saved.PresentationFailures.Select(message => new InvalidOperationException(message)));
+            steps = parent.ContinueAfterThrone(this, call).GetEnumerator();
+        }
+        public bool CanCaptureThrone => !disposed && !faulted && !advancing && !Completed
+            && Pending is GlobalTurnDecision.Throne { Upgrade.CanCapture: true };
+        public GlobalTurnThroneState CaptureThrone()
+        {
+            if (!CanCaptureThrone)
+            { throw new InvalidOperationException("Global turn is not at a pending throne selection"); }
+            return new(accelerationSelection, call, parent.World.Globals.Turn, ((GlobalTurnDecision.Throne)Pending!).Upgrade.Capture(), new(failures.Select(error => error.Message)));
         }
         internal ResearchReply? TakeLifecycleReply() { var reply = lifecycleReply; lifecycleReply = null; return reply; }
         internal void AddFailures(IEnumerable<Exception> errors) => failures.AddRange(errors);
@@ -66,8 +110,11 @@ public sealed class GlobalTurn(GameState world, RuleTables rules, GameplayRandom
                 return null;
             }
 
+            if (advancing)
+            { throw new InvalidOperationException("Global turn is already advancing"); }
             try
             {
+                advancing = true;
                 MapKnowledge.RequireLocal(parent.World);
                 if (Pending is not null)
                 {
@@ -96,6 +143,8 @@ public sealed class GlobalTurn(GameState world, RuleTables rules, GameplayRandom
                             return Pending;
                     }
                 }
+                restoredUpgrade?.Dispose();
+                restoredUpgrade = null;
                 Pending = null;
                 if (steps.MoveNext())
                 {
@@ -106,9 +155,10 @@ public sealed class GlobalTurn(GameState world, RuleTables rules, GameplayRandom
                 steps.Dispose();
                 return null;
             }
-            catch { faulted = true; steps.Dispose(); throw; }
+            catch { faulted = true; steps.Dispose(); restoredUpgrade?.Dispose(); throw; }
+            finally { advancing = false; }
         }
-        public void Dispose() { disposed = true; steps.Dispose(); }
+        public void Dispose() { disposed = true; steps.Dispose(); restoredUpgrade?.Dispose(); }
     }
 
     private IEnumerable<GlobalTurnDecision?> Execute(Operation operation, short accelerationSelection, string call)
@@ -139,6 +189,12 @@ public sealed class GlobalTurn(GameState world, RuleTables rules, GameplayRandom
                 yield return new GlobalTurnDecision.Throne(upgrade);
             }
         }
+        foreach (var next in ContinueAfterThrone(operation, call))
+        { yield return next; }
+    }
+
+    private IEnumerable<GlobalTurnDecision?> ContinueAfterThrone(Operation operation, string call)
+    {
         world.Globals.Turn = unchecked((short)(world.Globals.Turn + 1));
         world.Globals.Year = unchecked((short)Calendar.Year(world.Globals.Turn, world.Globals, world.Scenario, calendar));
         if (world.Globals.Turn > 199)

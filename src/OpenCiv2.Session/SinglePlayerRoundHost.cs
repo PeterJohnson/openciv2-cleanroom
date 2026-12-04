@@ -174,7 +174,7 @@ public sealed partial class SinglePlayerRoundHost : IDisposable
         else
         { SinglePlayerTurnEntryOperation.ValidateState(saved.Entry!); }
         if (saved.CompletedRounds < 0 || saved.Civilization is < 0 or >= EntityLimits.Civilizations
-            || saved.Failure is null || saved.Notices is null && saved.Entry?.Trigger is null)
+            || saved.Failure is null || saved.Notices is null && saved.Entry?.Trigger is null && saved.Entry?.Global is null)
         { throw new ArgumentException("Invalid round event checkpoint"); }
     }
     /// <summary>Restores an unused host and returns its original pending segment. Construction

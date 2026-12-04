@@ -5190,11 +5190,14 @@
       "id": "throne-progress-upgrades",
       "contract": "P09 adopted progress and semantic upgrades; actual V08 score, C08 Palace, F06 persistence and V01 initial levels",
       "publicSurface": "ThroneProgress.Check/Threshold/View/ReadRoom/BeginUpgrade; ThroneUpgrade; ThroneProgressOperation; SinglePlayerGame/HotseatGame.ReadThrone; ThroneView; ClassicThroneText.Read; SinglePlayerGameplayContent.Throne",
-      "review": "Actual score child, wrapped arithmetic and safe nonterminating-stage rejection, strict turn/palace/mode admission, one progress award including disabled presentation and signed-count wrap. Explicit eligible piece/overlay selections preserve wrapper admission, actor validation, cancellation, owned reports and classic round trips. Private Session routes decisions without raw pixel or temporary-selection semantics. Desktop pure viewing now owns all eight pieces/seven overlays behind normal seat authentication, revision invalidation and native timer concealment. Classic THRONE/ADDTOTHRONE mode-1 fragments now bind through the retained gameplay source to actual global-turn choices, with missing/empty distinction, explicit termination and immutable prompt text. Explicit decline continues the turn with earned progress and no selected mutation. Full pending-upgrade continuation and broader authored presentation qualification remain open; browser/cross-platform and network execution deferred.",
+      "review": "Actual score child, wrapped arithmetic and safe nonterminating-stage rejection, strict turn/palace/mode admission, one progress award including disabled presentation and signed-count wrap. Explicit eligible piece/overlay selections preserve wrapper admission, actor validation, cancellation, owned reports and classic round trips. Private Session routes decisions without raw pixel or temporary-selection semantics. Desktop pure viewing now owns all eight pieces/seven overlays behind normal seat authentication, revision invalidation and native timer concealment. Classic THRONE/ADDTOTHRONE mode-1 fragments now bind through the retained gameplay source to actual global-turn choices, with missing/empty distinction, explicit termination and immutable prompt text. Explicit decline continues the turn with earned progress and no selected mutation. Pending global-turn upgrades now retain text, captured mode, prior effects, exact private delivery and queued replies through ordinary/native package owners and real desktop saving. Broader authored presentation qualification remains open; browser/cross-platform and network execution deferred.",
       "sharedGroups": [
         "P09.throne-admission",
         "P09.throne-authored-global",
         "P09.throne-authored-operation",
+        "P09.throne-checkpoint-core",
+        "P09.throne-checkpoint-owners",
+        "P09.throne-checkpoint-session",
         "P09.throne-classic-view",
         "P09.throne-count-limits",
         "P09.throne-failures-actor",
@@ -5217,6 +5220,7 @@
         "src/OpenCiv2.Formats/Classic/ThroneText.cs",
         "src/OpenCiv2.Session/ClassicGameplayContent.cs",
         "src/OpenCiv2.Session/GlobalTurnOperation.cs",
+        "src/OpenCiv2.Session/NativeScenarioOwnerStateCodec.Throne.cs",
         "src/OpenCiv2.Session/ThroneInteraction.cs",
         "src/OpenCiv2.Session/ThronePresentation.cs",
         "src/OpenCiv2.Session/ThroneProgressOperation.cs"
@@ -5224,6 +5228,7 @@
       "tests": [
         "tests/OpenCiv2.Base.Tests/ClassicThroneResourcesTests.cs",
         "tests/OpenCiv2.FoundationCases/ThroneCases.cs",
+        "tests/OpenCiv2.FoundationCases/ThroneCheckpointCases.cs",
         "tests/OpenCiv2.FoundationCases/ThronePresentationCases.cs",
         "tests/OpenCiv2.FoundationCases/ThroneTextCases.cs",
         "tests/OpenCiv2.MapProbe/DesktopAdvisorChecks.Throne.cs",

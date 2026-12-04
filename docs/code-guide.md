@@ -4209,3 +4209,11 @@ combines the fragments with live eligible choices. Its explicit decline choice
 maps to no selection, preserving progress and continuing normal turn execution.
 Classic gameplay captures already retain the selected file, so this adds no
 filesystem reads during restore and no save-envelope version.
+
+`GlobalTurnThroneState` and `GlobalTurnOperationState` retain the P09 selector
+inside actual F04 entry. The restored operation starts at the post-throne suffix;
+it does not replay the old-turn prefix. `SinglePlayerTurnEntryState.Global`
+and the round host bind this continuation to its existing command. The shared
+`NativeScenarioOwnerStateCodec.Throne` component and OC2ONE14/OC2OWN18 owner
+versions preserve prepared text, exact delivery/cursors and queued input.
+Desktop attachment follows the pending command through its existing dialog path.

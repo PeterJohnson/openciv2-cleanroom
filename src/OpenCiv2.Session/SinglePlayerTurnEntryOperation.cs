@@ -8,7 +8,10 @@ namespace OpenCiv2.Session;
 /// <summary>F04 turn entry at admission, an ordinary S02 text/technology/creation decision or completion.
 /// The matching world/RNG and owning command state must be restored separately.</summary>
 public sealed record SinglePlayerTurnEntryState(short AccelerationSelection, string Call, int Stage,
-    string Failure, bool Quit, bool Completed, ScenarioTriggerOperationState? Trigger);
+    string Failure, bool Quit, bool Completed, ScenarioTriggerOperationState? Trigger)
+{
+    public GlobalTurnOperationState? Global { get; init; }
+}
 
 /// <summary>F04 §3 entry to one local civilization round. Actual global/outcome/event children
 /// finish in order; the caller then owns civilization upkeep/movement and resume-field clearing.</summary>
@@ -24,14 +27,15 @@ public sealed class SinglePlayerTurnEntryOperation(GlobalTurn global, Func<Scena
     private bool faulted, disposed, advancing;
     public bool Quit { get; private set; }
     public bool CanCapture => !faulted && !disposed && !advancing && !string.IsNullOrEmpty(call)
-        && (completed is not null || stage == 0 && child is null || child is ScenarioTriggerOperation { CanCapture: true });
+        && (completed is not null || stage == 0 && child is null || child is ScenarioTriggerOperation { CanCapture: true } or GlobalTurnOperation { CanCapture: true });
     public SinglePlayerTurnEntryState Capture()
     {
         ObjectDisposedException.ThrowIf(disposed, this);
         if (!CanCapture)
         { throw new InvalidOperationException("Turn entry has no supported checkpoint boundary"); }
         return new(accelerationSelection, call, stage, failure, Quit, completed is not null,
-            (child as ScenarioTriggerOperation)?.Capture());
+            (child as ScenarioTriggerOperation)?.Capture())
+        { Global = (child as GlobalTurnOperation)?.Capture() };
     }
     private static (EventTrigger Kind, string Suffix) Pass(int stage) => stage switch
     {
@@ -46,7 +50,14 @@ public sealed class SinglePlayerTurnEntryOperation(GlobalTurn global, Func<Scena
         ArgumentNullException.ThrowIfNull(saved);
         if (string.IsNullOrEmpty(saved.Call) || saved.Failure is null)
         { throw new ArgumentException("Incomplete turn-entry state"); }
-        if (saved.Trigger is { } trigger)
+        if (saved.Global is { } global)
+        {
+            GlobalTurnOperation.ValidateState(global);
+            if (saved.Trigger is not null || saved.Stage != 1 || saved.Completed || saved.Quit || saved.Failure.Length != 0
+                || global.Global.Call != saved.Call || global.Global.AccelerationSelection != saved.AccelerationSelection)
+            { throw new ArgumentException("Invalid global turn-entry checkpoint"); }
+        }
+        else if (saved.Trigger is { } trigger)
         {
             ScenarioTriggerOperation.ValidateState(trigger);
             var pass = Pass(saved.Stage);
@@ -72,6 +83,8 @@ public sealed class SinglePlayerTurnEntryOperation(GlobalTurn global, Func<Scena
             ArgumentNullException.ThrowIfNull(restored.triggers);
             restored.child = ScenarioTriggerOperation.Restore(restored.triggers, trigger, recipient, intelligence);
         }
+        if (saved.Global is { } retained)
+        { restored.child = GlobalTurnOperation.Restore(global, recipient, retained, intelligence, reports?.Throne); }
         if (saved.Completed)
         { restored.completed = restored.Completion(); }
         return restored;

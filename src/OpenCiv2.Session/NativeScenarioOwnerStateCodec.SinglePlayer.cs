@@ -30,7 +30,9 @@ public static partial class NativeScenarioOwnerStateCodec
         Write(output, saved.Owner);
         Write(output, saved.Files);
         Write(output, saved.Input);
-        if (saved.RoundCommand?.Round.Notices is not null)
+        if (saved.RoundCommand?.Round.Entry?.Global is not null)
+        { WriteThroneRound(output, saved.RoundCommand); }
+        else if (saved.RoundCommand?.Round.Notices is not null)
         { WriteNoticeRound(output, saved.RoundCommand); }
         else
         { Write(output, saved.RoundCommand); }
@@ -39,7 +41,7 @@ public static partial class NativeScenarioOwnerStateCodec
         Write(output, saved.LiveRules);
         Write(output, saved.Preferences);
         Write(output, saved.Call);
-        if (saved.RoundCommand?.Round.Notices is not null)
+        if (saved.RoundCommand?.Round.Notices is not null || saved.RoundCommand?.Round.Entry?.Global is not null)
         { WriteHolds(output, saved.Owner.RateHolds); }
         else if (saved.Owner.Council is not null)
         { WriteCouncilExtension(output, saved.Owner); }
@@ -67,19 +69,19 @@ public static partial class NativeScenarioOwnerStateCodec
     }
 
     internal static NativeSinglePlayerOwnerState DecodeSinglePlayerMetadata(ReadOnlySpan<byte> bytes,
-        OwnedList<byte> world, OwnedList<byte> gameplay, OwnedList<byte> presentation, GameplayArchive archive, bool technology = false, bool research = false, bool completion = false, bool government = false, bool rates = false, bool unitCreation = false, bool destruction = false, bool foreign = false, bool council = false, bool notices = false)
+        OwnedList<byte> world, OwnedList<byte> gameplay, OwnedList<byte> presentation, GameplayArchive archive, bool technology = false, bool research = false, bool completion = false, bool government = false, bool rates = false, bool unitCreation = false, bool destruction = false, bool foreign = false, bool council = false, bool notices = false, bool throne = false)
     {
         var input = new ByteReader(bytes);
         var owner = Required(ReadSinglePlayerOwnerState(ref input));
         var files = Required(ReadClassicFileSnapshot(ref input));
         var human = ReadSinglePlayerInputState(ref input);
-        var round = notices ? Required(ReadNoticeRound(ref input)) : ReadPendingRoundCommand(ref input);
+        var round = throne ? ReadThroneRound(ref input) : notices ? Required(ReadNoticeRound(ref input)) : ReadPendingRoundCommand(ref input);
         owner = ReadPlayers(ref input, owner, allowEmpty: true);
         var initial = Required(ReadGameRuleIdentity(ref input));
         var live = Required(ReadGameRuleIdentity(ref input));
         var preferences = ReadPreferenceSnapshot(ref input);
         string call = Required(ReadString(ref input));
-        if (notices)
+        if (notices || throne)
         { owner = owner with { RateHolds = ReadHolds(ref input) }; }
         if (council)
         { owner = ReadCouncilExtension(ref input, owner); }

@@ -30,13 +30,14 @@ internal static partial class DesktopAdvisorChecks
             FoundationSuite.WithThroneReadyOwner((game, _) =>
             {
                 byte[] image = DesktopSinglePlayerSaveCodec.Encode(new(game.CaptureNativeOwner(), new SinglePlayerDesktopPresentation().Capture(), resources, false, new([])));
-                foreach (bool cancel in new[] { false, true }) Check(image, cancel);
+                foreach (bool cancel in new[] { false, true })
+                    foreach (bool accepted in new[] { false, true }) Check(image, cancel, accepted);
             });
         }
         finally { Directory.Delete(root, true); }
         return checks;
 
-        void Check(byte[] image, bool cancel)
+        void Check(byte[] image, bool cancel, bool accepted)
         {
             var presentation = new SinglePlayerDesktopPresentation();
             using var owner = DesktopSinglePlayerPersistence.Load(image, saves, presentation, null, null, default, null, null)!;
@@ -72,11 +73,41 @@ internal static partial class DesktopAdvisorChecks
             Require(dialog.Prompt == prompt && owner.ReadThrone()!.Room.Progress == progress.Progress, "painting and polling do not reread text or award progress");
             int chosen = dialog.Choices.Keys.First();
             Require(chosen < 8, "initial room exposes piece identities");
-            if (cancel) Click(dialog.Choices[-1]); else Click(dialog.Choices[chosen]);
-            for (int i = 0; i < 1000 && !owner.CanSaveNative; ++i)
+            if (accepted) Click(dialog.Choices[cancel ? -1 : chosen]);
+            Require(owner.CanSaveNative && owner.SaveNative() == CoreSaveStatus.Success, "pending upgrade saves with unanswered or queued choice");
+            var resumedPresentation = new SinglePlayerDesktopPresentation();
+            using (var resumed = DesktopSinglePlayerPersistence.Load(File.ReadAllBytes(Path.Combine(saves, "Loaded.oc2save")), saves,
+                resumedPresentation, null, null, default, null, null)!)
+            {
+                using var resumedPainter = new MapPainter(atlas, fonts);
+                var resumedView = new SinglePlayerView(resumed, resumedPresentation, resumedPainter, false);
+                var resumedWindow = new Window { Width = 1000, Height = 800, Content = resumedView }; resumedWindow.Show();
+                Dispatcher.UIThread.RunJobs(); resumedView.AttachAutomation(null); resumedView.Activate();
+                var resumedDialog = resumedView.GetLogicalDescendants().OfType<InteractionDialogView>().Single();
+                Require(resumed.ReadThrone()!.Room.Progress == progress.Progress, "restore retains awarded progress");
+                if (!accepted)
+                {
+                    Require(resumedDialog.IsVisible && resumedDialog.Prompt == prompt, "attachment follows the retained private upgrade prompt");
+                    Click(resumedDialog.Choices[cancel ? -1 : chosen]);
+                }
+                for (int i = 0; i < 1000; ++i)
+                {
+                    resumedView.Tick();
+                    if (resumedDialog.IsVisible && !resumedDialog.Prompt.StartsWith("Throne room", StringComparison.Ordinal)) Click(resumedDialog.Choices.First().Value);
+                    if (!resumedDialog.IsVisible && resumed.CanSaveNative) break;
+                }
+                var resumedRoom = resumed.ReadThrone()!.Room;
+                Require(resumedRoom.Progress == progress.Progress && resumedRoom.Pieces[chosen] == before.Pieces[chosen] + (cancel ? 0 : 1),
+                    "cold pending restore applies the chosen upgrade once without another progress award");
+                Require(resumed.CanSaveNative && resumed.SaveNative() == CoreSaveStatus.Success, "resumed upgrade saves through desktop storage");
+                resumedWindow.Close();
+            }
+            if (!accepted) Click(dialog.Choices[cancel ? -1 : chosen]);
+            for (int i = 0; i < 1000; ++i)
             {
                 view.Tick();
                 if (dialog.IsVisible && !dialog.Prompt.StartsWith("Throne room", StringComparison.Ordinal)) Click(dialog.Choices.First().Value);
+                if (!dialog.IsVisible && owner.CanSaveNative) break;
             }
             Require(owner.ReadThrone() is not null, "upgrade completion retains a live player: " + view.Snapshot());
             var after = owner.ReadThrone()!.Room;

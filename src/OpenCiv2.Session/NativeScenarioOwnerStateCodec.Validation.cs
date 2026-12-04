@@ -20,7 +20,7 @@ public static partial class NativeScenarioOwnerStateCodec
         Require(saved.Events.CivilizationNames.Count == EntityLimits.Civilizations
             && saved.Events.Events.Distinct(StringComparer.Ordinal).Count() == saved.Events.Events.Count, "invalid event binding identities");
         ValidateOwner(new(saved.Owner, saved.Files, saved.Input, saved.RoundCommand, saved.Commands, saved.Authorizations, saved.Call,
-            ExactFrontendCursor: saved.RoundCommand?.Round.Notices is not null || saved.Owner.Destruction is not null || saved.Owner.UnitCreation is not null || saved.Owner.Technology is not null || saved.Owner.ResearchChoice is not null || saved.Owner.ResearchCompletion is not null || HasGovernmentState(saved.Owner) || saved.Owner.RateEdit is not null || saved.Owner.Council is not null || saved.Owner.Foreign is not null));
+            ExactFrontendCursor: saved.RoundCommand?.Round.Entry?.Global is not null || saved.RoundCommand?.Round.Notices is not null || saved.Owner.Destruction is not null || saved.Owner.UnitCreation is not null || saved.Owner.Technology is not null || saved.Owner.ResearchChoice is not null || saved.Owner.ResearchCompletion is not null || HasGovernmentState(saved.Owner) || saved.Owner.RateEdit is not null || saved.Owner.Council is not null || saved.Owner.Foreign is not null));
     }
 
     private sealed record OwnerValidation(SinglePlayerOwnerState Owner, ClassicFileSnapshot Files,
@@ -225,7 +225,15 @@ public static partial class NativeScenarioOwnerStateCodec
         {
             Require(pending.Round.Entry!.Call == saved.Call + "/play/round/" + pending.Round.CompletedRounds,
                 "pending round call does not match its owner");
-            ValidateRoundDecision(pending.Round.Entry.Trigger!, pending.Update, pending.Input, saved.Owner, saved.Authorizations);
+            if (pending.Round.Entry.Global is { } throne)
+            {
+                GlobalTurnOperation.ValidateState(throne);
+                Require(throne.Global.Upgrade.Civilization == front.Observer.Value && throne.Prompt.Recipient == front.Participant,
+                    "retained throne has a foreign observer");
+                ValidateRoundReply(throne.Prompt, pending.Update, pending.Input, saved.Owner, saved.Authorizations);
+            }
+            else
+            { ValidateRoundDecision(pending.Round.Entry.Trigger!, pending.Update, pending.Input, saved.Owner, saved.Authorizations); }
         }
     }
     private static void ValidateNoticeDecision(HumanTurnNoticesOperationState notice, int civilization, long rounds, string call,

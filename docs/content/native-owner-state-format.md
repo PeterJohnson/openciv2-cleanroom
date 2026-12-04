@@ -1,4 +1,4 @@
-# Native scenario engine owner: OC2OWN01–OC2OWN17
+# Native scenario engine owner: OC2OWN01–OC2OWN18
 
 Version 1 persists `NativeScenarioOwnerState` at settled F04 human input,
 including pending S02 scenario commands. It joins the independently specified
@@ -691,3 +691,7 @@ for its extension layout, validation and scope. Prior versions remain unchanged.
 [OC2TNT01](native-turn-notice-state-format.md) retains F04 invitation, nested council
 and tutorial continuations through OC2ONE13/OC2OWN17/OC2HOT12. These versions
 resume the existing round before human movement; older layouts are unchanged.
+
+Pending F04 throne upgrades now use [OC2THR01](native-throne-state-format.md)
+through OC2ONE14/OC2OWN18, retaining the original prompt and any accepted reply
+without rerunning old-turn effects. Earlier byte layouts remain unchanged.

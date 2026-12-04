@@ -10,6 +10,8 @@ namespace OpenCiv2.Core;
 /// <summary>P09 authored upgrade fragments. Null means absent; empty means present and empty.</summary>
 public sealed record ThroneUpgradeText(string? Introduction, string? Selection);
 
+public sealed record ThroneUpgradeState(int Civilization, bool Overlays, short Progress, OwnedList<byte> Room);
+
 public enum ThroneUpgradeKind { Piece, Overlay }
 public readonly record struct ThroneSelection(ThroneUpgradeKind Kind, int Index);
 public sealed record ThroneRoomReport(int Civilization, short Progress, OwnedList<byte> Pieces, OwnedList<bool> Overlays);
@@ -108,6 +110,32 @@ public sealed class ThroneUpgrade : IDisposable
             Overlays &= world.Civilizations[actor].ThroneRoom[i] >= 4;
         }
     }
+    private ThroneUpgrade(GameState world, ThroneUpgradeState saved)
+    { this.world = world; Civilization = saved.Civilization; Overlays = saved.Overlays; }
+    public bool CanCapture => !disposed && !Completed && ActorCurrent;
+    public ThroneUpgradeState Capture()
+    {
+        if (!CanCapture)
+        { throw new InvalidOperationException("Throne selection is not pending for its actor"); }
+        ref var civ = ref world.Civilizations[Civilization];
+        return new(Civilization, Overlays, civ.ThroneRoomUpgrades, new(((ReadOnlySpan<byte>)civ.ThroneRoom).ToArray()));
+    }
+    public static void ValidateState(ThroneUpgradeState saved)
+    {
+        ArgumentNullException.ThrowIfNull(saved);
+        if (saved.Civilization is < 0 or >= EntityLimits.Civilizations || saved.Room is not { Count: 10 })
+        { throw new ArgumentException("Invalid retained throne selection"); }
+    }
+    public static ThroneUpgrade Restore(GameState world, ThroneUpgradeState saved)
+    {
+        ValidateState(saved);
+        MapKnowledge.RequireLocal(world);
+        ref var civ = ref world.Civilizations[saved.Civilization];
+        if (world.Multiplayer.LocalHuman != saved.Civilization || civ.ThroneRoomUpgrades != saved.Progress
+            || !((ReadOnlySpan<byte>)civ.ThroneRoom).SequenceEqual(saved.Room.ToArray()))
+        { throw new InvalidDataException("Retained throne selection does not match its world"); }
+        return new(world, saved);
+    }
     public OwnedList<ThroneSelection> Choices()
     {
         ObjectDisposedException.ThrowIf(disposed, this);
@@ -117,12 +145,17 @@ public sealed class ThroneUpgrade : IDisposable
             return OwnedList<ThroneSelection>.Empty;
         }
 
+        return Choices(world.Civilizations[Civilization].ThroneRoom, Overlays);
+    }
+    public static OwnedList<ThroneSelection> Choices(ThroneUpgradeState saved)
+    { ValidateState(saved); return Choices(saved.Room.ToArray(), saved.Overlays); }
+    private static OwnedList<ThroneSelection> Choices(ReadOnlySpan<byte> room, bool overlays)
+    {
         List<ThroneSelection> choices = [];
-        ref var room = ref world.Civilizations[Civilization].ThroneRoom;
-        for (int i = 0; i < (Overlays ? 7 : 8); ++i)
+        for (int i = 0; i < (overlays ? 7 : 8); ++i)
         {
-            if (Overlays ? (room[8] & (1 << i)) == 0 : room[i] < 4)
-            { choices.Add(new(Overlays ? ThroneUpgradeKind.Overlay : ThroneUpgradeKind.Piece, i)); }
+            if (overlays ? (room[8] & (1 << i)) == 0 : room[i] < 4)
+            { choices.Add(new(overlays ? ThroneUpgradeKind.Overlay : ThroneUpgradeKind.Piece, i)); }
         }
         return new(choices);
     }

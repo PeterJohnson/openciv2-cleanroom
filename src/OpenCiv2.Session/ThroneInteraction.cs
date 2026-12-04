@@ -13,10 +13,12 @@ internal static class ThroneInteraction
         context.Effect("throne.upgraded", new([new("civilization", new CommandValue.Integer(upgrade.Civilization)),
             new("kind", new CommandValue.Text(selected.Kind.ToString())), new("index", new CommandValue.Integer(selected.Index))]));
     public static InteractionSpec Prompt(OperationContext context, ThroneUpgrade upgrade, Func<int, ParticipantId> recipient, ThroneUpgradeText? text = null)
+        => Prompt(upgrade.Capture(), recipient, text);
+    public static InteractionSpec Prompt(ThroneUpgradeState upgrade, Func<int, ParticipantId> recipient, ThroneUpgradeText? text = null)
     {
-        var options = upgrade.Choices().Select(c => new InteractionOption(c.Kind == ThroneUpgradeKind.Overlay ? c.Index + 100 : c.Index,
+        var options = ThroneUpgrade.Choices(upgrade).Select(c => new InteractionOption(c.Kind == ThroneUpgradeKind.Overlay ? c.Index + 100 : c.Index,
             c.Kind == ThroneUpgradeKind.Overlay ? $"Add decoration {c.Index + 1}"
-                : $"Improve feature {c.Index + 1}: level {context.World.Civilizations[upgrade.Civilization].ThroneRoom[c.Index]} → {context.World.Civilizations[upgrade.Civilization].ThroneRoom[c.Index] + 1}")).Append(new InteractionOption(Decline, "Leave room unchanged")).ToArray();
+                : $"Improve feature {c.Index + 1}: level {upgrade.Room[c.Index]} → {upgrade.Room[c.Index] + 1}")).Append(new InteractionOption(Decline, "Leave room unchanged")).ToArray();
         string body = (text?.Introduction is { } intro ? intro + "\n\n" : "") + (text?.Selection ?? "Choose an upgrade.");
         return new("Throne room\n" + body, recipient(upgrade.Civilization),
             new CommandValue.Integer(upgrade.Civilization), new(options.Select(o => o.Value)))

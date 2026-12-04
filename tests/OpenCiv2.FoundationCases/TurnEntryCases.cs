@@ -260,7 +260,13 @@ public static partial class FoundationSuite
         restored.Dispose(); Throws<ObjectDisposedException>(() => restored.Capture());
         var throne = new TurnEntryFixture(); throne.Global.Palace(3); throne.World.Civilizations[1].FutureTechs = 40;
         using var global = throne.Begin(); Equal(CommandStatus.AwaitingInteraction, global.Resume(throne.Context(), new()).Status);
-        Equal(false, global.CanCapture); Throws<InvalidOperationException>(() => global.Capture());
+        Equal(true, global.CanCapture); var throneState = global.Capture();
+        using var throneRestored = throne.Restore(throneState);
+        Equal(throneState, throneRestored.Capture()); Equal((short)3, throne.World.Globals.Turn);
+        foreach (var bad in new[] { throneState with { Stage = 0 }, throneState with { Trigger = saved.Trigger },
+            throneState with { Global = null }, throneState with { Completed = true }, throneState with { Quit = true },
+            throneState with { Failure = "unexpected" }, throneState with { AccelerationSelection = 1 } })
+            Throws<ArgumentException>(() => throne.Restore(bad));
         var quitting = new TurnEntryFixture(); quitting.World.Multiplayer.ResumeCiv = 1;
         quitting.World.Globals.Turn = 100; quitting.World.Globals.Year = 2020; quitting.World.Globals.Status.Won = true;
         quitting.World.PendingEndReason = EndReason.Retirement;
