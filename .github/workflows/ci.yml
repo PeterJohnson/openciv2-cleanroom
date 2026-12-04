@@ -106,6 +106,18 @@ jobs:
       - run: python tools/dotnet/check_graph.py
       - name: Build pinned native audio output
         run: python tools/dotnet/build_audio.py
+      - name: Build pinned native AVI provider
+        if: runner.os == 'Linux'
+        run: |
+          python tools/dotnet/test_video_build.py
+          python tools/dotnet/build_video.py
+      - name: Qualify pinned AVI provider with authored media
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y ffmpeg
+          OC2_TEST_NATIVE_VIDEO=1 OC2_TEST_FFMPEG="$GITHUB_WORKSPACE/build/video/native/ffmpeg" OC2_TEST_FFPROBE="$GITHUB_WORKSPACE/build/video/native/ffprobe" OC2_TEST_VIDEO_FIXTURE_FFMPEG=/usr/bin/ffmpeg \
+            dotnet test --project tests/OpenCiv2.Base.Tests -c Release --no-build --no-restore -- --filter-class '*NativeVideoTests'
       - name: Build optional production application host
         run: |
           dotnet restore solutions/OpenCiv2.App.slnx --locked-mode

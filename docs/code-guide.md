@@ -1943,7 +1943,10 @@ BGRA output with optional range-trimmed PCM. Its trusted caller supplies absolut
 FFmpeg/ffprobe executable paths and awaited preparation/frame callbacks. It does
 not own clocks, devices, simulation or resource selection. See the
 [video profile](content/video-profile.md) for limits, tool provenance and the still
-open desktop binding/deployment work.
+open desktop playback/binding work. `tools/dotnet/build_video.py` owns the pinned
+Linux FFmpeg build and receipt. Desktop build/publish copies its verified tools,
+source and rebuild material; `publish_notices.py` includes and rechecks that
+dependency. Other platforms remain deferred.
 
 
 `CivilizationRates` owns V02 rate preparation, balancing, city previews and

@@ -124,7 +124,8 @@ public sealed class NativeVideoTests
                 float[] values = [.125f, .25f, -.25f, -.125f];
                 for (int i = 0; i < 6400; ++i) output.Write(ramp ? i / 8192f : values[i / 1600]);
             }
-            var info = new ProcessStartInfo(Encoder) { UseShellExecute = false, RedirectStandardError = true };
+            var info = new ProcessStartInfo(Environment.GetEnvironmentVariable("OC2_TEST_VIDEO_FIXTURE_FFMPEG") ?? Encoder)
+            { UseShellExecute = false, RedirectStandardError = true };
             foreach (string value in new[] { "-v", "error", "-nostdin", "-f", "rawvideo", "-pixel_format", "bgr24", "-video_size", "16x16", "-framerate", rate, "-i", video }) info.ArgumentList.Add(value);
             if (sound)
                 foreach (string value in new[] { "-f", "f32le", "-ar", "8000", "-ac", "1", "-i", audio, "-c:a", "pcm_s16le" }) info.ArgumentList.Add(value);

@@ -4385,3 +4385,11 @@ cancellation, failing host callbacks, malformed input and reuse after failure.
 These are decoder regressions, not original-game or graphical playback evidence.
 Default runs check pre-provider admission and skip the six provider cases. Run
 them explicitly with the tools documented in the [video profile](../content/video-profile.md).
+
+`test_video_build.py` rejects missing/changed decoder deliverables, altered
+profiles and relabelled source archives without executing fixture binaries.
+`test_publish_notices.py` verifies source/recipe/license inclusion and rejects an
+omitted video dependency or missing source. The actual Linux desktop publication
+also runs the builder verifier against copied executable/version/library identity.
+The provider tests use `OC2_TEST_VIDEO_FIXTURE_FFMPEG` only to encode synthetic
+fixtures, keeping that system encoder separate from the pinned production decoder.

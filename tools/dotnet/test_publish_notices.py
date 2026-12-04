@@ -3,6 +3,7 @@
 import copy
 import json
 from pathlib import Path
+import shutil
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -55,6 +56,32 @@ class PublicationTests(unittest.TestCase):
         notice.unlink()
         with self.assertRaisesRegex(ValueError, 'missing or changed'):
             notices.verify(self.output)
+
+    def test_video_publication_retains_source_recipe_and_verified_tools(self):
+        video = notices.build_video
+        dependency = dict(version='test', sha256=notices.sha(b'video source'))
+        folder = self.output / 'video'; folder.mkdir(parents=True)
+        for name in video.names(dependency):
+            (folder / name).write_text(name)
+        (folder / 'ffmpeg-test.tar.xz').write_bytes(b'video source')
+        shutil.copyfile(video.__file__, folder / 'build_video.py')
+        receipt = video.expected(dependency) | dict(files={name: video.sha(folder / name) for name in video.names(dependency)})
+        (folder / video.RECEIPT).write_text(json.dumps(receipt))
+        with patch.object(video, 'pin', return_value=dependency):
+            report = self.generate()
+            self.assertEqual(receipt, report['native']['ffmpeg']['build'])
+            self.assertIn('ffmpeg/FFMPEG-LICENSE.txt', report['files'])
+            self.assertIn('ffmpeg/FFMPEG-REBUILD.txt', report['files'])
+            report['native'].pop('ffmpeg')
+            (self.output / 'DEPENDENCIES.json').write_text(json.dumps(report))
+            with self.assertRaisesRegex(ValueError, 'video dependency changed'):
+                notices.verify(self.output)
+            self.generate()
+            (folder / 'ffmpeg-test.tar.xz').unlink()
+            with self.assertRaisesRegex(ValueError, 'missing or changed'):
+                notices.verify(self.output)
+            with self.assertRaisesRegex(ValueError, 'missing or changed'):
+                self.generate()
 
     def test_restored_graph_cannot_override_lock(self):
         locked = json.loads(self.lock.read_text())

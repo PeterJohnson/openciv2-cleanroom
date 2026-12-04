@@ -17,6 +17,7 @@ import subprocess
 import tempfile
 import xml.etree.ElementTree as ET
 import zipfile
+import build_video
 
 ROOT = Path(__file__).resolve().parents[2]
 NOTICES = ROOT / 'packaging/notices'
@@ -200,6 +201,11 @@ def generate(project, assets_path, lock_path, output, dotnet_root, sdk, runtime,
             native[kind] = {'noticeSha256': sha((output / notice).read_bytes())}
             if (output / receipt).is_file():
                 native[kind]['build'] = json.loads((output / receipt).read_text())
+    if (output / 'video').exists():
+        video = build_video.verify(output / 'video', execute=False)
+        for name in ('FFMPEG-LICENSE.txt', 'FFMPEG-REBUILD.txt'):
+            add('ffmpeg/' + name, (output / 'video' / name).read_bytes())
+        native['ffmpeg'] = {'build': video, 'directory': 'video'}
     add('OpenCiv2-LICENSE.txt', (ROOT / 'LICENSE').read_bytes())
     report = {'format': 'openciv2-published-dependencies/1', 'project': project.stem, 'sdk': sdk,
               'scope': 'Complete locked restored graph; may include build-only and unselected platform assets, not a trimming reachability claim.',
@@ -232,6 +238,9 @@ def verify(output):
     for package in report['packages']:
         if not package['notices'] or not set(package['notices']) <= actual.keys():
             raise ValueError('Package notice inventory is incomplete')
+    if (output / 'video').exists() or 'ffmpeg' in report['native']:
+        if report['native'].get('ffmpeg') != {'build': build_video.verify(output / 'video', execute=False), 'directory': 'video'}:
+            raise ValueError('Published video dependency changed')
     return report
 
 

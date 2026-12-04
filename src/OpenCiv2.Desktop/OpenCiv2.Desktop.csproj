@@ -15,6 +15,20 @@
     <Error Condition="!Exists('$(Oc2AudioDirectory)/$(Oc2AudioLibrary)')" Text="Build native audio first: python tools/dotnet/build_audio.py" />
     <Exec Command="&quot;$(Oc2Python)&quot; &quot;$(MSBuildThisFileDirectory)../../tools/dotnet/build_audio.py&quot; --verify --output &quot;$(Oc2AudioDirectory)&quot;" />
   </Target>
+  <!-- M5 video delivery is qualified on Linux; other platforms remain deferred. -->
+  <PropertyGroup Condition="$([MSBuild]::IsOSPlatform('Linux'))">
+    <Oc2VideoDirectory Condition="'$(Oc2VideoDirectory)' == ''">$(MSBuildThisFileDirectory)../../build/video/native</Oc2VideoDirectory>
+  </PropertyGroup>
+  <ItemGroup Condition="$([MSBuild]::IsOSPlatform('Linux'))">
+    <Oc2AdditionalIdentityInput Include="../../tools/dotnet/build_video.py" />
+    <!-- Keep the source archive name aligned with the verified dependency pin. -->
+    <Content Include="$(Oc2VideoDirectory)/ffmpeg;$(Oc2VideoDirectory)/ffprobe;$(Oc2VideoDirectory)/oc2-video-build.json;$(Oc2VideoDirectory)/FFMPEG-LICENSE.txt;$(Oc2VideoDirectory)/FFMPEG-REBUILD.txt;$(Oc2VideoDirectory)/build_video.py;$(Oc2VideoDirectory)/ffmpeg-8.0.4.tar.xz"
+             Link="video/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+  <Target Name="RequirePinnedVideo" BeforeTargets="PrepareForBuild" Condition="$([MSBuild]::IsOSPlatform('Linux'))">
+    <Error Condition="!Exists('$(Oc2VideoDirectory)/oc2-video-build.json')" Text="Build native video first: python tools/dotnet/build_video.py (see docs/content/video-profile.md)" />
+    <Exec Command="&quot;$(Oc2Python)&quot; &quot;$(MSBuildThisFileDirectory)../../tools/dotnet/build_video.py&quot; --verify --output &quot;$(Oc2VideoDirectory)&quot;" />
+  </Target>
   <!-- Opt in on this host only; ordinary builds retain the managed restore graph. -->
   <PropertyGroup Condition="'$(Oc2DesktopAot)' == 'true'">
     <PublishAot>true</PublishAot>

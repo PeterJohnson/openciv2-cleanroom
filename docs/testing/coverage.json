@@ -12656,14 +12656,19 @@
       "contract": "P10 original-file input contract and sections 7,9\u201310; independent FFmpeg AVI demuxing/decoding",
       "publicSurface": "NativeVideoDecoder.DecodeAsync; NativeVideoDescription; owned NativeVideoFrame",
       "sources": [
+        "src/OpenCiv2.Desktop/OpenCiv2.Desktop.csproj",
         "src/OpenCiv2.Platform.Native/NativeVideoDecoder.Process.cs",
-        "src/OpenCiv2.Platform.Native/NativeVideoDecoder.cs"
+        "src/OpenCiv2.Platform.Native/NativeVideoDecoder.cs",
+        "tools/dotnet/build_video.py",
+        "tools/dotnet/publish_notices.py"
       ],
       "tests": [
-        "tests/OpenCiv2.Base.Tests/NativeVideoTests.cs"
+        "tests/OpenCiv2.Base.Tests/NativeVideoTests.cs",
+        "tools/dotnet/test_publish_notices.py",
+        "tools/dotnet/test_video_build.py"
       ],
       "sharedGroups": [],
-      "review": "Bounded captured AVI input, closed frame ranges, ordered BGRA frames, trimmed PCM, malformed input, callback failure and cancellation with child cleanup. Synthetic raw/Cinepak and PCM fixtures qualify the explicitly supplied local FFmpeg tool build only. Desktop playback, council resource binding, pinned deployment and original-media qualification remain open; no browser changes."
+      "review": "Bounded captured AVI input, closed frame ranges, ordered BGRA frames, trimmed PCM, malformed input, callback failure and cancellation with child cleanup. Linux builds and publication retain a source-pinned FFmpeg provider, unmodified source, recipe and verified notices; altered or omitted artifacts are rejected. Synthetic raw/Cinepak/PCM cases qualify the selected decoder; actual desktop playback/council delivery and broader original-media qualification remain open. No browser changes."
     }
   ]
 }

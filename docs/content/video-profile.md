@@ -46,22 +46,58 @@ independent provider.
 
 ## Validation and remaining integration
 
-The initial native qualification uses Ubuntu's separately installed FFmpeg
-`8.0.1-3ubuntu2`, with `/usr/bin/ffmpeg` and `/usr/bin/ffprobe`. The local evidence
-records version/configuration and executable hashes. This is not a pinned
-redistributable dependency or a promise about other installed builds. Deployment
-selection, verified packaging/notices, desktop frame/audio scheduling, semantic
-completion/skip controls and council resource binding remain M5 work. The audio
-service's `MediaKind.Video` result is still `Unavailable` until that integration.
-Browser delivery remains deferred.
+The initial native qualification used Ubuntu's separately installed FFmpeg
+`8.0.1-3ubuntu2`; that historical receipt retains its scope. Desktop Linux builds
+now use the separately compiled FFmpeg `8.0.4` source release pinned by URL and
+SHA-256 in `dependencies.json`. `tools/dotnet/build_video.py` builds both tools
+with internal decoders, AVI demuxing, raw BGRA/float PCM output and the required
+trim/conversion filters. Only file/pipe protocols are enabled. Network support,
+optional external libraries, GPL/nonfree/version-3 components and shared FFmpeg
+libraries are disabled. The executables use the host OS C/math runtime; no
+system FFmpeg installation is needed for decoding. Other hosts remain deferred.
+
+Build before the desktop solution (C compiler, GNU make, binutils and Python
+with safe tar extraction are required):
+
+```sh
+python3 tools/dotnet/build_video.py
+# Offline: add --archive /path/to/ffmpeg-8.0.4.tar.xz
+python3 tools/dotnet/build_video.py --verify
+```
+
+`--jobs` controls compilation concurrency (default at most eight).
+`-p:Oc2VideoDirectory=PATH` selects another verified build. Linux desktop builds
+verify the source/profile, both tool hashes and versions, linked OS libraries,
+source archive, license, rebuild recipe and builder copy before copying them
+into `video/` in build/publish output. The receipt is `oc2-video-build.json`.
+Publication retains the exact unmodified source archive and recipe beside the
+tools, and adds their notices and receipt to the normal dependency inventory.
+Missing/changed files fail verification, including source or notice omissions.
+
+The tools run as separate processes; the game does not link against FFmpeg.
+The upstream [licensing documentation](https://ffmpeg.org/legal.html) describes
+its LGPL and optional GPL components. This build disables the optional GPL,
+nonfree and version-3 configuration and includes the full LGPL 2.1 notice,
+source and exact build recipe. The recipe can rebuild the tools independently;
+the copied builder is provenance and requires the repository's dependency pin
+when invoked as a script.
+
+Desktop frame/audio scheduling, semantic completion/skip controls and council
+resource binding remain M5 work. The audio service's `MediaKind.Video` result is
+still `Unavailable` until that integration. Browser delivery remains deferred.
 
 Run actual provider tests without a display, sound device or original media:
 
 ```sh
-OC2_TEST_NATIVE_VIDEO=1 OC2_TEST_FFMPEG=/usr/bin/ffmpeg OC2_TEST_FFPROBE=/usr/bin/ffprobe \
+OC2_TEST_NATIVE_VIDEO=1 OC2_TEST_FFMPEG="$PWD/build/video/native/ffmpeg" \
+  OC2_TEST_FFPROBE="$PWD/build/video/native/ffprobe" OC2_TEST_VIDEO_FIXTURE_FFMPEG=/usr/bin/ffmpeg \
   dotnet test --project tests/OpenCiv2.Base.Tests -c Release --no-build --no-restore \
   -- --filter-class '*NativeVideoTests'
 ```
+
+The system FFmpeg in this command only encodes synthetic fixtures; the pinned
+tools do all decoding/probing. Production tools do not include fixture encoders.
+CI builds the provider and runs these focused cases on Linux.
 
 Synthetic raw-video and Cinepak fixtures contain known red, green, blue and white
 frames, with optional known PCM segments. Their expected pixels/sample ranges
