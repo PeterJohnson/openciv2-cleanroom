@@ -1066,6 +1066,8 @@ public static partial class FoundationSuite
         ("P09.council-domestic-predicates", CouncilDomesticPredicates),
         ("P09.council-domestic-refresh", CouncilDomesticRefresh),
         ("P09.council-preparation-failure", CouncilPreparationAndFailure),
+        ("P09.throne-single-player-presentation", ThroneSinglePlayerPresentation),
+        ("P09.throne-hotseat-presentation", ThroneHotseatPresentation),
         ("P09.throne-threshold", ThroneThresholdArithmetic),
         ("P09.throne-admission", ThroneProgressAdmission),
         ("P09.throne-score-progress", ThroneActualScoreAndOneAward),

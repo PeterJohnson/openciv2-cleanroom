@@ -4434,3 +4434,11 @@ graphics in ordinary/native saves and native replay environments. Ordinary repla
 checks retain authored movie bytes through generated/loaded/setup recording and
 source-free replay. This is synthetic content evidence, not an original council
 movie or physical A/V qualification.
+
+`ThronePresentationCases` checks P09 pure viewing against exact world bytes and
+both random generators, owned piece/overlay snapshots, signed progress, password
+concealment and two distinct hotseat rooms. The desktop Civilopedia UI probe also
+checks throne controls for classic/native owners, all piece/overlay identities,
+revision invalidation and unchanged world/RNG after rendering. The hotseat owner
+probe runs its original Civilopedia deadline case and a separate throne deadline
+case, verifying native timer cleanup without a gameplay pump.

@@ -13,6 +13,7 @@ public sealed class SinglePlayerDesktopGame(SinglePlayerGame game, Func<CoreSave
     private bool disposed;
     private Func<ClassicAssetArchive>? graphics;
     public ClassicAssetArchive? Graphics => disposed ? null : graphics?.Invoke();
+    public ThronePresentation? ReadThrone() => disposed ? null : Game.ReadThrone();
     public EncyclopediaContext? PrepareEncyclopedia() => disposed ? null : Game.PrepareEncyclopedia();
     public CouncilPresentation? ReadCouncil(CommandId command, InteractionId interaction) => disposed ? null : Game.ReadCouncil(command, interaction);
     private Func<EncyclopediaContext, EncyclopediaPages?>? encyclopedia;

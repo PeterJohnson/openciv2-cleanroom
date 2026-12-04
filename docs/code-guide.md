@@ -4193,3 +4193,10 @@ S03's retained-directory failure path. `SinglePlayerDesktopGame.ScenarioModeEdit
 binds the correct media lifetime; `SeamApp` no longer constructs this port from a
 global game-only factory. Direct desktop media uses current owner/file directory
 providers, and native replay reads the same retained file state dynamically.
+
+`Session/ThronePresentation` exposes an owned P09 room snapshot for the normal
+authenticated player only. `ThroneProgress.ReadRoom` reads persistent state without
+score dependencies; it does not award progress. `App/ThroneView` paints those
+values, while `SinglePlayerView.Throne` owns revision/observer invalidation and
+joins the existing hotseat concealment, native timer and information-pump boundary.
+Upgrade choices and mutation remain in the existing throne operation.

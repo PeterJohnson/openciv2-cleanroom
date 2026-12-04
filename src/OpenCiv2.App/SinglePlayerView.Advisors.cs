@@ -14,6 +14,9 @@ internal sealed partial class SinglePlayerView
 
     private bool HoldInformationPump()
     {
+        if (throne.IsVisible && throne.Presentation?.Observer == panel.View.Identity
+            && throneRevision == CurrentAdvisorRevision && owner.Ready && !owner.Stopped)
+        { return !owner.Busy; }
         // Ordinary Civilopedia navigation also retains the input boundary. A
         // pending command or native timer can still dismiss the private book.
         if (encyclopedia.IsVisible && encyclopediaInteraction is null && owner.Ready && !owner.Stopped && boundPlayer is not null
@@ -49,6 +52,7 @@ internal sealed partial class SinglePlayerView
         cityOpen = false;
         cityManagement.Close();
         ConcealEncyclopedia();
+        ConcealThrone();
         advisors.Pending(kind);
         advisorObserver = panel.View.Identity;
         advisorRevision = null;

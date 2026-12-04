@@ -15,6 +15,7 @@ public sealed class HotseatDesktopGame : IDesktopGame
 {
     private Func<ClassicAssetArchive>? graphics;
     public ClassicAssetArchive? Graphics => disposed ? null : graphics?.Invoke();
+    public ThronePresentation? ReadThrone() => disposed || stopped || concealed || restoring || suspendedTimer ? null : Game.ReadThrone();
     public EncyclopediaContext? PrepareEncyclopedia() => disposed || stopped || concealed || restoring || suspendedTimer
         ? null : Game.PrepareEncyclopedia();
     public CouncilPresentation? ReadCouncil(CommandId command, InteractionId interaction) => disposed || stopped || concealed || restoring || suspendedTimer
@@ -106,7 +107,7 @@ public sealed class HotseatDesktopGame : IDesktopGame
                     catch (Exception error) { Stop(error.Message); }
                 });
             }, CloseCity, CloseIntelligence,
-            () => { }, () => { }, // This host has no standalone throne/Civilopedia modal yet.
+            () => { }, () => { }, // CloseCity already clears all standalone private information panels.
             () => { }, () => { }, () => { }, _ => { },
             _ => throw new InvalidOperationException("A local hotseat owner cannot send network timer messages")));
     }

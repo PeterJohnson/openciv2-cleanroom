@@ -22,6 +22,12 @@ internal static class DesktopHotseatOwnerChecks
     {
         AppBuilder.Configure<Application>().UsePlatformDetect().SetupWithoutStarting();
         Application.Current!.Styles.Add(new FluentTheme());
+        Check(atlas, fonts, output, throneTimer: false);
+        Check(atlas, fonts, Path.Combine(output, "throne-timer"), throneTimer: true);
+    }
+
+    private static void Check(AssetAtlas atlas, PinnedFonts fonts, string output, bool throneTimer)
+    {
         Directory.CreateDirectory(output);
         using var fixture = new FoundationSuite.DesktopHotseatOwnerFixture();
         using var painter = new MapPainter(atlas, fonts);
@@ -47,6 +53,8 @@ internal static class DesktopHotseatOwnerChecks
         window.Show(); Dispatcher.UIThread.RunJobs(); Layout();
         var gate = view.GetLogicalDescendants().OfType<HotseatGate>().Single();
         var map = view.GetLogicalDescendants().OfType<MapControl>().Single();
+        var throneView = view.GetLogicalDescendants().OfType<ThroneView>().Single();
+        Require(owner.ReadThrone() is null, "throne is unavailable behind authentication");
         var encyclopediaView = view.GetLogicalDescendants().OfType<EncyclopediaView>().Single();
         Require(!owner.Ready && owner.Player is null && !owner.CanCaptureNative, "candidate waits for authentication before installation");
         Require(owner.PrepareEncyclopedia() is null, "Civilopedia preparation is unavailable behind the saved-player gate");
@@ -86,10 +94,18 @@ internal static class DesktopHotseatOwnerChecks
         Click(view.GetLogicalDescendants().OfType<Button>().Single(b => Avalonia.Automation.AutomationProperties.GetAutomationId(b) == "single-player.encyclopedia"));
         Require(encyclopediaView.IsVisible && encyclopediaView.HasBook && encyclopediaReads == 2,
             "authenticated hotseat opens Civilopedia while the native timer continues");
+        if (throneTimer)
+        {
+            Click((Button)encyclopediaView.Controls["close"]);
+            Click(view.GetLogicalDescendants().OfType<Button>().Single(b => Avalonia.Automation.AutomationProperties.GetAutomationId(b) == "single-player.throne"));
+            Require(throneView.IsVisible && throneView.Presentation?.Observer == owner.Player.Identity && !encyclopediaView.HasBook,
+                "authenticated throne opens without stopping the native timer");
+        }
         // No game pump during this wait: only the actual native timer may end input.
         RunFor(1800);
         Require(!encyclopediaView.IsVisible && !encyclopediaView.HasBook && encyclopediaView.Page is null && encyclopediaView.VisibleTopics.Count == 0,
-            "timer expiry discards displayed Civilopedia and navigation history without a game pump");
+            "Civilopedia and navigation history are clear after timer expiry without a game pump");
+        Require(!throneView.IsVisible && throneView.Presentation is null, "timer expiry discards private throne without a game pump");
         Require(!fixture.TargetRuntime.World.PlayerPhaseActive && fixture.SourceRuntime.World.PlayerPhaseActive,
             "restored native timer expires independently of the source game");
         var expired = owner.CaptureNative();
@@ -141,7 +157,7 @@ internal static class DesktopHotseatOwnerChecks
         Require(released == 2 && fixture.SourcePlayer.ObserveSinglePlayer() == beforeCancel && !fixture.TargetRuntime.Active,
             "cancelling authentication preserves the running source and releases candidate resources");
         File.WriteAllText(Path.Combine(output, "desktop-hotseat-owner.json"),
-            JsonSerializer.Serialize(new { passed = true, authentication = true, timerExpiry = true, nextSeat = 2, cancelledCandidate = true }));
+            JsonSerializer.Serialize(new { passed = true, authentication = true, timerExpiry = true, throneTimer, nextSeat = 2, cancelledCandidate = true }));
         File.WriteAllText(Path.Combine(output, "desktop-hotseat-owner.identity.json"),
             ApplicationIdentity.Read(typeof(DesktopHotseatOwnerChecks).Assembly, typeof(FoundationSuite).Assembly));
 

@@ -17,6 +17,7 @@ public interface IDesktopGame : IDisposable
     bool CanSave { get; }
     IWorldEditor? Editor => null;
     ClassicAssetArchive? Graphics => null;
+    ThronePresentation? ReadThrone() => null;
     EncyclopediaContext? PrepareEncyclopedia() => null;
     EncyclopediaPages? PrepareEncyclopediaPages() => null;
     CouncilPresentation? ReadCouncil(CommandId command, InteractionId interaction) => null;

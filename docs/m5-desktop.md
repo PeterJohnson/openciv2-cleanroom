@@ -9218,3 +9218,28 @@ all 2,993 shared groups, and the 44-project graph check passes. All 49 protected
 unrelated file hashes remain unchanged. The supplied installation has council
 text but no council AVI files, so these checks make no original-council-media or
 physical A/V qualification claim.
+
+## Private desktop throne viewing
+
+The desktop now offers a read-only throne room for the authenticated normal
+player. `ReadThrone` copies all eight piece levels, seven overlay flags and the
+signed progress count without constructing a score service or awarding progress.
+Hotseat password/handoff/interjection gates expose no room; the UI discards its
+snapshot on concealment, native timer expiry, revision change and detachment.
+Opening the room holds the normal information boundary while native timers and
+pending commands remain live. Piece and decoration numbers preserve exact stored
+identities; this slice does not assign undocumented semantic artwork names.
+
+The original upgrade mechanics remain separate. Authored THRONE/ADDTOTHRONE text,
+upgrade presentation and broader continuation qualification remain open. Browser
+and cross-platform delivery remain deferred. Evidence for this boundary uses
+`build/test-results/m5-throne-*`; it is specification-derived regression coverage,
+not independent original-game evidence.
+
+Validation passes 3,097 native tests (two existing platform/opt-in skips), 238
+classic/native graphical checks, and both hotseat owner deadline runs. The latter
+retain authentication, timer expiry without a game pump and the next normal
+handoff. The 800×600 classic/native throne captures were visually inspected.
+Root and desktop builds report no warnings or errors; the coverage ledger
+accounts for all 2,995 shared groups across 420 families. Protected unrelated
+files remain unchanged.

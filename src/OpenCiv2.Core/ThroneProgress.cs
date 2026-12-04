@@ -59,7 +59,10 @@ public sealed class ThroneProgress(GameState world, CivilizationScore score)
         ThroneProgressResult Unchanged() => new(actor, false, world.Civilizations[actor].ThroneRoomUpgrades, null);
     }
 
-    public ThroneRoomReport View(int actor)
+    public ThroneRoomReport View(int actor) => ReadRoom(world, actor);
+
+    /// <summary>P09 read-only persistent room; no score service or progress calculation.</summary>
+    public static ThroneRoomReport ReadRoom(GameState world, int actor)
     {
         MapKnowledge.RequireLocal(world);
         ref var civ = ref world.Civilizations[actor];

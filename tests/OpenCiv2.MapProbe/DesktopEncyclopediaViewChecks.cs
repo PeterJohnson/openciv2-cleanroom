@@ -72,6 +72,19 @@ internal static class DesktopEncyclopediaViewChecks
             var open = view.GetLogicalDescendants().OfType<Button>().Single(b => AutomationProperties.GetAutomationId(b) == "single-player.encyclopedia");
             byte[] before = NativeWorldCodec.Encode(runtime.World, runtime.Process);
             var rng = runtime.GameplayRandom.Capture(); var presentationRng = runtime.PresentationRandom.Capture();
+            var throne = view.GetLogicalDescendants().OfType<ThroneView>().Single();
+            var throneOpen = view.GetLogicalDescendants().OfType<Button>().Single(b => AutomationProperties.GetAutomationId(b) == "single-player.throne");
+            Click(throneOpen);
+            Require(throne.IsVisible && throne.Presentation?.Observer == game.Player.Identity, "private throne opens for the current player");
+            Require(throne.GetLogicalDescendants().OfType<TextBlock>().Count(t => t.Text?.StartsWith("Feature ", StringComparison.Ordinal) == true) == 8
+                && throne.GetLogicalDescendants().OfType<TextBlock>().Count(t => t.Text?.StartsWith("Decoration ", StringComparison.Ordinal) == true) == 7,
+                "all eight piece and seven overlay identities are visible");
+            Capture((native ? "native" : "classic") + "-throne.png", 800, 600);
+            Layout(); Layout();
+            Require(before.SequenceEqual(NativeWorldCodec.Encode(runtime.World, runtime.Process)) && rng == runtime.GameplayRandom.Capture()
+                && presentationRng == runtime.PresentationRandom.Capture(), "throne viewing and painting preserve world and both RNGs");
+            Click(throne.GetLogicalDescendants().OfType<Button>().Single());
+            Require(!throne.IsVisible && throne.Presentation is null, "closing throne drops private snapshot");
             Click(open); Require(browser.IsVisible && browser.HasBook && browser.Page is not null, "game view opens prepared Civilopedia");
             int readsAtOpen = sourceReads;
             var category = (ComboBox)browser.Controls["category"]; var search = (TextBox)browser.Controls["search"]; var topics = (ListBox)browser.Controls["topics"];
@@ -135,6 +148,10 @@ internal static class DesktopEncyclopediaViewChecks
             var editorButton = view.GetLogicalDescendants().OfType<Button>().Single(b => AutomationProperties.GetAutomationId(b) == "single-player.editor");
             Click(editorButton); Require(!browser.IsVisible && !browser.HasBook, "opening trusted editor discards encyclopedia data");
             Click((Button)view.GetLogicalDescendants().OfType<WorldEditorView>().Single().Controls["close"]);
+            Click(throneOpen); Require(throne.IsVisible, "throne reopens after editor closes");
+            Require(game.Editor.Apply(new(WorldEditKind.ToggleMode, 1)).Accepted, "revision advances while throne is open");
+            view.Activate(); Require(!throne.IsVisible && throne.Presentation is null, "changed revision discards throne snapshot");
+            Require(game.Editor.Apply(new(WorldEditKind.ToggleMode, 1)).Accepted, "restore editor mode for the following research fixture");
             // Use a real private Help continuation with both native and classic content providers.
             var observer = game.Player.Identity.Observer;
             runtime.World.Globals.Turn = 0;
