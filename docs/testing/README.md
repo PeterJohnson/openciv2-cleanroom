@@ -6,6 +6,15 @@ and the browser host. Native I/O/API boundary tests are in `OpenCiv2.Base.Tests`
 Optional Lua/SQLite and the X02 adapter have separate test hosts. See
 [implementation coverage](coverage.md) for admitted APIs and exclusions.
 
+`CityAssetImportCases` checks standalone S04 city authority, all city/miscellaneous
+selection mappings, exact revision gates, independent bulk groups, callback
+exclusion and failure cleanup, unchanged world/RNG and replay v31. The existing
+`--editor-checks` probe now imports CITIES through real ordinary/native desktop
+owners and checks cold source-free save/resave/replay. `DesktopCityAssetChecks`
+exercises the actual world-editor section, source previews, confirmation, retained
+accepted groups and cancellation of late file-picker results. Pixel acceptance
+and independent original-game exports remain separate.
+
 `ScenarioRuleIntegrationCases` joins declared scenario writes and real technology
 grants to native-owner city content, upkeep charges, naval movement allowances,
 production admission and terrain work. It checks pending-command serialization,

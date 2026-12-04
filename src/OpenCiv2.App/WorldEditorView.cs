@@ -39,6 +39,8 @@ internal sealed class WorldEditorView : Border
     private readonly int ruleScope = -1;
     private readonly CosmicRuleEditorPanel? cosmicRules;
     private readonly int cosmicRuleScope = -1;
+    private readonly RuleAssetImportPanel? cityImages;
+    private readonly int cityImageScope = -1;
     private readonly TribeRuleEditorPanel? tribeRules;
     private readonly int tribeRuleScope = -1;
     private readonly TerrainRuleEditorPanel? terrainRules;
@@ -71,7 +73,7 @@ internal sealed class WorldEditorView : Border
     internal WorldEditorTile? Inspection => tile;
     internal bool ContentSessionOpen => events?.Open == true || rules?.Open == true || improvements?.Open == true || unitRules?.Open == true || terrainRules?.Open == true || tribeRules?.Open == true || cosmicRules?.Open == true;
 
-    public WorldEditorView(IWorldEditor editor, Action changed, Action closed, Action<CommandId> follow, Action? export = null, IScenarioModeEditor? scenarioModeEditor = null, IEventWorldEditor? eventEditor = null, IAdvanceRuleEditor? ruleEditor = null, IImprovementRuleEditor? improvementEditor = null, IUnitRuleEditor? unitRuleEditor = null, ITerrainRuleEditor? terrainRuleEditor = null, ITribeRuleEditor? tribeRuleEditor = null, ICosmicRuleEditor? cosmicRuleEditor = null, IUnitSoundEditor? unitSoundEditor = null, IUnitAssetImporter? unitAssetImporter = null, IRuleAssetImporter? ruleAssetImporter = null, RuleIconSource? icons = null)
+    public WorldEditorView(IWorldEditor editor, Action changed, Action closed, Action<CommandId> follow, Action? export = null, IScenarioModeEditor? scenarioModeEditor = null, IEventWorldEditor? eventEditor = null, IAdvanceRuleEditor? ruleEditor = null, IImprovementRuleEditor? improvementEditor = null, IUnitRuleEditor? unitRuleEditor = null, ITerrainRuleEditor? terrainRuleEditor = null, ITribeRuleEditor? tribeRuleEditor = null, ICosmicRuleEditor? cosmicRuleEditor = null, IUnitSoundEditor? unitSoundEditor = null, IUnitAssetImporter? unitAssetImporter = null, IRuleAssetImporter? ruleAssetImporter = null, RuleIconSource? icons = null, IClassicAssetPicker? cityAssetPicker = null)
     {
         this.editor = editor;
         this.changed = changed;
@@ -152,6 +154,17 @@ internal sealed class WorldEditorView : Border
             cosmicRules = new(cosmicRuleEditor, () => { Refresh(); changed(); });
             foreach (var item in cosmicRules.Controls)
             { controls.Add("rule-cosmic." + item.Key, item.Value); }
+        }
+        if (ruleAssetImporter is not null)
+        {
+            var choices = ((IEnumerable<string>)scope.ItemsSource!).ToArray();
+            cityImageScope = choices.Length;
+            scope.ItemsSource = choices.Append("City graphics").ToArray();
+            cityImages = new(ruleAssetImporter, cityAssetPicker ?? new AvaloniaAssetPicker(() => TopLevel.GetTopLevel(this)),
+                () => editor.InspectScenario() is { } view ? new(RuleAssetParent.City, view.Revision, 0, 0) : null,
+                () => { Refresh(); changed(); }, () => scope.SelectedIndex = 0, "city-graphics");
+            foreach (var item in cityImages.Controls)
+            { controls.Add("city-images." + item.Key, item.Value); }
         }
         if (scenarioModeEditor is not null)
         {
@@ -234,6 +247,8 @@ internal sealed class WorldEditorView : Border
         { ((StackPanel)((ScrollViewer)Child).Content!).Children.Add(tribeRules); }
         if (cosmicRules is not null)
         { ((StackPanel)((ScrollViewer)Child).Content!).Children.Add(cosmicRules); }
+        if (cityImages is not null)
+        { ((StackPanel)((ScrollViewer)Child).Content!).Children.Add(cityImages); }
         if (scenarioMode is not null)
         {
             ((StackPanel)((ScrollViewer)Child).Content!).Children.Insert(3, scenarioMode);
@@ -307,6 +322,7 @@ internal sealed class WorldEditorView : Border
         if (cosmicRules?.Open == true)
         { cosmicRules.Cancel(); }
         IsVisible = false;
+        cityImages?.Clear();
         tile = null;
         civilizations.Clear();
         technologies.Clear();
@@ -353,6 +369,11 @@ internal sealed class WorldEditorView : Border
         cosmicRules?.Refresh(status.Available && status.Enabled);
         if (cosmicRules is not null)
         { cosmicRules.IsVisible = status.Enabled && scope.SelectedIndex == cosmicRuleScope; }
+        if (cityImages is not null)
+        {
+            cityImages.IsVisible = status.Enabled && scope.SelectedIndex == cityImageScope;
+            cityImages.IsEnabled = status.Available && status.Enabled;
+        }
         scenarioMode?.Refresh();
         if (scenarioMode is not null)
         {
@@ -442,6 +463,10 @@ internal sealed class WorldEditorView : Border
         { events?.Load(); }
         else if (events?.Open == true)
         { events.Cancel(); }
+        if (cityImages is not null && scope.SelectedIndex == cityImageScope)
+        { cityImages.Load(); }
+        else
+        { cityImages?.Clear(); }
         if (scope.SelectedIndex == 1)
         { civilizations.Load(); }
         else

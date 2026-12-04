@@ -777,7 +777,11 @@ city reports/management display building production and facilities with stock,
 native/classic and accepted-art precedence and source-free restoration. Research
 choices, goal lists and Help submenus now use retained public illustration metadata
 and selected artwork, including native restore and legacy text-only questions.
-Pixel editing, single-image acceptance and city asset controls remain open. Civilopedia pages, links and research Help references now show
+Desktop City graphics now exposes confirmed bulk imports for city sprites,
+fortifications/airbases and flags under standalone editor authority. Ordinary/native
+saves and replay retain accepted CITIES resources after source removal. Pixel
+editing, single-image acceptance and classic sheet output remain open.
+Civilopedia pages, links and research Help references now show
 selected advance/building/unit/terrain/government artwork. Graphics refresh retains
 page text/history; native government portraits use validated resource-86 bindings.
 

@@ -47,7 +47,7 @@ public static partial class FoundationSuite
             Equal("stale_editor", port.Apply(new(new(RuleAssetParent.Advance, 0, 0, 0), "", null, true)).Receipt.Code);
             game.Editor.Apply(new(WorldEditKind.ToggleMode, 1));
             var before = NativeWorldCodec.Encode(runtime.World, runtime.Process); var random = runtime.GameplayRandom.Capture();
-            foreach (var parent in Enum.GetValues<RuleAssetParent>())
+            foreach (var parent in Enum.GetValues<RuleAssetParent>().Where(parent => parent != RuleAssetParent.City))
             {
                 var (current, cancel) = OpenAssetParent(game, parent); var request = current(); var edit = RuleAssetEdit(port, request);
                 foreach (var (bad, code) in new (RuleAssetImportEdit, string)[] {
@@ -99,7 +99,7 @@ public static partial class FoundationSuite
     }
     private static void RuleAssetHostFailures()
     {
-        foreach (var parent in Enum.GetValues<RuleAssetParent>()) WithTerrainRuleOwner(true, (game, _, _) =>
+        foreach (var parent in Enum.GetValues<RuleAssetParent>().Where(parent => parent != RuleAssetParent.City)) WithTerrainRuleOwner(true, (game, _, _) =>
         {
             game.Editor.Apply(new(WorldEditKind.ToggleMode, 1)); var (current, cancel) = OpenAssetParent(game, parent);
             var live = InitialRuleAssets(); var old = live; int phase = 0; IRuleAssetImporter? port = null;
@@ -131,7 +131,7 @@ public static partial class FoundationSuite
         var recorder = game.BeginReplayRecording(ReplayOwnerInitialization, ReplayScript);
         OwnedCommand(game, SinglePlayerSession.Advance); game.Editor.Apply(new(WorldEditKind.ToggleMode, 1));
         var live = InitialRuleAssets(); var port = game.RuleAssetImporter(new(_ => live, next => live = next));
-        foreach (var parent in Enum.GetValues<RuleAssetParent>())
+        foreach (var parent in Enum.GetValues<RuleAssetParent>().Where(parent => parent != RuleAssetParent.City))
         {
             var (current, cancel) = OpenAssetParent(game, parent); var edit = RuleAssetEdit(port, current());
             Equal("cancelled", port.Apply(edit with { Confirmed = false }).Receipt.Code);
@@ -161,7 +161,7 @@ public static partial class FoundationSuite
         {
             game.Editor.Apply(new(WorldEditKind.ToggleMode, 1)); using var recording = BeginFixtureNativeReplay(game);
             var live = InitialRuleAssets(); var port = game.RuleAssetImporter(new(_ => fail ? throw new IOException("missing") : live, next => live = next));
-            foreach (var parent in Enum.GetValues<RuleAssetParent>())
+            foreach (var parent in Enum.GetValues<RuleAssetParent>().Where(parent => parent != RuleAssetParent.City))
             {
                 var (current, cancel) = OpenAssetParent(game, parent);
                 Equal(!fail, port.Apply(RuleAssetEdit(port, current())).Receipt.Accepted); cancel();

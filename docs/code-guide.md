@@ -293,7 +293,18 @@ marks source cells omitted from bulk import, requires explicit confirmation and
 cancels late chooser completions on close, parent Cancel or detachment. The
 parent fields/export stay held while the child is open. The existing native file
 picker and exact indexed preview are shared with units. Pixel/cursor acceptance
-and city editing controls remain separate.
+and single-image city editing remain separate.
+
+The standalone City graphics section uses the same importer with `RuleAssetParent.City`,
+session zero and a current world-editor revision. Inspection requires enabled idle
+editing and maps all 48 city rows and 20 miscellaneous choices through S04 routing.
+Import holds gameplay only across source/publication callbacks, releases the hold
+on failure, and keeps accepted groups when the browser closes. Replay v31 records
+these city requests; older replay readers cannot interpret their authority. Desktop
+controls offer the 48 cities, four fortification/airbase sprites and 16 live flags,
+with all 18 flag source cells available for preview. Native cold saves and mixed
+ordinary/native graphics replay retain their accepted resources. No image export or
+pixel acceptance is implied by bulk publication.
 
 `Session/UnitAssetImportHost` supplies a trusted bulk-import command under the
 current unit-rule parent and exact revision. Its host services read an immutable

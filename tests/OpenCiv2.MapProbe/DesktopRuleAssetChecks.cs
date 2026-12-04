@@ -78,7 +78,7 @@ internal static partial class DesktopEditorChecks
                     if (!native) { DesktopSinglePlayerPersistence.Attach(owner, presentation, content, false, Path.Combine(saves, "assets.oc2save"), new ClassicStorage(saves), primary: true); }
                     owner.NotifyExecutionBoundary(); var assets = owner.RuleAssetImporter!;
                     Require(assets is IRuleAssetPreviewSource, "desktop rule asset owner exposes inert preview");
-                    foreach (var parent in Enum.GetValues<RuleAssetParent>())
+                    foreach (var parent in Enum.GetValues<RuleAssetParent>().Where(parent => parent != RuleAssetParent.City))
                     {
                         var (current, cancel) = OpenAssetRules(owner, parent);
                         Import(current());
@@ -112,6 +112,9 @@ internal static partial class DesktopEditorChecks
                     var final = owner.Graphics!;
                     Require(new ClassicAssetArchive([final.Family("CITIES")!]).Identity == new ClassicAssetArchive([initial.Family("CITIES")!]).Identity,
                         "mixed imports retain the untouched city family");
+                    foreach (var (action, choice) in new[] { (RuleAssetAction.Icon, 0), (RuleAssetAction.Miscellaneous, 0), (RuleAssetAction.Miscellaneous, 2) })
+                    { Import(new(RuleAssetParent.City, owner.Editor.InspectScenario()!.Revision, 0, 0, action, choice)); }
+                    final = owner.Graphics!;
                     Directory.Delete(home, true);
                     byte[] image = Save(); Require(Resources(image).Graphics.Identity == final.Identity, "native save captures all accepted rule asset families"); owner.Dispose();
                     if (recording is not null)

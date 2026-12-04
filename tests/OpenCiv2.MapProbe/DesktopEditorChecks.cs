@@ -37,6 +37,7 @@ internal static partial class DesktopEditorChecks
         UnitAssetPersistence(output, checks);
         RuleAssetPersistence(output, checks);
         RuleAssetControls(output, checks);
+        CityAssetControls(output, checks);
         UnitAssetControls(output, checks);
         UnitSoundPersistence(output, checks);
         UnitSoundControls(output, checks);

@@ -22,6 +22,17 @@ public sealed partial class SinglePlayerGame
             {
                 switch (request.Parent)
                 {
+                    case RuleAssetParent.City when !game.AssetCallbacksActive
+                        && game.runtime.EditorStatus is { Available: true, Enabled: true }:
+                        if (request.Session != 0 || request.Revision != game.runtime.EditorRevision || request.Row is < 0 or >= 48)
+                        { return null; }
+                        var cityTarget = request.Action switch
+                        {
+                            RuleAssetAction.Icon when request.Choice == 0 => ClassicAssetRouting.City(request.Row % 24 / 4, request.Row % 4, request.Row / 24),
+                            RuleAssetAction.Miscellaneous => ClassicAssetRouting.CityMiscellaneous(request.Choice),
+                            _ => throw new ArgumentOutOfRangeException(nameof(request))
+                        };
+                        return Result("City graphics", new(game.files.ScenarioDirectory, game.files.Text.Home, game.files.Text.Extension), cityTarget);
                     case RuleAssetParent.Advance when game.advanceRuleEditorPort is { AssetReady: true } advances:
                         var advance = advances.Inspect()!;
                         if (!Current(advance.Revision, advance.Session, advance.Rows.Count)

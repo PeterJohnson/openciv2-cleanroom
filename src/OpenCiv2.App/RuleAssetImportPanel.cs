@@ -21,6 +21,7 @@ internal sealed class RuleAssetImportPanel : StackPanel
     private RuleAssetRequest? request;
     private sealed record Mode(string Caption, RuleAssetAction Action = RuleAssetAction.Icon, int Choice = 0)
     { public override string ToString() => Caption; }
+    private string Retention => request?.Parent == RuleAssetParent.City ? "Closing the editor will retain these images." : "Cancel all rule changes will retain these images.";
     private string Caption => (modes.SelectedItem as Mode)?.Caption ?? "Images";
     private int BulkCount => inspection is { } view ? ClassicAssetLayout.BulkCells(view.Target.Kind).Count() : 0;
     private readonly TextBlock state = new() { TextWrapping = TextWrapping.Wrap }, feedback = new() { TextWrapping = TextWrapping.Wrap };
@@ -100,6 +101,7 @@ internal sealed class RuleAssetImportPanel : StackPanel
         request = current();
         Mode[] choices = request?.Parent switch
         {
+            RuleAssetParent.City => [new("City images"), new("Fortifications and airbases", RuleAssetAction.Miscellaneous), new("Civilization flags", RuleAssetAction.Miscellaneous, 2)],
             RuleAssetParent.Advance => [new("Technology icons")],
             RuleAssetParent.Improvement => [new("Improvement and wonder icons"), new("Explosions", RuleAssetAction.Miscellaneous, 1)],
             RuleAssetParent.Terrain => [new("Terrain and resource textures"), new("Terrain details", RuleAssetAction.Miscellaneous),
@@ -115,7 +117,8 @@ internal sealed class RuleAssetImportPanel : StackPanel
     }
     private RuleAssetInspection? Resolve() => request is not null && modes.SelectedItem is Mode mode
         ? port.Inspect(request with { Action = mode.Action, Choice = mode.Choice }) : null;
-    internal void Close() { Reset(); request = null; inspection = null; IsVisible = false; closed(); }
+    internal void Clear() { Reset(); request = null; inspection = null; IsVisible = false; }
+    internal void Close() { Clear(); closed(); }
     private void Reset() { ++generation; picking?.Cancel(); picking = null; ClearSelection(); }
     private void ClearSelection()
     { selected = null; import?.Cancel(); import = null; cells.ItemsSource = null; preview.Show(null); confirmation.IsVisible = false; draft.IsVisible = false; }
@@ -128,8 +131,8 @@ internal sealed class RuleAssetImportPanel : StackPanel
         string sheet = inspection is null ? "" : ClassicAssetLayout.SheetName(inspection.Target.Kind);
         ((Button)Controls["choose"]).Content = inspection is null ? "Choose image…" : $"Choose {sheet} image…";
         ((Button)Controls["import-all"]).Content = $"Import all {BulkCount} images…";
-        question.Text = $"Replace all {BulkCount} images in {Caption.ToLowerInvariant()} now? Cancel all rule changes will retain these images. Save in native format to keep them.";
-        state.Text = inspection is null ? "Image import is unavailable for this selection. Close and reopen after refreshing the rule draft."
+        question.Text = $"Replace all {BulkCount} images in {Caption.ToLowerInvariant()} now? {Retention} Save in native format to keep them.";
+        state.Text = inspection is null ? "Image import is unavailable for this selection. Close and reopen after refreshing the editor selection."
             : $"{Caption} — {inspection.Name}\nChoose a BMP or GIF for {sheet} to preview. Import all replaces the complete image group.";
     }
     private async Task Choose()
@@ -172,12 +175,12 @@ internal sealed class RuleAssetImportPanel : StackPanel
         if (result.Receipt.Accepted)
         { ClearSelection(); changed(); this.request = current(); inspection = Resolve(); }
         Refresh();
-        feedback.Text = result.Receipt.Accepted ? $"All {result.Imported} images imported. Cancel all rule changes will retain them. Save in native format to keep them."
+        feedback.Text = result.Receipt.Accepted ? $"All {result.Imported} images imported. {Retention} Save in native format to keep them."
             : Message(result.Receipt.Code);
     }
     private static string Message(string code) => code switch
     {
-        "stale_editor" or "stale_target" => "The rule draft changed. Close and reopen image import before continuing.",
+        "stale_editor" or "stale_target" => "The editor selection changed. Close and reopen image import before continuing.",
         "asset_source_failed" => "The current source sheet could not be loaded. Check the scenario and home image files.",
         "asset_resource_limit" => "These images exceed the game's graphics storage limit.",
         "invalid_image" => "Select a supported indexed image for this group, at most 4 MiB.",

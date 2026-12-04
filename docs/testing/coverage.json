@@ -12207,8 +12207,11 @@
       "id": "rule-asset-import-host",
       "contract": "S04 \u00a711 independent bulk imports under staged rule parents; X01 prepared publication and audited replay",
       "publicSurface": "IRuleAssetImporter; RuleAssetImportServices; replay v30 tag31 and AssetArchivePublication",
-      "review": "All four staged parents, supported kinds, shared-sheet preservation, parent Cancel retention, callback exclusion, read/publication failures, source-free ordinary/native replay and tampering, codec and cumulative budgets. Cursor single acceptance and connected Hills/Mountains targets remain deferred. Desktop journal/resource integration has separate coverage; interactive controls have separate coverage. No independent original-game claim.",
+      "review": "All four staged parents, supported kinds, shared-sheet preservation, parent Cancel retention, callback exclusion, read/publication failures, source-free ordinary/native replay and tampering, codec and cumulative budgets. Cursor single acceptance and connected Hills/Mountains targets remain deferred. Desktop journal/resource integration has separate coverage; interactive controls have separate coverage. No independent original-game claim. Standalone city imports use enabled idle world authority, session zero, exact revisions and a callback-only hold. City, miscellaneous and flag groups preserve other images; failures release the hold. Replay v31 captures city requests.",
       "sharedGroups": [
+        "S04.city-asset-admission",
+        "S04.city-asset-failures",
+        "S04.city-asset-replay",
         "S04.rule-asset-host-admission",
         "S04.rule-asset-host-budget",
         "S04.rule-asset-host-codec",
@@ -12223,6 +12226,7 @@
         "src/OpenCiv2.Session/RuleAssetImportHost.cs"
       ],
       "tests": [
+        "tests/OpenCiv2.FoundationCases/CityAssetImportCases.cs",
         "tests/OpenCiv2.FoundationCases/RuleAssetImportHostCases.cs"
       ]
     },
@@ -12247,7 +12251,7 @@
       "id": "desktop-rule-asset-controls",
       "contract": "S04 \u00a711 confirmed independent bulk import through current parent sessions; X01 owned bounded chooser input and cancellation",
       "publicSurface": "RuleAssetImportPanel; Advance/Improvement/TerrainRuleEditorPanel; WorldEditorView and SinglePlayerView; shared indexed preview",
-      "review": "Ordinary/native controls cover seven non-unit bulk groups, staged names and dirty entry gating, source cell domains and preview-only omissions, separate confirmation, invalid input, stale replies, independent retained imports, parent holds, discarded drafts, cancellation and late chooser/detach outcomes. Full game views bind all three child panels; small-window preview/confirmation captures are inspected. Pixel acceptance, city controls, other sheet presentation and independent original-game evidence remain open. Browser delivery deferred.",
+      "review": "Ordinary/native controls cover seven non-unit bulk groups, staged names and dirty entry gating, source cell domains and preview-only omissions, separate confirmation, invalid input, stale replies, independent retained imports, parent holds, discarded drafts, cancellation and late chooser/detach outcomes. Full game views bind all three child panels; small-window preview/confirmation captures are inspected. Pixel acceptance, city controls, other sheet presentation and independent original-game evidence remain open. Browser delivery deferred. City graphics is an independent world-editor section with three bulk groups, confirmation, inert previews and late-picker cancellation.",
       "sharedGroups": [],
       "status": "partial",
       "sources": [
@@ -12260,6 +12264,7 @@
       ],
       "tests": [
         "tests/OpenCiv2.MapProbe/DesktopAdvanceRuleEditorChecks.cs",
+        "tests/OpenCiv2.MapProbe/DesktopCityAssetChecks.cs",
         "tests/OpenCiv2.MapProbe/DesktopImprovementRuleEditorChecks.cs",
         "tests/OpenCiv2.MapProbe/DesktopRuleAssetControlChecks.cs",
         "tests/OpenCiv2.MapProbe/DesktopTerrainRuleEditorChecks.cs"

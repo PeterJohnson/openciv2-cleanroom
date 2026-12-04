@@ -46,6 +46,7 @@ public sealed partial class SinglePlayerGame
             var recorder = game.runtime.SinglePlayerRecorder;
             AssetArchiveRead? source = null;
             string? published = null;
+            SessionActivity? cityPin = null;
             try
             {
                 var view = recorder?.CaptureView();
@@ -55,7 +56,12 @@ public sealed partial class SinglePlayerGame
                 return result;
             }
             catch { recorder?.Invalidate(); throw; }
-            finally { game.assetApplying = false; }
+            finally
+            {
+                if (cityPin is not null)
+                { game.runtime.EndRuleEditing(); cityPin.Dispose(); }
+                game.assetApplying = false;
+            }
 
             RuleAssetImportResult Execute()
             {
@@ -72,6 +78,10 @@ public sealed partial class SinglePlayerGame
                 { return Reject("revision_exhausted"); }
                 if (edit.Image is null || edit.Image.Count > ClassicAssetImport.MaximumBytes)
                 { return Reject("invalid_image"); }
+                // The city browser has no rule draft. Hold the world only across the
+                // accepted import's callbacks, just as a rule parent holds its children.
+                if (selected.Request.Parent == RuleAssetParent.City)
+                { cityPin = game.runtime.BeginRuleEditing(); }
                 var kind = selected.Target.Kind;
                 try
                 { _ = ClassicAssetImport.InspectPath(kind, edit.Path); }
