@@ -27,8 +27,8 @@ an isolated passing test do not close an integrated gate.
 | Durable task continuation | Versioned sidecars/checkpoints, script hashes, cursors, accepted-command reconciliation, typed scenario data and pending private choices; no persisted VM stacks | Declared scenario steps, typed values, grants and private decisions have complete native desktop checkpoints and explicit recovery; OC2DSK03 retains remaining classic resources and has source-free cold-load/replay evidence for pending technology and creation commands, including an authored creation audience with prepared intelligence, technology concession, peace and gift choices; joint player/scenario engine images now have native desktop controls, archived-source save/load and private dialog restoration; ordinary-game full task owners now retain archived resources and scripts; ordinary and native-scenario rate commands retain queued/waiting/accepted decisions, shared holds and player-task ownership; OC2HOT03 preserves current-seat engine authority and private dialogs, and OC2HPT01 joins archived per-seat task state to engine history, packaged with resources and private desktop state by OC2DHT02; OC2DHT03 now packages declared hotseat scenario steps and optional player tasks; joint player/scenario cold restore now has graphical evidence; event cursors beyond supported boundaries and player-step replay remain |
 | Replay and editor authority | Replay task operations and choices without executing producer Lua; retain scenario authority across handoff and explicitly separate editor capabilities | Owned native engine replay now records scenario authority, operations and private decisions without producer Lua; desktop captured-resource replay is integrated; single-player editor access is explicitly host-issued and replayed; handoff replay and other editor operations remain |
 | M5-R01 | Scenario package/editor rule selection, exact resources/fingerprints/grants, explicit enabling and safe missing/changed-resource rejection | Native package/owner binding, source/grant capture and failure isolation are integrated; editor selection and round trips remain |
-| M5-R02 | Scenario facts/restrictions at existing terrain/building sites, actual editor/player/direct/queued/AI callers and safe explanations | Declared values bind through existing terrain/building checks and survive desktop saves/replay; expanded editor/queued/AI and changed-owner/deleted-target qualification remains |
-| M5-R03 | Scenario changes to technology/persistent inputs reach city/unit operands and calculations with correct arithmetic/failure prefixes and save/replay | Declared scenario writes feed existing modifier sites and native checkpoint/replay; actual technology grants now retain V03 decisions and native continuation/replay; technology-dependent city/unit integration coverage remains |
+| M5-R02 | Scenario facts/restrictions at existing terrain/building sites, actual editor/player/direct/queued/AI callers and safe explanations | Declared values bind through existing terrain/building checks and survive desktop saves/replay; real player production/work commands, stale permission resubmission and accepted queued fortress completion now have native-owner save/replay evidence; editor/AI and changed-owner/deleted-target qualification remains |
+| M5-R03 | Scenario changes to technology/persistent inputs reach city/unit operands and calculations with correct arithmetic/failure prefixes and save/replay | Declared scenario writes and actual technology grants now join Temple content, Barracks city-turn charges and naval movement allowances through native checkpoints/replay; V03 decisions retain their existing continuation evidence; remaining modifier sites, arithmetic/failure prefixes and wider callers remain |
 | M5-R04 | Exact effect stages, V03 grant/Library/government order, private branching, persistent variables, pending operations, replay-once and hotseat privacy | Scenario technology commands now retain actual V03 Library/government and emissary decisions through native task/engine checkpoints, hotseat and replay; extension event stages, nested subscription scheduling and remaining effect operations are open |
 | Integrated exit review | G13–G15/G19–G22, custom content, stale targets, timeout/reply, discarded drafts and retained accepted effects; native menus, console/scripted hotseat, interrupted resume and qualitative play review | All final integrated evidence remains open; retain browser deferral explicitly |
 
@@ -9335,3 +9335,35 @@ for this graphical run. Coverage/graph checks account for 421 API families,
 3,011 shared groups and 44 projects. Logs and rendered credits use the
 `build/test-results/m5-credits-` prefix. The 49 protected unrelated files remain
 byte-identical to their pre-task hashes.
+
+## Scenario state and technology command integration
+
+The native scenario-owner tests now join M5-R02/R03 declared state to real player
+and scenario commands. A compound state/Radio gate changes Temple content,
+Barracks upkeep and naval movement allowance. State alone is insufficient, a
+real scenario technology grant enables the operands, and withdrawing state
+disables them while retaining the advance. The next city turn deducts the actual
+custom upkeep. Repeated report reads leave world bytes and both RNGs
+unchanged.
+
+Production and terrain-work choices expose the declared restriction identity.
+Scenario authority serializes pending permission changes: concurrent player
+submissions are rejected without command history, and resubmitting a stale choice
+uses the new permission. Earlier accepted production remains selected. Accepted
+fortress work completes through normal human selection after permission is
+withdrawn; ordinary Sleep commands let the worker run before ending each turn.
+Native saves retain both a queued variable write and unfinished worker orders.
+Restored completion and recorded replay match the final world and both RNGs.
+
+These authored fixtures exercise the existing implementation; no game algorithm
+was changed. They qualify the named native-owner joins, not all scenario rule
+sites, editor/AI/hotseat callers or independent original-game compatibility.
+Browser delivery and the wider M5 exit gates remain open. Evidence uses the
+`build/test-results/m5-scenario-rules-` prefix.
+
+Validation: all 3,118 native tests pass with two expected platform/audio skips;
+native video tests were enabled. Root Release build and formatting verification
+pass with zero warnings/errors. Coverage maps 3,014 shared groups across 421
+families, and the 44-project graph passes. All 49 protected unrelated files
+retain their prior hashes. No graphical or browser run was required for this
+shared-test-only change.

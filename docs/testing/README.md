@@ -6,6 +6,14 @@ and the browser host. Native I/O/API boundary tests are in `OpenCiv2.Base.Tests`
 Optional Lua/SQLite and the X02 adapter have separate test hosts. See
 [implementation coverage](coverage.md) for admitted APIs and exclusions.
 
+`ScenarioRuleIntegrationCases` joins declared scenario writes and real technology
+grants to native-owner city content, upkeep charges, naval movement allowances,
+production admission and terrain work. It checks pending-command serialization,
+stale selection after permission withdrawal, already accepted fortress work,
+source-free checkpoint restoration and deterministic replay. Repeated reports
+leave world bytes and both RNGs unchanged. These are specification-derived
+integration tests; editor, AI, hotseat and browser qualification remain separate.
+
 `CreditsCases` checks P10/native documents literal blocks, duplicate/malformed
 admission, all four classic mappings, mode-1 trimming/windows, headings, blanks,
 EOF/@ termination and read failures, selected locale archives and source-free
