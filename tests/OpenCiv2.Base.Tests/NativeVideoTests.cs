@@ -107,6 +107,37 @@ public sealed class NativeVideoTests
         }, Frame, TestContext.Current.CancellationToken);
     }
 
+    [Fact(Skip = "Run with OC2_TEST_NATIVE_VIDEO=1 and explicit FFmpeg tools.", SkipUnless = nameof(VideoEnabled))]
+    public async Task Playback_paces_frames_and_reports_missing_audio_without_changing_completion()
+    {
+        var input = await Fixture(false, true);
+        var player = new NativeVideoPlayer(new(Encoder, Probe), new SilentMedia());
+        int frames = 0; var clock = Stopwatch.StartNew();
+        var result = await player.PlayAsync(new("authored", "Caption", input, 1, 2), (_, _) =>
+        { ++frames; return Task.CompletedTask; }, TestContext.Current.CancellationToken);
+        Assert.Equal(MediaResult.Completed, result.Result); Assert.Contains("skipped", result.Diagnostic);
+        Assert.Equal(2, frames); Assert.True(clock.Elapsed >= TimeSpan.FromSeconds(.4));
+        var invalid = await player.PlayAsync(new("bad", "Caption", input, 2, 1), FramePixels, TestContext.Current.CancellationToken);
+        Assert.Equal(MediaResult.Unavailable, invalid.Result); Assert.NotEmpty(invalid.Diagnostic!);
+    }
+
+    [Fact(Skip = "Run with OC2_TEST_NATIVE_VIDEO=1 and explicit FFmpeg tools.", SkipUnless = nameof(VideoEnabled))]
+    public async Task Cancelled_playback_releases_the_next_request_without_delivering_late_frames()
+    {
+        var input = await Fixture(false, false);
+        var player = new NativeVideoPlayer(new(Encoder, Probe), new SilentMedia());
+        using var cancel = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
+        var entered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously); int count = 0;
+        var first = player.PlayAsync(new("first", "Caption", input, 0, 3), async (_, token) =>
+        { ++count; entered.SetResult(); await Task.Delay(Timeout.Infinite, token); }, cancel.Token);
+        await entered.Task.WaitAsync(TimeSpan.FromSeconds(15), TestContext.Current.CancellationToken);
+        var next = player.PlayAsync(new("replacement", "Caption", input, 0, 0), FramePixels, TestContext.Current.CancellationToken);
+        cancel.Cancel();
+        Assert.Equal(MediaResult.Cancelled, (await first).Result);
+        Assert.Equal(MediaResult.Completed, (await next).Result); Assert.Equal(1, count);
+    }
+    private static Task FramePixels(VideoPixels _, CancellationToken __) => Task.CompletedTask;
+
     private static async Task<byte[]> Fixture(bool compressed, bool sound, string rate = "5", bool ramp = false)
     {
         var directory = Directory.CreateTempSubdirectory("oc2-video-fixture-");

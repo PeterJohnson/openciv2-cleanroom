@@ -82,9 +82,24 @@ source and exact build recipe. The recipe can rebuild the tools independently;
 the copied builder is provenance and requires the repository's dependency pin
 when invoked as a script.
 
-Desktop frame/audio scheduling, semantic completion/skip controls and council
-resource binding remain M5 work. The audio service's `MediaKind.Video` result is
-still `Unavailable` until that integration. Browser delivery remains deferred.
+`NativeVideoPlayer` implements `IPresentationVideo` with a monotonic presentation
+clock, awaited frame delivery and the existing PCM audio service. It holds the
+last frame for its full interval, observes audio completion and serializes
+replacement requests until decoder/audio cancellation has finished. Missing audio
+is reported without suppressing video. Failure returns an unavailable diagnostic;
+playback never submits a game reply. The audio-only service still rejects
+`MediaKind.Video`; video uses its separate service interface.
+
+Native authored council chapters now use that service in the desktop decision
+view. A private retained query checks the current command, interaction and seat
+before returning already selected chapters. Repainting and replay do not prepare
+advice or draw random values. Skip clears video while leaving the decision open;
+category changes, accepted replies, detach and actual hotseat expiry cancel it.
+Each queued frame checks its presentation generation, so late delivery cannot
+cross a concealment boundary. Cold restoration uses captured clip bytes and waits
+for seat authentication. Classic chapters without bound AVI bytes show an explicit
+unavailable status. Classic AVI binding, other media flows, physical audio/video
+alignment and browser delivery remain open.
 
 Run actual provider tests without a display, sound device or original media:
 
@@ -103,7 +118,8 @@ Synthetic raw-video and Cinepak fixtures contain known red, green, blue and whit
 frames, with optional known PCM segments. Their expected pixels/sample ranges
 are authored checks, not decoder snapshots or original-game observations. Tests
 cover exact source ranges, audio boundaries, silent files, cancellation, callback
-failure, malformed input, invalid ranges and subsequent reuse.
+failure, malformed input, invalid ranges, paced playback, unavailable audio and
+serialized replacement after cancellation.
 
 The built adapter was also exercised against the supplied installation's
 `LOSER.AVI`: Indeo 4, 320×120, 15 fps, 244 frames, no audio. All frames decoded
@@ -112,5 +128,5 @@ successfully. Its SHA-256 is
 The file stayed outside the repository and no game executable was consulted.
 `build/test-results/m5-native-video-installed.json` records that smoke check.
 The emitted frame hash is an implementation receipt, not an independent pixel
-oracle or gameplay observation. Other original movies/codecs and actual playback
-still need qualification.
+oracle or gameplay observation. Other original movies/codecs and physical playback still need qualification.
+Synthetic desktop rendering does not establish original-media or speaker timing.

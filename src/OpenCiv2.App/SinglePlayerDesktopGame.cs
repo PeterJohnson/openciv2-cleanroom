@@ -14,6 +14,7 @@ public sealed class SinglePlayerDesktopGame(SinglePlayerGame game, Func<CoreSave
     private Func<ClassicAssetArchive>? graphics;
     public ClassicAssetArchive? Graphics => disposed ? null : graphics?.Invoke();
     public EncyclopediaContext? PrepareEncyclopedia() => disposed ? null : Game.PrepareEncyclopedia();
+    public CouncilPresentation? ReadCouncil(CommandId command, InteractionId interaction) => disposed ? null : Game.ReadCouncil(command, interaction);
     private Func<EncyclopediaContext, EncyclopediaPages?>? encyclopedia;
     public EncyclopediaPages? PrepareEncyclopediaPages() => encyclopedia is not null && PrepareEncyclopedia() is { } context
         ? encyclopedia(context) : null;

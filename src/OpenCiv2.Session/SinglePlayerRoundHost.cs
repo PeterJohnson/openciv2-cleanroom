@@ -37,7 +37,7 @@ public sealed record SinglePlayerRoundEffects(Action Enter, Action<HumanTurnView
 /// A segment releases command ownership at human input and round boundaries while the
 /// host retains its children and pins the world. Real player commands may run between
 /// input segments. This service does not by itself admit a desktop game profile.</summary>
-public sealed class SinglePlayerRoundHost : IDisposable
+public sealed partial class SinglePlayerRoundHost : IDisposable
 {
     public static OwnedList<ValueSchema> ResultSchema { get; } = new([
         new("input_required", ValueKind.Boolean), new("round_complete", ValueKind.Boolean),

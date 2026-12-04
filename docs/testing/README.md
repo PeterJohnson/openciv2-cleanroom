@@ -4393,3 +4393,26 @@ omitted video dependency or missing source. The actual Linux desktop publication
 also runs the builder verifier against copied executable/version/library identity.
 The provider tests use `OC2_TEST_VIDEO_FIXTURE_FFMPEG` only to encode synthetic
 fixtures, keeping that system encoder separate from the pinned production decoder.
+
+`CouncilPresentationCases` checks the private retained P09 media query for explicit
+and invited councils, invalid/stale interactions, accepted replies, unchanged
+world/RNG, cold restore and hotseat authentication/expiry. `NativeVideoTests`
+additionally checks paced frame delivery, unavailable audio and replacement after
+cancellation. The actual desktop advisor probe optionally runs synthetic video:
+
+```sh
+OC2_TEST_COUNCIL_VIDEO=/absolute/path/to/four-frame-1fps.avi \
+  python3 tools/dotnet/run_xwayland_virtual.py \
+  --compositor-log build/test-results/council-video-compositor.log \
+  dotnet tests/OpenCiv2.MapProbe/bin/Release/net11.0/OpenCiv2.MapProbe.dll \
+  build/m2-browser-content/runtime build/local/_deps/dejavu-src \
+  build/test-results/council-video-ui --advisor-ui-checks
+```
+
+Use a silent four-frame 16×16 AVI at one frame per second, with red, green, blue
+and white frames (the native decoder fixture defines the same pixel values).
+The receipt records whether video checks ran. They cover actual private rendering,
+skip/replay/completion, same captured resource after restore, category replacement,
+reply cancellation, authentication, live timer expiry and deliberately late
+callbacks. Audio uses `SilentMedia`; these checks do not qualify speakers or A/V
+synchronization. Original media is not required or copied into the test tree.

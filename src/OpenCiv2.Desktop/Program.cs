@@ -166,7 +166,9 @@ public static class DesktopHost
                 gpuCache ??= Environment.GetEnvironmentVariable("OPENCIV2_MAP_GPU_CACHE_MIB");
             }
             SeamApp.ConfigureServicesAsync(new NativeByteStore(storageDirectory ?? Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "OpenCiv2", "storage")), media: new NativeAudio())
+                Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "OpenCiv2", "storage")), media: new NativeAudio(),
+                video: OperatingSystem.IsLinux() ? new NativeVideoPlayer(new NativeVideoDecoder(
+                    Path.Combine(AppContext.BaseDirectory, "video", "ffmpeg"), Path.Combine(AppContext.BaseDirectory, "video", "ffprobe")), new NativeAudio()) : null)
                 .GetAwaiter().GetResult();
             SeamApp.ConfigureMapRenderer(RendererPreferences.Load(rendererSettings, renderer, gpuCache));
             bool overrides = native is not null || scenario is not null || installation is not null;

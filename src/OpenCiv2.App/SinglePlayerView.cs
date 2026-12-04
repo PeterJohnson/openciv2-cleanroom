@@ -79,7 +79,7 @@ internal sealed partial class SinglePlayerView : UserControl
         Func<Task<string?>>? chooseScenarioPath = null, Func<string, CoreSaveStatus>? exportScenario = null,
         IScenarioModeEditor? scenarioMode = null, IEventWorldEditor? eventEditor = null, IAdvanceRuleEditor? ruleEditor = null,
         IImprovementRuleEditor? improvementEditor = null, IUnitRuleEditor? unitRuleEditor = null, ITerrainRuleEditor? terrainRuleEditor = null, ITribeRuleEditor? tribeRuleEditor = null, ICosmicRuleEditor? cosmicRuleEditor = null,
-        MapArtSelection? baselineArt = null, AssetAtlas? iconAtlas = null)
+        MapArtSelection? baselineArt = null, AssetAtlas? iconAtlas = null, IPresentationVideo? videoPlayer = null)
     {
         this.owner = owner;
         this.baselineArt = baselineArt;
@@ -91,7 +91,8 @@ internal sealed partial class SinglePlayerView : UserControl
         panel.Bind(boundPlayer = owner.Player);
         map = new(painter, clock: () => checked((long)SeamApp.Clock.Milliseconds));
         map.Display = new(FollowActive: true);
-        dialog = new(panel, pinnedFonts, consoleReplies: true, icons: icons);
+        dialog = new(panel, pinnedFonts, consoleReplies: true, icons: icons, videoPlayer: videoPlayer ?? SeamApp.Video,
+            council: identity => owner.Player?.Identity == identity.Client ? owner.ReadCouncil(identity.Command.Command, identity.Interaction) : null);
         cityManagement = new((name, city, arguments) => Submit(name, [new("city", new CommandValue.City(city)), .. arguments]),
             () => { cityOpen = false; cityManagement!.Close(); Refresh(); });
         encyclopedia = new(RefreshEncyclopedia, CloseEncyclopedia, icons);

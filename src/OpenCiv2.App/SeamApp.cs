@@ -23,13 +23,15 @@ public sealed partial class SeamApp : Application
     internal static ShellPreferences? DisplayPreferences { get; private set; }
     internal static IPlatformClock Clock { get; private set; } = new SystemPlatformClock();
     internal static IPresentationMedia Media { get; private set; } = new SilentMedia();
+    internal static IPresentationVideo? Video { get; private set; }
     public static async Task ConfigureServicesAsync(IByteStore storage, IFileTransfer? transfer = null,
-        IPlatformClock? clock = null, IPresentationMedia? media = null)
+        IPlatformClock? clock = null, IPresentationMedia? media = null, IPresentationVideo? video = null)
     {
         Storage = storage;
         FileTransfer = transfer;
         Clock = clock ?? new SystemPlatformClock();
         Media = media ?? new SilentMedia();
+        Video = video;
         DisplayPreferences = new(storage);
         await DisplayPreferences.LoadAsync();
     }

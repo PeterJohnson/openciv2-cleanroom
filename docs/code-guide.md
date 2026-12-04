@@ -1943,10 +1943,19 @@ BGRA output with optional range-trimmed PCM. Its trusted caller supplies absolut
 FFmpeg/ffprobe executable paths and awaited preparation/frame callbacks. It does
 not own clocks, devices, simulation or resource selection. See the
 [video profile](content/video-profile.md) for limits, tool provenance and the still
-open desktop playback/binding work. `tools/dotnet/build_video.py` owns the pinned
+open classic resource binding work. `tools/dotnet/build_video.py` owns the pinned
 Linux FFmpeg build and receipt. Desktop build/publish copies its verified tools,
 source and rebuild material; `publish_notices.py` includes and rechecks that
 dependency. Other platforms remain deferred.
+
+`Base/IPresentationVideo` separates presentation from simulation.
+`Platform.Native/NativeVideoPlayer` owns pacing, PCM lifetime and replacement
+serialization. `Session/CouncilPresentation` exposes only the current retained
+private chapter selection through the ordinary/hotseat owners, including the F04
+invited child. `App/CouncilVideoView` renders owned BGRA frames and handles
+skip/replay without answering the council; generation checks reject late frames
+after reply, concealment or detach. The Linux executable binds the packaged
+provider. Classic AVI resource capture remains separate work.
 
 
 `CivilizationRates` owns V02 rate preparation, balancing, city previews and

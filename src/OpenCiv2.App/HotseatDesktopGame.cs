@@ -17,6 +17,8 @@ public sealed class HotseatDesktopGame : IDesktopGame
     public ClassicAssetArchive? Graphics => disposed ? null : graphics?.Invoke();
     public EncyclopediaContext? PrepareEncyclopedia() => disposed || stopped || concealed || restoring || suspendedTimer
         ? null : Game.PrepareEncyclopedia();
+    public CouncilPresentation? ReadCouncil(CommandId command, InteractionId interaction) => disposed || stopped || concealed || restoring || suspendedTimer
+        ? null : Game.ReadCouncil(command, interaction);
     private Func<EncyclopediaContext, EncyclopediaPages?>? encyclopedia;
     public EncyclopediaPages? PrepareEncyclopediaPages() => encyclopedia is not null && PrepareEncyclopedia() is { } context
         ? encyclopedia(context) : null;

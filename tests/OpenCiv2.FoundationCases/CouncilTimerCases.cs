@@ -7,7 +7,7 @@ namespace OpenCiv2.FoundationCases;
 
 public static partial class FoundationSuite
 {
-    public static void WithTimedCouncilOwner(int profile, bool accepted, Action<NativeHotseatOwnerState> run)
+    public static void WithTimedCouncilOwner(int profile, bool accepted, Action<NativeHotseatOwnerState> run, byte[]? video = null)
         => WithHotseatCouncilOwner(profile, (game, runtime) =>
         {
             int actor = game.Player!.Identity.Observer.Value;
@@ -18,7 +18,7 @@ public static partial class FoundationSuite
             Equal(true, game.AdvanceOne());
             if (accepted) Equal(true, game.Player.Reply(game.Decision!.Interaction!.Id, profile == 0 ? 0 : 1).Accepted);
             run(CaptureHotseatRates(game, new([])));
-        });
+        }, video);
 
     private static void CouncilTurnExpiry()
     {

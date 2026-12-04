@@ -6587,7 +6587,7 @@
       "status": "partial",
       "contract": "P09 section 2 authored opinion predicates; P06 technology era; C03 trade/mood preparation and C08 upkeep",
       "publicSurface": "CouncilOpinions.Era/Evaluate/Prepare; CouncilAdvice",
-      "review": "All five opinion selectors with ordered preparation, no hidden draws, inactive peer and signed-field predicates, last Palace, local-human intelligence, real trade distribution and upkeep, custom city-aware upkeep and failure retention. Domestic consumes the mood request before refresh. The council-session family covers native session/UI composition; playback remains open; browser execution deferred.",
+      "review": "All five opinion selectors with ordered preparation, no hidden draws, inactive peer and signed-field predicates, last Palace, local-human intelligence, real trade distribution and upkeep, custom city-aware upkeep and failure retention. Domestic consumes the mood request before refresh. The council-session family covers native session/UI composition; native authored playback is integrated; classic AVI binding remains open; browser execution deferred.",
       "sources": [
         "src/OpenCiv2.Core/CouncilOpinions.Cities.cs",
         "src/OpenCiv2.Core/CouncilOpinions.cs"
@@ -6616,7 +6616,7 @@
       "status": "partial",
       "contract": "Native content sections 2/6.5 and Appendix C; P09 authored response semantics; F01 ten-outcome selection",
       "publicSurface": "NativeCouncilContent.Load; NativeCouncilCatalog.Find/Anarchy; CouncilDialogue.Select; CouncilContentNames; content validate-council",
-      "review": "Complete era/opinion coverage, strict graph and media-reference admission, reachable acyclic continuations, immutable chapters, heard-response predicates and three-chapter cap. Exact tenths probabilities retain 1..10 draws even at zero/one; graph ordering preserves semantic choice identities and checkpoint/replay. Selected locale receipts and source-free archives retain captions and media ranges. Actual CLI report/rejection/read-only tests. The council-session family covers native scenario command/UI composition. The council-session family covers pending council persistence. Media decoding/playback remains open; browser execution deferred.",
+      "review": "Complete era/opinion coverage, strict graph and media-reference admission, reachable acyclic continuations, immutable chapters, heard-response predicates and three-chapter cap. Exact tenths probabilities retain 1..10 draws even at zero/one; graph ordering preserves semantic choice identities and checkpoint/replay. Selected locale receipts and source-free archives retain captions and media ranges. Actual CLI report/rejection/read-only tests. The council-session family covers native scenario command/UI composition. The council-session family covers pending council persistence. Independent Linux decoding/playback is covered by native-avi-decoding and council-session; browser execution deferred.",
       "sources": [
         "src/OpenCiv2.Cli/ContentCli.cs",
         "src/OpenCiv2.Cli/ContentResolve.cs",
@@ -6679,14 +6679,16 @@
       "status": "partial",
       "contract": "P09 required presentation contract and private authored council preparation, category availability and retained choices; F04 invitation join; F01 presentation RNG; N03 section 10 turn expiry",
       "publicSurface": "CouncilOperation; SinglePlayerGameplay.BeginCouncil; LocalGameplaySession.Council; desktop High Council",
-      "review": "One-time real opinion preparation and cached category selection, private command/reply ownership, actor revalidation, anarchy and cancel/timeout, retained effects on failure. Native scenario owners bind archived council catalogs, including after source-free restoration; hosts without authored providers retain stock summaries. Single-player/hotseat F04 invitations use the same child. Desktop button/caption navigation and cold-restored explicit-command views are integrated. Explicit player-command checkpoints retain prepared advice, selected graph nodes, cached categories, queued/accepted replies, effects and delivery identities through ordinary, native scenario and hotseat owners; restoration consumes no draws or opinion calculations and retains hotseat password concealment. Classic captured text now supplies the same authored interaction, with real desktop single-player/hotseat save transactions and source-free private restoration. Media playback remains open; browser execution deferred. F04 invitation/council/tutorial checkpoints now retain the surrounding round, accepted replies, live tutorial boundaries and deferred last-city updates; ordinary/native/hotseat restores repeat no city selection, centering, upkeep or appraisal. Hotseat timer startup occurs once after the restored notices finish. Actual native hotseat expiry now withdraws unanswered explicit councils without pumping gameplay, preserves queued replies and prepared effects, and releases the next seat. A resulting cancellation remains saveable and private across restoration.",
+      "review": "One-time real opinion preparation and cached category selection, private command/reply ownership, actor revalidation, anarchy and cancel/timeout, retained effects on failure. Native scenario owners bind archived council catalogs, including after source-free restoration; hosts without authored providers retain stock summaries. Single-player/hotseat F04 invitations use the same child. Desktop button/caption navigation and cold-restored explicit-command views are integrated. Explicit player-command checkpoints retain prepared advice, selected graph nodes, cached categories, queued/accepted replies, effects and delivery identities through ordinary, native scenario and hotseat owners; restoration consumes no draws or opinion calculations and retains hotseat password concealment. Classic captured text now supplies the same authored interaction, with real desktop single-player/hotseat save transactions and source-free private restoration. Native authored AVI chapters now play through the independent Linux provider with skip/replay, explicit unavailable diagnostics and generation-checked frames. Private retained queries cover explicit and turn-invited councils without new preparation or random draws. Authenticated cold restore, accepted replies and actual timer expiry preserve concealment. Classic AVI binding and browser execution remain open. F04 invitation/council/tutorial checkpoints now retain the surrounding round, accepted replies, live tutorial boundaries and deferred last-city updates; ordinary/native/hotseat restores repeat no city selection, centering, upkeep or appraisal. Hotseat timer startup occurs once after the restored notices finish. Actual native hotseat expiry now withdraws unanswered explicit councils without pumping gameplay, preserves queued replies and prepared effects, and releases the next seat. A resulting cancellation remains saveable and private across restoration.",
       "sources": [
+        "src/OpenCiv2.App/CouncilVideoView.cs",
         "src/OpenCiv2.App/HotseatDesktopGame.cs",
         "src/OpenCiv2.App/SinglePlayerView.cs",
         "src/OpenCiv2.Core/HumanTurnNotices.cs",
         "src/OpenCiv2.Desktop/DesktopClassicGameplayContent.cs",
         "src/OpenCiv2.Session/CouncilOperation.State.cs",
         "src/OpenCiv2.Session/CouncilOperation.cs",
+        "src/OpenCiv2.Session/CouncilPresentation.cs",
         "src/OpenCiv2.Session/HotseatGame.cs",
         "src/OpenCiv2.Session/HotseatRoundHost.cs",
         "src/OpenCiv2.Session/HotseatRuntimeState.cs",
@@ -6706,12 +6708,14 @@
         "tests/OpenCiv2.FoundationCases/CouncilCheckpointCases.cs",
         "tests/OpenCiv2.FoundationCases/CouncilHotseatCheckpointCases.cs",
         "tests/OpenCiv2.FoundationCases/CouncilOperationCases.cs",
+        "tests/OpenCiv2.FoundationCases/CouncilPresentationCases.cs",
         "tests/OpenCiv2.FoundationCases/CouncilTimerCases.cs",
         "tests/OpenCiv2.FoundationCases/TurnNoticeCheckpointCases.cs",
         "tests/OpenCiv2.FoundationCases/TurnNoticeHotseatCheckpointCases.cs",
         "tests/OpenCiv2.MapProbe/DesktopAdvisorChecks.ClassicCouncil.cs",
         "tests/OpenCiv2.MapProbe/DesktopAdvisorChecks.Council.cs",
         "tests/OpenCiv2.MapProbe/DesktopAdvisorChecks.CouncilTimer.cs",
+        "tests/OpenCiv2.MapProbe/DesktopAdvisorChecks.CouncilVideo.cs",
         "tests/OpenCiv2.MapProbe/DesktopAdvisorChecks.InvitedCouncil.cs",
         "tests/OpenCiv2.MapProbe/DesktopAdvisorChecks.cs"
       ],
@@ -6727,6 +6731,7 @@
         "P09.council-checkpoint-operation",
         "P09.council-checkpoint-queued-cancel",
         "P09.council-checkpoint-selection",
+        "P09.council-private-media",
         "P09.council-session-anarchy-cancellation",
         "P09.council-session-command-privacy",
         "P09.council-session-failure-stock",
@@ -12654,11 +12659,13 @@
       "id": "native-avi-decoding",
       "status": "partial",
       "contract": "P10 original-file input contract and sections 7,9\u201310; independent FFmpeg AVI demuxing/decoding",
-      "publicSurface": "NativeVideoDecoder.DecodeAsync; NativeVideoDescription; owned NativeVideoFrame",
+      "publicSurface": "NativeVideoDecoder.DecodeAsync; NativeVideoDescription; owned NativeVideoFrame; IPresentationVideo; NativeVideoPlayer.PlayAsync",
       "sources": [
+        "src/OpenCiv2.Base/VideoPlayback.cs",
         "src/OpenCiv2.Desktop/OpenCiv2.Desktop.csproj",
         "src/OpenCiv2.Platform.Native/NativeVideoDecoder.Process.cs",
         "src/OpenCiv2.Platform.Native/NativeVideoDecoder.cs",
+        "src/OpenCiv2.Platform.Native/NativeVideoPlayer.cs",
         "tools/dotnet/build_video.py",
         "tools/dotnet/publish_notices.py"
       ],
@@ -12668,7 +12675,7 @@
         "tools/dotnet/test_video_build.py"
       ],
       "sharedGroups": [],
-      "review": "Bounded captured AVI input, closed frame ranges, ordered BGRA frames, trimmed PCM, malformed input, callback failure and cancellation with child cleanup. Linux builds and publication retain a source-pinned FFmpeg provider, unmodified source, recipe and verified notices; altered or omitted artifacts are rejected. Synthetic raw/Cinepak/PCM cases qualify the selected decoder; actual desktop playback/council delivery and broader original-media qualification remain open. No browser changes."
+      "review": "Bounded captured AVI input, closed frame ranges, ordered BGRA frames, trimmed PCM, malformed input, callback failure and cancellation with child cleanup. Linux builds and publication retain a source-pinned FFmpeg provider, unmodified source, recipe and verified notices; altered or omitted artifacts are rejected. Synthetic raw/Cinepak/PCM cases qualify the selected decoder; NativeVideoPlayer paces selected frames, owns audio cancellation and serializes replacements. Desktop native council delivery covers real rendering, completion, skip/replay and timeout privacy. Classic resource binding, physical audio alignment and broader original-media qualification remain open. No browser changes."
     }
   ]
 }

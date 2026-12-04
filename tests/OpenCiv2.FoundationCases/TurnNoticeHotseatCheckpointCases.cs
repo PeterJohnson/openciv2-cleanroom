@@ -36,6 +36,11 @@ public static partial class FoundationSuite
                         Equal(true, restored.AnswerAccess(restored.PendingAccess!, true));
                         if (profile == 2) restored.RestoreDeclaredScenarioScript("task.main");
                         Equal(game.Decision, restored.Decision); SameNativeReplayWorld(runtime, target.Runtime); Equal(0, target.Starts);
+                        if (boundary > 0 && !accepted)
+                        {
+                            Equal(profile == 0 ? 0 : 1, game.ReadCouncil(command, prompt.Id)!.Chapters.Count);
+                            Equal(game.ReadCouncil(command, prompt.Id)!.Chapters, restored.ReadCouncil(command, prompt.Id)!.Chapters);
+                        }
                         if (accepted) { game.AdvanceOne(); restored.AdvanceOne(); }
                         else { HotseatRateReply(game, command, choice); HotseatRateReply(restored, command, choice); }
                         Equal(game.Decision, restored.Decision); SameNativeReplayWorld(runtime, target.Runtime);

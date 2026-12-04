@@ -6,12 +6,13 @@ namespace OpenCiv2.FoundationCases;
 
 public static partial class FoundationSuite
 {
-    private static void WithHotseatCouncilOwner(int profile, Action<HotseatGame, SessionRuntime> run)
+    private static void WithHotseatCouncilOwner(int profile, Action<HotseatGame, SessionRuntime> run, byte[]? video = null)
     {
         if (profile == 0) { WithHotseatRateOwner(0, run); return; }
         using var f = new HotseatScenarioFixture(protect: false); var input = new CouncilInput();
         var selection = NativeHotseatSelection(f, [], configure: pack =>
         {
+            if (video is not null) AttachCouncilVideo(pack, input, video);
             pack.Manifest["files"]!["council"]!["en"] = pack.Source("council.en.json", input.Document.ToJsonString());
             if (profile == 2) DeclareScenarioTask(pack, ScenarioTaskInput(pack, "scenario.wait()"));
         }) with

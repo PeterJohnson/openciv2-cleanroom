@@ -50,11 +50,12 @@ internal static partial class DesktopAdvisorChecks
         checks += InvitedCouncilActions(atlas, fonts);
         checks += ClassicCouncilActions(atlas, fonts, output);
         checks += TimedCouncilActions(atlas, fonts);
+        checks += VideoCouncilActions(atlas, fonts, output);
         foreach (int profile in new[] { 0, 1 })
             foreach (bool accepted in new[] { false, true }) RestoredHotseatForeign(profile, accepted);
         Presentation();
         Hotseat();
-        File.WriteAllText(Path.Combine(output, "desktop-advisors.json"), JsonSerializer.Serialize(new { passed = true, checks }));
+        File.WriteAllText(Path.Combine(output, "desktop-advisors.json"), JsonSerializer.Serialize(new { passed = true, checks, councilVideo = Environment.GetEnvironmentVariable("OC2_TEST_COUNCIL_VIDEO") is not null }));
         File.WriteAllText(Path.Combine(output, "desktop-advisors.identity.json"), ApplicationIdentity.Read(typeof(DesktopAdvisorChecks).Assembly, typeof(FoundationSuite).Assembly));
         Console.WriteLine("Desktop advisor checks passed: " + checks);
 

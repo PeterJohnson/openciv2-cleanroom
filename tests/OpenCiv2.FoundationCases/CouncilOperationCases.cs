@@ -143,14 +143,27 @@ public static partial class FoundationSuite
         Equal(CommandStatus.Failed, failure.Status); Equal("council_failed", failure.Code);
         Equal(failure, adapter.Resume(failedContext, new())); failed.Random.RequireChoicesConsumed();
     }
-    public static void WithNativeCouncilOwner(Action<SinglePlayerGame, SessionRuntime> action)
+    public static void WithNativeCouncilOwner(Action<SinglePlayerGame, SessionRuntime> action, byte[]? video = null)
     {
         using var f = new LoadedOwnerFixture(); var input = new CouncilInput();
         var selection = NativeOwnerSelection(f, [], configure: pack =>
-            pack.Manifest["files"]!["council"]!["en"] = pack.Source("council.en.json", input.Document.ToJsonString()));
+        {
+            if (video is not null) AttachCouncilVideo(pack, input, video);
+            pack.Manifest["files"]!["council"]!["en"] = pack.Source("council.en.json", input.Document.ToJsonString());
+        });
         using var game = StartNativeOwner(f, selection);
         Equal(CommandStatus.Completed, OwnedCommand(game, SinglePlayerSession.Advance).Status);
         action(game, f.Candidate!);
+    }
+    private static void AttachCouncilVideo(PackInput pack, CouncilInput input, byte[] video)
+    {
+        foreach (var era in input.Document["eras"]!.AsArray())
+            foreach (var opinion in era!["opinions"]!.AsArray())
+                opinion!["opening"]!["clip"] = JsonNode.Parse("""{"resource":"video.council","startFrame":0,"endFrame":3}""");
+        pack.Manifest["resources"] ??= new JsonArray();
+        pack.Manifest["resources"]!.AsArray().Add(new JsonObject
+        { ["id"] = "video.council", ["kind"] = "video", ["path"] = "council.avi", ["sha256"] = ContentIdentity.Sha256(video) });
+        pack.Files["council.avi"] = video;
     }
     private static void CouncilNativeOwnerRestoration() => WithNativeCouncilOwner((game, runtime) =>
     {

@@ -19,6 +19,7 @@ public interface IDesktopGame : IDisposable
     ClassicAssetArchive? Graphics => null;
     EncyclopediaContext? PrepareEncyclopedia() => null;
     EncyclopediaPages? PrepareEncyclopediaPages() => null;
+    CouncilPresentation? ReadCouncil(CommandId command, InteractionId interaction) => null;
     GameRuleIdentity RuleIdentity { get; }
     string ModeName { get; }
     string SavePath { get; }

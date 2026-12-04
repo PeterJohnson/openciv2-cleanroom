@@ -38,7 +38,7 @@ public sealed record HotseatRoundEventState(long CompletedRounds, int Civilizati
 /// outgoing command owner without cancelling its continuation. Handoff prompts
 /// run through ResumeHandoff outside command segments; they are not player commands.
 /// Setup, frontend bindings, native checkpoints and HOT serialization are outer owners.</summary>
-public sealed class HotseatRoundHost : IDisposable
+public sealed partial class HotseatRoundHost : IDisposable
 {
     public static OwnedList<ValueSchema> ResultSchema { get; } = new([
         new("input_required", ValueKind.Boolean), new("handoff_required", ValueKind.Boolean),
