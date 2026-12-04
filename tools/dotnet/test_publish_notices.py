@@ -57,6 +57,26 @@ class PublicationTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'missing or changed'):
             notices.verify(self.output)
 
+    def test_media_publication_requires_pinned_payload_and_credits(self):
+        folder = self.output / 'content/media'; folder.mkdir(parents=True)
+        files = {'LICENSE-media': b'License fixture', 'sound.ogg': b'Ogg fixture'}
+        for name, raw in files.items():
+            (folder / name).write_bytes(raw)
+        manifest = dict(sourceRepository='fixture', sourceRevision='a' * 40, notices=['LICENSE-media'],
+                        files={name: dict(size=len(raw), sha256=notices.sha(raw)) for name, raw in files.items()})
+        with patch.object(notices.stage_media, 'inventory', return_value=manifest):
+            report = self.generate()
+            self.assertEqual(['media/LICENSE-media'], report['media']['notices'])
+            self.assertEqual(b'License fixture', (self.output / 'DEPENDENCY-NOTICES/media/LICENSE-media').read_bytes())
+            report['media'] = None
+            (self.output / 'DEPENDENCIES.json').write_text(json.dumps(report))
+            with self.assertRaisesRegex(ValueError, 'media dependency changed'):
+                notices.verify(self.output)
+            self.generate()
+            (folder / 'sound.ogg').write_bytes(b'altered')
+            with self.assertRaisesRegex(ValueError, 'differs from pin'):
+                notices.verify(self.output)
+
     def test_video_publication_retains_source_recipe_and_verified_tools(self):
         video = notices.build_video
         dependency = dict(version='test', sha256=notices.sha(b'video source'))

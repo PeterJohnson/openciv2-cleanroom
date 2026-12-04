@@ -59,7 +59,7 @@ internal sealed class FileLibraryView : Border
         Add(actions, "remove", "Remove stored copy", () => Selected is { } entry ? Model.RemoveAsync(entry.Key) : Task.CompletedTask);
         panel.Children.Add(actions);
         var audio = new WrapPanel();
-        Add(audio, "play", "Play selected WAV", PlayAsync);
+        Add(audio, "play", SeamApp.AudioDecoder is null ? "Play selected WAV" : "Play selected audio", PlayAsync);
         Add(audio, "stop", "Stop sound", () => { StopPlayback(); return Task.CompletedTask; });
         panel.Children.Add(audio);
         Add(panel, "cancel", "Cancel file selection", () => { Model.CancelSelection(); return Task.CompletedTask; });
@@ -160,7 +160,8 @@ internal sealed class FileLibraryView : Border
             byte[] bytes = await storage.ReadAsync(entry.Key) ?? throw new IOException("Stored file is unavailable.");
             cancellation.Token.ThrowIfCancellationRequested();
             var document = StoredDocument.Decode(bytes);
-            var audio = WaveAudio.Decode(document.Bytes.ToArray());
+            var audio = SeamApp.AudioDecoder is { } decode ? await decode(document.Bytes.ToArray(), cancellation.Token)
+                : WaveAudio.Decode(document.Bytes.ToArray());
             var result = await media.PlayAsync(new(entry.Key, document.Name, audio), cancellation.Token);
             PlaybackResult = result.ToString();
             message.Text = result switch
@@ -173,7 +174,8 @@ internal sealed class FileLibraryView : Border
         }
         catch (OperationCanceledException)
         { PlaybackResult = MediaResult.Cancelled.ToString(); message.Text = "Playback stopped."; }
-        catch (Exception error) when (error is IOException or InvalidDataException or ArgumentException)
+        catch (Exception error) when (error is IOException or InvalidDataException or ArgumentException
+            or System.ComponentModel.Win32Exception or System.Text.Json.JsonException or TimeoutException or InvalidOperationException)
         { PlaybackResult = MediaResult.Unavailable.ToString(); message.Text = "Cannot play this file: " + error.Message; }
         finally
         {

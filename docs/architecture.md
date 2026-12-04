@@ -1206,6 +1206,14 @@ The [content inventory](content/README.md) separates source and release evidence
 the [format contract](content/asset-format.md) records the observed pack/layout
 format, stock TrueType selection and runtime rasterization boundary.
 
+The default media baseline additionally uses the free sound, music, wonder and
+herald data pinned at `8a51dc3835d33b68d322230c37d228e505320f44` in
+[media.json](content/media.json). This separate selection does not relabel the
+graphics release or historical observations. See [free media](content/free-media.md)
+for acquisition, notices, Ogg/WebP playback, classic/scenario precedence and
+remaining content/platform coverage. Original media is an optional compatibility
+input; it is not a prerequisite or distribution source for the free baseline.
+
 The asset repository documents a runtime package containing `atlas-hd.pack`,
 legacy bitmap fonts, layout data, generated layout constants, provenance, and
 notices. Select the graphics/layout/notice data for the new engine and exclude

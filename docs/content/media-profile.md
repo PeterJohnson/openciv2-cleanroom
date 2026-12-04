@@ -1,5 +1,10 @@
 # Authored audio service profile
 
+The [free media baseline](free-media.md) now adds pinned Ogg Vorbis sound effects
+and music with Linux desktop decoding, a media library and native scenario
+music. The original PCM WAV path remains available. The historical M2 scope
+below does not describe the complete current media service.
+
 M2 supplies playback services and a real caller through **File → Files and
 preferences → Play selected WAV**. The file library preserves imported bytes;
 preview never changes a session, awards an effect, or answers a pending command.
@@ -13,7 +18,7 @@ sample, at 8–192 kHz. It supports ancillary chunks with word padding and data
 before format, validates sizes/alignment/rate, and rejects duplicate format/data
 chunks, truncation and inconsistent metadata. Compressed, extensible and float
 WAV formats are currently rejected with a visible diagnostic. Encoded files are
-at most 32 MiB; decoded audio is at most 16,777,216 interleaved samples and ten
+at most 32 MiB; decoded audio is at most 33,554,432 interleaved samples and ten
 minutes. These are explicit admission limits, not claims about all classic or
 scenario media. Unsigned 8-bit and signed wider samples become owned linear
 float PCM without changing channel order or the selected resource.
@@ -30,7 +35,8 @@ resource-manager features are disabled in this library; WAV admission is shared
 C# code. The browser uses the standard Web Audio API with the same decoded PCM.
 It bounds a suspended `resume()` request, reports permission/device failures,
 closes contexts after completion/cancellation, and cancels active output on
-`pagehide`. Neither host uses SDL.
+`pagehide`. Neither host uses SDL. Browser output retains its 16M-sample admission bound;
+the expanded native PCM capacity does not qualify larger browser buffers.
 
 `Completed` means the playback provider reached the end; it is not a measured
 speaker timestamp. Native completion includes a short backend drain interval.

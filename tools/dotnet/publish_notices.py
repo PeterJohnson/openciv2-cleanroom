@@ -14,10 +14,14 @@ from pathlib import Path
 import re
 import shutil
 import subprocess
+import sys
 import tempfile
 import xml.etree.ElementTree as ET
 import zipfile
 import build_video
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import stage_media
 
 ROOT = Path(__file__).resolve().parents[2]
 NOTICES = ROOT / 'packaging/notices'
@@ -206,6 +210,14 @@ def generate(project, assets_path, lock_path, output, dotnet_root, sdk, runtime,
         for name in ('FFMPEG-LICENSE.txt', 'FFMPEG-REBUILD.txt'):
             add('ffmpeg/' + name, (output / 'video' / name).read_bytes())
         native['ffmpeg'] = {'build': video, 'directory': 'video'}
+    media = None
+    if (output / 'content/media').exists() or project.stem.startswith('OpenCiv2.Desktop'):
+        manifest = stage_media.inventory()
+        stage_media.verify(output / 'content/media', manifest)
+        media = {'sourceRepository': manifest['sourceRepository'], 'sourceRevision': manifest['sourceRevision'],
+                 'directory': 'content/media', 'notices': ['media/' + name for name in manifest['notices']]}
+        for name in manifest['notices']:
+            add('media/' + name, (output / 'content/media' / name).read_bytes())
     add('OpenCiv2-LICENSE.txt', (ROOT / 'LICENSE').read_bytes())
     report = {'format': 'openciv2-published-dependencies/1', 'project': project.stem, 'sdk': sdk,
               'scope': 'Complete locked restored graph; may include build-only and unselected platform assets, not a trimming reachability claim.',
@@ -213,7 +225,7 @@ def generate(project, assets_path, lock_path, output, dotnet_root, sdk, runtime,
               'collectorSha256': sha(Path(__file__).read_bytes()), 'noticeSourcesSha256': sha(sources_path.read_bytes()),
               'packageArchivePinsSha256': sha(ARCHIVE_PINS.read_bytes()),
               'runtimePinsSha256': sha(pins_path.read_bytes()), 'upstreamNoticeSources': sources,
-              'packages': packages, 'runtime': runtime_info, 'native': native,
+              'packages': packages, 'runtime': runtime_info, 'native': native, 'media': media,
               'files': {name: sha(raw) for name, raw in sorted(payload.items())}}
     output.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix='oc2-notices-', dir=output) as temporary:
@@ -241,6 +253,13 @@ def verify(output):
     if (output / 'video').exists() or 'ffmpeg' in report['native']:
         if report['native'].get('ffmpeg') != {'build': build_video.verify(output / 'video', execute=False), 'directory': 'video'}:
             raise ValueError('Published video dependency changed')
+    if (output / 'content/media').exists() or report.get('media') is not None:
+        manifest = stage_media.inventory()
+        stage_media.verify(output / 'content/media', manifest)
+        expected = {'sourceRepository': manifest['sourceRepository'], 'sourceRevision': manifest['sourceRevision'],
+                    'directory': 'content/media', 'notices': ['media/' + name for name in manifest['notices']]}
+        if report.get('media') != expected or not set(expected['notices']) <= actual.keys():
+            raise ValueError('Published media dependency changed')
     return report
 
 

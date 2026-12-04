@@ -56,6 +56,15 @@ WAV buffers, native device/MCI state, track chooser, fades, delays, credits
 scrolling and frame-by-frame sequences are reference only. Stock effects and
 cosmetic random choices may change or be disabled.
 
+The stock baseline is the pinned free sound/music/video selection described in
+[the free media contract](../content/free-media.md) and
+[its inventory](../content/media.json). Use its Ogg Vorbis and animated WebP
+resources for new stock presentation; retain supported original WAV/AVI inputs
+and explicit scenario overrides. A baseline update does not authorize replacing
+authored content, changing frame ranges in an original file, inventing missing
+movies, or consulting reconstructed game code. Stock coverage, codec support,
+automatic gameplay callers and platform qualification are separate gates.
+
 Movement/combat/nuclear effects consume U02/U06/U07/W05 results. Opening, wonder,
 launch and ending flows consume F04/V07/V08 decisions. Execute required game
 effects and completion once at their semantic boundary regardless of rendering,

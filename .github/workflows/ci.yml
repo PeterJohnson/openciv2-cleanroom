@@ -119,11 +119,20 @@ jobs:
           OC2_TEST_NATIVE_VIDEO=1 OC2_TEST_FFMPEG="$GITHUB_WORKSPACE/build/video/native/ffmpeg" OC2_TEST_FFPROBE="$GITHUB_WORKSPACE/build/video/native/ffprobe" OC2_TEST_VIDEO_FIXTURE_FFMPEG=/usr/bin/ffmpeg \
             dotnet test --project tests/OpenCiv2.Base.Tests -c Release --no-build --no-restore -- --filter-class '*NativeVideoTests'
       - name: Build optional production application host
+        # Media is data-only, pinned independently of the graphics release.
+        run: python tools/stage_media.py
+      - name: Build application with free stock media
         run: |
           dotnet restore solutions/OpenCiv2.App.slnx --locked-mode
           dotnet build solutions/OpenCiv2.App.slnx -c Release --no-restore
           dotnet publish src/OpenCiv2.Desktop -c Release --no-restore
           dotnet format solutions/OpenCiv2.App.slnx --verify-no-changes --no-restore
+      - name: Check free stock media and original AVI compatibility
+        if: runner.os == 'Linux'
+        run: |
+          dotnet tests/OpenCiv2.MapProbe/bin/Release/net11.0/OpenCiv2.MapProbe.dll --media-checks build/media/runtime build/test-results/free-media.json
+          OC2_TEST_NATIVE_VIDEO=1 OC2_TEST_FFMPEG="$GITHUB_WORKSPACE/build/video/native/ffmpeg" OC2_TEST_FFPROBE="$GITHUB_WORKSPACE/build/video/native/ffprobe" OC2_TEST_VIDEO_FIXTURE_FFMPEG=/usr/bin/ffmpeg \
+            dotnet tests/OpenCiv2.Base.Tests/bin/Release/net11.0/OpenCiv2.Base.Tests.dll -class '*NativeVorbisTests'
       - name: Native application input on isolated X11
         if: runner.os == 'Linux'
         run: |

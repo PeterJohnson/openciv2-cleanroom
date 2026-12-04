@@ -28,7 +28,7 @@ internal sealed class DesktopScenarioFolders : IScenarioModeEditor
         if (preview is not null && !storage.EntryExists(preview.Directory))
         {
             try
-            { prepared = content!.Resources.CaptureAdditionalWaves(preview.ClassicWaves, preview.Directory); }
+            { prepared = DesktopStockMedia.CaptureAdditional(content!.Resources, preview.ClassicWaves, preview.Directory); }
             catch (Exception error) when (error is IOException or InvalidDataException or UnauthorizedAccessException or ArgumentException)
             { return new(new(false, "scenario_media_capture_failed"), true); }
         }

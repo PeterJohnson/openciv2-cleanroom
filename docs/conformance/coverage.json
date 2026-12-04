@@ -458,21 +458,21 @@
         {
           "kind": "repository-specification-vector",
           "path": "docs/algorithms/conformance/X02-F02-fresh-game-cold.json",
-          "sha256": "4bc2eb36746d294ccfc4e7197078c4f2b11bcc0aaf59cf64177701bce84be034",
+          "sha256": "0aea61ec1c520ac020229f15bc7077a96a3d40ec17b6aa0a3f8491ec91025b60",
           "originalFunction": "F02.prepareNewGame",
           "originalAddress": null
         },
         {
           "kind": "repository-specification-vector",
           "path": "docs/algorithms/conformance/X02-F02-fresh-game-used.json",
-          "sha256": "1b02f27517546577e593fcb94d6d83d8c4daf77773512646c0ae01a7ba9955cd",
+          "sha256": "8625e876a0ab959a3b5a84a132241b54b42526da69378f0a6f0e868ca23a1bd7",
           "originalFunction": "F02.prepareNewGame",
           "originalAddress": null
         },
         {
           "kind": "repository-specification-vector",
           "path": "docs/algorithms/conformance/X02-F02-fresh-game-empty-scans.json",
-          "sha256": "ced6fde8fe886c83123d3ea32c4490a614a78b0409044706ec4556e6e33b4a84",
+          "sha256": "f7078160ef28752dc8db420e009d429eab88b9469ab55b2e9db809ac92d30c0b",
           "originalFunction": "F02.prepareNewGame",
           "originalAddress": null
         }

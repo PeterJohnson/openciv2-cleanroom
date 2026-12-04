@@ -49,6 +49,17 @@ P02 defines the [minimum visual feature set](../algorithms/P02-map-rendering-and
 its [coverage ledger](../validation/map-visual-coverage.md) separates available
 art from implemented and verified rendering.
 
+## Free sound, music and video
+
+The [free media baseline](free-media.md) adds 78 sound effects, 11 music tracks,
+the Pyramids movie and the Russian herald from the asset repository.
+[media.json](media.json) records their separate immutable source pin, explicit
+selection, hashes and notices. They are not part of the older graphics ZIP.
+The baseline uses these free versions while retaining original/scenario media
+as explicit compatibility inputs. Linux desktop playback supports Ogg Vorbis
+and animated WebP alongside the existing WAV/AVI paths. Missing movies,
+automatic gameplay presentations and other platforms retain separate gates.
+
 ## Stock TrueType fonts
 
 The new UI uses the DejaVu Sans, Serif and Sans Mono families identified by the
@@ -109,7 +120,7 @@ claim.
 | Menus, council, briefings and credits | JSON action trees, named council opinions/dialogue and scenario-ID document associations cover the established runtime families. Original text/art are not bundled. MAPMENU companion actions and unconfirmed LEADERS/SC consumers are explicitly distinguished. | M2/M5: implement action mappings, same-line council selection, final-world briefing lookup and all four credit modes; preserve caller effects. |
 | Civilopedia and descriptive text | Native JSON topics are specified; no complete prose set is bundled. P08 owns classic DESCRIBE/PEDIA compatibility and semantic consumers. | M5: author replacements and implement both content paths with correct topic/rule identities. |
 | Scenarios, events, rules overrides, city preferences | Native preference validation/application and classic CITYPREF loading have paired authored checks; event bodies and EVENTS conversion remain open. No playable scenario corpus is bundled. | M1-02: CITYPREF conversion only, plus existing regressions. M5: scenario/event admission, conversion and owning effects. |
-| Sound, music and movies | No runtime sound/media set is present in the approved graphics package. | M2/M5: extend the asset data contract and notices when authored audio arrives; preserve P10 completion/skip semantics with media disabled. |
+| Sound, music and movies | [Pinned free baseline](free-media.md): 78 effects, 11 music tracks, Pyramids movie and Russian herald; independent of the graphics ZIP. | Preserve original/scenario compatibility, finish automatic gameplay callers and platform delivery, and fill remaining movie/herald/council content gaps. |
 | Classic saves/maps/scenarios and imported graphics/text | User inputs, not a source of automatically redistributable stock content. Never scan unrelated directories or silently replace custom content. | M1-04: fixed file corpus and current-export checks; M2–M6: wider content, formats and mode interoperability. |
 | X02 foundation vectors | 57 authored F01/F02/W01 fixtures with hashes/provenance in the registry. No original execution claimed. | M1-03: fixed review/execution denominator; later operation families join their owning milestones. |
 | Shell and metadata test data | Authored shared cases and temporary synthetic metadata/pack containers in `tests/`. No original assets or full font payloads. | Extend as contracts arrive; synthetic container acceptance is not glyph/PNG decoding evidence. |

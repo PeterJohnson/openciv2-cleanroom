@@ -36,6 +36,13 @@ The [build guide](docs/BUILDING.md) covers Windows, macOS, Linux, browser
 publication, optional Lua/SQLite, independent CLI tests and formatting.
 [Packaging](docs/packaging.md) produces self-contained CLI archives.
 
+Free audio/video is staged separately from the graphics ZIP:
+`python3 tools/stage_media.py` (or add `--source /path/to/openciv2-assets` for
+offline staging). Desktop builds include the pinned media and credits. The
+**Media…** control plays stock sounds, music and movies; Linux supports Ogg
+Vorbis and animated WebP alongside original WAV/AVI inputs. See the
+[free-media guide](docs/content/free-media.md) for setup, compatibility and scope.
+
 ## Development
 
 - [Architecture](docs/architecture.md): cleanroom boundary, project dependencies,

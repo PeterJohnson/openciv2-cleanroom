@@ -137,7 +137,7 @@ internal static class LoadedGame
                     captured = null;
                     captured = replayStartup?.CreateContent(data, selected.Text, selected.GameStem, runtime.World.Events.Collection,
                         selected.ScenarioDirectory, selected.Text.Home, () => selected.ScenarioDirectory)
-                        ?? new(ClassicGameplayResources.Capture(data, selected.Text, selected.GameStem,
+                        ?? new(DesktopStockMedia.Capture(data, selected.Text, selected.GameStem,
                             runtime.World.Events.Collection, selected.ScenarioDirectory, selected.Text.Home));
                     if (resume is null)
                     { presentation.Cursor = selected.Cursor; }

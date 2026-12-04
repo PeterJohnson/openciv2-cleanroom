@@ -1,6 +1,7 @@
 namespace OpenCiv2.Base;
 
-public sealed record VideoRequest(string Identity, string Caption, ReadOnlyMemory<byte> Encoded, int StartFrame, int? EndFrame);
+public sealed record VideoRequest(string Identity, string Caption, ReadOnlyMemory<byte> Encoded, int StartFrame, int? EndFrame,
+    PcmAudio? Soundtrack = null);
 public sealed record VideoPixels(int Width, int Height, byte[] Bgra);
 public sealed record VideoPlaybackResult(MediaResult Result, string? Diagnostic = null);
 

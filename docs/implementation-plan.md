@@ -924,9 +924,15 @@ Remaining report interactions, artwork and media retain the wider M5 inventory.
   across hotseat handoff while their prompts remain private to the recipient.
   Provide separately enabled editor commands through the same descriptors without
   granting those capabilities to player scripts.
-- Add sound from the asset repo when available. Complete supported authored
-  media decoding independently of stock audio availability; test fallback,
-  completion, skip/cancel, and incoming events during playback.
+- Use the [free media baseline](content/free-media.md) as stock content: 78 effects,
+  11 music tracks, the Pyramids movie and Russian herald are pinned and staged
+  independently of the graphics release. Linux desktop Ogg/WebP playback, the
+  media library, native scenario music and captured stock sound fallback are
+  implemented. Keep original/scenario WAV/AVI inputs and their precedence.
+  Complete automatic wonder/herald and other gameplay media callers, background
+  music, remaining free movies, other desktop providers and browser delivery.
+  Test completion, skip/cancel, privacy and incoming events during playback;
+  content availability is not evidence of physical A/V or full flow qualification.
 
 **Exit gate:** G13–G15 and G19–G22 have integrated coverage with custom content,
 changed-owner/deleted targets, timeout/reply cases, discarded unsubmitted drafts

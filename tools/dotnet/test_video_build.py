@@ -65,7 +65,7 @@ class VideoBuildTests(unittest.TestCase):
                 return Path(command[0]).name + ' version test Copyright\n'
             if command[-1] == '-L':
                 return 'GNU Lesser General Public\nLicense; version 2.1\n'
-            return {'-muxers': muxers, '-demuxers': ' D avi AVI\n', '-protocols': protocols}[command[-1]]
+            return {'-muxers': muxers, '-demuxers': ' D avi AVI\n D ogg Ogg\n', '-protocols': protocols}[command[-1]]
         with patch.object(video.subprocess, 'check_output', side_effect=output):
             self.assertEqual(['f32le', 'rawvideo'], video.inspect(self.output, self.dependency)['capabilities']['muxers'])
             muxers = ' E rawvideo Raw frames\n'

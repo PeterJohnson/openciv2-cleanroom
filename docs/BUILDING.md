@@ -116,6 +116,7 @@ headless solution remains independent of graphics packages.
 ```sh
 dotnet restore solutions/OpenCiv2.App.slnx --locked-mode
 python tools/dotnet/build_audio.py
+python tools/stage_media.py # offline: --source /path/to/openciv2-assets
 dotnet build solutions/OpenCiv2.App.slnx -c Release --no-restore
 dotnet publish src/OpenCiv2.Desktop -c Release --no-restore
 ```
@@ -1136,3 +1137,12 @@ It retains pending/accepted/completed `.oc2save` artifacts beside the report and
 checks variable revisions through desktop restore, turn-entry event suspension,
 fresh-process resume and source-hidden OC2WLD02 replay. This is an authored
 integration fixture using installed classic data, not standalone native content.
+
+### Free stock media
+
+Desktop builds verify and include the [free audio/video baseline](content/free-media.md).
+Run `python3 tools/stage_media.py` before building, or supply `--source` with a
+local asset checkout for offline staging. The default output is `build/media/runtime`;
+`-p:Oc2MediaDirectory=PATH` changes it. `--media ROOT` selects a verified media
+root at launch. **Media…** plays the stock catalog or an explicitly opened
+WAV/Ogg/AVI/animated WebP file. Linux provides the pinned Ogg/AVI decoder.

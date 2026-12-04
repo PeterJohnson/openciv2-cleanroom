@@ -4503,3 +4503,30 @@ explicit restore approval. Hotseat covers two handoffs, exact world/RNG, autosav
 capsule loading and rejection by the single-player loader. Desktop editor checks
 use the real mode controls and resource envelope, save after F06 flag clearing,
 remove the source directory, and cold-load/resave the disabled-mode package.
+
+### Free stock media
+
+The [free-media profile](../content/free-media.md) records the pinned replacement
+selection and its boundaries. `NativeVorbisTests` uses an independently authored
+stereo tone and malformed inputs against the pinned provider, preserving rate,
+channels, duration and owned bytes; the existing `NativeVideoTests` still cover
+original-compatible AVI. `DesktopMediaChecks` decodes all 89 sound/music files,
+plays both complete WebP movies with silent audio, checks independently authored
+RGB frames, variable timestamps, ranges, cancellation and callback failure, and
+round-trips stock fallback PCM after source removal. It preserves empty authored
+overrides and earlier absent lookups when new editor resources are acquired.
+
+`DesktopMediaUiChecks` exercises the actual media library under the isolated
+Xwayland helper: movie rendering, Stop, selection replacement, silent-audio status
+and window close. Rendered Pyramids/herald frames accompany its receipt. These
+are replacement-content and UI regressions, not original-game observations or
+physical speaker/synchronization qualification.
+
+```sh
+dotnet tests/OpenCiv2.MapProbe/bin/Release/net11.0/OpenCiv2.MapProbe.dll \
+  --media-checks build/media/runtime build/test-results/free-media.json
+python3 tools/dotnet/run_xwayland_virtual.py \
+  --compositor-log build/test-results/free-media-ui-compositor.log \
+  dotnet tests/OpenCiv2.MapProbe/bin/Release/net11.0/OpenCiv2.MapProbe.dll \
+  --media-ui-checks build/media/runtime build/test-results/free-media-ui
+```

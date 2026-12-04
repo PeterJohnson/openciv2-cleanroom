@@ -4252,3 +4252,17 @@ and tribes; versions 1–4 keep their prior validation. Native package identity 
 event bindings live on the owner, independently of S03's mutable gameplay flags.
 Exact single-player/hotseat restoration and the authorized scenario-command
 component preserve this distinction without adding or revoking capabilities.
+
+## Free stock media
+
+`Formats/Content/StockMedia` admits the embedded `docs/content/media.json` pins.
+`tools/stage_media.py` stages only approved data/notices; desktop builds verify
+and distribute them. `Platform.Native/NativeVideoDecoder.Audio` provides bounded
+Vorbis decoding through the pinned FFmpeg provider; `App/WebpVideoPlayer` owns
+Skia composition, timestamps and synchronized sidecar PCM. `MediaLibraryView`
+is the actual stock/imported-media caller. `DesktopStockMedia` fills only newly
+captured missing home sound paths and writes standard PCM into existing media
+archives; saved absences and explicit original/scenario overrides remain intact.
+`DesktopMusicPlayback` owns native scenario track cancellation/replacement.
+The [free media profile](content/free-media.md) separates this scope from still
+missing automatic gameplay callers and other-platform delivery.

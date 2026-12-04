@@ -24,7 +24,7 @@ OPTIONS = [
     '--disable-doc', '--disable-debug', '--disable-x86asm', '--disable-shared',
     '--enable-static', '--disable-gpl', '--disable-nonfree', '--disable-version3',
     '--disable-programs', '--enable-ffmpeg', '--enable-ffprobe', '--disable-everything',
-    '--enable-decoders', '--enable-demuxer=avi', '--enable-muxer=rawvideo,pcm_f32le',
+    '--enable-decoders', '--enable-demuxer=avi,ogg', '--enable-muxer=rawvideo,pcm_f32le',
     '--enable-encoder=rawvideo,pcm_f32le', '--enable-protocol=file,pipe',
     '--enable-filter=trim,setpts,atrim,asetpts,format,aformat,scale,aresample,null,anull',
 ]
@@ -69,7 +69,7 @@ def inspect(output, dependency):
     muxers, demuxers = formats('-muxers'), formats('-demuxers')
     protocols = subprocess.check_output([str(output / 'ffmpeg'), '-hide_banner', '-protocols'], text=True)
     protocols = sorted(set(line.strip() for line in protocols.splitlines() if line.startswith('  ')))
-    if muxers != ['f32le', 'rawvideo'] or demuxers != ['avi'] or protocols != ['file', 'pipe']:
+    if muxers != ['f32le', 'rawvideo'] or demuxers != ['avi', 'ogg'] or protocols != ['file', 'pipe']:
         raise ValueError('Video provider capability profile mismatch')
     versions['capabilities'] = dict(muxers=muxers, demuxers=demuxers, protocols=protocols)
     return versions

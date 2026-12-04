@@ -1,0 +1,89 @@
+using System.Buffers.Binary;
+using OpenCiv2.Base;
+using OpenCiv2.Core.State;
+using OpenCiv2.Formats.Classic;
+using OpenCiv2.Formats.Content;
+using OpenCiv2.IO.Native;
+using OpenCiv2.Platform.Native;
+
+/// <summary>Immutable stock selection. Classic/scenario captures keep their own bytes and
+/// absences; stock fallback is applied only while acquiring new resources, never on restore.</summary>
+internal static class DesktopStockMedia
+{
+    internal static StockMedia? Catalog { get; private set; }
+    internal static NativeVideoDecoder? Decoder { get; private set; }
+    private static readonly Dictionary<string, OwnedList<byte>> waves = [];
+    internal static void Configure(string root, NativeVideoDecoder? decoder)
+    {
+        Catalog = StockMedia.Load(name => File.OpenRead(Path.Combine(root, name)));
+        Decoder = decoder;
+        waves.Clear();
+    }
+    internal static ClassicGameplayResources Capture(ClassicStorage storage, TextDirectories directories,
+        string mission, EventCollection events, string scenario, string home) =>
+        AddStockWaves(ClassicGameplayResources.Capture(storage, directories, mission, events, scenario, home));
+
+    internal static ClassicGameplayResources CaptureAdditional(ClassicGameplayResources resources,
+        IEnumerable<string> names, string? scenario = null)
+    {
+        var captured = resources.CaptureAdditionalWaves(names, scenario);
+        // Old missing observations are immutable replay inputs. Fill only newly captured paths.
+        var old = resources.Waves.Select(w => w.Path).ToHashSet(StringComparer.Ordinal);
+        return AddStockWaves(captured, old);
+    }
+
+    internal static ClassicGameplayResources AddStockWaves(ClassicGameplayResources resources, HashSet<string>? retained = null)
+    {
+        if (Catalog is null || Decoder is null)
+        { return resources; }
+        bool changed = false;
+        var selected = resources.Waves.Select(wave =>
+        {
+            // Only the home fallback candidate is eligible; never replace a present
+            // (even empty/malformed) authored file or synthesize a scenario override.
+            string prefix = resources.MediaHome.Replace('/', '\\') + "\\SOUND\\";
+            string path = wave.Path.Replace('/', '\\');
+            if (wave.Bytes is not null || retained?.Contains(wave.Path) == true || !path.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)
+                || Catalog.Sound(path[prefix.Length..]) is not { } item)
+            { return wave; }
+            if (!waves.TryGetValue(item.Id, out var bytes))
+            {
+                var pcm = Decoder.DecodeAudioAsync(item.Bytes.ToArray()).GetAwaiter().GetResult();
+                bytes = new(EncodeWave(pcm));
+                waves.Add(item.Id, bytes);
+            }
+            changed = true;
+            return wave with { Bytes = bytes };
+        }).ToArray();
+        return changed ? new(resources.Working, resources.Context, resources.ScenarioDirectory, resources.MediaHome,
+            resources.Text, new(selected), resources.Graphics, resources.CouncilVideos) : resources;
+    }
+    private static byte[] EncodeWave(PcmAudio pcm)
+    {
+        byte[] bytes = new byte[44 + pcm.Samples.Length * 2];
+        "RIFF"u8.CopyTo(bytes);
+        BinaryPrimitives.WriteInt32LittleEndian(bytes.AsSpan(4), bytes.Length - 8);
+        "WAVEfmt "u8.CopyTo(bytes.AsSpan(8));
+        BinaryPrimitives.WriteInt32LittleEndian(bytes.AsSpan(16), 16);
+        BinaryPrimitives.WriteInt16LittleEndian(bytes.AsSpan(20), 1);
+        BinaryPrimitives.WriteInt16LittleEndian(bytes.AsSpan(22), (short)pcm.Channels);
+        BinaryPrimitives.WriteInt32LittleEndian(bytes.AsSpan(24), pcm.SampleRate);
+        BinaryPrimitives.WriteInt32LittleEndian(bytes.AsSpan(28), pcm.SampleRate * pcm.Channels * 2);
+        BinaryPrimitives.WriteInt16LittleEndian(bytes.AsSpan(32), (short)(pcm.Channels * 2));
+        BinaryPrimitives.WriteInt16LittleEndian(bytes.AsSpan(34), 16);
+        "data"u8.CopyTo(bytes.AsSpan(36));
+        BinaryPrimitives.WriteInt32LittleEndian(bytes.AsSpan(40), bytes.Length - 44);
+        for (int i = 0; i < pcm.Samples.Length; ++i)
+        { BinaryPrimitives.WriteInt16LittleEndian(bytes.AsSpan(44 + i * 2), (short)Math.Clamp((int)MathF.Round(pcm.Samples[i] * 32768), -32768, 32767)); }
+        return bytes;
+    }
+    internal static async Task PlayTrack(int track, IPresentationMedia output, CancellationToken cancellation)
+    {
+        if (Catalog?.Music(track) is not { } item || Decoder is null)
+        { return; }
+        try
+        { await output.PlayAsync(new(item.Id, item.Title, await Decoder.DecodeAudioAsync(item.Bytes.ToArray(), cancellation)), cancellation); }
+        catch (OperationCanceledException) { }
+        catch (Exception error) { Console.Error.WriteLine("Music unavailable: " + error.Message); }
+    }
+}

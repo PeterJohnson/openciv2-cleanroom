@@ -1,0 +1,1098 @@
+{
+  "schemaVersion": 1,
+  "sourceRepository": "https://github.com/PeterJohnson/openciv2-assets",
+  "sourceRevision": "8a51dc3835d33b68d322230c37d228e505320f44",
+  "defaultProfile": "free",
+  "files": {
+    "LICENSE-media": {
+      "size": 1071,
+      "sha256": "a0c2c6a53ce243adae44630071231011725b4019292e7fb33a900d1ca7a3461d"
+    },
+    "assets/heralds/README.md": {
+      "size": 1144,
+      "sha256": "21c97716498df4675178cb9662825f461a07fc9a733475df311b16b2dfbce168"
+    },
+    "assets/heralds/herald-RUS.webp": {
+      "size": 3846636,
+      "sha256": "0df0735eba83b69b1ccd0bb6956fb7dd59b086da9eaea7a6f1e58e578f58734f"
+    },
+    "assets/heralds/heralds.txt": {
+      "size": 495,
+      "sha256": "47d4f583523c739ef71c078849a8ff5275dd4ddb4605b4aabec399e6a75e4c3a"
+    },
+    "assets/music/README.md": {
+      "size": 5324,
+      "sha256": "7055f27e4245499b9a70c84dcd9f19e2e314cb4b40db5635bdce056047e50de9"
+    },
+    "assets/music/track02.ogg": {
+      "size": 542587,
+      "sha256": "04fa0f444b29f5d915b860fc9cfaacc3e86fac80a04c52a153d530bb5d2247aa"
+    },
+    "assets/music/track03.ogg": {
+      "size": 1042076,
+      "sha256": "387f41b6a1a729416ecb2bdb6b2889d8a036313f66e24c4f1ac286d4d61a03cd"
+    },
+    "assets/music/track04.ogg": {
+      "size": 1715788,
+      "sha256": "2cf85cdd840362591b8891ebf5d633031d56de2bbbe3d24a303103a364403c26"
+    },
+    "assets/music/track05.ogg": {
+      "size": 2834355,
+      "sha256": "b78ab976ac6dfa10a31b9242d29a1e6d171b2b142483d81ee76ccc7eb93fe3a1"
+    },
+    "assets/music/track06.ogg": {
+      "size": 3254708,
+      "sha256": "be6be81ca722d16d96dfeedd401bc8947ffcf338b37d904eed8955ac56b1e3ef"
+    },
+    "assets/music/track07.ogg": {
+      "size": 4976574,
+      "sha256": "a86f005c19029b8fc7675a3daeeab74ae0e4cd56475e9d4a3b1c08e83aacf741"
+    },
+    "assets/music/track08.ogg": {
+      "size": 2907392,
+      "sha256": "a36df930b0cab98bcb781d3f0dd2cf3d86030d8b77e2d2f87644a57bd093c258"
+    },
+    "assets/music/track09.ogg": {
+      "size": 3477446,
+      "sha256": "d791eacc28d987f973380e03b4cd7e3b5f09e9f09c89a8e2c127b801f45ec2d5"
+    },
+    "assets/music/track10.ogg": {
+      "size": 3564258,
+      "sha256": "e6579de1777ff8f3dd5abacb213ff7db717d12f5259ed3d1a192ff8995dc5090"
+    },
+    "assets/music/track11.ogg": {
+      "size": 2463029,
+      "sha256": "2d3455e9a98a07ee8f1f9762a7671fe29075219765bb17e20ad7f00993bc1f70"
+    },
+    "assets/music/track12.ogg": {
+      "size": 2420783,
+      "sha256": "13b35d2c763fdf34001ab893e5d51418ac86d0a4e4e6fd9414a3bfc887ed0279"
+    },
+    "assets/sound/README.md": {
+      "size": 785,
+      "sha256": "bb5cab4093b9ea6f18677a9116785ff9c05ef3acf920a852c505d67e997d7404"
+    },
+    "assets/sound/SOURCES.md": {
+      "size": 40312,
+      "sha256": "a2fcd27346afb99205f3fe5181d4f2bc164435a9e6db044cc19d7ade1131f40f"
+    },
+    "assets/sound/aircombt.ogg": {
+      "size": 65911,
+      "sha256": "418ff7ae5edeb1dd8161677f4363137117b2aa285541a137cc5b9cb68726354b"
+    },
+    "assets/sound/aqueduct.ogg": {
+      "size": 33599,
+      "sha256": "9b6dc6a5d739760f89ac0125e213a1290cad6fd62c0a149ba8c81aff9366aa95"
+    },
+    "assets/sound/barracks.ogg": {
+      "size": 30034,
+      "sha256": "0545c13588eae455516780042324abf0ff617f831532604341e9b1966be16b03"
+    },
+    "assets/sound/biggun.ogg": {
+      "size": 12032,
+      "sha256": "18a293deff26c55c2cfe10071e327fd090ae3b2e194f6206eedd96e1a825f14c"
+    },
+    "assets/sound/bldcity.ogg": {
+      "size": 33734,
+      "sha256": "0dbb304c584f080e40902920d98b2f6215b92c1dc70cffd3771033c7ab9429b8"
+    },
+    "assets/sound/bldspcsh.ogg": {
+      "size": 28096,
+      "sha256": "0f4d259ed15eb05d6b008623e55ecb145b5ba4156cc7b18c17c0a6964f0aeab4"
+    },
+    "assets/sound/boatsink.ogg": {
+      "size": 46777,
+      "sha256": "a84521ccc3b398321dc30f948189e3cdf80de3bc73cea4a575623e429a2e3f18"
+    },
+    "assets/sound/catapult.ogg": {
+      "size": 16237,
+      "sha256": "5b1e5cf1ed83768189a106c8d4f4ae9ad3a01cf60ae131c0cc4464390c6397d2"
+    },
+    "assets/sound/cathedrl.ogg": {
+      "size": 29582,
+      "sha256": "0755e10376984f8b1b4d944e1dc0db8bde8a6176595e5f049c1a0f6bde69a7d6"
+    },
+    "assets/sound/cavalry.ogg": {
+      "size": 34013,
+      "sha256": "3f3498106b6f42d5bee5c117fb41f43385f49b34fddb5bc9749ea9dfbec9998b"
+    },
+    "assets/sound/cheers1.ogg": {
+      "size": 25279,
+      "sha256": "16125969ae245e4c530b6d126c288dcca1e80727ac495e906b531b86f6e9e8f6"
+    },
+    "assets/sound/cheers2.ogg": {
+      "size": 26559,
+      "sha256": "ec5277848b58cc94a12c35dcf9585f9fbd4ae30f1155cf3257d6830db453ef27"
+    },
+    "assets/sound/cheers3.ogg": {
+      "size": 28033,
+      "sha256": "0abfb2f06b06ec3ff6c069db0a68a7bc389c109be75c9b7d289eb035e3fdef21"
+    },
+    "assets/sound/civdisor.ogg": {
+      "size": 22829,
+      "sha256": "5d9e09d82f183d268c07a7044bb8b0c154fc1785ce741391a83552227781b935"
+    },
+    "assets/sound/crwdbugl.ogg": {
+      "size": 34276,
+      "sha256": "17751468e2deb73bcf23a2c941377866149c76cf0379954a89a40fd1b45be153"
+    },
+    "assets/sound/diesel.ogg": {
+      "size": 36819,
+      "sha256": "f20da250a036de30b009f0f619e24d3304592024577af3e4c60d9a2e2c7ab05f"
+    },
+    "assets/sound/divcrash.ogg": {
+      "size": 40053,
+      "sha256": "cba10658dced8f3a73d987b632429fc624ee146fdf885c46d71d564d9bc16e8f"
+    },
+    "assets/sound/divebomb.ogg": {
+      "size": 48710,
+      "sha256": "941a2a64494b9a0f0fcea2e805d52a5cae0c3cc4bd1c7c938ca9eee9f1a2fc37"
+    },
+    "assets/sound/druma0.ogg": {
+      "size": 13712,
+      "sha256": "27fc512ce966290f2bb3f45ff4a8ff98c81016b8c9c97e055c5d3691ec360b69"
+    },
+    "assets/sound/drumal.ogg": {
+      "size": 24075,
+      "sha256": "faa94576bc3e8ebfd5b323b3c59ede1d8236be33d212be6fd324958a18a71ac1"
+    },
+    "assets/sound/druman.ogg": {
+      "size": 9030,
+      "sha256": "2092569357b039b5a2b55326bcdbcae56deba0ede144819e8bd398f169e21bac"
+    },
+    "assets/sound/drumay.ogg": {
+      "size": 8418,
+      "sha256": "0b2d2fb6775507913cc61649a5b6161115f1bbc6bd63498b0a325b418dff5ea1"
+    },
+    "assets/sound/drumb0.ogg": {
+      "size": 12671,
+      "sha256": "1169e6a1e066c3513b9ab08fb7534a48286711675155cca9d780e403b9b356f8"
+    },
+    "assets/sound/drumbl.ogg": {
+      "size": 86811,
+      "sha256": "21fb47422ef89253c8d8a35aeef73c56740c690176a94d7f2bd86e9a74bf6c74"
+    },
+    "assets/sound/drumbn.ogg": {
+      "size": 11582,
+      "sha256": "7e7af6d610978c23255ff1bd458813c1b83a3a23f448b49a2f8803747a2b2b4b"
+    },
+    "assets/sound/drumby.ogg": {
+      "size": 13844,
+      "sha256": "dba3279631a09ba79a4da1ddc9051e0fc9a8f2e72f9f5b44926aa81d7973a7e7"
+    },
+    "assets/sound/drumc0.ogg": {
+      "size": 22558,
+      "sha256": "e55fb199accd20ad33bda3789258e707e88d0575abad0b827eb53fb1db31f932"
+    },
+    "assets/sound/drumcl.ogg": {
+      "size": 63347,
+      "sha256": "64f4fbe1540c112f5d66c2a6456226c050d63089f45ecb987d4c57495aad02dd"
+    },
+    "assets/sound/drumcn.ogg": {
+      "size": 13105,
+      "sha256": "af8130823d860a99d97f6ebf55671d811dfa261563ddae5c8fccad66df978b96"
+    },
+    "assets/sound/drumcy.ogg": {
+      "size": 14711,
+      "sha256": "5ec3d36c90c0fdeddd422822f6898daa99cc754d183e807ccfe05511b9fc888a"
+    },
+    "assets/sound/elephant.ogg": {
+      "size": 12271,
+      "sha256": "1aa4f0a025eca7f91fab51b435e7e6bb5f3707a3124c6264d847c02e0bebc61b"
+    },
+    "assets/sound/endoturn.ogg": {
+      "size": 3714,
+      "sha256": "8ac359af5546e9c0c01f120c4a191115da26cc521c4000351bfe30c29fa6b2fa"
+    },
+    "assets/sound/engnsput.ogg": {
+      "size": 64942,
+      "sha256": "e3b1a5116dbb68631ab9270feca8ceff54df1214d4c6acc2b68179d30a0af338"
+    },
+    "assets/sound/fanfare1.ogg": {
+      "size": 31493,
+      "sha256": "51155cdc3544793037bd1a0bfa0ddca50eadc398c108b81804f3edfbaf35b60c"
+    },
+    "assets/sound/fanfare2.ogg": {
+      "size": 28574,
+      "sha256": "52a773c92b691b7fa3d4aaeda14059a27f37e482615a29873656897c6ab46fd8"
+    },
+    "assets/sound/fanfare3.ogg": {
+      "size": 26905,
+      "sha256": "cf49b4a65d75b5da48020742c04a2d089ab4cb35ff8c27e1260161e59f0eb223"
+    },
+    "assets/sound/fanfare4.ogg": {
+      "size": 14023,
+      "sha256": "4ab1206dd5b7a6b024f49defacf9e956ade2039b51113e4020b8b02f53a690af"
+    },
+    "assets/sound/fanfare5.ogg": {
+      "size": 39545,
+      "sha256": "3ff3fdd1ca871c0b32d063a8e4d5c09b2d99533be9b0826942592e94420e7821"
+    },
+    "assets/sound/fanfare6.ogg": {
+      "size": 18441,
+      "sha256": "eaa6f0c1de3122d01a61a68f37ce18c9148d8b3ad0dc2c875f67b439bc195228"
+    },
+    "assets/sound/fanfare7.ogg": {
+      "size": 20483,
+      "sha256": "d3fda90c0f82df9cf7954ba3366e9432219a1ccc6aa834bddfd6b653fcc31552"
+    },
+    "assets/sound/fanfare8.ogg": {
+      "size": 32546,
+      "sha256": "5c921fd79b44a7f7ed2b51d97f9028a24faf4bf3b6d64313ff489a760097a61f"
+    },
+    "assets/sound/feedbk03.ogg": {
+      "size": 5979,
+      "sha256": "e35c02b90b85082c4b72e80f7e97a1d3a8ef31a4cf649397371486e8cd3fc563"
+    },
+    "assets/sound/feedbk04.ogg": {
+      "size": 5547,
+      "sha256": "3c7bc27661105cdc37ecbf66badc27c8dddd39b4371c27baf2119035a41e4e85"
+    },
+    "assets/sound/feedbkxx.ogg": {
+      "size": 3869,
+      "sha256": "a6024a432ee4bca30f1d8402a75b2f17ef09d86defdf0a5eedbe350880cd69ac"
+    },
+    "assets/sound/fire---.ogg": {
+      "size": 6296,
+      "sha256": "171b38160fb5731b431b68ddba12a94db7f3b5fc7894be5421f9dbddc5ecc7d8"
+    },
+    "assets/sound/guillotn.ogg": {
+      "size": 9073,
+      "sha256": "e4c433b451b1a2236eff9d5582339b073dec3d3a2b93b40b862a2c6dd8ef275c"
+    },
+    "assets/sound/helishot.ogg": {
+      "size": 34919,
+      "sha256": "680c671dce976475fa7f1bd1b31ac8070767d654a44aa200ba054b26e4bacde9"
+    },
+    "assets/sound/infantry.ogg": {
+      "size": 20978,
+      "sha256": "2ae5ae743b824bc775838d1bdb0930cda27cc46b8ad673aa3968eacdb1cabf41"
+    },
+    "assets/sound/jetbomb.ogg": {
+      "size": 34379,
+      "sha256": "236079928a177dffabeb3e67c6d658b1abb7a44bf1178372aace87e4be7d9501"
+    },
+    "assets/sound/jetcombt.ogg": {
+      "size": 40602,
+      "sha256": "23481e841c4e3b02d3a996c32055d708ea274e9d36b3c487c85674592f6528e4"
+    },
+    "assets/sound/jetcrash.ogg": {
+      "size": 34307,
+      "sha256": "41cfd12ff0e47a8aef040134374c9640451b0b83603d98fc13dbfda71b42ebb0"
+    },
+    "assets/sound/jetsputr.ogg": {
+      "size": 55402,
+      "sha256": "23f87573bb207c23b9e38bdecacc44ccee13d4ba3bd0825698ea50921b6b01c7"
+    },
+    "assets/sound/largexpl.ogg": {
+      "size": 24497,
+      "sha256": "c836ad2c6b0b41f75010b7788ad3c7b60471425539df6434efd34f8e1b094ec1"
+    },
+    "assets/sound/letter.ogg": {
+      "size": 4024,
+      "sha256": "d4df0feb15e8f9348a3f85c6c50b684050771cdecda8ff271f244948486a5b9a"
+    },
+    "assets/sound/mchnguns.ogg": {
+      "size": 22130,
+      "sha256": "e2b795502c527b24d08034164a52bdab119d09f2b7fd1b52d1e7bc3000840631"
+    },
+    "assets/sound/medexpl.ogg": {
+      "size": 19515,
+      "sha256": "4235a2025ba80bcd445c5b83e8efd24aaabfcf75cc9e6a42b08f09b2cd48621c"
+    },
+    "assets/sound/medgun.ogg": {
+      "size": 9550,
+      "sha256": "8095088e11491cd51b16ad3cafe30d57d9090c3c5b6a8ca07cd56421411eec33"
+    },
+    "assets/sound/menuend.ogg": {
+      "size": 112473,
+      "sha256": "2b43d54f62ad3a972001b3c3559cb2c88f609a3f643118b6975fd979c14b1f58"
+    },
+    "assets/sound/menuloop.ogg": {
+      "size": 44181,
+      "sha256": "6c09b7ad146cd30378bcbdc348e48d84a9bfcad4e181b91dcb41a07eac2caffb"
+    },
+    "assets/sound/menuok.ogg": {
+      "size": 8016,
+      "sha256": "ed451a51cfda5cddb3dfb5532448444a25c38f16263afc25c4c3c937fb1bbc42"
+    },
+    "assets/sound/missile.ogg": {
+      "size": 21517,
+      "sha256": "36ff23758725619ed3f409d0cd68b151f516fe22e67f476213d92d057b7e0a2a"
+    },
+    "assets/sound/movpiece.ogg": {
+      "size": 4271,
+      "sha256": "1cb68557b465c46a5b9bc4ea09046184a032d177b5e76ef1df2e1b39916ef393"
+    },
+    "assets/sound/mrktplce.ogg": {
+      "size": 42320,
+      "sha256": "b3862a3cfc702683fd1b9bfca01edae6c4b713317889aa883b617a54df7aa4d6"
+    },
+    "assets/sound/navbttle.ogg": {
+      "size": 20537,
+      "sha256": "63153b0deea02288253cfc278ed886dbac81f0d69a7078a9ca2026f184b33cd1"
+    },
+    "assets/sound/neg1.ogg": {
+      "size": 4019,
+      "sha256": "9862c8707b2b8baf4865b2faadf59a2ff69730b0a3941beb7a46101c840a4e71"
+    },
+    "assets/sound/newbank.ogg": {
+      "size": 10948,
+      "sha256": "8f50afd146de9a5a604ecbed0b7d05d8d3db064d7778ad31e4bc36eca1ff6ea5"
+    },
+    "assets/sound/newgovt.ogg": {
+      "size": 16275,
+      "sha256": "da2c177189dbd1469ec8909126357040504072c0e7afb234e61ff2887c2f2f05"
+    },
+    "assets/sound/newonder.ogg": {
+      "size": 15618,
+      "sha256": "12cde59ef05bce3dc80c8fb3bb3daa1087624ca809032a7267fb8ca26c8fa7f1"
+    },
+    "assets/sound/nukexplo.ogg": {
+      "size": 90977,
+      "sha256": "6131ebbfd9da82e5a65b080d36fc4ba0b5008f513a6b0fc7b5fc100a041319c1"
+    },
+    "assets/sound/pompcirc.ogg": {
+      "size": 25148,
+      "sha256": "1f47509e75da7f15e3b4af0d35116cafea4e668cd9cfc8ba5e31f6c1c36abee9"
+    },
+    "assets/sound/pos1.ogg": {
+      "size": 6042,
+      "sha256": "308ce6e29e1fce3e996bdd2d10f76f78c614a3d8644d63ae35145ca07c4b7218"
+    },
+    "assets/sound/sell.ogg": {
+      "size": 8454,
+      "sha256": "8eb9700bcb975d4a0b70a50a08b0bfbff26c4595fa8cc3ee129842dfccbe276a"
+    },
+    "assets/sound/smallexp.ogg": {
+      "size": 11062,
+      "sha256": "3a7d20bdddaed3e38314ed139a86abf0bd1aa6dfac6b6321c93e0a3b9e56619d"
+    },
+    "assets/sound/spysound.ogg": {
+      "size": 12119,
+      "sha256": "751b1c14c2648686f737c6d95e487034e66e4b97f75a113e0c6422c98fb171e5"
+    },
+    "assets/sound/stkmarkt.ogg": {
+      "size": 18317,
+      "sha256": "4681fe55f60f870957c533536e54dff818868449f5d769166849edfcdde7c658"
+    },
+    "assets/sound/swordfgt.ogg": {
+      "size": 24567,
+      "sha256": "c65347e9e5635076908d13e2f454bf31f28214c79258e0ab9f11ccf00b6fb51c"
+    },
+    "assets/sound/swrdhors.ogg": {
+      "size": 28528,
+      "sha256": "7930f2b32c1ecc31743e30523a462f470e37f1f8de640afb2f17e9a46c9e537e"
+    },
+    "assets/sound/torpedos.ogg": {
+      "size": 30484,
+      "sha256": "d6556f358ee4e9e2fef4d6c06e89b8537d38cc26fb3d4ad0271e697add001b76"
+    },
+    "assets/wonders/README.md": {
+      "size": 1835,
+      "sha256": "9c60608414d197548eb7992d532e3f97aac1a4981a46d6d20cb284446d373b04"
+    },
+    "assets/wonders/wonder00.ogg": {
+      "size": 121104,
+      "sha256": "ac917b4536000398ababd715e994e8228fce62e86b130d887cea8204ef057eb4"
+    },
+    "assets/wonders/wonder00.webp": {
+      "size": 2481768,
+      "sha256": "ad5a4cb1abf24fc92617141ebebd2b5472b5a447c24ecc5244cef504fad5ceab"
+    }
+  },
+  "notices": [
+    "LICENSE-media",
+    "assets/sound/README.md",
+    "assets/sound/SOURCES.md",
+    "assets/music/README.md",
+    "assets/wonders/README.md",
+    "assets/heralds/README.md",
+    "assets/heralds/heralds.txt"
+  ],
+  "entries": [
+    {
+      "id": "sound.aircombt",
+      "kind": "sound",
+      "file": "assets/sound/aircombt.ogg",
+      "classicPath": "Sound/AIRCOMBT.WAV",
+      "title": "aircombt"
+    },
+    {
+      "id": "sound.aqueduct",
+      "kind": "sound",
+      "file": "assets/sound/aqueduct.ogg",
+      "classicPath": "Sound/AQUEDUCT.WAV",
+      "title": "aqueduct"
+    },
+    {
+      "id": "sound.barracks",
+      "kind": "sound",
+      "file": "assets/sound/barracks.ogg",
+      "classicPath": "Sound/BARRACKS.WAV",
+      "title": "barracks"
+    },
+    {
+      "id": "sound.biggun",
+      "kind": "sound",
+      "file": "assets/sound/biggun.ogg",
+      "classicPath": "Sound/BIGGUN.WAV",
+      "title": "biggun"
+    },
+    {
+      "id": "sound.bldcity",
+      "kind": "sound",
+      "file": "assets/sound/bldcity.ogg",
+      "classicPath": "Sound/BLDCITY.WAV",
+      "title": "bldcity"
+    },
+    {
+      "id": "sound.bldspcsh",
+      "kind": "sound",
+      "file": "assets/sound/bldspcsh.ogg",
+      "classicPath": "Sound/BLDSPCSH.WAV",
+      "title": "bldspcsh"
+    },
+    {
+      "id": "sound.boatsink",
+      "kind": "sound",
+      "file": "assets/sound/boatsink.ogg",
+      "classicPath": "Sound/BOATSINK.WAV",
+      "title": "boatsink"
+    },
+    {
+      "id": "sound.catapult",
+      "kind": "sound",
+      "file": "assets/sound/catapult.ogg",
+      "classicPath": "Sound/CATAPULT.WAV",
+      "title": "catapult"
+    },
+    {
+      "id": "sound.cathedrl",
+      "kind": "sound",
+      "file": "assets/sound/cathedrl.ogg",
+      "classicPath": "Sound/CATHEDRL.WAV",
+      "title": "cathedrl"
+    },
+    {
+      "id": "sound.cavalry",
+      "kind": "sound",
+      "file": "assets/sound/cavalry.ogg",
+      "classicPath": "Sound/CAVALRY.WAV",
+      "title": "cavalry"
+    },
+    {
+      "id": "sound.cheers1",
+      "kind": "sound",
+      "file": "assets/sound/cheers1.ogg",
+      "classicPath": "Sound/CHEERS1.WAV",
+      "title": "cheers1"
+    },
+    {
+      "id": "sound.cheers2",
+      "kind": "sound",
+      "file": "assets/sound/cheers2.ogg",
+      "classicPath": "Sound/CHEERS2.WAV",
+      "title": "cheers2"
+    },
+    {
+      "id": "sound.cheers3",
+      "kind": "sound",
+      "file": "assets/sound/cheers3.ogg",
+      "classicPath": "Sound/CHEERS3.WAV",
+      "title": "cheers3"
+    },
+    {
+      "id": "sound.civdisor",
+      "kind": "sound",
+      "file": "assets/sound/civdisor.ogg",
+      "classicPath": "Sound/CIVDISOR.WAV",
+      "title": "civdisor"
+    },
+    {
+      "id": "sound.crwdbugl",
+      "kind": "sound",
+      "file": "assets/sound/crwdbugl.ogg",
+      "classicPath": "Sound/CRWDBUGL.WAV",
+      "title": "crwdbugl"
+    },
+    {
+      "id": "sound.diesel",
+      "kind": "sound",
+      "file": "assets/sound/diesel.ogg",
+      "classicPath": "Sound/DIESEL.WAV",
+      "title": "diesel"
+    },
+    {
+      "id": "sound.divcrash",
+      "kind": "sound",
+      "file": "assets/sound/divcrash.ogg",
+      "classicPath": "Sound/DIVCRASH.WAV",
+      "title": "divcrash"
+    },
+    {
+      "id": "sound.divebomb",
+      "kind": "sound",
+      "file": "assets/sound/divebomb.ogg",
+      "classicPath": "Sound/DIVEBOMB.WAV",
+      "title": "divebomb"
+    },
+    {
+      "id": "sound.druma0",
+      "kind": "sound",
+      "file": "assets/sound/druma0.ogg",
+      "classicPath": "Sound/DRUMA0.WAV",
+      "title": "druma0"
+    },
+    {
+      "id": "sound.drumal",
+      "kind": "sound",
+      "file": "assets/sound/drumal.ogg",
+      "classicPath": "Sound/DRUMAL.WAV",
+      "title": "drumal"
+    },
+    {
+      "id": "sound.druman",
+      "kind": "sound",
+      "file": "assets/sound/druman.ogg",
+      "classicPath": "Sound/DRUMAN.WAV",
+      "title": "druman"
+    },
+    {
+      "id": "sound.drumay",
+      "kind": "sound",
+      "file": "assets/sound/drumay.ogg",
+      "classicPath": "Sound/DRUMAY.WAV",
+      "title": "drumay"
+    },
+    {
+      "id": "sound.drumb0",
+      "kind": "sound",
+      "file": "assets/sound/drumb0.ogg",
+      "classicPath": "Sound/DRUMB0.WAV",
+      "title": "drumb0"
+    },
+    {
+      "id": "sound.drumbl",
+      "kind": "sound",
+      "file": "assets/sound/drumbl.ogg",
+      "classicPath": "Sound/DRUMBL.WAV",
+      "title": "drumbl"
+    },
+    {
+      "id": "sound.drumbn",
+      "kind": "sound",
+      "file": "assets/sound/drumbn.ogg",
+      "classicPath": "Sound/DRUMBN.WAV",
+      "title": "drumbn"
+    },
+    {
+      "id": "sound.drumby",
+      "kind": "sound",
+      "file": "assets/sound/drumby.ogg",
+      "classicPath": "Sound/DRUMBY.WAV",
+      "title": "drumby"
+    },
+    {
+      "id": "sound.drumc0",
+      "kind": "sound",
+      "file": "assets/sound/drumc0.ogg",
+      "classicPath": "Sound/DRUMC0.WAV",
+      "title": "drumc0"
+    },
+    {
+      "id": "sound.drumcl",
+      "kind": "sound",
+      "file": "assets/sound/drumcl.ogg",
+      "classicPath": "Sound/DRUMCL.WAV",
+      "title": "drumcl"
+    },
+    {
+      "id": "sound.drumcn",
+      "kind": "sound",
+      "file": "assets/sound/drumcn.ogg",
+      "classicPath": "Sound/DRUMCN.WAV",
+      "title": "drumcn"
+    },
+    {
+      "id": "sound.drumcy",
+      "kind": "sound",
+      "file": "assets/sound/drumcy.ogg",
+      "classicPath": "Sound/DRUMCY.WAV",
+      "title": "drumcy"
+    },
+    {
+      "id": "sound.elephant",
+      "kind": "sound",
+      "file": "assets/sound/elephant.ogg",
+      "classicPath": "Sound/ELEPHANT.WAV",
+      "title": "elephant"
+    },
+    {
+      "id": "sound.endoturn",
+      "kind": "sound",
+      "file": "assets/sound/endoturn.ogg",
+      "classicPath": "Sound/ENDOTURN.WAV",
+      "title": "endoturn"
+    },
+    {
+      "id": "sound.engnsput",
+      "kind": "sound",
+      "file": "assets/sound/engnsput.ogg",
+      "classicPath": "Sound/ENGNSPUT.WAV",
+      "title": "engnsput"
+    },
+    {
+      "id": "sound.fanfare1",
+      "kind": "sound",
+      "file": "assets/sound/fanfare1.ogg",
+      "classicPath": "Sound/FANFARE1.WAV",
+      "title": "fanfare1"
+    },
+    {
+      "id": "sound.fanfare2",
+      "kind": "sound",
+      "file": "assets/sound/fanfare2.ogg",
+      "classicPath": "Sound/FANFARE2.WAV",
+      "title": "fanfare2"
+    },
+    {
+      "id": "sound.fanfare3",
+      "kind": "sound",
+      "file": "assets/sound/fanfare3.ogg",
+      "classicPath": "Sound/FANFARE3.WAV",
+      "title": "fanfare3"
+    },
+    {
+      "id": "sound.fanfare4",
+      "kind": "sound",
+      "file": "assets/sound/fanfare4.ogg",
+      "classicPath": "Sound/FANFARE4.WAV",
+      "title": "fanfare4"
+    },
+    {
+      "id": "sound.fanfare5",
+      "kind": "sound",
+      "file": "assets/sound/fanfare5.ogg",
+      "classicPath": "Sound/FANFARE5.WAV",
+      "title": "fanfare5"
+    },
+    {
+      "id": "sound.fanfare6",
+      "kind": "sound",
+      "file": "assets/sound/fanfare6.ogg",
+      "classicPath": "Sound/FANFARE6.WAV",
+      "title": "fanfare6"
+    },
+    {
+      "id": "sound.fanfare7",
+      "kind": "sound",
+      "file": "assets/sound/fanfare7.ogg",
+      "classicPath": "Sound/FANFARE7.WAV",
+      "title": "fanfare7"
+    },
+    {
+      "id": "sound.fanfare8",
+      "kind": "sound",
+      "file": "assets/sound/fanfare8.ogg",
+      "classicPath": "Sound/FANFARE8.WAV",
+      "title": "fanfare8"
+    },
+    {
+      "id": "sound.feedbk03",
+      "kind": "sound",
+      "file": "assets/sound/feedbk03.ogg",
+      "classicPath": "Sound/FEEDBK03.WAV",
+      "title": "feedbk03"
+    },
+    {
+      "id": "sound.feedbk04",
+      "kind": "sound",
+      "file": "assets/sound/feedbk04.ogg",
+      "classicPath": "Sound/FEEDBK04.WAV",
+      "title": "feedbk04"
+    },
+    {
+      "id": "sound.feedbkxx",
+      "kind": "sound",
+      "file": "assets/sound/feedbkxx.ogg",
+      "classicPath": "Sound/FEEDBKXX.WAV",
+      "title": "feedbkxx"
+    },
+    {
+      "id": "sound.fire---",
+      "kind": "sound",
+      "file": "assets/sound/fire---.ogg",
+      "classicPath": "Sound/FIRE---.WAV",
+      "title": "fire---"
+    },
+    {
+      "id": "sound.guillotn",
+      "kind": "sound",
+      "file": "assets/sound/guillotn.ogg",
+      "classicPath": "Sound/GUILLOTN.WAV",
+      "title": "guillotn"
+    },
+    {
+      "id": "sound.helishot",
+      "kind": "sound",
+      "file": "assets/sound/helishot.ogg",
+      "classicPath": "Sound/HELISHOT.WAV",
+      "title": "helishot"
+    },
+    {
+      "id": "sound.infantry",
+      "kind": "sound",
+      "file": "assets/sound/infantry.ogg",
+      "classicPath": "Sound/INFANTRY.WAV",
+      "title": "infantry"
+    },
+    {
+      "id": "sound.jetbomb",
+      "kind": "sound",
+      "file": "assets/sound/jetbomb.ogg",
+      "classicPath": "Sound/JETBOMB.WAV",
+      "title": "jetbomb"
+    },
+    {
+      "id": "sound.jetcombt",
+      "kind": "sound",
+      "file": "assets/sound/jetcombt.ogg",
+      "classicPath": "Sound/JETCOMBT.WAV",
+      "title": "jetcombt"
+    },
+    {
+      "id": "sound.jetcrash",
+      "kind": "sound",
+      "file": "assets/sound/jetcrash.ogg",
+      "classicPath": "Sound/JETCRASH.WAV",
+      "title": "jetcrash"
+    },
+    {
+      "id": "sound.jetsputr",
+      "kind": "sound",
+      "file": "assets/sound/jetsputr.ogg",
+      "classicPath": "Sound/JETSPUTR.WAV",
+      "title": "jetsputr"
+    },
+    {
+      "id": "sound.largexpl",
+      "kind": "sound",
+      "file": "assets/sound/largexpl.ogg",
+      "classicPath": "Sound/LARGEXPL.WAV",
+      "title": "largexpl"
+    },
+    {
+      "id": "sound.letter",
+      "kind": "sound",
+      "file": "assets/sound/letter.ogg",
+      "classicPath": "Sound/LETTER.WAV",
+      "title": "letter"
+    },
+    {
+      "id": "sound.mchnguns",
+      "kind": "sound",
+      "file": "assets/sound/mchnguns.ogg",
+      "classicPath": "Sound/MCHNGUNS.WAV",
+      "title": "mchnguns"
+    },
+    {
+      "id": "sound.medexpl",
+      "kind": "sound",
+      "file": "assets/sound/medexpl.ogg",
+      "classicPath": "Sound/MEDEXPL.WAV",
+      "title": "medexpl"
+    },
+    {
+      "id": "sound.medgun",
+      "kind": "sound",
+      "file": "assets/sound/medgun.ogg",
+      "classicPath": "Sound/MEDGUN.WAV",
+      "title": "medgun"
+    },
+    {
+      "id": "sound.menuend",
+      "kind": "sound",
+      "file": "assets/sound/menuend.ogg",
+      "classicPath": "Sound/MENUEND.WAV",
+      "title": "menuend"
+    },
+    {
+      "id": "sound.menuloop",
+      "kind": "sound",
+      "file": "assets/sound/menuloop.ogg",
+      "classicPath": "Sound/MENULOOP.WAV",
+      "title": "menuloop"
+    },
+    {
+      "id": "sound.menuok",
+      "kind": "sound",
+      "file": "assets/sound/menuok.ogg",
+      "classicPath": "Sound/MENUOK.WAV",
+      "title": "menuok"
+    },
+    {
+      "id": "sound.missile",
+      "kind": "sound",
+      "file": "assets/sound/missile.ogg",
+      "classicPath": "Sound/MISSILE.WAV",
+      "title": "missile"
+    },
+    {
+      "id": "sound.movpiece",
+      "kind": "sound",
+      "file": "assets/sound/movpiece.ogg",
+      "classicPath": "Sound/MOVPIECE.WAV",
+      "title": "movpiece"
+    },
+    {
+      "id": "sound.mrktplce",
+      "kind": "sound",
+      "file": "assets/sound/mrktplce.ogg",
+      "classicPath": "Sound/MRKTPLCE.WAV",
+      "title": "mrktplce"
+    },
+    {
+      "id": "sound.navbttle",
+      "kind": "sound",
+      "file": "assets/sound/navbttle.ogg",
+      "classicPath": "Sound/NAVBTTLE.WAV",
+      "title": "navbttle"
+    },
+    {
+      "id": "sound.neg1",
+      "kind": "sound",
+      "file": "assets/sound/neg1.ogg",
+      "classicPath": "Sound/NEG1.WAV",
+      "title": "neg1"
+    },
+    {
+      "id": "sound.newbank",
+      "kind": "sound",
+      "file": "assets/sound/newbank.ogg",
+      "classicPath": "Sound/NEWBANK.WAV",
+      "title": "newbank"
+    },
+    {
+      "id": "sound.newgovt",
+      "kind": "sound",
+      "file": "assets/sound/newgovt.ogg",
+      "classicPath": "Sound/NEWGOVT.WAV",
+      "title": "newgovt"
+    },
+    {
+      "id": "sound.newonder",
+      "kind": "sound",
+      "file": "assets/sound/newonder.ogg",
+      "classicPath": "Sound/NEWONDER.WAV",
+      "title": "newonder"
+    },
+    {
+      "id": "sound.nukexplo",
+      "kind": "sound",
+      "file": "assets/sound/nukexplo.ogg",
+      "classicPath": "Sound/NUKEXPLO.WAV",
+      "title": "nukexplo"
+    },
+    {
+      "id": "sound.pompcirc",
+      "kind": "sound",
+      "file": "assets/sound/pompcirc.ogg",
+      "classicPath": "Sound/POMPCIRC.WAV",
+      "title": "pompcirc"
+    },
+    {
+      "id": "sound.pos1",
+      "kind": "sound",
+      "file": "assets/sound/pos1.ogg",
+      "classicPath": "Sound/POS1.WAV",
+      "title": "pos1"
+    },
+    {
+      "id": "sound.sell",
+      "kind": "sound",
+      "file": "assets/sound/sell.ogg",
+      "classicPath": "Sound/SELL.WAV",
+      "title": "sell"
+    },
+    {
+      "id": "sound.smallexp",
+      "kind": "sound",
+      "file": "assets/sound/smallexp.ogg",
+      "classicPath": "Sound/SMALLEXP.WAV",
+      "title": "smallexp"
+    },
+    {
+      "id": "sound.spysound",
+      "kind": "sound",
+      "file": "assets/sound/spysound.ogg",
+      "classicPath": "Sound/SPYSOUND.WAV",
+      "title": "spysound"
+    },
+    {
+      "id": "sound.stkmarkt",
+      "kind": "sound",
+      "file": "assets/sound/stkmarkt.ogg",
+      "classicPath": "Sound/STKMARKT.WAV",
+      "title": "stkmarkt"
+    },
+    {
+      "id": "sound.swordfgt",
+      "kind": "sound",
+      "file": "assets/sound/swordfgt.ogg",
+      "classicPath": "Sound/SWORDFGT.WAV",
+      "title": "swordfgt"
+    },
+    {
+      "id": "sound.swrdhors",
+      "kind": "sound",
+      "file": "assets/sound/swrdhors.ogg",
+      "classicPath": "Sound/SWRDHORS.WAV",
+      "title": "swrdhors"
+    },
+    {
+      "id": "sound.torpedos",
+      "kind": "sound",
+      "file": "assets/sound/torpedos.ogg",
+      "classicPath": "Sound/TORPEDOS.WAV",
+      "title": "torpedos"
+    },
+    {
+      "id": "music.track02",
+      "kind": "music",
+      "file": "assets/music/track02.ogg",
+      "classicPath": "Music/Track02.wav",
+      "track": 2,
+      "title": "Music track 2"
+    },
+    {
+      "id": "music.track03",
+      "kind": "music",
+      "file": "assets/music/track03.ogg",
+      "classicPath": "Music/Track03.wav",
+      "track": 3,
+      "title": "Music track 3"
+    },
+    {
+      "id": "music.track04",
+      "kind": "music",
+      "file": "assets/music/track04.ogg",
+      "classicPath": "Music/Track04.wav",
+      "track": 4,
+      "title": "Music track 4"
+    },
+    {
+      "id": "music.track05",
+      "kind": "music",
+      "file": "assets/music/track05.ogg",
+      "classicPath": "Music/Track05.wav",
+      "track": 5,
+      "title": "Music track 5"
+    },
+    {
+      "id": "music.track06",
+      "kind": "music",
+      "file": "assets/music/track06.ogg",
+      "classicPath": "Music/Track06.wav",
+      "track": 6,
+      "title": "Music track 6"
+    },
+    {
+      "id": "music.track07",
+      "kind": "music",
+      "file": "assets/music/track07.ogg",
+      "classicPath": "Music/Track07.wav",
+      "track": 7,
+      "title": "Music track 7"
+    },
+    {
+      "id": "music.track08",
+      "kind": "music",
+      "file": "assets/music/track08.ogg",
+      "classicPath": "Music/Track08.wav",
+      "track": 8,
+      "title": "Music track 8"
+    },
+    {
+      "id": "music.track09",
+      "kind": "music",
+      "file": "assets/music/track09.ogg",
+      "classicPath": "Music/Track09.wav",
+      "track": 9,
+      "title": "Music track 9"
+    },
+    {
+      "id": "music.track10",
+      "kind": "music",
+      "file": "assets/music/track10.ogg",
+      "classicPath": "Music/Track10.wav",
+      "track": 10,
+      "title": "Music track 10"
+    },
+    {
+      "id": "music.track11",
+      "kind": "music",
+      "file": "assets/music/track11.ogg",
+      "classicPath": "Music/Track11.wav",
+      "track": 11,
+      "title": "Music track 11"
+    },
+    {
+      "id": "music.track12",
+      "kind": "music",
+      "file": "assets/music/track12.ogg",
+      "classicPath": "Music/Track12.wav",
+      "track": 12,
+      "title": "Music track 12"
+    },
+    {
+      "id": "wonder.pyramids",
+      "kind": "video",
+      "file": "assets/wonders/wonder00.webp",
+      "audio": "assets/wonders/wonder00.ogg",
+      "classicPath": "Video/WONDER00.AVI",
+      "title": "The Pyramids",
+      "width": 854,
+      "height": 480,
+      "frames": 165
+    },
+    {
+      "id": "herald.russians",
+      "kind": "video",
+      "file": "assets/heralds/herald-RUS.webp",
+      "classicPath": "KINGS/HRLDRUS.AVI",
+      "title": "Russian herald",
+      "width": 356,
+      "height": 598,
+      "frames": 180,
+      "segments": {
+        "greeting": [
+          0,
+          35
+        ],
+        "idle": [
+          36,
+          71
+        ],
+        "pleased": [
+          72,
+          107
+        ],
+        "refusal": [
+          108,
+          143
+        ],
+        "angry": [
+          144,
+          179
+        ]
+      }
+    }
+  ],
+  "missing": [
+    "wonder01..27",
+    "heralds other than RUS",
+    "council movies",
+    "opening, victory, defeat and space movies"
+  ]
+}

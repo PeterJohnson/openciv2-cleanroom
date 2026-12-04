@@ -5,7 +5,7 @@ namespace OpenCiv2.Base;
 /// <summary>Owned, interleaved linear samples. No device, decoder or gameplay state.</summary>
 public sealed class PcmAudio
 {
-    public const int MaximumSamples = 16 * 1024 * 1024;
+    public const int MaximumSamples = 32 * 1024 * 1024;
     private readonly float[] samples;
     public int SampleRate { get; }
     public int Channels { get; }
@@ -18,7 +18,7 @@ public sealed class PcmAudio
         if (sampleRate is < 8000 or > 192000 || channels is < 1 or > 2 || values.Length == 0 ||
             values.Length > MaximumSamples || values.Length % channels != 0 || values.Length / channels > sampleRate * 600)
         {
-            throw new ArgumentException("Audio must be mono/stereo, 8–192 kHz and at most ten minutes/16M samples.");
+            throw new ArgumentException("Audio must be mono/stereo, 8–192 kHz and at most ten minutes/32M samples.");
         }
 
         foreach (float value in values)

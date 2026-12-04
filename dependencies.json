@@ -29,5 +29,10 @@
     "version": "2026.11.08.1",
     "url": "https://github.com/PeterJohnson/openciv2-assets/releases/download/v2026.11.08.1/openciv2-assets-2026.11.08.1.zip",
     "sha256": "093e791370a3a3724e0acc5b2c08dfbeff22e7efb9b5e9ac77b0f1da839539d4"
+  },
+  "media": {
+    "sourceRepository": "https://github.com/PeterJohnson/openciv2-assets",
+    "sourceRevision": "8a51dc3835d33b68d322230c37d228e505320f44",
+    "inventorySha256": "c384f7fad6ef3957890bce1b2ea9ddaa74ceefa1e0021b03e786bba1f97cea8a"
   }
 }

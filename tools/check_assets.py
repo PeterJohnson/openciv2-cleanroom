@@ -77,6 +77,9 @@ def check_inventory(root=ROOT):
     release = inventory["runtimeRelease"]
     lock = read_json(root / "dependencies.json")
     require(lock["assets"] == {key: release[key] for key in ("version", "url", "sha256")}, "asset release pin mismatch")
+    media = read_json(root / "docs/content/media.json")
+    require(lock["media"] == {"sourceRepository": media["sourceRepository"], "sourceRevision": media["sourceRevision"],
+                            "inventorySha256": identity(root / "docs/content/media.json")["sha256"]}, "media baseline pin mismatch")
     require(set(release["files"]) == PACKAGE_FILES, "release file set mismatch")
     for info in [*inventory["inspectedFiles"].values(), *release["files"].values()]:
         require(type(info["size"]) is int and info["size"] >= 0, "invalid inventory size")

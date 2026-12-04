@@ -43,7 +43,7 @@ static int open_audio(const float* samples, int frames, int rate, int channels, 
     if (!result) return MA_INVALID_ARGS;
     *result = NULL;
     if (!samples || frames <= 0 || rate < 8000 || rate > 192000 || channels < 1 || channels > 2 ||
-        frames > 16 * 1024 * 1024 / channels || (ma_uint64)frames > (ma_uint64)rate * 600) return MA_INVALID_ARGS;
+        frames > 32 * 1024 * 1024 / channels || (ma_uint64)frames > (ma_uint64)rate * 600) return MA_INVALID_ARGS;
     for (int i = 0; i < frames * channels; ++i)
         if (!isfinite(samples[i]) || samples[i] < -1 || samples[i] > 1) return MA_INVALID_ARGS;
     audio = (oc2_audio*)calloc(1, sizeof(*audio));

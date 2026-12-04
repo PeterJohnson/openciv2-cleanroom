@@ -41,7 +41,7 @@ COMMON = (
     "docs/algorithms/P01-map-projection-and-interaction.md", "docs/algorithms/P02-map-rendering-and-minimap.md",
     "docs/algorithms/P03-graphics-and-asset-processing.md", "docs/algorithms/P05-input-and-command-dispatch.md",
     "docs/algorithms/W03-visibility-and-exploration.md", "docs/algorithms/P10-audio-video-and-animation.md",
-    "docs/content/asset-format.md", "docs/content/assets.json", "docs/content/fonts.json",
+    "docs/content/asset-format.md", "docs/content/assets.json", "docs/content/fonts.json", "docs/content/media.json", "tools/stage_media.py",
     "docs/content/map-assets.md", "docs/content/map-asset-bindings.json",
     "docs/testing/map-rendering.md", "docs/performance/map-rendering.md",
     "docs/algorithms/P04-text-and-dialogs.md",

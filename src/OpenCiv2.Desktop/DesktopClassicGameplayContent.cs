@@ -32,6 +32,7 @@ internal sealed class DesktopClassicGameplayContent(ClassicGameplayResources ini
     private readonly TextWorkspace workspace = new();
     private readonly TextDirectories directories = initialResources.Context.Directories();
     private readonly NativeAudio audio = new();
+    private readonly DesktopMusicPlayback music = new();
     private readonly CancellationTokenSource cancellation = new();
     private bool disposed;
     public ClassicGameplayResources Resources => resources;
@@ -78,12 +79,11 @@ internal sealed class DesktopClassicGameplayContent(ClassicGameplayResources ini
         { throw new InvalidDataException("Invalid or oversized native wave resource"); }
         _ = audio.PlayAsync(new(resource.Id, resource.Id, WaveAudio.Decode(resource.File.Bytes.ToArray())), cancellation.Token);
     }
-    // This host has no logical music library; unavailable native tracks are skipped.
-    public void PlayNativeTrack(int track) { }
+    public void PlayNativeTrack(int track) => music.Play(track);
     public int CdTrackCount() => 0;
     public void CloseCd() { }
     public void PlayCdTrack(int track, bool forced) => throw new NotSupportedException("No CD drive provider");
-    public void Dispose() { if (disposed) { return; } disposed = true; cancellation.Cancel(); cancellation.Dispose(); }
+    public void Dispose() { if (disposed) { return; } disposed = true; music.Dispose(); cancellation.Cancel(); cancellation.Dispose(); }
 }
 
 internal sealed class DesktopClassicRansom(Func<DesktopClassicGameplayContent> content) : IBarbarianRansomText

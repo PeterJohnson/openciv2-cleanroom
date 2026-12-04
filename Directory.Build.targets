@@ -72,7 +72,7 @@
           $(Oc2RepositoryRoot)docs/algorithms/W03-visibility-and-exploration.md;
           $(Oc2RepositoryRoot)docs/content/map-assets.md;$(Oc2RepositoryRoot)docs/content/map-asset-bindings.json;
           $(Oc2RepositoryRoot)docs/testing/map-rendering.md;$(Oc2RepositoryRoot)docs/performance/map-rendering.md;
-          $(Oc2RepositoryRoot)docs/content/asset-format.md;$(Oc2RepositoryRoot)docs/content/assets.json;$(Oc2RepositoryRoot)docs/content/fonts.json;
+          $(Oc2RepositoryRoot)docs/content/asset-format.md;$(Oc2RepositoryRoot)docs/content/assets.json;$(Oc2RepositoryRoot)docs/content/fonts.json;$(Oc2RepositoryRoot)docs/content/media.json;$(Oc2RepositoryRoot)tools/stage_media.py;
           $(Oc2RepositoryRoot)docs/algorithms/W01-map-geometry-and-spatial-state.md;
           $(Oc2RepositoryRoot)docs/algorithms/W02-map-generation.md;
           $(Oc2RepositoryRoot)docs/algorithms/X01-classic-compatibility-contract.md;$(Oc2RepositoryRoot)docs/architecture.md;$(Oc2RepositoryRoot)docs/m1-session-foundations.md;$(Oc2RepositoryRoot)docs/m1-command-contract.md;

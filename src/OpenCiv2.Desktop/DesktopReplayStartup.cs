@@ -103,7 +103,7 @@ internal sealed class DesktopReplayStartup : IFileStorage
     {
         if (initial is not null)
         { throw new InvalidOperationException("Ordinary replay media already composed"); }
-        initial = replay?.Resources ?? ClassicGameplayResources.Capture(native, directories, mission, events, scenario, home);
+        initial = replay?.Resources ?? DesktopStockMedia.Capture(native, directories, mission, events, scenario, home);
         if (replay is not null)
         {
             if (initial.ScenarioDirectory != scenario || initial.MediaHome != home)

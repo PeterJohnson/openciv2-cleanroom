@@ -174,6 +174,12 @@ public sealed partial class SeamView : UserControl
         side.Children.Add(input);
         side.Children.Add(run);
         side.Children.Add(status);
+        if (SeamApp.StockMedia is not null)
+        {
+            var mediaButton = new Button { Content = "Media…" };
+            mediaButton.Click += (_, _) => SeamApp.ShowMedia(this);
+            side.Children.Add(mediaButton);
+        }
         AutomationProperties.SetName(gameplayNotices, "Recent gameplay notices");
         playControls["notices"] = gameplayNoticePanel;
         gameplayNoticePanel.Content = new ScrollViewer { Content = gameplayNotices, MaxHeight = 180 };

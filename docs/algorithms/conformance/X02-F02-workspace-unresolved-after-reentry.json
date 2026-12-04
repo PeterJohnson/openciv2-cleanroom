@@ -1,7 +1,7 @@
 {
   "format": "openciv2-conformance/3",
   "id": "X02.F02.workspace-unresolved-after-reentry",
-  "revision": 5,
+  "revision": 6,
   "target": {
     "game": "Civilization II Multiplayer Gold Edition",
     "version": "5.4.0f patch 3",
@@ -26,7 +26,7 @@
     {
       "id": "X01",
       "file": "../X01-classic-compatibility-contract.md",
-      "sha256": "4040da80070a03666d6cb4f555dd8b4c8c71a1bccc8ad79c11b1e14990c1b4ba"
+      "sha256": "e100c8ed11fb759b88ba1195e90eb8ff39ea4373912a255654eab3bd11a0f6d1"
     },
     {
       "id": "X02",
@@ -655,7 +655,8 @@
       "Repinned for fresh-game isolation and supported safety repairs; these within-game primitive expectations are unchanged and do not establish new-game gameplay conformance.",
       "Repinned for semantic text/reference separation; expected foundation observations are unchanged. This vector does not validate text storage or allocation traces.",
       "Repinned for presentation design freedom and explicit semantic/data contracts; expected foundation observations are unchanged. This vector does not validate UI flows or presentation-driven calculation repairs.",
-      "Repinned for all-owner gameplay/interchange/executable-reference scope; expected foundation observations are unchanged. This vector does not validate all scoped algorithms, safe I/O policies or original-file/peer interoperability."
+      "Repinned for all-owner gameplay/interchange/executable-reference scope; expected foundation observations are unchanged. This vector does not validate all scoped algorithms, safe I/O policies or original-file/peer interoperability.",
+      "X01 pin refreshed for desktop/browser network scope and the A08/U02 production repairs; foundation inputs and expected observations are unchanged. This revision does not validate those repairs or add execution evidence."
     ]
   },
   "limits": {

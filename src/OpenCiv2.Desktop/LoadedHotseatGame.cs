@@ -71,7 +71,7 @@ internal static class LoadedHotseatGame
             selected.Text.Search = selected.ScenarioDirectory;
             gameplay?.Dispose();
             gameplay = null;
-            gameplay = new(ClassicGameplayResources.Capture(data, selected.Text, selected.GameStem,
+            gameplay = new(DesktopStockMedia.Capture(data, selected.Text, selected.GameStem,
                 nativeEvents ? new EventCollection() : runtime.World.Events.Collection, selected.ScenarioDirectory, selected.Text.Home));
             presentation.ClearPrivateView();
             presentation.Restore(presentation.Capture() with { Cursor = selected.Cursor });

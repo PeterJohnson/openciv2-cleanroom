@@ -24,7 +24,7 @@ internal sealed class DesktopUnitRuleEditor : IUnitRuleEditor, IBackupFileStorag
         if (content is not null && port.PreviewClassicWaves(edit) is { } waves)
         {
             try
-            { prepared = content.Resources.CaptureAdditionalWaves(waves); }
+            { prepared = DesktopStockMedia.CaptureAdditional(content.Resources, waves); }
             catch (Exception error) when (error is IOException or InvalidDataException or UnauthorizedAccessException or ArgumentException)
             {
                 var view = port.Inspect()!;

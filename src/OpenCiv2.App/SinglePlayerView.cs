@@ -143,6 +143,8 @@ internal sealed partial class SinglePlayerView : UserControl
             (SinglePlayerSession.Retire, "Retire"), (SinglePlayerSession.Quit, "Quit game") })
         { reports.Children.Add(Button(name, title, () => Submit(name))); }
         reports.Children.Add(Button("throne", "Throne room…", OpenThrone));
+        if (SeamApp.StockMedia is not null)
+        { reports.Children.Add(Button("media", "Media…", () => SeamApp.ShowMedia(this))); }
         reports.Children.Add(Button("credits", "About…", OpenCredits));
         reports.Children.Add(Button("encyclopedia", "Civilopedia…", OpenEncyclopedia));
         reports.Children.Add(Button("advisors", "Advisors…", () => OpenAdvisor(AdvisorKind.CityStatus)));

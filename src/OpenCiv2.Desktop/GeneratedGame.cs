@@ -98,7 +98,7 @@ internal sealed record GeneratedGameOptions(ulong Seed, int Size = 1, int Diffic
                 {
                     captured = replayStartup?.CreateContent(data, directories, "GAME", runtime.World.Events.Collection, home, home,
                         () => mediaOwner?.ClassicScenarioDirectory ?? home)
-                        ?? new(ClassicGameplayResources.Capture(data, directories, "GAME", runtime.World.Events.Collection, home, home));
+                        ?? new(DesktopStockMedia.Capture(data, directories, "GAME", runtime.World.Events.Collection, home, home));
                     return captured.Load(runtime, starts, bundle, mapSource?.MapBytes ?? new(runtime.World.Map), false);
                 }
                 return new ClassicGameplayContent(workspace, directories, text, TextCase.Ascii).Load(runtime.Process.Rules,

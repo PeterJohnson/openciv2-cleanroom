@@ -8,6 +8,7 @@ using Avalonia.Threading;
 using OpenCiv2.App.Map;
 using OpenCiv2.Base;
 using OpenCiv2.Contracts;
+using OpenCiv2.Formats.Content;
 using OpenCiv2.Formats.Graphics;
 using OpenCiv2.IO;
 using OpenCiv2.MapRendering;
@@ -24,6 +25,21 @@ public sealed partial class SeamApp : Application
     internal static IPlatformClock Clock { get; private set; } = new SystemPlatformClock();
     internal static IPresentationMedia Media { get; private set; } = new SilentMedia();
     internal static IPresentationVideo? Video { get; private set; }
+    internal static StockMedia? StockMedia { get; private set; }
+    internal static Func<ReadOnlyMemory<byte>, CancellationToken, Task<PcmAudio>>? AudioDecoder { get; private set; }
+    public static void ConfigureStockMedia(StockMedia stock,
+        Func<ReadOnlyMemory<byte>, CancellationToken, Task<PcmAudio>> decoder)
+    { StockMedia = stock; AudioDecoder = decoder; }
+
+    internal static void ShowMedia(Control source)
+    {
+        if (TopLevel.GetTopLevel(source) is not Window parent || StockMedia is null || AudioDecoder is null)
+        { return; }
+        var view = new MediaLibraryView(StockMedia, AudioDecoder, Media, Video);
+        var window = new Window { Title = "OpenCiv2 · Media", Width = 760, Height = 680, MinWidth = 480, MinHeight = 450, Content = view };
+        window.Closed += (_, _) => view.Stop();
+        window.Show(parent);
+    }
     public static async Task ConfigureServicesAsync(IByteStore storage, IFileTransfer? transfer = null,
         IPlatformClock? clock = null, IPresentationMedia? media = null, IPresentationVideo? video = null)
     {

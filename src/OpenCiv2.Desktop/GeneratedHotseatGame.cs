@@ -47,7 +47,7 @@ internal static class GeneratedHotseatGame
         DesktopClassicGameplayContent? gameplay = null;
         var services = new GeneratedHotseatServices(setup, bundle.Values, (runtime, starts) =>
         {
-            gameplay = new(ClassicGameplayResources.Capture(data, directories, "GAME", runtime.World.Events.Collection, data.Working, data.Working));
+            gameplay = new(DesktopStockMedia.Capture(data, directories, "GAME", runtime.World.Events.Collection, data.Working, data.Working));
             return gameplay.Load(runtime, starts, bundle, map?.MapBytes ?? new(runtime.World.Map), false);
         },
             new(new(false), 0, 0, "", "Diplomat", ""), new DesktopClassicRansom(() => gameplay!), presentation.Create,

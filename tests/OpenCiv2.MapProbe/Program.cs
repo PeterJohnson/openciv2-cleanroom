@@ -10,6 +10,18 @@ using OpenCiv2.Formats.Graphics;
 using OpenCiv2.MapRendering;
 using SkiaSharp;
 
+if (args is ["--media-ui-checks", string mediaUiRoot, string mediaUiOutput])
+{
+    DesktopMediaUiChecks.Run(mediaUiRoot, mediaUiOutput);
+    return;
+}
+
+if (args is ["--media-checks", string mediaRoot, string mediaOutput])
+{
+    await DesktopMediaChecks.Run(mediaRoot, mediaOutput);
+    return;
+}
+
 if (args is ["--encyclopedia-content-checks", string encyclopediaOutput])
 {
     DesktopEncyclopediaChecks.Run(encyclopediaOutput);

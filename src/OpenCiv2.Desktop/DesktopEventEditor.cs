@@ -31,7 +31,7 @@ internal sealed class DesktopEventEditor : IEventWorldEditor, IBackupFileStorage
         {
             try
             {
-                prepared = content.Resources.CaptureAdditionalWaves(view.Events.SelectMany(e => e.Actions)
+                prepared = DesktopStockMedia.CaptureAdditional(content.Resources, view.Events.SelectMany(e => e.Actions)
                     .Select(a => a.Draft).OfType<EventActionEdit.PlayWaveFile>().Select(a => a.Filename));
             }
             catch (Exception error) when (error is IOException or InvalidDataException or UnauthorizedAccessException or ArgumentException)

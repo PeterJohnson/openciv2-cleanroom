@@ -1,5 +1,9 @@
 # Native AVI decoding profile
 
+The [free media baseline](free-media.md) also supports animated WebP through
+Skia and a separate Vorbis soundtrack. The AVI input contract below remains
+unchanged; the pinned provider additionally admits Ogg for standalone audio.
+
 M5's `NativeVideoDecoder` implements the independent decoding boundary required
 by P10's original-file input contract and §§7,9–10. The trusted host supplies
 absolute paths to FFmpeg and ffprobe; authored content cannot select an executable
@@ -20,7 +24,7 @@ Admission currently requires RIFF AVI, one fixed-rate video stream and at most
 one mono/stereo audio stream, with explicit zero start times. Bounds are 128 MiB
 encoded input, 1920×1080 pixels, 1–120 frames/second, known frame count and ten
 minutes per selected clip. Audio uses its declared 8–192 kHz sample rate and
-channel count, with the existing 16M-interleaved-sample PCM bound. The adapter
+channel count, with the existing 32M-interleaved-sample PCM bound. The adapter
 trims audio to sample positions at or after the first frame time and before the
 end of the last frame, using exact rational sample indices, converts to linear float PCM and clips
 out-of-range amplitudes. Audio that ends before the selected range is absent;
@@ -50,7 +54,7 @@ The initial native qualification used Ubuntu's separately installed FFmpeg
 `8.0.1-3ubuntu2`; that historical receipt retains its scope. Desktop Linux builds
 now use the separately compiled FFmpeg `8.0.4` source release pinned by URL and
 SHA-256 in `dependencies.json`. `tools/dotnet/build_video.py` builds both tools
-with internal decoders, AVI demuxing, raw BGRA/float PCM output and the required
+with internal decoders, AVI/Ogg demuxing, raw BGRA/float PCM output and the required
 trim/conversion filters. Only file/pipe protocols are enabled. Network support,
 optional external libraries, GPL/nonfree/version-3 components and shared FFmpeg
 libraries are disabled. The executables use the host OS C/math runtime; no

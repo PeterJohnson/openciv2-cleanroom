@@ -8,6 +8,7 @@ internal sealed class ClassicGameMedia(ClassicStorage storage, string scenario, 
     Func<string, bool>? capturedExists = null, Func<string, byte[]?>? capturedRead = null, Func<string>? scenarioDirectory = null) : IScenarioMedia, IDisposable
 {
     private readonly NativeAudio audio = new();
+    private readonly DesktopMusicPlayback music = new();
     private readonly CancellationTokenSource cancellation = new();
     public string ScenarioDirectory => scenarioDirectory?.Invoke() ?? scenario;
     public string HomeDirectory => home;
@@ -33,11 +34,9 @@ internal sealed class ClassicGameMedia(ClassicStorage storage, string scenario, 
         { throw new InvalidDataException("Invalid or oversized native wave resource"); }
         _ = audio.PlayAsync(new(resource.Id, resource.Id, WaveAudio.Decode(resource.File.Bytes.ToArray())), cancellation.Token);
     }
-    // No logical music library is installed. Native media's unavailable-track policy is skip;
-    // never map a logical identity to a guessed CD track or adjacent filename.
-    public void PlayNativeTrack(int track) { }
+    public void PlayNativeTrack(int track) => music.Play(track);
     public int CdTrackCount() => 0; // This host has no CD drive provider.
     public void CloseCd() { }
     public void PlayCdTrack(int track, bool forced) => throw new NotSupportedException("No CD drive provider");
-    public void Dispose() { cancellation.Cancel(); cancellation.Dispose(); }
+    public void Dispose() { music.Dispose(); cancellation.Cancel(); cancellation.Dispose(); }
 }
