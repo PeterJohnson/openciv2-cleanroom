@@ -975,6 +975,9 @@ checkpoint work above. They do not move ordinary-game Lua rules out of M4a.
    scenario/editor callers. Preserve the existing classic scenario gates and
    separate player, direct/queued and AI paths. Test scenario-state changes,
    absent cities, changed-owner/deleted targets, and observer-safe explanations.
+   Native owner/replay cases now cover stale/reused worker slots, foreign replacement
+   units, direct terrain-editor bypass and live A03 terrain recommendations; full
+   AI turns, city transfers and other editor callers remain.
 3. **M5-R03 — Scenario technology modifiers.** Supply declared persistent
    scenario inputs to the existing modifier sites, keeping pure functions
    stateless. Run actual scenario operations that change those inputs or grant

@@ -15,7 +15,7 @@ namespace OpenCiv2.FoundationCases;
 public static partial class FoundationSuite
 {
     // M5-R02/R03: authored initial state, then real scenario/player commands only.
-    private static void WithScenarioRuleIntegration(Action<SinglePlayerGame, SessionRuntime, IScenarioClient, CityTarget> run)
+    private static void WithScenarioRuleIntegration(Action<SinglePlayerGame, SessionRuntime, IScenarioClient, CityTarget> run, bool aiTerrain = false)
     {
         using var f = new LoadedOwnerFixture();
         var settler = f.Active.Player.OwnUnits().Records.First(u => u.Type.Value == 0);
@@ -45,6 +45,14 @@ public static partial class FoundationSuite
         buildings[BuildingIds.Bank] = buildings[BuildingIds.Bank] with { Prerequisite = AdvanceReference.None };
         f.Source.Entry.Input = f.Source.Entry.Input with { MovementPoints = new(movement), Definitions = rules with { Units = new(units), Improvements = new(buildings) } };
         var document = ScenarioVariableDocument();
+        if (aiTerrain)
+        {
+            document["requirements"]!["terrain.farmland.technology"] = ScenarioEquals("campaign.open", JsonValue.Create(true)!);
+            var terrain = f.Source.Entry.Input.Definitions.Terrain.ToArray();
+            terrain[(int)Terrain.Grassland] = terrain[(int)Terrain.Grassland] with
+            { Work = new(new(TerrainResult.ImproveInPlace, AiGovernmentThreshold: 1), new()) };
+            f.Source.Entry.Input = f.Source.Entry.Input with { Definitions = f.Source.Entry.Input.Definitions with { Terrain = new(terrain) } };
+        }
         JsonObject Gate() => new() { ["all"] = new JsonArray(RadioGate(), new JsonObject { ["scenarioAtLeast"] = new JsonObject { ["id"] = "campaign.phase", ["value"] = 2 } }) };
         SetModifier(document, RuleModifierSite.TempleMysticismContent, 4, 0, Gate());
         SetModifier(document, RuleModifierSite.TempleBurialContent, 0);

@@ -6,6 +6,11 @@ and the browser host. Native I/O/API boundary tests are in `OpenCiv2.Base.Tests`
 Optional Lua/SQLite and the X02 adapter have separate test hosts. See
 [implementation coverage](coverage.md) for admitted APIs and exclusions.
 
+`ScenarioRuleBoundaryCases` joins declared scenario permissions to actual editor
+unit destruction/recreation and terrain features, stale/foreign worker rejection,
+and A03 terrain recommendations. It checks native owner restoration and replay;
+A03 calls here are scoped recommendation checks, not full AI-turn qualification.
+
 `RuleAssetExportCases` checks S04 output under every admitted editor parent,
 scoped ICONS preservation, failure cleanup, immutable accepted resources, strict
 EDITORPT backdrop input and replay v32 after source removal. Desktop editor probes
