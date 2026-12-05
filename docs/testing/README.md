@@ -6,6 +6,12 @@ and the browser host. Native I/O/API boundary tests are in `OpenCiv2.Base.Tests`
 Optional Lua/SQLite and the X02 adapter have separate test hosts. See
 [implementation coverage](coverage.md) for admitted APIs and exclusions.
 
+`ScenarioRuleCaptureCases` drives native scenario movement into an enemy city,
+checks C09 production repair and the retained P06 city report, then verifies settled
+native restore/replay. Authored scenario facts and new-owner knowledge independently
+gate Bank production; conquest technology is explicitly disabled for this fixture.
+It does not cover saving a suspended capture or other transfer modes.
+
 `ScenarioRuleBoundaryCases` joins declared scenario permissions to actual editor
 unit destruction/recreation and terrain features, stale/foreign worker rejection,
 and A03 terrain recommendations. It checks native owner restoration and replay;
