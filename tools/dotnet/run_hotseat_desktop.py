@@ -33,7 +33,7 @@ def main():
     parser.add_argument('--native-scenario', action='store_true', help='Start the authored native package and qualify its archive/autosaves')
     parser.add_argument('--scenario-scripts', action='store_true', help='Exercise enabled scenario steps and complete private task saves')
     parser.add_argument('--scenario-rules', choices=['keep', 'revoke'], help='Join terrain/building/naval rules to the private Lua branch and cold load')
-    parser.add_argument('--replay-resume', action='store_true', help='Record the cold resumed rule scenario and replay accepted owners without the Lua producer')
+    parser.add_argument('--replay-resume', action='store_true', help='Record the cold resumed rule or joint-task scenario and replay accepted owners without the Lua producer')
     parser.add_argument('--timed-replay', action='store_true', help='Keep the two-minute human timer enabled through private cold loads, expiry and replay')
     parser.add_argument('--joint-tasks', action='store_true', help='Also suspend, save and independently resume a per-seat player step task')
     parser.add_argument('--turn-event', choices=['initial', 'next-round'], help='Save a live native turn-event prompt, restore privately and finish it once')
@@ -47,8 +47,8 @@ def main():
         parser.error('--joint-tasks requires --scenario-scripts')
     if args.scenario_rules and (not args.scenario_scripts or args.custom_scenario != 'data' or args.joint_tasks or args.turn_event):
         parser.error('--scenario-rules requires --scenario-scripts --custom-scenario data without joint tasks or turn events')
-    if args.replay_resume and not args.scenario_rules:
-        parser.error('--replay-resume requires --scenario-rules')
+    if args.replay_resume and not (args.scenario_rules or args.joint_tasks):
+        parser.error('--replay-resume requires --scenario-rules or --joint-tasks')
     if args.timed_replay and not args.replay_resume:
         parser.error('--timed-replay requires --replay-resume')
     if args.turn_event and (not args.native_scenario or args.joint_tasks):
@@ -838,6 +838,10 @@ def main():
                     click('end'); playable('Scenario Two'); actor_rules(args.scenario_rules == 'keep', final_allowance)
                     checks.append({'name': 'combined-rules-two-handoffs', 'state': read()})
                 if args.joint_tasks:
+                    # CanAct can precede the owner round settling. Starting a new
+                    # task requires Game.CanSave, as the initial-seat check does.
+                    next_seat = wait(lambda s: (s.get('play') or {}).get('Ruler') == 'Scenario One'
+                        and (s.get('automation') or {}).get('Status') == 'Ready' and s['automation']['CanStart'])
                     assert next_seat['automation']['Status'] == 'Ready' and next_seat['automation']['CanStart']
                     click('end'); returned = playable('Scenario Two')
                     assert returned['automation']['Status'] == returned[scenario_key]['Status'] == 'Completed'
@@ -883,11 +887,24 @@ def main():
                     runtime_command = args.adapter[:args.adapter.index(next(a for a in args.adapter if a.endswith('.dll'))) + 1]
                     replay_command = [*runtime_command, '--replay', str(replay_trace), '--output', str(replay_world),
                         '--hotseat-credentials', str(credentials), '--approve-scenario-commands']
+                    if args.joint_tasks:
+                        denied_world = Path(str(args.output) + '.denied.world').resolve()
+                        denied_command = list(replay_command)
+                        denied_command[denied_command.index('--output') + 1] = str(denied_world)
+                        denied = subprocess.run(denied_command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=120)
+                        assert denied.returncode != 0 and not denied_world.exists()
+                        assert b'initial player authority approval' in denied.stdout, denied.stdout.decode(errors='replace')
+                        checks.append({'name': 'initial-player-replay-authority-requires-consent'})
+                        replay_command.append('--approve-player-commands')
                     subprocess.run(replay_command, check=True, stdout=log, stderr=subprocess.STDOUT, timeout=120)
                     assert replay_world.read_bytes() == replay_expected
+                    replay_bytes = replay_trace.read_bytes()
+                    expected_owners = 4 if args.joint_tasks else 3
+                    assert replay_bytes.startswith(b'OC2MULT1') and struct.unpack_from('<i', replay_bytes, 8)[0] == expected_owners
+                    checks.append({'name': 'replay-all-accepted-owners', 'owners': expected_owners})
                     if args.timed_replay:
-                        timers = timer_replay_summary(replay_trace.read_bytes())
-                        assert len(timers) == 3 and all(t['version'] == 34 for t in timers)
+                        timers = timer_replay_summary(replay_bytes)
+                        assert len(timers) == expected_owners and all(t['version'] == 34 for t in timers)
                         assert timers[-1]['clockSamples'] > 0 and timers[-1]['schedules'] > 0 and timers[-1]['cancellations'] > 0
                         assert timers[-1]['expiredFrames'] > 0 and timers[-1]['lastSeconds'] > 0 and timers[-1]['lastPending']
                         checks.append({'name': 'timed-rule-replay-all-accepted-owners', 'timers': timers})

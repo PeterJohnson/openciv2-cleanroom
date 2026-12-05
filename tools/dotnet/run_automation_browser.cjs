@@ -29,15 +29,20 @@ async function main() {
     await new Promise((resolve, reject) => { server.once('error', reject); server.listen(0, '127.0.0.1', resolve); });
     let browser;
     try {
+        const launching = Date.now();
         browser = await chromium.launch({ headless: true, executablePath: process.env.OC2_CHROMIUM_EXECUTABLE });
         const page = await browser.newPage();
+        console.log(`Browser ready in ${Date.now() - launching} ms.`);
         const errors = [];
         page.on('pageerror', error => errors.push(String(error)));
         const started = Date.now();
         await page.goto(`http://127.0.0.1:${server.address().port}/`, { timeout: 60000 });
+        console.log(`Lua page loaded in ${Date.now() - started} ms.`);
         // Full owner encode/restore cases grow the aggregate suite; individual
         // script instruction, heap and command budgets remain independently tested.
-        await page.waitForFunction(() => globalThis.automationResults !== undefined, undefined, { timeout: 180000 });
+        // The 82-group suite has measured near the old 180-second limit even
+        // without competing builds. Keep headroom for aggregate runtime variance.
+        await page.waitForFunction(() => globalThis.automationResults !== undefined, undefined, { timeout: 300000 });
         const report = await page.evaluate(() => globalThis.automationResults);
         report.ElapsedMilliseconds = Date.now() - started;
         report.Browser = browser.version();
@@ -47,7 +52,7 @@ async function main() {
         fs.writeFileSync(reportArg, JSON.stringify(report, null, 2) + '\n');
         if (!report.Passed || errors.length || !report.Cases?.length)
             throw new Error(`Lua checks failed: ${JSON.stringify({ Error: report.Error, Cases: report.Cases?.filter(c => !c.Passed), PageErrors: errors })}`);
-        console.log(`${report.Cases.length} browser Lua cases passed (${report.Browser}).`);
+        console.log(`${report.Cases.length} browser Lua cases passed (${report.Browser}, ${report.ElapsedMilliseconds} ms).`);
     } finally {
         if (browser) await browser.close();
         await new Promise(resolve => server.close(resolve));

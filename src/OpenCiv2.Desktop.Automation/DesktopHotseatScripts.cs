@@ -63,7 +63,7 @@ internal sealed class DesktopHotseatScripts(HotseatGame game, SessionPanel panel
     internal bool CanCapture => Active is not null && stateVersion is not null && retiring.Count == 0
         && seats.Values.All(s => s.Task is null || s.Task.AtCheckpoint);
     internal bool EvaluatingStep => current?.Task is { SuspendedForHandoff: false, AtCheckpoint: false } && stateVersion is not null;
-    internal OwnedList<ClientIdentity> PlayerAuthorizations => new(seats.Values
+    public OwnedList<ClientIdentity> PlayerAuthorizations => new(seats.Values
         .Where(s => s.Task is { SuspendedForHandoff: false }).Select(s => s.Binding!)
         .OrderBy(identity => identity.Controller.Value));
     internal HotseatPlayerCheckpoint Capture()

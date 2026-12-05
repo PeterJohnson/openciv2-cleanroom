@@ -4396,6 +4396,9 @@ delivery and recording exhaustion. The shared `hotseat-scenario-rules` Lua group
 also replays the real producer's operation transcript for all eight combinations
 of waiting/accepted restoration, branch and task success/failure. Replay creates
 no interpreter and compares the complete world/process and both RNG streams.
+`HotseatReplayPlayerCases` starts with an existing player automation lease and
+undelivered completed-command updates. It rejects missing initial identities,
+replays further player effects and verifies revocation across two handoffs.
 The desktop launcher's native-save recording/replay route now wraps version 33 in
 [OC2DHR01](../replay-format.md#desktop-native-hotseat-replay-oc2dhr01).
 `OpenCiv2.MapProbe ASSETS FONTS OUTPUT --hotseat-replay-checks` constructs an actual
@@ -4424,7 +4427,7 @@ prepared report across countdown ticks, waits for native expiry without End Turn
 checks private concealment and authenticates the incoming seat. The production CLI
 replays all three accepted OC2DHR02 owners after source/storage removal; the driver
 also inspects the captured clock/schedule/cancel counts and expiry state.
-Initial player-task leases and broader startup profiles remain open.
+Broader startup profiles remain open.
 
 Add `--joint-tasks` to that scenario route to qualify optional per-seat player
 steps in the same OC2DHT03 file. The player’s unit order triggers the scenario’s
@@ -4433,6 +4436,11 @@ foreign private choice; cold restoration removes both script sources and uses
 independent pause/resume, separate treasury/rate effects, terminal reload and private
 task status through two normal handoffs. The route retains state/screenshots for
 assertion failures as well as UI timeouts.
+Adding `--replay-resume` records all four accepted joint-task owners, including
+the accepted and completed saves that retain a paused player's live binding.
+Replay without `--approve-player-commands` must reject and leave no output;
+explicit approval permits fresh-process replay after source/storage deletion,
+with exact final world/process comparison and per-frame RNG/authority audits.
 
 `run_hotseat_desktop.py --native-save --custom-scenario data --native-scenario
 --turn-event initial` uses the ordinary desktop launcher to save a pending native

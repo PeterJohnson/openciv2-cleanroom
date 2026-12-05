@@ -49,22 +49,24 @@ public sealed partial class HotseatGame
     /// external services and presentation state; no task interpreter is captured or replayed.</summary>
     public HotseatReplayRecording BeginReplayRecording(string engineSha256, string servicesSha256,
         string producerSha256, Func<SinglePlayerReplayView>? captureView = null,
-        int maximumFrames = 65536, int maximumBytes = 67108864, HotseatReplayHost? host = null)
+        int maximumFrames = 65536, int maximumBytes = 67108864, HotseatReplayHost? host = null,
+        OwnedList<ClientIdentity>? initialPlayers = null)
     {
         RequireRunning();
         if (runtime.SinglePlayerRecorder is not null)
         { throw new InvalidOperationException("A replay journal is already active"); }
-        var owner = new OwnedList<byte>(NativeHotseatOwnerStateCodec.Encode(CaptureNativeScenarioOwner()));
+        var owner = new OwnedList<byte>(NativeHotseatOwnerStateCodec.Encode(CaptureNativeScenarioOwner(initialPlayers ?? OwnedList<ClientIdentity>.Empty)));
         var initialization = HotseatReplay.Initialization(owner, engineSha256, servicesSha256);
         var recorder = BeginReplayJournal(SinglePlayerReplayCodec.InitializationSha256(initialization), producerSha256,
-            captureView, maximumFrames, maximumBytes, host);
+            captureView, maximumFrames, maximumBytes, host, initialPlayers);
         return new(this, owner, initialization, recorder);
     }
     internal SinglePlayerReplayRecorder BeginReplayJournal(string initialization, string producer,
-        Func<SinglePlayerReplayView>? captureView, int maximumFrames = 65536, int maximumBytes = 67108864, HotseatReplayHost? host = null)
+        Func<SinglePlayerReplayView>? captureView, int maximumFrames = 65536, int maximumBytes = 67108864, HotseatReplayHost? host = null,
+        OwnedList<ClientIdentity>? initialPlayers = null)
     {
         RequireRunning();
-        if (!CanCaptureNativeScenarioOwner || runtime.SinglePlayerRecorder is not null)
+        if (!CanCaptureNativeScenarioOwnerWithPlayers(initialPlayers ?? OwnedList<ClientIdentity>.Empty) || runtime.SinglePlayerRecorder is not null)
         { throw new InvalidOperationException("Hotseat replay requires an authenticated supported owner without a journal"); }
         return runtime.BeginHotseatReplay(this, initialization, producer, captureView, maximumFrames, maximumBytes, host);
     }
@@ -159,7 +161,8 @@ public static class HotseatReplay
     /// must discard the candidate owner; it must never replace a live game.</summary>
     public static void Run(HotseatReplayDocument document, HotseatGame game, string engineSha256, string servicesSha256,
         OwnedList<IScenarioClient> initialScenarios, OwnedList<SinglePlayerReplayInput.ScenarioBind> authorizedBindings,
-        Func<HotseatReplayAuthentication, string?> password, SinglePlayerReplayViewHost? viewHost = null, HotseatReplayHost? host = null)
+        Func<HotseatReplayAuthentication, string?> password, SinglePlayerReplayViewHost? viewHost = null, HotseatReplayHost? host = null,
+        OwnedList<IPlayerClient>? initialPlayers = null)
     {
         ArgumentNullException.ThrowIfNull(password);
         _ = HotseatReplayCodec.Encode(document);
@@ -182,12 +185,17 @@ public static class HotseatReplay
             .OrderBy(s => s.Identity.Controller.Value).Select(s => new ScenarioAuthorization(s.Identity, s.Grant)))))
         { throw new InvalidDataException("Hotseat replay initial scenario authority changed"); }
         var scenarios = initialScenarios.ToDictionary(s => s.Identity.Controller);
-        var clients = new Dictionary<ControllerId, IPlayerClient>();
+        initialPlayers ??= OwnedList<IPlayerClient>.Empty;
+        var playerIdentities = new OwnedList<ClientIdentity>(initialPlayers.OrderBy(p => p.Identity.Controller.Value).Select(p => p.Identity));
+        if (!owner.PlayerAuthorizations.Equals(playerIdentities))
+        { throw new InvalidDataException("Hotseat replay initial player authority changed"); }
+        var clients = initialPlayers.ToDictionary(p => p.Identity.Controller);
         IPlayerClient Client(ControllerId? id) => id is { } key && clients.TryGetValue(key, out var client)
             ? client : throw new InvalidDataException("Replay player controller is unavailable");
         IScenarioClient Scenario(ControllerId id) => scenarios.GetValueOrDefault(id)
             ?? throw new InvalidDataException("Replay scenario controller is unavailable");
-        var observed = game.BeginReplayJournal(tape.InitializationSha256, tape.ScriptSha256, views ? viewHost!.Capture : null, host: host);
+        var observed = game.BeginReplayJournal(tape.InitializationSha256, tape.ScriptSha256, views ? viewHost!.Capture : null,
+            host: host, initialPlayers: playerIdentities);
         try
         {
             if (observed.Initial != tape.Initial)

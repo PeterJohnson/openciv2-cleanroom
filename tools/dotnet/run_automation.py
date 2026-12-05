@@ -88,7 +88,9 @@ def main():
     output.parent.mkdir(parents=True, exist_ok=True)
     if browser:
         command = [str(executable), str(ROOT / 'tools/dotnet/run_automation_browser.cjs'), str(bundle), str(output)]
-        subprocess.run(command, check=True, timeout=240)
+        # Allow browser startup, the aggregate suite and teardown. Individual
+        # Lua instruction/heap/command limits are enforced inside the cases.
+        subprocess.run(command, check=True, timeout=420)
         report = json.loads(output.read_text(), object_pairs_hook=identity.unique_object)
     else:
         command = args.adapter

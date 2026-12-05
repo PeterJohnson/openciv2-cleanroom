@@ -1158,11 +1158,15 @@ retirement, and recorded private timeouts preserve their deadline semantics.
 Desktop native-save recording now captures resources, storage and private view
 inputs in OC2DHR01, with fresh replay consent and authentication. Accepted owners
 join the existing replay sequence, and capture precedes task teardown. This
-profile excludes initial player-task leases. Its OC2DHR02 extension records enabled
+profile includes explicitly approved initial player-task leases. Its OC2DHR02 extension records enabled
 human-turn timer clock/scheduler inputs and suspend/resume, with exact state audits.
 The real desktop Lua route also qualifies private cold saves, countdown report
 retention, natural expiry and authenticated handoff through this timed capsule;
 see the [branch evidence](m5-desktop.md#timed-lua-producer-and-countdown-report-retention).
+The joint player/scenario route also records four accepted native-save owners,
+including a paused player's restored binding, and replays them after source/storage
+removal. Missing player authority approval rejects without output; see the
+[joint replay evidence](m5-desktop.md#joint-player-and-scenario-operation-replay).
 Broader startup profiles and the full scenario rule exit gate remain open.
 See [desktop replay evidence](m5-desktop.md#desktop-native-hotseat-replay-capsule).
 Operation replay is distinct from task restoration.

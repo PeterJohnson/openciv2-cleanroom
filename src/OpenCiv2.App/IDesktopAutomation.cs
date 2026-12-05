@@ -1,4 +1,5 @@
 using OpenCiv2.Base;
+using OpenCiv2.Contracts;
 
 namespace OpenCiv2.App;
 
@@ -30,6 +31,9 @@ public interface IDesktopCombinedAutomation : IDesktopAutomation
 public interface IHotseatDesktopAutomation : IDesktopAutomation
 {
     bool HasLiveTasks { get; }
+    /// <summary>Exact active player leases owned by this trusted task host.
+    /// Suspended tasks have no live lease. This authorizes capture, not replay.</summary>
+    OwnedList<ClientIdentity> PlayerAuthorizations => OwnedList<ClientIdentity>.Empty;
     void Conceal();
     void BindPlayer();
 }

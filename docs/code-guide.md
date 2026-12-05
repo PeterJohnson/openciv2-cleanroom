@@ -4524,3 +4524,10 @@ expiry publishes the human-phase transition. `TurnTimer.RestoreReplay` preserves
 the recorded clock epoch without changing native save restoration. Teardown cannot
 mask a prior replay divergence. The CLI takes credentials in prompt order and
 rejects unused entries. See [the format and exclusions](replay-format.md#desktop-native-hotseat-replay-oc2dhr01).
+
+The trusted hotseat task host supplies its exact active `PlayerAuthorizations`
+when the journal captures an initial owner; suspended tasks have no live lease.
+Replay separately approves those saved identities through `ApprovePlayers`, then
+claims them after private authentication. Saved command deliveries and cursors
+remain part of the initial audit. The launcher requires `--approve-player-commands`
+for such owners. No player interpreter executes during operation replay.

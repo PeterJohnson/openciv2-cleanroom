@@ -31,7 +31,7 @@ internal sealed class DesktopHotseatScenarioScripts : IHotseatDesktopAutomation,
     }
     public bool HasLiveTasks => !disposed && (scenarios.Active || players?.HasLiveTasks == true);
     internal bool CanCapture => !disposed && visible && scenarios.AtCheckpoint && (players?.CanCapture ?? true);
-    internal OwnedList<ClientIdentity> PlayerAuthorizations => players?.PlayerAuthorizations ?? OwnedList<ClientIdentity>.Empty;
+    public OwnedList<ClientIdentity> PlayerAuthorizations => players?.PlayerAuthorizations ?? OwnedList<ClientIdentity>.Empty;
     internal HotseatScenarioCheckpoint Capture() => scenarios.Capture(players?.Capture(), playerTurn);
     private DesktopAutomationState Scenario => new(scenarios.Status, "Scenario scripts", CanPause: scenarios.Controllable,
         CanCancel: scenarios.Controllable, Paused: scenarios.Paused);

@@ -12,7 +12,8 @@ using OpenCiv2.Session;
 /// Passwords are supplied again and never inferred from saved authentication data.</summary>
 public sealed record DesktopHotseatReplayConsent(
     Func<OwnedList<ScenarioAuthorization>, OwnedList<SinglePlayerReplayInput.ScenarioBind>, bool> Approve,
-    Func<HotseatReplayAuthentication, string?> Password);
+    Func<HotseatReplayAuthentication, string?> Password,
+    Func<OwnedList<ClientIdentity>, bool>? ApprovePlayers = null);
 
 internal sealed class DesktopHotseatReplay(string producer) : IDisposable
 {
@@ -42,7 +43,7 @@ internal sealed class DesktopHotseatReplay(string producer) : IDisposable
             {
                 if (timers is null && runtime!.World.Multiplayer.Saved.TurnTimeLimit != 0)
                 { throw new NotSupportedException("Enabled hotseat timers require recorded clock inputs; this replay profile is untimed"); }
-                if (journal is not null || !owner.CanCaptureNativeScenarioWithPlayers(OwnedList<ClientIdentity>.Empty))
+                if (journal is not null || !owner.CanRecordReplay)
                 { return; }
                 timers?.Begin();
                 external = DesktopHotseatReplayCodec.Environment(new DesktopHotseatReplayEnvironment(resources, prepare, storage!.Root,
@@ -90,6 +91,8 @@ internal sealed class DesktopHotseatReplay(string producer) : IDisposable
         var bindings = new OwnedList<SinglePlayerReplayInput.ScenarioBind>(document.Replay.Tape.Frames.Select(f => f.Input).OfType<SinglePlayerReplayInput.ScenarioBind>());
         if (consent is null || !consent.Approve(saved.ScenarioAuthorizations, bindings))
         { throw new InvalidDataException("Private hotseat replay requires explicit scenario authority approval and credentials"); }
+        if (saved.PlayerAuthorizations.Count != 0 && consent.ApprovePlayers?.Invoke(saved.PlayerAuthorizations) != true)
+        { throw new InvalidDataException("Private hotseat replay requires explicit initial player authority approval"); }
         var storage = new ReplayGameStorage(environment.StorageRoot, environment.Storage);
         var bundle = saved.ReadGameplay();
         var presentation = new SinglePlayerDesktopPresentation();
@@ -177,6 +180,7 @@ internal sealed class DesktopHotseatReplay(string producer) : IDisposable
             concealed = false;
         }, () => timer!.Start(), () => timer!.Stop(), () => { }, () => { if (!restoring) { timer!.Resume(); } });
         using var restored = HotseatGame.RestoreNativeOwner(saved, new(services, effects), new SystemPlatformClock(),
+            authorizedPlayers: saved.PlayerAuthorizations,
             playWave: DesktopCapturedMedia.PlayNativeWave, playMusic: _ => { }, authorizedScenarios: saved.ScenarioAuthorizations);
         using var replayTimer = timer;
         game = restored;
@@ -188,6 +192,7 @@ internal sealed class DesktopHotseatReplay(string producer) : IDisposable
         concealed = false;
         presentation.RestoreReplayView(environment.View);
         var initial = new OwnedList<IScenarioClient>(game.ActivatedScenarioScripts.Select(game.RestoreDeclaredScenarioScript));
+        var players = new OwnedList<IPlayerClient>(saved.PlayerAuthorizations.Select(game.RestorePlayerBinding));
         if (environment.Timer is { } initialTimer)
         {
             timerSuspended = initialTimer.Boundary.Suspended;
@@ -213,7 +218,7 @@ internal sealed class DesktopHotseatReplay(string producer) : IDisposable
         }
         HotseatReplay.Run(document, game, engine, servicesHash,
             initial, bindings, consent.Password, new(presentation.CaptureReplayView, value =>
-            { presentation.RestoreReplayView(value); concealed = game.Player is null; }), timerReplay?.Host(TimerControl));
+            { presentation.RestoreReplayView(value); concealed = game.Player is null; }), timerReplay?.Host(TimerControl), players);
         timerReplay?.Complete();
         byte[] world = NativeWorldCodec.Encode(runtime!.World, runtime.Process);
         if (!storage.Valid || !SHA256.HashData(world).AsSpan().SequenceEqual(expectedWorld))

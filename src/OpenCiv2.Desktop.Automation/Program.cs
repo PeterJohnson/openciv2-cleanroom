@@ -18,8 +18,11 @@ internal static class Program
         try
         {
             if (args is ["--replay", var hotseatTrace, "--output", var hotseatOutput,
-                "--hotseat-credentials", var credentialPath, "--approve-scenario-commands"])
+                "--hotseat-credentials", var credentialPath, "--approve-scenario-commands", .. var authority])
             {
+                bool approvePlayers = authority is ["--approve-player-commands"];
+                if (authority.Length != 0 && !approvePlayers)
+                { throw new ArgumentException("Unexpected private replay authority option"); }
                 var credentials = System.Text.Json.JsonSerializer.Deserialize<string[]>(ReadBounded(credentialPath, 65536))
                     ?? throw new ArgumentException("Expected a JSON array of passwords in replay prompt order");
                 if (credentials.Length > 1024 || credentials.Any(value => value is null || value.Length > 256))
@@ -27,7 +30,7 @@ internal static class Program
                 int next = 0;
                 byte[] result = DesktopReplayRecording.Replay(ReadBounded(hotseatTrace, DesktopReplayRecording.MaximumBytes),
                     new LuaRuleHookCompiler(), new((_, _) => true, _ => next < credentials.Length ? credentials[next++]
-                        : throw new InvalidDataException("Replay needs another credential")));
+                        : throw new InvalidDataException("Replay needs another credential"), _ => approvePlayers));
                 if (next != credentials.Length)
                 { throw new InvalidDataException("Replay did not consume the entire credential list"); }
                 WriteNew(hotseatOutput, result);
@@ -64,6 +67,7 @@ internal static class Program
                 System.Console.Error.WriteLine("Usage: OpenCiv2.Desktop.Automation --script PATH [--steps VERSION | --record TRACE] [desktop options]");
                 System.Console.Error.WriteLine("       OpenCiv2.Desktop.Automation --replay TRACE --output SAVE");
                 System.Console.Error.WriteLine("       For private hotseat replay add --hotseat-credentials FILE --approve-scenario-commands");
+                System.Console.Error.WriteLine("       Initial player tasks also require --approve-player-commands");
                 System.Console.Error.WriteLine("       OpenCiv2.Desktop.Automation --human [--record TRACE] [desktop options]");
                 return 2;
             }

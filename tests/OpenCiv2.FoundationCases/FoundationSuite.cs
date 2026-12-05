@@ -1148,6 +1148,7 @@ public static partial class FoundationSuite
         ("N04.replay-authentication-authority", HotseatReplayAuthenticationAndAuthority),
         ("N04.replay-private-timeout", HotseatReplayPrivateTimeout),
         ("N04.replay-timer-callback", HotseatReplayTimerCallback),
+        ("N04.replay-initial-players", HotseatReplayInitialPlayers),
         ("M5.scenario-rule-replaced-worker", ScenarioRuleReplacedWorker),
         ("M5.scenario-rule-editor-terrain", ScenarioRuleEditorTerrainBypass),
         ("M5.scenario-rule-ai-terrain", ScenarioRuleAiTerrain),

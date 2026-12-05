@@ -431,12 +431,14 @@ public sealed class HotseatDesktopGame : IDesktopGame
     public bool RetireCommand(CommandId command) => !stopped && automation?.Retains(command) != true && Game.RetireCommand(command);
     public CoreSaveStatus Save() => CanSave ? primaryNativeSave ? SaveNative() : save(Game)
         : throw new InvalidOperationException("Finish the current hotseat decision before saving");
+    public bool CanRecordReplay => !disposed && CanCaptureNativeScenarioWithPlayers(automation?.PlayerAuthorizations ?? OwnedList<ClientIdentity>.Empty);
     public HotseatReplayRecording BeginReplayRecording(string engine, string services, string producer, HotseatReplayHost? host = null)
     {
         ObjectDisposedException.ThrowIf(disposed, this);
-        if (!CanCaptureNativeScenarioWithPlayers(OwnedList<ClientIdentity>.Empty))
+        if (!CanRecordReplay)
         { throw new InvalidOperationException("Hotseat replay requires authenticated native scenario input"); }
-        return Game.BeginReplayRecording(engine, services, producer, presentation.CaptureReplayView, host: host);
+        return Game.BeginReplayRecording(engine, services, producer, presentation.CaptureReplayView, host: host,
+            initialPlayers: automation?.PlayerAuthorizations);
     }
     public event Action? Installed;
     public event Action? ExecutionBoundary;

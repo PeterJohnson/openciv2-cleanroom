@@ -1339,8 +1339,13 @@ Replay requires an independently restored/authenticated native scenario owner,
 exact engine/services identities, approved initial scenario leases and explicit
 approval of newly recorded task bindings. It uses isolated external services and
 does not execute producer Lua or open recorded paths. Divergence invalidates the
-candidate, which must be discarded. Initial player automation leases, classic file
-saves, password changes, explicit stop and expired-council closure are not admitted
+candidate, which must be discarded. Initial player automation leases require the
+exact saved identities to be independently approved and claimed after private
+authentication. Their saved command history and delivery buffers form part of the
+initial audit; replay uses those clients rather than binding replacement controllers.
+Missing or different initial identities reject before input execution. This uses
+the existing native owner and input encodings, without serializing a task interpreter.
+Classic file saves, password changes, explicit stop and expired-council closure are not admitted
 by this initial journal profile. Unsupported live work invalidates recording while
 ordinary play continues. The desktop capsule below supplies captured services and
 explicit replay consent; its timed extension supplies recorded human-turn timer inputs.
@@ -1382,8 +1387,15 @@ approval flag explicitly approves the trace's scenario command authority. API ho
 can inspect exact grants/bindings with `DesktopHotseatReplayConsent.Approve` instead.
 Mixed `OC2MULT1` sequences retain the same consent requirement for each hotseat owner.
 
-This profile admits untimed native scenario owners with scenario scripts enabled
-and no initial player automation leases. Enabled timers use the extension below. New/classic hotseat setup recording,
+Owners containing initial player automation leases additionally require
+`DesktopHotseatReplayConsent.ApprovePlayers` to approve their exact identities.
+The launcher supplies that approval only with `--approve-player-commands`, after
+`--approve-scenario-commands`. Missing/declined player approval rejects before
+restoration or password requests for that owner, and produces no output file.
+
+This profile admits untimed native scenario owners with scenario scripts enabled,
+including explicitly approved initial player automation leases. Enabled timers use
+the extension below. New/classic hotseat setup recording,
 password changes, classic saves, explicit stop and expired-council closure retain
 the underlying journal exclusions. The full scenario/editor M5 acceptance gate remains open.
 
@@ -1452,7 +1464,7 @@ timer. Read-only save-time clock observations outside an owner input are omitted
 unrecorded mutations invalidate export. Recording failure leaves live play intact.
 
 Scope remains authenticated native scenario-save owners with scenario scripts
-available and no initial player automation leases. Initially disabled owners keep
+available, including explicitly approved initial player automation leases. Initially disabled owners keep
 the untimed profile and cannot subsequently enable an unrecorded timer. Password
 changes, classic saves, explicit stop, expired-council closure and broader startup
 profiles retain their exclusions. Consent, fresh authentication, private archive

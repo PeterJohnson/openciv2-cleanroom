@@ -61,7 +61,7 @@ public static class HotseatReplayCodec
             || document.Replay.Tape.Initial.ScenarioSha256 is null)
         { throw new InvalidDataException("Native replay does not bind its complete owner and environment"); }
         var owner = NativeHotseatOwnerStateCodec.Decode(document.Owner.ToArray());
-        if (!owner.ScenarioScriptsEnabled || owner.PlayerAuthorizations.Count != 0
+        if (!owner.ScenarioScriptsEnabled
             || document.Replay.Tape.Frames.Any(f => !HotseatReplay.Supports(f.Input)))
         { throw new InvalidDataException("Unsupported hotseat replay owner or input"); }
     }
