@@ -2695,6 +2695,11 @@ Mercenary, nomad, barbarian and city rewards await retained U01/C01 creation.
 and U02 finish forward the resulting private decisions before home clearing,
 late-city awards, redraw and movement cleanup. Cosmetic failures are reported
 after committed gameplay completes, without duplicating rewards on polling.
+`HutEntry.State` retains the entrant and point, outcome/redirect index, actual
+city/unit/grant child, accepted city visit and completed diagnostics. Restore
+binds equal shared movement operands without replaying notices or random choices.
+Later city awards, home changes and barbarian scan reads still follow their
+children. Enclosing movement and native save admission remain separate.
 The low-seven regional presence check includes `SettlementRestrictions`, whose
 two independent values are translated by F06; the unrelated high bit remains
 opaque. Out-of-catalog Armor prerequisites require explicit discovery backing.

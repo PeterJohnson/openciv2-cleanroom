@@ -767,11 +767,14 @@ Movement finish prerequisites now retain aircraft/coast losses through actual
 lifecycle and recreation children, plus the accepted long-move warning. Shared
 movement snapshots preserve the original slot bound and changed origin/work
 values. Cold-world tests verify that restore does not repeat fuel/coast choices,
-deletions or timer increments. Hut entry, the enclosing movement operations,
-session presentation and native/desktop save admission remain open. City creation
+deletions or timer increments. The enclosing movement operations, session
+presentation and native/desktop save admission remain open. City creation
 now retains its allocated slot and actual first-AI-defender child without repeating
 allocation, naming or catch-up awards. Its final route/environment/commodity pass
-still follows the completed defender contact; hut entry must retain this child.
+still follows the completed defender contact. Hut entry now retains this child,
+unit and research rewards, repeating redirects and the accepted city visit.
+Core restoration preserves accepted rewards and random choices while later
+award/home/visibility work continues from live state.
 
 Desktop About now displays selected native or captured classic credits. Native
 records retain ordered headings, blanks and literal text, including pack-specific

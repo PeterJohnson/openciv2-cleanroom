@@ -30,6 +30,14 @@ public static partial class FoundationSuite
         public List<MapPoint> Draws { get; } = [];
         public int NeighborDraws, Status, CityLimits;
         public bool FailNotice, FailDraw;
+        public Action? OnNotice;
+        public HutFixture(RevelationFixture data, GameplayRandom random, MovementContinuation movement, bool retainGrants)
+        {
+            Data = data; Random = random; Movement = movement;
+            Grant = new(Data, Random); Retained = retainGrants ? new(Grant, initialize: false) : null;
+            Huts = new(World, Data.Rules, Random, new(World, Data.Process, Data.Stacks, Data),
+                CityCreator(Data, () => ++CityLimits), Retained?.Grants ?? Grant.Grants, this);
+        }
         public HutFixture(List<Choice> choices, RevelationFixture? data = null, IReadOnlyDictionary<int, CivilizationSet>? backing = null, bool retainGrants = false, UnitCreation? units = null)
         {
             Data = data ?? new(); Random = new(new ControlledChoices(new(choices)), "hut");
@@ -55,7 +63,7 @@ public static partial class FoundationSuite
             Equal(true, op.Completed); Random.RequireChoicesConsumed();
         }
         public void Known(params int[] advances) { foreach (int a in advances) World.Globals.AdvanceKnownBy[a] = CivilizationSet.Only(2); }
-        public void Notice(HutNotice notice) { Notices.Add(notice); if (FailNotice) throw new InvalidOperationException("Required hut notice unavailable"); }
+        public void Notice(HutNotice notice) { Notices.Add(notice); OnNotice?.Invoke(); if (FailNotice) throw new InvalidOperationException("Required hut notice unavailable"); }
         public void RedrawNeighbors(MapPoint point) { Equal(Point, point); ++NeighborDraws; if (FailDraw) throw new InvalidOperationException("Map unavailable"); }
         public void Redraw(MapPoint point) { Draws.Add(point); if (FailDraw) throw new InvalidOperationException("Map unavailable"); }
         public void RefreshStatus() { ++Status; if (FailDraw) throw new InvalidOperationException("Status unavailable"); }

@@ -9655,3 +9655,31 @@ groups pass. Root Release build has zero warnings/errors; formatting and
 formatting verification pass. Coverage maps all 3,058 shared groups across
 422 families, and the 44-project dependency graph passes. All 49 protected
 unrelated files retain their starting hashes. No graphical or browser code changed.
+
+## Hut reward checkpoints
+
+W06 hut entry now retains explicit outcome and child phases, the captured entrant
+and point, redirect index, actual C01/U01/V03 children, accepted city visit and
+completed cosmetic diagnostics. Restore binds the same shared movement operands
+without replaying initial draws, notices or accepted rewards. The repeating
+0→5→4 cycle remains bounded per resume without an invented total cap. Late city
+awards, unit home changes and barbarian visibility/stride reads preserve their
+original position after the relevant child.
+
+Authored tests compare native-cloned entry/completion for ignored entries and
+all primary outcomes, repeated redirect checkpoints and actual government grants.
+Actual mercenary/nomad and first-AI-defender contact tests retain reward identities,
+change live local-human/year inputs, and verify one-time awards. City visits retain
+the accepted name/token and prior cosmetic diagnostics. Invalid child identities,
+changed shared movement, fault/disposal and callback capture are rejected. These
+are core continuation checks; enclosing movement, session presentation, native
+codecs and desktop pending-movement saving remain open. Browser and independent
+original-game evidence remain outside this change. Logs use
+`build/test-results/m5-hut-state-`.
+
+Validation: all 186 C01, W06, U02 and native scenario captured-production groups
+pass. Root Release build has zero warnings/errors; formatting and formatting
+verification pass. Coverage maps all 3,064 shared
+groups across 422 families, and the 44-project dependency graph passes. All 49
+protected unrelated files retain their starting hashes. No graphical or browser
+code changed.

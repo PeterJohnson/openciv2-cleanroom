@@ -4268,9 +4268,11 @@
       "id": "hut-entry",
       "status": "partial",
       "contract": "W06 Hut entry/consumption and outcomes 0..5; C01 city creation; U01 unit creation/W03 revelation; V03 eligibility/grants; F06 regional presence flags",
-      "publicSurface": "HutEntry.Begin retained city/grant/contact decisions and full ResearchReply via ResumeDecision and bounded redirects; HutOperation; RegionalPresence.SettlementRestrictions with classic conversion",
-      "review": "Actual local hut outcomes compose city and unit creation and research grants. Preserves human override draw, recorded regional counts and low-seven presence flags, global versus owner-only unsupported settlers, fixed global-technology type choices, distinct year 1000 boundaries, signed/wrapped gold, ordered barbarian gates/stride/rank-index use and Armor signed-prerequisite backing. Scroll search uses 999 eligibility calls and bounded repeated redirects without invented fallback. Real creation failure retains prefixes and rejects the excluded late-city invalid write after the size draw. Private city visits retain choices and cosmetic failures are diagnostic. Two previously opaque regional flag bits now participate in settlement eligibility and round-trip through their defined F06 mapping; the high unrelated bit remains opaque. Tests cover real children, all outcome families, thresholds, failed creation, repeated direct entry, private visits, flags and malformed input stops. Outer movement finish/desktop callers, periodic spawning/barbarian orders/ransom and full-game acceptance remain pending; browser/cross-platform execution deferred. Scroll grants now retain government and actual AI emissary choices. Tests cover private recipients, cancel/timeout declines, disposal prefixes and actual U02 dispatcher continuation after relocation. Mercenary, nomad, barbarian and city rewards now await actual retained U01/C01 creation. Contact decisions route privately through HutOperation and U02 completion; home changes, city awards, redraw and movement cleanup wait. New cases use production diplomacy and S02 permission text, test no rerolls, retained identities, live year/local-human tails, disposal, required failure, cancellation/default replies and cosmetic failure reporting after committed gameplay. General desktop admission and generated-game acceptance remain open.",
+      "publicSurface": "HutEntry.Begin retained city/grant/contact decisions and full ResearchReply via ResumeDecision and bounded redirects; HutOperation; RegionalPresence.SettlementRestrictions with classic conversion; HutState, ValidateState, Operation.CanCapture/Capture and inert Restore over shared movement",
+      "review": "Actual local hut outcomes compose city and unit creation and research grants. Preserves human override draw, recorded regional counts and low-seven presence flags, global versus owner-only unsupported settlers, fixed global-technology type choices, distinct year 1000 boundaries, signed/wrapped gold, ordered barbarian gates/stride/rank-index use and Armor signed-prerequisite backing. Scroll search uses 999 eligibility calls and bounded repeated redirects without invented fallback. Real creation failure retains prefixes and rejects the excluded late-city invalid write after the size draw. Private city visits retain choices and cosmetic failures are diagnostic. Two previously opaque regional flag bits now participate in settlement eligibility and round-trip through their defined F06 mapping; the high unrelated bit remains opaque. Tests cover real children, all outcome families, thresholds, failed creation, repeated direct entry, private visits, flags and malformed input stops. Outer movement finish/desktop callers, periodic spawning/barbarian orders/ransom and full-game acceptance remain pending; browser/cross-platform execution deferred. Scroll grants now retain government and actual AI emissary choices. Tests cover private recipients, cancel/timeout declines, disposal prefixes and actual U02 dispatcher continuation after relocation. Mercenary, nomad, barbarian and city rewards now await actual retained U01/C01 creation. Contact decisions route privately through HutOperation and U02 completion; home changes, city awards, redraw and movement cleanup wait. New cases use production diplomacy and S02 permission text, test no rerolls, retained identities, live year/local-human tails, disposal, required failure, cancellation/default replies and cosmetic failure reporting after committed gameplay. General desktop admission and generated-game acceptance remain open. Core checkpoints now retain the captured entrant/point, outcome/redirect index, actual city/unit/grant child, accepted city visit and diagnostics. Native-cloned entry/completion and redirect/grant continuations compare exact world/RNG; real reward-contact tests preserve accepted units, live tails and one-time city awards. Checkpoints reject malformed children, changed movement, faults, disposal and callback reentry. Enclosing movement, session presentation, native codecs and desktop pending-save admission remain open.",
       "sources": [
+        "src/OpenCiv2.Core/HutEntry.Operation.cs",
+        "src/OpenCiv2.Core/HutEntry.State.cs",
         "src/OpenCiv2.Core/HutEntry.cs",
         "src/OpenCiv2.Core/Rules/RuleIdentities.cs",
         "src/OpenCiv2.Core/State/SemanticFlags.cs",
@@ -4281,6 +4283,7 @@
       "tests": [
         "tests/OpenCiv2.FoundationCases/AcquisitionGrantCases.cs",
         "tests/OpenCiv2.FoundationCases/HutCases.cs",
+        "tests/OpenCiv2.FoundationCases/HutCheckpointCases.cs",
         "tests/OpenCiv2.FoundationCases/HutCreationContinuationCases.cs"
       ],
       "sharedGroups": [
@@ -4290,6 +4293,12 @@
         "V03.captured-technology-retained-grant",
         "V06.theft-retained-grant-ordering",
         "W06.hut-barbarian-placement-types",
+        "W06.hut-checkpoint-admission",
+        "W06.hut-checkpoint-city-window",
+        "W06.hut-checkpoint-entry-completion",
+        "W06.hut-checkpoint-grant",
+        "W06.hut-checkpoint-redirect-cycle",
+        "W06.hut-checkpoint-unit-rewards",
         "W06.hut-grant-emissary-routing",
         "W06.hut-mercenary-types-home",
         "W06.hut-metals-admission",

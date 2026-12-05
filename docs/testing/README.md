@@ -6,11 +6,18 @@ and the browser host. Native I/O/API boundary tests are in `OpenCiv2.Base.Tests`
 Optional Lua/SQLite and the X02 adapter have separate test hosts. See
 [implementation coverage](coverage.md) for admitted APIs and exclusions.
 
+`HutCheckpointCases` compares native-cloned entry/completion, repeating redirects
+and actual research grants, plus retained unit/city contacts and the accepted city
+visit. It checks captured actor/point, shared movement, one-time rewards and draws,
+live year/home tails, cosmetic failures, malformed states and callback exclusion.
+These are core checkpoints; enclosing movement, native codecs and desktop pending
+save admission remain open.
+
 `CityCreationCheckpointCases` restores C01 entry/completion over native-cloned
 worlds and the actual first-AI-defender contact over retained services. It checks
 reused holes and wrapped tokens, one-time allocation/naming/catch-up work, live
 completion data, city-limit completion, malformed state, failures and callback
-capture exclusion. Hut/enclosing movement and native file admission remain open.
+capture exclusion. Enclosing movement and native file admission remain open.
 
 `SpecialMovementCheckpointCases` restores U05 basing/survival and basic/cargo-aware
 losses in native-cloned worlds, including actual espionage and recreation/grant
