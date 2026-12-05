@@ -10450,8 +10450,9 @@ formatting verification pass. The graphical receipt at
 The actual Found control shows `Native Home` in the private naming prompt; accepting
 it opens the corresponding city report. Repainting preserves world/RNG state and
 does not submit another command. The two screenshots are `native-city-name-prompt.png`
-and `native-city-founding.png` in that directory. They also expose light text on
-the light dialog background; presentation contrast remains an open UI issue.
+and `native-city-founding.png` in that directory. Those initial screenshots used
+the test host's inherited system theme; the corrected desktop-theme evidence is
+recorded below.
 
 Build/check logs use `build/test-results/m5-native-city-content-`. Coverage accounts
 for **3,174 shared groups / 425 families**; project boundaries and locks pass for
@@ -10459,3 +10460,21 @@ for **3,174 shared groups / 425 families**; project boundaries and locks pass fo
 integration regressions, not independent original-game observations. Full native
 catalogs, original-file-free startup, final presentation qualification and the
 wider M5 gates remain open. Browser/platform delivery remains deferred.
+
+### Advisor evidence theme correction
+
+The advisor test host now explicitly requests the light theme, matching
+`SeamApp.Initialize`. Its inherited system theme had rendered light text on the
+dialog's light background; that mismatch did not reflect the production app's
+configured theme. No product or gameplay code changes in this correction.
+
+The refreshed receipt at
+`build/test-results/m5-advisor-theme-desktop/desktop-advisors.json` passes all
+**596 checks** and binds **1,887 current compiled inputs**. Visual inspection of
+`native-city-name-prompt.png` and `native-city-founding.png` confirms readable dark
+text in the naming prompt and city report. This run supersedes the earlier
+native-city-content run for current visual evidence; the earlier behavioral
+results retain their recorded scope. The optional App Release build passes with
+zero warnings/errors. Required root/App formatting and verification pass. All
+49 protected unrelated files remain unchanged. Logs use
+`build/test-results/m5-advisor-theme-`.
