@@ -2264,8 +2264,8 @@ phases. `CivilWar.State` captures the actual S02/creation children, pre-creation
 region sums and selected capital, plus the original target and accepted fallback
 population. Restore never calls the ordinary creation-entry callback: a pending
 creation requires an inert restore factory whose captured state must match.
-Candidate-search budgets remain per-call inputs. Enclosing capture/movement
-checkpoints and native file/desktop save admission remain separate.
+Candidate-search budgets remain per-call inputs. Enclosing movement checkpoints
+and native file/desktop save admission remain separate.
 
 `City/CapturePopulationLoss` owns C09's signed population/exceptional preservation
 helper and composes actual C01 deletion. `CityRemoval` shares supported-unit
@@ -2284,7 +2284,7 @@ adapter routes nested incidents independently and closes the window on reply,
 cancel or timeout. `CaptureProduction.State` retains entry, the actual support-loss
 lifecycle, the captured city visit and completion. Restore rebinds the existing
 child without running effects; capture is forbidden during execution or after
-failure/disposal. The enclosing capture/movement states and native file codecs
+failure/disposal. The enclosing movement states and native file codecs
 are separate work. `City/CapturePartisans` composes actual U01 creation/W03
 revelation with C09 count, placement and veteran rules. `MapKnowledge.MarkUnitSeen`
 changes only the returned unit's seen set. The ordered capture parent composes
@@ -2296,13 +2296,19 @@ earlier fortification, draws and sound; subsequent placement scans remain live.
 These child states do not yet grant enclosing movement or native file admission.
 
 `City/CityCapture` owns C09's local ordered parent and incited-transfer wrapper.
-Its resumable sequence composes actual war, civil war, population/deletion,
+Its `Operation` partial composes actual war, civil war, population/deletion,
 research theft, supported-unit/production and elimination/partisan children.
-The notice partial owns Palace selection/payment and semantic wonder/capture
-announcements with retained numeric input. The retained constructor uses actual S02 CityTaken matching/actions when
-events are loaded; the synchronous constructor retains its required dispatcher. `Session/CityCaptureOperation` routes each Palace, technology, nested
+The `State` partial retains exactly one pending child, the Palace choice and
+captured presentation operands. Restore binds children without repeating accepted
+effects; later gameplay reads remain live. The notice partial separates Palace
+selection from its payment reply and owns semantic wonder/capture announcements.
+The retained constructor uses actual S02 CityTaken matching/actions when events
+are loaded; the synchronous constructor retains its required dispatcher.
+`Session/CityCaptureOperation` routes each Palace, technology, nested
 incident and required P06 window to its own participant. The V06 revolt mission
-now dispatches this operation through the local city controller; movement admission remains open.
+now dispatches this operation through the local city controller. Retaining the
+session's prepared P06 window, enclosing movement, native codecs and desktop
+suspended-capture save admission remains separate work.
 
 `Core/CityIncitement` owns V06's revolt body after city admission: price/offer,
 payment, actual resumable escape, explicit incident and actual C09 incited

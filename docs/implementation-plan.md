@@ -748,17 +748,20 @@ C09's production child now has explicit capture/restore state for entry, nested
 support loss, the required city window and completion. Restoring the child does
 not repeat accepted losses, repair or exploration. Core state tests compare
 cloned world/RNG continuations and validate retained child/window identities.
-This is a prerequisite for suspended capture saving: the enclosing capture and
-movement operations, native codecs and desktop admission remain open.
+This is a prerequisite for suspended capture saving: the enclosing movement
+operations, native codecs and desktop admission remain open.
 Population loss now retains its already applied size/draw and actual C01 deletion
 child. Partisans retain the computed attempt count/veteran threshold, placement,
 prior successes/failures and actual U01/W03/S02 child. Core restore tests cover
 first and later contacts without repeating accepted unit effects; these join the
-production child as prerequisites for the enclosing capture checkpoint.
+production child in the enclosing capture checkpoint.
 Civil war now retains its S02 permission child, selected rebel/original capital,
 raw region sums, actual creation child and completed fallback transfers. Core
 tests cover inert grant/event restoration and a cold-world transfer continuation.
-The capture parent, movement chain and native file/desktop admission remain open.
+The capture parent now joins those child states with the Palace choice, captured
+presentation operands, population/taken-event/technology ordering, required city
+window and finalization. Core restore checks cover every child kind. The enclosing
+movement chain, native continuation codecs and desktop save admission remain open.
 
 Desktop About now displays selected native or captured classic credits. Native
 records retain ordered headings, blanks and literal text, including pack-specific

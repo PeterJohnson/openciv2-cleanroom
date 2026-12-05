@@ -3741,19 +3741,30 @@
       "id": "city-capture",
       "status": "partial",
       "contract": "C09 ordered local capture and incited-transfer wrapper with actual V04/V01/C08/V03/C01/C06/A02/U01/W03 children",
-      "publicSurface": "CityCapture.Begin/BeginIncited/Operation; CityCaptureOperation; required CityTaken dispatcher and P06 presentation adapter",
-      "review": "Captures old owner/center, restoration and name at their specified boundaries. Preserves ordered treaty flags, actual civil-war attempt and zero-result replacement, Palace scoring/payment and ship loss, wonder gates/Eiffel, retained plunder with fresh-gold clamp, reset/parity/population deletion, radius/owner/old-owner knowledge and required CityTaken dispatch, captured-center writes, local announcement numbers, theft even after deletion, supported-unit/production window, actual elimination/partisans and founder/age/Leonardo tail. Incitement uses captured radius, exact adjacent-city gate, descending unit scan and direct byte-count/home/order changes before recapturing parent inputs. Integrated cases include real AI choice, nested foreign loss, signed payment behavior, callback changes, failure/disposal and private Palace/technology/window routing. CityTaken matching/actions remain a required dispatcher, not supplied by presentation. The V06 revolt body now composes incited transfer; movement admission, desktop adapters and generated complete games remain open. Network/browser/cross-platform work is deferred. Capture forwards retained technology-grant decisions before production/city presentation; the session test accepts the real Anarchy setter and city recalculation before opening the captured city. The scenario-trigger-callers family covers ordinary retained S02 matching and actual C09 capture/U06 casualty hooks; F04, F06 post-load and V05 cession hooks and general desktop composition remain open.",
+      "publicSurface": "CityCapture.Begin/BeginIncited/Restore/ValidateState/Operation.Capture; CityCaptureOperation; required CityTaken dispatcher and P06 presentation adapter",
+      "review": "Captures old owner/center, restoration and name at their specified boundaries. Preserves ordered treaty flags, actual civil-war attempt and zero-result replacement, Palace scoring/payment and ship loss, wonder gates/Eiffel, retained plunder with fresh-gold clamp, reset/parity/population deletion, radius/owner/old-owner knowledge and required CityTaken dispatch, captured-center writes, local announcement numbers, theft even after deletion, supported-unit/production window, actual elimination/partisans and founder/age/Leonardo tail. Incitement uses captured radius, exact adjacent-city gate, descending unit scan and direct byte-count/home/order changes before recapturing parent inputs. Integrated cases include real AI choice, nested foreign loss, signed payment behavior, callback changes, failure/disposal and private Palace/technology/window routing. CityTaken matching/actions remain a required dispatcher, not supplied by presentation. The V06 revolt body now composes incited transfer; movement admission, desktop adapters and generated complete games remain open. Network/browser/cross-platform work is deferred. Capture forwards retained technology-grant decisions before production/city presentation; the session test accepts the real Anarchy setter and city recalculation before opening the captured city. The scenario-trigger-callers family covers ordinary retained S02 matching and actual C09 capture/U06 casualty hooks; F04, F06 post-load and V05 cession hooks and general desktop composition remain open. The core parent now has explicit retained phases for civil war, Palace choice, population loss, CityTaken actions, captured technology, production/P06, elimination and partisans. Snapshot owns original city/owners/center, cached name/numeric presentation state, restoration flag, remaining city, replacement capital and plunder. Restore rebinds one actual child without replaying accepted effects and forwards inert creation restoration. Core tests cover all child kinds, entry/terminal states, negative incitement, changed live gold/names, failure/disposal, callback capture and malformed state. The enclosing movement chain, native continuation codecs and desktop pending-capture save admission remain open.",
       "sources": [
         "src/OpenCiv2.Core/City/CityCapture.Notices.cs",
+        "src/OpenCiv2.Core/City/CityCapture.Operation.cs",
+        "src/OpenCiv2.Core/City/CityCapture.State.cs",
         "src/OpenCiv2.Core/City/CityCapture.cs",
         "src/OpenCiv2.Core/Rules/RuleIdentities.cs",
         "src/OpenCiv2.Session/CityCaptureOperation.cs"
       ],
       "tests": [
         "tests/OpenCiv2.FoundationCases/AcquisitionGrantCases.cs",
-        "tests/OpenCiv2.FoundationCases/CityCaptureCases.cs"
+        "tests/OpenCiv2.FoundationCases/CityCaptureCases.cs",
+        "tests/OpenCiv2.FoundationCases/CityCaptureCheckpointCases.cs"
       ],
       "sharedGroups": [
+        "C09.capture-checkpoint-admission",
+        "C09.capture-checkpoint-lifecycle",
+        "C09.capture-checkpoint-palace",
+        "C09.capture-checkpoint-partisans",
+        "C09.capture-checkpoint-population",
+        "C09.capture-checkpoint-schism",
+        "C09.capture-checkpoint-technology-event",
+        "C09.capture-checkpoint-window-modes",
         "C09.capture-conquest-order",
         "C09.capture-deletion-technology-partisans",
         "C09.capture-incited-failure",

@@ -9570,3 +9570,30 @@ warnings/errors; formatting and formatting verification pass. Coverage accounts
 for 3,040 shared groups across 422 families, and the 44-project dependency graph
 passes. All 49 protected unrelated files retain their starting hashes. No
 graphical or browser code changed.
+
+## City-capture parent retained state
+
+C09 capture and incitement now use explicit parent phases. Checkpoints retain the
+original city, owners and center, cached name and numeric presentation state,
+restoration flag, remaining city, replacement capital, plunder and exactly one
+actual pending child. Palace replies use the retained destination and cost; the
+later plunder clamp still reads live gold. Restore binds the existing civil-war,
+population, CityTaken, technology, production, elimination or partisan child
+without repeating accepted effects. Final founder and capture-turn stores wait
+until all children finish.
+
+Authored core tests cover every child kind, all capture modes, incitement, negative
+incitement, entry and completion, changed live names/gold, one-time effects,
+malformed state, callback reentry, faults and disposal. These are specification-
+derived continuation tests. Session P06 presentation state, enclosing movement,
+native continuation codecs and desktop suspended-capture save admission remain
+open. Browser and independent original-game evidence remain outside this change.
+Validation logs use `build/test-results/m5-capture-parent-`.
+
+Validation: all 49 C09 groups, seven incitement groups, the retained CityTaken
+trigger and native scenario captured-production group pass (58 groups). Another
+199 movement, special-movement, combat, paratrooper and related caller groups
+pass. Root Release build has zero warnings/errors; formatting and formatting
+verification pass. Coverage maps all 3,048 shared groups across 422 families,
+and the 44-project dependency graph passes. All 49 protected unrelated files
+retain their starting hashes. No graphical or browser code changed.

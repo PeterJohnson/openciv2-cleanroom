@@ -13,10 +13,10 @@ public sealed partial class CityCapture
                 ? CivilizationText.Plural(world, ruleState, o) : CivilizationText.Adjective(world, ruleState, o),
             op.Number, op.Restored, improvement, improvement is { } i ? rules.Improvements[i].Identity.Name : null, scoped);
 
-    private IEnumerable<CityCaptureDecision?> Palace(Operation op, CitySlot city, int n, int o, MapPoint center, CitySlot? replacement)
+    private PalaceEscapeChoice? PreparePalace(Operation op, CitySlot city, int o, MapPoint center, CitySlot? replacement, out CitySlot? best, out int decision)
     {
         int bestScore = -999;
-        CitySlot? best = null;
+        best = null;
         for (int i = 0; i < world.Entities.Cities.End; ++i)
         {
             ref var candidate = ref world.Entities.Cities.Storage[i];
@@ -37,19 +37,22 @@ public sealed partial class CityCapture
             if (score > bestScore)
             { bestScore = score; best = slot; }
         }
-        int decision = 0;
+        decision = 0;
         if (world.Civilizations[o].Gold >= 1000 && best is { Value: > 0 } destination && replacement is null)
         {
             op.Number = 1000;
             if (Human(o) && Local == o && !Autoplay)
             {
-                yield return new CityCaptureDecision.Palace(new(o, destination, City(destination).Name, CivilizationText.Adjective(world, ruleState, o), 1000));
-                decision = op.TakeReply()!.Value.Selected;
+                return new(o, destination, City(destination).Name, CivilizationText.Adjective(world, ruleState, o), 1000);
             }
             else if (world.Globals.Difficulty > Difficulty.Prince && (world.Civilizations[o].SpaceshipFlags.Exists
                 || world.Civilizations[o].CityCount > 11 || world.Civilizations[o].Gold > 1999))
             { decision = 1; }
         }
+        return null;
+    }
+    private void FinishPalace(Operation op, int n, int o, CitySlot? best, CitySlot? replacement, int decision)
+    {
         if (decision == 1)
         {
             world.Civilizations[o].Gold = unchecked(world.Civilizations[o].Gold - 1000);

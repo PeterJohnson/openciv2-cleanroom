@@ -6,13 +6,21 @@ and the browser host. Native I/O/API boundary tests are in `OpenCiv2.Base.Tests`
 Optional Lua/SQLite and the X02 adapter have separate test hosts. See
 [implementation coverage](coverage.md) for admitted APIs and exclusions.
 
+`CityCaptureCheckpointCases` restores the actual C09 parent at Palace, population,
+CityTaken, technology/grant, production/window, elimination, civil-war and partisan
+boundaries. It verifies inert entry/completion, mode and incitement behavior,
+cached names versus live window text, retained plunder versus later gold, one-time
+effects and the final founder/capture-turn stores. Invalid child identities,
+callback capture, required failure and disposal are rejected. Movement and native
+file/desktop save admission remain separate.
+
 `CivilWarCheckpointCases` checks V01 entry, multiple retained NoSchism events,
 actual Library catch-up decisions, regional partition and fallback transfers.
 It restores a transfer into a native-cloned world, preserves pre-creation region
 sums and capital selection despite later live changes, and rejects invalid
 children, mismatched restore factories, callback capture, faults and disposal.
-These are core checkpoints; native continuation files and enclosing capture/
-movement save admission remain open.
+These are core checkpoints; native continuation files and enclosing movement
+save admission remain open.
 
 `CapturePopulationCheckpointCases` checks C09 entry, conditional population draws,
 pending C01 deletion and the route/wonder cleanup tail against native-cloned
@@ -26,8 +34,8 @@ and disposal. These are core state checks, not native operation file admission.
 at entry, nested support-loss questions, the required city visit and completion.
 Cloned world/RNG comparisons detect repeated losses, repair, exploration or close
 effects. Malformed retained children/visits, reentry, failure and disposal are
-covered. These are core state checks; native operation codecs, enclosing capture
-and movement continuations, and desktop suspended-capture saving remain open.
+covered. These are core state checks; native operation codecs, enclosing movement
+continuations and desktop suspended-capture saving remain open.
 
 `ScenarioRuleCaptureCases` drives native scenario movement into an enemy city,
 checks C09 production repair and the retained P06 city report, then verifies settled

@@ -65,63 +65,16 @@ public sealed partial class CityCapture(GameState world, RuleState ruleState, St
     public Operation BeginIncited(CitySlot city, int newOwner, int reason, int numericArgument, string call) =>
         new(this, city, newOwner, reason, numericArgument, call, true);
 
-    public sealed class Operation : IDisposable
-    {
-        private readonly CityCapture parent;
-        private readonly IEnumerator<CityCaptureDecision?> steps;
-        private ResearchReply? reply;
-        private bool faulted, disposed;
-        internal int Number;
-        internal string Name = string.Empty;
-        internal bool Restored;
-        public CitySlot? RemainingCity { get; internal set; }
-        private readonly List<Exception> failures = [];
-        public IReadOnlyList<Exception> PresentationFailures => failures.AsReadOnly();
-        internal void Report(IEnumerable<Exception> errors) => failures.AddRange(errors);
-        public bool Completed { get; private set; }
-        public CityCaptureDecision? Pending { get; private set; }
-        internal Operation(CityCapture parent, CitySlot city, int newOwner, int mode, int number, string call, bool incited = false)
-        {
-            ArgumentException.ThrowIfNullOrEmpty(call);
-            this.parent = parent;
-            Number = number;
-            RemainingCity = city;
-            steps = (incited ? parent.Incite(this, city, newOwner, mode, call) : parent.Execute(this, city, newOwner, mode, call)).GetEnumerator();
-        }
-        internal ResearchReply? TakeReply() { var value = reply; reply = null; return value; }
-        /// <summary>Null without completion means bounded nested work. A reply is consumed by one pending decision.</summary>
-        public CityCaptureDecision? Resume(ResearchReply? response = null)
-        {
-            ObjectDisposedException.ThrowIf(disposed, this);
-            if (faulted)
-            { throw new InvalidOperationException("A failed city capture cannot resume"); }
-            if (Completed)
-            { return null; }
-            if (Pending is not null && response is null)
-            { return Pending; }
-            reply = Pending is null ? null : response;
-            Pending = null;
-            try
-            {
-                MapKnowledge.RequireLocal(parent.World);
-                if (steps.MoveNext())
-                { return Pending = steps.Current; }
-                Completed = true;
-                steps.Dispose();
-                return null;
-            }
-            catch { faulted = true; steps.Dispose(); throw; }
-        }
-        public void Dispose() { disposed = true; steps.Dispose(); }
-    }
+    private CityCaptureServices Services => services;
+    private void DispatchTaken(CitySlot city, int n, int o) => cityTaken(city, n, o);
 
-    private IEnumerable<CityCaptureDecision?> Incite(Operation op, CitySlot city, int n, int reason, string call)
+    private bool Incite(Operation op, CitySlot city, int n)
     {
         byte oldByte = City(city).Owner.Value;
         int o = unchecked((sbyte)oldByte);
         var center = City(city).Position;
         if (n < 0)
-        { yield break; }
+        { return false; }
         foreach (var offset in MapNeighborhoods.City)
         {
             var point = MapNeighborhoods.Offset(world.Map.Geometry, center, offset, world.Globals.Rules.FlatWorld);
@@ -157,14 +110,11 @@ public sealed partial class CityCapture(GameState world, RuleState ruleState, St
             if (distance != 0)
             { effects.Redraw(unit.Position); }
         }
-        foreach (var pending in Execute(op, city, n, reason, call))
-        { yield return pending; }
+        return true;
     }
 
-    private IEnumerable<CityCaptureDecision?> Execute(Operation op, CitySlot originalCity, int n, int mode, string call)
+    private bool Prefix(Operation op, CitySlot originalCity, int n, int o, int mode)
     {
-        int o = unchecked((sbyte)City(originalCity).Owner.Value);
-        var center = City(originalCity).Position;
         if (mode < 2)
         { services.War.Force(n, o); }
         op.Restored = unchecked((sbyte)City(originalCity).Founder.Value) == n;
@@ -195,27 +145,18 @@ public sealed partial class CityCapture(GameState world, RuleState ruleState, St
         DiplomaticRelations.Clear(world, n, o, new() { Aggressor = true });
         if (!Human(o) && City(originalCity).Size > 14 && !op.Restored)
         { world.Civilizations[o].Treaties[n].Vendetta = true; }
-        CitySlot? replacement = null;
-        if (!Human(o) && Facility(originalCity, BuildingIds.Palace) && world.Civilizations[o].CityCount > 4
-            && world.Globals.PowerRank[Human(n) ? n : world.Globals.WorstHumanRank] < world.Globals.PowerRank[o])
-        {
-            using var schism = services.CivilWar.Begin(o, call + "/schism");
-            while (schism.AdvanceDecision(answer: op.TakeReply()) is null)
-            { yield return schism.Pending switch { ResearchGrantDecision grant => new CityCaptureDecision.Grant(grant), { } decision => new CityCaptureDecision.Lifecycle(decision), _ => null }; }
-            op.Report(schism.PresentationFailures);
-            if (schism.Result == 0)
-            {
-                City(originalCity).Owner = new(byte.MaxValue);
-                replacement = CityCaptureQueries.CentralCity(world, o);
-                City(originalCity).Owner = new((byte)o);
-            }
-        }
-        int plunder = CityCaptureQueries.TreasuryShare(world, originalCity);
-        if (Facility(originalCity, BuildingIds.Palace))
-        {
-            foreach (var pending in Palace(op, originalCity, n, o, center, replacement))
-            { yield return pending; }
-        }
+        return !Human(o) && Facility(originalCity, BuildingIds.Palace) && world.Civilizations[o].CityCount > 4
+            && world.Globals.PowerRank[Human(n) ? n : world.Globals.WorstHumanRank] < world.Globals.PowerRank[o];
+    }
+    private CitySlot? Replacement(CitySlot city, int oldOwner)
+    {
+        City(city).Owner = new(byte.MaxValue);
+        var result = CityCaptureQueries.CentralCity(world, oldOwner);
+        City(city).Owner = new((byte)oldOwner);
+        return result;
+    }
+    private int CompleteLoot(Operation op, CitySlot originalCity, int n, int o, int mode, int plunder, string call)
+    {
         if (City(originalCity).Production < -BuildingIds.Capitalization && !Autoplay)
         { Abandoned(op, originalCity, n, o); }
         if ((Human(n) || Human(o)) && !Autoplay)
@@ -227,99 +168,25 @@ public sealed partial class CityCapture(GameState world, RuleState ruleState, St
         if (Local == n || Local == o)
         { effects.RedrawStatus(); }
         Reset(originalCity, o, mode, op.Restored, call);
-        if (mode == 0 && !op.Restored || City(originalCity).Size > 1)
-        {
-            using var population = services.Population.Begin(originalCity, n, o, center, call + "/population");
-            while (!population.Completed)
-            {
-                var incident = population.ResumeDecision(op.TakeReply());
-                if (incident is not null)
-                { yield return new CityCaptureDecision.Lifecycle(incident); }
-                else if (!population.Completed)
-                { yield return null; }
-            }
-            op.RemainingCity = population.RemainingCity;
-        }
-        if (op.RemainingCity is { } city)
-        {
-            Takeover(city, n, o, center);
-            if (world.Events.Loaded)
-            {
-                if (retainedEvents is null)
-                { cityTaken(city, n, o); }
-                else
-                {
-                    using var trigger = retainedEvents.BeginTaken(city, n, o, call + "/city-taken");
-                    while (trigger.Result is null)
-                    {
-                        var pending = trigger.Resume(op.TakeReply());
-                        if (trigger.Result is null)
-                        { yield return pending is null ? null : new CityCaptureDecision.Lifecycle(pending); }
-                    }
-                    op.Report(trigger.PresentationFailures);
-                }
-            }
-        }
+        return plunder;
+    }
+    private bool ReducePopulation(Operation op, CitySlot city, int mode) => mode == 0 && !op.Restored || City(city).Size > 1;
+    private void Announcement(Operation op, int n, int o, MapPoint center, int plunder)
+    {
         world.Map.TileAt(center).Owner = (byte)n;
         if (Local == n || Local == o)
         { effects.BarracksSound(); }
         MapKnowledge.Remember(world, n, center);
         MapKnowledge.Remember(world, o, center);
         Announce(op, n, o, center, plunder);
-        if (!(world.Globals.Status.HasScenario && world.Scenario.Flags.NoConquestTechnology))
-        {
-            using var technology = services.Technology.Begin(n, o, call + "/technology");
-            while (!technology.Finished)
-            {
-                var pending = technology.Resume(op.TakeReply());
-                if (pending is CapturedTechnologyChoice choice)
-                { yield return new CityCaptureDecision.Technology(choice); }
-                else if (pending is CapturedTechnologyDecision.Goal goal)
-                { yield return new CityCaptureDecision.Goal(goal.Decision); }
-                else if (pending is CapturedTechnologyDecision.Grant grant)
-                { yield return new CityCaptureDecision.Grant(grant.Decision); }
-                else if (!technology.Finished)
-                { yield return null; }
-            }
-        }
-        if (op.RemainingCity is { } surviving)
-        {
-            using var production = services.Production.Begin(surviving, n, o, center, call + "/production");
-            while (!production.Completed)
-            {
-                var pending = production.ResumeDecision(op.TakeReply());
-                if (pending is CaptureProductionDecision.Lifecycle incident)
-                { yield return new CityCaptureDecision.Lifecycle(incident.Decision); }
-                else if (pending is CaptureProductionDecision.Window window)
-                { yield return new CityCaptureDecision.Window(window.Request); }
-                else if (!production.Completed)
-                { yield return null; }
-            }
-        }
-        using (var check = services.Lifecycle.Begin(o, n, call + "/check", services.Incidents))
-        {
-            while (check.Result is null)
-            {
-                if (check.ResumeDecision(op.TakeReply()) is { } incident)
-                { yield return new CityCaptureDecision.Lifecycle(incident); }
-                else if (check.Result is null)
-                { yield return null; }
-            }
-            if (check.Result == 0 && op.RemainingCity is { } partisanCity && !op.Restored
-                && (world.Civilizations[o].Government is Government.Communism or Government.Democracy
-                    || world.Globals.FirstDiscoverer[AdvanceIds.GuerrillaWarfare] != 0
-                    || CivilizationKnowledge.KnowsAdvance(world.Civilizations, o, AdvanceIds.Communism)))
-            {
-                using var partisans = services.Partisans.Begin(partisanCity, n, o, center, mode, op.Name, call + "/partisans");
-                while (partisans.Result is null)
-                {
-                    var contact = partisans.Resume(op.TakeReply());
-                    if (partisans.Result is null)
-                    { yield return contact is null ? null : new CityCaptureDecision.Lifecycle(new LifecycleContact(contact)); }
-                }
-                op.Report(partisans.PresentationFailures);
-            }
-        }
+    }
+    private bool ConquestTechnology => !(world.Globals.Status.HasScenario && world.Scenario.Flags.NoConquestTechnology);
+    private bool SpawnPartisans(Operation op, int o) => op.RemainingCity is not null && !op.Restored
+        && (world.Civilizations[o].Government is Government.Communism or Government.Democracy
+            || world.Globals.FirstDiscoverer[AdvanceIds.GuerrillaWarfare] != 0
+            || CivilizationKnowledge.KnowsAdvance(world.Civilizations, o, AdvanceIds.Communism));
+    private void Finish(Operation op, int n, int o)
+    {
         if (op.RemainingCity is { } finalCity)
         {
             City(finalCity).Founder = new((byte)o);
