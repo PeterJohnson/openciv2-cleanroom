@@ -16,6 +16,20 @@ public sealed class SinglePlayerDesktopGame(SinglePlayerGame game, Func<CoreSave
     public ThronePresentation? ReadThrone() => disposed ? null : Game.ReadThrone();
     public EncyclopediaContext? PrepareEncyclopedia() => disposed ? null : Game.PrepareEncyclopedia();
     public CouncilPresentation? ReadCouncil(CommandId command, InteractionId interaction) => disposed ? null : Game.ReadCouncil(command, interaction);
+    private Func<HeraldPresentation, HeraldMovieMedia?>? heraldMovie;
+    public HeraldMovieMedia? ReadHerald(CommandId command, InteractionId interaction) => disposed || heraldMovie is null
+        ? null : Game.ReadHerald(command, interaction) is { } audience ? heraldMovie(audience) : null;
+    public void ConfigureHeraldMovies(Func<HeraldPresentation, HeraldMovieMedia?> read)
+    {
+        ObjectDisposedException.ThrowIf(disposed, this);
+        ArgumentNullException.ThrowIfNull(read);
+        if (heraldMovie is not null)
+        {
+            throw new InvalidOperationException("Desktop herald movies already attached");
+        }
+
+        heraldMovie = read;
+    }
     private Func<int, WonderMovieMedia?>? wonderMovie;
     public WonderMovieMedia? ReadWonderMovie(int wonder) => disposed ? null : wonderMovie?.Invoke(wonder);
     public void ConfigureWonderMovies(Func<int, WonderMovieMedia?> read)

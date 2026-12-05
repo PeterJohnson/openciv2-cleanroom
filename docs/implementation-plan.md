@@ -1043,8 +1043,10 @@ Remaining report interactions, artwork and media retain the wider M5 inventory.
   independently of the graphics release. Linux desktop Ogg/WebP playback, the
   media library, native scenario music and captured stock sound fallback are
   implemented. Keep original/scenario WAV/AVI inputs and their precedence.
-  Complete automatic wonder/herald and other gameplay media callers, background
-  music, remaining free movies, other desktop providers and browser delivery.
+  Automatic desktop wonder completion and private audience herald greeting/idle
+  playback are integrated, including captured resources, Skip and seat cleanup.
+  Complete other gameplay media callers, background music, remaining free movies,
+  other desktop providers and browser delivery.
   Test completion, skip/cancel, privacy and incoming events during playback;
   content availability is not evidence of physical A/V or full flow qualification.
 

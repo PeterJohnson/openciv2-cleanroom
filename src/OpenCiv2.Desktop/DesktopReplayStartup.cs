@@ -147,7 +147,7 @@ internal sealed class DesktopReplayStartup : IFileStorage
         if (!outputs.SequenceEqual(sounds.Select(p => p.Destination)))
         { throw new InvalidDataException("Incomplete sound publication capture"); }
         var resources = new ClassicGameplayResources(initial.Working, initial.Context, initial.ScenarioDirectory, initial.MediaHome,
-            textInputs!, new(waves.Capture().Select(w => new ClassicGameplayWave(w.Path, w.Bytes is null ? null : new(w.Bytes)))), initial.Graphics, initial.CouncilVideos, initial.WonderVideos);
+            textInputs!, new(waves.Capture().Select(w => new ClassicGameplayWave(w.Path, w.Bytes is null ? null : new(w.Bytes)))), initial.Graphics, initial.CouncilVideos, initial.WonderVideos, initial.HeraldVideos);
         return DesktopOrdinaryMediaCodec.Encode(new(resources, sounds.ToArray()));
     }
     internal void PublishSound(UnitSoundPublication publication) => replaySounds!.Apply(replayMedia!, publication);

@@ -25,7 +25,7 @@ internal static class DesktopStockMedia
 
     internal static ClassicGameplayResources AddStockResources(ClassicGameplayResources resources)
     {
-        return AddStockWonderVideos(AddStockWaves(resources));
+        return AddStockHeraldVideos(AddStockWonderVideos(AddStockWaves(resources)));
     }
 
     private static ClassicGameplayResources AddStockWonderVideos(ClassicGameplayResources resources)
@@ -50,7 +50,32 @@ internal static class DesktopStockMedia
         });
         var captured = new ClassicWonderVideos(movies);
         return changed ? new(resources.Working, resources.Context, resources.ScenarioDirectory, resources.MediaHome,
-            resources.Text, resources.Waves, resources.Graphics, resources.CouncilVideos, captured) : resources;
+            resources.Text, resources.Waves, resources.Graphics, resources.CouncilVideos, captured, resources.HeraldVideos) : resources;
+    }
+
+    private static ClassicGameplayResources AddStockHeraldVideos(ClassicGameplayResources resources)
+    {
+        if (Catalog is null || !resources.HeraldVideos.IsCaptured)
+        {
+            return resources;
+        }
+
+        bool changed = false;
+        var movies = resources.HeraldVideos.Movies.Select(movie =>
+        {
+            string leaf = movie.Path.Replace('/', '\\').Split('\\')[^1];
+            if (movie.Bytes is not null || Catalog.Entries.FirstOrDefault(e => e.Kind == "video"
+                && e.ClassicPath.Equals("KINGS/" + leaf, StringComparison.OrdinalIgnoreCase)) is not { } stock)
+            {
+                return movie;
+            }
+
+            changed = true;
+            return movie with { Bytes = stock.Bytes, Soundtrack = stock.Audio, Segments = stock.Segments };
+        });
+        var captured = new ClassicHeraldVideos(movies);
+        return changed ? new(resources.Working, resources.Context, resources.ScenarioDirectory, resources.MediaHome,
+            resources.Text, resources.Waves, resources.Graphics, resources.CouncilVideos, resources.WonderVideos, captured) : resources;
     }
 
     internal static ClassicGameplayResources CaptureAdditional(ClassicGameplayResources resources,
@@ -60,7 +85,12 @@ internal static class DesktopStockMedia
         // Old missing observations are immutable replay inputs. Fill only newly captured paths.
         var old = resources.Waves.Select(w => w.Path).ToHashSet(StringComparer.Ordinal);
         var updated = AddStockWaves(captured, old);
-        return ReferenceEquals(resources.WonderVideos, captured.WonderVideos) ? updated : AddStockWonderVideos(updated);
+        if (!ReferenceEquals(resources.WonderVideos, captured.WonderVideos))
+        {
+            updated = AddStockWonderVideos(updated);
+        }
+
+        return ReferenceEquals(resources.HeraldVideos, captured.HeraldVideos) ? updated : AddStockHeraldVideos(updated);
     }
 
     internal static ClassicGameplayResources AddStockWaves(ClassicGameplayResources resources, HashSet<string>? retained = null)
@@ -87,7 +117,7 @@ internal static class DesktopStockMedia
             return wave with { Bytes = bytes };
         }).ToArray();
         return changed ? new(resources.Working, resources.Context, resources.ScenarioDirectory, resources.MediaHome,
-            resources.Text, new(selected), resources.Graphics, resources.CouncilVideos, resources.WonderVideos) : resources;
+            resources.Text, new(selected), resources.Graphics, resources.CouncilVideos, resources.WonderVideos, resources.HeraldVideos) : resources;
     }
     private static byte[] EncodeWave(PcmAudio pcm)
     {

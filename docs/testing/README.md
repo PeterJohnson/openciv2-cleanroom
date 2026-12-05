@@ -4912,3 +4912,21 @@ explicit missing/empty inputs, bounded malformed archives, exact soundtrack
 retention, source deletion and explicit folder reselection. The existing editor
 probe covers source-free ordinary/native media archives and legacy replay
 encoding. No browser or additional Core checkpoint support is implied.
+
+### Automatic desktop diplomatic heralds
+
+`HeraldPresentationTests` exercises actual ordinary/native P07-to-V05 audiences,
+private current-interaction reads, unchanged world/RNG, existing owner codec
+restoration, options and completed-meeting cleanup. `ClassicGameplayResourcesTests`
+adds OC2HVD01/OC2GRC05 precedence, authored ranges, absences, empty overrides,
+source deletion, explicit reselection, legacy encoding and malformed bounds.
+
+`--herald-ui-checks` is a focused subset of `--advisor-ui-checks`, using the same
+ASSETS FONTS OUTPUT arguments. It exercises actual audience media, Skip/Replay,
+repaint stability, ordinary desktop save/load, hotseat authentication/expiry and
+late-frame rejection. The editor archive suite retains exact herald selections
+through source-free ordinary/native save and replay. `--media-ui-checks` renders
+the pinned Russian replacement through the automatic view and checks all 72
+frames of its greeting/idle ranges without answering the pending question.
+These are authored implementation regressions, with silent audio; independent
+original-game observations and physical audio remain separate qualification.

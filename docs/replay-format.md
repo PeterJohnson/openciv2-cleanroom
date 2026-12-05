@@ -596,7 +596,7 @@ owned content archive. The host has no CD provider or logical music library;
 replay preserves those policies and validates wave decoding without audio output.
 
 The envelope contains eight ASCII bytes `OC2DNR01`, i32 OC2NRP01 byte length and
-image, i32 OC2ENV01/OC2ENV02/OC2ENV03/OC2ENV04/OC2ENV05 byte length and image, the 32-byte SHA-256 of the final native world
+image, i32 OC2ENV01/OC2ENV02/OC2ENV03/OC2ENV04/OC2ENV05/OC2ENV06 byte length and image, the 32-byte SHA-256 of the final native world
 world/process image, then SHA-256 of all preceding bytes. The complete limit is
 144 MiB plus `ClassicCouncilVideos.MaximumBytes + 4`. Component codecs retain their own limits. No trailing bytes are allowed.
 
@@ -1481,3 +1481,28 @@ reselects current stock content. The native environment and ordinary-media
 budgets add `ClassicWonderVideos.MaximumBytes + 4` to their council-era limits;
 OC2GRC04 carries the same component for ordinary replay and desktop saves.
 Desktop playback position is cosmetic and is not a gameplay replay input.
+
+### Captured herald video inputs
+
+OC2ENV06 extends OC2ENV05 with an i32 byte length and captured OC2HVD01 component.
+OC2GRC05 appends the same component after the wonder component for desktop saves
+and ordinary replay. Earlier council/wonder components may be uncaptured; the
+herald component must contain all 21 selections. Older envelope versions retain
+their canonical encoding and never acquire herald content during restoration.
+
+OC2HVD01 starts with its eight-byte signature and i32 count (zero for standalone
+legacy uncaptured input, or 21 in tribe order). Each entry contains an i32 UTF-16
+code-unit count and path, two blobs for encoded video and optional soundtrack,
+then five inclusive i32 first/last frame pairs in greeting, idle, pleased, refusal,
+angry order. Each blob has an i32 length: -1 is absent, zero is present-empty.
+A soundtrack requires a video. Paths are bounded to 32,768 code units; ranges
+require nonnegative first and last >= first. A 32-byte SHA-256 covers all preceding
+bytes. Combined encoded payloads are bounded to 128 MiB; the component maximum
+is `128 MiB + 21 * (32768 * 2 + 52) + 44` bytes.
+
+Scenario/home AVI capture uses P10's original ranges. Stock fallback substitutes
+both bytes and the pinned replacement's authored ranges only for absent input.
+Replay and restore use these captured selections without opening stored paths or
+consulting a newer catalog. Environment and ordinary-media limits add
+`ClassicHeraldVideos.MaximumBytes + 4` to their wonder-era bounds. Transient
+playback position, Skip and Replay remain cosmetic, not engine replay inputs.

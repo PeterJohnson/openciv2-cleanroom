@@ -14,6 +14,8 @@ internal static class DesktopEncyclopedia
     {
         owner.ConfigureEncyclopedia(context => context.NativeCatalog is null ? Classic(context, resources().Encyclopedia) : NativeEncyclopediaPages.Create(context));
         owner.ConfigureCredits(context => Credits(context, resources));
+        owner.ConfigureHeraldMovies(audience => resources().HeraldVideos.Read(audience.Tribe) is { } movie
+            ? new(audience, movie.Path, movie.Bytes, movie.Soundtrack, movie.Segments) : new(audience, "", null, null, new([])));
         owner.ConfigureWonderMovies(wonder => resources().WonderVideos.Read(wonder) is { Bytes: { } bytes } movie
             ? new(movie.Path, bytes, movie.Soundtrack) : null);
     }
@@ -21,6 +23,8 @@ internal static class DesktopEncyclopedia
     {
         owner.ConfigureEncyclopedia(context => context.NativeCatalog is null ? Classic(context, resources().Encyclopedia) : NativeEncyclopediaPages.Create(context));
         owner.ConfigureCredits(context => Credits(context, resources));
+        owner.ConfigureHeraldMovies(audience => resources().HeraldVideos.Read(audience.Tribe) is { } movie
+            ? new(audience, movie.Path, movie.Bytes, movie.Soundtrack, movie.Segments) : new(audience, "", null, null, new([])));
         owner.ConfigureWonderMovies(wonder => resources().WonderVideos.Read(wonder) is { Bytes: { } bytes } movie
             ? new(movie.Path, bytes, movie.Soundtrack) : null);
     }

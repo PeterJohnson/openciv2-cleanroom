@@ -11478,3 +11478,59 @@ fixtures; it does not claim independent original-game media observations.
 This closes the automatic wonder caller slice, not the full M5 media gate: automatic herald and
 other movie callers, missing stock content, physical audio and deferred platforms
 remain separate work.
+
+## Automatic desktop diplomatic heralds
+
+Actual private V05 audiences now display the selected P10 herald greeting and one
+idle range inside their existing dialog. The read-only Session query requires the
+current command, interaction, recipient, observer and retained meeting. It neither
+reevaluates diplomacy nor publishes intelligence caches. Skip and Replay affect
+only media; real diplomatic answers continue through the original controls.
+Council presentation takes precedence. Authentication, seat concealment, dialog
+replacement and detach revoke frames; hotseat expiry suppresses further playback
+until the seat rebinds without answering a required diplomatic choice.
+
+All 21 original herald identities are captured scenario-before-home with P10's
+five authored ranges. Present-empty input prevents fallback. The pinned Russian
+replacement supplies its own video and ranges, including greeting 0–35 and idle
+36–71. OC2HVD01/OC2GRC05 and native replay OC2ENV06 retain bytes, optional audio,
+ranges and absences. Earlier archives remain readable without filesystem lookup.
+The combined encoded video/audio budget is 128 MiB. Explicit folder reselection
+can acquire new movies; restoring a save cannot. Existing ordinary/native audience
+checkpoints supply the meeting state, with no new Core checkpoint support.
+
+This closes the automatic desktop herald caller slice. Decorative looping and
+response-specific staging are optional. Other movie callers, absent stock media,
+physical audio, complete native base content and the broader M5 acceptance gates
+remain open. Browser and additional platform work remain deferred. All added
+expectations are repository-contract or authored implementation regressions,
+not independent original-game observations.
+
+Validation for this slice:
+
+- Root and App Release builds passed with zero warnings/errors. Both required
+  formatters and full formatting verification passed; the final fixture-only
+  deletion also passed focused verification in both solutions.
+- Full native suite: 3,314 passed, 11 existing platform/provider skips, zero
+  failures (3,325 total, 273.389 s). Focused ordinary/native audience restoration
+  passed both cases. The initial run identified a fixture that incorrectly
+  disabled its native event binding; the corrected full rerun is the final evidence.
+- Desktop advisor suite: 773 checks passed, including audience playback,
+  Skip/Replay, ordinary desktop save/load, authenticated hotseat timeout and
+  stale-frame rejection. All 1,923 compiled-source hashes match the checkout.
+- Desktop editor suite: 1,886 checks passed, including source-free ordinary and
+  native replay retention of herald bytes and frame ranges. All 2,008 compiled
+  inputs match; the display wrapper exited successfully.
+- Media UI: 19 checks passed, including actual Russian WebP rendering and exactly
+  72 greeting/idle frames without answering diplomacy. Audience and stock-frame
+  captures were visually reviewed. Audio output remains silent in these tests.
+- Graph/package checks passed for 44 projects; coverage validation passed for
+  430 families and 3,205 shared groups. Both updated Python drivers compile.
+  All 49 protected unrelated files retain their previous hashes. No Lua
+  automation machinery changed, so existing shared Lua evidence is unchanged.
+
+Final evidence is in `build/test-results/m5-herald-final-native-fixed.log`,
+`m5-herald-final-advisors-fixed/`, `m5-herald-final-editors/` and
+`m5-herald-final-media-ui/`. Build, formatting and focused restore logs share
+that `m5-herald-` prefix. These results complete this integration only; M5 remains
+active with the acceptance inventory above.

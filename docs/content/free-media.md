@@ -99,8 +99,14 @@ using the installed wonder name. Skip stops playback; Continue opens the request
 wonder Civilopedia help and releases the caller. Real choices and hotseat timer
 expiry take priority. The native resource archive retains the selected video,
 soundtrack and absences across source-free restores; transient playback is not
-resumed. Automatic herald presentation remains open. Both available movies can
-also be played through the media library.
+resumed. Actual private V05 audiences now embed the selected herald greeting and
+one idle segment, with Skip/Replay independent of the diplomatic response.
+The Russian replacement uses its own 0–35 and 36–71 ranges; original/scenario
+AVIs retain P10's per-tribe ranges. All five authored ranges travel with captured
+bytes across save/load and replay. Password concealment, dialog replacement and
+hotseat timer expiry revoke playback. Decorative loops and response-specific
+staging remain optional. Both available movies can also be played through the
+media library.
 
 ## Validation and missing content
 

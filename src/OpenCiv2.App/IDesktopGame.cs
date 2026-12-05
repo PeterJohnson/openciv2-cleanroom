@@ -17,6 +17,7 @@ public interface IDesktopGame : IDisposable
     bool CanSave { get; }
     IWorldEditor? Editor => null;
     ClassicAssetArchive? Graphics => null;
+    HeraldMovieMedia? ReadHerald(CommandId command, InteractionId interaction) => null;
     WonderMovieMedia? ReadWonderMovie(int wonder) => null;
     ThronePresentation? ReadThrone() => null;
     CreditsPages? PrepareCreditsPages() => null;

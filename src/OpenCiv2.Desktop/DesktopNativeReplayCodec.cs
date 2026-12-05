@@ -9,7 +9,7 @@ using OpenCiv2.Session;
 
 internal static class DesktopNativeReplayCodec
 {
-    internal const int MaximumEnvironmentBytes = 64 * 1024 * 1024 + ClassicCouncilVideos.MaximumBytes + ClassicWonderVideos.MaximumBytes + 8;
+    internal const int MaximumEnvironmentBytes = 64 * 1024 * 1024 + ClassicCouncilVideos.MaximumBytes + ClassicWonderVideos.MaximumBytes + ClassicHeraldVideos.MaximumBytes + 12;
     internal static bool Recognizes(ReadOnlySpan<byte> bytes) => bytes.StartsWith("OC2DNR01"u8);
     internal static byte[] Encode(NativeScenarioReplayDocument document, byte[] environment, byte[] finalWorld)
     {
@@ -53,16 +53,17 @@ internal static class DesktopNativeReplayCodec
         long size = environment.Text.Length + environment.Storage.Sum(p => (long)p.Value.Length)
             + environment.Waves.Sum(w => (long)(w.Bytes?.Length ?? 0));
         byte[]? graphics = environment.Graphics.Families.Count == 0 ? null : ClassicAssetArchiveCodec.Encode(environment.Graphics);
-        byte[]? wonders = environment.WonderVideos.IsCaptured ? environment.WonderVideos.Encode() : null;
+        byte[]? heralds = environment.HeraldVideos.IsCaptured ? environment.HeraldVideos.Encode() : null;
+        byte[]? wonders = environment.WonderVideos.IsCaptured || heralds is not null ? environment.WonderVideos.Encode() : null;
         byte[]? videos = environment.CouncilVideos.IsCaptured || wonders is not null ? environment.CouncilVideos.Encode() : null;
-        size += (graphics?.Length ?? 0) + (videos?.Length ?? 0) + (wonders?.Length ?? 0);
+        size += (graphics?.Length ?? 0) + (videos?.Length ?? 0) + (wonders?.Length ?? 0) + (heralds?.Length ?? 0);
         size += DesktopSoundPublicationCodec.Validate(environment.SoundPublications,
             environment.Waves.Where(w => w.Working == environment.Working).Select(w => w.Path));
         if (size > MaximumEnvironmentBytes)
         { throw new InvalidDataException("Native replay input byte limit exceeded"); }
         _ = ClassicTextSnapshotCodec.Decode(environment.Text);
         var w = new ByteWriter();
-        w.Append(wonders is not null ? "OC2ENV05"u8 : videos is not null ? "OC2ENV04"u8 : graphics is not null ? "OC2ENV03"u8 : environment.SoundPublications.Length == 0 ? "OC2ENV01"u8 : "OC2ENV02"u8);
+        w.Append(heralds is not null ? "OC2ENV06"u8 : wonders is not null ? "OC2ENV05"u8 : videos is not null ? "OC2ENV04"u8 : graphics is not null ? "OC2ENV03"u8 : environment.SoundPublications.Length == 0 ? "OC2ENV01"u8 : "OC2ENV02"u8);
         Text(w, environment.Home);
         Text(w, environment.Working);
         Text(w, environment.StorageRoot);
@@ -106,6 +107,8 @@ internal static class DesktopNativeReplayCodec
         { WriteBlob(w, videos); }
         if (wonders is not null)
         { WriteBlob(w, wonders); }
+        if (heralds is not null)
+        { WriteBlob(w, heralds); }
         byte[] result = w.ToArray();
         if (result.Length > MaximumEnvironmentBytes)
         { throw new InvalidDataException("Native replay environment byte limit exceeded"); }
@@ -113,7 +116,8 @@ internal static class DesktopNativeReplayCodec
     }
     internal static DesktopNativeEnvironment DecodeEnvironment(ReadOnlySpan<byte> bytes)
     {
-        bool wonders = bytes.StartsWith("OC2ENV05"u8);
+        bool heralds = bytes.StartsWith("OC2ENV06"u8);
+        bool wonders = heralds || bytes.StartsWith("OC2ENV05"u8);
         bool videos = wonders || bytes.StartsWith("OC2ENV04"u8);
         bool graphics = videos || bytes.StartsWith("OC2ENV03"u8);
         bool sounds = graphics || bytes.StartsWith("OC2ENV02"u8);
@@ -150,10 +154,11 @@ internal static class DesktopNativeReplayCodec
             var art = graphics ? ClassicAssetArchiveCodec.Decode(Blob(ref r, ClassicAssetArchiveCodec.MaximumBytes)) : ClassicAssetArchive.Empty;
             var movies = videos ? ClassicCouncilVideos.Decode(Blob(ref r, ClassicCouncilVideos.MaximumBytes)) : ClassicCouncilVideos.Empty;
             var wonderMovies = wonders ? ClassicWonderVideos.Decode(Blob(ref r, ClassicWonderVideos.MaximumBytes)) : ClassicWonderVideos.Empty;
+            var heraldMovies = heralds ? ClassicHeraldVideos.Decode(Blob(ref r, ClassicHeraldVideos.MaximumBytes)) : ClassicHeraldVideos.Empty;
             if (!r.Remaining.IsEmpty)
             { throw new InvalidDataException("Trailing replay environment bytes"); }
             var environment = new DesktopNativeEnvironment(home, working, root, text, files, waves, new(cursor, city))
-            { SoundPublications = publications, Graphics = art, CouncilVideos = movies, WonderVideos = wonderMovies };
+            { SoundPublications = publications, Graphics = art, CouncilVideos = movies, WonderVideos = wonderMovies, HeraldVideos = heraldMovies };
             if (!EncodeEnvironment(environment).AsSpan().SequenceEqual(bytes))
             { throw new InvalidDataException("Noncanonical replay environment"); }
             return environment;

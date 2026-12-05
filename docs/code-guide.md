@@ -4586,3 +4586,21 @@ only on acquisition. Desktop owner providers read these inert bytes; native
 saves and ordinary/native replay retain them, with OC2ENV05 for native replay.
 Old uncaptured archives remain readable without filesystem fallback. A new
 scenario folder may explicitly recapture movie selections.
+
+### Desktop diplomatic heralds
+
+`Session/HeraldPresentation` reads V05's existing retained meeting for the exact
+current command, interaction, recipient and authenticated observer. It does not
+prepare diplomacy or publish intelligence caches. Single-player and hotseat owner
+facades preserve current authority and concealment; no Core checkpoint is added.
+`DesktopEncyclopedia.Attach` binds the archived movie provider alongside other
+read-only media. `InteractionDialogView` embeds `HeraldVideoView`, giving council
+media precedence. The view plays greeting and one idle range; Skip/Replay never
+answer the diplomatic choice. Detach, dialog replacement and timer cleanup cancel
+playback and revoke late frames. Timer suppression lasts until the seat rebinds.
+
+`ClassicHeraldVideos` captures all 21 scenario/home identities and original P10
+frame ranges. `DesktopStockMedia` applies the pinned Russian replacement and its
+own ranges only to absent selections. OC2HVD01/OC2GRC05 and replay OC2ENV06 retain
+video, optional soundtrack, ranges and explicit absences. Only explicit acquisition
+or scenario-folder reselection consults the filesystem or stock catalog.
