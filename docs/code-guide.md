@@ -2185,8 +2185,13 @@ old owner, applies the actual counter/owner/home/visibility transfer, and consum
 the actual HP query and resumable escape for sabotage. `EspionageCosts` supplies
 the capped Palace step-distance query shared with future city incitement.
 `Session/UnitEspionageOperation` presents the mission menu, cached payment offer
-and any nested incident. U02/A07 movement admission, city missions and general
-desktop presentation remain open.
+and any nested incident. `UnitEspionage.State` retains initial/menu/bribe/escape
+and completed checkpoints, including displayed subjects, quoted affordability,
+price, old owner and the actual lifecycle child. Restore forwards recreation
+without rerunning menu admission, sabotage damage or escape sampling; transfer
+still reads the live target type and notices use the retained old owner. Faults,
+disposal and callback reentry/capture are rejected. Enclosing land-entry, native
+codecs and desktop pending-save admission remain open.
 
 `Core/CityEspionageDamage` implements the V06 city sabotage and poison helpers
 against their owning controller's captured `CityMissionContext`. It uses actual

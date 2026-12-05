@@ -3440,21 +3440,29 @@
       "id": "unit-espionage",
       "status": "partial",
       "contract": "V06 section9 local unit bribery and sabotage dispatcher; shared capital distance; actual U01/U02/V01/V06 children",
-      "publicSurface": "EspionageCosts.DistanceToCapital; UnitEspionage.Bribe/Mission/Operation; UnitEspionageOperation; CivilizationElimination.BeginEscape",
-      "review": "Real Palace step-distance pricing, actor Communism cap, signed cost and arithmetic, AI Diplomat prerequisite/Trade refusal, Democracy and stack admission, human cached offers and AI/autoplay half-treasury threshold. Transfer uses live type counts, retained source owner and price, byte/short wrap, actual all-owner C01 home search, old-owner visibility and tile ownership without invented total-counter or actor consumption effects. Human fixed-Spy menu retains autoplay behavior; sabotage uses actual remaining HP, byte damage and resumable escape regardless of fate. Nested loss runs actual elimination and incident before returning the movement stop flag. Native cases cover mutation/notice order, near foreign city, custom replies, failure/disposal, captured price and live fields, nested elimination and real session menu/price privacy. Ordinary presentation exposes payment only when affordable while the helper retains supplied reply1 semantics. U02/A07 movement callers, city missions, full desktop presentation and generated human/AI games remain open; browser, network and cross-platform work are deferred.",
+      "publicSurface": "EspionageCosts.DistanceToCapital; UnitEspionage.Bribe/Mission/Operation; UnitEspionageOperation; CivilizationElimination.BeginEscape; UnitEspionageState, Restore/ValidateState and Operation.Pending/CanCapture/Capture",
+      "review": "Real Palace step-distance pricing, actor Communism cap, signed cost and arithmetic, AI Diplomat prerequisite/Trade refusal, Democracy and stack admission, human cached offers and AI/autoplay half-treasury threshold. Transfer uses live type counts, retained source owner and price, byte/short wrap, actual all-owner C01 home search, old-owner visibility and tile ownership without invented total-counter or actor consumption effects. Human fixed-Spy menu retains autoplay behavior; sabotage uses actual remaining HP, byte damage and resumable escape regardless of fate. Nested loss runs actual elimination and incident before returning the movement stop flag. Native cases cover mutation/notice order, near foreign city, custom replies, failure/disposal, captured price and live fields, nested elimination and real session menu/price privacy. Ordinary presentation exposes payment only when affordable while the helper retains supplied reply1 semantics. U02/A07 movement callers, city missions, full desktop presentation and generated human/AI games remain open; browser, network and cross-platform work are deferred. Unit-espionage checkpoints now retain initial/menu/bribe/escape/terminal phases, displayed subjects and offer, quoted affordability, price, old owner and actual lifecycle child. Restore forwards recreation without repeating admission, damage, escape draws or earlier losses; later transfer uses live target type and captured old owner. Native-cloned tests cover admission/terminal paths, menus across live actor/type/control changes, forced unaffordable replies and changed target owners/types, nested last-settler pretexts and actual recreation Library government choices. Malformed offers/children, faults, disposal and callback capture/reentry are rejected. Enclosing land-entry, native codecs and desktop pending-save admission remain open.",
       "sources": [
         "src/OpenCiv2.Core/CivilizationElimination.cs",
+        "src/OpenCiv2.Core/UnitEspionage.State.cs",
         "src/OpenCiv2.Core/UnitEspionage.cs",
         "src/OpenCiv2.Session/SpyEscapeOperation.cs",
         "src/OpenCiv2.Session/UnitEspionageOperation.cs"
       ],
       "tests": [
-        "tests/OpenCiv2.FoundationCases/UnitEspionageCases.cs"
+        "tests/OpenCiv2.FoundationCases/UnitEspionageCases.cs",
+        "tests/OpenCiv2.FoundationCases/UnitEspionageCheckpointCases.cs"
       ],
       "sharedGroups": [
         "V06.unit-bribe-admission-presentation",
         "V06.unit-bribe-cached-transfer",
         "V06.unit-bribe-capital-price",
+        "V06.unit-checkpoint-admission",
+        "V06.unit-checkpoint-bribe",
+        "V06.unit-checkpoint-entry",
+        "V06.unit-checkpoint-escape",
+        "V06.unit-checkpoint-menu",
+        "V06.unit-checkpoint-recreation",
         "V06.unit-mission-failure-authority",
         "V06.unit-mission-session-price-privacy",
         "V06.unit-sabotage-dispatch-escape",

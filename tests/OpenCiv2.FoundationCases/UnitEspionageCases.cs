@@ -21,6 +21,7 @@ public static partial class FoundationSuite
         public List<string> Order { get; } = [];
         public List<UnitMissionSubject> Desertions { get; } = [];
         public bool FailPublish, FailExplosion, DisableCombatOnExplosion;
+        public Action? Observe;
         public UnitMissionFixture(List<Choice>? choices = null, RevelationFixture? data = null)
         {
             Lifecycle = new(choices, data); Incidents = new(Lifecycle.Random, Data);
@@ -31,20 +32,26 @@ public static partial class FoundationSuite
             World.Civilizations[1].Government = World.Civilizations[2].Government = Government.Despotism;
             Data.AddUnit(0, 1, 47, new(8, 8)); Data.AddUnit(1, 2, 4, new(12, 8));
         }
+        public UnitMissionFixture(EliminationFixture lifecycle)
+        {
+            Lifecycle = lifecycle; Incidents = new(Lifecycle.Random, Data, initialize: false);
+            Missions = new(World, Data.Process.Rules, Data.Stacks, Lifecycle.Elimination, Incidents.Incidents, this);
+        }
         public UnitEspionage.Operation Bribe() => Missions.Bribe(1, 1, "bribe");
         public UnitEspionage.Operation Mission() => Missions.Mission(0, 1, 1, "mission");
-        public void Incorruptible(UnitMissionSubject target, int actor) => Order.Add("incorruptible");
-        public void Sound(UnitEspionageSound sound) => Order.Add("sound:" + sound);
-        public void Publish() { Order.Add("publish"); if (FailPublish) { throw new InvalidOperationException("Publication failed"); } }
-        public void RefreshStatus(int civilization) => Order.Add("status:" + civilization);
-        public void EnsureVisible(MapPoint position) => Order.Add("visible");
-        public void Deserted(UnitMissionSubject target, string newOwnerPlural) { Desertions.Add(target); Order.Add("deserted:" + newOwnerPlural); }
-        public void Redraw(MapPoint position) => Order.Add("redraw");
-        public void Delay(int ticks) => Order.Add("delay:" + ticks);
-        public void Sabotaged(UnitMissionSubject actor, UnitMissionSubject target) => Order.Add("sabotaged:" + actor.Owner + ":" + target.Owner);
+        private void Record(string message) { Order.Add(message); Observe?.Invoke(); }
+        public void Incorruptible(UnitMissionSubject target, int actor) => Record("incorruptible");
+        public void Sound(UnitEspionageSound sound) => Record("sound:" + sound);
+        public void Publish() { Record("publish"); if (FailPublish) { throw new InvalidOperationException("Publication failed"); } }
+        public void RefreshStatus(int civilization) => Record("status:" + civilization);
+        public void EnsureVisible(MapPoint position) => Record("visible");
+        public void Deserted(UnitMissionSubject target, string newOwnerPlural) { Desertions.Add(target); Record("deserted:" + newOwnerPlural); }
+        public void Redraw(MapPoint position) => Record("redraw");
+        public void Delay(int ticks) => Record("delay:" + ticks);
+        public void Sabotaged(UnitMissionSubject actor, UnitMissionSubject target) => Record("sabotaged:" + actor.Owner + ":" + target.Owner);
         public void Explosion(MapPoint position)
         {
-            Order.Add("explosion");
+            Record("explosion");
             if (FailExplosion) { throw new InvalidOperationException("Explosion failed"); }
             if (DisableCombatOnExplosion) { World.Globals.Rules.NormalCombat = false; }
         }

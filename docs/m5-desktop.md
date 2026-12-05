@@ -10061,3 +10061,28 @@ Release build has zero warnings/errors; formatting and formatting verification
 pass. Coverage maps all 3,138 shared groups across 422 families, and the
 44-project dependency graph passes. All 49 protected unrelated files retain their
 starting hashes. No graphical or browser code changed.
+
+## Unit espionage checkpoints
+
+V06's unit-mission and direct-bribe operations now retain initial, menu, bribe,
+sabotage escape and completed checkpoints. Displayed subjects, cached price,
+affordability and old owner survive later live changes. The actual escape/loss
+child and recreation restorer preserve accepted sabotage, draws and losses.
+Transfer still uses the target's live type and retained price/old owner; accepted
+sabotage does not recheck menu admission. Completed restore does not repeat any
+transfer or presentation. Fault and disposal boundaries remain explicit.
+
+Six authored groups compare independently decoded worlds for admission/terminal
+paths, changed menu actors/types/control/rules, forced unaffordable bribe replies,
+live target owner/type changes, actual last-settler pretexts and recreation Library
+government decisions. Invalid offer/child relationships and callback capture/
+reentry are rejected. These are core continuation checks; city-mission children,
+land-entry, native codecs and desktop pending-save admission remain open. Browser
+and independent original-game evidence remain outside this change. Logs use
+`build/test-results/m5-unit-mission-state-`.
+
+Validation: all 411 selected U01, U02, V01, V03, V06 and C07 groups pass. Root
+Release build has zero warnings/errors; formatting and formatting verification
+pass. Coverage maps all 3,144 shared groups across 422 families, and the
+44-project dependency graph passes. All 49 protected unrelated files retain their
+starting hashes. No graphical or browser code changed.

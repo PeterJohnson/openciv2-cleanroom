@@ -53,7 +53,7 @@ public interface IUnitEspionageEffects
 
 /// <summary>V06 §9 local bribery and the full unit-mission dispatcher. Owning movement/event callers admit
 /// participants and targets; the human Spy menu is not a universal helper eligibility rule.</summary>
-public sealed class UnitEspionage(GameState world, RuleState ruleState, StackOperations stacks,
+public sealed partial class UnitEspionage(GameState world, RuleState ruleState, StackOperations stacks,
     CivilizationElimination lifecycle, EspionageIncidents incidents, IUnitEspionageEffects effects)
 {
     private RuleTables rules => ruleState.Definitions;
@@ -74,7 +74,7 @@ public sealed class UnitEspionage(GameState world, RuleState ruleState, StackOpe
         return new(new(new((ushort)slot), unit.Token), unit.Type, c, CivilizationText.Adjective(world, ruleState, c), rules.Units[unit.Type.Value].Identity.Name);
     }
 
-    public sealed class Operation : IDisposable
+    public sealed partial class Operation : IDisposable
     {
         private readonly List<Exception> presentationFailures = [];
         public IReadOnlyList<Exception> PresentationFailures => presentationFailures.AsReadOnly();
@@ -87,8 +87,9 @@ public sealed class UnitEspionage(GameState world, RuleState ruleState, StackOpe
         private UnitMissionDecision? pending;
         private CivilizationElimination.Operation? escape;
         private int victim, price;
-        private bool faulted, disposed;
+        private bool faulted, disposed, advancing;
         public int? Result { get; private set; }
+        public UnitMissionDecision? Pending => pending;
         internal Operation(UnitEspionage parent, int? actorUnit, int target, int actor, string call)
         { this.parent = parent; this.actorUnit = actorUnit; this.target = target; this.actor = actor; this.call = call; }
 
@@ -98,13 +99,15 @@ public sealed class UnitEspionage(GameState world, RuleState ruleState, StackOpe
         public UnitMissionDecision? ResumeDecision(ResearchReply? fullReply = null)
         {
             ObjectDisposedException.ThrowIf(disposed, this);
-            if (faulted)
-            { throw new InvalidOperationException("A failed unit mission cannot resume"); }
+            if (faulted || advancing)
+            { throw new InvalidOperationException("A failed or executing unit mission cannot resume"); }
             if (Result is not null)
             { return null; }
+            advancing = true;
             try
             { MapKnowledge.RequireLocal(parent.World); return Advance(fullReply); }
             catch { faulted = true; escape?.Dispose(); throw; }
+            finally { advancing = false; }
         }
 
         private UnitMissionDecision? Advance(ResearchReply? fullReply)
@@ -248,7 +251,7 @@ public sealed class UnitEspionage(GameState world, RuleState ruleState, StackOpe
             parent.Effects.Redraw(position);
         }
 
-        private UnitMissionDecision? Finish(int result) { Result = result; phase = Phase.Done; pending = null; escape?.Dispose(); return null; }
+        private UnitMissionDecision? Finish(int result) { Result = result; phase = Phase.Done; pending = null; escape?.Dispose(); escape = null; return null; }
         public void Dispose() { disposed = true; escape?.Dispose(); }
     }
 }
