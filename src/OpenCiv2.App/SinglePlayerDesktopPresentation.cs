@@ -2,6 +2,7 @@ using OpenCiv2.Base;
 using OpenCiv2.Contracts;
 using OpenCiv2.Core;
 using OpenCiv2.Core.City;
+using OpenCiv2.Core.Rules;
 using OpenCiv2.Session;
 
 namespace OpenCiv2.App;
@@ -10,6 +11,10 @@ namespace OpenCiv2.App;
 /// UI controls read the player capability; these callbacks run on the operation lane.</summary>
 public sealed class SinglePlayerDesktopPresentation
 {
+    private readonly Queue<WonderMovieNotice> wonderMovies = new();
+    public bool HasWonderMovie => wonderMovies.Count != 0;
+    public WonderMovieNotice? TakeWonderMovie() => wonderMovies.TryDequeue(out var notice) ? notice : null;
+    public void ClearWonderMovies() => wonderMovies.Clear();
     public MapPoint Cursor { get; set; }
     public CityTarget? SelectedCity { get; set; }
     public CityTarget? PendingCity { get; set; }
@@ -25,6 +30,7 @@ public sealed class SinglePlayerDesktopPresentation
     /// any cursor required by N04 before calling this; session-wide movie policy remains.</summary>
     public void ClearPrivateView()
     {
+        ClearWonderMovies();
         Cursor = default;
         SelectedCity = PendingCity = null;
         ParadropUnit = null;
@@ -38,6 +44,7 @@ public sealed class SinglePlayerDesktopPresentation
     public void Restore(SinglePlayerDesktopState state)
     {
         ArgumentNullException.ThrowIfNull(state);
+        ClearWonderMovies();
         Cursor = state.Cursor;
         SelectedCity = state.SelectedCity;
         PendingCity = state.PendingCity;
@@ -65,11 +72,19 @@ public sealed class SinglePlayerDesktopPresentation
         var world = runtime.World;
         int Viewer() => world.Multiplayer.LocalHuman;
         var effects = new SinglePlayerGameplayPresentation(current, Viewer, _ => 197,
-            unit => ParadropUnit = unit, () => SuppressWonders = true, () => SelectedCity?.Slot);
+            unit => ParadropUnit = unit, () => { SuppressWonders = true; ClearWonderMovies(); }, () => SelectedCity?.Slot);
         var windows = new SinglePlayerWindows(current, gameplay, recipient);
         return new(effects, effects.Cities(() => SelectedCity is not null,
             (city, zoom) => { if (zoom || SelectedCity == city) { PendingCity = city; } },
-            owner => PendingShip = owner, _ => { }),
+            owner => PendingShip = owner, wonder =>
+            {
+                if (!SuppressWonders)
+                {
+                    wonderMovies.Enqueue(new(Viewer(), wonder,
+                        RuleText.Display(runtime.Process.Rules.Definitions.Improvements[39 + wonder].Identity.Name),
+                        runtime.Process.Rules.Labels.StatusLanguage != -1));
+                }
+            }),
             new(current, Viewer, () => SelectedCity?.Slot, () => { }, city =>
             { if (SelectedCity?.Slot == city) { SelectedCity = null; PendingCity = null; } }),
             effects.Turns.Civilization((_, _) => null),

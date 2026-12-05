@@ -596,7 +596,7 @@ owned content archive. The host has no CD provider or logical music library;
 replay preserves those policies and validates wave decoding without audio output.
 
 The envelope contains eight ASCII bytes `OC2DNR01`, i32 OC2NRP01 byte length and
-image, i32 OC2ENV01/OC2ENV02/OC2ENV03/OC2ENV04 byte length and image, the 32-byte SHA-256 of the final native world
+image, i32 OC2ENV01/OC2ENV02/OC2ENV03/OC2ENV04/OC2ENV05 byte length and image, the 32-byte SHA-256 of the final native world
 world/process image, then SHA-256 of all preceding bytes. The complete limit is
 144 MiB plus `ClassicCouncilVideos.MaximumBytes + 4`. Component codecs retain their own limits. No trailing bytes are allowed.
 
@@ -1469,3 +1469,15 @@ the untimed profile and cannot subsequently enable an unrecorded timer. Password
 changes, classic saves, explicit stop, expired-council closure and broader startup
 profiles retain their exclusions. Consent, fresh authentication, private archive
 handling and complete world/RNG auditing are unchanged.
+
+
+### Captured wonder video inputs
+
+OC2ENV05 extends OC2ENV04 with an i32 byte length and captured OC2WVD01 component.
+It permits legacy uncaptured council input but requires all 28 wonder entries.
+Each wonder retains its selected encoded video, optional soundtrack and path
+identity, including explicit absence. Replay never reopens movie paths or
+reselects current stock content. The native environment and ordinary-media
+budgets add `ClassicWonderVideos.MaximumBytes + 4` to their council-era limits;
+OC2GRC04 carries the same component for ordinary replay and desktop saves.
+Desktop playback position is cosmetic and is not a gameplay replay input.

@@ -14,6 +14,10 @@ internal sealed partial class SinglePlayerView
 
     private bool HoldInformationPump()
     {
+        if ((wonderMovie.IsVisible || presentation.HasWonderMovie || wonderHelp && encyclopedia.IsVisible)
+            && owner.Ready && !owner.Stopped && boundPlayer is not null
+            && panel.View.Command?.Interaction is null && editor?.IsVisible != true && !pauseForControl)
+        { return true; }
         if (credits.IsVisible && creditsRevision == CurrentAdvisorRevision && owner.Ready && !owner.Stopped)
         { return !owner.Busy; }
         if (throne.IsVisible && throne.Presentation?.Observer == panel.View.Identity

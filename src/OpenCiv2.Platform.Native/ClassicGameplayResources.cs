@@ -33,11 +33,12 @@ public sealed class ClassicGameplayResources
     public ClassicCouncilResources Council { get; }
     public ClassicCreditsResources Credits { get; }
     public ClassicCouncilVideos CouncilVideos { get; }
+    public ClassicWonderVideos WonderVideos { get; }
     private readonly Dictionary<string, OwnedList<byte>?> waves;
 
     public ClassicGameplayResources(string working, ClassicGameplayTextContext context,
         string scenarioDirectory, string mediaHome, ClassicTextSnapshot text, OwnedList<ClassicGameplayWave> waves,
-        ClassicAssetArchive? graphics = null, ClassicCouncilVideos? councilVideos = null)
+        ClassicAssetArchive? graphics = null, ClassicCouncilVideos? councilVideos = null, ClassicWonderVideos? wonderVideos = null)
     {
         Working = working;
         Context = context;
@@ -47,6 +48,7 @@ public sealed class ClassicGameplayResources
         Waves = waves;
         Graphics = graphics ?? ClassicAssetArchive.Empty;
         CouncilVideos = councilVideos ?? ClassicCouncilVideos.Empty;
+        WonderVideos = wonderVideos ?? ClassicWonderVideos.Empty;
         ClassicGameplayResourcesCodec.Validate(this);
         this.waves = waves.ToDictionary(w => w.Path, w => w.Bytes, StringComparer.Ordinal);
         // All text alternatives are required, including home sections never yet read
@@ -62,7 +64,7 @@ public sealed class ClassicGameplayResources
     public ClassicGameplayResources WithGraphics(ClassicAssetArchive graphics)
     {
         ArgumentNullException.ThrowIfNull(graphics);
-        return new(Working, Context, ScenarioDirectory, MediaHome, Text, Waves, graphics, CouncilVideos);
+        return new(Working, Context, ScenarioDirectory, MediaHome, Text, Waves, graphics, CouncilVideos, WonderVideos);
     }
     public bool WaveExists(string path) => ReadWave(path) is not null;
     public OwnedList<byte>? ReadWave(string path) => waves.TryGetValue(path, out var bytes) ? bytes
@@ -90,7 +92,8 @@ public sealed class ClassicGameplayResources
         VisitAdviceText(context, capture.Open);
         var text = capture.Capture(); // Failed capture never silently becomes a native continuation.
         var waves = CaptureWaves(storage, storage.Working, WavePaths(events, scenarioDirectory, mediaHome), []);
-        return new(storage.Working, context, scenarioDirectory, mediaHome, text, new(waves), councilVideos: ClassicCouncilVideos.Capture(storage, scenarioDirectory, mediaHome));
+        return new(storage.Working, context, scenarioDirectory, mediaHome, text, new(waves), councilVideos: ClassicCouncilVideos.Capture(storage, scenarioDirectory, mediaHome),
+            wonderVideos: ClassicWonderVideos.Capture(storage, scenarioDirectory, mediaHome));
     }
 
     /// <summary>No classic content was selected. Retain explicit absences for the usual
@@ -115,7 +118,8 @@ public sealed class ClassicGameplayResources
             new(new(text.Values.OrderBy(r => r.Directory, StringComparer.Ordinal).ThenBy(r => r.Name, StringComparer.Ordinal))),
             new(WavePaths(new EventCollection(), scenarioDirectory, mediaHome).Select(path => new ClassicGameplayWave(path, null))),
             councilVideos: new(Enumerable.Range(0, 3).Select(era => new ClassicCouncilMovie(
-                mediaHome.TrimEnd('/', '\\') + "\\VIDEO\\COUNCIL" + era + ".AVI", null))));
+                mediaHome.TrimEnd('/', '\\') + "\\VIDEO\\COUNCIL" + era + ".AVI", null))),
+            wonderVideos: ClassicWonderVideos.WithoutFiles(mediaHome));
     }
 
     /// <summary>Explicit editor capture of new classic wave identities. Retain all prior bytes and
@@ -129,13 +133,14 @@ public sealed class ClassicGameplayResources
         ClassicTextSnapshotCodec.Path(scenario);
         var paths = WavePaths(names, scenario, MediaHome).Where(path => !waves.ContainsKey(path)).ToArray();
         var text = scenarioDirectory is null ? Text : CaptureEncyclopediaText(scenario);
-        if (paths.Length == 0 && ReferenceEquals(text, Text))
-        { return scenario == ScenarioDirectory ? this : new(Working, Context, scenario, MediaHome, Text, Waves, Graphics, CouncilVideos); }
+        if (paths.Length == 0 && ReferenceEquals(text, Text) && scenario == ScenarioDirectory)
+        { return this; }
         // Missing source directories remain missing observations. The explicit working
         // argument preserves relative resolution without changing process cwd.
         var storage = new ClassicStorage(Directory.Exists(Working) ? Working : Path.GetPathRoot(Path.GetFullPath(Working))!);
         var captured = CaptureWaves(storage, Working, paths, Waves);
-        return new(Working, Context, scenario, MediaHome, text, new(captured), Graphics, CouncilVideos);
+        var movies = scenario == ScenarioDirectory ? WonderVideos : ClassicWonderVideos.Capture(storage, scenario, MediaHome);
+        return new(Working, Context, scenario, MediaHome, text, new(captured), Graphics, CouncilVideos, movies);
     }
 
     private ClassicTextSnapshot CaptureEncyclopediaText(string scenario)
@@ -195,7 +200,7 @@ public sealed class ClassicGameplayResources
         var replacement = Waves.Select(w => paths.Contains(w.Path) ? w with { Bytes = bytes } : w).ToList();
         if (!waves.ContainsKey(destination))
         { replacement.Add(new(destination, bytes)); }
-        return new(new(Working, Context, ScenarioDirectory, MediaHome, Text, new(replacement), Graphics, CouncilVideos), new(paths.Order(StringComparer.Ordinal)));
+        return new(new(Working, Context, ScenarioDirectory, MediaHome, Text, new(replacement), Graphics, CouncilVideos, WonderVideos), new(paths.Order(StringComparer.Ordinal)));
     }
 
     private static List<ClassicGameplayWave> CaptureWaves(ClassicStorage storage, string working, IEnumerable<string> paths,

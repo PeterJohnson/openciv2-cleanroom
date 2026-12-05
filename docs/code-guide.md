@@ -3981,7 +3981,7 @@ partial archives report unavailable capture. `ClassicCouncilVideos` selects the
 three era files from the scenario/install VIDEO locations, retains bytes or
 absence and provides immutable video resources to those chapter ranges.
 `ClassicGameplayResourcesCodec` stores these bounded inert components as
-[OC2GRC01/02/03](content/classic-gameplay-resource-format.md); the separate OC2CVD01
+[OC2GRC01/02/03/04](content/classic-gameplay-resource-format.md); the separate OC2CVD01
 component distinguishes legacy uncaptured movies from observed missing files.
 Wave/graphics edits preserve this original council set. Ordinary/native replay
 archives retain it without reopening saved paths. Playback still belongs to the
@@ -4567,3 +4567,22 @@ Replay separately approves those saved identities through `ApprovePlayers`, then
 claims them after private authentication. Saved command deliveries and cursors
 remain part of the initial audit. The launcher requires `--approve-player-commands`
 for such owners. No player interpreter executes during operation replay.
+
+
+### Desktop wonder completion media
+
+`SinglePlayerDesktopPresentation` binds the C06 wonder callback to an ephemeral
+observer-tagged queue with live rule names and the P10 help request. The
+`SinglePlayerView.Wonders` partial opens `WonderMovieView`, holds desktop pumping
+while the completion information is visible, and releases through Continue and
+Civilopedia close. Real interactions, control changes, detach and the existing
+hotseat timer cleanup revoke playback; asynchronous frames check their generation.
+Playback has no game-command or RNG capability. Core remains unchanged.
+
+`ClassicWonderVideos` retains all 28 scenario/home selections, including missing
+and present-empty inputs, in OC2WVD01. `ClassicGameplayResourcesCodec` joins it in
+OC2GRC04. `DesktopStockMedia` applies the pinned Pyramids video/audio fallback
+only on acquisition. Desktop owner providers read these inert bytes; native
+saves and ordinary/native replay retain them, with OC2ENV05 for native replay.
+Old uncaptured archives remain readable without filesystem fallback. A new
+scenario folder may explicitly recapture movie selections.

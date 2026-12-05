@@ -471,7 +471,7 @@ def main():
                     assert image[:8] == (b'OC2DHT03' if args.scenario_scripts else b'OC2DHT01') and hashlib.sha256(image[:-32]).digest() == image[-32:]
                     engine, offset = block(image, 8); resources, offset = block(image, offset)
                     assert engine[:8] == version and hashlib.sha256(engine[:-32]).digest() == engine[-32:]
-                    assert resources[:8] in (b'OC2GRC01', b'OC2GRC02') and hashlib.sha256(resources[:-32]).digest() == resources[-32:]
+                    assert resources[:8] in (b'OC2GRC01', b'OC2GRC02', b'OC2GRC03', b'OC2GRC04') and hashlib.sha256(resources[:-32]).digest() == resources[-32:]
                     # OC2DHT's view and timer fields precede the optional task archive.
                     offset += 9 # Scenario-text flag and cursor coordinates.
                     for size in (6, 6, 2, 4): # Selected/pending city, paradrop, ship.

@@ -60,6 +60,7 @@ internal static partial class DesktopAdvisorChecks
         checks += CreditsActions(atlas, fonts, output);
         checks += TimedCouncilActions(atlas, fonts);
         checks += VideoCouncilActions(atlas, fonts, output);
+        checks += WonderActions(atlas, fonts, output);
         foreach (int profile in new[] { 0, 1 })
             foreach (bool accepted in new[] { false, true }) RestoredHotseatForeign(profile, accepted);
         Presentation();

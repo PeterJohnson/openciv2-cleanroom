@@ -135,13 +135,13 @@ internal static class LoadedGame
                 { throw new InvalidDataException("Loaded replay currently requires an ordinary save without scenario events."); }
                 if (resume is null)
                 { selected.Text.Search = selected.ScenarioDirectory; }
-                if (standalone || captureOrdinary || persistence is not null && (native is not null || resume is not null || nativeResume))
+                if (captureOrdinary || native is not null || resume is not null || nativeResume)
                 {
                     captured?.Dispose();
                     captured = null;
                     captured = replayStartup?.CreateContent(data, selected.Text, selected.GameStem, runtime.World.Events.Collection,
                         selected.ScenarioDirectory, selected.Text.Home, () => selected.ScenarioDirectory)
-                        ?? new(standalone ? DesktopStockMedia.AddStockWaves(ClassicGameplayResources.WithoutClassicFiles(
+                        ?? new(standalone ? DesktopStockMedia.AddStockResources(ClassicGameplayResources.WithoutClassicFiles(
                             data.Working, selected.Text, selected.GameStem, selected.ScenarioDirectory, selected.Text.Home))
                             : DesktopStockMedia.Capture(data, selected.Text, selected.GameStem,
                             runtime.World.Events.Collection, selected.ScenarioDirectory, selected.Text.Home));

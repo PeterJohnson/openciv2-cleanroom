@@ -41,7 +41,34 @@ internal static class DesktopMediaUiChecks
             playing = view.PlaySelected(); Pump(() => view.HasImage || playing.IsCompleted);
             window.Close(); Pump(() => playing.IsCompleted);
             Require(!view.HasImage, "closing releases video");
-            File.WriteAllText(Path.Combine(output, "media-ui.json"), "{\"passed\":true,\"audio\":\"silent\",\"checks\":7}\n");
+            DesktopStockMedia.Configure(root, decoder);
+            var resources = ClassicGameplayResources.WithoutClassicFiles(output, new(output, output, output), "GAME", output, output);
+            var selected = DesktopStockMedia.AddStockResources(resources);
+            var pyramids = stock.Entries.Single(e => e.Id == "wonder.pyramids");
+            Require(selected.WonderVideos.Read(0)!.Bytes!.SequenceEqual(pyramids.Bytes)
+                && selected.WonderVideos.Read(0)!.Soundtrack!.SequenceEqual(pyramids.Audio!), "stock wonder binds video and soundtrack");
+            Require(selected.WonderVideos.Movies.Skip(1).All(m => m.Bytes is null), "missing stock wonders remain explicit absences");
+            var empty = resources.WonderVideos.Movies.ToArray(); empty[0] = empty[0] with { Bytes = new([]) };
+            var authored = new ClassicGameplayResources(resources.Working, resources.Context, resources.ScenarioDirectory,
+                resources.MediaHome, resources.Text, resources.Waves, resources.Graphics, resources.CouncilVideos, new(empty));
+            Require(DesktopStockMedia.AddStockResources(authored).WonderVideos.Read(0)!.Bytes!.Count == 0,
+                "present empty authored movie prevents stock fallback");
+            var restored = ClassicGameplayResourcesCodec.Decode(ClassicGameplayResourcesCodec.Encode(selected));
+            int continuations = 0;
+            var automatic = new WonderMovieView(new WebpVideoPlayer(new SilentMedia()), decoder.DecodeAudioAsync, _ => ++continuations);
+            var movieWindow = new Window { Width = 900, Height = 640, Content = automatic }; movieWindow.Show();
+            var movie = restored.WonderVideos.Read(0)!;
+            automatic.Open(new(1, 0, "Installed Pyramids", true), new(movie.Path, movie.Bytes!, movie.Soundtrack));
+            Pump(() => automatic.HasImage || !automatic.Playing);
+            Require(automatic.HasImage && automatic.Playing, "automatic restored wonder renders pinned animated WebP with decoded soundtrack");
+            using (var bitmap = new RenderTargetBitmap(new(900, 640), new(96, 96)))
+            { bitmap.Render(automatic); bitmap.Save(Path.Combine(output, "automatic-pyramids.png"), PngBitmapEncoderOptions.Default); }
+            automatic.Skip.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
+            Require(!automatic.Playing && !automatic.HasImage && continuations == 0, "automatic Skip preserves caller continuation");
+            automatic.Continue.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
+            Require(!automatic.IsVisible && continuations == 1, "automatic Continue releases caller once");
+            movieWindow.Close();
+            File.WriteAllText(Path.Combine(output, "media-ui.json"), "{\"passed\":true,\"audio\":\"silent\",\"checks\":13}\n");
             Console.WriteLine("Media UI checks passed: " + output);
         }
         finally { view.Stop(); window.Close(); }

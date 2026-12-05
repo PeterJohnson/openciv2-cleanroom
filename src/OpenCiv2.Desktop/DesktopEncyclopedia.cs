@@ -14,11 +14,15 @@ internal static class DesktopEncyclopedia
     {
         owner.ConfigureEncyclopedia(context => context.NativeCatalog is null ? Classic(context, resources().Encyclopedia) : NativeEncyclopediaPages.Create(context));
         owner.ConfigureCredits(context => Credits(context, resources));
+        owner.ConfigureWonderMovies(wonder => resources().WonderVideos.Read(wonder) is { Bytes: { } bytes } movie
+            ? new(movie.Path, bytes, movie.Soundtrack) : null);
     }
     internal static void Attach(HotseatDesktopGame owner, Func<ClassicGameplayResources> resources)
     {
         owner.ConfigureEncyclopedia(context => context.NativeCatalog is null ? Classic(context, resources().Encyclopedia) : NativeEncyclopediaPages.Create(context));
         owner.ConfigureCredits(context => Credits(context, resources));
+        owner.ConfigureWonderMovies(wonder => resources().WonderVideos.Read(wonder) is { Bytes: { } bytes } movie
+            ? new(movie.Path, bytes, movie.Soundtrack) : null);
     }
 
     private static CreditsPages Credits(CreditsContext context, Func<ClassicGameplayResources> resources)

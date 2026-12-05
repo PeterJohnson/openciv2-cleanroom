@@ -1,4 +1,4 @@
-# Classic gameplay continuation resources: OC2GRC01/02/03
+# Classic gameplay continuation resources: OC2GRC01/02/03/04
 
 This native desktop component owns the external inputs consumed by
 `ClassicGameplayContent`, `ClassicRansomText` and classic S02 wave actions.
@@ -45,10 +45,10 @@ which asks for a wave outside the captured set.
 All integer fields are little endian. A string is an i32 UTF-16 code-unit count
 followed by that many u16 values, without a terminator. Strings cannot contain NUL
 and are limited to 32,768 code units. The complete image is limited to 144 MiB plus the OC2GFX01 maximum, the
-OC2CVD01 maximum and two four-byte component lengths. Version 1 retains its previous component limits.
+OC2CVD01 and OC2WVD01 maxima and three four-byte component lengths. Version 1 retains its previous component limits.
 
 1. Eight ASCII bytes `OC2GRC01`, `OC2GRC02` when only accepted graphics are
-   present, or `OC2GRC03` when council movie inputs are captured.
+   present, `OC2GRC03` when council movie inputs are captured, or `OC2GRC04` when wonder movie inputs are captured.
 2. Eight strings, in order: native resolver working context; text working
    directory; text search directory; text home directory; text extension; mission
    filename; scenario media directory; home media directory.
@@ -60,9 +60,10 @@ OC2CVD01 maximum and two four-byte component lengths. Version 1 retains its prev
    ordinal path order. Each record contains a path string and an i32 byte count;
    -1 means absent, otherwise exactly that many bytes follow. A present wave may
    be empty. Combined wave bytes cannot exceed 64 MiB.
-5. Versions 2–3: i32 byte length and an [OC2GFX01 graphics archive](classic-asset-archive-format.md). Version 2 requires nonempty graphics; version 3 permits an empty archive. Version 1 has no graphics field.
-6. Version 3 only: i32 byte length and a captured OC2CVD01 archive as defined below.
-7. SHA-256 of all preceding bytes, as 32 raw bytes.
+5. Versions 2–4: i32 byte length and an [OC2GFX01 graphics archive](classic-asset-archive-format.md). Version 2 requires nonempty graphics; versions 3–4 permit an empty archive. Version 1 has no graphics field.
+6. Versions 3–4: i32 byte length and an OC2CVD01 archive as defined below. Version 3 requires a captured set; version 4 permits a legacy uncaptured council set.
+7. Version 4 only: i32 byte length and a captured OC2WVD01 wonder archive.
+8. SHA-256 of all preceding bytes, as 32 raw bytes.
 
 Duplicate paths, noncanonical order, invalid lengths, incomplete text coverage,
 unknown versions, checksum failures and trailing data are rejected. Decode is
@@ -145,3 +146,31 @@ Caption, condition, response identity and random interpretation are unchanged.
 No media bytes means no clip; the desktop reports unavailable video while
 preserving the advice and choices. Pending council saves keep the same resource
 closure. Ordinary replay media and native replay environments retain it too.
+
+
+## Captured wonder movies
+
+P10 wonder completion selects `VIDEO/WONDER00.AVI` through `WONDER27.AVI`,
+scenario before installation, with the native case/relative resolver. First
+present wins, including empty or malformed files. The stock free-media catalog
+fills only absent selections at acquisition time; its Pyramids entry carries
+animated WebP bytes and a separate encoded Ogg soundtrack. Restoring never
+reselects stock content or reopens a path. Explicit scenario-folder selection
+captures its new movie alternatives; unrelated wave/graphics edits preserve
+existing selections. No-file native startup creates explicit absences without
+filesystem lookups before applying stock fallback.
+
+OC2WVD01 contains eight ASCII signature bytes, an i32 entry count (0 for legacy
+uncaptured or 28 for captured), followed by records in wonder-index order. Each
+record contains a path string, a nullable video blob and a nullable soundtrack
+blob. Each blob is an i32 byte count (-1 absent, 0 present-empty) and that many
+bytes. A soundtrack requires a present video. SHA-256 of all preceding bytes
+ends the component. Combined video and soundtrack payloads are limited to
+128 MiB; path strings use the enclosing string rules. Invalid counts, lengths,
+checksums and trailing bytes reject the component. An OC2GRC04 envelope requires
+all 28 entries. Older resource versions keep their original canonical encoding.
+
+This archive retains selected input content, not playback position. Desktop
+movie requests are cosmetic and discarded on owner restoration; completed C06
+effects remain in the engine save. Unsupported gameplay save boundaries remain
+unsupported. There is no new Core movie checkpoint or gameplay response.

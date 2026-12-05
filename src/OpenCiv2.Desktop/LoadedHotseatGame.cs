@@ -83,7 +83,7 @@ internal static class LoadedHotseatGame
             selected.Text.Search = selected.ScenarioDirectory;
             gameplay?.Dispose();
             gameplay = null;
-            gameplay = new(standalone ? DesktopStockMedia.AddStockWaves(ClassicGameplayResources.WithoutClassicFiles(
+            gameplay = new(standalone ? DesktopStockMedia.AddStockResources(ClassicGameplayResources.WithoutClassicFiles(
                 data.Working, selected.Text, selected.GameStem, selected.ScenarioDirectory, selected.Text.Home))
                 : DesktopStockMedia.Capture(data, selected.Text, selected.GameStem,
                 nativeEvents ? new EventCollection() : runtime.World.Events.Collection, selected.ScenarioDirectory, selected.Text.Home));

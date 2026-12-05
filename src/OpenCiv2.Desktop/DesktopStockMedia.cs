@@ -21,7 +21,37 @@ internal static class DesktopStockMedia
     }
     internal static ClassicGameplayResources Capture(ClassicStorage storage, TextDirectories directories,
         string mission, EventCollection events, string scenario, string home) =>
-        AddStockWaves(ClassicGameplayResources.Capture(storage, directories, mission, events, scenario, home));
+        AddStockResources(ClassicGameplayResources.Capture(storage, directories, mission, events, scenario, home));
+
+    internal static ClassicGameplayResources AddStockResources(ClassicGameplayResources resources)
+    {
+        return AddStockWonderVideos(AddStockWaves(resources));
+    }
+
+    private static ClassicGameplayResources AddStockWonderVideos(ClassicGameplayResources resources)
+    {
+        if (Catalog is null || !resources.WonderVideos.IsCaptured)
+        {
+            return resources;
+        }
+
+        bool changed = false;
+        var movies = resources.WonderVideos.Movies.Select((movie, wonder) =>
+        {
+            string path = "Video/WONDER" + wonder.ToString("D2", System.Globalization.CultureInfo.InvariantCulture) + ".AVI";
+            if (movie.Bytes is not null || Catalog.Entries.FirstOrDefault(e => e.Kind == "video"
+                && e.ClassicPath.Equals(path, StringComparison.OrdinalIgnoreCase)) is not { } stock)
+            {
+                return movie;
+            }
+
+            changed = true;
+            return movie with { Bytes = stock.Bytes, Soundtrack = stock.Audio };
+        });
+        var captured = new ClassicWonderVideos(movies);
+        return changed ? new(resources.Working, resources.Context, resources.ScenarioDirectory, resources.MediaHome,
+            resources.Text, resources.Waves, resources.Graphics, resources.CouncilVideos, captured) : resources;
+    }
 
     internal static ClassicGameplayResources CaptureAdditional(ClassicGameplayResources resources,
         IEnumerable<string> names, string? scenario = null)
@@ -29,7 +59,8 @@ internal static class DesktopStockMedia
         var captured = resources.CaptureAdditionalWaves(names, scenario);
         // Old missing observations are immutable replay inputs. Fill only newly captured paths.
         var old = resources.Waves.Select(w => w.Path).ToHashSet(StringComparer.Ordinal);
-        return AddStockWaves(captured, old);
+        var updated = AddStockWaves(captured, old);
+        return ReferenceEquals(resources.WonderVideos, captured.WonderVideos) ? updated : AddStockWonderVideos(updated);
     }
 
     internal static ClassicGameplayResources AddStockWaves(ClassicGameplayResources resources, HashSet<string>? retained = null)
@@ -56,7 +87,7 @@ internal static class DesktopStockMedia
             return wave with { Bytes = bytes };
         }).ToArray();
         return changed ? new(resources.Working, resources.Context, resources.ScenarioDirectory, resources.MediaHome,
-            resources.Text, new(selected), resources.Graphics, resources.CouncilVideos) : resources;
+            resources.Text, new(selected), resources.Graphics, resources.CouncilVideos, resources.WonderVideos) : resources;
     }
     private static byte[] EncodeWave(PcmAudio pcm)
     {

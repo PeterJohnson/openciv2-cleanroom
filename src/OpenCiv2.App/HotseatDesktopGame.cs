@@ -20,6 +20,19 @@ public sealed class HotseatDesktopGame : IDesktopGame
         ? null : Game.PrepareEncyclopedia();
     public CouncilPresentation? ReadCouncil(CommandId command, InteractionId interaction) => disposed || stopped || concealed || restoring || suspendedTimer
         ? null : Game.ReadCouncil(command, interaction);
+    private Func<int, WonderMovieMedia?>? wonderMovie;
+    public WonderMovieMedia? ReadWonderMovie(int wonder) => disposed || stopped || concealed || restoring || suspendedTimer ? null : wonderMovie?.Invoke(wonder);
+    public void ConfigureWonderMovies(Func<int, WonderMovieMedia?> read)
+    {
+        ObjectDisposedException.ThrowIf(disposed, this);
+        ArgumentNullException.ThrowIfNull(read);
+        if (wonderMovie is not null)
+        {
+            throw new InvalidOperationException("Desktop wonder movies already attached");
+        }
+
+        wonderMovie = read;
+    }
     private Func<CreditsContext, CreditsPages>? credits;
     public CreditsPages? PrepareCreditsPages() => disposed || stopped || concealed || restoring || suspendedTimer || credits is null ? null
         : Game.PrepareCredits() is { } context ? credits(context) : null;

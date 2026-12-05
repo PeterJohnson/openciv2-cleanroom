@@ -94,8 +94,13 @@ Linux desktop is the supported Ogg delivery platform for this slice. Other
 desktop hosts report unavailable Ogg decoding until their pinned provider is
 delivered; browser media integration remains open. This does not qualify physical
 speakers, A/V device synchronization or all automatic gameplay presentation flows.
-Automatic wonder/herald presentation still belongs to its owning gameplay UI;
-both available movies can be played now through the media library.
+C06 wonder completion now opens the selected movie automatically on desktop,
+using the installed wonder name. Skip stops playback; Continue opens the requested
+wonder Civilopedia help and releases the caller. Real choices and hotseat timer
+expiry take priority. The native resource archive retains the selected video,
+soundtrack and absences across source-free restores; transient playback is not
+resumed. Automatic herald presentation remains open. Both available movies can
+also be played through the media library.
 
 ## Validation and missing content
 

@@ -27,7 +27,7 @@ public sealed partial class ClassicGameplayResourcesTests
         Assert.Same(captured.CouncilVideos.Read(CouncilEra.Early), chapter.Clip.Resource);
         Assert.Null(catalog.Find(CouncilEra.Late, CouncilAdvisor.Science, 1).Opening.Clip);
         byte[] image = ClassicGameplayResourcesCodec.Encode(captured);
-        Assert.True(image.AsSpan().StartsWith("OC2GRC03"u8));
+        Assert.True(image.AsSpan().StartsWith("OC2GRC04"u8));
         Directory.Delete(Home, true); Directory.Delete(Scenario, true);
         var restored = ClassicGameplayResourcesCodec.Decode(image);
         Assert.Equal(image, ClassicGameplayResourcesCodec.Encode(restored));

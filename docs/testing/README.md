@@ -4894,3 +4894,21 @@ The single-player path uses its F06 scenario capsule and fresh load seed; hotsea
 uses its complete native desktop save and restores seat consent. This checks
 original-file-free authored scenario entry and cold load, not a complete base
 catalog, ordinary generated-world startup or independent original interchange.
+
+### Automatic desktop wonder completion
+
+`--advisor-ui-checks` includes an authored generated-owner C06 wonder completion:
+installed rule title, selected bytes, one playback request, caller hold, Skip,
+stale-frame rejection, improvement help, return to input, source-free desktop
+owner save/load, and no duplicate completion. A restored timed hotseat owner
+checks authentication, movie cleanup without gameplay pumping, late frames and
+scenario suppression. The media UI probe additionally renders the pinned
+Pyramids animated WebP with its decoded sidecar soundtrack and verifies that
+present-empty authored files prevent stock fallback. Audio output is silent in
+these probes; this does not qualify physical audio devices.
+
+`ClassicGameplayResourcesTests` covers OC2WVD01/OC2GRC04 selection precedence,
+explicit missing/empty inputs, bounded malformed archives, exact soundtrack
+retention, source deletion and explicit folder reselection. The existing editor
+probe covers source-free ordinary/native media archives and legacy replay
+encoding. No browser or additional Core checkpoint support is implied.
