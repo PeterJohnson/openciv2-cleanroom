@@ -10555,3 +10555,47 @@ These are authored integration regressions, not independent original-game
 observations. Paid revolt and hotseat graphical qualification, broader standalone
 text catalogs, original-file-free startup and the wider M5 gates remain open;
 browser/platform delivery remains deferred.
+
+## Scenario restrictions during paid city revolt
+
+`M5.scenario-rule-incited-production` qualifies V06 incitement through actual
+native player movement, the city mission chooser, payment, Spy escape, C09 city
+transfer, a one-shot S02 CityTaken event and the required P06 report. Its nine
+variants combine ordinary payment, treaty-incident payment and double payment
+with allowed, revoked or unmet-technology Bank requirements. Permission changes
+and Radio acquisition use the real scenario client before movement. The Bank
+survives only when both the live declared permission and the new owner's Radio
+knowledge permit it; otherwise production repairs to the available defender.
+
+The fixture's base revolt price is 71, its capture share is 42 and its one-shot
+event awards 17. Assertions at the pending event and after completion distinguish
+the payment, capture share and event award, require exactly one subversion
+increment, and retain the same city generation under the new owner. The event is
+still unconsumed at its private text choice and consumed after completion. Each
+variant restores a settled pre-move native owner and executes the same choices;
+settled post-move restoration and producer-free replay also compare complete
+world/process images and both random streams.
+
+The actual desktop test completes stack-selection contact before moving, chooses
+Incite and double payment, closes the event text and the city report, and verifies
+the allowed/revoked production difference and exact treasury balances. The Save
+control remains disabled during the incitement report. Repainting that report
+preserves the complete world/process and both RNGs. The captures
+`native-revolt-allowed.png` and `native-revolt-revoked.png` were visually inspected;
+they show the readable new-owner report with Bank (fixture improvement 10) or
+defender (fixture unit 2) production, respectively.
+
+Validation passes **346 selected regressions** (M5/V06/C09/S02), including all nine
+variants, with no failures or skips. Root and App Release builds have zero warnings
+or errors. Required root/App formatting and verification pass. The desktop receipt
+`build/test-results/m5-scenario-revolt-desktop/desktop-advisors.json` passes
+**653 checks** and matches **1,896 current compiled inputs**. Logs use
+`build/test-results/m5-scenario-revolt-`. Coverage accounts for **3,184 shared groups
+/ 426 families**; project boundaries and locks pass for 44 projects. All 49
+protected unrelated files remain unchanged.
+
+This is integrated qualification of existing behavior, not a gameplay change or
+independent original-game observation. Pending incitement remains unsavable; no
+Core checkpoint or native save version was added. Negotiated city cession,
+hotseat paid-revolt qualification and the wider M5 gates remain open. Browser
+and platform deferrals remain unchanged.

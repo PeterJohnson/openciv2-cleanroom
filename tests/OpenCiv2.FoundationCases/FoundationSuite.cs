@@ -1142,6 +1142,7 @@ public static partial class FoundationSuite
         ("M5.scenario-rule-technology-operands", ScenarioRuleTechnologyOperands),
         ("M5.scenario-rule-building-commands", ScenarioRuleBuildingCommands),
         ("M5.scenario-rule-captured-production", ScenarioRuleCapturedProduction),
+        ("M5.scenario-rule-incited-production", ScenarioRuleIncitedProduction),
         ("M5.scenario-rule-replaced-worker", ScenarioRuleReplacedWorker),
         ("M5.scenario-rule-editor-terrain", ScenarioRuleEditorTerrainBypass),
         ("M5.scenario-rule-ai-terrain", ScenarioRuleAiTerrain),

@@ -60,7 +60,7 @@ public static partial class FoundationSuite
     public static void WithNativeEspionageOwner(Action<SinglePlayerGame, SessionRuntime, UnitTarget, CityTarget> run)
         => WithNativeEspionageOwner(run, true, null);
     private static void WithNativeEspionageOwner(Action<SinglePlayerGame, SessionRuntime, UnitTarget, CityTarget> run,
-        bool treaty, Action<JsonObject>? edit)
+        bool treaty, Action<JsonObject>? edit, GameplayBundle? bundle = null, Action<PackInput>? configure = null)
     {
         using var f = new LoadedOwnerFixture(); ConfigureScenarioRuleCapture(f);
         var saved = ClassicFiles.DecodeStoredSave(f.Bytes);
@@ -86,7 +86,8 @@ public static partial class FoundationSuite
         {
             var text = NativeEspionageDocument(); edit?.Invoke(text);
             pack.Manifest["files"]!["text"]!["en"] = pack.Source("espionage.en.json", text.ToJsonString());
-        }));
+            configure?.Invoke(pack);
+        }, selectedBundle: bundle));
         Equal(CommandStatus.Completed, OwnedCommand(game, SinglePlayerSession.Advance).Status);
         var unit = game.Player.OwnUnits().Records.Single();
         var city = new CityTarget(new(1), f.Candidate!.World.Entities.Cities.Storage[1].Token);

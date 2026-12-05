@@ -1061,8 +1061,9 @@ unchanged.
 Native city mission/revolt labels now reach actual diplomatic movement, embassy
 intelligence and ordinary/treaty offers, with private replies, settled native
 save/replay and desktop controls. Enclosing pending espionage movement remains
-explicitly unsavable; broader catalogs and paid revolt desktop qualification remain
-open.
+explicitly unsavable. Paid revolt now reaches scenario-gated production repair
+and a one-shot event through actual desktop controls; broader catalogs and hotseat
+qualification remain open.
 
 **Exit gate:** G13–G15 and G19–G22 have integrated coverage with custom content,
 changed-owner/deleted targets, timeout/reply cases, discarded unsubmitted drafts
@@ -1113,7 +1114,10 @@ checkpoint work above. They do not move ordinary-game Lua rules out of M4a.
    repair against declared facts and new-owner knowledge through the P06 window
    and settled native save/replay. OC2OWN19 now retains the native scenario capture
    at its required report, including prior one-shot event effects and accepted
-   replies; earlier capture choices and other transfer modes remain.
+   replies. Paid V06 revolt also qualifies production repair through ordinary,
+   treaty-incident and double-payment paths, one-shot CityTaken effects, settled
+   save/replay and desktop double-payment reports. Pending incitement, earlier
+   capture choices and other transfer modes remain.
 3. **M5-R03 — Scenario technology modifiers.** Supply declared persistent
    scenario inputs to the existing modifier sites, keeping pure functions
    stateless. Run actual scenario operations that change those inputs or grant
