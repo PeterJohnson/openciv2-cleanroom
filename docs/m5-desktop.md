@@ -9712,3 +9712,32 @@ formatting and formatting verification pass. Coverage maps all 3,070 shared
 groups across 422 families, and the 44-project dependency graph passes. All 49
 protected unrelated files retain their starting hashes. No graphical or browser
 code changed.
+
+## Movement-admission choice checkpoints
+
+V04 attack confirmation now retains entry, accepted warning/party text and its
+blocked/completed result. Restore does not repeat treaty/alive admission; an
+accepted reply still runs the live senate and allowance-notice rules. U05 landfall
+retains its selected passenger, ship prompt, shared movement and restart result.
+Restoration does not rescan after passenger eligibility changes or reset the
+already cleared captured bound. U02 expulsion now retains entry, its accepted
+offer/choice and completion with cosmetic diagnostics. It restores without
+repeating qualification or text capture, while later role/city/human/autoplay
+and race reads keep their specified live behavior.
+
+Authored tests restore pending choices into independently decoded worlds and
+compare continuation bytes, random state and presentation effects. They exercise
+all attack warning kinds/replies, altered live senate state, accepted passengers
+that no longer qualify, later autoplay changes, expulsion role changes and
+one-time attitude sampling. Entry/completion, invalid identity/shared operands,
+fault/disposal and callback capture are covered. These are core prerequisites;
+land/foreign-unit/foreign-city and combat parents, the enclosing dispatcher,
+prepared reports, native codecs and desktop pending-movement saving remain open.
+Browser and independent original-game evidence remain outside this change.
+Logs use `build/test-results/m5-movement-admission-state-`.
+
+Validation: all 257 U02, U05, V04 and U06 groups pass. Root Release build has zero
+warnings/errors; formatting and formatting verification pass. Coverage maps all
+3,076 shared groups across 422 families, and the 44-project dependency graph
+passes. All 49 protected unrelated files retain their starting hashes. No
+graphical or browser code changed.

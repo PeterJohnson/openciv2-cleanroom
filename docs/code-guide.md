@@ -2361,7 +2361,10 @@ movement object and binds the child without rerunning accepted effects. The
 post-loss notice still uses the live type name, observer and local-human flag.
 `Session/LandfallOperation` and `SpecialMovementOperation` route decisions;
 the owning directional dispatcher still consumes restart/stop and shared state.
-Full desktop movement binding remains open.
+`TransportMovement.State` retains the accepted landfall passenger and ship prompt,
+shared movement and restart result. Restore does not rescan after later eligibility
+changes or clear the captured bound again. Enclosing dispatcher/native admission
+and full desktop movement binding remain open.
 
 `Units/PlayerAirlift` owns U05 local player destination selection, retained threat
 count and direct transfer/interception, composing actual single-unit placement
@@ -2372,6 +2375,8 @@ desktop command binding and general generated-game movement remain pending.
 
 `AttackConfirmation` owns V04 senate permission and protected-treaty warnings,
 using retained diplomacy random and active wonders without declaring war.
+Its state retains the accepted warning and party text; restoration is inert and
+affirmative replies still use the live senate/government and notice inputs.
 `Units/Paradrop` composes that actual decision, cargo lift, stack visibility and
 placement, C09 capture and W03 revelation. It reloads the moving actor after
 capture; `Session/ParadropOperation` routes attack and capture decisions, requiring
@@ -2638,7 +2643,12 @@ cargo lift/return, placement, visibility, attitude and spaceship-race queries.
 Each admitted expulsion initializes its choice to Expel after eligibility checks;
 a real EXPEL reply replaces it and survives suspension. Autoplay uses that default,
 never an earlier landfall answer or supplied scratch value. It still refuses an
-undefined absent-city read after a target role change. `ForeignUnitOperation`
+undefined absent-city read after a target role change. `UnitExpulsion.State`
+retains entry, the accepted offer/choice and completion, including diagnostics.
+Restore binds equal shared movement without rerunning admission or text capture;
+reply effects still use live role, cities, human/autoplay and race inputs. These
+leaf checkpoints do not yet retain the enclosing foreign-unit/combat parents.
+`ForeignUnitOperation`
 routes expulsion, fatigue and nested combat decisions through the private session
 interaction boundary. Presentation adapters report cosmetic failures separately
 from required semantic notice failures. Neither service admits remote authority.

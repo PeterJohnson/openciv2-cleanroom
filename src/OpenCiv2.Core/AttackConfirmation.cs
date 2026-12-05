@@ -13,7 +13,7 @@ public sealed record AttackNotice(AttackNoticeKind Kind, DiplomaticParty Actor, 
 
 /// <summary>V04 §4 local senate query and attack permission. Neither operation declares war,
 /// changes treaties/reputation nor moves units. The warning's only affirmative reply is one.</summary>
-public sealed class AttackConfirmation(GameState world, RuleState ruleState, Action<AttackNotice> notice)
+public sealed partial class AttackConfirmation(GameState world, RuleState ruleState, Action<AttackNotice> notice)
 {
     private RuleTables rules => ruleState.Definitions;
     private GameState World => world;
@@ -35,12 +35,12 @@ public sealed class AttackConfirmation(GameState world, RuleState ruleState, Act
     private void Show(AttackNoticeKind kind, int actor, int victim) => notice(new(kind, Party(actor), Party(victim), world.Civilizations[actor].Government));
     public Operation Begin(int actor, int victim, Relationship protectedFlags) => new(this, actor, victim, protectedFlags);
 
-    public sealed class Operation : IDisposable
+    public sealed partial class Operation : IDisposable
     {
         private readonly AttackConfirmation parent;
         private readonly int actor, victim;
         private readonly Relationship protectedFlags;
-        private bool started, disposed, faulted;
+        private bool started, disposed, faulted, advancing;
         public bool Completed { get; private set; }
         public bool Blocked { get; private set; } = true;
         public AttackWarning? Pending { get; private set; }
@@ -49,13 +49,15 @@ public sealed class AttackConfirmation(GameState world, RuleState ruleState, Act
         public AttackWarning? Resume(int? reply = null)
         {
             ObjectDisposedException.ThrowIf(disposed, this);
-            if (faulted)
-            { throw new InvalidOperationException("A failed attack confirmation cannot resume"); }
+            if (faulted || advancing)
+            { throw new InvalidOperationException("A failed or executing attack confirmation cannot resume"); }
             if (Completed)
             { return null; }
+            advancing = true;
             try
             { return Advance(reply); }
             catch { faulted = true; throw; }
+            finally { advancing = false; }
         }
         private AttackWarning? Advance(int? reply)
         {

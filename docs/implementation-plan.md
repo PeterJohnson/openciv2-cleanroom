@@ -780,6 +780,11 @@ capture, revelation, losses, huts and long-move warnings. Its state separates th
 finishing unit from shared operands and preserves bound-sensitive cleanup. The
 outer dispatcher, prepared Session reports, native codecs and desktop pending-save
 admission remain open; these core checkpoints do not close the M5 save gate.
+Movement-admission prerequisites now retain attack warnings, landfall's accepted
+passenger and expulsion offers/choices. Native-cloned tests preserve captured text
+and selection while later senate, role/city/autoplay and shared-answer effects
+remain live. The enclosing land/foreign-unit/foreign-city and combat parents still
+need retained state before the full dispatcher can participate in native saving.
 
 Desktop About now displays selected native or captured classic credits. Native
 records retain ordered headings, blanks and literal text, including pack-specific

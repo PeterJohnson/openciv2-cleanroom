@@ -19,6 +19,7 @@ public static partial class FoundationSuite
         public MovementContinuation Movement { get; }
         public List<string> Effects { get; } = [];
         public bool FailDraw, FailDenial;
+        public Action? OnDenial;
         public TransportFixture(params int[] types)
         {
             Data = CargoFixture(types); World.Map.TileAt(CargoPoint).Terrain = Terrain.Ocean; World.Globals.TurnCiv = 1;
@@ -26,7 +27,7 @@ public static partial class FoundationSuite
             Transport = new(World, Data.Rules, Data.Stacks, new(World, Data.Rules, Data.Stacks), this);
             Movement = new(new(0), World.Entities.Units.End, CargoPoint) { LocalHuman = true, Options = new(true, true), Answer = 77, WorkFlag = true };
         }
-        public void NoLandfall(UnitSlot ship, string name) { Effects.Add("no:" + ship.Value); if (FailDenial) throw new InvalidOperationException("No landfall presentation"); }
+        public void NoLandfall(UnitSlot ship, string name) { Effects.Add("no:" + ship.Value); OnDenial?.Invoke(); if (FailDenial) throw new InvalidOperationException("No landfall presentation"); }
         public void Redraw(MapPoint point) { Effects.Add("draw"); if (FailDraw) throw new InvalidOperationException("No transport redraw"); }
         public void Publish() => Effects.Add("publish");
         public void FocusSelectedUnit(UnitSlot unit, MapPoint position)

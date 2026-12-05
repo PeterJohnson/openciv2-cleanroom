@@ -20,7 +20,7 @@ public interface IUnitExpulsionEffects
 
 /// <summary>U02 foreign-unit expulsion, using actual nearest-city/Palace, U01 cargo/placement and
 /// V07 race queries. Each admitted decision defaults to Expel; the dispatcher owns stop cleanup.</summary>
-public sealed class UnitExpulsion(GameState world, RuleState ruleState, StackOperations stacks, UnitCargo cargo,
+public sealed partial class UnitExpulsion(GameState world, RuleState ruleState, StackOperations stacks, UnitCargo cargo,
     GameplayRandom random, IUnitExpulsionEffects effects)
 {
     private RuleTables rules => ruleState.Definitions;
@@ -35,62 +35,12 @@ public sealed class UnitExpulsion(GameState world, RuleState ruleState, StackOpe
         string incomingCityName, string genericDiplomatName, string call) =>
         new(this, original, target, movement, step, victim, incomingCityName, genericDiplomatName, call);
 
-    public sealed class Operation : IDisposable
-    {
-        private readonly UnitExpulsion parent;
-        private readonly IEnumerator<ExpulsionOffer> steps;
-        private readonly List<Exception> presentationFailures = [];
-        private int? reply;
-        private bool disposed, faulted;
-        public bool Completed { get; private set; }
-        public bool Stopped { get; internal set; }
-        public bool Expelled { get; internal set; }
-        public int? Choice { get; internal set; }
-        public ExpulsionOffer? Pending { get; private set; }
-        public IReadOnlyList<Exception> PresentationFailures => presentationFailures.AsReadOnly();
-        internal Operation(UnitExpulsion parent, UnitSlot original, UnitSlot target, MovementContinuation movement, MovementStep step,
-            int victim, string incomingCityName, string genericDiplomatName, string call)
-        {
-            ArgumentException.ThrowIfNullOrEmpty(call);
-            ArgumentNullException.ThrowIfNull(incomingCityName);
-            ArgumentNullException.ThrowIfNull(genericDiplomatName);
-            this.parent = parent;
-            steps = parent.Execute(this, original, target, movement, step, victim, incomingCityName, genericDiplomatName, call).GetEnumerator();
-        }
-        internal int TakeReply() { int value = reply!.Value; reply = null; return value; }
-        internal void Present(Action action) { try { action(); } catch (Exception error) { presentationFailures.Add(error); } }
-        public ExpulsionOffer? Resume(int? answer = null)
-        {
-            ObjectDisposedException.ThrowIf(disposed, this);
-            if (faulted)
-            { throw new InvalidOperationException("A failed unit expulsion cannot resume"); }
-            if (Completed)
-            { return null; }
-            try
-            {
-                MapKnowledge.RequireLocal(parent.World);
-                if (Pending is not null && answer is null)
-                { return Pending; }
-                reply = Pending is null ? null : answer;
-                Pending = null;
-                if (steps.MoveNext())
-                { return Pending = steps.Current; }
-                Completed = true;
-                steps.Dispose();
-                return null;
-            }
-            catch { faulted = true; steps.Dispose(); throw; }
-        }
-        public void Dispose() { disposed = true; steps.Dispose(); }
-    }
-
-    private IEnumerable<ExpulsionOffer> Execute(Operation operation, UnitSlot original, UnitSlot target, MovementContinuation movement,
-        MovementStep step, int victim, string cityName, string genericDiplomatName, string call)
+    private bool Admit(UnitSlot original, UnitSlot target, MovementStep step, int victim, string cityName, string genericDiplomatName)
     {
         int owner = step.Owner;
         var treaty = world.Civilizations[owner].Treaties[victim];
         if (Rule(target).Role != RuleRole.Diplomacy || stacks.Count(target.Value) != 1 || !(treaty.Ceasefire || treaty.Peace))
-        { yield break; }
+        { return false; }
         var nearest = CityQueries.Nearest(world, step.To).Slot;
         if (nearest is not { } nearby || world.Entities.Cities.At(nearby).Owner.Value != owner)
         {
@@ -101,26 +51,22 @@ public sealed class UnitExpulsion(GameState world, RuleState ruleState, StackOpe
                 { name = genericDiplomatName; }
                 effects.Notice(new(ExpulsionNoticeKind.CannotExpel, world.Multiplayer.LocalHuman, Offer(original, target, owner, victim, name), cityName));
             }
-            yield break;
+            return false;
         }
-        // U02/X01: initialize once after admission, never from another operation's reply.
-        operation.Choice = 0;
-        var offer = Offer(original, target, owner, victim);
-        if (!world.Civilizations[owner].Treaties[victim].Alliance && Human(owner))
-        {
-            if (!world.Multiplayer.Saved.AutoplayActive)
-            {
-                yield return offer;
-                operation.Choice = operation.TakeReply();
-            }
-        }
+        return true;
+    }
+    private bool Ask(int owner, int victim) => !world.Civilizations[owner].Treaties[victim].Alliance && Human(owner)
+        && !world.Multiplayer.Saved.AutoplayActive;
+    private void Apply(Operation operation, UnitSlot original, UnitSlot target, MovementContinuation movement,
+        MovementStep step, int victim, string cityName, string call, ExpulsionOffer offer, int choice)
+    {
+        int owner = step.Owner;
         movement.Unit = original;
-        int choice = operation.Choice!.Value;
         movement.Answer = choice;
         if (choice == 2)
-        { operation.Stopped = true; yield break; }
+        { operation.Stopped = true; return; }
         if (choice != 0)
-        { yield break; }
+        { return; }
         if (Human(owner) || Human(victim))
         {
             cargo.Lift(original.Value, true);

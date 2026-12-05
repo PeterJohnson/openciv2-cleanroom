@@ -6,6 +6,14 @@ and the browser host. Native I/O/API boundary tests are in `OpenCiv2.Base.Tests`
 Optional Lua/SQLite and the X02 adapter have separate test hosts. See
 [implementation coverage](coverage.md) for admitted APIs and exclusions.
 
+`AttackCheckpointCases`, `LandfallCheckpointCases` and `ExpulsionCheckpointCases`
+restore accepted movement-admission decisions over independently decoded worlds.
+They preserve warning/offer text, the selected passenger and shared bound/answer,
+then compare live senate, role/city/autoplay and reply effects without repeating
+admission or random draws. Entry/completion, malformed states, fault/disposal and
+callback capture are covered. Enclosing movement/combat, native continuation
+codecs and desktop pending-save admission remain separate gates.
+
 `MovementCompletionCheckpointCases` compares restored parents against uninterrupted
 execution using actual retained services. It checks entry/completion, capture's
 selected finishing unit, pending S02 revelation, aircraft/coast loss, repeated hut

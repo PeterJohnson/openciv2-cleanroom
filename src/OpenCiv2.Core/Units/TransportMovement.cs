@@ -26,21 +26,21 @@ public interface ITransportMovementEffects
 
 /// <summary>U05 local landfall, boarding, unload and wakeup operations. Actual U01 cargo/stack and
 /// U02/U04 allowance/selectability children are required; directional admission remains with U02.</summary>
-public sealed class TransportMovement(GameState world, RuleTables rules, StackOperations stacks,
+public sealed partial class TransportMovement(GameState world, RuleTables rules, StackOperations stacks,
     UnitCargo cargo, ITransportMovementEffects effects)
 {
     private GameState World => world;
     private ref Unit Unit(int slot) => ref world.Entities.Units.Storage[slot];
     public LandfallOperation BeginLandfall(UnitSlot ship, MovementContinuation movement) => new(this, ship, movement);
 
-    public sealed class LandfallOperation : IDisposable
+    public sealed partial class LandfallOperation : IDisposable
     {
         private readonly TransportMovement parent;
         private readonly UnitSlot ship;
         private readonly MovementContinuation movement;
         private UnitSlot? passenger;
         private LandfallChoice? pending;
-        private bool started, disposed, faulted;
+        private bool started, disposed, faulted, advancing;
         public bool Completed { get; private set; }
         public bool Restart { get; private set; }
         internal LandfallOperation(TransportMovement parent, UnitSlot ship, MovementContinuation movement)
@@ -48,10 +48,11 @@ public sealed class TransportMovement(GameState world, RuleTables rules, StackOp
         public LandfallChoice? Resume(int? reply = null)
         {
             ObjectDisposedException.ThrowIf(disposed, this);
-            if (faulted)
-            { throw new InvalidOperationException("A failed landfall cannot resume"); }
+            if (faulted || advancing)
+            { throw new InvalidOperationException("A failed or executing landfall cannot resume"); }
             if (Completed)
             { return null; }
+            advancing = true;
             try
             {
                 MapKnowledge.RequireLocal(parent.World);
@@ -82,6 +83,7 @@ public sealed class TransportMovement(GameState world, RuleTables rules, StackOp
                 return null;
             }
             catch { faulted = true; throw; }
+            finally { advancing = false; }
         }
         public void Dispose() => disposed = true;
     }
