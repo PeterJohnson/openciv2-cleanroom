@@ -1,13 +1,15 @@
 using OpenCiv2.Contracts;
 using OpenCiv2.Core;
 using OpenCiv2.Core.Rules;
+using OpenCiv2.Core.State;
 using OpenCiv2.Core.Units;
 
 namespace OpenCiv2.Session;
 
 /// <summary>U01/V01/V06/V07 local lifecycle presentation. Required revelation/contact
 /// children must come from the retained gameplay graph. Announcements without a recipient
-/// use the host viewer; spy outcomes and incidents address their explicit owner/actor.</summary>
+/// use the host viewer, or human seats during concealed hotseat processing;
+/// spy outcomes and incidents address their explicit owner/actor.</summary>
 public sealed class SinglePlayerLifecyclePresentation(Func<OperationContext> current, Func<int> viewer) :
     IUnitCreationEffects, IUnitRevelationEffects, IUnitLossEffects, ISpyEscapeEffects,
     ICivilizationEliminationEffects, ICivilWarEffects
@@ -25,6 +27,25 @@ public sealed class SinglePlayerLifecyclePresentation(Func<OperationContext> cur
             new((byte)recipient), text);
     }
     private void Tell(string text) => Tell(viewer(), text);
+    private void Announce(string text)
+    {
+        int recipient = viewer();
+        if (recipient == -1 && Current.World.Globals.Multiplayer == GameMode.Hotseat)
+        {
+            // Between seats no human owns the view. Public lifecycle news is queued
+            // for each human seat; it must not use the absent viewer as a recipient.
+            var humans = Current.World.Globals.HumanPlayers;
+            for (int civilization = 1; civilization < EntityLimits.Civilizations; ++civilization)
+            {
+                if (humans.Contains(civilization))
+                {
+                    Tell(civilization, text);
+                }
+            }
+        }
+        else
+        { Tell(recipient, text); }
+    }
     public void UnitsChangedAt(MapPoint position) => Publish();
     public void RedrawTile(MapPoint position) => Publish();
     public void Redraw(MapPoint position) => Publish();
@@ -64,12 +85,12 @@ public sealed class SinglePlayerLifecyclePresentation(Func<OperationContext> cur
         Tell(notice.Owner, $"Your {unit} {fate}." + (notice.Destination is { } destination ? $" Destination: {destination}." : ""));
     }
     public void Destroyed(CivilizationDestroyedNotice notice) =>
-        Tell($"The {notice.Adjective} civilization has been destroyed by the {notice.KillerName}.");
-    public void SpaceshipLost(SpaceshipLossNotice notice) => Tell(notice.Returning
+        Announce($"The {notice.Adjective} civilization has been destroyed by the {notice.KillerName}.");
+    public void SpaceshipLost(SpaceshipLossNotice notice) => Announce(notice.Returning
         ? $"The {notice.Adjective} spaceship is returning home."
         : $"The {notice.Adjective} spaceship has been destroyed.");
     public void Schism(CivilWarNotice notice) =>
-        Tell($"Civil war has divided the {notice.ParentAdjective} civilization. The {notice.RebelAdjective} rebels have emerged.");
+        Announce($"Civil war has divided the {notice.ParentAdjective} civilization. The {notice.RebelAdjective} rebels have emerged.");
     public void Incident(EspionageIncidentNotice notice)
     {
         string victim = notice.Victim.Plural;

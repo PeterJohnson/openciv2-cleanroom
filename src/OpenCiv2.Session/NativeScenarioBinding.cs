@@ -13,6 +13,10 @@ internal sealed record NativeScenarioProfile(ContentArchive Content, ResolvedPac
     Action<ResolvedResource> PlayWave, Action<int> PlayMusic, bool EnableScripts = false);
 internal sealed record NativeScenarioBinding(NativeScenarioProfile Profile, NativeScenarioEvents Events, bool InitialCityContent = false)
 {
+    public LoadedContent LoadContent(Func<LoadedContent> host)
+        => Profile.Pack.Scenarios.Single(s => s.Id == Profile.Id).RuleSource == ScenarioRuleSource.Package
+            ? new(NativeRules.Load(Profile.Pack).Input) : host();
+
     public SinglePlayerGameplayContent Gameplay(SinglePlayerGameplayContent content, RuleDefinitions rules)
     {
         var names = NativeCityContent.LoadNames(Profile.Pack, rules, TextComparison.AsciiNameEqual);

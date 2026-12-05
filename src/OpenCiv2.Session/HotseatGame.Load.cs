@@ -79,7 +79,7 @@ public sealed partial class HotseatGame
             { throw new NotSupportedException("Native hotseat events require packaged source/media continuation"); }
             NativeScenarioBinding? binding = native is null ? null : new(native, new(native.Pack, native.PlayWave, native.PlayMusic));
             var original = input.Input;
-            input = input with { Input = original with { InstalledDefinitions = definitions, InstalledUnitFlags = unitFlags, InstalledTribes = tribes, LoadContent = () => SinglePlayerRules.Bind(common.Bundle, original.LoadContent(), common.RuleHooks, definitions) } };
+            input = input with { Input = original with { InstalledDefinitions = definitions, InstalledUnitFlags = unitFlags, InstalledTribes = tribes, LoadContent = () => SinglePlayerRules.Bind(common.Bundle, binding is null ? original.LoadContent() : binding.LoadContent(original.LoadContent), common.RuleHooks, definitions) } };
             input.Validate(selected: true, showTitle: false, retained: true);
             if (requiredIdentity is null)
             { path = ClassicLoadDialog.SelectPath(runtime, path, input, call + "/selection"); }

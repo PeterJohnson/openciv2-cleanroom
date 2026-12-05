@@ -4868,3 +4868,12 @@ owners and producer-free replay. The desktop advisor probe displays the native
 monthly heading across all nine categories; retained report codecs keep captured
 text. This is authored regression evidence, not full standalone startup or new
 original-game observations.
+
+
+`NativePackageRuleCases` checks per-scenario host/package selection, inherited and
+replaced rows, strict admission, throwing host loaders, actual S01 entry, native
+owner replay/restoration, edited-definition capsule loading and N04 doubling
+through a complete hotseat round/autosave reload. It also covers public lifecycle
+notices while the hotseat view is concealed. `DesktopAdvisorChecks.PackageRules`
+checks installed names/operands and actual Save controls followed by a fresh owner
+from the saved bytes. These checks do not qualify standalone startup.

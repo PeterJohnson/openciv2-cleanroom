@@ -4456,6 +4456,15 @@ maps to no selection, preserving progress and continuing normal turn execution.
 Classic gameplay captures already retain the selected file, so this adds no
 filesystem reads during restore and no save-envelope version.
 
+`ResolvedScenario.RuleSource` distinguishes explicit package rule installation
+from the backward-compatible host loader. `NativeScenarioBinding.LoadContent`
+selects the complete native rules before existing F03 installation/behavior
+binding in both local entry and F06 capsule reload paths. The archived scenario
+row retains selection; saved live definitions still bypass normalization.
+Malformed package content never falls back to host rules. Between hotseat seats,
+`SinglePlayerLifecyclePresentation` queues public destruction/ship-loss/civil-war
+news for human seats instead of treating absent viewer -1 as a recipient.
+
 `Formats/Content/NativeCalendarText` supplies the selected locale's annual or
 monthly labels to the existing P04 `CalendarText` formatter. S01 desktop setup
 uses it through `ScenarioBriefingContent`; shared local advisor preparation uses

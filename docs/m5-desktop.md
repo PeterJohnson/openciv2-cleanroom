@@ -11331,3 +11331,47 @@ schema tests pass. The updated native-scenario driver passes Python syntax
 validation; its full scenario-entry flow was not rerun for this slice. All 49
 protected unrelated file hashes remain unchanged. No Lua automation machinery
 changed; prior native/browser receipts retain their recorded scope.
+
+
+## Explicit native package rule installation
+
+A scenario can now declare `ruleSource: "package"` to install the resolved native
+rule catalog and compatibility mapping. Omission or `"host"` retains the existing
+hybrid loader. The selection belongs to the scenario row, follows whole-array
+inheritance/replacement, and is retained by the exact manifest archive. Both
+local entry paths and F06 capsule loaders select it before existing F03 rule
+installation/behavior binding. Invalid native rules fail without calling the
+host loader or changing the prior active game. No save envelope changes.
+
+The shared cases replace the host rule loader with a throwing delegate. They
+exercise initial package definitions, native owner restoration/replay, capsule
+reload before and after actual S04 rule edits, and hotseat movement doubling,
+round completion and autosave reload. Selected rule operands and names flow to
+the ordinary mechanics/report graph. The desktop probe opens Military through
+actual controls, saves the owner and reopens the report on a fresh owner decoded
+from those Save bytes. This is in-process fresh-owner restoration, not a new
+physical cold-start or original-game observation.
+
+The hotseat round exposed a lifecycle presentation bug: public destruction news
+at the concealed AI phase attempted to use viewer -1 as a civilization. Public
+destruction, spaceship-loss and civil-war announcements now queue for each human
+seat when the hotseat viewer is absent. Explicit spy/incident recipients and
+creation tutorial routing are unchanged. Focused notice checks cover both human
+queues, exclusion of AI recipients and no duplicate publication on idle polling.
+
+The desktop still requires its explicit classic-content location for remaining
+services; this is not complete original-file-free startup or a redistributable
+base catalog. Default hybrid packages retain their previous rules source.
+
+Validation: the final native suite passes 3,305 tests with 11 skips and no failures
+(`build/test-results/m5-package-rules-native-final.log`). The final desktop advisor
+probe passes 734 checks (`build/test-results/m5-package-rules-desktop-final/`);
+all 1,913 distinct compiled-source hashes match the checkout. The Military report
+capture shows the authored unit name and movement, and the live/restored PNGs are
+byte-identical. Root/App formatting and changed-file verification pass; both
+Release builds have zero warnings/errors. Graph/lock and coverage checks pass
+for 44 projects, 430 families and 3,205 shared groups. All 33 schema tests pass,
+along with 27 schemas, nine complete examples and the inventory; both intentional
+fragments are rejected. All 49 protected unrelated file hashes remain unchanged.
+No Lua automation machinery changed; earlier native/browser evidence retains its
+recorded scope.

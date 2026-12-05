@@ -152,9 +152,25 @@ Conventional filename: `content.json`. Format: `openciv2-content-pack/1`.
 | `compatibility` | Null, or a descriptor for `openciv2-classic-compatibility/1`. Adds mappings not already supplied by the registered profile; no original files are required. |
 | `base` | Null for a standalone base pack; otherwise `{id,revision,sha256}` naming the exact parent manifest bytes. |
 | `files` | Component descriptors described below. |
-| `scenarios` | Array of `{id,world}` defining scenario identities, with an optional `scripts` descriptor (or null). World is a descriptor for its F06 world file, or null for an externally supplied world. |
+| `scenarios` | Array of `{id,world}` defining scenario identities, with an optional `scripts` descriptor (or null) and `ruleSource` selection. World is a descriptor for its F06 world file, or null for an externally supplied world. |
 | `resources` | Array of `{id,kind,path,sha256}` for loose media referenced by this pack; kinds `audio`, `image`, `video`. Empty is valid. |
 | `provenance` | `{authors,license,notes}`: arrays of author names and notes, plus a nonempty license identifier/statement. It records provenance, not automatic redistribution permission. |
+
+Scenario `ruleSource` is `"host"` (also the default when omitted) or `"package"`.
+Host retains the existing hybrid profile's explicitly supplied rule/label loader.
+Package installs the resolved native `rules` component and its compatibility
+mapping through F03's existing rule installer, without calling that host loader
+or importing its labels. The gameplay bundle still supplies formula operands and
+declared rule behaviors. Missing or malformed package rules fail without a host
+fallback. This selection is part of each scenario row; inherited scenario arrays
+retain it, and an explicitly replaced array supplies new rows and defaults.
+
+The archived manifest retains the choice through native owners, F06 scenario
+capsules and replay. Saved live rule edits continue to restore their captured
+definitions instead of re-normalizing them. Single-player and hotseat entry and
+capsule loading use the same source selection; N04's movement doubling remains
+at its existing owner boundary. Selecting package rules alone does not supply
+other text/media catalogs or remove every desktop classic-content dependency.
 
 A descriptor is `{path,sha256}`. `path` is a nonempty relative UTF-8 path using
 `/`, with no absolute prefix, backslash, empty/`.`/`..` component, URI scheme,

@@ -11,9 +11,10 @@ No reserved classic bytes are repurposed.
 
 This is an explicit native event/gameplay package over a declared classic scenario
 world. The package supplies the starting world, gameplay bundle, event definitions
-and media resources. The host supplies installed classic rules, names, text and
-S01 presentation services. Archived native rule/text catalogs are retained but
-are not yet consumed by this owner. This profile does not establish standalone
+and media resources. Scenario `ruleSource: "package"` selects the complete native
+rule catalog; omitted/`"host"` retains the original hybrid rule/label loader.
+Native city names/preferences and registered text consumers come from the package;
+the host still supplies S01 presentation and remaining classic services. This profile does not establish standalone
 native-content startup. Desktop package selection and localized briefings use
 [the registered briefing profile](scenario-briefing-profile.md).
 
@@ -25,8 +26,8 @@ the host accepts a retry; otherwise the candidate is cancelled. Failure or cance
 leaves the prior owner intact. There is no classic alternative-file selection or
 adjacent EVENTS/script discovery for the explicitly declared world.
 
-A continuation reloads its exact archived gameplay sources, installs host-supplied
-rules and compares the complete effective rule identity before gameplay/load
+A continuation reloads its exact archived gameplay sources, installs rules from
+the archived scenario's selected source and compares the complete effective rule identity before gameplay/load
 effects. It restores saved native records and binds their actual objects to
 archived media before F06 completion. Consumed flags, wildcard selections and
 stored Unicode text survive. Native text is literal; classic `%STRING0` expansion

@@ -13208,6 +13208,33 @@
         "P04.native-calendar-selection",
         "S01.native-calendar-briefing"
       ]
+    },
+    {
+      "id": "native-package-rule-source",
+      "status": "partial",
+      "contract": "F03 native rule installation; F06 continuation identity; S01 explicit scenario source; N04 movement scaling",
+      "publicSurface": "ResolvedScenario.RuleSource; NativeScenarioBinding.LoadContent; single-player/hotseat entry and F06 capsule loading",
+      "review": "Explicit package source, legacy host default, inherited/replaced scenario rows, invalid selections, host-loader rejection, package failure isolation, saved live definitions, native owner restoration and producer-free replay. Full standalone startup remains open. Concealed hotseat lifecycle announcements queue to human seats while explicit owner notices retain their recipients; actual desktop advisor/Save controls exercise package rules and fresh-owner restoration.",
+      "sources": [
+        "src/OpenCiv2.Formats/Content/ContentPack.cs",
+        "src/OpenCiv2.Session/HotseatGame.Load.cs",
+        "src/OpenCiv2.Session/HotseatGame.Scenario.cs",
+        "src/OpenCiv2.Session/NativeScenarioBinding.cs",
+        "src/OpenCiv2.Session/SinglePlayerGame.Load.cs",
+        "src/OpenCiv2.Session/SinglePlayerGame.Scenario.cs",
+        "src/OpenCiv2.Session/SinglePlayerLifecyclePresentation.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.FoundationCases/NativePackageRuleCases.cs",
+        "tests/OpenCiv2.MapProbe/DesktopAdvisorChecks.PackageRules.cs"
+      ],
+      "sharedGroups": [
+        "N04.hidden-lifecycle-announcements",
+        "S01.package-rule-failure",
+        "S01.package-rule-hotseat",
+        "S01.package-rule-owner",
+        "S01.package-rule-selection"
+      ]
     }
   ]
 }

@@ -73,7 +73,7 @@ public sealed partial class SinglePlayerGame
                     };
                 }
                 var core = input.Input;
-                input = input with { Input = core with { LoadContent = () => SinglePlayerRules.Bind(loading.Bundle, core.LoadContent(), loading.RuleHooks) } };
+                input = input with { Input = core with { LoadContent = () => SinglePlayerRules.Bind(loading.Bundle, binding is null ? core.LoadContent() : binding.LoadContent(core.LoadContent), loading.RuleHooks) } };
                 input.Validate(selected: true, showTitle: true, retained: true);
                 if (native is null)
                 { path = ClassicLoadDialog.SelectPath(runtime, path, input, scope + "/selection"); }

@@ -105,6 +105,15 @@ class ContentSchemaTests(unittest.TestCase):
         binding["facts"][0]["fact"] = {"unitType": "unit.engineers"}
         self.invalid(document)
 
+    def test_scenario_rule_source(self):
+        manifest = example("content.json")
+        for source in ("host", "package"):
+            manifest["scenarios"] = [{"id": "scenario.test", "world": None, "ruleSource": source}]
+            self.valid(manifest)
+        for source in (None, True, 1, "automatic"):
+            manifest["scenarios"][0]["ruleSource"] = source
+            self.invalid(manifest)
+
     def test_declared_scenario_scripts(self):
         source = {"path": "main.lua", "sha256": "1" * 64}
         manifest = example("content.json")

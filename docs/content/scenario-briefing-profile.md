@@ -39,9 +39,11 @@ locales exist, the user selects one across all five localized components. A
 separate scenario choice lists declared nonnull starting worlds.
 
 The package supplies world, gameplay, events, briefing, city names/preferences,
-registered native text consumers and bound sound resources. Installed classic rule
-definitions/names and remaining classic text still come from the explicit
-classic-content folder. Native unit events can bind an unnamed installed classic
+registered native text consumers and bound sound resources. A scenario declaring
+`ruleSource: "package"` installs native rule definitions/names without calling the
+host rule/label loader. Omitted/`"host"` keeps the existing hybrid rule selection.
+Remaining classic services still use the explicit classic-content folder. In the
+hybrid profile, native unit events can bind an unnamed installed classic
 unit through the selected package's explicit compatibility mapping, after validating
 the complete native rule catalog. This supplies identity, while the installed
 classic rules continue to supply gameplay operands and names. That hybrid profile

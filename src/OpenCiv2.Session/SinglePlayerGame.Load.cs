@@ -82,8 +82,9 @@ public sealed partial class SinglePlayerGame
             var input = services.Input(runtime, files);
             if (input.NativeEvents is not null)
             { throw new NotSupportedException("Native scenario event sources require packaged source/media continuation"); }
+            NativeScenarioBinding? binding = native is null ? null : new(native, new(native.Pack, native.PlayWave, native.PlayMusic));
             var selectedInput = input.Input;
-            input = input with { Input = selectedInput with { InstalledDefinitions = definitions, InstalledUnitFlags = unitFlags, InstalledTribes = tribes, LoadContent = () => SinglePlayerRules.Bind(services.Bundle, selectedInput.LoadContent(), services.RuleHooks, definitions) } };
+            input = input with { Input = selectedInput with { InstalledDefinitions = definitions, InstalledUnitFlags = unitFlags, InstalledTribes = tribes, LoadContent = () => SinglePlayerRules.Bind(services.Bundle, binding is null ? selectedInput.LoadContent() : binding.LoadContent(selectedInput.LoadContent), services.RuleHooks, definitions) } };
             input.Validate(selected: true, showTitle: false, retained: true);
             if (requiredIdentity is null)
             {
@@ -103,10 +104,8 @@ public sealed partial class SinglePlayerGame
                 throw new InvalidDataException("Continuation selected rules do not match the installed rules");
             }
 
-            NativeScenarioBinding? binding = null;
-            if (native is not null)
+            if (binding is not null)
             {
-                binding = new(native, new(native.Pack, native.PlayWave, native.PlayMusic));
                 binding.Events.Restore(runtime.World, runtime.Process.Rules.Definitions.Snapshot(),
                     new(Enumerable.Range(0, EntityLimits.Civilizations).Select(c => CivilizationText.Plural(runtime.World, runtime.Process.Rules, c))),
                     savedEvents ?? throw new InvalidDataException("Native scenario continuation is missing event state"));

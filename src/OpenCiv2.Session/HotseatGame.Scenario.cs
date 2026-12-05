@@ -87,7 +87,7 @@ public sealed partial class HotseatGame
                     };
                 }
                 var original = input.Input;
-                input = input with { Input = original with { LoadContent = () => SinglePlayerRules.Bind(common.Bundle, original.LoadContent(), common.RuleHooks) } };
+                input = input with { Input = original with { LoadContent = () => SinglePlayerRules.Bind(common.Bundle, binding is null ? original.LoadContent() : binding.LoadContent(original.LoadContent), common.RuleHooks) } };
                 input.Validate(selected: true, showTitle: true, retained: true);
                 if (native is null)
                 { path = ClassicLoadDialog.SelectPath(runtime, path, input, scope + "/selection"); }

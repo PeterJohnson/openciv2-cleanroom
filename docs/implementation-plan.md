@@ -1077,9 +1077,11 @@ hotseat graphical ransom qualification remain open. See the
 Native dates now use the archived locale's annual/monthly labels in S01 desktop
 briefings and shared local advisor preparation, without installed classic date
 labels. Existing F04 conversion and P04 signed monthly formatting remain the
-owners; retained report text is unchanged until explicit preparation. Native
-rules startup, full catalogs and the other original-file-free dependencies remain
-open.
+owners; retained report text is unchanged until explicit preparation. Explicit
+per-scenario `ruleSource: "package"` now supplies native definitions through both
+local entry and F06 capsule reload, preserving live edits and N04 movement scaling.
+Omitted/host selection retains hybrid behavior. Full catalogs and the other
+original-file-free startup dependencies remain open.
 
 **Exit gate:** G13–G15 and G19–G22 have integrated coverage with custom content,
 changed-owner/deleted targets, timeout/reply cases, discarded unsubmitted drafts

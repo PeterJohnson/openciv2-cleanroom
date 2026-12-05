@@ -137,6 +137,9 @@
               { "type": "null" }
             ]
           },
+          "ruleSource": {
+            "enum": ["host", "package"]
+          },
           "world": {
             "anyOf": [
               {

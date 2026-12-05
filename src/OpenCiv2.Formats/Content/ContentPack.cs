@@ -26,9 +26,11 @@ public sealed class ResolvedDocument
 }
 public enum ResourceKind { Audio, Image, Video }
 public sealed record ResolvedResource(string Id, ResourceKind Kind, ResolvedFile File);
+public enum ScenarioRuleSource { Host, Package }
 public sealed record ResolvedScenario(string Id, ResolvedFile? World)
 {
     public OwnedList<ScenarioScript> Scripts { get; init; } = OwnedList<ScenarioScript>.Empty;
+    public ScenarioRuleSource RuleSource { get; init; }
 }
 public sealed record ResolvedGameplay(PackIdentity Owner, ResolvedFile? Manifest, GameplayBundle Bundle);
 public sealed record ResolvedPack(
@@ -86,7 +88,7 @@ public static class ContentPacks
 
     private sealed record Descriptor(string Path, string Sha256);
 
-    private sealed record Scenario(string Id, Descriptor? World, Descriptor? Scripts);
+    private sealed record Scenario(string Id, Descriptor? World, Descriptor? Scripts, ScenarioRuleSource RuleSource);
 
     private sealed record Resource(string Id, ResourceKind Kind, Descriptor File);
 
@@ -253,15 +255,23 @@ public static class ContentPacks
             for (int i = 0; i < scenarios.ArraySize(); ++i)
             {
                 var row = scenarios.Element(i);
-                row.Members(["id", "world"], ["scripts"]);
+                row.Members(["id", "world"], ["scripts", "ruleSource"]);
                 string id = row.At("id").Id();
                 if (!ids.Add(id))
                 {
                     row.Error("duplicate scenario identity");
                 }
 
+                var ruleSource = ScenarioRuleSource.Host;
+                if (row.Has("ruleSource"))
+                {
+                    string source = row.At("ruleSource").Text();
+                    if (source is not ("host" or "package"))
+                    { row.At("ruleSource").Error("unknown scenario rule source"); }
+                    ruleSource = source == "package" ? ScenarioRuleSource.Package : ScenarioRuleSource.Host;
+                }
                 result.Scenarios.Add(new(id, row.At("world").Value is null ? null : Describe(row.At("world")),
-                    row.Has("scripts") && row.At("scripts").Value is not null ? Describe(row.At("scripts")) : null));
+                    row.Has("scripts") && row.At("scripts").Value is not null ? Describe(row.At("scripts")) : null, ruleSource));
             }
         }
         if (root.Has("resources"))
@@ -560,6 +570,7 @@ public static class ContentPacks
             scenarioOwner.Scenarios!.Select(
                 s => new ResolvedScenario(s.Id, s.World is null ? null : loader.Read(new(scenarioOwner, s.World)))
                 {
+                    RuleSource = s.RuleSource,
                     Scripts = s.Scripts is null ? OwnedList<ScenarioScript>.Empty : ScenarioScripts.Load(
                         loader.Document(new(scenarioOwner, s.Scripts), "openciv2-scenario-scripts/1"),
                         (path, hash) => loader.Read(new(scenarioOwner, new(path, hash))))
