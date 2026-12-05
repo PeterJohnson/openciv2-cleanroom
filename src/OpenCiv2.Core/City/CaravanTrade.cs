@@ -34,7 +34,7 @@ public interface ICaravanTradeEffects
 /// <summary>C07 local city entry and complete delivery. Uses actual C03 cached mode, V03 cost,
 /// U01/V01 deletion, diplomacy and route/commodity children; U02 owns movement admission.
 /// Extra commodity names are explicit backing for otherwise undefined reciprocal lookups.</summary>
-public sealed class CaravanTrade(GameState world, RuleState ruleState, GameplayRandom random, CityEconomy economy,
+public sealed partial class CaravanTrade(GameState world, RuleState ruleState, GameplayRandom random, CityEconomy economy,
     CivilizationElimination lifecycle, EspionageIncidents incidents, ICaravanTradeEffects effects,
     string foodName, IReadOnlyDictionary<int, string>? extraCommodityNames = null)
 {
@@ -57,70 +57,11 @@ public sealed class CaravanTrade(GameState world, RuleState ruleState, GameplayR
     public Operation BeginEntry(UnitSlot unit, CitySlot city, string call) => new(this, unit, city, call, true);
     public Operation BeginDelivery(UnitSlot unit, CitySlot city, string call) => new(this, unit, city, call, false);
 
-    public sealed class Operation : IDisposable
+    private int EntryAction(UnitSlot unit, CitySlot destination, out CaravanMenu? menu)
     {
-        private readonly CaravanTrade parent;
-        private readonly IEnumerator<CaravanDecision?> steps;
-        private readonly List<Exception> presentationFailures = [];
-        private ResearchReply? reply;
-        private bool disposed, faulted;
-        public int? Result { get; internal set; }
-        public bool Completed => Result is not null;
-        public CaravanPayment? Payment { get; internal set; }
-        public int? ReturnCargo { get; internal set; }
-        public CaravanDecision? Pending { get; private set; }
-        public IReadOnlyList<Exception> PresentationFailures => presentationFailures.AsReadOnly();
-        internal Operation(CaravanTrade parent, UnitSlot unit, CitySlot city, string call, bool entry)
-        {
-            ArgumentException.ThrowIfNullOrEmpty(call);
-            this.parent = parent;
-            steps = (entry ? parent.Enter(this, unit, city, call) : parent.Deliver(this, unit, city, call)).GetEnumerator();
-        }
-        internal ResearchReply? TakeDecision() { var result = reply; reply = null; return result; }
-        internal int? TakeReply() => TakeDecision()?.Selected;
-        internal void Report(IEnumerable<Exception> errors) => presentationFailures.AddRange(errors);
-        internal void Present(Action action) { try { action(); } catch (Exception error) { presentationFailures.Add(error); } }
-        public CaravanDecision? Resume(int? answer = null) => ResumeDecision(answer is { } value ? new(value) : null);
-        public CaravanDecision? ResumeDecision(ResearchReply? answer = null)
-        {
-            ObjectDisposedException.ThrowIf(disposed, this);
-            if (faulted)
-            { throw new InvalidOperationException("A failed caravan operation cannot resume"); }
-            if (Completed)
-            { return null; }
-            try
-            {
-                MapKnowledge.RequireLocal(parent.World);
-                if (Pending is not null && answer is null)
-                { return Pending; }
-                reply = Pending is null ? null : answer;
-                Pending = null;
-                if (steps.MoveNext())
-                { return Pending = steps.Current; }
-                steps.Dispose();
-                return null;
-            }
-            catch { faulted = true; steps.Dispose(); throw; }
-        }
-        public void Dispose() { disposed = true; steps.Dispose(); }
-    }
-
-    private IEnumerable<CaravanDecision?> Delete(Operation operation, UnitSlot unit, string call)
-    {
-        using var child = lifecycle.BeginDelete(unit.Value, true, call, incidents);
-        while (child.Result is null)
-        {
-            if (child.ResumeDecision(operation.TakeDecision()) is { } pending)
-            { yield return new CaravanDecision.Lifecycle(pending); }
-            else if (child.Result is null)
-            { yield return null; }
-        }
-        operation.Report(child.PresentationFailures);
-    }
-    private IEnumerable<CaravanDecision?> Enter(Operation operation, UnitSlot unit, CitySlot destination, string call)
-    {
+        menu = null;
         if (world.Multiplayer.Saved.AutoplayActive)
-        { operation.Result = 0; yield break; }
+        { return 0; }
         int owner = unchecked((sbyte)Unit(unit).Owner.Value);
         int action = (int)CaravanAction.Deliver;
         if (unchecked((sbyte)HomeByte(unit)) == destination.Value && !Human(owner))
@@ -143,33 +84,22 @@ public sealed class CaravanTrade(GameState world, RuleState ruleState, GameplayR
             action = 0;
             if (choices.Count > 1)
             {
-                yield return new CaravanDecision.Menu(new(owner, new(unit, Unit(unit).Token), new(destination, City(destination).Token),
-                    cargoName, City(destination).Name, cargo < 0 ? null : demanded, new(choices)));
-                action = operation.TakeReply()!.Value;
+                menu = new(owner, new(unit, Unit(unit).Token), new(destination, City(destination).Token),
+                    cargoName, City(destination).Name, cargo < 0 ? null : demanded, new(choices));
             }
         }
-        if (action == (int)CaravanAction.Deliver)
-        {
-            foreach (var pending in Deliver(operation, unit, destination, call + "/delivery"))
-            { yield return pending; }
-            yield break;
-        }
-        if (action == (int)CaravanAction.HelpBuildWonder)
-        {
-            operation.Present(() => effects.Sound(Unit(unit).Type.Value == UnitTypeIds.Freight ? CaravanSound.Freight : CaravanSound.WonderDonation));
-            City(destination).ShieldBox = unchecked((short)(City(destination).ShieldBox + unchecked((sbyte)Rule(unit).CostRows) * rules.Cosmic.ShieldBoxRows));
-            int shields = unchecked(unchecked((sbyte)Rule(unit).CostRows) * rules.Cosmic.ShieldBoxRows);
-            int remaining = Math.Max(unchecked(rules.Improvements[Math.Abs((int)City(destination).Production)].CostRows * rules.Cosmic.ShieldBoxRows - City(destination).ShieldBox), 0);
-            effects.Donation(new(world.Multiplayer.LocalHuman, destination, City(destination).Name, shields, remaining));
-            byte home = HomeByte(unit);
-            if (home != 255)
-            { City(new(home)).Flags.TradeDirty = true; }
-            foreach (var pending in Delete(operation, unit, call + "/donation-delete"))
-            { yield return pending; }
-            operation.Result = 1;
-            yield break;
-        }
-        operation.Result = 0;
+        return action;
+    }
+    private void Donate(Operation operation, UnitSlot unit, CitySlot destination)
+    {
+        operation.Present(() => effects.Sound(Unit(unit).Type.Value == UnitTypeIds.Freight ? CaravanSound.Freight : CaravanSound.WonderDonation));
+        City(destination).ShieldBox = unchecked((short)(City(destination).ShieldBox + unchecked((sbyte)Rule(unit).CostRows) * rules.Cosmic.ShieldBoxRows));
+        int shields = unchecked(unchecked((sbyte)Rule(unit).CostRows) * rules.Cosmic.ShieldBoxRows);
+        int remaining = Math.Max(unchecked(rules.Improvements[Math.Abs((int)City(destination).Production)].CostRows * rules.Cosmic.ShieldBoxRows - City(destination).ShieldBox), 0);
+        effects.Donation(new(world.Multiplayer.LocalHuman, destination, City(destination).Name, shields, remaining));
+        byte home = HomeByte(unit);
+        if (home != 255)
+        { City(new(home)).Flags.TradeDirty = true; }
     }
 
     private CaravanPayment Prepare(UnitSlot unit, CitySlot destination, string call)
@@ -228,9 +158,8 @@ public sealed class CaravanTrade(GameState world, RuleState ruleState, GameplayR
         }
     }
 
-    private IEnumerable<CaravanDecision?> Deliver(Operation operation, UnitSlot unit, CitySlot destination, string call)
+    private UnitType Deliver(Operation operation, UnitSlot unit, CitySlot destination, CaravanPayment payment)
     {
-        var payment = operation.Payment = Prepare(unit, destination, call);
         int owner = payment.Actor, victim = payment.Victim, cargo = payment.Cargo;
         var sound = payment.Freight ? CaravanSound.Freight : CaravanSound.Delivery;
         if (Human(owner))
@@ -254,9 +183,12 @@ public sealed class CaravanTrade(GameState world, RuleState ruleState, GameplayR
             if (owner == world.Multiplayer.LocalHuman)
             { operation.Present(effects.RefreshStatus); }
         }
-        var type = Unit(unit).Type;
-        foreach (var pending in Delete(operation, unit, call + "/delete"))
-        { yield return pending; }
+        return Unit(unit).Type;
+    }
+    private void FinishDelivery(Operation operation, CitySlot destination, CaravanPayment payment, UnitType type, string call)
+    {
+        int owner = payment.Actor, victim = payment.Victim, cargo = payment.Cargo;
+        var sound = payment.Freight ? CaravanSound.Freight : CaravanSound.Delivery;
         TradeRoutes.Add(world, rules, payment.Home, destination.Value, cargo);
         if (cargo >= 0)
         {
@@ -277,7 +209,7 @@ public sealed class CaravanTrade(GameState world, RuleState ruleState, GameplayR
                 if (best <= score)
                 { best = score; bestCargo = candidate; }
             }
-            operation.ReturnCargo = bestCargo;
+            operation.SetReturnCargo(bestCargo);
             TradeRoutes.Add(world, rules, destination, payment.Home.Value, bestCargo);
             if (Human(victim) && owner != victim)
             {
@@ -288,6 +220,8 @@ public sealed class CaravanTrade(GameState world, RuleState ruleState, GameplayR
                 { effects.Reciprocal(notice); }
             }
         }
-        operation.Result = 1;
     }
+    private CivilizationElimination.Operation Delete(UnitSlot unit, string call) => lifecycle.BeginDelete(unit.Value, true, call, incidents);
+    private CivilizationElimination.Operation RestoreDeletion(CivilizationEliminationState saved,
+        Func<CivilizationCreationState, CivilizationCreation>? restoreCreation) => lifecycle.Restore(saved, incidents, restoreCreation: restoreCreation);
 }

@@ -4298,16 +4298,25 @@
       "id": "caravan-trade",
       "status": "partial",
       "contract": "C07 Entering a city with a caravan; Delivery preparation/payment, ordered effects and reciprocal selection/notices; U01/V01 visible deletion; C03 cached calculation; V03 research cost; U03 road connection",
-      "publicSurface": "CaravanTrade.BeginEntry/BeginDelivery with retained payment, return cargo and private decisions; CaravanOperation",
-      "review": "Actual local entry/delivery composition with signed-home entry tests versus unsigned delivery decoding, AI ferry/goto gates, human menu and retained donation choice. Donation uses signed live cost and raw unsigned shield rule, retains short stock and calls actual visible deletion. Delivery uses ordered distance/map-size/region/freight/connection/facility/premium/demand/advance arithmetic, primary floor-cap sample and actual research cost. Initial notice precedes attitude/food-or-gold/science, then real resumable loss, real first route insertion, exactly three reciprocal draws with last ties, reciprocal insertion and names. Food uses cached C03 and shared incoming food rows; neither research completion nor growth is invented. Route rejection does not refund payment or loss. Undefined reciprocal names require explicit caller backing after prior effects. Tests cover formula vectors, cap, wraps, retained box factor, home decoding, real routes and no-refund rejection, signed live donation, AI/autoplay, private nested last-settler incidents and semantic/cosmetic failures. Cargo selection/report search, U02 land admission, C06 cargo/desktop callers and full-game acceptance remain pending. Browser and cross-platform execution deferred.",
+      "publicSurface": "CaravanTrade.BeginEntry/BeginDelivery with retained payment, return cargo and private decisions; CaravanOperation; CaravanState, Restore/ValidateState and Operation.CanCapture/Capture",
+      "review": "Actual local entry/delivery composition with signed-home entry tests versus unsigned delivery decoding, AI ferry/goto gates, human menu and retained donation choice. Donation uses signed live cost and raw unsigned shield rule, retains short stock and calls actual visible deletion. Delivery uses ordered distance/map-size/region/freight/connection/facility/premium/demand/advance arithmetic, primary floor-cap sample and actual research cost. Initial notice precedes attitude/food-or-gold/science, then real resumable loss, real first route insertion, exactly three reciprocal draws with last ties, reciprocal insertion and names. Food uses cached C03 and shared incoming food rows; neither research completion nor growth is invented. Route rejection does not refund payment or loss. Undefined reciprocal names require explicit caller backing after prior effects. Tests cover formula vectors, cap, wraps, retained box factor, home decoding, real routes and no-refund rejection, signed live donation, AI/autoplay, private nested last-settler incidents and semantic/cosmetic failures. Cargo selection/report search, U02 land admission, C06 cargo/desktop callers and full-game acceptance remain pending. Browser and cross-platform execution deferred. Entry/delivery checkpoints now retain displayed menu, payment/home/cargo/participants, pre-deletion type, actual lifecycle child and diagnostics. Restore forwards recreation without repeating payment, food, donation or deletion effects. Native-cloned cases cover initial/terminal boundaries, menus across later autoplay/owner/production changes, donation and paid delivery through last-settler incidents, Food, live post-deletion supply/demand reads, captured reciprocal type and actual recreation Library government choices. Invalid child/state relationships, fault/disposal and callback capture/reentry are rejected. Land-entry and mission parents, native codecs and desktop pending-save admission remain open.",
       "sources": [
+        "src/OpenCiv2.Core/City/CaravanTrade.Operation.cs",
+        "src/OpenCiv2.Core/City/CaravanTrade.State.cs",
         "src/OpenCiv2.Core/City/CaravanTrade.cs",
         "src/OpenCiv2.Session/CaravanOperation.cs"
       ],
       "tests": [
+        "tests/OpenCiv2.FoundationCases/CaravanCheckpointCases.cs",
         "tests/OpenCiv2.FoundationCases/CaravanTradeCases.cs"
       ],
       "sharedGroups": [
+        "C07.caravan-checkpoint-admission",
+        "C07.caravan-checkpoint-delivery",
+        "C07.caravan-checkpoint-donation",
+        "C07.caravan-checkpoint-entry",
+        "C07.caravan-checkpoint-menu",
+        "C07.caravan-checkpoint-recreation",
         "C07.caravan-distance-facilities-technology",
         "C07.caravan-entry-donation",
         "C07.caravan-food-home-decoding",

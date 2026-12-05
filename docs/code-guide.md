@@ -2736,8 +2736,14 @@ Payment/food and visible U01/V01 deletion precede actual route insertion; nested
 incidents suspend before routes and do not replay payment. Food calls C03 cached
 mode and consumes the existing shared food-row factor. Missing reciprocal names
 require explicit backing after the earlier changes. `Session/CaravanOperation`
-routes entry menus and deletion incidents privately. Cargo selection/report
-search, C06 production and U02 land-admission callers remain owning work.
+routes entry menus and deletion incidents privately.
+`CaravanTrade.State` retains initial/menu, donation/deletion, delivery/deletion
+and terminal boundaries. The actual lifecycle child and recreation restorer
+preserve accepted payment, food, shields and losses. Delivery retains payment,
+home, cargo, actor/victim and pre-deletion unit type; route selection still reads
+live supplies/demands after the child completes. Restoration preserves menu text
+without rechecking its eligibility and retains cosmetic diagnostics. Land-entry
+and mission parents, native codecs and desktop pending-save admission remain open.
 
 `Units/LandEntry` composes the captured-Land U02 checks with actual W03 adjacent
 revelation, C07 caravan entry, V06 city/unit missions and C08 allied repair. It

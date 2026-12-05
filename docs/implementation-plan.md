@@ -822,6 +822,11 @@ offer. Its checkpoints preserve the distinction between combat admission and
 live movement options/finishing actors at return. Native-cloned and retained-service
 tests cover nested recreation and scenario decisions. Land-entry and enclosing
 movement, codecs and desktop pending-save admission remain open.
+Caravan entry/delivery now retains displayed menus, accepted donation/payment,
+pre-deletion type and the actual lifecycle/recreation child. Native-cloned checks
+preserve prior payment and loss while later routes use live supply/demand inputs.
+Land-entry's mission children and enclosing dispatcher still need checkpoints;
+these core prerequisites do not close native saving or desktop acceptance.
 
 Desktop About now displays selected native or captured classic credits. Native
 records retain ordered headings, blanks and literal text, including pack-specific

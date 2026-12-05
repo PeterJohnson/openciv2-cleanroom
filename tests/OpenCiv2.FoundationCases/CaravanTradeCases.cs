@@ -27,6 +27,7 @@ public static partial class FoundationSuite
         public List<CaravanDonationNotice> Donations { get; } = [];
         public int Status;
         public bool FailSound, FailStatus, FailDelivery;
+        public Action? Observe;
         public CaravanFixture(List<Choice>? choices = null, RevelationFixture? data = null, IReadOnlyDictionary<int, string>? extra = null)
         {
             Data = data ?? CommodityFixture();
@@ -52,6 +53,12 @@ public static partial class FoundationSuite
             World.Globals.Turn = 200;
             Trade = new(World, Data.Process.Rules, Life.Random, new(World, Data.Process.Rules, Data.Stacks), Life.Elimination, incidents.Incidents, this, "Food", extra);
         }
+        public CaravanFixture(EliminationFixture life, IReadOnlyDictionary<int, string>? extra = null)
+        {
+            Life = life; Data = life.Data;
+            var incidents = new IncidentFixture(Life.Random, Data, initialize: false);
+            Trade = new(World, Data.Process.Rules, Life.Random, new(World, Data.Process.Rules, Data.Stacks), Life.Elimination, incidents.Incidents, this, "Food", extra);
+        }
         public void Cargo(byte cargo)
         {
             Data.Unit(0).Counter = cargo;
@@ -66,11 +73,11 @@ public static partial class FoundationSuite
             for (int i = 0; i < 100 && !op.Completed; ++i) Equal(null, op.Resume());
             Equal(true, op.Completed); Life.Random.RequireChoicesConsumed();
         }
-        public void Sound(CaravanSound sound) { Sounds.Add(sound); if (FailSound) throw new InvalidOperationException("Unavailable sound"); }
-        public void Delivery(CaravanDeliveryNotice notice) { Deliveries.Add(notice); if (FailDelivery) throw new InvalidOperationException("Unavailable notice"); }
-        public void Reciprocal(CaravanReciprocalNotice notice) => Reciprocals.Add(notice);
-        public void Donation(CaravanDonationNotice notice) => Donations.Add(notice);
-        public void RefreshStatus() { ++Status; if (FailStatus) throw new InvalidOperationException("Unavailable status"); }
+        public void Sound(CaravanSound sound) { Sounds.Add(sound); Observe?.Invoke(); if (FailSound) throw new InvalidOperationException("Unavailable sound"); }
+        public void Delivery(CaravanDeliveryNotice notice) { Deliveries.Add(notice); Observe?.Invoke(); if (FailDelivery) throw new InvalidOperationException("Unavailable notice"); }
+        public void Reciprocal(CaravanReciprocalNotice notice) { Reciprocals.Add(notice); Observe?.Invoke(); }
+        public void Donation(CaravanDonationNotice notice) { Donations.Add(notice); Observe?.Invoke(); }
+        public void RefreshStatus() { ++Status; Observe?.Invoke(); if (FailStatus) throw new InvalidOperationException("Unavailable status"); }
         public void NestedLoss()
         {
             Data.Rules.Units[48] = Data.Rules.Units[48] with { Role = RuleRole.Settle };

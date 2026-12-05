@@ -6,6 +6,15 @@ and the browser host. Native I/O/API boundary tests are in `OpenCiv2.Base.Tests`
 Optional Lua/SQLite and the X02 adapter have separate test hosts. See
 [implementation coverage](coverage.md) for admitted APIs and exclusions.
 
+`CaravanCheckpointCases` compares native-cloned initial/terminal entry and direct
+delivery, retained menus through later autoplay/owner/production changes, donation
+and paid delivery through actual last-settler incidents, and recreation Library
+government choices. Food, diagnostic messages, captured unit type and live route
+supplies/demands survive restoration without duplicate payment, shields or loss.
+Malformed state/child relationships, faults, disposal and callback capture/reentry
+are rejected. These are core continuation checks; enclosing land-entry, native
+codecs and desktop pending-save admission remain open.
+
 `ForeignUnitCheckpointCases` compares native-cloned ordered admission, expulsion
 choices and attitude sampling, captured fatigue offers, replacement combat actors,
 live execute-option return routing, nested losses and recreation grants. Restore

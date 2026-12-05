@@ -10034,3 +10034,30 @@ V05 groups pass. Root Release build has zero warnings/errors; formatting and
 formatting verification pass. Coverage maps all 3,132 shared groups across 422
 families, and the 44-project dependency graph passes. All 49 protected unrelated
 files retain their starting hashes. No graphical or browser code changed.
+
+## Caravan entry and delivery checkpoints
+
+C07 now retains initial entry/direct delivery, displayed menus, donation/deletion,
+paid delivery/deletion and completed checkpoints. Restoration rebinds the actual
+lifecycle child and forwards recreation services without repeating eligibility,
+notices, shields, payment, food, random samples or accepted unit losses. Captured
+payment/home/cargo/participants and pre-deletion unit type survive later changes;
+route insertion and reciprocal selection still consume live city inputs after
+loss completes. Cosmetic diagnostics and fault prefixes remain visible.
+
+Six authored groups compare native-cloned continuations across entry/direct-call
+autoplay differences, menus followed by changed owners/production, nested donation
+and delivery incidents, Food and actual recreation Library government choices.
+They verify inert/terminal restoration, later supply/demand reads, retained
+reciprocal type and diagnostic messages, and reject malformed children, faults,
+disposal and callback capture/reentry. These are core continuation checks, not
+native codec or graphical save qualification. Land-entry's mission children,
+the dispatcher and desktop pending-save admission remain open; browser and
+independent original-game evidence remain outside this change. Logs use
+`build/test-results/m5-caravan-state-`.
+
+Validation: all 405 selected C07, U02, U01, V01, V03 and V06 groups pass. Root
+Release build has zero warnings/errors; formatting and formatting verification
+pass. Coverage maps all 3,138 shared groups across 422 families, and the
+44-project dependency graph passes. All 49 protected unrelated files retain their
+starting hashes. No graphical or browser code changed.
