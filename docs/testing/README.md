@@ -6,6 +6,14 @@ and the browser host. Native I/O/API boundary tests are in `OpenCiv2.Base.Tests`
 Optional Lua/SQLite and the X02 adapter have separate test hosts. See
 [implementation coverage](coverage.md) for admitted APIs and exclusions.
 
+`SpecialMovementCheckpointCases` restores U05 basing/survival and basic/cargo-aware
+losses in native-cloned worlds, including actual espionage and recreation/grant
+children. It checks shared movement operands, accepted random choices/deletions,
+captured type versus live notice data, failures and callback capture exclusion.
+`LongMoveCheckpointCases` preserves the accepted U04 warning across live owner,
+order and timer changes without incrementing again. These core checkpoints do
+not yet admit pending movement to native files or desktop saving.
+
 `CityCaptureCheckpointCases` restores the actual C09 parent at Palace, population,
 CityTaken, technology/grant, production/window, elimination, civil-war and partisan
 boundaries. It verifies inert entry/completion, mode and incitement behavior,

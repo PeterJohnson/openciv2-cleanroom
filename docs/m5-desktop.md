@@ -9597,3 +9597,36 @@ pass. Root Release build has zero warnings/errors; formatting and formatting
 verification pass. Coverage maps all 3,048 shared groups across 422 families,
 and the 44-project dependency graph passes. All 49 protected unrelated files
 retain their starting hashes. No graphical or browser code changed.
+
+## Movement finish child checkpoints
+
+U05 aircraft and Coast-bound finish now retain entry, actual basic/cargo-aware
+loss children and completion. Their checkpoint owns the original loss slot/type,
+shared movement operands and completed presentation diagnostics. Restore binds
+an equal reconstructed movement object without rerunning fuel checks, coast
+choices, sounds or deletions. It forwards an inert recreation factory when the
+actual lifecycle child is waiting on civilization creation. The loss notice still
+reads the current type name, local-human flag and observer after its child ends.
+
+U04 long-move checkpoints retain entry, the accepted warning and completion.
+Restoring a warning preserves its actor and target and does not increment the
+timer again. Replies still update the retained slot's live order and timer.
+Shared U02 movement snapshots retain the original slot bound, answer, origin,
+local-human/work/attack flags and options rather than deriving them from a later
+world.
+
+Authored tests compare native-cloned continuations for basing, survival, basic
+and cargo-aware loss, actual espionage pretexts, recreation/Library grants and
+long-move replies. They cover changed live notice data and orders, one-time
+effects, inert entry/completion, malformed states, faults, disposal and callback
+reentry. These core prerequisites do not yet provide hut/enclosing movement
+checkpoints, session presentation, native codecs or desktop pending-movement
+saving. Browser and independent original-game evidence remain outside this
+change. Logs use `build/test-results/m5-movement-tail-state-`.
+
+Validation: all 121 U02, U05, U04 long-move and native scenario captured-production
+groups pass, including rejection of unstarted deletion children in pending-loss
+checkpoints. Root Release build has zero warnings/errors; formatting and formatting
+verification pass. Coverage maps all 3,054 shared groups across 422 families, and
+the 44-project dependency graph passes. All 49 protected unrelated files retain
+their starting hashes. No graphical or browser code changed.

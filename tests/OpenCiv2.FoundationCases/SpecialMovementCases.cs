@@ -22,6 +22,13 @@ public static partial class FoundationSuite
         public List<string> Effects { get; } = [];
         public List<MovementLossNotice> Notices { get; } = [];
         public bool FailSound, FailRedraw, FailNotice;
+        public Action? OnSound;
+        public SpecialMovementFixture(EliminationFixture life, MovementContinuation movement)
+        {
+            Life = life; Movement = movement;
+            var incidents = new IncidentFixture(life.Random, Data, initialize: false);
+            Finish = new(World, Data.Rules, Data.Stacks, life.Random, life.Elimination, life.Loss, incidents.Incidents, this);
+        }
         public SpecialMovementFixture(List<Choice>? choices = null, params int[] types)
         {
             Life = new(choices, CargoFixture(types.Length == 0 ? [2] : types));
@@ -43,7 +50,7 @@ public static partial class FoundationSuite
             while (!op.Completed && --limit > 0) Equal(null, op.Resume());
             Equal(true, op.Completed); Equal(stopped, op.Stopped); Life.Random.RequireChoicesConsumed();
         }
-        public void Sound(MovementLossSound sound) { Effects.Add("sound:" + sound); if (FailSound) throw new InvalidOperationException("Sound unavailable"); }
+        public void Sound(MovementLossSound sound) { Effects.Add("sound:" + sound); OnSound?.Invoke(); if (FailSound) throw new InvalidOperationException("Sound unavailable"); }
         public void Redraw(MapPoint point) { Effects.Add("draw:" + point.X + "," + point.Y); if (FailRedraw) throw new InvalidOperationException("Redraw unavailable"); }
         public void Lost(MovementLossNotice notice) { Notices.Add(notice); Effects.Add("notice"); if (FailNotice) throw new InvalidOperationException("Notice unavailable"); }
     }

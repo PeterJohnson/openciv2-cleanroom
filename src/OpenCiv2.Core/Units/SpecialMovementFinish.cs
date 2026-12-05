@@ -17,58 +17,13 @@ public interface ISpecialMovementEffects
 
 /// <summary>U05 local finish-time basing/fuel and Coast-bound loss. Movement owns sequencing these
 /// around hut/exploration/boarding; real basic versus cargo-aware lifecycle children remain distinct.</summary>
-public sealed class SpecialMovementFinish(GameState world, RuleTables rules, StackOperations stacks,
+public sealed partial class SpecialMovementFinish(GameState world, RuleTables rules, StackOperations stacks,
     GameplayRandom random, CivilizationElimination lifecycle, UnitLoss loss, EspionageIncidents incidents, ISpecialMovementEffects effects)
 {
     private GameState World => world;
     private ref Unit Unit(int slot) => ref world.Entities.Units.Storage[slot];
     public Operation BeginAircraft(MovementContinuation movement, MapPoint destination, string call) => new(this, movement, destination, 0, false, call);
     public Operation BeginCoastBound(MovementContinuation movement, int owner, MapPoint destination, string call) => new(this, movement, destination, owner, true, call);
-    public sealed class Operation : IDisposable
-    {
-        private readonly SpecialMovementFinish parent;
-        private readonly IEnumerator<LifecycleDecision?> steps;
-        private ResearchReply? answer;
-        private readonly List<Exception> presentationFailures = [];
-        public IReadOnlyList<Exception> PresentationFailures => presentationFailures.AsReadOnly();
-        internal void Report(IEnumerable<Exception> errors) => presentationFailures.AddRange(errors);
-        internal void Present(Action action) { try { action(); } catch (Exception error) { presentationFailures.Add(error); } }
-        private bool disposed, faulted;
-        public bool Completed { get; private set; }
-        public bool Stopped { get; internal set; }
-        public LifecycleDecision? Pending { get; private set; }
-        internal Operation(SpecialMovementFinish parent, MovementContinuation movement, MapPoint destination, int owner, bool coast, string call)
-        {
-            ArgumentException.ThrowIfNullOrEmpty(call);
-            this.parent = parent;
-            steps = parent.Execute(this, movement, destination, owner, coast, call).GetEnumerator();
-        }
-        internal ResearchReply? TakeDecision() { var result = answer; answer = null; return result; }
-        public LifecycleDecision? Resume(int? reply = null) => ResumeDecision(reply is { } value ? new(value) : null);
-        public LifecycleDecision? ResumeDecision(ResearchReply? reply = null)
-        {
-            ObjectDisposedException.ThrowIf(disposed, this);
-            if (faulted)
-            { throw new InvalidOperationException("A failed special movement cannot resume"); }
-            if (Completed)
-            { return null; }
-            try
-            {
-                MapKnowledge.RequireLocal(parent.World);
-                if (Pending is not null && reply is null)
-                { return Pending; }
-                answer = Pending is null ? null : reply;
-                Pending = null;
-                if (steps.MoveNext())
-                { return Pending = steps.Current; }
-                Completed = true;
-                steps.Dispose();
-                return null;
-            }
-            catch { faulted = true; steps.Dispose(); throw; }
-        }
-        public void Dispose() { disposed = true; steps.Dispose(); }
-    }
     private bool Aircraft(Operation operation, MovementContinuation movement, MapPoint destination)
     {
         int slot = movement.Unit.Value;
@@ -122,29 +77,15 @@ public sealed class SpecialMovementFinish(GameState world, RuleTables rules, Sta
         }
         return true;
     }
-    private IEnumerable<LifecycleDecision?> Execute(Operation operation, MovementContinuation movement, MapPoint destination, int owner, bool coast, string call)
+    private CivilizationElimination.Operation BeginLoss(int slot, bool coast, string call) => coast
+        ? lifecycle.BeginEraseCargo(loss, slot, call + "/loss", incidents)
+        : lifecycle.BeginDelete(slot, true, call + "/loss", incidents);
+    private void LossSound(Operation operation, int slot, bool coast) => operation.Present(() =>
+        effects.Sound(coast ? MovementLossSound.Sinking : Unit(slot).Type.Value < 30 ? MovementLossSound.EngineSputter : MovementLossSound.JetSputter));
+    private void CompleteLoss(Operation operation, MovementContinuation movement, UnitType type, bool coast)
     {
-        bool lost = coast ? Coast(movement, owner, destination, call) : Aircraft(operation, movement, destination);
-        if (!lost)
-        { yield break; }
-        int slot = movement.Unit.Value;
-        if (movement.LocalHuman)
-        { operation.Present(() => effects.Sound(coast ? MovementLossSound.Sinking : Unit(slot).Type.Value < 30 ? MovementLossSound.EngineSputter : MovementLossSound.JetSputter)); }
-        movement.Origin = Unit(slot).Position;
-        UnitType type = Unit(slot).Type;
-        using var child = coast ? lifecycle.BeginEraseCargo(loss, slot, call + "/loss", incidents)
-            : lifecycle.BeginDelete(slot, true, call + "/loss", incidents);
-        while (child.Result is null)
-        {
-            if (child.ResumeDecision(operation.TakeDecision()) is { } pending)
-            { yield return pending; }
-            else if (child.Result is null)
-            { yield return null; }
-        }
-        operation.Report(child.PresentationFailures);
         operation.Present(() => effects.Redraw(movement.Origin));
         if (movement.LocalHuman)
         { effects.Lost(new(type, rules.Units[type.Value].Identity.Name, coast, world.Multiplayer.LocalHuman)); }
-        operation.Stopped = true;
     }
 }

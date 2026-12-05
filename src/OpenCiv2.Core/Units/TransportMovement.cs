@@ -6,7 +6,7 @@ namespace OpenCiv2.Core.Units;
 
 /// <summary>Retained U02 values consumed or changed by U05. The movement dispatcher owns this
 /// object across landfall restarts and common finish; helpers do not initialize its incoming values.</summary>
-public sealed class MovementContinuation(UnitSlot unit, int unitBound, MapPoint origin)
+public sealed partial class MovementContinuation(UnitSlot unit, int unitBound, MapPoint origin)
 {
     public UnitSlot Unit = unit;
     public int UnitBound = unitBound, Answer;

@@ -6,11 +6,11 @@ namespace OpenCiv2.Core.Units;
 public sealed record LongMoveQuestion(int Actor, UnitTarget Unit);
 
 /// <summary>U04 Long-move handling. U02 calls this before writing last direction; it is not goto initialization.</summary>
-public sealed class LongMove(GameState world)
+public sealed partial class LongMove(GameState world)
 {
     public Operation Begin(UnitSlot unit, int direction, bool localHuman) => new(world, unit, direction, localHuman);
 
-    public sealed class Operation(GameState world, UnitSlot slot, int direction, bool localHuman) : IDisposable
+    public sealed partial class Operation(GameState world, UnitSlot slot, int direction, bool localHuman) : IDisposable
     {
         private bool started, faulted, disposed;
         public bool Completed { get; private set; }

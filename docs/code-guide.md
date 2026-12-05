@@ -2343,10 +2343,17 @@ common finish and cleanup; these are not supplied by the charge helper.
 port arrival and exploration wakeup, using actual cargo/stack and U04 selection
 children. Unload applies the known-selectable U04 initial-focus branch internally;
 its adapter supplies cursor/status/visibility presentation. `MovementContinuation`
-carries U02's unit/bound/answer/origin and shared finish values across those operations. `Units/SpecialMovementFinish` owns
+carries U02's unit/bound/answer/origin and shared finish values across those operations.
+Its `State` partial snapshots those operands without replacing the original bound
+with the live entity count. `Units/SpecialMovementFinish` owns
 basing/fuel and Coast-bound loss, preserving basic versus cargo-aware deletion.
 `CivilizationElimination.BeginEraseCargo` exposes that latter U01 child with
 resumable nested checks, without adding the destroy/redraw wrapper.
+`SpecialMovementFinish.Operation` retains the actual loss child after the fuel or
+coast decision. Its `State` partial captures the loss slot/type, shared movement
+values and completed cosmetic failures. Restore requires an equal reconstructed
+movement object and binds the child without rerunning accepted effects. The
+post-loss notice still uses the live type name, observer and local-human flag.
 `Session/LandfallOperation` and `SpecialMovementOperation` route decisions;
 the owning directional dispatcher still consumes restart/stop and shared state.
 Full desktop movement binding remains open.
@@ -2664,6 +2671,9 @@ still owns boarding, ordinary arrival and cleanup.
 `Units/LongMove` supplies U04's retained long-move warning and signed timer/reversal
 arithmetic; `Session/LongMoveOperation` privately routes continue/stop and defaults
 cancellation to continue. U02 must call it before storing last direction.
+`LongMove.State` retains entry, the accepted warning and completion. Restore
+preserves the prompt's actor/token while its reply uses the retained slot's live
+orders and timer. Enclosing movement and native file admission remain separate.
 `Units/MovementCleanup` applies local bound-sensitive cleanup, captured-owner AI
 orders/timer and live transport state, returning the full result. Dispatcher
 lifetime and the deferred network authority path remain outside this helper.

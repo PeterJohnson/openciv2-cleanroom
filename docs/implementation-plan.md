@@ -763,6 +763,13 @@ presentation operands, population/taken-event/technology ordering, required city
 window and finalization. Core restore checks cover every child kind. The enclosing
 movement chain, native continuation codecs and desktop save admission remain open.
 
+Movement finish prerequisites now retain aircraft/coast losses through actual
+lifecycle and recreation children, plus the accepted long-move warning. Shared
+movement snapshots preserve the original slot bound and changed origin/work
+values. Cold-world tests verify that restore does not repeat fuel/coast choices,
+deletions or timer increments. Hut entry, the enclosing movement operations,
+session presentation and native/desktop save admission remain open.
+
 Desktop About now displays selected native or captured classic credits. Native
 records retain ordered headings, blanks and literal text, including pack-specific
 identities; classic files use the four P10 mappings, selected language and F03
