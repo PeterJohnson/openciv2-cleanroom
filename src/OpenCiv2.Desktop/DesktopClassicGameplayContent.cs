@@ -48,7 +48,7 @@ internal sealed class DesktopClassicGameplayContent(ClassicGameplayResources ini
         return new ClassicGameplayContent(workspace, directories, new(resources.Open), TextCase.Ascii).Load(runtime.Process.Rules,
             new(), starts, bundle.Values, map, this,
             prepareScenarioText ? new ClassicScenarioText(runtime.Process).Prepare : lines => lines,
-            "Food", " (Spy)", resources.Context.MissionFilename) with
+            "Food", " (Spy)", resources.Context.MissionFilename, loadCityContent: !nativeEvents) with
         { Council = PrepareCouncil };
     }
     private ClassicCouncilResources? councilSource;

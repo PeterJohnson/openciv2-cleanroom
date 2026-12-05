@@ -340,9 +340,12 @@ code/data, and are not inferred from an original executable at runtime.
 
 `openciv2-city-names/1` contains `civilizations` and `fallbackNames`.
 Each civilization is `{pluralName,cityNames}`: its current plural name and an
-ordered list of proposed city names. This is a name-based selector because C01
-uses the **live civilization plural name**, including custom renamed/loaded
-civilizations. It is not a permanent tribe-ID association. Reject ambiguous
+ordered list of proposed city names. This is a name-based selector: C01 reads the
+**live leader's pooled plural label** through the civilization's current tribe
+reference and retains that text for the naming attempt. This is distinct from
+S03's custom civilization display name; changing that separate display field does
+not change C01's selected pool label. Rule-loaded plural labels select matching
+lists without a permanent tribe-ID association. Reject ambiguous
 plural names under the profile's name comparison. A complete base supplies a
 nonempty list for every tribe's starting plural name.
 
@@ -371,7 +374,14 @@ classic NODEFEND section must not reset a retained preference. Appendix B record
 the old flag and name-resolution mapping. IDs identify the same build preferences;
 the priority list does not change AI heuristics or acquire a cost sort. Diagnose
 an ID that cannot round-trip through a classic name collision rather than silently
-choosing a different improvement.
+choosing a different improvement. Initial admission and classic conversion perform
+that name-collision check. Restoring an already admitted native owner resolves
+its preferences by stable IDs after live improvement renaming; it does not choose
+a different slot or treat restoration as a new classic conversion. Missing IDs,
+invalid slots, malformed catalogs and incomplete base starting-name coverage still
+fail. Desktop native composition applies both selected components and does not
+first read or apply classic CITY/CITYPREF resources. Other hybrid classic content
+inputs remain until their separate native consumers are complete.
 
 ## 6. Text and interaction catalogs
 

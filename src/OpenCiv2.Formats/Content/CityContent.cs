@@ -22,10 +22,12 @@ public static class NativeCityContent
         }
     }
 
+    /// <summary>Resolve native IDs. Initial admission/conversion additionally diagnoses classic
+    /// name collisions; a retained owner may resolve its already admitted IDs after live renaming.</summary>
     public static CityPreferenceContent LoadPreferences(
         ResolvedPack pack,
         RuleDefinitions rules,
-        NameComparison comparison)
+        NameComparison comparison, bool requireClassicRoundTrip = true)
     {
         ArgumentNullException.ThrowIfNull(comparison);
         if (!pack.Components.TryGetValue("cityPreferences", out var selected))
@@ -64,18 +66,22 @@ public static class NativeCityContent
                 field.Error("build preference must resolve to improvement slot 1..38");
             }
 
-            byte[] name = ClassicText.EncodeWindows1252(rules.Improvements[slot].Identity.Name);
-            if (name.Length == 0 || name.AsSpan().SequenceEqual(" "u8))
+            if (requireClassicRoundTrip)
             {
-                field.Error("improvement name cannot round-trip through a trimmed classic token");
-            }
-
-            for (int earlier = 1; earlier < slot; ++earlier)
-            {
-                if (Equal(comparison, name, ClassicText.EncodeWindows1252(rules.Improvements[earlier].Identity.Name), field.Path))
+                byte[] name = ClassicText.EncodeWindows1252(rules.Improvements[slot].Identity.Name);
+                if (name.Length == 0 || name.AsSpan().SequenceEqual(" "u8))
                 {
-                    field.Error("classic preference name resolves to an earlier improvement");
+                    field.Error("improvement name cannot round-trip through a trimmed classic token");
                 }
+
+                for (int earlier = 1; earlier < slot; ++earlier)
+                {
+                    if (Equal(comparison, name, ClassicText.EncodeWindows1252(rules.Improvements[earlier].Identity.Name), field.Path))
+                    {
+                        field.Error("classic preference name resolves to an earlier improvement");
+                    }
+                }
+
             }
 
             order.Add((byte)slot);

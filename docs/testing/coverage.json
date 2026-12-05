@@ -13066,6 +13066,33 @@
         "tests/OpenCiv2.FoundationCases/ProductionAdviceTextCases.cs",
         "tests/OpenCiv2.MapProbe/DesktopAdvisorChecks.Production.cs"
       ]
+    },
+    {
+      "id": "native-city-gameplay-content",
+      "contract": "C01 pooled plural naming; F03 city preferences; A02; native content \u00a75; N04 authenticated owner restoration",
+      "publicSurface": "NativeScenarioBinding.Gameplay; native single-player/hotseat city-name and preference composition; ClassicGameplayContent selected city source",
+      "review": "Actual founding, pooled versus custom display names, native owner/replay preservation, authored A02 build order and defender priority, autobuild, retained stable IDs after improvement-name collision, failed candidate isolation, hotseat authentication/handoff, and desktop founding. Authored fixtures, not original-game observations or complete standalone startup.",
+      "sharedGroups": [
+        "M5.native-hotseat-city-names",
+        "M5.native-owner-city-content-admission",
+        "M5.native-owner-city-names",
+        "M5.native-owner-city-preferences"
+      ],
+      "status": "implemented",
+      "sources": [
+        "src/OpenCiv2.Desktop/DesktopClassicGameplayContent.cs",
+        "src/OpenCiv2.Desktop/LoadedGame.cs",
+        "src/OpenCiv2.Formats/Content/CityContent.cs",
+        "src/OpenCiv2.Session/ClassicGameplayContent.cs",
+        "src/OpenCiv2.Session/HotseatGame.cs",
+        "src/OpenCiv2.Session/NativeScenarioBinding.cs",
+        "src/OpenCiv2.Session/SinglePlayerGame.Load.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.Base.Tests/NativeCityContentHostTests.cs",
+        "tests/OpenCiv2.FoundationCases/NativeCityGameplayCases.cs",
+        "tests/OpenCiv2.MapProbe/DesktopAdvisorChecks.NativeCities.cs"
+      ]
     }
   ]
 }

@@ -22,11 +22,12 @@ public sealed class ClassicGameplayContent(TextWorkspace workspace, TextDirector
         IScenarioMedia media, Func<OwnedList<string>, OwnedList<string>> prepareScenarioText,
         string foodName, string spyAnnotation, string missionFilename = "GAME",
         IReadOnlyDictionary<int, string>? extraCommodityNames = null,
-        IReadOnlyDictionary<int, CivilizationSet>? extraAdvancePresence = null)
+        IReadOnlyDictionary<int, CivilizationSet>? extraAdvancePresence = null, bool loadCityContent = true)
     {
-        NameCatalog names;
-        using (var reader = Reader())
+        NameCatalog names = new([], ClassicText.Compare(comparison.Equal));
+        if (loadCityContent)
         {
+            using var reader = Reader();
             names = ClassicCityContent.LoadNames(reader, directories, comparison);
             preferences.Apply(ClassicCityContent.LoadPreferences(reader, rules, comparison));
         }

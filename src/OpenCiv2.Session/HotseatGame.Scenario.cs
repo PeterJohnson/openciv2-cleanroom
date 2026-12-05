@@ -76,7 +76,7 @@ public sealed partial class HotseatGame
                 var input = common.Input(runtime, files);
                 if (input.NativeEvents is not null)
                 { throw new NotSupportedException("Native hotseat scenarios require packaged source/media continuation"); }
-                NativeScenarioBinding? binding = native is null ? null : new(native, new(native.Pack, native.PlayWave, native.PlayMusic));
+                NativeScenarioBinding? binding = native is null ? null : new(native, new(native.Pack, native.PlayWave, native.PlayMusic), InitialCityContent: true);
                 if (binding is not null)
                 {
                     var world = native!.Pack.Scenarios.Single(s => s.Id == native.Id).World!;

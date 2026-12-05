@@ -220,13 +220,8 @@ public sealed partial class HotseatGame : IDisposable
             }
             if (native is not null)
             {
-                content = content with
-                {
-                    Media = native.Events.WithClassicFallback(content.Media),
-                    PrepareScenarioText = static lines => lines,
-                    Council = () => NativeCouncilContent.Load(native.Profile.Pack),
-                    ProductionAdvice = () => new NativeProductionAdviceText(native.Profile.Pack)
-                };
+                content = native.Gameplay(content, runtime.Process.Rules.Definitions.Snapshot());
+                native = native with { InitialCityContent = false };
             }
             LocalAutosaveTarget Autosave(GameRuleIdentity identity) => native is null
                 ? SinglePlayerRules.Autosave(services.Bundle, identity, services.Autosave, runtime)

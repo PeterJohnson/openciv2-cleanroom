@@ -160,7 +160,7 @@ internal static class LoadedGame
                 {
                     return new ClassicGameplayContent(workspace, selected.Text, text, TextCase.Ascii).Load(runtime.Process.Rules,
                     new(), selected.Starts, values, selected.RecordBytes!.Map!, media, new ClassicScenarioText(runtime.Process).Prepare,
-                    "Food", " (Spy)", selected.GameStem);
+                    "Food", " (Spy)", selected.GameStem, loadCityContent: native is null && resume is null && !nativeResume);
                 }
                 finally
                 {

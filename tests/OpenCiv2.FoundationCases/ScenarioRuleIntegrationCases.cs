@@ -15,7 +15,7 @@ namespace OpenCiv2.FoundationCases;
 public static partial class FoundationSuite
 {
     // M5-R02/R03: authored initial state, then real scenario/player commands only.
-    private static void WithScenarioRuleIntegration(Action<SinglePlayerGame, SessionRuntime, IScenarioClient, CityTarget> run, bool aiTerrain = false, bool productionAdvice = false)
+    private static void WithScenarioRuleIntegration(Action<SinglePlayerGame, SessionRuntime, IScenarioClient, CityTarget> run, bool aiTerrain = false, bool productionAdvice = false, Action<PackInput>? configureContent = null, bool preferenceAlternative = false)
     {
         using var f = new LoadedOwnerFixture();
         var settler = f.Active.Player.OwnUnits().Records.First(u => u.Type.Value == 0);
@@ -49,6 +49,8 @@ public static partial class FoundationSuite
         buildings[BuildingIds.Barracks] = buildings[BuildingIds.Barracks] with { Upkeep = 4 };
         if (productionAdvice)
         {
+            if (preferenceAlternative)
+                for (int i = 0; i < units.Length; ++i) units[i] = units[i] with { Prerequisite = AdvanceReference.Never };
             units[4] = units[4] with
             {
                 Identity = new("guard", "City Guard"),
@@ -60,6 +62,8 @@ public static partial class FoundationSuite
                 Role = RuleRole.Defend,
                 Domain = RuleDomain.Land
             };
+            if (preferenceAlternative) buildings[BuildingIds.Marketplace] = buildings[BuildingIds.Marketplace] with
+            { Identity = new("market", "Market"), Prerequisite = AdvanceReference.None, CostRows = 100 };
             buildings[BuildingIds.Barracks] = buildings[BuildingIds.Barracks] with
             { Identity = new("facility", "Selected Facility"), Prerequisite = AdvanceReference.None, CostRows = 2 };
         }
@@ -82,7 +86,7 @@ public static partial class FoundationSuite
         SetModifier(document, RuleModifierSite.BarracksMobileWarfareUpkeep, 0);
         SetModifier(document, RuleModifierSite.NavalNuclearMovement, 2, 0, Gate());
         var input = BehaviorBundle(document); input.Custom();
-        using var game = StartNativeOwner(f, NativeOwnerSelection(f, [], selectedBundle: input.Load()));
+        using var game = StartNativeOwner(f, NativeOwnerSelection(f, [], configure: configureContent, selectedBundle: input.Load()));
         Equal(CommandStatus.Completed, OwnedCommand(game, SinglePlayerSession.Advance).Status);
         var client = game.BindScenario(ReplayScript, 1, ScenarioAccess(ScenarioReadScope.Variables,
             [SessionRuntime.ScenarioSetInteger, SessionRuntime.ScenarioSetBoolean, SessionRuntime.ScenarioTechnology, SessionRuntime.ScenarioDialog],

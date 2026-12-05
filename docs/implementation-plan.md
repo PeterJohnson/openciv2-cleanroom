@@ -1051,8 +1051,10 @@ Remaining report interactions, artwork and media retain the wider M5 inventory.
 P06 production advice now selects native/classic authored headings and bodies by
 live name, with wonder/default fallback, after the real A02 command. Private
 Messages delivery, native save/replay and desktop button/repaint checks cover
-this consumer. Full standalone text catalogs and original-file-free startup
-remain open.
+this consumer. Native city-name catalogs and production preferences now feed
+single-player/hotseat gameplay, including actual founding, A02 recommendations,
+autobuild and native restoration/replay. Full standalone text catalogs and
+original-file-free startup remain open.
 
 **Exit gate:** G13–G15 and G19–G22 have integrated coverage with custom content,
 changed-owner/deleted targets, timeout/reply cases, discarded unsubmitted drafts

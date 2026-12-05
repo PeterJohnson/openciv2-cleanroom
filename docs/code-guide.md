@@ -1626,6 +1626,18 @@ single-player and hotseat compositions select the native provider. Painting,
 querying and restoring notices do not invoke the chooser. Full native text
 catalog coverage remains separate work.
 
+`NativeScenarioBinding.Gameplay` selects native city names and production
+preferences for single-player/hotseat entry, native restoration and replay. It
+validates complete base starting lists, resolves improvement IDs, and applies the
+preference update to a private copy of the host's incoming preference state.
+New scenario admission diagnoses preference names that cannot round-trip through
+classic text; a retained native owner continues to use the admitted IDs after
+improvement renaming. Classic export keeps its own conversion checks. Desktop
+native composition skips the classic CITY/CITYPREF reads before this binding.
+C01 still selects the live leader's pooled plural label, not S03's separate custom
+civilization display name. Other native catalog consumers and original-file-free
+startup remain separate work.
+
 `SinglePlayerUnitExecution` composes U03 paths/Goto, W04 work/pillage, C01
 founding, W06 barbarian orders/ransom, the A03–A07 unit-tactics graph and U04
 order/active execution around one `SinglePlayerGameplay`. Combat

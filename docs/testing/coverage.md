@@ -528,3 +528,10 @@ retains private notices; desktop checks click Production advice and verify the
 Messages panel without duplicate commands or random draws on repaint. These
 independently authored fixtures do not qualify full standalone text catalogs or
 original-game presentation.
+
+The `native-city-gameplay-content` family binds selected native city names and
+preferences to actual single-player/hotseat gameplay. It exercises C01 founding,
+A02 recommendation/autobuild, native owner/replay retention, current pooled-name
+selection, stable IDs after live improvement renaming, failed candidate isolation
+and private hotseat handoff. Desktop checks use the real Found city control.
+This does not establish full standalone content or original interchange.

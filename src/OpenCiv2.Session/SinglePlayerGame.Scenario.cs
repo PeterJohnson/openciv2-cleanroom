@@ -62,7 +62,7 @@ public sealed partial class SinglePlayerGame
                 var input = loading.Input(runtime, files);
                 if (input.NativeEvents is not null)
                 { throw new NotSupportedException("Native scenario event sources require packaged source/media continuation"); }
-                NativeScenarioBinding? binding = native is null ? null : new(native, new(native.Pack, native.PlayWave, native.PlayMusic));
+                NativeScenarioBinding? binding = native is null ? null : new(native, new(native.Pack, native.PlayWave, native.PlayMusic), InitialCityContent: true);
                 if (binding is not null)
                 {
                     var world = native!.Pack.Scenarios.Single(s => s.Id == native.Id).World!;
