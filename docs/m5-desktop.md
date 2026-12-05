@@ -10086,3 +10086,37 @@ Release build has zero warnings/errors; formatting and formatting verification
 pass. Coverage maps all 3,144 shared groups across 422 families, and the
 44-project dependency graph passes. All 49 protected unrelated files retain their
 starting hashes. No graphical or browser code changed.
+
+## Embassy and investigation checkpoints
+
+V06 now retains initial embassy/investigation, required visit, actual loss and
+completed checkpoints. Captured mission/type/Spy classification and the admitted
+human branch remain distinct from later live control and unit changes. Restore
+rebinds actual plain deletion, escape or AI destruction, forwarding recreation
+services without repeating embassy acquisition, sound, movement costs or accepted
+losses. Displayed city information is retained while later investigation flags
+and victim notices continue to read live state.
+
+Six authored groups compare independently decoded worlds across entry and
+existing-embassy fallback, restored windows with changed city/type/control data,
+captured ordinary units becoming veteran Spies, nested plain/escape losses, AI
+cargo destruction and actual recreation Library government decisions through all
+three loss routes. The cargo case retains U01's next slot through recreation,
+including deletion of a new unit that reused that slot. Tests reject malformed
+window/child relationships, faults, disposal and callback capture/reentry, and
+verify inert terminal restoration.
+These are core continuation checks. Other city-mission children and controller,
+land-entry, native codecs and desktop pending-save admission remain open. Browser
+and independent original-game evidence remain outside this change. Logs use
+`build/test-results/m5-city-visit-state-`.
+
+Validation: all 417 selected U01, U02, V01, V03, V06 and C07 groups pass.
+The 210 P07/S02 groups also pass after checking the supplied Negotiation-veto
+clarification against the existing specs and local contact implementation.
+Those checks cover stored-selector classification, permission captured before
+actions, consumed JustOnce vetoes and retained earlier report effects; network
+reversal remains outside the local owner domain. Root Release build reports zero
+warnings/errors; formatting and formatting verification pass. Coverage maps all
+3,150 shared groups across 422 families, and the 44-project dependency graph
+passes. All 49 protected unrelated files retain their starting hashes. No
+graphical or browser code changed.

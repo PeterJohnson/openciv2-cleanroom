@@ -2222,6 +2222,13 @@ after closure; it does not provide a substitute report renderer. `BeginDelete`
 and `BeginDestroy` run actual U01 plain or cargo-aware loss through the resumable
 V01 lifecycle. The owning city controller still dispatches an existing embassy's
 Investigate fallback and supplies full presentation/movement integration.
+`CityEspionageVisits.State` retains initial, required-visit, actual-loss and
+completed checkpoints. The captured mission/Spy classification and human branch
+survive later control/type changes. Restore retains displayed city information,
+forwards recreation services and does not repeat embassy acquisition, sound,
+movement charges or losses. Investigation flags and victim-notice inputs remain
+live after the window/child completes. Enclosing city missions, land-entry,
+native codecs and desktop pending-save admission remain open.
 
 `Core/NuclearEffects` owns U07's local SDI/action and independent blast. Its action
 uses actual U01 stacks and `CivilizationElimination.BeginEraseStack`, so nested

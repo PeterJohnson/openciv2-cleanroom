@@ -19,15 +19,21 @@ public static partial class FoundationSuite
         public List<CityEspionageVisitNotice> Notices { get; } = [];
         public int Sounds;
         public bool FailSound, FailNotice;
+        public Action? Observe;
         public VisitFixture(List<Choice>? choices = null, RevelationFixture? data = null)
         {
             Data = new(choices, data);
             Visits = new(World, Units.Process.Rules, Data.Lifecycle.Loss, Data.Lifecycle.Elimination, Data.Incidents.Incidents, this);
         }
+        public VisitFixture(CityDamageFixture data)
+        {
+            Data = data;
+            Visits = new(World, Units.Process.Rules, Data.Lifecycle.Loss, Data.Lifecycle.Elimination, Data.Incidents.Incidents, this);
+        }
         public CityEspionageVisits.Operation Embassy() => Visits.Embassy(Data.Mission, "visit");
         public CityEspionageVisits.Operation Investigate() => Visits.Investigate(Data.Mission, "visit");
-        public void Sound() { ++Sounds; if (FailSound) throw new InvalidOperationException("Sound unavailable"); }
-        public void Notice(CityEspionageVisitNotice notice) { Notices.Add(notice); if (FailNotice) throw new InvalidOperationException("Notice unavailable"); }
+        public void Sound() { ++Sounds; Observe?.Invoke(); if (FailSound) throw new InvalidOperationException("Sound unavailable"); }
+        public void Notice(CityEspionageVisitNotice notice) { Notices.Add(notice); Observe?.Invoke(); if (FailNotice) throw new InvalidOperationException("Notice unavailable"); }
         public CityEspionageVisit Window(CityEspionageDecision? decision, CityEspionageVisitKind kind)
         { var request = ((CityEspionageDecision.Visit)decision!).Request; Equal(kind, request.Kind); Equal(1, request.Actor); Equal(2, request.Victim); return request; }
     }

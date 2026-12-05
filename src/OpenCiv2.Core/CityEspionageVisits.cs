@@ -19,7 +19,7 @@ public interface ICityEspionageVisitEffects
 
 /// <summary>V06 §4 local embassy/investigation children. A pending visit must run the required P07/P06
 /// presentation before it is acknowledged. The owning controller dispatches returned fallbacks.</summary>
-public sealed class CityEspionageVisits(GameState world, RuleState ruleState, UnitLoss loss, CivilizationElimination lifecycle,
+public sealed partial class CityEspionageVisits(GameState world, RuleState ruleState, UnitLoss loss, CivilizationElimination lifecycle,
     EspionageIncidents incidents, ICityEspionageVisitEffects effects)
 {
     private GameState World => world;
@@ -35,7 +35,7 @@ public sealed class CityEspionageVisits(GameState world, RuleState ruleState, Un
     public Operation Embassy(CityMissionContext mission, string call) => new(this, mission, call, true);
     public Operation Investigate(CityMissionContext mission, string call) => new(this, mission, call, false);
 
-    public sealed class Operation : IDisposable
+    public sealed partial class Operation : IDisposable
     {
         private readonly List<Exception> presentationFailures = [];
         public IReadOnlyList<Exception> PresentationFailures => presentationFailures.AsReadOnly();
@@ -45,10 +45,11 @@ public sealed class CityEspionageVisits(GameState world, RuleState ruleState, Un
         private readonly string call;
         private readonly bool embassy;
         private Phase phase;
-        private bool human, faulted, disposed;
+        private bool human, faulted, disposed, advancing;
         private CivilizationElimination.Operation? child;
         private CityEspionageDecision? pending;
         public bool Completed => phase == Phase.Done;
+        public CityEspionageDecision? Pending => pending;
         public CityMission? Fallback { get; private set; }
         internal Operation(CityEspionageVisits parent, CityMissionContext mission, string call, bool embassy)
         { this.parent = parent; this.mission = mission; this.call = call; this.embassy = embassy; }
@@ -58,13 +59,15 @@ public sealed class CityEspionageVisits(GameState world, RuleState ruleState, Un
         public CityEspionageDecision? ResumeDecision(ResearchReply? fullReply = null)
         {
             ObjectDisposedException.ThrowIf(disposed, this);
-            if (faulted)
-            { throw new InvalidOperationException("A failed city visit cannot resume"); }
+            if (faulted || advancing)
+            { throw new InvalidOperationException("A failed or executing city visit cannot resume"); }
             if (Completed)
             { return null; }
+            advancing = true;
             try
             { MapKnowledge.RequireLocal(parent.World); return Advance(fullReply); }
             catch { faulted = true; child?.Dispose(); throw; }
+            finally { advancing = false; }
         }
         private CityEspionageDecision? Advance(ResearchReply? fullReply)
         {

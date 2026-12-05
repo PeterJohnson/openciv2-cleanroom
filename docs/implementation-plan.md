@@ -832,6 +832,11 @@ sabotage escape child, including nested incidents and recreation grants. Core
 checkpoints preserve quoted price/old owner and accepted sabotage while transfer
 uses live unit type. City mission children and land-entry remain prerequisites
 for enclosing movement and native desktop save admission.
+Embassy/investigation visits now retain the captured mission/human branch,
+required window and actual plain-deletion, escape or AI destruction child. Core
+restoration covers cargo losses and recreation grants without repeating acquired
+embassies, movement charges or notices. The other city-mission children and
+controller remain prerequisites for land-entry and native desktop saving.
 
 Desktop About now displays selected native or captured classic credits. Native
 records retain ordered headings, blanks and literal text, including pack-specific
