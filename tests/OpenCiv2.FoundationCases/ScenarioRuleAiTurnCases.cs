@@ -55,12 +55,12 @@ public static partial class FoundationSuite
             RunScenarioRuleCommand(game, client, SetScenarioVariable("campaign.open", new CommandValue.Boolean(true)));
             if (!open) RunScenarioRuleCommand(game, client, SetScenarioVariable("campaign.open", new CommandValue.Boolean(false)));
             var checkpoint = RoundTripNativeOwner(game.CaptureNativeScenarioOwner());
-            RunRound(game, runtime);
+            RunScenarioRuleAiRound(game, runtime);
             Check(runtime);
             Equal(null, game.Player.ObserveProductionChoices(city));
             WithRestoredNativeOwnerState(checkpoint, (restored, target) =>
             {
-                RunRound(restored.Game, target);
+                RunScenarioRuleAiRound(restored.Game, target);
                 Check(target);
                 Equal(null, restored.Game.Player.ObserveProductionChoices(city));
                 SameNativeReplayWorld(runtime, target);
@@ -81,25 +81,25 @@ public static partial class FoundationSuite
                 Equal(open, state.World.ScenarioVariables.Read(0).Boolean);
             }
         }
+    }
 
-        static void RunRound(SinglePlayerGame owner, SessionRuntime state)
+    private static void RunScenarioRuleAiRound(SinglePlayerGame owner, SessionRuntime state)
+    {
+        int turn = state.World.Globals.Turn;
+        int aiPasses = 0;
+        Equal(CommandStatus.Completed, OwnedCommand(owner, SinglePlayerSession.EndTurn).Status);
+        for (int i = 0; i < 30 && (state.World.Globals.Turn == turn || !owner.Player.ObserveSinglePlayer()!.CanAct); ++i)
         {
-            int turn = state.World.Globals.Turn;
-            int aiPasses = 0;
-            Equal(CommandStatus.Completed, OwnedCommand(owner, SinglePlayerSession.EndTurn).Status);
-            for (int i = 0; i < 30 && (state.World.Globals.Turn == turn || !owner.Player.ObserveSinglePlayer()!.CanAct); ++i)
-            {
-                var step = DriveOwnedGame(owner, owner.Player, new(SinglePlayerSession.Advance, new([])), stopAtInteraction: true);
-                for (int question = 0; question < 30 && step.Interaction is { } prompt; ++question)
-                    step = ReplyOwnedOutcome(owner, step, prompt.Spec.Options?.FirstOrDefault(option => option.Label == "Close council")?.Value
-                        ?? prompt.Spec.DefaultChoice ?? prompt.Spec.Choices[0]);
-                if (step.Status != CommandStatus.Completed)
-                    throw new InvalidOperationException($"AI round failed: {step.Code}; {string.Join(',', step.Committed.Select(effect => effect.Name))}");
-                aiPasses += step.Committed.Count(effect => effect.Name == "ai.unit-passes.completed");
-            }
-            Equal(turn + 1, (int)state.World.Globals.Turn);
-            Equal(1, aiPasses);
-            Equal(true, owner.Player.ObserveSinglePlayer()!.CanAct);
+            var step = DriveOwnedGame(owner, owner.Player, new(SinglePlayerSession.Advance, new([])), stopAtInteraction: true);
+            for (int question = 0; question < 30 && step.Interaction is { } prompt; ++question)
+                step = ReplyOwnedOutcome(owner, step, prompt.Spec.Options?.FirstOrDefault(option => option.Label == "Close council")?.Value
+                    ?? prompt.Spec.DefaultChoice ?? prompt.Spec.Choices[0]);
+            if (step.Status != CommandStatus.Completed)
+                throw new InvalidOperationException($"AI round failed: {step.Code}; {string.Join(',', step.Committed.Select(effect => effect.Name))}");
+            aiPasses += step.Committed.Count(effect => effect.Name == "ai.unit-passes.completed");
         }
+        Equal(turn + 1, (int)state.World.Globals.Turn);
+        Equal(1, aiPasses);
+        Equal(true, owner.Player.ObserveSinglePlayer()!.CanAct);
     }
 }

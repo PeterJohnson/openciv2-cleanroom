@@ -235,6 +235,13 @@ native restoration and producer-free replay. Rival production remains unavailabl
 to the human observer. The fixture has two AI cities and no AI units; it qualifies
 the building chooser's round caller, not A03 worker execution.
 
+`ScenarioRuleAiWorkerCases` qualifies the A03 → U04/W04 caller in an actual native
+scenario round: a rival Settler completes farmland only while the declared
+permission remains enabled. Native restoration and producer-free replay match
+full world/process and both RNG states; the completed worker retains its identity,
+owner and task, spends movement and clears its order/counter. Human observations
+cannot inspect its work choices. This covers the farmland gate, not every AI job.
+
 `RuleAssetExportCases` checks S04 output under every admitted editor parent,
 scoped ICONS preservation, failure cleanup, immutable accepted resources, strict
 EDITORPT backdrop input and replay v32 after source removal. Desktop editor probes

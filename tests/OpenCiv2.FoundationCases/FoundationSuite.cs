@@ -1141,6 +1141,7 @@ public static partial class FoundationSuite
         ("M5.scenario-rule-editor-terrain", ScenarioRuleEditorTerrainBypass),
         ("M5.scenario-rule-ai-terrain", ScenarioRuleAiTerrain),
         ("M5.scenario-rule-ai-building-turn", ScenarioRuleAiBuildingTurn),
+        ("M5.scenario-rule-ai-worker-turn", ScenarioRuleAiWorkerTurn),
         ("M5.scenario-rule-terrain-commands", ScenarioRuleTerrainCommands),
         ("P10.native-credits-admission", NativeCreditsAdmission),
         ("P10.native-credits-archive", NativeCreditsArchive),

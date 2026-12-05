@@ -9076,6 +9076,7 @@
       "tests": [
         "tests/OpenCiv2.AutomationCases/ScenarioVariableCases.cs",
         "tests/OpenCiv2.FoundationCases/ScenarioRuleAiTurnCases.cs",
+        "tests/OpenCiv2.FoundationCases/ScenarioRuleAiWorkerCases.cs",
         "tests/OpenCiv2.FoundationCases/ScenarioRuleBoundaryCases.cs",
         "tests/OpenCiv2.FoundationCases/ScenarioRuleCaptureCases.cs",
         "tests/OpenCiv2.FoundationCases/ScenarioRuleIntegrationCases.cs",
@@ -9086,6 +9087,7 @@
       "sharedGroups": [
         "M5.scenario-rule-ai-building-turn",
         "M5.scenario-rule-ai-terrain",
+        "M5.scenario-rule-ai-worker-turn",
         "M5.scenario-rule-building-commands",
         "M5.scenario-rule-captured-production",
         "M5.scenario-rule-editor-terrain",
