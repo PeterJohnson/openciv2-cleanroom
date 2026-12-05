@@ -2682,6 +2682,13 @@ runs normal loss/promotion/aftermath. `Session/CombatOperation` routes all neste
 choices privately through shared interaction helpers; repeated yields do not
 replay accepted effects. Required S02 and presentation adapters,
 U02 movement dispatch and desktop command composition remain owning joins.
+`CombatExecution.State` retains the admitted input, prepared combat, force-war
+and outcome values, equal shared workspace and exactly one actual entry, rounds,
+resolution, aftermath or survivor/nuclear child. Restore does not repeat charge,
+opening presentation, combat draws, losses or rewards, and forwards recreation
+services through nested children. Initial and terminal checkpoints are inert;
+finite round yields retain their next draw ordinal. Enclosing movement parents,
+native continuation codecs and desktop pending-save admission remain open.
 
 `Units/ForeignUnitMovement` owns U02's foreign-unit phase after land/boarding
 admission. It evaluates the ordered gates, runs actual `UnitExpulsion`, retains

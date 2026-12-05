@@ -6,6 +6,16 @@ and the browser host. Native I/O/API boundary tests are in `OpenCiv2.Base.Tests`
 Optional Lua/SQLite and the X02 adapter have separate test hosts. See
 [implementation coverage](coverage.md) for admitted APIs and exclusions.
 
+`ExecutionCheckpointCases` compares native-cloned initial/terminal combat,
+charged attack warnings, bounded rounds, zero-firepower loss, nested incidents,
+ally-help choices, nuclear/intercepted recreation and AI paradrop capture.
+Restoration keeps the admitted combat and active child without repeating opening,
+loss history, fuel, random choices or publication. Real scenario Library and
+prepared-text decisions are restored over retained services and compared with
+uninterrupted final worlds. Invalid children, changed workspaces, diagnostics,
+fault/disposal and callback capture/reentry are covered. Enclosing movement,
+native codecs and desktop pending-save admission remain open.
+
 `ContinuationCheckpointCases` compares native-cloned survivor and nuclear entry,
 completion, nested incidents, recreation government decisions and AI paradrop
 capture choices. Restoring preserves the admitted actor, fuel increment and

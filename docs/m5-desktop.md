@@ -9968,3 +9968,36 @@ verification pass. Coverage maps all 3,116 shared
 groups across 422 families, and the 44-project dependency graph passes. All 49
 protected unrelated files retain their starting hashes. No graphical or browser
 code changed.
+
+## Combat execution checkpoints
+
+The U06 execution parent now retains its initial, attack-entry, bounded-round,
+resolution, aftermath, nuclear, survivor and completed phases. Its checkpoint
+owns admitted arguments, captured combat, force-war and outcome values, equal
+shared workspace, diagnostic messages and one actual pending child. Restore
+forwards recreation services and derives the existing decision without repeating
+charge, preparation, opening presentation, random draws, losses, rewards, fuel
+or response selection. Normal result values and the both-zero-firepower loss
+path remain unchanged.
+
+Eight authored groups compare independently decoded worlds across no target,
+ordinary win/loss, SDI/blast entry, charged warning replies, later alliance/rule
+changes, finite round batches, nested last-settler and consumed-unit incidents,
+ally-help choices and actual recreation government decisions through casualty,
+nuclear and interception paths. The real combat-to-A04/U05/C09 path retains
+Palace and city-window decisions, including a changed continuing actor. Actual
+UnitKilled scenario Library and prepared-text choices are restored over retained
+services and compared with uninterrupted final world images. Tests reject
+mismatched children, unequal workspaces, faults, disposal and callback
+capture/reentry; terminal restore preserves later world edits and diagnostics.
+
+These are core continuation checks. Enclosing movement parents, native codecs
+and desktop pending-save admission remain open. Browser and independent
+original-game evidence remain outside this change. Logs use
+`build/test-results/m5-execution-state-`.
+
+Validation: all 713 selected A04, U05, U06, U07, C09, S02, V01, V04 and V05
+groups pass. Root Release build has zero warnings/errors; formatting and
+formatting verification pass. Coverage maps all 3,124 shared groups across 422
+families, and the 44-project dependency graph passes. All 49 protected unrelated
+files retain their starting hashes. No graphical or browser code changed.

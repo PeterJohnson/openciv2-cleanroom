@@ -77,15 +77,17 @@ public static partial class FoundationSuite
         public int SecondaryColor(int civilization) => civilization;
         public string PluralName(int civilization) => World.Names[civilization].Tribe;
         public void RefreshHistory(int civilization) => Calls.Add("history");
-        public CombatResolution Resolution()
+        public CombatResolution Resolution(ScenarioTriggers? events = null)
         {
             var removal = new CityRemoval(World, Data.Rules, Data.Stacks, Life.Loss, _ => Calls.Add("remove-city"));
             var airlift = new AiProductionAirlift(World, Data.Rules, Data.Stacks, Life.Deletion, Life.Random, _ => Calls.Add("airlift"));
             var chooser = new CityProductionChoice(World, Data.Process.Rules, new(), new(World, Data.Process.Rules, Data.Stacks), Data.Stacks,
                 new(World, Data.Rules, ClassicShip, ClassicCalendar), airlift);
             var orders = new ProductionOrders(World, Data.Process.Rules, city => chooser.Choose(city, "production"), _ => Calls.Add("production"));
-            return new(World, Data.Rules, State, new(new(World, Data.Rules, Life.Random, _ => Calls.Add("promote")),
-                new(World, Data.Stacks, State, new(World, this), Life.Elimination, Incidents.Incidents, _ => Calls.Add("killed")),
+            var casualties = events is null
+                ? new CombatCasualties(World, Data.Stacks, State, new(World, this), Life.Elimination, Incidents.Incidents, _ => Calls.Add("killed"))
+                : new CombatCasualties(World, Data.Stacks, State, new(World, this), Life.Elimination, Incidents.Incidents, events);
+            return new(World, Data.Rules, State, new(new(World, Data.Rules, Life.Random, _ => Calls.Add("promote")), casualties,
                 new(World, Data.Rules, Data.Stacks), removal, Life.Elimination, Incidents.Incidents, orders,
                 new(World, Data.Rules, Data.Stacks)), this);
         }

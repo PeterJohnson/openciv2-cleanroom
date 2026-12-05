@@ -29,10 +29,18 @@ public static partial class FoundationSuite
         public List<EmissaryNotice> Emissaries { get; } = [];
         public WarNotices WarEffects { get; } = new();
         public string? Failure;
+        public Action? Observe;
+        public RoundEffects RoundEffects { get; } = new();
         public ExecutionFixture(List<Choice>? choices = null, RevelationFixture? data = null, bool retainGrants = false)
+            : this(new ContinuationFixture(choices, data, retainGrants), initialize: true) { }
+        public ExecutionFixture(ContinuationFixture f, bool initialize = false, ScenarioTriggers? events = null)
         {
-            F = new(choices, data, retainGrants); World.Globals.HumanPlayers = CivilizationSet.Only(1).With(2);
-            World.Names[1].Tribe = "Attackers"; World.Names[2].Tribe = "Defenders";
+            F = f;
+            if (initialize)
+            {
+                World.Globals.HumanPlayers = CivilizationSet.Only(1).With(2);
+                World.Names[1].Tribe = "Attackers"; World.Names[2].Tribe = "Defenders";
+            }
             var government = new GovernmentChanges(World, F.Data.Process.Rules, F.Data.Stacks,
                 _ => throw new InvalidOperationException("Unexpected government choice"), _ => throw new InvalidOperationException("Unexpected rate choice"), _ => { });
             var policy = new GovernmentPolicy(World, F.Data.Process.Rules, government, F.Life.Random);
@@ -43,9 +51,9 @@ public static partial class FoundationSuite
             var opening = new CombatOpening(World, F.Data.Process.Rules, State, F.Data.Stacks, new(World, F.Data.Rules, F.Data.Stacks),
                 () => Effect("opening-publish"), _ => Effect("opening"));
             Combat = new(World, State, new(new(World, F.Data.Rules, F.Data.Stacks, State), entry, opening,
-                new(World, F.Data.Rules, F.Life.Random, State, new RoundEffects()), F.Resolution(), Aftermath, F.Continuation));
+                new(World, F.Data.Rules, F.Life.Random, State, RoundEffects), F.Resolution(events), Aftermath, F.Continuation));
         }
-        private void Effect(string value) { Calls.Add(value); if (Failure == value) throw new InvalidOperationException("Unavailable " + value); }
+        private void Effect(string value) { Calls.Add(value); Observe?.Invoke(); if (Failure == value) throw new InvalidOperationException("Unavailable " + value); }
         public void Notice(CombatFinalNotice notice) { Notices.Add(notice); Effect("notice:" + notice.Kind); }
         public void Notice(EmissaryNotice notice) { Emissaries.Add(notice); Effect("emissary:" + notice.Kind); }
         public void Redraw(MapPoint origin, MapPoint target) => Effect("redraw");

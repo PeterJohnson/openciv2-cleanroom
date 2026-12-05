@@ -812,8 +812,12 @@ and a different post-capture actor. Survivor and nuclear-delivery checkpoints no
 retain the captured moving actor, fuel prefix, AI-city predicate and actual
 nuclear/deletion/response children. Native-cloned tests cover pending incidents,
 recreation research and capture choices, inert restoration and retained child
-diagnostics. Execution/movement parents, codecs and desktop pending-save
-admission remain open.
+diagnostics. The enclosing combat execution now retains its actual child at
+permission, round, resolution, aftermath and survivor/nuclear boundaries, with
+captured inputs, outcome, force-war state and diagnostics. Native-cloned tests
+cover real nested incidents, recreation and capture choices; retained-service
+scenario tests preserve actual Library and prepared-text decisions. Movement
+parents, codecs and desktop pending-save admission remain open.
 
 Desktop About now displays selected native or captured classic credits. Native
 records retain ordered headings, blanks and literal text, including pack-specific
