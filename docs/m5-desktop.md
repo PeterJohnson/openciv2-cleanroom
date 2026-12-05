@@ -9799,3 +9799,31 @@ maps all 3,088 shared groups across 422 families, and the 44-project dependency
 graph passes. The final test invocation was corrected after the runner rejected
 an unsupported middle wildcard; no test failure occurred. All 49 protected
 unrelated files retain their starting hashes. No graphical or browser code changed.
+
+## Combat casualty checkpoints
+
+U06 casualty processing now retains entry, between-loss, UnitKilled, deletion
+and completion phases. Its snapshot owns the current/raw-next slots, casualty
+ordinal, captured event operands, shared combat workspace, completed diagnostics
+and actual S02/V01 children. Restore does not repeat accepted history, saturated
+loss counters or event actions. It forwards an actual recreation restore factory.
+Event replacement still leads to basic deletion of the retained current slot;
+the next casualty follows the raw link captured before history and callbacks.
+
+Authored tests compare independently decoded worlds at entry, later stack yields,
+completion, nested last-settler incidents and recreation research grants.
+Retained-service event tests restore actual Library and prepared-text choices,
+replace current/next records, compare uninterrupted final world/state images and
+run the final tail in a decoded world. Invalid child identities, changed shared
+workspace, deferred failure on an invalid raw link, faults, disposal and callback
+capture/reentry are covered. Fixture setup explicitly restores the intended unit
+type and stack after shared event setup. These are core continuation checks;
+resolution and remaining combat parents, native codecs and desktop pending-save
+admission remain open. Browser and independent original-game evidence remain
+outside this change. Logs use `build/test-results/m5-casualty-state-`.
+
+Validation: all 389 selected U06, S02, U02 and V01 groups pass. Root Release
+build has zero warnings/errors; formatting and formatting verification pass.
+Coverage maps all 3,093 shared groups across 422 families, and the 44-project
+dependency graph passes. All 49 protected unrelated files retain their starting
+hashes. No graphical or browser code changed.

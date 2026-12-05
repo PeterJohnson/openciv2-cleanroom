@@ -2419,6 +2419,13 @@ dispatch and actual basic deletion through `CivilizationElimination`, preserving
 captured raw stack links and nested decisions. `Session/CombatCasualtyOperation`
 routes those decisions privately. Result presentation, loser-group selection,
 city consequences and the full combat command remain separate pending joins.
+`CombatCasualties.State` retains the current/raw-next slots, casualty ordinal,
+accepted history prefix and actual UnitKilled or basic-deletion child, bound to
+an equal combat workspace. Restore forwards recreation state without replaying
+history, counters or event actions. Current-slot deletion remains unconditional
+after event replacement, and the between-loss yield keeps the raw next slot.
+Enclosing resolution/execution, native codecs and desktop save admission remain
+open.
 
 `Units/CombatResolution` owns U06's post-round composition: result presentation,
 promotion, cargo-aware loser grouping, actual casualties and defender-city

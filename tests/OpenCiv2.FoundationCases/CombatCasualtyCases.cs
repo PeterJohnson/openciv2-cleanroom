@@ -34,6 +34,16 @@ public static partial class FoundationSuite
                 { Calls.Add("event"); Deaths.Add(death); OnDeath?.Invoke(death); })
                 : new(World, Data.Stacks, State, History, Life.Elimination, incidents.Incidents, events);
         }
+        public CasualtyFixture(EliminationFixture life, CombatWorkspace state, ScenarioTriggers? events = null)
+        {
+            Life = life; State = state;
+            var incidents = new IncidentFixture(Life.Random, Data, initialize: false);
+            History = new(World, this);
+            Casualties = events is null
+                ? new(World, Data.Stacks, State, History, Life.Elimination, incidents.Incidents, death =>
+                { Calls.Add("event"); Deaths.Add(death); OnDeath?.Invoke(death); })
+                : new(World, Data.Stacks, State, History, Life.Elimination, incidents.Incidents, events);
+        }
         public int SecondaryColor(int civilization) { Calls.Add("color:" + civilization); OnColor?.Invoke(); return 300 + civilization; }
         public string PluralName(int civilization) { Calls.Add("name:" + civilization); OnName?.Invoke(); return World.Names[civilization].Tribe; }
         public void RefreshHistory(int civilization) { Calls.Add("refresh:" + civilization); OnRefresh?.Invoke(); }

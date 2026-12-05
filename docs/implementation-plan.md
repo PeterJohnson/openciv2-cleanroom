@@ -792,9 +792,12 @@ land/foreign-unit and combat parents still need retained state before the full
 dispatcher can participate in native saving. Combat entry and bounded rounds
 now retain their shared workspace, actual attack warning and next choice ordinal.
 Native-cloned tests preserve charges, damage and accepted animation state while
-later alliance/difficulty, HP and combat-mode reads remain live. Casualty,
-resolution, aftermath and survivor children still need checkpoint forms before
-the enclosing execution parent can be retained.
+later alliance/difficulty, HP and combat-mode reads remain live. Casualties now
+retain their raw stack walk, accepted history and actual UnitKilled/lifecycle
+children, including recreation grants. Restore preserves event replacement of
+current/next slots without repeating prior effects. Resolution, aftermath and
+survivor children still need checkpoint forms before the enclosing execution
+parent can be retained.
 
 Desktop About now displays selected native or captured classic credits. Native
 records retain ordered headings, blanks and literal text, including pack-specific
