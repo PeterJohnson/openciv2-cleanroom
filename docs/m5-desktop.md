@@ -10149,3 +10149,69 @@ Release build has zero warnings/errors; formatting and formatting verification
 pass. Coverage maps all 3,157 shared groups across 422 families, and the
 44-project dependency graph passes. All 49 protected unrelated files retain their
 starting hashes. No graphical or browser code changed.
+
+## Desktop hut government save path
+
+The selected end-to-end path is an ordinary, frontend-owned single-player ground
+unit entering a hut whose scroll grants Monarchy, then waiting at “Begin a
+revolution from Despotism toward Monarchy?”. Charge, relocation, hut removal and
+technology acquisition have already happened. The existing finish, hut and
+research-grant checkpoints supply the actual nested children; the dispatcher now
+resumes that finish directly. No land-entry or espionage checkpoint expansion is
+needed. The previously validated sabotage/poison changes remain parked until
+this integration passes.
+
+OC2ONE15 retains the displayed prompt, request/generation token, command and
+private delivery state, accepted choice/cancellation and both RNG contexts.
+Restore checks frontend authority and committed world coherence before creating
+a candidate. The desktop already follows `PendingPlayerCommand`, so this owner
+extension connects to its ordinary Save button and existing interaction dialog.
+Other pending movement phases, automated player owners, native scenario packages
+and hotseat are explicitly excluded. Browser and other-platform qualification
+remain deferred. This authored fixture is implementation regression evidence,
+not an independent original-game observation.
+
+`HutMoveNativeCases` exercises both decisions and cancellation, waiting and
+already-accepted responses, invalid/versioned files, stale unit generations,
+private reply routing and unsupported owners. `run_hut_move_desktop.py` drives
+the production application with X11 input on isolated Xvfb: move, save the visible
+choice, terminate, load in a fresh process, answer and save completion. It also
+runs an uninterrupted baseline and compares complete native world and RNG state
+at the saved choice and after completion. Screenshots, state observations, save
+hashes and compiled-artifact identities accompany the receipt under
+`build/test-results/m5-hut-desktop-cold/`.
+
+Reproduction (the test requires Xvfb and the pinned content roots):
+
+```sh
+python3 tools/dotnet/run_xvfb.py python3 tools/dotnet/run_hut_move_desktop.py \
+  --assets build/desktop/content/assets --fonts build/desktop/content/fonts \
+  --probe tests/OpenCiv2.MapProbe/bin/Release/net11.0/OpenCiv2.MapProbe.dll \
+  --output build/test-results/m5-hut-desktop-cold \
+  --adapter dotnet src/OpenCiv2.Desktop/bin/Release/net11.0/OpenCiv2.Desktop.dll
+```
+
+Validation: root and desktop Release builds pass with zero warnings/errors.
+All 261 selected M5, U02, W06, V03 and native rate-dialog groups pass, including
+waiting/accepted accept, decline and cancellation, exactly one movement/command
+completion effect, and restored-lease disposal without clearing a later move.
+Root and desktop formatting verification pass. Coverage maps all 3,159 shared
+groups across 423 families; the 44-project dependency check passes. All 49
+protected unrelated files retain their starting hashes.
+
+The final Linux/Xvfb receipt reports three fresh application processes and all
+three comparisons pass: independently reached pending choices, saved versus
+cold-restored pending state, and uninterrupted versus restored completion.
+The native comparison includes the full world/process image and both RNG
+checkpoints; pending command updates match too. The displayed prompt and usable
+Save/choice controls were inspected in the screenshots. The receipt validates
+all recorded assembly source inventories and binds executable/content/save
+hashes. The identity verifier was corrected to include three already compiled
+contact-format documents and the desktop video helper. Interrupted validation
+attempts produced no success receipt and were rerun sequentially. Xvfb was
+extracted into `/tmp` from the distribution package without system installation.
+
+This closes the selected desktop nested-choice save/cold-restart gate only.
+Capture, espionage, other movement choices, scenario/hotseat variants and the
+remaining M5 acceptance inventory remain open. The sabotage/poison stash stays
+parked pending the next integration-priority review.

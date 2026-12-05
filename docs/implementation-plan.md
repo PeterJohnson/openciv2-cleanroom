@@ -744,6 +744,14 @@ the existing rule bindings.
 
 Owners: S01–S04, N04, P01–P10; F03/F06 and the actual mutation owners.
 
+The first integrated movement save path is an ordinary desktop land move into a hut scroll
+that grants Monarchy and opens its government choice. OC2ONE15 retains only this
+common-finish/hut/research child path. Native owner, accepted reply, actual
+Save/dialog and cold-process restore now pass together against uninterrupted
+world/RNG state, with 261 selected regression groups. Broader sabotage/poison
+work remains parked for integration-priority review. This gate does not complete M5. See the exact scope and evidence
+in [the desktop work record](m5-desktop.md#desktop-hut-government-save-path).
+
 C09's production child now has explicit capture/restore state for entry, nested
 support loss, the required city window and completion. Restoring the child does
 not repeat accepted losses, repair or exploration. Core state tests compare

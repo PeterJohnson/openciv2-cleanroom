@@ -28,21 +28,23 @@ public interface IMovementDispatcherEffects
 /// <summary>U02 local dispatcher with actual ordered children and retained landfall restarts.
 /// Session admits pending commands before Begin; cosmetic message pumping is not a gameplay callback.
 /// Network authority remains outside this local dispatcher.</summary>
-public sealed class MovementDispatcher(GameState world, RuleTables rules, StackOperations stacks,
+public sealed partial class MovementDispatcher(GameState world, RuleTables rules, StackOperations stacks,
     MovementDispatchServices services, IMovementDispatcherEffects effects)
 {
     private GameState World => world;
+    private MovementCompletion Completion => services.Completion;
     private ref Unit Unit(UnitSlot slot) => ref world.Entities.Units.At(slot);
     public Operation Begin(UnitSlot? unit, int direction, MovementOptions options, MovementDispatchInputs inputs, string call) =>
         new(this, unit, direction, options, inputs, call);
 
-    public sealed class Operation : IDisposable
+    public sealed partial class Operation : IDisposable
     {
         private readonly MovementDispatcher parent;
         private readonly IEnumerator<MovementDecision?> steps;
         private readonly List<Exception> failures = [];
         private ResearchReply? reply;
-        private bool faulted, disposed;
+        private bool faulted, disposed, advancing, restoredFinish;
+        internal MovementCompletion.Operation? Finish { get; set; }
         public int? Result { get; internal set; }
         public bool Completed => Result is not null;
         public MovementDecision? Pending { get; private set; }
@@ -61,10 +63,11 @@ public sealed class MovementDispatcher(GameState world, RuleTables rules, StackO
         public MovementDecision? Resume(ResearchReply? answer = null)
         {
             ObjectDisposedException.ThrowIf(disposed, this);
-            if (faulted)
-            { throw new InvalidOperationException("A failed movement dispatcher cannot resume"); }
+            if (faulted || advancing)
+            { throw new InvalidOperationException("A failed or executing movement dispatcher cannot resume"); }
             if (Completed)
             { return null; }
+            advancing = true;
             try
             {
                 MapKnowledge.RequireLocal(parent.World);
@@ -78,8 +81,24 @@ public sealed class MovementDispatcher(GameState world, RuleTables rules, StackO
                 return null;
             }
             catch { faulted = true; steps.Dispose(); throw; }
+            finally { advancing = false; }
         }
-        public void Dispose() { disposed = true; steps.Dispose(); }
+        public void Dispose()
+        {
+            if (disposed)
+            { return; }
+            disposed = true;
+            steps.Dispose();
+            Finish?.Dispose();
+            ReleaseRestoredLease();
+        }
+        internal void ReleaseRestoredLease()
+        {
+            if (!restoredFinish)
+            { return; }
+            parent.World.UnitMovementActive = false;
+            restoredFinish = false;
+        }
     }
     private IEnumerable<MovementDecision?> Execute(Operation operation, UnitSlot? requested, int direction,
         MovementOptions options, MovementDispatchInputs inputs, string call)
@@ -220,6 +239,7 @@ public sealed class MovementDispatcher(GameState world, RuleTables rules, StackO
                 }
                 using var finish = services.Completion.Begin(movement, step,
                     new(ordinary, originOcean, hut, boarding, 0, seen, unanimated != 0, inputs.CaptureNumber), iterationCall + "/finish");
+                operation.Finish = finish;
                 while (!finish.Completed)
                 {
                     if (finish.Resume(operation.TakeReply()) is { } pending)
@@ -229,6 +249,7 @@ public sealed class MovementDispatcher(GameState world, RuleTables rules, StackO
                 }
                 operation.Report(finish.PresentationFailures);
                 operation.Result = finish.Result;
+                operation.Finish = null;
                 yield break;
 
                 void Stop(int result)

@@ -43,6 +43,8 @@ public static partial class NativeScenarioOwnerStateCodec
         Write(output, saved.Call);
         if (saved.RoundCommand?.Round.Notices is not null || saved.RoundCommand?.Round.Entry?.Global is not null)
         { WriteHolds(output, saved.Owner.RateHolds); }
+        else if (saved.Owner.HutMove is not null)
+        { WriteHutMoveExtension(output, saved.Owner); }
         else if (saved.Owner.Council is not null)
         { WriteCouncilExtension(output, saved.Owner); }
         else if (saved.Owner.Foreign is not null)
@@ -69,7 +71,7 @@ public static partial class NativeScenarioOwnerStateCodec
     }
 
     internal static NativeSinglePlayerOwnerState DecodeSinglePlayerMetadata(ReadOnlySpan<byte> bytes,
-        OwnedList<byte> world, OwnedList<byte> gameplay, OwnedList<byte> presentation, GameplayArchive archive, bool technology = false, bool research = false, bool completion = false, bool government = false, bool rates = false, bool unitCreation = false, bool destruction = false, bool foreign = false, bool council = false, bool notices = false, bool throne = false)
+        OwnedList<byte> world, OwnedList<byte> gameplay, OwnedList<byte> presentation, GameplayArchive archive, bool technology = false, bool research = false, bool completion = false, bool government = false, bool rates = false, bool unitCreation = false, bool destruction = false, bool foreign = false, bool council = false, bool notices = false, bool throne = false, bool hutMove = false)
     {
         var input = new ByteReader(bytes);
         var owner = Required(ReadSinglePlayerOwnerState(ref input));
@@ -83,6 +85,8 @@ public static partial class NativeScenarioOwnerStateCodec
         string call = Required(ReadString(ref input));
         if (notices || throne)
         { owner = owner with { RateHolds = ReadHolds(ref input) }; }
+        if (hutMove)
+        { owner = ReadHutMoveExtension(ref input, owner); }
         if (council)
         { owner = ReadCouncilExtension(ref input, owner); }
         if (foreign)

@@ -25,7 +25,7 @@ public sealed class NativeSinglePlayerOwnerState
     public GameplayBundle ReadGameplay() => Gameplay.Load();
     public GameRuleIdentity RuleIdentity => InitialRules;
     public CommandId? PendingPlayerCommand => RoundCommand?.Update.Correlation.Command ?? Owner.Dialog?.Update.Correlation.Command
-        ?? Owner.Destruction?.Update.Correlation.Command ?? Owner.UnitCreation?.Update.Correlation.Command ?? Owner.Technology?.Update.Correlation.Command ?? Owner.ResearchChoice?.Update.Correlation.Command ?? Owner.ResearchCompletion?.Update.Correlation.Command ?? Owner.GovernmentSelection?.Update.Correlation.Command ?? Owner.RateEdit?.Update.Correlation.Command ?? Owner.Council?.Update.Correlation.Command ?? Owner.Foreign?.Update.Correlation.Command;
+        ?? Owner.HutMove?.Update.Correlation.Command ?? Owner.Destruction?.Update.Correlation.Command ?? Owner.UnitCreation?.Update.Correlation.Command ?? Owner.Technology?.Update.Correlation.Command ?? Owner.ResearchChoice?.Update.Correlation.Command ?? Owner.ResearchCompletion?.Update.Correlation.Command ?? Owner.GovernmentSelection?.Update.Correlation.Command ?? Owner.RateEdit?.Update.Correlation.Command ?? Owner.Council?.Update.Correlation.Command ?? Owner.Foreign?.Update.Correlation.Command;
     public OwnedList<ClientIdentity> PlayerAuthorizations => new(Owner.Automations.Select(a => a.Identity));
 
     internal NativeSinglePlayerOwnerState(OwnedList<byte> world, OwnedList<byte> gameplayRandom,
@@ -109,6 +109,20 @@ public sealed partial class SinglePlayerGame
             || world.World.Globals.HumanPlayers.Except(CivilizationSet.Only(human)).Count != 0
             || world.World.ScenarioVariables.Schema is not null)
         { throw new InvalidDataException("Saved world does not match its ordinary single-player owner"); }
+        if (saved.Owner.HutMove is { } hutMove)
+        {
+            var finish = hutMove.Move.Movement.Finish;
+            var target = ((CommandValue.Unit)CommandDescriptor.Value(hutMove.Request.Arguments, "unit")).Value;
+            if (!world.World.UnitMovementActive || !world.World.PlayerPhaseActive
+                || !world.World.Entities.Units.Live(target.Slot)
+                || world.World.Entities.Units.At(target.Slot).Token != target.Token
+                || world.World.Entities.Units.At(target.Slot).Owner.Value != human
+                || world.World.Entities.Units.At(target.Slot).Position != finish.Step.To
+                || !world.World.Map.Geometry.InBounds(finish.Step.To)
+                || !world.World.Civilizations[human].Advances.Contains(finish.Hut!.Grant!.Advance)
+                || world.World.Map.Hut(finish.Step.To))
+            { throw new InvalidDataException("Saved hut movement does not match its committed world"); }
+        }
         if (GameRuleIdentityContent.Create(bundle, world.Process.Rules.Definitions) != saved.LiveRules)
         { throw new InvalidDataException("Restored single-player rules do not match their saved identity"); }
         var randomState = RandomCheckpointCodec.Decode(saved.GameplayRandom.ToArray(), replayLimit);

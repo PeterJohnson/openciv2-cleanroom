@@ -1,0 +1,128 @@
+using OpenCiv2.Base;
+using OpenCiv2.Contracts;
+using OpenCiv2.Core;
+using OpenCiv2.Core.Rules;
+using OpenCiv2.Core.Units;
+using OpenCiv2.IO;
+
+namespace OpenCiv2.Session;
+
+public static partial class NativeScenarioOwnerStateCodec
+{
+    private static void WriteHutMoveExtension(ByteWriter output, SinglePlayerOwnerState owner)
+    {
+        WriteHolds(output, owner.RateHolds);
+        var command = owner.HutMove!;
+        Write(output, command.Actor);
+        Write(output, command.Request);
+        Write(output, command.Descriptor);
+        Write(output, command.Update);
+        Write(output, command.Input);
+        var saved = command.Move;
+        var finish = saved.Movement.Finish;
+        var movement = finish.Movement;
+        Write(output, saved.Call);
+        Write(output, saved.Prompt);
+        Write(output, saved.Movement.PresentationFailures);
+        Write(output, movement.Unit);
+        output.I32(movement.UnitBound);
+        output.I32(movement.Answer);
+        Write(output, movement.Origin);
+        Flag(output, movement.LocalHuman);
+        Flag(output, movement.WorkFlag);
+        Flag(output, movement.AttackDone);
+        Flag(output, movement.Options.Prompt);
+        Flag(output, movement.Options.Execute);
+        var step = finish.Step;
+        output.I32(step.Owner);
+        Write(output, step.From);
+        Write(output, step.To);
+        output.U8((byte)step.DestinationTerrain);
+        output.I32(step.Direction);
+        Write(output, step.DestinationOwner);
+        var inputs = finish.Inputs;
+        Flag(output, inputs.Boarding);
+        output.I32(inputs.PriorResult);
+        Flag(output, inputs.LocalSeen);
+        Flag(output, inputs.Unanimated);
+        output.I32(inputs.CaptureNumber);
+        Write(output, finish.Finishing!.Value);
+        Write(output, finish.PresentationFailures);
+        var hut = finish.Hut!;
+        output.I32(hut.Actor);
+        Write(output, hut.Point);
+        output.I32(hut.Near);
+        output.I32(hut.Redirect);
+        WriteGrant(output, hut.Grant, 0);
+        Write(output, hut.PresentationFailures);
+        Budget(output);
+    }
+    private static SinglePlayerOwnerState ReadHutMoveExtension(ref ByteReader input, SinglePlayerOwnerState owner)
+    {
+        var holds = ReadHolds(ref input);
+        var actor = Required(ReadCommandActor(ref input));
+        var request = Required(ReadCommandRequest(ref input));
+        var descriptor = Required(ReadCommandDescriptor(ref input));
+        var update = Required(ReadCommandUpdate(ref input));
+        var reply = ReadOperationInput(ref input);
+        string call = Required(ReadString(ref input));
+        var prompt = Required(ReadInteractionSpec(ref input));
+        var errors = Required(ReadOwnedListString(ref input));
+        var movement = new MovementContinuationState(ReadUnitSlot(ref input), input.I32(), input.I32(), ReadMapPoint(ref input),
+            Flag(ref input), Flag(ref input), Flag(ref input), new(Flag(ref input), Flag(ref input)));
+        var step = new MovementStep(input.I32(), RuleDomain.Land, ReadMapPoint(ref input), ReadMapPoint(ref input),
+            (Terrain)input.U8(), input.I32(), null, ReadNullableInt32(ref input), null);
+        var inputs = new MovementFinishInputs(true, false, true, Flag(ref input), input.I32(), Flag(ref input), Flag(ref input), input.I32());
+        var finishing = ReadUnitSlot(ref input);
+        var finishErrors = Required(ReadOwnedListString(ref input));
+        var hut = new HutState(finishing, movement, call + "/0/finish/hut", HutPhase.Scroll, input.I32(), ReadMapPoint(ref input),
+            input.I32(), 4, input.I32(), false, 0, default, null, null, ReadGrant(ref input, 0), null, Required(ReadOwnedListString(ref input)));
+        var finish = new MovementCompletionState(movement, step, inputs, call + "/0/finish", MovementCompletionPhase.Hut, finishing, null, finishErrors) { Hut = hut };
+        return owner with { RateHolds = holds, HutMove = new(actor, request, descriptor, update, reply, new(call, new(finish, errors), prompt)) };
+    }
+    internal static void ValidateHutMoveCommand(PendingHutMoveCommand command)
+    {
+        PlayerMovementCommands.ValidateHutMove(command.Move);
+        Require(command.Descriptor == PlayerMovementCommands.MoveDescriptor && command.Request.Name == PlayerMovementCommands.Move
+            && command.Request.Arguments.Count == 2 && command.Update.Code.Length == 0 && command.Update.Result.Count == 0,
+            "invalid hut movement command");
+        var unit = CommandDescriptor.Value(command.Request.Arguments, "unit") as CommandValue.Unit;
+        var direction = CommandDescriptor.Value(command.Request.Arguments, "direction") as CommandValue.Integer;
+        var finish = command.Move.Movement.Finish;
+        Require(unit is not null && unit.Value.Slot == finish.Movement.Unit && finish.Finishing == unit.Value.Slot
+            && direction is not null && direction.Value == finish.Step.Direction && finish.Step.Owner == command.Actor.Civilization.Value
+            && command.Move.Call == FormattableString.Invariant($"move/{command.Update.Correlation.Session.Value}/{command.Update.Correlation.Command.Value}"),
+            "hut movement command identity disagrees");
+        var prompt = command.Move.Prompt;
+        var update = command.Update;
+        var reply = command.Input;
+        Require(prompt.Recipient == command.Actor.Participant && prompt.Target is null && prompt.Deadline is null
+            && prompt.DefaultChoice is null && prompt.TextInput is null && prompt.CityReport is null && prompt.PowerHistory is null
+            && prompt.Choices.Equals(new OwnedList<int>([0, 1])) && prompt.Options is { Count: 2 }
+            && prompt.Options[0].Value == 0 && prompt.Options[1].Value == 1 && prompt.Cancellable,
+            "invalid retained hut government prompt");
+        if (reply is null)
+        {
+            Require(update.Status == CommandStatus.AwaitingInteraction && update.Interaction is { } interaction && interaction.Spec == prompt,
+                "hut movement prompt differs from retained decision");
+            return;
+        }
+        Require(update.Status == CommandStatus.Pending && update.Interaction is null && reply.Text is null,
+            "invalid pending hut response");
+        Require(reply.Kind == OperationInputKind.Choice && reply.Source is not null && reply.Choice is 0 or 1
+            || reply.Kind == OperationInputKind.Cancel && reply.Choice is null, "invalid accepted hut response");
+    }
+    private static void ValidateHutMoveOwner(SinglePlayerOwnerState owner, PendingHutMoveCommand command)
+    {
+        ValidateHutMoveCommand(command);
+        var front = owner.Frontend;
+        Require(owner.Automations.Count == 0 && command.Actor.Participant == front.Participant && command.Actor.Civilization == front.Observer
+            && command.Actor.Controller == front.Controller && command.Actor.Access == AccessClass.Player && command.Actor.Source is null
+            && owner.FrontendSubmissionCursor >= command.Update.Correlation.Command.Value, "hut movement owner mismatch");
+        if (command.Input?.Source is { } source)
+        {
+            Require(source.Participant == front.Participant && source.Civilization == front.Observer && source.Controller == front.Controller
+                && source.Access == front.Access && source.Source is null, "hut movement response authority mismatch");
+        }
+    }
+}

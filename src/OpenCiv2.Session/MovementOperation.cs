@@ -15,6 +15,7 @@ public sealed class MovementOperation(MovementDispatcher.Operation operation, Fu
     private MovementDecision? pending;
     private readonly MovementInteraction interaction = new(recipient, visit, intelligence, capture, hut);
     private OperationStep? completed;
+    private InteractionSpec? prepared;
     private bool faulted;
     public OperationStep Resume(OperationContext context, OperationInput input)
     {
@@ -25,11 +26,17 @@ public sealed class MovementOperation(MovementDispatcher.Operation operation, Fu
         try
         {
             var answer = interaction.Reply(pending, input);
+            var previous = pending;
             pending = operation.Resume(answer);
+            if (!ReferenceEquals(previous, pending))
+            {
+                prepared = null;
+            }
+
             if (pending is not null)
             {
                 context.Publish();
-                var prompt = interaction.Prompt(context, pending);
+                var prompt = prepared ??= interaction.Prompt(context, pending);
                 return new(CommandStatus.AwaitingInteraction, Interaction: prompt);
             }
             if (!operation.Completed)
@@ -42,4 +49,10 @@ public sealed class MovementOperation(MovementDispatcher.Operation operation, Fu
         catch { faulted = true; operation.Dispose(); context.Publish(); throw; }
     }
     public void Dispose() => operation.Dispose();
+    internal bool CanCaptureHutGrant => !faulted && completed is null && prepared is not null && operation.CanCaptureHutGrant;
+    internal InteractionSpec CapturePrompt() => CanCaptureHutGrant ? prepared!
+        : throw new InvalidOperationException("Movement prompt is not at a supported hut boundary");
+    internal static MovementOperation RestoreHutGrant(MovementDispatcher.Operation operation, InteractionSpec prompt, PlayerMovementBinding binding) =>
+        new(operation, binding.Recipient, binding.Visit, binding.Intelligence, binding.Capture, binding.Hut)
+        { pending = operation.Pending, prepared = prompt };
 }

@@ -21,17 +21,17 @@ public sealed record PlayerMovementBinding(SinglePlayerMovement Movement, UnitFo
 /// <summary>Player admission for U02 followed by actual U04 focus and pending game outcomes.
 /// The graph factory is called only after execution-time validation. Its context accessor is
 /// valid only within Resume, allowing semantic effects to borrow the current session step.</summary>
-public static class PlayerMovementCommands
+public static partial class PlayerMovementCommands
 {
     public const string Move = "unit.move";
     public const string Skip = "unit.skip";
     public static void Register(SessionRuntime runtime, Func<Func<OperationContext>, PlayerMovementBinding> bind) =>
         runtime.RegisterCommand(Define(bind));
 
+    internal static CommandDescriptor MoveDescriptor { get; } = new(1, Move, "Move an owned unit one step, including combat, missions and transport.",
+        AccessClass.Player, new([new("unit", ValueKind.Unit), new("direction")]), new([new("unit", ValueKind.Unit), new("result", ValueKind.Integer)]));
     public static CommandDefinition Define(Func<Func<OperationContext>, PlayerMovementBinding> bind) =>
-        new(new(1, Move, "Move an owned unit one step, including combat, missions and transport.",
-            AccessClass.Player, new([new("unit", ValueKind.Unit), new("direction")]),
-            new([new("unit", ValueKind.Unit), new("result", ValueKind.Integer)])),
+        new(MoveDescriptor,
             (actor, request, world) => new(Validate(actor, request, world)), request => new Operation(request, bind));
 
     public static CommandDefinition DefineSkip(Func<Func<OperationContext>, PlayerMovementBinding> bind) =>
@@ -52,7 +52,7 @@ public static class PlayerMovementCommands
         return !skip && (Direction(request) is < 0 or >= MapLimits.Directions) ? "direction_not_available" : null;
     }
 
-    public sealed class Operation(CommandRequest request, Func<Func<OperationContext>, PlayerMovementBinding> bind, bool skip = false) : IContinuation
+    public sealed partial class Operation(CommandRequest request, Func<Func<OperationContext>, PlayerMovementBinding> bind, bool skip = false) : IContinuation
     {
         private OperationContext? current;
         private PlayerMovementBinding? binding;
@@ -77,17 +77,28 @@ public static class PlayerMovementCommands
             {
                 if (binding is null)
                 {
-                    if (input.Kind is OperationInputKind.Cancel or OperationInputKind.Timeout)
-                    { return completed = new(CommandStatus.Cancelled, Code: "cancelled"); }
-                    if (Validate(context.Actor, request, context.World, skip) is { } error)
-                    { return completed = new(CommandStatus.Failed, Code: error); }
-                    binding = bind(Borrow);
-                    call = FormattableString.Invariant($"{(skip ? "skip" : "move")}/{context.Correlation.Session.Value}/{context.Correlation.Command.Value}");
-                    context.World.Globals.ActiveUnit = Target(request).Slot;
-                    context.World.MovementMode = MovementMode.MoveUnits;
-                    movement = binding.Movement.Dispatcher.Begin(Target(request).Slot, skip ? -1 : Direction(request), new(true, true), binding.Inputs, call);
-                    child = new MovementOperation(movement, binding.Recipient, binding.Visit, binding.Intelligence, binding.Capture, binding.Hut);
-                    input = new();
+                    if (restoredHut is { } saved)
+                    {
+                        binding = bind(Borrow);
+                        call = saved.Call;
+                        movement = binding.Movement.Dispatcher.RestoreHutGrant(saved.Movement);
+                        child = MovementOperation.RestoreHutGrant(movement, saved.Prompt, binding);
+                        restoredHut = null;
+                    }
+                    else
+                    {
+                        if (input.Kind is OperationInputKind.Cancel or OperationInputKind.Timeout)
+                        { return completed = new(CommandStatus.Cancelled, Code: "cancelled"); }
+                        if (Validate(context.Actor, request, context.World, skip) is { } error)
+                        { return completed = new(CommandStatus.Failed, Code: error); }
+                        binding = bind(Borrow);
+                        call = FormattableString.Invariant($"{(skip ? "skip" : "move")}/{context.Correlation.Session.Value}/{context.Correlation.Command.Value}");
+                        context.World.Globals.ActiveUnit = Target(request).Slot;
+                        context.World.MovementMode = MovementMode.MoveUnits;
+                        movement = binding.Movement.Dispatcher.Begin(Target(request).Slot, skip ? -1 : Direction(request), new(true, true), binding.Inputs, call);
+                        child = new MovementOperation(movement, binding.Recipient, binding.Visit, binding.Intelligence, binding.Capture, binding.Hut);
+                        input = new();
+                    }
                 }
                 while (true)
                 {

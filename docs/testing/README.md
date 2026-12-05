@@ -6,6 +6,14 @@ and the browser host. Native I/O/API boundary tests are in `OpenCiv2.Base.Tests`
 Optional Lua/SQLite and the X02 adapter have separate test hosts. See
 [implementation coverage](coverage.md) for admitted APIs and exclusions.
 
+`HutMoveNativeCases` covers the ordinary frontend land-move → hut scroll →
+government choice through native owner encoding, private command restoration and
+accepted replies. `tools/dotnet/run_hut_move_desktop.py` drives actual Move/Save/
+choice controls, terminates the process and loads the saved dialog in a fresh
+process, comparing full world and RNG state to uninterrupted execution. See the
+[exact supported path and evidence](../m5-desktop.md#desktop-hut-government-save-path).
+Other pending movement and espionage branches still reject.
+
 `TheftCheckpointCases` compares native-cloned entry/fallback, treaty/specific/hard
 prompts, retained candidate and live city/type inputs, targeted research-help and
 ordinary/targeted government decisions, actual capture/escape incidents and

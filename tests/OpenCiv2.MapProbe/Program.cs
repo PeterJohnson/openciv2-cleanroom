@@ -10,6 +10,17 @@ using OpenCiv2.Formats.Graphics;
 using OpenCiv2.MapRendering;
 using SkiaSharp;
 
+if (args is ["--hut-move-fixture", string hutFixture])
+{
+    DesktopHutMoveFiles.Create(hutFixture);
+    return;
+}
+if (args is ["--hut-move-compare", string hutFirst, string hutSecond])
+{
+    DesktopHutMoveFiles.Compare(hutFirst, hutSecond);
+    return;
+}
+
 if (args is ["--media-ui-checks", string mediaUiRoot, string mediaUiOutput])
 {
     DesktopMediaUiChecks.Run(mediaUiRoot, mediaUiOutput);

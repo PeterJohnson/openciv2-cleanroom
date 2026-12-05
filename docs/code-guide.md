@@ -2865,6 +2865,15 @@ and live human membership; a finish without relocation publication skips the
 optional enemy pause. Desktop player-command composition remains open; this
 service does not silently broaden the existing `LandMovement` command.
 
+`MovementDispatcher.HutState` retains only an ordinary land arrival paused at
+its hut scroll's government choice. `PlayerMovementCommands.HutState` keeps the
+exact displayed prompt; `LocalHutMoveState` restores the accepted frontend
+command without replaying admission. `NativeScenarioOwnerStateCodec.HutMove`
+encodes the actual finish/hut/grant chain in OC2ONE15, used only by the ordinary
+single-player owner. Desktop pending-command attachment already follows this
+owner's `PendingPlayerCommand`. Other movement and espionage branches remain
+explicitly excluded from pending saves.
+
 `MovementOperation` signals `OperationStep.ReadyToContinue` when a bounded child
 yields without a decision. `CommandRuntime` queues exactly one subsequent Proceed
 behind admitted inputs, so the desktop's existing AdvanceOne timer can resume it.

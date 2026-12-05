@@ -73,6 +73,7 @@ COMMON = (
     "docs/algorithms/X02-whole-game-conformance.md", "docs/m1-checkpoint.md", "docs/m1-closeout.md", "docs/application.md",
     "docs/m1-content-conversion.md", "docs/content/data-format.md", "docs/content/scenario-scripts.md", "docs/content/declared-scenario-checkpoint-format.md", "docs/content/player-scenario-checkpoint-format.md", "docs/content/desktop-scenario-checkpoint-format.md", "docs/content/gameplay-format.md", "docs/content/rule-behaviors-format.md",
     "docs/content/rule-continuation-format.md", "docs/content/native-workspaces-format.md", "docs/content/native-entities-format.md", "docs/content/native-map-format.md", "docs/content/native-world-records-format.md", "docs/content/native-process-format.md", "docs/content/native-event-state-format.md", "docs/content/native-world-format.md", "docs/content/scenario-command-state-format.md", "docs/content/native-owner-state-format.md", "docs/content/native-hotseat-owner-format.md", "docs/content/native-single-player-owner-format.md", "docs/content/desktop-single-player-save-format.md", "docs/content/native-owner-state-schema.json", "docs/content/native-owner-round-state-schema.json", "docs/replay-format.md",
+    "docs/content/native-foreign-minister-state-format.md", "docs/content/native-contact-state-format.md", "docs/content/native-contact-state-schema.json",
     *["data/gameplay/classic-mge-5.4.0f/" + name + ".json" for name in
       ("gameplay", "calendar", "spaceship", "governments", "difficulty", "combat", "scoring", "behaviors")],
 )
@@ -102,6 +103,8 @@ def expected_inputs(root, name):
     paths += sorted(p for p in (directory / "wwwroot").rglob("*") if p.is_file())
     if name == "OpenCiv2.Platform.Native":
         paths += [root / "native/audio/oc2_audio.c", root / "tools/dotnet/build_audio.py"]
+    if name == "OpenCiv2.Desktop":
+        paths += [root / "tools/dotnet/build_video.py"]
     if name == "OpenCiv2.AutomationCases":
         paths += [root / "src/OpenCiv2.Desktop.Automation" / p for p in ("DeclaredScenarioTasks.cs", "DeclaredScenarioCheckpointCodec.cs", "DesktopScenarioCheckpointCodec.cs", "PlayerScenarioTasks.cs", "PlayerScenarioCheckpointCodec.cs", "HotseatPlayerCheckpointCodec.cs", "HotseatScenarioTasks.cs", "HotseatScenarioCheckpointCodec.cs")]
         paths += [root / "src/OpenCiv2.App/SinglePlayerDesktopState.cs"]

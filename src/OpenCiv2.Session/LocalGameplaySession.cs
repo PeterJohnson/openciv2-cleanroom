@@ -89,10 +89,11 @@ public abstract partial class LocalGameplaySession : IDisposable
         Global = new(world, rules, random, content.Values.Calendar, spawning,
             new(world, presentation.Gameplay.Turns.Notice, presentation.Gameplay.Turns.Redraw), new(world, random),
             new(world, Score), new(world, rules, life.Elimination, life.Incidents));
-        var movement = PlayerMovementCommands.Define(_ => new(Gameplay.Movement, Gameplay.Focus, inputs,
+        movementBinding = _ => new(Gameplay.Movement, Gameplay.Focus, inputs,
             () => presentation.View().Cursor, hall, recipient, presentation.Visit, presentation.Intelligence,
             presentation.Capture, presentation.Hut)
-        { Reports = Reports });
+        { Reports = Reports };
+        var movement = PlayerMovementCommands.Define(movementBinding);
         runtime.RegisterCommand(movement with
         {
             Admit = (actor, request, state) => new(PlayerAdmission(actor) ?? movement.Admit(actor, request, state).Rejection),

@@ -2640,6 +2640,8 @@ public static partial class FoundationSuite
             ("S02.scenario-command-codec-admission", ScenarioCommandCodecAdmission),
             ("S02.scenario-command-codec-limits", ScenarioCommandCodecLimits),
             ("S02.scenario-command-codec-queued-money", ScenarioCommandCodecQueuedMoney),
+            ("M5.hut-move-native-resume", HutMoveNativeResume),
+            ("M5.hut-move-native-admission", HutMoveNativeAdmission),
             ("M5.native-single-owner-resume", NativeSingleOwnerResume),
             ("M5.native-single-owner-dialogs", NativeSingleOwnerDialogs),
             ("M5.native-single-owner-admission", NativeSingleOwnerAdmission),

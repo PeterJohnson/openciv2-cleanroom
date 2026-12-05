@@ -1,4 +1,4 @@
-# Native ordinary single-player owner: OC2ONE01–OC2ONE14
+# Native ordinary single-player owner: OC2ONE01–OC2ONE15
 
 Version 1 persists an ordinary generated, loaded or admitted classic-scenario
 single-player owner at human input, a supported turn-entry event text/technology
@@ -244,3 +244,37 @@ resume the existing round before human movement; older layouts are unchanged.
 Pending F04 throne upgrades now use [OC2THR01](native-throne-state-format.md)
 through OC2ONE14/OC2OWN18, retaining the original prompt and any accepted reply
 without rerunning old-turn effects. Earlier byte layouts remain unchanged.
+
+## Version 15: pending land move into a hut government choice
+
+OC2ONE15 appends rate holds and one frontend-owned `unit.move` command to the
+ordinary metadata. This narrow profile requires human input, no automations or
+competing work, and iteration zero of an ordinary land arrival without a city,
+destination unit, ocean origin or boarding. It resumes the actual common-finish
+child; land entry, charge and relocation are already complete. Other pending
+movement, native scenario owners and hotseat remain unsupported.
+
+The extension uses the existing OC2OWN value encodings, in this order:
+
+1. Rate holds; actor, request, descriptor, update and nullable accepted input.
+2. Command call, displayed interaction and dispatcher diagnostic strings.
+3. Movement unit, unit bound, answer, origin; local-human/work/attack flags;
+   prompt and execute options.
+4. Step owner, from/to, destination terrain (u8), direction and nullable
+   destination owner. Land domain and absent destination unit/city are implicit.
+5. Boarding flag, prior result, local-seen/unanimated flags, capture number;
+   finishing unit and finish diagnostics. Ordinary arrival, land origin and hut
+   presence are implicit.
+6. Hut actor, point, nearest-city distance, redirect count, actual research grant
+   and hut diagnostics. Scroll outcome 4, false single flag, zero step/default
+   target and absent creation/window children are implicit.
+
+The restored finish phase is Hut and hut phase is Scroll. The research grant
+must retain an actual government choice; its recursive encoding is unchanged.
+Call suffixes are `/0/finish`, `/hut` and the grant's existing `/scroll` scope.
+Validation checks all implicit fields and parent/child identities. Accepted
+choice 0/1 or cancellation is retained exactly once, with current frontend
+authority. A waiting update must match the displayed interaction. Loading also
+checks the active movement lease, live unit generation/owner/destination, removed
+hut and already-known technology against the world before composing a candidate.
+The host keeps the pending command and dialog attached to its ordinary Save path.
