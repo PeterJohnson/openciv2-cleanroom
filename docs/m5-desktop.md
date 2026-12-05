@@ -30,7 +30,7 @@ an isolated passing test do not close an integrated gate.
 | M5-R02 | Scenario facts/restrictions at existing terrain/building sites, actual editor/player/direct/queued/AI callers and safe explanations | Declared values bind through existing terrain/building checks and survive desktop saves/replay; real player production/work commands, stale permission resubmission and accepted queued fortress completion now have native-owner save/replay evidence; trusted terrain-editor bypass, A03 terrain recommendations and deleted/reused worker targets now have native restore/replay evidence; human capture now checks production repair against declared facts and new-owner knowledge through the P06 window and settled save/replay; native scenario capture at the required P06 window now has retained owner support with prior one-shot events and accepted replies; actual AI building choice after completion now has full-round, native restore and replay evidence under allowed/revoked permission; actual AI worker selection and farmland completion now have full-round native restore/replay evidence under allowed/revoked permission; other transfers and remaining editor callers still need qualification |
 | M5-R03 | Scenario changes to technology/persistent inputs reach city/unit operands and calculations with correct arithmetic/failure prefixes and save/replay | Declared scenario writes and actual technology grants now join Temple content, Barracks city-turn charges and naval movement allowances through native checkpoints/replay; V03 decisions retain their existing continuation evidence; remaining modifier sites, arithmetic/failure prefixes and wider callers remain |
 | M5-R04 | Exact effect stages, V03 grant/Library/government order, private branching, persistent variables, pending operations, replay-once and hotseat privacy | Scenario technology commands now retain actual V03 Library/government and emissary decisions through native task/engine checkpoints, hotseat and replay; extension event stages, nested subscription scheduling and remaining effect operations are open |
-| Integrated exit review | G13–G15/G19–G22, custom content, stale targets, timeout/reply, discarded drafts and retained accepted effects; native menus, console/scripted hotseat, interrupted resume and qualitative play review | All final integrated evidence remains open; retain browser deferral explicitly |
+| Integrated exit review | G13–G15/G19–G22, custom content, stale targets, timeout/reply, discarded drafts and retained accepted effects; native menus, console/scripted hotseat, interrupted resume and qualitative play review | The [post-replay audit](#post-replay-desktop-integration-audit) passes the full native suite and current editor, Civilopedia, advisor and decoder checks; broader caller coverage, standalone content, original interchange and qualitative play review remain open; retain browser deferral explicitly |
 
 ## Calculation baseline review
 
@@ -11167,3 +11167,65 @@ errors. All compiled, reporting and artifact hashes are current, including the
 passing desktop driver and updated aggregate guards. No passing result is claimed
 for the earlier timed-out attempts. All 49 protected unrelated files remain
 unchanged; unrelated editor settings remain unstaged.
+
+
+## Post-replay desktop integration audit
+
+After joint-task replay, the broader desktop gates were reassessed instead of
+extending checkpoint or replay coverage by default. The current editor, report,
+Civilopedia and media suites provide fresh integration evidence for their existing
+supported callers. They do not close the full G13–G15/G19–G22 domains.
+
+The complete native suite passes 3,291 tests with no failures and 11 skips in
+`build/test-results/m5-exit-native-audit.log`. A separate opt-in run passes all
+11 video/Vorbis tests without skips using the existing pinned FFmpeg 8.0.4
+provider, with `/usr/bin/ffmpeg` only authoring synthetic fixtures. This includes
+raw/Cinepak ranges, PCM sample boundaries, fractional rates, Vorbis channel/rate
+retention, cancellation, replacement and silent-output completion. Its log is
+`m5-exit-media-audit.log`. Physical audio output and the Windows delete-sharing
+storage check remain unqualified here; decoder results do not establish physical
+A/V alignment or original-game interchange.
+
+Visual review of the first editor run caught white-on-white text in its captures.
+The isolated editor probe inherited the system theme, unlike `SeamApp`, which
+explicitly selects Light. Editor and Civilopedia probes now select that same
+theme. This fixes the evidence harness; product theme behavior is unchanged.
+The first editor/advisor runs passed their semantic checks, but the first editor
+captures are not accepted visual evidence. Final captures of rule-image
+confirmation, unit-image preview, native technology and the small concept page
+were inspected and have readable text and controls.
+
+The final graphical runs pass:
+
+| Current receipt directory under `build/test-results/` | Checks | Verified compiled source hashes |
+| --- | ---: | ---: |
+| `m5-exit-editor-final/` | 1,882 | 1,988 |
+| `m5-exit-encyclopedia-final/` | 238 | 1,905 |
+| `m5-exit-advisors-final/` | 674 | 1,905 |
+
+All receipt hashes match the checkout. Root/App formatting, affected-file format
+verification and the final App Release build pass; the build has zero warnings
+or errors. Content validation passes 27 schemas, nine complete examples and the
+inventory, with the two fragments rejected as intended; all 31 schema tests pass
+using the existing `/tmp/openciv2-media-commit-venv` environment. The default
+Python lacked those developer dependencies; no package installation was needed.
+Graph/lock and coverage checks pass for 44 projects, 427 families and 3,191 groups.
+All 49 protected unrelated file hashes are unchanged. No Lua machinery changed,
+so the previous native/browser maintenance receipts retain their recorded scope.
+
+The audit also corrects the text inventory: `CITY.TXT` supplies W06's
+`BARBARIANS` ransom-message variants as well as C01 city names. Native city-name
+support does not replace `ClassicRansomText`, which still supplies that caller
+for native owners. The next bounded implementation is a native text mapping and
+binding exercised through actual barbarian turns, private acceptance/decline and
+settled owner save/replay. Preserve distinct absent-section and nonpositive-count
+outcomes and the coordinate-based selection already specified by W06. This is
+implementation work, not a new behavioral-contract question, and requires no
+broader pending-operation checkpoint support.
+
+The other open gates retain their scope: complete standalone catalogs and startup,
+remaining scenario event/mechanic callers, remaining editors and pixel acceptance,
+independent original-game interchange, wider media and qualitative play review.
+The previously recorded pixel-color and connected-terrain contract questions are
+not resolved by these passing tests. Browser product and cross-platform delivery
+remain deferred. M5 is still in progress.

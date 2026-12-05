@@ -25,6 +25,7 @@ internal static class DesktopEncyclopediaViewChecks
     {
         AppBuilder.Configure<Application>().UsePlatformDetect().SetupWithoutStarting();
         Application.Current!.Styles.Add(new FluentTheme());
+        Application.Current.RequestedThemeVariant = Avalonia.Styling.ThemeVariant.Light;
         Directory.CreateDirectory(output); int checks = 0;
         void Require(bool condition, string message) { ++checks; if (!condition) { throw new InvalidOperationException(message); } }
         string root = Path.Combine(Path.GetTempPath(), "oc2-pedia-ui-" + Guid.NewGuid().ToString("N"));

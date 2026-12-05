@@ -44,7 +44,7 @@ prose in a standalone pack, while selected imported resources retain their text.
 | --- | --- | --- | --- |
 | `ADVICE.TXT` | runtime conditional | `text` | Advisor prompt fragments and live name-keyed recommendations; preserve header/body composition, @DEFAULT and @WONDER. Owner: P06; A02; A08. |
 | `ALEXANDR.TXT` | runtime conditional | `documents + text` | Associated SCENARIO briefing; the text is present, but a matching world is not established by this inventory. Owner: S01. |
-| `CITY.TXT` | runtime core | `cityNames` | Ordered tribe-name lists and EXTRA overflow; live plural-name lookup and naming cursors. Owner: C01. |
+| `CITY.TXT` | runtime core | `cityNames + text` | Ordered tribe-name lists and EXTRA overflow; live plural-name lookup and naming cursors. Also W06's coordinate-selected BARBARIANS ransom messages, with distinct absent-section and nonpositive-count outcomes. Owners: C01; W06. |
 | `CIV2FANW.TXT` | documentation only | `None required` | Fantastic Worlds installation/player notes, not event definitions or rules. |
 | `CIV2FAQ.TXT` | documentation only | `None required` | Troubleshooting FAQ. |
 | `COUNCIL0.TXT` | runtime conditional | `council` | Conditional chapters/captions for variant 0; map all opinion entries, including same-line continuations. Owner: P09. |
@@ -142,6 +142,16 @@ with no executable consumer remain metadata; missing required semantic content
 fails native validation. Exercise equivalent independently authored classic/JSON resources,
 then original files/scenarios and mixed-peer sessions. Record diagnostics for
 unsupported data and keep failures distinct from absent-resource fallbacks.
+
+`CITY/BARBARIANS` is a remaining native-consumer gap, separate from implemented
+native city names and production preferences. `ClassicRansomText` selects a ransom
+message by W06's coordinate formula; the local gameplay graph still receives that
+classic text provider even for native scenario owners. Register the native ordered
+message selection and its absent/empty outcomes, then join actual barbarian turns,
+private acceptance/decline and owner restoration/replay. Do not infer that a native
+`cityNames` component covers this caller, or silently replace either missing-source
+outcome with an invented demand. This is a native mapping/integration gap; W06
+already defines the gameplay and classic source behavior.
 
 The `stock-content` gap in the [coverage ledger](../conformance/coverage.json)
 tracks this implementation and content work. Separate companion-tool support and

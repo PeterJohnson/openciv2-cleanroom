@@ -26,6 +26,7 @@ internal static partial class DesktopEditorChecks
     {
         AppBuilder.Configure<Application>().UsePlatformDetect().SetupWithoutStarting();
         Application.Current!.Styles.Add(new FluentTheme());
+        Application.Current.RequestedThemeVariant = Avalonia.Styling.ThemeVariant.Light;
         Directory.CreateDirectory(output);
         List<string> checks = [];
         ReplayWaveInputs(output, checks);

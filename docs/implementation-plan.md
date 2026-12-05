@@ -1065,6 +1065,14 @@ explicitly unsavable. Paid revolt now reaches scenario-gated production repair
 and a one-shot event through actual desktop controls; broader catalogs and hotseat
 qualification remain open.
 
+The post-replay desktop audit identifies W06's `CITY/BARBARIANS` as a distinct
+remaining native text consumer. Native city-name support does not supply its
+coordinate-selected ransom messages. The next bounded content integration is its
+native registry/binding plus an actual barbarian turn, private accept/decline and
+settled owner save/replay checks. W06 already defines the source and gameplay
+branches; this needs no reconstructed-code lookup or broader pending-operation
+checkpoint expansion. See the [current audit](m5-desktop.md#post-replay-desktop-integration-audit).
+
 **Exit gate:** G13–G15 and G19–G22 have integrated coverage with custom content,
 changed-owner/deleted targets, timeout/reply cases, discarded unsubmitted drafts
 and retained already accepted effects after cancel. Original interchange works
