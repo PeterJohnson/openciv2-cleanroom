@@ -1058,6 +1058,11 @@ original-file-free startup remain open. Native throne introduction/selection
 fragments now bind at the actual F04 upgrade boundary and retain their private
 prompt through native restoration/replay; P09's scenario/hotseat admission remains
 unchanged.
+Native city mission/revolt labels now reach actual diplomatic movement, embassy
+intelligence and ordinary/treaty offers, with private replies, settled native
+save/replay and desktop controls. Enclosing pending espionage movement remains
+explicitly unsavable; broader catalogs and paid revolt desktop qualification remain
+open.
 
 **Exit gate:** G13–G15 and G19–G22 have integrated coverage with custom content,
 changed-owner/deleted targets, timeout/reply cases, discarded unsubmitted drafts

@@ -10517,3 +10517,41 @@ All 49 protected unrelated files remain unchanged. These are authored integratio
 regressions, not independent original-game observations. Full standalone catalogs,
 other native message families, qualitative presentation review and the wider M5
 gates remain open; browser/platform delivery remains deferred.
+
+## Native city espionage option text
+
+Native scenario gameplay now binds the selected archived locale's eight city
+mission labels and four separately lazy revolt labels. The registered labels are
+literal, including empty text, classic substitution markers and Spy suffix spacing.
+Core still owns availability, ordering, prices, reply values and effects. Missing
+or malformed required labels fail at their owning read without classic fallback;
+the already-published Contact prefix remains. Unrelated label payloads stay opaque.
+
+Actual diplomatic movement cases establish an embassy or decline ordinary and
+treaty-dependent revolt offers. They verify private replies, unchanged treasury
+on decline, directed embassy effects, native owner encoding before/after the
+mission and producer-free replay against the complete world/process and both RNGs.
+Pending enclosing espionage movement remains explicitly unsavable; this change
+adds no Core checkpoint state or native save version.
+
+Validation passes **278 selected regressions** (M5/V06/U02/F03), with no failures
+or skips. Root and optional App Release builds have zero warnings/errors. Full
+root/App formatting and verification pass; the later MapProbe-only sequencing
+correction also passes its focused formatting/verification. The desktop driver
+finishes the stack-selection contact dialog before submitting the actual Move
+command, then exercises native embassy and treaty revolt/decline controls.
+
+The receipt
+`build/test-results/m5-native-espionage-desktop/desktop-advisors.json` passes
+**631 checks** and binds **1,894 current compiled inputs**. Visual inspection of
+`native-espionage-options.png` and `native-revolt-options.png` confirms readable
+authored labels and the preserved literal marker. Painting preserves the complete
+world/process and both random streams; the Save control rejects the pending mission.
+Logs use `build/test-results/m5-native-espionage-`.
+
+Coverage accounts for **3,183 shared groups / 426 families**, with project boundaries
+and locks checked for 44 projects. All 49 protected unrelated files remain unchanged.
+These are authored integration regressions, not independent original-game
+observations. Paid revolt and hotseat graphical qualification, broader standalone
+text catalogs, original-file-free startup and the wider M5 gates remain open;
+browser/platform delivery remains deferred.

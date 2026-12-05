@@ -468,6 +468,37 @@ in these catalogs. Unknown unused content may be retained, but cannot create a
 new executable operation. Missing required semantic content fails native pack
 validation.
 
+#### City espionage and revolt option labels
+
+The V06 desktop profile registers these literal labels in the selected text
+locale. Code owns choice availability, order, reply values, prices and effects.
+
+| Label ID | V06 use |
+| --- | --- |
+| `espionage.city.embassy` | Establish embassy |
+| `espionage.city.investigate` | Investigate city |
+| `espionage.city.steal` | Steal technology |
+| `espionage.city.sabotage` | Sabotage city |
+| `espionage.city.poison` | Poison water |
+| `espionage.city.plant-nuclear` | Plant nuclear device |
+| `espionage.city.incite` | Incite revolt |
+| `espionage.spy-annotation` | Literal suffix for a Spy's embassy/investigation labels |
+| `espionage.revolt.cancel` | Decline payment |
+| `espionage.revolt.ordinary` | Ordinary payment when no treaty incident applies |
+| `espionage.revolt.incident` | Single payment with the existing treaty-incident branch |
+| `espionage.revolt.double` | Double payment when offered by V06 |
+
+City entry reads all eight mission labels, including currently hidden choices,
+after publishing Contact. The affordable human revolt branch separately reads
+all four revolt labels. A missing revolt label does not prevent an embassy or
+investigation. Missing required labels, duplicate label IDs, non-string selected
+text or extra selected-label fields fail explicitly at that owning read; no
+classic-host fallback occurs. Empty strings and substitution markers are literal,
+and the Spy suffix includes its authored spacing. Unrelated label payloads remain
+opaque to these consumers. These labels do not replace the owner-computed city,
+unit, actor, price or subsequent mission information, nor do they introduce new
+actions or change the supported native pending-save domain.
+
 #### Throne-upgrade fragments
 
 The P09 desktop profile registers messages `throne.introduction` and

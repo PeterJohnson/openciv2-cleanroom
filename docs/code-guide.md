@@ -4439,6 +4439,13 @@ maps to no selection, preserving progress and continuing normal turn execution.
 Classic gameplay captures already retain the selected file, so this adds no
 filesystem reads during restore and no save-envelope version.
 
+`Formats/Content/NativeEspionageText` supplies the selected locale's literal city
+mission and revolt option labels through `NativeScenarioBinding.Gameplay`. The
+mission reader requires all eight labels after Contact publication; the separate
+revolt reader requires its four labels only at the affordable human offer. Core
+retains availability, ordering, costs and effects. Missing selected text fails at
+that boundary with no classic fallback; this binding adds no pending-save domain.
+
 `Formats/Content/NativeThroneContent` binds the registered introduction/selection
 messages from a native package's selected locale through `NativeScenarioBinding`.
 Its informational-fragment validator is shared with production advice in
