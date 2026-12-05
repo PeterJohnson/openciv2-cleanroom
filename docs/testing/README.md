@@ -6,6 +6,16 @@ and the browser host. Native I/O/API boundary tests are in `OpenCiv2.Base.Tests`
 Optional Lua/SQLite and the X02 adapter have separate test hosts. See
 [implementation coverage](coverage.md) for admitted APIs and exclusions.
 
+`ForeignUnitCheckpointCases` compares native-cloned ordered admission, expulsion
+choices and attitude sampling, captured fatigue offers, replacement combat actors,
+live execute-option return routing, nested losses and recreation grants. Restore
+preserves actual child decisions without repeating admission, garrison clearing,
+combat draws or casualty history. Retained-service scenario tests preserve Library
+and prepared-text choices, then complete despite later admission-rule changes.
+Malformed result/child relationships, unequal movement/workspace, diagnostics,
+fault/disposal and callback capture/reentry are covered. Land-entry, the outer
+movement dispatcher, native codecs and desktop pending-save admission remain open.
+
 `ExecutionCheckpointCases` compares native-cloned initial/terminal combat,
 charged attack warnings, bounded rounds, zero-firepower loss, nested incidents,
 ally-help choices, nuclear/intercepted recreation and AI paradrop capture.

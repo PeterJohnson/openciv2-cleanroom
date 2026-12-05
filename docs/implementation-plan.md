@@ -788,8 +788,8 @@ child, deferring blast damage until loss completes. The foreign-city parent
 retains attack, nuclear and intercepted cargo-loss children with its captured
 victim and shared mover. Core restoration preserves prior admission/diplomacy
 while later neighbor, blast and aggression effects remain live. The enclosing
-land/foreign-unit and combat parents still need retained state before the full
-dispatcher can participate in native saving. Combat entry and bounded rounds
+land-entry parent still needs retained state before the full dispatcher can
+participate in native saving. Combat entry and bounded rounds
 now retain their shared workspace, actual attack warning and next choice ordinal.
 Native-cloned tests preserve charges, damage and accepted animation state while
 later alliance/difficulty, HP and combat-mode reads remain live. Casualties now
@@ -816,8 +816,12 @@ diagnostics. The enclosing combat execution now retains its actual child at
 permission, round, resolution, aftermath and survivor/nuclear boundaries, with
 captured inputs, outcome, force-war state and diagnostics. Native-cloned tests
 cover real nested incidents, recreation and capture choices; retained-service
-scenario tests preserve actual Library and prepared-text decisions. Movement
-parents, codecs and desktop pending-save admission remain open.
+scenario tests preserve actual Library and prepared-text decisions. Foreign-unit
+movement now retains actual expulsion/combat children and the captured fatigue
+offer. Its checkpoints preserve the distinction between combat admission and
+live movement options/finishing actors at return. Native-cloned and retained-service
+tests cover nested recreation and scenario decisions. Land-entry and enclosing
+movement, codecs and desktop pending-save admission remain open.
 
 Desktop About now displays selected native or captured classic credits. Native
 records retain ordered headings, blanks and literal text, including pack-specific

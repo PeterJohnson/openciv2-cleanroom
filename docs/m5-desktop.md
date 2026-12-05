@@ -10001,3 +10001,36 @@ groups pass. Root Release build has zero warnings/errors; formatting and
 formatting verification pass. Coverage maps all 3,124 shared groups across 422
 families, and the 44-project dependency graph passes. All 49 protected unrelated
 files retain their starting hashes. No graphical or browser code changed.
+
+## Foreign-unit movement checkpoints
+
+U02's foreign-unit parent now retains initial, expulsion, fatigue, combat and
+completed checkpoints, with its captured inputs, equal shared movement, displayed
+fatigue offer, actual expulsion/combat child and diagnostic messages. Restore
+forwards recreation services without repeating admission, garrison clearing,
+combat charges, random draws or prior child effects. The admitted U06 actor and
+options remain separate from the live U02 operands used when combat returns.
+A nonzero executed result still finishes at the original position; no-execute
+movement still fights and inverts the result before restoring the original unit.
+
+Eight authored groups compare independently decoded worlds across ordered
+stopping gates, full diplomat membership values, expulsion replies and autoplay
+attitude sampling, captured fatigue values with a replacement actor, finite
+combat yields and live execute-option return routing. Nested loss, nuclear and
+consumed-unit incidents and actual recreation government decisions retain their
+pending children. Retained-service UnitKilled Library and prepared-text cases
+compare uninterrupted final images after later admission-rule changes. Tests
+reject malformed child/result relationships, unequal movement/workspace, faults,
+disposal and callback capture/reentry; terminal restoration preserves later world
+edits and reported cosmetic failures.
+
+These are core continuation checks. Land-entry and the outer movement dispatcher,
+native codecs and desktop pending-save admission remain open. Browser and
+independent original-game evidence remain outside this change. Logs use
+`build/test-results/m5-foreign-unit-state-`.
+
+Validation: all 806 selected A04, U02, U05, U06, U07, C09, S02, V01, V04 and
+V05 groups pass. Root Release build has zero warnings/errors; formatting and
+formatting verification pass. Coverage maps all 3,132 shared groups across 422
+families, and the 44-project dependency graph passes. All 49 protected unrelated
+files retain their starting hashes. No graphical or browser code changed.

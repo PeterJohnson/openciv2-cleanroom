@@ -4228,9 +4228,11 @@
       "id": "foreign-unit-movement",
       "status": "partial",
       "contract": "U02 Foreign unit and Expulsion; U01 stack aggregates, cargo and placement; U06 execution; A08/V07 race-behind",
-      "publicSurface": "ForeignUnitMovement.Begin and retained foreign-unit decisions/result; UnitExpulsion.Begin; StackOperations.CountLongRangeAircraft/CountAircraftCarriers; ForeignUnitOperation; UnitExpulsionState, Restore/ValidateState and Operation.CanCapture/Capture",
-      "review": "Local foreign-unit phase joins actual expulsion and complete U06 combat. Preserves ordered amphibious/submarine/diplomat/zero-attack/aircraft gates, full human member bit, signed air range, per-decision autoplay default, weighted nearest city with later ties, strict Palace/size destination selection, retained incoming city name and explicit absent captured-city gap after a role change. Actual cargo lift/return, single-unit relocation and visibility, directed race treaty changes and primary-law attitude adjustment precede outer cleanup. Fatigue retains private prompts and AI threshold; no-execute movement still fights and inverts the result, while nonzero executed combat routes to common finish at the original position. Tests use actual combat casualties and private session decisions. Cosmetic failures are diagnostic; semantic failures retain accepted state. Full movement dispatch/common finish/cleanup, desktop adapters and generated-game acceptance remain open; browser and cross-platform execution deferred. U02/X01 autoplay expulsion now defaults each admitted decision to Expel, accepts only that decision\u2019s actual prompt reply and has no incoming-choice parameter. Cases cover no destination, retained replies when autoplay changes, unchanged attitude sampling and existing failure prefixes. Expulsion checkpoints now retain entry, accepted offer/choice and completion with cosmetic diagnostics. Restore binds equal shared movement without rerunning qualification, nearest-city search or text capture. Native-cloned tests compare exact world/RNG, live role/city/autoplay effects, all reply branches, one-time attitude sampling and retained failure prefixes. Invalid identities, faults, disposal and callback reentry are rejected. Foreign-unit/combat parents, native codecs and desktop pending-save admission remain open.",
+      "publicSurface": "ForeignUnitMovement.Begin/Restore/ValidateState/Operation.Capture and retained foreign-unit decisions/result; UnitExpulsion.Begin; StackOperations.CountLongRangeAircraft/CountAircraftCarriers; ForeignUnitOperation; UnitExpulsionState, Restore/ValidateState and Operation.CanCapture/Capture",
+      "review": "Local foreign-unit phase joins actual expulsion and complete U06 combat. Preserves ordered amphibious/submarine/diplomat/zero-attack/aircraft gates, full human member bit, signed air range, per-decision autoplay default, weighted nearest city with later ties, strict Palace/size destination selection, retained incoming city name and explicit absent captured-city gap after a role change. Actual cargo lift/return, single-unit relocation and visibility, directed race treaty changes and primary-law attitude adjustment precede outer cleanup. Fatigue retains private prompts and AI threshold; no-execute movement still fights and inverts the result, while nonzero executed combat routes to common finish at the original position. Tests use actual combat casualties and private session decisions. Cosmetic failures are diagnostic; semantic failures retain accepted state. Full movement dispatch/common finish/cleanup, desktop adapters and generated-game acceptance remain open; browser and cross-platform execution deferred. U02/X01 autoplay expulsion now defaults each admitted decision to Expel, accepts only that decision\u2019s actual prompt reply and has no incoming-choice parameter. Cases cover no destination, retained replies when autoplay changes, unchanged attitude sampling and existing failure prefixes. Expulsion checkpoints now retain entry, accepted offer/choice and completion with cosmetic diagnostics. Restore binds equal shared movement without rerunning qualification, nearest-city search or text capture. Native-cloned tests compare exact world/RNG, live role/city/autoplay effects, all reply branches, one-time attitude sampling and retained failure prefixes. Invalid identities, faults, disposal and callback reentry are rejected. Foreign-unit/combat parents, native codecs and desktop pending-save admission remain open. Foreign-unit checkpoints now retain initial, expulsion, fatigue, combat and terminal phases with captured input/offer, shared movement and actual children. Restore forwards recreation and derives pending decisions without repeating admission, text capture, garrison clearing, charge, combat draws or prior child effects. The captured fatigue target/values survive later shared actor/rule changes; combat keeps its admitted actor/options while the parent consumes live movement options and finishing actor at return. Native-cloned tests cover all ordered stopping gates, full diplomat bits, expulsion replies and one-time autoplay attitude sampling, late fatigue actor changes, finite combat yields, live execute inversion/common-finish routes, nested loss/nuclear/consumed-unit incidents and actual recreation government choices. Retained-service UnitKilled Library/prepared-text cases compare uninterrupted final images despite later admission-rule changes. Invalid results/children, unequal movement/workspace, diagnostics, faults, disposal and callback capture/reentry are rejected. Land-entry and outer movement, native codecs and desktop pending-save admission remain open.",
       "sources": [
+        "src/OpenCiv2.Core/Units/ForeignUnitMovement.Operation.cs",
+        "src/OpenCiv2.Core/Units/ForeignUnitMovement.State.cs",
         "src/OpenCiv2.Core/Units/ForeignUnitMovement.cs",
         "src/OpenCiv2.Core/Units/StackOperations.cs",
         "src/OpenCiv2.Core/Units/UnitExpulsion.Operation.cs",
@@ -4240,7 +4242,8 @@
       ],
       "tests": [
         "tests/OpenCiv2.FoundationCases/ExpulsionCheckpointCases.cs",
-        "tests/OpenCiv2.FoundationCases/ForeignUnitCases.cs"
+        "tests/OpenCiv2.FoundationCases/ForeignUnitCases.cs",
+        "tests/OpenCiv2.FoundationCases/ForeignUnitCheckpointCases.cs"
       ],
       "sharedGroups": [
         "U02.expulsion-admission-choices",
@@ -4250,6 +4253,14 @@
         "U02.expulsion-checkpoint-offer",
         "U02.expulsion-destination-live-role",
         "U02.expulsion-race-failure-prefix",
+        "U02.foreign-checkpoint-admission",
+        "U02.foreign-checkpoint-combat-return",
+        "U02.foreign-checkpoint-entry",
+        "U02.foreign-checkpoint-events",
+        "U02.foreign-checkpoint-expulsion",
+        "U02.foreign-checkpoint-fatigue",
+        "U02.foreign-checkpoint-nested-loss",
+        "U02.foreign-checkpoint-recreation",
         "U02.foreign-unit-admission-order",
         "U02.foreign-unit-aircraft-fatigue",
         "U02.foreign-unit-combat-join",

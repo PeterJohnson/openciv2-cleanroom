@@ -27,11 +27,18 @@ public static partial class FoundationSuite
         public List<MapPoint> Redraws { get; } = [];
         public List<MapPoint> Lifted { get; } = [];
         public bool FailEntry, FailNotice, FailRedraw;
+        public Action? Observe;
         public ForeignFixture(List<Choice>? choices = null, RevelationFixture? data = null, bool retainGrants = false)
         {
             E = new(choices, data, retainGrants);
             Movement = new(new(0), World.Entities.Units.End, Data.Unit(0).Position) { Options = new(true, true), LocalHuman = true };
             Step = new(1, RuleDomain.Land, Data.Unit(0).Position, Data.Unit(1).Position, Terrain.Grassland, 1, new(1), 2, new(0));
+            Expulsion = new(World, Data.Process.Rules, Data.Stacks, new(World, Data.Rules, Data.Stacks), E.F.Life.Random, this);
+            Foreign = new(World, Data.Rules, Data.Stacks, Expulsion, E.Combat, this);
+        }
+        public ForeignFixture(ExecutionFixture execution, MovementContinuation movement, MovementStep step)
+        {
+            E = execution; Movement = movement; Step = step;
             Expulsion = new(World, Data.Process.Rules, Data.Stacks, new(World, Data.Rules, Data.Stacks), E.F.Life.Random, this);
             Foreign = new(World, Data.Rules, Data.Stacks, Expulsion, E.Combat, this);
         }
@@ -52,15 +59,16 @@ public static partial class FoundationSuite
             for (int i = 0; i < 100 && !op.Completed; ++i) Equal(null, op.Resume());
             Equal(true, op.Completed); E.F.Life.Random.RequireChoicesConsumed();
         }
-        public void Notice(ExpulsionNotice notice) { ExpulsionNotices.Add(notice); if (FailNotice) throw new InvalidOperationException("Unavailable notice"); }
-        public void Notice(ForeignUnitNotice notice) { Notices.Add(notice); if (FailNotice) throw new InvalidOperationException("Unavailable notice"); }
+        public void Notice(ExpulsionNotice notice) { ExpulsionNotices.Add(notice); Observe?.Invoke(); if (FailNotice) throw new InvalidOperationException("Unavailable notice"); }
+        public void Notice(ForeignUnitNotice notice) { Notices.Add(notice); Observe?.Invoke(); if (FailNotice) throw new InvalidOperationException("Unavailable notice"); }
         public void Enter(ExpulsionEntry entry)
         {
+            Observe?.Invoke();
             Equal(Step.From, entry.Origin); Equal(Step.To, entry.Destination);
             for (int i = 0; i < World.Entities.Units.End; ++i) Lifted.Add(Data.Unit(i).Position);
             if (FailEntry) throw new InvalidOperationException("Unavailable animation");
         }
-        public void Redraw(MapPoint point) { Redraws.Add(point); if (FailRedraw) throw new InvalidOperationException("Unavailable redraw"); }
+        public void Redraw(MapPoint point) { Redraws.Add(point); Observe?.Invoke(); if (FailRedraw) throw new InvalidOperationException("Unavailable redraw"); }
     }
     private static Choice ExpulsionRoll(int code = 3) => Choice.Create(new("U02.expulsion-attitude", "expel"), new SamplingLaw.PrimaryModulo(4), ChoiceCode.Primary(code));
     private static Choice ForeignRoll(string role, int strength, int code) =>

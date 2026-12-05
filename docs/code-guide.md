@@ -2703,8 +2703,13 @@ never an earlier landfall answer or supplied scratch value. It still refuses an
 undefined absent-city read after a target role change. `UnitExpulsion.State`
 retains entry, the accepted offer/choice and completion, including diagnostics.
 Restore binds equal shared movement without rerunning admission or text capture;
-reply effects still use live role, cities, human/autoplay and race inputs. These
-leaf checkpoints do not yet retain the enclosing foreign-unit/combat parents.
+reply effects still use live role, cities, human/autoplay and race inputs.
+`ForeignUnitMovement.State` now retains initial, expulsion, fatigue, combat and
+completed checkpoints, including the displayed fatigue offer and actual child.
+Restore binds equal shared movement and forwards recreation services. Accepted
+U06 actor/options remain separate from live U02 operands used when combat
+returns; no admission, garrison clearing, charge or earlier child effects repeat.
+Enclosing movement, native codecs and desktop pending-save admission remain open.
 `ForeignUnitOperation`
 routes expulsion, fatigue and nested combat decisions through the private session
 interaction boundary. Presentation adapters report cosmetic failures separately
