@@ -27,7 +27,7 @@ public sealed partial class SessionRuntime
         state.RequireActive();
         if (state.Advancing || state.Pending || state.Requests.Count != 0 || state.Replies.Count != 0)
         { throw new InvalidOperationException("Settle pending commands before continuing the hotseat round"); }
-        if (state.SinglePlayer is not null || state.Replay is not null || state.SingleReplay is not null)
+        if (state.SinglePlayer is not null || state.Replay is not null || state.SingleReplay is { Hotseat: false })
         { throw new InvalidOperationException("Single-player owners and replay profiles cannot execute hotseat rounds"); }
         if (!state.Participants.TryGetValue(noticeRecipient.Value, out var recipient) || recipient.Connection is not null)
         { throw new ArgumentException("Round notices require an existing local participant", nameof(noticeRecipient)); }

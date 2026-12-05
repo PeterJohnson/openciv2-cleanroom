@@ -10,6 +10,14 @@ public abstract record SinglePlayerReplayInput
 {
     private protected SinglePlayerReplayInput() { }
     public sealed record Command(ControllerId? Controller, LocalReplayStep Step) : SinglePlayerReplayInput;
+    // Shared wire vocabulary; only the native-hotseat-owner/1 runner admits these.
+    // Authentication records outcomes and presence, never password text.
+    public sealed record HotseatAdvance(bool Changed) : SinglePlayerReplayInput;
+    public sealed record HotseatAccess(bool Accepted, bool PasswordSupplied, bool Granted) : SinglePlayerReplayInput;
+    public sealed record HotseatHandoff(bool Accepted, bool PasswordSupplied) : SinglePlayerReplayInput;
+    public sealed record HotseatRetire(CommandId Id, bool Retired) : SinglePlayerReplayInput;
+    public sealed record HotseatUpdates(ControllerId Controller) : SinglePlayerReplayInput;
+
     public sealed record Bind(ControllerId Controller, ControllerKind Kind) : SinglePlayerReplayInput;
     public sealed record Revoke(ControllerId Controller) : SinglePlayerReplayInput;
     public sealed record Save(string Path, ReplaySaveStatus Status, string? AttemptedSha256) : SinglePlayerReplayInput

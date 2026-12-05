@@ -1151,8 +1151,12 @@ Save controls: cold restoration of the private choice without source files,
 accepted-response reload, exact world/process and both RNG comparisons against
 uninterrupted completion, city/unit rule outcomes and two normal handoffs.
 See [the combined desktop evidence](m5-desktop.md#combined-hotseat-rules-through-desktop-cold-loads).
-Hotseat producer-free replay and full scenario rule exit-gate qualification remain
-open; restoring a task is not replaying its recorded operations.
+The native hotseat owner now also journals and replays recorded operations without
+a Lua producer, including private authentication, both rule branches, task failure
+after effects and two normal handoffs. Explicit update delivery preserves command
+retirement, and recorded private timeouts preserve their deadline semantics.
+Desktop replay controls, human-turn timer qualification and the full scenario rule
+exit gate remain open. This is distinct from task restoration.
 
 **Scenario rule exit gate:** all four integrations pass with an authored scenario
 using custom terrain/building requirements, a technology modifier and an actual

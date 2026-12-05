@@ -1706,7 +1706,18 @@ its actual `SinglePlayerDesktopPresentation` capture/restore port. This is owner
 metadata, not a player/script capability. Missing or incorrectly restored context
 fails replay before the affected input; failed capture leaves play running and
 invalidates export. Tapes without view data retain version 1.
-It binds a canonical initialization manifest. `DesktopReplayRecording` captures the
+
+`HotseatGame.BeginReplayRecording` attaches the shared bounded recorder to an
+authenticated native scenario owner. `HotseatReplay` records whole owner advances,
+private access, normal handoffs and update delivery, suppressing nested runtime
+records during owner work. Its scenario audit also includes world/process and
+hotseat authority state. `HotseatReplayCodec` binds the initial owner to version-33
+inputs; the runner requires isolated restoration, authentication and approved
+scenario bindings. Passwords are supplied again by the host and are never copied
+into input frames. Unsupported owner work invalidates export without stopping
+play. See [the wire profile and current exclusions](replay-format.md#version-33-native-hotseat-owner-inputs).
+
+The single-player journal binds a canonical initialization manifest. `DesktopReplayRecording` captures the
 `desktop-generated/1` preset and `desktop-loaded/1` ordinary-save profiles in a
 bounded binary capsule for the optional launcher. `DesktopGameStorage` permits injection into the actual generated factory;
 `ReplayGameStorage` freezes reads, forwards recording writes and supplies entirely

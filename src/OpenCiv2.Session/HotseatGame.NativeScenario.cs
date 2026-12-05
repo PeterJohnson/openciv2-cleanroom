@@ -32,9 +32,13 @@ public sealed partial class HotseatGame
         var recipients = new OwnedList<ScenarioRecipient>(seats.OrderBy(s => s.Key)
             .Where(s => script.RecipientCivilizations.Contains(new((byte)s.Key)))
             .Select(s => new ScenarioRecipient(s.Value, new((byte)s.Key))));
+        var replayView = runtime.SinglePlayerRecorder?.CaptureView();
         var client = runtime.BindScenario(nativeScenario!.Profile.Id, script.File.Receipt.Sha256,
             script.ApiVersion, new(script.Read, script.Operations, recipients));
         activatedScenarioScripts.Add(taskId, client.Identity);
+        runtime.SinglePlayerRecorder?.Record(new SinglePlayerReplayInput.ScenarioBind(client.Identity.Controller,
+            script.File.Receipt.Sha256, script.ApiVersion, new(script.Read, script.Operations, recipients))
+        { TaskId = taskId }, replayView);
         return client;
     }
 

@@ -6,7 +6,7 @@ using OpenCiv2.IO;
 
 namespace OpenCiv2.Formats;
 
-/// <summary>Native full-session replay formats 1–32. Hashes detect damage and bind inputs;
+/// <summary>Native full-session replay formats 1–33. Hashes detect damage and bind inputs;
 /// they do not authenticate a recording or grant access to files, controllers or commands.</summary>
 public static partial class SinglePlayerReplayCodec
 {
@@ -17,6 +17,9 @@ public static partial class SinglePlayerReplayCodec
     public const int MaximumTapeBytes = 64 * 1024 * 1024;
     public const int MaximumBytes = MaximumManifestBytes + MaximumTapeBytes + 49;
     private static ReadOnlySpan<byte> Magic => "OC2REPLY"u8;
+
+    private static bool IsHotseatInput(SinglePlayerReplayInput input) => input is SinglePlayerReplayInput.HotseatAdvance
+        or SinglePlayerReplayInput.HotseatAccess or SinglePlayerReplayInput.HotseatHandoff or SinglePlayerReplayInput.HotseatRetire or SinglePlayerReplayInput.HotseatUpdates;
 
     public static string InitializationSha256(SinglePlayerReplayInitialization initialization) =>
         Convert.ToHexStringLower(SHA256.HashData(ManifestBytes(initialization)));
@@ -30,7 +33,12 @@ public static partial class SinglePlayerReplayCodec
             throw new ArgumentException("Replay initialization identity does not match.");
         }
 
+        bool hotseat = document.Initialization.Profile == "native-hotseat-owner/1";
+        if (!hotseat && document.Tape.Frames.Any(f => IsHotseatInput(f.Input)))
+        { throw new ArgumentException("Hotseat inputs require the hotseat owner profile"); }
         bool scenarios = document.Tape.Initial.ScenarioSha256 is not null;
+        if (hotseat && !scenarios)
+        { throw new ArgumentException("Hotseat replay requires its owner audit"); }
         bool assetExports = document.Tape.Frames.Any(frame => frame.Input is SinglePlayerReplayInput.RuleAssetExport);
         bool cityAssets = assetExports || document.Tape.Frames.Any(frame => frame.Input is SinglePlayerReplayInput.RuleAssetImport { Edit.Request.Parent: RuleAssetParent.City });
         bool ruleAssets = assetExports || document.Tape.Frames.Any(frame => frame.Input is SinglePlayerReplayInput.RuleAssetImport);
@@ -71,8 +79,8 @@ public static partial class SinglePlayerReplayCodec
         WriteTape(tape, document.Tape, views, continuations || scenarios || editors, scenarios, names, scenarioExport);
         var output = new Writer(MaximumBytes);
         output.Raw(Magic);
-        output.U32(assetExports ? 32u : cityAssets ? 31u : ruleAssets ? 30u : unitAssets ? 29u : unitSounds ? 28u : cosmicRules ? 27u : tribeRules ? 26u : terrainRules ? 25u : unitEditors ? 24u : improvementEditors ? 23u : ruleEditors ? 22u : eventEditors ? 21u : controls ? 20u : destruction ? 19u : unitCreation ? 18u : terrainEditor ? 17u : scenarioMode ? 16u : scenarioExport ? 15u : scenarioEditor ? 14u : governmentSelection ? 13u : researchCompletion ? 12u : researchChoice ? 11u : technology ? 10u : names ? 9u : civilizations ? 8u : editors ? 7u : scenarios ? 6u : continuations ? 5u : rules ? 4u : runs ? 3u : views ? 2u : 1u);
-        if (editors)
+        output.U32(hotseat ? 33u : assetExports ? 32u : cityAssets ? 31u : ruleAssets ? 30u : unitAssets ? 29u : unitSounds ? 28u : cosmicRules ? 27u : tribeRules ? 26u : terrainRules ? 25u : unitEditors ? 24u : improvementEditors ? 23u : ruleEditors ? 22u : eventEditors ? 21u : controls ? 20u : destruction ? 19u : unitCreation ? 18u : terrainEditor ? 17u : scenarioMode ? 16u : scenarioExport ? 15u : scenarioEditor ? 14u : governmentSelection ? 13u : researchCompletion ? 12u : researchChoice ? 11u : technology ? 10u : names ? 9u : civilizations ? 8u : editors ? 7u : scenarios ? 6u : continuations ? 5u : rules ? 4u : runs ? 3u : views ? 2u : 1u);
+        if (editors || hotseat)
         {
             output.Bool(scenarios);
         }
@@ -106,7 +114,7 @@ public static partial class SinglePlayerReplayCodec
         var reader = new Reader(payload);
         bool magic = reader.Raw(8).SequenceEqual(Magic);
         uint version = reader.U32();
-        if (!magic || version is not (1 or 2 or 3 or 4 or 5 or 6 or 7 or 8 or 9 or 10 or 11 or 12 or 13 or 14 or 15 or 16 or 17 or 18 or 19 or 20 or 21 or 22 or 23 or 24 or 25 or 26 or 27 or 28 or 29 or 30 or 31 or 32))
+        if (!magic || version is not (1 or 2 or 3 or 4 or 5 or 6 or 7 or 8 or 9 or 10 or 11 or 12 or 13 or 14 or 15 or 16 or 17 or 18 or 19 or 20 or 21 or 22 or 23 or 24 or 25 or 26 or 27 or 28 or 29 or 30 or 31 or 32 or 33))
         {
             throw new ArgumentException("Unsupported full-session replay format.");
         }
@@ -128,8 +136,10 @@ public static partial class SinglePlayerReplayCodec
             throw new ArgumentException("Replay tape exceeds limit.");
         }
 
-        var tape = ReadTape(ref reader, version >= 2, version >= 3, version >= 4, version >= 5, scenarios, version >= 7, version >= 8, version >= 9, version >= 10, version >= 11, version >= 12, version >= 13, version >= 14, version >= 15, version >= 16, version >= 17, version >= 18, version >= 19, version >= 20, version >= 21, version >= 22, version >= 23, version >= 24, version >= 25, version >= 26, version >= 27, version >= 28, version >= 29, version >= 30, version >= 31, version >= 32);
+        var tape = ReadTape(ref reader, version >= 2, version >= 3, version >= 4, version >= 5, scenarios, version >= 7, version >= 8, version >= 9, version >= 10, version >= 11, version >= 12, version >= 13, version >= 14, version >= 15, version >= 16, version >= 17, version >= 18, version >= 19, version >= 20, version >= 21, version >= 22, version >= 23, version >= 24, version >= 25, version >= 26, version >= 27, version >= 28, version >= 29, version >= 30, version >= 31, version >= 32, version >= 33);
         reader.End();
+        if ((version == 33) != (initialization.Profile == "native-hotseat-owner/1"))
+        { throw new ArgumentException("Replay owner profile does not match its wire version"); }
         if (tape.InitializationSha256 != Convert.ToHexStringLower(SHA256.HashData(manifest)))
         {
             throw new ArgumentException("Replay initialization identity does not match.");
@@ -234,6 +244,30 @@ public static partial class SinglePlayerReplayCodec
 
             switch (frame.Input)
             {
+                case SinglePlayerReplayInput.HotseatUpdates updates:
+                    writer.U8(37);
+                    writer.Id(updates.Controller.Value);
+                    break;
+                case SinglePlayerReplayInput.HotseatAdvance advance:
+                    writer.U8(33);
+                    writer.Bool(advance.Changed);
+                    break;
+                case SinglePlayerReplayInput.HotseatAccess access:
+                    writer.U8(34);
+                    writer.Bool(access.Accepted);
+                    writer.Bool(access.PasswordSupplied);
+                    writer.Bool(access.Granted);
+                    break;
+                case SinglePlayerReplayInput.HotseatHandoff handoff:
+                    writer.U8(35);
+                    writer.Bool(handoff.Accepted);
+                    writer.Bool(handoff.PasswordSupplied);
+                    break;
+                case SinglePlayerReplayInput.HotseatRetire retire:
+                    writer.U8(36);
+                    writer.Id(retire.Id.Value);
+                    writer.Bool(retire.Retired);
+                    break;
                 case SinglePlayerReplayInput.Command command:
                     writer.U8(0);
                     writer.Bool(command.Controller.HasValue);
@@ -475,7 +509,7 @@ public static partial class SinglePlayerReplayCodec
         }
     }
 
-    private static SinglePlayerReplayTape ReadTape(ref Reader reader, bool views, bool runs, bool rules, bool continuations, bool scenarios, bool editors, bool civilizations, bool names, bool technology, bool researchChoice, bool researchCompletion, bool governmentSelection, bool scenarioEditor, bool scenarioExport, bool scenarioMode, bool terrainEditor, bool unitCreation, bool destruction, bool controls, bool eventEditors, bool ruleEditors, bool improvementEditors, bool unitEditors, bool terrainRules, bool tribeRules, bool cosmicRules, bool unitSounds, bool unitAssets, bool ruleAssets, bool cityAssets, bool assetExports)
+    private static SinglePlayerReplayTape ReadTape(ref Reader reader, bool views, bool runs, bool rules, bool continuations, bool scenarios, bool editors, bool civilizations, bool names, bool technology, bool researchChoice, bool researchCompletion, bool governmentSelection, bool scenarioEditor, bool scenarioExport, bool scenarioMode, bool terrainEditor, bool unitCreation, bool destruction, bool controls, bool eventEditors, bool ruleEditors, bool improvementEditors, bool unitEditors, bool terrainRules, bool tribeRules, bool cosmicRules, bool unitSounds, bool unitAssets, bool ruleAssets, bool cityAssets, bool assetExports, bool hotseat)
     {
         string initialization = reader.Hash(), script = reader.Hash();
         string? ruleIdentity = rules ? reader.Hash() : null;
@@ -496,6 +530,21 @@ public static partial class SinglePlayerReplayCodec
             byte tag = reader.U8();
             switch (tag)
             {
+                case 37 when hotseat:
+                    input = new SinglePlayerReplayInput.HotseatUpdates(new(reader.Id()));
+                    break;
+                case 33 when hotseat:
+                    input = new SinglePlayerReplayInput.HotseatAdvance(reader.Bool());
+                    break;
+                case 34 when hotseat:
+                    input = new SinglePlayerReplayInput.HotseatAccess(reader.Bool(), reader.Bool(), reader.Bool());
+                    break;
+                case 35 when hotseat:
+                    input = new SinglePlayerReplayInput.HotseatHandoff(reader.Bool(), reader.Bool());
+                    break;
+                case 36 when hotseat:
+                    input = new SinglePlayerReplayInput.HotseatRetire(new(reader.Id()), reader.Bool());
+                    break;
                 case 0:
                     ControllerId? controller = reader.Bool() ? new(reader.Id()) : null;
                     var step = ReadStep(ref reader);

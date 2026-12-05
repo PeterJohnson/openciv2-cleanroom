@@ -1294,3 +1294,53 @@ encoded movie bytes to 128 MiB. Ordinary media uses OC2GRC03 to retain the same
 set. Its enclosing capsule/input budgets include the same movie allowance.
 Other individual text, wave, storage, graphics and gameplay-tape limits are
 unchanged. Earlier 64/144 MiB receipts above retain their historical scope.
+
+## Version 33: native hotseat owner inputs
+
+The shared owner-input codec now admits `native-hotseat-owner/1`. This profile
+uses version 33, the existing scenario-audited boundary and effective rules hash,
+and the existing scenario/player command and binding records. Other profiles
+cannot encode its new inputs, and decoding rejects a version/profile mismatch.
+Versions 1–32 retain their existing encoding.
+
+The additional input tags are:
+
+| Tag | Input | Fields |
+| --- | --- | --- |
+| 33 | Owner advance | changed:bool |
+| 34 | Private access | accepted:bool, passwordSupplied:bool, granted:bool |
+| 35 | Normal handoff reply | accepted:bool, passwordSupplied:bool |
+| 36 | Explicit command retirement | command:u64, retired:bool |
+| 37 | Player update delivery | controller:u64 |
+
+The hotseat owner records one advance around its complete handoff/round dispatch;
+runtime inputs nested inside it are not separately replayed. Draining player
+updates is explicit because queued delivery can prevent command retirement.
+Dialog timeouts retain the existing timeout input and require a live deadline.
+Private-access and handoff inputs contain no password text. A trusted host supplies
+credentials again; the real N04 password check and recorded outcome must agree.
+
+The boundary's scenario digest additionally binds the complete native world/process,
+active leases and their delivery buffers, retained normal seat, temporary access,
+pending private/handoff prompts, host round and retired-command list. Both RNG
+positions and exact command/interaction audits remain separate fields. Optional
+pre-input host views use the existing cursor/selected-city encoding. This audit is
+not a new gameplay checkpoint or a claim of original-engine RNG compatibility.
+
+`OC2HRP01` contains the eight-byte magic, i32 owner length, exact OC2HOT owner
+bytes, i32 replay length, version-33 replay bytes, then SHA-256 of all preceding
+bytes. Components retain their existing bounds; the envelope is bounded by
+`NativeHotseatOwnerStateCodec.MaximumBytes + SinglePlayerReplayCodec.MaximumBytes
++ 48`. Decoding is inert and rejects unsupported owner/input profiles. This is a
+private archive: its initial owner contains saved world and authentication data,
+even though subsequent input frames never retain entered passwords.
+
+Replay requires an independently restored/authenticated native scenario owner,
+exact engine/services identities, approved initial scenario leases and explicit
+approval of newly recorded task bindings. It uses isolated external services and
+does not execute producer Lua or open recorded paths. Divergence invalidates the
+candidate, which must be discarded. Initial player automation leases, classic file
+saves, password changes, explicit stop and expired-council closure are not admitted
+by this initial journal profile. Unsupported live work invalidates recording while
+ordinary play continues. Desktop replay-launcher and human-turn timer qualification
+remain separate integration work.

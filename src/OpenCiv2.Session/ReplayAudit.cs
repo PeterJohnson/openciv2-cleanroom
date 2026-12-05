@@ -88,8 +88,10 @@ internal static partial class ReplayAudit
                 Scalar(actor.Civilization.Value);
                 Text(actor.Controller?.Value.ToString(CultureInfo.InvariantCulture));
             }
+            else if (record.Scenario is { } scenario)
+            { Text("scenario"); Scalar(scenario.Identity.Controller.Value); }
             else
-            { Text("scenario"); Scalar(record.Scenario!.Identity.Controller.Value); }
+            { Text("hotseat-round"); Scalar(record.HotseatNoticeRecipient!.Id.Value); }
             Text(record.Request.Name);
             Values(record.Request.Arguments);
             Text(record.Update.Status.ToString());

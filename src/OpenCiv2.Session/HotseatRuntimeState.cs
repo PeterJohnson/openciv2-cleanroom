@@ -86,7 +86,7 @@ public sealed partial class SessionRuntime
         var round = PendingHotseatRoundRecord();
         return Active && !state.Advancing && !state.Checkpointing && state.Activities == (round is null ? 2 : 1)
             && state.LocalGameplay is HotseatSession && (scenario || !state.ScenarioAuthorityUsed)
-            && state.Replay is null && state.SingleReplay is null
+            && state.Replay is null && state.SingleReplay is not { Hotseat: false }
             && CanCaptureAutomations(identity, automations)
             && (council is not null ? foreign is null && round is null && dialog is null && rates is null && CanCaptureCouncilCommand(council)
                     && council.Actor.Participant == identity.Participant && council.Actor.Civilization == identity.Observer

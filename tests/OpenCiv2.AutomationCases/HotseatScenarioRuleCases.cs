@@ -58,6 +58,8 @@ public static partial class AutomationSuite
                     string source = HotseatRuleSteps(fail);
                     FoundationSuite.WithScenarioRuleHotseat((game, runtime, client, city, worker, ship) =>
                     {
+                        string engine = new('a', 64), services = new('b', 64);
+                        using var recording = game.BeginReplayRecording(engine, services, client.Identity.ScriptSha256);
                         var original = game.Player!; var identity = original.Identity;
                         Check(identity.Observer.Value == 1 && client.SubmissionCursor == 0);
                         int gold = runtime.World.Civilizations[1].Gold;
@@ -127,6 +129,17 @@ public static partial class AutomationSuite
                                     else Check(owner.Player.ObserveProductionChoices(city) is null);
                                 }
                             SameRuleWorld(runtime, target);
+                            var replay = HotseatReplayCodec.Decode(HotseatReplayCodec.Encode(recording.Capture()));
+                            int beforeReplay = machines;
+                            FoundationSuite.WithRestoredHotseatScenario(NativeHotseatOwnerStateCodec.Decode(replay.Owner.ToArray()), (replayed, replayState) =>
+                            {
+                                Check(replayed.AnswerAccess(replayed.PendingAccess!, true));
+                                var main = replayed.RestoreDeclaredScenarioScript("task.main");
+                                var rules = replayed.RestoreDeclaredScenarioScript("task.rules");
+                                HotseatReplay.Run(replay, replayed, engine, services, new([main, rules]), new([]), _ => "");
+                                SameRuleWorld(runtime, replayState); Rules(replayed, choice == 0);
+                                Check(machines == beforeReplay);
+                            });
                             var terminal = ScenarioStepCheckpointCodec.Decode(ScenarioStepCheckpointCodec.Encode(resumed.Detach()));
                             FoundationSuite.WithRestoredHotseatScenario(restored.CaptureNativeScenarioOwner(), (again, final) =>
                             {

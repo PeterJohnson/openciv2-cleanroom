@@ -4375,6 +4375,16 @@ Unit selection, city selection and two normal handoffs check the player-visible
 rule outcomes and privacy. The two branch receipts retain native save images and
 screenshots. This uses the desktop scheduler and file path; it is not hotseat replay.
 
+`HotseatReplayCases` separately records the native owner and replays both combined
+rule branches through a private choice and two handoffs. It covers wrong passwords,
+new binding approval, damaged envelopes, changed replies, private timeouts, update
+delivery and recording exhaustion. The shared `hotseat-scenario-rules` Lua group
+also replays the real producer's operation transcript for all eight combinations
+of waiting/accepted restoration, branch and task success/failure. Replay creates
+no interpreter and compares the complete world/process and both RNG streams.
+The version-33/OC2HRP01 owner profile has no desktop replay launcher yet; see
+[its wire contract and exclusions](../replay-format.md#version-33-native-hotseat-owner-inputs).
+
 Add `--joint-tasks` to that scenario route to qualify optional per-seat player
 steps in the same OC2DHT03 file. The player’s unit order triggers the scenario’s
 foreign private choice; cold restoration removes both script sources and uses

@@ -13131,6 +13131,29 @@
         "tests/OpenCiv2.FoundationCases/NativeCityGameplayCases.cs",
         "tests/OpenCiv2.MapProbe/DesktopAdvisorChecks.NativeCities.cs"
       ]
+    },
+    {
+      "id": "native-hotseat-replay",
+      "status": "partial",
+      "contract": "N04 \u00a7\u00a75\u20137, S02 scenario authority and M5-R02/R03/R04 producer-free replay",
+      "publicSurface": "HotseatGame.BeginReplayRecording; HotseatReplay; HotseatReplayCodec",
+      "review": "An authenticated native scenario owner journals whole advances, private access, handoffs, delivery, scenario/player commands and timeouts. Explicitly approved isolated replay matches both rule branches and two handoffs; shared Lua cases replay operations after both successful and failed tasks without another interpreter. Password text is absent from input frames. Desktop replay controls, human-turn timers, initial player tasks and unsupported owner mutations remain outside this profile.",
+      "sources": [
+        "src/OpenCiv2.Contracts/SinglePlayerReplay.cs",
+        "src/OpenCiv2.Formats/SinglePlayerReplayCodec.cs",
+        "src/OpenCiv2.Session/HotseatReplay.cs",
+        "src/OpenCiv2.Session/HotseatReplayCodec.cs",
+        "src/OpenCiv2.Session/SinglePlayerReplayRecorder.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.AutomationCases/HotseatScenarioRuleCases.cs",
+        "tests/OpenCiv2.FoundationCases/HotseatReplayCases.cs"
+      ],
+      "sharedGroups": [
+        "M5.scenario-rule-hotseat-replay",
+        "N04.replay-authentication-authority",
+        "N04.replay-private-timeout"
+      ]
     }
   ]
 }

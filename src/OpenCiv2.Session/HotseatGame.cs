@@ -324,6 +324,9 @@ public sealed partial class HotseatGame : IDisposable
     /// <summary>Only the exact currently displayed access prompt can authorize a binding.
     /// This presentation authentication does not change simulation actors, saved views or loop flags.</summary>
     public bool AnswerAccess(HotseatPrivateAccess expected, bool accepted, string? password = null)
+        => ReplayOwner(() => AnswerAccessCore(expected, accepted, password),
+            result => new SinglePlayerReplayInput.HotseatAccess(accepted, password is not null, result));
+    private bool AnswerAccessCore(HotseatPrivateAccess expected, bool accepted, string? password)
     {
         RequireRunning();
         ArgumentNullException.ThrowIfNull(expected);
@@ -372,6 +375,9 @@ public sealed partial class HotseatGame : IDisposable
     }
 
     public void AnswerHandoff(HotseatRoundHandoff expected, HotseatHandoffReply reply)
+        => ReplayOwner(() => { AnswerHandoffCore(expected, reply); return true; },
+            _ => new SinglePlayerReplayInput.HotseatHandoff(reply.Accepted, reply.Password is not null));
+    private void AnswerHandoffCore(HotseatRoundHandoff expected, HotseatHandoffReply reply)
     {
         RequireRunning();
         ArgumentNullException.ThrowIfNull(expected);
@@ -387,7 +393,10 @@ public sealed partial class HotseatGame : IDisposable
         finally { advancing = false; }
     }
 
-    public bool AdvanceOne()
+    public bool AdvanceOne() => runtime.SinglePlayerRecorder is { Hotseat: true } recorder
+        ? recorder.OwnerInput(AdvanceOneCore, changed => new SinglePlayerReplayInput.HotseatAdvance(changed))
+        : AdvanceOneCore();
+    private bool AdvanceOneCore()
     {
         CheckAlive();
         if (closed || passwordChange is not null)
@@ -483,6 +492,8 @@ public sealed partial class HotseatGame : IDisposable
         { runtime.Revoke(identity.Controller); }
     }
     public bool RetireCommand(CommandId command)
+        => ReplayOwner(() => RetireCommandCore(command), retired => new SinglePlayerReplayInput.HotseatRetire(command, retired));
+    private bool RetireCommandCore(CommandId command)
     {
         RequireRunning();
         if (command == round || !runtime.RetireCommand(command))
@@ -500,10 +511,14 @@ public sealed partial class HotseatGame : IDisposable
     public bool CloseExpiredCouncil()
     {
         RequireRunning();
-        return restoredFrontend is null && Player is not null && runtime.CloseExpiredCouncil();
+        bool changed = restoredFrontend is null && Player is not null && runtime.CloseExpiredCouncil();
+        if (changed)
+        { runtime.SinglePlayerRecorder?.Invalidate(); }
+        return changed;
     }
     public HotseatPasswordChange BeginPasswordChange()
     {
+        runtime.SinglePlayerRecorder?.Invalidate();
         RequireRunning();
         if (!CanSave)
         { throw new InvalidOperationException("Password changes require a settled authenticated human input phase"); }
@@ -523,6 +538,7 @@ public sealed partial class HotseatGame : IDisposable
 
     public void AnswerPasswordChange(HotseatPasswordChange expected, bool accepted, string? password = null)
     {
+        runtime.SinglePlayerRecorder?.Invalidate();
         RequireRunning();
         if (passwordChange is null || !ReferenceEquals(expected, PendingPasswordChange))
         { throw new InvalidOperationException("Stale password-change prompt"); }
@@ -543,6 +559,7 @@ public sealed partial class HotseatGame : IDisposable
     }
     public CoreSaveStatus SaveClassic(string path, IFileStorage storage)
     {
+        runtime.SinglePlayerRecorder?.Invalidate();
         RequireRunning();
         if (!CanSave)
         { throw new InvalidOperationException("Hotseat saving requires a settled authenticated human input phase"); }
@@ -558,6 +575,7 @@ public sealed partial class HotseatGame : IDisposable
     /// Accepted effects remain committed; pending continuations and all controllers are released.</summary>
     public void RequestStop()
     {
+        runtime.SinglePlayerRecorder?.Invalidate();
         RequireRunning();
         session.RequestStop();
         Close();

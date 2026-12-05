@@ -830,9 +830,12 @@ public sealed partial class SessionRuntime
 
         public OwnedList<CommandUpdate> Updates()
         {
-            var (_, grant) = Checked();
+            var (current, grant) = Checked();
+            var recorder = current.SingleReplay is { Hotseat: true } replay ? replay : null;
+            var view = recorder?.CaptureView();
             var updates = new OwnedList<CommandUpdate>(grant.Updates);
             grant.Updates.Clear();
+            recorder?.Record(new SinglePlayerReplayInput.HotseatUpdates(grant.Identity.Controller), view);
             return updates;
         }
 

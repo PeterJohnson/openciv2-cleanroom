@@ -10,8 +10,11 @@ namespace OpenCiv2.Session;
 /// continues. Ordinary capture requires a settled owner; the native profile also admits pending decisions.</summary>
 public sealed class SinglePlayerReplayRecorder
 {
-    private readonly RuntimeState state;
-    private readonly SinglePlayerGame game;
+    private readonly Func<SinglePlayerReplayBoundary> captureBoundary;
+    private readonly Func<bool> busy;
+    private readonly Func<GameRuleIdentity> rules;
+    internal bool Hotseat { get; }
+    private int ownerDepth;
     private readonly string initialization, script;
     private readonly int maximumFrames;
     private long remaining;
@@ -28,6 +31,19 @@ public sealed class SinglePlayerReplayRecorder
 
     internal SinglePlayerReplayRecorder(RuntimeState state, SinglePlayerGame game, string initialization, string script,
         int maximumFrames, int maximumBytes, Func<SinglePlayerReplayView>? captureView, bool compactAdvances, bool nativeScenario = false)
+        : this(() => new(state.Session.Value, game.Player.Identity.Observer.Value,
+            state.Revision, state.NextCommand, state.NextInteraction, state.NextController,
+            ReplayAudit.Random(state.Gameplay!), ReplayAudit.Random(state.Presentation!), ReplayAudit.Commands(state),
+            game.Ready, game.NeedsInput, game.Stopped, game.CompletedRounds)
+        { ScenarioSha256 = nativeScenario ? ReplayAudit.Scenario(state, game.ActivatedScenarioScripts) : null },
+            () => game.Busy, () => game.RuleIdentity, initialization, script, maximumFrames, maximumBytes,
+            captureView, compactAdvances, nativeScenario, false)
+    { }
+
+    internal SinglePlayerReplayRecorder(Func<SinglePlayerReplayBoundary> captureBoundary,
+        Func<bool> busy, Func<GameRuleIdentity> rules, string initialization, string script,
+        int maximumFrames, int maximumBytes, Func<SinglePlayerReplayView>? captureView,
+        bool compactAdvances, bool nativeScenario, bool hotseat)
     {
         static bool Hash(string value) => value is { Length: 64 } && value.All(c => c is >= '0' and <= '9' or >= 'a' and <= 'f');
         if (!Hash(initialization) || !Hash(script) || maximumFrames is < 1 or > 65536 || maximumBytes is < 1024 or > 67108864)
@@ -38,8 +54,10 @@ public sealed class SinglePlayerReplayRecorder
         NativeScenario = nativeScenario;
         this.captureView = captureView;
         this.compactAdvances = compactAdvances;
-        this.state = state;
-        this.game = game;
+        this.captureBoundary = captureBoundary;
+        this.busy = busy;
+        this.rules = rules;
+        Hotseat = hotseat;
         this.initialization = initialization;
         this.script = script;
         this.maximumFrames = maximumFrames;
@@ -56,13 +74,13 @@ public sealed class SinglePlayerReplayRecorder
 
         var current = Boundary();
         var expected = frames.Count == 0 ? Initial : Last.After;
-        if ((!NativeScenario && game.Busy) || current != expected)
+        if ((!NativeScenario && busy()) || current != expected)
         {
             throw new InvalidOperationException($"Replay capture requires an unchanged execution boundary supported by its profile after {frames.Count} inputs. Expected {expected}; observed {current}.");
         }
 
         return new(initialization, script, Initial, new(frames))
-        { RulesSha256 = GameRuleIdentityContent.Fingerprint(game.RuleIdentity) };
+        { RulesSha256 = GameRuleIdentityContent.Fingerprint(rules()) };
     }
 
     internal void Invalidate() { invalid = true; failure = "A recorded operation failed."; }
@@ -70,7 +88,7 @@ public sealed class SinglePlayerReplayRecorder
     // A broken observer invalidates export, without changing ordinary play or its failure prefix.
     internal SinglePlayerReplayView? CaptureView()
     {
-        if (invalid || captureView is null)
+        if (invalid || ownerDepth != 0 || captureView is null)
         {
             return null;
         }
@@ -81,7 +99,7 @@ public sealed class SinglePlayerReplayRecorder
     }
     internal void Record(SinglePlayerReplayInput input, SinglePlayerReplayView? view = null)
     {
-        if (invalid)
+        if (invalid || ownerDepth != 0)
         {
             return;
         }
@@ -95,6 +113,8 @@ public sealed class SinglePlayerReplayRecorder
 
         try
         {
+            if (Hotseat && !HotseatReplay.Supports(input))
+            { throw new InvalidOperationException("Unsupported hotseat replay input"); }
             var after = Boundary();
             if (compactAdvances && input is SinglePlayerReplayInput.Command { Controller: null, Step: LocalReplayStep.Advance step })
             {
@@ -141,6 +161,21 @@ public sealed class SinglePlayerReplayRecorder
             }
             switch (input)
             {
+                case SinglePlayerReplayInput.ScenarioSubmit submit:
+                    Text(submit.Request.Name);
+                    Text(submit.Code);
+                    Values(submit.Request.Arguments);
+                    break;
+                case SinglePlayerReplayInput.ScenarioCancel cancel:
+                    Text(cancel.Receipt.Code);
+                    break;
+                case SinglePlayerReplayInput.ScenarioBind bind:
+                    if (bind.TaskId is { } task)
+                    { Text(task); }
+                    foreach (string operation in bind.Grant.Operations)
+                    { Text(operation); }
+                    bytes += bind.Grant.Recipients.Count * 32L;
+                    break;
                 case SinglePlayerReplayInput.GovernmentSelectionEditor government:
                     Text(government.Code);
                     break;
@@ -219,9 +254,18 @@ public sealed class SinglePlayerReplayRecorder
         catch (Exception error) when (error is not OutOfMemoryException) { invalid = true; failure = error.Message; }
     }
 
-    private SinglePlayerReplayBoundary Boundary() => new(state.Session.Value, game.Player.Identity.Observer.Value,
-        state.Revision, state.NextCommand, state.NextInteraction, state.NextController,
-        ReplayAudit.Random(state.Gameplay!), ReplayAudit.Random(state.Presentation!), ReplayAudit.Commands(state),
-        game.Ready, game.NeedsInput, game.Stopped, game.CompletedRounds)
-    { ScenarioSha256 = NativeScenario ? ReplayAudit.Scenario(state, game.ActivatedScenarioScripts) : null };
+    internal T OwnerInput<T>(Func<T> action, Func<T, SinglePlayerReplayInput> input)
+    {
+        var view = CaptureView();
+        ++ownerDepth;
+        T result;
+        try
+        { result = action(); }
+        catch { Invalidate(); throw; }
+        finally { --ownerDepth; }
+        Record(input(result), view);
+        return result;
+    }
+
+    internal SinglePlayerReplayBoundary Boundary() => captureBoundary();
 }

@@ -10776,3 +10776,61 @@ original-game observation or full original-file-free fresh-start qualification.
 No new gameplay checkpoint or save version was needed. Hotseat producer-free
 replay, remaining editor/event integrations and the full M5 acceptance gate remain
 open. Browser product and cross-platform delivery remain deferred.
+
+## Native hotseat operation replay
+
+The combined rule scenario now has a producer-free hotseat replay path, separate
+from its task checkpoint and desktop cold-load path. An authenticated native
+scenario owner records commands, replies, private authentication, normal handoffs,
+dialog timeouts and explicit player-update delivery. Recording wraps each complete
+owner advance, so nested round/runtime work is not replayed twice. The shared
+bounded recorder retains a complete world/process and authority audit alongside
+the command and two RNG audits.
+
+OC2HRP01 binds the initial native owner and version-33 input transcript. Decoding
+does not activate tasks or authorize replay. The caller independently restores and
+authenticates an isolated owner, supplies the exact engine/services identities,
+approves scenario leases and new task bindings, and provides credentials again.
+Input frames contain password presence and outcomes, never entered passwords.
+The initial owner remains a private archive containing its saved authentication
+data. Unsupported inputs invalidate recording while ordinary play continues.
+No gameplay continuation or native save version changed.
+
+`M5.scenario-rule-hotseat-replay` records both rule branches through the foreign
+private choice and two normal handoffs, then compares complete world/process,
+both RNG states, owner input state and city/unit rules after isolated replay.
+`N04.replay-authentication-authority` covers rejected/correct passwords, explicit
+new-binding approval, absence of entered passwords from the transcript and a
+tampered reply. `N04.replay-private-timeout` checks withdrawal while the private
+view is concealed. Damaged envelopes and recording exhaustion also reject.
+Player update delivery is recorded because queued updates affect retirement;
+the replay runner reproduces delivery calls rather than guessing when to drain.
+
+The actual shared Lua `hotseat-scenario-rules` fixture now also replays all eight
+waiting/accepted × keep/revoke × success/failure variants. It executes the
+recorded operations and replies without constructing another interpreter,
+preserving effects committed before task failure and matching complete world
+and random state after two handoffs.
+
+All **226 selected N04/M5/G04/replay regressions** pass without failures or skips.
+The three new cases also pass against the final formatted build. All **82 shared
+Lua task/resource groups** pass on native and browser with equal case results and
+complete production stack/effect outcomes; the browser reports no page errors.
+Both bound reports pass the six report-rejection checks and bind **1,760 native /
+1,762 browser compiled inputs**, **93 reporting inputs**, and **22 native / 4,084
+browser artifacts**, all checked against current hashes. Reports and build/test
+logs use `build/test-results/m5-hotseat-replay-`.
+
+Root and optional Automation Release builds have zero warnings/errors; trimmed
+browser publication succeeds. Required full root/Automation formatting and
+verification of all 14 changed C# files pass. Coverage accounts for **3,188 shared
+groups / 427 families**, project boundaries and locks pass for 44 projects, and
+all 49 protected unrelated files remain unchanged.
+
+This qualifies native owner and shared Lua replay, not the desktop replay
+launcher or human-turn timer flow. Initial player automation leases, classic file
+saves, password changes, explicit stop and expired-council closure remain outside
+this journal profile. Desktop captured-service/consent integration and the full M5
+acceptance gate remain open. These authored regressions are not independent
+original-game observations. Browser checks are required shared maintenance;
+browser product and cross-platform delivery remain deferred.
