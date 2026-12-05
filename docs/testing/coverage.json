@@ -9056,7 +9056,7 @@
       "status": "partial",
       "contract": "docs/content/scenario-variables.md; M5-R02/R03/R04 declared persistent inputs",
       "publicSurface": "ScenarioVariables, RuleBehaviorContent, IScenarioClient.Variables, scenario.set-* and native process/world version 2",
-      "review": "Typed declaration/binding, actual terrain/building/naval rule sites, native owner and desktop task checkpoints, private decisions and producer-free replay. The real desktop variable fixture verifies pending/accepted/completed saves, turn-entry event retention and cold restore/replay. Editor callers, event subscriptions and hotseat remain open. Native scenario commands also join live state/technology gates to Temple content, Barracks city-turn charges, naval allowances, production admission and queued fortress completion through native restore and replay. These are authored fixtures, not independent original-game evidence. Additional native-owner cases cover deleted/reused unit tokens and foreign replacement ownership, trusted terrain-editor bypass and live A03 terrain recommendations across declared-value changes, native restore and replay; full AI turns and other ownership-transfer callers remain separate. Actual human movement/capture also checks C09 production repair against the new owner knowledge and a live declared permission, the mandatory city window, settled native restore and replay. Suspended capture persistence and other transfer modes remain open.",
+      "review": "Typed declaration/binding, actual terrain/building/naval rule sites, native owner and desktop task checkpoints, private decisions and producer-free replay. The real desktop variable fixture verifies pending/accepted/completed saves, turn-entry event retention and cold restore/replay. Editor callers, event subscriptions and hotseat remain open. Native scenario commands also join live state/technology gates to Temple content, Barracks city-turn charges, naval allowances, production admission and queued fortress completion through native restore and replay. These are authored fixtures, not independent original-game evidence. Additional native-owner cases cover deleted/reused unit tokens and foreign replacement ownership, trusted terrain-editor bypass and live A03 terrain recommendations across declared-value changes, native restore and replay; AI worker execution and other ownership-transfer callers remain separate. Actual human movement/capture also checks C09 production repair against the new owner knowledge and a live declared permission, the mandatory city window, settled native restore and replay. Suspended capture persistence and other transfer modes remain open. A full F04 round now qualifies the actual AI A02 building selection after Granary completion, allowed and revoked scenario permission, archived council return, native restoration and producer-free replay. This authored no-AI-unit fixture does not qualify A03 worker execution or other transfer/editor callers.",
       "sources": [
         "src/OpenCiv2.Automation/ScenarioStepTask.cs",
         "src/OpenCiv2.Automation/ScriptTask.Scenario.cs",
@@ -9075,6 +9075,7 @@
       ],
       "tests": [
         "tests/OpenCiv2.AutomationCases/ScenarioVariableCases.cs",
+        "tests/OpenCiv2.FoundationCases/ScenarioRuleAiTurnCases.cs",
         "tests/OpenCiv2.FoundationCases/ScenarioRuleBoundaryCases.cs",
         "tests/OpenCiv2.FoundationCases/ScenarioRuleCaptureCases.cs",
         "tests/OpenCiv2.FoundationCases/ScenarioRuleIntegrationCases.cs",
@@ -9083,6 +9084,7 @@
         "tools/dotnet/run_native_scenario_desktop.py"
       ],
       "sharedGroups": [
+        "M5.scenario-rule-ai-building-turn",
         "M5.scenario-rule-ai-terrain",
         "M5.scenario-rule-building-commands",
         "M5.scenario-rule-captured-production",

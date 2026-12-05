@@ -1087,7 +1087,10 @@ checkpoint work above. They do not move ordinary-game Lua rules out of M4a.
    absent cities, changed-owner/deleted targets, and observer-safe explanations.
    Native owner/replay cases now cover stale/reused worker slots, foreign replacement
    units, direct terrain-editor bypass and live A03 terrain recommendations; full
-   AI turns and other editor callers remain. Human conquest now checks production
+   AI worker execution and other editor callers remain. A full F04 round now
+   qualifies actual AI A02 building selection after completion against allowed and
+   revoked scenario permission, with native restore/replay and private observation
+   checks. Human conquest now checks production
    repair against declared facts and new-owner knowledge through the P06 window
    and settled native save/replay; suspended capture and other transfer modes remain.
 3. **M5-R03 — Scenario technology modifiers.** Supply declared persistent
