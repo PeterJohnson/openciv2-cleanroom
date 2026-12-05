@@ -16,7 +16,7 @@ using OpenCiv2.MapRendering;
 using OpenCiv2.Platform.Native;
 using OpenCiv2.Session;
 
-internal static class DesktopHotseatReplayChecks
+internal static partial class DesktopHotseatReplayChecks
 {
     internal static void Run(AssetAtlas atlas, PinnedFonts fonts, string output)
     {
@@ -42,7 +42,7 @@ internal static class DesktopHotseatReplayChecks
                     new(0, 0, 0, false, false, false, 0));
                 File.WriteAllBytes(input, DesktopHotseatSaveCodec.Encode(new(state, resources, false) { Tasks = new(InitialTaskArchive()) }));
                 runtime.World.Multiplayer.Saved.TurnTimeLimit = 2000;
-                File.WriteAllBytes(timed, DesktopHotseatSaveCodec.Encode(new(state with { Engine = game.CaptureNativeScenarioOwner() }, resources, false)
+                File.WriteAllBytes(timed, DesktopHotseatSaveCodec.Encode(new(state with { Engine = game.CaptureNativeScenarioOwner(), Timer = new(2, 0, 0, true, true, true, 100) }, resources, false)
                 { Tasks = new(InitialTaskArchive()) }));
             }, stateVersion: 1, wave: Wave());
             using var recording = new DesktopReplayRecording(ContentIdentity.Sha256("desktop-hotseat-check/1"u8));
@@ -98,19 +98,9 @@ internal static class DesktopHotseatReplayChecks
             byte[] expected = reader.Take(reader.I32()).ToArray();
             owner.Dispose(); window.Close();
             byte[] trace = recording.Capture();
-            using (var timedRecording = new DesktopReplayRecording(ContentIdentity.Sha256("desktop-hotseat-check/1"u8)))
-            {
-                var timedPresentation = new SinglePlayerDesktopPresentation();
-                using var timedOwner = timedRecording.StartHotseat(new("", 1, false, LoadPath: timed, Hotseat: true), Path.Combine(root, "timed-storage"),
-                    timedPresentation, _ => Task.FromResult(new SetupReply(0, [], [])), CancellationToken.None, new Producer())!;
-                var timedView = new SinglePlayerView(timedOwner, timedPresentation, painter, pinnedFonts: false, cancelLoad: () => { });
-                timedOwner.Answer(timedOwner.Access!, true, "Secret"); timedOwner.MarkInstalled(); timedOwner.NotifyExecutionBoundary();
-                Require(timedOwner.Ready && !timedOwner.Stopped, "replay rejection preserves timed play");
-                timedOwner.Dispose();
-                try { timedRecording.Capture(); throw new Exception("Timed replay must reject"); }
-                catch (InvalidOperationException e) { Require(e.Message.Contains("timers", StringComparison.Ordinal), "explicit timer rejection"); }
-            }
+            var timedResult = CaptureTimed(timed, root, painter);
             Directory.Delete(root, true);
+            CheckTimed(timedResult, output);
             Reject(() => DesktopReplayRecording.Replay(trace));
             Reject(() => DesktopReplayRecording.Replay(trace, hotseat: new((_, _) => false, _ => "Secret")));
             Reject(() => DesktopReplayRecording.Replay(trace, hotseat: new((_, _) => true, _ => "Wrong")));
@@ -134,7 +124,7 @@ internal static class DesktopHotseatReplayChecks
             File.WriteAllBytes(Path.Combine(output, "expected.world"), expected);
             File.WriteAllText(Path.Combine(output, "credentials.json"), JsonSerializer.Serialize(passwords));
             File.WriteAllText(Path.Combine(output, "hotseat-replay.json"), JsonSerializer.Serialize(new
-            { passed = true, prompts = passwords.Count, sourceDeleted = true, privateChoice = true, handoffs = 2, rejectionChecks = 6, timedPlayPreserved = true, worldSha256 = Convert.ToHexStringLower(SHA256.HashData(actual)) }));
+            { passed = true, prompts = passwords.Count, sourceDeleted = true, privateChoice = true, handoffs = 2, rejectionChecks = 5, timedReplay = true, worldSha256 = Convert.ToHexStringLower(SHA256.HashData(actual)) }));
             File.WriteAllText(Path.Combine(output, "hotseat-replay.identity.json"), ApplicationIdentity.Read(typeof(DesktopHotseatReplayChecks).Assembly,
                 typeof(FoundationSuite).Assembly, typeof(DesktopHost).Assembly, typeof(ClassicGameplayResources).Assembly));
         }

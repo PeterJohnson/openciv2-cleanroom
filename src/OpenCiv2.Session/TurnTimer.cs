@@ -11,6 +11,11 @@ public enum TurnTimerSignal { Start, Stop, Restart }
 public sealed record TurnTimerState(int Seconds, uint Blink, uint ElapsedTicks, bool Shown,
     bool Registered, bool CallbackPending, int RemainingMilliseconds);
 
+/// <summary>Exact host execution state for isolated replay. Unlike a saved countdown,
+/// this retains the recorded clock epoch; reading it never samples the clock.</summary>
+public sealed record TurnTimerReplayState(int Seconds, uint Blink, uint LastTick, bool Shown,
+    bool Registered, bool CallbackPending);
+
 /// <summary>N03 §10 environmental ports. Schedule returns null on scheduling failure.
 /// Callbacks and all operations run on the owner's serialized lane; cancellation
 /// releases a registration but does not retract an already delivered callback.</summary>
@@ -32,6 +37,31 @@ public sealed class TurnTimer(GameState world, TurnTimerServices services) : IDi
     public uint LastTick { get; set; }
     public bool Shown { get; set; }
     public bool Registered => registration is not null;
+    public TurnTimerReplayState InspectReplay() => new(Seconds, Blink, LastTick, Shown, Registered, callbackPending);
+
+    /// <summary>Bootstrap an isolated replay timer with its independently recreated
+    /// registration. No clock read, scheduling, window closure or gameplay step occurs.</summary>
+    public void RestoreReplay(TurnTimerReplayState saved, IDisposable? restoredRegistration)
+    {
+        ObjectDisposedException.ThrowIf(disposed, this);
+        ArgumentNullException.ThrowIfNull(saved);
+        if (Registered || saved.Registered != (restoredRegistration is not null) || saved.CallbackPending && !saved.Registered)
+        { throw new ArgumentException("Invalid timer replay registration or state"); }
+        Seconds = saved.Seconds;
+        Blink = saved.Blink;
+        LastTick = saved.LastTick;
+        Shown = saved.Shown;
+        callbackPending = saved.CallbackPending;
+        registration = restoredRegistration;
+    }
+
+    /// <summary>Deliver the callback associated with a scheduler registration. The
+    /// host retains its identity even when cancellation raced with delivery.</summary>
+    public void DeliverScheduledCallback()
+    {
+        if (!disposed)
+        { callbackPending = false; Tick(); }
+    }
 
     private void CloseWindows()
     {
@@ -44,7 +74,7 @@ public sealed class TurnTimer(GameState world, TurnTimerServices services) : IDi
     {
         registration?.Dispose();
         callbackPending = true;
-        registration = services.Schedule(delay, () => { if (!disposed) { callbackPending = false; Tick(); } });
+        registration = services.Schedule(delay, DeliverScheduledCallback);
         if (registration is null)
         { callbackPending = false; }
     }

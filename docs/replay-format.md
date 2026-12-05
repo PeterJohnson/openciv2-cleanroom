@@ -409,14 +409,14 @@ capture remains open.
 
 ## Desktop replacement sequence (`OC2MULT1`)
 
-A recording with one accepted owner retains its `OC2CAPS1`, `OC2DNR01` or `OC2DHR01` format. Two or more
+A recording with one accepted owner retains its `OC2CAPS1`, `OC2DNR01`, `OC2DHR01` or `OC2DHR02` format. Two or more
 accepted owners use this little-endian envelope:
 
 | Field | Encoding |
 | --- | --- |
 | Magic | eight ASCII bytes `OC2MULT1` |
 | Game count | i32, 2–16 |
-| Games | for each accepted owner in installation order: i32 byte length, then a complete `OC2CAPS1`, `OC2DNR01` or `OC2DHR01` capsule |
+| Games | for each accepted owner in installation order: i32 byte length, then a complete `OC2CAPS1`, `OC2DNR01`, `OC2DHR01` or `OC2DHR02` capsule |
 | Integrity | SHA-256 of every preceding envelope byte |
 
 The entire envelope is limited to 144 MiB. Nested sequences, invalid lengths/counts,
@@ -1328,7 +1328,7 @@ pre-input host views use the existing cursor/selected-city encoding. This audit 
 not a new gameplay checkpoint or a claim of original-engine RNG compatibility.
 
 `OC2HRP01` contains the eight-byte magic, i32 owner length, exact OC2HOT owner
-bytes, i32 replay length, version-33 replay bytes, then SHA-256 of all preceding
+bytes, i32 replay length, version-33/34 replay bytes, then SHA-256 of all preceding
 bytes. Components retain their existing bounds; the envelope is bounded by
 `NativeHotseatOwnerStateCodec.MaximumBytes + SinglePlayerReplayCodec.MaximumBytes
 + 48`. Decoding is inert and rejects unsupported owner/input profiles. This is a
@@ -1343,7 +1343,7 @@ candidate, which must be discarded. Initial player automation leases, classic fi
 saves, password changes, explicit stop and expired-council closure are not admitted
 by this initial journal profile. Unsupported live work invalidates recording while
 ordinary play continues. The desktop capsule below supplies captured services and
-explicit replay consent; enabled human-turn timers remain separate work.
+explicit replay consent; its timed extension supplies recorded human-turn timer inputs.
 
 
 ## Desktop native hotseat replay (`OC2DHR01`)
@@ -1383,8 +1383,77 @@ can inspect exact grants/bindings with `DesktopHotseatReplayConsent.Approve` ins
 Mixed `OC2MULT1` sequences retain the same consent requirement for each hotseat owner.
 
 This profile admits untimed native scenario owners with scenario scripts enabled
-and no initial player automation leases. Enabled timers reject recording/replay;
-their clock observations are not guessed. New/classic hotseat setup recording,
+and no initial player automation leases. Enabled timers use the extension below. New/classic hotseat setup recording,
 password changes, classic saves, explicit stop and expired-council closure retain
-the underlying journal exclusions. Full producer-driven desktop acceptance and
-enabled-timer replay remain M5 work.
+the underlying journal exclusions. The full scenario/editor M5 acceptance gate remains open.
+
+
+## Version 34: hotseat timer inputs
+
+Version 34 retains the version-33 `native-hotseat-owner/1` manifest and full
+owner/world/process/authority/command/RNG audits. It adds two input tags:
+
+| Tag | Input | Fields |
+| --- | --- | --- |
+| 38 | Timer callback delivery | registration:u64, nonzero |
+| 39 | Outer timer control | resume:bool (false suspends) |
+
+Registration IDs belong to the replay transcript, never native handles. The trusted
+host delivers the identified callback within one owner frame; nested window replies
+and publication belong to that frame. Suspend/resume likewise wraps its complete
+operation. Replay requires a timer host and consumes its exact recorded services.
+Version 33 cannot decode either tag; non-hotseat profiles cannot encode them.
+Documents without these inputs continue to encode as version 33.
+
+## Desktop timed hotseat replay (`OC2DHR02`)
+
+Native-save owners whose initial turn limit is enabled use engine profile
+`desktop-hotseat-owner/2`. The envelope is the OC2DHR01 layout with magic
+`OC2DHR02` and an additional i32-length timer transcript immediately after services,
+before the final world hash and envelope checksum. Both enabled and disabled
+capsules can appear in the existing OC2MULT1 sequence. The services block appends
+an i32-length initial timer image after its existing cursor/selected-city fields.
+Initial timer and transcript must be present together, and the transcript must
+have one frame for every owner input. The existing envelope total limit applies.
+
+All integers below are little-endian; booleans are canonical u8 zero/one. A timer
+boundary is s32 seconds, u32 full blink scalar, u32 last clock tick, then booleans
+shown, registered, callback-pending and outer-view-suspended. Callback-pending
+requires registered. This is isolated replay execution state: native saves still
+use elapsed ticks and rebase the countdown after authentication.
+
+The initial image is eight ASCII bytes `OC2TMI01`, a timer boundary, u64 last
+allocated registration ID, i32 registration count, then registrations sorted by
+ID. Each contains u64 ID, i32 delay in milliseconds, cancelled:bool and delivered:bool.
+IDs are positive, strictly increasing and no greater than the last allocated ID;
+that counter and the record count are at most 65,536. Delays are 0–500. Bootstrap
+recreates the retained registration without reading a clock, scheduling a callback,
+closing windows or mutating the game. A pending callback requires exactly one
+uncancelled, undelivered registration; retained expired registrations remain valid.
+
+The transcript is eight ASCII bytes `OC2TMR01`, i32 frame count (at most 65,536),
+then each frame: i32 call count, ordered calls, and the resulting timer boundary.
+There are at most 1,048,576 calls in total. Each call contains u8 kind, u64 ID,
+u32 value and success:bool:
+
+| Kind | Meaning | ID / value / success |
+| --- | --- | --- |
+| 0 | Clock sample | zero / exact tick bits / false |
+| 1 | Schedule | next positive registration ID / delay 0–500 ms / whether registration succeeded |
+| 2 | Cancel | existing registration ID / zero / false |
+
+Each image is bounded to 32 MiB and rejects trailing bytes, noncanonical flags,
+invalid counts or invalid call fields. The outer checksum covers the transcript;
+the services identity also covers the initial timer. Replay consumes each call in
+order, checks its registration/delay and exact after-input boundary, and rejects
+missing, extra, unknown or duplicate deliveries. Cancellation does not retract an
+already delivered callback. Replay never waits for wall time or starts a native
+timer. Read-only save-time clock observations outside an owner input are omitted;
+unrecorded mutations invalidate export. Recording failure leaves live play intact.
+
+Scope remains authenticated native scenario-save owners with scenario scripts
+available and no initial player automation leases. Initially disabled owners keep
+the untimed profile and cannot subsequently enable an unrecorded timer. Password
+changes, classic saves, explicit stop, expired-council closure and broader startup
+profiles retain their exclusions. Consent, fresh authentication, private archive
+handling and complete world/RNG auditing are unchanged.

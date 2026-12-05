@@ -56,6 +56,27 @@ public sealed class HotseatDesktopGame : IDesktopGame
     private readonly Action release;
     private readonly Func<InteractionSpec?> intelligence;
     private readonly TurnTimer timer;
+    private Func<uint> readTimerClock = DesktopTurnTimer.ReadClock;
+    private Func<int, Action, IDisposable?> scheduleTimer = DesktopTurnTimer.Schedule;
+    private bool timerReplayConfigured;
+    public TurnTimerReplayState ReplayTimerState => timer.InspectReplay();
+    public bool ReplayTimerSuspended => suspendedTimer;
+    public void ConfigureReplayTimer(Func<uint> clock, Func<int, Action, IDisposable?> schedule)
+    {
+        ObjectDisposedException.ThrowIf(disposed, this);
+        ArgumentNullException.ThrowIfNull(clock);
+        ArgumentNullException.ThrowIfNull(schedule);
+        if (installed || timerReplayConfigured || timer.Registered)
+        { throw new InvalidOperationException("Configure timer replay before authentication and installation"); }
+        readTimerClock = clock;
+        scheduleTimer = schedule;
+        timerReplayConfigured = true;
+    }
+    public void DispatchReplayTimer(ulong registration, Action callback)
+    {
+        NotifyExecutionBoundary();
+        Game.DispatchTimerCallback(registration, callback);
+    }
     private Func<HotseatDesktopState, CoreSaveStatus>? nativeSave;
     private bool primaryNativeSave;
     private Func<HotseatGame, SessionPanel, IHotseatDesktopAutomation>? automationFactory;
@@ -107,11 +128,11 @@ public sealed class HotseatDesktopGame : IDesktopGame
         this.release = release;
         this.intelligence = intelligence;
         concealedCursor = presentation.Cursor;
-        timer = new(runtime.World, new(DesktopTurnTimer.ReadClock,
+        timer = new(runtime.World, new(() => readTimerClock(),
             (delay, callback) =>
             {
                 timerDeadline = SeamApp.Clock.Milliseconds + (uint)delay;
-                return DesktopTurnTimer.Schedule(delay, () =>
+                return scheduleTimer(delay, () =>
                 {
                     try
                     {
@@ -399,12 +420,12 @@ public sealed class HotseatDesktopGame : IDesktopGame
     public bool RetireCommand(CommandId command) => !stopped && automation?.Retains(command) != true && Game.RetireCommand(command);
     public CoreSaveStatus Save() => CanSave ? primaryNativeSave ? SaveNative() : save(Game)
         : throw new InvalidOperationException("Finish the current hotseat decision before saving");
-    public HotseatReplayRecording BeginReplayRecording(string engine, string services, string producer)
+    public HotseatReplayRecording BeginReplayRecording(string engine, string services, string producer, HotseatReplayHost? host = null)
     {
         ObjectDisposedException.ThrowIf(disposed, this);
         if (!CanCaptureNativeScenarioWithPlayers(OwnedList<ClientIdentity>.Empty))
         { throw new InvalidOperationException("Hotseat replay requires authenticated native scenario input"); }
-        return Game.BeginReplayRecording(engine, services, producer, presentation.CaptureReplayView);
+        return Game.BeginReplayRecording(engine, services, producer, presentation.CaptureReplayView, host: host);
     }
     public event Action? Installed;
     public event Action? ExecutionBoundary;
@@ -420,14 +441,28 @@ public sealed class HotseatDesktopGame : IDesktopGame
     }
     public void Suspend()
     {
-        suspendedTimer = !stopped && timer.Registered;
-        if (suspendedTimer)
-        { timer.Stop(); }
+        void Apply()
+        {
+            suspendedTimer = !stopped && timer.Registered;
+            if (suspendedTimer)
+            { timer.Stop(); }
+        }
+        if (timerReplayConfigured && !stopped)
+        { Game.DispatchTimerControl(false, Apply); }
+        else
+        { Apply(); }
     }
     public void Resume()
     {
-        if (!stopped && suspendedTimer)
-        { suspendedTimer = false; timer.Resume(); }
+        void Apply()
+        {
+            if (!stopped && suspendedTimer)
+            { suspendedTimer = false; timer.Resume(); }
+        }
+        if (timerReplayConfigured && !stopped)
+        { Game.DispatchTimerControl(true, Apply); }
+        else
+        { Apply(); }
     }
     internal void ConfigureAutomation(Func<HotseatGame, SessionPanel, IHotseatDesktopAutomation>? factory)
     {

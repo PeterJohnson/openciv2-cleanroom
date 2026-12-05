@@ -17,6 +17,11 @@ public abstract record SinglePlayerReplayInput
     public sealed record HotseatHandoff(bool Accepted, bool PasswordSupplied) : SinglePlayerReplayInput;
     public sealed record HotseatRetire(CommandId Id, bool Retired) : SinglePlayerReplayInput;
     public sealed record HotseatUpdates(ControllerId Controller) : SinglePlayerReplayInput;
+    /// <summary>Version 34: delivery of one host timer registration. Clock and scheduler
+    /// inputs belong to the independently supplied host transcript, not this identity.</summary>
+    public sealed record HotseatTimerCallback(ulong Registration) : SinglePlayerReplayInput;
+    /// <summary>Version 34: suspend or resume the desktop timer around an outer owner view.</summary>
+    public sealed record HotseatTimerControl(bool Resume) : SinglePlayerReplayInput;
 
     public sealed record Bind(ControllerId Controller, ControllerKind Kind) : SinglePlayerReplayInput;
     public sealed record Revoke(ControllerId Controller) : SinglePlayerReplayInput;

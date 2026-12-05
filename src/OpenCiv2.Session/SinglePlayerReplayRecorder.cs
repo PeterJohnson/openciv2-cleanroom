@@ -24,6 +24,7 @@ public sealed class SinglePlayerReplayRecorder
     private readonly bool compactAdvances;
     private int advances;
     private readonly Func<SinglePlayerReplayView>? captureView;
+    private readonly HotseatReplayHost? host;
     public SinglePlayerReplayBoundary Initial { get; }
     internal bool NativeScenario { get; }
     internal int Count => frames.Count;
@@ -43,7 +44,7 @@ public sealed class SinglePlayerReplayRecorder
     internal SinglePlayerReplayRecorder(Func<SinglePlayerReplayBoundary> captureBoundary,
         Func<bool> busy, Func<GameRuleIdentity> rules, string initialization, string script,
         int maximumFrames, int maximumBytes, Func<SinglePlayerReplayView>? captureView,
-        bool compactAdvances, bool nativeScenario, bool hotseat)
+        bool compactAdvances, bool nativeScenario, bool hotseat, HotseatReplayHost? host = null)
     {
         static bool Hash(string value) => value is { Length: 64 } && value.All(c => c is >= '0' and <= '9' or >= 'a' and <= 'f');
         if (!Hash(initialization) || !Hash(script) || maximumFrames is < 1 or > 65536 || maximumBytes is < 1024 or > 67108864)
@@ -58,6 +59,7 @@ public sealed class SinglePlayerReplayRecorder
         this.busy = busy;
         this.rules = rules;
         Hotseat = hotseat;
+        this.host = host;
         this.initialization = initialization;
         this.script = script;
         this.maximumFrames = maximumFrames;
@@ -88,13 +90,16 @@ public sealed class SinglePlayerReplayRecorder
     // A broken observer invalidates export, without changing ordinary play or its failure prefix.
     internal SinglePlayerReplayView? CaptureView()
     {
-        if (invalid || ownerDepth != 0 || captureView is null)
+        if (invalid || ownerDepth != 0)
         {
             return null;
         }
 
         try
-        { return captureView() ?? throw new InvalidOperationException("Replay view is unavailable."); }
+        {
+            host?.BeforeInput();
+            return captureView is null ? null : captureView() ?? throw new InvalidOperationException("Replay view is unavailable.");
+        }
         catch (Exception error) when (error is not OutOfMemoryException) { invalid = true; failure = error.Message; return null; }
     }
     internal void Record(SinglePlayerReplayInput input, SinglePlayerReplayView? view = null)
@@ -116,6 +121,7 @@ public sealed class SinglePlayerReplayRecorder
             if (Hotseat && !HotseatReplay.Supports(input))
             { throw new InvalidOperationException("Unsupported hotseat replay input"); }
             var after = Boundary();
+            host?.AfterInput();
             if (compactAdvances && input is SinglePlayerReplayInput.Command { Controller: null, Step: LocalReplayStep.Advance step })
             {
                 if (++advances > SinglePlayerReplayCodec.MaximumAdvanceSteps)

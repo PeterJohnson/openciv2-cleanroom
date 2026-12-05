@@ -4,6 +4,30 @@ namespace OpenCiv2.FoundationCases;
 
 public static partial class FoundationSuite
 {
+    private static void TurnTimerReplayBootstrap()
+    {
+        using var source = new TurnTimerFixture();
+        source.Clock = uint.MaxValue - 10;
+        source.Timer.Start(); source.Timer.Blink = 2; source.Timer.Shown = true;
+        var saved = source.Timer.InspectReplay();
+        using var target = new TurnTimerFixture();
+        target.Timer.RestoreReplay(saved, new TimerRegistration(() => target.Log.Add("cancel")));
+        Equal(0, target.Log.Count);
+        Equal(saved, target.Timer.InspectReplay());
+        source.Clock = target.Clock = 20;
+        source.Delivered[0](); target.Timer.DeliverScheduledCallback();
+        Equal(source.Timer.InspectReplay(), target.Timer.InspectReplay());
+        source.Timer.Stop(); target.Timer.Stop();
+        source.Log.Clear(); target.Log.Clear();
+        source.Delivered[^1](); target.Timer.DeliverScheduledCallback();
+        Equal(source.Timer.InspectReplay(), target.Timer.InspectReplay());
+        Sequence(source.Log, target.Log);
+        using var invalid = new TurnTimerFixture();
+        Throws<ArgumentException>(() => invalid.Timer.RestoreReplay(saved, null));
+        Throws<ArgumentException>(() => invalid.Timer.RestoreReplay(saved with { Registered = false }, new TimerRegistration(() => { })));
+        Throws<ArgumentException>(() => invalid.Timer.RestoreReplay(saved with { Registered = false }, null));
+        Equal(0, invalid.Log.Count);
+    }
     // N03 arithmetic at the native paused-owner boundary. Authentication/offline
     // time is excluded, while elapsed fractions and the next callback delay survive.
     private static void TurnTimerNativeResume()

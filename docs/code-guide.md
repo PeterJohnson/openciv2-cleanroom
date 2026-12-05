@@ -4508,12 +4508,17 @@ execution-boundary and pre-disposal lifecycle as the single-player owner; captur
 precedes task teardown. `DesktopReplayRecording.StartHotseat` loads an OC2DHT03
 candidate through existing task approval and authentication, and records accepted
 owners in the existing multi-owner sequence. `DesktopHotseatReplayCodec` owns
-OC2DHR01; its services hash and build identity are checked before replay restoration.
+OC2DHR01/02; its services hash and build identity are checked before replay restoration.
 `ReplayGameStorage.CaptureNative` is shared by both native desktop recorders.
 
 Replay reconstructs presentation and untimed N04 effects over isolated services,
 asks for passwords again and requires explicit initial/new scenario authority
 approval. It uses the actual `TurnTimer` start/stop/resume behavior with inert
-scheduling only under the disabled-timer profile. Enabled timers invalidate export;
-no clock samples are fabricated. The CLI takes credentials in prompt order and
+scheduling only under the disabled-timer profile. Enabled timers use
+`DesktopReplayTimer` and `DesktopReplayTimerCodec`: exact initial timer state,
+registration IDs, clock/schedule/cancel calls and per-input state checks. Live
+callbacks and outer suspend/resume controls run inside an audited owner frame;
+replay recreates registrations and delivers recorded callbacks without a native
+scheduler. `TurnTimer.RestoreReplay` preserves the recorded clock epoch without
+changing native save restoration. Teardown cannot mask a prior replay divergence. The CLI takes credentials in prompt order and
 rejects unused entries. See [the format and exclusions](replay-format.md#desktop-native-hotseat-replay-oc2dhr01).

@@ -10866,6 +10866,9 @@ Browser product and cross-platform delivery remain deferred.
 
 ## Desktop native hotseat replay capsule
 
+Historical untimed baseline at `4fb6e688`; the timed extension below supersedes
+its timer exclusion. Counts and hashes in this section describe that build.
+
 The desktop recorder now accepts a native scenario save through its existing task
 approval and private authentication flow. OC2DHR01 wraps the native owner journal
 with captured gameplay resources, initial memory storage and view inputs. Accepted
@@ -10933,3 +10936,60 @@ Enabled-timer replay, initial player-task leases, broader startup profiles,
 remaining editors, events/media and the complete M5 gate remain open. These checks
 are authored regressions, not independent original-game observations. Browser
 product and cross-platform delivery remain deferred.
+
+## Desktop enabled-timer hotseat replay
+
+The native scenario-save recorder now uses OC2DHR02 for an enabled human-turn
+limit. The archive contains exact initial timer state and registration identities,
+then ordered clock samples, schedule/cancel results and a timer-state boundary for
+every owner input. Version-34 callback/control inputs wrap whole timer deliveries
+and outer suspend/resume operations; nested private replies and publication remain
+inside the same frame. The existing complete owner/world/process/authority/command
+and both-RNG audits remain unchanged.
+
+Isolated replay recreates registrations without a native scheduler and consumes
+recorded service inputs. It preserves the recorded clock epoch, while native save
+restoration continues rebasing elapsed ticks after authentication. Unknown or
+duplicate deliveries, changed clock/state, missing or extra service calls and
+incomplete transcripts reject. Cancellation does not erase a callback already
+delivered by the host. Replay teardown cannot mask the original divergence.
+
+The graphical probe uses the authored native scenario fixture and its unstarted
+test task provider. Its minimal rules do not supply a complete Civilopedia catalog;
+the timer test therefore opens an actual prepared advisor report. No interpreter
+executes in this probe. Existing real-Lua untimed desktop evidence above retains
+its historical scope; shared Lua maintenance checks exercise the changed journal
+against current builds. This extension does not qualify a timed Lua-produced
+private scenario choice through the full launcher.
+
+The final Avalonia probe passes with three native callbacks, suspend/resume,
+private report dismissal and one authenticated handoff that starts the next seat's
+countdown. Its 27-frame timed capsule and the existing untimed capsule both match
+complete world/process bytes after source/storage deletion and fresh launcher
+process replay. Eight timed transcript/input mutations reject, and the plain CLI
+rejects a timed capsule without consent while leaving no output. The probe identity
+matches all 1,978 recorded compiled inputs. Artifacts are under
+`build/test-results/m5-hotseat-timed-replay-final/`.
+
+All 249 selected N03/N04/M5/G04/replay and P07 Foreign Minister contact regressions
+pass with no skips or failures. Root, App, Desktop.Automation and Automation Release
+builds have zero warnings/errors. Coverage accounts for 3,190 groups across 427
+families; boundaries and locks pass for 44 projects. Logs use the
+`build/test-results/m5-hotseat-timed-` prefix.
+
+All 82 shared Lua task/resource groups pass natively and in Chromium with
+identical complete production stack/effect outcomes. Both reports pass six
+validation/rejection checks. Current hashes verify 1,761 native / 1,763 browser
+compiled inputs, 93 reporting inputs and 22 native / 4,168 browser artifacts.
+The first browser attempt exceeded the existing 240-second harness deadline
+while overlapping formatting verification. The isolated `-r2` retry passed with
+the same timeout and no source or test-expectation changes; the failed log remains
+available. Full root/App/Desktop.Automation formatting and verification of the
+16 intended C# files pass. All 49 protected unrelated files retain their hashes;
+unrelated editor settings remain unstaged.
+
+Initial player-task leases, new/classic hotseat startup recording, password
+changes, classic saves, explicit stop and expired-council closure remain excluded.
+Broader scenario/editor/media and integrated M5 acceptance gates remain open.
+These are authored regressions, not independent original-game observations.
+Browser product and cross-platform delivery remain deferred.

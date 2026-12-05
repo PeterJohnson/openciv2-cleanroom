@@ -5,12 +5,15 @@ using OpenCiv2.Platform.Native;
 using OpenCiv2.Session;
 
 internal sealed record DesktopHotseatReplayEnvironment(ClassicGameplayResources Resources, bool PrepareScenarioText,
-    string StorageRoot, Dictionary<string, byte[]> Storage, SinglePlayerReplayView View);
+    string StorageRoot, Dictionary<string, byte[]> Storage, SinglePlayerReplayView View)
+{
+    public DesktopTimerInitial? Timer { get; init; }
+}
 
 /// <summary>Private native owner journal with retained desktop services. Decoding grants no authority.</summary>
 internal static class DesktopHotseatReplayCodec
 {
-    internal static bool Recognizes(ReadOnlySpan<byte> bytes) => bytes.StartsWith("OC2DHR01"u8);
+    internal static bool Recognizes(ReadOnlySpan<byte> bytes) => bytes.StartsWith("OC2DHR01"u8) || bytes.StartsWith("OC2DHR02"u8);
     internal static byte[] Environment(DesktopHotseatReplayEnvironment value)
     {
         _ = new ReplayGameStorage(value.StorageRoot, value.Storage);
@@ -26,6 +29,8 @@ internal static class DesktopHotseatReplayCodec
         w.U8(value.View.SelectedCity is null ? (byte)0 : (byte)1);
         if (value.View.SelectedCity is { } city)
         { w.U16(city.Slot.Value); w.U32(city.Token.Value); }
+        if (value.Timer is { } timer)
+        { Blob(w, DesktopReplayTimerCodec.Initial(timer)); }
         byte[] result = w.ToArray();
         if (result.Length > DesktopReplaySegment.MaximumBytes)
         { throw new InvalidDataException("Hotseat replay services exceed their limit"); }
@@ -51,9 +56,10 @@ internal static class DesktopHotseatReplayCodec
             }
             var cursor = new MapPoint(r.I32(), r.I32());
             CityTarget? city = Flag(ref r) ? new(new(r.U16()), new(r.U32())) : null;
+            var timer = r.Remaining.IsEmpty ? null : DesktopReplayTimerCodec.Initial(Blob(ref r, DesktopReplayTimerCodec.MaximumBytes));
             if (!r.Remaining.IsEmpty || city?.Token.Value == 0)
             { throw new InvalidDataException("Invalid hotseat replay view or trailing services"); }
-            var result = new DesktopHotseatReplayEnvironment(resources, prepare, root, files, new(cursor, city));
+            var result = new DesktopHotseatReplayEnvironment(resources, prepare, root, files, new(cursor, city)) { Timer = timer };
             if (!Environment(result).AsSpan().SequenceEqual(bytes))
             { throw new InvalidDataException("Noncanonical hotseat replay services"); }
             return result;
@@ -61,20 +67,22 @@ internal static class DesktopHotseatReplayCodec
         catch (DecodeException e) { throw new InvalidDataException("Truncated hotseat replay services", e); }
         catch (ArgumentException e) { throw new InvalidDataException("Invalid hotseat replay services", e); }
     }
-    internal static byte[] Encode(HotseatReplayDocument document, byte[] environment, byte[] worldHash)
+    internal static byte[] Encode(HotseatReplayDocument document, byte[] environment, byte[] worldHash, byte[]? timerFrames = null)
     {
         byte[] replay = HotseatReplayCodec.Encode(document);
-        if (worldHash.Length != 32 || 80L + replay.Length + environment.Length > DesktopReplaySegment.MaximumBytes)
+        if (worldHash.Length != 32 || 80L + replay.Length + environment.Length + (timerFrames is null ? 0 : 4L + timerFrames.Length) > DesktopReplaySegment.MaximumBytes)
         { throw new InvalidDataException("Hotseat desktop replay exceeds its limits"); }
         var w = new ByteWriter();
-        w.Append("OC2DHR01"u8);
+        w.Append(timerFrames is null ? "OC2DHR01"u8 : "OC2DHR02"u8);
         Blob(w, replay);
         Blob(w, environment);
+        if (timerFrames is not null)
+        { Blob(w, timerFrames); }
         w.Append(worldHash);
         w.Append(SHA256.HashData(w.ToArray()));
         return w.ToArray();
     }
-    internal static (HotseatReplayDocument Document, byte[] Environment, byte[] WorldHash) Decode(ReadOnlySpan<byte> bytes)
+    internal static (HotseatReplayDocument Document, byte[] Environment, byte[] WorldHash, byte[]? TimerFrames) Decode(ReadOnlySpan<byte> bytes)
     {
         if (bytes.Length is < 80 or > DesktopReplaySegment.MaximumBytes || !Recognizes(bytes)
             || !SHA256.HashData(bytes[..^32]).AsSpan().SequenceEqual(bytes[^32..]))
@@ -83,10 +91,12 @@ internal static class DesktopHotseatReplayCodec
         {
             var r = new ByteReader(bytes[8..^32]);
             var document = HotseatReplayCodec.Decode(Blob(ref r, HotseatReplayCodec.MaximumBytes));
-            byte[] environment = Blob(ref r, DesktopReplaySegment.MaximumBytes), hash = r.Take(32).ToArray();
+            byte[] environment = Blob(ref r, DesktopReplaySegment.MaximumBytes);
+            byte[]? timer = bytes.StartsWith("OC2DHR02"u8) ? Blob(ref r, DesktopReplayTimerCodec.MaximumBytes) : null;
+            byte[] hash = r.Take(32).ToArray();
             if (!r.Remaining.IsEmpty)
             { throw new InvalidDataException("Trailing desktop hotseat replay bytes"); }
-            return (document, environment, hash);
+            return (document, environment, hash, timer);
         }
         catch (DecodeException e) { throw new InvalidDataException("Truncated desktop hotseat replay", e); }
     }

@@ -36,7 +36,7 @@ internal static class Program
             if (args is ["--replay", var trace, "--output", var output])
             {
                 byte[] recording = ReadBounded(trace, DesktopReplayRecording.MaximumBytes);
-                WriteNew(output, recording.AsSpan().StartsWith("OC2CAPS1"u8) || recording.AsSpan().StartsWith("OC2MULT1"u8) || recording.AsSpan().StartsWith("OC2DNR01"u8) || recording.AsSpan().StartsWith("OC2DHR01"u8)
+                WriteNew(output, recording.AsSpan().StartsWith("OC2CAPS1"u8) || recording.AsSpan().StartsWith("OC2MULT1"u8) || recording.AsSpan().StartsWith("OC2DNR01"u8) || recording.AsSpan().StartsWith("OC2DHR01"u8) || recording.AsSpan().StartsWith("OC2DHR02"u8)
                     ? DesktopReplayRecording.Replay(recording, new LuaRuleHookCompiler()) : LocalReplay.Run(LocalReplayCodec.Decode(recording)));
                 return 0;
             }

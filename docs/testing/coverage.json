@@ -9710,7 +9710,8 @@
       ],
       "sharedGroups": [
         "N03.turn-timer-native-admission",
-        "N03.turn-timer-native-resume"
+        "N03.turn-timer-native-resume",
+        "N03.turn-timer-replay-bootstrap"
       ]
     },
     {
@@ -13137,7 +13138,7 @@
       "status": "partial",
       "contract": "N04 \u00a7\u00a75\u20137, S02 scenario authority and M5-R02/R03/R04 producer-free replay",
       "publicSurface": "HotseatGame.BeginReplayRecording; HotseatReplay; HotseatReplayCodec",
-      "review": "An authenticated native scenario owner journals whole advances, private access, handoffs, delivery, scenario/player commands and timeouts. Explicitly approved isolated replay matches both rule branches and two handoffs; shared Lua cases replay operations after both successful and failed tasks without another interpreter. Password text is absent from input frames. Desktop replay controls, human-turn timers, initial player tasks and unsupported owner mutations remain outside this profile.",
+      "review": "An authenticated native scenario owner journals whole advances, private access, handoffs, delivery, scenario/player commands and timeouts. Explicitly approved isolated replay matches both rule branches and two handoffs; shared Lua cases replay operations after both successful and failed tasks without another interpreter. Password text is absent from input frames. Trusted timer callback/control frames retain nested private replies and publication, with host-supplied exact clock samples and state. Desktop OC2DHR02 supplies those services. Initial player tasks and unsupported owner mutations remain outside this profile.",
       "sources": [
         "src/OpenCiv2.Contracts/SinglePlayerReplay.cs",
         "src/OpenCiv2.Formats/SinglePlayerReplayCodec.cs",
@@ -13147,12 +13148,14 @@
       ],
       "tests": [
         "tests/OpenCiv2.AutomationCases/HotseatScenarioRuleCases.cs",
-        "tests/OpenCiv2.FoundationCases/HotseatReplayCases.cs"
+        "tests/OpenCiv2.FoundationCases/HotseatReplayCases.cs",
+        "tests/OpenCiv2.FoundationCases/HotseatReplayTimerCases.cs"
       ],
       "sharedGroups": [
         "M5.scenario-rule-hotseat-replay",
         "N04.replay-authentication-authority",
-        "N04.replay-private-timeout"
+        "N04.replay-private-timeout",
+        "N04.replay-timer-callback"
       ]
     }
   ]

@@ -4406,11 +4406,16 @@ streams. A deliberately unstarted test task provider supplies the initial archiv
 this probe does not qualify the real Lua producer's desktop lifecycle. It emits
 `hotseat.replay`, `expected.world`, test `credentials.json` and a bound identity receipt.
 The automation launcher's separate-process replay must reproduce `expected.world`.
-Missing/declined consent, wrong credentials, corruption, changed services and enabled
-timers reject; timer rejection preserves live play. The separate `--replay-resume`
+Missing/declined consent, wrong credentials, corruption and changed services reject.
+The same probe now runs an enabled native timer through suspend/resume, a prepared
+private advisor report, actual dispatcher expiry and the next authenticated seat.
+OC2DHR02 replay consumes exact clock/scheduler inputs after source deletion; changed
+clock samples, missing/extra calls, changed state, missing frames/transcript and
+unknown/duplicate delivery IDs reject. `timed-hotseat.replay`, `timed-expected.world`
+and `timed-credentials.json` support the separate-process CLI check. The separate `--replay-resume`
 route qualifies the real Lua producer for both combined-rule branches, including
 three accepted owners per recording and fresh-process replay after storage removal.
-Enabled timers, initial player-task leases and broader startup profiles remain open.
+Initial player-task leases and broader startup profiles remain open.
 
 Add `--joint-tasks` to that scenario route to qualify optional per-seat player
 steps in the same OC2DHT03 file. The player’s unit order triggers the scenario’s

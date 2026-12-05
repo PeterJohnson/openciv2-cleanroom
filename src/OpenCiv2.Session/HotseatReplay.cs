@@ -15,6 +15,12 @@ public sealed record HotseatReplayDocument(OwnedList<byte> Owner, SinglePlayerRe
 /// Initial-owner authentication occurs independently before replay begins.</summary>
 public sealed record HotseatReplayAuthentication(int Civilization, SinglePlayerReplayInput Input);
 
+/// <summary>Trusted isolated host transcript. Observers delimit each complete input,
+/// including nested command effects. They may audit services but must not mutate gameplay.
+/// A timer delivery must invoke the recorded registration, not synthesize an End Turn.</summary>
+public sealed record HotseatReplayHost(Action BeforeInput, Action AfterInput, Action<ulong> TimerCallback,
+    Action<bool>? TimerControl = null);
+
 public sealed class HotseatReplayRecording : IDisposable
 {
     private readonly HotseatGame game;
@@ -43,7 +49,7 @@ public sealed partial class HotseatGame
     /// external services and presentation state; no task interpreter is captured or replayed.</summary>
     public HotseatReplayRecording BeginReplayRecording(string engineSha256, string servicesSha256,
         string producerSha256, Func<SinglePlayerReplayView>? captureView = null,
-        int maximumFrames = 65536, int maximumBytes = 67108864)
+        int maximumFrames = 65536, int maximumBytes = 67108864, HotseatReplayHost? host = null)
     {
         RequireRunning();
         if (runtime.SinglePlayerRecorder is not null)
@@ -51,16 +57,32 @@ public sealed partial class HotseatGame
         var owner = new OwnedList<byte>(NativeHotseatOwnerStateCodec.Encode(CaptureNativeScenarioOwner()));
         var initialization = HotseatReplay.Initialization(owner, engineSha256, servicesSha256);
         var recorder = BeginReplayJournal(SinglePlayerReplayCodec.InitializationSha256(initialization), producerSha256,
-            captureView, maximumFrames, maximumBytes);
+            captureView, maximumFrames, maximumBytes, host);
         return new(this, owner, initialization, recorder);
     }
     internal SinglePlayerReplayRecorder BeginReplayJournal(string initialization, string producer,
-        Func<SinglePlayerReplayView>? captureView, int maximumFrames = 65536, int maximumBytes = 67108864)
+        Func<SinglePlayerReplayView>? captureView, int maximumFrames = 65536, int maximumBytes = 67108864, HotseatReplayHost? host = null)
     {
         RequireRunning();
         if (!CanCaptureNativeScenarioOwner || runtime.SinglePlayerRecorder is not null)
         { throw new InvalidOperationException("Hotseat replay requires an authenticated supported owner without a journal"); }
-        return runtime.BeginHotseatReplay(this, initialization, producer, captureView, maximumFrames, maximumBytes);
+        return runtime.BeginHotseatReplay(this, initialization, producer, captureView, maximumFrames, maximumBytes, host);
+    }
+    /// <summary>Deliver a real serialized host timer callback as one audited owner input.
+    /// Nested window replies and publication remain part of this same delivery.</summary>
+    public void DispatchTimerCallback(ulong registration, Action callback)
+    {
+        RequireRunning();
+        ArgumentNullException.ThrowIfNull(callback);
+        if (registration == 0)
+        { throw new ArgumentOutOfRangeException(nameof(registration)); }
+        _ = ReplayOwner(() => { callback(); return true; }, _ => new SinglePlayerReplayInput.HotseatTimerCallback(registration));
+    }
+    public void DispatchTimerControl(bool resume, Action action)
+    {
+        RequireRunning();
+        ArgumentNullException.ThrowIfNull(action);
+        _ = ReplayOwner(() => { action(); return true; }, _ => new SinglePlayerReplayInput.HotseatTimerControl(resume));
     }
     internal void ReplayTimeout(InteractionId interaction) => runtime.ReplayTimeout(interaction);
     internal void EndReplayJournal(SinglePlayerReplayRecorder recorder) => runtime.EndNativeReplayJournal(recorder);
@@ -104,7 +126,7 @@ public sealed partial class HotseatGame
 public sealed partial class SessionRuntime
 {
     internal SinglePlayerReplayRecorder BeginHotseatReplay(HotseatGame game, string initialization, string producer,
-        Func<SinglePlayerReplayView>? captureView, int maximumFrames, int maximumBytes)
+        Func<SinglePlayerReplayView>? captureView, int maximumFrames, int maximumBytes, HotseatReplayHost? host)
     {
         if (state.SinglePlayer is not null || state.LocalGameplay is not HotseatSession || state.SingleReplay is not null || state.Replay is not null)
         { throw new InvalidOperationException("Hotseat replay requires an isolated owner"); }
@@ -113,7 +135,7 @@ public sealed partial class SessionRuntime
             state.NextController, ReplayAudit.Random(state.Gameplay!), ReplayAudit.Random(state.Presentation!),
             ReplayAudit.Commands(state), game.Ready, game.NeedsInput, game.Stopped, game.CompletedRounds)
         { ScenarioSha256 = game.ReplayOwnerAudit(state) }, () => game.Busy, () => game.RuleIdentity,
-            initialization, producer, maximumFrames, maximumBytes, captureView, false, true, true);
+            initialization, producer, maximumFrames, maximumBytes, captureView, false, true, true, host);
         state.SingleReplay = recorder;
         return recorder;
     }
@@ -122,7 +144,7 @@ public sealed partial class SessionRuntime
 public static class HotseatReplay
 {
     internal static bool Supports(SinglePlayerReplayInput input) => input is SinglePlayerReplayInput.HotseatAdvance
-        or SinglePlayerReplayInput.HotseatAccess or SinglePlayerReplayInput.HotseatHandoff or SinglePlayerReplayInput.HotseatRetire or SinglePlayerReplayInput.HotseatUpdates
+        or SinglePlayerReplayInput.HotseatAccess or SinglePlayerReplayInput.HotseatHandoff or SinglePlayerReplayInput.HotseatRetire or SinglePlayerReplayInput.HotseatUpdates or SinglePlayerReplayInput.HotseatTimerCallback or SinglePlayerReplayInput.HotseatTimerControl
         or SinglePlayerReplayInput.ScenarioBind { TaskId: not null } or SinglePlayerReplayInput.ScenarioSubmit
         or SinglePlayerReplayInput.ScenarioCancel or SinglePlayerReplayInput.ScenarioRevoke
         or SinglePlayerReplayInput.Bind or SinglePlayerReplayInput.Revoke
@@ -137,12 +159,16 @@ public static class HotseatReplay
     /// must discard the candidate owner; it must never replace a live game.</summary>
     public static void Run(HotseatReplayDocument document, HotseatGame game, string engineSha256, string servicesSha256,
         OwnedList<IScenarioClient> initialScenarios, OwnedList<SinglePlayerReplayInput.ScenarioBind> authorizedBindings,
-        Func<HotseatReplayAuthentication, string?> password, SinglePlayerReplayViewHost? viewHost = null)
+        Func<HotseatReplayAuthentication, string?> password, SinglePlayerReplayViewHost? viewHost = null, HotseatReplayHost? host = null)
     {
         ArgumentNullException.ThrowIfNull(password);
         _ = HotseatReplayCodec.Encode(document);
         var replay = document.Replay;
         var tape = replay.Tape;
+        if (host is null && tape.Frames.Any(f => f.Input is SinglePlayerReplayInput.HotseatTimerCallback))
+        { throw new InvalidDataException("Hotseat timer replay requires its recorded host services"); }
+        if (host?.TimerControl is null && tape.Frames.Any(f => f.Input is SinglePlayerReplayInput.HotseatTimerControl))
+        { throw new InvalidDataException("Hotseat timer replay requires its outer view controls"); }
         if (replay.Initialization != Initialization(document.Owner, engineSha256, servicesSha256)
             || !authorizedBindings.Equals(new OwnedList<SinglePlayerReplayInput.ScenarioBind>(tape.Frames.Select(f => f.Input).OfType<SinglePlayerReplayInput.ScenarioBind>())))
         { throw new InvalidDataException("Hotseat replay environment or new authority was not approved"); }
@@ -161,7 +187,7 @@ public static class HotseatReplay
             ? client : throw new InvalidDataException("Replay player controller is unavailable");
         IScenarioClient Scenario(ControllerId id) => scenarios.GetValueOrDefault(id)
             ?? throw new InvalidDataException("Replay scenario controller is unavailable");
-        var observed = game.BeginReplayJournal(tape.InitializationSha256, tape.ScriptSha256, views ? viewHost!.Capture : null);
+        var observed = game.BeginReplayJournal(tape.InitializationSha256, tape.ScriptSha256, views ? viewHost!.Capture : null, host: host);
         try
         {
             if (observed.Initial != tape.Initial)
@@ -179,6 +205,12 @@ public static class HotseatReplay
                 { clients[frontend.Identity.Controller] = frontend; }
                 switch (expected.Input)
                 {
+                    case SinglePlayerReplayInput.HotseatTimerCallback timer:
+                        game.DispatchTimerCallback(timer.Registration, () => host!.TimerCallback(timer.Registration));
+                        break;
+                    case SinglePlayerReplayInput.HotseatTimerControl control:
+                        game.DispatchTimerControl(control.Resume, () => host!.TimerControl!(control.Resume));
+                        break;
                     case SinglePlayerReplayInput.HotseatAdvance:
                         game.AdvanceOne();
                         break;

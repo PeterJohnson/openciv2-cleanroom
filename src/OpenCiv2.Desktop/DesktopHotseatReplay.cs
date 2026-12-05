@@ -17,9 +17,11 @@ public sealed record DesktopHotseatReplayConsent(
 internal sealed class DesktopHotseatReplay(string producer) : IDisposable
 {
     internal const string Profile = "desktop-hotseat-owner/1";
+    internal const string TimedProfile = "desktop-hotseat-owner/2";
     private ReplayGameStorage? storage;
     private SessionRuntime? runtime;
     private HotseatReplayRecording? journal;
+    private DesktopReplayTimer? timers;
     private byte[]? external, completed;
     private string? failure;
     internal DesktopGameStorage Initialize(string directory) => (storage = ReplayGameStorage.CaptureNative(directory)).Ports;
@@ -27,20 +29,27 @@ internal sealed class DesktopHotseatReplay(string producer) : IDisposable
     internal void Attach(HotseatDesktopGame owner, ClassicGameplayResources resources, bool prepare,
         SinglePlayerDesktopPresentation presentation)
     {
+        if (runtime!.World.Multiplayer.Saved.TurnTimeLimit != 0)
+        {
+            timers = new(() => new(owner.ReplayTimerState, owner.ReplayTimerSuspended), owner.DispatchReplayTimer);
+            owner.ConfigureReplayTimer(timers.Clock, timers.Schedule);
+        }
         void Begin()
         {
             if (failure is not null)
             { return; }
             try
             {
-                if (runtime!.World.Multiplayer.Saved.TurnTimeLimit != 0)
+                if (timers is null && runtime!.World.Multiplayer.Saved.TurnTimeLimit != 0)
                 { throw new NotSupportedException("Enabled hotseat timers require recorded clock inputs; this replay profile is untimed"); }
                 if (journal is not null || !owner.CanCaptureNativeScenarioWithPlayers(OwnedList<ClientIdentity>.Empty))
                 { return; }
+                timers?.Begin();
                 external = DesktopHotseatReplayCodec.Environment(new DesktopHotseatReplayEnvironment(resources, prepare, storage!.Root,
-                    storage.CaptureFiles(), presentation.CaptureReplayView()));
-                journal = owner.BeginReplayRecording(DesktopReplaySegment.EngineIdentity(Profile),
-                    ContentIdentity.Sha256(external), producer);
+                    storage.CaptureFiles(), presentation.CaptureReplayView())
+                { Timer = timers?.Initial });
+                journal = owner.BeginReplayRecording(DesktopReplaySegment.EngineIdentity(timers is null ? Profile : TimedProfile),
+                    ContentIdentity.Sha256(external), producer, timers?.Host());
             }
             catch (Exception e) when (e is not OutOfMemoryException) { failure = e.Message; }
         }
@@ -53,8 +62,10 @@ internal sealed class DesktopHotseatReplay(string producer) : IDisposable
             {
                 if (failure is not null || journal is null || !storage!.Valid)
                 { throw new InvalidOperationException(failure ?? "Hotseat recording has no supported native checkpoint or its storage failed"); }
-                completed = DesktopHotseatReplayCodec.Encode(journal.Capture(), external!,
-                    SHA256.HashData(NativeWorldCodec.Encode(runtime!.World, runtime.Process)));
+                var document = journal.Capture();
+                byte[]? timerFrames = timers is null ? null : DesktopReplayTimerCodec.Frames(timers.Complete());
+                completed = DesktopHotseatReplayCodec.Encode(document, external!,
+                    SHA256.HashData(NativeWorldCodec.Encode(runtime!.World, runtime.Process)), timerFrames);
             }
             catch (Exception e) when (e is not OutOfMemoryException) { failure = e.Message; }
         };
@@ -64,9 +75,14 @@ internal sealed class DesktopHotseatReplay(string producer) : IDisposable
 
     internal static byte[] Replay(ReadOnlySpan<byte> bytes, IRuleHookCompiler? hooks, DesktopHotseatReplayConsent? consent)
     {
-        var (document, external, expectedWorld) = DesktopHotseatReplayCodec.Decode(bytes);
+        var (document, external, expectedWorld, timerBytes) = DesktopHotseatReplayCodec.Decode(bytes);
         var environment = DesktopHotseatReplayCodec.Environment(external);
-        string engine = DesktopReplaySegment.EngineIdentity(Profile), servicesHash = ContentIdentity.Sha256(external);
+        if ((environment.Timer is null) != (timerBytes is null))
+        { throw new InvalidDataException("Hotseat timer state and transcript must be supplied together"); }
+        var timerFrames = timerBytes is null ? null : DesktopReplayTimerCodec.Frames(timerBytes);
+        if (timerFrames is not null && timerFrames.Count != document.Replay.Tape.Frames.Count)
+        { throw new InvalidDataException("Hotseat timer transcript does not cover every input"); }
+        string engine = DesktopReplaySegment.EngineIdentity(timerFrames is null ? Profile : TimedProfile), servicesHash = ContentIdentity.Sha256(external);
         if (document.Replay.Initialization.EngineSha256 != engine
             || document.Replay.Initialization.Parameters[0].Value is not CommandValue.Text service || service.Value != servicesHash)
         { throw new InvalidDataException("Hotseat replay engine or captured services changed"); }
@@ -89,11 +105,13 @@ internal sealed class DesktopHotseatReplay(string producer) : IDisposable
         var concealedCursor = environment.View.Cursor;
         bool concealed = true, restoring = true;
         TurnTimer? timer = null;
+        DesktopReplayTimer? timerReplay = null;
+        bool timerSuspended = false;
         InteractionSpec Track(InteractionSpec spec)
         { intelligence = spec; return spec; }
         void CloseCity()
         {
-            if (runtime!.World.Multiplayer.Saved.TurnTimeLimit != 0)
+            if (timerFrames is null && runtime!.World.Multiplayer.Saved.TurnTimeLimit != 0)
             { throw new InvalidDataException("Enabled timer is outside the hotseat replay profile"); }
             presentation.PendingCity = null;
             if (game?.Decision?.Interaction is { Spec.CityReport: not null } decision)
@@ -104,15 +122,23 @@ internal sealed class DesktopHotseatReplay(string producer) : IDisposable
             if (game?.Decision?.Interaction is { } decision && ReferenceEquals(decision.Spec, intelligence))
             { game.Player!.Reply(decision.Id, 0); }
         }
+        void TimerCallback(Action callback)
+        {
+            bool enabled = runtime!.World.Multiplayer.Saved.TurnTimeLimit != 0;
+            callback();
+            if (enabled)
+            { game!.CloseExpiredCouncil(); runtime.Publish(); }
+        }
         var services = new LoadedSinglePlayerServices(environment.Resources.Context.Home,
             (_, _) => throw new InvalidOperationException("Hotseat replay cannot run F06 loading"), bundle.Values,
             (candidate, files) =>
             {
                 runtime = candidate;
-                timer = new(candidate.World, new(() => 0, (_, _) => new Registration(), CloseCity,
+                timer = new(candidate.World, new(() => timerFrames is null ? 0 : timerReplay!.Clock(),
+                    (delay, callback) => timerFrames is null ? new Registration() : timerReplay!.Schedule(delay, () => TimerCallback(callback)), CloseCity,
                     CloseIntelligence, () => { }, () => { }, () => { }, () => { }, () => { }, _ => { },
                     _ => throw new InvalidOperationException("Hotseat replay cannot broadcast timers")));
-                if (candidate.World.Multiplayer.Saved.TurnTimeLimit != 0)
+                if (timerFrames is null && candidate.World.Multiplayer.Saved.TurnTimeLimit != 0)
                 { throw new InvalidDataException("Enabled timer is outside the hotseat replay profile"); }
                 return content.Load(candidate, files.Starts, bundle, files.RecordBytes?.Map ?? new(candidate.World.Map),
                     environment.PrepareScenarioText, saved.NativeScenarioId is not null);
@@ -140,6 +166,9 @@ internal sealed class DesktopHotseatReplay(string producer) : IDisposable
         {
             concealedCursor = result.CenterAndCursor ?? concealedCursor;
             presentation.Cursor = concealedCursor;
+            if (result.RemainingSeconds is { } seconds)
+            { timer!.Seconds = seconds; }
+            timer!.Shown = runtime!.World.Multiplayer.Saved.TurnTimeLimit != 0;
             concealed = false;
         }, () => timer!.Start(), () => timer!.Stop(), () => { }, () => { if (!restoring) { timer!.Resume(); } });
         using var restored = HotseatGame.RestoreNativeOwner(saved, new(services, effects), new SystemPlatformClock(),
@@ -154,9 +183,33 @@ internal sealed class DesktopHotseatReplay(string producer) : IDisposable
         concealed = false;
         presentation.RestoreReplayView(environment.View);
         var initial = new OwnedList<IScenarioClient>(game.ActivatedScenarioScripts.Select(game.RestoreDeclaredScenarioScript));
+        if (environment.Timer is { } initialTimer)
+        {
+            timerSuspended = initialTimer.Boundary.Suspended;
+            timerReplay = new(initialTimer, timerFrames!, () => new(timer!.InspectReplay(), timerSuspended),
+                () => TimerCallback(timer!.DeliverScheduledCallback));
+            timer!.RestoreReplay(initialTimer.Boundary.Timer, timerReplay.InitialRegistration());
+            timerReplay.Begin();
+        }
+        using var replayTimerHost = timerReplay;
+        void TimerControl(bool resume)
+        {
+            if (resume)
+            {
+                if (timerSuspended)
+                { timerSuspended = false; timer!.Resume(); }
+            }
+            else
+            {
+                timerSuspended = timer!.Registered;
+                if (timerSuspended)
+                { timer.Stop(); }
+            }
+        }
         HotseatReplay.Run(document, game, engine, servicesHash,
             initial, bindings, consent.Password, new(presentation.CaptureReplayView, value =>
-            { presentation.RestoreReplayView(value); concealed = game.Player is null; }));
+            { presentation.RestoreReplayView(value); concealed = game.Player is null; }), timerReplay?.Host(TimerControl));
+        timerReplay?.Complete();
         byte[] world = NativeWorldCodec.Encode(runtime!.World, runtime.Process);
         if (!storage.Valid || !SHA256.HashData(world).AsSpan().SequenceEqual(expectedWorld))
         { throw new InvalidDataException("Hotseat desktop replay final world or storage diverged"); }
