@@ -6,6 +6,14 @@ and the browser host. Native I/O/API boundary tests are in `OpenCiv2.Base.Tests`
 Optional Lua/SQLite and the X02 adapter have separate test hosts. See
 [implementation coverage](coverage.md) for admitted APIs and exclusions.
 
+`TheftCheckpointCases` compares native-cloned entry/fallback, treaty/specific/hard
+prompts, retained candidate and live city/type inputs, targeted research-help and
+ordinary/targeted government decisions, actual capture/escape incidents and
+recreation Library choices. Restore preserves acquisition and distinct theft-flag
+ordering without repeating draws, presentation or loss. Invalid states/children,
+faults, disposal and callback capture/reentry are rejected. City-mission parents,
+movement, native codecs and desktop pending-save admission remain open.
+
 `CityVisitCheckpointCases` compares native-cloned embassy/investigation entry,
 terminal fallback, retained windows across changed type/control/city state,
 plain deletion and escape through last-settler incidents, AI cargo destruction

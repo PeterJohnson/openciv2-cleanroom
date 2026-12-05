@@ -837,6 +837,11 @@ required window and actual plain-deletion, escape or AI destruction child. Core
 restoration covers cargo losses and recreation grants without repeating acquired
 embassies, movement charges or notices. The other city-mission children and
 controller remain prerequisites for land-entry and native desktop saving.
+Technology theft now retains its selected cyclic candidate, prepared prompts and
+actual captured-choice, research-grant and loss children, including recreation.
+Core checkpoints preserve accepted draws and acquisition while retaining the
+distinct ordinary/targeted theft-flag timing. Other mission children, their
+controller and native save integration remain open.
 
 Desktop About now displays selected native or captured classic credits. Native
 records retain ordered headings, blanks and literal text, including pack-specific

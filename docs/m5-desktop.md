@@ -10120,3 +10120,32 @@ warnings/errors; formatting and formatting verification pass. Coverage maps all
 3,150 shared groups across 422 families, and the 44-project dependency graph
 passes. All 49 protected unrelated files retain their starting hashes. No
 graphical or browser code changed.
+
+
+## Technology theft checkpoints
+
+V06 technology theft now uses explicit continuation phases and retains the
+cyclic candidate, displayed treaty/specific/hard question and accepted route.
+Restore rebinds actual V03 captured selection, research grants and V01/V06 loss
+children, forwarding recreation services without repeating admission, draws,
+notices or stored advances. Ordinary theft sets TechnologyStolen before escape;
+targeted theft sets it after the final escape/incident, including fatal outcomes.
+Later defender scans, government effects and unit escape read live inputs.
+
+Seven authored groups compare independently decoded worlds across entry and AI
+fallbacks, declined treaties, changed donors/city/type/control, newly placed
+foreign defenders, targeted research-help and ordinary/targeted government
+choices. Actual capture and final-escape incidents and recreation Library
+choices retain their child state and accepted prefixes. Invalid question,
+selection, grant and loss relationships, faults, disposal and callback capture/
+reentry are rejected; terminal restoration is inert. These are core continuation
+checks, not native codec or desktop save qualification. Other city-mission
+children, the controller, movement and desktop pending-save admission remain
+open. Browser and independent original-game evidence remain outside this change.
+Logs use `build/test-results/m5-theft-state-`.
+
+Validation: all 424 selected U01, U02, V01, V03, V06 and C07 groups pass. Root
+Release build has zero warnings/errors; formatting and formatting verification
+pass. Coverage maps all 3,157 shared groups across 422 families, and the
+44-project dependency graph passes. All 49 protected unrelated files retain their
+starting hashes. No graphical or browser code changed.

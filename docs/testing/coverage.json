@@ -3539,17 +3539,20 @@
       "id": "city-technology-theft",
       "status": "partial",
       "contract": "V06 section5 local ordinary and targeted theft with actual V07/V03/U01/V01/V06 children",
-      "publicSurface": "CityTechnologyTheft.Begin/Operation; CityTechnologyTheftOperation; CityEspionageDecision.Technology",
-      "review": "Cyclic candidate selection consumes actual spaceship-race state and fixed/custom part prerequisites; hard/targeted paths run real capture, retained city access and ordinary/captured research grants. Physical defender scans preserve role-only eligibility, stack order, independent detection thresholds and no owner filter. Detection exhausts without granting or invoking escape/incident. Ordinary grants set TechnologyStolen before escape; targeted selection sets it after all escape/incident children. Tests include no-candidate AI fallback requests, human movement cost, actual Barracks sale and AI production changes, grant/presentation failures, bounded-source guards and real actor/victim session decisions. The local city controller now executes returned fallbacks; U02/A07 movement admission, complete desktop presentation and generated games remain open. Browser and cross-platform work are deferred. Both ordinary and targeted grants now suspend before escape and their distinct TechnologyStolen writes. Actual private government decisions resume without repeating selection, sound, notices or grant storage.",
+      "publicSurface": "CityTechnologyTheft.Begin/Operation; CityTechnologyTheftOperation; CityEspionageDecision.Technology; CityTechnologyTheftState, Restore/ValidateState and Operation.Pending/CanCapture/Capture",
+      "review": "Cyclic candidate selection consumes actual spaceship-race state and fixed/custom part prerequisites; hard/targeted paths run real capture, retained city access and ordinary/captured research grants. Physical defender scans preserve role-only eligibility, stack order, independent detection thresholds and no owner filter. Detection exhausts without granting or invoking escape/incident. Ordinary grants set TechnologyStolen before escape; targeted selection sets it after all escape/incident children. Tests include no-candidate AI fallback requests, human movement cost, actual Barracks sale and AI production changes, grant/presentation failures, bounded-source guards and real actor/victim session decisions. The local city controller now executes returned fallbacks; U02/A07 movement admission, complete desktop presentation and generated games remain open. Browser and cross-platform work are deferred. Both ordinary and targeted grants now suspend before escape and their distinct TechnologyStolen writes. Actual private government decisions resume without repeating selection, sound, notices or grant storage. Explicit checkpoint state now retains the cyclic candidate, prepared question and accepted targeted/hard route with actual captured-selection, grant and lifecycle children. Native-cloned tests cover initial/fallback/terminal states, changed donor/type/control/city inputs, research-help and government decisions, capture/escape incidents, and recreation Library choices. Restore forwards recreation and preserves prior acquisition and ordinary-before-escape versus targeted-after-escape flag timing. Invalid state/child relationships, faults, disposal and callback capture/reentry are rejected. Enclosing city missions, movement, native codecs and desktop pending-save admission remain open.",
       "sources": [
         "src/OpenCiv2.Core/CapturedTechnology.cs",
         "src/OpenCiv2.Core/CityEspionageDamage.cs",
+        "src/OpenCiv2.Core/CityTechnologyTheft.Operation.cs",
+        "src/OpenCiv2.Core/CityTechnologyTheft.State.cs",
         "src/OpenCiv2.Core/CityTechnologyTheft.cs",
         "src/OpenCiv2.Session/CityTechnologyTheftOperation.cs"
       ],
       "tests": [
         "tests/OpenCiv2.FoundationCases/AcquisitionGrantCases.cs",
-        "tests/OpenCiv2.FoundationCases/TechnologyTheftCases.cs"
+        "tests/OpenCiv2.FoundationCases/TechnologyTheftCases.cs",
+        "tests/OpenCiv2.FoundationCases/TheftCheckpointCases.cs"
       ],
       "sharedGroups": [
         "U02.movement-retained-hut-grant",
@@ -3557,6 +3560,13 @@
         "V03.captured-gates-production",
         "V03.captured-selection-help",
         "V03.captured-technology-retained-grant",
+        "V06.theft-checkpoint-admission",
+        "V06.theft-checkpoint-entry",
+        "V06.theft-checkpoint-grant",
+        "V06.theft-checkpoint-loss",
+        "V06.theft-checkpoint-questions",
+        "V06.theft-checkpoint-recreation",
+        "V06.theft-checkpoint-selection",
         "V06.theft-cyclic-race",
         "V06.theft-defender-detection",
         "V06.theft-empty-cancel",

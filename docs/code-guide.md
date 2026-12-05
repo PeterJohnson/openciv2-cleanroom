@@ -2213,6 +2213,12 @@ and their intelligence-window adapter to the actual recipient.
 `Session/CityTechnologyTheftOperation` routes actor choices and victim responses;
 the owning city controller must execute any returned Embassy/Sabotage fallback.
 General controller, movement and desktop joins remain open.
+`CityTechnologyTheft.State` retains the cyclic candidate, prepared question and
+accepted ordinary/targeted branch with actual captured-selection, grant and loss
+children. Restore forwards recreation services without replaying admission, draws
+or acquisition. Ordinary theft writes its flag before escape; targeted theft
+writes it after escape/incident completion. Enclosing city missions, movement,
+native codecs and desktop pending-save admission remain open.
 
 `Core/CityEspionageVisits` implements V06 embassy and investigation costs and
 notices, retaining the controller's Spy/type captures. Its required visit request

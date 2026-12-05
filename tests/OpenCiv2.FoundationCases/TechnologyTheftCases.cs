@@ -33,6 +33,7 @@ public static partial class FoundationSuite
         public List<ResearchPathNotice> Paths { get; } = [];
         public Queue<ResearchReply> GoalReplies { get; } = new();
         public bool FailNotice;
+        public Action? Observe;
         public bool DiplomacyActive => false;
         public TheftFixture(List<Choice>? choices = null, RevelationFixture? data = null, bool retainGrants = false)
             : this(new CityDamageFixture(choices, data), retainGrants, true) { }
@@ -62,7 +63,7 @@ public static partial class FoundationSuite
             foreach (int a in advances) { World.Civilizations[2].Advances = World.Civilizations[2].Advances.With(a); World.Globals.AdvanceKnownBy[a] = CivilizationSet.Only(2); }
         }
         public CityTechnologyTheft.Operation Begin() => Theft.Begin(Damage.Mission, "theft");
-        public void Sound() => Order.Add("sound");
+        public void Sound() { Order.Add("sound"); Observe?.Invoke(); }
         public void Redraw(MapPoint point) => Order.Add("redraw");
         public void Notice(TechnologyTheftNotice notice) { Notices.Add(notice); Order.Add("notice:" + notice.Kind); if (FailNotice) throw new InvalidOperationException("Notice failed"); }
         public void Advice(ResearchAdvice _) => throw new InvalidOperationException("Unexpected advice");
