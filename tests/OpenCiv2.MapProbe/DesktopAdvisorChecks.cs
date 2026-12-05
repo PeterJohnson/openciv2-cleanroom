@@ -54,6 +54,7 @@ internal static partial class DesktopAdvisorChecks
         checks += AuthoredEndingActions(atlas, fonts, output);
         checks += NativeEndingActions(atlas, fonts, output);
         checks += EndingMovieActions(atlas, fonts, output);
+        checks += LaunchMovieActions(atlas, fonts, output);
         checks += EndingFallbackActions(atlas, fonts, output);
         checks += NativeThroneActions(atlas, fonts, output);
         checks += NativeEspionageActions(atlas, fonts, output);

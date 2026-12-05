@@ -8,7 +8,7 @@ internal sealed record DesktopOrdinaryMedia(ClassicGameplayResources Resources, 
 /// native alias observations. The enclosing capsule binds these inert bytes by SHA-256.</summary>
 internal static class DesktopOrdinaryMediaCodec
 {
-    internal const int MaximumBytes = 64 * 1024 * 1024 + ClassicCouncilVideos.MaximumBytes + OpenCiv2.Platform.Native.ClassicWonderVideos.MaximumBytes + OpenCiv2.Platform.Native.ClassicHeraldVideos.MaximumBytes + OpenCiv2.Platform.Native.ClassicEndingVideos.MaximumBytes + 16;
+    internal const int MaximumBytes = 64 * 1024 * 1024 + ClassicCouncilVideos.MaximumBytes + OpenCiv2.Platform.Native.ClassicWonderVideos.MaximumBytes + OpenCiv2.Platform.Native.ClassicHeraldVideos.MaximumBytes + OpenCiv2.Platform.Native.ClassicEndingVideos.MaximumBytes + OpenCiv2.Platform.Native.ClassicLaunchVideos.MaximumBytes + 20;
     internal static byte[] Encode(DesktopOrdinaryMedia media)
     {
         long cost = DesktopSoundPublicationCodec.Validate(media.Publications, media.Resources.Waves.Select(w => w.Path));

@@ -20,7 +20,7 @@ public sealed partial class ClassicGameplayResourcesTests
         Assert.Null(movies.Read(EndingKind.CompetingArrival)); Assert.Null(movies.Read(EndingKind.Conquest));
         Assert.Same(movies, resources.CaptureAdditionalWaves([], Path.Combine(root, "another")).EndingVideos);
         byte[] image = ClassicGameplayResourcesCodec.Encode(resources);
-        Assert.True(image.AsSpan().StartsWith("OC2GRC06"u8)); Directory.Delete(root, true);
+        Assert.True(image.AsSpan().StartsWith("OC2GRC07"u8)); Directory.Delete(root, true);
         var restored = ClassicGameplayResourcesCodec.Decode(image);
         Assert.Equal(image, ClassicGameplayResourcesCodec.Encode(restored));
         Assert.Equal(movies.Movies, restored.EndingVideos.Movies);

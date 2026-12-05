@@ -73,7 +73,7 @@ internal static partial class DesktopEditorChecks
                 {
                     var envelope = DesktopNativeReplayCodec.Decode(replay);
                     var environment = DesktopNativeReplayCodec.DecodeEnvironment(envelope.Environment);
-                    Require(envelope.Environment.AsSpan().StartsWith("OC2ENV07"u8) && environment.SoundPublications.Length == 2,
+                    Require(envelope.Environment.AsSpan().StartsWith("OC2ENV08"u8) && environment.SoundPublications.Length == 2,
                         "native replay records successful sound aliases only");
                     Require(environment.Waves.Single(w => w.Path == destination).Bytes is null
                         && environment.Waves.Single(w => w.Path == alias).Bytes is null, "native replay retains pre-edit missing WAV inputs");

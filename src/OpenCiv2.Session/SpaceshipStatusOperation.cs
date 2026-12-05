@@ -13,7 +13,7 @@ public sealed class SpaceshipStatusOperation(int owner, bool allowLaunch,
     SpaceshipValues? values = null, CalendarValues? calendar = null) : IContinuation
 {
     private InteractionSpec? prompt;
-    private bool confirming, disposed, faulted;
+    private bool confirming, launching, disposed, faulted;
     private OperationStep? completed;
     public SpaceshipReport? Report { get; private set; }
 
@@ -26,6 +26,16 @@ public sealed class SpaceshipStatusOperation(int owner, bool allowLaunch,
         { return completed; }
         try
         {
+            if (launching)
+            {
+                if (input.Kind is OperationInputKind.Choice or OperationInputKind.Cancel or OperationInputKind.Timeout)
+                {
+                    construction(context).Launch(owner);
+                    context.Effect("spaceship.launched", new([new("civilization", new CommandValue.Integer(owner))]));
+                    return completed = new();
+                }
+                return new(CommandStatus.AwaitingInteraction, Interaction: prompt);
+            }
             if (Report is null)
             {
                 Report = SpaceshipReport.Prepare(context.World, context.Process.Rules.Definitions,
@@ -45,9 +55,14 @@ public sealed class SpaceshipStatusOperation(int owner, bool allowLaunch,
             {
                 if (confirming)
                 {
-                    construction(context).Launch(owner);
-                    context.Effect("spaceship.launched", new([new("civilization", new CommandValue.Integer(owner))]));
-                    return completed = new();
+                    launching = true;
+                    prompt = new($"Launching the {OutcomeText.Adjective(context, owner)} spaceship", recipient,
+                        null, new([0]), Cancellable: false)
+                    {
+                        Options = new([new(0, "Continue")]),
+                        SpaceshipLaunch = new((byte)owner)
+                    };
+                    return new(CommandStatus.AwaitingInteraction, Interaction: prompt);
                 }
                 // Session validates normal offered choices. A trusted custom modal's extra result
                 // may be any nonzero value, even when callbacks changed the report's eligibility.

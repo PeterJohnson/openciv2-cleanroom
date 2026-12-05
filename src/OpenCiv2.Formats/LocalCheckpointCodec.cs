@@ -242,7 +242,7 @@ public static class LocalCheckpointCodec
     {
         var spec = interaction.Spec;
         Require(spec.PowerHistory is null, "Power-history interactions do not yet support checkpoint restoration");
-        Require(spec.Ending is null, "Ending interactions do not support checkpoint restoration");
+        Require(spec.Ending is null && spec.SpaceshipLaunch is null, "Ending and launch interactions do not support checkpoint restoration");
         budget.Add(1024);
         budget.Items(spec.Choices.Count);
         var result = new JsonObject

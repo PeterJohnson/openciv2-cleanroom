@@ -45,11 +45,11 @@ which asks for a wave outside the captured set.
 All integer fields are little endian. A string is an i32 UTF-16 code-unit count
 followed by that many u16 values, without a terminator. Strings cannot contain NUL
 and are limited to 32,768 code units. The complete image is limited to 144 MiB plus the OC2GFX01 maximum, the
-OC2CVD01, OC2WVD01, OC2HVD01 and OC2EVD01 maxima and five four-byte component lengths. Version 1 retains its previous component limits.
+OC2CVD01, OC2WVD01, OC2HVD01, OC2EVD01 and OC2LVD01 maxima and six four-byte component lengths. Version 1 retains its previous component limits.
 
 1. Eight ASCII bytes `OC2GRC01`, `OC2GRC02` when only accepted graphics are
    present, `OC2GRC03` for captured council inputs, `OC2GRC04` for wonder inputs,
-   `OC2GRC05` for herald inputs, or `OC2GRC06` for ending inputs.
+   `OC2GRC05` for herald inputs, `OC2GRC06` for ending inputs, or `OC2GRC07` for launch inputs.
 2. Eight strings, in order: native resolver working context; text working
    directory; text search directory; text home directory; text extension; mission
    filename; scenario media directory; home media directory.
@@ -61,12 +61,13 @@ OC2CVD01, OC2WVD01, OC2HVD01 and OC2EVD01 maxima and five four-byte component le
    ordinal path order. Each record contains a path string and an i32 byte count;
    -1 means absent, otherwise exactly that many bytes follow. A present wave may
    be empty. Combined wave bytes cannot exceed 64 MiB.
-5. Versions 2–6: i32 byte length and an [OC2GFX01 graphics archive](classic-asset-archive-format.md). Version 2 requires nonempty graphics; versions 3–6 permit an empty archive. Version 1 has no graphics field.
-6. Versions 3–6: i32 byte length and an OC2CVD01 archive as defined below. Version 3 requires a captured set; versions 4–6 permit a legacy uncaptured council set.
-7. Versions 4–6: i32 byte length and an OC2WVD01 wonder archive; version 4 requires a captured set.
-8. Versions 5–6: i32 byte length and an OC2HVD01 herald archive; version 5 requires a captured set.
-9. Version 6: i32 byte length and a captured OC2EVD01 ending archive.
-10. SHA-256 of all preceding bytes, as 32 raw bytes.
+5. Versions 2–7: i32 byte length and an [OC2GFX01 graphics archive](classic-asset-archive-format.md). Version 2 requires nonempty graphics; versions 3–7 permit an empty archive. Version 1 has no graphics field.
+6. Versions 3–7: i32 byte length and an OC2CVD01 archive as defined below. Version 3 requires a captured set; versions 4–7 permit a legacy uncaptured council set.
+7. Versions 4–7: i32 byte length and an OC2WVD01 wonder archive; version 4 requires a captured set.
+8. Versions 5–7: i32 byte length and an OC2HVD01 herald archive; version 5 requires a captured set.
+9. Versions 6–7: i32 byte length and an OC2EVD01 ending archive; version 6 requires a captured set.
+10. Version 7: i32 byte length and a captured OC2LVD01 launch archive.
+11. SHA-256 of all preceding bytes, as 32 raw bytes.
 
 Duplicate paths, noncanonical order, invalid lengths, incomplete text coverage,
 unknown versions, checksum failures and trailing data are rejected. Decode is
@@ -206,3 +207,26 @@ restoration. The same closure travels through ordinary replay and native replay
 environments. Playback position is cosmetic; pending V08 outcomes remain unsavable.
 Presentation may show the complete movie alongside retained captions without
 reproducing original background-resource composition or caption frame timing.
+
+
+## Captured spaceship launch movie
+
+P10's supported classic launch input is `VIDEO/LAUNCH.AVI` under the selected
+installation home. It is captured without scenario-folder substitution. Missing,
+present-empty and legacy uncaptured are distinct, and restoration never probes
+stored paths. Native packages instead select `spaceship.launch-video`.
+
+OC2LVD01 uses its eight-byte signature, i32 count (zero legacy uncaptured or one
+captured), and one record when captured: enclosing-format path, nullable video
+blob and nullable soundtrack blob. Each blob uses an i32 length (-1 absent, zero
+empty) and bytes; a soundtrack requires video. The final 32 bytes are SHA-256 of
+all preceding bytes. Combined payload is at most 64 MiB; component maximum is
+`64 MiB + (32768 * 2 + 12) + 44`. Invalid count, path, length, checksum, trailing
+bytes and aggregate overflow reject.
+
+OC2GRC07 appends an i32 length and captured OC2LVD01 after OC2EVD01. Earlier media
+components may be uncaptured. The enclosing bound adds
+`ClassicLaunchVideos.MaximumBytes + 4` to version 6. Earlier envelopes retain
+canonical encoding and no implicit launch lookup. Graphics/wave replacement and
+scenario-folder refresh preserve this selected home input. The archive contains
+media, not a pending-launch checkpoint.

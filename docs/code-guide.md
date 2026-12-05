@@ -4675,3 +4675,17 @@ binding clears it. Its automatic outcome parameter mapping remains pending the
 P10 numeric-year clarification recorded in the M5 work record. `DialogMovieView`
 can show prepared unavailable-media text on absent input/provider or decoding
 failure; retry and revocation clear that text with the rest of the movie state.
+
+
+`SpaceshipStatusOperation` retains accepted launch confirmation until its private
+launch presentation is acknowledged. `InteractionSpec.SpaceshipLaunch` identifies
+the selected civilization; it is explicitly rejected by pending-save codecs.
+`Session/LaunchPresentation` reads only the current observer's matching command
+and interaction, with the same hotseat authentication/concealment gates as other
+private media. Native selection uses `spaceship.launch-video`; classic selection
+uses `Platform.Native/ClassicLaunchVideos` and its archived home `VIDEO/LAUNCH.AVI`.
+`DesktopEncyclopedia.Attach` binds the selected media to ordinary/native/hotseat
+owners. `App/LaunchVideoView` uses the revocable `DialogMovieView`; Skip/Replay and
+late frames cannot submit the game response. Continue runs V07 exactly once.
+OC2GRC07 and OC2ENV08 retain the launch input through saves and replay; source
+removal and later graphics/wave replacements cannot change that selection.

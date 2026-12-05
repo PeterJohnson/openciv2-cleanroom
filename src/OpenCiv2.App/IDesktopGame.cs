@@ -18,6 +18,7 @@ public interface IDesktopGame : IDisposable
     IWorldEditor? Editor => null;
     ClassicAssetArchive? Graphics => null;
     HeraldMovieMedia? ReadHerald(CommandId command, InteractionId interaction) => null;
+    LaunchMovieMedia? ReadLaunch(CommandId command, InteractionId interaction) => null;
     EndingMovieMedia? ReadEnding(CommandId command, InteractionId interaction) => null;
     WonderMovieMedia? ReadWonderMovie(int wonder) => null;
     ThronePresentation? ReadThrone() => null;

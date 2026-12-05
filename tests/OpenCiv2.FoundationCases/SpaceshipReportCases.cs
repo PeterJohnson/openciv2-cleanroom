@@ -49,7 +49,11 @@ public static partial class FoundationSuite
         Equal(true, confirm.Interaction!.Prompt.Contains("23%", StringComparison.Ordinal));
         f.World.Globals.HumanPlayers = CivilizationSet.Only(2); f.Parts(0, 0, 0, 0, 0, 0);
         f.World.Civilizations[1].SpaceshipFlags.Exists = false;
-        var done = operation.Resume(context, new(OperationInputKind.Choice, -7)); // Trusted nonzero modal result.
+        var playback = operation.Resume(context, new(OperationInputKind.Choice, -7)); // Trusted nonzero modal result.
+        Equal(new CivilizationSlot(1), playback.Interaction!.SpaceshipLaunch!.Value);
+        Equal(false, f.World.Civilizations[1].SpaceshipFlags.Launched);
+        Equal(playback, operation.Resume(context, new()));
+        var done = operation.Resume(context, new(OperationInputKind.Choice, 0));
         Equal(CommandStatus.Completed, done.Status); Equal(true, f.World.Civilizations[1].SpaceshipFlags.Launched);
         Equal((short)401, f.World.Globals.FirstLaunchTurn); Sequence(new[] { -1 }, f.Windows);
         Equal(1, f.Launches.Count); Sequence(new[] { "spaceship.launched" }, effects);
@@ -66,6 +70,18 @@ public static partial class FoundationSuite
             Equal(CommandStatus.Completed, operation.Resume(context, new(kind, 0)).Status);
             Equal(false, f.World.Civilizations[1].SpaceshipFlags.Launched); Equal((short)1915, f.World.Civilizations[1].SpaceshipArrivalYear);
         }
+        foreach (var kind in new[] { OperationInputKind.Cancel, OperationInputKind.Timeout, OperationInputKind.Choice })
+        {
+            var accepted = new ShipFixture(); accepted.Parts(39, 8, 8, 4, 4, 4);
+            var effects = new List<string>(); var context = ShipContext(accepted, effects);
+            using var launch = new SpaceshipStatusOperation(1, true, _ => accepted.Construction);
+            launch.Resume(context, new()); launch.Resume(context, new(OperationInputKind.Choice, 1));
+            launch.Resume(context, new(OperationInputKind.Choice, 1));
+            Equal(false, accepted.World.Civilizations[1].SpaceshipFlags.Launched);
+            Equal(CommandStatus.Completed, launch.Resume(context, new(kind, 0)).Status);
+            Equal(true, accepted.World.Civilizations[1].SpaceshipFlags.Launched);
+            launch.Resume(context, new(kind, 0)); Sequence(new[] { "spaceship.launched" }, effects);
+        }
         var stopped = new ShipFixture(); stopped.Parts(39, 8, 8, 4, 4, 4); var c = ShipContext(stopped);
         var op = new SpaceshipStatusOperation(1, true, _ => stopped.Construction); op.Resume(c, new()); op.Dispose();
         Throws<ObjectDisposedException>(() => op.Resume(c, new(OperationInputKind.Choice, 1)));
@@ -73,7 +89,8 @@ public static partial class FoundationSuite
         var failed = new ShipFixture(false); failed.Parts(39, 8, 8, 4, 4, 4); failed.OnLaunch = () => throw new IOException("presentation");
         c = ShipContext(failed); using var error = new SpaceshipStatusOperation(1, false, _ => failed.Construction);
         error.Resume(c, new()); error.Resume(c, new(OperationInputKind.Choice, 4)); // A custom modal extra result bypasses the ordinary offered button.
-        Throws<IOException>(() => error.Resume(c, new(OperationInputKind.Choice, 1)));
+        error.Resume(c, new(OperationInputKind.Choice, 1));
+        Throws<IOException>(() => error.Resume(c, new(OperationInputKind.Choice, 0)));
         Equal(true, failed.World.Civilizations[1].SpaceshipFlags.Launched); Equal((short)401, failed.World.Globals.FirstLaunchTurn);
         Throws<InvalidOperationException>(() => error.Resume(c, new(OperationInputKind.Choice, 1))); Equal(1, failed.Launches.Count);
     }
@@ -164,7 +181,7 @@ public static partial class FoundationSuite
         runtime.BeginClientSession(new()); var actor = SessionClient(runtime, 2); var human = SessionClient(runtime, 1);
         recipient = human.Identity.Participant;
         var command = actor.Submit(CommandRequestFor()).Correlation.Command; runtime.AdvanceOne();
-        foreach (int answer in new[] { 1, 1 })
+        foreach (int answer in new[] { 1, 1, 0 })
         {
             Equal(0, files.Opens); Equal(true, f.World.Production.CivilizationTurnInProgress);
             var pending = RequiredInteraction(human, command); Equal(null, RequiredResult(actor, command).Interaction);
@@ -194,7 +211,8 @@ public static partial class FoundationSuite
         Equal(LocalLoadResult.Loaded, game.LoadClassic(initial));
         var list = AwaitLocal(game, SubmitLocal(game, false, LocalPlayCommands.Spaceship, LocalPlayCommands.Spaceship));
         var report = ReplyLocal(game, false, list, 1); var confirm = ReplyLocal(game, false, report, 1);
-        Equal(CommandStatus.Completed, ReplyLocal(game, false, confirm, 1).Status);
+        var launch = ReplyLocal(game, false, confirm, 1);
+        Equal(CommandStatus.Completed, ReplyLocal(game, false, launch, 0).Status);
         return (initial, game.SaveClassic());
     }
 
@@ -210,7 +228,9 @@ public static partial class FoundationSuite
             var report = ReplyLocal(game, console, list, 1); Equal(true, report.Interaction!.Spec.Choices.Contains(1));
             Equal(false, game.Player.Reply(list.Interaction!.Id, 1).Accepted);
             var confirm = ReplyLocal(game, console, report, 1); Equal(true, confirm.Interaction!.Spec.Prompt.StartsWith("Launch spaceship?", StringComparison.Ordinal));
-            var done = ReplyLocal(game, console, confirm, 1); Equal(CommandStatus.Completed, done.Status);
+            var playback = ReplyLocal(game, console, confirm, 1);
+            Equal(new CivilizationSlot(1), playback.Interaction!.Spec.SpaceshipLaunch!.Value);
+            var done = ReplyLocal(game, console, playback, 0); Equal(CommandStatus.Completed, done.Status);
             Equal(1, done.Committed.Count(e => e.Name == "spaceship.launched"));
             byte[] final = game.SaveClassic(); var launched = StateConversion.ToLive(ClassicFiles.DecodeStoredSave(final).Civilizations[1]);
             Equal(true, launched.SpaceshipFlags.Launched); Equal((short)1, ClassicFiles.DecodeStoredSave(final).Globals.FirstLaunchTurn);

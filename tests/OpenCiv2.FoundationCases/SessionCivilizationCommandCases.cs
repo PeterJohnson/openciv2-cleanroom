@@ -154,7 +154,9 @@ public static partial class FoundationSuite
         Equal((short)1033, f.World.Civilizations[1].SpaceshipArrivalYear);
         Equal(false, f.Other.Reply(RequiredInteraction(f.Player, step.Correlation.Command), 1).Accepted);
         step = ReplyOrder(f, step, 1); Equal(false, f.World.Civilizations[1].SpaceshipFlags.Launched);
-        step = ReplyOrder(f, step, 1); Equal(CommandStatus.Completed, step.Status);
+        step = ReplyOrder(f, step, 1); Equal(new CivilizationSlot(1), step.Interaction!.Spec.SpaceshipLaunch);
+        Equal(false, f.World.Civilizations[1].SpaceshipFlags.Launched);
+        step = ReplyOrder(f, step, 0); Equal(CommandStatus.Completed, step.Status);
         Equal(true, f.World.Civilizations[1].SpaceshipFlags.Launched); Equal((short)10, f.World.Globals.FirstLaunchTurn);
         Equal((short)1033, f.World.Civilizations[1].SpaceshipArrivalYear); f.Done();
     }

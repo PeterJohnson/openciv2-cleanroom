@@ -5,12 +5,12 @@ using OpenCiv2.IO;
 
 namespace OpenCiv2.Platform.Native;
 
-/// <summary>OC2GRC01/02/03/04/05/06 local classic gameplay resource closure. Version2 retains graphics;
-/// version3 retains council movies; version4 also retains wonder movies; version5 retains herald selections and ranges; version6 retains ending movies. Decode is inert and bounded.</summary>
+/// <summary>OC2GRC01/02/03/04/05/06/07 local classic gameplay resource closure. Version2 retains graphics;
+/// version3 retains council movies; version4 also retains wonder movies; version5 retains herald selections and ranges; version6 retains ending movies; version7 retains launch media. Decode is inert and bounded.</summary>
 public static class ClassicGameplayResourcesCodec
 {
     public const int MaximumWaves = 128, MaximumWaveBytes = 64 * 1024 * 1024;
-    public const int MaximumBytes = 144 * 1024 * 1024 + ClassicAssetArchiveCodec.MaximumBytes + 12 + ClassicCouncilVideos.MaximumBytes + ClassicWonderVideos.MaximumBytes + ClassicHeraldVideos.MaximumBytes + ClassicEndingVideos.MaximumBytes + 8;
+    public const int MaximumBytes = 144 * 1024 * 1024 + ClassicAssetArchiveCodec.MaximumBytes + 12 + ClassicCouncilVideos.MaximumBytes + ClassicWonderVideos.MaximumBytes + ClassicHeraldVideos.MaximumBytes + ClassicEndingVideos.MaximumBytes + ClassicLaunchVideos.MaximumBytes + 12;
     internal static void Validate(ClassicGameplayResources saved)
     {
         ArgumentNullException.ThrowIfNull(saved.Context);
@@ -42,11 +42,12 @@ public static class ClassicGameplayResourcesCodec
         Validate(saved);
         var output = new ByteWriter();
         bool graphics = saved.Graphics.Families.Count != 0;
-        bool endings = saved.EndingVideos.IsCaptured;
+        bool launches = saved.LaunchVideos.IsCaptured;
+        bool endings = saved.EndingVideos.IsCaptured || launches;
         bool heralds = saved.HeraldVideos.IsCaptured || endings;
         bool wonders = saved.WonderVideos.IsCaptured || heralds;
         bool videos = saved.CouncilVideos.IsCaptured || wonders;
-        output.Append(endings ? "OC2GRC06"u8 : heralds ? "OC2GRC05"u8 : wonders ? "OC2GRC04"u8 : videos ? "OC2GRC03"u8 : graphics ? "OC2GRC02"u8 : "OC2GRC01"u8);
+        output.Append(launches ? "OC2GRC07"u8 : endings ? "OC2GRC06"u8 : heralds ? "OC2GRC05"u8 : wonders ? "OC2GRC04"u8 : videos ? "OC2GRC03"u8 : graphics ? "OC2GRC02"u8 : "OC2GRC01"u8);
         foreach (string value in new[] { saved.Working, saved.Context.Working, saved.Context.Search, saved.Context.Home,
             saved.Context.Extension, saved.Context.MissionFilename, saved.ScenarioDirectory, saved.MediaHome })
         { Text(output, value); }
@@ -79,6 +80,8 @@ public static class ClassicGameplayResourcesCodec
         { byte[] image = saved.HeraldVideos.Encode(); output.I32(image.Length); output.Append(image); }
         if (endings)
         { byte[] image = saved.EndingVideos.Encode(); output.I32(image.Length); output.Append(image); }
+        if (launches)
+        { byte[] image = saved.LaunchVideos.Encode(); output.I32(image.Length); output.Append(image); }
         output.Append(SHA256.HashData(output.ToArray()));
         byte[] bytes = output.ToArray();
         if (bytes.Length > MaximumBytes)
@@ -87,7 +90,8 @@ public static class ClassicGameplayResourcesCodec
     }
     public static ClassicGameplayResources Decode(ReadOnlySpan<byte> bytes)
     {
-        bool endings = bytes.StartsWith("OC2GRC06"u8);
+        bool launches = bytes.StartsWith("OC2GRC07"u8);
+        bool endings = launches || bytes.StartsWith("OC2GRC06"u8);
         bool heralds = endings || bytes.StartsWith("OC2GRC05"u8);
         bool wonders = heralds || bytes.StartsWith("OC2GRC04"u8);
         bool videos = wonders || bytes.StartsWith("OC2GRC03"u8);
@@ -182,12 +186,22 @@ public static class ClassicGameplayResourcesCodec
                 if (length < 0 || length > ClassicEndingVideos.MaximumBytes)
                 { throw new InvalidDataException("Invalid ending movie archive length"); }
                 endingMovies = ClassicEndingVideos.Decode(input.Take(length));
-                if (!endingMovies.IsCaptured)
+                if (!endingMovies.IsCaptured && !launches)
                 { throw new InvalidDataException("Uncaptured ending movies must use an older envelope"); }
+            }
+            var launchMovies = ClassicLaunchVideos.Empty;
+            if (launches)
+            {
+                length = input.I32();
+                if (length < 0 || length > ClassicLaunchVideos.MaximumBytes)
+                { throw new InvalidDataException("Invalid launch movie length"); }
+                launchMovies = ClassicLaunchVideos.Decode(input.Take(length));
+                if (!launchMovies.IsCaptured)
+                { throw new InvalidDataException("Uncaptured launch movies must use an older envelope"); }
             }
             if (!input.Remaining.IsEmpty)
             { throw new InvalidDataException("Trailing classic gameplay resource bytes"); }
-            return new(working, context, scenario, home, text, new(waves), art, movies, wonderMovies, heraldMovies, endingMovies);
+            return new(working, context, scenario, home, text, new(waves), art, movies, wonderMovies, heraldMovies, endingMovies, launchMovies);
         }
         catch (DecodeException error) { throw new InvalidDataException("Truncated classic gameplay resources", error); }
     }

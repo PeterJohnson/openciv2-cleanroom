@@ -44,6 +44,20 @@ public sealed class SinglePlayerDesktopGame(SinglePlayerGame game, Func<CoreSave
 
         endingMovie = read;
     }
+    private Func<LaunchPresentation, LaunchMovieMedia?>? launchMovie;
+    public LaunchMovieMedia? ReadLaunch(CommandId command, InteractionId interaction) => disposed || launchMovie is null
+        ? null : Game.ReadLaunch(command, interaction) is { } audience ? launchMovie(audience) : null;
+    public void ConfigureLaunchMovies(Func<LaunchPresentation, LaunchMovieMedia?> read)
+    {
+        ObjectDisposedException.ThrowIf(disposed, this);
+        ArgumentNullException.ThrowIfNull(read);
+        if (launchMovie is not null)
+        {
+            throw new InvalidOperationException("Desktop launch movies already attached");
+        }
+
+        launchMovie = read;
+    }
     private Func<int, WonderMovieMedia?>? wonderMovie;
     public WonderMovieMedia? ReadWonderMovie(int wonder) => disposed ? null : wonderMovie?.Invoke(wonder);
     public void ConfigureWonderMovies(Func<int, WonderMovieMedia?> read)

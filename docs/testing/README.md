@@ -5001,3 +5001,19 @@ classic files. Resume loads both outputs and checks private hotseat access and
 subsequent Save. Single-player desktop saving uses the existing F06 capsule;
 its cold load retains fresh-seed semantics rather than claiming exact native
 owner restoration. Complete native catalogs and browser delivery remain separate.
+
+
+`LaunchMediaPresentationTests`, `ClassicLaunchVideoTests` and
+`P10.launch-native-replay` cover private accepted launch identity, stale reads and
+replies, read-only media preparation, absent/invalid native resource selection,
+hotseat access, native replay and captured launch archives. Existing V07 report
+cases cover decline before acceptance and timeout/cancel after acceptance, with
+exactly-once launch and failure prefixes. `--launch-ui-checks` takes the usual
+ASSETS FONTS OUTPUT arguments and drives actual Spaceship, report, confirmation,
+Skip/Replay, Continue and Save controls. Ordinary desktop saves and native owner
+snapshots restore before launch after source removal, then finish the real V07
+operation. Set `OC2_TEST_COUNCIL_VIDEO` to the authored four-frame AVI to include
+real decoding. Decoder failure always runs. Pending launch saving stays rejected;
+these checks do not claim a cold-process pending-launch checkpoint or physical
+audio. Existing asset/archive probes also verify launch bytes in ordinary/native
+replay and legacy canonical envelopes.

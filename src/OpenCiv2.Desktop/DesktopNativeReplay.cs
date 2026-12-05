@@ -22,6 +22,7 @@ internal sealed record DesktopNativeEnvironment(string Home, string Working, str
     public ClassicWonderVideos WonderVideos { get; init; } = ClassicWonderVideos.Empty;
     public ClassicHeraldVideos HeraldVideos { get; init; } = ClassicHeraldVideos.Empty;
     public ClassicEndingVideos EndingVideos { get; init; } = ClassicEndingVideos.Empty;
+    public ClassicLaunchVideos LaunchVideos { get; init; } = ClassicLaunchVideos.Empty;
 }
 
 /// <summary>Desktop resource closure around an owned engine checkpoint. Producer tasks never run during replay.</summary>
@@ -46,6 +47,7 @@ internal sealed class DesktopNativeReplay(string engine, string script) : IDispo
     private ClassicWonderVideos wonderVideos = ClassicWonderVideos.Empty;
     private ClassicHeraldVideos heraldVideos = ClassicHeraldVideos.Empty;
     private ClassicEndingVideos endingVideos = ClassicEndingVideos.Empty;
+    private ClassicLaunchVideos launchVideos = ClassicLaunchVideos.Empty;
     private DesktopGraphicsJournal? graphics;
     public DesktopReplayWaves? Waves { get; private set; }
     public DesktopGameStorage Initialize(ClassicStorage data, string saveDirectory)
@@ -119,6 +121,7 @@ internal sealed class DesktopNativeReplay(string engine, string script) : IDispo
                     wonderVideos = resources.WonderVideos;
                     heraldVideos = resources.HeraldVideos;
                     endingVideos = resources.EndingVideos;
+                    launchVideos = resources.LaunchVideos;
                 }
                 // The external lookup closure is complete only at final capture. Finalization
                 // replaces this provisional identity; no command or execution boundary changes.
@@ -139,7 +142,7 @@ internal sealed class DesktopNativeReplay(string engine, string script) : IDispo
                 var environment = new DesktopNativeEnvironment(home!, working!, storage.Root,
                     ClassicTextSnapshotCodec.Encode(textInputs ?? resources?.Text ?? text!.Capture()), initialStorage!,
                     Waves!.Capture(), initialView!)
-                { SoundPublications = soundPublications.ToArray(), Graphics = initialGraphics, CouncilVideos = councilVideos, WonderVideos = wonderVideos, HeraldVideos = heraldVideos, EndingVideos = endingVideos };
+                { SoundPublications = soundPublications.ToArray(), Graphics = initialGraphics, CouncilVideos = councilVideos, WonderVideos = wonderVideos, HeraldVideos = heraldVideos, EndingVideos = endingVideos, LaunchVideos = launchVideos };
                 byte[] external = DesktopNativeReplayCodec.EncodeEnvironment(environment);
                 var document = journal.Capture();
                 graphics!.Complete(document.Replay.Tape);

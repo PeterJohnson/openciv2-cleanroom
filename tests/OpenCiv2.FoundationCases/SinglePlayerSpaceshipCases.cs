@@ -127,6 +127,8 @@ public static partial class FoundationSuite
                 step = ReplyOwnedOutcome(game, step, 1);
                 Equal(true, step.Interaction!.Spec.Prompt.StartsWith("Launch spaceship?", StringComparison.Ordinal));
                 step = ReplyOwnedOutcome(game, step, attempt);
+                if (attempt == 1)
+                { Equal(new CivilizationSlot((byte)owner), step.Interaction!.Spec.SpaceshipLaunch!.Value); step = ReplyOwnedOutcome(game, step, 0); }
                 Equal(CommandStatus.Completed, step.Status);
                 Equal(attempt == 1, world.Civilizations[owner].SpaceshipFlags.Launched);
                 Equal(attempt, step.Committed.Count(effect => effect.Name == "spaceship.launched"));

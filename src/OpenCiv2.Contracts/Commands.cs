@@ -136,6 +136,7 @@ public sealed record InteractionSpec(string Prompt, ParticipantId? Recipient, Co
     public CityManagementReport? CityReport { get; init; }
     public InteractionTextInput? TextInput { get; init; }
     public EndingKind? Ending { get; init; }
+    public CivilizationSlot? SpaceshipLaunch { get; init; }
 }
 public sealed record Interaction(
     InteractionId Id,

@@ -648,6 +648,15 @@ in this profile. Only an authenticated current ending notice can expose its
 resource to the desktop player. Playback completion, failure, Skip and Replay
 leave Continue and V08 game effects with their owner.
 
+Optional resource `spaceship.launch-video` supplies the P07/V07 launch presentation.
+It must have kind `video`. The complete resource plays from frame zero, with
+embedded audio where supported; missing, empty or invalid selected content reports
+unavailability without borrowing a classic movie. Only the authenticated current
+accepted-launch interaction can expose it. Skip and Replay affect media only;
+Continue resolves the retained launch stage and V07 applies the accepted launch
+once. A timeout/cancel delivered to this stage also completes the accepted launch;
+it does not withdraw the earlier confirmation. Pending launch saves are rejected.
+
 ### 6.2 Production advice
 
 `productionAdvice` is `{headings,recommendations,wonderMessage,defaultMessage}`.

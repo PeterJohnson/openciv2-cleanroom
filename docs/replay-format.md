@@ -596,7 +596,7 @@ owned content archive. The host has no CD provider or logical music library;
 replay preserves those policies and validates wave decoding without audio output.
 
 The envelope contains eight ASCII bytes `OC2DNR01`, i32 OC2NRP01 byte length and
-image, i32 OC2ENV01/OC2ENV02/OC2ENV03/OC2ENV04/OC2ENV05/OC2ENV06/OC2ENV07 byte length and image, the 32-byte SHA-256 of the final native world
+image, i32 OC2ENV01/OC2ENV02/OC2ENV03/OC2ENV04/OC2ENV05/OC2ENV06/OC2ENV07/OC2ENV08 byte length and image, the 32-byte SHA-256 of the final native world
 world/process image, then SHA-256 of all preceding bytes. The complete limit is
 144 MiB plus `ClassicCouncilVideos.MaximumBytes + 4`. Component codecs retain their own limits. No trailing bytes are allowed.
 
@@ -1525,3 +1525,19 @@ Accepting the existing Continue action owns the actual V08 continuation. Native
 packages retain optional ending video resources in their existing content archive;
 those resources never fall back to classic or stock movies. Native owner codecs
 explicitly reject pending ending interactions rather than dropping this identity.
+
+
+### Captured launch video inputs
+
+OC2ENV08 appends an i32 length and OC2LVD01 after OC2ENV07's ending component.
+OC2GRC07 retains the same component in ordinary replay and desktop saves.
+Environment, ordinary-media and enclosing replay bounds add
+`ClassicLaunchVideos.MaximumBytes + 4`. Earlier environment versions remain
+canonical and cannot authorize a fresh media read. Native packages retain their
+optional `spaceship.launch-video` in the existing content archive.
+
+The accepted launch now has its own private Continue stage, recorded as an
+ordinary interaction/reply by live replay. Media playback never submits a reply,
+rerolls a result or mutates the ship. V07 launch follows the accepted continuation
+once; pending-launch owner snapshots remain rejected. Existing recorded inputs
+that omitted this newly integrated stage cannot silently stand in for its reply.

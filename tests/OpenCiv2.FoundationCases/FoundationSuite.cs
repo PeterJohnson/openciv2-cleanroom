@@ -1170,6 +1170,7 @@ public static partial class FoundationSuite
         ("P10.credits-hotseat-context", CreditsHotseatContext),
         ("P09.throne-text-grammar", ClassicThroneTextGrammar),
         ("P09.throne-text-failure", ClassicThroneTextFailure),
+        ("P10.launch-native-replay", LaunchNativeReplay),
         ("P10.ending-native-text", NativeEndingSelection),
         ("P10.ending-native-admission", NativeEndingAdmission),
         ("P10.ending-native-owner-replay", NativeEndingOwnerReplay),
