@@ -4415,6 +4415,13 @@ unknown/duplicate delivery IDs reject. `timed-hotseat.replay`, `timed-expected.w
 and `timed-credentials.json` support the separate-process CLI check. The separate `--replay-resume`
 route qualifies the real Lua producer for both combined-rule branches, including
 three accepted owners per recording and fresh-process replay after storage removal.
+`--timed-replay` additionally selects a two-minute human timer for the
+`--scenario-rules keep|revoke --replay-resume` launcher route. It retains the
+private cold-save and exact uninterrupted/resumed world/RNG comparisons, keeps a
+prepared report across countdown ticks, waits for native expiry without End Turn,
+checks private concealment and authenticates the incoming seat. The production CLI
+replays all three accepted OC2DHR02 owners after source/storage removal; the driver
+also inspects the captured clock/schedule/cancel counts and expiry state.
 Initial player-task leases and broader startup profiles remain open.
 
 Add `--joint-tasks` to that scenario route to qualify optional per-seat player

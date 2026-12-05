@@ -43,8 +43,15 @@ internal static partial class DesktopHotseatReplayChecks
             .RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
         for (int i = 0; i < 100 && report.Report is null; ++i) { view.Tick(); }
         Require(report.IsVisible && report.Report is not null, "timer replay starts with an actual prepared private report");
+        var prepared = owner.Player!.ObserveAdvisor(AdvisorKind.CityStatus);
+        ulong revision = owner.Player.OwnUnits().Observation.Revision;
+        // A countdown-only tick changes host timing, not the game or its reports.
+        RunTimerFor(700); view.Activate();
+        Require(owner.ReplayTimerState.Seconds > 0 && owner.Player.ObserveAdvisor(AdvisorKind.CityStatus) == prepared
+            && owner.Player.OwnUnits().Observation.Revision == revision && report.Report == prepared!.Report,
+            "non-expired native countdown preserves prepared report and world revision");
         // No game pump: only native timer callbacks may expire the human turn.
-        RunTimerFor(2700);
+        RunTimerFor(2000);
         Require(!owner.Stopped && owner.ReplayTimerState is { Seconds: 0, Registered: true, CallbackPending: false },
             "native countdown expires and retains its final registration: " + owner.Failure);
         Require(!report.IsVisible && report.Report is null, "expiry clears the private report without a game pump");
@@ -130,6 +137,7 @@ internal static partial class DesktopHotseatReplayChecks
             sourceDeleted = true,
             nativeCallbacks = callbacks,
             suspendResume = true,
+            nonExpiredReportPreserved = true,
             privateReportCleared = true,
             handoffs = 1,
             replayFrames = frames.Count,

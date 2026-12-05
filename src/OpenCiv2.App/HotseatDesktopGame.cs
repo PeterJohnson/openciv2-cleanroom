@@ -141,9 +141,16 @@ public sealed class HotseatDesktopGame : IDesktopGame
                         // or introduce an unrecorded revision into hotseat replay.
                         NotifyExecutionBoundary();
                         bool enabled = runtime.World.Multiplayer.Saved.TurnTimeLimit != 0;
+                        bool active = runtime.World.PlayerPhaseActive;
                         callback();
                         if (!stopped && enabled)
-                        { CloseExpiredCouncil(); runtime.Publish(); }
+                        {
+                            CloseExpiredCouncil();
+                            // N03 countdown/progress changes are host presentation.
+                            // Publish the human-phase transition at expiry.
+                            if (runtime.World.PlayerPhaseActive != active)
+                            { runtime.Publish(); }
+                        }
                     }
                     catch (Exception error) { Stop(error.Message); }
                 });

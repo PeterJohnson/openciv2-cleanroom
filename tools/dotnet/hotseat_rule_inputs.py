@@ -108,3 +108,73 @@ def checkpoint_parts(image):
         part, offset = block(engine, offset)
         parts.append(part)
     return tuple(parts)
+
+
+def timer_replay_summary(image):
+    """Inspect documented OC2MULT1/OC2DHR02 timer evidence after production replay.
+
+    This does not implement gameplay or replace the production decoder/auditor.
+    Clock samples and state remain exact in the capsule; the receipt records counts.
+    """
+    def checked(value, magic):
+        assert len(value) >= 40 and value.startswith(magic)
+        assert hashlib.sha256(value[:-32]).digest() == value[-32:]
+
+    def block(value, offset):
+        assert offset + 4 <= len(value) - 32
+        size, = struct.unpack_from('<i', value, offset)
+        assert 0 < size <= len(value) - offset - 36
+        return value[offset + 4:offset + 4 + size], offset + 4 + size
+
+    segments = [image]
+    if image.startswith(b'OC2MULT1'):
+        checked(image, b'OC2MULT1')
+        count, = struct.unpack_from('<i', image, 8)
+        assert 2 <= count <= 16
+        segments = []
+        offset = 12
+        for _ in range(count):
+            segment, offset = block(image, offset)
+            segments.append(segment)
+        assert offset == len(image) - 32
+    summaries = []
+    for segment in segments:
+        checked(segment, b'OC2DHR02')
+        document, offset = block(segment, 8)
+        _, offset = block(segment, offset)  # Captured service bytes.
+        timers, offset = block(segment, offset)
+        assert offset == len(segment) - 64  # Final world hash and envelope checksum.
+        checked(document, b'OC2HRP01')
+        _, offset = block(document, 8)  # Private native owner.
+        replay, offset = block(document, offset)
+        assert offset == len(document) - 32
+        checked(replay, b'OC2REPLY')
+        version, = struct.unpack_from('<I', replay, 8)
+        assert version in (33, 34) and timers.startswith(b'OC2TMR01')
+        count, = struct.unpack_from('<i', timers, 8)
+        assert 0 < count <= 65536
+        offset = 12
+        calls = [0, 0, 0]
+        expired = 0
+        for _ in range(count):
+            length, = struct.unpack_from('<i', timers, offset)
+            offset += 4
+            assert 0 <= length <= 1048576 - sum(calls)
+            for _ in range(length):
+                kind, registration, value, success = struct.unpack_from('<BQIB', timers, offset)
+                offset += 14
+                assert kind in (0, 1, 2) and success in (0, 1)
+                assert (registration == 0 and not success) if kind == 0 else 0 < registration <= 65536
+                assert kind != 1 or value <= 500
+                assert kind != 2 or value == 0 and not success
+                calls[kind] += 1
+            seconds, blink, tick, shown, registered, pending, suspended = struct.unpack_from('<iIIBBBB', timers, offset)
+            offset += 16
+            assert all(flag in (0, 1) for flag in (shown, registered, pending, suspended))
+            assert not pending or registered
+            expired += seconds == 0 and shown and registered and not pending
+        assert offset == len(timers)
+        summaries.append({'version': version, 'frames': count, 'clockSamples': calls[0],
+                          'schedules': calls[1], 'cancellations': calls[2], 'expiredFrames': expired,
+                          'lastSeconds': seconds, 'lastPending': bool(pending)})
+    return summaries

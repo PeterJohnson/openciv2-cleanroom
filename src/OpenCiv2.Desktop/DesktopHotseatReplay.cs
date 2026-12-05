@@ -125,9 +125,14 @@ internal sealed class DesktopHotseatReplay(string producer) : IDisposable
         void TimerCallback(Action callback)
         {
             bool enabled = runtime!.World.Multiplayer.Saved.TurnTimeLimit != 0;
+            bool active = runtime.World.PlayerPhaseActive;
             callback();
             if (enabled)
-            { game!.CloseExpiredCouncil(); runtime.Publish(); }
+            {
+                game!.CloseExpiredCouncil();
+                if (runtime.World.PlayerPhaseActive != active)
+                { runtime.Publish(); }
+            }
         }
         var services = new LoadedSinglePlayerServices(environment.Resources.Context.Home,
             (_, _) => throw new InvalidOperationException("Hotseat replay cannot run F06 loading"), bundle.Values,

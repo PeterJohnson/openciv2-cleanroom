@@ -4519,6 +4519,8 @@ scheduling only under the disabled-timer profile. Enabled timers use
 registration IDs, clock/schedule/cancel calls and per-input state checks. Live
 callbacks and outer suspend/resume controls run inside an audited owner frame;
 replay recreates registrations and delivers recorded callbacks without a native
-scheduler. `TurnTimer.RestoreReplay` preserves the recorded clock epoch without
-changing native save restoration. Teardown cannot mask a prior replay divergence. The CLI takes credentials in prompt order and
+scheduler. Countdown-only callbacks preserve world revisions and prepared reports;
+expiry publishes the human-phase transition. `TurnTimer.RestoreReplay` preserves
+the recorded clock epoch without changing native save restoration. Teardown cannot
+mask a prior replay divergence. The CLI takes credentials in prompt order and
 rejects unused entries. See [the format and exclusions](replay-format.md#desktop-native-hotseat-replay-oc2dhr01).

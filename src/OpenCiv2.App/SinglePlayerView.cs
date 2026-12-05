@@ -889,6 +889,7 @@ internal sealed partial class SinglePlayerView : UserControl
         encyclopediaTopic = encyclopedia.Page?.Topic.Id,
         encyclopediaTree = encyclopedia.TreeVisible,
         advisorsOpen = advisors.IsVisible,
+        advisorPrepared = advisors.IsVisible && advisors.Report is not null,
         advisorKind = advisors.IsVisible ? (AdvisorKind?)advisors.Kind : null,
         editorOpen = editor?.IsVisible == true,
         editorTile = editor?.IsVisible == true ? editor.Inspection : null,

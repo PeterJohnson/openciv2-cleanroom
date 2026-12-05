@@ -1160,6 +1160,9 @@ inputs in OC2DHR01, with fresh replay consent and authentication. Accepted owner
 join the existing replay sequence, and capture precedes task teardown. This
 profile excludes initial player-task leases. Its OC2DHR02 extension records enabled
 human-turn timer clock/scheduler inputs and suspend/resume, with exact state audits.
+The real desktop Lua route also qualifies private cold saves, countdown report
+retention, natural expiry and authenticated handoff through this timed capsule;
+see the [branch evidence](m5-desktop.md#timed-lua-producer-and-countdown-report-retention).
 Broader startup profiles and the full scenario rule exit gate remain open.
 See [desktop replay evidence](m5-desktop.md#desktop-native-hotseat-replay-capsule).
 Operation replay is distinct from task restoration.

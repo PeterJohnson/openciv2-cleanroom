@@ -19,7 +19,7 @@ from run_application import validate
 from rule_inputs import create_pilot
 from hotseat_scenario_inputs import create_package
 from hotseat_scenario_task_inputs import task_source, player_source, turn_event_task_source
-from hotseat_rule_inputs import configure_rules, rule_task_source, checkpoint_parts
+from hotseat_rule_inputs import configure_rules, rule_task_source, checkpoint_parts, timer_replay_summary
 import write_identity as identity
 
 
@@ -34,6 +34,7 @@ def main():
     parser.add_argument('--scenario-scripts', action='store_true', help='Exercise enabled scenario steps and complete private task saves')
     parser.add_argument('--scenario-rules', choices=['keep', 'revoke'], help='Join terrain/building/naval rules to the private Lua branch and cold load')
     parser.add_argument('--replay-resume', action='store_true', help='Record the cold resumed rule scenario and replay accepted owners without the Lua producer')
+    parser.add_argument('--timed-replay', action='store_true', help='Keep the two-minute human timer enabled through private cold loads, expiry and replay')
     parser.add_argument('--joint-tasks', action='store_true', help='Also suspend, save and independently resume a per-seat player step task')
     parser.add_argument('--turn-event', choices=['initial', 'next-round'], help='Save a live native turn-event prompt, restore privately and finish it once')
     parser.add_argument('--adapter', nargs=argparse.REMAINDER, required=True)
@@ -48,6 +49,8 @@ def main():
         parser.error('--scenario-rules requires --scenario-scripts --custom-scenario data without joint tasks or turn events')
     if args.replay_resume and not args.scenario_rules:
         parser.error('--replay-resume requires --scenario-rules')
+    if args.timed_replay and not args.replay_resume:
+        parser.error('--timed-replay requires --replay-resume')
     if args.turn_event and (not args.native_scenario or args.joint_tasks):
         parser.error('--turn-event requires --native-scenario without --joint-tasks')
     args.output.parent.mkdir(parents=True, exist_ok=True)
@@ -186,7 +189,7 @@ def main():
                 for _ in range(50):
                     state = wait(lambda s: s.get('kind') == 'hotseat' and
                                  ((s.get('handoff') and ((s.get('handoffControls') or {}).get('continue') or 'ended' in s['handoff']))
-                                  or (s.get('play') or {}).get('CanAct')
+                                  or (s.get('play') or {}).get('CanAct') and (name is None or s['play']['Ruler'] == name)
                                   or ((s.get('command') or {}).get('Interaction') and s.get('choices'))))
                     if state.get('handoff'):
                         assert state['play'] is None and state['cities'] is None and state['command'] is None
@@ -422,7 +425,7 @@ def main():
                 click('accept'); choose('scenario-difficulty', 2)
                 state = question('scenario-options')
                 assert all(state['controls'][name]['enabled'] for name in ('open', 'kill', 'starts', 'chat', 'production', 'movement'))
-                click('accept'); choose('hotseat-timer', 0)
+                click('accept'); choose('hotseat-timer', 3 if args.timed_replay else 0)
                 return question('hotseat-count')
 
             scenario_preparation(); click('back'); question('native-retry' if package else 'scenario-file'); click('cancel-setup')
@@ -839,6 +842,33 @@ def main():
                     click('end'); returned = playable('Scenario Two')
                     assert returned['automation']['Status'] == returned[scenario_key]['Status'] == 'Completed'
                     checks.append({'name': 'joint-seat-status-private-across-two-handoffs', 'state': returned})
+                if args.timed_replay:
+                    # Keep the actual private report open. Only the native timer
+                    # may release this view hold and end the current human turn.
+                    # This fixed 1200x850 probe window needs the sidebar scrolled
+                    # before the report button's observed bounds are clickable.
+                    for _ in range(20):
+                        controls = read()['controls']; box = controls['advisors']
+                        if 0 <= box['y'] and box['y'] + box['height'] <= 800: break
+                        anchor = controls['end']
+                        driver.move(window, anchor['x'] + anchor['width'] / 2, max(100, min(700, anchor['y'])))
+                        driver.button(5, 1); driver.button(5, 0)
+                        wait(lambda s: s['controls']['advisors']['y'] < box['y'])
+                    else: raise RuntimeError('Advisor button did not scroll into the viewport')
+                    click('advisors')
+                    report = wait(lambda s: s.get('advisorPrepared') and (s.get('command') or {}).get('Status') == 3)
+                    assert report['play']['Ruler'] == 'Scenario Two' and report[scenario_key]['Status'] == 'Completed'
+                    time.sleep(1.2)
+                    retained = read()
+                    assert retained['advisorPrepared'] and retained['play']['Observation']['Revision'] == report['play']['Observation']['Revision']
+                    deadline = wait(lambda s: s.get('handoff'), seconds=150)
+                    assert deadline['play'] is None and deadline['command'] is None and deadline['cities'] is None
+                    assert deadline['automation'] is None and deadline['scenarioAutomation'] is None
+                    assert not deadline['mapDrawn'] and not deadline['advisorsOpen'] and not deadline['advisorPrepared'] and not deadline['encyclopediaOpen']
+                    subprocess.run(['import', '-window', str(window), str(args.output) + '.timer-handoff.png'], check=True, timeout=10)
+                    incoming = playable('Scenario One')
+                    assert incoming[scenario_key]['Status'] == 'Completed'
+                    checks.append({'name': 'timed-rule-replay-private-report-expiry', 'state': deadline, 'incoming': incoming})
                 if args.replay_resume:
                     replay_expected = checkpoint_parts(save_rules('Loaded.oc2save', 'replay-final'))[0]
                 checks.append({'name': 'scenario-task-terminal-and-normal-handoff', 'state': next_seat})
@@ -855,6 +885,12 @@ def main():
                         '--hotseat-credentials', str(credentials), '--approve-scenario-commands']
                     subprocess.run(replay_command, check=True, stdout=log, stderr=subprocess.STDOUT, timeout=120)
                     assert replay_world.read_bytes() == replay_expected
+                    if args.timed_replay:
+                        timers = timer_replay_summary(replay_trace.read_bytes())
+                        assert len(timers) == 3 and all(t['version'] == 34 for t in timers)
+                        assert timers[-1]['clockSamples'] > 0 and timers[-1]['schedules'] > 0 and timers[-1]['cancellations'] > 0
+                        assert timers[-1]['expiredFrames'] > 0 and timers[-1]['lastSeconds'] > 0 and timers[-1]['lastPending']
+                        checks.append({'name': 'timed-rule-replay-all-accepted-owners', 'timers': timers})
                     checks.append({'name': 'native-hotseat-desktop-producer-free-replay', 'credentialPrompts': len(replay_credentials),
                         'traceSha256': identity.sha(replay_trace), 'worldSha256': identity.sha(replay_world), 'storageRemoved': True})
                 for path, digest in {**content, **artifacts, **reporting}.items(): assert identity.sha(Path(path)) == digest, path
@@ -862,7 +898,7 @@ def main():
                 args.output.write_text(json.dumps({'format': 'openciv2-hotseat-scenario-tasks-desktop/1', 'passed': True,
                     'checks': checks, 'compiledSources': compiled, 'reportingSources': reporting, 'invokedArtifacts': artifacts,
                     'content': content, 'nativeSources': native_sources, 'command': command, 'resumeCommand': resume_command,
-                    'jointTasks': args.joint_tasks, 'scenarioRules': args.scenario_rules, 'replayResume': args.replay_resume,
+                    'jointTasks': args.joint_tasks, 'scenarioRules': args.scenario_rules, 'replayResume': args.replay_resume, 'timedReplay': args.timed_replay,
                     'ruleTaskSource': rule_task_source() if args.scenario_rules else None,
                     'playerSource': player_source() if args.joint_tasks else None,
                     'playerCommand': player_command}, indent=2))
