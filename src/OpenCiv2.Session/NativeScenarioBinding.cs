@@ -29,6 +29,7 @@ internal sealed record NativeScenarioBinding(NativeScenarioProfile Profile, Nati
             Media = Events.WithClassicFallback(content.Media),
             PrepareScenarioText = static lines => lines,
             Council = () => NativeCouncilContent.Load(Profile.Pack),
+            Throne = () => NativeThroneContent.Load(Profile.Pack),
             ProductionAdvice = () => new NativeProductionAdviceText(Profile.Pack)
         };
     }

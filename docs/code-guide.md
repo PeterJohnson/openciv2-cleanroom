@@ -4439,6 +4439,14 @@ maps to no selection, preserving progress and continuing normal turn execution.
 Classic gameplay captures already retain the selected file, so this adds no
 filesystem reads during restore and no save-envelope version.
 
+`Formats/Content/NativeThroneContent` binds the registered introduction/selection
+messages from a native package's selected locale through `NativeScenarioBinding`.
+Its informational-fragment validator is shared with production advice in
+`TextFragments`; callers declare required IDs and admitted parameters, while
+unused message payloads stay opaque. The native throne provider cannot add
+upgrade choices and never falls back to the host's classic text. Captured prompt
+restoration does not reload either provider.
+
 `GlobalTurnThroneState` and `GlobalTurnOperationState` retain the P09 selector
 inside actual F04 entry. The restored operation starts at the post-throne suffix;
 it does not replay the old-turn prefix. `SinglePlayerTurnEntryState.Global`

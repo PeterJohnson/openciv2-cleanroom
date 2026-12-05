@@ -4,6 +4,13 @@ Current bounded APIs, specification ownership and test mapping. This inventory i
 
 Run `python3 tools/dotnet/check_coverage.py` from the root to check all source/test paths and all registered shared groups. Optional native I/O, Lua and SQLite tests have their own hosts. The inventory checks ownership and registration; [validation](../validation/README.md) records execution.
 
+Native throne text now joins actual F04 upgrades through selected-locale fragments,
+private native owner restoration and producer-free replay. The P09 groups cover
+authored/empty text, missing or invalid selected content, accepted and declined
+choices, retained progress and the existing scenario-mode admission gate. Desktop
+checks attach the encoded pending owner and exercise both completion controls.
+This does not establish complete standalone message coverage.
+
 | Family | Contract and current surface | Status | Sources and tests |
 | --- | --- | --- | --- |
 | desktop-arrival-move-checkpoint | U02/W06/V03/C09/P06 and M5: native ordinary hut government choice or capture city report, accepted reply and desktop cold restart | partial | [MovementDispatcher.ArrivalState.cs](../../src/OpenCiv2.Core/Units/MovementDispatcher.ArrivalState.cs); [HutMoveNativeCases.cs](../../tests/OpenCiv2.FoundationCases/HutMoveNativeCases.cs); [run_hut_move_desktop.py](../../tools/dotnet/run_hut_move_desktop.py) |

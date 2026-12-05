@@ -468,6 +468,29 @@ in these catalogs. Unknown unused content may be retained, but cannot create a
 new executable operation. Missing required semantic content fails native pack
 validation.
 
+#### Throne-upgrade fragments
+
+The P09 desktop profile registers messages `throne.introduction` and
+`throne.selection` in the selected text locale. Both are required when the native
+throne consumer is reached, with empty `parameters`, `choices` and `inputs` (the
+latter may be omitted). If present, `defaults.choice` must be null. Each fragment
+uses literal title/body runs; a nonempty title precedes a nonempty body with one
+newline. Empty bodies remain empty, and classic substitution markers are literal.
+Each assembled fragment is limited to 65,536 UTF-16 code units. Duplicate message
+IDs, absent required fragments, parameter runs or interactive content reject;
+unrelated message payloads remain opaque to this consumer.
+
+F04/P09 owns whether an upgrade is offered, earned progress, eligible piece and
+decoration choices and the explicit decline action. Authored fragments cannot
+add choices, select a default upgrade or change mutations. Native packages retain
+their text after the scenario-mode flag is disabled; P09 still suppresses upgrades
+while that flag is enabled and does not admit hotseat upgrades. At an admitted
+upgrade the owner reads both fragments once, after progress has been awarded and
+before publishing the private prompt. Bad selected content fails without undoing
+that progress or substituting classic prose. Native restoration retains the
+prepared fragments and private choice; replay uses the archived text selection.
+This profile does not qualify the other runtime message families.
+
 ### 6.2 Production advice
 
 `productionAdvice` is `{headings,recommendations,wonderMessage,defaultMessage}`.

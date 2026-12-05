@@ -1054,7 +1054,10 @@ Messages delivery, native save/replay and desktop button/repaint checks cover
 this consumer. Native city-name catalogs and production preferences now feed
 single-player/hotseat gameplay, including actual founding, A02 recommendations,
 autobuild and native restoration/replay. Full standalone text catalogs and
-original-file-free startup remain open.
+original-file-free startup remain open. Native throne introduction/selection
+fragments now bind at the actual F04 upgrade boundary and retain their private
+prompt through native restoration/replay; P09's scenario/hotseat admission remains
+unchanged.
 
 **Exit gate:** G13–G15 and G19–G22 have integrated coverage with custom content,
 changed-owner/deleted targets, timeout/reply cases, discarded unsubmitted drafts
