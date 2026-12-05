@@ -5017,3 +5017,12 @@ real decoding. Decoder failure always runs. Pending launch saving stays rejected
 these checks do not claim a cold-process pending-launch checkpoint or physical
 audio. Existing asset/archive probes also verify launch bytes in ordinary/native
 replay and legacy canonical envelopes.
+
+
+`F06.map-export-*` covers enabled/settled host admission, exact raw-map output,
+unchanged world/RNG/revision, open/write/close failure and F05 premade reloading.
+Its native replay cases compare attempted bytes and full final state.
+`DesktopMapExportChecks` runs with `--editor-checks`: actual Save map controls,
+asynchronous cancellation/stale selection/disposal, native file publication and
+external-path-free replay. These are authored integration checks; original-game
+interchange and OS-native picker automation remain separate.

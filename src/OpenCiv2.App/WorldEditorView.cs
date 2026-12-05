@@ -52,7 +52,7 @@ internal sealed class WorldEditorView : Border
     private readonly StackPanel confirmation = new() { Spacing = 8, IsVisible = false };
     private readonly TextBlock confirmationText = new() { TextWrapping = TextWrapping.Wrap };
     private readonly Button toggle, apply, reload;
-    private readonly Button? exportScenario;
+    private readonly Button? exportScenario, exportMap;
     private WorldEditorTile? tile;
     private MapPoint position;
     private WorldEditKind[] operations = [];
@@ -73,7 +73,7 @@ internal sealed class WorldEditorView : Border
     internal WorldEditorTile? Inspection => tile;
     internal bool ContentSessionOpen => events?.Open == true || rules?.Open == true || improvements?.Open == true || unitRules?.Open == true || terrainRules?.Open == true || tribeRules?.Open == true || cosmicRules?.Open == true;
 
-    public WorldEditorView(IWorldEditor editor, Action changed, Action closed, Action<CommandId> follow, Action? export = null, IScenarioModeEditor? scenarioModeEditor = null, IEventWorldEditor? eventEditor = null, IAdvanceRuleEditor? ruleEditor = null, IImprovementRuleEditor? improvementEditor = null, IUnitRuleEditor? unitRuleEditor = null, ITerrainRuleEditor? terrainRuleEditor = null, ITribeRuleEditor? tribeRuleEditor = null, ICosmicRuleEditor? cosmicRuleEditor = null, IUnitSoundEditor? unitSoundEditor = null, IUnitAssetImporter? unitAssetImporter = null, IRuleAssetImporter? ruleAssetImporter = null, RuleIconSource? icons = null, IClassicAssetPicker? cityAssetPicker = null)
+    public WorldEditorView(IWorldEditor editor, Action changed, Action closed, Action<CommandId> follow, Action? export = null, IScenarioModeEditor? scenarioModeEditor = null, IEventWorldEditor? eventEditor = null, IAdvanceRuleEditor? ruleEditor = null, IImprovementRuleEditor? improvementEditor = null, IUnitRuleEditor? unitRuleEditor = null, ITerrainRuleEditor? terrainRuleEditor = null, ITribeRuleEditor? tribeRuleEditor = null, ICosmicRuleEditor? cosmicRuleEditor = null, IUnitSoundEditor? unitSoundEditor = null, IUnitAssetImporter? unitAssetImporter = null, IRuleAssetImporter? ruleAssetImporter = null, RuleIconSource? icons = null, IClassicAssetPicker? cityAssetPicker = null, Action? exportMap = null)
     {
         this.editor = editor;
         this.changed = changed;
@@ -260,6 +260,12 @@ internal sealed class WorldEditorView : Border
             scenario.Children.Add(new TextBlock { Text = "Classic scenario export writes the world. Distribute rules, events and assets separately.", TextWrapping = TextWrapping.Wrap });
             scenario.Children.Add(exportScenario);
         }
+        if (exportMap is not null)
+        {
+            this.exportMap = Make("export-map", "Save map…", exportMap);
+            scenario.Children.Add(new TextBlock { Text = "Classic maps contain terrain and starting positions. New-game setup clears units, cities and ownership.", TextWrapping = TextWrapping.Wrap });
+            scenario.Children.Add(this.exportMap);
+        }
         objects.SelectionChanged += (_, _) =>
         {
             if (!updating)
@@ -417,6 +423,8 @@ internal sealed class WorldEditorView : Border
         {
             exportScenario.IsEnabled = status.Available && status.Enabled;
         }
+        if (exportMap is not null)
+        { exportMap.IsEnabled = status.Available && status.Enabled; }
     }
     internal void ShowExportResult(string text) => feedback.Text = text;
     private void Toggle()

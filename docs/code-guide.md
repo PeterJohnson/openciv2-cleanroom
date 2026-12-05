@@ -4689,3 +4689,10 @@ owners. `App/LaunchVideoView` uses the revocable `DialogMovieView`; Skip/Replay 
 late frames cannot submit the game response. Continue runs V07 exactly once.
 OC2GRC07 and OC2ENV08 retain the launch input through saves and replay; source
 removal and later graphics/wave replacements cannot change that selection.
+
+
+`SinglePlayerGame.ExportMap` is the trusted settled-editor F06 raw-map writer.
+It captures starts, topology, seed and compatible tile bytes under a world pin
+before opening output, without scenario-save preparation. The shared desktop
+export picker flow suspends pumping and rejects stale selection; map outputs
+join Save replay inputs through v35 and `DesktopReplaySaves` isolates destinations.

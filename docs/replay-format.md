@@ -1541,3 +1541,20 @@ ordinary interaction/reply by live replay. Media playback never submits a reply,
 rerolls a result or mutates the ship. V07 launch follows the accepted continuation
 once; pending-launch owner snapshots remain rejected. Existing recorded inputs
 that omitted this newly integrated stage cannot silently stand in for its reply.
+
+
+### Classic map export (version 35)
+
+OC2REPLY version 35 extends the single-player editor profile with a `MapExport`
+boolean on every Save input, following `RuleContinuation` and `ScenarioExport`.
+At most one of the three flags may be set. Version 35 retains the prior editor
+fields and scenario-audit presence flag; versions 33/34 remain the hotseat-only
+profiles. A map export cannot occur in a hotseat tape. Earlier tapes keep their
+existing encoding.
+
+The trusted owner captures F06's raw map stream (header, separate X/Y start arrays,
+and tiles) without game-save preparation. The selected path is used exactly as
+recorded. The existing Save status and attempted-byte SHA-256 cover successful
+output and open/write/close failure. Playback uses bounded memory output, never
+the recorded external path, and verifies the same state audit and output hash.
+The export has no world, process, publication-revision or random-stream effect.

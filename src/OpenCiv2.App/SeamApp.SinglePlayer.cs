@@ -19,6 +19,8 @@ public sealed partial class SeamApp
         hotseatAutomation = factory;
     private static Func<SinglePlayerGame, string, CoreSaveStatus>? scenarioExport;
     public static void ConfigureScenarioExport(Func<SinglePlayerGame, string, CoreSaveStatus>? write) => scenarioExport = write;
+    private static Func<SinglePlayerGame, string, CoreSaveStatus>? mapExport;
+    public static void ConfigureMapExport(Func<SinglePlayerGame, string, CoreSaveStatus>? write) => mapExport = write;
     private static NewGameFactory? newGameFactory;
     private static bool showNewGame, allowReplacement = true;
     private static NewGameRequest? initialRequest;
@@ -78,7 +80,9 @@ public sealed partial class SeamApp
                 candidate is SinglePlayerDesktopGame unitRuleOwner ? unitRuleOwner.UnitRuleEditor : null,
                 candidate is SinglePlayerDesktopGame terrainRuleOwner ? terrainRuleOwner.TerrainRuleEditor : null,
                 candidate is SinglePlayerDesktopGame tribeRuleOwner ? tribeRuleOwner.TribeRuleEditor : null,
-                candidate is SinglePlayerDesktopGame cosmicRuleOwner ? cosmicRuleOwner.CosmicRuleEditor : null, baselineArt, iconAtlas);
+                candidate is SinglePlayerDesktopGame cosmicRuleOwner ? cosmicRuleOwner.CosmicRuleEditor : null, baselineArt, iconAtlas,
+                chooseMapPath: candidate is SinglePlayerDesktopGame && mapExport is not null ? () => AvaloniaScenarioExport.ChoosePath(window, map: true) : null,
+                exportMap: candidate is SinglePlayerDesktopGame mapOwner && mapExport is not null ? path => mapExport(mapOwner.Game, path) : null);
             if (candidate.Ready)
             { Finish(candidate, next); }
             else

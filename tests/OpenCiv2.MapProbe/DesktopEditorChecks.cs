@@ -360,6 +360,7 @@ internal static partial class DesktopEditorChecks
         GovernmentDecisions(atlas, fonts, output, checks);
         ScenarioParameters(atlas, fonts, output, checks);
         ScenarioExport(atlas, fonts, output, checks);
+        MapExport(atlas, fonts, output, checks);
         ScenarioMode(atlas, fonts, output, checks);
         NativeScenarioModePersistence(atlas, fonts, output, checks);
         TerrainEditing(atlas, fonts, output, checks);

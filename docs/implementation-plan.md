@@ -742,6 +742,11 @@ the existing rule bindings.
 
 ## M5 — Complete scenarios, editors, UI, and hotseat
 
+The trusted desktop editor now exports classic `.MP` files through **Scenario
+parameters → Save map…**. It retains F06 map metadata without game-save effects,
+and records output results for isolated replay. Original-game interchange remains
+a separate gate; see the [map-export record](m5-desktop.md#desktop-classic-map-export).
+
 Owners: S01–S04, N04, P01–P10; F03/F06 and the actual mutation owners.
 
 The first integrated movement save path is an ordinary desktop land move into a hut scroll

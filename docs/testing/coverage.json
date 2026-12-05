@@ -10879,6 +10879,35 @@
       ]
     },
     {
+      "id": "map-export",
+      "contract": "F06 \u00a74 raw map stream; S03 trusted editor admission",
+      "publicSurface": "SinglePlayerGame.ExportMap; desktop Save map picker; replay v35",
+      "status": "partial",
+      "review": "Enabled, settled single-player editor authority captures the exact F06 raw map image before native output. Starts, topology, pattern seed and opaque tile fields survive export; world, process, revision and both RNG streams remain unchanged. Open/write/close failure and private command admission are checked. Exported bytes reenter F05 premade loading. Desktop picker cancellation, stale revisions, duplicate requests and disposal are checked; native replay audits attempted bytes and failure results through bounded in-memory outputs without recreating external paths. Original-game interchange and native OS picker qualification remain separate.",
+      "sources": [
+        "src/OpenCiv2.App/AvaloniaScenarioExport.cs",
+        "src/OpenCiv2.App/SeamApp.SinglePlayer.cs",
+        "src/OpenCiv2.App/SinglePlayerView.cs",
+        "src/OpenCiv2.App/WorldEditorView.cs",
+        "src/OpenCiv2.Contracts/SinglePlayerReplay.cs",
+        "src/OpenCiv2.Desktop/DesktopReplaySaves.cs",
+        "src/OpenCiv2.Desktop/Program.cs",
+        "src/OpenCiv2.Formats/ClassicLive.cs",
+        "src/OpenCiv2.Formats/SinglePlayerReplayCodec.cs",
+        "src/OpenCiv2.Session/SinglePlayerGame.cs",
+        "src/OpenCiv2.Session/SinglePlayerReplay.cs"
+      ],
+      "tests": [
+        "tests/OpenCiv2.FoundationCases/MapExportCases.cs",
+        "tests/OpenCiv2.MapProbe/DesktopMapExportChecks.cs"
+      ],
+      "sharedGroups": [
+        "F06.map-export-codec",
+        "F06.map-export-owner",
+        "F06.map-export-replay"
+      ]
+    },
+    {
       "id": "scenario-export",
       "contract": "S03 \u00a77; F06 \u00a7\u00a75,11 scenario export",
       "publicSurface": "SinglePlayerGame.ExportScenario; desktop Save as scenario picker and native writer; replay v15",

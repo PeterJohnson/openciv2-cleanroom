@@ -10,7 +10,7 @@ internal sealed class DesktopReplaySaves(SinglePlayerReplayTape tape, IFileStora
     {
         if (!pending.TryDequeue(out var input) || input.Path != path)
         { throw new InvalidDataException("Replay save sequence diverged"); }
-        return input.ScenarioExport ? new Export(input) : ordinary;
+        return input.ScenarioExport || input.MapExport ? new Export(input) : ordinary;
     }
     private sealed class Export(SinglePlayerReplayInput.Save input) : IFileStorage
     {
@@ -19,7 +19,7 @@ internal sealed class DesktopReplaySaves(SinglePlayerReplayTape tape, IFileStora
         public bool Remove(string path) => throw new InvalidDataException("Scenario export cannot remove files");
         public CoreOutput? Replace(string path)
         {
-            string expected = input.Path.Contains('.') ? input.Path : input.Path + ".SCN";
+            string expected = input.MapExport || input.Path.Contains('.') ? input.Path : input.Path + ".SCN";
             if (opened || path != expected)
             {
                 throw new InvalidDataException("Scenario export output diverged");

@@ -4,6 +4,7 @@ using OpenCiv2.Contracts;
 using OpenCiv2.Core;
 using OpenCiv2.Core.State;
 using OpenCiv2.Core.Units;
+using OpenCiv2.Formats;
 using OpenCiv2.Formats.Content;
 using OpenCiv2.IO;
 
@@ -213,6 +214,37 @@ public sealed partial class SinglePlayerGame : IDisposable
         return Save(path, storage, continuation: false, scenarioExport: true);
     }
 
+    /// <summary>F06 §4 trusted raw map export, preserving starts and tile metadata without
+    /// game-save preparation. The selected destination is used exactly as supplied.</summary>
+    public CoreSaveStatus ExportMap(string path, IFileStorage storage)
+    {
+        CheckAlive();
+        var status = Editor.Status;
+        if (!status.Available || !status.Enabled)
+        { throw new InvalidOperationException("Enable editing and finish the current game operation before exporting a map"); }
+        return Save(path, storage, continuation: false, mapExport: true);
+    }
+
+    private CoreSaveStatus WriteMap(string path, IFileStorage storage)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(path);
+        ArgumentNullException.ThrowIfNull(storage);
+        if (path.Contains('\0'))
+        { throw new ArgumentException("Map path must not contain NUL", nameof(path)); }
+        using var pin = runtime.PinWorld();
+        var image = new OpenCiv2.IO.ByteWriter();
+        bool Append(ReadOnlySpan<byte> item)
+        { image.Append(item); return true; }
+        var compatibility = files.RecordBytes?.For(runtime.World.Lifetime) ?? RecordCompatibility.Find(runtime.World.Lifetime);
+        ClassicLive.WriteMapItems(Append, MapStream.Raw, runtime.World.Map, files.Starts, compatibility?.Map);
+        using var output = storage.Replace(path);
+        if (output is null)
+        { return CoreSaveStatus.Output; }
+        bool written = output.Item(image.ToArray());
+        bool closed = output.Close();
+        return written && closed ? CoreSaveStatus.Success : CoreSaveStatus.Output;
+    }
+
     /// <summary>Persist selected rule sources outside classic reserved bytes. F06 world
     /// import and host-selected RNG seeds still define resume; this is not a VM checkpoint.</summary>
     public CoreSaveStatus SaveContinuation(string path, IFileStorage storage)
@@ -225,14 +257,14 @@ public sealed partial class SinglePlayerGame : IDisposable
         return Save(path, storage, continuation: true);
     }
 
-    private CoreSaveStatus Save(string path, IFileStorage storage, bool continuation, bool scenarioExport = false)
+    private CoreSaveStatus Save(string path, IFileStorage storage, bool continuation, bool scenarioExport = false, bool mapExport = false)
     {
         CheckAlive();
         if (!Ready)
         { throw new InvalidOperationException("Complete loading before saving the game"); }
         if (continuation && (runtime.ScenarioAuthorityUsed || ScenarioScriptsEnabled))
         { throw new NotSupportedException("Scenario task/grant continuation is not yet encoded; use explicit classic recovery export or restart"); }
-        CoreSaveStatus Write(IFileStorage target) => continuation && nativeScenario is not null
+        CoreSaveStatus Write(IFileStorage target) => mapExport ? WriteMap(path, target) : continuation && nativeScenario is not null
             ? ClassicGameFiles.SaveWithoutEvents(runtime, files, path, nativeScenario.Storage(target, RuleIdentity, runtime))
             : ClassicGameFiles.Save(runtime, files, path, scenarioExport,
                 continuation ? new RuleContinuationStorage(target, RuleIdentity, bundle, rules: () => runtime.Process.Rules) : target);
@@ -253,7 +285,7 @@ public sealed partial class SinglePlayerGame : IDisposable
                 CoreSaveStatus.Output => ReplaySaveStatus.Output,
                 _ => throw new InvalidOperationException("Unknown replay save status.")
             }, observed.AttemptedSha256())
-            { RuleContinuation = continuation, ScenarioExport = scenarioExport }, replayView);
+            { RuleContinuation = continuation, ScenarioExport = scenarioExport, MapExport = mapExport }, replayView);
             return result;
         }
         catch { recorder.Invalidate(); throw; }

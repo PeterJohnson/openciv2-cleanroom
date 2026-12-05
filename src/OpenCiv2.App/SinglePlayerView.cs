@@ -66,11 +66,13 @@ internal sealed partial class SinglePlayerView : UserControl
     private UnitTarget? unit { get => presentation.SelectedUnit; set => presentation.SelectedUnit = value; }
     private ulong? revision;
     private bool updating;
-    private bool exportingScenario;
+    private bool exportingWorld;
     private bool pauseForControl;
     private bool suppressDialogMovies;
     private readonly Func<Task<string?>>? chooseScenarioPath;
     private readonly Func<string, CoreSaveStatus>? exportScenario;
+    private readonly Func<Task<string?>>? chooseMapPath;
+    private readonly Func<string, CoreSaveStatus>? exportMap;
     private bool positioned;
     private string feedback = "";
     private readonly Dictionary<string, Control> controls = [];
@@ -80,7 +82,8 @@ internal sealed partial class SinglePlayerView : UserControl
         Func<Task<string?>>? chooseScenarioPath = null, Func<string, CoreSaveStatus>? exportScenario = null,
         IScenarioModeEditor? scenarioMode = null, IEventWorldEditor? eventEditor = null, IAdvanceRuleEditor? ruleEditor = null,
         IImprovementRuleEditor? improvementEditor = null, IUnitRuleEditor? unitRuleEditor = null, ITerrainRuleEditor? terrainRuleEditor = null, ITribeRuleEditor? tribeRuleEditor = null, ICosmicRuleEditor? cosmicRuleEditor = null,
-        MapArtSelection? baselineArt = null, AssetAtlas? iconAtlas = null, IPresentationVideo? videoPlayer = null)
+        MapArtSelection? baselineArt = null, AssetAtlas? iconAtlas = null, IPresentationVideo? videoPlayer = null,
+        Func<Task<string?>>? chooseMapPath = null, Func<string, CoreSaveStatus>? exportMap = null)
     {
         this.owner = owner;
         this.baselineArt = baselineArt;
@@ -88,6 +91,8 @@ internal sealed partial class SinglePlayerView : UserControl
         icons.Select(baselineArt);
         this.chooseScenarioPath = chooseScenarioPath;
         this.exportScenario = exportScenario;
+        this.chooseMapPath = chooseMapPath;
+        this.exportMap = exportMap;
         this.presentation = presentation;
         wonderMovie = new(videoPlayer ?? SeamApp.Video, SeamApp.AudioDecoder, CompleteWonderMovie);
         panel.Bind(boundPlayer = owner.Player);
@@ -209,7 +214,8 @@ internal sealed partial class SinglePlayerView : UserControl
                 Refresh();
             }, Refresh, id => { panel.Follow(id); Refresh(); },
                 owner is SinglePlayerDesktopGame && chooseScenarioPath is not null && exportScenario is not null ? ExportScenario : null, scenarioMode, eventEditor, ruleEditor, improvementEditor, unitRuleEditor, terrainRuleEditor, tribeRuleEditor, cosmicRuleEditor,
-                (owner as SinglePlayerDesktopGame)?.UnitSoundEditor, (owner as SinglePlayerDesktopGame)?.UnitAssetImporter, (owner as SinglePlayerDesktopGame)?.RuleAssetImporter, icons);
+                (owner as SinglePlayerDesktopGame)?.UnitSoundEditor, (owner as SinglePlayerDesktopGame)?.UnitAssetImporter, (owner as SinglePlayerDesktopGame)?.RuleAssetImporter, icons,
+                exportMap: owner is SinglePlayerDesktopGame && chooseMapPath is not null && exportMap is not null ? ExportMap : null);
             body.Children.Insert(2, editor);
             fileActions.Children.Add(Button("editor", "Edit world…", OpenEditor));
             fileActions.Children.Add(Button("cancel-control-pause", "Cancel pause", () => { pauseForControl = false; feedback = ""; Refresh(); }));
@@ -572,20 +578,23 @@ internal sealed partial class SinglePlayerView : UserControl
         catch (Exception problem) { encyclopedia.Reset("Unable to load Civilopedia: " + problem.Message); }
         Refresh();
     }
-    private async void ExportScenario()
+    private void ExportScenario() => ExportWorld(false);
+    private void ExportMap() => ExportWorld(true);
+    private async void ExportWorld(bool mapExport)
     {
-        if (exportingScenario || owner is not SinglePlayerDesktopGame single || single.IsDisposed
+        if (exportingWorld || owner is not SinglePlayerDesktopGame single || single.IsDisposed
             || owner.Editor?.InspectScenario() is not { } initial)
         {
             return;
         }
 
-        exportingScenario = true;
+        exportingWorld = true;
         IsEnabled = false;
-        string result = "Scenario export cancelled.";
+        string kind = mapExport ? "map" : "scenario";
+        string result = $"Export of {kind} cancelled.";
         try
         {
-            string? path = await chooseScenarioPath!();
+            string? path = await (mapExport ? chooseMapPath : chooseScenarioPath)!();
             if (single.IsDisposed)
             {
                 return;
@@ -594,9 +603,9 @@ internal sealed partial class SinglePlayerView : UserControl
             if (path is not null)
             {
                 if (owner.Editor.InspectScenario()?.Revision != initial.Revision)
-                { result = "The game changed. Reopen scenario export before saving."; }
+                { result = $"The game changed. Reopen {kind} export before saving."; }
                 else
-                { result = exportScenario!(path) == CoreSaveStatus.Success ? "Saved scenario to " + path : "Could not save the scenario."; }
+                { result = (mapExport ? exportMap : exportScenario)!(path) == CoreSaveStatus.Success ? $"Saved {kind} to " + path : $"Could not save the {kind}."; }
             }
         }
         catch (OperationCanceledException) { }
@@ -604,7 +613,7 @@ internal sealed partial class SinglePlayerView : UserControl
         { result = error.Message; }
         finally
         {
-            exportingScenario = false;
+            exportingWorld = false;
             IsEnabled = true;
             if (!single.IsDisposed)
             {
@@ -617,7 +626,7 @@ internal sealed partial class SinglePlayerView : UserControl
     public void Tick(bool resume = true)
     {
         RebindEditorPlayer();
-        if (exportingScenario)
+        if (exportingWorld)
         {
             return;
         }

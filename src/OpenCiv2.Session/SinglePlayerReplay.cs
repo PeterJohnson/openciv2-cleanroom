@@ -147,7 +147,13 @@ public static class SinglePlayerReplay
                     clients.Remove(revoke.Controller);
                     break;
                 case SinglePlayerReplayInput.Save save:
-                    if (save.ScenarioExport)
+                    if (save.MapExport)
+                    {
+                        if (save.RuleContinuation || save.ScenarioExport)
+                        { throw new InvalidDataException("A map export cannot also be a game save"); }
+                        game.ExportMap(save.Path, saveStorage(save.Path));
+                    }
+                    else if (save.ScenarioExport)
                     {
                         if (save.RuleContinuation)
                         {

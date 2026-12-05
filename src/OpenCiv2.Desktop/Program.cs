@@ -239,6 +239,9 @@ public static class DesktopHost
                         preferenceStorage.ChangeDirectory, () => "Auto")));
             }
 
+            SeamApp.ConfigureMapExport((game, path) => game.ExportMap(path,
+                new ClassicStorage(Path.GetDirectoryName(Path.GetFullPath(path))!)));
+
             SeamApp.ConfigureScenarioExport((game, path) => game.ExportScenario(path,
                 new ClassicStorage(Path.GetDirectoryName(Path.GetFullPath(path))!)));
 
