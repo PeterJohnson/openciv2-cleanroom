@@ -162,7 +162,8 @@ public abstract partial class LocalGameplaySession : IDisposable
     }
 
     protected sealed class Scoped(LocalGameplaySession host, Func<OperationContext, string?> validate,
-        Func<OperationContext, IContinuation> create, bool handlesInput, IContinuation? restoredChild = null) : IContinuation
+        Func<OperationContext, IContinuation> create, bool handlesInput, IContinuation? restoredChild = null,
+        bool consumesInput = true) : IContinuation
     {
         internal IContinuation? RetainedChild(LocalGameplaySession candidate, bool playerInput = false) => ReferenceEquals(host, candidate) && handlesInput == playerInput
             && !disposed && !faulted && completed is null ? child : null;
@@ -196,7 +197,7 @@ public abstract partial class LocalGameplaySession : IDisposable
                 var step = child.Resume(context, input);
                 if (step.Status.Terminal())
                 {
-                    if (handlesInput)
+                    if (handlesInput && consumesInput)
                     { host.inputHandled = true; }
                     completed = step;
                 }
@@ -207,7 +208,7 @@ public abstract partial class LocalGameplaySession : IDisposable
                 faulted = true;
                 if (!handlesInput)
                 { host.failed = true; }
-                if (handlesInput && child is not null)
+                if (handlesInput && consumesInput && child is not null)
                 { host.inputHandled = true; }
                 child?.Dispose();
                 context.Publish();

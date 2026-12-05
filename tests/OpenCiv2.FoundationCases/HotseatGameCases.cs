@@ -113,6 +113,26 @@ public static partial class FoundationSuite
         CheckRevoked(second, AccessFailure.Revoked); Equal(1, game.Player!.OwnCities().Records.Count);
         Equal(true, game.CompletedRounds >= 1); Equal(true, f.Starts >= 3); Equal(true, f.Stops >= 2);
         Equal("saves", f.Shared.Directories[^1]);
+
+        // P06 preparation publishes a model without consuming N04's retained
+        // player input. Idle desktop pumping must not invalidate and recalculate it.
+        var ownCity = game.Player.OwnCities().Records.Single();
+        var target = new CityTarget(ownCity.Slot, ownCity.Token);
+        var prepare = game.Player.Submit(new(LocalGameplaySession.PrepareCity,
+            new([new("city", new CommandValue.City(target))])));
+        PumpHotseatOwner(game, () => RequiredResult(game.Player!, prepare.Correlation.Command).Status.Terminal());
+        Equal(CommandStatus.Completed, RequiredResult(game.Player, prepare.Correlation.Command).Status);
+        var report = game.Player.ObserveCity(target) ?? throw new InvalidOperationException("Missing prepared hotseat city report");
+        Equal(true, game.CanSave);
+        for (int tick = 0; tick < 4; ++tick)
+        {
+            Equal(false, game.AdvanceOne());
+            Equal(report, game.Player.ObserveCity(target));
+            Equal(report.Observation.Revision, game.Player.OwnCities().Observation.Revision);
+        }
+        _ = game.Player.Submit(new(LocalGameplaySession.EndTurn, new([])));
+        PumpHotseatOwner(game, () => game.CanSave && game.Player!.Identity.Observer.Value == 2);
+        Equal(null, game.Player!.ObserveCity(target));
     }
 
     private static void InstallHotseatOwnerDecision(HotseatOwnerFixture f)

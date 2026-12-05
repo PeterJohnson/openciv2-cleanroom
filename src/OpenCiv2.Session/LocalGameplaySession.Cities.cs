@@ -36,6 +36,8 @@ public abstract partial class LocalGameplaySession
             Gameplay.Economy.Calculate(target.Slot);
             return CityResult(context, target, "city.renamed");
         });
+        // Preparation keeps player-command admission/failure handling, but does
+        // not request a turn segment that would immediately invalidate its report.
         RegisterAction(PrepareCity, "Explicitly calculate and publish owned-city information for read-only display.", [], (context, request) =>
         {
             var target = CityArgument(request);
@@ -43,10 +45,10 @@ public abstract partial class LocalGameplaySession
             var result = CityResult(context, target, "city.prepared");
             runtime.PublishCityReport(report);
             return result;
-        }, outcome: false);
+        }, outcome: false, consumesInput: false);
 
         void RegisterAction(string name, string help, ValueSchema[] arguments,
-            Func<OperationContext, CommandRequest, OperationStep> execute, bool outcome = true) =>
+            Func<OperationContext, CommandRequest, OperationStep> execute, bool outcome = true, bool consumesInput = true) =>
             runtime.RegisterCommand(new(new(1, name, help, AccessClass.Player,
                 new([new("city", ValueKind.City), .. arguments]), new([new("city", ValueKind.City)])),
                 (actor, request, _) => new(CityAdmission(actor, request)), request => new Scoped(this,
@@ -54,7 +56,7 @@ public abstract partial class LocalGameplaySession
                     {
                         var action = Immediate(() => execute(context, request));
                         return outcome ? new PlayerActionTail(action, hall, Reports) : action;
-                    }, true)));
+                    }, true, consumesInput: consumesInput)));
 
         OperationStep Assignment(OperationContext context, CityTarget target, CityAssignmentResult result)
         {

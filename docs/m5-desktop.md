@@ -10694,3 +10694,37 @@ hotseat producer-free replay remain open. Existing replay recording is owned by
 regressions are not independent original-game observations. Browser product and
 platform delivery remain deferred; shared browser task checks are maintenance
 validation under the repository workflow.
+
+## Stable hotseat city preparation
+
+The combined desktop rule test exposed a P06/N04 input-boundary bug. Opening a
+city submitted `city.prepare`, whose successful completion requested another
+human turn segment. That segment invalidated the just-published report, so the
+desktop repeatedly prepared the city instead of opening its window.
+
+City preparation now retains the current human input boundary while preserving
+ordinary player-command admission and failure handling. It still performs the
+explicit C03 calculation and publishes the report. Other commands retain their
+existing input handling; no checkpoint field or save version changes.
+
+`N04.owner-play-files` reproduces the original failure and now checks that the
+prepared report, observation revision and save availability survive idle owner
+pumping. An explicit End Turn still reaches the other player, who cannot read
+the first player's report. A desktop diagnostic loads the completed native
+scenario, opens the city, observes Bank eligibility on the Production tab,
+closes the window and returns to the other seat successfully.
+
+All **319 selected N04/P06/C02/S02/M5 regressions** pass without failures or skips.
+Root and desktop-automation Release builds have zero warnings/errors. Full
+formatting of both solutions and verification of all three changed C# files
+pass. All 49 protected unrelated files remain unchanged. Logs use
+`build/test-results/m5-hotseat-city-preparation-`; the retained red-test log
+records the failing assertion before the fix. Coverage remains **3,185 shared
+groups / 426 families**, with project boundaries and locks checked for 44 projects.
+
+All **82 shared Lua task/resource groups** also pass on native and browser, with
+equal case results and complete production stack/effect outcomes. Both bound
+reports pass the six report-rejection tests; browser execution reports no page
+errors. Reports use `build/test-results/m5-hotseat-rule-desktop-*-lua.json` and
+bind **1,757 native / 1,759 browser compiled inputs**. This is required shared
+maintenance validation; browser product delivery remains deferred.

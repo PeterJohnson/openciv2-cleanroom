@@ -1051,7 +1051,10 @@ citizen actions, with actual cached/full C03 calculation. `city.rename` applies
 an accepted logical name and recalculates. `city.prepare` explicitly prepares
 economy and tile yields, saves the production snapshot and publishes an immutable
 `CityManagementReport`. `IPlayerClient.ObserveCity` reads it without recalculation
-and checks the current identity and owner. Every published gameplay change and
+and checks the current identity and owner. Preparation retains the current human
+input boundary, so idle hotseat pumping leaves the published model available.
+It keeps ordinary player-command admission and failure handling.
+Every published gameplay change and
 client-session end invalidates prepared reports. Desktop views consume these
 facts; they do not use the authored profile's one-city worker projection.
 
