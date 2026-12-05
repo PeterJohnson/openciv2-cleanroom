@@ -24,6 +24,8 @@ public sealed record GeneratedHotseatServices(HotseatWorldEntryServices Setup, G
 {
     public GameplayBundle Bundle { get; init; } = GameplayContent.Builtin;
     public IRuleHookCompiler? RuleHooks { get; init; }
+    public NativeScenarioSelection? NativeContent { get; init; }
+    public string? HomeDirectory { get; init; }
 }
 
 /// <summary>Authentication for a private decision or return to the interrupted player's view.
@@ -151,7 +153,17 @@ public sealed partial class HotseatGame : IDisposable
         ArgumentNullException.ThrowIfNull(services.Autosave.Services.Label);
         ArgumentException.ThrowIfNullOrEmpty(services.Autosave.Directory);
         ArgumentException.ThrowIfNullOrEmpty(call);
-        SinglePlayerRules.Validate(services.Bundle, services.Values);
+        var native = services.NativeContent is null ? null : new NativeGeneratedContent(services.NativeContent);
+        if (native is not null)
+        { services = services with { Bundle = native.Bundle, Values = native.Bundle.Values }; }
+        SinglePlayerRules.Validate(services.Bundle, services.Values, native is not null);
+        string home = services.HomeDirectory ?? services.Autosave.Directory;
+        ArgumentException.ThrowIfNullOrEmpty(home);
+        if (home.Contains('\0'))
+        {
+            throw new ArgumentException("Content home cannot contain NUL", nameof(services));
+        }
+
         var process = new ProcessContext { OrdinaryPreferences = preferences.Ordinary, MultiplayerPreferences = preferences.Multiplayer };
         PreferenceFiles.ReplaceImported(process, preferences.ImportedOrdinary);
         var runtime = new SessionRuntime(process, identity);
@@ -159,10 +171,14 @@ public sealed partial class HotseatGame : IDisposable
         try
         {
             var files = new ClassicFileState();
-            files.Text.Home = files.Text.Working = files.Text.Search = services.Autosave.Directory;
+            files.Text.Home = files.Text.Working = files.Text.Search = home;
             var random = new GameplayRandom(seeds.Gameplay, call);
             var selectedSetup = services.Setup with
-            { LoadContent = () => SinglePlayerRules.Bind(services.Bundle, services.Setup.LoadContent(), services.RuleHooks) };
+            {
+                LoadContent = () => native?.Load(runtime, services.RuleHooks)
+                    ?? SinglePlayerRules.Bind(services.Bundle, services.Setup.LoadContent(), services.RuleHooks),
+                Acceleration = native is null ? services.Setup.Acceleration : new(native.Names)
+            };
             OwnedList<StartingNotice> notices;
             using (var entry = new ClassicHotseatWorldEntry(runtime, files, random, call + "/setup", services.Values.Calendar, selectedSetup))
             {
@@ -179,10 +195,11 @@ public sealed partial class HotseatGame : IDisposable
             if (humans.Contains(0) || humans.Count < 2)
             { throw new InvalidOperationException("New hotseat play requires at least two ordinary human civilizations"); }
             var content = services.LoadGameplay(runtime, files.Starts) with { Values = services.Values, Starts = files.Starts };
-            files.ScenarioDirectory = services.Autosave.Directory;
+            files.ScenarioDirectory = home;
+            var binding = native?.Bind(runtime);
             var owner = Compose(runtime, files, random, new(seeds.PresentationContent, call), content,
                 new(services.Movement, services.Ransom, services.Present, services.Handoff,
-                    services.Setup.Parameters.Preferences, services.Hall, services.Autosave, services.Bundle), notices, call);
+                    services.Setup.Parameters.Preferences, services.Hall, services.Autosave, services.Bundle), notices, call, native: binding);
             installed = true;
             return owner;
         }

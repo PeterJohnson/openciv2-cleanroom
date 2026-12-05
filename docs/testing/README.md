@@ -4987,3 +4987,17 @@ checks separately supply prepared fallback prose to a real V08 notice and verify
 missing-video/failure display, successful retry cleanup, read-only world/RNG and
 the actual continuation tail. They do not establish the still-open number-slot-3
 mapping or automatic no-video arrival text selection.
+
+
+`F05.native-generated-*` covers native package-rule generation through real
+single-player/hotseat setup, native city naming, runtime event installation,
+invalid-profile admission, exact native owner restoration and single-player
+replay, N04 movement scaling and handoff. The desktop MapProbe modes
+`--generated-package-startup-checks` and `--generated-package-resume-checks`
+use the normal ASSETS FONTS OUTPUT arguments. Run them in that order in separate
+processes, with the same OUTPUT directory. Entry drives actual setup, Military
+and Save in both modes with an empty classic-folder field and poison adjacent
+classic files. Resume loads both outputs and checks private hotseat access and
+subsequent Save. Single-player desktop saving uses the existing F06 capsule;
+its cold load retains fresh-seed semantics rather than claiming exact native
+owner restoration. Complete native catalogs and browser delivery remain separate.

@@ -224,7 +224,16 @@ Loading verifies and archives its sources without enabling execution.
 Scenario IDs are unique. A nonnull world descriptor follows the same path/hash
 rules as components and is selected explicitly, never by a nearby filename search.
 Null declares an external-world entry: its launcher/import operation must bind
-validated F06 bytes to that ID before play; null does not supply a playable world.
+validated F06 bytes to that ID before play, or explicitly select F05/W02 generation
+with `ruleSource: "package"`. Null alone does not supply a playable world.
+For generated entry, package rules and city names are installed before generation
+and acceleration. Reactive native events are installed after setup and before
+player admission. Generation does not set the Scenario flag, show an S01 briefing
+or dispatch ScenarioLoaded. Ordinary turn events then use the existing runtime
+callers. Single-player and hotseat generated owners retain the package selection
+in their existing native owner formats; classic/F06 capsule reload keeps its
+separate load-event and fresh-seed semantics. Desktop package selection offers
+random/customized generation for these rows without requiring classic content.
 Briefings reference these scenario IDs. A classic file without an embedded native
 ID can use Appendix A's scoped filename association after F06 selects its final
 alternative. This does not add a field to the classic world file. An overlay

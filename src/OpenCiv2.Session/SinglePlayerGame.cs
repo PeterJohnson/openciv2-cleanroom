@@ -24,6 +24,7 @@ public sealed record GeneratedSinglePlayerServices(WorldEntryServices Setup, Gam
     public string? HomeDirectory { get; init; }
     public GameplayBundle Bundle { get; init; } = GameplayContent.Builtin;
     public IRuleHookCompiler? RuleHooks { get; init; }
+    public NativeScenarioSelection? NativeContent { get; init; }
 }
 
 /// <summary>Owns one local game, its full service graph and its human seat.
@@ -96,7 +97,10 @@ public sealed partial class SinglePlayerGame : IDisposable
         if (services.Setup.GenerateWorld is not null || services.Setup.Initialize is not null || services.Setup.Accelerate is not null)
         { throw new ArgumentException("Generated play constructs its actual gameplay children", nameof(services)); }
         ArgumentNullException.ThrowIfNull(services.Values);
-        SinglePlayerRules.Validate(services.Bundle, services.Values);
+        var native = services.NativeContent is null ? null : new NativeGeneratedContent(services.NativeContent);
+        if (native is not null)
+        { services = services with { Bundle = native.Bundle, Values = native.Bundle.Values }; }
+        SinglePlayerRules.Validate(services.Bundle, services.Values, native is not null);
         ArgumentNullException.ThrowIfNull(services.LoadGameplay);
         ArgumentNullException.ThrowIfNull(services.Movement);
         ArgumentNullException.ThrowIfNull(services.Ransom);
@@ -123,15 +127,27 @@ public sealed partial class SinglePlayerGame : IDisposable
             var files = new ClassicFileState();
             files.Text.Home = files.Text.Working = files.Text.Search = home;
             var random = new GameplayRandom(seeds.Gameplay, call);
-            var selectedSetup = services.Setup with { LoadContent = () => SinglePlayerRules.Bind(services.Bundle, services.Setup.LoadContent(), services.RuleHooks) };
+            var selectedSetup = services.Setup with
+            {
+                LoadContent = () => native?.Load(runtime, services.RuleHooks)
+                    ?? SinglePlayerRules.Bind(services.Bundle, services.Setup.LoadContent(), services.RuleHooks),
+                Acceleration = native is null ? services.Setup.Acceleration : new(native.Names)
+            };
             if (!ClassicWorldEntry.Enter(runtime, files, random, call + "/setup", choice, services.Values.Calendar, selectedSetup))
             { runtime.Dispose(); return null; }
             int human = runtime.World.Multiplayer.LocalHuman;
             if (human is < 1 or >= EntityLimits.Civilizations || runtime.World.Globals.HumanPlayers != CivilizationSet.Only(human))
             { throw new InvalidOperationException("Generated single-player play requires exactly one human civilization"); }
             var content = services.LoadGameplay(runtime, files.Starts) with { Values = services.Values, Starts = files.Starts };
+            var binding = native?.Bind(runtime);
+            if (binding is not null)
+            {
+                content = binding.Gameplay(content, runtime.Process.Rules.Definitions.Snapshot());
+                binding = binding with { InitialCityContent = false };
+            }
             var ruleIdentity = GameRuleIdentityContent.Create(services.Bundle, runtime.Process.Rules.Definitions);
-            var autosave = SinglePlayerRules.Autosave(services.Bundle, ruleIdentity, services.Autosave, runtime);
+            var autosave = binding is null ? SinglePlayerRules.Autosave(services.Bundle, ruleIdentity, services.Autosave, runtime)
+                : binding.Autosave(services.Autosave, ruleIdentity, runtime);
             files.ScenarioDirectory = home;
             ParticipantId? participant = null;
             ParticipantId Recipient(int civilization) => participant is { } seat && civilization == runtime.Participant(seat).Civilization.Value
@@ -151,7 +167,7 @@ public sealed partial class SinglePlayerGame : IDisposable
                 process.OrdinaryPreferences.AcceleratedStart, call + "/play");
             participant = runtime.AddParticipant(new((byte)human));
             var player = runtime.Bind(participant.Value, ControllerKind.Frontend);
-            return new(runtime, session, files, participant.Value, player, services.Bundle, ruleIdentity, continuationCall: call);
+            return new(runtime, session, files, participant.Value, player, services.Bundle, ruleIdentity, binding, continuationCall: call);
         }
         catch
         {

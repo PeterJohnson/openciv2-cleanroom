@@ -19,6 +19,12 @@ internal static class LoadedHotseatGame
         GameplayBundle? selectedRules, IRuleHookCompiler? hooks, Func<SetupPrompt, Task<SetupReply>> ask, IDesktopHotseatPersistence? persistence = null, DesktopNativeScenario? native = null)
     {
         cancellation.ThrowIfCancellationRequested();
+        if (native?.Generated == true)
+        {
+            return GeneratedHotseatGame.Start(request, saveDirectory, presentation, ask, cancellation,
+                DesktopRuleSelection.Match(native.Pack.Gameplay.Bundle, selectedRules), hooks, persistence, native);
+        }
+
         string selectedPath = request.ScenarioPath ?? request.LoadPath ?? (native is not null ? Path.Combine(request.Directory, "native.scn") : throw new ArgumentException("Select a game file"));
         byte[]? capsule = null;
         if (request.LoadPath is not null && DesktopRuleSelection.IsContinuation(selectedPath))

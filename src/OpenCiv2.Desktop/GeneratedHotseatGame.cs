@@ -1,4 +1,5 @@
 using OpenCiv2.App;
+using OpenCiv2.Base;
 using OpenCiv2.Contracts;
 using OpenCiv2.Core;
 using OpenCiv2.Core.Rules;
@@ -16,10 +17,15 @@ internal static class GeneratedHotseatGame
 {
     internal static HotseatDesktopGame? Start(NewGameRequest request, string saveDirectory,
         SinglePlayerDesktopPresentation presentation, Func<SetupPrompt, Task<SetupReply>> ask,
-        CancellationToken cancellation, GameplayBundle bundle, IRuleHookCompiler? hooks, IDesktopHotseatPersistence? persistence = null)
+        CancellationToken cancellation, GameplayBundle bundle, IRuleHookCompiler? hooks, IDesktopHotseatPersistence? persistence = null, DesktopNativeScenario? native = null)
     {
-        if (request.LoadPath is not null || request.ScenarioPath is not null || request.NativeScenarioPath is not null)
-        { throw new NotSupportedException("Use Load game or Start scenario for classic files. Native hotseat scenario packages are not available yet."); }
+        if (request.LoadPath is not null || request.ScenarioPath is not null || request.NativeScenarioPath is not null && native is null)
+        { throw new NotSupportedException("Use the selected file or package launcher for this game."); }
+        if (!request.SeedValid)
+        { throw new ArgumentException("Choose a valid whole-number seed."); }
+        bool standalone = native is not null && string.IsNullOrWhiteSpace(request.Directory);
+        if (standalone)
+        { Directory.CreateDirectory(saveDirectory); request = request with { Directory = Path.GetFullPath(saveDirectory) }; }
         var data = new ClassicStorage(Path.GetFullPath(request.Directory));
         var storage = DesktopGameStorage.Native(saveDirectory);
         var preferences = new ProcessContext();
@@ -31,11 +37,20 @@ internal static class GeneratedHotseatGame
         ClassicReader Reader() => new(workspace, directories, text, TextCase.Ascii);
         LoadedContent content;
         OpenCiv2.Core.City.NameCatalog names;
-        using (var reader = Reader())
+        if (native is not null)
         {
-            content = new(new RuleLoader(reader, TextCase.Ascii).Load("RULES"), ClassicLabels.Load(reader, directories));
-            names = ClassicCityContent.LoadNames(reader, directories, TextCase.Ascii);
+            content = new(NativeRules.Load(native.Pack).Input);
+            names = NativeCityContent.LoadNames(native.Pack, content.Rules.Definitions, TextComparison.AsciiNameEqual).Catalog;
         }
+        else
+        {
+            using (var reader = Reader())
+            {
+                content = new(new RuleLoader(reader, TextCase.Ascii).Load("RULES"), ClassicLabels.Load(reader, directories));
+                names = ClassicCityContent.LoadNames(reader, directories, TextCase.Ascii);
+            }
+        }
+
         var choices = new GeneratedGameSetup(ask, cancellation);
         var map = request.MapPath is null ? null : new ClassicPremadeWorldSource(data);
         var premade = map is null ? null : new PremadeWorldServices(map,
@@ -47,13 +62,20 @@ internal static class GeneratedHotseatGame
         DesktopClassicGameplayContent? gameplay = null;
         var services = new GeneratedHotseatServices(setup, bundle.Values, (runtime, starts) =>
         {
-            gameplay = new(DesktopStockMedia.Capture(data, directories, "GAME", runtime.World.Events.Collection, data.Working, data.Working));
-            return gameplay.Load(runtime, starts, bundle, map?.MapBytes ?? new(runtime.World.Map), false);
+            gameplay = new(standalone ? DesktopStockMedia.AddStockResources(ClassicGameplayResources.WithoutClassicFiles(data.Working, directories, "GAME", data.Working, data.Working))
+                : DesktopStockMedia.Capture(data, directories, "GAME", runtime.World.Events.Collection, data.Working, data.Working));
+            return gameplay.Load(runtime, starts, bundle, map?.MapBytes ?? new(runtime.World.Map), false, nativeEvents: native is not null);
         },
             new(new(false), 0, 0, "", "Diplomat", ""), new DesktopClassicRansom(() => gameplay!), presentation.Create,
             new(() => { }, _ => { }, () => { }, () => { }, () => { }, () => { }), // Replaced by HotseatDesktopGame's required host bindings.
             new(storage.Files), new(storage.Working, new(storage.Files, storage.Rename, storage.ChangeDirectory, () => "Auto")))
-        { Bundle = bundle, RuleHooks = hooks };
+        {
+            Bundle = bundle,
+            RuleHooks = hooks,
+            HomeDirectory = data.Working,
+            NativeContent = native is null ? null : new(native.Content, native.Id,
+                wave => gameplay!.PlayNativeWave(wave), track => gameplay!.PlayNativeTrack(track), native.EnableScripts)
+        };
         string path = Path.Combine(storage.Working, "Generated.HOT");
         bool first = true;
         var owner = HotseatDesktopGame.StartNew(GeneratedGameOptions.NextRuntime(), new(request.Seed, request.Seed ^ 0x9e3779b97f4a7c15UL),
@@ -68,7 +90,7 @@ internal static class GeneratedHotseatGame
         if (owner is not null)
         {
             try
-            { DesktopHotseatPersistence.Attach(owner, gameplay!.Resources, false, Path.Combine(storage.Working, "Generated.oc2save"), storage.Files, primary: bundle.CustomMode, persistence: persistence); }
+            { DesktopHotseatPersistence.Attach(owner, gameplay!.Resources, false, Path.Combine(storage.Working, "Generated.oc2save"), storage.Files, primary: native is not null || bundle.CustomMode, persistence: persistence); }
             catch { owner.Dispose(); throw; }
         }
         return owner;

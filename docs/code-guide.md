@@ -923,6 +923,16 @@ numbers. The owner pumps commands, supports settled F06 saves, captures preferen
 for later games and tears down pending commands and the round pin. It does not
 replace the authored `LocalGame` profile.
 
+`Session/NativeGeneratedContent` supplies a package-rule, null-world profile to
+single-player and hotseat `StartNew`. It validates the selection before setup,
+loads native rules/names for F05 and acceleration, initializes declared variables
+and installs native events after setup. Existing `NativeScenarioBinding` owns
+runtime text, city preferences, autosaves and retained package identity. Generation
+does not dispatch ScenarioLoaded. `DesktopNativeScenario` offers these profiles;
+`GeneratedGame` and `GeneratedHotseatGame` reuse the real setup wizard and explicitly
+absent classic resources when no classic folder is selected. Their native saves,
+owner restoration and replay reuse the existing formats.
+
 `SinglePlayerSession.NeedsInput` clears when a player command ends the turn loop,
 even while the retained human phase still holds its last input boundary. The host
 can then advance final round cleanup and reach `Stopped`; this applies to ending

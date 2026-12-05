@@ -21,7 +21,7 @@ using OpenCiv2.Session;
 /// Independently authored fixtures; not original-game interchange evidence.</summary>
 internal static class DesktopPackageStartupChecks
 {
-    internal static void Run(AssetAtlas atlas, PinnedFonts fonts, string output, bool resume)
+    internal static void Run(AssetAtlas atlas, PinnedFonts fonts, string output, bool resume, bool generated = false)
     {
         AppBuilder.Configure<Application>().UsePlatformDetect().SetupWithoutStarting();
         Application.Current!.Styles.Add(new FluentTheme());
@@ -33,8 +33,8 @@ internal static class DesktopPackageStartupChecks
         {
             string mode = hotseat ? "hotseat" : "single";
             string storage = Path.GetFullPath(Path.Combine(output, mode));
-            string saved = Path.Combine(storage, "Scenario.oc2save");
-            if (!resume)
+            string saved = Path.Combine(storage, generated ? "Generated.oc2save" : "Scenario.oc2save");
+            if (!resume && !generated)
             {
                 var hostSelection = FoundationSuite.NativePackageStartup(hotseat, packageRules: false);
                 var hostPack = hostSelection.Content.Load();
@@ -57,10 +57,10 @@ internal static class DesktopPackageStartupChecks
             File.WriteAllText(Path.Combine(storage, "GAME.TXT"), "Must not be read as text");
             IDesktopGame? installed = null;
             SinglePlayerDesktopPresentation? presentation = null;
-            var selection = resume ? null : FoundationSuite.NativePackageStartup(hotseat);
+            var selection = resume ? null : generated ? FoundationSuite.NativeGeneratedStartup() : FoundationSuite.NativePackageStartup(hotseat);
             var pack = selection?.Content.Load();
             var native = pack is null ? null : new DesktopNativeScenario(selection!.Content, pack, selection.ScenarioId,
-                new(pack, selection.ScenarioId), false);
+                generated ? null : new(pack, selection.ScenarioId), false);
             List<string> questions = [];
             var setup = new NewGameView((request, display, ask, cancel) => Task.Run<IDesktopGame?>(() =>
             {
@@ -101,7 +101,8 @@ internal static class DesktopPackageStartupChecks
             Require(installed is not null, "desktop setup installs the native package candidate");
             using var owner = installed!;
             setup.Close();
-            if (!resume) Require(questions.Contains("scenario-briefing"), "entry displayed the native briefing");
+            if (!resume) Require(generated ? questions.Contains("size") && !questions.Contains("scenario-briefing") : questions.Contains("scenario-briefing"),
+                generated ? "native package uses generated world setup, not a stored-world briefing" : "entry displayed the native briefing");
             using var painter = new MapPainter(atlas, fonts);
             var view = new SinglePlayerView(owner, presentation!, painter, false);
             window.Content = view; Dispatcher.UIThread.RunJobs(); view.Activate();
@@ -129,7 +130,7 @@ internal static class DesktopPackageStartupChecks
             var report = view.GetLogicalDescendants().OfType<AdvisorView>().Single();
             Complete();
             ((ComboBox)report.Controls["category"]).SelectedIndex = (int)AdvisorKind.Military; Complete();
-            Require(report.Report is MilitaryReport military && military.Units.Any(u => u.Name == "Package settlers"),
+            Require(report.Report is MilitaryReport military && military.Units.Any(u => u.Name == (generated ? "Native settlers" : "Package settlers")),
                 "actual report uses package definitions after desktop entry/load");
             view.Width = 1100; view.Height = 900; view.Measure(new(1100, 900)); view.Arrange(new(0, 0, 1100, 900));
             view.UpdateLayout(); Dispatcher.UIThread.RunJobs();

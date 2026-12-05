@@ -1084,9 +1084,10 @@ per-scenario `ruleSource: "package"` now supplies native definitions through bot
 local entry and F06 capsule reload, preserving live edits and N04 movement scaling.
 Omitted/host selection retains hybrid behavior. Desktop package-rule entry and
 scenario-capsule reload now allow no classic-content folder; the host does not
-search for unselected classic resources. Complete redistributable catalogs,
-ordinary generated-world native startup and broader presentation/media acceptance
-remain open.
+search for unselected classic resources. Package-rule profiles without a stored
+world also supply actual F05/W02 generation in single-player and hotseat, with
+native city names, runtime events and existing save formats. Complete
+redistributable catalogs and broader presentation/media acceptance remain open.
 
 **Exit gate:** G13–G15 and G19–G22 have integrated coverage with custom content,
 changed-owner/deleted targets, timeout/reply cases, discarded unsubmitted drafts

@@ -14,7 +14,7 @@ public static partial class NativeScenarioOwnerStateCodec
         if (saved.NativeScenario is { } native)
         {
             var pack = saved.ReadScenarioContent()!.Load();
-            Require(pack.Gameplay.Bundle == bundle && pack.Scenarios.Any(s => s.Id == native.Id && s.World is not null)
+            Require(pack.Gameplay.Bundle == bundle && pack.Scenarios.Any(s => s.Id == native.Id && (s.World is not null || s.RuleSource == ScenarioRuleSource.Package))
                 && saved.Owner.FrontendSubmissionCursor.HasValue, "invalid native hotseat scenario selection");
             NativeEventSnapshotCodec.ValidateBindings(native.Events.Events, native.Events.EditedSounds);
             Require(native.Events.CivilizationNames.Count == EntityLimits.Civilizations

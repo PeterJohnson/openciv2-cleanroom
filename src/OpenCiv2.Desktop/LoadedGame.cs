@@ -40,9 +40,17 @@ internal static class LoadedGame
     public static SinglePlayerDesktopGame? StartNativeScenario(string contentDirectory, string saveDirectory,
         ulong seed, SinglePlayerDesktopPresentation presentation, Func<SetupPrompt, Task<SetupReply>> ask,
         CancellationToken cancellation, DesktopNativeScenario native, GameplayBundle? selectedRules = null, IRuleHookCompiler? ruleHooks = null,
-        IDesktopScenarioPersistence? persistence = null, DesktopNativeReplay? recording = null)
-        => StartCore(contentDirectory, Path.Combine(contentDirectory, "native.scn"), saveDirectory, seed, presentation, cancellation,
+        IDesktopScenarioPersistence? persistence = null, DesktopNativeReplay? recording = null, bool customize = false)
+    {
+        if (native.Generated)
+        {
+            var choices = new GeneratedGameSetup(ask, cancellation);
+            return new GeneratedGameOptions(seed) { NativePackage = native, NativeRecording = recording, SelectedRules = selectedRules, RuleHooks = ruleHooks, Persistence = persistence }
+                .Start(contentDirectory, saveDirectory, presentation, choices, choices, choices.Parameter, customize ? NewWorldChoice.Customize : NewWorldChoice.Random, choices.Introduce, cancellation);
+        }
+        return StartCore(contentDirectory, Path.Combine(contentDirectory, "native.scn"), saveDirectory, seed, presentation, cancellation,
             null, false, selectedRules, ruleHooks, new("", ask, cancellation, native.Briefing), native, persistence, recording: recording);
+    }
 
     private static SinglePlayerDesktopGame? StartCore(string contentDirectory, string selectedPath, string saveDirectory,
         ulong seed, SinglePlayerDesktopPresentation presentation, CancellationToken cancellation,

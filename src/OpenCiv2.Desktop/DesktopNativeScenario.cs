@@ -4,8 +4,9 @@ using OpenCiv2.IO.Native;
 
 /// <summary>Explicit desktop mounts and selection. Missing pinned parents are requested;
 /// the host never searches adjacent directories or executes scripts discovered there.</summary>
-internal sealed record DesktopNativeScenario(ContentArchive Content, ResolvedPack Pack, string Id, ScenarioBriefingContent Briefing, bool EnableScripts)
+internal sealed record DesktopNativeScenario(ContentArchive Content, ResolvedPack Pack, string Id, ScenarioBriefingContent? Briefing, bool EnableScripts)
 {
+    public bool Generated => Pack.Scenarios.Single(s => s.Id == Id).World is null;
     public static DesktopNativeScenario? Select(string path, Func<SetupPrompt, Task<SetupReply>> ask, CancellationToken cancellation, bool scriptsAvailable = false)
     {
         SetupReply Ask(SetupPrompt prompt) => ask(prompt).WaitAsync(cancellation).GetAwaiter().GetResult();
@@ -52,11 +53,11 @@ internal sealed record DesktopNativeScenario(ContentArchive Content, ResolvedPac
             content = ContentArchive.Capture(selected, parents, locales[reply.Choice]);
             pack = content.Load();
         }
-        var choices = pack.Scenarios.Where(s => s.World is not null).ToArray();
+        var choices = pack.Scenarios.Where(s => s.World is not null || s.RuleSource == ScenarioRuleSource.Package).ToArray();
         if (choices.Length == 0)
-        { throw new InvalidDataException("This package has no declared starting worlds."); }
-        var response = Ask(new("native-scenario", "Choose a scenario", "Select a starting world from this package.",
-            choices.Select((s, i) => new SetupOption(i, s.Id)).ToArray(), CancelLabel: "Cancel scenario"));
+        { throw new InvalidDataException("This package has no stored worlds or native generated-world profiles."); }
+        var response = Ask(new("native-scenario", "Choose a game", "Select a stored world or generate a new world using this package.",
+            choices.Select((s, i) => new SetupOption(i, s.World is null ? s.Id + " (generate world)" : s.Id)).ToArray(), CancelLabel: "Cancel scenario"));
         if (response.Choice < 0)
         { return null; }
         if (response.Choice >= choices.Length)
@@ -82,6 +83,6 @@ internal sealed record DesktopNativeScenario(ContentArchive Content, ResolvedPac
             { throw new InvalidDataException("Unknown scenario script choice"); }
             enableScripts = reply.Choice == 0;
         }
-        return new(content, pack, id, new(pack, id), enableScripts);
+        return new(content, pack, id, choices[response.Choice].World is null ? null : new(pack, id), enableScripts);
     }
 }

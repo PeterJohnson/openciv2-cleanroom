@@ -102,7 +102,7 @@ internal sealed class DesktopReplaySegment(string scriptSha256, IRuleHookCompile
             {
                 var scenario = DesktopNativeScenario.Select(package, ask, cancellation, scriptsAvailable);
                 return scenario is null ? null : LoadedGame.StartNativeScenario(request.Directory, saveDirectory,
-                    request.Seed, presentation, ask, cancellation, scenario, rules, ruleHooks, persistence, native);
+                    request.Seed, presentation, ask, cancellation, scenario, rules, ruleHooks, persistence, native, request.Customize);
             }
             return LoadedGame.StartSelected(request.Directory, Path.GetFullPath(request.LoadPath!), saveDirectory,
                 request.Seed, presentation, ask, cancellation, rules, ruleHooks, persistence, native, request.SeedValid);
